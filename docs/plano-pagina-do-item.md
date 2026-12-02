@@ -667,7 +667,7 @@ e qualquer mudança em `fluxo/`, `skills/`, `template/` ou nos agentes.
 3. **`plugin.json`:** fica na 2.2.0 junto com o `cli/package.json` (o teste exige as duas iguais), num commit só com a
    validação da spec no OpenSpec.
 4. **Diálogos:** o do disparo e o "Como habilitar o terminal" redesenhados para monitor Full HD (680 px, texto de 15 px,
-   CLI em cartões, o comando num bloco de terminal com Copiar, o aviso com ícone, os passos numerados). A demonstração
+   CLI em cartões, o aviso com ícone; o disparo não mostra o comando de inicialização, e o "como habilitar" mostra os comandos de instalação em blocos de terminal com Copiar). A demonstração
    valida as telas; a apresentação é num projeto real.
 
 ## 13. Estado da implementação (2.2.0)
