@@ -24,3 +24,5 @@ OpenSpec arquivado → passo `gravar`. Kiro ou já arquivado → passo `publicar
 ## Pare se
 
 - O comando `openspec archive` falhou → mostre a mensagem e pare, sem commit; a branch base fica como estava.
+- OpenSpec sem o CLI `openspec` → mostre como instalar (`npm install -g @fission-ai/openspec@latest` ·
+  `brew install openspec`) e pare: nunca mova a pasta nem funda o delta à mão.

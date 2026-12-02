@@ -38,6 +38,7 @@ desenvolvedor que não é o autor e lido por uma pessoa antes do merge.
 | Item | Valor |
 |---|---|
 | Formato da spec | `<kiro — .kiro/specs/ft-<nnn>-<slug>/ | openspec — openspec/changes/ft-<nnn>-<slug>/>` |
+| Validação da spec | `<openspec validate ft-<nnn>-<slug> --strict --no-interactive | só o sa-revisor>` |
 | REG com dados técnicos | `<não | sim>` |
 | Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |

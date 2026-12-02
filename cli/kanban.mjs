@@ -8,6 +8,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { usuarioDaMaquina, podeGravar, executar } from "./acoes.mjs";
+import { ligarItem } from "./item.mjs";
 
 const PORTA = 4780;  // fixa para o navegador guardar o tema e o rascunho (o localStorage é por origem); 4781 é a da review e 4782 a da retrospective
 const LOCAIS = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
@@ -349,7 +350,7 @@ function cliente() {
     if (c.trilha) d.push(esc(c.trilha));
     if (c.autonomia) d.push(esc(c.autonomia));
     for (const l of linhasDe(c)) if (l.tarefas) d.push(esc(l.tarefas));
-    return '<article class="cartao" data-card="' + esc(c.id) + '" data-tipo="' + esc(c.tipo) + '"' + (arrasta ? ' draggable="true"' : "") + '><div class="chapeu"><span class="id">' + esc(c.id) + '</span><span class="tipo">' + esc(c.tipo ?? "sem tipo") + "</span>" + (nv ? ponto(nv) : "")
+    return '<article class="cartao" data-card="' + esc(c.id) + '" data-tipo="' + esc(c.tipo) + '"' + (arrasta ? ' draggable="true"' : "") + '><div class="chapeu"><a class="id" href="/item/' + encodeURIComponent(c.id) + '" title="Abrir o item">' + esc(c.id) + '</a><span class="tipo">' + esc(c.tipo ?? "sem tipo") + "</span>" + (nv ? ponto(nv) : "")
       + (acs.length ? '<button type="button" class="card-btn" data-card-menu="' + esc(c.id) + '" aria-label="Ações de ' + esc(c.id) + '">' + PONTOS + "</button>" : "") + "</div>"
       + '<div class="corpo"><h3>' + (c.titulo ? esc(c.titulo) : '<span class="semtitulo">sem título</span>') + "</h3>"
       + (mv?.texto ? '<p class="motivo">' + esc(mv.texto) + "</p>" : "")
@@ -382,7 +383,7 @@ function cliente() {
   // início, o fim e o lead time daquele trabalho; no backlog, uma por item
   function tabela(titulo, sub, linhas, sp, aberta) {
     const dt = (d) => (d ? dataBr(d) : ""), avisos = (c) => { const nv = nivelDe(c); return nv ? ponto(nv) + esc(c.avisos.map((a) => a.mensagem).join("; ")) : ""; };
-    const comum = (c) => '<td class="id">' + esc(c.id) + '</td><td class="tit">' + esc(c.titulo ?? "sem título") + '</td><td class="nw" data-tipo="' + esc(c.tipo) + '"><span class="t"></span>' + esc(c.tipo ?? "")
+    const comum = (c) => '<td class="id"><a class="id" href="/item/' + encodeURIComponent(c.id) + '">' + esc(c.id) + '</a></td><td class="tit">' + esc(c.titulo ?? "sem título") + '</td><td class="nw" data-tipo="' + esc(c.tipo) + '"><span class="t"></span>' + esc(c.tipo ?? "")
       + '</td><td class="nw">' + esc(col(c.coluna)?.nome ?? c.coluna) + "</td>";
     const linha = sp
       ? ({ c, l }) => "<tr>" + comum(c) + '<td class="nw">' + esc(l.trabalho ?? "") + '</td><td class="nw">' + esc(l.responsavel ? nome(l.responsavel) : "") + '</td><td class="nw">' + dt(l.iniciada_em)
@@ -530,6 +531,9 @@ function cliente() {
       return;
     }
     const b = e.target.closest(".menu-btn");
+    // o clique no card (fora dos links e dos botões dele) abre a página do item
+    const cartaoDoClique = e.target.closest(".cartao[data-card]");
+    if (!b && cartaoDoClique && !e.target.closest("a,button")) { location.href = "/item/" + encodeURIComponent(cartaoDoClique.dataset.card); return; }
     if (!b) return;
     menuDe = b.dataset.menu;
     menu.innerHTML = '<button type="button" data-acao="renomear">Renomear</button><button type="button" data-acao="esq">Mover para a esquerda</button><button type="button" data-acao="dir">Mover para a direita</button>'
@@ -692,6 +696,7 @@ export function paginaHtml(status, token = "") {
 <title>Quadro · ${esc(status.projeto)}</title>
 <script>(${tema})()</script>
 <style>${CSS}</style>
+<style>.cartao a.id,.lista a.id{color:inherit;text-decoration:none}.cartao a.id:hover,.lista a.id:hover{text-decoration:underline}.cartao[data-card]{cursor:pointer}</style>
 </head>
 <body>
 <header class="top">
@@ -737,7 +742,7 @@ export function paginaHtml(status, token = "") {
  *  POST /acao (uma mudança do quadro, com o token que só a página conhece). `gerar` roda a cada carga, para a página
  *  mostrar o projeto de agora. Sem porta pedida, usa a PORTA e, com ela ocupada, uma livre. `fechou` resolve quando o
  *  servidor fecha de fato (conexões incluídas). */
-export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao } = {}) {
+export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item } = {}) {
   const token = randomUUID();
   const server = http.createServer((req, res) => {
     const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8") => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store" }); res.end(corpo); };
@@ -745,16 +750,26 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao } = {}) {
     // pela rede (--rede) o quadro só mostra: quem grava é quem o abriu, na máquina dela
     const local = LOCAIS.includes(req.socket.remoteAddress);
     const doPedido = () => { const st = gerar(); if (!local && st.quadro?.gravacao) st.quadro.gravacao = { ...st.quadro.gravacao, ok: false, motivo: "pela rede, o quadro só mostra" }; return st; };
-    if (req.method === "POST" && req.url === "/acao") {
-      // só a página deste servidor grava: o token está nela, e o pedido vem da própria origem
+    const doTerminal = req.method === "POST" && req.url.startsWith("/terminal/");
+    if (req.method === "POST" && (req.url === "/acao" || doTerminal)) {
+      // só a página deste servidor grava e abre terminal: o token está nela, e o pedido vem da própria origem e da própria máquina
       const origem = req.headers.origin;
-      if (!acao || !local || req.headers["x-sabia-token"] !== token || (origem && origem !== `http://${req.headers.host}`)) return json(403, { erro: "pedido recusado" });
+      if (!(doTerminal ? item : acao) || !local || req.headers["x-sabia-token"] !== token || (origem && origem !== `http://${req.headers.host}`)) return json(403, { erro: "pedido recusado" });
+      // abrir um processo pede mais: a Origem é obrigatória, e o Host tem de ser o deste servidor (contra DNS rebinding)
+      const porta = server.address().port;
+      if (doTerminal && (!origem || ![`127.0.0.1:${porta}`, `localhost:${porta}`, `[::1]:${porta}`].includes(req.headers.host))) return json(403, { erro: "pedido recusado" });
       let corpo = "";
       req.on("data", (d) => { corpo += d; if (corpo.length > 65536) req.destroy(); });
-      req.on("end", () => { try { json(200, { ok: true, ...acao(JSON.parse(corpo)) }); } catch (e) { json(400, { erro: e.message }); } });
+      req.on("end", () => {
+        if (doTerminal) return Promise.resolve().then(() => item.post(req.url, JSON.parse(corpo))).then((r) => json(200, { ok: true, ...r }), (e) => json(e.codigo ?? 400, { erro: e.message }));
+        try { json(200, { ok: true, ...acao(JSON.parse(corpo)) }); } catch (e) { json(400, { erro: e.message }); }
+      });
       return;
     }
     if (req.method !== "GET" && req.method !== "HEAD") return fim(405, "use GET");
+    // a página do item e o xterm.js dela
+    if (item && /^\/(item|vendor)\//.test(req.url))
+      return void item.get(req.url, { local, token }).then((r) => (r ? fim(r.codigo, r.corpo, r.tipo) : fim(404, "não encontrado")), (e) => fim(500, `sabia kanban: ${e.message}`));
     if (req.url === "/vivo") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }); return res.write(": vivo\n\n"); }
     try {
       if (req.url === "/dados.json") return fim(200, JSON.stringify(doPedido(), null, 2), "application/json; charset=utf-8");
@@ -762,6 +777,8 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao } = {}) {
     } catch (e) { return fim(500, `sabia kanban: ${e.message}`); }
     return fim(404, "não encontrado");
   });
+  // o terminal do item chega por WebSocket; sem a página do item, nenhum Upgrade é aceito
+  server.on("upgrade", (req, socket, head) => (item ? item.upgrade(req, socket, head, server.address().port) : socket.destroy()));
   return new Promise((resolve, reject) => {
     let fecharFechou;
     const fechou = new Promise((r) => { fecharFechou = r; });
@@ -771,7 +788,7 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao } = {}) {
       server.on("close", fecharFechou);
       resolve({
         url: `http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${port}/`, porta: port, host, token,
-        fechar: () => { if (server.listening) { server.close(); server.closeAllConnections?.(); } else fecharFechou(); },
+        fechar: () => { item?.fechar(); if (server.listening) { server.close(); server.closeAllConnections?.(); } else fecharFechou(); },
         fechou,
       });
     });
@@ -781,7 +798,7 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao } = {}) {
 
 /** O comando: confere o projeto (sem backlog, falha antes de servir), sobe o servidor, escreve a URL no log e
  *  devolve { url, fechar, fechou }; quem chama decide quando aguardar o fechamento (o comando espera o sinal). */
-export async function abrirQuadro({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora } = {}) {
+export async function abrirQuadro({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora, terminal } = {}) {
   // quem está no quadro: o usuário do git da máquina, se é da equipe; sem ele, o quadro só mostra
   const usuario = usuarioDaMaquina(projeto, exec);
   const gerar = () => {
@@ -790,7 +807,10 @@ export async function abrirQuadro({ projeto = ".", exec, log = console.log, port
     return st;
   };
   gerar();
-  const q = await servirQuadro(gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: (a) => executar(projeto, a, { exec, usuario, agora }) });
+  // a página do item (/item/<id>) e o terminal dela; `terminal` são as opções do `ligarTerminal` (para o teste)
+  const item = ligarItem({ projeto, exec, agora, usuario, terminal });
+  const q = await servirQuadro(gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: (a) => executar(projeto, a, { exec, usuario, agora }), item });
+  q.item = item;
   // a URL sozinha na linha: o terminal a torna clicável; com OSC 8, também onde ele não detecta o link
   const link = (u) => (process.stdout.isTTY ? `\x1b]8;;${u}\x1b\\${u}\x1b]8;;\x1b\\` : u);
   // na rede, o link de cada endereço da máquina, para o time abrir

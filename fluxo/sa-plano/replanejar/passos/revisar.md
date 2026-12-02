@@ -15,7 +15,7 @@ A parte alterada do plano.
 
 ## Saída
 
-Sem achado `corrige` → passo `aprovar`.
+Sem achado `corrige` → passo `validar`.
 
 ## Pare se
 

@@ -14,7 +14,8 @@ Pergunte, uma por vez:
 3. **Casos de uso:** não (padrão) | sim. Sim: o projeto descreve em UC o que já está descrito assim (sistemas
    existentes, lote, serviço, integração); o comportamento novo continua em HF.
 
-Vão na seção Especificação do `sabia.md`, com o `formato_spec`.
+Vão na seção Especificação do `sabia.md`, com o `formato_spec` e o `validar_spec` (linha Validação da spec:
+`openspec validate <change> --strict` ou `só o sa-revisor`).
 
 ## Saída
 

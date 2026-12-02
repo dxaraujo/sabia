@@ -14,5 +14,20 @@
   com o time pela rede (só o servidor e a página simulada foram exercitados): o visual, o arrasto na repriorização do
   backlog e os popups. E os passos novos da `sa-planejamento.review` (`backlog`, `historico`, `metricas`) e o `fechar`
   da retrospectiva num agente; até aqui só a estrutura foi validada.
+- **Página do item (2.2.0):** a página `/item/<id>` num projeto real: a ficha fora do template, o épico com PRD
+  longo, a sustentação, a timeline de um item antigo (formatos anteriores da `obs` e da Review), a paleta Sabiá e a
+  tela estreita. Com o GitLab: o autor do MR vindo de lá e o usuário do quadro pelo token.
+- **Próximo passo do item:** cada caso da tabela do `cli/passo.mjs` contra o que a `sa-status.item` diz num agente,
+  num projeto real; a aprovação do MR lida do GitLab (hoje a alternativa "O MR foi aprovado" aparece sempre para o
+  autor), o MR fechado sem merge, a trava de artefato e o aceite humano pedido, que a página não vê; os desvios do
+  `status.md` na timeline.
+- **Terminal do item:** o Kiro (V3) além da primeira tela e o opencode com pedido de permissão,
+  dentro do terminal da página; Windows (ConPTY, `opencode.cmd`, `kiro-cli`), Linux e WSL (o `node-pty` compilado e
+  o `@lydell/node-pty`); o `spawn-helper` de outro dono (o `sudo chmod` que a página mostra); o `npm root -g` com o
+  caminho mascarado pelo npm; a sessão que segue viva com a aba fechada, e quatro terminais abertos.
+- **Modo da CLI:** as duas abrem com TUI e o Kiro com `--trust-workspace`; conferir num projeto real o Kiro V3 e o
+  opencode TUI dentro do terminal da página, com o agente indo além da primeira tela.
+- **Troca de branch pelo botão:** `sa-desenvolver.iniciar` e `.codificar` disparados da página num projeto real: o
+  aviso antes, a faixa com a pasta fora da branch base e o quadro voltando a gravar depois do `git switch`.
 - **Site:** as páginas alteradas a partir da 2.1.28, fora a do Quadro Kanban, e o mapa de linhas do início depois das
-  trocas de texto.
+  trocas de texto; a página do Quadro Kanban com a página do item.

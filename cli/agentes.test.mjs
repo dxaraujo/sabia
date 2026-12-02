@@ -263,8 +263,12 @@ describe("Agentes", () => {
       [{ agentes: { desenvolvedor: {} } }, /agente desconhecido desenvolvedor/],
       [{ agentes: { "sa-revisor": { ler: [] } } }, /agentes.sa-revisor: chave fora do esquema \['ler'\]/],
       [{ elm: true }, /elm: false ou/], [{ elm: { pa: "x", regras: { pergunta: [] } } }, /elm: false ou/],
-      [{ formato_spec: "markdown" }, /formato_spec/], [{ branch_base: "" }, /falta \['branch_base'\]/]])
+      [{ formato_spec: "markdown" }, /formato_spec/], [{ branch_base: "" }, /falta \['branch_base'\]/],
+      [{ validar_spec: "sim" }, /validar_spec 'sim': use true ou false/],
+      [{ formato_spec: "kiro", validar_spec: true }, /validar_spec: só com formato_spec openspec/]])
       assert.throws(() => g.gerar(projeto, { ...cfg, ...mudar }, REPO), { message: erro }, JSON.stringify(mudar));
+    for (const mudar of [{ formato_spec: "openspec", validar_spec: true }, { formato_spec: "openspec", validar_spec: false }, { validar_spec: false }])
+      assert.doesNotThrow(() => g.gerar(projeto, { ...cfg, ...mudar }, REPO), JSON.stringify(mudar));
   });
 
   test("extras do projeto", () => {

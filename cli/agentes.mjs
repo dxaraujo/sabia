@@ -16,7 +16,7 @@ const CATEGORIAS = ["ler", "editar", "comandos", "mcp"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
 // a regra da sa-elm.setup (passo dados): nos subagentes só a leitura do ELM, sem o sync e sem reindexar o bundle
 const ELM_SO_PRIMARIOS = ["elm/elm_sync", "elm/elm_indexar_local"];
-const CHAVES = new Set(["alvos", "sabia", "formato_spec", "produto", "branch_base", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes"]);
+const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes"]);
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
 const LEITURA_OC = ["glob", "grep", "list", "lsp", "todoread", "todowrite"];
 const PH = /\{\{([A-Z_]+)\}\}/g;
@@ -385,6 +385,9 @@ export function validarCfg(cfg, perfis) {
   const falta = ["produto", "branch_base"].filter((k) => typeof cfg[k] !== "string" || !cfg[k]);
   if (falta.length) erros.push(`falta ${pyLista(falta)}`);
   if (!["kiro", "openspec"].includes(cfg.formato_spec ?? "kiro")) erros.push(`formato_spec '${cfg.formato_spec}': use kiro ou openspec`);
+  const validar = cfg.validar_spec ?? false;
+  if (typeof validar !== "boolean") erros.push(`validar_spec '${validar}': use true ou false`);
+  else if (validar && cfg.formato_spec !== "openspec") erros.push("validar_spec: só com formato_spec openspec (o Kiro não tem validador de spec em linha de comando)");
   const elm = cfg.elm ?? false;
   if (elm !== false && !(ehObjeto(elm) && Object.keys(elm).every((k) => ["pa", "bundle", "regras"].includes(k))
     && ehObjeto(elm.regras ?? {}) && Object.keys(elm.regras ?? {}).every((k) => EFEITOS.includes(k))))
