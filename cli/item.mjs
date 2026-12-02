@@ -661,13 +661,10 @@ function clienteItem() {
       + cabecalho("Abrir o agente", p.rotulo, '<p class="sub" data-fluxo="' + esc(p.fluxo) + '"><span class="id">' + esc(D.id) + "</span> · " + esc(D.titulo) + (p.cabe && p.cabe.texto ? '<span class="cabe">' + esc(p.cabe.texto) + "</span>" : "") + "</p>")
       + (clis.length > 1 ? '<fieldset><legend class="rot">Abrir com</legend><div class="cli" role="radiogroup">' + clis.map((c) => '<label><input type="radio" name="cli" value="' + esc(c.id) + '"' + (c.id === cli ? " checked" : "") + "><b>" + esc(c.nome) + "</b><span>" + (c.id === ler("cli") ? "a última usada aqui" : "no terminal desta página") + '</span><i aria-hidden="true"></i></label>').join("") + "</div></fieldset>" : "")
       + (D.modos.escolher ? '<fieldset><legend class="rot">Modo</legend><div class="seg" role="group" aria-label="Modo da CLI">' + D.modos.lista.map((m) => '<button type="button" data-modo-cli="' + m + '">' + nomeModo(m) + "</button>").join("") + "</div></fieldset>" : "")
-      + blocoComando("", "", "cmd")
       + (p.troca_branch ? '<div class="alerta" role="note">' + ICONE.alerta + "<b>A pasta do projeto vai trocar de branch</b><span>O agente passa a pasta para a branch do item. Até ela voltar à <code>" + esc(base) + "</code>, o quadro deixa de gravar e mostra o estado daquela branch.</span></div>" : "")
-      + '<p class="nota">Roda na sua máquina, na pasta do projeto, como se você tivesse aberto a CLI. O comando é montado pelo servidor, a partir do estado do item.</p><p class="erro" role="alert" hidden></p>'
+      + '<p class="nota">Roda na sua máquina, na pasta do projeto, como se você tivesse aberto a CLI, e o agente já recebe o pedido deste item.</p><p class="erro" role="alert" hidden></p>'
       + '<div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="button" class="btn pri" id="abrir" autofocus>' + ICONE.play + "Abrir no terminal</button></div></form>";
     const desenha = () => {
-      $("#cmd").textContent = p.comandos[cli]?.[modoDe()] ?? "";
-      modal.querySelector(".comando-cab>span").textContent = (D.clis.find((c) => c.id === cli)?.nome ?? cli) + " · " + nomeModo(modoDe());
       modal.querySelectorAll("[data-modo-cli]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modoCli === modoDe())));
     };
     modal.querySelectorAll('input[name="cli"]').forEach((i) => i.addEventListener("change", () => { cli = i.value; desenha(); }));
