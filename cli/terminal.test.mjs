@@ -152,7 +152,7 @@ const ligar = (q, bilhete, opcoes = {}) => new Promise((resolve) => {
   ws.on("unexpected-response", (_, res) => resolve({ ws, msgs, codigo: res.statusCode }));
   ws.on("error", () => resolve({ ws, msgs, codigo: 0 }));
 });
-const ate = async (cond, ms = 2000) => { const t0 = Date.now(); while (!cond()) { if (Date.now() - t0 > ms) throw new Error("não aconteceu a tempo"); await new Promise((r) => setTimeout(r, 5)); } };
+const ate = async (cond, ms = 2000) => { const t0 = Date.now(); while (!(await cond())) { if (Date.now() - t0 > ms) throw new Error("não aconteceu a tempo"); await new Promise((r) => setTimeout(r, 5)); } };
 
 test("terminal: o comando sai do estado do item — o pedido só diz o caso, a CLI e o modo, e a conta de quem pode é refeita", async () => {
   const { q, pty, proj, post } = await quadro("t-abrir");
@@ -242,6 +242,10 @@ test("terminal: o WebSocket só abre com a Origem e o Host do servidor e um bilh
     await ate(() => c.msgs.some((m) => m.t === "saiu"));
     assert.ok(p.morto);
     assert.equal((await (await fetch(q.url + "item/FT-036/dados.json")).json()).terminal.sessao.ativa, false);
+    // a página sai do item: a sessão encerrada vai embora, e a volta ao item não reanexa a saída do agente que acabou
+    c.ws.close();
+    await ate(async () => !(await (await fetch(q.url + "item/FT-036/dados.json")).json()).terminal.sessao);
+    assert.deepEqual(await post("/terminal/abrir", { id: "FT-036", anexar: true }), [404, { erro: "o item não tem terminal aberto" }]);
     // a sessão encerrada dá lugar a outra
     assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }))[1].reanexou, false);
     assert.equal(pty.procs.length, 2);
@@ -264,7 +268,7 @@ test("terminal: fechar o quadro encerra os processos e desliga os sockets; no m�
   for (const n of [1, 2, 3, 4]) await t.abrir({ id: `FT-00${n}`, cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: `FT-00${n}`, fluxo: "sa-status.item" });
   await assert.rejects(t.abrir({ id: "FT-005", cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: "FT-005", fluxo: "sa-status.item" }), /já há 4 terminais/);
   t.encerrar("FT-001");
-  await ate(() => t.sessaoDe("FT-001").saiu);
+  await ate(() => !t.sessaoDe("FT-001"));  // encerrada e sem página que a mostre: sai da lista
   await t.abrir({ id: "FT-005", cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: "FT-005", fluxo: "sa-status.item" });
   t.fechar();
 });
@@ -299,7 +303,7 @@ test("terminal: um PTY de verdade, quando a máquina tem o node-pty", async (t) 
   const term = ligarTerminal({ projeto: raiz, exec, comando: () => ({ arquivo: process.execPath, args: ["-e", "console.log('ola do pty', process.stdout.columns)"], env: {}, mostra: "node", modo: "simples" }), clis: CLIS });
   try {
     await term.abrir({ id: "FT-001", cli: "kiro", modo: "simples", agente: "sa-desenvolvedor", prompt: "FT-001", fluxo: "sa-status.item", cols: 77, rows: 20 });
-    await ate(() => term.sessaoDe("FT-001").saiu, 8000);
-    assert.equal(term.sessaoDe("FT-001").saiu.codigo, 0);
+    assert.equal(term.sessaoDe("FT-001").ativa, true);
+    await ate(() => !term.sessaoDe("FT-001"), 8000);  // o processo saiu e ninguém olhava: a sessão foi descartada
   } finally { term.fechar(); }
 });
