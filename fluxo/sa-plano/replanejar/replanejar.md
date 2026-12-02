@@ -6,6 +6,7 @@
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
    {"id": "atualizar"},
    {"id": "revisar", "chama": "sa-revisar.revisar", "saidas": {"achado corrige: ajusta de novo": "atualizar"}},
+   {"id": "validar", "saidas": {"openspec validate reprovou": "atualizar", "validar_spec sem o CLI openspec (no autopilot, devolvido)": "fim"}},
    {"id": "aprovar", "saidas": {"aprovado: volta à tarefa": "→ sa-desenvolver.codificar.tarefa"}}
  ]}
 ---

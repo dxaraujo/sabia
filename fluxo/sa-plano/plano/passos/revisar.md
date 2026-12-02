@@ -17,7 +17,7 @@ A parte escrita (completo) ou o plano inteiro (rápida).
 
 ## Saída
 
-Completo com parte por escrever, ou achado `corrige` → passo `escrever`; senão → passo `aprovar`.
+Completo com parte por escrever, ou achado `corrige` → passo `escrever`; senão → passo `validar`.
 
 ## Pare se
 

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Modelos do plano da fatia pela matriz trilha × formato: .config.kiro, proposal.md, delta OpenSpec, requirements.md, bugfix.md, design.md e tasks.md."}
+{"resumo": "Modelos do plano da fatia pela matriz trilha × formato: .config.kiro, .openspec.yaml, proposal.md, delta OpenSpec, requirements.md, bugfix.md, design.md e tasks.md."}
 ---
 # Spec da fatia — modelos por formato
 
@@ -18,7 +18,8 @@ matriz abaixo, com o `research.md` e o `status.md`.
 | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md`, delta MODIFIED, `tasks.md` |
 | completo | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" em cada parte | `proposal.md`, delta, `design.md`, `tasks.md` |
 
-Rápida e completo têm também `research.md`, `status.md` e `CT.csv`; o Kiro tem `.config.kiro`; com ELM e artefatos afetados,
+Rápida e completo têm também `research.md`, `status.md` e `CT.csv`; o Kiro tem `.config.kiro` e o OpenSpec,
+`.openspec.yaml`; com ELM e artefatos afetados,
 `elm/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 
 ## `.config.kiro` (Kiro)
@@ -30,6 +31,19 @@ Uma linha de JSON, criada pela `sa-desenvolver.iniciar.pasta`:
 ```
 
 `specType`: `feature` (fatia) ou `bugfix` (bug). `specId`: um UUID novo (`uuidgen`, em minúsculas).
+
+## `.openspec.yaml` (OpenSpec)
+
+Os metadados da change, criados pela `sa-desenvolver.iniciar.pasta` (o mesmo que o `openspec new change` grava):
+
+```yaml
+schema: spec-driven
+created: <AAAA-MM-DD>
+```
+
+Com `validar_spec` no `agentes.json`, o plano só é aprovado com
+`openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive` sem erro nem aviso: os títulos em inglês
+abaixo, todo requisito com `#### Scenario:` e toda tarefa com checkbox.
 
 ## `proposal.md` (OpenSpec)
 

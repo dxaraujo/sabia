@@ -48,7 +48,7 @@ export function editarTabela(texto, coluna, fn) {
 export function usuarioDaMaquina(raiz, exec) {
   let membros = [];
   try { membros = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.ativo !== false); } catch { return null; }
-  const acha = (pred) => { const m = membros.find(pred); return m ? { usuario: m.usuario, nome: m.nome, produto: m.produto === true } : null; };
+  const acha = (pred) => { const m = membros.find(pred); return m ? { usuario: m.usuario, nome: m.nome, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true } : null; };
   const g = gitlab(raiz, exec);
   if (!g.motivo) try { const u = g.ler("/user").username; const m = u && acha((x) => x.usuario === u); if (m) return m; } catch { /* sem o GitLab, vale o git */ }
   const cfg = (k) => { const r = exec("git", ["-C", raiz, "config", k]); return r.status === 0 ? r.stdout.trim() : ""; };

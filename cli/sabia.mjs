@@ -1350,7 +1350,10 @@ const USO = [
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem o abriu\n" +
     "      as colunas (ordem, nome, oculta) vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (impedir, liberar, cancelar, sprint e backlog, concluir, prioridade) com commit e push na branch base,\n" +
-    "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra"],
+    "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
+    "      o clique no card abre a página do item (ficha, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
+    "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
+    "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY"],
   ["sabia review", "a página da review da sprint, em etapas que o apresentador libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog", "[--projeto <pasta>] [--porta <n>] (padrão: 4781) [--rede]\n" +
     "      o apresentador é quem abre a página nesta máquina: só ele registra, dizendo de quem é cada feedback; os demais acompanham\n" +
     "      o sprint-<nn>.md só muda no botão Publicar, na última etapa: pede a mensagem do commit, grava a seção ## Review e faz o commit e o push\n" +
@@ -1438,7 +1441,11 @@ const COMANDOS = {
   "toolkits remover": removerToolkits,
   status: (_, o) => { ctx.log(JSON.stringify(statusDoProjeto({ projeto: o.projeto, exec: ctx.exec }), null, 2)); },
   metricas: (_, o) => { const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
-  kanban: async (_, o) => ateFechar(await abrirQuadro({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede })),
+  kanban: async (_, o) => {
+    const q = await abrirQuadro({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede });
+    q.item.aquecer();  // o node-pty do terminal do item é detectado já na subida, sem segurar o quadro
+    return ateFechar(q);
+  },
   retrospective: async (_, o) => ateFechar(await abrirCerimonia({ modo: "retrospective", projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede })),
   review: async (_, o) => ateFechar(await abrirCerimonia({ modo: "review", projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede })),
   agentes: ([sub, id], o) => {

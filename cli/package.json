@@ -1,7 +1,7 @@
 {
   "name": "sabia",
-  "version": "2.1.49",
-  "description": "Instala, atualiza e desinstala o Sabiá e os toolkits dele no Kiro e no opencode, com um inventário em ~/.sabia/, e explica a rota dos fluxos (sabia rota).",
+  "version": "2.2.0",
+  "description": "Instala, atualiza e desinstala o Sabiá e os toolkits dele no Kiro e no opencode, com um inventário em ~/.sabia/, e explica a rota dos fluxos (sabia rota). O sabia kanban abre o quadro do projeto, com a página de cada item e o agente num terminal nela.",
   "type": "module",
   "bin": {
     "sabia": "sabia.mjs"
@@ -14,6 +14,9 @@
     "kanban.mjs",
     "cerimonia.mjs",
     "acoes.mjs",
+    "item.mjs",
+    "passo.mjs",
+    "terminal.mjs",
     "metricas.mjs"
   ],
   "engines": {
@@ -37,6 +40,9 @@
     "agentes"
   ],
   "dependencies": {
-    "@clack/prompts": "1.0.1"
+    "@clack/prompts": "1.0.1",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "ws": "8.23.1"
   }
 }

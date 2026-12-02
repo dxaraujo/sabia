@@ -32,6 +32,7 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `alvos` | `["kiro", "opencode"]` | as ferramentas do time |
 | `sabia` | `"<versão>"` | a versão do Sabiá com que o projeto foi configurado; diferente da instalada → aviso |
 | `formato_spec` | `"kiro"` \| `"openspec"` | o formato da spec (`.kiro/specs/` ou `openspec/changes/`) |
+| `validar_spec` | `true` \| `false` (padrão `false`) | só no OpenSpec: o `openspec validate <change> --strict` roda no plano, no replanejar e antes do MR; `true` com o Kiro faz o gerador parar |
 | `produto` | `".sabia/planejamento"` | a pasta do produto |
 | `branch_base` | `"<branch>"` | a branch base, sem `origin/` |
 | `prefixo_branch` | `"<prefixo>"` | o prefixo da branch de trabalho |

@@ -81,7 +81,7 @@ quando você confere tudo numa tela só.
 | 1 | Projeto | tipo, stack, módulos e regras críticas (`## Projeto` do `.sabia/sabia.md`) |
 | 2 | Comandos | compilar, testar, lint e cobertura, rodados uma vez (`## Comandos` do `.sabia/sabia.md`) |
 | 3 | Git, GitLab e banco | branch base, MR, consulta ao banco |
-| 4 | Especificação e ELM | formato da spec, pasta do produto, ELM, glossário, Sustentação |
+| 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário, Sustentação |
 | 5 | Skills | o que o projeto já sabe fazer (toolkits) |
 | 6 | Agentes | os extras de cada um dos 5 agentes |
 | 7 | Regras e autonomia | permissões, verificação de aceite e backpressure |
@@ -95,6 +95,7 @@ quando você confere tudo numa tela só.
 | 2 | Shell | <✅ bash/zsh | ✅ fish — comandos compostos vão em `bash -c '…'`> |
 | 3 | `uv` (gera os agentes) | <✅ <versão> | ❌ instale: https://docs.astral.sh/uv/> |
 | 4 | `kiro-cli`, que valida os agentes (Kiro) | <✅ <versão> | ➖ sem ele, a conferência é só a do gerador> |
+| 4b | `openspec`, que cria, valida e arquiva a spec (OpenSpec) | <✅ <versão> | ➖ não instalado — obrigatório só se o formato for OpenSpec (etapa 4)> |
 | 5 | Credencial do GitLab | <⏸️ arquivo existe — a conexão é testada na etapa 3 | ❌ sem arquivo — modelo na etapa 3> |
 | 6 | Ferramentas do time | <só as dos alvos, separadas por ` · `: <ferramenta> ✅ 🔍 <onde detectou> | <ferramenta> ❌ skills do Sabiá não instaladas — `npx sabia instalar --alvo <ferramenta>`> (Kiro: só no motor v3 — a IDE ou `kiro-cli chat --agent-engine v3`) |
 | 7 | Sabiá instalado | <✅ <versão> | ⚠️ o projeto foi configurado com o Sabiá <versão do agentes.json> e o seu é o <versão> — `npx sabia atualizar` ou regenerar com a sua> |
@@ -116,7 +117,7 @@ No lugar da tabela de etapas do W0 (a pré-checagem continua):
 | 1 | Projeto | <tipos · linguagem e versão · frameworks principais> | <➖ | ⚠️ <o que mudou no repositório>> |
 | 2 | Comandos | <compilar · testes · cobertura> | <➖ | ⚠️ …> |
 | 3 | Git, GitLab e banco | <base `<…>` · MR <…> · banco <…>> | <➖ | ⚠️ …> |
-| 4 | Especificação e ELM | <`formato_spec` · `<pasta>` · ELM <`pa_<nome>` | não>> | <➖ | ⚠️ …> |
+| 4 | Especificação e ELM | <`formato_spec` <· validada pelo `openspec`> · `<pasta>` · ELM <`pa_<nome>` | não>> | <➖ | ⚠️ …> |
 | 5 | Skills | <n> skills · <n> agentes do projeto | <➖ | ⚠️ <n> novas: `<…>` · <n> sumiram: `<…>`> |
 | 6 | Agentes | gerados com o Sabiá <versão do agentes.json> | <➖ | ⚠️ o seu é o <versão instalada> → regenerar> |
 | 7 | Regras e autonomia | <Executar · URL de teste | ➖> | <➖ | ⚠️ …> |
@@ -201,11 +202,12 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 
 ```
 ## 🧭 Etapa 4 de 9 · Especificação e ELM
-`●●●◉○○○○○` Onde a spec e o produto moram e se o projeto usa o ELM.
+`●●●◉○○○○○` Onde a spec e o produto moram, quem valida a spec e se o projeto usa o ELM.
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | Formato da spec | <Kiro (`.kiro/specs/`) — alvo Kiro | Kiro ⭐ (padrão da empresa) | OpenSpec (`openspec/changes/`)> | <📐 | 🙋> |
+| 1 | Formato da spec | <Kiro ⭐ (`.kiro/specs/`, padrão da empresa) | OpenSpec (`openspec/changes/`; exige o CLI `openspec`)> | <📐 | 🙋> |
+| 1b | Validação da spec | <Kiro: só o `sa-revisor` (o `kiro-cli` não valida spec) | OpenSpec: `openspec validate <change> --strict` ⭐ no plano, no replanejar e antes do MR | OpenSpec: só o `sa-revisor`> | <📐 | 🙋> |
 | 2 | Pasta do produto | `.sabia/planejamento` — backlog, épicos, fatias, sprints, Sustentação, ATAs, protótipos | <🔍 existe | 📐> |
 | 3 | Usa ELM | <sim — `pa_<nome>` (da `sa-elm.setup`) | não> | <🧩 | 🙋> |
 | 4 | Glossário | <GL do DOORS | `.sabia/glossario.md` (será criado) | não há> | <🧩 | 🙋> |
@@ -365,7 +367,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | Projeto | <nome> · <tipos> · <stack> |
 | Comandos | compilar `<…>` · testes `<…>` · cobertura `<…>` (<✅ rodados | ⏸️ não rodados>) |
 | Git | base `<…>` · prefixo `<…>` · commit `<…>` · MR <…> |
-| Especificação | `<formato_spec>` · `.sabia/planejamento` · ELM <`pa_<nome>` | não> |
+| Especificação | `<formato_spec>` <· validada pelo `openspec`> · `.sabia/planejamento` · ELM <`pa_<nome>` | não> |
 | Fluxos | <➖ o Sabiá como vem | <n> customizações — bloco Fluxos da etapa 5 (<n> ⚠️ base mudou)> |
 
 ### Agentes
@@ -381,6 +383,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | `.opencode/agents/sa-*.md`, os 5 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
+| `openspec/` (`openspec init --tools none`, OpenSpec) | <criar | ➖ já existe> |
 | `.gitlab/merge_request_templates/Default.md` | <criar | ➖ já existe> |
 | `<glossário>` | <criar | manter | ➖ não há> |
 | `.gitignore` · `.gitattributes` | <acrescentar `.sabia/local/` · `.sabia/creditos/*.csv merge=union` | manter> |
@@ -411,6 +414,7 @@ por engano, diga `regravar <arquivo>`.
 | 8 | Caminhos citados no `sabia.md` e no `agentes.json` existem | <✅ | ❌ <caminho>> |
 | 9 | Ferramentas que varrem a raiz ignoram `.sabia/local/` | <✅ | ⚠️ <ferramenta>> |
 | 10 | Workspace confiável (Kiro) | <✅ | ⚠️ confie no workspace para carregar agentes e skills> |
+| 11 | `openspec list` acha `openspec/`; com validação, `openspec validate --all` (OpenSpec) | <✅ | ⚠️ <spec antiga reprovada> | ❌ <erro> | ➖ Kiro> |
 ```
 
 Depois, numa mensagem só:

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O plano escrito e revisado.
+O plano escrito, revisado e, com `validar_spec`, validado pelo `openspec` (passo `validar`).
 
 ## Faça
 

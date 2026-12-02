@@ -1,5 +1,5 @@
 ---
-{"resumo": "Na volta do manual, o trecho e os CT-nn; em toda autonomia, a suíte completa uma vez pelo pipeline da branch, contra o baseline, e a cobertura."}
+{"resumo": "Na volta do manual, o trecho e os CT-nn; em toda autonomia, a suíte completa uma vez pelo pipeline da branch, contra o baseline, a cobertura e, no OpenSpec com validar_spec, o openspec validate."}
 ---
 ## Entrada
 
@@ -13,10 +13,13 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
 2. **Suíte completa**, uma vez, em toda autonomia, comparada com o baseline do passo `preparar`. Com CI declarado no
    `.sabia/sabia.md`: push da branch e o pipeline dela, lido pelo MCP do CI. Sem CI, ou com o MCP fora do ar: a suíte
    roda local, pelos Comandos. Cobertura pelo gate dos Comandos.
-3. Mostre a evidência: o comando e o resultado. "Passou" sem a saída não vale.
-4. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`; no manual, vai a
+3. **Spec**, só no OpenSpec com `validar_spec` e fora da trilha trivial:
+   `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive`. Reprovada → o ajuste (tarefa sem
+   checkbox, delta mexido no replanejar) vira tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`.
+4. Mostre a evidência: o comando e o resultado. "Passou" sem a saída não vale.
+5. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`; no manual, vai a
    quem codificou, que avisa de novo.
-5. Falha de ambiente (não do código) → registre `⚠️ ambiente: <o que faltou>` no Retomar; fora do autopilot, a
+6. Falha de ambiente (não do código) → registre `⚠️ ambiente: <o que faltou>` no Retomar; fora do autopilot, a
    pessoa decide se segue; no autopilot, devolva à pessoa.
 
 ## Saída

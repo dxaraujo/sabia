@@ -985,7 +985,7 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Bia Lima", usuario: "bia.lima", produto: true, ativo: true }, { nome: "Saiu", usuario: "saiu", produto: true, ativo: false }] }),
     ".sabia/config/agentes.json": JSON.stringify({ branch_base: "develop" }),
   });
-  const agora = new Date("2026-11-09T12:00:00Z"), bia = { usuario: "bia.lima", nome: "Bia Lima", produto: true };
+  const agora = new Date("2026-11-09T12:00:00Z"), bia = { usuario: "bia.lima", nome: "Bia Lima", produto: true, desenvolvedor: false, especificador: false };
   const ids = (t) => t.split("\n").filter((l) => /^\| FT-/.test(l)).map((l) => l.slice(2, 8));
   const bk = (m) => m.arquivos[".sabia/planejamento/backlog.md"];
   assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { usuario: bia, agora }))), ["FT-003", "FT-001", "FT-002"]);

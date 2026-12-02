@@ -13,7 +13,7 @@ as subpastas que faltam do passo `pasta-produto`. Existe → não mexa.
 
 ## Saída
 
-→ passo `template-mr`.
+→ passo `openspec`.
 
 ## Pare se
 

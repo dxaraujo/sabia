@@ -1,5 +1,5 @@
 ---
-{"resumo": "Só rápida e completo: pasta da spec pelo formato_spec, status.md pelo template e, no Kiro, o .config.kiro."}
+{"resumo": "Só rápida e completo: pasta da spec pelo formato_spec, status.md pelo template e o .config.kiro (Kiro) ou o .openspec.yaml (OpenSpec)."}
 ---
 ## Entrada
 
@@ -16,6 +16,9 @@ Trilha `trivial`, ou volta da virada (a pasta e o `status.md` já estão na bran
    item assumido · Próximo: sa-plano.plano`.
 3. **Só no Kiro**: `.config.kiro` pelo template `sa-plano/spec.md`, com `specId` = um UUID novo, `workflowType`
    `requirements-first` e `specType` `feature` (fatia) ou `bugfix` (bug).
+4. **Só no OpenSpec**: `.openspec.yaml` pelo template `sa-plano/spec.md` (`schema: spec-driven` e a data de hoje), se
+   ainda não existe. Sem a pasta `openspec/` na raiz → a setup não criou a estrutura: ofereça a
+   `sa-setup.configurar` e pare.
 
 ## Saída
 
@@ -24,3 +27,4 @@ Pasta e `status.md` prontos na branch → passo `push`.
 ## Pare se
 
 - A pasta existe na branch base com o `status.md` de outra branch → mostre e pare.
+- OpenSpec sem a pasta `openspec/` na raiz.

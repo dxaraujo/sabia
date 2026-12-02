@@ -128,9 +128,17 @@ grava `.sabia/local/loop-<id>.md` e devolve o item à pessoa. O MR passa pela me
 
 ## Spec da fatia
 
-O formato é decidido por projeto na `sa-setup`: alvo Kiro → Kiro, sem perguntar; só opencode → pergunta Kiro ou
+O formato é decidido por projeto na `sa-setup`, que sempre pergunta Kiro (recomendado, padrão da empresa) ou
 OpenSpec. Fica em `formato_spec` no `agentes.json` e na seção Especificação do `sabia.md`. A pasta é
 `.kiro/specs/ft-<nnn>-<slug>/` ou `openspec/changes/ft-<nnn>-<slug>/`.
+
+O OpenSpec exige o CLI [`openspec`](https://openspec.dev/docs/installation) (`npm install -g @fission-ai/openspec@latest`
+ou `brew install openspec`) na máquina de quem planeja e arquiva: a setup cria a estrutura com
+`openspec init --tools none` (sem as skills do OpenSpec, que disputariam o trabalho com o Sabiá) e o archive usa o
+`openspec archive`. A setup pergunta também se o CLI valida a spec (`validar_spec` no `agentes.json`): com sim,
+`openspec validate ft-<nnn>-<slug> --strict` reprova o plano antes da aprovação, na volta do replanejar e antes do
+MR. O Kiro não tem validador de spec em linha de comando (o `kiro-cli` só valida os agentes): a conferência da spec é
+a do `sa-revisor`, pelos critérios de revisão L, nos dois formatos.
 
 | Trilha | Kiro | OpenSpec |
 |---|---|---|
@@ -153,7 +161,7 @@ power são ignorados. Por isso a `sa-setup` grava no projeto, a partir de `skill
 | Arquivo | O quê |
 |---|---|
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas |
-| `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, pasta do produto, branch_base, prefixo da branch, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
+| `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, pasta do produto, branch_base, prefixo da branch, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 5 agentes (e os de toolkit), gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template; nenhum agente escreve |
@@ -218,6 +226,7 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
   (`sa-desenvolvedor` e `sa-especificador`), na `sa-setup`.
 - Opcional: IBM ELM — credencial nas variáveis de ambiente `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` e o `pa` gerado pela `sa-elm.setup`; MCP de
   consulta ao banco (somente leitura); MCP de browser/Playwright para verificar frontend.
+- Com o formato OpenSpec: o CLI `openspec` (Node 22.20+ pelo npm, ou Homebrew).
 - Toolkits da stack do projeto (opcional — sem eles os agentes dependem do steering e do código vizinho).
 
 ## Primeiros passos
@@ -241,7 +250,15 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 4. As páginas do time rodam no terminal de quem conduz, na branch base do projeto, e mostram o link (`--rede` dá o
    link para o time abrir na rede local; Ctrl+C encerra):
    - **`sabia kanban`**: o quadro do projeto. Quem é do `equipe.json` impede, libera, cancela, põe na sprint e ordena
-     o backlog, com commit e push.
+     o backlog, com commit e push. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
+     fatias; na sustentação, o registro), a timeline, as tarefas com o responsável da que está em execução e o botão
+     do próximo passo, que diz a ação e a quem cabe e abre o agente (Kiro ou opencode, os dois com a TUI) num
+     terminal na própria página; o Kiro abre com `--trust-workspace`, que confia na pasta do projeto só naquela
+     abertura, e as ferramentas seguem com as permissões do agente. O terminal só abre para quem rodou o `sabia kanban`, na própria máquina; pela rede, a página só
+     mostra. Os passos que trocam a branch da pasta (`sa-desenvolver.iniciar` e `.codificar`) avisam antes: até a
+     pasta voltar à branch base, o quadro deixa de gravar.
+     O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
+     (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
    - **`sabia review`**: a review da sprint, em etapas que o apresentador (quem abriu a página na própria máquina)
      libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog. Só o
      apresentador registra; os demais acompanham.

@@ -14,7 +14,8 @@ A raiz do repositório.
 2. **Versão:** a instalada é o `version` de `~/.sabia/framework/plugin.json`. Projeto configurado com outra (o
    `sabia` do `agentes.json`) → ⚠️: atualize a sua (`npx sabia atualizar`) ou regenere com a sua.
 3. **uv** (`uv --version`): o gerador dos agentes precisa dele. `kiro-cli --version` só com o Kiro nos alvos
-   (opcional: valida os agentes no passo `conferir`).
+   (opcional: valida os agentes no passo `conferir`). `openspec --version` sempre: só informa; o passo
+   `formato-spec` o exige se o formato for OpenSpec.
 4. **Modo:** com `.sabia/config/agentes.json` → atualização: mostre a configuração atual (cartão W0-A) e pergunte o
    que muda ("nada: só regenerar os agentes" é resposta válida). Nos passos seguintes, só o que muda é perguntado; o
    resto vem do que está gravado.
