@@ -184,6 +184,9 @@ export function ligarTerminal({ projeto = ".", exec, env = process.env, detectar
     bilhetes.set(b, { id: s.id, sid: s.sid, expira: agora() + VALE_BILHETE });
     return b;
   };
+  // a sessão que terminou só fica enquanto uma página a mostra: sem ninguém, sai, e a volta ao item começa limpa (sem
+  // reanexar a saída de um agente que já acabou)
+  const descartar = (s) => { if (s.saiu && !s.clientes.size && sessoes.get(s.id) === s) sessoes.delete(s.id); };
   const matar = (s) => {
     if (s.saiu) return;
     try { s.proc.kill(process.platform === "win32" ? undefined : "SIGHUP"); } catch { /* já saiu */ }
@@ -223,6 +226,7 @@ export function ligarTerminal({ projeto = ".", exec, env = process.env, detectar
       proc.onExit(({ exitCode, signal }) => {
         s.saiu = { codigo: exitCode ?? null, sinal: signal || null };
         paraTodos(s, JSON.stringify({ t: "saiu", ...s.saiu }), false);
+        descartar(s);
       });
       return { sessao: publica(s), bilhete: bilhete(s), comando: s.mostra, reanexou: false };
     },
@@ -262,8 +266,8 @@ export function ligarTerminal({ projeto = ".", exec, env = process.env, detectar
           else if (m?.t === "r") try { s.proc.resize(entre(m.cols, 20, 400, 100), entre(m.rows, 5, 200, 24)); } catch { /* o processo já saiu */ }
           else if (m?.t === "fim") matar(s);
         });
-        ws.on("close", () => s.clientes.delete(ws));
-        ws.on("error", () => s.clientes.delete(ws));
+        ws.on("close", () => { s.clientes.delete(ws); descartar(s); });
+        ws.on("error", () => { s.clientes.delete(ws); descartar(s); });
       });
     },
     /** Encerra tudo: os processos e os sockets (o `closeAllConnections` do http não fecha os que viraram WebSocket). */
