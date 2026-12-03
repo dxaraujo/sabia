@@ -268,12 +268,20 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
    - **Equipe**, **Acordos**, **Entregas**, **Roadmap**, **Métricas**, **Regras**, **Documentos** e **Projeto**: as
-     telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela. O destaque fica no que pede
-     atenção (quem está fora nesta sprint, o WIP no limite, o SLE abaixo do alvo, a release em curso, o feito abaixo do
-     previsto, as regras da última retrospectiva, o documento que falta para a etapa do item); o resto é texto comum.
-     As Métricas são o cálculo da `sabia metricas`; Documentos é o índice (cada item leva à página dele, mais as atas
-     e o glossário); Projeto mostra os comandos e a configuração do `.sabia/sabia.md` e do `.sabia/config`, e o que o
-     projeto mudou no fluxo. A aba Entregas tem o atalho para a review, a retrospectiva e as métricas de cada sprint.
+     telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela, e cada tela começa pela
+     linha da fonte (o arquivo e quem o altera). Equipe: a capacidade da sprint atual (pessoas, horas por semana, as
+     ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
+     limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto, os
+     tamanhos com a mediana medida e os demais acordos, com quem lê cada um. Entregas: um bloco por sprint, a mais
+     nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap: um bloco por release, com
+     o avanço das fatias de cada épico. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
+     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint e a duração por tamanho) e, da
+     sprint escolhida, o lead time, o SLE e as entregas. Regras: as Regras aprendidas, com as da última
+     retrospectiva marcadas, e as lições à espera da próxima. Documentos: o índice dos documentos de cada item (o
+     link leva à página dele; o que falta aparece apagado) e o leitor das atas (aprovação, participantes, decisões
+     e encaminhamentos) e do glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
+     base, agentes, ELM e a tool de consulta ao banco), os comandos do `.sabia/sabia.md`, as personalizações do
+     fluxo e as colunas do quadro.
    - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
      libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog. Só o
      apresentador registra; os demais acompanham.
