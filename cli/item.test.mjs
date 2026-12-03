@@ -1,5 +1,6 @@
 // node --test   (nesta pasta)
-// A página do item do quadro (item.mjs): os documentos, a timeline, os dados e as rotas, com um projeto sintético.
+// A página do item do quadro (item.mjs): os documentos, o elm/ e a spec, a timeline, os dados e as rotas, com um projeto
+// sintético.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import net from "node:net";
@@ -7,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { emLinha, itemDoProjeto, lerDocumento, lerFicha, mdParaHtml, paginaItem, rastroDe, timelineDe } from "./item.mjs";
+import { LIMITE_ARQUIVO, artefatosAfetados, emLinha, especificacaoDe, idDoArquivoElm, itemDoProjeto, lerArquivoElm, lerCsv, lerDocumento, lerFicha, mdParaHtml, paginaItem, rastroDe, timelineDe } from "./item.mjs";
 import { abrirPainel as abrirQuadro } from "./painel.mjs";
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -230,4 +231,139 @@ test("rastro: quem cadastrou, triou e refinou sai da obs e entra na timeline, co
     ["2026-11-02", ["bia cadastrou o item no backlog (pedido por externo: financeiro · origem chamado 9)"]]]);
   // sem a anotação, o cadastro segue com o relator e a data de entrada
   assert.equal(timelineDe({ linha: { relator: "rui", entrou_em: "2026-11-02", obs: "" }, card: { id: "FT-001", status: "nova" }, sprints: [], documentos: [] })[0].eventos[0].quem, "rui");
+});
+
+// ---------- as abas ELM e Spec ----------
+
+test("markdown do leitor: títulos de todos os níveis, lista numerada, fio, a quebra do elm/ e a linha com | sem tabela", () => {
+  const h = mdParaHtml("# Design\n## Why\ntexto \\\nsegue\n\n1. um <b>\n2. dois\n   continua\n\n3) três\n- [x] 1. feita\n  - nota da tarefa\n---\n#### Scenario: x\n```json\n{\"a\": \"<x>\"}\n```", null, { documento: true });
+  assert.equal(h, '<h2>Design</h2>\n<h3>Why</h3>\n<p>texto<br>segue</p>\n<ol><li>um &#60;b&#62;</li><li>dois continua</li></ol>\n<ol start="3"><li>três</li></ol>\n<ul><li>☑ 1. feita</li><li>nota da tarefa</li></ul>\n<hr>\n<h5>Scenario: x</h5>\n<pre>{&#34;a&#34;: &#34;&#60;x&#62;&#34;}</pre>');
+  // fora do leitor nada muda: o `#` e o `1.` seguem como texto da seção
+  assert.equal(mdParaHtml("# não é título\n1. um\n2. dois"), "<p># não é título<br>1. um<br>2. dois</p>");
+  // a linha que começa com | sem a linha |---| embaixo é texto (antes, o conversor não saía dela)
+  assert.equal(mdParaHtml("| a | b |\nsegue\n| c |"), "<p>| a | b |<br>segue</p>\n<p>| c |</p>");
+});
+
+test("elm/: o id pelos dois formatos de nome, o frontmatter com os três estados e os Artefatos afetados da ficha", () => {
+  assert.deepEqual([idDoArquivoElm("2101-REG-limite-saque.md"), idDoArquivoElm("EP03-01-REG-limite-saque.md"), idDoArquivoElm("FT031-02-gl-teto.md"), idDoArquivoElm("notas.md"), idDoArquivoElm("../2101-REG-x.md")],
+    [{ id: "REG-2101", slug: "limite-saque" }, { id: "REG-EP03-01", slug: "limite-saque" }, { id: "GL-FT031-02", slug: "teto" }, null, null]);
+  const ap = lerArquivoElm("---\ntype: Regra\ntitle: Limite de saque diário\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01}\nsources: [{id: D-03}, {id: ATA-02 [12:40]}, {id: REG-2101}]\npublicado: manual 2026-12-02   # só na especificação manual\n---\n**Regra:** texto\n");
+  assert.deepEqual(ap, { tipo: "Regra", titulo: "Limite de saque diário", status: "stable", aprovado: { por: "bia.lima", em: "2026-12-01" }, estado: "aprovado", fontes: ["D-03", "ATA-02 [12:40]", "REG-2101"], publicado: "manual 2026-12-02", corpo: "**Regra:** texto\n" });
+  assert.deepEqual([lerArquivoElm("---\nstatus: stable\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").aprovado, lerArquivoElm("sem frontmatter").estado, lerArquivoElm("sem frontmatter").corpo],
+    ["vigente", "rascunho", null, "sem-status", "sem frontmatter"]);
+  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md"))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-FT031-01", acao: "inclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- nenhum requisito\n- HF-12 · exclui\n- REG-9 · consulta · versão de referência —\n")), [{ id: "HF-12", acao: "exclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(undefined), []);
+});
+
+test("CT.csv: o separador ;, o campo entre aspas com quebra de linha e aspas dobradas, o BOM e a linha vazia", () => {
+  const csv = "﻿Tipo;Resumo;Responsável;Descrição\nCaso de Teste;FT-031 CT-01 - Limita;caio.reis;\"OBJETIVO:\nLimitar; em \"\"10%\"\"\n\nPASSOS:\n1. pagar\"\n\nCaso de Teste;FT-031 CT-02 - Não muda;caio.reis;\"x\"\n";
+  assert.deepEqual(lerCsv(csv), { cab: ["Tipo", "Resumo", "Responsável", "Descrição"], linhas: [["Caso de Teste", "FT-031 CT-01 - Limita", "caio.reis", 'OBJETIVO:\nLimitar; em "10%"\n\nPASSOS:\n1. pagar'], ["Caso de Teste", "FT-031 CT-02 - Não muda", "caio.reis", "x"]] });
+  assert.deepEqual([lerCsv(""), lerCsv("a,b\r\n1,2\r\n")], [{ cab: [], linhas: [] }, { cab: ["a", "b"], linhas: [["1", "2"]] }]);
+});
+
+const ELM = (campos, corpo) => `---\n${campos}\n---\n${corpo}\n`;
+const FICHA_ELM = FICHA.replace("- GL-FT031-01 · inclui · versão de referência —", "- GL-FT031-01 · inclui · versão de referência —\n- HF-1880 · altera · versão de referência 2026-10-30T09:15\n- EL-0977 · exclui · versão de referência 2026-09-01T08:00");
+const CT_CSV = "﻿Tipo;Resumo;Responsável;Descrição\nCaso de Teste;FT-031 CT-01 - Limita;caio.reis;\"OBJETIVO:\nLimitar <b>o</b> desconto\"\nCaso de Teste;FT-031 CT-02 - Não muda;caio.reis;\"x\"\n";
+// o elm/ na pasta do projeto (a branch base) e o plano na worktree do item, num projeto Kiro com ELM; as specs do
+// OpenSpec da FT-036 (aberta) e da FT-030 (arquivada)
+const KIRO = ".kiro/specs/ft-031-limitar", WT = `.sabia/local/wt/FT-031/${KIRO}`;
+const COM_SPEC = {
+  ...ARQUIVOS,
+  ".sabia/config/agentes.json": { branch_base: "develop", alvos: ["kiro"], elm: { pa: "cobranca" } },
+  ".sabia/planejamento/fatias/FT-031-limitar-desconto-pontualidade.md": FICHA_ELM,
+  [`${KIRO}/elm/2101-REG-limite-saque.md`]: ELM("type: Regra\ntitle: Limite de saque <diário>\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01}\nsources: [{id: D-01}, {id: REG-2101}]", "**Regra:** O teto é de 10% \\\nda parcela.\n\n**1. Perfis**\n\n| Perfil | Teto |\n|---|---|\n| Padrão | 10% |\n\n1. primeiro\n2. segundo <script>alert(1)</script>"),
+  [`${KIRO}/elm/FT031-01-GL-teto.md`]: ELM("type: Termo\ntitle: Teto\nstatus: draft\nsources: [{id: D-02}]", "**Termo:** teto"),
+  [`${KIRO}/elm/1880-HF-sacar-em-caixa.md`]: ELM("type: História de Usuário\ntitle: Sacar em caixa\nstatus: stable\nsources: [{id: HF-1880}]", "**Narrativa:** como cliente"),
+  [`${KIRO}/elm/EP03-02-MSG-limite-atingido.md`]: ELM("type: Mensagem\ntitle: Limite atingido\nstatus: draft", "**Texto:** limite"),
+  [`${KIRO}/elm/notas.md`]: "sem frontmatter\n",
+  [`${KIRO}/elm/leia.txt`]: "não é .md",
+  [`${KIRO}/status.md`]: "# FT-031\n\n| Campo | Valor |\n|---|---|\n| Fase | iniciada |\n| Publicação | publicada |\n",  // perde para o da worktree
+  [`${WT}/status.md`]: "# FT-031\n\n| Campo | Valor |\n|---|---|\n| Trilha | rapida |\n| Autonomia | IA supervisionada |\n| Fase | implementando |\n| MR | — |\n| Publicação | pendente |\n",
+  [`${WT}/requirements.md`]: "# Requirements\n\n## Requirement 1\n\n1. WHEN o desconto passa do teto THE SYSTEM SHALL limitar\n",
+  [`${WT}/design.md`]: "# Design\n\nx\n",
+  [`${WT}/tasks.md`]: "# Tasks\n\n- [x] 1. Teste do teto\n- [X] 2. Regra\n  - [ ] 2.1 Mensagem\n  - _Requirements: 1.1_\n",
+  [`${WT}/notas-do-dev.md`]: "livre\n",
+  [`${WT}/.config.kiro`]: "{}",
+  [`${WT}/CT.csv`]: CT_CSV,
+  [`${WT}/elm/2101-REG-limite-saque.md`]: ELM("type: Regra\ntitle: cópia antiga da worktree\nstatus: draft", "antigo"),
+  "openspec/changes/ft-036-total-rodape/proposal.md": "## Why\nporque sim\n",
+  "openspec/changes/ft-036-total-rodape/tasks.md": "## 1. Rodapé\n\nsem caixa\n",
+  "openspec/changes/ft-036-total-rodape/specs/rodape/spec.md": "## ADDED Requirements\n\n### Requirement: Total\n\n#### Scenario: soma\n",
+  "openspec/changes/ft-036-total-rodape/specs/rodape/notas.md": "não é delta",
+  "openspec/changes/ft-036-total-rodape/CT.csv": "Cenário;Resultado\nCT-01;aceito\nCT-02;rejeitado\nCT-03;aceito\n",
+  "openspec/changes/ft-0360-outra/proposal.md": "não é a FT-036",
+  "openspec/changes/archive/2026-11-18-ft-030-calcular/proposal.md": "## Why\nx\n",
+  "openspec/changes/archive/2026-11-18-ft-030-calcular/specs/desconto/spec.md": "## ADDED Requirements\n",
+};
+
+test("dados das abas ELM e Spec: os estados, o sem arquivo, o arquivo fora da ficha, a spec em Kiro e em OpenSpec e a aba que não existe", () => {
+  const proj = escrever(path.join(raiz, "esp"), COM_SPEC);
+  fs.writeFileSync(path.join(proj, WT, "research.md"), "# Research\n" + "x".repeat(LIMITE_ARQUIVO));  // grande: não vai embutido
+  let comLink = true;  // o link para fora do projeto não é lido (sem permissão de criar link, o teste segue sem ele)
+  try { fs.writeFileSync(path.join(raiz, "fora.md"), "segredo de fora"); fs.symlinkSync(path.join(raiz, "fora.md"), path.join(proj, WT, "bugfix.md")); fs.symlinkSync(path.join(raiz, "fora.md"), path.join(proj, KIRO, "elm", "9999-REG-de-fora.md")); } catch { comLink = false; }
+  const d = dadosDe(proj, "FT-031"), e = d.elm, s = d.spec;
+  // o elm/: na ordem dos Artefatos afetados, depois os arquivos que a ficha não cita; vale o da pasta do projeto
+  assert.deepEqual(e.arquivos.map((a) => [a.id, a.arquivo, a.acao, a.versao, a.estado]), [
+    ["REG-2101", "2101-REG-limite-saque.md", "altera", "2026-10-12T14:03", "aprovado"], ["GL-FT031-01", "FT031-01-GL-teto.md", "inclui", null, "rascunho"],
+    ["HF-1880", "1880-HF-sacar-em-caixa.md", "altera", "2026-10-30T09:15", "vigente"], ["EL-0977", null, "exclui", "2026-09-01T08:00", "sem-arquivo"],
+    ["MSG-EP03-02", "EP03-02-MSG-limite-atingido.md", null, null, "rascunho"], [null, "notas.md", null, null, "sem-status"]]);
+  const reg = e.arquivos[0];
+  assert.deepEqual([reg.titulo, reg.aprovado, reg.tipo, reg.fontes, reg.publicado, reg.caminho, reg.origem, reg.grande], ["Limite de saque <diário>", { por: "bia.lima", em: "2026-12-01" }, "Regra", ["D-01", "REG-2101"], null, `${KIRO}/elm/2101-REG-limite-saque.md`, "projeto", false]);
+  assert.ok(reg.texto.startsWith("**Regra:**") && !reg.texto.includes("sources"), "o frontmatter não entra no corpo");
+  assert.deepEqual([e.resumo, e.publicacao, e.pastas], [{ arquivos: 5, aprovados: 1, vigentes: 1, rascunho: 2, sem_arquivo: 1 }, "pendente", [{ caminho: `${KIRO}/elm`, origem: "projeto" }]]);
+  assert.equal(e.arquivos.at(-1).titulo, "notas.md");
+  // a spec em Kiro: os .md da raiz da pasta (a worktree vale primeiro) e o CT.csv, na ordem do fluxo; o elm/ e o .config.kiro ficam fora
+  assert.deepEqual(s.arquivos.map((a) => [a.nome, a.arquivo, a.origem, a.resumo]), [["Pesquisa", "research.md", "worktree", null], ["Requisitos", "requirements.md", "worktree", null], ["Design", "design.md", "worktree", null],
+    ["Tarefas", "tasks.md", "worktree", "2 de 3 marcadas"], ["Status", "status.md", "worktree", null], ["notas-do-dev", "notas-do-dev.md", "worktree", null], ["Casos de teste", "CT.csv", "worktree", "2 casos"]]);
+  assert.deepEqual(s.pastas, [{ caminho: WT, origem: "worktree" }]);
+  assert.deepEqual([s.arquivos[0].grande, s.arquivos[0].texto, s.arquivos[0].linhas, s.arquivos[0].bytes > LIMITE_ARQUIVO, s.arquivos[2].linhas, s.arquivos.at(-1).formato], [true, null, null, true, 3, "csv"]);
+  if (comLink) assert.ok(!JSON.stringify(d).includes("segredo de fora") && !s.arquivos.some((a) => a.arquivo === "bugfix.md") && !e.arquivos.some((a) => a.id === "REG-9999"));
+  // a spec em OpenSpec: a proposta, o delta de cada capacidade, as tarefas (sem caixa, sem resumo) e o CT.csv com a coluna Resultado
+  const os = dadosDe(proj, "FT-036");
+  assert.deepEqual(os.spec.arquivos.map((a) => [a.nome, a.arquivo, a.resumo]), [["Proposta", "proposal.md", null], ["Delta · rodape", "specs/rodape/spec.md", null], ["Tarefas", "tasks.md", null], ["Casos de teste", "CT.csv", "2 aceito · 1 rejeitado"]]);
+  assert.deepEqual([os.spec.pastas, os.elm], [[{ caminho: "openspec/changes/ft-036-total-rodape", origem: "projeto" }], null]);  // sem ficha nem elm/, sem aba ELM
+  // a spec arquivada do item concluído
+  const arq = dadosDe(proj, "FT-030").spec;
+  assert.deepEqual([arq.pastas, arq.arquivos.map((a) => a.arquivo)], [[{ caminho: "openspec/changes/archive/2026-11-18-ft-030-calcular", origem: "arquivada" }], ["proposal.md", "specs/desconto/spec.md"]]);
+  // sem pasta de spec, sem aba; o épico e a sustentação nunca têm
+  for (const id of ["FT-039", "EP-03", "AT-011"]) assert.deepEqual([dadosDe(proj, id).elm, dadosDe(proj, id).spec], [null, null], id);
+  assert.deepEqual(especificacaoDe(proj, { id: "FT-031", tipo: "épico" }, d.documentos, { comElm: true }), { elm: null, spec: null });
+  // sem a chave elm no agentes.json e sem arquivo em elm/, os Artefatos afetados não viram "sem arquivo"
+  const semElm = dadosDe(escrever(path.join(raiz, "esp-sem-elm"), ARQUIVOS), "FT-031");
+  assert.deepEqual([semElm.elm, semElm.spec.arquivos.map((a) => a.arquivo)], [null, ["status.md"]]);
+  // com ELM e ainda sem a pasta: todos os artefatos afetados sem arquivo
+  const soFicha = dadosDe(escrever(path.join(raiz, "esp-so-ficha"), { ...ARQUIVOS, ".sabia/config/agentes.json": { branch_base: "develop", elm: {} } }), "FT-031").elm;
+  assert.deepEqual([soFicha.resumo, soFicha.pastas, soFicha.arquivos.map((a) => a.estado)], [{ arquivos: 0, aprovados: 0, vigentes: 0, rascunho: 0, sem_arquivo: 2 }, [], ["sem-arquivo", "sem-arquivo"]]);
+});
+
+test("página do item: as abas ELM e Spec com a contagem, as linhas, o conteúdo escapado no leitor e o item sem elas", () => {
+  const proj = escrever(path.join(raiz, "esp-pag"), COM_SPEC);
+  fs.writeFileSync(path.join(proj, WT, "research.md"), "# Research\n" + "x".repeat(LIMITE_ARQUIVO));
+  const html = paginaItem(dadosDe(proj, "FT-031"), "tok");
+  // as abas novas entre a Ficha e a Timeline, cada uma com a contagem de arquivos
+  assert.match(html, /data-aba="doc" aria-pressed="true">Ficha<\/button><button type="button" data-aba="elm" aria-pressed="false">ELM<b>5<\/b><\/button><button type="button" data-aba="spec" aria-pressed="false">Spec<b>7<\/b><\/button><button type="button" data-aba="timeline"/);
+  for (const pedaco of ['<div class="painel" data-painel="elm" hidden>', '<div class="painel" data-painel="spec" hidden>', '<dialog id="leitor" aria-labelledby="l-tit">', `<code>${KIRO}/elm/</code> · na pasta do projeto, na branch <code>develop</code>`, `<code>${WT}/</code> · na worktree do item`,
+    "<span><b>5</b> arquivos</span>", "<b>1</b> aprovado</span>", "<b>1</b> vigente</span>", "<b>2</b> em rascunho</span>", "<b>1</b> sem arquivo</span>", "<span>Publicação: <b>pendente</b></span>",
+    '<span class="arq-id">REG-2101</span><span class="arq-tit"><b>Limite de saque &#60;diário&#62;</b><small>2101-REG-limite-saque.md</small></span><span class="arq-acao altera">altera</span>', "Aprovado<small>Bia Lima · 01/12/2026</small>",
+    '<span class="arq-acao inclui">inclui</span>', "Rascunho<small>falta a aprovação do especificador</small>", "Vigente<small>o original do commit de referência</small>",
+    '<div class="arq-l falta"><span class="arq-id">EL-0977</span><span class="arq-tit"><b>Está nos Artefatos afetados da ficha, sem arquivo em elm/</b>', '<span class="arq-acao exclui">exclui</span>', "Sem arquivo</span>",
+    '<span class="arq-id">MSG-EP03-02</span>', '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>', 'data-titulo="REG-2101 · Limite de saque &#60;diário&#62;" data-arquivo=".kiro/specs/ft-031-limitar/elm/2101-REG-limite-saque.md"',
+    // o leitor do elm/: a linha de metadados no lugar do frontmatter e o corpo formatado
+    '<template><p class="l-meta"><span>Tipo <b>Regra</b></span><span>Ação <b>altera</b></span><span>Versão de referência <b>12/10/2026 14:03</b></span><span>Fontes <b>D-01 · REG-2101</b></span></p><p><b>Regra:</b> O teto é de 10%<br>da parcela.</p>',
+    "<table><thead><tr><th>Perfil</th><th>Teto</th></tr></thead>", "<ol><li>primeiro</li><li>segundo &#60;script&#62;alert(1)&#60;/script&#62;</li></ol></template>",
+    // a spec: o nome, o arquivo com as linhas, o resumo que o arquivo dá, o CT.csv em tabela e o arquivo grande
+    '<span class="arq-tit"><b>Tarefas</b><small>tasks.md · 6 linhas</small></span><span class="arq-est">2 de 3 marcadas</span>', '<span class="arq-tit"><b>Casos de teste</b><small>CT.csv</small></span><span class="arq-est">2 casos</span>',
+    "<template><table><thead><tr><th>Tipo</th><th>Resumo</th><th>Responsável</th><th>Descrição</th></tr></thead><tbody><tr><td>Caso de Teste</td><td>FT-031 CT-01 - Limita</td><td>caio.reis</td><td>OBJETIVO:<br>Limitar &#60;b&#62;o&#60;/b&#62; desconto</td></tr>",
+    "<template><h2>Requirements</h2>\n<h3>Requirement 1</h3>\n<ol><li>WHEN o desconto passa do teto THE SYSTEM SHALL limitar</li></ol></template>", `Arquivo grande (${Math.round((LIMITE_ARQUIVO + 11) / 1024)} KB): abra no editor, em <code>${WT}/research.md</code>.`])
+    assert.ok(html.includes(pedaco), pedaco);
+  assert.ok(!html.includes("<script>alert(1)") && !html.includes("<diário>") && !html.includes("sources:") && !html.includes("cópia antiga da worktree") && !html.includes("x".repeat(1000)));
+  assert.equal(html.match(/class="arq-l" data-ler/g).length, 5 + 7);  // uma linha que abre o leitor por arquivo; o "sem arquivo" não abre
+  // a página pela rede mostra as mesmas abas (só leitura)
+  assert.ok(paginaItem(dadosDe(proj, "FT-031", { local: false, clis: [] })).includes('data-aba="elm"'));
+  // OpenSpec, sem elm/: só a aba Spec; o item sem pasta, o épico e a sustentação seguem com as duas abas de sempre
+  const os = paginaItem(dadosDe(proj, "FT-036"));
+  assert.ok(os.includes('data-aba="spec" aria-pressed="false">Spec<b>4</b>') && os.includes("<b>Delta · rodape</b><small>specs/rodape/spec.md · 5 linhas</small>") && os.includes('<span class="arq-est">2 aceito · 1 rejeitado</span>') && !os.includes('data-aba="elm"') && os.includes('id="leitor"'));
+  assert.ok(paginaItem(dadosDe(proj, "FT-030")).includes("<code>openspec/changes/archive/2026-11-18-ft-030-calcular/</code> · spec arquivada"));
+  for (const id of ["FT-039", "EP-03", "AT-011"]) { const p = paginaItem(dadosDe(proj, id)); assert.ok(!p.includes('data-aba="elm"') && !p.includes('data-aba="spec"') && !p.includes('<dialog id="leitor"') && p.includes('data-aba="timeline"'), id); }
 });

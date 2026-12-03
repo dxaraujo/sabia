@@ -1351,7 +1351,8 @@ const USO = [
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
     "      aprovações do pitch, do PRD e da ficha, assumir e concluir) com commit e push na branch base,\n" +
     "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
-    "      o clique no card abre a página do item (ficha, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
+    "      o clique no card abre a página do item (ficha, na fatia e no bug as abas ELM e Spec, com os arquivos do elm/ e os\n" +
+    "      documentos da pasta da spec num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Documentos e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +

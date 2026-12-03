@@ -4,7 +4,7 @@
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
 import path from "node:path";
-import { sprintsDe, tabela, semValor } from "./status.mjs";
+import { pastasDaSpec, sprintsDe, tabela, semValor } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 
@@ -104,7 +104,8 @@ export function capacidadeDe(membros, sprint) {
 function indiceDe(raiz, itens, cfg, ler) {
   const dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } }, tem = (...p) => fs.existsSync(path.join(raiz, ...p));
   const epicos = dirs(`${PLAN}/epicos`), fatias = dirs(`${PLAN}/fatias`), sust = dirs(`${PLAN}/sustentacao`);
-  const SPECS = [".kiro/specs", "openspec/changes"], specs = [...SPECS.map((d) => [d, dirs(d), false]), ["openspec/changes/archive", dirs("openspec/changes/archive"), true]];
+  // as pastas da spec de cada item saem do `pastasDaSpec`; cada pasta é listada uma vez só
+  const listadas = new Map(), dirsUmaVez = (d) => { if (!listadas.has(d)) listadas.set(d, dirs(d)); return listadas.get(d); };
   const PLANO = ["tasks.md", "design.md", "proposal.md", "requirements.md", "bugfix.md"];
   const doItem = (c) => {
     const pre = c.id.toLowerCase() + "-", acha = (l) => l.find((f) => f.toLowerCase().startsWith(pre)), docs = [], falta = [], aberto = !TERMINAIS.includes(c.status);
@@ -121,8 +122,7 @@ function indiceDe(raiz, itens, cfg, ler) {
     if (c.tipo === "sustentação") doc("Registro", Boolean(acha(sust)));
     else if (c.tipo === "fatia" || c.tipo === "bug") {
       doc("Ficha", Boolean(acha(fatias)));
-      const pastas = [...specs.flatMap(([d, l, arquivada]) => l.filter((f) => (arquivada ? f.toLowerCase().includes("-" + pre) : f.toLowerCase().startsWith(pre))).map((f) => path.join(d, f))),
-        ...[...new Set([c.id, c.id.toLowerCase()])].flatMap((n) => SPECS.flatMap((d) => { const wt = path.join(".sabia/local/wt", n, d); return dirs(wt).filter((f) => f.toLowerCase().startsWith(pre)).map((f) => path.join(wt, f)); }))];
+      const pastas = pastasDaSpec(raiz, c.id, dirsUmaVez).map((p) => p.pasta);
       doc("Plano", pastas.some((p) => PLANO.some((f) => tem(p, f))), false);
       doc("Status", pastas.some((p) => tem(p, "status.md")), false);
     }

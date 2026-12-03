@@ -259,7 +259,12 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
      e a worktree seguem na `sa-desenvolver.encerrar`). Cada uma grava o que o fluxo dono grava, no mesmo formato; a
      que não vale aparece desligada na página do item, com o motivo. O que produz conteúdo (pitch, PRD, ficha, plano,
      código) segue no agente. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
-     fatias; na sustentação, o registro), a timeline, as tarefas com o responsável da que está em execução e o botão
+     fatias; na sustentação, o registro), na fatia e no bug as abas **ELM** (os arquivos do `elm/` da pasta da spec:
+     o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, vigente ou em
+     rascunho; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
+     projeto ou na worktree do item: pesquisa, proposta, requisitos, deltas, design, tarefas, status e o `CT.csv`),
+     cada uma só quando há o que mostrar e com um leitor que abre o arquivo formatado (só leitura; acima de 200 KB,
+     o leitor manda abrir no editor), a timeline, as tarefas com o responsável da que está em execução e o botão
      do próximo passo, que diz a ação e a quem cabe e abre o agente (Kiro ou opencode, os dois com a TUI) num
      terminal na própria página; o Kiro abre com `--trust-workspace`, que confia na pasta do projeto só naquela
      abertura, e as ferramentas seguem com as permissões do agente. O terminal só abre para quem rodou o `sabia painel`, na própria máquina; pela rede, a página só

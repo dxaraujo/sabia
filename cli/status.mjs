@@ -185,6 +185,17 @@ function statusDaBranch(raiz, exec, id) {
   return null;
 }
 
+/** As pastas da spec de um item que estão em arquivo, na ordem: as da worktree `.sabia/local/wt/<id>`, as da pasta do
+ *  projeto (`.kiro/specs` e `openspec/changes`) e a arquivada do OpenSpec (`archive/<data>-<id>-<slug>`). É a busca do
+ *  índice dos documentos e das abas ELM e Spec da página do item. `dirs` lista uma pasta relativa à raiz (quem chama
+ *  pode passar a sua, com memória). → [{ pasta, origem: "worktree" | "projeto" | "arquivada" }], a pasta com `/`. */
+export const RAIZES_SPEC = [".kiro/specs", "openspec/changes"];
+export function pastasDaSpec(raiz, id, dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } }) {
+  const pre = id.toLowerCase() + "-", acha = (d, origem, serve = (f) => f.toLowerCase().startsWith(pre)) => dirs(d).filter(serve).sort().map((f) => ({ pasta: `${d}/${f}`, origem }));
+  return [...[...new Set([id, id.toLowerCase()])].flatMap((n) => RAIZES_SPEC.flatMap((d) => acha(`.sabia/local/wt/${n}/${d}`, "worktree"))),
+    ...RAIZES_SPEC.flatMap((d) => acha(d, "projeto")), ...acha("openspec/changes/archive", "arquivada", (f) => f.toLowerCase().includes("-" + pre))];
+}
+
 /** O que falta fechar num item concluído, pelos arquivos da branch base: a spec do OpenSpec fora de `archive/`, a
  *  linha `Publicação: pendente` do status.md (com ELM) e a worktree do autopilot que ficou. */
 function fechamentoDe(raiz, id) {

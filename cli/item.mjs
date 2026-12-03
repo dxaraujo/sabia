@@ -1,5 +1,6 @@
 // A página do item do quadro Kanban (`/item/<id>`): a ficha (ou os documentos do épico, ou o registro da sustentação),
-// a timeline, a barra com as tarefas e o botão do próximo passo, que abre o agente num terminal na própria página.
+// os arquivos do `elm/` e os documentos da pasta da spec (fatia e bug, com um leitor para cada arquivo), a timeline,
+// a barra com as tarefas e o botão do próximo passo, que abre o agente num terminal na própria página.
 // Só lê o projeto; o que grava segue pelo `/acao` do quadro (liberar), e o terminal fica no `terminal.mjs`.
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -7,7 +8,7 @@ import path from "node:path";
 import { podeGravar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { proximoPasso } from "./passo.mjs";
-import { SITUACOES, celulas, semValor, sprintsDe, statusDoProjeto, tabela } from "./status.mjs";
+import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
@@ -28,9 +29,13 @@ export function emLinha(texto, ids = null) {
 }
 
 /** Markdown do corpo de uma seção para HTML: parágrafos, listas (com caixa de marcar), tabelas, `###` e blocos de
- *  código. O que não reconhece vira parágrafo: nunca falha. */
-export function mdParaHtml(texto, ids = null) {
+ *  código. O que não reconhece vira parágrafo: nunca falha. Com `documento` (o leitor dos arquivos da spec e do
+ *  `elm/`, que são arquivos inteiros): os títulos de `#` a `######`, a lista numerada, a linha `---` e o ` \` do fim
+ *  da linha (a quebra que o `elm/` usa), que sai do texto. */
+export function mdParaHtml(texto, ids = null, { documento = false } = {}) {
   const ls = String(texto ?? "").replace(/<!--[\s\S]*?-->/g, "").split("\n"), out = [];
+  const ehTitulo = (l) => (documento ? /^#{1,6}\s/ : /^#{3,}\s/).test(l), ehLista = (l) => /^\s*[-*]\s/.test(l), ehNumerada = (l) => documento && /^\s*\d{1,3}[.)]\s+\S/.test(l);
+  const ehFio = (l) => documento && /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l), limpa = (l) => (documento ? l.replace(/\s*\\$/, "") : l).trim();
   let i = 0;
   while (i < ls.length) {
     const l = ls[i];
@@ -40,24 +45,37 @@ export function mdParaHtml(texto, ids = null) {
       for (i++; i < ls.length && !ls[i].trim().startsWith("```"); i++) b.push(ls[i]);
       i++; out.push(`<pre>${esc(b.join("\n"))}</pre>`); continue;
     }
-    if (/^#{3,}\s/.test(l)) { out.push(`<h3>${emLinha(l.replace(/^#+\s*/, ""), ids)}</h3>`); i++; continue; }
+    // no documento, o `#` do arquivo é o título da folha: os níveis descem um (h2 a h5)
+    if (ehTitulo(l)) { const n = documento ? Math.min(l.match(/^#+/)[0].length + 1, 5) : 3; out.push(`<h${n}>${emLinha(l.replace(/^#+\s*/, ""), ids)}</h${n}>`); i++; continue; }
+    if (ehFio(l)) { out.push("<hr>"); i++; continue; }
     if (l.trim().startsWith("|") && /^\s*\|[\s:|-]+\|\s*$/.test(ls[i + 1] ?? "")) {
       const cab = celulas(l), linhas = [];
       for (i += 2; i < ls.length && ls[i].trim().startsWith("|"); i++) linhas.push(celulas(ls[i]));
       out.push(linhas.length ? `<table><thead><tr>${cab.map((c) => `<th>${emLinha(c)}</th>`).join("")}</tr></thead><tbody>${linhas.map((r) => `<tr>${r.map((c) => `<td>${emLinha(c, ids)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "");
       continue;
     }
-    if (/^\s*[-*]\s/.test(l)) {
+    if (ehLista(l)) {
       const itens = [];
-      for (; i < ls.length && (/^\s*[-*]\s/.test(ls[i]) || (/^\s{2,}\S/.test(ls[i]) && itens.length)); i++) {
-        if (/^\s*[-*]\s/.test(ls[i])) itens.push(ls[i].replace(/^\s*[-*]\s+/, "")); else itens[itens.length - 1] += " " + ls[i].trim();
+      for (; i < ls.length && (ehLista(ls[i]) || (/^\s{2,}\S/.test(ls[i]) && itens.length && !ehNumerada(ls[i]))); i++) {
+        if (ehLista(ls[i])) itens.push(limpa(ls[i].replace(/^\s*[-*]\s+/, ""))); else itens[itens.length - 1] += " " + limpa(ls[i]);
       }
-      if (itens.every((x) => /^\[[ xX]\]\s/.test(x))) out.push(`<ul class="dor">${itens.map((x) => { const ok = /^\[[xX]\]/.test(x); return `<li class="${ok ? "ok" : ""}"><span class="cx">${ok ? CERTO : ""}</span><span>${emLinha(x.slice(4), ids)}</span></li>`; }).join("")}</ul>`);
-      else out.push(`<ul>${itens.map((x) => `<li>${emLinha(x, ids)}</li>`).join("")}</ul>`);
+      const caixa = (x) => /^\[[ xX]\]\s/.test(x);
+      if (itens.every(caixa)) out.push(`<ul class="dor">${itens.map((x) => { const ok = /^\[[xX]\]/.test(x); return `<li class="${ok ? "ok" : ""}"><span class="cx">${ok ? CERTO : ""}</span><span>${emLinha(x.slice(4), ids)}</span></li>`; }).join("")}</ul>`);
+      // no documento, a lista que mistura caixa e item comum (as tarefas com o detalhe embaixo) mostra a caixa no texto
+      else out.push(`<ul>${itens.map((x) => `<li>${documento && caixa(x) ? `${/^\[[xX]\]/.test(x) ? "☑" : "☐"} ${emLinha(x.slice(4), ids)}` : emLinha(x, ids)}</li>`).join("")}</ul>`);
       continue;
     }
-    const p = [];
-    for (; i < ls.length && ls[i].trim() && !/^\s*[-*]\s/.test(ls[i]) && !ls[i].trim().startsWith("|") && !/^#{3,}\s/.test(ls[i]) && !ls[i].trim().startsWith("```"); i++) p.push(ls[i].trim());
+    if (ehNumerada(l)) {
+      const itens = [], n = +l.match(/\d+/)[0];
+      for (; i < ls.length && (ehNumerada(ls[i]) || (/^\s{2,}\S/.test(ls[i]) && itens.length && !ehLista(ls[i]))); i++) {
+        if (ehNumerada(ls[i])) itens.push(limpa(ls[i].replace(/^\s*\d+[.)]\s+/, ""))); else itens[itens.length - 1] += " " + limpa(ls[i]);
+      }
+      out.push(`<ol${n === 1 ? "" : ` start="${n}"`}>${itens.map((x) => `<li>${emLinha(x, ids)}</li>`).join("")}</ol>`);
+      continue;
+    }
+    // a primeira linha entra sempre: a que parece tabela e não tem a linha `|---|` embaixo é texto, e o laço anda
+    const p = [limpa(ls[i++])];
+    for (; i < ls.length && ls[i].trim() && !ehLista(ls[i]) && !ehNumerada(ls[i]) && !ehFio(ls[i]) && !ls[i].trim().startsWith("|") && !ehTitulo(ls[i]) && !ls[i].trim().startsWith("```"); i++) p.push(limpa(ls[i]));
     out.push(`<p>${p.map((x) => emLinha(x, ids)).join("<br>")}</p>`);
   }
   return out.join("\n");
@@ -116,6 +134,141 @@ export function documentosDe(raiz, card) {
   if (card.tipo === "sustentação") { const f = acha("sustentacao"); return f ? ler("registro", "Registro", `sustentacao/${f}`) : []; }
   const f = acha("fatias");
   return f ? ler("ficha", "Ficha", `fatias/${f}`) : [];
+}
+
+// ---------- os arquivos do elm/ e da spec ----------
+
+// acima disto o arquivo não vai embutido na página: a linha aparece e o leitor manda abrir no editor
+export const LIMITE_ARQUIVO = 200 * 1024;
+
+/** Os Artefatos afetados da ficha que tocam requisito: `- <sigla>-<id> · inclui | altera | exclui · versão de
+ *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
+export function artefatosAfetados(ficha) {
+  const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
+  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
+    const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
+    return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
+  });
+}
+
+/** O id que mora no nome do arquivo do `elm/`: `2101-REG-limite-saque.md` → `REG-2101`; o provisório
+ *  `EP03-01-REG-limite-saque.md` → `REG-EP03-01`. Nulo no nome fora do padrão. → { id, slug }. */
+export function idDoArquivoElm(nome) {
+  const m = String(nome ?? "").match(/^(\d+|(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
+  return m ? { id: `${m[2]}-${m[1]}`.toUpperCase(), slug: m[3] } : null;
+}
+
+/** Um arquivo do `elm/` (template `sa-elm/elm-arquivo.md`): o frontmatter (`type`, `title`, `status`, `verified`,
+ *  `sources`, `publicado`) e o corpo, que é o que sobe ao DOORS. O estado: `aprovado` (`stable` com `verified`),
+ *  `vigente` (`stable` sem ele: o original do commit de referência), `rascunho` (`draft`) ou `sem-status`. */
+export function lerArquivoElm(texto) {
+  const t = String(texto ?? ""), m = t.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/), fm = {};
+  for (const l of (m?.[1] ?? "").split("\n")) { const c = l.match(/^([A-Za-z_]+):\s*(.*?)\s*$/); if (c) fm[c[1]] = c[2].replace(/\s+#\s.*$/, "").trim(); }
+  const valor = (x) => { const v = (x ?? "").replace(/^(["'])(.*)\1$/, "$2").trim(); return v || null; };
+  const v = (fm.verified ?? "").match(/\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/), status = valor(fm.status);
+  return { tipo: valor(fm.type), titulo: valor(fm.title), status, aprovado: status === "stable" && v ? { por: v[1], em: v[2] } : null,
+    estado: status === "stable" ? (v ? "aprovado" : "vigente") : status === "draft" ? "rascunho" : "sem-status",
+    fontes: [...(fm.sources ?? "").matchAll(/\{\s*id:\s*([^}]*?)\s*\}/g)].map((x) => x[1]).filter(Boolean), publicado: valor(fm.publicado), corpo: m ? t.slice(m[0].length) : t };
+}
+
+/** Um CSV (o `CT.csv`: separador `;`, campo entre aspas com quebra de linha e `""`) em cabeçalho e linhas; a linha
+ *  vazia não conta. Sem `;` no cabeçalho, o separador é a vírgula. */
+export function lerCsv(texto) {
+  const t = String(texto ?? "").replace(/^﻿/, "").replace(/\r\n?/g, "\n"), sep = (t.split("\n")[0] ?? "").includes(";") ? ";" : ",", linhas = [];
+  let campo = "", linha = [], aspas = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (aspas) { if (c === '"' && t[i + 1] === '"') { campo += '"'; i++; } else if (c === '"') aspas = false; else campo += c; }
+    else if (c === '"' && !campo) aspas = true;
+    else if (c === sep) { linha.push(campo); campo = ""; }
+    else if (c === "\n") { linha.push(campo); linhas.push(linha); campo = ""; linha = []; }
+    else campo += c;
+  }
+  if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
+  const cheias = linhas.map((l) => l.map((x) => x.trim())).filter((l) => l.some(Boolean));
+  return { cab: cheias[0] ?? [], linhas: cheias.slice(1) };
+}
+
+// o nome de cada documento da spec (template `sa-plano/spec.md`), na ordem em que o fluxo os escreve
+const DOCS_SPEC = [["research.md", "Pesquisa"], ["proposal.md", "Proposta"], ["requirements.md", "Requisitos"], ["bugfix.md", "Bugfix"], ["design.md", "Design"], ["tasks.md", "Tarefas"], ["status.md", "Status"]];
+
+/** O que só o próprio arquivo diz, sem interpretar: no `tasks.md`, as caixas marcadas de um total; no `CT.csv`, os
+ *  casos (e, havendo a coluna Resultado, quantos de cada). Nos outros, nada. */
+function resumoDoArquivo(arquivo, texto) {
+  if (arquivo === "tasks.md") { const cx = [...texto.matchAll(/^\s*[-*]\s*\[([ xX])\]/gm)]; return cx.length ? `${cx.filter((m) => m[1] !== " ").length} de ${plural(cx.length, "marcada", "marcadas")}` : null; }
+  if (/\.csv$/i.test(arquivo)) {
+    const { cab, linhas } = lerCsv(texto), k = cab.findIndex((c) => c.toLowerCase() === "resultado"), por = new Map();
+    if (k >= 0) for (const l of linhas) por.set(l[k] || "—", (por.get(l[k] || "—") ?? 0) + 1);
+    return k >= 0 && por.size ? [...por].map(([r, n]) => `${n} ${r}`).join(" · ") : plural(linhas.length, "caso", "casos");
+  }
+  return null;
+}
+
+/** O `elm/` e os documentos da pasta da spec de uma fatia ou de um bug, só do que está em arquivo dentro da pasta do
+ *  projeto (o caminho real de cada arquivo é conferido; o link para fora não é lido). As pastas são as do
+ *  `pastasDaSpec`. No `elm/` vale primeiro a pasta do projeto (ele é gravado na branch base) e, na spec, a worktree
+ *  do item (o plano vive na branch dele); o mesmo arquivo em duas pastas entra uma vez. `comElm`: o projeto tem a
+ *  chave `elm` no `agentes.json`; sem ela e sem arquivo em `elm/`, os Artefatos afetados não viram "sem arquivo".
+ *  → { elm, spec }, cada um nulo quando não há o que mostrar. */
+export function especificacaoDe(raiz, card, documentos = [], { comElm = false } = {}) {
+  if (card.tipo !== "fatia" && card.tipo !== "bug") return { elm: null, spec: null };
+  let real = raiz;
+  try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
+  const dentro = (rel) => { try { const f = fs.realpathSync(path.join(real, rel)); return f.startsWith(real + path.sep) ? f : null; } catch { return null; } };
+  const listar = (rel, recursive = false) => { const d = dentro(rel); try { return d && fs.statSync(d).isDirectory() ? fs.readdirSync(d, { recursive }).map((f) => String(f).split(path.sep).join("/")).sort() : []; } catch { return []; } };
+  const limpo = (t) => t.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  // o arquivo grande não é lido inteiro: só o começo, que basta para o frontmatter
+  const ler = (rel) => {
+    const f = dentro(rel);
+    try {
+      const st = f && fs.statSync(f);
+      if (!st?.isFile()) return null;
+      if (st.size <= LIMITE_ARQUIVO) return { texto: limpo(fs.readFileSync(f, "utf8")), bytes: st.size, grande: false, comeco: null };
+      const fd = fs.openSync(f, "r"), b = Buffer.alloc(8192);
+      try { return { texto: null, bytes: st.size, grande: true, comeco: limpo(b.subarray(0, fs.readSync(fd, b, 0, b.length, 0)).toString("utf8")) }; } finally { fs.closeSync(fd); }
+    } catch { return null; }
+  };
+  const vistas = new Set(), pastas = pastasDaSpec(raiz, card.id, (d) => listar(d)).filter((p) => { const f = dentro(p.pasta); return f && !vistas.has(f) && vistas.add(f); });
+  // as linhas contam só no texto (no CSV, a linha do arquivo não é o registro)
+  const linhasDe = (t) => (t ? t.replace(/\n$/, "").split("\n").length : null);
+
+  // a spec: os .md da raiz da pasta, os deltas do OpenSpec (specs/**/spec.md) e o CT.csv
+  const daSpec = new Map();
+  for (const p of pastas) {
+    const raizDela = listar(p.pasta), nomes = [...raizDela.filter((f) => /\.md$/i.test(f)), ...listar(`${p.pasta}/specs`, true).filter((f) => /(^|\/)spec\.md$/.test(f)).map((f) => `specs/${f}`), ...raizDela.filter((f) => /^ct\.csv$/i.test(f))];
+    for (const f of nomes) {
+      if (daSpec.has(f)) continue;
+      const a = ler(`${p.pasta}/${f}`), delta = f.match(/^specs\/(.+)\/spec\.md$/);
+      if (!a) continue;
+      daSpec.set(f, { nome: delta ? `Delta · ${delta[1]}` : /^ct\.csv$/i.test(f) ? "Casos de teste" : DOCS_SPEC.find(([n]) => n === f)?.[1] ?? f.replace(/\.md$/i, ""), arquivo: f, caminho: `${p.pasta}/${f}`, origem: p.origem,
+        formato: /\.csv$/i.test(f) ? "csv" : "md", linhas: /\.csv$/i.test(f) ? null : linhasDe(a.texto), resumo: a.texto == null ? null : resumoDoArquivo(f, a.texto), bytes: a.bytes, grande: a.grande, texto: a.texto });
+    }
+  }
+  // a ordem: a do fluxo, com os deltas depois dos requisitos, o que o projeto pôs a mais e, no fim, o CT.csv
+  const ordem = (x) => { const k = DOCS_SPEC.findIndex(([n]) => n === x.arquivo); return x.formato === "csv" ? 99 : x.arquivo.startsWith("specs/") ? 3.5 : k < 0 ? 50 : k; };
+  const arquivos = [...daSpec.values()].sort((a, b) => ordem(a) - ordem(b) || a.arquivo.localeCompare(b.arquivo));
+  const usadas = (lista, sufixo = "") => pastas.filter((p) => lista.some((x) => x.caminho.startsWith(`${p.pasta}/`))).map((p) => ({ caminho: p.pasta + sufixo, origem: p.origem }));
+  const spec = arquivos.length ? { pastas: usadas(arquivos), arquivos } : null;
+
+  // o elm/: um arquivo por artefato, com a ação e a versão de referência que moram nos Artefatos afetados da ficha
+  const afetados = artefatosAfetados(documentos.find((x) => x.tipo === "ficha")), doElm = new Map(), peso = { projeto: 0, arquivada: 1, worktree: 2 };
+  for (const p of [...pastas].sort((a, b) => peso[a.origem] - peso[b.origem])) for (const f of listar(`${p.pasta}/elm`).filter((x) => /\.md$/i.test(x))) {
+    if (doElm.has(f)) continue;
+    const a = ler(`${p.pasta}/elm/${f}`);
+    if (!a) continue;
+    const { corpo, ...fm } = lerArquivoElm(a.texto ?? a.comeco), nome = idDoArquivoElm(f), af = nome && afetados.find((x) => x.id.toUpperCase() === nome.id);
+    doElm.set(f, { id: nome?.id ?? null, titulo: fm.titulo ?? nome?.slug.replace(/-/g, " ") ?? f, arquivo: f, caminho: `${p.pasta}/elm/${f}`, origem: p.origem, acao: af?.acao ?? null, versao: af?.versao ?? null,
+      estado: fm.estado, status: fm.status, aprovado: fm.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: fm.publicado, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : corpo });
+  }
+  // na ordem da ficha, com o "sem arquivo" no lugar dele; depois, os arquivos que a ficha não cita
+  const soltos = [...doElm.values()], tem = soltos.length > 0;
+  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => x.id === af.id.toUpperCase()); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, origem: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
+  const linhas = [...daFicha, ...soltos], conta = (e) => linhas.filter((x) => x.estado === e).length;
+  // a Publicação é a do status.md da spec (`pendente` até a sa-elm.publicar, depois do merge)
+  const publicacao = tabela(daSpec.get("status.md")?.texto ?? "", "Campo").find((x) => x.Campo === "Publicação")?.Valor;
+  const elm = tem || (comElm && afetados.length) ? { pastas: usadas(linhas.filter((x) => x.arquivo), "/elm"), arquivos: linhas, publicacao: semValor(publicacao) ? null : publicacao,
+    resumo: { arquivos: linhas.filter((x) => x.arquivo).length, aprovados: conta("aprovado"), vigentes: conta("vigente"), rascunho: conta("rascunho"), sem_arquivo: conta("sem-arquivo") } } : null;
+  return { elm, spec };
 }
 
 // ---------- a timeline ----------
@@ -203,8 +356,8 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const mrAberto = st.mrs_aguardando.itens.find((m) => (m.branch ?? "").toLowerCase() === id.toLowerCase());
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
-  let base = null;
-  try { base = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).branch_base ?? null; } catch { /* sem agentes.json */ }
+  let base = null, comElm = false;
+  try { const cfg = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")); base = cfg.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   const pasta = { branch, base, na_base: !base || !branch || branch === base };
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };
@@ -225,7 +378,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
     colunas: { ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])), ...SITUACOES }, grupo: st.quadro.grupo,
-    documentos, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
+    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
     epicos: st.quadro.itens.filter((c) => c.tipo === "épico" && !["concluido", "cancelado"].includes(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })),
     trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
@@ -340,6 +493,66 @@ export const CSS_ITEM = `
 .filhas li:first-child{border-top:0}
 .filhas a{flex:none;min-width:58px;font:600 13px/22px var(--mono)}
 .filhas span{margin-left:auto;padding-left:12px;color:var(--muted);white-space:nowrap;font-size:14px}
+
+/* as abas ELM e Spec: uma folha com de onde os arquivos vieram, o resumo e uma linha por arquivo, que abre o leitor */
+.item-principal>.seg button b{margin-left:6px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.arqs{border-radius:var(--r);background:var(--card);box-shadow:var(--sombra);padding:14px 24px 12px;min-width:0}
+.arqs .ponto{margin-right:6px}
+.ponto.ok{--cor:var(--brand)}
+.ponto.neutro{--cor:var(--muted)}
+.arq-de{margin:0;font-size:13px;line-height:20px;color:var(--muted);overflow-wrap:anywhere}
+.arq-resumo{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:14px;line-height:20px;color:var(--ink)}
+.arq-resumo b{color:var(--title);font-weight:600}
+.arq-lista{margin-top:10px}
+.arq-l{display:grid;grid-template-columns:120px minmax(0,1fr) 76px 220px 16px;gap:12px;align-items:center;width:100%;margin:0;padding:10px 6px;border:0;border-top:1px solid var(--fio);border-radius:0;background:none;text-align:left;font:400 14px/20px var(--body);color:var(--ink)}
+.arqs.spec .arq-l{grid-template-columns:minmax(0,1fr) minmax(0,auto) 16px}
+button.arq-l{cursor:pointer}
+button.arq-l:hover{background:var(--suave)}
+.arq-id{font:600 13px/18px var(--mono);color:var(--title);overflow-wrap:anywhere}
+.arq-tit{min-width:0}
+.arq-tit b{display:block;font-weight:500;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arq-tit small{display:block;font:400 12px/16px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arq-acao{justify-self:start;padding:2px 8px;border-radius:999px;background:var(--suave);font-size:12px;line-height:16px;color:var(--title)}
+.arq-acao.inclui{background:color-mix(in srgb,var(--brand) 20%,var(--card))}
+.arq-acao.exclui{background:color-mix(in srgb,var(--critico) 18%,var(--card))}
+.arq-acao.sem{padding:2px 0;background:none;color:var(--muted)}
+.arq-est{font-size:13px;line-height:18px;color:var(--ink)}
+.arq-est small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.arq-abre{color:var(--muted);justify-self:end}
+.arq-l.falta .arq-tit b{font-weight:400;color:var(--muted)}
+.arq-pe{margin:0;padding-top:10px;border-top:1px solid var(--fio);font-size:12px;line-height:18px;color:var(--muted)}
+
+/* o leitor: o documento abre num diálogo grande, com a coluna de leitura e a rolagem dele */
+#leitor{width:min(1100px,92vw);height:92dvh;max-width:none;max-height:none;overflow:hidden;border-radius:var(--r)}
+.l-caixa{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.l-topo{display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--fio)}
+.l-topo>div{min-width:0;margin-right:auto}
+#leitor .l-topo h2{font:600 17px/24px var(--display);letter-spacing:0;overflow-wrap:anywhere}
+.l-topo small{display:block;font:400 12px/16px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.l-est{font-size:13px;line-height:18px;color:var(--ink);white-space:nowrap}
+.l-est small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.l-est .ponto{margin-right:6px}
+.l-corpo{min-width:0;overflow:auto;padding:22px max(20px,calc((100% - 780px)/2));font-size:15px;line-height:24px;color:var(--ink)}
+#leitor .l-corpo :is(h2,h3,h4,h5){margin:22px 0 6px;letter-spacing:0;color:var(--title)}
+#leitor .l-corpo h2{font:600 20px/28px var(--display)}
+#leitor .l-corpo h3{font:600 17px/24px var(--display)}
+#leitor .l-corpo h4{font:600 15px/22px var(--body)}
+#leitor .l-corpo h5{font:600 14px/20px var(--body);color:var(--muted)}
+#leitor .l-corpo>:first-child{margin-top:0}
+#leitor .l-corpo p{margin:0 0 12px;font-size:15px;line-height:24px}
+#leitor .l-corpo :is(ul,ol){margin:0 0 12px;padding-left:22px;font-size:15px}
+#leitor .l-corpo li+li{margin-top:2px}
+#leitor .l-corpo .dor li{font-size:15px;line-height:22px}
+.l-corpo table{width:100%;margin:0 0 14px;border-collapse:collapse;font-size:14px;line-height:20px}
+.l-corpo :is(th,td){padding:6px 12px 6px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--fio)}
+.l-corpo th{font:600 12px/18px var(--body);color:var(--muted);white-space:nowrap}
+.l-corpo pre{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-sm);background:var(--suave);font:400 13px/19px var(--mono);overflow-x:auto}
+.l-corpo hr{margin:18px 0;border:0;border-top:1px solid var(--fio)}
+#leitor .l-corpo .l-meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--fio);font-size:13px;line-height:18px;color:var(--muted)}
+.l-meta b{font-weight:500;color:var(--title)}
+#leitor .l-corpo .l-aviso{color:var(--muted)}
+.l-pe{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 20px;border-top:1px solid var(--fio);font-size:12px;line-height:18px;color:var(--muted)}
+.l-pe .l-dica{margin-left:auto}
 
 /* a timeline: uma folha, o dia numa coluna à esquerda e os fatos dele num trilho; à direita, de onde o fato foi lido */
 .tl{--tipo:var(--muted);border-radius:var(--r);background:var(--card);box-shadow:var(--sombra);padding:4px 24px}
@@ -468,6 +681,10 @@ dialog .passos .extra code{white-space:nowrap}
   .sem-agente{justify-items:start}
   .sec,.doc-topo,.doc-vazias{padding-left:16px;padding-right:16px}
   .tl{padding:4px 16px}
+  .arqs{padding:12px 16px 10px}
+  .arq-l,.arqs.spec .arq-l{display:flex;flex-wrap:wrap;gap:4px 12px}
+  .arq-tit{flex-basis:100%;order:9}
+  .arq-abre{margin-left:auto}
   .filhas{padding:4px 16px!important}
   .doc-topo .arq{margin-left:0}
   .tl .fonte{display:none}
@@ -486,7 +703,8 @@ const MOTIVO_PTY = {
 };
 
 /** A página do item: HTML montado no servidor, com os dados em <script id="dados"> para o pouco que roda no navegador
- *  (abas, diálogos e o terminal). O xterm.js só entra quando o terminal está disponível. */
+ *  (abas, o leitor, diálogos e o terminal). O conteúdo dos arquivos do `elm/` e da spec vai formatado aqui, num
+ *  <template> por arquivo. O xterm.js só entra quando o terminal está disponível. */
 export function paginaItem(d, token = "") {
   const c = d.item, ids = new Set(d.ids), nome = (u) => d.pessoas[u] ?? u;
   const iniciais = (n) => String(n).split(/[.\s_-]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "–";
@@ -545,6 +763,45 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const semDoc = `<p class="vazio">${c.tipo === "épico" ? "O épico ainda não tem pitch nem PRD em .sabia/planejamento/epicos/." : c.tipo === "sustentação" ? "O item ainda não tem registro em .sabia/planejamento/sustentacao/." : "O item ainda não tem ficha em .sabia/planejamento/fatias/."}</p>`;
   // o épico que já tem fatias abre por elas: é nelas que o trabalho segue
   const docs = `<div class="painel" data-painel="doc">${d.filhas.length ? fatias : ""}${d.documentos.length ? d.documentos.map((doc) => (d.documentos.length > 1 ? `<h2>${esc(doc.nome)}</h2>` : "") + documento(doc)).join("\n") : `<section class="doc">${semDoc}</section>`}${d.filhas.length ? "" : fatias}</div>`;
+
+  // as abas ELM e Spec: de onde os arquivos vieram, o resumo e uma linha por arquivo; o conteúdo já vai formatado num
+  // <template> ao lado da linha, e o leitor só o mostra. Tudo o que vem de arquivo passa pelo `esc`
+  const pt = (k) => `<span class="ponto ${k}" aria-hidden="true"></span>`, kb = (n) => `${Math.round(n / 1024)} KB`;
+  const ORIGEM = { worktree: "na worktree do item", projeto: `na pasta do projeto${d.pasta.branch ? `, na branch <code>${esc(d.pasta.branch)}</code>` : ""}`, arquivada: "spec arquivada" };
+  const deOnde = (ps) => `<p class="arq-de">${ps.map((x) => `<code>${esc(x.caminho)}/</code> · ${ORIGEM[x.origem]}`).join("<br>")}</p>`;
+  const variasPastas = (ps) => new Set(ps.map((x) => x.origem)).size > 1;
+  const grande = (a) => `<p class="l-aviso">Arquivo grande (${kb(a.bytes)}): abra no editor, em <code>${esc(a.caminho)}</code>.</p>`;
+  const versaoBr = (v) => { const m = String(v ?? "").match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/); return m ? `${dataBr(m[1])}${m[2] ? ` ${m[2]}` : ""}` : v ?? "—"; };
+  const linhaArq = (a, celulas, tituloLeitor, corpo) => `<button type="button" class="arq-l" data-ler data-titulo="${esc(tituloLeitor)}" data-arquivo="${esc(a.caminho)}">${celulas}<span class="arq-abre" aria-hidden="true">⤢</span></button><template>${corpo}</template>`;
+  const ESTADO = {
+    aprovado: (a) => `${pt("ok")}Aprovado<small>${esc(nome(a.aprovado.por))} · ${dataBr(a.aprovado.em)}</small>`, vigente: () => `${pt("neutro")}Vigente<small>o original do commit de referência</small>`,
+    rascunho: () => `${pt("atencao")}Rascunho<small>falta a aprovação do especificador</small>`, "sem-status": (a) => `${pt("neutro")}Sem status${a.status ? `<small>status: ${esc(a.status)}</small>` : ""}`, "sem-arquivo": () => `${pt("critico")}Sem arquivo`,
+  };
+  const acaoDe = (a) => (a.acao ? `<span class="arq-acao ${esc(a.acao)}">${esc(a.acao)}</span>` : '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>');
+  const linhaElm = (a) => {
+    const cels = `<span class="arq-id">${esc(a.id ?? "—")}</span><span class="arq-tit"><b>${a.arquivo ? esc(a.titulo) : "Está nos Artefatos afetados da ficha, sem arquivo em elm/"}</b><small>${a.arquivo ? esc(a.arquivo) + (variasPastas(d.elm.pastas) ? ` · ${a.origem === "worktree" ? "worktree" : a.origem === "arquivada" ? "arquivada" : "pasta do projeto"}` : "") : "baixe pela sa-especificar.elm"}</small></span>${acaoDe(a)}<span class="arq-est">${ESTADO[a.estado](a)}</span>`;
+    if (!a.arquivo) return `<div class="arq-l falta">${cels}<span></span></div>`;
+    // o frontmatter não entra no corpo: vira a linha de metadados
+    const meta = [["Tipo", a.tipo], ["Ação", a.acao], ["Versão de referência", a.acao ? versaoBr(a.versao) : null], ["Fontes", a.fontes.join(" · ")], ["Publicado", a.publicado]].filter(([, v]) => v).map(([k, v]) => `<span>${k} <b>${esc(v)}</b></span>`).join("");
+    const texto = a.grande ? grande(a) : mdParaHtml(a.texto, ids, { documento: true }) || '<p class="l-aviso">O arquivo não tem corpo.</p>';
+    return linhaArq(a, cels, `${a.id ? `${a.id} · ` : ""}${a.titulo}`, `${meta ? `<p class="l-meta">${meta}</p>` : ""}${texto}`);
+  };
+  const re = d.elm?.resumo;
+  const abaElm = !d.elm ? "" : `<div class="painel" data-painel="elm" hidden><section class="arqs elm" aria-label="Arquivos do elm/">
+    ${d.elm.pastas.length ? deOnde(d.elm.pastas) : '<p class="arq-de">A pasta <code>elm/</code> da spec ainda não existe na pasta do projeto.</p>'}
+    <p class="arq-resumo"><span><b>${re.arquivos}</b> ${re.arquivos === 1 ? "arquivo" : "arquivos"}</span><span>${pt("ok")}<b>${re.aprovados}</b> ${re.aprovados === 1 ? "aprovado" : "aprovados"}</span>${re.vigentes ? `<span>${pt("neutro")}<b>${re.vigentes}</b> ${re.vigentes === 1 ? "vigente" : "vigentes"}</span>` : ""}<span>${pt("atencao")}<b>${re.rascunho}</b> em rascunho</span><span>${pt("critico")}<b>${re.sem_arquivo}</b> sem arquivo</span>${d.elm.publicacao ? `<span>Publicação: <b>${esc(d.elm.publicacao)}</b></span>` : ""}</p>
+    <div class="arq-lista">${d.elm.arquivos.map(linhaElm).join("")}</div>
+    <p class="arq-pe">Só leitura · o texto oficial que o item muda: a ação e a versão de referência vêm dos Artefatos afetados da ficha; muda pela <code>sa-especificar.elm</code> e sobe ao DOORS pela <code>sa-elm.publicar</code>, depois do merge</p>
+  </section></div>`;
+  const tabelaCsv = (texto) => { const { cab, linhas } = lerCsv(texto), cel = (x) => esc(x).replace(/\n/g, "<br>"); return cab.length ? `<table><thead><tr>${cab.map((x) => `<th>${cel(x)}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((x) => `<td>${cel(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""; };
+  const linhaSpec = (a) => linhaArq(a, `<span class="arq-tit"><b>${esc(a.nome)}</b><small>${esc(a.arquivo)}${a.linhas != null ? ` · ${plural(a.linhas, "linha", "linhas")}` : a.grande ? ` · ${kb(a.bytes)}` : ""}${variasPastas(d.spec.pastas) ? ` · ${a.origem === "worktree" ? "worktree" : a.origem === "arquivada" ? "arquivada" : "pasta do projeto"}` : ""}</small></span><span class="arq-est">${a.resumo ? esc(a.resumo) : ""}</span>`,
+    a.nome, a.grande ? grande(a) : (a.formato === "csv" ? tabelaCsv(a.texto) : mdParaHtml(a.texto, ids, { documento: true })) || '<p class="l-aviso">O arquivo está vazio.</p>');
+  const abaSpec = !d.spec ? "" : `<div class="painel" data-painel="spec" hidden><section class="arqs spec" aria-label="Documentos da spec">
+    ${deOnde(d.spec.pastas)}
+    <div class="arq-lista">${d.spec.arquivos.map(linhaSpec).join("")}</div>
+    <p class="arq-pe">Só leitura · o que existe na pasta da spec; a trilha trivial não tem pasta, e o plano vive na branch do item até o merge</p>
+  </section></div>`;
+  const leitor = d.elm || d.spec ? `<dialog id="leitor" aria-labelledby="l-tit"><div class="l-caixa"><header class="l-topo"><div><h2 id="l-tit"></h2><small id="l-arq"></small></div><span class="l-est" id="l-est"></span><button type="button" class="btn" id="l-fechar" aria-label="Fechar o leitor">Fechar ✕</button></header><div class="l-corpo" id="l-corpo"></div><footer class="l-pe"><button type="button" class="btn" id="l-ant">← Anterior</button><button type="button" class="btn" id="l-prox">Próximo →</button><span id="l-pos"></span><span class="l-dica">Esc fecha · ← → trocam de documento</span></footer></div></dialog>` : "";
 
   // a timeline
   const tl = `<div class="tl" data-painel="timeline" hidden>${d.timeline.length ? d.timeline.map((g) => `<section><h2>${dataBr(g.data)}<span>${plural(g.eventos.length, "fato", "fatos")}</span></h2><ol>${g.eventos.map((e) =>
@@ -612,8 +869,10 @@ ${d.pasta.na_base ? "" : `<div class="faixa branch" role="status" id="faixa-bran
 ${cab}
 <main class="item-corpo">
   <div class="item-principal">
-    <div class="seg" role="group" aria-label="Conteúdo do item"><button type="button" data-aba="doc" aria-pressed="true">${abaDoc}</button><button type="button" data-aba="timeline" aria-pressed="false">Timeline</button></div>
+    <div class="seg" role="group" aria-label="Conteúdo do item"><button type="button" data-aba="doc" aria-pressed="true">${abaDoc}</button>${d.elm ? `<button type="button" data-aba="elm" aria-pressed="false">ELM<b>${d.elm.resumo.arquivos}</b></button>` : ""}${d.spec ? `<button type="button" data-aba="spec" aria-pressed="false">Spec<b>${d.spec.arquivos.length}</b></button>` : ""}<button type="button" data-aba="timeline" aria-pressed="false">Timeline</button></div>
     ${docs}
+    ${abaElm}
+    ${abaSpec}
     ${tl}
   </div>
   ${barra}
@@ -621,6 +880,7 @@ ${cab}
 ${terminal}
 <footer class="rodape"><span>Gerado em ${gerado.toLocaleDateString("pt-BR")} ${gerado.toLocaleTimeString("pt-BR")}</span><span>Sabiá ${esc(d.sabia)}</span><span>${eu}</span>${comTerminal ? `<span>terminal: ${esc(term.pacote)} ${esc(term.versao ?? "")}</span>` : ""}</footer>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
+${leitor}
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify({ id: c.id, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
   item: { id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, motivo: c.motivo, pai: c.pai, relator: c.relator, responsavel: c.responsavel, mesclado: c.mesclado }, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
@@ -631,7 +891,7 @@ ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/ad
 </html>`;
 }
 
-// O pouco que roda no navegador: as abas, o diálogo do disparo (CLI, modo, aviso da branch), o liberar pelo /acao, o
+// O pouco que roda no navegador: as abas, o leitor dos arquivos do elm/ e da spec, o diálogo do disparo (CLI, modo, aviso da branch), o liberar pelo /acao, o
 // "como habilitar o terminal" e o terminal (xterm.js ligado ao PTY por WebSocket).
 function clienteItem() {
   const $ = (s) => document.querySelector(s), D = JSON.parse($("#dados").textContent), TOKEN = $('meta[name="sabia-token"]')?.content ?? "";
@@ -652,7 +912,32 @@ function clienteItem() {
     document.querySelectorAll("[data-aba]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.aba === a)));
   };
   document.querySelectorAll("[data-aba]").forEach((b) => b.addEventListener("click", () => { mostra(b.dataset.aba); guardar("aba-item", b.dataset.aba); }));
-  mostra(ler("aba-item") === "timeline" ? "timeline" : "doc");
+  // a aba lembrada só vale se este item a tem (ELM e Spec não aparecem em todo item)
+  mostra(document.querySelector('[data-aba="' + (ler("aba-item") ?? "").replace(/[^a-z]/g, "") + '"]')?.dataset.aba ?? "doc");
+
+  // o leitor: a linha da aba ELM ou Spec abre o documento, já formatado no <template> ao lado dela; Anterior e
+  // Próximo (e as setas) andam pela lista da aba aberta; o Esc e o clique fora fecham
+  const leitor = $("#leitor");
+  if (leitor) {
+    let linhas = [], atual = 0;
+    const abrir = (k) => {
+      atual = (k + linhas.length) % linhas.length;
+      const b = linhas[atual];
+      $("#l-tit").textContent = b.dataset.titulo; $("#l-arq").textContent = b.dataset.arquivo;
+      $("#l-est").innerHTML = b.querySelector(".arq-est").innerHTML;
+      $("#l-corpo").innerHTML = b.nextElementSibling.innerHTML;
+      $("#l-pos").textContent = atual + 1 + " de " + linhas.length;
+      $("#l-ant").disabled = $("#l-prox").disabled = linhas.length < 2;
+      $("#l-corpo").scrollTop = 0;
+      if (!leitor.open) leitor.showModal();
+    };
+    document.querySelectorAll("[data-ler]").forEach((b) => b.addEventListener("click", () => { linhas = [...b.closest("[data-painel]").querySelectorAll("[data-ler]")]; abrir(linhas.indexOf(b)); }));
+    $("#l-ant").addEventListener("click", () => abrir(atual - 1));
+    $("#l-prox").addEventListener("click", () => abrir(atual + 1));
+    $("#l-fechar").addEventListener("click", () => leitor.close());
+    leitor.addEventListener("keydown", (e) => { if (linhas.length > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); abrir(atual + (e.key === "ArrowLeft" ? -1 : 1)); } });
+    leitor.addEventListener("click", (e) => { if (e.target === leitor) leitor.close(); });
+  }
 
   const passoDe = (caso) => [D.passo, ...D.passo.alternativas].find((p) => p.caso === caso);
   const svg = (d) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
@@ -820,7 +1105,7 @@ function clienteItem() {
   };
   $("#term-expandir")?.addEventListener("click", () => expandir(!caixa.classList.contains("expandido")));
   // o Esc restaura quando o foco está fora da tela do terminal; dentro dela, o Esc é do agente (a TUI usa a tecla)
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && caixa?.classList.contains("expandido") && !modal.open && !tela.contains(document.activeElement)) { e.preventDefault(); expandir(false); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && caixa?.classList.contains("expandido") && !modal.open && !leitor?.open && !tela.contains(document.activeElement)) { e.preventDefault(); expandir(false); } });
   $("#term-recolher")?.addEventListener("click", (e) => { if (caixa.classList.contains("expandido")) expandir(false); const r = caixa.classList.toggle("recolhido"); e.target.textContent = r ? "Mostrar" : "Recolher"; if (!r) try { fit.fit(); term.focus(); } catch { /* sem terminal */ } });
   $("#term-encerrar")?.addEventListener("click", () => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: "fim" })); else post("/terminal/encerrar", { id: D.id }).catch(() => {}); });
   // a página recarregada volta ao terminal que o item já tem
