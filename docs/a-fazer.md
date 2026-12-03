@@ -19,6 +19,12 @@
   gravada por um agente de verdade (cadastro comum, `sa-triar.triar`, `sa-refinar.detalhar`, `.moldar` e `.fatiar`);
   até aqui só o texto dos passos mudou, e o painel grava o cadastro e a triagem. O bloco "Quem fez" e a timeline da
   página do item num projeto real.
+- **Abas ELM e Spec da página do item:** num navegador de verdade, as duas abas e o leitor (o diálogo grande, a coluna
+  de leitura, a rolagem, o claro e o escuro nas duas paletas, a tela estreita), o Esc e as setas com o foco dentro do
+  leitor, e um projeto real com `elm/` (os três estados, a publicação renomeando o arquivo provisório) e com spec em
+  Kiro e em OpenSpec (os arquivos de verdade no conversor de Markdown: lista aninhada, link e itálico saem como
+  texto). A spec que só existe na branch publicada do item (`origin/<id>`, sem worktree e com a pasta na branch base)
+  não aparece: só o que está em arquivo é lido. Até aqui: os testes do `cli` e a página num DOM simulado (jsdom).
 - **Aguardando encerramento:** a detecção do MR mesclado contra um GitLab de verdade e, sem o GitLab, num repositório
   real (branch do item contida na base, ou já removida, com a Fase `pr-aberto`). Até aqui, só respostas simuladas.
 - **O que falta no card concluído:** um projeto OpenSpec com spec por arquivar e um projeto com ELM e `Publicação: pendente`.
