@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { usuarioDaMaquina, podeGravar, executar } from "./acoes.mjs";
 import { ligarItem } from "./item.mjs";
+import { CSS_TELAS, telasCliente } from "./telas.mjs";
 
 const PORTA = 4780;  // fixa para o navegador guardar o tema e o rascunho (o localStorage é por origem); 4781 é a da review e 4782 a da retrospective
 const LOCAIS = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
@@ -105,9 +106,9 @@ select:hover{background:var(--suave-h)}
 .filtro i{width:10px;height:10px;border-radius:3px;background:var(--tipo)}
 .filtro.so i{background:var(--cor)}
 .filtro.so i{border-radius:50%}
-.filtro[aria-pressed="false"]:not(.so){color:var(--muted)}
-.filtro[aria-pressed="false"]:not(.so) i{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
-.filtro.so[aria-pressed="true"]{background:var(--suave-h)}
+.filtro[aria-pressed="false"]{color:var(--muted)}
+.filtro[aria-pressed="false"] i{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.filtro.so[aria-pressed="false"] i{box-shadow:inset 0 0 0 1.5px var(--cor)}
 .filtro b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .busca{height:32px;width:280px;max-width:100%;padding:0 10px;border:0;border-radius:var(--r-sm);background:var(--suave);color:var(--title)}
 .busca::placeholder{color:var(--muted)}
@@ -685,25 +686,25 @@ export function linksDaRede(porta, exec) {
     + `    New-NetFirewallRule -DisplayName "Sabia ${porta}" -Direction Inbound -Protocol TCP -LocalPort ${porta} -Action Allow` };
 }
 
-/** A página: HTML único, sem rede, com o JSON da `sabia status` embutido em <script id="dados">. */
+/** A página: HTML único, sem rede, com o JSON da `sabia status` embutido em <script id="dados">. Com `documentos` no
+ *  JSON (`documentos.mjs`), as abas levam às telas de documentação (`telas.mjs`); a sprint é filtro só do quadro. */
 export function paginaHtml(status, token = "") {
   return `<!doctype html>
-<html lang="pt-BR" data-sobria="sobria-sabia">
+<html lang="pt-BR" data-sobria="sobria-sabia" data-tela="quadro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="sabia-token" content="${esc(token)}">
 <title>Quadro · ${esc(status.projeto)}</title>
 <script>(${tema})()</script>
-<style>${CSS}</style>
+<style>${CSS}${CSS_TELAS}</style>
 <style>.cartao a.id,.lista a.id{color:inherit;text-decoration:none}.cartao a.id:hover,.lista a.id:hover{text-decoration:underline}.cartao[data-card]{cursor:pointer}</style>
 </head>
 <body>
 <header class="top">
   <span class="brand">${AVE}<span>Sabiá</span></span>
   <span class="ver">${esc(status.sabia)}</span>
-  <span class="onde">Quadro Kanban<span>${esc(status.projeto)}</span></span>
-  <label class="campo">Sprint <select id="sprint"></select></label>
+  <span class="onde" id="onde">Quadro Kanban<span>${esc(status.projeto)}</span></span>
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>
     <button type="button" class="tema-btn" popovertarget="temas" aria-label="Paleta" title="Paleta">${PALETA}</button>
@@ -713,8 +714,10 @@ export function paginaHtml(status, token = "") {
     </div>
   </div>
 </header>
+<nav class="abas" id="abas" aria-label="Telas" hidden></nav>
 <div class="ciclo" id="ciclo"></div>
 <div class="barra">
+  <label class="campo">Sprint <select id="sprint"></select></label>
   <div class="seg" id="vista" role="group" aria-label="Vista"><button type="button" data-v="quadro">Quadro</button><button type="button" data-v="lista">Lista</button></div>
   <div class="chips" id="tipos" role="group" aria-label="Tipos de item"></div>
   <input class="busca" id="busca" type="search" placeholder="Filtrar por id, título ou responsável" aria-label="Filtrar por id, título ou responsável">
@@ -727,13 +730,14 @@ export function paginaHtml(status, token = "") {
     <button type="button" class="btn" id="copiar" title="Copia a configuração das colunas (ordem, nomes e ocultas) para gravar em ${esc(status.quadro.config.arquivo)}">Copiar JSON</button>
   </div>
 </div>
-<main class="mesa"><div class="quadro" id="quadro"></div><div class="lista" id="lista" hidden></div></main>
+<main class="mesa"><div class="quadro" id="quadro"></div><div class="lista" id="lista" hidden></div><div class="lista" id="telas"></div></main>
 <footer class="rodape"><span id="gerado"></span><span>Sabiá ${esc(status.sabia)}</span></footer>
 <div id="menu" popover></div>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia kanban</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
 <script>(${cliente})()</script>
+<script>(${telasCliente})()</script>
 </body>
 </html>`;
 }
@@ -801,9 +805,12 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item } = 
 export async function abrirQuadro({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora, terminal } = {}) {
   // quem está no quadro: o usuário do git da máquina, se é da equipe; sem ele, o quadro só mostra
   const usuario = usuarioDaMaquina(projeto, exec);
+  // as telas de documentação (equipe, acordos, entregas, regras): lidas a cada carga, como o quadro
+  const { documentosDoProjeto } = await import("./documentos.mjs");
   const gerar = () => {
     const st = statusDoProjeto({ projeto, exec, agora, usuario });
     st.quadro.gravacao = { usuario, ...podeGravar(projeto, exec, usuario) };
+    st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora });
     return st;
   };
   gerar();

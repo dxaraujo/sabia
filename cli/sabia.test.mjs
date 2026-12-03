@@ -874,6 +874,12 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
     // fora o que é do quadro (quem está nele e se pode gravar), é o mesmo JSON da `sabia status`
     assert.deepEqual(dados.quadro.gravacao, { usuario: null, ok: false, motivo: "seu usuário do git não está no equipe.json" });
     delete dados.quadro.gravacao;
+    // e as telas de documentação: só as dos arquivos que o projeto tem (aqui, os acordos); a sprint é filtro do quadro, na barra dele
+    assert.deepEqual([dados.documentos.equipe, dados.documentos.entregas, dados.documentos.regras, dados.documentos.acordos.valores.timebox_semanas, dados.documentos.sprint.chave], [null, null, null, 2, "2026/Sprint 02"]);
+    assert.match(html, /<nav class="abas" id="abas" aria-label="Telas" hidden><\/nav>/);
+    assert.match(html, /<div class="barra">\s*<label class="campo">Sprint <select id="sprint"><\/select><\/label>/);
+    assert.doesNotMatch(html.slice(html.indexOf('<header class="top">'), html.indexOf("</header>")), /id="sprint"/);
+    delete dados.documentos;
     assert.deepEqual(dados, statusDoProjeto({ projeto: proj, exec, agora }));
     // gravar exige o token da página: sem ele, o pedido é recusado
     assert.equal((await fetch(q.url + "acao", { method: "POST", body: "{}" })).status, 403);

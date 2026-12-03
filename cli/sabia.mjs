@@ -1358,10 +1358,12 @@ const USO = [
     "      o apresentador é quem abre a página nesta máquina: só ele registra, dizendo de quem é cada feedback; os demais acompanham\n" +
     "      o sprint-<nn>.md só muda no botão Publicar, na última etapa: pede a mensagem do commit, grava a seção ## Review e faz o commit e o push\n" +
     "      na repriorização, quem apresenta e tem produto reordena o backlog e marca itens a cancelar: o backlog.md vai no mesmo commit do Publicar\n" +
+    "      o seletor Sprint abre as sprints passadas só para leitura: o feedback, as ideias e a repriorização que a review delas publicou\n" +
     "      --rede escuta na rede local e mostra o link para os stakeholders"],
   ["sabia retrospective", "a página da retrospectiva da sprint, em etapas que o apresentador libera: pontos, agrupamento, votação, ações e lições aprendidas", "[--projeto <pasta>] [--porta <n>] (padrão: 4782) [--rede]\n" +
     "      o apresentador é quem abre a página nesta máquina; os pontos e os votos de cada pessoa ficam ocultos dos demais até ele liberar\n" +
     "      o sprint-<nn>.md só muda no botão Publicar, na última etapa: pede a mensagem do commit, grava a seção ## Retro e faz o commit e o push\n" +
+    "      o seletor Sprint abre as sprints passadas só para leitura: os números do ciclo, os pontos com os votos, as ações e as lições mantidas\n" +
     "      --rede escuta na rede local e mostra o link para o time; a linha do ponto guarda quem levantou e quem votou"],
   ["sabia agentes gerar", "gera os agentes do projeto; sem --gravar, só mostra o que muda", "[--gravar] [-a kiro,opencode] [--projeto <pasta>] [--config <arquivo>] [--framework <pasta>]"],
   ["sabia agentes base <id>", "a base de uma cópia: o sha do passo ou do template", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | ~/.sabia/toolkits/…> [--framework <pasta>]"],

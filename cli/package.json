@@ -17,7 +17,9 @@
     "item.mjs",
     "passo.mjs",
     "terminal.mjs",
-    "metricas.mjs"
+    "metricas.mjs",
+    "documentos.mjs",
+    "telas.mjs"
   ],
   "engines": {
     "node": ">=18"
