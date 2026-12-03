@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import WebSocket from "ws";
-import { abrirQuadro } from "./kanban.mjs";
+import { abrirPainel as abrirQuadro } from "./painel.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, clisDoProjeto, comandoDe, detectarPty } from "./terminal.mjs";
 
 let raiz;

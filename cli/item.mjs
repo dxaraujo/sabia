@@ -577,7 +577,7 @@ ${comTerminal ? '<link rel="stylesheet" href="/vendor/xterm.css">' : ""}
     </div>
   </div>
 </header>
-${d.local ? "" : '<div class="faixa" role="status">Pela rede, a página só mostra. O terminal abre só para quem rodou <code>sabia kanban</code>, na própria máquina.</div>'}
+${d.local ? "" : '<div class="faixa" role="status">Pela rede, a página só mostra. O terminal abre só para quem rodou <code>sabia painel</code>, na própria máquina.</div>'}
 ${d.pasta.na_base ? "" : `<div class="faixa branch" role="status" id="faixa-branch">A pasta do projeto está na branch <code>${esc(d.pasta.branch)}</code>: o quadro mostra o estado dela e só grava na <code>${esc(d.pasta.base)}</code>. Para voltar: <code>git switch ${esc(d.pasta.base)}</code>.</div>`}
 ${cab}
 <main class="item-corpo">
@@ -591,7 +591,7 @@ ${cab}
 ${terminal}
 <footer class="rodape"><span>Gerado em ${gerado.toLocaleDateString("pt-BR")} ${gerado.toLocaleTimeString("pt-BR")}</span><span>Sabiá ${esc(d.sabia)}</span><span>${eu}</span>${comTerminal ? `<span>terminal: ${esc(term.pacote)} ${esc(term.versao ?? "")}</span>` : ""}</footer>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
-<div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia kanban</code> de novo para abrir.</p></div>
+<div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify({ id: c.id, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
 ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script>' : ""}
 <script>(${clienteItem})()</script>

@@ -1,4 +1,4 @@
-// As telas de documentação da página do `sabia kanban` (Equipe, Acordos, Entregas e Regras aprendidas) e as abas que
+// As telas de documentação da página do quadro (`sabia painel`) (Equipe, Acordos, Entregas e Regras aprendidas) e as abas que
 // trocam entre elas e o quadro. Tudo aqui só mostra: os dados vêm de `documentos.mjs`, embutidos em `documentos` no
 // JSON da página. Sem eles (ou sem nenhum arquivo), as abas não aparecem e a página é só o quadro.
 export const CSS_TELAS = `
@@ -71,6 +71,7 @@ td.tit small{display:block;font-weight:400;color:var(--muted)}
 b.ok{color:var(--bom)}
 b.nok{color:var(--critico)}
 .barra-i{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.tambem{margin:12px 0 0;font-size:13px;color:var(--muted)}
 @media (max-width:820px){.abas{padding-inline:12px}.tempo-l{grid-template-columns:96px 1fr}}
 `;
 
@@ -152,7 +153,8 @@ export function telasCliente() {
       const S = DOC.entregas;
       return fonte(DOC.arquivos.entregas, "<code>sa-planejamento.review</code> (passo historico)")
         + (S.map((s, k) => bloco(s.chave, s.inicio ? dataBr(s.inicio) + " → " + dataBr(s.fim) : "", s.meta ? "Meta: " + md(s.meta) + (s.resultado ? ' — <b class="' + (s.resultado === "atingida" ? "ok" : "nok") + '">' + s.resultado + "</b>" : "") : "",
-          '<div class="notas">' + (s.grupos.map((g) => '<h3><span class="selo">' + esc(g.titulo) + "</span></h3><ul>" + g.itens.map((i) => "<li>" + md(i) + "</li>").join("") + "</ul>").join("") || '<p class="geral">Nenhuma entrega registrada.</p>') + "</div>", k === 0)).join("")
+          '<div class="notas">' + (s.grupos.map((g) => '<h3><span class="selo">' + esc(g.titulo) + "</span></h3><ul>" + g.itens.map((i) => "<li>" + md(i) + "</li>").join("") + "</ul>").join("") || '<p class="geral">Nenhuma entrega registrada.</p>')
+            + '<p class="tambem"><a href="/review/?sprint=' + encodeURIComponent(s.chave) + '">Review desta sprint</a> · <a href="/retrospectiva/?sprint=' + encodeURIComponent(s.chave) + '">Retrospectiva desta sprint</a></p></div>', k === 0)).join("")
           || '<p class="nada">O histórico ainda não tem sprint: a <code>sa-planejamento.review</code> grava a primeira.</p>');
     },
     regras() {
@@ -167,9 +169,9 @@ export function telasCliente() {
     },
   };
   const NOMES = [["quadro", "Quadro"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["regras", "Regras aprendidas"]].filter(([id]) => id === "quadro" || DOC[id]);
-  if (NOMES.length < 2) return;
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
-  abas.innerHTML = NOMES.map(([id, nome]) => '<a href="#' + id + '">' + esc(nome) + "</a>").join("");
+  // a review e a retrospectiva são páginas próprias do painel: a aba leva a elas
+  abas.innerHTML = NOMES.map(([id, nome]) => '<a href="#' + id + '">' + esc(nome) + "</a>").join("") + '<a href="/review/">Review</a><a href="/retrospectiva/">Retrospectiva</a>';
   abas.hidden = false;
   function ir() {
     const pedida = location.hash.slice(1), id = NOMES.some(([x]) => x === pedida) ? pedida : "quadro";

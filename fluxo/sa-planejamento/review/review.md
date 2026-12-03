@@ -17,7 +17,7 @@
 # Review da sprint
 
 Fim do ciclo, com os stakeholders presentes e sem travar: o que foi entregue, com a evidência do MR → feedback de cada entrega e
-novas ideias e necessidades no `sprint-<nn>.md` (pela página `sabia review`, em etapas que o apresentador libera) → cada
+novas ideias e necessidades no `sprint-<nn>.md` (pela aba Review do `sabia painel`, em etapas que o apresentador libera) → cada
 ideia ou necessidade vira item novo pelo cadastro → o que a repriorização do backlog mudou → Histórico de Entregas → Métricas da sprint → grava → "seguir para a
 retrospectiva?". É a reunião de mostrar o que foi feito ao cliente e aos stakeholders: as Lições aprendidas, assunto
 interno do time, ficam com a retrospectiva. Não há consolidação nem pré-condição de rito.

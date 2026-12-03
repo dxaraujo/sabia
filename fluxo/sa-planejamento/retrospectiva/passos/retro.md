@@ -1,5 +1,5 @@
 ---
-{"resumo": "Pontos positivos · negativos · de melhoria, agrupados e votados, as ações e as lições aprendidas, em etapas que o apresentador libera na página sabia retrospective."}
+{"resumo": "Pontos positivos · negativos · de melhoria, agrupados e votados, as ações e as lições aprendidas, em etapas que o apresentador libera na aba Retrospectiva do sabia painel."}
 ---
 ## Entrada
 
@@ -12,8 +12,8 @@ propostas**, cada ação com dono (`usuario` do `equipe.json`) e, quando nasce d
 as **lições aprendidas** do ciclo que o apresentador marcou Sim. Ponto é o assunto que a pessoa levanta; quem levanta e
 quem vota é o time.
 
-1. Peça à pessoa que conduz para abrir a página, no terminal dela, na branch base: `sabia retrospective` (com `--rede` para o time abrir
-   o link). Quem abre a página nessa máquina é o apresentador: só ele libera a etapa seguinte, e não há volta. Cada
+1. Peça à pessoa que conduz para abrir o painel, no terminal dela, na branch base: `sabia painel` (com `--rede` para o time abrir
+   o link), ir à aba Retrospectiva e apertar Iniciar. Quem abriu o painel, nessa máquina, é o apresentador: só ele libera a etapa seguinte, e não há volta. Cada
    um entra com o nome. As etapas:
    - **Pontos**: cada pessoa inclui, altera e remove os seus pontos positivos, negativos e de melhoria. Só ela e o
      apresentador veem o que ela escreveu.

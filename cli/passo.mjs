@@ -83,7 +83,7 @@ export function quemPode(passo, item, ctx) {
 }
 
 const TEXTO = {
-  rede: "Pela rede, a página só mostra: o agente abre só para quem rodou o sabia kanban, na própria máquina.",
+  rede: "Pela rede, a página só mostra: o agente abre só para quem rodou o sabia painel, na própria máquina.",
   "fora-da-equipe": "Seu usuário do git não está no equipe.json.",
   "sem-cli": "Nenhuma CLI de agente pronta neste projeto.",
   "sem-terminal": "O terminal desta página não está disponível.",

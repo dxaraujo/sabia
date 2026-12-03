@@ -169,7 +169,7 @@ const MAX_SESSOES = 4, MAX_BUFFER = 256 * 1024, MAX_ENTRADA = 64 * 1024, VALE_BI
 const entre = (x, min, max, padrao) => (Number.isFinite(+x) ? Math.min(max, Math.max(min, Math.trunc(+x))) : padrao);
 
 /** O terminal do quadro. `detectar` e `comando` são pontos de troca para o teste e para a conferência (um PTY de
- *  mentira; um comando inofensivo no lugar do agente): só quem chama o `abrirQuadro` em código os alcança, nunca um
+ *  mentira; um comando inofensivo no lugar do agente): só quem chama o `abrirPainel` em código os alcança, nunca um
  *  pedido da página. → { detectar, clis, abrir, anexar, encerrar, sessaoDe, upgrade, fechar }. */
 export function ligarTerminal({ projeto = ".", exec, env = process.env, detectar = null, comando = comandoDe, clis = null, agora = () => Date.now() } = {}) {
   const raiz = path.resolve(projeto), sessoes = new Map(), bilhetes = new Map();

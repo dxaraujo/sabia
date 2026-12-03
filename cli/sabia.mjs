@@ -13,8 +13,7 @@ import { fileURLToPath } from "node:url";
 import { AGENTE_DO_PAPEL, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto } from "./status.mjs";
-import { abrirQuadro } from "./kanban.mjs";
-import { abrirCerimonia } from "./cerimonia.mjs";
+import { abrirPainel } from "./painel.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
 
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
@@ -1346,25 +1345,20 @@ const USO = [
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar"],
-  ["sabia kanban", "o quadro Kanban do projeto numa página local: mostra o link, e Ctrl+C encerra (desenha o JSON da `sabia status`)", "[--projeto <pasta>] [--porta <n>] (padrão: 4780; ocupada, uma livre) [--rede]\n" +
-    "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem o abriu\n" +
-    "      as colunas (ordem, nome, oculta) vêm de .sabia/config/kanban.json, que a própria página gera\n" +
+  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4780; ocupada, uma livre) [--rede]\n" +
+    "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
+    "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta) vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (impedir, liberar, cancelar, sprint e backlog, concluir, prioridade) com commit e push na branch base,\n" +
     "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
     "      o clique no card abre a página do item (ficha, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
-    "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY"],
-  ["sabia review", "a página da review da sprint, em etapas que o apresentador libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog", "[--projeto <pasta>] [--porta <n>] (padrão: 4781) [--rede]\n" +
-    "      o apresentador é quem abre a página nesta máquina: só ele registra, dizendo de quem é cada feedback; os demais acompanham\n" +
-    "      o sprint-<nn>.md só muda no botão Publicar, na última etapa: pede a mensagem do commit, grava a seção ## Review e faz o commit e o push\n" +
-    "      na repriorização, quem apresenta e tem produto reordena o backlog e marca itens a cancelar: o backlog.md vai no mesmo commit do Publicar\n" +
-    "      o seletor Sprint abre as sprints passadas só para leitura: o feedback, as ideias e a repriorização que a review delas publicou\n" +
-    "      --rede escuta na rede local e mostra o link para os stakeholders"],
-  ["sabia retrospective", "a página da retrospectiva da sprint, em etapas que o apresentador libera: pontos, agrupamento, votação, ações e lições aprendidas", "[--projeto <pasta>] [--porta <n>] (padrão: 4782) [--rede]\n" +
-    "      o apresentador é quem abre a página nesta máquina; os pontos e os votos de cada pessoa ficam ocultos dos demais até ele liberar\n" +
-    "      o sprint-<nn>.md só muda no botão Publicar, na última etapa: pede a mensagem do commit, grava a seção ## Retro e faz o commit e o push\n" +
-    "      o seletor Sprint abre as sprints passadas só para leitura: os números do ciclo, os pontos com os votos, as ações e as lições mantidas\n" +
-    "      --rede escuta na rede local e mostra o link para o time; a linha do ponto guarda quem levantou e quem votou"],
+    "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
+    "      as abas Equipe, Acordos, Entregas e Regras aprendidas mostram os arquivos do planejamento que o projeto tem\n" +
+    "      Review e Retrospectiva (abas): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
+    "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
+    "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
+    "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +
+    "      as sprints passadas abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas"],
   ["sabia agentes gerar", "gera os agentes do projeto; sem --gravar, só mostra o que muda", "[--gravar] [-a kiro,opencode] [--projeto <pasta>] [--config <arquivo>] [--framework <pasta>]"],
   ["sabia agentes base <id>", "a base de uma cópia: o sha do passo ou do template", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | ~/.sabia/toolkits/…> [--framework <pasta>]"],
   ["sabia rota <arquivo>", "explica a rota de um arquivo", "o passo com desvio de toolkit, o dono, o toolkit, o motivo e as travas\n" +
@@ -1443,13 +1437,11 @@ const COMANDOS = {
   "toolkits remover": removerToolkits,
   status: (_, o) => { ctx.log(JSON.stringify(statusDoProjeto({ projeto: o.projeto, exec: ctx.exec }), null, 2)); },
   metricas: (_, o) => { const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
-  kanban: async (_, o) => {
-    const q = await abrirQuadro({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede });
-    q.item.aquecer();  // o node-pty do terminal do item é detectado já na subida, sem segurar o quadro
+  painel: async (_, o) => {
+    const q = await abrirPainel({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede });
+    q.item.aquecer();  // o node-pty do terminal do item é detectado já na subida, sem segurar o painel
     return ateFechar(q);
   },
-  retrospective: async (_, o) => ateFechar(await abrirCerimonia({ modo: "retrospective", projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede })),
-  review: async (_, o) => ateFechar(await abrirCerimonia({ modo: "review", projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede })),
   agentes: ([sub, id], o) => {
     if (sub === "gerar") ctx.log(gerarProjeto({ projeto: o.projeto, config: o.config, alvo: o.alvo, framework: o.framework, gravar: o.gravar }).texto);
     else if (sub === "base" && id) ctx.log(baseDaCopia(id, o.framework));

@@ -7,7 +7,8 @@ import { spawnSync } from "node:child_process";
 import { afterEach, beforeEach, test } from "node:test";
 import * as s from "./sabia.mjs";
 import { statusDoProjeto } from "./status.mjs";
-import { abrirQuadro, paginaHtml } from "./kanban.mjs";
+import { paginaHtml } from "./kanban.mjs";
+import { abrirPainel as abrirQuadro } from "./painel.mjs";
 import { editarTabela, preparar, executar, usuarioDaMaquina, podeGravar, trabalhoNaSprint } from "./acoes.mjs";
 
 let raiz, home, chamadas, respostas, saida, escolhas, logs;
@@ -850,7 +851,7 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
         { iid: 13, title: "T2", author: { username: "bia" }, source_branch: "ft-004", web_url: "https://gl.exemplo/time/app/-/merge_requests/13", created_at: "2026-11-10T08:00:00Z", updated_at: "2026-11-10T09:00:00Z", draft: false },
       ]) };
     q = await abrirQuadro({ projeto: proj, exec, log: (x) => logs.push(String(x)), agora });
-    assert.match(logs.at(-1), /^Quadro Kanban do projeto st-k \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);  // a URL sozinha na linha
+    assert.match(logs.at(-1), /^Painel do projeto st-k: o quadro Kanban, a review e a retrospectiva \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);  // a URL sozinha na linha
     const html = await (await fetch(q.url)).text();
     assert.match(html, /<title>Quadro · st-k<\/title>/);
     assert.match(html, /data-sobria="sobria-sabia"/);
@@ -1023,12 +1024,14 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, pull: { status: 1, stderr: "divergiu" } }), usuario: bia, agora }), /git pull --ff-only: divergiu/);
 });
 
-test("kanban: a linha de comando — ajuda sem executar e o erro quando não há backlog", async () => {
-  assert.equal((await rodar(["kanban", "-h"])).codigo, 0);
-  assert.match(logs.at(-1), /^uso:\n {2}sabia kanban — o quadro Kanban[\s\S]*\n    \[--projeto <pasta>\] \[--porta <n>\]/);
+test("painel: a linha de comando — ajuda sem executar, o erro quando não há backlog, e os comandos antigos não existem mais", async () => {
+  assert.equal((await rodar(["painel", "-h"])).codigo, 0);
+  assert.match(logs.at(-1), /^uso:\n {2}sabia painel — as páginas do time num endereço só[\s\S]*\n    \[--projeto <pasta>\] \[--porta <n>\]/);
   assert.equal((await rodar([])).codigo, 0);
-  assert.match(logs.at(-1), /sabia kanban/);
-  const sem = await rodar(["kanban", "--projeto", raiz]);
+  assert.match(logs.at(-1), /sabia painel/);
+  assert.doesNotMatch(logs.at(-1), /sabia (kanban|review|retrospective)/);
+  for (const antigo of ["kanban", "review", "retrospective"]) assert.equal((await rodar([antigo, "--projeto", raiz])).codigo, 1);
+  const sem = await rodar(["painel", "--projeto", raiz]);
   assert.equal(sem.codigo, 1);
   assert.match(sem.erro, /backlog\.md não existe/);
 });

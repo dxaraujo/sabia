@@ -1,11 +1,11 @@
-// Testes da cerimônia (`sabia retrospective` e `sabia review`): o estado, as etapas da retrospectiva e a visão de cada
+// Testes da cerimônia (a review e a retrospectiva do `sabia painel`): o estado, as etapas da retrospectiva e a visão de cada
 // pessoa, as linhas do sprint-<nn>.md e o servidor.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { abrirCerimonia, acoesDoBacklog, aplicar, cerimoniaDoProjeto, cerimoniaPassada, importarSecao, juntarLicoes, linhasDaSecao, paginaCerimonia, publicar, trocarSecao, visaoDe } from "./cerimonia.mjs";
+import { acoesDoBacklog, aplicar, cerimoniaDoProjeto, cerimoniaPassada, importarSecao, juntarLicoes, linhasDaSecao, paginaCerimonia, publicar, trocarSecao, visaoDe } from "./cerimonia.mjs";
 import { numerosDaSprint } from "./metricas.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-cerimonia-"));
@@ -256,12 +256,54 @@ test("retrospectiva: as lições do ciclo aparecem na última etapa; quem aprese
   assert.deepEqual(linhasDaSecao(dados, lido), linhas);
 });
 
+import { abrirPainel } from "./painel.mjs";
+
+// a cerimônia já iniciada: sobe o painel, aperta o Iniciar e devolve o endereço dela (/review/ ou /retrospectiva/)
+const abrirCerimonia = async ({ modo, ...o }) => {
+  const q = await abrirPainel(o), url = q.url + (modo === "review" ? "review/" : "retrospectiva/");
+  const r = await fetch(url + "iniciar", { method: "POST", headers: { "x-sabia-token": q.token }, body: "{}" });
+  if (r.status !== 200) { q.fechar(); await q.fechou; throw new Error((await r.json()).erro); }
+  return { ...q, url };
+};
+
+test("painel: a review e a retrospectiva nascem paradas e só começam no Iniciar; as abas levam de uma página à outra", async () => {
+  const p = projeto("painel"), logs = [];
+  const q = await abrirPainel({ projeto: p, exec: git(), log: (x) => logs.push(String(x)), agora });
+  try {
+    assert.match(logs.at(-1), /^Painel do projeto painel: o quadro Kanban, a review e a retrospectiva \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);
+    // o quadro leva às duas cerimônias pelas abas (o cliente as desenha)
+    assert.match(await (await fetch(q.url)).text(), /<a href="\/review\/">Review<\/a><a href="\/retrospectiva\/">Retrospectiva<\/a>/);
+    // sem a barra, redireciona: os caminhos da página são relativos
+    const semBarra = await fetch(q.url + "retrospectiva?sprint=x", { redirect: "manual" });
+    assert.deepEqual([semBarra.status, semBarra.headers.get("location")], [302, "/retrospectiva/?sprint=x"]);
+    for (const [caminho, titulo] of [["review/", "Review"], ["retrospectiva/", "Retrospectiva"]]) {
+      const antes = await (await fetch(q.url + caminho)).text();
+      assert.match(antes, new RegExp(`<h1>${titulo} da 2026/Sprint 02</h1>`));
+      assert.match(antes, new RegExp(`<button type="button" class="btn pri" id="iniciar">Iniciar a ${titulo.toLowerCase()}</button>`));
+      assert.match(antes, /<a href="\/">Quadro<\/a><a href="\/review\/"/);
+      assert.deepEqual([(await (await fetch(q.url + caminho + "dados.json")).json()).iniciada], [false]);
+      // antes do Iniciar, nada se registra; e o Iniciar pede o token
+      const recusa = await fetch(q.url + caminho + "acao", { method: "POST", headers: { "x-sabia-token": q.token }, body: JSON.stringify({ tipo: "incluir", nome: "Ana", grupo: "positivo", texto: "x" }) });
+      assert.deepEqual([recusa.status, (await recusa.json()).erro], [400, `a ${titulo.toLowerCase()} ainda não começou`]);
+      assert.equal((await fetch(q.url + caminho + "iniciar", { method: "POST", body: "{}" })).status, 403);
+    }
+    // quem espera o início é avisado e a página passa a ser a da cerimônia; a outra segue parada
+    const espera = await fetch(q.url + "retrospectiva/vivo"), leitor = espera.body.getReader(), dec = new TextDecoder();
+    assert.equal(dec.decode((await leitor.read()).value), ": vivo\n\n");
+    assert.equal((await fetch(q.url + "retrospectiva/iniciar", { method: "POST", headers: { "x-sabia-token": q.token }, body: "{}" })).status, 200);
+    assert.equal(dec.decode((await leitor.read()).value), 'data: {"iniciada":true}\n\n');
+    assert.match(await (await fetch(q.url + "retrospectiva/")).text(), /<title>Retrospectiva · 2026\/Sprint 02 · painel<\/title>/);
+    assert.equal((await (await fetch(q.url + "retrospectiva/dados.json")).json()).estado.etapa, "pontos");
+    assert.equal((await (await fetch(q.url + "review/dados.json")).json()).iniciada, false);
+    assert.deepEqual([q.cerimonias.retrospective.iniciada(), q.cerimonias.review.iniciada()], [true, false]);
+  } finally { q.fechar(); await q.fechou; }
+});
+
 test("cerimônia: o servidor leva a página no tema do quadro, dá a cada pessoa a visão dela, anda pelas etapas com quem abriu e só grava o sprint-<nn>.md no Publicar", async () => {
   const p = projeto("servidor"), logs = [];
   const q = await abrirCerimonia({ projeto: p, modo: "retrospective", exec: git(), log: (x) => logs.push(String(x)), porta: 0, host: "127.0.0.1", agora });
   const embutidoDe = (html) => JSON.parse(html.match(/<script id="dados" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   try {
-    assert.match(logs.at(-1), /^Retrospectiva da 2026\/Sprint 02 do projeto servidor \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);
     const html = await (await fetch(q.url)).text();
     assert.match(html, /<title>Retrospectiva · 2026\/Sprint 02 · servidor<\/title>/);
     assert.match(html, /data-sobria="sobria-sabia"/);  // o tema do quadro
@@ -447,18 +489,15 @@ test("cerimônia: publicar faz o commit só do sprint-<nn>.md, com a mensagem do
   assert.throws(() => publicar(p, dados, estado, { exec: git(), usuario: null }), /não está no equipe\.json/);
 });
 
-test("portas e rede: 4781 é a review e 4782 a retrospective; o quadro com --rede escuta na rede e dá o link local", async () => {
-  const fonte = fs.readFileSync(new URL("./cerimonia.mjs", import.meta.url), "utf8");
-  assert.match(fonte, /review: \{[^}]*porta: 4781 \}/);
-  assert.match(fonte, /retrospective: \{[^}]*porta: 4782 \}/);
-  const { abrirQuadro } = await import("./kanban.mjs");
+test("rede: o painel com --rede escuta na rede e dá o link local", async () => {
+  const { abrirPainel: abrirQuadro } = await import("./painel.mjs");
   const p = projeto("quadro-rede"), logs = [];
   const q = await abrirQuadro({ projeto: p, exec: git(), log: (x) => logs.push(String(x)), rede: true, agora });
   try {
     assert.equal(q.host, "0.0.0.0");
     assert.match(q.url, /^http:\/\/127\.0\.0\.1:\d+\/$/);  // o link de quem abriu
     assert.ok(Array.isArray(q.urls) && q.urls.every((u) => /^http:\/\/\d+\.\d+\.\d+\.\d+:\d+\/$/.test(u)));  // os da rede
-    assert.match(logs.at(-1), /^Quadro Kanban do projeto quadro-rede \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n/);
+    assert.match(logs.at(-1), /^Painel do projeto quadro-rede: o quadro Kanban, a review e a retrospectiva \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n/);
     // quem abriu, na máquina dela, não cai na regra da rede (só o pedido de fora fica "só mostra")
     assert.notEqual((await (await fetch(q.url + "dados.json")).json()).quadro.gravacao.motivo, "pela rede, o quadro só mostra");
   } finally { q.fechar(); await q.fechou; }
