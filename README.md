@@ -20,7 +20,7 @@ demanda ─► cadastro (fluxo/cadastro.md; entrada direta sa-triar.cadastrar)  
         └─ sustentação ► SUSTENTAÇÃO sa-atender.atender (AT · IM · BD · IN · OP · EX, dentro da reserva de capacidade)
 
 PLANEJAMENTO ─────── sa-planejamento.inicial · .sprint · .review · .retrospectiva · daily sa-status.painel
-                     páginas do time: sabia kanban · sabia review · sabia retrospective      números: sabia metricas
+                     páginas do time: sabia painel (quadro · review · retrospectiva)      números: sabia metricas
 DESENVOLVIMENTO ──── sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
                      trilha: trivial · rápida · completo       autonomia: IA supervisionada · IA autopilot · manual
 REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (desenvolvedor ≠ autor) · [sa-verificar.revisao-humana]
@@ -247,25 +247,29 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 3. Abra a sessão no `sa-especificador` ou no `sa-desenvolvedor` e comece: **"nova demanda: …"** (a `sa-triar`
    registra e tria), **"minha próxima tarefa"** ou **"onde está a FT-031?"** (a `sa-status` mostra o estado e oferece
    seguir), **"puxar a FT-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.
-4. As páginas do time rodam no terminal de quem conduz, na branch base do projeto, e mostram o link (`--rede` dá o
-   link para o time abrir na rede local; Ctrl+C encerra):
-   - **`sabia kanban`**: o quadro do projeto. Quem é do `equipe.json` impede, libera, cancela, põe na sprint e ordena
+4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
+   projeto: ele mostra o link (`--rede` dá o link para o time abrir na rede local; Ctrl+C encerra) e as páginas são
+   abas do mesmo endereço:
+   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` impede, libera, cancela, põe na sprint e ordena
      o backlog, com commit e push. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
      fatias; na sustentação, o registro), a timeline, as tarefas com o responsável da que está em execução e o botão
      do próximo passo, que diz a ação e a quem cabe e abre o agente (Kiro ou opencode, os dois com a TUI) num
      terminal na própria página; o Kiro abre com `--trust-workspace`, que confia na pasta do projeto só naquela
-     abertura, e as ferramentas seguem com as permissões do agente. O terminal só abre para quem rodou o `sabia kanban`, na própria máquina; pela rede, a página só
+     abertura, e as ferramentas seguem com as permissões do agente. O terminal só abre para quem rodou o `sabia painel`, na própria máquina; pela rede, a página só
      mostra. Os passos que trocam a branch da pasta (`sa-desenvolver.iniciar` e `.codificar`) avisam antes: até a
      pasta voltar à branch base, o quadro deixa de gravar.
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
-   - **`sabia review`**: a review da sprint, em etapas que o apresentador (quem abriu a página na própria máquina)
+   - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
      libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog. Só o
      apresentador registra; os demais acompanham.
-   - **`sabia retrospective`**: a retrospectiva, em etapas que o apresentador libera: pontos (cada pessoa vê só os
+   - **Retrospectiva**: a retrospectiva, em etapas que o apresentador libera: pontos (cada pessoa vê só os
      seus), agrupamento, votação (cada pessoa vê só o seu voto), ações e lições aprendidas (Sim ou Não).
+   - As duas cerimônias só começam no botão **Iniciar**, de quem abriu o painel, na máquina dele; quem já está na
+     página entra sozinho quando começa.
    - Nas duas cerimônias, o seletor Sprint do topo abre as sprints passadas só para leitura (o que a seção delas
-     guarda), como no quadro; a cerimônia em curso segue no servidor.
+     guarda), como no quadro, mesmo sem a cerimônia ter começado; a aba Entregas do quadro tem o atalho para a review
+     e a retrospectiva de cada sprint. A cerimônia em curso segue no servidor.
    - Nas duas cerimônias, o `sprint-<nn>.md` só muda no botão Publicar, com commit e push; depois, de volta ao agente,
      a `sa-planejamento.review` grava o Histórico de Entregas e as Métricas, e a `sa-planejamento.retrospectiva` leva
      as lições marcadas às Regras aprendidas.

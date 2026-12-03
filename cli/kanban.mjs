@@ -1,4 +1,4 @@
-// `sabia kanban`: o quadro Kanban do projeto numa página local. A página desenha só o que a `sabia status` gera
+// `sabia painel`: o quadro Kanban do projeto numa página local. A página desenha só o que a `sabia status` gera
 // (a seção `quadro`: colunas, cards, WIP e alertas); o tema é o do site (paletas Sóbria - Sabiá e Sabiá, modo
 // claro/escuro). Quem reordena, renomeia ou oculta colunas na página copia o JSON para o CONFIG_KANBAN do projeto.
 // Servidor node:http sem dependências: cada carga da página lê o projeto de novo; ao fechar, a página avisa.
@@ -7,8 +7,6 @@ import http from "node:http";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
-import { usuarioDaMaquina, podeGravar, executar } from "./acoes.mjs";
-import { ligarItem } from "./item.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
 
 const PORTA = 4780;  // fixa para o navegador guardar o tema e o rascunho (o localStorage é por origem); 4781 é a da review e 4782 a da retrospective
@@ -734,7 +732,7 @@ export function paginaHtml(status, token = "") {
 <footer class="rodape"><span id="gerado"></span><span>Sabiá ${esc(status.sabia)}</span></footer>
 <div id="menu" popover></div>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
-<div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia kanban</code> de novo para abrir.</p></div>
+<div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
 <script>(${cliente})()</script>
 <script>(${telasCliente})()</script>
@@ -746,7 +744,7 @@ export function paginaHtml(status, token = "") {
  *  POST /acao (uma mudança do quadro, com o token que só a página conhece). `gerar` roda a cada carga, para a página
  *  mostrar o projeto de agora. Sem porta pedida, usa a PORTA e, com ela ocupada, uma livre. `fechou` resolve quando o
  *  servidor fecha de fato (conexões incluídas). */
-export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item } = {}) {
+export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, livre = false } = {}) {
   const token = randomUUID();
   const server = http.createServer((req, res) => {
     const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8") => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store" }); res.end(corpo); };
@@ -754,6 +752,8 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item } = 
     // pela rede (--rede) o quadro só mostra: quem grava é quem o abriu, na máquina dela
     const local = LOCAIS.includes(req.socket.remoteAddress);
     const doPedido = () => { const st = gerar(); if (!local && st.quadro?.gravacao) st.quadro.gravacao = { ...st.quadro.gravacao, ok: false, motivo: "pela rede, o quadro só mostra" }; return st; };
+    // as outras páginas do painel (a review e a retrospectiva): quem atende devolve true
+    if (rotas?.(req, res, { local, token })) return;
     const doTerminal = req.method === "POST" && req.url.startsWith("/terminal/");
     if (req.method === "POST" && (req.url === "/acao" || doTerminal)) {
       // só a página deste servidor grava e abre terminal: o token está nela, e o pedido vem da própria origem e da própria máquina
@@ -773,12 +773,12 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item } = 
     if (req.method !== "GET" && req.method !== "HEAD") return fim(405, "use GET");
     // a página do item e o xterm.js dela
     if (item && /^\/(item|vendor)\//.test(req.url))
-      return void item.get(req.url, { local, token }).then((r) => (r ? fim(r.codigo, r.corpo, r.tipo) : fim(404, "não encontrado")), (e) => fim(500, `sabia kanban: ${e.message}`));
+      return void item.get(req.url, { local, token }).then((r) => (r ? fim(r.codigo, r.corpo, r.tipo) : fim(404, "não encontrado")), (e) => fim(500, `sabia painel: ${e.message}`));
     if (req.url === "/vivo") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }); return res.write(": vivo\n\n"); }
     try {
       if (req.url === "/dados.json") return fim(200, JSON.stringify(doPedido(), null, 2), "application/json; charset=utf-8");
       if (req.url === "/" || req.url === "/index.html") return fim(200, paginaHtml(doPedido(), token), "text/html; charset=utf-8");
-    } catch (e) { return fim(500, `sabia kanban: ${e.message}`); }
+    } catch (e) { return fim(500, `sabia painel: ${e.message}`); }
     return fim(404, "não encontrado");
   });
   // o terminal do item chega por WebSocket; sem a página do item, nenhum Upgrade é aceito
@@ -796,33 +796,6 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item } = 
         fechou,
       });
     });
-    server.listen(porta || PORTA, host);
+    server.listen(livre ? 0 : porta || PORTA, host);  // livre: uma porta qualquer (os testes)
   });
-}
-
-/** O comando: confere o projeto (sem backlog, falha antes de servir), sobe o servidor, escreve a URL no log e
- *  devolve { url, fechar, fechou }; quem chama decide quando aguardar o fechamento (o comando espera o sinal). */
-export async function abrirQuadro({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora, terminal } = {}) {
-  // quem está no quadro: o usuário do git da máquina, se é da equipe; sem ele, o quadro só mostra
-  const usuario = usuarioDaMaquina(projeto, exec);
-  // as telas de documentação (equipe, acordos, entregas, regras): lidas a cada carga, como o quadro
-  const { documentosDoProjeto } = await import("./documentos.mjs");
-  const gerar = () => {
-    const st = statusDoProjeto({ projeto, exec, agora, usuario });
-    st.quadro.gravacao = { usuario, ...podeGravar(projeto, exec, usuario) };
-    st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora });
-    return st;
-  };
-  gerar();
-  // a página do item (/item/<id>) e o terminal dela; `terminal` são as opções do `ligarTerminal` (para o teste)
-  const item = ligarItem({ projeto, exec, agora, usuario, terminal });
-  const q = await servirQuadro(gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: (a) => executar(projeto, a, { exec, usuario, agora }), item });
-  q.item = item;
-  // a URL sozinha na linha: o terminal a torna clicável; com OSC 8, também onde ele não detecta o link
-  const link = (u) => (process.stdout.isTTY ? `\x1b]8;;${u}\x1b\\${u}\x1b]8;;\x1b\\` : u);
-  // na rede, o link de cada endereço da máquina, para o time abrir
-  const daRede = q.host === "0.0.0.0" ? linksDaRede(q.porta, exec) : { urls: [], dica: null };
-  q.urls = daRede.urls;
-  log(`Quadro Kanban do projeto ${gerar().projeto} (Ctrl+C encerra):\n\n  ${link(q.url)}\n${q.urls.map((u) => `  ${link(u)}  (para o time, na rede: só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
-  return q;
 }

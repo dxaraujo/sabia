@@ -10,7 +10,7 @@
 - **CI:** um projeto com um MCP de CI declarado no `.sabia/sabia.md`, lendo o pipeline e o baseline.
 - **Fluxos novos num agente:** `sa-status.situacao` (impedir, liberar, cancelar, devolver) e as datas de início e fim
   das tarefas na sprint; até aqui só a estrutura foi validada (compilam e as referências existem).
-- **Review e retrospectiva em etapas:** as páginas `sabia review` e `sabia retrospective` num navegador de verdade,
+- **Review e retrospectiva em etapas:** as páginas da review e da retrospectiva do `sabia painel` num navegador de verdade (e o botão Iniciar, com quem espera pela rede),
   com o time pela rede (só o servidor e a página simulada foram exercitados): o visual, o arrasto na repriorização do
   backlog e os popups. E os passos novos da `sa-planejamento.review` (`backlog`, `historico`, `metricas`) e o `fechar`
   da retrospectiva num agente; até aqui só a estrutura foi validada.

@@ -82,7 +82,7 @@
   uma por ideia ou necessidade nova, `ideia ou necessidade · <texto> — por <quem>`, que ganha o id no fim depois do
   cadastro. Entrega é a fatia, o bug ou o atendimento concluído na sprint e o épico concluído ou com entrega nela. A
   linha `Backlog: ordem <ids> · cancelada <id> (<motivo>) — por <usuario>` é o rastro da repriorização feita na review:
-  o trecho da ordem que mudou e os cancelados; o estado está no `backlog.md`. A página `sabia review` lê e grava essas
+  o trecho da ordem que mudou e os cancelados; o estado está no `backlog.md`. A página da review (`sabia painel`) lê e grava essas
   linhas; a review não tem votação.
 - Retro: uma linha por item, `- Positivo: …` · `- Negativo: …` · `- Melhoria: …` · `- Lição: …` · `- Ação: …`. Cada linha guarda, nesta ordem e separados por ` · `: o texto, `origem <id>` (só na lição do ciclo),
   `sobre <Categoria>: <título do item>` (só na ação que nasceu de um item), `por <quem levantou>`, `dono <usuario>` (só na
@@ -91,7 +91,7 @@
     fica recuado abaixo dela, `  - <ponto> · por <quem levantou>`.
   - `- Lição:` é a lição do ciclo marcada Sim para virar Regra aprendida; a marcada Não e a sem resposta não são
     gravadas.
-  - A página `sabia retrospective` lê e grava essas linhas, os pontos pela ordem dos votos; não há arquivo à parte.
+  - A página da retrospectiva (`sabia painel`) lê e grava essas linhas, os pontos pela ordem dos votos; não há arquivo à parte.
 - Capacidade: os três números da proposta do planejamento, `vazão prevista <n> · migrados <n> · sobra <n>`. É o
   previsto que as métricas comparam com o realizado.
 - Métricas: o retrato da sprint no dia da medida, impresso por `sabia metricas --md` (calculado das linhas da sprint e

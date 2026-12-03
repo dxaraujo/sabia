@@ -8,7 +8,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { emLinha, itemDoProjeto, lerDocumento, lerFicha, mdParaHtml, paginaItem, timelineDe } from "./item.mjs";
-import { abrirQuadro } from "./kanban.mjs";
+import { abrirPainel as abrirQuadro } from "./painel.mjs";
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let raiz;

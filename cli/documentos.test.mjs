@@ -1,4 +1,4 @@
-// Testes das telas de documentação do `sabia kanban`: o que `documentos.mjs` lê dos arquivos do projeto.
+// Testes das telas de documentação do `sabia painel`: o que `documentos.mjs` lê dos arquivos do projeto.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";

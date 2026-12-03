@@ -1,4 +1,4 @@
-// `sabia retrospective` e `sabia review`: a página da cerimônia, no tema do quadro Kanban. O time entra só com o nome; a
+// A review e a retrospectiva do `sabia painel` (`/review/` e `/retrospectiva/`): a página da cerimônia, no tema do quadro Kanban. O time entra só com o nome; a
 // cerimônia fica na memória do servidor, e o `sprint-<nn>.md` só muda no botão Publicar, que pede a mensagem, grava a
 // seção `## Retro` (ou `## Review`) e faz o commit e o push na branch base. Quem levantou e quem votou vai na linha.
 // A retrospectiva anda em etapas que só o apresentador (quem abriu, na máquina dele) libera: pontos (cada um vê só os
@@ -12,16 +12,16 @@
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
 import path from "node:path";
-import http from "node:http";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor } from "./status.mjs";
 import { usuarioDaMaquina, prepararLote } from "./acoes.mjs";
 import { numerosDaSprint, resumoDaSprint } from "./metricas.mjs";
-import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc, linksDaRede } from "./kanban.mjs";
+import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc } from "./kanban.mjs";
+import { CSS_TELAS } from "./telas.mjs";
 
 const MODOS = {
-  retrospective: { titulo: "Retrospectiva", secao: "Retro", commit: "retrospectiva", porta: 4782 },
-  review: { titulo: "Review", secao: "Review", commit: "review", porta: 4781 },
+  retrospective: { titulo: "Retrospectiva", secao: "Retro", commit: "retrospectiva", caminho: "retrospectiva" },
+  review: { titulo: "Review", secao: "Review", commit: "review", caminho: "review" },
 };
 // os cinco grupos da retro, na ordem da página e a palavra de cada um na linha do sprint-<nn>.md (template sa-planejamento/sprint.md)
 const RETRO = [
@@ -647,7 +647,7 @@ function cliente() {
   }
   async function enviar(acao) {
     try {
-      const r = await fetch("/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify({ ...acao, nome }) });
+      const r = await fetch("acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify({ ...acao, nome }) });
       const j = await r.json();
       if (!r.ok) { aviso(j.erro || "não deu para gravar", true); return null; }
       if (j.estado) { estado = j.estado; desenhar(); }
@@ -674,7 +674,7 @@ function cliente() {
   // ver depende de quem ela é; se o servidor fecha (Ctrl+C), a página avisa
   function conectar() {
     if (vivo) vivo.close();
-    vivo = new EventSource("/vivo" + (nome ? "?nome=" + encodeURIComponent(nome) : ""));
+    vivo = new EventSource("vivo" + (nome ? "?nome=" + encodeURIComponent(nome) : ""));
     vivo.onmessage = (e) => { try { estado = JSON.parse(e.data); desenhar(); } catch {} };
     vivo.onerror = () => { $("#fora").hidden = false; };
     vivo.onopen = () => { if (!$("#fora").hidden) location.reload(); };
@@ -993,7 +993,7 @@ function cliente() {
   const sp = $("#sprint");
   sp.innerHTML = D.sprints.map((s) => '<option value="' + esc(s.chave) + '"' + (s.chave === D.sprint.chave ? " selected" : "") + ">" + esc(s.chave) + (s.chave === D.atual ? " (atual)" : "") + "</option>").join("");
   sp.closest(".campo").hidden = D.sprints.length < 2;
-  sp.addEventListener("change", () => { location.href = sp.value === D.atual ? "/" : "/?sprint=" + encodeURIComponent(sp.value); });
+  sp.addEventListener("change", () => { location.href = sp.value === D.atual ? "./" : "./?sprint=" + encodeURIComponent(sp.value); });
   desenharQuem(); desenhar();
   if (!LEITURA) conectar();
 }
@@ -1017,7 +1017,7 @@ export function paginaCerimonia(dados, estado, token = "", { local = false } = {
 <meta name="sabia-token" content="${esc(token)}">
 <title>${esc(dados.titulo)} · ${esc(dados.sprint.chave)} · ${esc(dados.projeto)}</title>
 <script>(${tema})()</script>
-<style>${CSS}${CSS_CERIMONIA}</style>
+<style>${CSS}${CSS_TELAS}${CSS_CERIMONIA}</style>
 </head>
 <body>
 <header class="top">
@@ -1034,6 +1034,7 @@ export function paginaCerimonia(dados, estado, token = "", { local = false } = {
     </div>
   </div>
 </header>
+${abasDoPainel(dados.modo)}
 <div class="ciclo" id="ciclo"></div>
 <div class="barra">
   <form class="entrar" id="quem"></form>
@@ -1080,52 +1081,120 @@ ${retro ? `<dialog id="modal-grupo" aria-labelledby="grupo-h"><form method="dial
   <p class="erro" role="alert" hidden></p>
   <div class="botoes"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn pri">Gravar o grupo</button></div>
 </form></dialog>` : ""}
-<div class="fora" id="fora" role="alert" hidden><h1>A cerimônia foi encerrada</h1><p>Rode <code>sabia ${esc(dados.modo)}</code> de novo para abrir.</p></div>
+<div class="fora" id="fora" role="alert" hidden><h1>A cerimônia foi encerrada</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(embutido).replace(/</g, "\\u003c")}</script>
 <script>(${cliente})()</script>
 </body>
 </html>`;
 }
 
-const LOCAIS = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+/** As abas do painel nas páginas da cerimônia: o quadro (com as telas dele) e as duas cerimônias. */
+export const abasDoPainel = (modo) => `<nav class="abas" aria-label="Telas"><a href="/">Quadro</a>${Object.entries(MODOS).reverse().map(([m, x]) => `<a href="/${x.caminho}/"${m === modo ? ' aria-current="page"' : ""}>${x.titulo}</a>`).join("")}</nav>`;
 
-/** O comando: lê a sprint, carrega os pontos da cerimônia (os que já estão na
- *  seção do .md), sobe o servidor e devolve { url, urls, fechar, fechou, token }. Rotas: GET / (a
- *  página; com `?sprint=<chave>`, a de uma sprint passada, só para leitura), /dados.json, /vivo?nome=<quem> (a visão da pessoa a cada mudança) e POST /acao (com o token que só a
- *  página conhece). O apresentador é quem pede da própria máquina do servidor. */
-export async function abrirCerimonia({ projeto = ".", modo, exec, log = console.log, porta, rede = false, host, agora } = {}) {
+/** A página de antes de começar: a cerimônia só começa no botão, de quem abriu o painel, na máquina dele. As sprints
+ *  passadas abrem daqui, só para leitura. `erro` é o que impede (sem sprint, por exemplo). */
+export function paginaInicio({ modo, dados = null, erro = null, local = false, token = "", sabia = "", projeto = "" }) {
+  const m = MODOS[modo], passadas = (dados?.sprints ?? []).filter((s) => s.chave !== dados.atual);
+  return `<!doctype html>
+<html lang="pt-BR" data-sobria="sobria-sabia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sabia-token" content="${esc(token)}">
+<title>${esc(m.titulo)} · ${esc(dados?.projeto ?? projeto)}</title>
+<script>(${tema})()</script>
+<style>${CSS}${CSS_TELAS}
+.inicio{display:grid;gap:14px;justify-items:start;max-width:640px;margin:48px auto;padding:0 20px}
+.inicio h1{font:600 24px/30px var(--display);color:var(--title)}
+.inicio p{color:var(--ink)}
+.inicio .btn.pri{height:40px;padding:0 18px;font-size:15px}
+.inicio ul{margin:0;padding-left:18px}
+.inicio .erro{color:var(--critico)}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">${AVE}<span>Sabiá</span></span>
+  <span class="ver">${esc(dados?.sabia ?? sabia)}</span>
+  <span class="onde">${esc(m.titulo)}${dados ? ` · ${esc(dados.sprint.chave)}` : ""}<span>${esc(dados?.projeto ?? projeto)}</span></span>
+</header>
+${abasDoPainel(modo)}
+<main class="inicio">
+  <h1>${esc(m.titulo)}${dados ? ` da ${esc(dados.sprint.chave)}` : ""}</h1>
+  ${erro ? `<p class="erro" role="alert">${esc(erro)}</p>` : local
+    ? `<p>A ${esc(m.titulo.toLowerCase())} ainda não começou. Ao iniciar, quem abrir esta página entra nela; o <code>${esc(path.basename(dados.sprint.arquivo))}</code> só muda no Publicar.</p>
+  <button type="button" class="btn pri" id="iniciar">Iniciar a ${esc(m.titulo.toLowerCase())}</button><p id="falha" class="erro" role="alert" hidden></p>`
+    : `<p>A ${esc(m.titulo.toLowerCase())} ainda não começou: quem abriu o painel inicia, na máquina dele. Esta página entra sozinha quando começar.</p>`}
+  ${passadas.length ? `<p>Sprints passadas, só para leitura:</p><ul>${passadas.map((s) => `<li><a href="./?sprint=${encodeURIComponent(s.chave)}">${esc(s.chave)}</a></li>`).join("")}</ul>` : ""}
+</main>
+<script>
+(() => {
+  const b = document.getElementById("iniciar"), falha = document.getElementById("falha");
+  b?.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      const r = await (await fetch("iniciar", { method: "POST", headers: { "x-sabia-token": document.querySelector('meta[name="sabia-token"]').content }, body: "{}" })).json();
+      if (r.erro) throw new Error(r.erro);
+      location.reload();
+    } catch (e) { falha.textContent = e.message; falha.hidden = false; b.disabled = false; }
+  });
+  ${erro ? "" : `new EventSource("vivo").onmessage = () => location.reload();`}
+})();
+</script>
+</body>
+</html>`;
+}
+
+/** A cerimônia dentro do painel (`/review/` e `/retrospectiva/`): nasce parada e só começa no POST iniciar, de quem
+ *  abriu o painel, na máquina dele; aí lê a sprint e carrega o que a seção do .md já tem. `tratar(req, res, url,
+ *  { local, token })` atende o pedido, com `url.pathname` já sem o prefixo: GET / (a página; com `?sprint=<chave>`, a
+ *  de uma sprint passada, só para leitura, mesmo sem ter começado), /dados.json, /vivo?nome=<quem> (a visão da pessoa
+ *  a cada mudança) e POST /iniciar e /acao (com o token que só a página conhece). */
+export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = null } = {}) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
-  const usuario = usuarioDaMaquina(projeto, exec), token = randomUUID();
   const gerar = () => cerimoniaDoProjeto({ projeto, modo, exec, agora, usuario });
-  let dados = gerar();
+  let dados = null, estado = null;
   const md = () => path.join(projeto, dados.sprint.arquivo);
-  // de onde a cerimônia parte: o que já está na seção do sprint-<nn>.md; ponto novo, só quem está na página inclui
-  const inicial = fs.readFileSync(md(), "utf8"), estado = { versao: 1, modo, sprint: dados.sprint.chave, itens: importarSecao(dados, inicial) };
-  // a cerimônia começa pela primeira etapa; a que já está no sprint-<nn>.md foi feita: abre na última, com tudo à vista
-  // (a review publicada sem feedback nenhum tem só as linhas "sem feedback": vale a seção ter linha)
-  const feita = modo === "retrospective" ? estado.itens.length > 0 : lerSecao(inicial, dados.secao).length > 0;
-  estado.etapa = ETAPAS_DE[modo].at(feita ? -1 : 0).id;
   // o backlog da repriorização (review): a lista de quando a página abriu, a nova ordem e os itens a cancelar
   const backlogNovo = () => ({ itens: dados.backlog, ordem: null, cancelar: {} });
-  if (modo === "review") estado.backlog = backlogNovo();
-  juntarLicoes(estado, dados.licoes);
   // a cerimônia fica na memória: o sprint-<nn>.md só muda no Publicar; `nao_publicado` diz à página se há o que publicar
   const marcar = () => { const t = fs.readFileSync(md(), "utf8"); estado.nao_publicado = comASecao(dados, estado, t) !== t; return estado; };
-  marcar();
-  // quem está na página: cada um recebe a visão dele do estado (o que é oculto não sai daqui)
-  const vivos = new Set(), quemE = (nome, local) => ({ chave: chaveDe(nomeLimpo(nome)) || null, apresentador: local });
+  // quem está na página: cada um recebe a visão dele do estado (o que é oculto não sai daqui); `espera` é quem
+  // aguarda o início
+  const vivos = new Set(), espera = new Set(), quemE = (nome, local) => ({ chave: chaveDe(nomeLimpo(nome)) || null, apresentador: local });
   const avisar = () => { for (const v of vivos) v.res.write(`data: ${JSON.stringify(visaoDe(estado, v))}\n\n`); };
-  const server = http.createServer((req, res) => {
+  function iniciar() {
+    if (estado) return;
+    dados = gerar();
+    // de onde a cerimônia parte: o que já está na seção do sprint-<nn>.md; ponto novo, só quem está na página inclui
+    const inicial = fs.readFileSync(md(), "utf8"), novo = { versao: 1, modo, sprint: dados.sprint.chave, itens: importarSecao(dados, inicial) };
+    // a cerimônia começa pela primeira etapa; a que já está no sprint-<nn>.md foi feita: abre na última, com tudo à vista
+    // (a review publicada sem feedback nenhum tem só as linhas "sem feedback": vale a seção ter linha)
+    const feita = modo === "retrospective" ? novo.itens.length > 0 : lerSecao(inicial, dados.secao).length > 0;
+    novo.etapa = ETAPAS_DE[modo].at(feita ? -1 : 0).id;
+    estado = novo;
+    if (modo === "review") estado.backlog = backlogNovo();
+    juntarLicoes(estado, dados.licoes);
+    marcar();
+    for (const r of espera) { r.write(`data: {"iniciada":true}\n\n`); r.end(); }
+    espera.clear();
+  }
+  function tratar(req, res, url, { local, token }) {
     const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8") => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store" }); res.end(corpo); };
     const json = (codigo, o) => fim(codigo, JSON.stringify(o), "application/json; charset=utf-8");
-    const local = LOCAIS.includes(req.socket.remoteAddress);
-    if (req.method === "POST" && req.url === "/acao") {
+    if (req.method === "POST" && (url.pathname === "/acao" || url.pathname === "/iniciar")) {
       const origem = req.headers.origin;
       if (req.headers["x-sabia-token"] !== token || (origem && origem !== `http://${req.headers.host}`)) return json(403, { erro: "pedido recusado" });
       let corpo = "";
       req.on("data", (d) => { corpo += d; if (corpo.length > 65536) req.destroy(); });
       req.on("end", () => {
         try {
+          if (url.pathname === "/iniciar") {
+            if (!local) throw new Error("iniciar é de quem abriu o painel, na máquina dele");
+            iniciar();
+            return json(200, { ok: true });
+          }
+          if (!estado) throw new Error(`a ${MODOS[modo].titulo.toLowerCase()} ainda não começou`);
           const acao = JSON.parse(corpo), visao = () => visaoDe(estado, quemE(acao.nome, local));
           if (acao.tipo === "publicar") {
             if (!local) throw new Error("publicar é de quem abriu a cerimônia, na máquina dela");
@@ -1148,45 +1217,34 @@ export async function abrirCerimonia({ projeto = ".", modo, exec, log = console.
       return;
     }
     if (req.method !== "GET" && req.method !== "HEAD") return fim(405, "use GET");
-    const url = new URL(req.url, "http://sabia"), semNome = () => visaoDe(estado, quemE(null, local));
+    const semNome = () => visaoDe(estado, quemE(null, local));
     if (url.pathname === "/vivo") {
-      const v = { res, ...quemE(url.searchParams.get("nome"), local) };
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
+      if (!estado) { res.write(": vivo\n\n"); espera.add(res); req.on("close", () => espera.delete(res)); return; }
+      const v = { res, ...quemE(url.searchParams.get("nome"), local) };
       res.write(`data: ${JSON.stringify(visaoDe(estado, v))}\n\n`);
       vivos.add(v); req.on("close", () => vivos.delete(v));
       return;
     }
+    const ehPagina = url.pathname === "/" || url.pathname === "/index.html", pedida = url.searchParams.get("sprint");
+    if (!ehPagina && url.pathname !== "/dados.json") return fim(404, "não encontrado");
+    let atuais;
+    try { atuais = gerar(); } catch (e) {
+      // sem sprint (ou sem backlog), a página diz o que falta
+      return ehPagina ? fim(200, paginaInicio({ modo, erro: e.message, token, projeto: path.basename(path.resolve(projeto)) }), "text/html; charset=utf-8") : json(200, { modo, iniciada: false, erro: e.message });
+    }
     try {
-      const ehPagina = url.pathname === "/" || url.pathname === "/index.html", pedida = url.searchParams.get("sprint");
-      if (!ehPagina && url.pathname !== "/dados.json") return fim(404, "não encontrado");
-      if (ehPagina) dados = gerar();
+      if (estado && ehPagina) dados = atuais;
       // ?sprint=<chave>: a sprint passada, só para leitura; a cerimônia em curso (a da sprint atual) não sai da memória
-      if (pedida && pedida !== dados.atual) {
-        if (!dados.sprints.some((s) => s.chave === pedida)) return fim(404, `não há a sprint ${pedida}`);
+      if (pedida && pedida !== atuais.atual) {
+        if (!atuais.sprints.some((s) => s.chave === pedida)) return fim(404, `não há a sprint ${pedida}`);
         const p = cerimoniaPassada({ projeto, modo, exec, agora, usuario, chave: pedida });
         return ehPagina ? fim(200, paginaCerimonia(p.dados, p.estado, token), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...p.dados, estado: p.estado }, null, 2), "application/json; charset=utf-8");
       }
-      if (!ehPagina) return fim(200, JSON.stringify({ ...dados, estado: semNome() }, null, 2), "application/json; charset=utf-8");
+      if (!estado) return ehPagina ? fim(200, paginaInicio({ modo, dados: atuais, local, token }), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...atuais, iniciada: false, estado: null }, null, 2), "application/json; charset=utf-8");
+      if (!ehPagina) return fim(200, JSON.stringify({ ...dados, iniciada: true, estado: semNome() }, null, 2), "application/json; charset=utf-8");
       return fim(200, paginaCerimonia(dados, semNome(), token, { local }), "text/html; charset=utf-8");
-    } catch (e) { return fim(500, `sabia ${modo}: ${e.message}`); }
-    return fim(404, "não encontrado");
-  });
-  const escuta = host ?? (rede ? "0.0.0.0" : "127.0.0.1"), pedida = Number.parseInt(porta, 10) || 0, livre = porta === 0;  // porta 0: uma livre qualquer (os testes)
-  const q = await new Promise((resolve, reject) => {
-    let fecharFechou;
-    const fechou = new Promise((r) => { fecharFechou = r; });
-    server.on("error", (e) => (e.code === "EADDRINUSE" && !pedida ? server.listen(0, escuta) : reject(e)));
-    server.on("listening", () => {
-      const { port } = server.address();
-      server.on("close", fecharFechou);
-      // na rede, o link de cada endereço da máquina, para o time abrir (no WSL em NAT, o do Windows e a dica da porta)
-      const daRede = escuta === "0.0.0.0" ? linksDaRede(port, exec) : { urls: [], dica: null };
-      resolve({ url: `http://${escuta === "0.0.0.0" ? "127.0.0.1" : escuta}:${port}/`, urls: daRede.urls, dica: daRede.dica, porta: port, token,
-        fechar: () => { if (server.listening) { server.close(); server.closeAllConnections?.(); } else fecharFechou(); }, fechou });
-    });
-    server.listen(livre ? 0 : pedida || MODOS[modo].porta, escuta);
-  });
-  const link = (u) => (process.stdout.isTTY ? `\x1b]8;;${u}\x1b\\${u}\x1b]8;;\x1b\\` : u);
-  log(`${dados.titulo} da ${dados.sprint.chave} do projeto ${dados.projeto} (Ctrl+C encerra):\n\n  ${link(q.url)}\n${q.urls.map((u) => `  ${link(u)}  (para o time, na rede)\n`).join("")}${q.dica ? `\n  ${q.dica}\n` : ""}`);
-  return q;
+    } catch (e) { return fim(500, `sabia painel: ${e.message}`); }
+  }
+  return { modo, caminho: MODOS[modo].caminho, titulo: MODOS[modo].titulo, tratar, iniciar, iniciada: () => !!estado };
 }

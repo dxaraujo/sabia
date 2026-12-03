@@ -1,7 +1,7 @@
 // `sabia status`: o estado do fluxo em JSON estável, para bots e scripts. Só lê: o backlog e as sprints do repositório
 // (com o início e o fim de cada tarefa), os acordos do time (WIP, SLE e alertas), o `status.md` da branch dos itens em
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
-// `sabia kanban` exibe. O campo `versao` muda se o formato mudar.
+// `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
 import path from "node:path";
 

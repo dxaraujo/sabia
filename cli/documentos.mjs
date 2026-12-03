@@ -1,4 +1,4 @@
-// As telas de documentação do `sabia kanban`: o que o projeto guarda em arquivo (equipe, acordos, histórico de entregas
+// As telas de documentação do `sabia painel`: o que o projeto guarda em arquivo (equipe, acordos, histórico de entregas
 // e regras aprendidas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o
 // fluxo dele (sa-planejamento). O arquivo que falta deixa a tela de fora (`null`).
 import fs from "node:fs";
@@ -35,7 +35,7 @@ export function regrasAprendidas(texto) {
 }
 
 /** O que as telas desenham. `itens` são os cards do quadro (`statusDoProjeto().quadro.itens`): as lições que esperam a
- *  próxima retrospectiva saem dos concluídos da sprint atual, como na página `sabia retrospective`. */
+ *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva. */
 export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {}) {
   const ler = (f) => { try { return fs.readFileSync(path.join(raiz, f), "utf8"); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
