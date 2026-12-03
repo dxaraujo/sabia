@@ -55,7 +55,7 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   assert.deepEqual(d.equipe.map((m) => [m.usuario, m.ativo, m.desenvolvedor, m.produto, m.horas_semana, m.ausencias.length, m.elm_login]), [["ana", true, true, false, 40, 1, null], ["eva", false, false, false, null, 0, null]]);
   // a capacidade da sprint atual: os ativos, as horas por papel, a ausência que cai na sprint e quem decide (ninguém tem produto)
   assert.deepEqual(d.capacidade, { ativos: 1, inativos: 1, horas: { total: 40, desenvolvimento: 40, "especificação": 0, produto: 0 }, ausencias: [{ nome: "Ana Souza", usuario: "ana", inicio: "2026-11-18", fim: "2026-11-19", dias: 2 }], dias_ausentes: 2, decide: [] });
-  assert.deepEqual(telasDe(d), [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["metricas", "Métricas"], ["regras", "Regras"], ["documentos", "Documentos"], ["projeto", "Projeto"]]);
+  assert.deepEqual(telasDe(d), [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["documentos", "Documentos"], ["projeto", "Projeto"]]);
   assert.deepEqual([d.acordos.valores.timebox_semanas, d.acordos.medido.sle, d.acordos.duracao_por_tamanho], [2, { dias: 5, alvo: 85, medidos: 1, dentro: 1, pct: 100 }, { M: { itens: 1, mediana: 2, p85: 2 } }]);
   assert.deepEqual(d.entregas, []);
   // sem roadmap.md não há a tela; as métricas existem com a primeira sprint, com o SLE e o lead time dela
@@ -138,7 +138,7 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
   const pr = d.projeto;
   assert.deepEqual([pr.modulos, pr.ci, pr.comandos.map((l) => `${l.acao}: ${l.valores.map((v) => v ?? "").join(" | ")}`)], [["api", "web"], "não há", ["Testes: npm test | npm run test:web", "Executar: npm run dev | ", "URL de teste: http://localhost:8080 | ", "Compilar: npm run build | "]]);
   // a configuração é a do agentes.json: nada além do nome da tool de consulta dos agentes (uma vez só)
-  assert.deepEqual(pr.config, { formato_spec: "OpenSpec", pasta_spec: "openspec/changes", validar_spec: true, branch_base: "main", prefixo_branch: null, alvos: ["kiro", "opencode"], sabia: "2.2.0", elm: { pa: "cobranca" }, mcps: ["sqlcl/sql_run"] });
+  assert.deepEqual(pr.config, { formato_spec: "OpenSpec", pasta_spec: "openspec/changes", validar_spec: true, branch_base: "main", prefixo_branch: null, alvos: ["kiro", "opencode"], sabia: "2.2.0", elm: { pa: "cobranca" } });
   // as personalizações: o `<fluxo>.md` com o que insere e remove, o passo trocado (tem a base), o passo novo e o template trocado
   assert.deepEqual(pr.mudancas, [{ nome: "sa-desenvolver.codificar · o fluxo", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/codificar.md", forma: "insere seguranca · remove licoes", resumo: null },
     { nome: "sa-desenvolver.codificar · passo mr", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/mr.md", forma: "trocado", resumo: "inclui o checklist de segurança" },
@@ -149,7 +149,7 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: null }));
   const semElm = documentosDoProjeto(p, itens, { agora });
   // sem ELM, o elm_login não sai do arquivo; o formato de spec padrão é o Kiro
-  assert.deepEqual([semElm.indice.glossario, semElm.equipe[0].elm_login, semElm.projeto.config.formato_spec, semElm.projeto.config.pasta_spec, semElm.projeto.config.elm, semElm.projeto.config.mcps], [null, null, "Kiro", ".kiro/specs", null, []]);
+  assert.deepEqual([semElm.indice.glossario, semElm.equipe[0].elm_login, semElm.projeto.config.formato_spec, semElm.projeto.config.pasta_spec, semElm.projeto.config.elm], [null, null, "Kiro", ".kiro/specs", null]);
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: "../telas/.sabia/glossario.md" }));
   assert.equal(documentosDoProjeto(p, itens, { agora }).indice.glossario, null);
 });

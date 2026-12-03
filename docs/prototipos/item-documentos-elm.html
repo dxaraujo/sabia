@@ -63,10 +63,35 @@ a{color:var(--blue)}
 .lat dt{color:var(--muted)}.lat dd{margin:0;color:var(--title);text-align:right}
 .lat a{font-size:13px}
 [hidden]{display:none!important}
+/* o leitor: o documento abre num diálogo grande, com o texto formatado */
+.arq>summary::after,.arq[open]>summary::after{content:"⤢"}
+.arq .conteudo{display:none}
+#leitor{width:min(1100px,92vw);height:92vh;max-width:none;max-height:none;padding:0;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#leitor::backdrop{background:rgba(2,24,36,.55)}
+#leitor form{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+.l-topo{display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--suave)}
+.l-topo h2{margin:0;font:600 17px/24px var(--body);color:var(--title)}
+.l-topo small{display:block;font:400 12px/16px var(--mono);color:var(--muted)}
+.l-topo .esp{flex:1}
+.l-topo .est{white-space:nowrap}
+.btn{border:0;border-radius:var(--r-sm);background:var(--suave);color:var(--title);padding:6px 12px;font:500 13px/18px var(--body);cursor:pointer}
+.btn:hover{background:var(--suave-h)}
+.l-corpo{overflow:auto;padding:22px max(20px,calc((100% - 780px)/2))}
+.l-corpo .meta{padding-bottom:12px;border-bottom:1px solid var(--suave);margin-bottom:16px}
+.l-corpo{font-size:15px;line-height:24px}
+.l-corpo h3{margin:22px 0 6px;font:600 16px/22px var(--body);color:var(--title)}
+.l-corpo p{margin:0 0 12px}
+.l-corpo ul,.l-corpo ol{margin:0 0 12px;padding-left:22px}
+.l-corpo table{border-collapse:collapse;margin:0 0 14px;font-size:14px;width:100%}
+.l-corpo th,.l-corpo td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--suave)}
+.l-corpo th{color:var(--muted);font-weight:600;font-size:12px}
+.l-corpo code{font:13px var(--mono);background:var(--suave);padding:1px 5px;border-radius:4px}
+.l-pe{display:flex;align-items:center;gap:10px;padding:10px 20px;border-top:1px solid var(--suave);font-size:12px;color:var(--muted)}
+.l-pe .esp{flex:1}
 </style>
 </head>
 <body>
-<p class="nota-p"><b>Protótipo.</b> Proposta para a página do item (<code>/item/FT-031</code>): a aba <b>Documentos</b> lista o que o fluxo gerou na pasta da spec e no <code>elm/</code>. Só leitura; os dados são de exemplo.</p>
+<p class="nota-p"><b>Protótipo.</b> Proposta para a página do item (<code>/item/FT-031</code>): a aba <b>Documentos</b> lista o que o fluxo gerou na pasta da spec e no <code>elm/</code>; clicar numa linha abre o documento formatado num leitor grande. Só leitura; os dados são de exemplo.</p>
 <header class="cab">
   <h1>FT-031 · Limite de saque por período</h1>
   <p>fatia · em andamento · Em desenvolvimento · responsável Ana Souza · pai <a href="#">EP-03</a></p>
@@ -95,7 +120,7 @@ a{color:var(--blue)}
           <span>Publicação: <b>pendente</b></span>
         </p>
 
-        <details class="arq" open>
+        <details class="arq">
           <summary>
             <span class="id">REG-2101</span>
             <span class="tit"><b>Limite de saque diário</b><small>2101-REG-limite-saque.md</small></span>
@@ -105,7 +130,12 @@ a{color:var(--blue)}
           <div class="conteudo">
             <p class="meta"><span>Tipo <b>Regra</b></span><span>Versão de referência <b>2026-11-18 14:02</b></span><span>Fontes <b>D-03 · ATA-02 [12:40] · REG-2101</b></span><span><a href="#">ver a diferença contra o original</a></span></p>
             <p><b>Regra:</b> O cliente pode sacar até R$ 2.000,00 por dia, somados todos os canais.</p>
-            <p><b>Exceção:</b> Conta com perfil Premium tem limite de R$ 5.000,00.</p>
+            <p><b>1. Limite por perfil</b></p>
+            <table><thead><tr><th>Perfil</th><th>Limite diário</th><th>Limite mensal</th></tr></thead><tbody><tr><td>Padrão</td><td>R$ 2.000,00</td><td>R$ 20.000,00</td></tr><tr><td>Premium</td><td>R$ 5.000,00</td><td>R$ 60.000,00</td></tr></tbody></table>
+            <p><b>2. Contagem</b></p>
+            <ul><li>O dia vai de 00:00 a 23:59 do fuso da agência.</li><li>Saque estornado não conta.</li><li>O limite mensal é a soma dos dias do mês civil.</li></ul>
+            <p><b>3. Exceções</b></p>
+            <ol><li>Conta bloqueada judicialmente não saca.</li><li>O gerente libera um saque acima do limite com o código <code>LIB-SAQ</code>.</li></ol>
             <p><b>Mensagem:</b> MSG-0412 quando o limite é atingido.</p>
           </div>
         </details>
@@ -181,7 +211,34 @@ a{color:var(--blue)}
     <div class="bloco"><h3>Quem fez</h3><dl><dt>Cadastro</dt><dd>Bia · 12/11</dd><dt>Triagem</dt><dd>Ana · 13/11</dd><dt>Refinamento</dt><dd>Caio · 20/11</dd></dl></div>
   </aside>
 </main>
+<dialog id="leitor" aria-labelledby="l-tit">
+  <form method="dialog">
+    <header class="l-topo"><div><h2 id="l-tit"></h2><small id="l-arq"></small></div><span class="esp"></span><span class="est" id="l-est"></span><button class="btn" value="fechar" aria-label="Fechar">Fechar ✕</button></header>
+    <div class="l-corpo" id="l-corpo"></div>
+    <footer class="l-pe"><button type="button" class="btn" id="l-ant">← Anterior</button><button type="button" class="btn" id="l-prox">Próximo →</button><span id="l-pos"></span><span class="esp"></span><span>Esc fecha · ← → trocam de documento</span></footer>
+  </form>
+</dialog>
 <script>
+// o documento abre no leitor (um diálogo grande), não dentro da lista
+const leitor = document.getElementById("leitor"), linhas = [...document.querySelectorAll(".arq:not(.falta)")];
+let atual = 0;
+function abrir(k) {
+  atual = (k + linhas.length) % linhas.length;
+  const d = linhas[atual];
+  document.getElementById("l-tit").textContent = d.querySelector(".id").textContent + " · " + d.querySelector(".tit b").textContent;
+  document.getElementById("l-arq").textContent = d.querySelector(".tit small").textContent;
+  document.getElementById("l-est").innerHTML = d.querySelector(".est").innerHTML;
+  document.getElementById("l-corpo").innerHTML = d.querySelector(".conteudo").innerHTML;
+  document.getElementById("l-pos").textContent = (atual + 1) + " de " + linhas.length;
+  document.getElementById("l-corpo").scrollTop = 0;
+  if (!leitor.open) leitor.showModal();
+}
+for (const d of document.querySelectorAll(".arq")) d.querySelector("summary").addEventListener("click", (e) => { e.preventDefault(); const k = linhas.indexOf(d); if (k >= 0) abrir(k); });
+document.getElementById("l-ant").addEventListener("click", () => abrir(atual - 1));
+document.getElementById("l-prox").addEventListener("click", () => abrir(atual + 1));
+leitor.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") abrir(atual - 1); if (e.key === "ArrowRight") abrir(atual + 1); });
+leitor.addEventListener("click", (e) => { if (e.target === leitor) leitor.close(); });
+
 for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => {
   for (const x of document.querySelectorAll(".seg button")) x.setAttribute("aria-pressed", String(x === b));
   for (const p of document.querySelectorAll("[data-painel]")) p.hidden = p.dataset.painel !== b.dataset.aba;

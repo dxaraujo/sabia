@@ -29,18 +29,18 @@
   com o time pela rede (só o servidor e a página simulada foram exercitados): o visual, o arrasto na repriorização do
   backlog e os popups. E os passos novos da `sa-planejamento.review` (`backlog`, `historico`, `metricas`) e o `fechar`
   da retrospectiva num agente; até aqui só a estrutura foi validada.
-- **Telas do painel (desenho v1):** as oito telas (Equipe, Acordos, Entregas, Roadmap, Métricas, Regras, Documentos e
+- **Telas do painel (desenho v1):** as oito telas (Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Documentos e
   Projeto) foram refeitas pelo `docs/prototipos/kanban-documentos.html` (a v1, a completa), no lugar do desenho
   enxuto da v3: a linha da fonte no topo, os painéis com os cartões de número, um cartão por pessoa, os blocos por
-  sprint e por release, o leitor das atas e do glossário e a ficha do projeto com as colunas do quadro. Falta ver num
+  sprint e por release, o leitor das atas e do glossário e a ficha do projeto. Falta ver num
   navegador de verdade, no claro e no escuro e nas duas paletas: o visual contra o protótipo, a tela estreita (os
   cartões, a linha do tempo das ausências, a vazão por sprint, o leitor de documentos e as abas rolando), o seletor de
-  sprint das Métricas, o filtro de Regras e a troca de documento pela árvore. E num projeto real: o roadmap, as atas
+  sprint das Métricas, o filtro das Lições aprendidas e a troca de documento pela árvore. E num projeto real: o roadmap, as atas
   (frontmatter, participantes, decisões e encaminhamentos), o glossário, o `## Comandos` com mais de um módulo, as
   cópias em `.sabia/fluxo/` e `.sabia/template/`, o índice com backlog grande (hoje numa tabela só, sem filtro) e o
   plano e o `status.md` de um projeto OpenSpec (com `archive/`). Do protótipo ficou de fora o que o Sabiá não guarda:
   as sprints futuras na linha do tempo, o "sem impacto na vazão prevista", o SLE e o lead time de várias sprints
-  (são por sprint), a data das personalizações, o nome da conexão do banco e o quadro filtrado pelo responsável. Até
+  (são por sprint), a data das personalizações e o quadro filtrado pelo responsável. Até
   aqui, só os testes do `cli`, a sintaxe do script da página e as abas num DOM simulado (jsdom), com um projeto de
   exemplo.
 - **Página do item (2.2.0):** a página `/item/<id>` num projeto real: a ficha fora do template, o épico com PRD
