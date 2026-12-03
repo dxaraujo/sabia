@@ -1347,7 +1347,7 @@ const USO = [
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar"],
   ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4780; ocupada, uma livre) [--rede]\n" +
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
-    "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta) vêm de .sabia/config/kanban.json, que a própria página gera\n" +
+    "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (impedir, liberar, cancelar, sprint e backlog, concluir, prioridade) com commit e push na branch base,\n" +
     "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
     "      o clique no card abre a página do item (ficha, timeline e o botão do próximo passo, que abre o agente num terminal\n" +

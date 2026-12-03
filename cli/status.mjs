@@ -18,8 +18,17 @@ const FASES = ["iniciada", "implementando", "revisando", "verificando", "pr-aber
 // terminar: o MR já entrou na branch base e falta concluir, ou está concluído com algo por fechar (archive,
 // publicação, worktree). O card diz o que falta.
 const GRUPO = [...FASES, "encerramento"];
-const COLUNAS = [["backlog", "Backlog"], ["nova", "Nova"], ["a-moldar", "A moldar"], ["em-especificacao", "Em especificação"], ["fatiado", "Fatiado"],
-  ["aceita", "Aceita"], ["elegivel", "Elegível"],
+// As raias do grupo Épico: os status que só o épico tem.
+const EPICO = ["a-moldar", "em-especificacao", "fatiado"];
+const grupoDe = (id) => (GRUPO.includes(id) ? "andamento" : EPICO.includes(id) ? "epico" : false);
+// Nova, Aceita e Elegível não têm raia: o item nelas fica no Product Backlog (fora da sprint) ou no Sprint Backlog (na
+// sprint, sem ter começado), e o card diz a situação.
+export const SEM_RAIA = { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" };
+// As cores que uma raia pode ter (`cores` do CONFIG_KANBAN: id da coluna, `epico` ou `em-andamento` → cor). Só os
+// dois grupos vêm com cor; as outras raias começam sem.
+export const CORES = ["violeta", "verde", "azul", "marinho", "ceu", "amarelo", "laranja", "rosa", "cinza", "turquesa", "indigo", "vinho", "oliva", "areia", "nenhuma"];
+export const CORES_PADRAO = { epico: "azul", "em-andamento": "azul" };
+const COLUNAS = [["backlog", "Product Backlog"], ["sprint-backlog", "Sprint Backlog"], ["a-moldar", "A moldar"], ["em-especificacao", "Em especificação"], ["fatiado", "Fatiado"],
   ["iniciada", "Iniciada"], ["implementando", "Em desenvolvimento"], ["revisando", "Revisão do agente"], ["verificando", "Verificação do agente"],
   ["pr-aberto", "Aguardando aprovação do MR"], ["retrabalho", "Retrabalho"], ["encerramento", "Aguardando encerramento"],
   ["concluida", "Concluída"], ["impedida", "Impedido"], ["cancelada", "Cancelada"]];
@@ -190,7 +199,8 @@ function fechamentoDe(raiz, id) {
 }
 
 /** As colunas do quadro: as padrão do framework com a ordem, o nome e `oculta` do CONFIG_KANBAN do projeto. Id que o
- *  framework não conhece é ignorado, a coluna que falta entra no fim e as do em andamento ficam sempre juntas. */
+ *  framework não conhece é ignorado, a coluna que falta entra no fim e as de cada grupo (o épico e o em andamento)
+ *  ficam sempre juntas. `cores` são as do projeto que a lista aceita e que saem do padrão. */
 function colunasDoProjeto(raiz) {
   const f = path.join(raiz, CONFIG_KANBAN), padrao = new Map(COLUNAS);
   let cfg = null, erro = null;
@@ -198,11 +208,15 @@ function colunasDoProjeto(raiz) {
   const vistos = new Set();
   const lista = [...(Array.isArray(cfg?.colunas) ? cfg.colunas : []), ...COLUNAS.map(([id]) => ({ id }))]
     .filter((c) => padrao.has(c?.id) && !vistos.has(c.id) && vistos.add(c.id))
-    .map((c) => ({ id: c.id, nome: typeof c.nome === "string" && c.nome.trim() ? c.nome.trim() : padrao.get(c.id), oculta: c.oculta === true, grupo: GRUPO.includes(c.id) }));
-  const i = lista.findIndex((c) => c.grupo);
+    .map((c) => ({ id: c.id, nome: typeof c.nome === "string" && c.nome.trim() ? c.nome.trim() : padrao.get(c.id), oculta: c.oculta === true, grupo: grupoDe(c.id) }));
+  // cada grupo fica junto, no lugar da primeira coluna dele
+  const juntas = [];
+  for (const c of lista) if (!c.grupo) juntas.push(c); else if (!juntas.some((x) => x.grupo === c.grupo)) juntas.push(...lista.filter((x) => x.grupo === c.grupo));
+  const nomeDe = (v, padrao) => (typeof v === "string" && v.trim() ? v.trim() : padrao), chaves = [...COLUNAS.map(([id]) => id), "epico", "em-andamento"];
+  const cores = Object.fromEntries(Object.entries(cfg?.cores && typeof cfg.cores === "object" ? cfg.cores : {}).filter(([k, v]) => chaves.includes(k) && CORES.includes(v) && v !== (CORES_PADRAO[k] ?? "nenhuma")));
   return {
-    colunas: [...lista.slice(0, i), ...lista.filter((c) => c.grupo), ...lista.slice(i).filter((c) => !c.grupo)],
-    grupo: typeof cfg?.grupo === "string" && cfg.grupo.trim() ? cfg.grupo.trim() : "Em andamento",
+    colunas: juntas,
+    grupo: nomeDe(cfg?.grupo, "Em andamento"), grupo_epico: nomeDe(cfg?.grupo_epico, "Épico"), cores,
     config: { arquivo: CONFIG_KANBAN, do_projeto: Boolean(cfg), erro },
   };
 }
@@ -226,7 +240,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const itens = sprint?.aberta ? sprint.itens.map((x) => ({ ...x, linha: porId[x.Item] })).filter((x) => x.linha && !TERMINAIS.includes(x.linha.status)) : [];
 
   // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.md dos itens em andamento
-  const { abertos: mrs, mesclados } = mrsDoGitlab(raiz, exec), acordos = acordosDe(raiz), { colunas, grupo, config } = colunasDoProjeto(raiz);
+  const { abertos: mrs, mesclados } = mrsDoGitlab(raiz, exec), acordos = acordosDe(raiz), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
   const mrGitlabDe = (id) => mrs.disponivel ? (mrs.itens.find((x) => (x.branch ?? "").toLowerCase() === id.toLowerCase() && !x.rascunho) ?? null) : null;
@@ -334,7 +348,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     };
   });
   // status fora dos do framework (erro de digitação, linha da sprint fora do backlog): a coluna entra no fim
-  for (const c of cards) if (!colunas.some((x) => x.id === c.coluna)) colunas.push({ id: c.coluna, nome: c.coluna === "sem-dados" ? "Fora do backlog" : c.coluna, oculta: false, grupo: false });
+  for (const c of cards) if (!SEM_RAIA[c.coluna] && !colunas.some((x) => x.id === c.coluna)) colunas.push({ id: c.coluna, nome: c.coluna === "sem-dados" ? "Fora do backlog" : c.coluna, oculta: false, grupo: false });
 
   // o WIP conta só fatia e bug (os status do `acordos.json` são os deles), no backlog inteiro
   const wip = Object.entries(acordos.wip ?? {}).map(([status, limite]) => {
@@ -367,7 +381,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       iniciada_em: inicioDe(l), idade_dias: inicioDe(l) ? dias(inicioDe(l)) : null })),
     mrs_aguardando: mrs,
     quadro: {
-      config, grupo, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz),
+      config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SEM_RAIA, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz),
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
       sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,

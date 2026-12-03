@@ -7,7 +7,7 @@ import path from "node:path";
 import { podeGravar } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { proximoPasso } from "./passo.mjs";
-import { celulas, semValor, sprintsDe, statusDoProjeto, tabela } from "./status.mjs";
+import { SEM_RAIA, celulas, semValor, sprintsDe, statusDoProjeto, tabela } from "./status.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
 const PLAN = ".sabia/planejamento";
@@ -208,7 +208,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     sprint: st.sprint, tarefas, em_curso: emCurso, pasta,
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
-    colunas: Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])), grupo: st.quadro.grupo,
+    colunas: { ...SEM_RAIA, ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])) }, grupo: st.quadro.grupo,
     documentos, timeline: timelineDe({ linha, card, sprints, documentos }), passo,
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
     modos: { lista: MODOS, padrao: MODO_PADRAO, escolher: ESCOLHER_MODO },
