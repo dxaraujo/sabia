@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { abrirCerimonia, acoesDoBacklog, aplicar, cerimoniaDoProjeto, importarSecao, juntarLicoes, linhasDaSecao, paginaCerimonia, publicar, trocarSecao, visaoDe } from "./cerimonia.mjs";
+import { abrirCerimonia, acoesDoBacklog, aplicar, cerimoniaDoProjeto, cerimoniaPassada, importarSecao, juntarLicoes, linhasDaSecao, paginaCerimonia, publicar, trocarSecao, visaoDe } from "./cerimonia.mjs";
 import { numerosDaSprint } from "./metricas.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-cerimonia-"));
@@ -339,6 +339,46 @@ test("cerimônia: o servidor leva a página no tema do quadro, dá a cada pessoa
   // a review já publicada abre na última etapa
   const q4 = await abrirCerimonia({ projeto: p, modo: "review", exec: git(), log: () => {}, porta: 0, host: "127.0.0.1", agora });
   try { assert.equal((await (await fetch(q4.url + "dados.json")).json()).estado.etapa, "backlog"); } finally { q4.fechar(); await q4.fechou; }
+});
+
+test("sprint passada: a review e a retrospectiva abrem só para leitura, com o que a seção do sprint-<nn>.md guarda; a cerimônia da sprint atual segue na memória", async () => {
+  const p = projeto("passada"), S1 = ".sabia/planejamento/sprints/2026/sprint-01.md", texto1 = "# 2026/Sprint 01 · 2026-10-26 → 2026-11-06\n**Meta:** Preparar o extrato\n## Itens\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n"
+    + "| FT-000 | desenvolvimento | ana | | 2026-10-27 | 2026-10-30 |\n## Review\n- FT-000 · Ficou bom — por Cliente\n- FT-001 · Adiantada — por Bia Lima\n- ideia ou necessidade · Exportar em PDF — por Cliente (FT-009)\n- Backlog: ordem FT-002, FT-001 — por ana\n"
+    + "## Retro\n- Positivo: Vazão de 5 · por Ana Souza · 2 votos (Ana Souza, Bia Lima)\n- Lição: Filtrar antes de paginar · origem FT-000\n- Ação: Rever o WIP · por Bia Lima · dono bia\n";
+  fs.writeFileSync(path.join(p, S1), texto1);
+  fs.appendFileSync(path.join(p, ".sabia/planejamento/backlog.md"), "| FT-000 | Base | fatia | concluida |  | P | ana |  |  |  |  | 2026-10-26 | 2026-10-30 |\n");
+  // os dados dizem as sprints do projeto e qual é a da cerimônia; a passada vem marcada como leitura, sem commit possível
+  const atual = cerimoniaDoProjeto({ projeto: p, modo: "retrospective", exec: git(), agora });
+  assert.deepEqual([atual.sprints.map((s) => s.chave), atual.atual, atual.leitura], [["2026/Sprint 02", "2026/Sprint 01"], "2026/Sprint 02", false]);
+  const retro = cerimoniaPassada({ projeto: p, modo: "retrospective", exec: git(), agora, chave: "2026/Sprint 01" });
+  assert.deepEqual([retro.dados.leitura, retro.dados.publicada, retro.dados.publicar.ok, retro.dados.sprint.chave, retro.estado.etapa], [true, true, false, "2026/Sprint 01", "licoes"]);
+  assert.deepEqual(retro.estado.itens.map((i) => `${i.grupo}: ${i.texto}`), ["positivo: Vazão de 5", "licao: Filtrar antes de paginar", "acao: Rever o WIP"]);
+  assert.equal(retro.dados.resumo.linhas, 1);  // os números são os da sprint pedida
+  // a review passada: as entregas dela, a entrega com feedback gravado que a regra não lista (FT-001) e o rastro do backlog
+  const review = cerimoniaPassada({ projeto: p, modo: "review", exec: git(), agora, chave: "2026/Sprint 01" });
+  assert.deepEqual(review.dados.grupos.map((g) => g.id), ["FT-000", "FT-001", "ideia"]);
+  assert.deepEqual(review.estado.itens.map((i) => `${i.grupo}: ${i.texto} (${i.autor})${i.cadastrado ?? ""}`), ["FT-000: Ficou bom (Cliente)", "FT-001: Adiantada (Bia Lima)", "ideia: Exportar em PDF (Cliente)FT-009"]);
+  assert.deepEqual([review.dados.backlog, review.dados.backlog_gravado, review.estado.backlog], [[], ["ordem FT-002, FT-001 — por ana"], undefined]);
+  assert.throws(() => cerimoniaPassada({ projeto: p, modo: "review", exec: git(), agora, chave: "2026/Sprint 02" }), /é a sprint da cerimônia/);
+  assert.throws(() => cerimoniaDoProjeto({ projeto: p, modo: "review", exec: git(), agora, chave: "2026/Sprint 09" }), /não há a sprint 2026\/Sprint 09/);
+  // a página da passada: sem apresentador nem Publicar, mesmo para quem abriu na própria máquina
+  const html = paginaCerimonia(retro.dados, retro.estado, "t", { local: true }), embutidoDe = (h) => JSON.parse(h.match(/<script id="dados" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.doesNotMatch(html, /id="publicar"/);
+  assert.match(html, /<select id="sprint">/);
+  assert.match(html, /Sprint passada: o <code>sprint-01\.md<\/code> não muda por aqui/);
+  assert.deepEqual([embutidoDe(html).apresentador, embutidoDe(html).leitura], [false, true]);
+  // o servidor: / é a cerimônia da sprint atual; ?sprint=<chave> mostra a passada sem mexer nela nem no arquivo
+  const q = await abrirCerimonia({ projeto: p, modo: "retrospective", exec: git(), log: () => {}, porta: 0, host: "127.0.0.1", agora });
+  try {
+    await fetch(q.url + "acao", { method: "POST", headers: { "x-sabia-token": q.token }, body: JSON.stringify({ tipo: "incluir", nome: "Ana Souza", grupo: "positivo", texto: "Em curso" }) });
+    const passada = embutidoDe(await (await fetch(q.url + "?sprint=" + encodeURIComponent("2026/Sprint 01"))).text());
+    assert.deepEqual([passada.leitura, passada.sprint.chave, passada.estado.itens.length], [true, "2026/Sprint 01", 3]);
+    assert.equal((await (await fetch(q.url + "dados.json?sprint=" + encodeURIComponent("2026/Sprint 01"))).json()).leitura, true);
+    assert.equal((await fetch(q.url + "?sprint=" + encodeURIComponent("2026/Sprint 09"))).status, 404);
+    const deVolta = embutidoDe(await (await fetch(q.url + "?sprint=" + encodeURIComponent("2026/Sprint 02"))).text());
+    assert.deepEqual([deVolta.leitura, deVolta.estado.etapa, deVolta.estado.itens.map((i) => i.texto)], [false, "pontos", ["Em curso"]]);
+    assert.equal(fs.readFileSync(path.join(p, S1), "utf8"), texto1);
+  } finally { q.fechar(); await q.fechou; }
 });
 
 test("review: a repriorização do backlog — quem apresenta, com produto, reordena e marca a cancelar; o backlog.md só muda no Publicar, no mesmo commit", () => {

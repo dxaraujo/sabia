@@ -264,6 +264,8 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
      apresentador registra; os demais acompanham.
    - **`sabia retrospective`**: a retrospectiva, em etapas que o apresentador libera: pontos (cada pessoa vê só os
      seus), agrupamento, votação (cada pessoa vê só o seu voto), ações e lições aprendidas (Sim ou Não).
+   - Nas duas cerimônias, o seletor Sprint do topo abre as sprints passadas só para leitura (o que a seção delas
+     guarda), como no quadro; a cerimônia em curso segue no servidor.
    - Nas duas cerimônias, o `sprint-<nn>.md` só muda no botão Publicar, com commit e push; depois, de volta ao agente,
      a `sa-planejamento.review` grava o Histórico de Entregas e as Métricas, e a `sa-planejamento.retrospectiva` leva
      as lições marcadas às Regras aprendidas.

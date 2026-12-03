@@ -8,6 +8,7 @@
 // altera e remove), e os demais acompanham. A última etapa dela é a repriorização do backlog: quem apresenta, com
 // `produto`, reordena e marca itens a cancelar; o `backlog.md` só muda no Publicar, no mesmo commit, pelas regras do
 // quadro Kanban (`acoes.mjs`).
+// O seletor Sprint do topo abre as sprints passadas só para leitura (`?sprint=<chave>`): o que a seção delas guarda.
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
 import path from "node:path";
@@ -139,10 +140,13 @@ export function podePublicar(raiz, exec, usuario) {
 /** O que a página desenha: a sprint da cerimônia (a aberta, a de maior chave), os grupos em que se inclui ponto e,
  *  na retro, os números do ciclo. Na review, um grupo por entrega (a fatia, o bug e o atendimento cujo trabalho principal
  *  foi concluído na sprint, e o épico concluído ou com entrega no ciclo) e o das novas ideias e necessidades. */
-export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date(), usuario = null }) {
+export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date(), usuario = null, chave = null }) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
-  const st = statusDoProjeto({ projeto, exec, agora, usuario }), sprint = sprintsDe(projeto, agora.toISOString().slice(0, 10))[0];
-  if (!sprint) throw new Error("não há sprint: planeje pela sa-planejamento.sprint");
+  const st = statusDoProjeto({ projeto, exec, agora, usuario }), sprints = sprintsDe(projeto, agora.toISOString().slice(0, 10)), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
+  if (!sprints.length) throw new Error("não há sprint: planeje pela sa-planejamento.sprint");
+  if (!sprint) throw new Error(`não há a sprint ${chave}`);
+  // a sprint passada (qualquer uma que não a da cerimônia) abre só para leitura: o que a seção dela guarda
+  const leitura = sprint !== sprints[0], gravado = leitura ? lerSecao(fs.readFileSync(path.join(projeto, sprint.arquivo), "utf8"), MODOS[modo].secao) : [];
   const pessoas = st.quadro.pessoas, nome = (u) => pessoas[u] ?? u;
   let reservaPct = null;
   try { reservaPct = JSON.parse(fs.readFileSync(path.join(projeto, ".sabia/planejamento/acordos.json"), "utf8")).reserva_capacidade_pct ?? null; } catch { /* sem acordos, sem a reserva */ }
@@ -169,18 +173,36 @@ export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date
     // o épico vem antes das entregas dele
     const doEpico = (g) => !!g.pai && epicos.some((e) => e.id === g.pai);
     grupos = [...epicos, ...entregas.filter((g) => !doEpico(g))].sort(porId).flatMap((g) => [g, ...entregas.filter((f) => f.pai === g.id).sort(porId).map((f) => ({ ...f, filho: true, sub: `${f.sub} · do ${g.id}` }))]);
+    // na sprint passada, a entrega com feedback gravado aparece mesmo que a regra de hoje não a liste
+    for (const l of gravado) {
+      const id = l.match(/^- (.+?) · /)?.[1], item = id && itens.find((c) => c.id === id);
+      if (item && !grupos.some((g) => g.id === id)) grupos.push(grupo(item, item.tipo));
+    }
     grupos.push({ id: IDEIA, nome: "Novas ideias e necessidades", tag: "Novo", cor: "ideia", sub: "cada uma entra no backlog como item novo, para a triagem" });
   }
   return { versao: 1, sabia: st.sabia, projeto: st.projeto, gerado_em: st.gerado_em, modo, titulo: MODOS[modo].titulo, secao: MODOS[modo].secao, votos: modo === "retrospective", etapas: ETAPAS_DE[modo],
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, arquivo: sprint.arquivo }, pessoas, grupos,
+    // as sprints do projeto, da mais nova para a primeira: a página troca entre elas; só a primeira (a da cerimônia) muda
+    sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim })), atual: sprints[0].chave, leitura,
+    ...(leitura ? { publicada: gravado.length > 0, backlog_gravado: gravado.filter((l) => /^- Backlog:/.test(l)).map((l) => l.replace(/^- Backlog:\s*/, "")) } : {}),
     numeros: modo === "retrospective" ? numerosDaSprint(sprint) : [], sle: st.quadro.sle ?? null,
     // o backlog da repriorização (review): os itens abertos, na ordem do backlog.md; cancela-se aqui só o que ainda não
     // está em andamento (o resto é da sa-status.situacao e, o épico com fatia aberta, da sa-refinar.ajustar)
-    backlog: modo !== "review" ? [] : st.quadro.itens.filter((c) => !TERMINAIS.includes(c.status) && c.status !== "sem-dados").map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, na_sprint: c.na_sprint,
+    backlog: modo !== "review" || leitura ? [] : st.quadro.itens.filter((c) => !TERMINAIS.includes(c.status) && c.status !== "sem-dados").map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, na_sprint: c.na_sprint,
       cancelavel: c.status !== "em-andamento" && c.motivo?.de !== "em-andamento" && !(c.tipo === "épico" && st.quadro.itens.some((f) => f.pai === c.id && !TERMINAIS.includes(f.status))) })),
     licoes: modo === "retrospective" ? licoesDoCiclo(projeto, sprint, st.quadro.itens) : [],
     resumo: modo === "retrospective" ? resumoDaSprint(sprint, { sle: st.quadro.sle ?? null, reservaPct }) : null,
-    publicar: { usuario, ...podePublicar(projeto, exec, usuario) } };
+    publicar: leitura ? { usuario, ok: false, motivo: "sprint passada: só leitura" } : { usuario, ...podePublicar(projeto, exec, usuario) } };
+}
+
+/** A cerimônia de uma sprint passada, só para leitura: os dados dela e o estado como a seção do `sprint-<nn>.md`
+ *  guarda, na última etapa (tudo à vista). Das lições do ciclo, só as gravadas (as marcadas Sim). Nada aqui grava. */
+export function cerimoniaPassada({ projeto = ".", modo, chave, ...resto }) {
+  const dados = cerimoniaDoProjeto({ projeto, modo, chave, ...resto });
+  if (!dados.leitura) throw new Error(`${chave} é a sprint da cerimônia, não uma passada`);
+  const estado = juntarLicoes({ versao: 1, modo, sprint: dados.sprint.chave, etapa: ETAPAS_DE[modo].at(-1).id, itens: importarSecao(dados, fs.readFileSync(path.join(projeto, dados.sprint.arquivo), "utf8")) }, dados.licoes);
+  estado.itens = estado.itens.filter((i) => i.grupo !== "licao" || i.manter === true);
+  return { dados, estado };
 }
 
 /** O corpo da seção `## <titulo>` do .md (as linhas entre o título e o próximo `## `), sem as vazias. */
@@ -614,7 +636,7 @@ function cliente() {
   const um = (palavra, n) => palavra + (n === 1 ? "" : "s");
   const CHAVE = "sabia-cerimonia-nome";
   // RETRO: a retrospectiva (senão, a review); AP é o apresentador (quem abriu, na máquina dele)
-  const RETRO = D.modo === "retrospective", AP = !!D.apresentador, PONTOS = ["positivo", "negativo", "melhoria"];
+  const RETRO = D.modo === "retrospective", AP = !!D.apresentador, LEITURA = !!D.leitura, PONTOS = ["positivo", "negativo", "melhoria"];
   const sel = new Set();  // os pontos que o apresentador marcou para agrupar
   let estado = D.estado, nome = null, ordem = "votos", tAviso, vivo = null;
   try { nome = localStorage.getItem(CHAVE) || null; } catch {}
@@ -660,7 +682,7 @@ function cliente() {
 
   // quem está na página: só o nome, guardado neste navegador; na review, quem não apresenta só acompanha, sem nome
   function desenharQuem() {
-    if (!RETRO && !AP) return void ($("#quem").hidden = true);
+    if (LEITURA || (!RETRO && !AP)) return void ($("#quem").hidden = true);
     $("#quem").innerHTML = nome
       ? '<i class="av">' + esc(iniciais(nome)) + "</i><span>" + esc(nome) + (AP ? " · apresenta" : "") + '</span><button type="button" class="btn" id="sair">Trocar</button>'
       : '<input id="nome" maxlength="40" list="equipe" placeholder="Seu nome" aria-label="Seu nome" autocomplete="off"><button type="submit" class="btn pri">Entrar</button>';
@@ -716,6 +738,9 @@ function cliente() {
 
   // a faixa das etapas: a atual em destaque, o que se faz nela e, para quem apresenta, o botão que libera a próxima
   function faixa(n, mais) {
+    // a sprint passada não tem etapa: a faixa diz que a página só mostra o que foi publicado
+    if (LEITURA) return void ($("#etapas").innerHTML = "<p><b>Sprint passada, só leitura.</b> " + (D.publicada ? "A página mostra o que foi publicado na seção <code>## " + esc(D.secao) + "</code> do <code>" + esc(D.arquivo) + "</code>."
+      : "A seção <code>## " + esc(D.secao) + "</code> do <code>" + esc(D.arquivo) + "</code> está vazia: a " + esc(D.titulo.toLowerCase()) + " desta sprint não foi publicada.") + "</p>");
     $("#etapas").innerHTML = "<ol>" + D.etapas.map((e, k) => "<li" + (k === n ? ' class="atual" aria-current="step"' : k < n ? ' class="feita"' : "") + "><b>" + (k + 1) + "</b>" + esc(e.nome) + "</li>").join("") + "</ol><p>" + esc(D.etapas[n].dica) + "</p>"
       + (AP ? '<div class="config">' + (mais || "") + (D.etapas[n + 1] ? '<button type="button" class="btn pri" id="liberar">' + esc(D.etapas[n + 1].liberar) + "</button>" : "") + "</div>" : "");
   }
@@ -733,7 +758,7 @@ function cliente() {
       bloco.querySelector("tbody").innerHTML = itens.map((i) => '<tr class="ponto-l" data-id="' + esc(i.id) + '"><td class="tit">' + esc(i.texto) + (i.cadastrado ? '<span class="ja">' + esc(i.cadastrado) + "</span>" : "") + '</td><td class="selo-c"><span class="selo">' + esc(g.tag) + '</span></td>'
         + '<td class="quem-c"><i class="av" title="' + esc(i.autor ? "Criado por " + i.autor : "Veio do " + D.arquivo) + '">' + esc(i.autor ? iniciais(i.autor) : "md") + '</i></td><td class="fim">'
         + (AP ? '<button type="button" class="ac ed" aria-label="Alterar o texto">Alterar</button><button type="button" class="rm" title="Remover" aria-label="Remover">✕</button>' : "") + "</td></tr>").join("")
-        || '<tr><td class="nada" colspan="5">' + (ideia ? "Nenhuma ideia ou necessidade nova." : "Sem feedback ainda.") + "</td></tr>";
+        || '<tr><td class="nada" colspan="5">' + (ideia ? "Nenhuma ideia ou necessidade nova." : LEITURA ? "Sem feedback registrado." : "Sem feedback ainda.") + "</td></tr>";
     }
     // a repriorização: os itens abertos na ordem nova; quem pode sobe, desce (ou arrasta) e marca a cancelar
     const B = estado.backlog, bl = $("#bloco-backlog"), naEtapa = D.etapas[n].id === "backlog" && !!B;
@@ -748,6 +773,12 @@ function cliente() {
           + '</td><td class="nw">' + esc([i.tipo, i.status].filter(Boolean).join(" · ")) + (i.na_sprint ? '<span class="ja">na sprint</span>' : "") + '</td><td class="fim">'
           + (D.repriorizar ? bt("sobe", "↑", "Subir " + esc(id), k === 0) + bt("desce", "↓", "Descer " + esc(id), k === ids.length - 1) + (motivo ? bt("desfaz", "Manter", "Não cancelar " + esc(id)) : i.cancelavel ? bt("cancela", "Cancelar", "Cancelar " + esc(id)) : "") : "") + "</td></tr>";
       }).join("") || '<tr><td class="nada" colspan="5">Nenhum item aberto no backlog.</td></tr>';
+    }
+    // na sprint passada, o rastro da repriorização que a review dela publicou
+    if (LEITURA && D.backlog_gravado.length) {
+      bl.hidden = false;
+      bl.querySelector("summary .n").textContent = "";
+      bl.querySelector("tbody").innerHTML = D.backlog_gravado.map((l) => '<tr class="ponto-l"><td class="tit">' + esc(l) + "</td></tr>").join("");
     }
     $("#pendente").hidden = !estado.nao_publicado;
     const pub = $("#publicar");
@@ -958,17 +989,25 @@ function cliente() {
 
   $("#ciclo").innerHTML = '<span class="quando">' + dataBr(D.sprint.inicio) + " → " + dataBr(D.sprint.fim) + "</span>" + (D.sprint.meta ? '<span class="meta"><b>Meta:</b> ' + esc(D.sprint.meta) + "</span>" : "");
   $("#gerado").textContent = "Aberta em " + new Date(D.gerado_em).toLocaleString("pt-BR");
-  desenharQuem(); desenhar(); conectar();
+  // a sprint: a da cerimônia e as passadas, que abrem só para leitura (a cerimônia em curso segue no servidor)
+  const sp = $("#sprint");
+  sp.innerHTML = D.sprints.map((s) => '<option value="' + esc(s.chave) + '"' + (s.chave === D.sprint.chave ? " selected" : "") + ">" + esc(s.chave) + (s.chave === D.atual ? " (atual)" : "") + "</option>").join("");
+  sp.closest(".campo").hidden = D.sprints.length < 2;
+  sp.addEventListener("change", () => { location.href = sp.value === D.atual ? "/" : "/?sprint=" + encodeURIComponent(sp.value); });
+  desenharQuem(); desenhar();
+  if (!LEITURA) conectar();
 }
 
 /** A página: HTML único, sem rede, com os dados da cerimônia e o estado em <script id="dados">. `local` diz se quem
  *  pediu a página está na máquina do servidor: só ela vê o botão Publicar e é o apresentador, que libera as etapas e,
  *  na retrospectiva, agrupa os pontos e responde o Sim ou Não das lições; na review, só ele registra. */
 export function paginaCerimonia(dados, estado, token = "", { local = false } = {}) {
+  // a sprint passada não tem apresentador: ninguém registra nem publica
+  if (dados.leitura) local = false;
   const arquivo = path.basename(dados.sprint.arquivo), retro = dados.modo === "retrospective", embutido = { ...dados, arquivo, apresentador: local, estado,
     // repriorizar o backlog (review) é de quem apresenta, com produto no equipe.json e o commit possível
     repriorizar: local && dados.publicar.ok && !!dados.publicar.usuario?.produto,
-    sem_repriorizar: !local ? "só quem apresenta reprioriza" : !dados.publicar.ok ? `sem commit (${dados.publicar.motivo})` : "a ordem do backlog é de quem tem produto no equipe.json" };
+    sem_repriorizar: dados.leitura ? "a repriorização que a review desta sprint publicou" : !local ? "só quem apresenta reprioriza" : !dados.publicar.ok ? `sem commit (${dados.publicar.motivo})` : "a ordem do backlog é de quem tem produto no equipe.json" };
   const publica = local && dados.publicar.ok;
   return `<!doctype html>
 <html lang="pt-BR" data-sobria="sobria-sabia">
@@ -985,6 +1024,7 @@ export function paginaCerimonia(dados, estado, token = "", { local = false } = {
   <span class="brand">${AVE}<span>Sabiá</span></span>
   <span class="ver">${esc(dados.sabia)}</span>
   <span class="onde">${esc(dados.titulo)} · ${esc(dados.sprint.chave)}<span>${esc(dados.projeto)}</span></span>
+  <label class="campo">Sprint <select id="sprint"></select></label>
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>
     <button type="button" class="tema-btn" popovertarget="temas" aria-label="Paleta" title="Paleta">${PALETA}</button>
@@ -1002,7 +1042,7 @@ export function paginaCerimonia(dados, estado, token = "", { local = false } = {
   <span class="conta" id="total"></span>` : ""}
   <p id="aviso" role="status"></p>
   <div class="config">
-    <p id="gravacao">O <code>${esc(arquivo)}</code> só muda ao publicar<span id="pendente" hidden> · há mudanças não publicadas</span>${publica ? "" : local ? ` · sem commit: ${esc(dados.publicar.motivo)}` : ""}</p>
+    <p id="gravacao">${dados.leitura ? `Sprint passada: o <code>${esc(arquivo)}</code> não muda por aqui` : `O <code>${esc(arquivo)}</code> só muda ao publicar`}<span id="pendente" hidden> · há mudanças não publicadas</span>${publica ? "" : local ? ` · sem commit: ${esc(dados.publicar.motivo)}` : ""}</p>
     ${local ? `<button type="button" class="btn pri" id="publicar">${publica ? "Publicar" : `Gravar no ${esc(arquivo)}`}</button>` : ""}
   </div>
 </div>
@@ -1051,7 +1091,7 @@ const LOCAIS = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
 
 /** O comando: lê a sprint, carrega os pontos da cerimônia (os que já estão na
  *  seção do .md), sobe o servidor e devolve { url, urls, fechar, fechou, token }. Rotas: GET / (a
- *  página), /dados.json, /vivo?nome=<quem> (a visão da pessoa a cada mudança) e POST /acao (com o token que só a
+ *  página; com `?sprint=<chave>`, a de uma sprint passada, só para leitura), /dados.json, /vivo?nome=<quem> (a visão da pessoa a cada mudança) e POST /acao (com o token que só a
  *  página conhece). O apresentador é quem pede da própria máquina do servidor. */
 export async function abrirCerimonia({ projeto = ".", modo, exec, log = console.log, porta, rede = false, host, agora } = {}) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
@@ -1117,8 +1157,17 @@ export async function abrirCerimonia({ projeto = ".", modo, exec, log = console.
       return;
     }
     try {
-      if (req.url === "/dados.json") return fim(200, JSON.stringify({ ...dados, estado: semNome() }, null, 2), "application/json; charset=utf-8");
-      if (req.url === "/" || req.url === "/index.html") { dados = gerar(); return fim(200, paginaCerimonia(dados, semNome(), token, { local }), "text/html; charset=utf-8"); }
+      const ehPagina = url.pathname === "/" || url.pathname === "/index.html", pedida = url.searchParams.get("sprint");
+      if (!ehPagina && url.pathname !== "/dados.json") return fim(404, "não encontrado");
+      if (ehPagina) dados = gerar();
+      // ?sprint=<chave>: a sprint passada, só para leitura; a cerimônia em curso (a da sprint atual) não sai da memória
+      if (pedida && pedida !== dados.atual) {
+        if (!dados.sprints.some((s) => s.chave === pedida)) return fim(404, `não há a sprint ${pedida}`);
+        const p = cerimoniaPassada({ projeto, modo, exec, agora, usuario, chave: pedida });
+        return ehPagina ? fim(200, paginaCerimonia(p.dados, p.estado, token), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...p.dados, estado: p.estado }, null, 2), "application/json; charset=utf-8");
+      }
+      if (!ehPagina) return fim(200, JSON.stringify({ ...dados, estado: semNome() }, null, 2), "application/json; charset=utf-8");
+      return fim(200, paginaCerimonia(dados, semNome(), token, { local }), "text/html; charset=utf-8");
     } catch (e) { return fim(500, `sabia ${modo}: ${e.message}`); }
     return fim(404, "não encontrado");
   });
