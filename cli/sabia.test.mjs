@@ -636,9 +636,13 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   // por item do backlog, na coluna dele; a pr-aberto da FT-004 vem do status.md (o GitLab não está disponível)
   assert.deepEqual(r.quadro.config, { arquivo: ".sabia/config/kanban.json", do_projeto: false, erro: null });
   assert.equal(r.quadro.grupo, "Em andamento");
-  assert.deepEqual(r.quadro.colunas.map((c) => c.id), ["backlog", "nova", "a-moldar", "em-especificacao", "fatiado", "aceita", "elegivel",
+  assert.deepEqual([r.quadro.grupo_epico, r.quadro.cores, r.quadro.cores_padrao, r.quadro.situacoes], ["Épico", {}, { epico: "azul", "em-andamento": "azul" }, { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" }]);
+  // Nova, Aceita e Elegível não têm raia: ficam no Product Backlog ou no Sprint Backlog
+  assert.deepEqual(r.quadro.colunas.map((c) => c.id), ["backlog", "sprint-backlog", "a-moldar", "em-especificacao", "fatiado",
     "iniciada", "implementando", "revisando", "verificando", "pr-aberto", "retrabalho", "encerramento", "concluida", "impedida", "cancelada"]);
-  assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo).map((c) => c.nome), ["Iniciada", "Em desenvolvimento", "Revisão do agente", "Verificação do agente", "Aguardando aprovação do MR", "Retrabalho", "Aguardando encerramento"]);
+  assert.deepEqual(r.quadro.colunas.slice(0, 2).map((c) => c.nome), ["Product Backlog", "Sprint Backlog"]);
+  assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo === "epico").map((c) => c.nome), ["A moldar", "Em especificação", "Fatiado"]);
+  assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo === "andamento").map((c) => c.nome), ["Iniciada", "Em desenvolvimento", "Revisão do agente", "Verificação do agente", "Aguardando aprovação do MR", "Retrabalho", "Aguardando encerramento"]);
   assert.equal(r.quadro.itens.length, 4);
   const c2 = r.quadro.itens.find((c) => c.id === "FT-002");
   assert.equal(c2.status, "em-andamento");
@@ -760,17 +764,18 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   assert.equal(de("EP-01").lead_time_dias, 10);
   assert.equal(r.quadro.sprints[0].itens.find((x) => x.id === "EP-01").lead_time_dias, 10);  // o lead time da tarefa
   assert.equal(de("FT-002").idade_dias, null);  // em andamento sem linha na sprint: a tarefa não tem data
-  // o kanban.json do projeto: ordem, nome e oculta; id desconhecido sai, a coluna que falta entra no fim e as do
-  // em andamento ficam juntas, na ordem em que o projeto as pôs
-  escrever(proj, { ".sabia/config/kanban.json": JSON.stringify({ grupo: "Fazendo", colunas: [
-    { id: "elegivel", nome: "Pronta" }, { id: "retrabalho" }, { id: "nova", oculta: true }, { id: "inventada", nome: "X" }, { id: "implementando", nome: "Codando" }] }) });
+  // o kanban.json do projeto: ordem, nome, oculta e cores; id desconhecido sai, a coluna que falta entra no fim e as
+  // de cada grupo (o em andamento e o épico) ficam juntas, na ordem em que o projeto as pôs. Das cores, só entra a da
+  // lista, de raia que existe e fora do padrão
+  escrever(proj, { ".sabia/config/kanban.json": JSON.stringify({ grupo: "Fazendo", grupo_epico: "Épicos", cores: { backlog: "cinza", epico: "azul", "em-andamento": "nenhuma", concluida: "roxo", inventada: "verde" }, colunas: [
+    { id: "sprint-backlog", nome: "Pronta" }, { id: "retrabalho" }, { id: "fatiado", oculta: true }, { id: "inventada", nome: "X" }, { id: "elegivel" }, { id: "implementando", nome: "Codando" }] }) });
   const q = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;
   assert.deepEqual(q.config, { arquivo: ".sabia/config/kanban.json", do_projeto: true, erro: null });
-  assert.equal(q.grupo, "Fazendo");
-  assert.deepEqual(q.colunas.map((c) => c.id), ["elegivel", "retrabalho", "implementando", "iniciada", "revisando", "verificando", "pr-aberto", "encerramento", "nova",
-    "backlog", "a-moldar", "em-especificacao", "fatiado", "aceita", "concluida", "impedida", "cancelada"]);
+  assert.deepEqual([q.grupo, q.grupo_epico, q.cores], ["Fazendo", "Épicos", { backlog: "cinza", "em-andamento": "nenhuma" }]);
+  assert.deepEqual(q.colunas.map((c) => c.id), ["sprint-backlog", "retrabalho", "implementando", "iniciada", "revisando", "verificando", "pr-aberto", "encerramento", "fatiado", "a-moldar", "em-especificacao",
+    "backlog", "concluida", "impedida", "cancelada"]);
   assert.deepEqual(q.colunas.slice(0, 3).map((c) => c.nome), ["Pronta", "Retrabalho", "Codando"]);
-  assert.equal(q.colunas.find((c) => c.id === "nova").oculta, true);
+  assert.equal(q.colunas.find((c) => c.id === "fatiado").oculta, true);
   // JSON inválido: o quadro usa o padrão e avisa
   escrever(proj, { ".sabia/config/kanban.json": "{ colunas: " });
   const ruim = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;

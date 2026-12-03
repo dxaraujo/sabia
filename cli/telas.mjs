@@ -98,7 +98,7 @@ export function telasCliente() {
 
   const TELA = {
     equipe() {
-      const M = DOC.equipe, ativos = M.filter((m) => m.ativo), NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo).map((c) => c.id));
+      const M = DOC.equipe, ativos = M.filter((m) => m.ativo), NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo === "andamento").map((c) => c.id));
       const horas = (f) => ativos.filter(f).reduce((s, m) => s + (m.horas_semana || 0), 0), iniciais = (x) => { const p = String(x).trim().split(/[\s.]+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[p.length - 1][0] : (p[0] || "?").slice(0, 2)).toUpperCase(); };
       const periodo = (a) => (a.inicio === a.fim ? dia(a.inicio) : dia(a.inicio) + " → " + dia(a.fim));
       const naSprint = SP ? ativos.flatMap((m) => m.ausencias.filter((a) => a.inicio <= SP.fim && a.fim >= SP.inicio).map((a) => ({ m, a }))) : [];

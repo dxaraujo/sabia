@@ -4,6 +4,10 @@
 
 - **Quadro Kanban:** o arrasto do card com o mouse (só eventos simulados e o menu do card foram exercitados) e o Safari
   (o Chrome e o Firefox foram conferidos).
+- **Raias, cores e item novo do quadro:** num navegador de verdade, o Product Backlog e o Sprint Backlog com a
+  situação no card, o grupo Épico (recolher, renomear, mover), o menu de cores no claro e no escuro, o arrasto do
+  Product Backlog para o Sprint Backlog e o diálogo "+ Novo item" gravando num projeto real (commit e push); até aqui
+  só os testes do `cli` e a sintaxe do script da página foram conferidos.
 - **Aguardando encerramento:** a detecção do MR mesclado contra um GitLab de verdade e, sem o GitLab, num repositório
   real (branch do item contida na base, ou já removida, com a Fase `pr-aberto`). Até aqui, só respostas simuladas.
 - **O que falta no card concluído:** um projeto OpenSpec com spec por arquivar e um projeto com ELM e `Publicação: pendente`.

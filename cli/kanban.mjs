@@ -144,6 +144,28 @@ select:hover{background:var(--suave-h)}
 .grupo.recolhido{flex-basis:272px;width:272px;padding:0;border-radius:var(--r);background:var(--raia);box-shadow:none}
 .grupo.recolhido>.cab{flex-wrap:wrap;padding:8px 6px 6px 6px}
 .grupo.recolhido .wips{order:9;flex-basis:100%;margin-left:34px}
+/* a cor da raia: uma lista fixa de nomes (CORES do status.mjs), cada um com o tom do claro e o do escuro; entra suave
+   no fundo da raia e do grupo aberto. O grupo recolhido fica liso, com uma faixa no alto na cor do fundo do aberto */
+:root{--cor-violeta:#7A5CC2;--cor-verde:#2E8B57;--cor-azul:#219EBC;--cor-marinho:#023047;--cor-ceu:#5FB4DC;--cor-amarelo:#FFB703;--cor-laranja:#FB8500;--cor-rosa:#C2477A;--cor-cinza:#63787D;--cor-turquesa:#1FA39A;--cor-indigo:#4F5BD5;--cor-vinho:#8E2F4F;--cor-oliva:#7C8B2E;--cor-areia:#B08D57}
+:root[data-modo="escuro"]{--cor-violeta:#A892E8;--cor-verde:#5CC08B;--cor-azul:#5AB4D6;--cor-marinho:#6FA8C8;--cor-ceu:#8ECAE6;--cor-rosa:#E57FA8;--cor-cinza:#93A7AC;--cor-turquesa:#4FC9BF;--cor-indigo:#8F98F0;--cor-vinho:#D06A8C;--cor-oliva:#B3C25A;--cor-areia:#D4B483}
+[data-cor="violeta"]{--c:var(--cor-violeta)}[data-cor="verde"]{--c:var(--cor-verde)}[data-cor="azul"]{--c:var(--cor-azul)}[data-cor="marinho"]{--c:var(--cor-marinho)}[data-cor="ceu"]{--c:var(--cor-ceu)}[data-cor="amarelo"]{--c:var(--cor-amarelo)}[data-cor="laranja"]{--c:var(--cor-laranja)}[data-cor="rosa"]{--c:var(--cor-rosa)}[data-cor="cinza"]{--c:var(--cor-cinza)}[data-cor="turquesa"]{--c:var(--cor-turquesa)}[data-cor="indigo"]{--c:var(--cor-indigo)}[data-cor="vinho"]{--c:var(--cor-vinho)}[data-cor="oliva"]{--c:var(--cor-oliva)}[data-cor="areia"]{--c:var(--cor-areia)}
+.coluna[data-cor]{background:color-mix(in srgb,var(--c) 15%,var(--raia))}
+.grupo[data-cor]{background:color-mix(in srgb,var(--c) 15%,var(--mesa))}
+.grupo.recolhido[data-cor]{background:var(--raia);box-shadow:inset 0 4px 0 color-mix(in srgb,var(--c) 15%,var(--mesa))}
+.cor-btn{flex:none;width:14px;height:14px;margin-left:auto;padding:0;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--title) 28%,transparent),0 0 0 2px var(--card)}
+.cor-btn+.menu-btn{margin-left:4px}
+:is(.coluna,.grupo):not([data-cor])>.cab .cor-btn{background:repeating-linear-gradient(45deg,var(--suave-h) 0 3px,var(--card) 3px 6px)}
+.coluna:not([data-cor])>.cab .cor-btn{opacity:0}
+.coluna:hover>.cab .cor-btn,.cor-btn:focus-visible{opacity:1}
+.cor-btn:hover{transform:scale(1.15)}
+#cores-menu{width:212px;max-height:calc(100dvh - 80px);overflow-y:auto}
+#cores-menu h3{padding:2px 10px 6px;font:600 12px/16px var(--body);color:var(--muted)}
+#cores-menu button{padding:6px 10px;font-size:13px}
+#cores-menu button i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--title) 22%,transparent)}
+#cores-menu button[data-cor="nenhuma"] i{background:repeating-linear-gradient(45deg,var(--suave-h) 0 3px,var(--card) 3px 6px)}
+#cores-menu button[aria-checked="true"]{background:var(--suave);font-weight:600}
+#cores-menu small{margin-left:auto;color:var(--muted);font-weight:400}
+.parecidos{margin:-4px 0 0;padding-left:18px;font-size:12px;line-height:17px;color:var(--muted)}
 .grupo.solta-e{box-shadow:-3px 0 0 var(--blue)}
 .grupo.solta-d{box-shadow:3px 0 0 var(--blue)}
 .dobra{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--title)}
@@ -284,21 +306,30 @@ function cliente() {
   const nivelDe = (c) => (c.avisos.some((a) => a.nivel === "critico") ? "critico" : c.avisos.length ? "atencao" : null);
   const nome = (u) => Q.pessoas[u] ?? u;
 
-  // o que fica só neste navegador: o rascunho das colunas, o em andamento recolhido e a vista
+  // o que fica só neste navegador: o rascunho das colunas, os grupos recolhidos e a vista
   const CHAVE = "sabia-kanban:" + D.projeto;
   let local = {};
   try { local = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
   const gravar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(local)); } catch {} };
 
   // a configuração: a servida (o padrão do Sabiá ou a do projeto) e a de trabalho (com o rascunho, se ainda vale)
-  const exportar = (c) => ({ grupo: c.grupo, colunas: c.colunas.map((x) => ({ id: x.id, nome: x.nome, ...(x.oculta ? { oculta: true } : {}) })) });
+  // a cor de cada raia: a do projeto ou a padrão (só os dois grupos têm); no JSON vai só a que saiu do padrão
+  const COR_PADRAO = Q.cores_padrao ?? {}, NOMES_COR = {"violeta":"Violeta","verde":"Verde","azul":"Azul","marinho":"Azul-marinho","ceu":"Azul-céu","amarelo":"Amarelo","laranja":"Laranja","rosa":"Rosa","cinza":"Cinza","turquesa":"Turquesa","indigo":"Índigo","vinho":"Vinho","oliva":"Oliva","areia":"Areia","nenhuma":"Sem cor"};
+  const chaveCor = (id) => (id === "@grupo" ? "em-andamento" : id === "@epico" ? "epico" : id), corDe = (id, c = cfg) => c.cores?.[chaveCor(id)] ?? COR_PADRAO[chaveCor(id)] ?? "nenhuma";
+  const coresFora = (c) => Object.fromEntries(Object.entries(c.cores ?? {}).filter(([k, v]) => v !== (COR_PADRAO[k] ?? "nenhuma")).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const exportar = (c) => { const cores = coresFora(c); return { grupo: c.grupo, grupo_epico: c.grupo_epico, ...(Object.keys(cores).length ? { cores } : {}), colunas: c.colunas.map((x) => ({ id: x.id, nome: x.nome, ...(x.oculta ? { oculta: true } : {}) })) }; };
   const servido = exportar(Q), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const ids = (c) => (c?.colunas ?? []).map((x) => x.id).sort().join("|");
-  const NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo).map((c) => c.id));
+  // os dois grupos de raias: o do épico (@epico) e o do em andamento (@grupo); cada um recolhe por conta própria
+  const NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo === "andamento").map((c) => c.id)), NO_EPICO = new Set(Q.colunas.filter((c) => c.grupo === "epico").map((c) => c.id));
+  const gid = (id) => (NO_GRUPO.has(id) ? "@grupo" : NO_EPICO.has(id) ? "@epico" : null), nomeG = (g) => (g === "@epico" ? cfg.grupo_epico : cfg.grupo), doG = (g) => cfg.colunas.filter((c) => gid(c.id) === g);
+  const recolhidos = { "@grupo": local.recolhido === true, "@epico": local.recolhido_epico !== false };
+  // Nova, Aceita e Elegível não têm raia: o card delas diz a situação
+  const SITU = Q.situacoes ?? {};
   let cfg = ids(local.rascunho) === ids(servido) && !igual(local.rascunho, servido) ? local.rascunho : structuredClone(servido);
-  const col = (id) => cfg.colunas.find((c) => c.id === id);
+  const col = (id) => cfg.colunas.find((c) => c.id === id) ?? (SITU[id] ? { id, nome: SITU[id] } : undefined);
 
-  let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", recolhido = local.recolhido === true, texto = "", soAvisos = false;
+  let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", texto = "", soAvisos = false;
   const desligados = new Set(), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
   const naAtual = new Set((SP[0]?.itens ?? []).map((l) => l.id));
   const linhasDe = (c, sp = SP[si]) => (sp?.itens ?? []).filter((l) => l.id === c.id);
@@ -307,7 +338,9 @@ function cliente() {
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
   // a raia do card na sprint escolhida: o item dela fica na coluna da situação; o resto do backlog, na raia Backlog.
   // Na sprint aberta entra também o que está em andamento fora dela (com o aviso). Sem sprint, vale a situação.
-  const raia = (c) => (!SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
+  // O que está em Nova, Aceita ou Elegível vai para o Sprint Backlog (na sprint) ou para o Product Backlog (sem sprint).
+  const naSprint = (c) => (SITU[c.coluna] ? "sprint-backlog" : c.coluna);
+  const raia = (c) => (!SP.length ? (SITU[c.coluna] ? "backlog" : c.coluna) : linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? naSprint(c) : noBacklog(c) ? "backlog" : null);
 
   // o que o quadro grava: só na sprint aberta, e só o que a pessoa pode (produto, ou o responsável da tarefa em curso)
   const G = Q.gravacao, grava = Boolean(G?.ok), produto = Boolean(G?.usuario?.produto), TOKEN = $('meta[name="sabia-token"]')?.content ?? "";
@@ -362,20 +395,23 @@ function cliente() {
   const chipWip = (w, rotulo) => '<span class="wip' + (w.atual > w.limite ? " estourado" : "") + '" title="WIP do acordos.json: até ' + w.limite + " (conta fatias e bugs do backlog inteiro)" + '">'
     + (w.atual > w.limite ? ponto("critico") : "") + esc(rotulo) + " " + w.atual + "/" + w.limite + "</span>";
   const cartoes = (cs, situ) => '<div class="cartoes">' + (cs.map((c) => cartao(c, situ)).join("") || '<p class="vazia">Nenhum item</p>') + "</div>";
+  const corBtn = (id, nome) => '<button type="button" class="cor-btn" data-cor-de="' + esc(id) + '" title="Cor da raia" aria-label="Cor da raia ' + esc(nome) + '"></button>';
   function coluna(c, mapa) {
     const cs = mapa[c.id] ?? [], w = Q.wip.find((x) => x.colunas.length === 1 && x.colunas[0] === c.id);
-    return '<section class="coluna' + (NO_GRUPO.has(c.id) ? " sub" : "") + '" data-id="' + esc(c.id) + '" aria-label="' + esc(c.nome) + '">'
+    const cor = corDe(c.id);
+    return '<section class="coluna' + (gid(c.id) ? " sub" : "") + '" data-id="' + esc(c.id) + '"' + (cor !== "nenhuma" ? ' data-cor="' + cor + '"' : "") + ' aria-label="' + esc(c.nome) + '">'
       + '<header class="cab" draggable="true" data-arrasta="' + esc(c.id) + '"><h2 title="' + esc(c.nome) + ' (dois cliques renomeiam)">' + esc(c.nome) + '</h2><span class="conta">' + cs.length + "</span>"
-      + (w ? chipWip(w, "WIP") : "") + '<button type="button" class="menu-btn" data-menu="' + esc(c.id) + '" aria-label="Opções da coluna ' + esc(c.nome) + '">' + PONTOS + "</button></header>"
-      + cartoes(cs, c.id === "backlog") + "</section>";
+      + (w ? chipWip(w, "WIP") : "") + corBtn(c.id, c.nome) + '<button type="button" class="menu-btn" data-menu="' + esc(c.id) + '" aria-label="Opções da coluna ' + esc(c.nome) + '">' + PONTOS + "</button></header>"
+      + cartoes(cs, c.id === "backlog" || c.id === "sprint-backlog") + "</section>";
   }
-  function grupo(cols, mapa) {
-    const cs = cols.flatMap((c) => mapa[c.id] ?? []), wips = Q.wip.filter((w) => w.colunas.length > 1 && w.colunas.every((id) => NO_GRUPO.has(id)));
-    return '<section class="grupo' + (recolhido ? " recolhido" : "") + '" data-id="@grupo" aria-label="' + esc(cfg.grupo) + '">'
-      + '<header class="cab" draggable="true" data-arrasta="@grupo"><button type="button" class="dobra" aria-expanded="' + !recolhido + '" aria-label="' + (recolhido ? "Expandir " : "Recolher ") + esc(cfg.grupo) + '">' + SETA
-      + '</button><h2 title="' + esc(cfg.grupo) + ' (dois cliques renomeiam)">' + esc(cfg.grupo) + '</h2><span class="conta">' + cs.length + "</span>"
-      + '<span class="wips">' + wips.map((w) => chipWip(w, w.nome)).join("") + '</span><button type="button" class="menu-btn" data-menu="@grupo" aria-label="Opções de ' + esc(cfg.grupo) + '">' + PONTOS + "</button></header>"
-      + (recolhido ? cartoes(cs, true) : '<div class="grupo-colunas">' + cols.filter((c) => !c.oculta).map((c) => coluna(c, mapa)).join("") + "</div>") + "</section>";
+  function grupo(g, cols, mapa) {
+    const fechado = recolhidos[g], nomeDoG = nomeG(g), cor = corDe(g);
+    const cs = cols.flatMap((c) => mapa[c.id] ?? []), wips = g === "@grupo" ? Q.wip.filter((w) => w.colunas.length > 1 && w.colunas.every((id) => NO_GRUPO.has(id))) : [];
+    return '<section class="grupo' + (fechado ? " recolhido" : "") + '" data-id="' + g + '"' + (cor !== "nenhuma" ? ' data-cor="' + cor + '"' : "") + ' aria-label="' + esc(nomeDoG) + '">'
+      + '<header class="cab" draggable="true" data-arrasta="' + g + '"><button type="button" class="dobra" aria-expanded="' + !fechado + '" aria-label="' + (fechado ? "Expandir " : "Recolher ") + esc(nomeDoG) + '">' + SETA
+      + '</button><h2 title="' + esc(nomeDoG) + ' (dois cliques renomeiam)">' + esc(nomeDoG) + '</h2><span class="conta">' + cs.length + "</span>"
+      + '<span class="wips">' + wips.map((w) => chipWip(w, w.nome)).join("") + "</span>" + corBtn(g, nomeDoG) + '<button type="button" class="menu-btn" data-menu="' + g + '" aria-label="Opções de ' + esc(nomeDoG) + '">' + PONTOS + "</button></header>"
+      + (fechado ? cartoes(cs, true) : '<div class="grupo-colunas">' + cols.filter((c) => !c.oculta).map((c) => coluna(c, mapa)).join("") + "</div>") + "</section>";
   }
 
   // a lista: a tabela do backlog e uma por sprint (da aberta para a primeira). Na sprint, uma linha por tarefa, com o
@@ -410,9 +446,8 @@ function cliente() {
     else {
       const mapa = {};
       for (const c of Q.itens) { const r = passa(c) && raia(c); if (r) (mapa[r] ??= []).push(c); }
-      const doGrupo = cfg.colunas.filter((c) => NO_GRUPO.has(c.id));
-      let feito = false;
-      quadro.innerHTML = cfg.colunas.map((c) => (NO_GRUPO.has(c.id) ? (feito ? "" : ((feito = true), grupo(doGrupo, mapa))) : c.oculta ? "" : coluna(c, mapa))).join("");
+      const feitos = new Set();
+      quadro.innerHTML = cfg.colunas.map((c) => { const g = gid(c.id); return g ? (feitos.has(g) ? "" : (feitos.add(g), grupo(g, doG(g), mapa))) : c.oculta ? "" : coluna(c, mapa); }).join("");
     }
     const ocultas = cfg.colunas.filter((c) => c.oculta), mudado = !igual(exportar(cfg), servido);
     $("#ocultas-btn").hidden = !ocultas.length || vista !== "quadro";
@@ -438,24 +473,24 @@ function cliente() {
     if (foco) quadro.querySelector('[data-menu="' + CSS.escape(foco) + '"]')?.focus();
   }
 
-  // a ordem: as colunas soltas e o bloco do em andamento num nível; as colunas dele, entre si, noutro
+  // a ordem: as colunas soltas e o bloco de cada grupo num nível; as colunas de um grupo, entre si, noutro
   function mover(id, alvo, depois) {
-    const sub = NO_GRUPO.has(id), doGrupo = cfg.colunas.filter((c) => NO_GRUPO.has(c.id)).map((c) => c.id), topo = [];
-    for (const c of cfg.colunas) if (!NO_GRUPO.has(c.id)) topo.push(c.id); else if (!topo.includes("@grupo")) topo.push("@grupo");
-    const ordem = sub ? doGrupo : topo, de = ordem.indexOf(id);
+    const g = gid(id), dentro = Object.fromEntries(["@epico", "@grupo"].map((x) => [x, doG(x).map((c) => c.id)])), topo = [];
+    for (const c of cfg.colunas) { const x = gid(c.id) ?? c.id; if (!topo.includes(x)) topo.push(x); }
+    const ordem = g ? dentro[g] : topo, de = ordem.indexOf(id);
     if (de < 0 || id === alvo || !ordem.includes(alvo)) return;
     ordem.splice(de, 1); ordem.splice(ordem.indexOf(alvo) + (depois ? 1 : 0), 0, id);
     const por = Object.fromEntries(cfg.colunas.map((c) => [c.id, c]));
-    cfg.colunas = topo.flatMap((x) => (x === "@grupo" ? doGrupo.map((g) => por[g]) : [por[x]]));
+    cfg.colunas = topo.flatMap((x) => (dentro[x] ? dentro[x].map((y) => por[y]) : [por[x]]));
     mudou(id);
   }
   function passo(id, d) {
-    const nivel = [...quadro.querySelectorAll(NO_GRUPO.has(id) ? ".coluna.sub" : ".grupo,.coluna:not(.sub)")].map((e) => e.dataset.id);
+    const nivel = [...quadro.querySelectorAll(gid(id) ? '.grupo[data-id="' + gid(id) + '"] .coluna.sub' : ".grupo,.coluna:not(.sub)")].map((e) => e.dataset.id);
     const v = nivel[nivel.indexOf(id) + d];
     if (v) mover(id, v, d > 0);
   }
   function renomear(id) {
-    const h = quadro.querySelector('[data-id="' + CSS.escape(id) + '"] h2'), atual = id === "@grupo" ? cfg.grupo : col(id).nome;
+    const h = quadro.querySelector('[data-id="' + CSS.escape(id) + '"] h2'), atual = id[0] === "@" ? nomeG(id) : col(id).nome;
     const i = Object.assign(document.createElement("input"), { className: "renomear", value: atual, maxLength: 40 });
     i.setAttribute("aria-label", "Nome da coluna " + atual);
     h.closest(".cab").draggable = false;
@@ -463,13 +498,16 @@ function cliente() {
     let fim = (ok) => {
       fim = () => {};
       const v = i.value.trim();
-      if (ok && v && v !== atual) { if (id === "@grupo") cfg.grupo = v; else col(id).nome = v; }
+      if (ok && v && v !== atual) { if (id === "@epico") cfg.grupo_epico = v; else if (id === "@grupo") cfg.grupo = v; else col(id).nome = v; }
       mudou(id);
     };
     i.addEventListener("keydown", (e) => { if (e.key === "Enter") fim(true); else if (e.key === "Escape") fim(false); });
     i.addEventListener("blur", () => fim(true));
   }
-  function dobrar() { recolhido = local.recolhido = !recolhido; gravar(); desenhar(); quadro.querySelector(".dobra").focus(); }
+  function dobrar(g) {
+    recolhidos[g] = !recolhidos[g]; local.recolhido = recolhidos["@grupo"]; local.recolhido_epico = recolhidos["@epico"];
+    gravar(); desenhar(); quadro.querySelector('.grupo[data-id="' + g + '"] .dobra').focus();
+  }
 
   // o menu da coluna: o caminho do teclado para o que o arrasto e os dois cliques fazem
   const menu = $("#menu");
@@ -517,8 +555,60 @@ function cliente() {
     modal.showModal();
   }
 
+  // o item novo: o cadastro comum, sem agente — a linha no fim do backlog e o corpo mínimo, num commit
+  const CATS = [["AT", "atendimento"], ["IM", "implantação"], ["BD", "banco de dados"], ["IN", "infraestrutura"], ["OP", "operação"], ["EX", "apoio a outras equipes"]];
+  function novoItem() {
+    modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">Novo item</h2><p class="sub">Entra no fim do Product Backlog' + (G.usuario ? ", com " + esc(G.usuario.usuario) + " de relator" : "") + ".</p>"
+      + '<label>Tipo<select name="qual"><option value="fatia">Fatia</option><option value="bug">Bug</option><option value="épico">Épico</option><option value="sustentação">Sustentação</option></select></label>'
+      + '<label data-so="sustentação" hidden>Categoria<select name="categoria">' + CATS.map(([id, n]) => '<option value="' + id + '">' + id + " · " + n + "</option>").join("") + "</select></label>"
+      + '<label>Título<input type="text" name="titulo" required maxlength="120" autocomplete="off"></label><ul class="parecidos" hidden></ul>'
+      + '<label data-menos="épico"><span data-rotulo>O pedido</span><textarea name="pedido" maxlength="600"></textarea></label>'
+      + '<label data-menos="épico">Quem pediu (opcional)<input type="text" name="quem" maxlength="80" placeholder="externo: área financeira"></label>'
+      + '<p class="nota" data-nota></p><p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
+    const f = modal.querySelector("form"), erro = f.querySelector(".erro"), el = f.elements;
+    const NOTA = { fatia: "Entra como <b>nova</b>, com a ficha curta: a triagem é da <code>sa-triar</code>.", bug: "Entra como <b>nova</b>, com a ficha curta: a triagem é da <code>sa-triar</code>.",
+      "épico": "Entra <b>a moldar</b>, só com a linha: o pitch é da <code>sa-refinar.moldar</code>.", "sustentação": "Entra como <b>nova</b>, com o registro: já fica na fila da <code>sa-atender</code>. Dado de cliente não vai aqui." };
+    const acertar = () => {
+      const tp = el.qual.value;
+      f.querySelector('[data-so="sustentação"]').hidden = tp !== "sustentação";
+      for (const x of f.querySelectorAll('[data-menos="épico"]')) x.hidden = tp === "épico";
+      el.pedido.required = tp !== "épico";
+      f.querySelector("[data-rotulo]").textContent = tp === "bug" ? "O que acontece hoje" : "O pedido";
+      f.querySelector("[data-nota]").innerHTML = NOTA[tp];
+    };
+    // o duplicado: os itens abertos de título parecido, para a pessoa decidir
+    const parecidos = () => {
+      const palavras = el.titulo.value.toLowerCase().split(/\s+/).filter((p) => p.length > 3), ul = f.querySelector(".parecidos");
+      const achados = palavras.length ? Q.itens.filter((c) => !TERMINAL.has(c.status) && palavras.some((p) => (c.titulo ?? "").toLowerCase().includes(p))).slice(0, 3) : [];
+      ul.hidden = !achados.length;
+      ul.innerHTML = achados.map((c) => '<li>Parecido: <a href="/item/' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener">' + esc(c.id) + "</a> · " + esc(c.titulo ?? "") + "</li>").join("");
+    };
+    el.qual.addEventListener("change", acertar); el.titulo.addEventListener("input", parecidos);
+    acertar();
+    f.querySelector("[data-fechar]").addEventListener("click", () => modal.close());
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const acao = { tipo: "criar", item: el.qual.value, titulo: el.titulo.value, pedido: el.pedido.value, quem: el.quem.value, ...(el.qual.value === "sustentação" ? { categoria: el.categoria.value } : {}) };
+      const botao = f.querySelector('[type="submit"]');
+      botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
+      try {
+        const r = await (await fetch("/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify(acao) })).json();
+        if (!r.ok) throw new Error(r.erro || "não gravou");
+        modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">' + esc(r.id) + ' criado</h2><p class="sub">Commit “' + esc(r.commit) + "”, enviado para a branch base.</p>"
+          + (r.avisos?.length ? "<ul>" + r.avisos.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>" : "") + '<div class="botoes"><button type="submit" class="btn pri">Atualizar o quadro</button></div></form>';
+        modal.addEventListener("close", () => location.reload(), { once: true });
+        modal.querySelector("button").focus();
+      } catch (x) { erro.textContent = x.message; erro.hidden = false; botao.disabled = false; botao.textContent = "Gravar e enviar"; }
+    });
+    modal.showModal(); el.titulo.focus();
+  }
+  $("#novo").hidden = !grava;
+  $("#novo").addEventListener("click", novoItem);
+
   quadro.addEventListener("click", (e) => {
-    if (e.target.closest(".dobra")) return dobrar();
+    if (e.target.closest(".dobra")) return dobrar(e.target.closest(".grupo").dataset.id);
+    const corB = e.target.closest(".cor-btn");
+    if (corB) return abrirCores(corB);
     const cb = e.target.closest(".card-btn");
     if (cb) {
       const c = porId(cb.dataset.cardMenu);
@@ -536,7 +626,7 @@ function cliente() {
     if (!b) return;
     menuDe = b.dataset.menu;
     menu.innerHTML = '<button type="button" data-acao="renomear">Renomear</button><button type="button" data-acao="esq">Mover para a esquerda</button><button type="button" data-acao="dir">Mover para a direita</button>'
-      + (menuDe === "@grupo" ? '<button type="button" data-acao="dobrar">' + (recolhido ? "Expandir" : "Recolher") + "</button>" : '<button type="button" data-acao="ocultar">Ocultar coluna</button>');
+      + (menuDe[0] === "@" ? '<button type="button" data-acao="dobrar">' + (recolhidos[menuDe] ? "Expandir" : "Recolher") + "</button>" : '<button type="button" data-acao="ocultar">Ocultar coluna</button>');
     const r = b.getBoundingClientRect();
     menu.style.top = r.bottom + 4 + "px"; menu.style.left = Math.min(r.left, innerWidth - 200) + "px";
     menu.showPopover(); menu.querySelector("button").focus();
@@ -550,8 +640,27 @@ function cliente() {
     if (a === "renomear") renomear(menuDe);
     else if (a === "esq") passo(menuDe, -1);
     else if (a === "dir") passo(menuDe, 1);
-    else if (a === "dobrar") dobrar();
+    else if (a === "dobrar") dobrar(menuDe);
     else { col(menuDe).oculta = true; mudou(); $("#ocultas-btn").focus(); }
+  });
+  // a cor da raia: a lista fixa, no botão do cabeçalho; entra no rascunho como a ordem e o nome
+  const coresMenu = $("#cores-menu");
+  let corDaRaia = null;
+  function abrirCores(b) {
+    corDaRaia = b.dataset.corDe;
+    const atual = corDe(corDaRaia), padrao = COR_PADRAO[chaveCor(corDaRaia)] ?? "nenhuma";
+    coresMenu.innerHTML = "<h3>Cor de " + esc(corDaRaia[0] === "@" ? nomeG(corDaRaia) : col(corDaRaia).nome) + "</h3>" + Object.entries(NOMES_COR).map(([id, n]) => '<button type="button" role="menuitemradio" data-cor="' + id + '" aria-checked="' + (atual === id) + '"><i></i>' + n + (padrao === id ? "<small>padrão</small>" : "") + "</button>").join("");
+    const r = b.getBoundingClientRect();
+    coresMenu.style.top = r.bottom + 6 + "px"; coresMenu.style.left = Math.max(8, Math.min(r.left - 90, innerWidth - 228)) + "px";
+    coresMenu.showPopover(); coresMenu.querySelector('[aria-checked="true"]')?.focus();
+  }
+  coresMenu.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cor]");
+    if (!b) return;
+    coresMenu.hidePopover();
+    cfg.cores = { ...cfg.cores, [chaveCor(corDaRaia)]: b.dataset.cor };
+    mudou();
+    quadro.querySelector('[data-cor-de="' + CSS.escape(corDaRaia) + '"]')?.focus();
   });
   quadro.addEventListener("dblclick", (e) => { const h = e.target.closest(".cab h2"); if (h) renomear(h.closest("[data-id]").dataset.id); });
   $("#ocultas").addEventListener("click", (e) => {
@@ -569,7 +678,7 @@ function cliente() {
   const limpar = () => quadro.querySelectorAll(".solta-e,.solta-d").forEach((e) => e.classList.remove("solta-e", "solta-d"));
   const alvoDe = (e) => {
     if (!arrastando) return null;
-    const el = e.target.closest(NO_GRUPO.has(arrastando) ? ".coluna.sub" : ".grupo,.coluna:not(.sub)");
+    const el = e.target.closest(gid(arrastando) ? ".coluna.sub" : ".grupo,.coluna:not(.sub)");
     if (!el || el.dataset.id === arrastando) return null;
     const r = el.getBoundingClientRect();
     return { el, id: el.dataset.id, depois: e.clientX > r.left + r.width / 2 };
@@ -583,7 +692,7 @@ function cliente() {
     const el = e.target.closest(".coluna,.grupo.recolhido");
     if (!el || !cardArr) return null;
     const para = el.dataset.id, de = raia(cardArr), tem = (t) => acoesDe(cardArr).some(([x]) => x === t), ok = (tipo, mais) => (tipo === "ordenar" || tem(tipo) ? { el, tipo, ...mais } : null);
-    if (para === de || (para === "@grupo" && NO_GRUPO.has(de))) {
+    if (para === de || (para[0] === "@" && gid(de) === para)) {
       if (de !== "backlog" || !produto) return null;
       const outros = [...el.querySelectorAll(".cartao")].filter((x) => x.dataset.card !== cardArr.id), prox = outros.find((x) => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
       return prox ? ok("ordenar", { antes: prox.dataset.card, marca: prox }) : outros.length ? ok("ordenar", { depois: outros.at(-1).dataset.card }) : null;
@@ -591,8 +700,9 @@ function cliente() {
     if (para === "backlog") return ok("para-backlog");
     if (para === "impedida") return ok("impedir");
     if (para === "cancelada") return ok("cancelar");
-    // do Backlog para a sprint o item entra com o status que já tem: só a raia desse status o recebe
-    return de === "backlog" ? (para === cardArr.coluna ? ok("para-sprint") : null) : cardArr.status === "impedida" ? ok("liberar") : null;
+    // do Product Backlog para a sprint o item entra com o status que já tem: recebe-o o Sprint Backlog (nova, aceita
+    // e elegível) ou a raia desse status (as do épico), aberta ou no grupo recolhido
+    return de === "backlog" ? (para === naSprint(cardArr) || para === gid(naSprint(cardArr)) ? ok("para-sprint") : null) : cardArr.status === "impedida" ? ok("liberar") : null;
   };
   quadro.addEventListener("dragstart", (e) => {
     const ca = e.target.closest?.('.cartao[draggable="true"]');
@@ -725,12 +835,14 @@ export function paginaHtml(status, token = "") {
     <button type="button" class="btn" id="descartar" hidden>Descartar</button>
     <button type="button" class="btn" id="ocultas-btn" popovertarget="ocultas" hidden></button>
     <div id="ocultas" popover></div>
-    <button type="button" class="btn" id="copiar" title="Copia a configuração das colunas (ordem, nomes e ocultas) para gravar em ${esc(status.quadro.config.arquivo)}">Copiar JSON</button>
+    <button type="button" class="btn" id="copiar" title="Copia a configuração das colunas (ordem, nomes, ocultas e cores) para gravar em ${esc(status.quadro.config.arquivo)}">Copiar JSON</button>
+    <button type="button" class="btn pri" id="novo" hidden>+ Novo item</button>
   </div>
 </div>
 <main class="mesa"><div class="quadro" id="quadro"></div><div class="lista" id="lista" hidden></div><div class="lista" id="telas"></div></main>
 <footer class="rodape"><span id="gerado"></span><span>Sabiá ${esc(status.sabia)}</span></footer>
 <div id="menu" popover></div>
+<div id="cores-menu" popover role="menu" aria-label="Cor da raia"></div>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>

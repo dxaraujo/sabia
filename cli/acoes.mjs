@@ -1,5 +1,5 @@
 // O que o quadro Kanban grava: as mudanças de situação da `sa-status.situacao` (impedir, liberar, cancelar, devolver
-// ao backlog), a entrada na sprint e a ordem do backlog. A conclusão não: é da `sa-desenvolver.encerrar`, que também
+// ao backlog), a entrada na sprint, a ordem do backlog e o item novo (o cadastro comum). A conclusão não: é da `sa-desenvolver.encerrar`, que também
 // faz o archive, a publicação e a worktree.
 // Cada ação altera os `.md` do projeto e vai num commit direto na branch base, com push, como o
 // `fluxo/commit-na-branch-base.md`: só na branch base, com a árvore limpa, depois do pull.
@@ -9,7 +9,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab } from "./status.mjs";
 
-const BACKLOG = ".sabia/planejamento/backlog.md";
+const PLAN = ".sabia/planejamento", BACKLOG = `${PLAN}/backlog.md`;
+// as seis categorias da Sustentação (a série do id)
+const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
 const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"], IMPEDIDOS = ["impedida", "impedido"];
 const PRINCIPAL = { fatia: "desenvolvimento", bug: "desenvolvimento", "sustentação": "atendimento", "épico": "especificação" };
 // o texto da pessoa vai para dentro de uma célula de tabela: sem barra vertical, sem quebra de linha e sem o
@@ -87,6 +89,28 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
     const nova = editarTabela(backlog, "id", (ls) => { const out = [...ls], pos = ls.flatMap((l, k) => (ids.includes(l.id) ? [k] : [])); pos.forEach((k, n) => { out[k] = ls.find((l) => l.id === ids[n]); }); return out; });
     if (nova === backlog) throw new Error("nada mudou");
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: "backlog: ordem", avisos: [] };
+  }
+  // criar: o cadastro comum (fluxo/cadastro.md) sem agente — o próximo id da série, a linha no fim do backlog e o corpo
+  // mínimo (a ficha curta da fatia e do bug, o registro da sustentação; o épico é só a linha). Quem é da equipe cria
+  if (acao.tipo === "criar") {
+    if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
+    const tipo = acao.item, titulo = limpo(acao.titulo, 120), pedido = limpo(acao.pedido, 600), quem = limpo(acao.quem, 80);
+    if (!["fatia", "bug", "épico", "sustentação"].includes(tipo)) throw new Error("escolha o tipo: fatia, bug, épico ou sustentação");
+    if (!titulo) throw new Error("dê um título ao item");
+    if (tipo !== "épico" && !pedido) throw new Error("descreva o pedido");
+    const serie = tipo === "épico" ? "EP" : tipo === "sustentação" ? String(acao.categoria ?? "") : "FT";
+    if (tipo === "sustentação" && !CATEGORIAS.includes(serie)) throw new Error(`a categoria da sustentação é uma de ${CATEGORIAS.join(", ")}`);
+    // o próximo id da série, contando os cancelados
+    const n = Math.max(0, ...itens.map((l) => l.id.match(/^([A-Z]{2,3})-(\d+)$/)).filter((m) => m?.[1] === serie).map((m) => Number(m[2]))) + 1;
+    const id = `${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
+    const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
+    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", relator: usuario.usuario, entrou_em: hoje }]);
+    const arquivos = { [BACKLOG]: nova }, pediu = quem || usuario.usuario;
+    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** ${pedido} · **Quem pediu:** ${pediu}\n`;
+    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Tipo:** bug\n\n## Entrada\n**Passos:** — · **Atual:** ${pedido} · **Esperado:** — · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${pediu}\n`;
+    else if (tipo === "sustentação") arquivos[`${PLAN}/sustentacao/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Categoria:** ${serie} · **Origem:** — · **Pedido por:** ${pediu} · **Prazo:** — · **Responsável:** —\n\n## Pedido\n${pedido}\n\n## Critério de pronto\n\n## Atividade\n\n## Resposta\n\n## Horas\n| Data | Horas |\n|---|---|\n`;
+    for (const f of Object.keys(arquivos)) if (f !== BACKLOG && fs.existsSync(path.join(raiz, f))) throw new Error(`${f} já existe`);
+    return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [tipo === "sustentação" ? `${id} já está na fila da sa-atender` : tipo === "épico" ? `${id} entra a moldar: o pitch é da sa-refinar.moldar` : `${id} entra como nova: a triagem é da sa-triar`], id };
   }
   const item = itens.find((l) => l.id === acao.id);
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
@@ -208,13 +232,14 @@ export function executar(raiz, acao, { exec, usuario, agora }) {
   const pull = git("pull", "--ff-only");
   if (pull.status !== 0) throw new Error(`git pull --ff-only: ${falha(pull)}`);
   const m = preparar(raiz, acao, { usuario, agora }), caminhos = Object.keys(m.arquivos);
-  const antes = Object.fromEntries(caminhos.map((c) => [c, fs.readFileSync(path.join(raiz, c), "utf8")]));
-  const desfaz = () => { for (const c of caminhos) fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };
-  for (const c of caminhos) fs.writeFileSync(path.join(raiz, c), m.arquivos[c]);
+  // o arquivo que a ação cria (a ficha ou o registro do item novo) não existia: desfazer é apagá-lo
+  const antes = Object.fromEntries(caminhos.map((c) => [c, fs.existsSync(path.join(raiz, c)) ? fs.readFileSync(path.join(raiz, c), "utf8") : null]));
+  const desfaz = () => { for (const c of caminhos) if (antes[c] == null) fs.rmSync(path.join(raiz, c), { force: true }); else fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };
+  for (const c of caminhos) { fs.mkdirSync(path.dirname(path.join(raiz, c)), { recursive: true }); fs.writeFileSync(path.join(raiz, c), m.arquivos[c]); }
   for (const d of m.remover) { const r = git("rm", "-r", "--quiet", d); if (r.status !== 0) { desfaz(); throw new Error(`git rm ${d}: ${falha(r)}`); } }
   const add = git("add", "--", ...caminhos), commit = add.status === 0 ? git("commit", "--quiet", "-m", m.commit) : add;
   if (commit.status !== 0) { desfaz(); throw new Error(`git commit: ${falha(commit)}`); }
   const push = git("push", "--quiet");
   if (push.status !== 0) throw new Error(`o commit "${m.commit}" ficou só nesta máquina; o push falhou: ${falha(push)}`);
-  return { commit: m.commit, avisos: m.avisos };
+  return { commit: m.commit, avisos: m.avisos, ...(m.id ? { id: m.id } : {}) };
 }
