@@ -231,21 +231,12 @@ export function telasCliente() {
         tiles.push(tile("Reserva de capacidade", esc(reserva) + "%", usado != null ? "atendimento na sprint: " + usado + "% das linhas" : "sem linha na sprint atual", { estado: usado == null ? null : acima ? ["atencao", "acima da reserva"] : ["bom-s", "dentro da reserva"] }));
       }
       const dod = Array.isArray(A.dod) ? A.dod : [], tam = Object.entries(A.tamanhos || {});
-      const C = A.classes_de_servico || {}, AL = A.alertas || {}, DJ = A.disjuntor, le = (...s) => s.map((x) => (x.startsWith("sa-") ? "<code>" + x + "</code>" : x)).join(" ");
-      const acordo = (a, vale, quem) => '<tr><td class="tit">' + a + "</td><td>" + vale + '</td><td class="nw">' + quem + "</td></tr>", simNao = (v, sim) => (v ? "sim" + (sim || "") : "não");
-      // os padrões dos alertas (1 e 7 dias) são os do Sabiá, quando o arquivo não os traz
-      const demais = [C.urgente != null ? acordo("Classe de serviço urgente", md(C.urgente) + (C.urgente_passa_wip === true ? " · pode passar o WIP em 1" : C.urgente_passa_wip === false ? " · não passa o WIP" : ""), le("sa-triar", "sa-desenvolver")) : "",
-        acordo("Alerta de MR parado", pl(AL.mr_parado_dias ?? 1, "dia", "dias") + " sem movimento", le("sa-status")), acordo("Alerta de impedimento", pl(AL.impedimento_dias ?? 7, "dia impedido", "dias impedido"), le("sa-status")),
-        DJ ? acordo("Disjuntor do autopilot", [DJ.tentativas != null && pl(DJ.tentativas, "tentativa", "tentativas"), DJ.horas != null && pl(DJ.horas, "hora", "horas"), DJ.creditos != null && esc(DJ.creditos) + " créditos"].filter(Boolean).join(" · ") + " por item", le("sa-desenvolver.codificar")) : "",
-        A.id_no_commit != null ? acordo("Id da tarefa no commit", simNao(A.id_no_commit), le("commit na branch base")) : "",
-        A.ct_no_teste != null ? acordo("Marca do cenário no teste", simNao(A.ct_no_teste, ": <code>FT-nnn CT-nn</code>"), le("sa-desenvolver.codificar")) : ""].filter(Boolean);
       return fonte(DOC.arquivos.acordos, "<code>sa-planejamento.retrospectiva</code>, com o ok de quem tem produto")
         + (Object.keys(A).length ? "" : nada("O <code>" + esc(DOC.arquivos.acordos) + "</code> está vazio: a <code>sa-planejamento.inicial</code> grava os acordos do time; até lá valem só os padrões abaixo."))
         + (tiles.length ? painel("Fluxo", "os limites contra o quadro de agora" + (SP ? " · sprint atual, " + esc(SP.chave) : ""), tiles) : "")
         + (dod.length || tam.length ? '<div class="duas">' + (dod.length ? bloco("Definição de pronto (DoD)", pl(dod.length, "item", "itens"), "", '<ul class="check">' + dod.map((x) => "<li>" + CERTO + "<span>" + md(x) + "</span></li>").join("") + "</ul>") : "")
           + (tam.length ? bloco("Tamanhos", tam.map(([k]) => k).join(" · "), "maior que G é épico", "<table><tbody>"
-            + tam.map(([k, v]) => '<tr><td class="id">' + esc(k) + '</td><td class="tit">' + md(v) + '</td><td class="nw">' + (T[k] ? "mediana real: " + emDias(T[k].mediana) : '<span class="geral">sem medida ainda</span>') + "</td></tr>").join("") + "</tbody></table>") : "") + "</div>" : "")
-        + bloco("Demais acordos", demais.length, "com quem lê cada um", "<table><thead><tr><th>Acordo</th><th>Vale</th><th>Quem lê</th></tr></thead><tbody>" + demais.join("") + "</tbody></table>");
+            + tam.map(([k, v]) => '<tr><td class="id">' + esc(k) + '</td><td class="tit">' + md(v) + '</td><td class="nw">' + (T[k] ? "mediana real: " + emDias(T[k].mediana) : '<span class="geral">sem medida ainda</span>') + "</td></tr>").join("") + "</tbody></table>") : "") + "</div>" : "");
     },
     entregas() {
       const S = DOC.entregas, topo = fonte(DOC.arquivos.entregas, "<code>sa-planejamento.review</code> (passo historico)");
@@ -345,13 +336,12 @@ export function telasCliente() {
     },
     projeto() {
       const P = DOC.projeto, K = P.config, varios = P.modulos.length > 1, cod = (v) => (v ? "<code>" + esc(v) + "</code>" : '<span class="geral">—</span>'), alvo = (a) => (a === "kiro" ? "Kiro" : a);
-      // a ficha técnica: o que a sa-setup gravou no agentes.json; segredo nenhum aparece (da tool de banco, só o nome)
+      // a ficha técnica: o que a sa-setup gravou no agentes.json
       const ficha = K ? painel("Projeto", esc(D.projeto || ""), [
         tile("Formato de spec", esc(K.formato_spec), "<code>" + esc(K.pasta_spec) + "/&lt;id&gt;-…</code>" + (K.validar_spec ? " · com validação" : "")),
         tile("Branch base", K.branch_base ? esc(K.branch_base) : "—", "o planejamento vai direto nela" + (K.prefixo_branch ? " · prefixo <code>" + esc(K.prefixo_branch) + "</code>" : "")),
         tile("Agentes", K.alvos.length ? K.alvos.map((a) => esc(alvo(a))).join(" · ") : "—", "os 5 agentes fixos" + (K.sabia ? " · gerados com o Sabiá " + esc(K.sabia) : "")),
-        tile("ELM", K.elm ? "ligado" : "desligado", K.elm ? (K.elm.pa ? "pa_" + esc(K.elm.pa) + " · " : "") + "DOORS Next e EWM" : "requisitos e tarefas só no repositório"),
-        tile("Banco (só leitura)", K.mcps.length ? K.mcps.map(esc).join(" · ") : "não há", K.mcps.length ? "a tool de consulta que os agentes têm" : "nenhuma tool de consulta nos agentes")])
+        tile("ELM", K.elm ? "ligado" : "desligado", K.elm ? (K.elm.pa ? "pa_" + esc(K.elm.pa) + " · " : "") + "DOORS Next e EWM" : "requisitos e tarefas só no repositório")])
         : nada("Sem o <code>" + esc(DOC.arquivos.agentes) + "</code>: a <code>sa-setup</code> grava as escolhas do projeto.");
       const comandos = P.comandos.length || P.ci ? "<table>" + (varios ? "<thead><tr><th></th>" + P.modulos.map((m) => "<th>" + esc(m) + "</th>").join("") + "</tr></thead>" : "") + "<tbody>"
         + P.comandos.map((l) => '<tr><td class="tit">' + md(l.acao) + "</td>" + (varios ? P.modulos.map((_, k) => "<td>" + cod(l.valores[k]) + "</td>").join("") : "<td>" + cod(l.valores.find(Boolean)) + "</td>") + "</tr>").join("")
@@ -359,18 +349,13 @@ export function telasCliente() {
         : nada("O <code>" + esc(DOC.arquivos.regras) + "</code> não tem a tabela <code>## Comandos</code> preenchida: a <code>sa-setup</code> detecta e grava os comandos.");
       const mudancas = P.mudancas.length ? "<table><tbody>" + P.mudancas.map((m) => '<tr><td class="tit">' + esc(m.nome) + (m.forma || m.resumo ? "<small>" + [m.forma && esc(m.forma), m.resumo && md(m.resumo)].filter(Boolean).join(": ") + "</small>" : "") + "</td></tr>").join("") + "</tbody></table>"
         : nada("Nenhuma personalização: o projeto usa os fluxos e os templates do Sabiá como vêm.");
-      // as colunas do quadro como o kanban.json as deixa: a ordem, o nome, o grupo, a cor e se está oculta
-      const GRUPO = { andamento: [Q.grupo, "em-andamento"], epico: [Q.grupo_epico, "epico"] }, cor = (c) => { const k = c.grupo ? GRUPO[c.grupo][1] : c.id, v = (Q.cores || {})[c.id] || (Q.cores || {})[k] || (Q.cores_padrao || {})[k]; return v && v !== "nenhuma" ? esc(v) : "—"; };
-      const colunas = "<table><thead><tr><th>#</th><th>Coluna</th><th>Grupo</th><th>Cor</th><th>No quadro</th></tr></thead><tbody>" + Q.colunas.map((c, k) => '<tr><td class="id">' + (k + 1) + '</td><td class="tit">' + esc(c.nome) + "<small><code>" + esc(c.id) + "</code></small></td><td>"
-        + (c.grupo ? esc(GRUPO[c.grupo][0]) : "—") + "</td><td>" + cor(c) + '</td><td class="nw">' + (c.oculta ? '<span class="geral">oculta</span>' : "visível") + "</td></tr>").join("") + "</tbody></table>";
       return fonte(".sabia/sabia.md · .sabia/config/*.json", "<code>sa-setup</code>") + ficha
-        + '<div class="duas">' + bloco("Comandos", P.comandos.length + (P.ci ? 1 : 0), "o que os agentes rodam", comandos) + bloco("Personalizações do fluxo", P.mudancas.length, ".sabia/fluxo e .sabia/template", mudancas) + "</div>"
-        + bloco("Colunas do quadro", "kanban.json", Q.config.erro ? "o <code>" + esc(Q.config.arquivo) + "</code> está inválido: vale o padrão" : Q.config.do_projeto ? "<code>" + esc(Q.config.arquivo) + "</code> · muda pelo quadro (Copiar JSON)" : "o padrão do Sabiá: o projeto não tem o <code>" + esc(Q.config.arquivo) + "</code>", colunas, false);
+        + '<div class="duas">' + bloco("Comandos", P.comandos.length + (P.ci ? 1 : 0), "o que os agentes rodam", comandos) + bloco("Personalizações do fluxo", P.mudancas.length, ".sabia/fluxo e .sabia/template", mudancas) + "</div>";
     },
   };
   // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta
   const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], null,
-    ["metricas", "Métricas"], ["regras", "Regras", "Regras aprendidas"], ["documentos", "Documentos", "Documentos", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]]);
+    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["documentos", "Documentos", "Documentos", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]]);
   const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
   // a review e a retrospectiva são páginas próprias do painel: abrem pelo ⋯ da sprint, no quadro
@@ -408,5 +393,5 @@ export function telasCliente() {
 
 /** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas que o cliente monta, para as páginas da
  *  review e da retrospectiva mostrarem as abas do painel. */
-export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Regras"], ["documentos", "Documentos", "indice"], ["projeto", "Projeto"]]
+export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["documentos", "Documentos", "indice"], ["projeto", "Projeto"]]
   .filter(([id, , chave]) => doc?.[chave || id]).map(([id, nome]) => [id, nome]);

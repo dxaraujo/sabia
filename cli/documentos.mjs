@@ -166,10 +166,9 @@ function projetoDe(raiz, sabia, cfg, ler) {
   const com = sec("Comandos"), ver = sec("Verificação de aceite"), modulos = cabecalho(com, "Ação").length ? cabecalho(com, "Ação") : cabecalho(ver, "Item");
   const linhas = [...linhasDeComando(com, "Ação"), ...linhasDeComando(ver, "Item")].map((l, k) => ({ ...l, k })).sort((a, b) => ordem(a) - ordem(b) || a.k - b.k).map(({ k, ...l }) => l);
   const ci = com.match(/^\*\*CI:\*\*\s*(.+?)\s*$/m)?.[1]?.replace(/^`(.*)`$/, "$1") ?? null;
-  const mcps = [...new Set(Object.values(cfg?.agentes ?? {}).flatMap((a) => (Array.isArray(a?.mcp) ? a.mcp : [])))];
   const texto = (x) => (typeof x === "string" && x.trim() ? x.trim() : null), openspec = cfg?.formato_spec === "openspec";
   const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: texto(cfg.branch_base), prefixo_branch: texto(cfg.prefixo_branch),
-    alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null, mcps: mcps.map(String) };
+    alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null };
   const arquivos = (d) => { try { return fs.readdirSync(path.join(raiz, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).sort().map((f) => f.split(path.sep)); } catch { return []; } };
   const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
   const ids = (x) => (Array.isArray(x) ? x.map((i) => (typeof i === "string" ? i : i?.id)).filter((i) => typeof i === "string") : []);
