@@ -235,7 +235,7 @@ td .ponto{margin-right:6px}
 .chapeu .ponto+.card-btn{margin-left:4px}
 .alvo{box-shadow:inset 0 0 0 2px var(--blue)}
 .antes-de{box-shadow:var(--sombra),0 -3px 0 var(--blue)}
-#gravacao{font-size:13px;color:var(--muted)}
+#gravacao{font-size:13px;color:var(--muted);white-space:nowrap}
 dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:0;border:0;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:var(--overlay);overflow:auto}
 dialog::backdrop{background:rgba(2,24,36,.45)}
 dialog form{display:grid;gap:12px;padding:20px}
@@ -451,7 +451,8 @@ function cliente() {
     $("#ocultas-btn").textContent = "Colunas ocultas (" + ocultas.length + ")";
     $("#ocultas").innerHTML = ocultas.map((c) => '<button type="button" data-mostrar="' + esc(c.id) + '">Mostrar ' + esc(c.nome) + "</button>").join("");
     $("#rascunho").hidden = $("#descartar").hidden = !mudado;
-    $("#copiar").classList.toggle("pri", mudado);
+    // o Copiar JSON só aparece com coluna alterada: sem isso não há o que gravar
+    $("#copiar").hidden = !mudado;
     ciclo();
   }
   function ciclo() {
@@ -740,10 +741,14 @@ function cliente() {
   $("#descartar").addEventListener("click", () => { cfg = structuredClone(servido); mudou(); });
   // quem está no quadro e o que pode: sem `produto`, só os itens em que a pessoa é a responsável da tarefa em curso
   const meus = Q.itens.filter((c) => c.pode && !TERMINAL.has(c.status)).length;
-  $("#gravacao").textContent = !G ? "" : !grava ? "Só leitura: " + G.motivo
-    : "Gravando como " + (G.usuario.nome ?? G.usuario.usuario) + (produto ? " (produto)" : meus ? " · só os seus itens (" + meus + ")" : " · sem produto e sem item seu em aberto: nada para mudar");
+  // na barra, só o que muda o uso: "Só leitura" (o motivo no title). Quem grava e o que pode vai no rodapé
+  const quem = !G ? "" : !grava ? "Só leitura: " + G.motivo
+    : (G.usuario.nome ?? G.usuario.usuario) + (produto ? " (produto)" : meus ? " · só os seus itens (" + meus + ")" : " · sem item seu em aberto");
+  $("#gravacao").textContent = G && !grava ? "Só leitura" : "";
+  $("#gravacao").title = G && !grava ? G.motivo : "";
+  $("#gravacao").hidden = !G || grava;
   const g = new Date(D.gerado_em), p2 = (x) => String(x).padStart(2, "0");
-  $("#gerado").textContent = "Gerado em " + p2(g.getDate()) + "/" + p2(g.getMonth() + 1) + "/" + g.getFullYear() + " " + p2(g.getHours()) + ":" + p2(g.getMinutes()) + ":" + p2(g.getSeconds());
+  $("#gerado").textContent = "Gerado em " + p2(g.getDate()) + "/" + p2(g.getMonth() + 1) + "/" + g.getFullYear() + " " + p2(g.getHours()) + ":" + p2(g.getMinutes()) + ":" + p2(g.getSeconds()) + (quem ? " · " + quem : "");
   marcar(); desenhar();
 
   // o servidor fechou (Ctrl+C): a página sai; se ele voltar na mesma porta, recarrega
@@ -821,7 +826,7 @@ export function paginaHtml(status, token = "") {
     <button type="button" class="btn" id="descartar" hidden>Descartar</button>
     <button type="button" class="btn" id="ocultas-btn" popovertarget="ocultas" hidden></button>
     <div id="ocultas" popover></div>
-    <button type="button" class="btn" id="copiar" title="Copia a configuração das colunas (ordem, nomes, ocultas e cores) para gravar em ${esc(status.quadro.config.arquivo)}">Copiar JSON</button>
+    <button type="button" class="btn pri" id="copiar" hidden title="Copia a configuração das colunas (ordem, nomes, ocultas e cores) para gravar em ${esc(status.quadro.config.arquivo)}">Copiar JSON</button>
     <button type="button" class="btn pri" id="novo" hidden>+ Novo item</button>
   </div>
 </div>

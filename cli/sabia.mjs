@@ -1355,8 +1355,10 @@ const USO = [
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Regras, Documentos e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
-    "      o arquivo dela: o planejamento (equipe, acordos, histórico de entregas, roadmap), as métricas das sprints (o cálculo da `sabia metricas`),\n" +
-    "      as Regras aprendidas, o índice dos documentos (cada item leva à página dele; as atas e o glossário) e o .sabia/sabia.md com o .sabia/config\n" +
+    "      o arquivo dela: a equipe com a capacidade da sprint atual e as ausências, os acordos contra o quadro de agora (WIP, SLE, reserva de capacidade),\n" +
+    "      o histórico de entregas por sprint, o roadmap com o avanço de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
+    "      as Regras aprendidas e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
+    "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, as personalizações do fluxo e as colunas do quadro)\n" +
     "      Review e Retrospectiva (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +

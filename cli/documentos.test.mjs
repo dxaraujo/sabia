@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { documentosDoProjeto, entregasDoHistorico, linhaDeEntrega, regrasAprendidas, releasesDoRoadmap } from "./documentos.mjs";
+import { capacidadeDe, documentosDoProjeto, entregasDoHistorico, linhaDeEntrega, regrasAprendidas, releasesDoRoadmap } from "./documentos.mjs";
+import { telasDe } from "./telas.mjs";
 import { paginaHtml } from "./kanban.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-documentos-"));
@@ -38,7 +39,8 @@ test("documentos: as regras aprendidas com a origem e a data; a linha sem elas a
 
 test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos com o medido na sprint atual e as lições à espera", () => {
   const vazio = documentosDoProjeto(projeto("vazio", { "x.txt": "" }), [], { agora });
-  assert.deepEqual([vazio.equipe, vazio.acordos, vazio.entregas, vazio.regras, vazio.sprint, vazio.roadmap, vazio.metricas, vazio.indice, vazio.projeto], [null, null, null, null, null, null, null, null, null]);
+  assert.deepEqual([vazio.equipe, vazio.capacidade, vazio.acordos, vazio.entregas, vazio.regras, vazio.sprint, vazio.roadmap, vazio.metricas, vazio.indice, vazio.projeto], [null, null, null, null, null, null, null, null, null, null]);
+  assert.deepEqual(telasDe(vazio), []);
   const p = projeto("cheio", {
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana", desenvolvedor: true, horas_semana: 40, ausencias: [{ inicio: "2026-11-18", fim: "2026-11-19" }, { inicio: "errada" }] }, { nome: "Eva", usuario: "eva", ativo: false }] }),
     ".sabia/planejamento/acordos.json": JSON.stringify({ timebox_semanas: 2, sle: { percentual: 85, dias: 5 }, reserva_capacidade_pct: 20, tamanhos: { P: "horas", M: "≈ 1 dia" } }),
@@ -50,7 +52,10 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   });
   const d = documentosDoProjeto(p, [{ id: "FT-001", status: "concluida" }], { agora });
   assert.deepEqual(d.sprint, { chave: "2026/Sprint 02", inicio: "2026-11-09", fim: "2026-11-20" });
-  assert.deepEqual(d.equipe.map((m) => [m.usuario, m.ativo, m.desenvolvedor, m.produto, m.horas_semana, m.ausencias.length]), [["ana", true, true, false, 40, 1], ["eva", false, false, false, null, 0]]);
+  assert.deepEqual(d.equipe.map((m) => [m.usuario, m.ativo, m.desenvolvedor, m.produto, m.horas_semana, m.ausencias.length, m.elm_login]), [["ana", true, true, false, 40, 1, null], ["eva", false, false, false, null, 0, null]]);
+  // a capacidade da sprint atual: os ativos, as horas por papel, a ausência que cai na sprint e quem decide (ninguém tem produto)
+  assert.deepEqual(d.capacidade, { ativos: 1, inativos: 1, horas: { total: 40, desenvolvimento: 40, "especificação": 0, produto: 0 }, ausencias: [{ nome: "Ana Souza", usuario: "ana", inicio: "2026-11-18", fim: "2026-11-19", dias: 2 }], dias_ausentes: 2, decide: [] });
+  assert.deepEqual(telasDe(d), [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["metricas", "Métricas"], ["regras", "Regras"], ["documentos", "Documentos"], ["projeto", "Projeto"]]);
   assert.deepEqual([d.acordos.valores.timebox_semanas, d.acordos.medido.sle, d.acordos.duracao_por_tamanho], [2, { dias: 5, alvo: 85, medidos: 1, dentro: 1, pct: 100 }, { M: { itens: 1, mediana: 2, p85: 2 } }]);
   assert.deepEqual(d.entregas, []);
   // sem roadmap.md não há a tela; as métricas existem com a primeira sprint, com o SLE e o lead time dela
@@ -89,17 +94,22 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
     ".sabia/planejamento/sprints/2026/sprint-02.md": sprint("02", "2026-10-26", "2026-11-06", "| FT-002 | desenvolvimento | ana | | 2026-10-27 | 2026-11-06 |\n| AT-001 | atendimento | ana | | 2026-10-27 | 2026-10-28 |\n"),
     ".sabia/planejamento/sprints/2026/sprint-03.md": sprint("03", "2026-11-09", "2026-11-27", "| FT-003 | desenvolvimento | — | | | |\n"),
     ".sabia/planejamento/epicos/ep-04-extrato/pitch.md": "# Pitch\n", ".sabia/planejamento/epicos/ep-04-extrato/prd.md": "# PRD\n\n**Aprovado:** bia · 2026-10-05\n",
-    ".sabia/planejamento/epicos/ep-05-boleto/pitch.md": "# Pitch\n",
+    ".sabia/planejamento/epicos/ep-05-boleto/pitch.md": "# Pitch\n\n**Aprovado:** bia · 2026-10-02\n\n## Decisão\n\nDecisão: investir\n",
     ".sabia/planejamento/fatias/ft-001-extrato.md": "# FT-001\n", ".sabia/planejamento/fatias/ft-003-filtro.md": "# FT-003\n",
     ".kiro/specs/ft-001-extrato/tasks.md": "- [x] 1\n", ".kiro/specs/ft-001-extrato/status.md": "# FT-001\n",
-    ".sabia/planejamento/atas/ATA-02-2026-11-11-kickoff-da-cobranca.md": "---\ntype: Ata de Reunião\ntitle: ATA - 2026-11-11 Kickoff da cobrança\n---\n**Reunião:** 2026-11-11 · 10h00 · Kickoff · **Item:** EP-05\n\n## Decisões\n\n| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|---|---|---|---|---|\n| D-01 | a | — | Bia | 2026-11-11 | ATA-02 |\n| D-02 | b | — | Bia | 2026-11-11 | ATA-02 |\n",
+    ".sabia/planejamento/atas/ATA-02-2026-11-11-kickoff-da-cobranca.md": "---\ntype: Ata de Reunião\ntitle: ATA - 2026-11-11 Kickoff da cobrança\nstatus: stable\nverified: {by: human:bia, at: 2026-11-12}\n---\n**Reunião:** 2026-11-11 · 10h00 · Kickoff · **Item:** EP-05\n\n## Participantes\n\n| Nome | Papel |\n|---|---|\n| Bia Lima | P.O. |\n| Rui Prado | cliente |\n\n## Discussão\n\n### Regras\n\n| R-nn | Regra |\n|---|---|\n| R-01 | não é decisão |\n\n"
+      + "## Decisões\n\n| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|---|---|---|---|---|\n| D-01 | a | — | Bia | 2026-11-11 | ATA-02 |\n| D-02 | b | — | — | 2026-11-11 | ATA-02 |\n\n## Em aberto\n\n## Encaminhamentos\n\n| O quê | Quem | Até |\n|---|---|---|\n| Levantar o volume | Caio (dev) | 2026-12-02 |\n| Sem prazo | Bia | — |\n",
     ".sabia/planejamento/atas/ATA-01-2026-10-02-alinhamento.md": "sem frontmatter\n", ".sabia/planejamento/atas/rascunho.md": "fora do nome\n",
     ".sabia/glossario.md": "# Glossário\n\n| Termo | Definição | Evitar | Fonte |\n|---|---|---|---|\n| Tentativa de login | Envio de credenciais | acesso | D-02 |\n",
-    ".sabia/config/agentes.json": JSON.stringify({ alvos: ["kiro", "opencode"], sabia: "2.2.0", formato_spec: "openspec", validar_spec: true, branch_base: "main", glossario: ".sabia/glossario.md", adr: null, elm: { pa: "cobranca" }, toolkits: { java: { versao: "1.2.0" } }, agentes: { "sa-pesquisador": { mcp: ["sqlcl/sql_run"] } } }),
+    ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana", elm_login: "asouza", desenvolvedor: true, horas_semana: 40, ausencias: [{ inicio: "2026-11-05", fim: "2026-11-10" }, { inicio: "2026-12-22", fim: "2026-12-31" }] },
+      { nome: "Bia Lima", usuario: "bia", especificador: true, produto: true, horas_semana: 30 }, { nome: "Eva", usuario: "eva", produto: true, horas_semana: 40, ausencias: [{ inicio: "2026-11-09", fim: "2026-11-27" }], ativo: false }] }),
+    ".sabia/config/agentes.json": JSON.stringify({ alvos: ["kiro", "opencode"], sabia: "2.2.0", formato_spec: "openspec", validar_spec: true, branch_base: "main", glossario: ".sabia/glossario.md", adr: null, elm: { pa: "cobranca" }, toolkits: { java: { versao: "1.2.0" } }, agentes: { "sa-pesquisador": { mcp: ["sqlcl/sql_run"] }, "sa-revisor": { mcp: ["sqlcl/sql_run"] } } }),
     ".sabia/sabia.md": "# Sabiá\n\n## Projeto\n\n| Item | Valor | Fonte |\n|---|---|---|\n| Stack | Node 22 | package.json |\n| Módulos | `<módulo: o que faz>` | |\n\n## Comandos\n\n**CI:** `não há`\n\n| Ação | `api` | `web` |\n|---|---|---|\n| Compilar | `npm run build` | — |\n| Testes | `npm test` | `npm run test:web` |\n| Lint | `<comando>` | — |\n\n"
       + "## Verificação de aceite\n\n| Item | `api` | `web` |\n|---|---|---|\n| Executar | `npm run dev` | |\n| URL de teste | `http://localhost:8080` | |\n\n## Regras aprendidas\n",
     ".sabia/fluxo/sa-desenvolver/codificar/passos/mr.md": "---\n{\"base\": \"abc\", \"resumo\": \"inclui o checklist de segurança\"}\n---\ntexto\n",
     ".sabia/template/sa-refinar/ficha.md": "---\n{\"base\": \"abc\"}\n---\ntexto\n",
+    ".sabia/fluxo/sa-desenvolver/codificar/passos/seguranca.md": "---\n{\"resumo\": \"confere o checklist do time\"}\n---\ntexto\n",
+    ".sabia/fluxo/sa-desenvolver/codificar/codificar.md": "---\n{\"inserir\": [{\"id\": \"seguranca\", \"depois\": \"mr\"}], \"remover\": [\"licoes\"]}\n---\n",
   });
   const itens = [["EP-04", "épico", "fatiado"], ["EP-05", "épico", "em-especificacao"], ["EP-06", "épico", "a-moldar"], ["FT-001", "fatia", "concluida", "EP-04"], ["FT-002", "fatia", "concluida", "EP-04"], ["FT-003", "fatia", "elegivel", "EP-04"],
     ["FT-004", "bug", "aceita"], ["AT-001", "sustentação", "nova"]].map(([id, tipo, status, pai]) => ({ id, tipo, status, pai: pai ?? null }));
@@ -109,21 +119,37 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
   assert.deepEqual([m.vazao_media.desenvolvimento, Object.keys(m).includes("sle"), m.sprints[1].resumo.sle.medidos > 0], [1, false, true]);
   assert.deepEqual(m.sprints.map((s) => [s.chave, s.aberta, s.prevista, s.vazao.desenvolvimento, s.vazao.atendimento, s.entregas.map((e) => e.id).join()]),
     [["2026/Sprint 03", true, 2, 0, 0, ""], ["2026/Sprint 02", false, 2, 1, 1, "FT-002,AT-001"], ["2026/Sprint 01", false, 2, 1, 0, "FT-001"]]);
+  // o previsto contra o feito: a soma das mesmas sprints da vazão média (as fechadas), e o arquivo de cada sprint
+  assert.deepEqual([m.previsto_feito, m.sprints[1].arquivo], [{ sprints: ["2026/Sprint 02", "2026/Sprint 01"], prevista: 4, feita: 2, pct: 50 }, ".sabia/planejamento/sprints/2026/sprint-02.md"]);
+  // a capacidade: só os ativos contam; a ausência é recortada à sprint atual (09/11 a 27/11) e a de dezembro fica fora; com ELM, o elm_login aparece
+  assert.deepEqual(d.capacidade, { ativos: 2, inativos: 1, horas: { total: 70, desenvolvimento: 40, "especificação": 30, produto: 30 }, ausencias: [{ nome: "Ana Souza", usuario: "ana", inicio: "2026-11-09", fim: "2026-11-10", dias: 2 }], dias_ausentes: 2, decide: ["Bia Lima"] });
+  assert.deepEqual([d.equipe[0].elm_login, capacidadeDe(d.equipe, null).ausencias, capacidadeDe(d.equipe, null).horas.total], ["asouza", [], 70]);
   assert.deepEqual([m.duracao_por_tamanho, d.acordos.duracao_por_tamanho], [{ G: { itens: 1, mediana: 10, p85: 10 }, M: { itens: 1, mediana: 2, p85: 2 } }, m.duracao_por_tamanho]);
   // o índice: o que existe na pasta e o que falta para a etapa; o plano e o status não são cobrados (vivem na branch do item)
-  assert.deepEqual(d.indice.itens.map((x) => [x.id, x.docs.join(), x.falta.join(), x.fatias, x.prd_aprovado]), [["EP-04", "Pitch,PRD", "", 3, true], ["EP-05", "Pitch", "PRD", 0, null], ["EP-06", "", "Pitch", 0, null],
-    ["FT-001", "Ficha,Plano,Status", "", null, null], ["FT-002", "", "", null, null], ["FT-003", "Ficha", "", null, null], ["FT-004", "", "Ficha", null, null], ["AT-001", "", "Registro", null, null]]);
-  assert.deepEqual(d.indice.atas.map((a) => [a.id, a.data, a.titulo, a.item, a.decisoes]), [["ATA-02", "2026-11-11", "Kickoff da cobrança", "EP-05", 2], ["ATA-01", "2026-10-02", "alinhamento", null, 0]]);
-  assert.deepEqual(d.indice.glossario, { arquivo: ".sabia/glossario.md", termos: [{ termo: "Tentativa de login", definicao: "Envio de credenciais", evitar: "acesso" }] });
+  assert.deepEqual(d.indice.itens.map((x) => [x.id, x.docs.join(), x.falta.join(), x.fatias, x.prd_aprovado, x.decisao]), [["EP-04", "Pitch,PRD", "", 3, true, null], ["EP-05", "Pitch", "PRD", 0, null, "investir"], ["EP-06", "", "Pitch", 0, null, null],
+    ["FT-001", "Ficha,Plano,Status", "", null, null, null], ["FT-002", "", "", null, null, null], ["FT-003", "Ficha", "", null, null, null], ["FT-004", "", "Ficha", null, null, null], ["AT-001", "", "Registro", null, null, null]]);
+  // a ata: a aprovação de quem conduziu, os participantes, as decisões (só as da seção Decisões) e os encaminhamentos; a sem frontmatter não quebra
+  assert.deepEqual(d.indice.atas.map((a) => [a.id, a.data, a.titulo, a.item, a.decisoes.length, a.arquivo]), [["ATA-02", "2026-11-11", "Kickoff da cobrança", "EP-05", 2, ".sabia/planejamento/atas/ATA-02-2026-11-11-kickoff-da-cobranca.md"], ["ATA-01", "2026-10-02", "alinhamento", null, 0, ".sabia/planejamento/atas/ATA-01-2026-10-02-alinhamento.md"]]);
+  assert.deepEqual([d.indice.atas[0].aprovada, d.indice.atas[0].participantes, d.indice.atas[0].decisoes, d.indice.atas[0].encaminhamentos],
+    [{ por: "bia", em: "2026-11-12" }, ["Bia Lima", "Rui Prado"], [{ id: "D-01", decisao: "a", quem: "Bia" }, { id: "D-02", decisao: "b", quem: null }], [{ oque: "Levantar o volume", quem: "Caio (dev)", ate: "2026-12-02" }, { oque: "Sem prazo", quem: "Bia", ate: null }]]);
+  assert.deepEqual([d.indice.atas[1].aprovada, d.indice.atas[1].participantes, d.indice.atas[1].decisoes, d.indice.atas[1].encaminhamentos], [null, [], [], []]);
+  assert.deepEqual(d.indice.glossario, { arquivo: ".sabia/glossario.md", termos: [{ termo: "Tentativa de login", definicao: "Envio de credenciais", evitar: "acesso", fonte: "D-02" }] });
   // a tela Projeto: os comandos de teste e de execução primeiro, sem o que é só o modelo; a configuração e as cópias do fluxo
   const pr = d.projeto;
   assert.deepEqual([pr.modulos, pr.ci, pr.comandos.map((l) => `${l.acao}: ${l.valores.map((v) => v ?? "").join(" | ")}`)], [["api", "web"], "não há", ["Testes: npm test | npm run test:web", "Executar: npm run dev | ", "URL de teste: http://localhost:8080 | ", "Compilar: npm run build | "]]);
-  assert.deepEqual(pr.projeto, [{ item: "Stack", valor: "Node 22" }]);
-  assert.deepEqual(pr.config.map((l) => `${l.item}: ${l.valor}`), ["Formato de spec: OpenSpec · com validação", "Branch base: main", "Agentes: kiro · opencode", "ELM: ligado (pa_cobranca)", "Glossário: .sabia/glossario.md", "Toolkits: java 1.2.0", "MCPs do projeto: sqlcl/sql_run", "Configurado com o Sabiá: 2.2.0"]);
-  assert.deepEqual(pr.mudancas, [{ nome: "sa-desenvolver.codificar · passo mr", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/mr.md", resumo: "inclui o checklist de segurança" }, { nome: "template sa-refinar/ficha.md", arquivo: ".sabia/template/sa-refinar/ficha.md", resumo: null }]);
+  // a configuração é a do agentes.json: nada além do nome da tool de consulta dos agentes (uma vez só)
+  assert.deepEqual(pr.config, { formato_spec: "OpenSpec", pasta_spec: "openspec/changes", validar_spec: true, branch_base: "main", prefixo_branch: null, alvos: ["kiro", "opencode"], sabia: "2.2.0", elm: { pa: "cobranca" }, mcps: ["sqlcl/sql_run"] });
+  // as personalizações: o `<fluxo>.md` com o que insere e remove, o passo trocado (tem a base), o passo novo e o template trocado
+  assert.deepEqual(pr.mudancas, [{ nome: "sa-desenvolver.codificar · o fluxo", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/codificar.md", forma: "insere seguranca · remove licoes", resumo: null },
+    { nome: "sa-desenvolver.codificar · passo mr", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/mr.md", forma: "trocado", resumo: "inclui o checklist de segurança" },
+    { nome: "sa-desenvolver.codificar · passo seguranca", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/seguranca.md", forma: "novo", resumo: "confere o checklist do time" },
+    { nome: "template sa-refinar/ficha.md", arquivo: ".sabia/template/sa-refinar/ficha.md", forma: "trocado", resumo: null }]);
+  assert.deepEqual(telasDe(d).map(([id]) => id), ["equipe", "acordos", "metricas", "documentos", "projeto"]);
   // o glossário que o agentes.json desliga (null) ou aponta para fora do projeto não é lido
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: null }));
-  assert.equal(documentosDoProjeto(p, itens, { agora }).indice.glossario, null);
+  const semElm = documentosDoProjeto(p, itens, { agora });
+  // sem ELM, o elm_login não sai do arquivo; o formato de spec padrão é o Kiro
+  assert.deepEqual([semElm.indice.glossario, semElm.equipe[0].elm_login, semElm.projeto.config.formato_spec, semElm.projeto.config.pasta_spec, semElm.projeto.config.elm, semElm.projeto.config.mcps], [null, null, "Kiro", ".kiro/specs", null, []]);
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: "../telas/.sabia/glossario.md" }));
   assert.equal(documentosDoProjeto(p, itens, { agora }).indice.glossario, null);
 });

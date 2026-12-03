@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo · página do item com os documentos da spec e do elm/</title>
+<style>
+:root{--pagina:#FFFFFF;--mesa:#F1F5F6;--card:#FFFFFF;--suave:#E9EFF1;--suave-h:#D9E2E5;--ink:#38494D;--title:#023047;--muted:#55696E;--brand:#219EBC;--blue:#187F97;--ok:#2E8B57;--atencao:#B26A00;--critico:#B3261E;--r:10px;--r-sm:6px;
+  --body:"SF UI Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sombra:0 1px 2px rgba(2,48,71,.12)}
+@media (prefers-color-scheme:dark){:root{--pagina:#1F1F21;--mesa:#151617;--card:#303236;--suave:#2B2C2F;--suave-h:#393B3F;--ink:#CECFD2;--title:#ECEEF0;--muted:#A1A5AB;--blue:#5AB4D6;--ok:#6CC08B;--atencao:#E0A040;--critico:#F2867E;--sombra:0 1px 2px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mesa);color:var(--ink);font:400 14px/20px var(--body)}
+a{color:var(--blue)}
+.nota-p{margin:0;padding:10px 24px;background:color-mix(in srgb,var(--brand) 14%,var(--mesa));font-size:13px}
+.nota-p b{color:var(--title)}
+.cab{padding:16px 24px;background:var(--pagina)}
+.cab h1{margin:0;font:600 20px/28px var(--body);color:var(--title)}
+.cab p{margin:4px 0 0;color:var(--muted)}
+.corpo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:20px 24px;width:83.333%;min-width:min(100%,1040px);margin:0 auto}
+@media (max-width:900px){.corpo{grid-template-columns:1fr;width:100%}}
+.seg{display:inline-flex;padding:3px;border-radius:var(--r);background:var(--suave);margin-bottom:14px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:var(--r-sm);font:500 13px/18px var(--body);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--title);box-shadow:var(--sombra)}
+.seg button b{font-weight:600;margin-left:4px;color:var(--muted)}
+.folha{background:var(--card);border-radius:var(--r);box-shadow:var(--sombra);padding:16px 18px;margin-bottom:16px}
+.folha>h2{margin:0 0 2px;font:600 15px/22px var(--body);color:var(--title)}
+.folha>.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.resumo{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-size:13px}
+.resumo b{color:var(--title)}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ponto.ok{background:var(--ok)}.ponto.atencao{background:var(--atencao)}.ponto.critico{background:var(--critico)}.ponto.neutro{background:var(--muted)}
+/* a lista: uma linha por arquivo, que abre o conteúdo */
+.arq{border-top:1px solid var(--suave)}
+.arq:first-of-type{border-top:0}
+.arq>summary{display:grid;grid-template-columns:104px minmax(0,1fr) 92px 190px 20px;gap:12px;align-items:center;padding:10px 4px;cursor:pointer;list-style:none}
+.arq>summary::-webkit-details-marker{display:none}
+.arq>summary:hover{background:var(--suave)}
+.arq>summary::after{content:"▸";color:var(--muted);justify-self:end}
+.arq[open]>summary::after{content:"▾"}
+.id{font:600 13px/18px var(--mono);color:var(--title)}
+.tit{min-width:0}
+.tit b{display:block;font-weight:500;color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tit small{display:block;color:var(--muted);font:400 12px/16px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acao{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--suave);color:var(--title);justify-self:start}
+.acao.inclui{background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.acao.exclui{background:color-mix(in srgb,var(--critico) 16%,var(--card))}
+.est{font-size:13px;color:var(--ink)}
+.est small{display:block;color:var(--muted);font-size:12px}
+.arq.falta>summary{cursor:default}.arq.falta>summary::after{content:""}
+.arq.falta .tit b{color:var(--muted);font-weight:400}
+.conteudo{margin:0 4px 14px;padding:14px 16px;border-radius:var(--r-sm);background:var(--suave)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--title);font-weight:500}
+.conteudo p{margin:0 0 8px}
+.conteudo p:last-child{margin:0}
+.grupo-t{margin:18px 0 4px;font:600 12px/16px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.grupo-t:first-of-type{margin-top:0}
+.pe{margin:12px 0 0;font-size:12px;color:var(--muted)}
+/* a barra lateral */
+.lat .bloco{background:var(--card);border-radius:var(--r);box-shadow:var(--sombra);padding:12px 14px;margin-bottom:14px}
+.lat h3{margin:0 0 8px;font:600 12px/16px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lat dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.lat dt{color:var(--muted)}.lat dd{margin:0;color:var(--title);text-align:right}
+.lat a{font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<p class="nota-p"><b>Protótipo.</b> Proposta para a página do item (<code>/item/FT-031</code>): a aba <b>Documentos</b> lista o que o fluxo gerou na pasta da spec e no <code>elm/</code>. Só leitura; os dados são de exemplo.</p>
+<header class="cab">
+  <h1>FT-031 · Limite de saque por período</h1>
+  <p>fatia · em andamento · Em desenvolvimento · responsável Ana Souza · pai <a href="#">EP-03</a></p>
+</header>
+<main class="corpo">
+  <div>
+    <div class="seg" role="group" aria-label="Conteúdo do item">
+      <button type="button" data-aba="ficha" aria-pressed="false">Ficha</button>
+      <button type="button" data-aba="docs" aria-pressed="true">Documentos<b>8</b></button>
+      <button type="button" data-aba="timeline" aria-pressed="false">Timeline</button>
+    </div>
+
+    <div data-painel="ficha" hidden><section class="folha"><h2>Ficha</h2><p class="sub">Como hoje: regras, cenários, artefatos afetados, DoR.</p></section></div>
+    <div data-painel="timeline" hidden><section class="folha"><h2>Timeline</h2><p class="sub">Como hoje.</p></section></div>
+
+    <div data-painel="docs">
+      <!-- 1. os artefatos do ELM -->
+      <section class="folha">
+        <h2>Artefatos do ELM</h2>
+        <p class="sub"><code>openspec/changes/ft-031-limite-de-saque/elm/</code> · o texto oficial que a fatia muda</p>
+        <p class="resumo">
+          <span><b>4</b> artefatos afetados na ficha</span>
+          <span><span class="ponto ok"></span><b>2</b> aprovados</span>
+          <span><span class="ponto atencao"></span><b>1</b> em rascunho</span>
+          <span><span class="ponto critico"></span><b>1</b> sem arquivo</span>
+          <span>Publicação: <b>pendente</b></span>
+        </p>
+
+        <details class="arq" open>
+          <summary>
+            <span class="id">REG-2101</span>
+            <span class="tit"><b>Limite de saque diário</b><small>2101-REG-limite-saque.md</small></span>
+            <span class="acao">altera</span>
+            <span class="est"><span class="ponto ok"></span>Aprovado<small>Bia Lima · 02/12/2026</small></span>
+          </summary>
+          <div class="conteudo">
+            <p class="meta"><span>Tipo <b>Regra</b></span><span>Versão de referência <b>2026-11-18 14:02</b></span><span>Fontes <b>D-03 · ATA-02 [12:40] · REG-2101</b></span><span><a href="#">ver a diferença contra o original</a></span></p>
+            <p><b>Regra:</b> O cliente pode sacar até R$ 2.000,00 por dia, somados todos os canais.</p>
+            <p><b>Exceção:</b> Conta com perfil Premium tem limite de R$ 5.000,00.</p>
+            <p><b>Mensagem:</b> MSG-0412 quando o limite é atingido.</p>
+          </div>
+        </details>
+
+        <details class="arq">
+          <summary>
+            <span class="id">HF-1880</span>
+            <span class="tit"><b>Sacar em caixa eletrônico</b><small>1880-HF-sacar-em-caixa-eletronico.md</small></span>
+            <span class="acao">altera</span>
+            <span class="est"><span class="ponto ok"></span>Aprovado<small>Bia Lima · 02/12/2026</small></span>
+          </summary>
+          <div class="conteudo"><p class="meta"><span>Tipo <b>História de Usuário</b></span><span>Versão de referência <b>2026-10-30 09:15</b></span><span>Fontes <b>D-03 · HF-1880</b></span></p><p><b>Narrativa:</b> Como cliente, quero sacar no caixa eletrônico respeitando o limite do período.</p></div>
+        </details>
+
+        <details class="arq">
+          <summary>
+            <span class="id">MSG-FT031-01</span>
+            <span class="tit"><b>Limite do período atingido</b><small>FT031-01-MSG-limite-do-periodo-atingido.md</small></span>
+            <span class="acao inclui">inclui</span>
+            <span class="est"><span class="ponto atencao"></span>Rascunho<small>falta a aprovação do especificador</small></span>
+          </summary>
+          <div class="conteudo"><p class="meta"><span>Tipo <b>Mensagem</b></span><span>Versão de referência <b>—</b> (novo)</span><span>Fontes <b>D-04</b></span></p><p><b>Texto:</b> Você atingiu o limite de saque deste período.</p></div>
+        </details>
+
+        <details class="arq falta">
+          <summary>
+            <span class="id">EL-0977</span>
+            <span class="tit"><b>Está nos artefatos afetados da ficha, sem arquivo em elm/</b><small>baixe pela sa-especificar.elm</small></span>
+            <span class="acao">altera</span>
+            <span class="est"><span class="ponto critico"></span>Sem arquivo</span>
+          </summary>
+        </details>
+        <p class="pe">Só leitura · muda pela <code>sa-especificar.elm</code>; sobe ao DOORS pela <code>sa-elm.publicar</code>, depois do merge</p>
+      </section>
+
+      <!-- 2. os documentos da spec -->
+      <section class="folha">
+        <h2>Documentos da spec</h2>
+        <p class="sub"><code>openspec/changes/ft-031-limite-de-saque/</code> · na branch <code>FT-031</code> (worktree do item)</p>
+
+        <details class="arq">
+          <summary><span class="id">Pesquisa</span><span class="tit"><b>Fatos do código e dos requisitos</b><small>research.md · 96 linhas</small></span><span class="acao">sa-plano</span><span class="est"><span class="ponto neutro"></span>01/12/2026</span></summary>
+          <div class="conteudo"><p>O conteúdo do arquivo, renderizado como a ficha.</p></div>
+        </details>
+        <details class="arq">
+          <summary><span class="id">Proposta</span><span class="tit"><b>O que muda e por quê</b><small>proposal.md · 34 linhas</small></span><span class="acao">sa-plano</span><span class="est"><span class="ponto ok"></span>Plano aprovado<small>Ana Souza · 01/12/2026</small></span></summary>
+          <div class="conteudo"><p>O conteúdo do arquivo.</p></div>
+        </details>
+        <details class="arq">
+          <summary><span class="id">Tarefas</span><span class="tit"><b>5 de 8 concluídas</b><small>tasks.md</small></span><span class="acao">sa-plano</span><span class="est"><span class="ponto atencao"></span>em curso</span></summary>
+          <div class="conteudo"><p>☑ 1.1 Teste do limite diário<br>☑ 1.2 Regra no serviço de saque<br>☐ 2.1 Mensagem MSG-FT031-01</p></div>
+        </details>
+        <details class="arq">
+          <summary><span class="id">Cenários</span><span class="tit"><b>3 aceitos · 1 rejeitado</b><small>CT.csv</small></span><span class="acao">sa-verificar</span><span class="est"><span class="ponto critico"></span>Rejeitado<small>CT-03 · 03/12/2026</small></span></summary>
+          <div class="conteudo"><p>A tabela do CT.csv: cenário · resultado · esperado × obtido · evidência.</p></div>
+        </details>
+        <p class="pe">Só leitura · o que existe na pasta; a trilha trivial não tem plano</p>
+      </section>
+    </div>
+  </div>
+
+  <aside class="lat">
+    <div class="bloco">
+      <h3>Documentos</h3>
+      <dl>
+        <dt>Artefatos do ELM</dt><dd>2 de 4 aprovados</dd>
+        <dt>Publicação</dt><dd>pendente</dd>
+        <dt>Spec</dt><dd>4 arquivos</dd>
+        <dt>Tarefas</dt><dd>5 de 8</dd>
+      </dl>
+      <p style="margin:8px 0 0"><a href="#">Abrir a aba Documentos</a></p>
+    </div>
+    <div class="bloco"><h3>Quem fez</h3><dl><dt>Cadastro</dt><dd>Bia · 12/11</dd><dt>Triagem</dt><dd>Ana · 13/11</dd><dt>Refinamento</dt><dd>Caio · 20/11</dd></dl></div>
+  </aside>
+</main>
+<script>
+for (const b of document.querySelectorAll(".seg button")) b.addEventListener("click", () => {
+  for (const x of document.querySelectorAll(".seg button")) x.setAttribute("aria-pressed", String(x === b));
+  for (const p of document.querySelectorAll("[data-painel]")) p.hidden = p.dataset.painel !== b.dataset.aba;
+});
+</script>
+</body>
+</html>
