@@ -1,5 +1,5 @@
 ---
-{"resumo": "Pontos positivos · negativos · de melhoria, agrupados e votados, as ações e as lições aprendidas, em etapas que o apresentador libera na aba Retrospectiva do sabia painel."}
+{"resumo": "Pontos positivos · negativos · de melhoria, agrupados e votados, as ações e as lições aprendidas, em etapas que o apresentador libera na página da Retrospectiva do sabia painel."}
 ---
 ## Entrada
 
@@ -13,7 +13,7 @@ as **lições aprendidas** do ciclo que o apresentador marcou Sim. Ponto é o as
 quem vota é o time.
 
 1. Peça à pessoa que conduz para abrir o painel, no terminal dela, na branch base: `sabia painel` (com `--rede` para o time abrir
-   o link), ir à aba Retrospectiva e apertar Iniciar. Quem abriu o painel, nessa máquina, é o apresentador: só ele libera a etapa seguinte, e não há volta. Cada
+   o link), abrir a Retrospectiva pelo ⋯ da sprint, no quadro, e apertar Iniciar. Quem abriu o painel, nessa máquina, é o apresentador: só ele libera a etapa seguinte, e não há volta. Cada
    um entra com o nome. As etapas:
    - **Pontos**: cada pessoa inclui, altera e remove os seus pontos positivos, negativos e de melhoria. Só ela e o
      apresentador veem o que ela escreveu.

@@ -21,7 +21,9 @@ Pouco antes de alguém puxar, o especificador (ou o P.O.) com o Dev, e QA ou UX 
 exemplos na ficha: regras, cenários `CT-nn`, os artefatos afetados (requisitos tocados, com a versão de referência) e, com ELM, a pasta
 `elm/` dos artefatos tocados, na autonomia da especificação escolhida. Com a DoR completa e a ficha aprovada por quem tem
 `produto`, a linha vai para `elegivel`. Curto no bug e no P: o bug sem requisito tocado é do Dev sozinho, com a
-ficha curta (passos · atual · esperado · reproduzido). Aceita fatia ou bug em `aceita` ou `elegivel`.
+ficha curta (passos · atual · esperado · reproduzido). A aprovação de quem tem `produto` também se registra pelo
+Quadro Kanban (`sabia painel`), com o resto da DoR já marcado, e por ele se tira (a linha volta a `aceita`). Aceita
+fatia ou bug em `aceita` ou `elegivel`.
 
 ## Entrada: vizinhos
 

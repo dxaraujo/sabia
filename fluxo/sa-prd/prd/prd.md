@@ -22,7 +22,8 @@ Depois da decisão de investir no `pitch.md`, o `prd.md` nasce em `.sabia/planej
 na branch base. Entender (fatos pela `sa-pesquisar.pesquisar`) → esclarecer (`sa-entrevistar.entrevistar`) → similares →
 escrever → validar (avisa) → aprovação do P.O. gravada no topo do `prd.md` → "seguir para o fatiamento?"
 (`sa-refinar.fatiar`). Sem MR e sem publicar: os requisitos sobem ao DOORS pelas fatias (`sa-especificar.elm` e
-`sa-especificar.archive`).
+`sa-especificar.archive`). Assumir a especificação do épico e a aprovação do P.O. também se registram pelo Quadro
+Kanban (`sabia painel`), com as mesmas regras dos passos `assumir` e `aprovar`.
 
 ## Entrada: vizinhos
 

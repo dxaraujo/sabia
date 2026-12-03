@@ -76,6 +76,8 @@ select:hover{background:var(--suave-h)}
 [popover]{position:fixed;inset:auto;margin:0;padding:4px;min-width:180px;border:0;border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:var(--overlay)}
 [popover] button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--r-sm);background:none;font:400 14px/20px var(--body);text-align:left}
 [popover] button:hover{background:var(--suave)}
+#sprint-menu a{display:block;padding:8px 10px;border-radius:var(--r-sm);font:400 14px/20px var(--body);color:var(--ink);text-decoration:none;white-space:nowrap}
+#sprint-menu a:hover{background:var(--suave)}
 #temas button svg{display:none;margin-left:auto;width:16px;height:16px}
 #temas button[aria-checked="true"]{font-weight:600;color:var(--title)}
 #temas button[aria-checked="true"] svg{display:block}
@@ -105,9 +107,10 @@ select:hover{background:var(--suave-h)}
 .filtro i{width:10px;height:10px;border-radius:3px;background:var(--tipo)}
 .filtro.so i{background:var(--cor)}
 .filtro.so i{border-radius:50%}
-.filtro[aria-pressed="false"]{color:var(--muted)}
-.filtro[aria-pressed="false"] i{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
-.filtro.so[aria-pressed="false"] i{box-shadow:inset 0 0 0 1.5px var(--cor)}
+.filtro:not(.so)[aria-pressed="false"],.filtro.so[aria-pressed="true"]{color:var(--muted)}
+.filtro:not(.so)[aria-pressed="false"] i{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
+/* o Só com aviso alterna como os de tipo: cheio no estado em que a página abre, vazado depois do clique (o filtro ligado) */
+.filtro.so[aria-pressed="true"] i{background:none;box-shadow:inset 0 0 0 1.5px var(--cor)}
 .filtro b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .busca{height:32px;width:280px;max-width:100%;padding:0 10px;border:0;border-radius:var(--r-sm);background:var(--suave);color:var(--title)}
 .busca::placeholder{color:var(--muted)}
@@ -325,10 +328,10 @@ function cliente() {
   const NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo === "andamento").map((c) => c.id)), NO_EPICO = new Set(Q.colunas.filter((c) => c.grupo === "epico").map((c) => c.id));
   const gid = (id) => (NO_GRUPO.has(id) ? "@grupo" : NO_EPICO.has(id) ? "@epico" : null), nomeG = (g) => (g === "@epico" ? cfg.grupo_epico : cfg.grupo), doG = (g) => cfg.colunas.filter((c) => gid(c.id) === g);
   const recolhidos = { "@grupo": local.recolhido === true, "@epico": local.recolhido_epico !== false };
-  // Nova, Aceita e Elegível não têm raia: o card delas diz a situação
+  // o nome da situação de quem ainda não começou (Nova, Aceita, Elegível), para o card do Product Backlog
   const SITU = Q.situacoes ?? {};
   let cfg = ids(local.rascunho) === ids(servido) && !igual(local.rascunho, servido) ? local.rascunho : structuredClone(servido);
-  const col = (id) => cfg.colunas.find((c) => c.id === id) ?? (SITU[id] ? { id, nome: SITU[id] } : undefined);
+  const col = (id) => cfg.colunas.find((c) => c.id === id);
 
   let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", texto = "", soAvisos = false;
   const desligados = new Set(), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
@@ -339,9 +342,7 @@ function cliente() {
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
   // a raia do card na sprint escolhida: o item dela fica na coluna da situação; o resto do backlog, na raia Backlog.
   // Na sprint aberta entra também o que está em andamento fora dela (com o aviso). Sem sprint, vale a situação.
-  // O que está em Nova, Aceita ou Elegível vai para o Sprint Backlog (na sprint) ou para o Product Backlog (sem sprint).
-  const naSprint = (c) => (SITU[c.coluna] ? "sprint-backlog" : c.coluna);
-  const raia = (c) => (!SP.length ? (SITU[c.coluna] ? "backlog" : c.coluna) : linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? naSprint(c) : noBacklog(c) ? "backlog" : null);
+  const raia = (c) => (!SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
 
   // o que o quadro grava: só na sprint aberta, e só o que a pessoa pode (produto, ou o responsável da tarefa em curso)
   const G = Q.gravacao, grava = Boolean(G?.ok), produto = Boolean(G?.usuario?.produto), TOKEN = $('meta[name="sabia-token"]')?.content ?? "";
@@ -383,7 +384,7 @@ function cliente() {
       + '<div class="corpo"><h3>' + (c.titulo ? esc(c.titulo) : '<span class="semtitulo">sem título</span>') + "</h3>"
       + (mv?.texto ? '<p class="motivo">' + esc(mv.texto) + "</p>" : "")
       + '<div class="quem' + (r ? "" : " sem") + '"><i aria-hidden="true">' + esc(ini) + "</i><span" + (r ? ' title="' + esc(r) + '"' : "") + ">" + esc(r ? nome(r) : "sem responsável") + "</span>"
-      + (situ ? '<span class="situ">' + esc(col(c.coluna)?.nome ?? c.coluna) + "</span>" : "") + "</div>"
+      + (situ ? '<span class="situ">' + esc(SITU[c.coluna] ?? col(c.coluna)?.nome ?? c.coluna) + "</span>" : "") + "</div>"
       + (d.length ? '<p class="dados">' + d.join(" · ") + "</p>" : "")
       + (c.avisos.length ? '<ul class="avisos">' + c.avisos.map((a) => "<li>" + ponto(a.nivel) + "<span>" + esc(a.mensagem) + "</span></li>").join("") + "</ul>" : "")
       + "</div></article>";
@@ -398,7 +399,7 @@ function cliente() {
     return '<section class="coluna' + (gid(c.id) ? " sub" : "") + '" data-id="' + esc(c.id) + '"' + (cor !== "nenhuma" ? ' data-cor="' + cor + '"' : "") + ' aria-label="' + esc(c.nome) + '">'
       + '<header class="cab" draggable="true" data-arrasta="' + esc(c.id) + '"><h2 title="' + esc(c.nome) + ' (dois cliques renomeiam)">' + esc(c.nome) + '</h2><span class="conta">' + cs.length + "</span>"
       + (w ? chipWip(w, "WIP") : "") + corBtn(c.id, c.nome) + '<button type="button" class="menu-btn" data-menu="' + esc(c.id) + '" aria-label="Opções da coluna ' + esc(c.nome) + '">' + PONTOS + "</button></header>"
-      + cartoes(cs, c.id === "backlog" || c.id === "sprint-backlog") + "</section>";
+      + cartoes(cs, c.id === "backlog") + "</section>";
   }
   function grupo(g, cols, mapa) {
     const fechado = recolhidos[g], nomeDoG = nomeG(g), cor = corDe(g);
@@ -669,9 +670,14 @@ function cliente() {
     if (para === "em-especificacao" && c0.status === "a-moldar") return ok("investir");
     if ((para === "iniciada" || para === "@grupo") && c0.tipo === "sustentação" && c0.status === "nova") return ok("assumir");
     if (para === "concluida" && c0.status === "em-andamento") return ok("concluir");
-    // do Product Backlog para a sprint o item entra com o status que já tem: recebe-o o Sprint Backlog (nova, aceita
-    // e elegível) ou a raia desse status (as do épico), aberta ou no grupo recolhido
-    return de === "backlog" ? (para === naSprint(cardArr) || para === gid(naSprint(cardArr)) ? ok("para-sprint") : null) : cardArr.status === "impedida" ? ok("liberar") : null;
+    // as da triagem e da ficha, de raia para raia: aceitar (Sprint Backlog → Aceita), aprovar a ficha (Aceita →
+    // Elegível) e tirar a aprovação (Elegível → Aceita)
+    if (de === "nova" && para === "aceita") return ok("aceitar");
+    if (de === "aceita" && para === "elegivel") return ok("aprovar-ficha");
+    if (de === "elegivel" && para === "aceita") return ok("desaprovar-ficha");
+    // do Product Backlog para a sprint o item entra com o status que já tem: recebe-o a raia desse status (o Sprint
+    // Backlog é a de `nova`), aberta ou no grupo recolhido
+    return de === "backlog" ? (para === cardArr.coluna || para === gid(cardArr.coluna) ? ok("para-sprint") : null) : cardArr.status === "impedida" ? ok("liberar") : null;
   };
   quadro.addEventListener("dragstart", (e) => {
     const ca = e.target.closest?.('.cartao[draggable="true"]');
@@ -702,6 +708,15 @@ function cliente() {
   sel.innerHTML = SP.map((sp, i) => '<option value="' + i + '">' + esc(sp.chave) + (i === 0 && sp.aberta ? " (atual)" : "") + "</option>").join("");
   sel.closest(".campo").hidden = !SP.length;
   sel.addEventListener("change", () => { si = +sel.value; desenhar(); });
+  // o ⋯ da sprint: a review e a retrospectiva dela (páginas próprias do painel); a sprint passada abre só para leitura
+  const maisSp = $("#sprint-mais"), menuSp = $("#sprint-menu");
+  maisSp.hidden = !SP.length;
+  menuSp.addEventListener("beforetoggle", (e) => {
+    if (e.newState !== "open") return;
+    const sp = SP[si], q = si === 0 && sp.aberta ? "" : "?sprint=" + encodeURIComponent(sp.chave), r = maisSp.getBoundingClientRect();
+    menuSp.innerHTML = [["review", "Review"], ["retrospectiva", "Retrospectiva"]].map(([c, n]) => '<a role="menuitem" href="/' + c + "/" + q + '">' + n + " da " + esc(sp.chave) + "</a>").join("");
+    menuSp.style.top = r.bottom + 4 + "px"; menuSp.style.left = r.left + "px";
+  });
   const tipos = [...new Set(["fatia", "bug", "épico", "sustentação", ...Q.itens.map((c) => c.tipo)])].filter((t) => Q.itens.some((c) => c.tipo === t));
   const comAviso = Q.itens.filter((c) => c.avisos.length).length;
   $("#tipos").innerHTML = tipos.map((t) => '<button type="button" class="filtro" data-tipo="' + esc(t) + '" aria-pressed="true" title="Mostrar ou esconder ' + esc(t) + '"><i></i>' + esc(t) + "</button>").join("")
@@ -795,6 +810,8 @@ export function paginaHtml(status, token = "") {
 <div class="ciclo" id="ciclo"></div>
 <div class="barra">
   <label class="campo">Sprint <select id="sprint"></select></label>
+  <button type="button" class="btn" id="sprint-mais" popovertarget="sprint-menu" aria-label="Review e retrospectiva da sprint" title="Review e retrospectiva da sprint" hidden>⋯</button>
+  <div id="sprint-menu" popover role="menu" aria-label="Cerimônias da sprint"></div>
   <div class="seg" id="vista" role="group" aria-label="Vista"><button type="button" data-v="quadro">Quadro</button><button type="button" data-v="lista">Lista</button></div>
   <div class="chips" id="tipos" role="group" aria-label="Tipos de item"></div>
   <input class="busca" id="busca" type="search" placeholder="Filtrar por id, título ou responsável" aria-label="Filtrar por id, título ou responsável">

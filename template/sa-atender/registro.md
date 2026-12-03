@@ -42,10 +42,10 @@ Seção sem conteúdo fica só com o título.
 | Origem | De onde veio o pedido | `chamado <n>` · `EWM <n>` · `pedido` · `origem <id>` (desdobramento ou DDL de fatia) | cadastro comum |
 | Pedido por | Área ou papel, sem nome de pessoa | texto | cadastro comum |
 | Prazo | Data-limite | `AAAA-MM-DD` · `—` | cadastro comum · `sa-atender.atender` |
-| Responsável | Quem atende | `usuario` do `equipe.json` · `—` | `sa-atender.atender` |
+| Responsável | Quem atende | `usuario` do `equipe.json` · `—` | `sa-atender.atender` · Quadro Kanban (assumir) |
 | Pedido | O que o cliente precisa, sem dado pessoal | texto | cadastro comum |
 | Critério de pronto | Quando se considera resolvido | uma frase | `sa-atender.atender` |
 | Atividade | O que foi feito: consultas, pesquisa de código (`arquivo:linha`), passos em ambiente (o que · onde · resultado), troca de responsável, regra em aberto ao P.O. | linhas `AAAA-MM-DD · feito · próximo` | `sa-atender.atender` · fechar a sessão da `sa-status` |
-| Resposta | Texto enviado, sem dado que identifique pessoas | texto | `sa-atender.atender` |
+| Resposta | Texto enviado, sem dado que identifique pessoas; no cancelado, `cancelado: <motivo>` | texto | `sa-atender.atender` · Quadro Kanban (concluir e cancelar) |
 | Horas | Horas informadas pela pessoa (opcional; nunca bloqueia) | tabela Data \| Horas (`AAAA-MM-DD` \| decimal) | `sa-atender.atender` |
 | Lições aprendidas | Candidatas às Regras aprendidas, para a curadoria na retrospectiva | tabela Lição \| Regra proposta | `sa-atender.atender` |

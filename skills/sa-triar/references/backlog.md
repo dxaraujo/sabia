@@ -32,7 +32,7 @@ desse início até o `concluida_em` do backlog.
 | `status` | abaixo, por tipo | cada fluxo, na sua transição |
 | `prioridade` | `crítica` · vazio | `sa-triar.triar` · `sa-atender.atender` |
 | `tamanho` | `P` (horas) · `M` (≈ 1 dia) · `G` (2–3 dias) · vazio (épico e sustentação); maior que G é épico | `sa-triar.triar` · `sa-refinar.fatiar` · `sa-refinar.detalhar` |
-| `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação); o épico fica vazio |
+| `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação) · `sa-prd.prd` (quem assume a especificação do épico) |
 | `pai` | `EP-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
 | `relator` | `usuario` do `equipe.json` · `externo: <área ou nome>` | o cadastro · `sa-elm.importar-backlog` |
 | `ib` | só o número do IB no EWM · vazio | `sa-elm.item` · `sa-elm.importar-backlog` |
@@ -55,6 +55,11 @@ Valem para todo tipo, de qualquer status não terminal:
 |---|---|---|
 | `impedida` (épico: `impedido`) | algo de fora impede o item: outra equipe, ambiente, acesso, fornecedor, decisão externa, ou um "agora não" com data. Ao ser liberado, volta ao status anterior | `sa-status.situacao` (impedir, liberar) · `sa-triar.triar` (o "agora não") · a entrada comum (liberar) |
 | `cancelada` (épico: `cancelado`) | o item não será feito | `sa-triar.triar` (`nova`) · `sa-refinar.ajustar` e `sa-refinar.moldar` (antes de iniciar) · `sa-atender.atender` (pedido retirado) · `sa-status.situacao` (em andamento) |
+
+O Quadro Kanban (`sabia painel`) grava pela página, com as regras do fluxo dono de cada uma: o cadastro (**+ Novo
+item**), a triagem do caso óbvio, a decisão de investimento, a aprovação do PRD e da ficha (e a retirada dela), assumir
+o atendimento e a especificação do épico, concluir o atendimento e o item com o MR já mergeado, impedir, liberar,
+cancelar, a entrada e a saída da sprint e a ordem.
 
 Não há status de adiamento: adiar é impedir com a data "até". `em-revisao` é derivado do MR aberto e nunca se grava.
 A elegível que perde um item da DoR volta a `aceita`. O item que sai da sprint e estava `em-andamento` volta a

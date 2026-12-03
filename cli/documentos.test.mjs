@@ -53,9 +53,9 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   assert.deepEqual(d.equipe.map((m) => [m.usuario, m.ativo, m.desenvolvedor, m.produto, m.horas_semana, m.ausencias.length]), [["ana", true, true, false, 40, 1], ["eva", false, false, false, null, 0]]);
   assert.deepEqual([d.acordos.valores.timebox_semanas, d.acordos.medido.sle, d.acordos.duracao_por_tamanho], [2, { dias: 5, alvo: 85, medidos: 1, dentro: 1, pct: 100 }, { M: { itens: 1, mediana: 2, p85: 2 } }]);
   assert.deepEqual(d.entregas, []);
-  // sem roadmap.md não há a tela; as métricas existem com a primeira sprint (aqui já fechada: é a base do SLE e do lead time)
+  // sem roadmap.md não há a tela; as métricas existem com a primeira sprint, com o SLE e o lead time dela
   assert.equal(d.roadmap, null);
-  assert.deepEqual([d.metricas.base, d.metricas.base_fechada, d.metricas.vazao_media.desenvolvimento, d.metricas.sle.pct, d.metricas.lead_medio.desenvolvimento], [["2026/Sprint 02"], true, 1, 100, 2]);
+  assert.deepEqual([d.metricas.vazao_media.desenvolvimento, d.metricas.sprints[0].resumo.sle.pct, d.metricas.sprints[0].resumo.lead_medio.desenvolvimento], [1, 100, 2]);
   assert.deepEqual(d.metricas.sprints.map((s) => [s.chave, s.aberta, s.vazao.desenvolvimento, s.resumo.concluidas, s.entregas.map((e) => `${e.id} ${e.tamanho} ${e.lead_time}`).join()]), [["2026/Sprint 02", false, 1, 1, "FT-001 M 2"]]);
   // a lição que já é regra não espera retrospectiva
   assert.deepEqual(d.regras, { regras: [{ regra: "Já é regra", origem: "FT-000", desde: "2026-11-06" }], licoes: [{ origem: "FT-001", texto: "Filtrar antes de paginar", detalhe: "O filtro vinha depois" }] });
@@ -104,9 +104,9 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
   const itens = [["EP-04", "épico", "fatiado"], ["EP-05", "épico", "em-especificacao"], ["EP-06", "épico", "a-moldar"], ["FT-001", "fatia", "concluida", "EP-04"], ["FT-002", "fatia", "concluida", "EP-04"], ["FT-003", "fatia", "elegivel", "EP-04"],
     ["FT-004", "bug", "aceita"], ["AT-001", "sustentação", "nova"]].map(([id, tipo, status, pai]) => ({ id, tipo, status, pai: pai ?? null }));
   const d = documentosDoProjeto(p, itens, { agora });
-  // a base das métricas são as sprints fechadas: a vazão média, o SLE (FT-002 levou 10 dias) e o lead time delas
+  // a vazão média é do histórico (as sprints fechadas); o SLE e o lead time são de cada sprint, como na `sabia metricas`
   const m = d.metricas;
-  assert.deepEqual([m.base, m.base_fechada, m.vazao_media.desenvolvimento, m.sle, m.lead_medio], [["2026/Sprint 02", "2026/Sprint 01"], true, 1, { dias: 5, alvo: 85, medidos: 3, dentro: 2, pct: 67 }, { desenvolvimento: 6, atendimento: 1, "especificação": null }]);
+  assert.deepEqual([m.vazao_media.desenvolvimento, Object.keys(m).includes("sle"), m.sprints[1].resumo.sle.medidos > 0], [1, false, true]);
   assert.deepEqual(m.sprints.map((s) => [s.chave, s.aberta, s.prevista, s.vazao.desenvolvimento, s.vazao.atendimento, s.entregas.map((e) => e.id).join()]),
     [["2026/Sprint 03", true, 2, 0, 0, ""], ["2026/Sprint 02", false, 2, 1, 1, "FT-002,AT-001"], ["2026/Sprint 01", false, 2, 1, 0, "FT-001"]]);
   assert.deepEqual([m.duracao_por_tamanho, d.acordos.duracao_por_tamanho], [{ G: { itens: 1, mediana: 10, p85: 10 }, M: { itens: 1, mediana: 2, p85: 2 } }, m.duracao_por_tamanho]);

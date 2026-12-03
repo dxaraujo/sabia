@@ -20,7 +20,10 @@
 
 O autor mergeia o MR aprovado por um desenvolvedor que não é ele, com o CI verde. Depois: `concluida` na branch base (e
 `concluido` no épico, na última fatia), a oferta de finalizar a tarefa no ELM, o archive da spec e a limpeza da
-worktree do autopilot. Não há consolidação depois: o fechamento é o status final, o archive e a publicação.
+worktree do autopilot. Não há consolidação depois: o fechamento é o status final, o archive e a publicação. Com o
+MR já mergeado, um desenvolvedor pode registrar só a conclusão pelo Quadro Kanban (`sabia painel`), com a regra do
+passo `concluir`; o archive, a publicação e a worktree continuam aqui (o item fica em Aguardando encerramento até
+fecharem).
 
 Deste fluxo: MR da branch `<id>` aberto, com aprovação vigente e CI verde; MR já mergeado (auto-merge ou UI) com o
 item ainda não `concluida`; item `concluida` com a spec por arquivar. O merge é do autor do MR: outra pessoa segue a
