@@ -441,8 +441,12 @@ export const CSS_ITEM = `
 .faixa.branch{background:color-mix(in srgb,var(--atencao) 24%,var(--pagina))}
 
 /* o corpo: a leitura à esquerda, os fatos à direita */
-.item-corpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:40px;background:var(--mesa)}
-.item-principal{min-width:0;overflow-y:auto;padding:16px 4px 28px 0}
+/* a página rola inteira: o cabeçalho do item sobe com a rolagem e a leitura fica com a janela toda; o terminal,
+   aberto, fica preso ao pé */
+body{height:auto;min-height:100dvh;overflow:visible}
+.item-corpo{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:40px;background:var(--mesa)}
+.item-principal{min-width:0;padding:16px 4px 28px 0}
+.term{position:sticky;bottom:0;z-index:5}
 .item-principal>.seg{margin-bottom:14px}
 .item-principal>.seg button{padding:6px 16px;font-size:14px}
 .painel{display:grid;gap:14px}
@@ -573,7 +577,7 @@ button.arq-l:hover{background:var(--suave)}
 .tl .fonte{padding-top:5px;font:500 12px/18px var(--mono);color:var(--muted);white-space:nowrap}
 
 /* a barra: fatos do item, sem caixas; cada grupo é um título e os pares rótulo → valor numa grade só */
-.item-barra{--tipo:var(--muted);overflow-y:auto;padding:22px 0 28px;display:grid;align-content:start}
+.item-barra{--tipo:var(--muted);padding:22px 0 28px;display:grid;align-content:start}
 .bloco-b{padding:16px 0;border-top:1px solid var(--fio)}
 .bloco-b:first-child{border-top:0;padding-top:0}
 .bloco-b h2{font:600 12px/16px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
@@ -670,8 +674,7 @@ dialog .passos .extra code{white-space:nowrap}
 
 @media (max-width:1180px){.sec{grid-template-columns:minmax(0,1fr)}.tl section{grid-template-columns:minmax(0,1fr)}.tl h2{margin-bottom:8px}.tl h2 span{display:inline;margin-left:8px}}
 @media (max-width:980px){
-  .item-corpo{grid-template-columns:minmax(0,1fr);overflow-y:auto}
-  .item-principal,.item-barra{overflow:visible}
+  .item-corpo{grid-template-columns:minmax(0,1fr)}
   .item-principal{padding:14px 0 8px}
   .item-barra{padding:12px 0 24px}
   .item-cab{grid-template-columns:minmax(0,1fr)}
