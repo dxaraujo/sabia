@@ -30,6 +30,9 @@ O destino do passo `decidir` e, no aceito, a classificação do passo `classific
 aplicada na mesma gravação (status, tamanho, prioridade, pai e, na troca, a linha antiga `cancelada` com `virou <novo
 id>`). **Item que já está no `backlog.md`**: só a linha dele muda.
 
+**Quem triou:** em todo destino menos o "falta informação", a `obs` ganha `triagem por <usuario> em <hoje>`, com o
+`usuario` do `equipe.json` de quem decidiu (troca a anotação anterior, se houver).
+
 Mensagem do commit: `backlog: triagem <id>`. Não toque no ELM nem no `sprint-<nn>.md`.
 
 ## Saída

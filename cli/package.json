@@ -15,6 +15,7 @@
     "painel.mjs",
     "cerimonia.mjs",
     "acoes.mjs",
+    "transicoes.mjs",
     "item.mjs",
     "passo.mjs",
     "terminal.mjs",

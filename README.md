@@ -250,8 +250,15 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
    projeto: ele mostra o link (`--rede` dá o link para o time abrir na rede local; Ctrl+C encerra) e as páginas são
    abas do mesmo endereço:
-   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` impede, libera, cancela, põe na sprint e ordena
-     o backlog, com commit e push. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
+   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**), impede, libera,
+     cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
+     de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
+     aprovações de quem tem `produto` (investir ou não no épico, o PRD, a ficha com o resto da DoR marcado, e tirar a
+     aprovação), assumir (o atendimento, dentro da reserva de capacidade; a especificação do épico) e concluir (o
+     atendimento, com a resposta; a fatia ou o bug com o MR já mesclado, por um desenvolvedor: o archive, a publicação
+     e a worktree seguem na `sa-desenvolver.encerrar`). Cada uma grava o que o fluxo dono grava, no mesmo formato; a
+     que não vale aparece desligada na página do item, com o motivo. O que produz conteúdo (pitch, PRD, ficha, plano,
+     código) segue no agente. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
      fatias; na sustentação, o registro), a timeline, as tarefas com o responsável da que está em execução e o botão
      do próximo passo, que diz a ação e a quem cabe e abre o agente (Kiro ou opencode, os dois com a TUI) num
      terminal na própria página; o Kiro abre com `--trust-workspace`, que confia na pasta do projeto só naquela
@@ -260,6 +267,13 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
      pasta voltar à branch base, o quadro deixa de gravar.
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
+   - **Equipe**, **Acordos**, **Entregas**, **Roadmap**, **Métricas**, **Regras**, **Documentos** e **Projeto**: as
+     telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela. O destaque fica no que pede
+     atenção (quem está fora nesta sprint, o WIP no limite, o SLE abaixo do alvo, a release em curso, o feito abaixo do
+     previsto, as regras da última retrospectiva, o documento que falta para a etapa do item); o resto é texto comum.
+     As Métricas são o cálculo da `sabia metricas`; Documentos é o índice (cada item leva à página dele, mais as atas
+     e o glossário); Projeto mostra os comandos e a configuração do `.sabia/sabia.md` e do `.sabia/config`, e o que o
+     projeto mudou no fluxo. A aba Entregas tem o atalho para a review, a retrospectiva e as métricas de cada sprint.
    - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
      libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog. Só o
      apresentador registra; os demais acompanham.

@@ -954,8 +954,10 @@ test("kanban que grava: impedir, liberar, cancelar, sprint ↔ backlog, concluir
   m = preparar(proj, { tipo: "cancelar", id: "FT-001", motivo: "desistimos" }, { usuario: ana, agora });
   assert.deepEqual(m.remover, [path.join(".kiro/specs", "ft-001-um")]);
   assert.match(m.avisos[0], /feche o MR/);
-  // concluir não é do quadro: a sa-desenvolver.encerrar conclui, arquiva e publica
-  assert.throws(() => preparar(proj, { tipo: "concluir", id: "FT-001" }, { usuario: ana, agora }), /ação desconhecida/);
+  // concluir pelo quadro é só de desenvolvedor e só com o MR mesclado (os casos estão no acoes.test.mjs)
+  assert.throws(() => preparar(proj, { tipo: "concluir", id: "FT-001" }, { usuario: ana, agora }), /de quem é desenvolvedor/);
+  assert.throws(() => preparar(proj, { tipo: "concluir", id: "FT-001" }, { usuario: { ...ana, desenvolvedor: true }, agora, mesclados: {} }), /ainda não foi mesclado/);
+  assert.throws(() => preparar(proj, { tipo: "voar", id: "FT-001" }, { usuario: ana, agora }), /ação desconhecida/);
   // o item concluído com algo por fechar segue em Aguardando encerramento, e o card diz o que falta; sem pendência, vai a Concluída
   escrever(proj, { ".sabia/planejamento/backlog.md": fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8").replace("| FT-001 | Um | fatia | em-andamento |", "| FT-001 | Um | fatia | concluida |"),
     ".kiro/specs/ft-001-um/status.md": "| Campo | Valor |\n|---|---|\n| Fase | pr-aberto |\n| Publicação | pendente |\n", ".sabia/local/wt/ft-001/x": "x" });

@@ -82,6 +82,9 @@ cancelada   <motivo> · desde AAAA-MM-DD
 | `origem <id \| chamado <n> \| EWM <n> \| review <AAAA>/Sprint <nn> \| lint>` | item cadastrado a partir de outro item ou fonte (achado, desvio, DDL, desdobramento, verificação, review, importação, lint) |
 | `veio de <id>[ v<N>]` | nasceu de outro: virar épico, dividir, juntar, mudança do PRD |
 | `virou <id>` (também no `motivo`) | a linha antiga de uma troca de série ou de uma junção |
+| `cadastro por <usuario> em AAAA-MM-DD` | quem cadastrou o item (o relator é quem pediu); gravado pelo cadastro comum e pelo **+ Novo item** do painel |
+| `triagem por <usuario> em AAAA-MM-DD` | quem decidiu a triagem (aceito, duplicado, recusa ou agora não), pela `sa-triar.triar`, pela `sa-refinar.fatiar` (a fatia nasce triada) ou pelo painel |
+| `refinamento por <usuario> em AAAA-MM-DD` | quem conduziu o último refinamento: a `sa-refinar.detalhar` (fatia e bug) ou a `sa-refinar.moldar` (épico); a anotação anterior é trocada |
 | `impedida AAAA-MM-DD a AAAA-MM-DD: <motivo>` | o item foi liberado; o período impedido fica no histórico |
 | `saiu da <AAAA>/Sprint <nn> em AAAA-MM-DD (<trabalho> · iniciada em <data> · <tarefas>)` | o item foi devolvido ao backlog no meio da sprint; guarda o que as tarefas abertas tinham |
 | `reserva de capacidade estourada: <decisão> (<usuario>, AAAA-MM-DD)` | a reserva de capacidade do atendimento estourou e o produto decidiu |

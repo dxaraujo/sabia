@@ -1,8 +1,8 @@
 // `sabia painel`: o comando único das páginas do time. Um servidor só, numa porta só: o quadro Kanban (com as telas
-// Equipe, Acordos, Entregas e Regras aprendidas e a página de cada item) em `/`, a review em `/review/` e a
+// do projeto — Equipe, Acordos, Entregas, Roadmap, Métricas, Regras, Documentos e Projeto — e a página de cada item) em `/`, a review em `/review/` e a
 // retrospectiva em `/retrospectiva/`. As duas cerimônias nascem paradas: só começam no botão Iniciar, de quem abriu o
 // painel, na máquina dele; as sprints passadas abrem sem isso, só para leitura.
-import { usuarioDaMaquina, podeGravar, executar } from "./acoes.mjs";
+import { usuarioDaMaquina, podeGravar, executar, transicoesDe } from "./acoes.mjs";
 import { ligarCerimonia } from "./cerimonia.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
 import { ligarItem } from "./item.mjs";
@@ -18,6 +18,12 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   const gerar = () => {
     const st = statusDoProjeto({ projeto, exec, agora, usuario });
     st.quadro.gravacao = { usuario, ...podeGravar(projeto, exec, usuario) };
+    // as ações sem agente de cada item (id → [{ tipo, rotulo, ok, motivo }]), sondadas com a regra de quem grava; só
+    // quando o quadro grava
+    if (st.quadro.gravacao.ok) {
+      const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])), memo = {};
+      st.quadro.transicoes = Object.fromEntries(st.quadro.itens.map((c) => [c.id, transicoesDe(projeto, c, { usuario, agora, mesclados, memo })]).filter(([, t]) => t.length));
+    }
     // as telas de documentação (equipe, acordos, entregas, regras): lidas a cada carga, como o quadro
     st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora });
     return st;

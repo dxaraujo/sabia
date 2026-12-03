@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { emLinha, itemDoProjeto, lerDocumento, lerFicha, mdParaHtml, paginaItem, timelineDe } from "./item.mjs";
+import { emLinha, itemDoProjeto, lerDocumento, lerFicha, mdParaHtml, paginaItem, rastroDe, timelineDe } from "./item.mjs";
 import { abrirPainel as abrirQuadro } from "./painel.mjs";
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -218,4 +218,16 @@ test("rotas do item: a página, o JSON, o xterm.js servido daqui, o 404 e o link
     assert.equal(r.status, 400);
     assert.ok((await r.json()).erro);  // chegou à ação do quadro, que recusa: a FT-031 não está impedida (e o git do teste é de mentira)
   } finally { q.fechar(); await q.fechou; }
+});
+
+test("rastro: quem cadastrou, triou e refinou sai da obs e entra na timeline, com o relator como quem pediu", () => {
+  const obs = "origem chamado 9 · cadastro por bia em 2026-11-02 · triagem por ana em 2026-11-03 · refinamento por caio em 2026-11-05";
+  assert.deepEqual(rastroDe(obs), { cadastro: { quem: "bia", data: "2026-11-02" }, triagem: { quem: "ana", data: "2026-11-03" }, refinamento: { quem: "caio", data: "2026-11-05" } });
+  assert.deepEqual(rastroDe("nota livre"), { cadastro: null, triagem: null, refinamento: null });
+  const tl = timelineDe({ linha: { relator: "externo: financeiro", entrou_em: "2026-11-02", obs }, card: { id: "FT-001", status: "aceita" }, sprints: [], documentos: [] });
+  assert.deepEqual(tl.map((g) => [g.data, g.eventos.map((e) => `${e.quem} ${e.texto}${e.nota ? ` (${e.nota})` : ""}`)]), [
+    ["2026-11-05", ["caio fez o **refinamento** do item"]], ["2026-11-03", ["ana fez a **triagem** do item"]],
+    ["2026-11-02", ["bia cadastrou o item no backlog (pedido por externo: financeiro · origem chamado 9)"]]]);
+  // sem a anotação, o cadastro segue com o relator e a data de entrada
+  assert.equal(timelineDe({ linha: { relator: "rui", entrou_em: "2026-11-02", obs: "" }, card: { id: "FT-001", status: "nova" }, sprints: [], documentos: [] })[0].eventos[0].quem, "rui");
 });

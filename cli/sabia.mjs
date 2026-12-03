@@ -1348,12 +1348,15 @@ const USO = [
   ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4780; ocupada, uma livre) [--rede]\n" +
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
     "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
-    "      grava (impedir, liberar, cancelar, sprint e backlog, concluir, prioridade) com commit e push na branch base,\n" +
+    "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
+    "      aprovações do pitch, do PRD e da ficha, assumir e concluir) com commit e push na branch base,\n" +
     "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
     "      o clique no card abre a página do item (ficha, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
-    "      as abas Equipe, Acordos, Entregas e Regras aprendidas mostram os arquivos do planejamento que o projeto tem\n" +
+    "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Regras, Documentos e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
+    "      o arquivo dela: o planejamento (equipe, acordos, histórico de entregas, roadmap), as métricas das sprints (o cálculo da `sabia metricas`),\n" +
+    "      as Regras aprendidas, o índice dos documentos (cada item leva à página dele; as atas e o glossário) e o .sabia/sabia.md com o .sabia/config\n" +
     "      Review e Retrospectiva (abas): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
