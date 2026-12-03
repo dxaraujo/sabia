@@ -16,7 +16,9 @@
 Shape Up antes do PRD: o épico `a-moldar` ganha o `pitch.md` de uma página na pasta
 `.sabia/planejamento/epicos/EP-nn-<slug>/` (problema, limite de investimento, esboço da solução, riscos, fora do escopo), e quem tem
 `produto` decide investir ou cancelar. Investir: `em-especificacao` e o PRD (`sa-prd.prd`). Cancelar: `cancelado`, e a pasta fica.
-Aceita épico em `a-moldar`.
+A decisão de investimento
+(investir ou não) também se registra pelo Quadro Kanban (`sabia painel`), com o pitch já escrito e as mesmas regras do
+passo `decisao`. Aceita épico em `a-moldar`.
 
 ## Entrada: vizinhos
 

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Mostra os concluídos com o link do MR e os abertos; o feedback de cada entrega e as novas ideias e necessidades entram pela aba Review do sabia painel, que o apresentador conduz em etapas; cada ideia ou necessidade vai ao cadastro."}
+{"resumo": "Mostra os concluídos com o link do MR e os abertos; o feedback de cada entrega e as novas ideias e necessidades entram pela página da Review do sabia painel, que o apresentador conduz em etapas; cada ideia ou necessidade vai ao cadastro."}
 ---
 ## Entrada
 
@@ -11,7 +11,7 @@ A sprint e o `backlog.md` da branch base.
    datas da sprint, cada um com o link do MR, onde está a evidência. Depois, os abertos: vão para a virada do próximo
    planejamento.
 2. Peça à pessoa que conduz para abrir o painel, no terminal dela, na branch base: `sabia painel` (`--rede` para os
-   stakeholders abrirem o link), ir à aba Review e apertar Iniciar. Quem abriu o painel, nessa máquina, é o apresentador: só ele registra (inclui, altera
+   stakeholders abrirem o link), abrir a Review pelo ⋯ da sprint, no quadro, e apertar Iniciar. Quem abriu o painel, nessa máquina, é o apresentador: só ele registra (inclui, altera
    e remove) e libera a etapa seguinte, sem volta; os demais acompanham. As etapas:
    - **Feedback**: um bloco por entrega, com o MR. Entrega é a fatia, o bug ou o atendimento cujo trabalho principal
      foi concluído na sprint, e o épico concluído no ciclo, com a especificação fechada na sprint ou com fatia entregue

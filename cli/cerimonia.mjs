@@ -1001,7 +1001,7 @@ function cliente() {
 /** A página: HTML único, sem rede, com os dados da cerimônia e o estado em <script id="dados">. `local` diz se quem
  *  pediu a página está na máquina do servidor: só ela vê o botão Publicar e é o apresentador, que libera as etapas e,
  *  na retrospectiva, agrupa os pontos e responde o Sim ou Não das lições; na review, só ele registra. */
-export function paginaCerimonia(dados, estado, token = "", { local = false } = {}) {
+export function paginaCerimonia(dados, estado, token = "", { local = false, telas = [] } = {}) {
   // a sprint passada não tem apresentador: ninguém registra nem publica
   if (dados.leitura) local = false;
   const arquivo = path.basename(dados.sprint.arquivo), retro = dados.modo === "retrospective", embutido = { ...dados, arquivo, apresentador: local, estado,
@@ -1034,7 +1034,7 @@ export function paginaCerimonia(dados, estado, token = "", { local = false } = {
     </div>
   </div>
 </header>
-${abasDoPainel(dados.modo)}
+${abasDoPainel(dados.modo, telas)}
 <div class="ciclo" id="ciclo"></div>
 <div class="barra">
   <form class="entrar" id="quem"></form>
@@ -1088,12 +1088,13 @@ ${retro ? `<dialog id="modal-grupo" aria-labelledby="grupo-h"><form method="dial
 </html>`;
 }
 
-/** As abas do painel nas páginas da cerimônia: o quadro (com as telas dele) e as duas cerimônias. */
-export const abasDoPainel = (modo) => `<nav class="abas" aria-label="Telas"><a href="/">Quadro</a>${Object.entries(MODOS).reverse().map(([m, x]) => `<a href="/${x.caminho}/"${m === modo ? ' aria-current="page"' : ""}>${x.titulo}</a>`).join("")}</nav>`;
+/** As abas do painel nas páginas da cerimônia: o quadro e as telas dele (`telas`, `[id, nome]`) e, por último, a
+ *  cerimônia aberta, que não é aba do quadro: abre pelo ⋯ da sprint. */
+export const abasDoPainel = (modo, telas = []) => `<nav class="abas" aria-label="Telas"><a href="/">Quadro</a>${telas.map(([id, nome]) => `<a href="/#${esc(id)}">${esc(nome)}</a>`).join("")}<i></i><a href="/${MODOS[modo].caminho}/" aria-current="page">${MODOS[modo].titulo}</a></nav>`;
 
 /** A página de antes de começar: a cerimônia só começa no botão, de quem abriu o painel, na máquina dele. As sprints
  *  passadas abrem daqui, só para leitura. `erro` é o que impede (sem sprint, por exemplo). */
-export function paginaInicio({ modo, dados = null, erro = null, local = false, token = "", sabia = "", projeto = "" }) {
+export function paginaInicio({ modo, dados = null, erro = null, local = false, token = "", sabia = "", projeto = "", telas = [] }) {
   const m = MODOS[modo], passadas = (dados?.sprints ?? []).filter((s) => s.chave !== dados.atual);
   return `<!doctype html>
 <html lang="pt-BR" data-sobria="sobria-sabia">
@@ -1118,7 +1119,7 @@ export function paginaInicio({ modo, dados = null, erro = null, local = false, t
   <span class="ver">${esc(dados?.sabia ?? sabia)}</span>
   <span class="onde">${esc(m.titulo)}${dados ? ` · ${esc(dados.sprint.chave)}` : ""}<span>${esc(dados?.projeto ?? projeto)}</span></span>
 </header>
-${abasDoPainel(modo)}
+${abasDoPainel(modo, telas)}
 <main class="inicio">
   <h1>${esc(m.titulo)}${dados ? ` da ${esc(dados.sprint.chave)}` : ""}</h1>
   ${erro ? `<p class="erro" role="alert">${esc(erro)}</p>` : local
@@ -1150,7 +1151,7 @@ ${abasDoPainel(modo)}
  *  { local, token })` atende o pedido, com `url.pathname` já sem o prefixo: GET / (a página; com `?sprint=<chave>`, a
  *  de uma sprint passada, só para leitura, mesmo sem ter começado), /dados.json, /vivo?nome=<quem> (a visão da pessoa
  *  a cada mudança) e POST /iniciar e /acao (com o token que só a página conhece). */
-export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = null } = {}) {
+export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = null, telas: telasDoPainel = () => [] } = {}) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
   const gerar = () => cerimoniaDoProjeto({ projeto, modo, exec, agora, usuario });
   let dados = null, estado = null;
@@ -1231,7 +1232,7 @@ export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = nul
     let atuais;
     try { atuais = gerar(); } catch (e) {
       // sem sprint (ou sem backlog), a página diz o que falta
-      return ehPagina ? fim(200, paginaInicio({ modo, erro: e.message, token, projeto: path.basename(path.resolve(projeto)) }), "text/html; charset=utf-8") : json(200, { modo, iniciada: false, erro: e.message });
+      return ehPagina ? fim(200, paginaInicio({ modo, erro: e.message, token, projeto: path.basename(path.resolve(projeto)), telas: telasDoPainel() }), "text/html; charset=utf-8") : json(200, { modo, iniciada: false, erro: e.message });
     }
     try {
       if (estado && ehPagina) dados = atuais;
@@ -1239,11 +1240,11 @@ export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = nul
       if (pedida && pedida !== atuais.atual) {
         if (!atuais.sprints.some((s) => s.chave === pedida)) return fim(404, `não há a sprint ${pedida}`);
         const p = cerimoniaPassada({ projeto, modo, exec, agora, usuario, chave: pedida });
-        return ehPagina ? fim(200, paginaCerimonia(p.dados, p.estado, token), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...p.dados, estado: p.estado }, null, 2), "application/json; charset=utf-8");
+        return ehPagina ? fim(200, paginaCerimonia(p.dados, p.estado, token, { telas: telasDoPainel() }), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...p.dados, estado: p.estado }, null, 2), "application/json; charset=utf-8");
       }
-      if (!estado) return ehPagina ? fim(200, paginaInicio({ modo, dados: atuais, local, token }), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...atuais, iniciada: false, estado: null }, null, 2), "application/json; charset=utf-8");
+      if (!estado) return ehPagina ? fim(200, paginaInicio({ modo, dados: atuais, local, token, telas: telasDoPainel() }), "text/html; charset=utf-8") : fim(200, JSON.stringify({ ...atuais, iniciada: false, estado: null }, null, 2), "application/json; charset=utf-8");
       if (!ehPagina) return fim(200, JSON.stringify({ ...dados, iniciada: true, estado: semNome() }, null, 2), "application/json; charset=utf-8");
-      return fim(200, paginaCerimonia(dados, semNome(), token, { local }), "text/html; charset=utf-8");
+      return fim(200, paginaCerimonia(dados, semNome(), token, { local, telas: telasDoPainel() }), "text/html; charset=utf-8");
     } catch (e) { return fim(500, `sabia painel: ${e.message}`); }
   }
   return { modo, caminho: MODOS[modo].caminho, titulo: MODOS[modo].titulo, tratar, iniciar, iniciada: () => !!estado };

@@ -16,7 +16,8 @@ export const CSS_TELAS = `
 :root:not([data-tela="quadro"]) :is(#ciclo,.barra,#quadro,#lista){display:none!important}
 :root[data-tela="quadro"] #telas{display:none}
 #telas{padding-top:16px}
-.tela{max-width:1040px;margin:0 auto}
+/* a tela ocupa 10/12 da largura; na janela estreita, toda ela */
+.tela{width:83.333%;min-width:min(100%,1040px);margin:0 auto}
 .tela .bloco{margin-inline:0}
 /* o bloco leve (o que é consulta), a tabela solta (o principal da tela), a linha de resumo e o rodapé com a fonte */
 .bloco.leve{background:none;box-shadow:inset 0 0 0 1px var(--suave-h);margin-bottom:8px}
@@ -167,8 +168,6 @@ export function telasCliente() {
   const med = (p, cls) => '<span class="med ' + (cls || "") + '" role="img" aria-label="' + p + '%"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></span>';
   const ponto = (nivel) => '<span class="ponto ' + nivel + '"></span>';
   const SP = DOC.sprint, M = DOC.metricas;
-  // de onde vem o SLE e o lead time medidos: as últimas sprints fechadas ou, sem nenhuma, a atual
-  const daBase = () => (!M.base_fechada ? "na sprint atual" : M.base.length === 1 ? "na última sprint" : "nas últimas " + M.base.length + " sprints");
   // a situação do item como o quadro a chama: o nome da raia ou, sem raia, a situação
   const situacao = (c) => (Q.situacoes || {})[c.status] || (Q.colunas.find((x) => x.id === c.coluna) || {}).nome || c.status || "";
   // a sprint das entregas na tela Métricas: a escolhida ou a mais nova com entrega
@@ -204,7 +203,7 @@ export function telasCliente() {
         + pe(DOC.arquivos.equipe, "muda pela <code>sa-planejamento.inicial</code> (rever a equipe)");
     },
     acordos() {
-      const A = DOC.acordos.valores, R = DOC.acordos.medido, T = DOC.acordos.duracao_por_tamanho || {}, sle = A.sle && A.sle.dias != null ? A.sle : null, medidoSle = M && M.sle, reserva = A.reserva_capacidade_pct;
+      const A = DOC.acordos.valores, R = DOC.acordos.medido, T = DOC.acordos.duracao_por_tamanho || {}, sle = A.sle && A.sle.dias != null ? A.sle : null, medidoSle = R && R.sle, reserva = A.reserva_capacidade_pct;
       // o que pede atenção agora: o WIP no limite ou estourado, o SLE abaixo do alvo e o atendimento acima da reserva
       const atencao = [], linhas = [], linha = (acordo, vale, agora, forte) => linhas.push('<tr' + (forte ? ' class="forte"' : "") + "><td>" + acordo + "</td><td>" + vale + "</td><td>" + agora + "</td></tr>");
       let critico = false;
@@ -216,8 +215,8 @@ export function telasCliente() {
       }
       if (sle) {
         const abaixo = medidoSle && sle.percentual != null && medidoSle.pct < sle.percentual;
-        if (abaixo) atencao.push("<b>SLE abaixo do alvo: " + medidoSle.pct + "% em até " + pl(sle.dias, "dia", "dias") + ".</b> O acordo é " + esc(sle.percentual) + "%, medido " + daBase() + ".");
-        linha("SLE", (sle.percentual != null ? esc(sle.percentual) + "% " : "") + "em até " + pl(sle.dias, "dia", "dias"), medidoSle ? ponto(abaixo ? "atencao" : "bom-s") + (abaixo ? "<b>" + medidoSle.pct + "%</b>" : medidoSle.pct + "%") + ' <span class="men">' + daBase() + "</span>" : '<span class="men">sem item medido</span>', abaixo);
+        if (abaixo) atencao.push("<b>SLE abaixo do alvo: " + medidoSle.pct + "% em até " + pl(sle.dias, "dia", "dias") + ".</b> O acordo é " + esc(sle.percentual) + "%, medido na sprint atual.");
+        linha("SLE", (sle.percentual != null ? esc(sle.percentual) + "% " : "") + "em até " + pl(sle.dias, "dia", "dias"), medidoSle ? ponto(abaixo ? "atencao" : "bom-s") + (abaixo ? "<b>" + medidoSle.pct + "%</b>" : medidoSle.pct + "%") + ' <span class="men">na sprint atual</span>' : '<span class="men">sem item medido</span>', abaixo);
       }
       if (reserva != null) {
         const usado = R && R.linhas ? R.atendimento.pct : null, acima = usado != null && usado > reserva;
@@ -269,7 +268,7 @@ export function telasCliente() {
         + pe(DOC.arquivos.roadmap, "muda pela <code>sa-planejamento</code> (a previsão, a cada sprint planejada)");
     },
     metricas() {
-      const V = M.vazao_media, L = M.lead_medio, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null, T = Object.entries(M.duracao_por_tamanho || {});
+      const V = M.vazao_media, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null, T = Object.entries(M.duracao_por_tamanho || {});
       const heroi = (rot, val, sub) => '<div><p class="rot">' + rot + '</p><p class="val">' + val + '</p><p class="sub">' + sub + "</p></div>";
       // a vazão por sprint: as oito mais novas; o feito abaixo do previsto é o único número com cor (a sprint aberta ainda não conta)
       const ls = M.sprints.slice(0, 8), umAno = new Set(M.sprints.map((s) => s.chave.slice(0, 4))).size === 1, curta = (c) => (umAno ? c.replace(/^\d{4}\//, "") : c);
@@ -277,7 +276,7 @@ export function telasCliente() {
       const vazao = '<div class="rola solta vaz"><div class="vaz-l topo"><span>Entregas por sprint</span><span>desenvolvimento</span><span>feito</span><span>previsto</span><span>atend.</span><span>espec.</span></div>'
         + ls.map((s) => "<div class=\"vaz-l\"><b>" + esc(curta(s.chave)) + (s.aberta ? " <small>atual</small>" : "") + '</b><span class="barra-v"><i style="width:' + Math.round(100 * s.vazao.desenvolvimento / maior) + '%"></i></span><span class="num' + (!s.aberta && s.prevista != null && s.vazao.desenvolvimento < s.prevista ? " baixo" : "") + '">'
           + s.vazao.desenvolvimento + '</span><span class="num men">' + n(s.prevista) + '</span><span class="num men">' + s.vazao.atendimento + '</span><span class="num men">' + s.vazao["especificação"] + "</span></div>").join("") + "</div>";
-      const S = M.sprints.find((s) => s.chave === sprintM) || M.sprints.find((s) => s.entregas.length) || M.sprints[0], r = S.resumo, comAtend = S.entregas.some((e) => e.dias.atendimento != null);
+      const S = M.sprints.find((s) => s.chave === sprintM) || M.sprints.find((s) => s.entregas.length) || M.sprints[0], r = S.resumo, L = r.lead_medio, naS = "na " + esc(S.chave), comAtend = S.entregas.some((e) => e.dias.atendimento != null);
       const entregas = '<div class="escolha"><label class="campo">Sprint <select id="sprint-metricas">' + M.sprints.map((s) => '<option value="' + esc(s.chave) + '"' + (s === S ? " selected" : "") + ">" + esc(s.chave) + (s.aberta ? " (atual)" : "") + "</option>").join("") + "</select></label>"
         + '<span class="men">' + (r.linhas ? "conclusão: " + r.concluidas + " de " + pl(r.linhas, "linha", "linhas") + " (" + (r.pct_conclusao ?? 0) + "%) · no prazo " + r.no_prazo + " · depois " + r.depois + " · em aberto " + r.abertas : "sem linha nesta sprint") + "</span></div>"
         + (S.entregas.length ? "<table><thead><tr><th>Item</th><th>Tam.</th><th>Especificação</th><th>Desenvolvimento</th>" + (comAtend ? "<th>Atendimento</th>" : "") + "<th>Lead time</th><th>No prazo</th></tr></thead><tbody>"
@@ -285,9 +284,9 @@ export function telasCliente() {
             + "<td>" + (fora ? "<b>" + emDias(e.lead_time) + "</b>" : emDias(e.lead_time)) + "</td><td>" + (e.aberto ? '<span class="men">em aberto</span>' : fora ? "<b>não</b>" : "sim") + "</td></tr>"; }).join("") + "</tbody></table>"
           : nada("Nenhuma tarefa concluída nesta sprint ainda."));
       return '<div class="heroi">' + heroi("Vazão média", n(V.desenvolvimento) + " <small>" + (V.desenvolvimento === 1 ? "item" : "itens") + " por sprint</small>", V.sprints.length ? "desenvolvimento · " + (V.sprints.length === 1 ? "a última sprint fechada" : "as últimas " + V.sprints.length + " sprints fechadas") + " · base do próximo planejamento" : "sem sprint fechada ainda")
-        + (sle ? heroi("SLE · até " + pl(sle.dias, "dia", "dias"), (M.sle ? M.sle.pct + "%" : "—") + (sle.percentual != null ? " <small>alvo " + esc(sle.percentual) + "%</small>" : ""),
-          M.sle ? (sle.percentual != null ? ponto(M.sle.pct >= sle.percentual ? "bom-s" : "atencao") + (M.sle.pct >= sle.percentual ? "dentro do alvo" : "abaixo do alvo") + " · " : "") + M.sle.dentro + " de " + pl(M.sle.medidos, "item", "itens") + " " + daBase() : "sem item medido") : "")
-        + heroi("Lead time médio", n(L.desenvolvimento) + " <small>" + (L.desenvolvimento === 1 ? "dia" : "dias") + "</small>", "desenvolvimento · atendimento " + n(L.atendimento) + " · especificação " + n(L["especificação"]) + " · " + daBase()) + "</div>"
+        + (sle ? heroi("SLE · até " + pl(sle.dias, "dia", "dias"), (r.sle ? r.sle.pct + "%" : "—") + (sle.percentual != null ? " <small>alvo " + esc(sle.percentual) + "%</small>" : ""),
+          r.sle ? (sle.percentual != null ? ponto(r.sle.pct >= sle.percentual ? "bom-s" : "atencao") + (r.sle.pct >= sle.percentual ? "dentro do alvo" : "abaixo do alvo") + " · " : "") + r.sle.dentro + " de " + pl(r.sle.medidos, "item", "itens") + " " + naS : "sem item medido " + naS) : "")
+        + heroi("Lead time médio", n(L.desenvolvimento) + " <small>" + (L.desenvolvimento === 1 ? "dia" : "dias") + "</small>", "desenvolvimento · atendimento " + n(L.atendimento) + " · especificação " + n(L["especificação"]) + " · " + naS) + "</div>"
         + vazao + bloco("Entregas da sprint", S.chave, entregas, { leve: true })
         + bloco("Duração por tamanho", T.map(([k]) => k).join(" · ") || "sem medida", T.length ? "<table><thead><tr><th>Tamanho</th><th>Itens medidos</th><th>Mediana</th><th>85% em até</th></tr></thead><tbody>"
           + T.map(([k, v]) => '<tr><td class="id">' + esc(k) + "</td><td>" + v.itens + "</td><td>" + emDias(v.mediana) + "</td><td>" + emDias(v.p85) + "</td></tr>").join("") + "</tbody></table>"
@@ -347,8 +346,8 @@ export function telasCliente() {
     ["metricas", "Métricas"], ["regras", "Regras", "Regras aprendidas"], ["documentos", "Documentos", "Documentos", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]]);
   const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
-  // a review e a retrospectiva são páginas próprias do painel: a aba leva a elas
-  abas.innerHTML = ABAS.map((a, k) => (a ? '<a href="#' + a[0] + '"' + (k > corte ? ' class="n2"' : "") + ">" + esc(a[1]) + "</a>" : k > 1 && k < ABAS.length - 1 ? "<i></i>" : "")).join("") + '<i></i><a href="/review/">Review</a><a href="/retrospectiva/">Retrospectiva</a>';
+  // a review e a retrospectiva são páginas próprias do painel: abrem pelo ⋯ da sprint, no quadro
+  abas.innerHTML = ABAS.map((a, k) => (a ? '<a href="#' + a[0] + '"' + (k > corte ? ' class="n2"' : "") + ">" + esc(a[1]) + "</a>" : k > 1 && k < ABAS.length - 1 ? "<i></i>" : "")).join("");
   abas.hidden = false;
   let atual = null;
   function ir() {
@@ -376,3 +375,8 @@ export function telasCliente() {
   addEventListener("hashchange", ir);
   ir();
 }
+
+/** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas que o cliente monta, para as páginas da
+ *  review e da retrospectiva mostrarem as abas do painel. */
+export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Regras"], ["documentos", "Documentos", "indice"], ["projeto", "Projeto"]]
+  .filter(([id, , chave]) => doc?.[chave || id]).map(([id, nome]) => [id, nome]);

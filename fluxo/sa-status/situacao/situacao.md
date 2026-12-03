@@ -19,7 +19,9 @@ O `backlog.md` é o dono do status do item. Este fluxo faz as mudanças de situa
 item impedido por algo de fora (outra equipe, ambiente, acesso, fornecedor, decisão externa, ou um "agora não" com
 data), a liberação, o cancelamento de um item já em andamento e a devolução ao backlog no meio da sprint. Mostra a
 prévia, grava com o "sim" e vai num commit direto na branch base. O Quadro Kanban (`sabia painel`) faz as mesmas
-mudanças pela página, com as mesmas regras.
+mudanças pela página, com as mesmas regras; o cancelamento do item que ainda não começou, que ele também faz, segue
+as da `sa-triar.triar` (o item `nova`), da `sa-refinar.moldar` (o épico a moldar: não investir) e da
+`sa-refinar.ajustar` (os demais; o épico com fatias abertas só por ela).
 
 Quem pode: quem tem `produto`, ou o responsável da tarefa em curso (o Responsável da linha de especificação ou de
 desenvolvimento da sprint; no atendimento, o `responsável` do item). É a única exceção, com a `sa-status.fechar-sessao`,

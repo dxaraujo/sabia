@@ -72,9 +72,9 @@ Então o desconto aplicado é de R$ 50,00
 | Campo | Valores | Quem preenche |
 |---|---|---|
 | título | `# FT-<nnn> · <título>`, o título da linha do `backlog.md` | o cadastro |
-| Aprovado | `<usuario> · AAAA-MM-DD` de quem tem `produto` · `<usuario> · AAAA-MM-DD · anuência de <usuario com produto>` · `—`; logo abaixo do título. Mudança em Objetivo, Regras, Cenários, Não muda, Decisões ou artefato afetado novo volta a `—`; DoR, Especificação, versão de referência e Em aberto resolvido sem mudar regra não tiram | `sa-refinar.detalhar` · `sa-refinar.fatiar` |
+| Aprovado | `<usuario> · AAAA-MM-DD` de quem tem `produto` · `<usuario> · AAAA-MM-DD · anuência de <usuario com produto>` · `—`; logo abaixo do título. Mudança em Objetivo, Regras, Cenários, Não muda, Decisões ou artefato afetado novo volta a `—`; DoR, Especificação, versão de referência e Em aberto resolvido sem mudar regra não tiram | `sa-refinar.detalhar` · `sa-refinar.fatiar` · Quadro Kanban (aprovar e tirar a aprovação) |
 | Tipo | `fatia` · `bug` | o cadastro |
-| Pai | `EP-nn` · `—` | `sa-refinar.fatiar` · `sa-triar.triar` |
+| Pai | `EP-nn` · `—` | `sa-refinar.fatiar` · `sa-triar.triar` · Quadro Kanban (aceitar na triagem) |
 | Especificação | `IA supervisionada` · `IA autopilot` · `manual`; a linha só existe com ELM e artefatos afetados com `inclui`, `altera` ou `exclui`. Fixa até o fim da especificação e independente da autonomia da codificação | `sa-refinar.detalhar` |
 | Entrada | fatia: Pedido · Quem pediu · Requisito citado (opcional). bug: Passos · Atual · Esperado · Reproduzido (`sim` · `não` · `detalhe insuficiente`) · Requisito citado (opcional) | o cadastro · `sa-triar.triar` |
 | Objetivo | para que serve a fatia do épico (opcional) | `sa-refinar.fatiar` |
@@ -84,7 +84,7 @@ Então o desconto aplicado é de R$ 50,00
 | Artefatos afetados | uma linha por requisito tocado: `<sigla>-<id> · inclui \| altera \| exclui · versão de referência <modificado_em do DOORS \| —>`, com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF` e `<id>` = id do ELM ou provisório `<EP\|FT>nn-nn` (ex.: `REG-EP03-01`); versão `—` no requisito novo e sem ELM. Sem requisito: a linha `nenhum requisito`, só com a resposta à pergunta do passo `artefatos` | `sa-refinar.detalhar` · `sa-refinar.fatiar` |
 | Em aberto | tabela `Pergunta \| Para quem \| Bloqueia`, com Bloqueia ∈ `esta fatia` · `CT-nn` · `<sigla>-<id>` · `nada`; o artefato travado entra como `bloqueada por FT-mmm (<sigla>-<id>)` | `sa-refinar.detalhar` · `sa-entrevistar.entrevistar` |
 | Decisões | tabela `D-nn \| Decisão \| Quem \| Quando \| Fonte`; `D-nn` sequencial no arquivo; Quem = `<nome> (<papel>)` ou `suposição`; Quando = AAAA-MM-DD; Fonte ∈ `conversa` · `ATA-nn` · `e-mail` · `protótipo v<N>` | `sa-refinar.detalhar` · `sa-entrevistar.entrevistar` · `sa-especificar.reuniao` |
-| DoR | o checklist acima; avisa e não trava. Completa → a linha vai para `elegivel`; a `elegivel` que perde um item volta a `aceita` | `sa-refinar.detalhar` |
+| DoR | o checklist acima; avisa e não trava. Completa → a linha vai para `elegivel`; a `elegivel` que perde um item volta a `aceita` | `sa-refinar.detalhar` · Quadro Kanban (só o item da aprovação) |
 
 ## Bug sem requisito tocado
 

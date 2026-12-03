@@ -4,15 +4,15 @@
 
 - **Quadro Kanban:** o arrasto do card com o mouse (só eventos simulados e o menu do card foram exercitados) e o Safari
   (o Chrome e o Firefox foram conferidos).
-- **Raias, cores e item novo do quadro:** num navegador de verdade, o Product Backlog e o Sprint Backlog com a
-  situação no card, o grupo Épico (recolher, renomear, mover), o menu de cores no claro e no escuro, o arrasto do
+- **Raias, cores e item novo do quadro:** num navegador de verdade, o Product Backlog (com a situação no card) e o Sprint Backlog (a raia
+  de `nova`, com Aceita e Elegível ao lado), o grupo Épico (recolher, renomear, mover), o menu de cores no claro e no escuro, o arrasto do
   Product Backlog para o Sprint Backlog e o diálogo "+ Novo item" gravando num projeto real (commit e push); até aqui
   só os testes do `cli` e a sintaxe do script da página foram conferidos.
 - **Transições sem agente:** num projeto real e num navegador de verdade, cada ação nova gravando (commit e push):
   aceitar, pedir informação, recusar/duplicado e adiar na triagem; investir e não investir (o `pitch.md`); aprovar o
   PRD; aprovar e tirar a aprovação da ficha (a DoR, com e sem ELM); assumir o atendimento (a reserva de capacidade) e a
   especificação do épico; concluir o atendimento e o item com o MR mesclado (com o GitLab e só pelo git). Os arrastos
-  novos (A moldar → Em especificação, a sustentação nova → Iniciada, → Concluída) e os botões da página do item, com
+  novos (Sprint Backlog → Aceita, Aceita ⇄ Elegível, A moldar → Em especificação, a sustentação nova → Iniciada, → Concluída) e os botões da página do item, com
   os motivos dos desligados. E um agente lendo depois o que o botão gravou (o Aprovado, a Decisão, a Resposta). Até
   aqui: os testes do `cli` e as duas páginas num DOM simulado.
 - **Quem cadastrou, triou e refinou:** a anotação `cadastro | triagem | refinamento por <usuario> em <data>` na `obs`

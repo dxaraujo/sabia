@@ -19,7 +19,7 @@ Valem em todos os fluxos da skill.
   `produto` no `equipe.json`. Sem a booleana: mostre a proposta, diga quem aprova (os nomes do `equipe.json`) e não
   grave; no reabastecimento da sprint, vale a anuência nomeada de quem tem `produto`.
 - **Gravação**: todo estado e todo arquivo de planejamento vão direto na branch base, num commit pequeno de cada fluxo. Nada daqui vai por MR.
-- **Página da cerimônia**: o `sabia painel` tem as abas Review e Retrospectiva da sprint (`--rede` dá o link ao
+- **Página da cerimônia**: o `sabia painel` tem as páginas da Review e da Retrospectiva da sprint, no ⋯ ao lado do seletor Sprint do quadro (`--rede` dá o link ao
   time); a cerimônia começa no botão Iniciar, de quem abriu o painel. Cada pessoa entra com o nome; a cerimônia fica na página até o botão Publicar, que pede a mensagem do
   commit (já preenchida), grava a seção `## Retro` ou `## Review` do `sprint-<nn>.md` e faz o commit e o push na branch
   base. A seção guarda o ponto, quem levantou e quem votou (formato no template `sa-planejamento/sprint.md`); não há

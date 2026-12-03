@@ -72,14 +72,11 @@ export function releasesDoRoadmap(texto, itens = []) {
 }
 
 /** As métricas da tela, pelo mesmo cálculo da `sabia metricas`: o histórico (a vazão de cada sprint, a média e a
- *  duração por tamanho), o SLE e o lead time medidos na `base` (as três últimas sprints fechadas; sem nenhuma, a
- *  aberta) e, de cada sprint, o resumo e as entregas. */
+ *  duração por tamanho) e, de cada sprint, o resumo (com o SLE e o lead time dela) e as entregas. */
 function metricasDe(sprints, backlog, { sle, reservaPct }) {
   if (!sprints.length) return null;
-  const h = historicoDe(sprints, backlog), fechadas = sprints.filter((s) => !s.aberta).slice(0, 3), base = fechadas.length ? fechadas : sprints.slice(0, 1);
-  // as linhas da base numa sprint só, sem fim: só o SLE e o lead time dela interessam
-  const r = resumoDaSprint({ itens: base.flatMap((s) => s.itens), fim: "9999-12-31" }, { sle });
-  return { base: base.map((s) => s.chave), base_fechada: fechadas.length > 0, vazao_media: h.vazao_media, sle: r.sle, lead_medio: r.lead_medio, duracao_por_tamanho: h.duracao_por_tamanho,
+  const h = historicoDe(sprints, backlog);
+  return { vazao_media: h.vazao_media, duracao_por_tamanho: h.duracao_por_tamanho,
     sprints: sprints.map((s, k) => ({ ...h.sprints[k], resumo: resumoDaSprint(s, { sle, reservaPct }), entregas: entregasDaSprint(s, backlog) })) };
 }
 

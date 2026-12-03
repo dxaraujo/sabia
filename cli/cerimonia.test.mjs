@@ -271,8 +271,8 @@ test("painel: a review e a retrospectiva nascem paradas e só começam no Inicia
   const q = await abrirPainel({ projeto: p, exec: git(), log: (x) => logs.push(String(x)), agora });
   try {
     assert.match(logs.at(-1), /^Painel do projeto painel: o quadro Kanban, a review e a retrospectiva \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);
-    // o quadro leva às duas cerimônias pelas abas (o cliente as desenha)
-    assert.match(await (await fetch(q.url)).text(), /<a href="\/review\/">Review<\/a><a href="\/retrospectiva\/">Retrospectiva<\/a>/);
+    // o quadro leva às duas cerimônias pelo ⋯ da sprint (o cliente o desenha), não pelas abas
+    assert.match(await (await fetch(q.url)).text(), /id="sprint-mais" popovertarget="sprint-menu"/);
     // sem a barra, redireciona: os caminhos da página são relativos
     const semBarra = await fetch(q.url + "retrospectiva?sprint=x", { redirect: "manual" });
     assert.deepEqual([semBarra.status, semBarra.headers.get("location")], [302, "/retrospectiva/?sprint=x"]);
@@ -280,7 +280,7 @@ test("painel: a review e a retrospectiva nascem paradas e só começam no Inicia
       const antes = await (await fetch(q.url + caminho)).text();
       assert.match(antes, new RegExp(`<h1>${titulo} da 2026/Sprint 02</h1>`));
       assert.match(antes, new RegExp(`<button type="button" class="btn pri" id="iniciar">Iniciar a ${titulo.toLowerCase()}</button>`));
-      assert.match(antes, /<a href="\/">Quadro<\/a><a href="\/review\/"/);
+      assert.match(antes, new RegExp(`<a href="/">Quadro</a>.*<i></i><a href="/${caminho}" aria-current="page">${titulo}</a></nav>`));
       assert.deepEqual([(await (await fetch(q.url + caminho + "dados.json")).json()).iniciada], [false]);
       // antes do Iniciar, nada se registra; e o Iniciar pede o token
       const recusa = await fetch(q.url + caminho + "acao", { method: "POST", headers: { "x-sabia-token": q.token }, body: JSON.stringify({ tipo: "incluir", nome: "Ana", grupo: "positivo", texto: "x" }) });

@@ -1357,7 +1357,7 @@ const USO = [
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Regras, Documentos e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
     "      o arquivo dela: o planejamento (equipe, acordos, histórico de entregas, roadmap), as métricas das sprints (o cálculo da `sabia metricas`),\n" +
     "      as Regras aprendidas, o índice dos documentos (cada item leva à página dele; as atas e o glossário) e o .sabia/sabia.md com o .sabia/config\n" +
-    "      Review e Retrospectiva (abas): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
+    "      Review e Retrospectiva (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +

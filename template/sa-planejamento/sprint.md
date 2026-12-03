@@ -104,4 +104,5 @@
 
 Escrevem: `sa-planejamento.sprint` (cabeçalho, meta, reserva de capacidade, capacidade, linhas, virada) · a skill que puxa um item fora da seleção
 (a linha que falta) · quem inicia ou conclui uma tarefa (as datas) · `sa-elm.item` (Tarefas) · `sa-planejamento.review` (Review e Métricas) · `sa-planejamento.retrospectiva`
-(Retro e Métricas). Toda escrita vai direto na branch base.
+(Retro e Métricas) · o Quadro Kanban (`sabia painel`: a linha e as datas das tarefas das transições que ele grava,
+pelas mesmas regras). Toda escrita vai direto na branch base.

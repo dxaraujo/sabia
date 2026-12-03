@@ -19,7 +19,9 @@
 
 Um fluxo só para as seis categorias da Sustentação: AT (Atendimento) · IM (Implantação) · BD (Banco de dados) · IN
 (Infra) · OP (Operação) · EX (Apoio a outros times). A categoria só muda o registro. Qualquer pessoa registra o
-pedido aqui; quem atende puxa dentro da reserva de capacidade, faz o trabalho com a IA só como auxílio e declara resolvido.
+pedido aqui; quem atende puxa dentro da reserva de capacidade, faz o trabalho com a IA só como auxílio e declara resolvido. Assumir (com a regra da reserva de capacidade) e
+concluir com a Resposta também se fazem pelo Quadro Kanban (`sabia painel`), com as mesmas regras dos passos `puxar`,
+`assumir` e `finalizar`.
 
 Entra um id (`AT-`, `IM-`, `BD-`, `IN-`, `OP-` ou `EX-nnn`) ou um pedido em texto. Pedido em texto, ou id que não
 existe, vai para o passo `registrar`. O estado vai por commit direto na branch base (passo `commit-na-branch-base`).

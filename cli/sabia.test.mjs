@@ -637,8 +637,8 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   assert.deepEqual(r.quadro.config, { arquivo: ".sabia/config/kanban.json", do_projeto: false, erro: null });
   assert.equal(r.quadro.grupo, "Em andamento");
   assert.deepEqual([r.quadro.grupo_epico, r.quadro.cores, r.quadro.cores_padrao, r.quadro.situacoes], ["Épico", {}, { epico: "azul", "em-andamento": "azul" }, { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" }]);
-  // Nova, Aceita e Elegível não têm raia: ficam no Product Backlog ou no Sprint Backlog
-  assert.deepEqual(r.quadro.colunas.map((c) => c.id), ["backlog", "sprint-backlog", "a-moldar", "em-especificacao", "fatiado",
+  // o Product Backlog (fora da sprint) e, na sprint, a raia de cada situação: a de `nova` chama-se Sprint Backlog
+  assert.deepEqual(r.quadro.colunas.map((c) => c.id), ["backlog", "nova", "a-moldar", "em-especificacao", "fatiado", "aceita", "elegivel",
     "iniciada", "implementando", "revisando", "verificando", "pr-aberto", "retrabalho", "encerramento", "concluida", "impedida", "cancelada"]);
   assert.deepEqual(r.quadro.colunas.slice(0, 2).map((c) => c.nome), ["Product Backlog", "Sprint Backlog"]);
   assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo === "epico").map((c) => c.nome), ["A moldar", "Em especificação", "Fatiado"]);
@@ -764,17 +764,17 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   assert.equal(de("EP-01").lead_time_dias, 10);
   assert.equal(r.quadro.sprints[0].itens.find((x) => x.id === "EP-01").lead_time_dias, 10);  // o lead time da tarefa
   assert.equal(de("FT-002").idade_dias, null);  // em andamento sem linha na sprint: a tarefa não tem data
-  // o kanban.json do projeto: ordem, nome, oculta e cores; id desconhecido sai, a coluna que falta entra no fim e as
+  // o kanban.json do projeto: ordem, nome, oculta e cores; id desconhecido sai, a coluna que falta entra depois da que a antecede no padrão (sem ela, no fim) e as
   // de cada grupo (o em andamento e o épico) ficam juntas, na ordem em que o projeto as pôs. Das cores, só entra a da
   // lista, de raia que existe e fora do padrão
   escrever(proj, { ".sabia/config/kanban.json": JSON.stringify({ grupo: "Fazendo", grupo_epico: "Épicos", cores: { backlog: "cinza", epico: "azul", "em-andamento": "nenhuma", concluida: "roxo", inventada: "verde" }, colunas: [
-    { id: "sprint-backlog", nome: "Pronta" }, { id: "retrabalho" }, { id: "fatiado", oculta: true }, { id: "inventada", nome: "X" }, { id: "elegivel" }, { id: "implementando", nome: "Codando" }] }) });
+    { id: "nova", nome: "Pronta" }, { id: "retrabalho" }, { id: "fatiado", oculta: true }, { id: "inventada", nome: "X" }, { id: "elegivel" }, { id: "implementando", nome: "Codando" }] }) });
   const q = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;
   assert.deepEqual(q.config, { arquivo: ".sabia/config/kanban.json", do_projeto: true, erro: null });
   assert.deepEqual([q.grupo, q.grupo_epico, q.cores], ["Fazendo", "Épicos", { backlog: "cinza", "em-andamento": "nenhuma" }]);
-  assert.deepEqual(q.colunas.map((c) => c.id), ["sprint-backlog", "retrabalho", "implementando", "iniciada", "revisando", "verificando", "pr-aberto", "encerramento", "fatiado", "a-moldar", "em-especificacao",
-    "backlog", "concluida", "impedida", "cancelada"]);
-  assert.deepEqual(q.colunas.slice(0, 3).map((c) => c.nome), ["Pronta", "Retrabalho", "Codando"]);
+  assert.deepEqual(q.colunas.map((c) => c.id), ["nova", "a-moldar", "em-especificacao", "fatiado", "retrabalho", "encerramento", "iniciada", "implementando", "revisando", "verificando", "pr-aberto",
+    "concluida", "impedida", "cancelada", "aceita", "elegivel", "backlog"]);
+  assert.deepEqual(["nova", "retrabalho", "implementando"].map((id) => q.colunas.find((c) => c.id === id).nome), ["Pronta", "Retrabalho", "Codando"]);
   assert.equal(q.colunas.find((c) => c.id === "fatiado").oculta, true);
   // JSON inválido: o quadro usa o padrão e avisa
   escrever(proj, { ".sabia/config/kanban.json": "{ colunas: " });

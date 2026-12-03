@@ -49,7 +49,7 @@
 | v1 | <AAAA-MM-DD> | primeira versão | pedido |
 ```
 
-- **Aprovado:** de quem tem `produto`, logo abaixo do título. Mudança depois da aprovação tira a linha (volta a `—`),
+- **Aprovado:** de quem tem `produto`, logo abaixo do título, gravado pela `sa-prd.prd` ou pelo Quadro Kanban. Mudança depois da aprovação tira a linha (volta a `—`),
   ganha uma linha em Mudanças e pede a aprovação de novo.
 - **Id do requisito:** existente = `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente); novo = provisório
   `<sigla>-EP<nn>-<nn>` (ex.: `REG-EP03-01`), trocado pelo id do ELM na publicação da fatia. O id nunca é

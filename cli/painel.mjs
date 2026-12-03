@@ -5,6 +5,7 @@
 import { usuarioDaMaquina, podeGravar, executar, transicoesDe } from "./acoes.mjs";
 import { ligarCerimonia } from "./cerimonia.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
+import { telasDe } from "./telas.mjs";
 import { ligarItem } from "./item.mjs";
 import { linksDaRede, servirQuadro } from "./kanban.mjs";
 import { statusDoProjeto } from "./status.mjs";
@@ -31,7 +32,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   gerar();
   // a página do item (/item/<id>) e o terminal dela
   const item = ligarItem({ projeto, exec, agora, usuario, terminal });
-  const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario }));
+  const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, telas: () => telasDe(gerar().documentos) }));
   const rotas = (req, res, quem) => {
     const url = new URL(req.url, "http://sabia"), c = cerimonias.find((x) => url.pathname === `/${x.caminho}` || url.pathname.startsWith(`/${x.caminho}/`));
     if (!c) return false;

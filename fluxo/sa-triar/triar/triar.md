@@ -20,7 +20,9 @@ Qualquer pessoa tria, item a item, direto na branch base (na prática, P.O. e SM
 decide se o item entra (aceita, cancelada, falta informação ou impedida até uma data) e, no aceito, o tipo, o tamanho, a prioridade
 e o pai. Todo ramo grava, um commit por item. O próximo passo do item é só sugestão de sessão nova. Aceita qualquer
 tipo em `nova` e fatia ou bug em `aceita` (retriagem). O item impedido passa antes pela entrada comum, que o libera e
-devolve ao status anterior. Item já registrado em outro estado é
+devolve ao status anterior. O Quadro Kanban (`sabia painel`) faz o caso óbvio pela página, com as mesmas regras
+(aceitar com tamanho, prioridade e pai; pedir informação; recusar ou marcar duplicado; adiar): não procura duplicado nem
+troca o tipo. Item já registrado em outro estado é
 de outro fluxo:
 
 ## Entrada: vizinhos
