@@ -8,6 +8,17 @@
   situação no card, o grupo Épico (recolher, renomear, mover), o menu de cores no claro e no escuro, o arrasto do
   Product Backlog para o Sprint Backlog e o diálogo "+ Novo item" gravando num projeto real (commit e push); até aqui
   só os testes do `cli` e a sintaxe do script da página foram conferidos.
+- **Transições sem agente:** num projeto real e num navegador de verdade, cada ação nova gravando (commit e push):
+  aceitar, pedir informação, recusar/duplicado e adiar na triagem; investir e não investir (o `pitch.md`); aprovar o
+  PRD; aprovar e tirar a aprovação da ficha (a DoR, com e sem ELM); assumir o atendimento (a reserva de capacidade) e a
+  especificação do épico; concluir o atendimento e o item com o MR mesclado (com o GitLab e só pelo git). Os arrastos
+  novos (A moldar → Em especificação, a sustentação nova → Iniciada, → Concluída) e os botões da página do item, com
+  os motivos dos desligados. E um agente lendo depois o que o botão gravou (o Aprovado, a Decisão, a Resposta). Até
+  aqui: os testes do `cli` e as duas páginas num DOM simulado.
+- **Quem cadastrou, triou e refinou:** a anotação `cadastro | triagem | refinamento por <usuario> em <data>` na `obs`
+  gravada por um agente de verdade (cadastro comum, `sa-triar.triar`, `sa-refinar.detalhar`, `.moldar` e `.fatiar`);
+  até aqui só o texto dos passos mudou, e o painel grava o cadastro e a triagem. O bloco "Quem fez" e a timeline da
+  página do item num projeto real.
 - **Aguardando encerramento:** a detecção do MR mesclado contra um GitLab de verdade e, sem o GitLab, num repositório
   real (branch do item contida na base, ou já removida, com a Fase `pr-aberto`). Até aqui, só respostas simuladas.
 - **O que falta no card concluído:** um projeto OpenSpec com spec por arquivar e um projeto com ELM e `Publicação: pendente`.
@@ -18,6 +29,14 @@
   com o time pela rede (só o servidor e a página simulada foram exercitados): o visual, o arrasto na repriorização do
   backlog e os popups. E os passos novos da `sa-planejamento.review` (`backlog`, `historico`, `metricas`) e o `fechar`
   da retrospectiva num agente; até aqui só a estrutura foi validada.
+- **Telas do painel (desenho v3):** as oito telas (Equipe, Acordos, Entregas, Roadmap, Métricas, Regras, Documentos e
+  Projeto) num navegador de verdade, no claro e no escuro e nas duas paletas: o visual contra o
+  `docs/prototipos/kanban-documentos-v3.html`, a tela estreita (a tabela da equipe, a vazão por sprint e as abas
+  rolando), o seletor de sprint dentro do bloco "Entregas da sprint" das Métricas e os filtros de Regras e de
+  Documentos. E num projeto real: o roadmap, as atas, o glossário, o `## Comandos` com mais de um módulo e as cópias em
+  `.sabia/fluxo/` e `.sabia/template/`, o índice com backlog grande e o plano e o `status.md` de um projeto OpenSpec
+  (com `archive/`). Até aqui, só os testes do `cli`, a sintaxe do script da página e as abas num DOM simulado (jsdom),
+  com um projeto de exemplo.
 - **Página do item (2.2.0):** a página `/item/<id>` num projeto real: a ficha fora do template, o épico com PRD
   longo, a sustentação, a timeline de um item antigo (formatos anteriores da `obs` e da Review), a paleta Sabiá e a
   tela estreita. Com o GitLab: o autor do MR vindo de lá e o usuário do quadro pelo token.

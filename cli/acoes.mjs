@@ -1,13 +1,17 @@
-// O que o quadro Kanban grava: as mudanças de situação da `sa-status.situacao` (impedir, liberar, cancelar, devolver
-// ao backlog), a entrada na sprint, a ordem do backlog e o item novo (o cadastro comum). A conclusão não: é da `sa-desenvolver.encerrar`, que também
-// faz o archive, a publicação e a worktree.
+// O que o painel grava sem agente: as mudanças de situação da `sa-status.situacao` (impedir, liberar, cancelar,
+// devolver ao backlog), a entrada na sprint, a ordem do backlog, o item novo (o cadastro comum) e as transições que
+// são só a decisão de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar, adiar), as aprovações
+// (investir ou não no épico, o PRD, a ficha), assumir (o atendimento, a especificação do épico) e concluir (o
+// atendimento, com a resposta; a fatia ou o bug com o MR mesclado). Cada uma grava o que o fluxo dono grava, no mesmo
+// formato; o que produz conteúdo (pitch, PRD, ficha, plano, código) segue no agente. Do encerramento, o botão só
+// registra a conclusão: o archive, a publicação e a worktree continuam na `sa-desenvolver.encerrar`.
 // Cada ação altera os `.md` do projeto e vai num commit direto na branch base, com push, como o
 // `fluxo/commit-na-branch-base.md`: só na branch base, com a árvore limpa, depois do pull.
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
 import path from "node:path";
-import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab } from "./status.mjs";
+import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto } from "./status.mjs";
 
 const PLAN = ".sabia/planejamento", BACKLOG = `${PLAN}/backlog.md`;
 // as seis categorias da Sustentação (a série do id)
@@ -19,6 +23,47 @@ const PRINCIPAL = { fatia: "desenvolvimento", bug: "desenvolvimento", "sustenta�
 const limpo = (x, max = 300) => String(x ?? "").replace(/[|\r\n]+/g, " ").replace(/ · /g, " - ").replace(/\s+/g, " ").trim().slice(0, max);
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const junta = (...partes) => partes.filter(Boolean).join(" · ");
+
+// ---------- os documentos do item (ficha, pitch, PRD, registro): o pouco que as transições leem e gravam neles ----------
+
+const achaDoc = (raiz, dir, id) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith(id.toLowerCase() + "-")).sort()[0] ?? null : null; };
+/** Os caminhos dos documentos do item, pelo id: { ficha } (fatia e bug), { pitch, prd } (épico) ou { registro }
+ *  (sustentação). O arquivo pode ainda não existir (o PRD, antes de investir). */
+export function arquivosDoItem(raiz, item) {
+  if (item.tipo === "épico") { const d = achaDoc(raiz, "epicos", item.id); return d ? { pitch: `${PLAN}/epicos/${d}/pitch.md`, prd: `${PLAN}/epicos/${d}/prd.md` } : {}; }
+  if (item.tipo === "sustentação") { const f = achaDoc(raiz, "sustentacao", item.id); return f ? { registro: `${PLAN}/sustentacao/${f}` } : {}; }
+  const f = achaDoc(raiz, "fatias", item.id);
+  return f ? { ficha: `${PLAN}/fatias/${f}` } : {};
+}
+const aprovadoDe = (t) => { const v = t.match(/^\*\*Aprovado:\*\*[ \t]*(.*)$/m)?.[1].trim(); return v && !semValor(v) ? v : null; };
+// a linha Aprovado fica logo abaixo do título; nasce ali se o documento não a tem
+const comAprovado = (t, valor) => (/^\*\*Aprovado:\*\*.*$/m.test(t) ? t.replace(/^\*\*Aprovado:\*\*.*$/m, () => `**Aprovado:** ${valor}`) : /^# .*$/m.test(t) ? t.replace(/^# .*$/m, (l) => `${l}\n\n**Aprovado:** ${valor}`) : `**Aprovado:** ${valor}\n\n${t}`);
+const secaoDe = (t, titulo) => {
+  const ls = t.split("\n"), i = ls.findIndex((l) => l.trim() === `## ${titulo}`);
+  if (i < 0) return null;
+  let j = i + 1;
+  while (j < ls.length && !/^## /.test(ls[j])) j++;
+  return { ls, i, j, texto: ls.slice(i + 1, j).join("\n").trim() };
+};
+// troca o corpo da seção (ela nasce no fim se falta)
+const comSecao = (t, titulo, corpo) => {
+  const s = secaoDe(t, titulo);
+  if (!s) return `${t.replace(/\n*$/, "")}\n\n## ${titulo}\n${corpo}\n`;
+  return [...s.ls.slice(0, s.i + 1), corpo, "", ...s.ls.slice(s.j)].join("\n");
+};
+const dorDe = (t) => (secaoDe(t, "DoR")?.texto ?? "").split("\n").map((l) => l.match(/^\s*[-*]\s*\[([ xX])\]\s*(.*)$/)).filter(Boolean).map((m) => ({ ok: m[1] !== " ", texto: m[2].trim() }));
+const marcarDor = (t, re, ok) => t.split("\n").map((l) => { const m = l.match(/^(\s*[-*]\s*\[)[ xX](\]\s*)(.*)$/); return m && re.test(m[3]) ? `${m[1]}${ok ? "x" : " "}${m[2]}${m[3]}` : l; }).join("\n");
+// o item da DoR que é a própria aprovação, e os que só valem com ELM
+const DOR_APROVACAO = /^ficha aprovada/i, DOR_ELM = /^com ELM/i;
+const usaElm = (raiz) => { const d = path.join(raiz, ".sabia/config/elm"); return fs.existsSync(d) && fs.readdirSync(d).some((f) => /^pa_.*\.json$/.test(f)); };
+// o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** EP-03`)
+const comPai = (t, pai) => t.replace(/^\*\*Tipo:\*\*.*$/m, (l) => (/\*\*Pai:\*\*/.test(l) ? l.replace(/(\*\*Pai:\*\*\s*)[^·]*?(\s*·|$)/, (_, a, b) => `${a}${pai || "—"}${b}`)
+  : pai ? l.replace(/^(\*\*Tipo:\*\*\s*[^·]*?)(\s*·.*)?$/, (_, a, b) => `${a} · **Pai:** ${pai}${b ?? ""}`) : l));
+// quem fez cada etapa do item e quando, na `obs`: `cadastro | triagem | refinamento por <usuario> em AAAA-MM-DD`. A
+// etapa refeita troca a anotação anterior: fica a última
+export const comRastro = (obs, etapa, usuario, hoje) => junta(...(semValor(obs) ? [] : obs.split(" · ").filter((x) => !x.startsWith(`${etapa} por `))), `${etapa} por ${usuario} em ${hoje}`);
+// a `obs` sem o `falta: <pergunta> · para <quem>` da triagem
+const semFalta = (obs) => { const ps = semValor(obs) ? [] : obs.split(" · "), k = ps.findIndex((x) => /^falta:/.test(x)); if (k >= 0) ps.splice(k, /^para /.test(ps[k + 1] ?? "") ? 2 : 1); return ps.join(" · "); };
 
 /** O trabalho com que o item entra na sprint, pela regra da `sa-planejamento.sprint` (passos `especificacao` e
  *  `previsao`); nulo se o item não entra. */
@@ -74,11 +119,15 @@ export function podeGravar(raiz, exec, usuario) {
 /** Prepara a mudança: lê o projeto, confere a regra e devolve { arquivos: {caminho: texto}, remover: [pastas],
  *  commit, avisos }. Não grava nada. `agora` é parâmetro para o teste. `textos` (caminho → texto) vale no lugar do
  *  arquivo do disco: é como o lote encadeia as ações, cada uma sobre o que a anterior deixou. */
-export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} }) {
-  const hoje = agora.toISOString().slice(0, 10), ler = (rel) => textos[rel] ?? fs.readFileSync(path.join(raiz, rel), "utf8");
+export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {}, mesclados = null, memo = null }) {
+  // `memo` guarda o que já foi lido, para a sonda de muitos itens seguidos (`transicoesDe`) não reler o projeto
+  const hoje = agora.toISOString().slice(0, 10), doDisco = (rel) => (memo ? (memo[rel] ??= fs.readFileSync(path.join(raiz, rel), "utf8")) : fs.readFileSync(path.join(raiz, rel), "utf8"));
+  const ler = (rel) => textos[rel] ?? doDisco(rel);
   if (!fs.existsSync(path.join(raiz, BACKLOG))) throw new Error(`${BACKLOG} não existe`);
   let backlog = ler(BACKLOG);
-  const itens = tabela(backlog, "id");
+  const itens = memo && textos[BACKLOG] === undefined ? (memo["#itens"] ??= tabela(backlog, "id")) : tabela(backlog, "id");
+  // a sonda: confere só o que vale antes de a pessoa informar algo (quem pode, o status, os documentos) e não prepara nada
+  const sonda = acao.sonda === true, SONDA = { sonda: true };
   // reordenar: os itens citados trocam de lugar entre as posições que já ocupam; o que não foi citado fica onde está
   if (acao.tipo === "reordenar") {
     if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
@@ -104,7 +153,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
     const n = Math.max(0, ...itens.map((l) => l.id.match(/^([A-Z]{2,3})-(\d+)$/)).filter((m) => m?.[1] === serie).map((m) => Number(m[2]))) + 1;
     const id = `${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
-    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", relator: usuario.usuario, entrou_em: hoje }]);
+    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", relator: usuario.usuario, obs: comRastro("", "cadastro", usuario.usuario, hoje), entrou_em: hoje }]);
     const arquivos = { [BACKLOG]: nova }, pediu = quem || usuario.usuario;
     if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** ${pedido} · **Quem pediu:** ${pediu}\n`;
     else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Tipo:** bug\n\n## Entrada\n**Passos:** — · **Atual:** ${pedido} · **Esperado:** — · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${pediu}\n`;
@@ -114,8 +163,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
   }
   const item = itens.find((l) => l.id === acao.id);
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
-  const sprint = sprintsDe(raiz, hoje)[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
+  const sprint = (memo ? (memo["#sprints"] ??= sprintsDe(raiz, hoje)) : sprintsDe(raiz, hoje))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
   const terminal = TERMINAIS.includes(item.status), impedido = IMPEDIDOS.includes(item.status), epico = item.tipo === "épico";
+  const fb = item.tipo === "fatia" || item.tipo === "bug", sustentacao = item.tipo === "sustentação";
   // quem pode: produto, ou o responsável da tarefa em curso (sem tarefa em curso, o do item)
   const emCurso = linhas.find((x) => ehData(x.iniciada_em) && !ehData(x.concluida_em) && !semValor(x["Responsável"]))?.["Responsável"] ?? (semValor(item["responsável"]) ? null : item["responsável"]);
   const exige = (soProduto) => {
@@ -123,49 +173,92 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
     if (usuario.produto || (!soProduto && emCurso === usuario.usuario)) return;
     throw new Error(soProduto ? "isso é de quem tem produto" : `isso é de quem tem produto${emCurso ? ` ou de ${emCurso}` : ""}`);
   };
+  const daEquipe = () => { if (!usuario) throw new Error("seu usuário do git não está no equipe.json"); };
+  const soCom = (papel, nome = papel) => { daEquipe(); if (usuario[papel] !== true) throw new Error(`isso é de quem ${nome}`); };
+  // a triagem (o item ainda `nova`) é de qualquer pessoa da equipe, como na sa-triar
+  const triagem = item.status === "nova";
   const naLinha = (fn) => { backlog = editarTabela(backlog, "id", (ls) => { fn(ls.find((l) => l.id === item.id), ls); }); };
   const comObs = (l, texto) => { l.obs = junta(semValor(l.obs) ? "" : l.obs, texto); };
   const out = { arquivos: {}, remover: [], commit: "", avisos: [] };
   // a última fatia aberta do épico fecha o épico, como a sa-desenvolver.encerrar e a sa-refinar.ajustar
-  const fecharEpico = (ls) => {
+  const fecharEpico = (ls, data = hoje) => {
     const pai = item.pai && ls.find((l) => l.id === item.pai);
     if (!pai || pai.status !== "fatiado") return;
     const irmas = ls.filter((l) => l.pai === pai.id);
     if (irmas.some((l) => !TERMINAIS.includes(l.status))) return;
-    if (irmas.some((l) => l.status === "concluida")) { pai.status = "concluido"; pai.concluida_em = hoje; }
+    if (irmas.some((l) => l.status === "concluida")) { pai.status = "concluido"; pai.concluida_em = data; }
     else { pai.status = "cancelado"; pai.motivo = junta("fatias canceladas", `desde ${hoje}`); }
     out.avisos.push(`o épico ${pai.id} ficou ${pai.status}`);
   };
+  // os documentos do item: o texto (nulo se o arquivo não existe) e a gravação
+  const docs = arquivosDoItem(raiz, item);
+  const doc = (k) => (docs[k] && (textos[docs[k]] !== undefined || fs.existsSync(path.join(raiz, docs[k]))) ? ler(docs[k]) : null);
+  const gravaDoc = (k, texto) => { out.arquivos[docs[k]] = texto; };
+  // a tarefa do item na sprint aberta, pela regra do template sa-planejamento/sprint.md: a linha aberta do trabalho
+  // (nasce se falta) passa por `fn`; sem sprint aberta, a tarefa segue sem datas
+  const naTarefa = (trabalho, fn, nasce = true) => {
+    if (!sprint?.aberta) return;
+    const antes = out.arquivos[sprint.arquivo] ?? ler(sprint.arquivo);
+    const nova = editarTabela(antes, "Item", (ls) => {
+      let l = ls.find((x) => x.Item === item.id && x.Trabalho === trabalho && !ehData(x.concluida_em));
+      if (!l && !nasce) return ls;
+      if (!l) { l = { Item: item.id, Trabalho: trabalho, "Responsável": "—", Tarefas: "", iniciada_em: "", concluida_em: "" }; ls = [...ls, l]; }
+      fn(l);
+      return ls;
+    });
+    if (nova !== ler(sprint.arquivo)) out.arquivos[sprint.arquivo] = nova;
+  };
+  const pitchSemDecisao = () => { const p = epico && item.status === "a-moldar" ? doc("pitch") : null; return p !== null && !secaoDe(p, "Decisão")?.texto ? p : null; };
+  // não investir: a decisão de investimento negativa, no pitch e na linha do épico (sa-refinar.moldar, passo decisao)
+  const naoInvestir = (pitch, motivo) => {
+    gravaDoc("pitch", comSecao(comAprovado(pitch, `${usuario.usuario} · ${hoje}`), "Decisão", `Decisão: cancelar · ${motivo}`));
+    naLinha((l) => { l.status = "cancelado"; l.motivo = junta(`não investir: ${motivo}`, `desde ${hoje}`); });
+    out.commit = `${item.id} cancelar`;
+  };
 
   if (acao.tipo === "impedir") {
-    exige(false);
+    if (triagem) daEquipe(); else exige(false);
     if (terminal || impedido) throw new Error(`${item.id} está ${item.status}`);
+    if (sonda) return SONDA;
     const motivo = limpo(acao.motivo), por = limpo(acao.por, 80), ate = acao.ate || null;
     if (!motivo) throw new Error("diga o motivo do impedimento");
     if (ate && (!ehData(ate) || ate < hoje)) throw new Error("a data \"até\" precisa ser de hoje em diante");
-    naLinha((l) => { l.motivo = junta(motivo, por && `por ${por}`, `desde ${hoje}`, ate && `até ${ate}`, `de ${l.status}`); l.status = epico ? "impedido" : "impedida"; });
-    out.commit = `${item.id} impedir`;
+    // quem impede é obrigatório, como na sa-status.situacao; só o "agora não" da triagem (o adiamento, com a data) o dispensa
+    if (!por && !(triagem && ate)) throw new Error(triagem ? "diga quem impede ou, para adiar, até quando" : "diga quem impede (área, pessoa ou item)");
+    naLinha((l) => { l.motivo = junta(motivo, por && `por ${por}`, `desde ${hoje}`, ate && `até ${ate}`, `de ${l.status}`); l.status = epico ? "impedido" : "impedida"; if (triagem && !por) l.obs = comRastro(l.obs, "triagem", usuario.usuario, hoje); });
+    out.commit = triagem && !por ? `backlog: triagem ${item.id}` : `${item.id} impedir`;
     if (item.status === "em-andamento") out.avisos.push(item.tipo === "sustentação" ? "anote o impedimento na Atividade do registro" : "branch, MR e tarefa do EWM ficam como estão; anote o impedimento no Retomar do status.md");
   } else if (acao.tipo === "liberar") {
     exige(false);
     if (!impedido) throw new Error(`${item.id} não está impedido`);
+    if (sonda) return SONDA;
     const m = lerMotivo(item.motivo);
     if (!m?.de) throw new Error(`o motivo de ${item.id} não diz o status anterior ("de <status>"): libere pela sa-status.situacao`);
     naLinha((l) => { l.status = m.de; l.motivo = ""; comObs(l, `impedida ${m.desde ?? "?"} a ${hoje}${m.texto ? `: ${m.texto}` : ""}`); });
     out.commit = `${item.id} liberar`;
   } else if (acao.tipo === "cancelar") {
-    exige(false);
+    if (triagem) daEquipe(); else exige(false);
     if (terminal) throw new Error(`${item.id} está ${item.status}`);
-    const motivo = limpo(acao.motivo);
+    if (sonda) return SONDA;
+    // na triagem, o duplicado diz de quem (`duplicada de <id>`)
+    const dup = String(acao.duplicada ?? "").trim().toUpperCase();
+    if (dup && (dup === item.id || !itens.some((l) => l.id === dup))) throw new Error(`${dup} não serve de original: não está no backlog`);
+    const motivo = dup ? `duplicada de ${dup}` : limpo(acao.motivo);
     if (!motivo) throw new Error("diga o motivo do cancelamento");
     if (epico && itens.some((l) => l.pai === item.id && !TERMINAIS.includes(l.status))) throw new Error(`${item.id} tem fatias abertas: cancele o épico pela sa-refinar.ajustar`);
-    naLinha((l, ls) => { l.status = epico ? "cancelado" : "cancelada"; l.motivo = junta(motivo, `desde ${hoje}`); fecharEpico(ls); });
+    // o épico a moldar com o pitch sem decisão: cancelar é não investir, e a decisão vai também ao pitch
+    const pitch = usuario.produto ? pitchSemDecisao() : null;
+    if (pitch !== null) naoInvestir(pitch, motivo);
+    else naLinha((l, ls) => { l.status = epico ? "cancelado" : "cancelada"; l.motivo = junta(motivo, `desde ${hoje}`); fecharEpico(ls); });
+    if (triagem) naLinha((l) => { l.obs = comRastro(l.obs, "triagem", usuario.usuario, hoje); });
+    // a sustentação cancelada diz o porquê na Resposta do registro
+    if (sustentacao && doc("registro") !== null) gravaDoc("registro", comSecao(doc("registro"), "Resposta", `cancelado: ${motivo}`));
     // a pasta da spec sai da branch base, para não valer como vigente nem prender artefato
     for (const base of [".kiro/specs", "openspec/changes"]) {
       const dir = path.join(raiz, base);
       if (!epico && fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (d.toLowerCase().startsWith(item.id.toLowerCase() + "-")) out.remover.push(path.join(base, d));
     }
-    out.commit = `${item.id} cancelar`;
+    out.commit = triagem ? `backlog: triagem ${item.id}` : `${item.id} cancelar`;
     if (item.status === "em-andamento" || lerMotivo(item.motivo)?.de === "em-andamento") out.avisos.push("feche o MR, apague a branch remota e remova a worktree; com ELM, cancele a tarefa pela sa-elm.finalizar");
   } else if (acao.tipo === "para-sprint") {
     exige(true);
@@ -174,12 +267,14 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
     const trabalho = trabalhoNaSprint(item);
     if (!trabalho) throw new Error(`${item.id} (${item.tipo || "sem tipo"} ${item.status || "sem status"}) não entra na sprint: entram fatia ou bug elegivel (desenvolvimento) ou aceita (especificação), épico a-moldar ou em-especificacao (especificação) e sustentação nova ou em-andamento (atendimento)`);
     if (abertas.some((x) => x.Trabalho === trabalho)) throw new Error(`${item.id} já tem a tarefa de ${trabalho} na sprint`);
+    if (sonda) return SONDA;
     const resp = limpo(acao.responsavel, 60) || "—";
     out.arquivos[sprint.arquivo] = editarTabela(ler(sprint.arquivo), "Item", (ls) => [...ls, { Item: item.id, Trabalho: trabalho, "Responsável": resp, Tarefas: "", iniciada_em: "", concluida_em: "" }]);
     out.commit = `${sprint.chave}: reabastecimento`;
   } else if (acao.tipo === "para-backlog") {
     exige(false);
     if (!sprint?.aberta || !abertas.length) throw new Error(`${item.id} não tem tarefa aberta na sprint`);
+    if (sonda) return SONDA;
     // as tarefas abertas saem da sprint; o que elas guardavam (início, tarefa do EWM) vai para a obs do item
     const rastro = abertas.map((x) => junta(x.Trabalho, ehData(x.iniciada_em) && `iniciada em ${x.iniciada_em}`, !semValor(x.Tarefas) && x.Tarefas)).join("; ");
     out.arquivos[sprint.arquivo] = editarTabela(ler(sprint.arquivo), "Item", (ls) => ls.filter((x) => !(x.Item === item.id && !ehData(x.concluida_em))));
@@ -193,6 +288,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
     if (abertas.some((x) => !semValor(x.Tarefas))) out.avisos.push("com ELM, cancele a tarefa do item pela sa-elm.finalizar");
   } else if (acao.tipo === "ordenar") {
     exige(true);
+    if (sonda) return SONDA;
     for (const ref of [acao.antes, acao.depois]) if (ref && (ref === item.id || !itens.some((l) => l.id === ref))) throw new Error(`${ref} não serve de referência para a ordem`);
     backlog = editarTabela(backlog, "id", (ls) => {
       const resto = ls.filter((l) => l.id !== item.id);
@@ -200,11 +296,183 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {} 
       return [...resto.slice(0, k), ls.find((l) => l.id === item.id), ...resto.slice(k)];
     });
     out.commit = "backlog: ordem";
+  } else if (acao.tipo === "aceitar") {
+    // a triagem do caso óbvio (sa-triar.triar): a fatia ou o bug nova fica aceita, com o tamanho, a prioridade e o pai
+    daEquipe();
+    if (!fb || !triagem) throw new Error(`${item.id} não está na triagem: aceita-se a fatia ou o bug que está nova`);
+    if (sonda) return SONDA;
+    const tamanho = String(acao.tamanho ?? "").trim().toUpperCase(), pai = String(acao.pai ?? "").trim().toUpperCase();
+    if (!["P", "M", "G"].includes(tamanho)) throw new Error("escolha o tamanho: P, M ou G (maior que G é épico)");
+    if (pai && !itens.some((l) => l.id === pai && l.tipo === "épico" && !TERMINAIS.includes(l.status))) throw new Error(`${pai} não é um épico aberto`);
+    naLinha((l) => { l.status = "aceita"; l.tamanho = tamanho; l.prioridade = acao.prioridade === "crítica" ? "crítica" : ""; l.pai = pai; l.obs = comRastro(semFalta(l.obs), "triagem", usuario.usuario, hoje); });
+    if (doc("ficha") !== null && comPai(doc("ficha"), pai) !== doc("ficha")) gravaDoc("ficha", comPai(doc("ficha"), pai));
+    out.commit = `backlog: triagem ${item.id}`;
+    out.avisos.push("a ficha (regras e cenários) é da sa-refinar.detalhar");
+  } else if (acao.tipo === "pedir-informacao") {
+    // falta informação: o item fica nova, com a pergunta na obs (`falta: <pergunta> · para <quem responde>`)
+    daEquipe();
+    if (!triagem) throw new Error(`${item.id} não está na triagem`);
+    if (sonda) return SONDA;
+    const pergunta = limpo(acao.pergunta, 200), para = limpo(acao.para, 80) || (semValor(item.relator) ? "" : item.relator);
+    if (!pergunta) throw new Error("escreva a pergunta");
+    naLinha((l) => { l.obs = junta(semFalta(l.obs), `falta: ${pergunta}`, para && `para ${para}`); });
+    out.commit = `backlog: triagem ${item.id}`;
+  } else if (acao.tipo === "investir" || acao.tipo === "nao-investir") {
+    // a decisão de investimento (sa-refinar.moldar, passo decisao): de quem tem produto, com o pitch escrito
+    soCom("produto", "tem produto");
+    if (!epico || item.status !== "a-moldar") throw new Error(`${item.id} não é um épico a moldar`);
+    const pitch = doc("pitch");
+    if (pitch === null) throw new Error("o épico ainda não tem pitch.md: o pitch é da sa-refinar.moldar");
+    const ja = secaoDe(pitch, "Decisão")?.texto;
+    if (ja) throw new Error(`o pitch já tem a decisão (${ja.split("\n")[0]})`);
+    if (sonda) return SONDA;
+    if (acao.tipo === "investir") {
+      gravaDoc("pitch", comSecao(comAprovado(pitch, `${usuario.usuario} · ${hoje}`), "Decisão", "Decisão: investir"));
+      naLinha((l) => { l.status = "em-especificacao"; });
+      naTarefa("especificação", (l) => { if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; });
+      out.commit = `${item.id} investir`;
+      out.avisos.push("o PRD é da sa-prd.prd");
+    } else {
+      const motivo = limpo(acao.motivo);
+      if (!motivo) throw new Error("diga por que não investir");
+      if (itens.some((l) => l.pai === item.id && !TERMINAIS.includes(l.status))) throw new Error(`${item.id} tem fatias abertas: cancele o épico pela sa-refinar.ajustar`);
+      naoInvestir(pitch, motivo);
+    }
+  } else if (acao.tipo === "aprovar-prd") {
+    // a aprovação do PRD (sa-prd.prd, passo aprovar): o Aprovado no topo; o status não muda, destrava o fatiamento
+    soCom("produto", "tem produto");
+    if (!epico || item.status !== "em-especificacao") throw new Error(`${item.id} não é um épico em especificação`);
+    const prd = doc("prd");
+    if (prd === null) throw new Error("o épico ainda não tem prd.md: o PRD é da sa-prd.prd");
+    if (aprovadoDe(prd)) throw new Error(`o PRD já está aprovado (${aprovadoDe(prd)})`);
+    if (doc("pitch") !== null && !/^Decisão: investir/.test(secaoDe(doc("pitch"), "Decisão")?.texto ?? "")) throw new Error("o pitch não diz \"Decisão: investir\"");
+    if (sonda) return SONDA;
+    gravaDoc("prd", comAprovado(prd, `${usuario.usuario} · ${hoje}`));
+    out.commit = `${item.id} aprovar PRD`;
+    out.avisos.push("o fatiamento é da sa-refinar.fatiar");
+  } else if (acao.tipo === "aprovar-ficha") {
+    // a aprovação da ficha (sa-refinar.detalhar, passo ficha): com o resto da DoR marcado, o item fica elegível.
+    // O código confere o checklist, não o conteúdo: isso é de quem aprova
+    soCom("produto", "tem produto");
+    if (!fb || item.status !== "aceita") throw new Error(`${item.id} não é uma fatia ou um bug aceita`);
+    const ficha = doc("ficha");
+    if (ficha === null) throw new Error("o item ainda não tem ficha");
+    const dor = dorDe(ficha), elm = usaElm(raiz), falta = dor.filter((d) => !d.ok && !DOR_APROVACAO.test(d.texto) && (elm || !DOR_ELM.test(d.texto)));
+    if (!dor.length) throw new Error("a ficha ainda não tem a DoR: o detalhamento é da sa-refinar.detalhar");
+    if (falta.length) throw new Error(`${falta.length === 1 ? "falta 1 item" : `faltam ${falta.length} itens`} da DoR: ${falta.map((d) => d.texto).join("; ")}`);
+    if (sonda) return SONDA;
+    gravaDoc("ficha", marcarDor(comAprovado(ficha, `${usuario.usuario} · ${hoje}`), DOR_APROVACAO, true));
+    naLinha((l) => { l.status = "elegivel"; });
+    naTarefa("especificação", (l) => { if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; l.concluida_em = hoje; }, false);
+    out.commit = `backlog: refinamento ${item.id}`;
+    out.avisos.push("puxar o item é da sa-desenvolver.iniciar");
+  } else if (acao.tipo === "desaprovar-ficha") {
+    // o caminho de volta: a ficha perde o Aprovado e o item volta a aceita, como a elegível que perde um item da DoR
+    soCom("produto", "tem produto");
+    if (!fb || item.status !== "elegivel") throw new Error(`${item.id} não é uma fatia ou um bug elegível`);
+    if (sonda) return SONDA;
+    const motivo = limpo(acao.motivo);
+    if (!motivo) throw new Error("diga por que a aprovação sai");
+    if (doc("ficha") !== null) gravaDoc("ficha", marcarDor(comAprovado(doc("ficha"), "—"), DOR_APROVACAO, false));
+    naLinha((l) => { l.status = "aceita"; comObs(l, `aprovação retirada em ${hoje}: ${motivo}`); });
+    out.commit = `backlog: refinamento ${item.id}`;
+    if (abertas.some((x) => x.Trabalho === "desenvolvimento")) out.avisos.push("a tarefa de desenvolvimento segue na sprint: devolva o item ao backlog se ele não entra mais");
+  } else if (acao.tipo === "assumir") {
+    daEquipe();
+    if (sustentacao && triagem) {
+      // assumir o atendimento (sa-atender.atender, passos puxar e assumir): dentro da reserva de capacidade, ou urgente;
+      // estourada, quem tem produto decide
+      const consumida = (sprint?.itens ?? []).filter((x) => x.Trabalho === "atendimento").length;
+      const cabe = !sprint?.aberta || sprint.reserva == null || linhas.some((x) => x.Trabalho === "atendimento") || item.prioridade === "crítica" || consumida < sprint.reserva;
+      if (!cabe && !usuario.produto) throw new Error(`a reserva de capacidade da ${sprint.chave} estourou (${consumida} de ${sprint.reserva}): quem tem produto decide`);
+      if (sonda) return SONDA;
+      naLinha((l) => { l.status = "em-andamento"; l["responsável"] = usuario.usuario; if (!cabe) comObs(l, `reserva de capacidade estourada: puxar assim mesmo (${usuario.usuario}, ${hoje})`); });
+      if (doc("registro") !== null) gravaDoc("registro", doc("registro").replace(/(\*\*Responsável:\*\*[ \t]*)[^·\n]*/, (_, a) => `${a}${usuario.usuario}`));
+      naTarefa("atendimento", (l) => { l["Responsável"] = usuario.usuario; if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; });
+      out.commit = `${item.id} iniciar`;
+      out.avisos.push("com ELM, a tarefa ATD é pela sa-elm.item");
+    } else if (epico && item.status === "em-especificacao") {
+      // assumir a especificação do épico (sa-prd.prd, passo assumir): o responsável e a tarefa de especificação
+      if (item["responsável"] === usuario.usuario && abertas.some((x) => x.Trabalho === "especificação" && x["Responsável"] === usuario.usuario)) throw new Error("a especificação do épico já está com você");
+      if (sonda) return SONDA;
+      naLinha((l) => { l["responsável"] = usuario.usuario; });
+      naTarefa("especificação", (l) => { l["Responsável"] = usuario.usuario; if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; });
+      out.commit = `backlog: especificação ${item.id}`;
+      out.avisos.push("com ELM, a tarefa ESP é pela sa-elm.item");
+    } else throw new Error(fb ? "puxar a fatia ou o bug é da sa-desenvolver.iniciar: escolhe trilha e autonomia e cria a branch" : `${item.id} (${item.tipo || "sem tipo"} ${item.status || "sem status"}) não se assume pelo quadro`);
+  } else if (acao.tipo === "concluir") {
+    if (item.status !== "em-andamento") throw new Error(`${item.id} não está em andamento`);
+    if (sustentacao) {
+      // concluir o atendimento (sa-atender.atender, passo finalizar): quem atende declara resolvido e escreve a resposta
+      daEquipe();
+      const dono = semValor(item["responsável"]) ? emCurso : item["responsável"];
+      if (dono !== usuario.usuario) throw new Error(dono ? `o atendimento é de ${dono}: conclui quem atende` : "o atendimento está sem responsável");
+      if (doc("registro") === null) throw new Error("o item não tem registro em .sabia/planejamento/sustentacao/");
+      if (sonda) return SONDA;
+      // a resposta vai para o corpo do registro: sem título de seção no meio
+      const resposta = String(acao.resposta ?? "").replace(/\r/g, "").replace(/^#+[ \t]*/gm, "").trim().slice(0, 4000);
+      if (!resposta) throw new Error("escreva a resposta enviada, sem dado que identifique pessoas");
+      gravaDoc("registro", comSecao(doc("registro"), "Resposta", resposta));
+      naLinha((l) => { l.status = "concluida"; l.concluida_em = hoje; });
+      naTarefa("atendimento", (l) => { l.concluida_em = hoje; }, false);
+      const origem = item.obs?.match(/origem (FT-\d+)/)?.[1];
+      if (origem) out.avisos.push(`a ${origem} pode seguir: quem desenvolve tira o ${item.id} do Em aberto do status.md dela`);
+      out.avisos.push("com ELM, finalize a tarefa pela sa-elm.finalizar");
+    } else if (fb) {
+      // concluir com o MR mesclado (sa-desenvolver.encerrar, passo concluir): só o registro da conclusão
+      soCom("desenvolvedor", "é desenvolvedor");
+      const mr = mesclados?.[item.id];
+      if (!mr) throw new Error(mesclados ? "o MR do item ainda não foi mesclado: a conclusão vem depois do merge" : "não deu para conferir o MR do item");
+      if (sonda) return SONDA;
+      const data = ehData(mr.em) ? mr.em : hoje;
+      naLinha((l, ls) => { l.status = "concluida"; l.concluida_em = data; fecharEpico(ls, data); });
+      naTarefa("desenvolvimento", (l) => { l.concluida_em = data; }, false);
+      out.avisos.push("o archive da spec, a publicação no ELM e a worktree seguem pela sa-desenvolver.encerrar");
+    } else throw new Error("o épico se conclui com a última fatia");
+    out.commit = `${item.id} concluir`;
   } else throw new Error("ação desconhecida");
 
   if (backlog !== ler(BACKLOG)) out.arquivos[BACKLOG] = backlog;
   if (!Object.keys(out.arquivos).length) throw new Error("nada mudou");
   return out;
+}
+
+// O rótulo de cada ação do item, e as que só aparecem quando valem (as outras aparecem desligadas, com o motivo)
+export const ROTULOS = {
+  aceitar: "Aceitar na triagem", "pedir-informacao": "Pedir informação", investir: "Investir no épico", "nao-investir": "Não investir", "aprovar-prd": "Aprovar o PRD",
+  "aprovar-ficha": "Aprovar a ficha", "desaprovar-ficha": "Tirar a aprovação da ficha", assumir: "Assumir", concluir: "Concluir",
+  "para-sprint": "Levar para a sprint", "para-backlog": "Devolver ao backlog", impedir: "Impedir", liberar: "Liberar", cancelar: "Cancelar",
+};
+const SO_SE_VALE = ["para-sprint", "para-backlog", "impedir", "liberar", "cancelar"];
+
+/** As ações sem agente que o item aceita agora, para o card e a página do item: [{ tipo, rotulo, ok, motivo }], na
+ *  ordem em que aparecem. Cada uma é sondada pelo `preparar`, a mesma regra de quem grava. `item` é a linha ou o card
+ *  ({ id, tipo, status }); `mesclados` (id → { em }) são os itens com o MR já mesclado. */
+export function transicoesDe(raiz, item, { usuario, agora = new Date(), mesclados = {}, memo = {} } = {}) {
+  const st = item.status, fb = item.tipo === "fatia" || item.tipo === "bug", sust = item.tipo === "sustentação", epico = item.tipo === "épico";
+  if (TERMINAIS.includes(st)) return [];
+  const tipos = [];
+  if (IMPEDIDOS.includes(st)) tipos.push("liberar");
+  if (fb && st === "nova") tipos.push("aceitar", "pedir-informacao");
+  if (sust && st === "nova") tipos.push("assumir", "pedir-informacao");
+  if (epico && st === "a-moldar") tipos.push("investir", "nao-investir");
+  if (epico && st === "em-especificacao") tipos.push("aprovar-prd", "assumir");
+  if (fb && st === "aceita") tipos.push("aprovar-ficha");
+  if (fb && st === "elegivel") tipos.push("desaprovar-ficha");
+  if ((fb && st === "em-andamento" && mesclados[item.id]) || (sust && st === "em-andamento")) tipos.push("concluir");
+  tipos.push("para-sprint", "para-backlog", "impedir", "cancelar");
+  const nova = st === "nova";
+  const rotulo = (t) => (t === "assumir" ? (sust ? "Assumir o atendimento" : "Assumir a especificação") : t === "concluir" ? (sust ? "Concluir o atendimento" : "Concluir (MR mesclado)")
+    : nova && t === "impedir" ? "Adiar ou impedir" : nova && t === "cancelar" ? "Recusar ou marcar duplicado" : ROTULOS[t]);
+  const out = [];
+  for (const tipo of tipos) {
+    let motivo = null;
+    try { preparar(raiz, { tipo, id: item.id, sonda: true }, { usuario, agora, mesclados, memo }); } catch (e) { motivo = e.message; }
+    if (motivo && SO_SE_VALE.includes(tipo)) continue;
+    out.push({ tipo, rotulo: rotulo(tipo), ok: !motivo, motivo });
+  }
+  // o épico a moldar com o pitch por decidir: cancelar é o Não investir
+  return out.some((t) => t.tipo === "nao-investir" && t.ok) ? out.filter((t) => t.tipo !== "cancelar") : out;
 }
 
 /** Prepara várias ações em sequência, cada uma sobre o resultado da anterior, sem gravar nada: devolve { arquivos,
@@ -231,7 +499,9 @@ export function executar(raiz, acao, { exec, usuario, agora }) {
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
   const pull = git("pull", "--ff-only");
   if (pull.status !== 0) throw new Error(`git pull --ff-only: ${falha(pull)}`);
-  const m = preparar(raiz, acao, { usuario, agora }), caminhos = Object.keys(m.arquivos);
+  // concluir a fatia ou o bug depende do MR mesclado: é o quadro (o GitLab ou, sem ele, o git) quem diz
+  const mesclados = acao.tipo === "concluir" ? Object.fromEntries(statusDoProjeto({ projeto: raiz, exec, agora, usuario }).quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])) : null;
+  const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados }), caminhos = Object.keys(m.arquivos);
   // o arquivo que a ação cria (a ficha ou o registro do item novo) não existia: desfazer é apagá-lo
   const antes = Object.fromEntries(caminhos.map((c) => [c, fs.existsSync(path.join(raiz, c)) ? fs.readFileSync(path.join(raiz, c), "utf8") : null]));
   const desfaz = () => { for (const c of caminhos) if (antes[c] == null) fs.rmSync(path.join(raiz, c), { force: true }); else fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };

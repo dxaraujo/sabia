@@ -8,6 +8,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
+import { clienteTransicoes } from "./transicoes.mjs";
 
 const PORTA = 4780;  // fixa para o navegador guardar o tema e o rascunho (o localStorage é por origem); 4781 é a da review e 4782 a da retrospective
 const LOCAIS = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
@@ -352,16 +353,11 @@ function cliente() {
       : c.tipo === "épico" && ["a-moldar", "em-especificacao"].includes(c.status) ? "especificação"
       : c.tipo === "sustentação" && ["nova", "em-andamento"].includes(c.status) ? "atendimento" : null;
   };
+  // as ações do card: as que o servidor sondou para o item (`transicoes`, a mesma regra de quem grava) e que valem agora
+  const transDe = (c) => (Q.transicoes?.[c.id] ?? []);
   function acoesDe(c) {
     if (!grava || si !== 0) return [];
-    const term = TERMINAL.has(c.status), imp = c.status === "impedida", a = [];
-    const tr = entra(c);
-    if (produto && tr && SP[0]?.aberta && !abertasDe(c).some((l) => l.trabalho === tr)) a.push(["para-sprint", "Levar para a sprint"]);
-    if (c.pode && SP[0]?.aberta && abertasDe(c).length) a.push(["para-backlog", "Devolver ao backlog"]);
-    if (c.pode && !term && !imp) a.push(["impedir", "Impedir"]);
-    if (c.pode && imp) a.push(["liberar", "Liberar"]);
-    if (c.pode && !term) a.push(["cancelar", "Cancelar"]);
-    return a;
+    return transDe(c).filter((t) => t.ok).map((t) => [t.tipo, t.rotulo]);
   }
   function cartao(c, situ) {
     const acs = acoesDe(c), arrasta = acs.length || (grava && produto && si === 0 && raia(c) === "backlog");
@@ -515,44 +511,12 @@ function cliente() {
   // o modal de cada ação: mostra o que vai mudar, pede o que falta e só grava com a confirmação
   const modal = $("#modal"), porId = (id) => Q.itens.find((c) => c.id === id);
   const ROTULO = { impedir: "Impedir", liberar: "Liberar", cancelar: "Cancelar o item", "para-sprint": "Levar para a sprint", "para-backlog": "Devolver ao backlog", ordenar: "Mudar a prioridade" };
+  // o diálogo é o mesmo da página do item (transicoes.mjs)
+  const EPICOS = Q.itens.filter((c) => c.tipo === "épico" && !TERMINAL.has(c.status)).map((c) => ({ id: c.id, titulo: c.titulo }));
+  const nomeDe = (s) => (s === "em-andamento" ? cfg.grupo : col(s)?.nome ?? s);
   function abrir(tipo, c, extra = {}) {
-    const hoje = D.gerado_em.slice(0, 10), m = c.motivo, sp = SP[0];
-    let campos = "";
-    if (tipo === "impedir") campos = '<label>O que impede<textarea name="motivo" required maxlength="300"></textarea></label>'
-      + '<label>Quem impede (área, pessoa ou item)<input type="text" name="por" maxlength="80" placeholder="externo: infraestrutura"></label>'
-      + '<label>Até quando (opcional; use para adiar)<input type="date" name="ate" min="' + hoje + '"></label>'
-      + '<p class="nota">O item volta para ' + esc(col(c.coluna)?.nome ?? c.coluna) + " quando for liberado." + (c.status === "em-andamento" ? " Branch, MR e tarefa ficam como estão, e o item segue contando no WIP." : "") + "</p>";
-    else if (tipo === "liberar") campos = '<p class="nota">' + esc(m?.texto ?? "sem motivo registrado") + (m?.por ? " · por " + esc(m.por) : "") + (m?.desde ? " · desde " + dataBr(m.desde) : "") + "</p><p>O item volta para <b>"
-      + esc(m?.de === "em-andamento" ? cfg.grupo : col(m?.de)?.nome ?? m?.de ?? "o status anterior") + "</b>.</p>";
-    else if (tipo === "cancelar") campos = '<label>Motivo do cancelamento<textarea name="motivo" required maxlength="300"></textarea></label>'
-      + '<p class="nota">O cancelamento não se desfaz pelo quadro. A pasta da spec sai da branch base; MR, branch e tarefa do EWM você fecha à parte.</p>';
-    else if (tipo === "para-sprint") {
-      campos = "<p>Entra uma tarefa de <b>" + esc(entra(c)) + "</b> na " + esc(sp.chave) + ", sem data de início.</p>"
-        + '<label>Responsável<select name="responsavel"><option value="">sem responsável</option>' + Object.entries(Q.pessoas).map(([u, n]) => '<option value="' + esc(u) + '">' + esc(n) + "</option>").join("") + "</select></label>"
-        + '<p class="nota">O status não muda: o item continua <b>' + esc(col(c.coluna)?.nome ?? c.coluna) + "</b> e aparece nessa raia.</p>";
-    } else if (tipo === "para-backlog") campos = '<p class="nota">As tarefas abertas do item saem da ' + esc(sp.chave) + (c.status === "em-andamento" ? ", e ele volta a " + esc(col(c.tipo === "sustentação" ? "nova" : "elegivel")?.nome ?? "elegível") : "")
-      + ". O início e a tarefa do EWM ficam anotados na obs do item.</p>";
-    else if (tipo === "ordenar") campos = '<p class="nota">' + esc(c.id) + (extra.antes ? " passa para antes de " + esc(extra.antes) : extra.depois ? " passa para depois de " + esc(extra.depois) : " vai para o fim") + " na ordem do backlog.</p>";
-    modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">' + ROTULO[tipo] + '</h2><p class="sub">' + esc(c.id) + " · " + esc(c.titulo ?? "") + "</p>" + campos
-      + '<p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
-    const f = modal.querySelector("form"), erro = f.querySelector(".erro");
-    f.querySelector("[data-fechar]").addEventListener("click", () => modal.close());
-    f.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const d = new FormData(f), acao = { tipo, id: c.id, ...extra };
-      for (const k of ["motivo", "por", "ate", "responsavel"]) if (d.get(k)) acao[k] = d.get(k);
-      const botao = f.querySelector('[type="submit"]');
-      botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
-      try {
-        const r = await (await fetch("/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify(acao) })).json();
-        if (!r.ok) throw new Error(r.erro || "não gravou");
-        modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">Gravado</h2><p class="sub">Commit “' + esc(r.commit) + "”, enviado para a branch base.</p>"
-          + (r.avisos?.length ? "<ul>" + r.avisos.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>" : "") + '<div class="botoes"><button type="submit" class="btn pri">Atualizar o quadro</button></div></form>';
-        modal.addEventListener("close", () => location.reload(), { once: true });
-        modal.querySelector("button").focus();
-      } catch (x) { erro.textContent = x.message; erro.hidden = false; botao.disabled = false; botao.textContent = "Gravar e enviar"; }
-    });
-    modal.showModal();
+    window.sabiaTransicao(tipo, c, { token: TOKEN, hoje: D.gerado_em.slice(0, 10), rotulo: transDe(c).find((t) => t.tipo === tipo)?.rotulo ?? ROTULO[tipo], pessoas: Q.pessoas, epicos: EPICOS,
+      sprint: SP[0]?.chave, trabalho: entra(c), nomeDe, usuario: G?.usuario, extra });
   }
 
   // o item novo: o cadastro comum, sem agente — a linha no fim do backlog e o corpo mínimo, num commit
@@ -691,7 +655,7 @@ function cliente() {
   const alvoCard = (e) => {
     const el = e.target.closest(".coluna,.grupo.recolhido");
     if (!el || !cardArr) return null;
-    const para = el.dataset.id, de = raia(cardArr), tem = (t) => acoesDe(cardArr).some(([x]) => x === t), ok = (tipo, mais) => (tipo === "ordenar" || tem(tipo) ? { el, tipo, ...mais } : null);
+    const para = el.dataset.id, de = raia(cardArr), c0 = cardArr, tem = (t) => acoesDe(cardArr).some(([x]) => x === t), ok = (tipo, mais) => (tipo === "ordenar" || tem(tipo) ? { el, tipo, ...mais } : null);
     if (para === de || (para[0] === "@" && gid(de) === para)) {
       if (de !== "backlog" || !produto) return null;
       const outros = [...el.querySelectorAll(".cartao")].filter((x) => x.dataset.card !== cardArr.id), prox = outros.find((x) => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
@@ -700,6 +664,11 @@ function cliente() {
     if (para === "backlog") return ok("para-backlog");
     if (para === "impedida") return ok("impedir");
     if (para === "cancelada") return ok("cancelar");
+    // as transições que a raia de destino diz sozinha: investir (A moldar → Em especificação), assumir o atendimento
+    // (a sustentação nova → Iniciada) e concluir (o atendimento, ou o item com o MR mesclado → Concluída)
+    if (para === "em-especificacao" && c0.status === "a-moldar") return ok("investir");
+    if ((para === "iniciada" || para === "@grupo") && c0.tipo === "sustentação" && c0.status === "nova") return ok("assumir");
+    if (para === "concluida" && c0.status === "em-andamento") return ok("concluir");
     // do Product Backlog para a sprint o item entra com o status que já tem: recebe-o o Sprint Backlog (nova, aceita
     // e elegível) ou a raia desse status (as do épico), aberta ou no grupo recolhido
     return de === "backlog" ? (para === naSprint(cardArr) || para === gid(naSprint(cardArr)) ? ok("para-sprint") : null) : cardArr.status === "impedida" ? ok("liberar") : null;
@@ -846,6 +815,7 @@ export function paginaHtml(status, token = "") {
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
+<script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
 <script>(${telasCliente})()</script>
 </body>

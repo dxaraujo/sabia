@@ -18,6 +18,8 @@ O épico `a-moldar` (linha e `obs`; o `veio de FT-nnn` traz a ficha de origem) e
    desatualizado, pelo critério da `sa-elm.regras`: mostre a data e pergunte se baixa. A
    resposta não trava o pitch.
 5. **Dúvida que só o cliente resolve**: ofereça a `sa-especificar.prototipo`, que devolve aqui.
+6. **Quem moldou**: na `obs` da linha do épico, `refinamento por <usuario> em <hoje>`, com o `usuario` do
+   `equipe.json` de quem conduziu (troca a anotação anterior), gravada com o pitch.
 
 ## Saída
 

@@ -4,10 +4,11 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { podeGravar } from "./acoes.mjs";
+import { podeGravar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SEM_RAIA, celulas, semValor, sprintsDe, statusDoProjeto, tabela } from "./status.mjs";
+import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
 const PLAN = ".sabia/planejamento";
@@ -119,6 +120,14 @@ export function documentosDe(raiz, card) {
 
 // ---------- a timeline ----------
 
+/** Quem fez cada etapa do item e quando, lido da `obs` (`cadastro | triagem | refinamento por <usuario> em
+ *  AAAA-MM-DD`). → { cadastro, triagem, refinamento }, cada um { quem, data } ou nulo. */
+export function rastroDe(obs) {
+  const r = { cadastro: null, triagem: null, refinamento: null };
+  for (const o of String(obs ?? "").split(" · ")) { const m = o.trim().match(/^(cadastro|triagem|refinamento) por (.+) em (\d{4}-\d{2}-\d{2})$/); if (m) r[m[1]] = { quem: m[2].trim(), data: m[3] }; }
+  return r;
+}
+
 /** A história do item, só com o que o projeto guarda: o backlog (cadastro, impedimentos, conclusão, a `obs`), as
  *  linhas das sprints (início e fim de cada tarefa), a Review, o Aprovado e as Decisões dos documentos e a Atividade
  *  do registro. Só datas, sem hora. → [{ data, eventos: [{ quem, texto, nota, fonte }] }], do dia mais novo para o
@@ -127,7 +136,11 @@ export function timelineDe({ linha, card, sprints, documentos }) {
   const evs = [], ev = (data, quem, texto, fonte, nota = null) => { if (ehData(data)) evs.push({ data, quem: semValor(quem) ? null : quem, texto, fonte, nota, n: evs.length }); };
   const obs = (linha.obs ?? "").split(" · ").map((x) => x.trim()).filter(Boolean);
   const origem = obs.filter((o) => /^(origem|veio de)\s/.test(o)).join(" · ") || null;
-  ev(linha.entrou_em, linha.relator, "cadastrou o item no backlog", "backlog.md", origem);
+  // o cadastro é de quem cadastrou (a `obs`); sem a anotação, vale o relator, que é quem pediu
+  const rastro = rastroDe(linha.obs), pediu = rastro.cadastro && !semValor(linha.relator) && linha.relator !== rastro.cadastro.quem ? `pedido por ${linha.relator}` : null;
+  ev(rastro.cadastro?.data ?? linha.entrou_em, rastro.cadastro?.quem ?? linha.relator, "cadastrou o item no backlog", "backlog.md", [pediu, origem].filter(Boolean).join(" · ") || null);
+  if (rastro.triagem) ev(rastro.triagem.data, rastro.triagem.quem, "fez a **triagem** do item", "backlog.md");
+  if (rastro.refinamento) ev(rastro.refinamento.data, rastro.refinamento.quem, "fez o **refinamento** do item", "backlog.md");
   for (const o of obs) {
     let m;
     if ((m = o.match(/^impedid[ao] (\d{4}-\d{2}-\d{2}|\?) a (\d{4}-\d{2}-\d{2})(?::\s*(.*))?$/))) {
@@ -197,6 +210,9 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };
   const ctx = { local, usuario, membros, tarefas, autor_mr: mrAberto?.autor ?? null, prd_aprovado: Boolean(prd?.aprovado), terminal: term, clis, gravacao };
   const passo = proximoPasso(card, ctx);
+  // as ações sem agente que o item aceita agora (as do quadro), com o motivo das que estão desligadas
+  const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado]));
+  const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados }) : [];
   // o comando de cada CLI e modo, para a página mostrar antes de abrir e para copiar sem o terminal
   for (const p of [passo, ...passo.alternativas]) {
     p.comandos = {};
@@ -209,7 +225,9 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
     colunas: { ...SEM_RAIA, ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])) }, grupo: st.quadro.grupo,
-    documentos, timeline: timelineDe({ linha, card, sprints, documentos }), passo,
+    documentos, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
+    epicos: st.quadro.itens.filter((c) => c.tipo === "épico" && !["concluido", "cancelado"].includes(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })),
+    trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
     modos: { lista: MODOS, padrao: MODO_PADRAO, escolher: ESCOLHER_MODO },
     terminal: { ...term, sessao }, gravacao, pessoas: st.quadro.pessoas, ids: st.quadro.itens.map((c) => c.id),
@@ -256,6 +274,9 @@ export const CSS_ITEM = `
 .btn.icone{width:44px;height:44px;padding:0;border-radius:8px;display:grid;place-items:center}
 .btn.icone .i{fill:currentColor;stroke:none}
 .passo{font-size:14px;line-height:20px;color:var(--ink);text-align:right;text-wrap:balance}
+.sem-agente{display:grid;justify-items:end;gap:8px;width:100%;margin-top:6px;padding-top:12px;border-top:1px solid var(--fio)}
+.sem-agente .passo{font-size:13px;line-height:18px;color:var(--muted)}
+.sem-agente .passo b{font-weight:600;color:var(--ink)}
 .habilitar{font-size:13px;font-weight:500;background:none;border:0;padding:0;color:var(--blue);cursor:pointer;text-decoration:underline}
 #alternativas{padding:6px;border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--overlay);min-width:260px}
 #alternativas button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:var(--r-sm);font:500 14px/20px var(--body);color:var(--title)}
@@ -444,6 +465,7 @@ dialog .passos .extra code{white-space:nowrap}
   .acao{justify-items:start;padding-top:4px}
   .acao .linha{justify-content:flex-start}
   .passo{text-align:left}
+  .sem-agente{justify-items:start}
   .sec,.doc-topo,.doc-vazias{padding-left:16px;padding-right:16px}
   .tl{padding:4px 16px}
   .filhas{padding:4px 16px!important}
@@ -478,6 +500,10 @@ export function paginaItem(d, token = "") {
   const copiar = p.fluxo && p.dispara.motivo === "sem-terminal" && Object.keys(p.comandos).length;
   const quem = !temBotao ? "" : p.dispara.ok || !p.dispara.texto ? p.cabe.texto : /^Cabe a/.test(p.dispara.texto) ? p.dispara.texto : `${p.cabe.texto} ${p.dispara.texto}`;
   const m = c.status === "impedida" ? c.motivo : null;
+  // as ações sem agente: as que valem como botão; as desligadas ficam à vista, com o motivo. Sem gravação, nenhuma vale
+  const trs = d.transicoes.filter((t) => !(p.acao === "liberar" && t.tipo === "liberar")), grava = d.gravacao?.ok === true;
+  const semAgente = !trs.length ? "" : `<div class="sem-agente"><span class="rot">Sem agente, pelo quadro</span><div class="linha">${trs.map((t) => `<button type="button" class="btn" data-transicao="${esc(t.tipo)}"${grava && t.ok ? "" : " disabled"}>${esc(t.rotulo)}</button>`).join("")}</div>${
+    !grava ? `<p class="passo">O quadro não grava agora: ${esc(d.gravacao?.motivo ?? "sem permissão")}.</p>` : trs.filter((t) => !t.ok).map((t) => `<p class="passo"><b>${esc(t.rotulo)}:</b> ${esc(t.motivo)}.</p>`).join("")}</div>`;
   const impedimento = m ? `<p class="impedimento">${ponto("critico")}<span><b>Impedido${c.impedida_dias != null ? ` há ${plural(c.impedida_dias, "dia", "dias")}` : ""}:</b> ${esc(m.texto ?? "sem motivo registrado")}${m.por ? ` · por ${esc(m.por)}` : ""}${m.desde ? ` · desde ${dataBr(m.desde)}` : ""}${m.ate ? ` · previsão ${dataBr(m.ate)}` : ""}</span></p>` : "";
   const cab = `<section class="item-cab" data-tipo="${esc(c.tipo)}" aria-label="Item ${esc(c.id)}">
   <div class="item-o-que">
@@ -491,6 +517,7 @@ export function paginaItem(d, token = "") {
     <span class="rot">Próximo passo</span>
     ${temBotao ? `<div class="linha">${p.dispara.motivo === "sem-terminal" ? '<button type="button" class="habilitar" id="habilitar">Como habilitar o terminal</button>' : ""}${copiar ? '<button type="button" class="btn" id="copiar-cmd">Copiar o comando</button>' : ""}<button type="button" class="btn grande${p.dispara.ok ? " pri" : ""}" id="proximo" data-caso="${esc(p.caso)}"${p.fluxo ? ` data-fluxo="${esc(p.fluxo)}"` : ""}${p.dispara.ok ? "" : " disabled"}>${p.dispara.ok && p.fluxo ? PLAY : ""}${esc(p.rotulo)}</button>${p.alternativas.length ? `<button type="button" class="btn icone" id="outras" popovertarget="alternativas" aria-label="Outras ações">${PONTOS}</button>` : ""}</div>` : ""}
     <p class="passo">${temBotao ? `${esc(quem)}${p.acao ? " Grava pelo quadro, sem abrir o agente." : ""}` : esc(p.texto ?? "")}</p>
+    ${semAgente}
   </div>
 </section>
 ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label="Outras ações">${p.alternativas.map((a) => `<button type="button" role="menuitem" data-caso="${esc(a.caso)}" data-fluxo="${esc(a.fluxo ?? "")}"${a.dispara.ok ? "" : " disabled"}>${esc(a.rotulo)}<span>${esc(a.dispara.ok || !a.dispara.texto ? a.cabe?.texto ?? "" : /^Cabe a/.test(a.dispara.texto) ? a.dispara.texto : `${a.cabe?.texto ?? ""} ${a.dispara.texto}`)}</span></button>`).join("")}</div>` : ""}`;
@@ -533,11 +560,14 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const datasDe = (t) => (t.iniciada_em ? `${dataBr(t.iniciada_em).slice(0, 5)} → ${t.concluida_em ? `${dataBr(t.concluida_em).slice(0, 5)} · ${plural(t.lead_time_dias ?? 0, "dia", "dias")}` : "em curso"}` : "planejada, sem início");
   const ficha = d.documentos.find((x) => x.tipo === "ficha");
   const mr = c.mr ? (/^https?:/.test(c.mr.url ?? "") ? `<a href="${esc(c.mr.url)}" target="_blank" rel="noopener">${c.mr.iid ? `!${c.mr.iid}` : "aberto"}</a>` : esc(c.mr.iid ? `!${c.mr.iid}` : c.mr.url)) : null;
+  // quem cadastrou, quem triou e quem refinou, com a data
+  const rastro = rastroDe(c.obs), feito = (x) => (x ? `${esc(nome(x.quem))} · ${dataBr(x.data)}` : null);
   const barra = `<aside class="item-barra" aria-label="Informações do item">
   <section class="bloco-b"><h2>${comanda[2]}</h2><div class="comanda">${comanda[0] ? av(comanda[0]) : '<i class="av" aria-hidden="true">–</i>'}<div><strong>${esc(comanda[0] ? nome(comanda[0]) : "sem responsável")}</strong><span>${esc(comanda[1])}</span></div></div></section>
   ${d.tarefas.length ? `<section class="bloco-b"><h2>Tarefas nas sprints</h2>${d.tarefas.map((t) => `<div class="tarefa${t === ec ? " curso" : ""}"><b>${esc(t.trabalho ?? "—")}</b><span>${esc(t.responsavel ? nome(t.responsavel) : "sem responsável")} · ${datasDe(t)}</span><span>${esc(t.sprint)}${t.tarefas ? ` · ${esc(t.tarefas)}` : ""}</span></div>`).join("")}</section>` : ""}
   ${bloco("Item", [["Prioridade", esc(c.prioridade ?? "—")], ["Tamanho", esc(c.tamanho ?? "—")], ["Pai", d.pai ? `<a href="/item/${esc(d.pai.id)}">${esc(d.pai.id)}</a>` : "—"], ["Relator", esc(c.relator ? nome(c.relator) : "—")], ["IB", c.ib ? esc(c.ib) : null],
     ["Entrou em", dataBr(c.entrou_em)], ["Idade", c.idade_dias != null ? plural(c.idade_dias, "dia", "dias") : null], ["Concluído em", c.concluida_em ? dataBr(c.concluida_em) : null], ["Lead time", c.lead_time_dias != null ? plural(c.lead_time_dias, "dia", "dias") : null]])}
+  ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
   ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ["MR", mr ?? "—"]]) : ""}
   ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["DoR", ficha.dor.length ? `${ficha.dor.filter((x) => x.ok).length} de ${ficha.dor.length}` : null], ["Cenários", String(ficha.cenarios.length)],
     ["Em aberto que bloqueia", String(ficha.em_aberto.filter((x) => !semValor(x.Bloqueia) && x.Bloqueia !== "nada").length)]]) : ""}
@@ -592,8 +622,10 @@ ${terminal}
 <footer class="rodape"><span>Gerado em ${gerado.toLocaleDateString("pt-BR")} ${gerado.toLocaleTimeString("pt-BR")}</span><span>Sabiá ${esc(d.sabia)}</span><span>${eu}</span>${comTerminal ? `<span>terminal: ${esc(term.pacote)} ${esc(term.versao ?? "")}</span>` : ""}</footer>
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
-<script id="dados" type="application/json">${JSON.stringify({ id: c.id, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
+<script id="dados" type="application/json">${JSON.stringify({ id: c.id, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
+  item: { id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, motivo: c.motivo, pai: c.pai, relator: c.relator, responsavel: c.responsavel, mesclado: c.mesclado }, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
 ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script>' : ""}
+<script>(${clienteTransicoes})()</script>
 <script>(${clienteItem})()</script>
 </body>
 </html>`;
@@ -720,6 +752,12 @@ function clienteItem() {
   });
   const disparar = (caso) => { const p = passoDe(caso); if (!p || !p.dispara.ok) return; if (p.acao === "liberar") abrirLiberar(); else abrirDisparo(p); };
   $("#proximo")?.addEventListener("click", (e) => disparar(e.currentTarget.dataset.caso));
+  // as ações sem agente: o mesmo diálogo do quadro
+  document.querySelectorAll("[data-transicao]").forEach((b) => b.addEventListener("click", () => {
+    const t = D.transicoes.find((x) => x.tipo === b.dataset.transicao);
+    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, hoje: D.hoje, rotulo: t.rotulo, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
+      nomeDe: (s) => (s === "em-andamento" ? D.grupo : D.colunas[s] ?? s) });
+  }));
   $("#habilitar")?.addEventListener("click", abrirHabilitar);
   $("#copiar-cmd")?.addEventListener("click", async (e) => {
     const cmds = D.passo.comandos, cli = cmds[ler("cli")] ? ler("cli") : Object.keys(cmds)[0], texto = cmds[cli][D.modos.padrao[cli]];

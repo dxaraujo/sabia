@@ -20,7 +20,8 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
    para `**Aprovado:** —` até a nova aprovação. DoR, linha Especificação, versão de referência e Em aberto resolvido sem
    mudar regra não tiram o Aprovado.
 4. **Linha**: DoR completa → status `elegivel`. Senão, fica `aceita`; a `elegivel` que perde um item da DoR volta a
-   `aceita`. O tamanho se atualiza se mudou.
+   `aceita`. O tamanho se atualiza se mudou. Na `obs`, `refinamento por <usuario> em <hoje>`, com o `usuario` do
+   `equipe.json` de quem conduziu (troca a anotação anterior: fica o último refinamento).
 5. **Tarefa de especificação**, pela regra do template `sa-planejamento/sprint.md`: na linha `<id> · especificação` da
    sprint aberta, `iniciada_em` = hoje, só se está vazia (a linha nasce se falta); ao gravar `elegivel`,
    `concluida_em` = hoje. Sem sprint aberta, siga.
