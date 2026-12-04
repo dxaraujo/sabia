@@ -356,7 +356,7 @@ export function telasCliente() {
         + '<div class="rola">' + (r.epicos.length || r.outros.length ? "<table><tbody>" + r.epicos.map(epico).join("") + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="3">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum épico nesta release.")) + "</div></section>").join("") + fora;
     },
     metricas() {
-      const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null, T = Object.entries(M.duracao_por_tamanho || {}), TAM = (DOC.acordos && DOC.acordos.valores.tamanhos) || {};
+      const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
       // o histórico: a vazão média e o previsto contra o feito das três últimas sprints fechadas, e a vazão de cada sprint fechada (as oito mais novas)
       const fechadas = M.sprints.filter((s) => !s.aberta).slice(0, 8), soma = (s) => s.vazao.desenvolvimento + s.vazao.atendimento + s.vazao["especificação"], maior = Math.max(1, ...fechadas.map(soma));
       const seg = (cls, q, nome) => (q ? '<i class="' + cls + '" style="flex:' + q + '" title="' + nome + ": " + q + '"></i>' : "");
@@ -374,9 +374,6 @@ export function telasCliente() {
         ru && ru.linhas ? tile("Conclusão", ru.pct_conclusao + "%", ru.concluidas + " de " + pl(ru.linhas, "linha", "linhas") + " · no prazo " + ru.no_prazo + " · depois " + ru.depois + " · em aberto " + ru.abertas + " · " + esc(curta(u.chave))) : "",
         u && u.reserva != null ? tile("Reserva consumida", ru.atendimento.linhas + " <small>de " + pl(u.reserva, "item", "itens") + "</small>", (u.reserva && estourou ? "o atendimento usou " + n(Math.round(10 * ru.atendimento.linhas / u.reserva) / 10) + "× a reserva" : "atendimento na sprint") + " · " + esc(curta(u.chave)),
           { estado: estourou ? ["critico", "estourada"] : ["bom-s", "dentro da reserva"] }) : ""].filter(Boolean));
-      const duracao = bloco("Duração por tamanho", T.map(([k]) => k).join(" · "), "dias do item, do primeiro início à conclusão do desenvolvimento", T.length ? "<table><thead><tr><th>Tam.</th><th>Itens</th><th>Mediana</th><th>85% em até</th><th>Acordo</th></tr></thead><tbody>"
-        + T.map(([k, v]) => '<tr><td class="id">' + esc(k) + "</td><td>" + v.itens + "</td><td>" + emDias(v.mediana) + "</td><td>" + emDias(v.p85) + "</td><td>" + (TAM[k] != null ? md(TAM[k]) : "—") + "</td></tr>").join("") + "</tbody></table>"
-        : nada("Nenhum item concluído com tamanho e data de início."));
       // a sprint escolhida: o lead time e o SLE são dela, como na `sabia metricas`, e as entregas são as da seção ## Métricas
       const S = M.sprints.find((s) => s.chave === sprintM) || M.sprints.find((s) => s.entregas.length) || M.sprints[0], r = S.resumo, L = r.lead_medio, comAtend = S.entregas.some((e) => e.dias.atendimento != null);
       const escolha = '<div class="barra-i"><label class="campo">Sprint <select id="sprint-metricas">' + M.sprints.map((s) => '<option value="' + esc(s.chave) + '"' + (s === S ? " selected" : "") + ">" + esc(s.chave) + (s.aberta ? " (atual)" : "") + "</option>").join("")
@@ -394,7 +391,7 @@ export function telasCliente() {
         : nada("Nenhuma tarefa concluída nesta sprint ainda."));
       const resumo = u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.planejavel + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
       return cab(resumo, "<code>sprints/**/sprint-&lt;nn&gt;.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)")
-        + g([12, historico], [7, bloco("Vazão por sprint", "", "", vazao)], [5, duracao], [12, escolha], [4, daSprint], [8, entregas]);
+        + g([12, historico], [12, bloco("Vazão por sprint", "", "", vazao)], [12, escolha], [4, daSprint], [8, entregas]);
     },
     regras() {
       const R = DOC.regras, RT = DOC.retro, CR = (DOC.sabia && DOC.sabia.regras_criticas) || [], ultima = R.regras.map((r) => r.desde).filter(Boolean).sort().at(-1), todas = !ultima || R.regras.every((r) => r.desde === ultima), novas = todas ? 0 : R.regras.filter((r) => r.desde === ultima).length;
