@@ -71,17 +71,62 @@ export function releasesDoRoadmap(texto, itens = []) {
   return rs.map(({ concluida, ...r }, k) => ({ ...r, marca: concluida ? "concluída" : k === atual ? "em curso" : k === atual + 1 ? "a seguir" : null }));
 }
 
+/** A seção `## Retro` de um `sprint-<nn>.md`: as lições do ciclo (com a origem), as melhorias (as mais votadas
+ *  primeiro) e as ações (com o dono). Cada linha: `- <Tipo>: <texto> · origem <id> · sobre … · por <quem> · dono
+ *  <usuario> · <n> votos (…)`; os pontos recuados de um grupo não contam. */
+export function retroDaSprint(texto) {
+  const ls = lerSecao(String(texto ?? ""), "Retro").filter((l) => /^- /.test(l));
+  const linha = (l) => {
+    const [t, ...partes] = l.replace(/^- [^:]+:\s*/, "").split(" · ").map((x) => x.trim()), pega = (re) => partes.map((x) => x.match(re)?.[1]).find(Boolean) ?? null;
+    return { texto: t, origem: pega(/^origem (\S+)$/), dono: pega(/^dono (\S+)$/), votos: Number(pega(/^(\d+) votos?\b/) ?? 0) };
+  };
+  const de = (tipo) => ls.filter((l) => l.startsWith(`- ${tipo}:`)).map(linha).filter((x) => x.texto && x.texto !== "…");
+  return { licoes: de("Lição").map(({ texto, origem }) => ({ texto, origem })), melhorias: de("Melhoria").sort((a, b) => b.votos - a.votos).map(({ texto, votos }) => ({ texto, votos })),
+    acoes: de("Ação").map(({ texto, dono }) => ({ texto, dono })) };
+}
+
+/** O resultado da meta como a review o mede, na primeira linha da `## Métricas` do `sprint-<nn>.md`:
+ *  `- Medida em: AAAA-MM-DD · meta atingida` ou `· meta não atingida — <por quê>`. Sem a linha, `null`. */
+export function metaMedida(texto) {
+  const l = lerSecao(String(texto ?? ""), "Métricas").map((x) => x.match(/^- Medida em: \S+ · meta (atingida|não atingida)(?: — (.+?))?\s*$/)).find(Boolean);
+  return l ? { resultado: l[1], porque: l[2] ?? null } : null;
+}
+
+/** O valor de uma célula das tabelas do `.sabia/sabia.md`: os trechos entre crases, juntos por ` · ` (o que vem fora
+ *  deles é a explicação da opção); sem crase, o texto como está. */
+const celula = (x) => { const v = String(x ?? "").trim(), cod = [...v.matchAll(/`([^`]+)`/g)].map((m) => m[1]); return cod.length ? cod.join(" · ") : semValor(v) ? null : v; };
+
+/** O que o `.sabia/sabia.md` diz do projeto além dos comandos: as Regras críticas (linhas `Regras críticas` da tabela
+ *  `## Projeto`), a tabela `## Especificação` (item e valor) e as categorias da `## Sustentação` (código e o nome,
+ *  antes dos dois-pontos da descrição). */
+export function projetoDoSabia(texto) {
+  const sec = (t) => lerSecao(String(texto ?? ""), t).join("\n");
+  return { regras_criticas: tabela(sec("Projeto"), "Item").filter((l) => l.Item === "Regras críticas").map((l) => celula(l.Valor)).filter(Boolean),
+    especificacao: tabela(sec("Especificação"), "Item").map((l) => ({ item: l.Item, valor: celula(l.Valor) })).filter((l) => l.item && l.valor),
+    categorias: tabela(sec("Sustentação"), "Categoria").map((l) => ({ codigo: celula(l.Categoria), nome: String(l["Descrição"] ?? "").split(":")[0].trim() || null })).filter((l) => l.codigo) };
+}
+
+/** Os épicos abertos do backlog que nenhuma release do roadmap cita, com o relator, a nota (a `obs` sem o rastro de
+ *  quem cadastrou, triou…) e a entrada. */
+export function epicosSemRelease(releases, backlog) {
+  const citados = new Set(releases.flatMap((r) => r.epicos.map((e) => e.id)));
+  return backlog.filter((l) => l.tipo === "épico" && !TERMINAIS.includes(l.status) && !citados.has(l.id)).map((l) => ({ id: l.id, titulo: l["título"] || null, status: l.status || null,
+    relator: semValor(l.relator) ? null : l.relator, nota: String(l.obs ?? "").split(" · ").map((x) => x.trim()).filter((x) => x && !semValor(x) && !/ por \S+ em \d{4}-\d{2}-\d{2}$/.test(x)).join(" · ") || null,
+    entrou_em: ehData(l.entrou_em) ? l.entrou_em : null }));
+}
+
 /** As métricas da tela, pelo mesmo cálculo da `sabia metricas`: o histórico (a vazão de cada sprint, a média e a
  *  duração por tamanho) e, de cada sprint, o resumo (com o SLE e o lead time dela) e as entregas. O previsto contra o
  *  feito soma a vazão prevista e a feita do desenvolvimento nas mesmas sprints da vazão média (as três últimas
  *  fechadas), só as que têm a prevista no cabeçalho. */
-function metricasDe(sprints, backlog, { sle, reservaPct }) {
+function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
   if (!sprints.length) return null;
   const h = historicoDe(sprints, backlog), base = h.sprints.filter((s) => h.vazao_media.sprints.includes(s.chave) && s.prevista != null);
   const prevista = base.reduce((q, s) => q + s.prevista, 0), feita = base.reduce((q, s) => q + s.vazao.desenvolvimento, 0);
   return { vazao_media: h.vazao_media, duracao_por_tamanho: h.duracao_por_tamanho,
     previsto_feito: { sprints: base.map((s) => s.chave), prevista, feita, pct: prevista ? Math.round(100 * feita / prevista) : null },
-    sprints: sprints.map((s, k) => ({ ...h.sprints[k], arquivo: s.arquivo.split(path.sep).join("/"), resumo: resumoDaSprint(s, { sle, reservaPct }), entregas: entregasDaSprint(s, backlog) })) };
+    sprints: sprints.map((s, k) => ({ ...h.sprints[k], arquivo: s.arquivo.split(path.sep).join("/"), reserva: s.reserva, meta: s.meta, meta_medida: metaMedida(ler(s.arquivo)),
+      resumo: resumoDaSprint(s, { sle, reservaPct }), entregas: entregasDaSprint(s, backlog) })) };
 }
 
 /** A capacidade da sprint atual pela equipe: quantos ativos e inativos, as horas por semana (o total e por papel), as
@@ -191,20 +236,26 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {
   const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.regras), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
   const regras = sabia == null ? [] : regrasAprendidas(sabia), licoes = sprint ? licoesDoCiclo(raiz, sprint, itens).filter((l) => !l.ja_esta) : [];
-  const metricas = metricasDe(sprints, backlog, { sle, reservaPct }), comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
+  const metricas = metricasDe(sprints, backlog, { sle, reservaPct, ler }), comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
     desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true, produto: m.produto === true, horas_semana: Number.isFinite(m.horas_semana) ? m.horas_semana : null, ativo: m.ativo !== false,
     ausencias: (Array.isArray(m.ausencias) ? m.ausencias : []).filter((a) => ehData(a?.inicio) && ehData(a?.fim)).map((a) => ({ inicio: a.inicio, fim: a.fim })) })) : null;
   return {
-    hoje, arquivos: ARQUIVOS, sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim },
+    // a sprint atual: o compromisso do cabeçalho (a vazão prevista, a sobra e a reserva) e as linhas dela, com o responsável
+    hoje, arquivos: ARQUIVOS, sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, capacidade: sprint.capacidade, reserva: sprint.reserva,
+      linhas: sprint.itens.filter((x) => ehId(x.Item)).map((x) => ({ item: x.Item, trabalho: x.Trabalho || null, responsavel: semValor(x["Responsável"]) ? null : x["Responsável"], concluida: ehData(x.concluida_em) })) },
     equipe, capacidade: equipe && capacidadeDe(equipe, sprint),
     // os acordos como estão no arquivo e, ao lado, o que a sprint atual mede (a parte do atendimento); o SLE medido e a duração real por tamanho vêm das métricas
     acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
     entregas: hist == null ? null : entregasDoHistorico(hist),
     roadmap: road == null ? null : releasesDoRoadmap(road, itens),
+    epicos_sem_release: road == null ? [] : epicosSemRelease(releasesDoRoadmap(road, itens), backlog),
     metricas,
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,
+    // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
+    retro: sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,
+    sabia: sabia == null ? null : projetoDoSabia(sabia),
     indice: indiceDe(raiz, itens, cfg, ler),
     projeto: projetoDe(raiz, sabia, cfg, ler),
   };
