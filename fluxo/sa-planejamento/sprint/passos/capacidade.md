@@ -1,5 +1,5 @@
 ---
-{"resumo": "Capacidade pela vazão das últimas 3 sprints, ajustada pelas horas disponíveis; a reserva de capacidade em itens fica para o atendimento."}
+{"resumo": "Capacidade pela vazão de desenvolvimento e especificação das últimas 3 sprints, ajustada pelas horas disponíveis; a reserva de capacidade, em itens, fica para o atendimento."}
 ---
 ## Entrada
 
@@ -7,18 +7,23 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
 
 ## Faça
 
-1. **Vazão**: a média de itens de desenvolvimento concluídos nas últimas 3 sprints fechadas: as linhas Trabalho =
-   desenvolvimento com `concluida_em` (a da linha). Leia de `sabia metricas` (`historico.vazao_media.desenvolvimento`),
-   que calcula das sprints; sem o comando, conte nas sprints. Na primeira sprint, 1 item por desenvolvedor ativo por
-   semana. Especificação não entra na vazão. Mostre também o previsto contra o realizado das sprints anteriores
-   (`historico.sprints`: `prevista` e `vazao`) e a duração por tamanho (`historico.duracao_por_tamanho`: mediana e
-   percentil 85 em dias, para P, M e G): ajudam a julgar se a seleção cabe.
+1. **Vazão**: a média das linhas do time de desenvolvimento concluídas nas últimas 3 sprints fechadas: as linhas
+   Trabalho = desenvolvimento (com a revisão e a verificação, que são tarefas da linha) e Trabalho = especificação, com
+   `concluida_em` (a da linha). O atendimento não entra: tem a reserva de capacidade. Leia de `sabia metricas`
+   (`historico.vazao_media.planejavel`), que calcula das sprints; sem o comando, conte nas sprints. Na primeira sprint,
+   1 linha por desenvolvedor ativo por semana. Mostre também o previsto contra o realizado das sprints anteriores
+   (`historico.sprints`: `prevista` e `vazao.planejavel`) e a duração por tamanho (`historico.duracao_por_tamanho`:
+   mediana e percentil 85 em dias, para P, M e G): ajudam a julgar se a seleção cabe.
 2. **Capacidade**: a vazão ajustada pela proporção das horas disponíveis (`horas_semana` × semanas do `timebox_semanas`, menos
    as `ausencias` que caem no período) sobre as horas sem ausências.
-3. **Reserva de capacidade**: o `reserva_capacidade_pct` do `acordos.json` aplicado à capacidade, em itens, reservado ao atendimento.
-4. **Sobra** para o desenvolvimento = capacidade − reserva de capacidade. Os migrados da virada consomem a sobra primeiro.
+3. **Reserva de capacidade**: o `reserva_capacidade_pct` do `acordos.json` é a parte do tempo da sprint que vai para
+   o atendimento. Sem as horas de cada tarefa, ela vira itens: a capacidade é o resto do tempo (100 − pct), então a
+   reserva = capacidade × pct ÷ (100 − pct), arredondada para o inteiro mais próximo (20% sobre 13 dá 3). A reserva
+   soma à capacidade; não sai dela.
+4. **Sobra** para o desenvolvimento e a especificação = capacidade − migrados da virada (os migrados consomem a sobra
+   primeiro).
 
-No reabastecimento, a capacidade é a da sprint aberta menos as linhas de desenvolvimento que ela já tem.
+No reabastecimento, a capacidade é a da sprint aberta menos as linhas de desenvolvimento e especificação que ela já tem.
 
 ## Saída
 

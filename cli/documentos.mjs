@@ -122,7 +122,7 @@ export function epicosSemRelease(releases, backlog) {
 function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
   if (!sprints.length) return null;
   const h = historicoDe(sprints, backlog), base = h.sprints.filter((s) => h.vazao_media.sprints.includes(s.chave) && s.prevista != null);
-  const prevista = base.reduce((q, s) => q + s.prevista, 0), feita = base.reduce((q, s) => q + s.vazao.desenvolvimento, 0);
+  const prevista = base.reduce((q, s) => q + s.prevista, 0), feita = base.reduce((q, s) => q + s.vazao.planejavel, 0);
   return { vazao_media: h.vazao_media, duracao_por_tamanho: h.duracao_por_tamanho,
     previsto_feito: { sprints: base.map((s) => s.chave), prevista, feita, pct: prevista ? Math.round(100 * feita / prevista) : null },
     sprints: sprints.map((s, k) => ({ ...h.sprints[k], arquivo: s.arquivo.split(path.sep).join("/"), reserva: s.reserva, meta: s.meta, meta_medida: metaMedida(ler(s.arquivo)),

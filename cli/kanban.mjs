@@ -147,11 +147,9 @@ select:hover{background:var(--suave-h)}
 .grupo{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 8px 8px;border-radius:calc(var(--r) + 2px);background:var(--poco);box-shadow:var(--poco-sombra)}
 .grupo>.cab{padding:8px 0 6px 2px}
 .grupo>.cab h2{font-size:14px}
-.grupo>.cab .wips{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:6px}
 .grupo-colunas{flex:1;min-height:0;display:flex;gap:8px}
 .grupo.recolhido{flex-basis:272px;width:272px;padding:0;border-radius:var(--r);background:var(--raia);box-shadow:none}
 .grupo.recolhido>.cab{flex-wrap:wrap;padding:8px 6px 6px 6px}
-.grupo.recolhido .wips{order:9;flex-basis:100%;margin-left:34px}
 /* a cor da raia: uma lista fixa de nomes (CORES do status.mjs), cada um com o tom do claro e o do escuro; entra suave
    no fundo da raia e do grupo aberto. O grupo recolhido fica liso, com uma faixa no alto na cor do fundo do aberto */
 :root{--cor-violeta:#7A5CC2;--cor-verde:#2E8B57;--cor-azul:#219EBC;--cor-marinho:#023047;--cor-ceu:#5FB4DC;--cor-amarelo:#FFB703;--cor-laranja:#FB8500;--cor-rosa:#C2477A;--cor-cinza:#63787D;--cor-turquesa:#1FA39A;--cor-indigo:#4F5BD5;--cor-vinho:#8E2F4F;--cor-oliva:#7C8B2E;--cor-areia:#B08D57}
@@ -448,11 +446,12 @@ function cliente() {
   }
   function grupo(g, cols, mapa) {
     const fechado = recolhidos[g], nomeDoG = nomeG(g), cor = corDe(g);
-    const cs = cols.flatMap((c) => mapa[c.id] ?? []), wips = g === "@grupo" ? Q.wip.filter((w) => w.colunas.length > 1 && w.colunas.every((id) => NO_GRUPO.has(id))) : [];
+    // o WIP do Em andamento não aparece no cabeçalho: o limite estourado vem nos alertas do quadro
+    const cs = cols.flatMap((c) => mapa[c.id] ?? []);
     return '<section class="grupo' + (fechado ? " recolhido" : "") + '" data-id="' + g + '"' + (cor !== "nenhuma" ? ' data-cor="' + cor + '"' : "") + ' aria-label="' + esc(nomeDoG) + '">'
       + '<header class="cab" draggable="true" data-arrasta="' + g + '"><button type="button" class="dobra" aria-expanded="' + !fechado + '" aria-label="' + (fechado ? "Expandir " : "Recolher ") + esc(nomeDoG) + '">' + SETA
       + '</button><h2 title="' + esc(nomeDoG) + ' (dois cliques renomeiam)">' + esc(nomeDoG) + '</h2><span class="conta">' + cs.length + "</span>"
-      + '<span class="wips">' + wips.map((w) => chipWip(w, w.nome)).join("") + "</span>" + corBtn(g, nomeDoG) + '<button type="button" class="menu-btn" data-menu="' + g + '" aria-label="Opções de ' + esc(nomeDoG) + '">' + PONTOS + "</button></header>"
+      + corBtn(g, nomeDoG) + '<button type="button" class="menu-btn" data-menu="' + g + '" aria-label="Opções de ' + esc(nomeDoG) + '">' + PONTOS + "</button></header>"
       + (fechado ? cartoes(cs, true) : '<div class="grupo-colunas">' + cols.filter((c) => !c.oculta).map((c) => coluna(c, mapa)).join("") + "</div>") + "</section>";
   }
 

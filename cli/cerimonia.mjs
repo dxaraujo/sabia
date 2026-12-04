@@ -717,7 +717,7 @@ function cliente() {
     const tiles = [
       tile("Conclusão", v(R.pct_conclusao) + "%", R.concluidas + " de " + pl(R.linhas, "linha", "linhas") + " · " + pl(R.itens, "item", "itens"), med(R.pct_conclusao)),
       tile("Concluído no prazo", v(R.pct_no_prazo) + "%", R.no_prazo + " até " + fim + " · " + R.depois + " depois · " + pl(R.abertas, "em aberto", "em aberto"), med(R.pct_no_prazo)),
-      tile("Vazão", R.vazao.desenvolvimento + ' <small>desenvolvimento</small>', "atendimento " + R.vazao.atendimento + " · especificação " + R.vazao["especificação"]),
+      tile("Vazão", R.vazao.planejavel + ' <small>desenvolvimento e especificação</small>', "desenvolvimento " + R.vazao.desenvolvimento + " · especificação " + R.vazao["especificação"] + " · atendimento " + R.vazao.atendimento + " (fora da vazão)"),
       tile("Lead time médio", v(R.lead_medio.desenvolvimento) + ' <small>dias · desenvolvimento</small>', "atendimento " + v(R.lead_medio.atendimento) + " · especificação " + v(R.lead_medio["especificação"])),
       R.sle ? tile("SLE · até " + pl(R.sle.dias, "dia", "dias"), v(R.sle.pct) + "%", R.sle.dentro + " de " + R.sle.medidos + " linhas · alvo " + R.sle.alvo + "%", estado(R.sle.pct >= R.sle.alvo ? "bom-s" : "atencao", R.sle.pct >= R.sle.alvo ? "dentro do alvo" : "abaixo do alvo")) : "",
       tile("Prazo da sprint", R.dias_alem ? "+" + pl(R.dias_alem, "dia", "dias") : "no prazo", R.ultima_conclusao ? "última conclusão em " + dataBr(R.ultima_conclusao).slice(0, 5) + " · fim em " + fim : "nada concluído ainda", estado(R.dias_alem ? "atencao" : "bom-s", R.dias_alem ? "passou do timebox" : "dentro do timebox")),

@@ -36,7 +36,7 @@
         "impedimento_dias": {"type": "integer", "minimum": 1, "description": "Item impedido há mais dias que este vira aviso crítico (padrão 7)."}
       }
     },
-    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "% da capacidade da sprint, em itens, reservada ao atendimento."},
+    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "% do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
     "tamanhos": {
       "type": "object",
       "description": "O que vale cada tamanho; maior que G é épico.",

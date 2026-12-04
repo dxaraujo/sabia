@@ -8,6 +8,9 @@ import path from "node:path";
 import { sprintsDe, tabela, semValor } from "./status.mjs";
 
 const TRABALHOS = ["especificação", "desenvolvimento", "atendimento"];
+// a vazão planejável: o trabalho do time de desenvolvimento (desenvolvimento, com a revisão e a verificação nas
+// tarefas da linha, e especificação). É a base da capacidade; o atendimento fica de fora e tem a reserva
+const PLANEJAVEIS = ["desenvolvimento", "especificação"];
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 const media = (v) => (v.length ? Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10 : null);
@@ -36,7 +39,7 @@ export function resumoDaSprint(sprint, { sle = null, reservaPct = null } = {}) {
   const medidos = lead([...de("desenvolvimento"), ...de("atendimento")]), atend = ls.filter((x) => x.Trabalho === "atendimento").length;
   return { linhas: ls.length, itens: new Set(ls.map((x) => x.Item)).size, concluidas: fechadas.length, no_prazo: noPrazo, depois: fechadas.length - noPrazo, abertas: ls.length - fechadas.length,
     pct_conclusao: pct(fechadas.length, ls.length), pct_no_prazo: pct(noPrazo, ls.length),
-    vazao: { desenvolvimento: de("desenvolvimento").length, atendimento: de("atendimento").length, "especificação": de("especificação").length },
+    vazao: { planejavel: PLANEJAVEIS.reduce((q, t) => q + de(t).length, 0), desenvolvimento: de("desenvolvimento").length, atendimento: de("atendimento").length, "especificação": de("especificação").length },
     lead_medio: { desenvolvimento: media(lead(de("desenvolvimento"))), atendimento: media(lead(de("atendimento"))), "especificação": media(lead(de("especificação"))) },
     sle: sle && medidos.length ? { dias: sle.dias, alvo: sle.percentual, medidos: medidos.length, dentro: medidos.filter((d) => d <= sle.dias).length, pct: pct(medidos.filter((d) => d <= sle.dias).length, medidos.length) } : null,
     ultima_conclusao: ultima, dias_alem: ultima && ultima > sprint.fim ? dias(sprint.fim, ultima) : 0,
@@ -57,20 +60,21 @@ export function entregasDaSprint(sprint, backlog) {
   });
 }
 
-/** O histórico da equipe pelas sprints (da mais nova para a mais antiga): por sprint, a vazão por trabalho, a prevista
+/** O histórico da equipe pelas sprints (da mais nova para a mais antiga): por sprint, a vazão por trabalho e a
+ *  planejável (desenvolvimento + especificação), a prevista
  *  (do cabeçalho `**Capacidade:**`) e o lead time médio do desenvolvimento; a média da vazão nas três últimas sprints
  *  fechadas; e a duração do desenvolvimento por tamanho (quantas, mediana e percentil 85, em dias). */
 export function historicoDe(sprints, backlog) {
   const fechou = (s, t) => s.itens.filter((x) => x.Trabalho === t && ehData(x.concluida_em));
   const porSprint = sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, aberta: s.aberta, prevista: s.capacidade?.prevista ?? null,
-    vazao: Object.fromEntries(TRABALHOS.map((t) => [t, fechou(s, t).length])), lead_medio: media(fechou(s, "desenvolvimento").filter((x) => ehData(x.iniciada_em)).map((x) => dias(x.iniciada_em, x.concluida_em))) }));
+    vazao: { planejavel: PLANEJAVEIS.reduce((q, t) => q + fechou(s, t).length, 0), ...Object.fromEntries(TRABALHOS.map((t) => [t, fechou(s, t).length])) }, lead_medio: media(fechou(s, "desenvolvimento").filter((x) => ehData(x.iniciada_em)).map((x) => dias(x.iniciada_em, x.concluida_em))) }));
   const ultimas = porSprint.filter((s) => !s.aberta).slice(0, 3);
   const duracoes = {};
   for (const s of sprints) for (const x of fechou(s, "desenvolvimento")) {
     const tam = backlog.find((l) => l.id === x.Item)?.tamanho;
     if (ehData(x.iniciada_em) && !semValor(tam)) (duracoes[tam] ??= []).push(dias(x.iniciada_em, x.concluida_em));
   }
-  return { sprints: porSprint, vazao_media: { sprints: ultimas.map((s) => s.chave), ...Object.fromEntries(TRABALHOS.map((t) => [t, media(ultimas.map((s) => s.vazao[t]))])) },
+  return { sprints: porSprint, vazao_media: { sprints: ultimas.map((s) => s.chave), ...Object.fromEntries(["planejavel", ...TRABALHOS].map((t) => [t, media(ultimas.map((s) => s.vazao[t]))])) },
     duracao_por_tamanho: Object.fromEntries(Object.entries(duracoes).sort().map(([t, v]) => [t, { itens: v.length, mediana: percentil(v, 50), p85: percentil(v, 85) }])) };
 }
 
@@ -95,7 +99,7 @@ export function secaoMetricas(m) {
   const s = m.sprint, r = s.resumo, n = (x) => (x == null ? "—" : String(x).replace(".", ",")), d = (x) => (x == null ? "—" : `${n(x)} ${x === 1 ? "dia" : "dias"}`);
   const linhas = [`- Medida em: ${m.gerado_em.slice(0, 10)}`,
     `- Conclusão: ${r.concluidas} de ${r.linhas} ${r.linhas === 1 ? "linha" : "linhas"} (${r.pct_conclusao ?? 0}%) · no prazo ${r.no_prazo} · depois ${r.depois} · em aberto ${r.abertas}`,
-    `- Vazão: desenvolvimento ${r.vazao.desenvolvimento}${s.capacidade ? ` (prevista ${s.capacidade.prevista})` : ""} · atendimento ${r.vazao.atendimento} · especificação ${r.vazao["especificação"]}`,
+    `- Vazão: ${r.vazao.planejavel}${s.capacidade ? ` (prevista ${s.capacidade.prevista})` : ""} · desenvolvimento ${r.vazao.desenvolvimento} · especificação ${r.vazao["especificação"]} · atendimento ${r.vazao.atendimento} (fora da vazão)`,
     `- Lead time médio: desenvolvimento ${d(r.lead_medio.desenvolvimento)} · atendimento ${d(r.lead_medio.atendimento)} · especificação ${d(r.lead_medio["especificação"])}`];
   if (r.sle) linhas.push(`- SLE: ${r.sle.pct}% em até ${d(r.sle.dias)} (alvo ${r.sle.alvo}%)`);
   if (s.reserva != null) linhas.push(`- Reserva de capacidade: ${r.atendimento.linhas} de ${s.reserva} ${s.reserva === 1 ? "item" : "itens"}`);
