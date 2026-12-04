@@ -11,6 +11,18 @@ const TRABALHOS = ["especificação", "desenvolvimento", "atendimento"];
 // a vazão planejável: o trabalho do time de desenvolvimento (desenvolvimento, com a revisão e a verificação nas
 // tarefas da linha, e especificação). É a base da capacidade; o atendimento fica de fora e tem a reserva
 const PLANEJAVEIS = ["desenvolvimento", "especificação"];
+
+/** O desenvolvimento de cada item, como um todo: para o item cuja linha de desenvolvimento foi concluída em `linhas`,
+ *  os dias do primeiro início das linhas de especificação e de desenvolvimento dele (em qualquer sprint de `todas`)
+ *  até a conclusão do desenvolvimento. É o tempo que a tarefa levou, a base do lead time, do SLE e da duração por
+ *  tamanho. */
+export function desenvolvimentoDosItens(linhas, todas) {
+  const tudo = todas.flatMap((s) => s.itens);
+  return linhas.filter((x) => x.Trabalho === "desenvolvimento" && ehData(x.concluida_em)).flatMap((x) => {
+    const inicio = tudo.filter((y) => y.Item === x.Item && PLANEJAVEIS.includes(y.Trabalho) && ehData(y.iniciada_em)).map((y) => y.iniciada_em).sort()[0];
+    return inicio && inicio <= x.concluida_em ? [{ id: x.Item, dias: dias(inicio, x.concluida_em) }] : [];
+  });
+}
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 const media = (v) => (v.length ? Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10 : null);
@@ -31,16 +43,18 @@ export function numerosDaSprint(sprint) {
 /** O resumo do ciclo para o painel da retro: conclusão (linhas concluídas sobre as da sprint), o que fechou até o
  *  fim da sprint, a vazão por trabalho, o lead time médio do desenvolvimento, o SLE medido nas linhas de
  *  desenvolvimento e atendimento, os dias além do fim e a parte do atendimento contra a reserva de capacidade. */
-export function resumoDaSprint(sprint, { sle = null, reservaPct = null } = {}) {
+export function resumoDaSprint(sprint, { sle = null, reservaPct = null, todas = [sprint] } = {}) {
   const ls = sprint.itens, fechadas = ls.filter((x) => ehData(x.concluida_em)), pct = (a, b) => (b ? Math.round(100 * a / b) : null);
   const de = (t) => fechadas.filter((x) => x.Trabalho === t), media = (v) => (v.length ? Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10 : null);
   const lead = (xs) => xs.filter((x) => ehData(x.iniciada_em)).map((x) => dias(x.iniciada_em, x.concluida_em));
   const noPrazo = fechadas.filter((x) => x.concluida_em <= sprint.fim).length, ultima = fechadas.map((x) => x.concluida_em).sort().at(-1) ?? null;
-  const medidos = lead([...de("desenvolvimento"), ...de("atendimento")]), atend = ls.filter((x) => x.Trabalho === "atendimento").length;
+  // o desenvolvimento do item inteiro (especificação + desenvolvimento) e o atendimento: o lead time e o SLE
+  const desenv = desenvolvimentoDosItens(fechadas, todas.some((s) => s.chave === sprint.chave) ? todas : [sprint, ...todas]).map((x) => x.dias);
+  const medidos = [...desenv, ...lead(de("atendimento"))], atend = ls.filter((x) => x.Trabalho === "atendimento").length;
   return { linhas: ls.length, itens: new Set(ls.map((x) => x.Item)).size, concluidas: fechadas.length, no_prazo: noPrazo, depois: fechadas.length - noPrazo, abertas: ls.length - fechadas.length,
     pct_conclusao: pct(fechadas.length, ls.length), pct_no_prazo: pct(noPrazo, ls.length),
     vazao: { planejavel: PLANEJAVEIS.reduce((q, t) => q + de(t).length, 0), desenvolvimento: de("desenvolvimento").length, atendimento: de("atendimento").length, "especificação": de("especificação").length },
-    lead_medio: { desenvolvimento: media(lead(de("desenvolvimento"))), atendimento: media(lead(de("atendimento"))), "especificação": media(lead(de("especificação"))) },
+    lead_medio: { desenvolvimento: media(desenv), atendimento: media(lead(de("atendimento"))) },
     sle: sle && medidos.length ? { dias: sle.dias, alvo: sle.percentual, medidos: medidos.length, dentro: medidos.filter((d) => d <= sle.dias).length, pct: pct(medidos.filter((d) => d <= sle.dias).length, medidos.length) } : null,
     ultima_conclusao: ultima, dias_alem: ultima && ultima > sprint.fim ? dias(sprint.fim, ultima) : 0,
     atendimento: { linhas: atend, pct: pct(atend, ls.length), reserva_pct: reservaPct } };
@@ -67,12 +81,13 @@ export function entregasDaSprint(sprint, backlog) {
 export function historicoDe(sprints, backlog) {
   const fechou = (s, t) => s.itens.filter((x) => x.Trabalho === t && ehData(x.concluida_em));
   const porSprint = sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, aberta: s.aberta, prevista: s.capacidade?.prevista ?? null,
-    vazao: { planejavel: PLANEJAVEIS.reduce((q, t) => q + fechou(s, t).length, 0), ...Object.fromEntries(TRABALHOS.map((t) => [t, fechou(s, t).length])) }, lead_medio: media(fechou(s, "desenvolvimento").filter((x) => ehData(x.iniciada_em)).map((x) => dias(x.iniciada_em, x.concluida_em))) }));
+    vazao: { planejavel: PLANEJAVEIS.reduce((q, t) => q + fechou(s, t).length, 0), ...Object.fromEntries(TRABALHOS.map((t) => [t, fechou(s, t).length])) }, lead_medio: media(desenvolvimentoDosItens(s.itens, sprints).map((x) => x.dias)) }));
   const ultimas = porSprint.filter((s) => !s.aberta).slice(0, 3);
+  // a duração por tamanho: o desenvolvimento do item inteiro (especificação + desenvolvimento), item concluído
   const duracoes = {};
-  for (const s of sprints) for (const x of fechou(s, "desenvolvimento")) {
-    const tam = backlog.find((l) => l.id === x.Item)?.tamanho;
-    if (ehData(x.iniciada_em) && !semValor(tam)) (duracoes[tam] ??= []).push(dias(x.iniciada_em, x.concluida_em));
+  for (const s of sprints) for (const x of desenvolvimentoDosItens(s.itens, sprints)) {
+    const tam = backlog.find((l) => l.id === x.id)?.tamanho;
+    if (!semValor(tam)) (duracoes[tam] ??= []).push(x.dias);
   }
   return { sprints: porSprint, vazao_media: { sprints: ultimas.map((s) => s.chave), ...Object.fromEntries(["planejavel", ...TRABALHOS].map((t) => [t, media(ultimas.map((s) => s.vazao[t]))])) },
     duracao_por_tamanho: Object.fromEntries(Object.entries(duracoes).sort().map(([t, v]) => [t, { itens: v.length, mediana: percentil(v, 50), p85: percentil(v, 85) }])) };
@@ -89,7 +104,7 @@ export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = n
   const sle = acordos.sle?.dias ? { dias: acordos.sle.dias, percentual: acordos.sle.percentual } : null;
   return { versao: 1, projeto: path.basename(path.resolve(projeto)), gerado_em: agora.toISOString(),
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, aberta: sprint.aberta, arquivo: sprint.arquivo, capacidade: sprint.capacidade ?? null, reserva: sprint.reserva ?? null,
-      numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null }), entregas: entregasDaSprint(sprint, backlog) },
+      numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null, todas: sprints }), entregas: entregasDaSprint(sprint, backlog) },
     historico: historicoDe(sprints, backlog) };
 }
 
@@ -100,7 +115,7 @@ export function secaoMetricas(m) {
   const linhas = [`- Medida em: ${m.gerado_em.slice(0, 10)}`,
     `- Conclusão: ${r.concluidas} de ${r.linhas} ${r.linhas === 1 ? "linha" : "linhas"} (${r.pct_conclusao ?? 0}%) · no prazo ${r.no_prazo} · depois ${r.depois} · em aberto ${r.abertas}`,
     `- Vazão: ${r.vazao.planejavel}${s.capacidade ? ` (prevista ${s.capacidade.prevista})` : ""} · desenvolvimento ${r.vazao.desenvolvimento} · especificação ${r.vazao["especificação"]} · atendimento ${r.vazao.atendimento} (fora da vazão)`,
-    `- Lead time médio: desenvolvimento ${d(r.lead_medio.desenvolvimento)} · atendimento ${d(r.lead_medio.atendimento)} · especificação ${d(r.lead_medio["especificação"])}`];
+    `- Lead time médio: desenvolvimento ${d(r.lead_medio.desenvolvimento)} (do primeiro início à conclusão do item) · atendimento ${d(r.lead_medio.atendimento)}`];
   if (r.sle) linhas.push(`- SLE: ${r.sle.pct}% em até ${d(r.sle.dias)} (alvo ${r.sle.alvo}%)`);
   if (s.reserva != null) linhas.push(`- Reserva de capacidade: ${r.atendimento.linhas} de ${s.reserva} ${s.reserva === 1 ? "item" : "itens"}`);
   if (s.entregas.length) linhas.push("", "| Entrega | Tipo | Tam. | Especificação (d) | Desenvolvimento (d) | Atendimento (d) | Lead time (d) | No prazo |", "|---|---|---|---|---|---|---|---|",

@@ -374,15 +374,17 @@ export function telasCliente() {
         ru && ru.linhas ? tile("Conclusão", ru.pct_conclusao + "%", ru.concluidas + " de " + pl(ru.linhas, "linha", "linhas") + " · no prazo " + ru.no_prazo + " · depois " + ru.depois + " · em aberto " + ru.abertas + " · " + esc(curta(u.chave))) : "",
         u && u.reserva != null ? tile("Reserva consumida", ru.atendimento.linhas + " <small>de " + pl(u.reserva, "item", "itens") + "</small>", (u.reserva && estourou ? "o atendimento usou " + n(Math.round(10 * ru.atendimento.linhas / u.reserva) / 10) + "× a reserva" : "atendimento na sprint") + " · " + esc(curta(u.chave)),
           { estado: estourou ? ["critico", "estourada"] : ["bom-s", "dentro da reserva"] }) : ""].filter(Boolean));
-      const duracao = bloco("Duração por tamanho", T.map(([k]) => k).join(" · "), "dias do desenvolvimento, itens concluídos", T.length ? "<table><thead><tr><th>Tam.</th><th>Itens</th><th>Mediana</th><th>85% em até</th><th>Acordo</th></tr></thead><tbody>"
+      const duracao = bloco("Duração por tamanho", T.map(([k]) => k).join(" · "), "dias do item, do primeiro início à conclusão do desenvolvimento", T.length ? "<table><thead><tr><th>Tam.</th><th>Itens</th><th>Mediana</th><th>85% em até</th><th>Acordo</th></tr></thead><tbody>"
         + T.map(([k, v]) => '<tr><td class="id">' + esc(k) + "</td><td>" + v.itens + "</td><td>" + emDias(v.mediana) + "</td><td>" + emDias(v.p85) + "</td><td>" + (TAM[k] != null ? md(TAM[k]) : "—") + "</td></tr>").join("") + "</tbody></table>"
-        : nada("Nenhum item de desenvolvimento concluído com tamanho e data de início."));
+        : nada("Nenhum item concluído com tamanho e data de início."));
       // a sprint escolhida: o lead time e o SLE são dela, como na `sabia metricas`, e as entregas são as da seção ## Métricas
       const S = M.sprints.find((s) => s.chave === sprintM) || M.sprints.find((s) => s.entregas.length) || M.sprints[0], r = S.resumo, L = r.lead_medio, comAtend = S.entregas.some((e) => e.dias.atendimento != null);
       const escolha = '<div class="barra-i"><label class="campo">Sprint <select id="sprint-metricas">' + M.sprints.map((s) => '<option value="' + esc(s.chave) + '"' + (s === S ? " selected" : "") + ">" + esc(s.chave) + (s.aberta ? " (atual)" : "") + "</option>").join("")
         + '</select></label><span class="conta">só os blocos abaixo mudam com a sprint</span></div>';
       const daSprint = painel("Números da sprint", esc(S.chave) + " · " + dia(S.inicio) + " → " + dia(S.fim), [
-        tile("Lead time médio", n(L.desenvolvimento) + " <small>" + (L.desenvolvimento === 1 ? "dia" : "dias") + " · desenvolvimento</small>", "atendimento " + n(L.atendimento) + " · especificação " + n(L["especificação"])),
+        // o desenvolvimento do item inteiro (do primeiro início, especificação ou desenvolvimento, à conclusão); sem item concluído, diz
+        tile("Lead time médio", L.desenvolvimento == null ? "— <small>nenhum item concluído</small>" : n(L.desenvolvimento) + " <small>" + (L.desenvolvimento === 1 ? "dia" : "dias") + " · desenvolvimento</small>",
+          "do primeiro início à conclusão do item · atendimento " + (L.atendimento == null ? "nenhum concluído" : L.atendimento === 0 ? "no mesmo dia" : emDias(L.atendimento))),
         sle ? tile("SLE · até " + pl(sle.dias, "dia", "dias"), r.sle ? r.sle.pct + "%" : "—", r.sle ? r.sle.dentro + " de " + pl(r.sle.medidos, "item", "itens") + (sle.percentual != null ? " · alvo " + esc(sle.percentual) + "%" : "") : "sem item medido nesta sprint",
           { estado: r.sle && sle.percentual != null ? (r.sle.pct >= sle.percentual ? ["bom-s", "dentro do alvo"] : ["atencao", "abaixo do alvo"]) : null }) : ""].filter(Boolean));
       const entregas = bloco("Entregas da sprint", S.chave, "a seção <code>## Métricas</code> do <code>" + esc(S.arquivo.split("/").pop()) + "</code>", S.entregas.length

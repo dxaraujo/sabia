@@ -44,7 +44,7 @@
 - Medida em: 2026-11-20 · meta atingida
 - Conclusão: 4 de 6 linhas (67%) · no prazo 3 · depois 1 · em aberto 2
 - Vazão: 5 (prevista 4) · desenvolvimento 3 · especificação 2 · atendimento 1 (fora da vazão)
-- Lead time médio: desenvolvimento 3,5 dias · atendimento 1 dia · especificação 2 dias
+- Lead time médio: desenvolvimento 4,5 dias (do primeiro início à conclusão do item) · atendimento 1 dia
 - SLE: 75% em até 5 dias (alvo 85%)
 - Reserva de capacidade: 1 de 1 item
 

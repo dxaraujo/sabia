@@ -191,7 +191,7 @@ export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date
     backlog: modo !== "review" || leitura ? [] : st.quadro.itens.filter((c) => !TERMINAIS.includes(c.status) && c.status !== "sem-dados").map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, na_sprint: c.na_sprint,
       cancelavel: c.status !== "em-andamento" && c.motivo?.de !== "em-andamento" && !(c.tipo === "épico" && st.quadro.itens.some((f) => f.pai === c.id && !TERMINAIS.includes(f.status))) })),
     licoes: modo === "retrospective" ? licoesDoCiclo(projeto, sprint, st.quadro.itens) : [],
-    resumo: modo === "retrospective" ? resumoDaSprint(sprint, { sle: st.quadro.sle ?? null, reservaPct }) : null,
+    resumo: modo === "retrospective" ? resumoDaSprint(sprint, { sle: st.quadro.sle ?? null, reservaPct, todas: sprints }) : null,
     publicar: leitura ? { usuario, ok: false, motivo: "sprint passada: só leitura" } : { usuario, ...podePublicar(projeto, exec, usuario) } };
 }
 
@@ -718,7 +718,7 @@ function cliente() {
       tile("Conclusão", v(R.pct_conclusao) + "%", R.concluidas + " de " + pl(R.linhas, "linha", "linhas") + " · " + pl(R.itens, "item", "itens"), med(R.pct_conclusao)),
       tile("Concluído no prazo", v(R.pct_no_prazo) + "%", R.no_prazo + " até " + fim + " · " + R.depois + " depois · " + pl(R.abertas, "em aberto", "em aberto"), med(R.pct_no_prazo)),
       tile("Vazão", R.vazao.planejavel + ' <small>desenvolvimento e especificação</small>', "desenvolvimento " + R.vazao.desenvolvimento + " · especificação " + R.vazao["especificação"] + " · atendimento " + R.vazao.atendimento + " (fora da vazão)"),
-      tile("Lead time médio", v(R.lead_medio.desenvolvimento) + ' <small>dias · desenvolvimento</small>', "atendimento " + v(R.lead_medio.atendimento) + " · especificação " + v(R.lead_medio["especificação"])),
+      tile("Lead time médio", v(R.lead_medio.desenvolvimento) + ' <small>dias · desenvolvimento</small>', "do primeiro início à conclusão do item · atendimento " + v(R.lead_medio.atendimento)),
       R.sle ? tile("SLE · até " + pl(R.sle.dias, "dia", "dias"), v(R.sle.pct) + "%", R.sle.dentro + " de " + R.sle.medidos + " linhas · alvo " + R.sle.alvo + "%", estado(R.sle.pct >= R.sle.alvo ? "bom-s" : "atencao", R.sle.pct >= R.sle.alvo ? "dentro do alvo" : "abaixo do alvo")) : "",
       tile("Prazo da sprint", R.dias_alem ? "+" + pl(R.dias_alem, "dia", "dias") : "no prazo", R.ultima_conclusao ? "última conclusão em " + dataBr(R.ultima_conclusao).slice(0, 5) + " · fim em " + fim : "nada concluído ainda", estado(R.dias_alem ? "atencao" : "bom-s", R.dias_alem ? "passou do timebox" : "dentro do timebox")),
       tile("Atendimento", v(R.atendimento.pct) + "%", pl(R.atendimento.linhas, "linha", "linhas") + " da sprint" + (R.atendimento.reserva_pct != null ? " · reserva " + R.atendimento.reserva_pct + "%" : ""), R.atendimento.reserva_pct != null ? estado(R.atendimento.pct > R.atendimento.reserva_pct ? "atencao" : "bom-s", R.atendimento.pct > R.atendimento.reserva_pct ? "acima da reserva" : "dentro da reserva") : ""),
