@@ -18,7 +18,6 @@ import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio
 
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 const REPO = "https://github.com/dxaraujo/sabia.git";
-const INDICE = "https://scm.prevnet/daniel.xavier/sabia-toolkits.git";
 const ALVOS = ["kiro", "opencode"];
 const NOME = [
   "                               ▄▄▀",
@@ -472,7 +471,7 @@ async function escolherToolkits(opcoes, inv) {
     if (fora.length) throw new Error(`${fora.length === 1 ? `toolkit ${fora[0]} não está` : `toolkits ${fora.join(", ")} não estão`} nos índices — veja: sabia toolkits`);
     return pedidos;
   }
-  if (!todos.length) { ctx.tela.aviso(SEM_INDICE); return []; }
+  if (!todos.length) { ctx.tela.aviso(semIndice(opcoes)); return []; }
   const livres = maisNovas(todos).filter((e) => !inv.toolkits[e.nome]);
   if (!livres.length) return [];
   return ctx.escolher({ mensagem: "Toolkits (opcional)", multi: true, minimo: 0,
@@ -634,9 +633,39 @@ export function validarToolkit(pasta, nomeEsperado = null, fw = null) {
   return erros;
 }
 
+// Nenhum índice vem no código: o Sabiá é público e o índice de uma casa, com os endereços dos repositórios dela,
+// não entra nele. Cada pessoa configura os seus com `sabia toolkits indice <url-git|pasta>`.
 function indices() {
   const f = sabia("indices.json");
-  return [INDICE, ...(fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [])];
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
+}
+
+const gravarIndices = (lista) => {
+  fs.mkdirSync(sabia(), { recursive: true });
+  fs.writeFileSync(sabia("indices.json"), JSON.stringify(lista, null, 2) + "\n");
+};
+
+/** `sabia toolkits indice [<url-git|pasta>] | indice rm <url-git|pasta>`: lista, acrescenta ou tira um índice de ~/.sabia/indices.json. */
+export function configurarIndice([a, b] = []) {
+  const lista = indices();
+  if (!a) {
+    ctx.log(lista.length ? lista.join("\n") : SEM_CONFIG);
+    return;
+  }
+  if (a === "rm" || a === "remover") {
+    if (!b) throw new Error("diga o índice — use: sabia toolkits indice rm <url-git|pasta>");
+    if (!lista.includes(b)) throw new Error(`${b} não está nos índices — veja: sabia toolkits indice`);
+    gravarIndices(lista.filter((x) => x !== b));
+    ctx.log(`índice removido: ${b}`);
+    return;
+  }
+  // a pasta vale pelo caminho absoluto: o CLI roda de qualquer pasta
+  const fonte = !ehUrl(a) || fs.existsSync(a) ? path.resolve(a) : a;
+  if (lista.includes(fonte)) { ctx.log(`${fonte} já está nos índices`); return; }
+  // só grava o índice que abre: url errada ou sem acesso aparece agora, não no próximo instalar
+  const n = ctx.tela.esperar("lendo o índice …", () => lerIndice(fonte), (l) => `${qt(l.length, "toolkit")} no índice`).length;
+  gravarIndices([...lista, fonte]);
+  ctx.log(`índice configurado: ${fonte} (${qt(n, "toolkit")})`);
 }
 
 /** Entradas do índice (`index.json`), cada uma resolvida para { nome, versao, url, ref, sha, subpasta }. */
@@ -657,8 +686,9 @@ export function lerIndice(fonte) {
 }
 
 function acharNoIndice(nome, versao, opcoes) {
-  const falhas = [];
-  for (const i of opcoes.indice ? [opcoes.indice] : indices()) {
+  const falhas = [], todos = opcoes.indice ? [opcoes.indice] : indices();
+  if (!todos.length) throw new Error(SEM_CONFIG);
+  for (const i of todos) {
     // índice que não abre não impede os outros; com --indice, o erro é dele
     let es;
     try { es = lerIndice(i); } catch (err) { if (opcoes.indice) throw err; falhas.push(`índice ${i}: ${err.message}`); continue; }
@@ -673,6 +703,9 @@ function acharNoIndice(nome, versao, opcoes) {
 const maisNovas = (es) => Object.values(es.reduce((o, e) => { if (!o[e.nome] || versaoMenor(o[e.nome].versao, e.versao)) o[e.nome] = e; return o; }, {}));
 
 const SEM_INDICE = "nenhum toolkit nos índices — confira o --indice ou ~/.sabia/indices.json";
+const SEM_CONFIG = "nenhum índice de toolkits configurado — configure com: sabia toolkits indice <url-git|pasta> (o endereço está na documentação da sua casa), ou passe --indice";
+/** Sem toolkit nos índices: diz se falta configurar ou se os configurados estão vazios. */
+const semIndice = (opcoes) => (opcoes.indice || indices().length ? SEM_INDICE : SEM_CONFIG);
 
 /** As entradas de todos os índices (ou do --indice); índice que não abre vira aviso. */
 function entradasDosIndices(opcoes) {
@@ -905,7 +938,7 @@ async function instalarNaMaquina(nomes, opcoes) {
   if (!pedidos.length) {
     if (opcoes.sim || !ctx.interativo) throw new Error("diga o toolkit — use: sabia toolkits instalar <nome> -y (os nomes: sabia toolkits)");
     const todos = ctx.tela.esperar("lendo os índices de toolkits …", () => entradasDosIndices(opcoes), (l) => `${qt(l.length, "toolkit")} nos índices`);
-    if (!todos.length) throw new Error(SEM_INDICE);
+    if (!todos.length) throw new Error(semIndice(opcoes));
     const livres = maisNovas(todos).filter((e) => !inv.toolkits[e.nome]);
     if (!livres.length) return ctx.tela.fechar("todos os toolkits dos índices já estão baixados");
     pedidos = await ctx.escolher({ mensagem: "Quais toolkits?", multi: true, minimo: 1,
@@ -990,7 +1023,9 @@ export async function atualizarToolkits(nomes = [], opcoes = {}) {
   const buscados = ctx.tela.esperar("buscando as versões novas …", () => nomes.map((n) => {
     const t = cfg.toolkits[n], o = t.fonte ?? lerOrigem(n, t.versao) ?? {};
     const alvo = o.indice || !o.url ? n : `${o.url}${o.ref ? "@" + o.ref : ""}${o.subpasta ? "#" + o.subpasta : ""}`;
-    return { n, de: t.versao, b: buscarToolkit(alvo, { ...opcoes, indice: o.indice || opcoes.indice }) };
+    // o índice gravado na instalação vale enquanto estiver configurado; o que saiu (ou mudou de endereço) dá lugar aos de agora
+    const indice = opcoes.indice || (o.indice && (indices().includes(o.indice) || fs.existsSync(o.indice)) ? o.indice : undefined);
+    return { n, de: t.versao, b: buscarToolkit(alvo, { ...opcoes, indice }) };
   }), (l) => `${qt(l.length, "toolkit")} conferido${l.length === 1 ? "" : "s"}`);
   for (const { n, b, de } of buscados) if (b.m.versao === de && !b.mudou) ctx.tela.ok(`${n} já na última versão (${de})`);
   const novos = buscados.filter(({ b, de }) => b.m.versao !== de || b.mudou);
@@ -1076,6 +1111,7 @@ export function listarToolkits(opcoes = {}) {
   const manifesto = (n) => { const v = versoesLocais(n).at(-1); return v ? manifestoTk(n, v) : {}; };
   const baixadas = (n) => versoesLocais(n).join(", ") || "—";
   const linhas = [], doIndice = {};
+  if (!opcoes.indice && !indices().length) console.error(`sabia: ${SEM_CONFIG}`);  // a lista segue com os instalados
   for (const i of opcoes.indice ? [opcoes.indice] : indices()) {
     try {
       for (const e of maisNovas(lerIndice(i))) {
@@ -1343,6 +1379,7 @@ const USO = [
   ["sabia toolkits", "lista os toolkits (índice, instalados, projeto)", "[listar|ls] [--json] [--indice <url-git|pasta>]"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
   ["sabia toolkits atualizar", "leva os toolkits do projeto à última versão", "[<nome> …] [-y] [--indice <url-git|pasta>]   (sem nome: todos os do projeto)"],
+  ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); nenhum vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
   ["sabia toolkits remover", "tira do projeto; a versão sai da máquina se ninguém mais usar", "[<nome>[@versao] …] [-y]   (apelido rm; fora de um projeto: apaga da máquina)"],
   ["sabia status", "o estado do fluxo em JSON, para bots e scripts (só lê)", "[--projeto <pasta>]"],
   ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
@@ -1445,6 +1482,7 @@ const COMANDOS = {
   "toolkits instalar": instalarToolkits,
   "toolkits atualizar": atualizarToolkits,
   "toolkits remover": removerToolkits,
+  "toolkits indice": (args) => configurarIndice(args),
   status: (_, o) => { ctx.log(JSON.stringify(statusDoProjeto({ projeto: o.projeto, exec: ctx.exec }), null, 2)); },
   metricas: (_, o) => { const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   painel: async (_, o) => {

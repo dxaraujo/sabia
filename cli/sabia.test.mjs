@@ -1048,7 +1048,7 @@ test("<cmd> -h mostra a ajuda do comando e nunca executa; -v a versão; as flags
   assert.match(logs.at(-1), /^uso:\n {2}sabia instalar — instala o Sabiá[\s\S]*-y, --sim/);
   assert.ok(!fs.existsSync(path.join(home, ".sabia")) && !chamadas.length);
   assert.equal((await rodar(["toolkits", "-h"])).codigo, 0);
-  assert.equal(logs.at(-1).match(/^ {2}sabia toolkits/gm).length, 4);
+  assert.equal(logs.at(-1).match(/^ {2}sabia toolkits/gm).length, 5);
   assert.equal((await rodar(["-v"])).codigo, 0);
   assert.equal(logs.at(-1), JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version);
   assert.equal((await rodar([])).codigo, 0);
@@ -1312,6 +1312,41 @@ test("índice vazio ou inacessível: o toolkits instalar diz o que conferir e sa
   const r = await rodar(["toolkits", "instalar", "--indice", escrever(path.join(raiz, "vazio"), { "index.json": { toolkits: [] } })]);
   assert.equal(r.codigo, 1);
   assert.equal(r.erro, "sabia: nenhum toolkit nos índices — confira o --indice ou ~/.sabia/indices.json");
+});
+
+test("toolkits indice: nenhum índice no código; configura, lista, recusa o que não abre e tira", async () => {
+  const f = path.join(home, ".sabia/indices.json");
+  await assert.rejects(s.instalarToolkits(["java"], { sim: true }), /nenhum índice de toolkits configurado — configure com: sabia toolkits indice/);
+  assert.equal((await rodar(["toolkits", "indice"])).codigo, 0);
+  assert.match(logs.at(-1), /^nenhum índice de toolkits configurado/);
+  const indice = escrever(path.join(raiz, "idx"), {
+    "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }] },
+  });
+  toolkit(path.join(indice, "batch-alfa"));
+  assert.equal((await rodar(["toolkits", "indice", indice])).codigo, 0);
+  assert.equal(logs.at(-1), `índice configurado: ${indice} (1 toolkit)`);
+  assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), [indice]);
+  assert.equal((await rodar(["toolkits", "indice", indice])).codigo, 0);
+  assert.equal(logs.at(-1), `${indice} já está nos índices`);
+  // o configurado vale sem --indice
+  assert.equal((await rodar(["toolkits", "instalar", "batch-alfa", "-y"])).codigo, 0);
+  assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
+  // o que não abre não é gravado
+  assert.equal((await rodar(["toolkits", "indice", path.join(raiz, "nao-existe")])).codigo, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), [indice]);
+  assert.equal((await rodar(["toolkits", "indice", "rm", indice])).codigo, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), []);
+  assert.equal((await rodar(["toolkits", "indice", "rm", indice])).codigo, 1);
+});
+
+test("índice que não abre não impede o instalar de achar o toolkit nos outros", async () => {
+  const indice = escrever(path.join(raiz, "idx"), {
+    "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }] },
+  });
+  toolkit(path.join(indice, "batch-alfa"));
+  escrever(path.join(home, ".sabia"), { "indices.json": [path.join(raiz, "sumiu"), indice] });
+  assert.equal((await rodar(["toolkits", "instalar", "batch-alfa", "-y"])).codigo, 0);
+  assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
 });
 
 test("opção desconhecida é recusada; o toolkits -h só mostra as opções do grupo", async () => {
