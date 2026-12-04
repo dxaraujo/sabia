@@ -4,8 +4,9 @@
 ## Entrada
 
 Incluída por toda skill que registra item; não é chamada de skill: roda dentro do passo que a inclui e volta a ele.
-Recebe de quem inclui: tipo, título, corpo mínimo, relator e, se houver, origem, pai e `ib`. Quem inclui pode
-gravar na mesma gravação os campos que já decidiu (status `aceita`, tamanho, prioridade, pai) e as próprias linhas.
+Recebe de quem inclui: tipo, título, corpo mínimo, relator e, se houver, origem, pai, `ib` e o pedido de urgência
+(com o porquê). Quem inclui pode gravar na mesma gravação os campos que já decidiu (status `aceita`, tamanho,
+prioridade, pai) e as próprias linhas.
 
 ## Faça
 
@@ -21,11 +22,15 @@ gravar na mesma gravação os campos que já decidiu (status `aceita`, tamanho, 
    nunca muda: troca de série é linha nova com `veio de <id>`, e a antiga fica `cancelada` com `virou <novo id>`.
    Push recusado: o id se recalcula.
 4. **Linha.** No fim da tabela (a ordem é a prioridade; quem tem `produto` reordena pela `sa-refinar.ajustar`):
-   status `nova` (épico: `a-moldar`); prioridade, tamanho e responsável vazios; `pai` = `EP-nn` aberto ou vazio (só
-   fatia e bug); relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`; `ib` = só o número, quando veio do
-   EWM; `obs` `origem <id>` quando nasceu do trabalho em outro item e sempre `cadastro por <usuario> em <hoje>`, com
+   status `nova` (épico: `a-moldar`); tamanho e responsável vazios; prioridade vazia, salvo o urgente (abaixo); `pai` =
+   `EP-nn` aberto ou vazio (só fatia e bug); relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`;
+   `ib` = só o número, quando veio do EWM; `obs` `origem <id>` quando nasceu do trabalho em outro item e sempre `cadastro por <usuario> em <hoje>`, com
    o `usuario` do `equipe.json` de quem está na sessão (o relator é quem pediu; este é quem cadastrou); `entrou_em` =
    hoje e `concluida_em` vazia.
+   **Urgente** (fatia, bug ou sustentação; épico nunca), sempre com o porquê: quem cadastra e tem `produto` grava a
+   prioridade `crítica` e `urgente: <porquê>` na `obs`; quem não tem deixa a prioridade vazia e grava
+   `pedido como urgente por <usuario>: <porquê>` na `obs`, e a triagem decide com quem tem `produto`
+   (`sa-triar.triar`, na classificação).
 5. **Corpo.** Fatia: ficha curta `.sabia/planejamento/fatias/FT-nnn-<slug>.md` com a seção Entrada (pedido · quem
    pediu · requisito, se souber). Bug: a mesma ficha, com Entrada (passos · atual · esperado · reproduzido: sim | não
    | detalhe insuficiente). Sustentação: registro `.sabia/planejamento/sustentacao/<ID>-<slug>.md`, pelo template

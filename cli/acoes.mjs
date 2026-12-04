@@ -143,23 +143,58 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   // mínimo (a ficha curta da fatia e do bug, o registro da sustentação; o épico é só a linha). Quem é da equipe cria
   if (acao.tipo === "criar") {
     if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
-    const tipo = acao.item, titulo = limpo(acao.titulo, 120), pedido = limpo(acao.pedido, 600), quem = limpo(acao.quem, 80);
+    const tipo = acao.item, titulo = limpo(acao.titulo, 120), pedido = limpo(acao.pedido, 600);
     if (!["fatia", "bug", "épico", "sustentação"].includes(tipo)) throw new Error("escolha o tipo: fatia, bug, épico ou sustentação");
     if (!titulo) throw new Error("dê um título ao item");
     if (tipo !== "épico" && !pedido) throw new Error("descreva o pedido");
     const serie = tipo === "épico" ? "EP" : tipo === "sustentação" ? String(acao.categoria ?? "") : "FT";
     if (tipo === "sustentação" && !CATEGORIAS.includes(serie)) throw new Error(`a categoria da sustentação é uma de ${CATEGORIAS.join(", ")}`);
+    // quem pediu vira o relator (fluxo/cadastro.md): vazio é quem cadastra; senão um usuario do equipe.json ou `externo: <área ou nome>`
+    const quem = limpo(acao.quem, 80), ext = quem.match(/^externo\s*:\s*(.*)$/i);
+    let relator = usuario.usuario;
+    if (ext) { if (!ext[1].trim()) throw new Error("diga de onde vem o pedido externo: externo: <área ou nome>"); relator = `externo: ${ext[1].trim()}`; }
+    else if (quem && quem !== usuario.usuario) {
+      let membros = [];
+      try { membros = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.ativo !== false).map((m) => m.usuario); } catch { /* sem equipe.json, ninguém mais é da equipe */ }
+      if (!membros.includes(quem)) throw new Error(`${quem} não é da equipe: quem pediu é um usuario do equipe.json ou externo: <área ou nome>`);
+      relator = quem;
+    }
+    // os campos opcionais: o nº no EWM, o épico pai (fatia e bug, só épico aberto), o item de origem, o prazo da sustentação
+    const ib = limpo(acao.ib, 20), pai = limpo(acao.pai, 10), origem = limpo(acao.origem, 10), prazo = limpo(acao.prazo, 10);
+    if (ib && !/^\d{1,12}$/.test(ib)) throw new Error("o nº no EWM (IB) é só o número");
+    const mesmoIb = ib && itens.find((l) => l.ib === ib && !TERMINAIS.includes(l.status));
+    if (mesmoIb) throw new Error(`o IB ${ib} já está no ${mesmoIb.id}, aberto: é o mesmo item?`);
+    if (pai) {
+      if (tipo !== "fatia" && tipo !== "bug") throw new Error("só fatia e bug têm épico pai");
+      const ep = itens.find((l) => l.id === pai);
+      if (!ep || ep.tipo !== "épico") throw new Error(`${pai} não é um épico do backlog`);
+      if (TERMINAIS.includes(ep.status)) throw new Error(`o épico ${pai} está ${ep.status}: o pai é um épico aberto`);
+    }
+    if (origem && !itens.some((l) => l.id === origem)) throw new Error(`${origem} não está no backlog`);
+    if (prazo && (tipo !== "sustentação" || !ehData(prazo))) throw new Error(tipo !== "sustentação" ? "só a sustentação tem prazo" : "o prazo é uma data (AAAA-MM-DD)");
+    // urgente: prioridade `crítica`, com o porquê na obs. Quem tem produto grava direto; quem não tem deixa o pedido
+    // marcado na obs e a triagem decide (a crítica só se grava com o sim de quem tem produto)
+    const urgente = acao.urgente === true, porque = limpo(acao.porque, 200);
+    if (urgente && tipo === "épico") throw new Error("o épico não é urgente: a urgência é de fatia, bug ou sustentação");
+    if (urgente && !porque) throw new Error("diga por que é urgente");
+    const marca = !urgente ? "" : usuario.produto ? `urgente: ${porque}` : `pedido como urgente por ${usuario.usuario}: ${porque}`;
     // o próximo id da série, contando os cancelados
     const n = Math.max(0, ...itens.map((l) => l.id.match(/^([A-Z]{2,3})-(\d+)$/)).filter((m) => m?.[1] === serie).map((m) => Number(m[2]))) + 1;
     const id = `${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
-    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", relator: usuario.usuario, obs: comRastro("", "cadastro", usuario.usuario, hoje), entrou_em: hoje }]);
-    const arquivos = { [BACKLOG]: nova }, pediu = quem || usuario.usuario;
-    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** ${pedido} · **Quem pediu:** ${pediu}\n`;
-    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Tipo:** bug\n\n## Entrada\n**Passos:** — · **Atual:** ${pedido} · **Esperado:** — · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${pediu}\n`;
-    else if (tipo === "sustentação") arquivos[`${PLAN}/sustentacao/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Categoria:** ${serie} · **Origem:** — · **Pedido por:** ${pediu} · **Prazo:** — · **Responsável:** —\n\n## Pedido\n${pedido}\n\n## Critério de pronto\n\n## Atividade\n\n## Resposta\n\n## Horas\n| Data | Horas |\n|---|---|\n`;
+    const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
+    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, obs, entrou_em: hoje }]);
+    const arquivos = { [BACKLOG]: nova }, esperado = limpo(acao.esperado, 300), passos = limpo(acao.passos, 300), deOnde = limpo(acao.origem_pedido, 120);
+    if (tipo !== "bug" && (esperado || passos)) throw new Error("esperado e passos são do bug");
+    if (tipo !== "sustentação" && deOnde) throw new Error("a origem do pedido é da sustentação");
+    const cabFicha = (t) => `**Tipo:** ${t}${pai ? ` · **Pai:** ${pai}` : ""}`;
+    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("fatia")}\n\n## Entrada\n**Pedido:** ${pedido} · **Quem pediu:** ${relator}\n`;
+    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("bug")}\n\n## Entrada\n**Passos:** ${passos || "—"} · **Atual:** ${pedido} · **Esperado:** ${esperado || "—"} · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${relator}\n`;
+    else if (tipo === "sustentação") arquivos[`${PLAN}/sustentacao/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Categoria:** ${serie} · **Origem:** ${deOnde || "—"} · **Pedido por:** ${relator} · **Prazo:** ${prazo || "—"} · **Responsável:** —\n\n## Pedido\n${pedido}\n\n## Critério de pronto\n\n## Atividade\n\n## Resposta\n\n## Horas\n| Data | Horas |\n|---|---|\n`;
     for (const f of Object.keys(arquivos)) if (f !== BACKLOG && fs.existsSync(path.join(raiz, f))) throw new Error(`${f} já existe`);
-    return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [tipo === "sustentação" ? `${id} já está na fila da sa-atender` : tipo === "épico" ? `${id} entra a moldar: o pitch é da sa-refinar.moldar` : `${id} entra como nova: a triagem é da sa-triar`], id };
+    const aviso = tipo === "sustentação" ? `${id} já está na fila da sa-atender` : tipo === "épico" ? `${id} entra a moldar: o pitch é da sa-refinar.moldar` : `${id} entra como nova: a triagem é da sa-triar`;
+    const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
+    return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [aviso, ...avisoUrg], id };
   }
   const item = itens.find((l) => l.id === acao.id);
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);

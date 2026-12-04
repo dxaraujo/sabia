@@ -55,7 +55,7 @@ test("criar: o cadastro pelo quadro — o próximo id da série, a linha no fim 
   const p = projeto("criar");
   // fatia: FT é a série da fatia e do bug; o id conta os terminais; o texto da pessoa não quebra a tabela
   const f = preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar o extrato | em CSV", pedido: "Baixar o extrato\nem CSV", quem: "externo: financeiro" }, { usuario: bia, agora });
-  assert.equal(f.arquivos[BACKLOG].trimEnd().split("\n").at(-1), "| FT-006 | Exportar o extrato em CSV | fatia | nova |  |  |  |  | bia |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |");
+  assert.equal(f.arquivos[BACKLOG].trimEnd().split("\n").at(-1), "| FT-006 | Exportar o extrato em CSV | fatia | nova |  |  |  |  | externo: financeiro |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |");  // quem pediu é o relator
   assert.equal(f.arquivos[".sabia/planejamento/fatias/FT-006-exportar-o-extrato-em-csv.md"], "# FT-006 · Exportar o extrato em CSV\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** Baixar o extrato em CSV · **Quem pediu:** externo: financeiro\n");
   assert.deepEqual([f.id, f.commit, f.avisos], ["FT-006", "backlog: cadastro FT-006", ["FT-006 entra como nova: a triagem é da sa-triar"]]);
   assert.equal(fs.existsSync(path.join(p, ".sabia/planejamento/fatias")), false);  // preparar não grava
@@ -82,6 +82,48 @@ test("criar: o cadastro pelo quadro — o próximo id da série, a linha no fim 
   assert.deepEqual(executar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { exec: git(), usuario: bia, agora }), { commit: "backlog: cadastro FT-006", avisos: ["FT-006 entra como nova: a triagem é da sa-triar"], id: "FT-006" });
   assert.equal(fs.existsSync(ficha), true);
   assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Outra", pedido: "y" }, { usuario: bia, agora }).id, "FT-007");  // o próximo, depois do gravado
+});
+
+test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do bug, prazo e origem da sustentação — e o que o servidor recusa", () => {
+  const p = projeto("criar-mais"), PL = ".sabia/planejamento";
+  fs.writeFileSync(path.join(p, `${PL}/equipe.json`), JSON.stringify({ membros: [{ usuario: "ana", nome: "Ana" }, { usuario: "bia", nome: "Bia" }, { usuario: "eva", nome: "Eva", ativo: false }] }));
+  const cria = (a, u = bia) => preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV", ...a }, { usuario: u, agora });
+  const ult = (m) => tabela(m.arquivos[BACKLOG], "id").at(-1);
+  // quem tem produto grava a prioridade crítica, com o porquê na obs; o épico pai vai na linha e na ficha
+  const a = cria({ urgente: true, porque: "cliente parado | desde 01/12", pai: "EP-01", ib: "600123", origem: "FT-001", quem: "bia" }, ana);
+  assert.deepEqual([ult(a).prioridade, ult(a).pai, ult(a).ib, ult(a).relator, ult(a).obs], ["crítica", "EP-01", "600123", "bia", "origem FT-001 · urgente: cliente parado desde 01/12 · cadastro por ana em 2026-11-21"]);
+  assert.match(a.arquivos[`${PL}/fatias/FT-006-exportar.md`], /\*\*Tipo:\*\* fatia · \*\*Pai:\*\* EP-01\n/);
+  assert.deepEqual(a.avisos, ["FT-006 entra como nova: a triagem é da sa-triar", "FT-006 entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP"]);
+  // quem não tem produto: a prioridade fica vazia e o pedido de urgência fica marcado para a triagem
+  const b = cria({ urgente: true, porque: "prazo legal" });
+  assert.deepEqual([ult(b).prioridade, ult(b).relator, ult(b).obs], ["", "bia", "pedido como urgente por bia: prazo legal · cadastro por bia em 2026-11-21"]);
+  assert.equal(b.avisos[1], "FT-006 entra pedido como urgente: quem tem produto confirma na triagem");
+  // bug: esperado e passos na ficha; sustentação: prazo e origem do pedido no registro, com o externo de relator
+  const g = cria({ item: "bug", esperado: "Cancelar só o duplicado", passos: "1. rodar 2. ver" });
+  assert.match(g.arquivos[`${PL}/fatias/FT-006-exportar.md`], /\*\*Passos:\*\* 1\. rodar 2\. ver · \*\*Atual:\*\* CSV · \*\*Esperado:\*\* Cancelar só o duplicado ·/);
+  const s = cria({ item: "sustentação", categoria: "OP", prazo: "2026-12-10", origem_pedido: "chamado ESC0153517", quem: "externo:  INSS" });
+  assert.match(s.arquivos[`${PL}/sustentacao/OP-001-exportar.md`], /\*\*Origem:\*\* chamado ESC0153517 · \*\*Pedido por:\*\* externo: INSS · \*\*Prazo:\*\* 2026-12-10 ·/);
+  assert.equal(ult(s).relator, "externo: INSS");
+  // o que o servidor recusa, mesmo que o diálogo não deixe mandar
+  const erro = (a, re, u) => assert.throws(() => cria(a, u), re);
+  erro({ quem: "eva" }, /eva não é da equipe/);
+  erro({ quem: "fulano" }, /fulano não é da equipe/);
+  erro({ quem: "externo:" }, /externo: <área ou nome>/);
+  erro({ urgente: true }, /por que é urgente/);
+  erro({ item: "épico", urgente: true, porque: "x" }, /épico não é urgente/, ana);
+  erro({ ib: "IB-12" }, /só o número/);
+  erro({ pai: "FT-002" }, /FT-002 não é um épico/);
+  erro({ pai: "EP-09" }, /EP-09 não é um épico/);
+  erro({ item: "sustentação", categoria: "AT", pai: "EP-01" }, /só fatia e bug têm épico pai/);
+  erro({ origem: "FT-099" }, /FT-099 não está no backlog/);
+  erro({ prazo: "2026-12-10" }, /só a sustentação tem prazo/);
+  erro({ item: "sustentação", categoria: "AT", prazo: "amanhã" }, /o prazo é uma data/);
+  erro({ esperado: "x" }, /esperado e passos são do bug/);
+  erro({ origem_pedido: "ESC1" }, /origem do pedido é da sustentação/);
+  // o épico pai fechado e o IB que já está num item aberto
+  fs.appendFileSync(path.join(p, BACKLOG), "| EP-02 | EP-02 | épico | concluido |  |  |  |  |  |  |  | 2026-11-09 |  |  |\n| FT-007 | FT-007 | fatia | nova |  |  |  |  |  | 4567 |  | 2026-11-09 |  |  |\n");
+  erro({ pai: "EP-02" }, /o épico EP-02 está concluido/);
+  erro({ ib: "4567" }, /o IB 4567 já está no FT-007/);
 });
 
 test("transições sem agente: triagem, aprovações, assumir e concluir gravam o que o fluxo dono grava; a sonda diz o que vale e por quê", () => {

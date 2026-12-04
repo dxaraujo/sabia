@@ -250,7 +250,10 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
    projeto: ele mostra o link (`--rede` dá o link para o time abrir na rede local; Ctrl+C encerra) e as páginas são
    abas do mesmo endereço:
-   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**), impede, libera,
+   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**: o tipo, quem pediu como
+     relator, urgente com o porquê — quem tem `produto` grava a prioridade `crítica`, quem não tem deixa o pedido para
+     a triagem —, o nº no EWM, o épico pai aberto, o item de origem, o esperado e os passos do bug, o prazo e a origem
+     da sustentação, tudo conferido pelo servidor), impede, libera,
      cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
      de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
      aprovações de quem tem `produto` (investir ou não no épico, o PRD, a ficha com o resto da DoR marcado, e tirar a
@@ -272,7 +275,7 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
      pasta voltar à branch base, o quadro deixa de gravar.
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
-   - **Equipe**, **Acordos**, **Entregas**, **Roadmap**, **Métricas**, **Lições aprendidas**, **Documentos** e **Projeto**: as
+   - **Equipe**, **Acordos**, **Entregas**, **Roadmap**, **Métricas**, **Lições aprendidas**, **Backlog** e **Projeto**: as
      telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela, e cada tela começa pela
      linha da fonte (o arquivo e quem o altera). Equipe: a capacidade da sprint atual (pessoas, horas por semana, as
      ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
@@ -282,9 +285,9 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
      o avanço das fatias de cada épico. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint e a duração por tamanho) e, da
      sprint escolhida, o lead time, o SLE e as entregas. Lições aprendidas: as Regras aprendidas, com as da última
-     retrospectiva marcadas, e as lições à espera da próxima. Documentos: o índice dos documentos de cada item (o
-     link leva à página dele; o que falta aparece apagado) e o leitor das atas (aprovação, participantes, decisões
-     e encaminhamentos) e do glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
+     retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
+     por situação, urgente e tipo, e os documentos de cada item: o link leva à página dele, o que falta aparece
+     apagado), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
    - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
