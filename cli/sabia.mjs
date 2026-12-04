@@ -3,7 +3,7 @@
 // ~/.sabia/ é a fonte (framework/ e toolkits/), cada ferramenta recebe uma cópia no padrão dela, e o
 // ~/.sabia/inventario.json registra cada cópia (com o hash de cada arquivo) e cada MCP: atualizar e desinstalar
 // mexem só no que está lá. Node 18+ e o @clack/prompts (as perguntas e as linhas ┌ ◇ └).
-import { cancel, confirm, intro, isCancel, log, multiselect, note, outro, spinner, updateSettings } from "@clack/prompts";
+import { cancel, confirm, intro, isCancel, log, multiselect, note, outro, spinner, text, updateSettings } from "@clack/prompts";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -111,6 +111,12 @@ export const ctx = {
       if (r.length >= minimo) return r;
       log.warn(`marque pelo menos ${minimo}`);
     }
+  },
+  /** Texto livre; vazio devolve "". */
+  perguntar: async (mensagem, exemplo) => {
+    const r = await text({ message: mensagem, placeholder: exemplo });
+    if (isCancel(r)) throw new Cancelado();
+    return (r ?? "").trim();
   },
   confirmar: async (mensagem, padrao) => {
     const r = await confirm({ message: mensagem, initialValue: padrao, active: "Sim", inactive: "Não" });
@@ -645,6 +651,17 @@ const gravarIndices = (lista) => {
   fs.writeFileSync(sabia("indices.json"), JSON.stringify(lista, null, 2) + "\n");
 };
 
+/**
+ * Sem índice configurado, no terminal: pergunta o endereço do repositório onde está o índice da casa (GitLab, GitHub ou
+ * pasta) e o configura. Vazio segue sem índice; fora do terminal, nada pergunta.
+ */
+async function pedirIndice(opcoes) {
+  if (opcoes.indice || indices().length || opcoes.sim || !ctx.interativo) return;
+  ctx.tela.aviso("nenhum índice de toolkits configurado");
+  const url = await ctx.perguntar("Endereço do repositório do índice de toolkits (vazio: seguir sem)", "https://<servidor-git>/<grupo>/<índice>.git");
+  if (url) configurarIndice([url]);
+}
+
 /** `sabia toolkits indice [<url-git|pasta>] | indice rm <url-git|pasta>`: lista, acrescenta ou tira um índice de ~/.sabia/indices.json. */
 export function configurarIndice([a, b] = []) {
   const lista = indices();
@@ -757,7 +774,7 @@ function gravarToolkit({ e, pasta, sha, m, destino, mudou }) {
     fs.cpSync(pasta, destino, { recursive: true });
   }
   // mesmo sem mudar o conteúdo, a origem pode ter mudado (da pasta local para o índice, por exemplo)
-  const origem = { indice: e.indice || null, url: e.url, ref: e.ref || null, subpasta: e.indice ? null : e.subpasta || null, sha, versao: m.versao };
+  const origem = { indice: e.indice || null, url: e.url, ref: e.ref || null, subpasta: e.subpasta || null, sha, versao: m.versao };
   fs.writeFileSync(path.join(destino, ".origem.json"), JSON.stringify(origem, null, 2) + "\n");
   const inv = lerInventario();
   const t = (inv.toolkits[m.nome] ||= {}), versoes = (t.versoes ||= {});
@@ -841,7 +858,9 @@ function tirarDoCfg(cfg, nome) {
 
 const entradaCfg = (nome, versao) => {
   const o = lerOrigem(nome, versao);
-  return { pasta: `~/.sabia/toolkits/${nome}/${versao}`, versao, ...(o ? { sha: o.sha, fonte: { indice: o.indice, url: o.url, ref: o.ref, subpasta: o.subpasta } } : {}) };
+  // o projeto guarda de onde veio o toolkit, nunca o endereço do índice: `indice: true` só diz que o atualizar procura a
+  // versão nova pelo nome, nos índices que cada pessoa configurou
+  return { pasta: `~/.sabia/toolkits/${nome}/${versao}`, versao, ...(o ? { sha: o.sha, fonte: { ...(o.indice ? { indice: true } : {}), url: o.url, ref: o.ref, subpasta: o.subpasta } } : {}) };
 };
 
 /** Liga a skill: `passo` vai a `passos`, e a skill vai aos agentes dos seus papéis. */
@@ -978,6 +997,7 @@ async function restaurarDoProjeto(cfg, opcoes) {
 /** `sabia toolkits instalar [nome[@versão]…]`: no projeto, baixa, liga e regenera; fora dele, só baixa. */
 export async function instalarToolkits(nomes = [], opcoes = {}) {
   ctx.tela.abrir("sabia toolkits instalar");
+  if (!nomes.length ? !noProjeto() : !nomes.every(ehUrl)) await pedirIndice(opcoes);
   if (!noProjeto()) return instalarNaMaquina(nomes, opcoes);
   const antes = fs.readFileSync(cfgDoProjeto(), "utf8"), cfg = JSON.parse(antes);
   if (!nomes.length) return restaurarDoProjeto(cfg, opcoes);
@@ -1020,11 +1040,12 @@ export async function atualizarToolkits(nomes = [], opcoes = {}) {
   if (!nomes.length) nomes = Object.keys(cfg.toolkits || {}).filter((n) => cfg.toolkits[n].pasta?.startsWith("~/"));
   if (!nomes.length) return ctx.tela.fechar("este projeto não tem toolkit instalado — use: sabia toolkits instalar <nome>");
   for (const n of nomes) if (!cfg.toolkits?.[n]) throw new Error(`${n} não está neste projeto — use: sabia toolkits instalar ${n}`);
+  if (nomes.some((n) => (cfg.toolkits[n].fonte ?? lerOrigem(n, cfg.toolkits[n].versao))?.indice)) await pedirIndice(opcoes);
   const buscados = ctx.tela.esperar("buscando as versões novas …", () => nomes.map((n) => {
     const t = cfg.toolkits[n], o = t.fonte ?? lerOrigem(n, t.versao) ?? {};
     const alvo = o.indice || !o.url ? n : `${o.url}${o.ref ? "@" + o.ref : ""}${o.subpasta ? "#" + o.subpasta : ""}`;
     // o índice gravado na instalação vale enquanto estiver configurado; o que saiu (ou mudou de endereço) dá lugar aos de agora
-    const indice = opcoes.indice || (o.indice && (indices().includes(o.indice) || fs.existsSync(o.indice)) ? o.indice : undefined);
+    const indice = opcoes.indice || (typeof o.indice === "string" && (indices().includes(o.indice) || fs.existsSync(o.indice)) ? o.indice : undefined);
     return { n, de: t.versao, b: buscarToolkit(alvo, { ...opcoes, indice }) };
   }), (l) => `${qt(l.length, "toolkit")} conferido${l.length === 1 ? "" : "s"}`);
   for (const { n, b, de } of buscados) if (b.m.versao === de && !b.mudou) ctx.tela.ok(`${n} já na última versão (${de})`);

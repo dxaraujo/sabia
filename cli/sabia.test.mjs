@@ -45,6 +45,7 @@ beforeEach(() => {
     escolhas.push(p);
     return respostas.length ? respostas.shift() : p.multi ? p.opcoes.filter((o) => o.marcado).map((o) => o.valor) : p.opcoes[0].valor;
   };
+  s.ctx.perguntar = async (texto) => { saida.push(`? ${texto}`); return respostas.length ? respostas.shift() : ""; };
   s.ctx.confirmar = async (texto, padrao) => { saida.push(`? ${texto}`); return respostas.length ? respostas.shift() : padrao; };
   s.ctx.tela = { ...Object.fromEntries(["abrir", "fechar", "passo", "ok", "aviso", "cancelar"].map((k) => [k, (t) => saida.push(String(t))])),
     nota: (t, titulo) => saida.push(`[${titulo}]\n${t}`), marca: (simbolo, t) => saida.push(`${simbolo} ${t}`),
@@ -592,7 +593,10 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     await s.instalarToolkits(["alfa"], { indice, sim: true });
     const c = cfgDe(proj);
     assert.equal(c.toolkits.alfa.pasta, "~/.sabia/toolkits/alfa/1.2.0");
-    assert.equal(c.toolkits.alfa.fonte.indice, indice);
+    // o projeto guarda a fonte do toolkit, não o endereço do índice
+    assert.equal(c.toolkits.alfa.fonte.indice, true);
+    assert.equal(c.toolkits.alfa.fonte.url, path.join(indice, "alfa"));
+    assert.ok(!JSON.stringify(c.toolkits).includes(`"${indice}"`));
     assert.deepEqual(c.passos, [{ toolkit: "alfa", skill: "skills/job/SKILL.md", agente: true }]);
     assert.deepEqual(c.agentes["sa-verificador"].skills, ["skill://~/.sabia/toolkits/alfa/1.2.0/skills/teste/SKILL.md"]);
     assert.deepEqual(c.agentes["sa-revisor"].skills, ["skill://~/.sabia/toolkits/alfa/1.2.0/skills/job/SKILL.md"]);
@@ -1337,6 +1341,25 @@ test("toolkits indice: nenhum índice no código; configura, lista, recusa o que
   assert.equal((await rodar(["toolkits", "indice", "rm", indice])).codigo, 0);
   assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), []);
   assert.equal((await rodar(["toolkits", "indice", "rm", indice])).codigo, 1);
+});
+
+test("sem índice configurado, o instalar no terminal pergunta o endereço do repositório do índice e o grava", async () => {
+  const indice = escrever(path.join(raiz, "idx"), {
+    "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }] },
+  });
+  toolkit(path.join(indice, "batch-alfa"));
+  respostas = [indice, true];
+  assert.equal((await rodar(["toolkits", "instalar", "batch-alfa"])).codigo, 0);
+  assert.ok(saida.some((x) => x.startsWith("? Endereço do repositório do índice")));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, ".sabia/indices.json"), "utf8")), [indice]);
+  assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
+  // com -y não pergunta: diz como configurar
+  fs.rmSync(path.join(home, ".sabia/indices.json"));
+  saida = [];
+  const r = await rodar(["toolkits", "instalar", "outro", "-y"]);
+  assert.equal(r.codigo, 1);
+  assert.match(r.erro, /nenhum índice de toolkits configurado — configure com: sabia toolkits indice/);
+  assert.ok(!saida.some((x) => x.startsWith("?")));
 });
 
 test("índice que não abre não impede o instalar de achar o toolkit nos outros", async () => {
