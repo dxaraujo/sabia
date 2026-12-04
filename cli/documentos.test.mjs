@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { capacidadeDe, documentosDoProjeto, entregasDoHistorico, linhaDeEntrega, regrasAprendidas, releasesDoRoadmap } from "./documentos.mjs";
+import { capacidadeDe, documentosDoProjeto, entregasDoHistorico, epicosSemRelease, linhaDeEntrega, metaMedida, projetoDoSabia, regrasAprendidas, releasesDoRoadmap, retroDaSprint } from "./documentos.mjs";
 import { telasDe } from "./telas.mjs";
 import { paginaHtml } from "./kanban.mjs";
 
@@ -51,7 +51,8 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
     ".kiro/specs/ft-001-extrato/status.md": "# FT-001\n## Lições aprendidas\n| Lição | Regra proposta |\n|---|---|\n| O filtro vinha depois | Filtrar antes de paginar |\n| Repetida | Já é regra |\n",
   });
   const d = documentosDoProjeto(p, [{ id: "FT-001", status: "concluida" }], { agora });
-  assert.deepEqual(d.sprint, { chave: "2026/Sprint 02", inicio: "2026-11-09", fim: "2026-11-20" });
+  // a sprint atual: sem o cabeçalho de capacidade e de reserva, só as linhas (com o responsável)
+  assert.deepEqual(d.sprint, { chave: "2026/Sprint 02", inicio: "2026-11-09", fim: "2026-11-20", capacidade: null, reserva: null, linhas: [{ item: "FT-001", trabalho: "desenvolvimento", responsavel: "ana", concluida: true }] });
   assert.deepEqual(d.equipe.map((m) => [m.usuario, m.ativo, m.desenvolvedor, m.produto, m.horas_semana, m.ausencias.length, m.elm_login]), [["ana", true, true, false, 40, 1, null], ["eva", false, false, false, null, 0, null]]);
   // a capacidade da sprint atual: os ativos, as horas por papel, a ausência que cai na sprint e quem decide (ninguém tem produto)
   assert.deepEqual(d.capacidade, { ativos: 1, inativos: 1, horas: { total: 40, desenvolvimento: 40, "especificação": 0, produto: 0 }, ausencias: [{ nome: "Ana Souza", usuario: "ana", inicio: "2026-11-18", fim: "2026-11-19", dias: 2 }], dias_ausentes: 2, decide: [] });
@@ -152,4 +153,25 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
   assert.deepEqual([semElm.indice.glossario, semElm.equipe[0].elm_login, semElm.projeto.config.formato_spec, semElm.projeto.config.pasta_spec, semElm.projeto.config.elm], [null, null, "Kiro", ".kiro/specs", null]);
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: "../telas/.sabia/glossario.md" }));
   assert.equal(documentosDoProjeto(p, itens, { agora }).indice.glossario, null);
+});
+
+test("documentos: a retro (lições, melhorias pelos votos e ações com o dono) e a meta medida da sprint", () => {
+  const sprint = "# 2026/Sprint 01 · 2026-11-10 → 2026-11-24\n## Retro\n- Positivo: deu certo · por Ana · 2 votos (Ana, Bia)\n- Melhoria: revisar antes · por Bia · 1 voto (Ana)\n- Melhoria: fechar no prazo · por Ana · 4 votos (Ana, Bia, Caio, Duda)\n"
+    + "  - ponto recuado · por Caio\n- Lição: a base certa é a de pagamentos · origem AT-005\n- Ação: … · por Bia\n- Ação: dobrar a revisão · sobre Negativo: MR lento · por Ana · dono ana.souza\n## Métricas\n- Medida em: 2026-11-25 · meta não atingida — a FT-002 voltou ao backlog\n- Conclusão: 1 de 2\n";
+  assert.deepEqual(retroDaSprint(sprint), { licoes: [{ texto: "a base certa é a de pagamentos", origem: "AT-005" }], melhorias: [{ texto: "fechar no prazo", votos: 4 }, { texto: "revisar antes", votos: 1 }], acoes: [{ texto: "dobrar a revisão", dono: "ana.souza" }] });
+  assert.deepEqual(retroDaSprint("# sem retro\n"), { licoes: [], melhorias: [], acoes: [] });
+  assert.deepEqual(metaMedida(sprint), { resultado: "não atingida", porque: "a FT-002 voltou ao backlog" });
+  assert.deepEqual(metaMedida("## Métricas\n- Medida em: 2026-11-25 · meta atingida\n"), { resultado: "atingida", porque: null });
+  assert.equal(metaMedida("## Métricas\n- Conclusão: 1 de 2\n"), null);
+});
+
+test("documentos: do sabia.md, as regras críticas, a especificação e as categorias; os épicos abertos fora do roadmap", () => {
+  const sabia = "# P\n## Projeto\n| Item | Valor | Fonte |\n|---|---|---|\n| Stack | `Java` | pom |\n| Regras críticas | `Banco só leitura` | a |\n| Regras críticas | `Sem var` | b |\n"
+    + "## Especificação\n| Item | Valor |\n|---|---|\n| Telas | `não` — sim: o protótipo só vale aprovado |\n| Glossário · ADRs | `GL do DOORS` · `.sabia/adr/` |\n| Vazio | — |\n"
+    + "## Sustentação\nTexto.\n| Categoria | Descrição | Exemplo |\n|---|---|---|\n| `AT` | atendimento: chamado do cliente | AT-005 |\n";
+  assert.deepEqual(projetoDoSabia(sabia), { regras_criticas: ["Banco só leitura", "Sem var"], especificacao: [{ item: "Telas", valor: "não" }, { item: "Glossário · ADRs", valor: "GL do DOORS · .sabia/adr/" }], categorias: [{ codigo: "AT", nome: "atendimento" }] });
+  assert.deepEqual(projetoDoSabia(""), { regras_criticas: [], especificacao: [], categorias: [] });
+  const backlog = [{ id: "EP-01", "título": "Importar", tipo: "épico", status: "a-moldar", relator: "externo: INSS", obs: "pedido da diretoria · cadastro por ana em 2026-11-25", entrou_em: "2026-11-25" },
+    { id: "EP-02", "título": "No roadmap", tipo: "épico", status: "fatiado" }, { id: "EP-03", "título": "Feito", tipo: "épico", status: "concluida" }, { id: "FT-001", "título": "Fatia", tipo: "fatia", status: "nova" }];
+  assert.deepEqual(epicosSemRelease([{ epicos: [{ id: "EP-02" }] }], backlog), [{ id: "EP-01", titulo: "Importar", status: "a-moldar", relator: "externo: INSS", nota: "pedido da diretoria", entrou_em: "2026-11-25" }]);
 });
