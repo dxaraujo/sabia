@@ -390,7 +390,7 @@ export function telasCliente() {
           + S.entregas.map((e) => '<tr><td class="id">' + elo(e.id) + "</td><td>" + esc(e.tipo || "—") + "</td><td>" + esc(e.tamanho || "—") + "</td><td>" + emDias(e.dias["especificação"]) + "</td><td>" + emDias(e.dias.desenvolvimento) + "</td>" + (comAtend ? "<td>" + emDias(e.dias.atendimento) + "</td>" : "")
             + "<td>" + emDias(e.lead_time) + "</td><td>" + (e.aberto ? '<span class="geral">em aberto</span>' : e.no_prazo ? "sim" : "não") + "</td></tr>").join("") + "</tbody></table>"
         : nada("Nenhuma tarefa concluída nesta sprint ainda."));
-      const resumo = u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.desenvolvimento + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
+      const resumo = u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.planejavel + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
       return cab(resumo, "<code>sprints/**/sprint-&lt;nn&gt;.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)")
         + g([12, historico], [7, bloco("Vazão por sprint", "", "", vazao)], [5, duracao], [12, escolha], [4, daSprint], [8, entregas]);
     },

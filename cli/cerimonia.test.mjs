@@ -49,7 +49,7 @@ test("cerimônia: os números da sprint, os grupos da retro e os itens entregues
   // o resumo do painel: 3 de 4 linhas concluídas, 2 até o fim; sem acordos, sem SLE nem reserva
   const r = retro.resumo;
   assert.deepEqual([r.linhas, r.itens, r.concluidas, r.no_prazo, r.depois, r.abertas, r.pct_conclusao, r.pct_no_prazo], [4, 3, 3, 2, 1, 1, 75, 50]);
-  assert.deepEqual(r.vazao, { desenvolvimento: 1, atendimento: 1, "especificação": 1 });
+  assert.deepEqual(r.vazao, { planejavel: 2, desenvolvimento: 1, atendimento: 1, "especificação": 1 });
   assert.deepEqual([r.ultima_conclusao, r.dias_alem, r.sle, r.atendimento], ["2026-11-24", 4, null, { linhas: 1, pct: 25, reserva_pct: null }]);
   fs.writeFileSync(path.join(p, ".sabia/planejamento/acordos.json"), JSON.stringify({ sle: { percentual: 85, dias: 7 }, reserva_capacidade_pct: 20 }));
   const r2 = cerimoniaDoProjeto({ projeto: p, modo: "retrospective", exec: git(), agora }).resumo;

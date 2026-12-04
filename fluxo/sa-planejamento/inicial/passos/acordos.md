@@ -19,7 +19,9 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
 - **`dod`**: CI verde · 1 aprovação de desenvolvedor ≠ autor · Evidência no MR · Artefatos afetados no MR · Lições aprendidas no `status.md`.
 - **`classes_de_servico`**: `urgente` = prioridade `crítica` (vai ao topo e é puxada sem aprovação) ·
   `urgente_passa_wip` (padrão `true`: pode passar o WIP em 1). O resto segue a ordem das linhas.
-- **`reserva_capacidade_pct`**: % da capacidade em itens, reservada ao atendimento (padrão 20).
+- **`reserva_capacidade_pct`**: % do tempo da sprint para o atendimento (padrão 20). Sem as horas de cada tarefa, o
+  planejamento converte em itens sobre a vazão de desenvolvimento e especificação (`sa-planejamento.sprint`, passo
+  `capacidade`).
 - **`tamanhos`**: P = horas · M ≈ 1 dia · G = 2–3 dias; maior que G é épico.
 - **`disjuntor`**: teto do autopilot por item, `tentativas` · `horas` · `creditos`; 2 reprovações seguidas disparam
   sempre.
