@@ -126,7 +126,7 @@ function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
   return { vazao_media: h.vazao_media, duracao_por_tamanho: h.duracao_por_tamanho,
     previsto_feito: { sprints: base.map((s) => s.chave), prevista, feita, pct: prevista ? Math.round(100 * feita / prevista) : null },
     sprints: sprints.map((s, k) => ({ ...h.sprints[k], arquivo: s.arquivo.split(path.sep).join("/"), reserva: s.reserva, meta: s.meta, meta_medida: metaMedida(ler(s.arquivo)),
-      resumo: resumoDaSprint(s, { sle, reservaPct }), entregas: entregasDaSprint(s, backlog) })) };
+      resumo: resumoDaSprint(s, { sle, reservaPct, todas: sprints }), entregas: entregasDaSprint(s, backlog) })) };
 }
 
 /** A capacidade da sprint atual pela equipe: quantos ativos e inativos, as horas por semana (o total e por papel), as
@@ -247,7 +247,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {
       linhas: sprint.itens.filter((x) => ehId(x.Item)).map((x) => ({ item: x.Item, trabalho: x.Trabalho || null, responsavel: semValor(x["Responsável"]) ? null : x["Responsável"], concluida: ehData(x.concluida_em) })) },
     equipe, capacidade: equipe && capacidadeDe(equipe, sprint),
     // os acordos como estão no arquivo e, ao lado, o que a sprint atual mede (a parte do atendimento); o SLE medido e a duração real por tamanho vêm das métricas
-    acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
+    acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct, todas: sprints }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
     entregas: hist == null ? null : entregasDoHistorico(hist),
     roadmap: road == null ? null : releasesDoRoadmap(road, itens),
     epicos_sem_release: road == null ? [] : epicosSemRelease(releasesDoRoadmap(road, itens), backlog),

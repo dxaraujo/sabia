@@ -13,7 +13,7 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
    (`historico.vazao_media.planejavel`), que calcula das sprints; sem o comando, conte nas sprints. Na primeira sprint,
    1 linha por desenvolvedor ativo por semana. Mostre também o previsto contra o realizado das sprints anteriores
    (`historico.sprints`: `prevista` e `vazao.planejavel`) e a duração por tamanho (`historico.duracao_por_tamanho`:
-   mediana e percentil 85 em dias, para P, M e G): ajudam a julgar se a seleção cabe.
+   mediana e percentil 85 em dias do item inteiro, do primeiro início à conclusão do desenvolvimento, para P, M e G): ajudam a julgar se a seleção cabe.
 2. **Capacidade**: a vazão ajustada pela proporção das horas disponíveis (`horas_semana` × semanas do `timebox_semanas`, menos
    as `ausencias` que caem no período) sobre as horas sem ausências.
 3. **Reserva de capacidade**: o `reserva_capacidade_pct` do `acordos.json` é a parte do tempo da sprint que vai para

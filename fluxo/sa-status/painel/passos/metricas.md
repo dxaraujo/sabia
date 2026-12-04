@@ -13,10 +13,12 @@ comando, valem as definições abaixo.
 Linha de topo:
 - WIP por status contra o limite do `acordos.json` (`em-revisao` contado pelos MRs abertos; o impedido que veio de
   `em-andamento` segue contando);
-- vazão do ciclo: linhas de desenvolvimento com `concluida_em` nas datas da sprint, e atendimento à parte;
-- lead time médio do ciclo, em dias corridos: o do item (do primeiro `iniciada_em` das linhas do trabalho principal dele
-  — fatia e bug: desenvolvimento; sustentação: atendimento; épico: especificação — até o `concluida_em` do `backlog.md`)
-  e o de cada trabalho (`concluida_em` − `iniciada_em` da linha), especificação e desenvolvimento à parte;
+- vazão do ciclo: linhas de desenvolvimento e de especificação com `concluida_em` nas datas da sprint, e atendimento à
+  parte;
+- lead time médio do ciclo, em dias corridos, o do desenvolvimento do item como um todo: da fatia e do bug, do primeiro
+  `iniciada_em` das linhas de especificação e de desenvolvimento dele (em qualquer sprint) até o `concluida_em` da
+  linha de desenvolvimento, sem separar especificação e desenvolvimento; da sustentação, a linha de atendimento. O SLE
+  mede o mesmo tempo;
 - idade dos itens `em-andamento` (hoje − o primeiro `iniciada_em` do trabalho principal) contra o SLE, quando existe.
 
 ## Saída
