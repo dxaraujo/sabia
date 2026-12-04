@@ -1,7 +1,7 @@
 // As telas de documentação da página do quadro (`sabia painel`) (Equipe, Acordos, Entregas, Roadmap, Métricas, Regras
 // aprendidas, Backlog e Projeto) e as abas que trocam entre elas e o quadro. Tudo aqui só mostra: os dados vêm de
 // `documentos.mjs`, embutidos em `documentos` no JSON da página. Sem eles (ou sem nenhum arquivo), as abas não aparecem
-// e a página é só o quadro. O desenho é o do protótipo `docs/prototipos/kanban-documentos.html`: a linha da fonte no
+// e a página é só o quadro. O desenho veio do protótipo kanban-documentos (v1, já apagado): a linha da fonte no
 // topo de cada tela, o painel com os cartões de número, os blocos que abrem e fecham e, no Backlog, o leitor das
 // atas e do glossário.
 export const CSS_TELAS = `

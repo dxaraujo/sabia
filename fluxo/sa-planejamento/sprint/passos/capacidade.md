@@ -21,8 +21,8 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
    reserva = capacidade × pct ÷ (100 − pct), arredondada para o inteiro mais próximo (20% sobre 13 dá 3). A reserva
    soma à capacidade; não sai dela.
 4. **Sobra** para o desenvolvimento e a especificação = capacidade − as linhas de desenvolvimento e especificação
-   migradas na virada (elas consomem a sobra primeiro). A linha de atendimento migrada consome a reserva de
-   capacidade, não a sobra. O `migrados` do cabeçalho conta todas as linhas migradas.
+   migradas na virada (elas consomem a sobra primeiro; são o `migrados` da Capacidade). A linha de atendimento
+   migrada consome a reserva de capacidade, não a sobra, e aparece nela: `· migrados <n>` na Reserva de capacidade.
 
 No reabastecimento, a capacidade é a da sprint aberta menos as linhas de desenvolvimento e especificação que ela já tem.
 
