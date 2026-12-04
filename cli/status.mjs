@@ -82,6 +82,13 @@ function pessoasDe(raiz) {
   } catch { return {}; }
 }
 
+/** Os `usuario` dos membros ativos do equipe.json (quem pode ser o relator de um item novo); vazio sem o arquivo. */
+function ativosDe(raiz) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.usuario && m.ativo !== false).map((m) => m.usuario);
+  } catch { return []; }
+}
+
 /** O acesso ao GitLab do projeto, pelas variáveis GITLAB_API_URL e GITLAB_API_TOKEN: `ler(rota)` devolve o JSON da
  *  rota (relativa à API) ou lança. O token vai pela entrada do curl, para não aparecer na lista de processos. */
 export function gitlab(raiz, exec) {
@@ -400,7 +407,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       iniciada_em: inicioDe(l), idade_dias: inicioDe(l) ? dias(inicioDe(l)) : null })),
     mrs_aguardando: mrs,
     quadro: {
-      config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz),
+      config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz), ativos: ativosDe(raiz),
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
       sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,

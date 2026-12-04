@@ -1355,7 +1355,7 @@ const USO = [
     "      documentos da pasta da spec num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
-    "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Documentos e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
+    "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog (itens, atas e glossário) e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
     "      o arquivo dela: a equipe com a capacidade da sprint atual e as ausências, os acordos contra o quadro de agora (WIP, SLE, reserva de capacidade),\n" +
     "      o histórico de entregas por sprint, o roadmap com o avanço de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
     "      as Regras aprendidas e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +

@@ -1,8 +1,8 @@
 // As telas de documentação da página do quadro (`sabia painel`) (Equipe, Acordos, Entregas, Roadmap, Métricas, Regras
-// aprendidas, Documentos e Projeto) e as abas que trocam entre elas e o quadro. Tudo aqui só mostra: os dados vêm de
+// aprendidas, Backlog e Projeto) e as abas que trocam entre elas e o quadro. Tudo aqui só mostra: os dados vêm de
 // `documentos.mjs`, embutidos em `documentos` no JSON da página. Sem eles (ou sem nenhum arquivo), as abas não aparecem
 // e a página é só o quadro. O desenho é o do protótipo `docs/prototipos/kanban-documentos.html`: a linha da fonte no
-// topo de cada tela, o painel com os cartões de número, os blocos que abrem e fecham e, na Documentos, o leitor das
+// topo de cada tela, o painel com os cartões de número, os blocos que abrem e fecham e, no Backlog, o leitor das
 // atas e do glossário.
 export const CSS_TELAS = `
 /* as abas: o quadro e as telas de documentação; a barra e a faixa da sprint são do quadro e somem nas outras telas */
@@ -14,7 +14,7 @@ export const CSS_TELAS = `
 .abas a.n2{color:var(--muted);font-weight:400}
 .abas i{flex:none;width:1px;height:16px;margin:0 8px;background:var(--suave-h)}
 .abas a:hover{background:var(--suave)}
-.abas a[aria-current="page"]{color:var(--title);font-weight:600;box-shadow:inset 0 -3px 0 var(--yellow)}
+.abas a[aria-current="page"]{color:var(--title);font-weight:600;box-shadow:inset 0 -3px 0 var(--aba-ativa)}
 :root:not([data-tela="quadro"]) :is(#ciclo,.barra,#quadro,#lista){display:none!important}
 :root[data-tela="quadro"] #telas{display:none}
 #telas{padding-top:16px}
@@ -59,7 +59,7 @@ export const CSS_TELAS = `
 .tela .decide{flex:none;font:600 11px/16px var(--body);color:color-mix(in srgb,var(--orange) 42%,var(--title))}
 .tela .metas{list-style:none;margin:0;padding:4px 14px 12px;font-size:13px;color:var(--title)}
 .tela .metas li{display:flex;align-items:baseline;gap:8px;padding:3px 0}
-/* documentos: os filtros, o tipo na linha, o urgente e o tempo na fila */
+/* backlog: os filtros, o tipo na linha, o urgente e o tempo na fila */
 .tela .filtros{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:12px}
 .tela .filtro-d{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--card);box-shadow:var(--sombra);font:500 12px/1 var(--body);color:var(--title)}
 .tela .filtro-d:hover{background:var(--suave)}
@@ -159,13 +159,18 @@ export const CSS_TELAS = `
 .tela .notas small{margin-left:6px;color:var(--muted);font-family:var(--mono);font-size:12px}
 .tela .notas small a{color:inherit}
 .tela .elos{margin-top:14px;padding-top:10px;border-top:1px solid var(--mesa)}
-/* documentos: o índice dos itens, a árvore e o arquivo desenhado */
+/* backlog: as subabas, o índice dos itens e as atas */
 .tela .chip{display:inline-block;margin:0 4px 2px 0;padding:1px 9px;border-radius:999px;background:var(--suave);font:500 12px/20px var(--body);text-decoration:none;white-space:nowrap}
 /* o link do chip, mais fundo que o --blue: o azul puro no --suave fica em 4:1 */
 .tela a.chip{color:color-mix(in srgb,var(--blue) 72%,var(--title))}
 .tela a.chip:hover{background:var(--suave-h)}
 /* o documento que falta: tracejado, sem opacidade (a .7 deixava o texto em 3:1) */
 .tela .chip.sem-doc{background:none;box-shadow:none;outline:1px dashed color-mix(in srgb,var(--muted) 55%,transparent);outline-offset:-1px;color:var(--muted)}
+.tela .sub-abas{display:inline-flex;gap:2px;margin-bottom:12px;padding:3px;border-radius:8px;background:var(--suave)}
+.tela .sub-abas button{padding:4px 12px;border:0;border-radius:var(--r-sm);background:none;font:500 13px/18px var(--body);color:var(--muted)}
+.tela .sub-abas button:hover{color:var(--title)}
+.tela .sub-abas button[aria-selected="true"]{background:var(--card);color:var(--title);box-shadow:var(--sombra)}
+.tela .sub-abas small{margin-left:4px;font-size:12px;color:var(--muted)}
 .tela .leitor{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;align-items:start}
 .tela .arvore{display:grid;gap:2px;padding:8px;border-radius:var(--r);background:var(--raia)}
 .tela .arvore h3{padding:8px 8px 4px;font:600 11px/16px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
@@ -225,8 +230,8 @@ export function telasCliente() {
   const situacao = (c) => (Q.situacoes || {})[c.status] || (Q.colunas.find((x) => x.id === c.coluna) || {}).nome || c.status || "";
   // a chave da sprint sem o ano, quando todas são do mesmo
   const umAno = new Set((M ? M.sprints : []).map((s) => s.chave.slice(0, 4))).size <= 1, curta = (c) => (umAno ? c.replace(/^\d{4}\//, "") : c);
-  // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e o documento aberto na tela Documentos
-  let sprintM = null, docAberto = null;
+  // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e a ata aberta e a subaba da tela Backlog
+  let sprintM = null, docAberto = null, subBacklog = "itens";
 
   // a grade de 12 colunas da tela: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham
   const g = (...cels) => '<div class="g">' + cels.filter((c) => c && c[1]).map(([span, html]) => '<div class="c' + span + '">' + html + "</div>").join("") + "</div>";
@@ -410,7 +415,7 @@ export function telasCliente() {
         + (novas ? " · " + novas + " da última retrospectiva" : "") + "<span data-conta></span></span></div>"
         + g([retro ? 8 : 12, regras], [4, retro], [12, criticas], [12, espera]);
     },
-    documentos() {
+    backlog() {
       const I = DOC.indice, doItem = new Map(I.itens.map((x) => [x.id, x])), G = I.glossario, ORDEM = ["Pitch", "PRD", "Registro", "Ficha", "Plano", "Status"], TERM = ["concluida", "cancelada"];
       // uma linha por item: o documento que existe leva à página dele; o que falta para a etapa aparece apagado
       const linha = (c) => { const x = doItem.get(c.id) || { docs: [], falta: [] }, nomes = [...x.docs, ...x.falta].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b)), fila = naFila(c), urg = c.prioridade === "crítica";
@@ -424,13 +429,12 @@ export function telasCliente() {
       const filtros = Q.itens.length ? '<div class="filtros"><input class="busca" type="search" data-filtra=".indice-t tbody tr" placeholder="Filtrar por id, título ou responsável" aria-label="Filtrar itens">'
         + fil("aberto", "Abertos") + fil("fechado", "Concluídos e cancelados") + (urgentes.length ? fil("urgente", "Urgentes " + urgentes.length, ponto("critico")) : "") + tipos.map((t) => fil("tipo:" + t, esc(t), '<span class="t" data-tipo="' + esc(t) + '"></span>')).join("")
         + '<span class="conta" data-conta></span></div>' : "";
-      const indice = bloco("Documentos dos itens", pl(Q.itens.length, "item", "itens"), "na ordem do <code>backlog.md</code> · o link abre a página do item", Q.itens.length
+      const indice = bloco("Itens do backlog", pl(Q.itens.length, "item", "itens"), "na ordem do <code>backlog.md</code> (a ordem é a prioridade) · o link abre a página do item", Q.itens.length
         ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map(linha).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
-      // o que não é de um item lê-se aqui: a ata escolhida na árvore (a mais nova, de saída) ou o glossário
-      const aberto = docAberto === "glossario" && G ? "glossario" : (I.atas.find((a) => a.id === docAberto) || I.atas[0] || {}).id || (G ? "glossario" : null), atual = (id) => (id === aberto ? ' aria-current="true"' : "");
-      const arvore = '<nav class="arvore" aria-label="Atas e glossário">' + (I.atas.length ? "<h3>Atas</h3>" + I.atas.map((a) => '<button type="button" data-doc="' + esc(a.id) + '"' + atual(a.id) + ">" + dia(a.data) + " · " + esc(a.titulo) + "<small>"
-        + [pl(a.decisoes.length, "decisão", "decisões"), a.item].filter(Boolean).map(esc).join(" · ") + "</small></button>").join("") : "")
-        + (G ? '<h3>Glossário</h3><button type="button" data-doc="glossario"' + atual("glossario") + ">Glossário<small>" + pl(G.termos.length, "termo", "termos") + "</small></button>" : "") + "</nav>";
+      // as atas: a escolhida na árvore (a mais nova, de saída) desenhada ao lado
+      const aberto = (I.atas.find((a) => a.id === docAberto) || I.atas[0] || {}).id || null, atual = (id) => (id === aberto ? ' aria-current="true"' : "");
+      const arvore = '<nav class="arvore" aria-label="Atas"><h3>Atas</h3>' + I.atas.map((a) => '<button type="button" data-doc="' + esc(a.id) + '"' + atual(a.id) + ">" + dia(a.data) + " · " + esc(a.titulo) + "<small>"
+        + [pl(a.decisoes.length, "decisão", "decisões"), a.item].filter(Boolean).map(esc).join(" · ") + "</small></button>").join("") + "</nav>";
       const ata = (a) => '<article class="doc"><header>' + (a.aprovada ? '<span class="aprov">' + CERTO + " Aprovada: " + esc(a.aprovada.por) + " · " + dataBr(a.aprovada.em) + "</span>" : "") + "<code>" + esc(a.arquivo) + "</code></header><h1>" + esc(a.titulo) + "</h1>"
         + "<p><small>" + [dataBr(a.data), a.participantes.map(esc).join(", ")].filter(Boolean).join(" · ") + "</small></p>"
         + (a.decisoes.length ? '<h2>Decisões</h2><table><thead><tr><th>Decisão</th><th>Quem</th><th>Foi para</th></tr></thead><tbody>'
@@ -440,10 +444,18 @@ export function telasCliente() {
       const glossario = () => '<article class="doc"><header><code>' + esc(G.arquivo) + "</code></header><h1>Glossário</h1>" + (G.termos.length ? "<table><thead><tr><th>Termo</th><th>Definição</th><th>Evitar</th><th>Fonte</th></tr></thead><tbody>"
         + G.termos.map((t) => '<tr><td class="tit">' + md(t.termo) + "</td><td>" + md(t.definicao) + "</td><td>" + (t.evitar ? md(t.evitar) : "—") + '</td><td class="nw">' + (t.fonte ? md(t.fonte) : "—") + "</td></tr>").join("") + "</tbody></table>"
         : "<p>O glossário ainda não tem termo: a <code>sa-entrevistar</code> acrescenta.</p>") + "</article>";
+      // as subabas: os itens do backlog, as atas e o glossário (no DOORS, quando o sabia.md diz que ele fica lá e não há o arquivo)
+      const noDoors = !G && ((DOC.sabia && DOC.sabia.especificacao) || []).some((l) => /^gloss/i.test(l.item) && /doors/i.test(l.valor));
+      const SUB = [["itens", "Itens", String(Q.itens.length)], ["atas", "Atas", String(I.atas.length)], ["glossario", "Glossário", G ? String(G.termos.length) : noDoors ? "no DOORS" : "0"]];
+      const sub = SUB.some(([id]) => id === subBacklog) ? subBacklog : "itens";
+      const subabas = '<div class="sub-abas" role="tablist" aria-label="Partes do backlog">' + SUB.map(([id, rot, n]) => '<button type="button" role="tab" data-sub="' + id + '" aria-selected="' + (id === sub) + '">' + rot + " <small>" + esc(n) + "</small></button>").join("") + "</div>";
+      const corpo = sub === "atas" ? (aberto ? '<div class="leitor">' + arvore + ata(I.atas.find((a) => a.id === aberto)) + "</div>" : nada("Nenhuma ata ainda: a <code>sa-especificar.reuniao</code> grava a ata de cada reunião em <code>" + esc(DOC.arquivos.atas) + "</code>."))
+        : sub === "glossario" ? (G ? glossario() : nada(noDoors ? "O glossário do projeto fica no DOORS (GL), como diz o <code>.sabia/sabia.md</code>: aqui só aparece o glossário em arquivo." : "Sem glossário em arquivo: a <code>sa-entrevistar</code> cria e acrescenta os termos."))
+        : filtros + indice;
       return cab("<b>" + pl(Q.itens.length, "item", "itens") + "</b> · " + pl(abertos.length, "aberto", "abertos") + (urgentes.length ? " · " + pl(urgentes.length, "urgente", "urgentes") : "") + (velhos.length ? " · " + pl(velhos.length, "aberto há mais de 30 dias", "abertos há mais de 30 dias") : ""),
-        "pasta de produto · specs · atas · glossário", "<code>sa-refinar</code> · <code>sa-prd</code> · <code>sa-plano</code> · <code>sa-especificar.reuniao</code> · <code>sa-entrevistar</code>",
-        "Os documentos de um item abrem na página dele: esta tela é o índice deles. Aqui se lê só o que não é de um item: as atas e o glossário.")
-        + filtros + indice + (aberto ? '<div class="leitor">' + arvore + (aberto === "glossario" ? glossario() : ata(I.atas.find((a) => a.id === aberto))) + "</div>" : "");
+        "<code>backlog.md</code> · pasta de produto · specs · atas · glossário", "<code>sa-triar</code> · <code>sa-refinar</code> · <code>sa-prd</code> · <code>sa-plano</code> · <code>sa-especificar.reuniao</code> · <code>sa-entrevistar</code>",
+        "Os documentos de um item abrem na página dele: a subaba Itens é o índice deles. As atas e o glossário, que não são de um item, ficam nas outras subabas.")
+        + subabas + corpo;
     },
     projeto() {
       const P = DOC.projeto, K = P.config, S = DOC.sabia || { especificacao: [], categorias: [] }, varios = P.modulos.length > 1, cod = (v) => (v ? "<code>" + esc(v) + "</code>" : '<span class="geral">—</span>'), alvo = (a) => (a === "kiro" ? "Kiro" : a);
@@ -470,7 +482,7 @@ export function telasCliente() {
   };
   // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta
   const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], null,
-    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["documentos", "Documentos", "Documentos", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]]);
+    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]]);
   const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
   // a review e a retrospectiva são páginas próprias do painel: abrem pelo ⋯ da sprint, no quadro
@@ -478,7 +490,8 @@ export function telasCliente() {
   abas.hidden = false;
   let atual = null;
   function ir() {
-    const pedida = location.hash.slice(1), id = NOMES.some(([x]) => x === pedida) ? pedida : "quadro", rolagem = id === atual ? telas.scrollTop : 0;
+    // #documentos é o endereço antigo da aba Backlog
+    const pedida = location.hash.slice(1) === "documentos" ? "backlog" : location.hash.slice(1), id = NOMES.some(([x]) => x === pedida) ? pedida : "quadro", rolagem = id === atual ? telas.scrollTop : 0;
     atual = id;
     raiz.dataset.tela = id;
     for (const a of abas.querySelectorAll("a")) { if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
@@ -488,7 +501,7 @@ export function telasCliente() {
     telas.scrollTop = rolagem;
   }
   // o filtro de uma tela: esconde as linhas (`data-filtra`) sem o texto e diz quantas ficaram
-  // os botões de filtro (tela Documentos) somam à busca: a situação (aberto, fechado, urgente) e o tipo; dois de tipo valem um ou outro
+  // os botões de filtro (tela Backlog) somam à busca: a situação (aberto, fechado, urgente) e o tipo; dois de tipo valem um ou outro
   function filtrar(campo) {
     const q = campo.value.trim().toLowerCase(), ls = [...telas.querySelectorAll(campo.dataset.filtra)], conta = telas.querySelector("[data-conta]");
     const on = [...telas.querySelectorAll('.filtro-d[aria-pressed="true"]')].map((b) => b.dataset.f), tipos = on.filter((f) => f.startsWith("tipo:")).map((f) => f.slice(5));
@@ -503,8 +516,11 @@ export function telasCliente() {
   telas.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[data-sprint]"), b = e.target.closest && e.target.closest(".arvore button[data-doc]");
     if (a) sprintM = a.dataset.sprint;
-    // a árvore da tela Documentos troca o arquivo desenhado ao lado
+    // a árvore das atas (tela Backlog) troca a ata desenhada ao lado
     if (b) { docAberto = b.dataset.doc; ir(); }
+    // as subabas do Backlog: itens, atas e glossário
+    const sb = e.target.closest && e.target.closest(".sub-abas button[data-sub]");
+    if (sb) { subBacklog = sb.dataset.sub; ir(); return; }
     const f = e.target.closest && e.target.closest(".filtro-d"), campo = telas.querySelector(".busca[data-filtra]");
     if (f) { f.setAttribute("aria-pressed", String(f.getAttribute("aria-pressed") !== "true")); if (campo) filtrar(campo); }
     // o "De onde vem" fecha ao clicar fora dele
@@ -516,5 +532,5 @@ export function telasCliente() {
 
 /** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas que o cliente monta, para as páginas da
  *  review e da retrospectiva mostrarem as abas do painel. */
-export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["documentos", "Documentos", "indice"], ["projeto", "Projeto"]]
+export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "indice"], ["projeto", "Projeto"]]
   .filter(([id, , chave]) => doc?.[chave || id]).map(([id, nome]) => [id, nome]);
