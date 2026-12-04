@@ -93,8 +93,9 @@
     gravadas.
   - A página da retrospectiva (`sabia painel`) lê e grava essas linhas, os pontos pela ordem dos votos; não há arquivo à parte.
 - Capacidade: os três números da proposta do planejamento, `vazão prevista <n> · migrados <n> · sobra <n>`, em linhas
-  de desenvolvimento e especificação (o atendimento fica na reserva). `migrados` conta todas as linhas que vieram da
-  sprint anterior; só as de desenvolvimento e especificação saem da sobra, e a de atendimento entra na reserva. É o previsto que as métricas comparam com a
+  de desenvolvimento e especificação (o atendimento fica na reserva). `migrados` conta as linhas de desenvolvimento e
+  especificação que vieram da sprint anterior, e a sobra é a vazão menos elas. A linha de atendimento que veio da
+  sprint anterior entra na reserva: `**Reserva de capacidade:** <n> itens (<p>%) · migrados <n>`. É o previsto que as métricas comparam com a
   vazão realizada dessas mesmas linhas.
 - Reserva de capacidade: o `reserva_capacidade_pct` do `acordos.json` (a parte do tempo para o atendimento) convertido
   em itens sobre a vazão prevista, `vazão × pct ÷ (100 − pct)`.

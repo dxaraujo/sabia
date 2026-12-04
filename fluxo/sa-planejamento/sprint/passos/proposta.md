@@ -12,7 +12,7 @@ Mostre na tela:
 ```
 <AAAA>/Sprint <nn> · <início> → <fim> · <meta>
 | Item | Título | Tipo | Tam. | Trabalho | Responsável |     (migrados primeiro)
-Reserva de capacidade: <n> itens (<p>%)
+Reserva de capacidade: <n> itens (<p>%) · migrados <n>     (só com atendimento migrado)
 Capacidade: vazão prevista <n> · migrados <n> · sobra <n>
 ```
 
