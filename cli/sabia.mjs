@@ -18,7 +18,7 @@ import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio
 
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 const REPO = "https://github.com/dxaraujo/sabia.git";
-const INDICE = "https://github.com/dxaraujo/sabia-toolkits.git";
+const INDICE = "https://scm.prevnet/daniel.xavier/sabia-toolkits.git";
 const ALVOS = ["kiro", "opencode"];
 const NOME = [
   "                               ▄▄▀",
@@ -657,12 +657,16 @@ export function lerIndice(fonte) {
 }
 
 function acharNoIndice(nome, versao, opcoes) {
+  const falhas = [];
   for (const i of opcoes.indice ? [opcoes.indice] : indices()) {
+    // índice que não abre não impede os outros; com --indice, o erro é dele
+    let es;
+    try { es = lerIndice(i); } catch (err) { if (opcoes.indice) throw err; falhas.push(`índice ${i}: ${err.message}`); continue; }
     // o índice pode listar várias versões: sem pedir uma, vale a maior
-    const e = lerIndice(i).filter((x) => x.nome === nome && (!versao || x.versao === versao)).sort((a, b) => ordemVersao(b.versao, a.versao))[0];
+    const e = es.filter((x) => x.nome === nome && (!versao || x.versao === versao)).sort((a, b) => ordemVersao(b.versao, a.versao))[0];
     if (e) return e;
   }
-  throw new Error(`toolkit ${nome}${versao ? "@" + versao : ""} não está nos índices — veja: sabia toolkits`);
+  throw new Error(`toolkit ${nome}${versao ? "@" + versao : ""} não está nos índices — veja: sabia toolkits${falhas.map((f) => `\n- ${f}`).join("")}`);
 }
 
 /** Uma entrada por toolkit, a de maior versão: o índice guarda todas as versões publicadas. */
