@@ -133,7 +133,7 @@ function indiceDe(raiz, itens, cfg, ler) {
   // mesmo D-nn, para o documento do item) e os Encaminhamentos
   const texto1 = (x) => (semValor(x) ? null : x);
   const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(/^(ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i)]).filter(([, m]) => m).map(([f, m]) => {
-    const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
+    const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
     return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), item: t.match(/\*\*Item:\*\*\s*([A-Z]{2,3}-\d{1,5})/)?.[1] ?? null,
       aprovada: v && /^status:\s*stable\s*$/m.test(fm) ? { por: v[1], em: v[2] } : null,
       participantes: tabela(lerSecao(t, "Participantes").join("\n"), "Nome").map((l) => texto1(l.Nome)).filter(Boolean),
@@ -170,7 +170,7 @@ function projetoDe(raiz, sabia, cfg, ler) {
   const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: texto(cfg.branch_base), prefixo_branch: texto(cfg.prefixo_branch),
     alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null };
   const arquivos = (d) => { try { return fs.readdirSync(path.join(raiz, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).sort().map((f) => f.split(path.sep)); } catch { return []; } };
-  const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
+  const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
   const ids = (x) => (Array.isArray(x) ? x.map((i) => (typeof i === "string" ? i : i?.id)).filter((i) => typeof i === "string") : []);
   const mudancas = [...arquivos(".sabia/fluxo").filter((p) => p.length >= 3).map((p) => ({ nome: `${p[0]}.${p[1]} · ${p[2] === "passos" && p[3] ? `passo ${p[3].replace(/\.md$/, "")}` : "o fluxo"}`, arquivo: `.sabia/fluxo/${p.join("/")}`, passo: p[2] === "passos" })),
     ...arquivos(".sabia/template").map((p) => ({ nome: `template ${p.join("/")}`, arquivo: `.sabia/template/${p.join("/")}`, passo: true }))].map(({ passo, ...m }) => {

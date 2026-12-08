@@ -3,11 +3,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const FM = /^---\n([\s\S]*?)\n---\n/;
+const FM = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 const ID = /`(sa-[a-z]+(?:\.[a-z][a-z-]*){1,2})`/g;
 const LINK = /\]\(([^)\s]+)\)/g;
 
-const ler = (f) => fs.readFileSync(f, "utf8");
+// sempre com LF: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e o front-matter e as linhas contam com \n
+const ler = (f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const json = (f) => JSON.parse(ler(f));
 const skillsDe = (fw) => fs.readdirSync(path.join(fw, "skills")).filter((d) => d === "sabia" || d.startsWith("sa-")).sort();
 const mds = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : []);

@@ -1011,6 +1011,11 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   assert.deepEqual(usuarioDaMaquina(proj, cfg({ "user.email": "Bia.Lima@empresa.gov.br" })), bia);
   assert.deepEqual(usuarioDaMaquina(proj, cfg({ "user.email": "x@y", "user.name": "bia lima" })), bia);
   assert.equal(usuarioDaMaquina(proj, cfg({ "user.email": "saiu@y" })), null);  // inativo não entra
+  assert.deepEqual(usuarioDaMaquina(proj, cfg({ "user.email": "x@y", "user.name": "Bía Lima" })), bia);  // o nome, sem contar acento
+  // fora da equipe, o motivo diz o que o git deu: quem é inativo, o e-mail e o nome lidos, ou o git que não respondeu
+  assert.equal(podeGravar(proj, cfg({ "user.email": "saiu@y" }), null).motivo, "seu usuário do git não está no equipe.json: saiu está nele com ativo: false");
+  assert.equal(podeGravar(proj, cfg({ "user.email": "outra@y", "user.name": "Outra" }), null).motivo, 'seu usuário do git não está no equipe.json: o git diz user.email "outra@y" e user.name "Outra"; o painel procura "outra" em usuario ou o nome em nome');
+  assert.equal(podeGravar(proj, () => ({ status: null, stdout: "", error: new Error("spawnSync git ENOENT") }), null).motivo, "seu usuário do git não está no equipe.json: o git não respondeu (spawnSync git ENOENT)");
   // só grava na branch base, com a árvore limpa
   const git = (respostas, vistos = []) => (cmd, args) => { const a = args.slice(2); vistos.push(a.join(" ")); const r = respostas[a[0]]; return typeof r === "function" ? r(a) : r ?? { status: 0, stdout: "" }; };
   assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro grava só na develop" });

@@ -1,0 +1,3 @@
+# O fim de linha é sempre LF, em qualquer máquina: no Windows o git (core.autocrlf) entregaria CRLF, e o
+# front-matter dos fluxos e as tabelas contam com \n.
+* text=auto eol=lf

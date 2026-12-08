@@ -162,7 +162,7 @@ export function idDoArquivoElm(nome) {
  *  `sources`, `publicado`) e o corpo, que é o que sobe ao DOORS. O estado: `aprovado` (`stable` com `verified`),
  *  `vigente` (`stable` sem ele: o original do commit de referência), `rascunho` (`draft`) ou `sem-status`. */
 export function lerArquivoElm(texto) {
-  const t = String(texto ?? ""), m = t.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/), fm = {};
+  const t = String(texto ?? ""), m = t.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/), fm = {};
   for (const l of (m?.[1] ?? "").split("\n")) { const c = l.match(/^([A-Za-z_]+):\s*(.*?)\s*$/); if (c) fm[c[1]] = c[2].replace(/\s+#\s.*$/, "").trim(); }
   const valor = (x) => { const v = (x ?? "").replace(/^(["'])(.*)\1$/, "$2").trim(); return v || null; };
   const v = (fm.verified ?? "").match(/\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/), status = valor(fm.status);
