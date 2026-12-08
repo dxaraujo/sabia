@@ -10,7 +10,9 @@ import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 
-const PORTA = 4780;  // fixa para o navegador guardar o tema e o rascunho (o localStorage é por origem); 4781 é a da review e 4782 a da retrospective
+// As portas são fixas para o navegador guardar o tema e o rascunho (o localStorage é por origem). A da rede (--rede) é
+// outra, a 4780: é a que a regra de firewall e o encaminhamento do WSL2 liberam, e o painel só local não a ocupa.
+const PORTA = 4790, PORTA_REDE = 4780;
 const LOCAIS = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
 
 export const CSS = `
@@ -846,7 +848,7 @@ export function paginaHtml(status, token = "") {
 
 /** Servidor local: GET / (a página), /dados.json (o JSON cru), /vivo (o sinal de que o servidor segue de pé) e
  *  POST /acao (uma mudança do quadro, com o token que só a página conhece). `gerar` roda a cada carga, para a página
- *  mostrar o projeto de agora. Sem porta pedida, usa a PORTA e, com ela ocupada, uma livre. `fechou` resolve quando o
+ *  mostrar o projeto de agora. Sem porta pedida, usa a PORTA (na rede, a PORTA_REDE) e, com ela ocupada, uma livre. `fechou` resolve quando o
  *  servidor fecha de fato (conexões incluídas). */
 export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, livre = false } = {}) {
   const token = randomUUID();
@@ -900,6 +902,6 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rot
         fechou,
       });
     });
-    server.listen(livre ? 0 : porta || PORTA, host);  // livre: uma porta qualquer (os testes)
+    server.listen(livre ? 0 : porta || (host === "0.0.0.0" ? PORTA_REDE : PORTA), host);  // livre: uma porta qualquer (os testes)
   });
 }
