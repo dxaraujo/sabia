@@ -21,7 +21,9 @@ export const CSS = `
 :root{
   --pagina:#FFFFFF; --mesa:#F1F5F6; --raia:#E2E9EB; --card:#FFFFFF; --suave:#E9EFF1; --suave-h:#D9E2E5;
   --ink:#38494D; --title:#023047; --muted:#55696E;
-  --brand:#219EBC; --blue:#187F97; --navy:#023047; --cyan:#8ECAE6; --lime:#FFB703; --green:#219EBC; --orange:#FB8500; --teal:#63787D; --yellow:#FFB703;
+  --brand:#1A8BA6; --blue:#187F97; --navy:#023047; --cyan:#8ECAE6; --lime:#FFB703; --green:#219EBC; --orange:#D46A00; --teal:#63787D; --yellow:#FFB703;
+  /* o sublinhado da aba ativa: o amarelo do Sabiá mais fundo, para se ver no branco (o botão "+ Novo item" segue amarelo) */
+  --aba-ativa:#B57B00;
   --critico:#C9403C; --atencao:#C98A00; --epico:#023047; --sust:#63787D;
   --sombra:0 1px 2px rgba(2,48,71,.16); --overlay:0 8px 24px rgba(2,48,71,.2);
   --poco:color-mix(in srgb,var(--brand) 22%,var(--mesa)); --poco-sombra:inset 0 2px 5px rgba(2,48,71,.18);
@@ -34,7 +36,9 @@ export const CSS = `
   color-scheme:dark;
   --pagina:#1F1F21; --mesa:#151617; --raia:#232427; --card:#303236; --suave:#2B2C2F; --suave-h:#393B3F;
   --ink:#CECFD2; --title:#ECEEF0; --muted:#A1A5AB; --blue:#5AB4D6;
-  --critico:#F0706B; --atencao:#FFB703; --epico:#6FA8C8; --sust:#93A7AC;
+  /* no escuro, os tons claros do Sabiá já contrastam com o card: a laranja, o azul da fatia e o sublinhado ficam como eram */
+  --brand:#219EBC; --orange:#FB8500; --aba-ativa:#FFB703;
+  --critico:#F0706B; --atencao:#E0A100; --epico:#6FA8C8; --sust:#93A7AC;
   --sombra:0 0 0 transparent; --overlay:0 8px 24px rgba(0,0,0,.55);
   --poco:color-mix(in srgb,var(--brand) 17%,var(--mesa)); --poco-sombra:inset 0 2px 6px rgba(0,0,0,.5);
 }
@@ -145,11 +149,9 @@ select:hover{background:var(--suave-h)}
 .grupo{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;padding:0 8px 8px;border-radius:calc(var(--r) + 2px);background:var(--poco);box-shadow:var(--poco-sombra)}
 .grupo>.cab{padding:8px 0 6px 2px}
 .grupo>.cab h2{font-size:14px}
-.grupo>.cab .wips{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:6px}
 .grupo-colunas{flex:1;min-height:0;display:flex;gap:8px}
 .grupo.recolhido{flex-basis:272px;width:272px;padding:0;border-radius:var(--r);background:var(--raia);box-shadow:none}
 .grupo.recolhido>.cab{flex-wrap:wrap;padding:8px 6px 6px 6px}
-.grupo.recolhido .wips{order:9;flex-basis:100%;margin-left:34px}
 /* a cor da raia: uma lista fixa de nomes (CORES do status.mjs), cada um com o tom do claro e o do escuro; entra suave
    no fundo da raia e do grupo aberto. O grupo recolhido fica liso, com uma faixa no alto na cor do fundo do aberto */
 :root{--cor-violeta:#7A5CC2;--cor-verde:#2E8B57;--cor-azul:#219EBC;--cor-marinho:#023047;--cor-ceu:#5FB4DC;--cor-amarelo:#FFB703;--cor-laranja:#FB8500;--cor-rosa:#C2477A;--cor-cinza:#63787D;--cor-turquesa:#1FA39A;--cor-indigo:#4F5BD5;--cor-vinho:#8E2F4F;--cor-oliva:#7C8B2E;--cor-areia:#B08D57}
@@ -252,6 +254,47 @@ dialog .erro{color:var(--critico);font-size:13px;font-weight:500}
 dialog .nota{font-size:13px;color:var(--muted)}
 dialog .botoes{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 dialog ul{margin:0;padding-left:18px;font-size:13px}
+/* o item novo: o tipo em botões, quem pediu, o urgente e os detalhes opcionais */
+dialog.largo{width:min(840px,calc(100vw - 32px))}
+dialog [hidden]{display:none!important}
+dialog label small,dialog legend small{font-weight:400;color:var(--muted)}
+.novo-item .tipos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.novo-item .tipos button{display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border:0;border-radius:var(--r-sm);background:var(--suave);font:500 13px/1 var(--body);color:var(--title)}
+.novo-item .tipos button[aria-checked="true"]{background:var(--card);box-shadow:inset 0 0 0 2px var(--tipo);font-weight:600}
+.novo-item .tipos .t{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--tipo)}
+.novo-item .dois{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.novo-item .dois.centro{align-items:stretch}
+.novo-item .dois.centro>*{align-content:center}
+.novo-item .dois.centro .quem-p{padding:12px;border-radius:var(--r);background:var(--mesa);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--title) 10%,transparent)}
+.novo-item .dois.centro .quem-p legend{float:left;width:100%}
+.novo-item .linha-tit{display:grid;grid-template-columns:1fr;gap:12px}
+.novo-item .linha-tit.com-cat{grid-template-columns:minmax(200px,1fr) 2fr}
+.novo-item textarea{min-height:0;resize:vertical}
+.novo-item .quem-p{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.novo-item .quem-p legend{padding:0;margin-bottom:4px;font-size:13px;font-weight:500;color:var(--title)}
+.novo-item .seg-q{display:inline-flex;justify-self:start;padding:3px;border-radius:8px;background:var(--suave)}
+.novo-item .seg-q button{border:0;border-radius:var(--r-sm);background:none;padding:4px 12px;font:500 13px/18px var(--body);color:var(--muted)}
+.novo-item .seg-q button[aria-pressed="true"]{background:var(--card);color:var(--title);box-shadow:var(--sombra)}
+.novo-item .ajuda{font-size:12px;color:var(--muted)}
+.novo-item .urgente{display:grid;gap:10px;padding:12px;border-radius:var(--r);background:color-mix(in srgb,var(--critico) 7%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--critico) 22%,transparent)}
+.novo-item .sw{display:flex;align-items:center;gap:10px;cursor:pointer}
+.novo-item .sw input{position:absolute;opacity:0;pointer-events:none}
+.novo-item .sw .trilho{position:relative;flex:none;width:38px;height:22px;border-radius:999px;background:var(--suave-h);transition:background .15s}
+.novo-item .sw .trilho i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:var(--sombra);transition:transform .15s}
+.novo-item .sw input:checked+.trilho{background:color-mix(in srgb,var(--critico) 85%,var(--title))}
+.novo-item .sw input:checked+.trilho i{transform:translateX(16px)}
+.novo-item .sw input:focus-visible+.trilho{outline:2px solid var(--blue);outline-offset:2px}
+.novo-item .sw b{display:block;font-size:14px;color:var(--title)}
+.novo-item .sw small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.novo-item .aviso{display:flex;align-items:baseline;font-size:12px;line-height:17px;color:var(--title)}
+.novo-item .ponto{display:inline-block;flex:none;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--cor)}
+.novo-item .ponto.critico{--cor:var(--critico)}.novo-item .ponto.atencao{--cor:var(--atencao)}
+.novo-item .mais{border-radius:var(--r);background:var(--mesa);padding:0 12px}
+.novo-item .mais summary{padding:10px 0;font:600 13px/18px var(--body);color:var(--title);cursor:pointer}
+.novo-item .mais summary small{font-weight:400;color:var(--muted);margin-left:6px}
+.novo-item .mais .dois{padding-bottom:12px}
+.novo-item .mais>label{padding-bottom:12px}
+@media (max-width:640px){.novo-item .tipos{grid-template-columns:1fr 1fr}.novo-item :is(.dois,.linha-tit.com-cat){grid-template-columns:1fr}}
 
 .rodape{display:flex;gap:6px 16px;flex-wrap:wrap;padding:7px 20px;color:var(--muted);font-size:12px;line-height:16px}
 .fora{position:fixed;inset:0;z-index:9;display:grid;place-content:center;gap:8px;text-align:center;padding:24px;background:var(--pagina)}
@@ -405,11 +448,12 @@ function cliente() {
   }
   function grupo(g, cols, mapa) {
     const fechado = recolhidos[g], nomeDoG = nomeG(g), cor = corDe(g);
-    const cs = cols.flatMap((c) => mapa[c.id] ?? []), wips = g === "@grupo" ? Q.wip.filter((w) => w.colunas.length > 1 && w.colunas.every((id) => NO_GRUPO.has(id))) : [];
+    // o WIP do Em andamento não aparece no cabeçalho: o limite estourado vem nos alertas do quadro
+    const cs = cols.flatMap((c) => mapa[c.id] ?? []);
     return '<section class="grupo' + (fechado ? " recolhido" : "") + '" data-id="' + g + '"' + (cor !== "nenhuma" ? ' data-cor="' + cor + '"' : "") + ' aria-label="' + esc(nomeDoG) + '">'
       + '<header class="cab" draggable="true" data-arrasta="' + g + '"><button type="button" class="dobra" aria-expanded="' + !fechado + '" aria-label="' + (fechado ? "Expandir " : "Recolher ") + esc(nomeDoG) + '">' + SETA
       + '</button><h2 title="' + esc(nomeDoG) + ' (dois cliques renomeiam)">' + esc(nomeDoG) + '</h2><span class="conta">' + cs.length + "</span>"
-      + '<span class="wips">' + wips.map((w) => chipWip(w, w.nome)).join("") + "</span>" + corBtn(g, nomeDoG) + '<button type="button" class="menu-btn" data-menu="' + g + '" aria-label="Opções de ' + esc(nomeDoG) + '">' + PONTOS + "</button></header>"
+      + corBtn(g, nomeDoG) + '<button type="button" class="menu-btn" data-menu="' + g + '" aria-label="Opções de ' + esc(nomeDoG) + '">' + PONTOS + "</button></header>"
       + (fechado ? cartoes(cs, true) : '<div class="grupo-colunas">' + cols.filter((c) => !c.oculta).map((c) => coluna(c, mapa)).join("") + "</div>") + "</section>";
   }
 
@@ -526,21 +570,48 @@ function cliente() {
   // o item novo: o cadastro comum, sem agente — a linha no fim do backlog e o corpo mínimo, num commit
   const CATS = [["AT", "atendimento"], ["IM", "implantação"], ["BD", "banco de dados"], ["IN", "infraestrutura"], ["OP", "operação"], ["EX", "apoio a outras equipes"]];
   function novoItem() {
-    modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">Novo item</h2><p class="sub">Entra no fim do Product Backlog' + (G.usuario ? ", com " + esc(G.usuario.usuario) + " de relator" : "") + ".</p>"
-      + '<label>Tipo<select name="qual"><option value="fatia">Fatia</option><option value="bug">Bug</option><option value="épico">Épico</option><option value="sustentação">Sustentação</option></select></label>'
-      + '<label data-so="sustentação" hidden>Categoria<select name="categoria">' + CATS.map(([id, n]) => '<option value="' + id + '">' + id + " · " + n + "</option>").join("") + "</select></label>"
-      + '<label>Título<input type="text" name="titulo" required maxlength="120" autocomplete="off"></label><ul class="parecidos" hidden></ul>'
-      + '<label data-menos="épico"><span data-rotulo>O pedido</span><textarea name="pedido" maxlength="600"></textarea></label>'
-      + '<label data-menos="épico">Quem pediu (opcional)<input type="text" name="quem" maxlength="80" placeholder="externo: área financeira"></label>'
+    const eu = G.usuario?.usuario ?? "", produto = G.usuario?.produto === true, outros = (Q.ativos ?? []).filter((u) => u !== eu);
+    const TIPOS = [["fatia", "Fatia"], ["bug", "Bug"], ["sustentação", "Sustentação"], ["épico", "Épico"]];
+    modal.innerHTML = '<form method="dialog" class="novo-item"><h2 id="modal-titulo">Novo item</h2><p class="sub">Entra no fim do Product Backlog.' + (eu ? " Você (" + esc(eu) + ") fica como quem cadastrou." : "") + "</p>"
+      + '<div class="tipos" role="radiogroup" aria-label="Tipo">' + TIPOS.map(([v, n], k) => '<button type="button" role="radio" data-tipo="' + v + '" aria-checked="' + (k === 0) + '"><i class="t" aria-hidden="true"></i>' + n + "</button>").join("") + "</div>"
+      // os campos curtos lado a lado; o texto mais longo vai em caixa de várias linhas, na largura toda
+      + '<div class="linha-tit"><label data-so="sustentação">Categoria<select name="categoria">' + CATS.map(([id, n]) => '<option value="' + id + '">' + id + " · " + n + "</option>").join("") + "</select></label>"
+      + '<label>Título<input type="text" name="titulo" required maxlength="120" autocomplete="off"></label></div><ul class="parecidos" hidden></ul>'
+      + '<label data-menos="épico"><span data-rotulo>O pedido</span><textarea name="pedido" rows="4" maxlength="600"></textarea></label>'
+      + '<label data-so="bug">Esperado<textarea name="esperado" rows="3" maxlength="300" placeholder="o que deveria acontecer"></textarea></label>'
+      + '<label data-so="bug">Passos para reproduzir <small>opcional</small><textarea name="passos" rows="3" maxlength="300" placeholder="1. … 2. …"></textarea></label>'
+      + '<div class="dois centro" data-menos="épico"><fieldset class="quem-p"><legend>Quem pediu</legend><div class="seg-q" role="group" aria-label="Quem pediu">'
+      + '<button type="button" data-q="eu" aria-pressed="true">Eu</button>' + (outros.length ? '<button type="button" data-q="equipe" aria-pressed="false">Alguém da equipe</button>' : "") + '<button type="button" data-q="externo" aria-pressed="false">Externo</button></div>'
+      + (outros.length ? '<select name="membro" aria-label="Quem da equipe" hidden>' + outros.map((u) => '<option value="' + esc(u) + '">' + esc(Q.pessoas[u] ? Q.pessoas[u] + " · " + u : u) + "</option>").join("") + "</select>" : "")
+      + '<input type="text" name="externo" maxlength="70" placeholder="área ou pessoa de fora" aria-label="Área ou pessoa de fora" hidden><small class="ajuda" data-ajuda></small></fieldset>'
+      + '<div class="urgente"><label class="sw"><input type="checkbox" name="urgente"><span class="trilho" aria-hidden="true"><i></i></span><span><b>Urgente</b><small>prioridade crítica · passa por cima do limite de WIP (acordos.json)</small></span></label>'
+      + '<p class="aviso" data-urg hidden><span class="ponto ' + (produto ? "critico" : "atencao") + '"></span>' + (produto ? "Entra com prioridade <b>crítica</b>: a política de urgente do <code>acordos.json</code> deixa puxar acima do WIP."
+        : "Você não tem o papel produto: o item entra <b>pedido como urgente</b> e quem tem produto confirma na triagem.") + "</p></div></div>"
+      + '<label data-urg hidden>Por que é urgente<textarea name="porque" rows="3" maxlength="200"></textarea></label>'
+      + '<details class="mais"><summary>Mais detalhes <small>opcional</small></summary><div class="dois">'
+      + '<label>Nº no EWM (IB)<input type="text" name="ib" inputmode="numeric" pattern="\\d*" maxlength="12" placeholder="só o número"></label>'
+      + (EPICOS.length ? '<label data-so="fatia bug">Épico pai<select name="pai"><option value="">— nenhum —</option>' + EPICOS.map((x) => '<option value="' + esc(x.id) + '">' + esc(x.id) + " · " + esc(x.titulo ?? "") + "</option>").join("") + "</select></label>" : "")
+      + '<label data-so="sustentação">Prazo<input type="date" name="prazo"></label>'
+      + '<label>Nasceu de outro item (origem)<input type="text" name="origem" maxlength="10" list="ids-novo" placeholder="FT-011" autocomplete="off"></label>'
+      + '</div><label data-so="sustentação">Origem do pedido<textarea name="origem_pedido" rows="3" maxlength="120" placeholder="chamado ESC…, EWM DM.…"></textarea></label><datalist id="ids-novo">' + Q.itens.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.titulo ?? "") + "</option>").join("") + "</datalist></details>"
       + '<p class="nota" data-nota></p><p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
     const f = modal.querySelector("form"), erro = f.querySelector(".erro"), el = f.elements;
-    const NOTA = { fatia: "Entra como <b>nova</b>, com a ficha curta: a triagem é da <code>sa-triar</code>.", bug: "Entra como <b>nova</b>, com a ficha curta: a triagem é da <code>sa-triar</code>.",
+    const NOTA = { fatia: "Entra como <b>nova</b>, com a ficha curta: a triagem é da <code>sa-triar</code>.", bug: "Entra como <b>nova</b>, com a ficha curta do bug: a triagem é da <code>sa-triar</code>.",
       "épico": "Entra <b>a moldar</b>, só com a linha: o pitch é da <code>sa-refinar.moldar</code>.", "sustentação": "Entra como <b>nova</b>, com o registro: já fica na fila da <code>sa-atender</code>. Dado de cliente não vai aqui." };
+    let tp = "fatia", q = "eu";
+    const relator = () => (q === "equipe" ? el.membro.value : q === "externo" ? "externo: " + el.externo.value.trim() : eu);
     const acertar = () => {
-      const tp = el.qual.value;
-      f.querySelector('[data-so="sustentação"]').hidden = tp !== "sustentação";
+      for (const b of f.querySelectorAll(".tipos button")) b.setAttribute("aria-checked", String(b.dataset.tipo === tp));
+      for (const x of f.querySelectorAll("[data-so]")) x.hidden = !x.dataset.so.split(" ").includes(tp);
       for (const x of f.querySelectorAll('[data-menos="épico"]')) x.hidden = tp === "épico";
       el.pedido.required = tp !== "épico";
+      for (const b of f.querySelectorAll(".seg-q button")) b.setAttribute("aria-pressed", String(b.dataset.q === q));
+      if (el.membro) el.membro.hidden = q !== "equipe";
+      el.externo.hidden = q !== "externo"; el.externo.required = q === "externo" && tp !== "épico";
+      f.querySelector("[data-ajuda]").innerHTML = "Vai para o <code>relator</code> do backlog como <code>" + esc(relator() || "—") + "</code>.";
+      f.querySelector(".linha-tit").classList.toggle("com-cat", tp === "sustentação");
+      for (const x of f.querySelectorAll("[data-urg]")) x.hidden = !el.urgente.checked || tp === "épico";
+      el.porque.required = el.urgente.checked && tp !== "épico";
       f.querySelector("[data-rotulo]").textContent = tp === "bug" ? "O que acontece hoje" : "O pedido";
       f.querySelector("[data-nota]").innerHTML = NOTA[tp];
     };
@@ -551,12 +622,19 @@ function cliente() {
       ul.hidden = !achados.length;
       ul.innerHTML = achados.map((c) => '<li>Parecido: <a href="/item/' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener">' + esc(c.id) + "</a> · " + esc(c.titulo ?? "") + "</li>").join("");
     };
-    el.qual.addEventListener("change", acertar); el.titulo.addEventListener("input", parecidos);
+    f.querySelector(".tipos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tp = b.dataset.tipo; acertar(); } });
+    f.querySelector(".seg-q").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { q = b.dataset.q; acertar(); (q === "externo" ? el.externo : q === "equipe" ? el.membro : b).focus(); } });
+    f.addEventListener("input", (e) => (e.target === el.titulo ? parecidos() : acertar()));
+    el.urgente.addEventListener("change", () => { acertar(); if (el.urgente.checked) el.porque.focus(); });
     acertar();
     f.querySelector("[data-fechar]").addEventListener("click", () => modal.close());
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const acao = { tipo: "criar", item: el.qual.value, titulo: el.titulo.value, pedido: el.pedido.value, quem: el.quem.value, ...(el.qual.value === "sustentação" ? { categoria: el.categoria.value } : {}) };
+      // só vai o que vale para o tipo; o servidor confere tudo de novo
+      const v = (n) => (el[n] ? el[n].value.trim() : ""), fb = tp === "fatia" || tp === "bug", sust = tp === "sustentação", ep = tp === "épico";
+      const acao = { tipo: "criar", item: tp, titulo: el.titulo.value, pedido: ep ? "" : el.pedido.value, quem: ep ? "" : relator(), ib: v("ib"), origem: v("origem").toUpperCase(),
+        ...(sust ? { categoria: el.categoria.value, prazo: v("prazo"), origem_pedido: v("origem_pedido") } : {}), ...(fb ? { pai: v("pai") } : {}),
+        ...(tp === "bug" ? { esperado: v("esperado"), passos: v("passos") } : {}), ...(!ep && el.urgente.checked ? { urgente: true, porque: v("porque") } : {}) };
       const botao = f.querySelector('[type="submit"]');
       botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
       try {
@@ -568,6 +646,8 @@ function cliente() {
         modal.querySelector("button").focus();
       } catch (x) { erro.textContent = x.message; erro.hidden = false; botao.disabled = false; botao.textContent = "Gravar e enviar"; }
     });
+    modal.classList.add("largo");
+    modal.addEventListener("close", () => modal.classList.remove("largo"), { once: true });
     modal.showModal(); el.titulo.focus();
   }
   $("#novo").hidden = !grava;

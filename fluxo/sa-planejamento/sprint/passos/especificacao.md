@@ -13,8 +13,9 @@ Proponha as linhas Trabalho = especificação, na ordem das linhas do `backlog.m
 - épico `a-moldar` → `sa-refinar.moldar`;
 - épico `em-especificacao` → `sa-prd.prd`.
 
-Quem tem `produto` escolhe. Essas linhas não contam na vazão. Quando a ficha fica elegível, o item pode ser puxado para
-desenvolvimento sem segundo encaixe: quem puxa acrescenta a linha.
+Quem tem `produto` escolhe. Essas linhas contam na vazão e consomem a sobra (passo `capacidade`), como as de
+desenvolvimento. Quando a ficha fica elegível, o item pode ser puxado para desenvolvimento sem segundo encaixe: quem
+puxa acrescenta a linha.
 
 ## Saída
 

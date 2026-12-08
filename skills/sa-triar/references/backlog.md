@@ -30,7 +30,7 @@ desse início até o `concluida_em` do backlog.
 | `título` | o comportamento ou pedido em linguagem do negócio, numa linha; o `<slug>` dos arquivos sai daqui (até 5 palavras, kebab-case, minúsculas, sem acento) | quem cadastro; a `sa-triar.triar` e a `sa-refinar` ajustam |
 | `tipo` | `épico` · `fatia` · `bug` · `sustentação` | o cadastro; a `sa-triar.triar` confirma; do EWM, Defeito → bug e Item de Backlog → fatia |
 | `status` | abaixo, por tipo | cada fluxo, na sua transição |
-| `prioridade` | `crítica` · vazio | `sa-triar.triar` · `sa-atender.atender` |
+| `prioridade` | `crítica` · vazio | o cadastro, só quando quem cadastra tem `produto` e marca urgente · `sa-triar.triar` · `sa-atender.atender` |
 | `tamanho` | `P` (horas) · `M` (≈ 1 dia) · `G` (2–3 dias) · vazio (épico e sustentação); maior que G é épico | `sa-triar.triar` · `sa-refinar.fatiar` · `sa-refinar.detalhar` |
 | `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação) · `sa-prd.prd` (quem assume a especificação do épico) |
 | `pai` | `EP-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
@@ -87,6 +87,8 @@ cancelada   <motivo> · desde AAAA-MM-DD
 | `origem <id \| chamado <n> \| EWM <n> \| review <AAAA>/Sprint <nn> \| lint>` | item cadastrado a partir de outro item ou fonte (achado, desvio, DDL, desdobramento, verificação, review, importação, lint) |
 | `veio de <id>[ v<N>]` | nasceu de outro: virar épico, dividir, juntar, mudança do PRD |
 | `virou <id>` (também no `motivo`) | a linha antiga de uma troca de série ou de uma junção |
+| `urgente: <porquê>` | o item é urgente (prioridade `crítica`): gravado pelo cadastro de quem tem `produto` ou pela triagem que confirma o pedido |
+| `pedido como urgente por <usuario>: <porquê>` | quem cadastrou sem `produto` pediu urgência; a prioridade fica vazia até a `sa-triar.triar` decidir com quem tem `produto` |
 | `cadastro por <usuario> em AAAA-MM-DD` | quem cadastrou o item (o relator é quem pediu); gravado pelo cadastro comum e pelo **+ Novo item** do painel |
 | `triagem por <usuario> em AAAA-MM-DD` | quem decidiu a triagem (aceito, duplicado, recusa ou agora não), pela `sa-triar.triar`, pela `sa-refinar.fatiar` (a fatia nasce triada) ou pelo painel |
 | `refinamento por <usuario> em AAAA-MM-DD` | quem conduziu o último refinamento: a `sa-refinar.detalhar` (fatia e bug) ou a `sa-refinar.moldar` (épico); a anotação anterior é trocada |
