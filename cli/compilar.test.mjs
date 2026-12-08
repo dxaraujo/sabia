@@ -356,3 +356,14 @@ test("package.json#files leva todo módulo local que o sabia.mjs importa", () =>
   const src = fs.readFileSync(new URL("./sabia.mjs", import.meta.url), "utf8");
   for (const [, f] of src.matchAll(/from "\.\/([^"]+)"/g)) assert.ok(pkg.files.includes(f), f);
 });
+
+test("a fonte com CRLF (o clone no Windows) valida como a com LF", () => {
+  const fw = fileURLToPath(new URL("..", import.meta.url)), copia = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-crlf-"));
+  try {
+    for (const d of ["fluxo", "skills", "template"]) fs.cpSync(path.join(fw, d), path.join(copia, d), { recursive: true });
+    for (const f of fs.readdirSync(copia, { recursive: true }).map((x) => path.join(copia, String(x))).filter((x) => /\.(md|json)$/.test(x)))
+      fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/\r?\n/g, "\r\n"));
+    assert.deepEqual(validar(carregar(copia)), validar(carregar(fw)));
+    assert.deepEqual(validar(carregar(copia)), []);
+  } finally { fs.rmSync(copia, { recursive: true, force: true }); }
+});

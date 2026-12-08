@@ -91,21 +91,40 @@ export function editarTabela(texto, coluna, fn) {
 }
 
 /** Quem está no quadro: o usuário do GitLab (pelo token) ou, sem ele, o do git da máquina (a parte do e-mail antes
- *  do @, ou o nome), procurado no `equipe.json`. Nulo se não é da equipe: o quadro fica só leitura. */
-export function usuarioDaMaquina(raiz, exec) {
-  let membros = [];
-  try { membros = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.ativo !== false); } catch { return null; }
-  const acha = (pred) => { const m = membros.find(pred); return m ? { usuario: m.usuario, nome: m.nome, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true } : null; };
+ *  do @, ou o nome, sem contar acento nem maiúscula), procurado no `equipe.json`. Nulo se não é da equipe: o quadro
+ *  fica só leitura. */
+export function usuarioDaMaquina(raiz, exec) { return identidade(raiz, exec).usuario; }
+
+const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+/** A busca de quem está no quadro, com o que ela leu: → { usuario, motivo }. O `motivo` diz por que ninguém foi
+ *  achado (o equipe.json ilegível, o git que não respondeu, ou o e-mail e o nome que o git deu), para a pessoa
+ *  corrigir sem adivinhar. */
+function identidade(raiz, exec) {
+  const base = "seu usuário do git não está no equipe.json", f = path.join(raiz, ".sabia/planejamento/equipe.json");
+  let todos = [];
+  try { todos = JSON.parse(fs.readFileSync(f, "utf8").replace(/^﻿/, "")).membros; if (!Array.isArray(todos)) throw new Error("sem a lista membros"); }
+  catch (e) { return { usuario: null, motivo: fs.existsSync(f) ? `${base}: o arquivo não pôde ser lido (${e.message})` : base }; }
+  const membros = todos.filter((m) => m.ativo !== false);
+  const acha = (pred, em = membros) => { const m = em.find(pred); return m ? { usuario: m.usuario, nome: m.nome, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true } : null; };
   const g = gitlab(raiz, exec);
-  if (!g.motivo) try { const u = g.ler("/user").username; const m = u && acha((x) => x.usuario === u); if (m) return m; } catch { /* sem o GitLab, vale o git */ }
-  const cfg = (k) => { const r = exec("git", ["-C", raiz, "config", k]); return r.status === 0 ? r.stdout.trim() : ""; };
-  const email = cfg("user.email").split("@")[0].toLowerCase(), nome = cfg("user.name").toLowerCase();
-  return (email && acha((x) => x.usuario?.toLowerCase() === email)) || (nome && acha((x) => x.nome?.toLowerCase() === nome)) || null;
+  let doGitlab = null;
+  if (!g.motivo) try { doGitlab = g.ler("/user").username ?? null; const m = doGitlab && acha((x) => x.usuario === doGitlab); if (m) return { usuario: m, motivo: null }; } catch { /* sem o GitLab, vale o git */ }
+  let falha = null;
+  const cfg = (k) => { const r = exec("git", ["-C", raiz, "config", k]); if (r.error) falha = r.error.message; return r.status === 0 ? String(r.stdout ?? "").trim() : ""; };
+  const email = cfg("user.email"), nome = cfg("user.name"), antes = semAcento(email.split("@")[0]);
+  const pred = (x) => (antes && semAcento(x.usuario) === antes) || (nome && semAcento(x.nome) === semAcento(nome));
+  const m = (antes && acha((x) => semAcento(x.usuario) === antes)) || (nome && acha((x) => semAcento(x.nome) === semAcento(nome))) || null;
+  if (m) return { usuario: m, motivo: null };
+  if (falha) return { usuario: null, motivo: `${base}: o git não respondeu (${falha})` };
+  const inativo = acha(pred, todos.filter((x) => x.ativo === false));
+  if (inativo) return { usuario: null, motivo: `${base}: ${inativo.usuario} está nele com ativo: false` };
+  const lido = [doGitlab && `o GitLab diz ${doGitlab}`, `o git diz user.email "${email}" e user.name "${nome}"`].filter(Boolean).join("; ");
+  return { usuario: null, motivo: `${base}: ${lido}; o painel procura "${antes}" em usuario ou o nome em nome` };
 }
 
 /** O quadro só grava na branch base (`branch_base` do agentes.json), com a árvore limpa. */
 export function podeGravar(raiz, exec, usuario) {
-  if (!usuario) return { ok: false, motivo: "seu usuário do git não está no equipe.json" };
+  if (!usuario) return { ok: false, motivo: identidade(raiz, exec).motivo ?? "seu usuário do git não está no equipe.json" };
   const git = (...a) => exec("git", ["-C", raiz, ...a]);
   const atual = git("rev-parse", "--abbrev-ref", "HEAD");
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };

@@ -20,7 +20,7 @@ const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produ
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
 const LEITURA_OC = ["glob", "grep", "list", "lsp", "todoread", "todowrite"];
 const PH = /\{\{([A-Z_]+)\}\}/g;
-const FM = /^---\n([\s\S]*?)\n---\n/;
+const FM = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 const ID = /^[a-z][a-z0-9-]*$/;
 const CHAMADA = "Entre fluxos (colunas Chama e Saídas da tabela de cada fluxo no SKILL.md): chama **em linha** → rode você mesmo o"
   + " fluxo chamado e volte ao passo; chama **subagente** → chame esse agente e continue com a resposta; sem a"
@@ -33,7 +33,8 @@ export const LACUNAS = {
     + " citá-lo (a leitura pela ferramenta continua negada)"],
 };
 
-const ler = (f) => fs.readFileSync(f, "utf8");
+// sempre com LF: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e o front-matter e as linhas contam com \n
+const ler = (f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 const existe = (f) => fs.existsSync(f) && fs.statSync(f).isFile();
 const ehDir = (f) => fs.existsSync(f) && fs.statSync(f).isDirectory();
 const unicos = (xs) => [...new Set(xs)];

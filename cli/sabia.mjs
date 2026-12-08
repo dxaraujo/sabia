@@ -274,7 +274,8 @@ export function baixar(url, { ref = null, sha = null, subpasta = null } = {}) {
       if (topo.status === 0) atual = git(["rev-parse", "HEAD"], url);
     }
   } else {
-    git(["clone", "--quiet", "--depth", "1", "--no-recurse-submodules", ...(ref ? ["--branch", ref] : []), url, repo]);
+    // sem a conversão de fim de linha do Windows: a fonte e o toolkit ficam com LF, como no repositório
+    git(["-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--no-recurse-submodules", ...(ref ? ["--branch", ref] : []), url, repo]);
     atual = git(["rev-parse", "HEAD"], repo);
     fs.rmSync(path.join(repo, ".git"), { recursive: true, force: true });
   }
