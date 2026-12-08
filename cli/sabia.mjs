@@ -301,9 +301,29 @@ export function dentro(caminho, de) {
 
 const skillsDoFluxo = (fw) => fs.readdirSync(path.join(fw, "skills")).filter((d) => d === "sabia" || d.startsWith("sa-"));
 
+/** No Windows o comando instalado pelo npm é um `.cmd`, que só roda pelo shell; o nome vem sempre do código. */
 function temComando(cmd) {
-  const r = ctx.exec(cmd, ["--version"]);
+  const r = ctx.exec(cmd, ["--version"], process.platform === "win32" && !path.isAbsolute(cmd) ? { shell: true } : {});
   return !r.error && r.status === 0;
+}
+
+// O Kiro só com a IDE, sem o kiro-cli: o power vai direto para onde o `kiro-cli powers install` o põe — a pasta
+// ~/.kiro/powers/installed/<nome>, o nome no installed.json e a pasta de dados dele.
+const pastaKiro = (...p) => path.join(home(), ".kiro", ...p);
+const powersDoKiro = () => { try { const j = JSON.parse(fs.readFileSync(pastaKiro("powers", "installed.json"), "utf8")); return Array.isArray(j?.installedPowers) ? j : { ...j, installedPowers: [] }; } catch { return { installedPowers: [] }; } };
+const gravarPowers = (j) => { fs.mkdirSync(pastaKiro("powers"), { recursive: true }); fs.writeFileSync(pastaKiro("powers", "installed.json"), JSON.stringify(j, null, 2) + "\n"); };
+function porPowerNaPasta(fw, nome) {
+  const destino = pastaKiro("powers", "installed", nome), j = powersDoKiro();
+  fs.rmSync(destino, { recursive: true, force: true });
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.cpSync(fw, destino, { recursive: true });
+  fs.mkdirSync(pastaKiro("powers", "data", nome), { recursive: true });
+  if (!j.installedPowers.some((x) => x?.name === nome)) gravarPowers({ ...j, installedPowers: [...j.installedPowers, { name: nome }] });
+}
+function tirarPowerDaPasta(nome) {
+  const j = powersDoKiro();
+  fs.rmSync(pastaKiro("powers", "installed", nome), { recursive: true, force: true });
+  if (j.installedPowers.some((x) => x?.name === nome)) gravarPowers({ ...j, installedPowers: j.installedPowers.filter((x) => x?.name !== nome) });
 }
 
 // o opencode desktop (macOS) traz o CLI dentro do app, fora do PATH
@@ -316,7 +336,8 @@ export function comandoOpencode() {
 }
 
 export function detectarAlvos() {
-  return ALVOS.filter((a) => (a === "kiro" ? temComando("kiro-cli") : comandoOpencode()));
+  // o Kiro: o kiro-cli ou, só com a IDE, a pasta ~/.kiro que ela cria
+  return ALVOS.filter((a) => (a === "kiro" ? temComando("kiro-cli") || fs.existsSync(pastaKiro()) : comandoOpencode()));
 }
 
 const DICA_ALVO = { kiro: "power em ~/.kiro/powers/installed/sabia", opencode: "~/.config/opencode/skills e os MCPs" };
@@ -331,7 +352,7 @@ async function escolherAlvos(opcoes, uso = "sabia instalar") {
   }
   const achadas = detectarAlvos();
   if (opcoes.sim) {
-    if (!achadas.length) throw new Error(`nenhuma ferramenta achada (kiro-cli, opencode) — use: ${opcoes.linha ?? uso} -a opencode -y`);
+    if (!achadas.length) throw new Error(`nenhuma ferramenta achada (Kiro, opencode) — use: ${opcoes.linha ?? uso} -a opencode -y`);
     ctx.tela.passo(`Instalando em: ${achadas.join(", ")}`);
     return achadas;
   }
@@ -402,6 +423,11 @@ function instalarAlvo(alvo, inv, opcoes) {
   const fw = compilarPara(alvo, sabia("framework"));
   if (alvo === "kiro") {
     const nosso = inv.alvos.kiro?.power;
+    if (!temComando("kiro-cli")) {
+      porPowerNaPasta(fw, "sabia");
+      inv.alvos.kiro = { power: "sabia" };
+      return { texto: "kiro: power sabia (sem o kiro-cli: copiado para ~/.kiro/powers/installed/sabia; reabra o Kiro)" };
+    }
     if (nosso || opcoes.forcar) ctx.exec("kiro-cli", ["powers", "uninstall", "sabia"]);
     const r = ctx.exec("kiro-cli", ["powers", "install", fw]);
     if (r.status !== 0) throw new Error(`kiro-cli powers install: ${(r.stderr || r.error?.message || "").trim()}`);
@@ -568,7 +594,7 @@ export async function desinstalar(opcoes = {}) {
     for (const alvo of alvos) {
       const reg = inv.alvos[alvo], mantidos = [];
       if (alvo === "kiro") {
-        const r = ctx.exec("kiro-cli", ["powers", "uninstall", reg.power]);
+        const r = temComando("kiro-cli") ? ctx.exec("kiro-cli", ["powers", "uninstall", reg.power]) : (tirarPowerDaPasta(reg.power), { status: 0 });
         if (r.status !== 0) { ctx.tela.aviso(`kiro: kiro-cli powers uninstall falhou: ${(r.stderr || r.error?.message || "").trim()}`); continue; }
       } else mantidos.push(...apagar(reg.copias, opcoes));
       if (alvo === "opencode") for (const nome of reg.mcp || []) tirarMcpDoOpencode(nome);

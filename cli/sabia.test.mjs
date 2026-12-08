@@ -135,6 +135,25 @@ test("skill de fluxo é compilada: os passos gerados entram no inventário e o p
   assert.match(fs.readFileSync(path.join(dir, "references/codificar/tarefa.md"), "utf8"), /editado/);
 });
 
+test("kiro sem o kiro-cli (só a IDE): o power vai para ~/.kiro/powers/installed, com o nome no installed.json, e sai na desinstalação", async () => {
+  s.ctx.exec = (cmd, args) => { chamadas.push([cmd, ...args].join(" ")); return { status: cmd === "kiro-cli" ? 1 : 0, stdout: "", stderr: "", ...(cmd === "kiro-cli" ? { error: new Error("ENOENT") } : {}) }; };
+  assert.ok(!s.detectarAlvos().includes("kiro"));  // sem o comando e sem a pasta da IDE
+  escrever(home, { ".kiro/powers/installed.json": { installedPowers: [{ name: "outro" }] } });
+  assert.ok(s.detectarAlvos().includes("kiro"));
+  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });
+  const power = path.join(home, ".kiro/powers/installed/sabia"), lista = () => JSON.parse(fs.readFileSync(path.join(home, ".kiro/powers/installed.json"), "utf8")).installedPowers.map((x) => x.name);
+  assert.ok(fs.existsSync(path.join(power, "plugin.json")) && fs.existsSync(path.join(power, "skills/sa-setup/SKILL.md")));
+  assert.ok(fs.existsSync(path.join(home, ".kiro/powers/data/sabia")));
+  assert.deepEqual(lista(), ["outro", "sabia"]);
+  assert.deepEqual(s.lerInventario().alvos.kiro, { power: "sabia" });
+  assert.ok(!chamadas.some((c) => c.startsWith("kiro-cli powers")));
+  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });  // de novo: não duplica
+  assert.deepEqual(lista(), ["outro", "sabia"]);
+  await s.desinstalar({ sim: true });
+  assert.ok(!fs.existsSync(power));
+  assert.deepEqual(lista(), ["outro"]);
+});
+
 test("desinstalar apaga só o que o inventário registrou", async () => {
   await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "opencode,kiro" });
   escrever(home, { ".config/opencode/skills/minha/SKILL.md": "minha", ".config/opencode/opencode.json": { mcp: { servers: { elm: {}, meu: {} } } } });

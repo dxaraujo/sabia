@@ -233,7 +233,8 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 
 1. Instale com o CLI (Node 18+): **`npx sabia instalar`**. Ele baixa o Sabiá para `~/.sabia/framework/`,
    pergunta as ferramentas do time (Kiro, opencode), **compila** as skills (fluxos, templates e skills do framework) em
-   `~/.sabia/compilado/<alvo>/` e as instala na pasta do usuário — no Kiro, o power (`kiro-cli powers install`); no
+   `~/.sabia/compilado/<alvo>/` e as instala na pasta do usuário — no Kiro, o power (`kiro-cli powers install`; só com a IDE, sem o `kiro-cli`, a cópia direta em
+   `~/.kiro/powers/installed/sabia/`, com o nome no `installed.json`); no
    opencode, as skills em `~/.config/opencode/skills/` e os MCPs do `mcp.json` —, registrando
    tudo em `~/.sabia/inventario.json`. Nada vai para o projeto. Depois: `sabia atualizar` (recompila), `sabia desinstalar` e `sabia toolkits
    [listar|instalar|atualizar|remover|indice]` (o índice de toolkits não vem no Sabiá: configure o da sua casa com
