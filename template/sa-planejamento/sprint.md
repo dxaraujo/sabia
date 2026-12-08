@@ -6,7 +6,7 @@
 
 **Meta:** o cliente consulta o extrato sem ligar para o suporte.
 
-**Reserva de capacidade:** 2 itens (20%)
+**Reserva de capacidade:** 1 item (20%)
 
 **Capacidade:** vazão prevista 4 · migrados 1 · sobra 3
 
@@ -43,10 +43,10 @@
 
 - Medida em: 2026-11-20 · meta atingida
 - Conclusão: 4 de 6 linhas (67%) · no prazo 3 · depois 1 · em aberto 2
-- Vazão: desenvolvimento 3 (prevista 4) · atendimento 1 · especificação 2
-- Lead time médio: desenvolvimento 3,5 dias · atendimento 1 dia · especificação 2 dias
+- Vazão: 5 (prevista 4) · desenvolvimento 3 · especificação 2 · atendimento 1 (fora da vazão)
+- Lead time médio: desenvolvimento 4,5 dias (do primeiro início à conclusão do item) · atendimento 1 dia
 - SLE: 75% em até 5 dias (alvo 85%)
-- Reserva de capacidade: 1 de 2 itens
+- Reserva de capacidade: 1 de 1 item
 
 | Entrega | Tipo | Tam. | Especificação (d) | Desenvolvimento (d) | Atendimento (d) | Lead time (d) | No prazo |
 |---|---|---|---|---|---|---|---|
@@ -92,8 +92,13 @@
   - `- Lição:` é a lição do ciclo marcada Sim para virar Regra aprendida; a marcada Não e a sem resposta não são
     gravadas.
   - A página da retrospectiva (`sabia painel`) lê e grava essas linhas, os pontos pela ordem dos votos; não há arquivo à parte.
-- Capacidade: os três números da proposta do planejamento, `vazão prevista <n> · migrados <n> · sobra <n>`. É o
-  previsto que as métricas comparam com o realizado.
+- Capacidade: os três números da proposta do planejamento, `vazão prevista <n> · migrados <n> · sobra <n>`, em linhas
+  de desenvolvimento e especificação (o atendimento fica na reserva). `migrados` conta as linhas de desenvolvimento e
+  especificação que vieram da sprint anterior, e a sobra é a vazão menos elas. A linha de atendimento que veio da
+  sprint anterior entra na reserva: `**Reserva de capacidade:** <n> itens (<p>%) · migrados <n>`. É o previsto que as métricas comparam com a
+  vazão realizada dessas mesmas linhas.
+- Reserva de capacidade: o `reserva_capacidade_pct` do `acordos.json` (a parte do tempo para o atendimento) convertido
+  em itens sobre a vazão prevista, `vazão × pct ÷ (100 − pct)`.
 - Métricas: o retrato da sprint no dia da medida, impresso por `sabia metricas --md` (calculado das linhas da sprint e
   do `backlog.md`): conclusão, vazão por trabalho contra a prevista, lead time médio, SLE e reserva de capacidade
   consumida (as linhas de SLE e de reserva só quando há o acordo e a reserva), e uma linha por entrega (item com

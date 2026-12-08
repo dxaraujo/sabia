@@ -28,7 +28,7 @@ function projeto(nome, comAcordos = true) {
 test("métricas: a sprint com a vazão contra a prevista, as entregas com os dias de cada trabalho e a seção ## Métricas", () => {
   const p = projeto("sprint"), m = metricasDoProjeto({ projeto: p, agora });
   assert.deepEqual([m.versao, m.projeto, m.sprint.chave, m.sprint.capacidade, m.sprint.reserva], [1, "sprint", "2026/Sprint 02", { prevista: 3, migrados: 0, sobra: 3 }, 2]);
-  assert.deepEqual(m.sprint.resumo.vazao, { desenvolvimento: 2, atendimento: 0, "especificação": 1 });
+  assert.deepEqual(m.sprint.resumo.vazao, { planejavel: 3, desenvolvimento: 2, atendimento: 0, "especificação": 1 });
   assert.deepEqual(m.sprint.entregas, [
     { id: "FT-003", tipo: "fatia", tamanho: "M", dias: { "especificação": 1, desenvolvimento: 4, atendimento: null }, lead_time: 5, aberto: false, no_prazo: true },
     { id: "FT-005", tipo: "bug", tamanho: "P", dias: { "especificação": null, desenvolvimento: 8, atendimento: null }, lead_time: 8, aberto: false, no_prazo: false },
@@ -36,8 +36,8 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
   assert.deepEqual(secaoMetricas(m), [
     "- Medida em: 2026-11-21",
     "- Conclusão: 3 de 4 linhas (75%) · no prazo 2 · depois 1 · em aberto 1",
-    "- Vazão: desenvolvimento 2 (prevista 3) · atendimento 0 · especificação 1",
-    "- Lead time médio: desenvolvimento 6 dias · atendimento — · especificação 1 dia",
+    "- Vazão: 3 (prevista 3) · desenvolvimento 2 · especificação 1 · atendimento 0 (fora da vazão)",
+    "- Lead time médio: desenvolvimento 6,5 dias (do primeiro início à conclusão do item) · atendimento —",
     "- SLE: 50% em até 5 dias (alvo 85%)",
     "- Reserva de capacidade: 0 de 2 itens",
     "",
@@ -48,7 +48,7 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
   ]);
   // a sprint pedida pela chave; sem capacidade no cabeçalho, sem a prevista; sem acordos, sem SLE; sem reserva, sem a linha
   const m1 = metricasDoProjeto({ projeto: projeto("antiga", false), agora, chave: "2026/Sprint 01" });
-  assert.deepEqual(secaoMetricas(m1).slice(0, 4), ["- Medida em: 2026-11-21", "- Conclusão: 3 de 3 linhas (100%) · no prazo 3 · depois 0 · em aberto 0", "- Vazão: desenvolvimento 2 · atendimento 1 · especificação 0", "- Lead time médio: desenvolvimento 4 dias · atendimento 1 dia · especificação —"]);
+  assert.deepEqual(secaoMetricas(m1).slice(0, 4), ["- Medida em: 2026-11-21", "- Conclusão: 3 de 3 linhas (100%) · no prazo 3 · depois 0 · em aberto 0", "- Vazão: 2 · desenvolvimento 2 · especificação 0 · atendimento 1 (fora da vazão)", "- Lead time médio: desenvolvimento 4 dias (do primeiro início à conclusão do item) · atendimento 1 dia"]);
   assert.equal(secaoMetricas(m1)[4], "");
   assert.throws(() => metricasDoProjeto({ projeto: p, agora, chave: "2026/Sprint 09" }), /não há a sprint 2026\/Sprint 09/);
   assert.throws(() => metricasDoProjeto({ projeto: raiz, agora }), /não há sprint/);
@@ -56,10 +56,11 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
 
 test("métricas: o histórico pelas sprints — a vazão de cada uma, a média das fechadas e a duração por tamanho", () => {
   const p = projeto("historico"), h = metricasDoProjeto({ projeto: p, agora }).historico;
-  assert.deepEqual(h.sprints.map((s) => [s.chave, s.aberta, s.prevista, s.vazao.desenvolvimento, s.vazao.atendimento, s.lead_medio]), [["2026/Sprint 02", false, 3, 2, 0, 6], ["2026/Sprint 01", false, null, 2, 1, 4]]);
-  assert.deepEqual(h.vazao_media, { sprints: ["2026/Sprint 02", "2026/Sprint 01"], "especificação": 0.5, desenvolvimento: 2, atendimento: 0.5 });
-  // P: 2 e 8 dias; M: 6 e 4 dias — mediana e percentil 85 pelo posto mais próximo
-  assert.deepEqual(h.duracao_por_tamanho, { M: { itens: 2, mediana: 4, p85: 6 }, P: { itens: 2, mediana: 2, p85: 8 } });
+  assert.deepEqual(h.sprints.map((s) => [s.chave, s.aberta, s.prevista, s.vazao.desenvolvimento, s.vazao.atendimento, s.lead_medio]), [["2026/Sprint 02", false, 3, 2, 0, 6.5], ["2026/Sprint 01", false, null, 2, 1, 4]]);
+  assert.deepEqual(h.vazao_media, { sprints: ["2026/Sprint 02", "2026/Sprint 01"], planejavel: 2.5, "especificação": 0.5, desenvolvimento: 2, atendimento: 0.5 });
+  // o item inteiro, do primeiro início (especificação ou desenvolvimento) à conclusão: P 2 e 8 dias; M 6 e 5 (a FT-003
+  // começou na especificação, em 09/11) — mediana e percentil 85 pelo posto mais próximo
+  assert.deepEqual(h.duracao_por_tamanho, { M: { itens: 2, mediana: 5, p85: 6 }, P: { itens: 2, mediana: 2, p85: 8 } });
   // a sprint aberta não entra na média
   const aberta = historicoDe(sprintsDe(p, "2026-11-15"), []);
   assert.deepEqual([aberta.vazao_media.sprints, aberta.duracao_por_tamanho], [["2026/Sprint 01"], {}]);

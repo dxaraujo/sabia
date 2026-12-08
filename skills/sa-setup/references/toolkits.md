@@ -200,6 +200,15 @@ números (`tirar 3,5`, `pôr 7`, `nenhuma skill`, `as mesmas do sa-<outro>`).
 A skill confirmada vai ao `agentes.json` pela fonte (`skill://~/.sabia/toolkits/<toolkit>/<versão>/skills/<skill>/SKILL.md`);
 a skill de um tipo, ligada também pelo `tipos`, não se repete.
 
+O Sabiá não traz nenhum índice: cada casa mantém o seu, num repositório dela, e cada pessoa o configura uma vez com
+`sabia toolkits indice <url-git|pasta>` (vai para `~/.sabia/indices.json`; `sabia toolkits indice` lista,
+`indice rm <url>` tira). Basta o endereço do repositório (GitLab, GitHub ou pasta): o `index.json` já está pronto lá
+dentro, e o CLI só grava o índice que abre. Sem índice configurado, o `toolkits instalar` e o `toolkits atualizar`
+perguntam o endereço no terminal (com `-y`, dizem como configurar), e o `listar` mostra só os instalados;
+`instalar <url-git>@<ref>[#subpasta]` funciona sem índice. O `agentes.json` do projeto guarda a fonte do próprio
+toolkit (url, ref, subpasta e sha), nunca o endereço do índice: `"indice": true` só diz que o `atualizar` procura a
+versão nova pelo nome, nos índices de quem roda.
+
 No projeto, `sabia toolkits instalar <nome>[@versão]` baixa a versão, liga cada skill aos agentes dos seus papéis e regenera os
 agentes e as seções do `sabia.md`, sem modelo. `sabia toolkits atualizar` leva à última versão, mantendo o que a pessoa
 escolheu, e `sabia toolkits remover` tira do projeto. Cada projeto aponta para a sua versão; a pasta só sai da máquina quando
