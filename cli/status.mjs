@@ -63,15 +63,16 @@ export function tabela(texto, coluna) {
 export function sprintsDe(raiz, hoje) {
   const dir = path.join(raiz, ".sabia/planejamento/sprints");
   if (!fs.existsSync(dir)) return [];
-  const chave = (f) => f.split(path.sep).slice(-2).join("/");
-  return fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true })).map((f) => {
+  const chave = (f) => f.split("/").slice(-2).join("/");
+  // o caminho sempre com `/`: no Windows a leitura recursiva devolve `2026\sprint-01.md`
+  return fs.readdirSync(dir, { recursive: true }).map((f) => String(f).split(path.sep).join("/")).filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true })).map((f) => {
     const texto = fs.readFileSync(path.join(dir, f), "utf8");
     const c = texto.match(/^# (\d{4}\/Sprint \d+) · (\d{4}-\d{2}-\d{2}) → (\d{4}-\d{2}-\d{2})/m);
     const reserva = texto.match(/^\*\*Reserva de capacidade:\*\* (\d+)/m);
     // o previsto no planejamento: `**Capacidade:** vazão prevista <n> · migrados <n> · sobra <n>`
     const cap = texto.match(/^\*\*Capacidade:\*\* vazão prevista (\d+) · migrados (\d+) · sobra (\d+)/m);
     return c && { chave: c[1], inicio: c[2], fim: c[3], meta: texto.match(/^\*\*Meta:\*\* (.*)$/m)?.[1] ?? null, reserva: reserva ? +reserva[1] : null, capacidade: cap ? { prevista: +cap[1], migrados: +cap[2], sobra: +cap[3] } : null, aberta: hoje <= c[3], itens: tabela(texto, "Item"),
-      arquivo: path.join(".sabia/planejamento/sprints", f) };
+      arquivo: `.sabia/planejamento/sprints/${f}` };
   }).filter(Boolean);
 }
 

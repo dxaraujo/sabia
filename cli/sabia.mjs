@@ -1345,7 +1345,7 @@ const USO = [
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar"],
-  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4780; ocupada, uma livre) [--rede]\n" +
+  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
     "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
