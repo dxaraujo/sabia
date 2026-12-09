@@ -16,8 +16,9 @@ Valem em todos os fluxos da skill.
   tem pasta: a fase sai do MR.
 - **Identidade**: a regra do `sa-status.painel.identidade`, citada pelas outras skills.
 - **Quem pode**, pelas booleanas do `equipe.json`: `desenvolvedor` para `sa-desenvolver.*` e `sa-revisar.mr`; `produto`
-  para decisão de investimento e aprovações de pitch, PRD e ficha; `especificador` para `elm/` e `sa-elm.publicar`; cadastro, triagem
-  e revisão humana, qualquer pessoa.
+  para decisão de investimento e aprovações de pitch, PRD e ficha; `especificador` para aprovar o `elm/`; `desenvolvedor` ou `especificador` para a `sa-elm.publicar`; cadastro, triagem
+  e revisão humana, qualquer pessoa. Quem tem `produto` é o dono da documentação e da
+  especificação: pode também o que cabe ao `especificador`, e não o que cabe ao `desenvolvedor`.
 - **Sem ELM** (sem a seção ELM no `.sabia/sabia.md`): publicação pendente, horas e Tarefas não aparecem.
 - **Nunca invente** dado de item: o que não está no `backlog.md`, nos `sprint-<nn>.md` ou no MR não existe para a
   skill.

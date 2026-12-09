@@ -15,7 +15,7 @@ pergunta e sem a linha Especificação na ficha).
      outras: `IA supervisionada` (o agente edita e o especificador aprova cada arquivo) · `IA autopilot` (o subagente edita
      sem perguntas) · `manual` (o especificador altera direto no DOORS).
    - **Sprint**: com sprint aberta sem a linha da especificação, "acrescento a linha de especificação na sprint?".
-   - **ELM**: "quer criar o item no ELM?". O ELM fora do ar não dispensa a pergunta.
+   - **ELM**: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
    Grave `Especificação: <autonomia>` no cabeçalho da ficha só com a resposta explícita.
 2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e as respostas de sprint e ELM. Ela monta a pasta `elm/` dentro da pasta da
    spec (`.kiro/specs/ft-<nnn>-<slug>/elm/` ou `openspec/changes/ft-<nnn>-<slug>/elm/`, pelo `formato_spec`), aplica

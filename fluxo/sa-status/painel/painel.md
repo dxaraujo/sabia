@@ -13,6 +13,7 @@
    {"id": "sustentacao"},
    {"id": "autopilot"},
    {"id": "publicacao-pendente"},
+   {"id": "elm-a-fazer"},
    {"id": "trava-de-artefato"},
    {"id": "metricas"},
    {"id": "urgente"},

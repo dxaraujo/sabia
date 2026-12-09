@@ -1,7 +1,7 @@
 ---
 {"fluxo": "revisao-humana", "dono": "sa-desenvolvedor",
  "quando": ["revisão humana sobre o MR aberto, só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa", "revisão humana da FT-031", "teste de aceite do usuário"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
    {"id": "branch", "saidas": {"árvore suja": "fim"}},

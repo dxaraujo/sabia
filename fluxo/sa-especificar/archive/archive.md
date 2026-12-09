@@ -13,7 +13,7 @@
 # Archive — a spec depois do merge
 
 Roda depois do merge do código. No OpenSpec, arquiva a spec da fatia; no Kiro, a deixa no lugar, porque o vigente
-são as specs em `.kiro/specs/`. Com ELM, pergunta se publica no DOORS; sem a booleana `especificador`, grava
+são as specs em `.kiro/specs/`. Com ELM, quem encerra publica no DOORS os arquivos já aprovados, com o "sim" da escrita; sem o sim, grava
 `Publicação: pendente` no `status.md`, e a `sa-status.painel` mostra a pendência. Nunca trava.
 
 ## Entrada: vizinhos

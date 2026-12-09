@@ -1,7 +1,7 @@
 ---
 {"fluxo": "mr", "dono": "sa-desenvolvedor",
  "quando": ["revisão oficial do MR de código por um desenvolvedor que não é o autor, em qualquer autonomia", "revisa o MR da FT-031", "revisar o MR !42", "aprovar o MR da FT-031"],
- "travas_gerais": ["revisao-independente", "pr-lido-por-pessoa", "sim-da-pessoa"],
+ "travas_gerais": ["revisao-independente", "pr-lido-por-pessoa", "sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao"},
    {"id": "revisor", "saidas": {"a pessoa é o autor do MR ou não tem a booleana desenvolvedor": "fim"}},

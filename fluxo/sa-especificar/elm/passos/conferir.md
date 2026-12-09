@@ -24,5 +24,7 @@ Tudo conferido → passo `aprovar`. Na fatia `concluida`, mesclado e aprovado, o
 
 ## Pare se
 
-- A `sa-elm.baixar` não respondeu → avise que a conferência ficou para a próxima sessão e siga, menos no original
+- A `sa-elm.baixar` não respondeu → não pare, mas não esconda: o passo `aprovar` pergunta, por arquivo, "não consegui ler
+  o DOORS: você vai aprovar `<id>` sem saber se ele mudou lá desde <versão de referência>. Aprovar assim mesmo ou
+  esperar?", e o `verified` do aprovado assim leva `doors: nao-conferido`. Isso não vale no original
   provisório do bundle: mostre `⚠️ <id>: sem a conferência com o DOORS, não vai à aprovação` e pare nesse arquivo.

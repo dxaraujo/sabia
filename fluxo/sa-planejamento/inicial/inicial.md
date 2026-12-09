@@ -1,7 +1,7 @@
 ---
 {"fluxo": "inicial", "dono": "sa-especificador",
  "quando": ["começo do projeto, ou rever a equipe e os acordos: equipe, acordos, roadmap opcional", "monta o planejamento", "acordos do time", "rever a equipe", "roadmap"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"equipe e acordos existem e nada mudou": "roadmap"}},
    {"id": "equipe"},

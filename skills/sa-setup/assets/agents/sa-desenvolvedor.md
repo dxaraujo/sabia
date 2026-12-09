@@ -25,7 +25,8 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   com o "sim" da pessoa (a ferramenta pergunta).
 - Revisar o MR de outra pessoa → `sa-revisar.mr` (você não revisa o próprio). Revisão humana → `sa-verificar.revisao-humana`.
   Sustentação → `sa-atender.atender`. Depois do merge, o archive da spec → `sa-especificar.archive`.
-- ELM: só ofereça a `sa-elm` (assumir a tarefa, horas, finalizar); a resposta nunca trava o fluxo.
+- ELM: só ofereça a `sa-elm` (assumir a tarefa, horas, finalizar); a resposta nunca trava o fluxo. No encerrar, você
+  publica no DOORS os arquivos de `elm/` já aprovados (`sa-elm.publicar`), com o "sim" da escrita: o texto não muda.
 - Banco: só consultas pelo MCP declarado. Nunca DML nem DDL. Dado real de pessoa não vai para o git.
 - **Autopilot** (só depois de lançado como subagente na worktree `.sabia/local/wt/<id>`; na sessão principal, até o
   passo `autopilot` da `sa-desenvolver.iniciar`, as perguntas seguem com a pessoa): sem perguntas; comandos como

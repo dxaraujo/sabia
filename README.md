@@ -200,7 +200,7 @@ Sem ELM configurado, nenhuma oferta aparece.
 | setup | `sa-elm.setup` | produz o `pa`, a chave `elm` do `agentes.json`, a seção ELM do `sabia.md` e as regras dos agentes; a `sa-setup` aplica |
 | assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB e a tarefa `DEV` · `ESP` · `ATD` no EWM; horas só por pergunta ou pedido |
 | refinamento | `sa-elm.baixar` | o original do DOORS em `elm/` da fatia, com o commit de referência (original + versão de referência) |
-| depois do merge | `sa-elm.publicar` | do especificador: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
+| depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
 
 Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `REG` regra de negócio, `EL` especificação de layout

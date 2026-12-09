@@ -14,6 +14,10 @@ O plano aprovado e a autonomia (`status.md`).
    depois da codificação (validar).
 3. IA autopilot: siga direto.
 
+Com ELM e tarefa `DEV` na linha da sprint, com o plano aprovado: "o plano da <id> foi aprovado. Deseja comentar o resumo
+dele na DEV <n>?" (`sa-elm.item`, comentar) e "deseja lançar horas na DEV <n> do <id>?" (`sa-elm.horas`): o plano é hora
+de desenvolvimento, na mesma tarefa.
+
 ## Saída
 
 A saída da definição do fluxo pela autonomia.

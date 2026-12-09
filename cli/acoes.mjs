@@ -228,7 +228,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     throw new Error(soProduto ? "isso é de quem tem produto" : `isso é de quem tem produto${emCurso ? ` ou de ${emCurso}` : ""}`);
   };
   const daEquipe = () => { if (!usuario) throw new Error("seu usuário do git não está no equipe.json"); };
-  const soCom = (papel, nome = papel) => { daEquipe(); if (usuario[papel] !== true) throw new Error(`isso é de quem ${nome}`); };
+  const soCom = (papel, nome = papel) => { daEquipe(); if (usuario[papel] !== true && !(papel === "especificador" && usuario.produto === true)) throw new Error(`isso é de quem ${nome}`); };
   // a triagem (o item ainda `nova`) é de qualquer pessoa da equipe, como na sa-triar
   const triagem = item.status === "nova";
   const naLinha = (fn) => { backlog = editarTabela(backlog, "id", (ls) => { fn(ls.find((l) => l.id === item.id), ls); }); };

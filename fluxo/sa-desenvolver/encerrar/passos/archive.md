@@ -11,8 +11,9 @@ O item concluído na branch base e a pasta da spec (`formato_spec` do `agentes.j
 2. Rápida e completo: chame a `sa-especificar.archive` na branch base; ela volta para cá. Ela faz:
    - sem ELM: no OpenSpec, `openspec archive ft-<nnn>-<slug> --yes` funde o delta na especificação vigente; no Kiro, as specs
      em `.kiro/specs/` continuam sendo o vigente;
-   - com ELM: no OpenSpec, `openspec archive ft-<nnn>-<slug> --skip-specs --yes`, e a pergunta "publicar no DOORS?".
-     Quem tem `especificador` roda a `sa-elm.publicar`; sem a booleana, grava `Publicação: pendente` no `status.md`
+   - com ELM: no OpenSpec, `openspec archive ft-<nnn>-<slug> --skip-specs --yes`, e a publicação no DOORS.
+     Quem encerra (com `desenvolvedor` ou `especificador`) roda a `sa-elm.publicar` com os arquivos já aprovados: é só
+     levar ao DOORS o que o especificador aprovou. Sem o "sim" da escrita, grava `Publicação: pendente` no `status.md`
      arquivado.
 
 ## Saída

@@ -13,7 +13,7 @@ Resposta já dada no bloco da especificação (`sa-refinar.detalhar.elm`) → ex
    `<id> · especificação` do `sprint-<nn>.md` aberto, `iniciada_em` = hoje, só se está vazia. A linha nasce se falta
    (Responsável = o `usuario` da pessoa, Tarefas vazio). Com algo a gravar, grave pelo commit direto na branch base
    (passo `gravar`, commit `backlog: especificação <id>`) e volte aqui. Sem sprint aberta: siga.
-2. **ELM.** Pergunte "quer criar o item no ELM?". Sim → `sa-elm.item` com a tarefa `ESP`. A resposta não muda o
+2. **ELM.** Pergunte "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". Sim → `sa-elm.item` com a tarefa `ESP`. A resposta não muda o
    fluxo. O ELM fora do ar não dispensa a pergunta: com o sim, avise que ficou pendente e siga.
 
 ## Saída

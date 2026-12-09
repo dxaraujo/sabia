@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O "sim" a "quer criar o item no ELM?" na skill que assume o trabalho: `sa-desenvolver.iniciar` (`DEV`),
+O "sim" a "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?" na skill que assume o trabalho: `sa-desenvolver.iniciar` (`DEV`),
 `sa-atender.atender` (`ATD`), `sa-refinar.detalhar` ou `sa-prd.prd` ao começar a especificação (`ESP`). Ou um
 pedido direto. Recebe o id do Sabiá e o trabalho (desenvolvimento · especificação · atendimento).
 

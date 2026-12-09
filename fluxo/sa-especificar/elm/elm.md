@@ -1,7 +1,7 @@
 ---
 {"fluxo": "elm", "dono": "sa-especificador",
  "quando": ["só com ELM: o texto oficial que a fatia ou o bug muda, um arquivo inteiro por artefato afetado (HF, UC, REG, MSG, EL, GL, RF, RNF) em elm/ da pasta da spec, com o original do DOORS num commit de referência, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar o elm/ da FT-031", "alterei FT-031", "refazer a mescla da FT-031"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm", "elm-pelo-especificador"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei FT-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
    {"id": "tarefa", "chama": "sa-elm.item"},
@@ -49,6 +49,8 @@ aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`
 - Artefato existente fora do modelo do Sabiá sai adequado ao template do tipo junto com a alteração, com o aviso antes
   (passos `baixar` e `editar`). O formato que veio do ELM só fica por decisão explícita do especificador, gravada nas
   Decisões da ficha.
+- O `elm/` é gravado só na branch base. Sessão em outra branch → o passo `gravar` troca para a base; nunca grave o
+  `elm/` na branch da fatia, onde a trava de artefato e a publicação não o veem. Ele chega à fatia pelo merge da base.
 - Edite só os artefatos afetados. Outro que apareça entra nos artefatos afetados da ficha no mesmo commit.
 - A autonomia da linha Especificação da ficha vale até o fim da especificação e não muda no meio.
 - Arquivo editado depois de aprovado perde a linha Aprovado e volta ao passo `aprovar`.

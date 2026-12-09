@@ -1,7 +1,7 @@
 ---
 {"fluxo": "mudanca", "dono": "sa-especificador",
  "quando": ["mudar o prd.md aprovado, antes ou depois de fatiar: tira a aprovação, registra a versão em Mudanças, reescreve, o P.O. reaprova e a mudança chega às fatias atingidas; chamado pela sa-prd.prd, sa-refinar.fatiar, sa-refinar.ajustar, sa-especificar.reuniao, sa-especificar.prototipo ou direto", "mudar o PRD do EP-03"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
    {"id": "versao"},

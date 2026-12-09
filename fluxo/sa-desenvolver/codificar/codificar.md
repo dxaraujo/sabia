@@ -1,7 +1,7 @@
 ---
 {"fluxo": "codificar", "dono": "sa-desenvolvedor",
  "quando": ["codificar a fatia com TDD e backpressure em camadas, revisão do agente (sa-revisor), verificação do agente (sa-verificador), lições aprendidas e MR; retomar, corrigir os achados do MR ou seguir depois da codificação manual", "implementa a FT-031", "retoma a FT-031", "corrige os achados do MR", "terminei", "abre o MR"],
- "travas_gerais": ["sim-da-pessoa", "backpressure", "sem-force", "elm-pela-sa-elm", "elm-pelo-especificador"],
+ "travas_gerais": ["sim-da-pessoa", "backpressure", "sem-force", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
    {"id": "ler", "saidas": {"volta da codificação manual ('terminei')": "validar"}},

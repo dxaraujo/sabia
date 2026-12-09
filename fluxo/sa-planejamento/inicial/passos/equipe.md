@@ -13,13 +13,16 @@ Proponha `.sabia/planejamento/equipe.json` (exemplo no template `sa-planejamento
 - `usuario` = o usuário do GitLab: o autor do MR, o `@dono` no CODEOWNERS e o nome do CSV de créditos.
 - `elm_login` só se o `.sabia/sabia.md` tem a seção ELM (opcional; só a `sa-elm` lê).
 - `desenvolvedor`: puxa item para desenvolvimento e revisa MR de outro autor. `especificador`: aprova os arquivos de
-  `elm/` e publica no ELM. `produto`: decisão de investimento, ordena o backlog e aprova pitch, PRD e ficha.
+  `elm/`; publicar no ELM o aprovado cabe a ele ou ao desenvolvedor que encerra. `produto`: decisão de investimento, ordena o backlog e aprova pitch, PRD e ficha.
 - `horas_semana` no time; `ausencias` = `[{"inicio": "AAAA-MM-DD", "fim": "AAAA-MM-DD"}]` (vazio: `[]`).
 - Quem sai do time fica `ativo: false` e nunca é apagado.
 
 Valide contra o [equipe.schema.json](~/.sabia/framework/schemas/equipe.schema.json). Avise se
 nenhum membro ativo tem `produto` (ninguém aprovaria a decisão de investimento, PRD e ficha) ou se só um tem `desenvolvedor` (o revisor
 do MR precisa ser outro desenvolvedor). O aviso não trava.
+
+Com ELM e membro novo ou `elm_login` alterado: "deseja conferir no ELM o usuário de <nomes>?" (`sa-elm.conferir`), para
+a atribuição das tarefas não falhar depois. A resposta não muda o fluxo.
 
 ## Saída
 

@@ -125,7 +125,12 @@ test("passos: a quem cabe — o responsável da tarefa, o papel, o autor do MR e
   assert.deepEqual(alt("joao"), { "mr-aprovado": false, consultar: true });
   assert.equal(passoPorCaso(mr, ctx("caio"), "mr-aprovado").prompt, "o MR da FT-031 foi aprovado");
   assert.equal(passoPorCaso(mr, ctx("caio"), "inventado"), null);
-  assert.equal(quemPode(PASSOS.find((p) => p.caso === "publicar"), item({}), ctx("caio")).ok, false);
+  // publicar: o texto já foi aprovado — cabe ao desenvolvedor que encerra, ao especificador ou a quem tem produto (dono da especificação)
+  const publicar = PASSOS.find((p) => p.caso === "publicar");
+  assert.equal(quemPode(publicar, item({}), ctx("caio")).ok, true);
+  assert.equal(quemPode(publicar, item({}), ctx("bia")).ok, true);
+  assert.equal(quemPode(publicar, item({}), ctx("ana")).ok, true);
+  assert.equal(quemPode(publicar, item({}), ctx("ninguem")).ok, false);
 });
 
 test("passos: o primeiro motivo que impede, na ordem rede, fora da equipe, papel, sem CLI, sem terminal", () => {

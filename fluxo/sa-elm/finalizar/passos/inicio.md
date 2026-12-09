@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O "sim" a "finalizar a tarefa no ELM?" em três pontos: `sa-desenvolver.encerrar` depois do merge (`DEV`),
+O "sim" a "deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM?" em três pontos: `sa-desenvolver.encerrar` depois do merge (`DEV`),
 `sa-atender.atender` ao concluir o atendimento (`ATD`), e a especificação aprovada (`ESP`: os arquivos de `elm/`
 aprovados na `sa-especificar.elm`, ou o PRD aprovado na `sa-prd.prd`). Ou pedido direto. O cancelamento vem de
 quem cancela ou tira da sprint.

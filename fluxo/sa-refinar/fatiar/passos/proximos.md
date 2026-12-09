@@ -10,6 +10,9 @@ As fatias gravadas no passo `commit-na-branch-base`.
 Mostre as fatias (`FT-nnn · título · tamanho · depende de`), na ordem do P.O. Elas ainda passam pelo detalhar para
 chegar a `elegivel`. Ofereça "detalhar a primeira?" (`sa-refinar.detalhar`).
 
+Com ELM: "as <n> fatias do <EP-nn> foram aprovadas. Deseja criar os itens de backlog delas no ELM, ligados ao
+épico?" (`sa-elm.item`, IB em lote).
+
 ## Saída
 
 "sim" → passa à `sa-refinar.detalhar`, com a primeira fatia. "não" → fim.

@@ -19,6 +19,13 @@ A branch verificada, com lições aprendidas e as-built, o resumo da revisão do
       merge" marcado). Sem o MCP, a pessoa abre o MR com essa opção marcada e passa o link.
 3. No `status.md`: Fase `pr-aberto`, MR `!<iid> <url>` e o Retomar; commit e push.
 
+**`elm/` antes do MR** (só com ELM). Confira cada arquivo de `elm/` da fatia: `status: stable` com `verified`, na branch
+base, e nenhuma decisão nova (Desvios do `status.md`, Decisões da ficha) que mude a regra de um artefato afetado sem o
+arquivo ter sido reaprovado depois dela. Falta algo → o MR abre com o aviso no topo ("`elm/` pendente: <ids> — <rascunho
+| desatualizado pela D-nn | fora da branch base>"), o Em aberto do `status.md` ganha a linha ao especificador com
+`Bloqueia: merge`, e diga "editar o elm/ da <id>" no `sa-especificador`. Reaprovado → a `sa-plano.replanejar` recopia o
+delta.
+
 ## Saída
 
 MR aberto ou atualizado → passo `avisar`.

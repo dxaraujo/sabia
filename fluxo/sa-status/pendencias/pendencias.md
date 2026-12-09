@@ -5,6 +5,7 @@
  "passos": [
    {"id": "inicio"},
    {"id": "publicacao-pendente"},
+   {"id": "elm-a-fazer"},
    {"id": "trava-de-artefato"},
    {"id": "acordos-invalido"},
    {"id": "commit-sem-id"},

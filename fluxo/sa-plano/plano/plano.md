@@ -1,7 +1,7 @@
 ---
 {"fluxo": "plano", "dono": "sa-desenvolvedor",
  "quando": ["planejar a fatia nas trilhas rápida e completo: pesquisa (research.md), decisões técnicas, delta com o texto aprovado copiado e design e tasks pela matriz trilha × formato (Kiro ou OpenSpec)", "planeja a FT-031", "gera a spec", "cria as tasks"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pelo-especificador"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pelo-especificador", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
    {"id": "ler"},

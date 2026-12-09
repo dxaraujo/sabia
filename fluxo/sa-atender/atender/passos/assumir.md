@@ -15,7 +15,7 @@ O item puxado (passo `puxar`) e o usuário da sessão.
    - no `backlog.md`: status `em-andamento`, `responsável` = `usuario` e a `obs` da reserva de capacidade, se houve;
    - no registro: o Responsável;
    - no `sprint-<nn>.md` aberto: a linha Item · `atendimento` (nasce se falta) com o Responsável e `iniciada_em` = hoje.
-5. Com ELM configurado: "quer criar o item no ELM?" → `sa-elm.item` (IB e tarefa ATD; o id da tarefa vai na coluna
+5. Com ELM configurado: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?" → `sa-elm.item` (IB e tarefa ATD; o id da tarefa vai na coluna
    Tarefas da linha do sprint). Qualquer resposta segue.
 
 ## Saída

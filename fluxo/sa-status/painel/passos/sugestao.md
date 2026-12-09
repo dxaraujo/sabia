@@ -16,7 +16,8 @@ A primeira que existir, nesta ordem:
 6. puxar o topo;
 7. refinar (aceita, épicos);
 8. triar a fila;
-9. publicação pendente (só para quem tem `especificador`).
+9. publicação pendente (para quem tem `desenvolvedor` ou `especificador`); com mais de 3 dias, sobe para depois do item 2;
+10. ELM a fazer.
 
 A sugestão diz a skill dona e quem pode (regras da skill).
 

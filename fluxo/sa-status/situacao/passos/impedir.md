@@ -19,6 +19,10 @@ O item e o pedido de impedir.
    Atividade do registro.
 4. Peça o "sim".
 
+Com ELM e tarefa na linha da sprint: "<id> ficou impedido (<motivo>). Deseja registrar o impedimento na <DEV|ESP|ATD> <n>?"
+(`sa-elm.item`, comentar e transição); na liberação, "<id> foi liberado. Deseja voltar a <DEV|ESP|ATD> <n> para em
+andamento?". A resposta não muda a situação gravada.
+
 ## Saída
 
 Com o "sim" → passo `gravar`, com a mensagem `<ID> impedir`.

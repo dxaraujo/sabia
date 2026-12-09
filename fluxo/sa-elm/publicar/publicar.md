@@ -3,7 +3,7 @@
  "quando": ["o sim a \"publicar no DOORS?\" na sa-especificar.archive, depois do merge", "publicar no DOORS", "publicar a FT-031", "publicações pendentes", "subir os requisitos da fatia"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim", "sem a booleana especificador": "fim"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim", "sem a booleana desenvolvedor nem especificador": "fim"}},
    {"id": "fonte", "travas": ["aprovacao-no-documento"]},
    {"id": "conferir-versao"},
    {"id": "publicar"},

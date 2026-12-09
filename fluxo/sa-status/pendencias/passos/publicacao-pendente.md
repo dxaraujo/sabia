@@ -7,7 +7,7 @@ A coleta (`sa-status.painel.publicacao-pendente`). Sem a seção ELM no `.sabia/
 
 ## Faça
 
-`status.md` arquivado com `Publicação: pendente` → quem tem `especificador` (`sa-elm.publicar`).
+`status.md` arquivado com `Publicação: pendente` → quem tem `desenvolvedor` ou `especificador` (`sa-elm.publicar`).
 
 ## Saída
 
