@@ -10,6 +10,8 @@ procurou e não achou vai para Não encontrado.
   arquivo: quem chamou decide o que fazer com eles.
 - Documentação: a pasta da spec do item, depois as specs do repositório, depois o bundle do ELM (só leitura). Divergência
   entre documento e código é um achado.
+- Extração do Reversa (se o `.sabia/sabia.md` a aponta): use-a como mapa para chegar ao código, pelo `reversa.md` da
+  skill `sabia`. Só o 🟢 conferido no código é fato; 🟡 e 🔴 vão para Não encontrado, ditos como vieram.
 - Banco: só consultas pelo MCP declarado; guarde a consulta e a contagem, nunca dado real.
 - Antes de ler código de uma stack, carregue a skill do toolkit dela, se você a tiver.
 - Leia e procure com as ferramentas de leitura e busca do agente; o shell é só para git em leitura.

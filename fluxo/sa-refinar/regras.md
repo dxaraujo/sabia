@@ -9,6 +9,8 @@ Leia antes o `.sabia/sabia.md`. Sem ele, ofereça a `sa-setup` ("configurar o Sa
 `backlog.md`, status por tipo e convenções da `obs`: [backlog.md](~/.sabia/framework/skills/sa-triar/references/backlog.md).
 Ficha da fatia e do bug: o template `sa-refinar/ficha.md`. Pitch do épico: o template `sa-refinar/pitch.md`.
 
+- Projeto com a extração do Reversa (linha Documentação do legado do `.sabia/sabia.md`): o vigente sai também dela,
+  pelas regras do [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md); regra ou fluxo sem requisito no ELM entra nos artefatos afetados como `inclui`.
 - Qualquer pessoa conduz. Quem tem `produto` no `equipe.json` decide a decisão de investimento, ordena e aprova pitch, ficha e
   fatias; quem tem `especificador` aprova os arquivos de `elm/`. Sem essa pessoa na sessão, mostre os nomes com a
   booleana e não grave a decisão. A ficha também vale com a anuência nomeada de quem tem `produto`

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Investiga na ordem: estrutura, fluxo atual, análogos, reaproveitamento, dados, testes e documentação (spec da fatia → specs → bundle → ELM ao vivo)."}
+{"resumo": "Investiga na ordem: estrutura, fluxo atual, análogos, reaproveitamento, dados, testes e documentação (spec da fatia → specs → bundle → ELM ao vivo), com a extração do Reversa como mapa quando o projeto a tem."}
 ---
 ## Entrada
 
@@ -19,6 +19,9 @@ Nesta ordem:
 7. **Documentação**: a pasta da spec da fatia (delta e `elm/`), se houver; depois as specs do repositório
    (`openspec/specs` e `openspec/changes/archive`, ou `.kiro/specs`); depois o bundle (`elm_buscar_req_local`, só com
    ELM); por fim, o ELM ao vivo, em leitura. Sem bundle, registre em Não encontrado e siga.
+8. **Extração do Reversa** (só com a linha Documentação do legado no `.sabia/sabia.md`): comece por ela para achar onde
+   olhar, pela `traceability/code-spec-matrix.md` e pela pasta da unit que ela aponta (`requirements.md`, `design.md`), e depois confirme no código. Só o 🟢
+   conferido entra como fato; diga a data da extração. Regras e arquivos: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).
 
 Antes de ler código de uma stack, carregue a skill do toolkit dela.
 

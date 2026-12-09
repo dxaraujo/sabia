@@ -21,7 +21,7 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
 - **Caminhos nos arquivos gerados**, sempre relativos: do projeto, à raiz; do usuário, ao home (`~/…`); separador `/`.
 - Nunca leia nem mostre credencial (conferir se o arquivo existe é permitido).
 - **Onde escreve:** `.sabia/sabia.md`, `.sabia/config/agentes.json`, `.sabia/fluxo/`,
-  `.sabia/template/`, `.sabia/planejamento/` (as pastas e o `backlog.md`), `.kiro/steering/sabia.md`, `.kiro/agents/`,
+  `.sabia/template/`, `.sabia/planejamento/` (as pastas e o `backlog.md`), `.kiro/steering/sabia.md`, `.kiro/steering/projeto.md` (o ponteiro dos arquivos de entrada do projeto), `.kiro/agents/`,
   `.opencode/agents/`, as `instructions` do `opencode.json`, `.gitlab/merge_request_templates/Default.md` (só se não
   existir), `.gitignore` e `.gitattributes`.
 - **Onde não escreve:** `.sabia/config/elm/` (é da `sa-elm.setup`), `.sabia/local/`, `CODEOWNERS` (só sugere),

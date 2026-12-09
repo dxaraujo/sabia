@@ -11,7 +11,7 @@ O `pitch.md` (com as Decisões), o `prd.md` aberto e o `agentes.json` (`elm.bund
 2. **Pistas.** Com a pessoa presente, pergunte antes da busca: telas, regras, sistemas ou ids do ELM que ela já sabe
    que o épico toca.
 3. **Fatos.** Peça à `sa-pesquisar.pesquisar` (subagente `sa-pesquisador`), só do trecho tocado: o vigente na ordem
-   specs arquivadas → bundle → ELM ao vivo (leitura), o código, o GL (ou o `glossario.md`) e os ADRs. Bundle
+   specs arquivadas → bundle → ELM ao vivo (leitura), o código, o GL (ou o `glossario.md`), os ADRs e, se o projeto a tem, a extração do Reversa ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)). Bundle
    desatualizado, pelo critério da `sa-elm.regras` → mostre a data e pergunte se baixa (`sa-elm.baixar`).
 
 Bundle como fonte do vigente → diga a idade dele junto dos fatos; com mais de 7 dias, pergunte antes: "o bundle do ELM é
