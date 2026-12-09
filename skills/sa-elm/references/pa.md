@@ -56,7 +56,7 @@ Liste os times (`ccm.times`) com as categorias de cada um; recomende o de quem c
 
 Um tipo por mensagem (IB, tarefa, defeito se houver). Todos os campos da descoberta numa tabela `| | # | Campo | Tipo
 do valor | Obrigatório |` com a caixa `[✅]`/`[ ]`. Já vêm marcados os do fluxo (Planejado para, Responsável,
-Estimativa na tarefa) e, como 🔒, os que a descoberta trouxe em `obrigatorios` e os que a PA cobra por processo mesmo
+Estimativa na tarefa) e, como 🔒, no IB, **Pontos de História** (obrigatório no `pa` mesmo que a PA o traga opcional: todo IB do Sabiá nasce com ele; PA sem o campo → diga e siga sem), e também os que a descoberta trouxe em `obrigatorios` e os que a PA cobra por processo mesmo
 marcados opcionais (no IB, `Categoria`; na tarefa, a categoria de integração de horas, o código do produto e a
 classificação da tarefa, quando a PA os tem). `tirar <n>` tira (confirme: sem ele a PA recusa depois); `pôr <n>`
 acrescenta. A categoria do time (`filedAgainst`) não é o campo `Categoria` do tipo: nunca use um como valor do outro.
@@ -66,7 +66,9 @@ acrescenta. A categoria do time (`filedAgainst`) não é o campo `Categoria` do 
 Chame de novo `elm_setup_descobrir` com `valores_de` = todos os campos de enumeração marcados. Um campo por linha,
 com o valor recomendado (⭐) marcado ✔ se estiver na lista da PA; fora da lista → mostre a lista inteira e pergunte.
 Campo de texto (ex.: o código do produto) → pergunte o valor; nunca deixe obrigatório sem valor. "Planejado para"
-nunca vai em `padroes`: é a iteração da sprint ou o backlog do produto.
+nunca vai em `padroes`: é a iteração da sprint ou o backlog do produto. **Pontos de História** também não: o valor é de
+cada item. Mostre a escala que a descoberta trouxe (`0 pt` · `1 pt` · `2 pts` · `3 pts` · `5 pts` · `8 pts` ·
+`13 pts` · `20 pts` · `40 pts` · `100 pts`) e a tabela de sugestão por tamanho do [pontos.md](pontos.md), só para conferência.
 
 ## 5. Valor por item
 
@@ -82,7 +84,7 @@ chamada. Uma linha por prefixo:
 
 Valor de enumeração só da lista da PA. Grave o comum em `padroes` e cada prefixo com valor diferente em
 `por-prefixo`. Confira: todo campo de `obrigatorios` tem valor em `padroes` ou chega por parâmetro (iteração, dono,
-estimativa).
+estimativa, pontos de história).
 
 ## 6. Horas e links (sem pergunta)
 

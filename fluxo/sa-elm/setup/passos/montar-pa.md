@@ -8,7 +8,7 @@ MCP e credencial conferidos. No modo atualização, o `pa` atual.
 ## Faça
 
 Rode `elm_setup_descobrir` e siga o roteiro de [pa.md](~/.sabia/framework/skills/sa-elm/references/pa.md), bloco a bloco: project areas, time e categoria, tipos (IB,
-tarefa e, opcional, Defeito), campos e obrigatórios, valores, valor por item (tarefas só `DEV` · `ESP` · `ATD`),
+tarefa e, opcional, Defeito), campos e obrigatórios (no IB, Pontos de História é obrigatório), valores, valor por item (tarefas só `DEV` · `ESP` · `ATD`),
 horas, links, DOORS Next (tipo e pasta de cada sigla; `EL` só com Telas = sim) e o backlog do produto (a
 iteração que a importação usa). Sem bloco do ETM e sem IBs de estrutura. Valor só da descoberta ou da pessoa.
 

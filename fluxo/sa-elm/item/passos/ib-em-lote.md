@@ -7,7 +7,8 @@ Pedido direto ("criar o IB dos itens sem IB"). Nunca oferecido na triagem.
 
 ## Faça
 
-Liste as linhas do `backlog.md` sem `ib`, menos as canceladas e as concluídas. Mostre a prévia do lote e, com
+Liste as linhas do `backlog.md` sem `ib`, menos as canceladas e as concluídas. Mostre a prévia do lote, com a coluna Pontos (os Pontos de História sugeridos pelo tamanho de cada
+linha, pela tabela do [pontos.md](~/.sabia/framework/skills/sa-elm/references/pontos.md); linha sem tamanho → pergunte) e, com
 um "sim", crie os IBs `[<id>] <título>` (iteração `backlog`). Prepare a coluna `ib` de cada linha para o passo
 `gravar`, com a mensagem `elm: IB em lote`.
 
