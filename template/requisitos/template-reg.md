@@ -50,3 +50,33 @@ O rótulo do bloco é a categoria da regra:
 - [ ] Condição na forma positiva; a Ação com a MSG; nada do passo seguinte do processo.
 - [ ] Uma regra só.
 - [ ] Sem termo vago (superlativo, subjetivo, "etc.", "se possível", "quando for o caso").
+
+## Validação formal
+
+Conferência mecânica, feita por você a cada edição e antes da aprovação, no bloco do `prd.md` e no arquivo de `elm/`.
+Não é leitura por cima: monte a tabela pedida, linha por linha do arquivo, e só então responda cada item. Mostre o
+resultado na sessão (`item · ok | falha · linha`). Falha de forma, corrija e confira de novo. Falha que pede conteúdo
+(fluxo que falta, desvio sem gatilho, referência a algo que não existe) não se resolve inventando: vai ao Em aberto,
+com a recomendação, e o arquivo não segue para a aprovação com ela escondida.
+
+Monte primeiro a tabela da regra: `parte (Pré-condição, cada item do bloco, Ação) · linha · conector · valores e
+nomes citados · referências`.
+
+- [ ] **Uma forma só:** ou a frase declarativa, ou Pré-condição, um bloco e a Ação; nunca as duas, nem dois blocos.
+- [ ] **Rótulo do bloco:** uma das seis categorias (Validação, Cálculo, Permissão, Status, Abrangência, Temporal),
+  escrita igual.
+- [ ] **Conectores:** numa lista de condições, todo item menos o último termina em "e;" ou "ou;"; "e" e "ou" no
+  mesmo nível só com o agrupamento dito (sub-lista), para a leitura ser uma só.
+- [ ] **Ação:** Validação e Temporal têm a Ação; toda saída da condição tem o que acontece.
+- [ ] **Tabelas:** todas as linhas com o mesmo número de colunas e nenhuma célula vazia. Status: todo status de "para"
+  existe como status do artefato, e nenhum status fica sem transição de entrada ou de saída sem estar dito que é
+  inicial ou final. Permissão e Abrangência: todo perfil e toda operação preenchidos.
+- [ ] **Cálculo:** toda variável da fórmula é definida, com unidade; o exemplo numérico fecha com a fórmula.
+- [ ] **Valores:** todo limite, prazo e quantidade com o número e a unidade; nenhum "N", "X" ou valor a definir.
+- [ ] **Completa:** as condições cobrem os casos sem buraco nem sobreposição (limites inclusivos ou exclusivos
+  ditos: "até 40" e "acima de 40", nunca dois casos com o 40).
+- [ ] **Nomes técnicos:** só entre parênteses e só com REG com dados técnicos = `sim`; o mesmo campo escrito igual
+  em todo o texto.
+- [ ] **Referências:** toda REG, MSG e GL citada existe (arquivo em `elm/`, vigente, ou id provisório desta fatia
+  ou épico), com o título igual ao do artefato; link para arquivo que existe; a regra não cita a si mesma.
+- [ ] **Fonte:** cada id de `sources` existe (D-nn na tabela Decisões do documento do item, ATA, requisito).
