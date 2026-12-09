@@ -7,7 +7,7 @@ Os arquivos de `elm/` editados ou sincronizados e o `equipe.json`.
 
 ## Faça
 
-1. **Papel.** Só quem tem `especificador` no `equipe.json` aprova.
+1. **Papel.** Só quem tem `especificador` no `equipe.json` aprova, ou quem tem `produto`, dono da especificação.
 2. **Conferir.** Antes de mostrar, confira cada arquivo pelo Checklist do template do tipo (o do Sabiá, ou o do toolkit
    que desvia o tipo); achado de forma, corrija; de negócio, Em aberto. HF, UC e REG passam também pela Validação
    formal do template: rode de novo, item por item, e mostre o resultado junto do diff; falha aberta aparece na
@@ -29,5 +29,5 @@ Aprovados → passo `gravar`. Ajuste → passo `editar`.
 
 ## Pare se
 
-- Sem a booleana `especificador` → liste os especificadores do `equipe.json` e pare; os arquivos ficam editados, sem
+- Sem a booleana `especificador` nem `produto` → liste os especificadores do `equipe.json` e pare; os arquivos ficam editados, sem
   aprovação.

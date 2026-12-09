@@ -1,7 +1,7 @@
 ---
 {"fluxo": "cadastrar", "dono": "sa-especificador",
  "quando": ["registrar sem triar: a linha nasce nova (épico: a-moldar) e a triagem fica para depois", "registra isso", "anota no backlog", "abre um bug", "registrar sem triar"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"pedido em texto, ou sem texto (pergunte o que registrar)": "cadastrar"}},
    {"id": "cadastrar", "de": "cadastro"},

@@ -10,7 +10,9 @@ O MR aberto e o `status.md`.
 1. Avise que o MR espera a revisão de qualquer desenvolvedor ≠ autor pela `sa-revisar.mr`, com o dono da área no
    `CODEOWNERS`.
 2. Risco alto → sugira a revisão humana (`sa-verificar.revisao-humana`).
-3. Fora do autopilot, com ELM: pergunte "deseja lançar horas?"; sim → `sa-elm.horas`.
+3. Fora do autopilot, com ELM, numa tabela só: "o MR !<n> da <id> foi aberto. Deseja comentar o link na DEV <n> e
+   passá-la para em revisão?" (`sa-elm.item`, comentar e transição) e "deseja lançar horas na DEV <n> do <id>?"
+   (`sa-elm.horas`).
 4. Fora do autopilot: MR já aprovado com CI verde → ofereça "seguir para o merge?"; senão, o fluxo termina esperando
    a revisão.
 5. Autopilot: devolva à pessoa o link do MR, os Desvios e os Em aberto (inclusive os `cadastrar: …` para ela gravar);

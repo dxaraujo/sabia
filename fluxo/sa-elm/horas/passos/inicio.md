@@ -1,9 +1,9 @@
 ---
-{"resumo": "Entrada: o sim a 'deseja lançar horas?' ou pedido direto; inclui as regras."}
+{"resumo": "Entrada: o sim a 'deseja lançar horas na <DEV|ESP|ATD|REV> <n> do <id>?' ou pedido direto; inclui as regras."}
 ---
 ## Entrada
 
-O "sim" a "deseja lançar horas?" em qualquer skill (inclusive a `sa-elm.finalizar`), ou pedido direto.
+O "sim" a "deseja lançar horas na <DEV|ESP|ATD|REV> <n> do <id>?" em qualquer skill (inclusive a `sa-elm.finalizar`), ou pedido direto.
 
 ## Faça
 

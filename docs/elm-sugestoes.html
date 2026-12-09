@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabiá · Sugestões de ELM</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d2326;--mute:#5d676c;--line:#dedbd2;--acc:#0b6b5d;
+--ok:#1f7a3a;--okbg:#e3f3e7;--adj:#8a5a00;--adjbg:#fbefd2;--new:#1f4fa3;--newbg:#e2ebfb;--q:#f1efe8}
+@media (prefers-color-scheme:dark){:root{--bg:#15191b;--card:#1e2427;--ink:#e8ebec;--mute:#9aa5aa;--line:#313a3e;--acc:#5fd1bd;
+--ok:#7fd69a;--okbg:#1c3324;--adj:#f0c060;--adjbg:#3a2f12;--new:#9dbcf5;--newbg:#1b2b47;--q:#262d31}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:1.7rem;margin:0 0 6px}
+h2{font-size:1.2rem;margin:36px 0 4px;padding-top:14px;border-top:2px solid var(--line)}
+h2 small{font-weight:400;color:var(--mute);font-size:.85rem;margin-left:6px}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.princ{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:16px 0}
+.princ h3{margin:0 0 6px;font-size:1rem}
+.princ ul{margin:0;padding-left:20px}
+.princ li{margin:3px 0}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.filtros button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.topo{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.quando{font-weight:600}
+.passo{font:.8rem ui-monospace,Consolas,monospace;color:var(--mute)}
+.tag{font-size:.74rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.tag.ok{color:var(--ok);background:var(--okbg)}.tag.adj{color:var(--adj);background:var(--adjbg)}.tag.novo{color:var(--new);background:var(--newbg)}
+.q{background:var(--q);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0 8px;font-size:1.02rem}
+.q + .q{margin-top:-2px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:.92rem}
+dt{color:var(--mute)}dd{margin:0}
+code{font:.86em ui-monospace,Consolas,monospace;background:var(--q);padding:1px 5px;border-radius:4px}
+.resp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.resp .id{font:.8rem ui-monospace,Consolas,monospace;color:var(--mute);min-width:2.6em}
+.resp label{border:1px solid var(--line);border-radius:999px;padding:3px 14px;cursor:pointer;font-size:.92rem;user-select:none}
+.resp input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.resp label:has(input:checked){font-weight:700;color:var(--bg)}
+.resp label.s:has(input:checked){background:var(--ok);border-color:var(--ok)}
+.resp label.n:has(input:checked){background:#b3402e;border-color:#b3402e;color:#fff}
+.resp label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.resp input[type=text]{flex:1;min-width:160px;font:inherit;font-size:.9rem;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#fim{background:var(--card);border:2px solid var(--acc);border-radius:10px;padding:16px;margin-top:36px}
+#fim h2{border:0;margin:0 0 6px;padding:0}
+#fim textarea{width:100%;height:220px;font:.85rem/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+#fim button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:9px 18px;background:var(--acc);color:var(--bg);cursor:pointer;margin:10px 8px 0 0}
+#fim button.sec{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.conta{color:var(--mute);font-size:.9rem;margin:6px 0 0}
+@media (max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sugestões de ELM em cada fluxo do Sabiá</h1>
+<p class="lead">Rascunho para decidirmos juntos. Em cada momento em que um fluxo termina algo que tem reflexo no ELM, o agente
+pergunta, com o nome do item e da sprint, se a pessoa quer fazer aquilo no ELM. É sugestão, nunca trava: qualquer
+resposta segue o fluxo.</p>
+
+<div class="princ">
+<h3>Como toda pergunta se comporta</h3>
+<ul>
+<li><b>Nominal:</b> diz o item, a tarefa e a sprint ("FT-031", "DEV 679447", "Sprint 12"), nunca só "o item".</li>
+<li><b>Diz o que vai fazer:</b> junto da pergunta, uma linha com o efeito no ELM (o que cria, muda ou lança).</li>
+<li><b>Agrupada:</b> várias sugestões do mesmo momento saem numa tabela numerada, respondida de uma vez ("ok" ou "1 e 3").</li>
+<li><b>Não trava:</b> "não", silêncio ou ELM fora do ar seguem o fluxo; o "não" fica anotado para não repetir na mesma sessão.</li>
+<li><b>Pendência visível:</b> o que ficou sem fazer aparece no <code>sa-status</code> como "ELM a fazer", com a frase pronta para pedir.</li>
+<li><b>Só com ELM configurado</b> (chave <code>elm</code> do <code>agentes.json</code>) e sempre pela <code>sa-elm</code>.</li>
+</ul>
+</div>
+
+<div class="princ">
+<h3>Legenda</h3>
+<ul>
+<li><span class="tag ok">já pergunta</span> o fluxo já oferece; fica como está.</li>
+<li><span class="tag adj">adequar</span> já oferece, mas genérico ou incompleto; a proposta é a pergunta nominal e o que falta.</li>
+<li><span class="tag novo">novo</span> hoje o fluxo não oferece nada nesse momento.</li>
+</ul>
+<p class="conta">A situação de hoje veio da leitura dos passos em <code>fluxo/</code> (versão 2.3.12). As ações propostas usam
+tools que o MCP do ELM já tem (criar e atualizar WI, transição, comentar, anexar, ligar, horas, iteração, publicar requisito).</p>
+</div>
+
+<h2>Onde a sugestão não basta<small>reforçar ou travar</small></h2>
+<p class="lead">A regra geral é sugerir. Nestes casos, deixar passar gera texto oficial errado no DOORS, código mergeado
+contra texto não aprovado ou dado perdido. A proposta de cada um está abaixo; "já trava" é o que o Sabiá já segura hoje.</p>
+
+<div class="card"><div class="topo"><span class="quando">MR aberto ou merge com arquivo de elm/ em rascunho</span><span class="tag novo">travar · novo</span></div>
+<div class="passo">codificar · mr &nbsp;·&nbsp; encerrar · aprovacao</div>
+<div class="q">A FT-014 tem 2 arquivos de elm/ em rascunho (UC-399185, REG-FT014-01). O merge espera a aprovação do hilton.lacerda.</div>
+<dl><dt>Por quê</dt><dd>O plano só começa com o elm/ aprovado, mas nada confere de novo depois. Se a regra muda no retrabalho, o arquivo volta a rascunho e o MR pode ser mergeado com texto que ninguém aprovou. Foi o caso da FT-014 em 09/12.</dd>
+<dt>Proposta</dt><dd>O MR abre com o aviso; o merge só com todo arquivo de elm/ da fatia aprovado.</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Regra que muda durante a codificação</span><span class="tag novo">travar · novo</span></div>
+<div class="passo">codificar · retrabalho, desvio &nbsp;·&nbsp; replanejar</div>
+<div class="q">A decisão D-12 mudou a regra da REG-FT014-01. O elm/ precisa ser atualizado pelo especificador antes do MR: "editar o elm/ da FT-014".</div>
+<dl><dt>Por quê</dt><dd>Hoje o desenvolvedor só registra Em aberto ao especificador. Na FT-014 o código mudou três vezes e o elm/ só foi atualizado quando você pediu.</dd>
+<dt>Proposta</dt><dd>Decisão nova que toca um artefato afetado marca a fatia como "elm/ desatualizado"; o MR não segue sem o elm/ reaprovado e o delta recopiado.</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Arquivo de elm/ gravado fora da branch base</span><span class="tag novo">travar · novo</span></div>
+<div class="passo">sa-especificar.elm · gravar &nbsp;·&nbsp; pendencias</div>
+<div class="q">O elm/ da FT-014 está só na branch da fatia. A trava de artefato e a publicação leem a branch base: leve os arquivos para lá.</div>
+<dl><dt>Por quê</dt><dd>A trava "duas fatias não alteram o mesmo artefato" procura o arquivo na branch base. Na branch da fatia, outra fatia pode pegar o mesmo artefato sem ver o bloqueio.</dd>
+<dt>Proposta</dt><dd>O passo gravar recusa outra branch, e o <code>sa-status.pendencias</code> ganha o item "elm/ fora da branch base".</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Aprovação sem a conferência com o DOORS</span><span class="tag adj">reforçar</span></div>
+<div class="passo">sa-especificar.elm · conferir</div>
+<div class="q">Não consegui ler o DOORS agora. Você vai aprovar o UC-399185 sem saber se ele mudou lá desde 29/09. Aprovar assim mesmo ou esperar?</div>
+<dl><dt>Por quê</dt><dd>Hoje, com o ELM fora do ar, o passo avisa e segue; a diferença só aparece na publicação, depois do merge.</dd>
+<dt>Proposta</dt><dd>Continua sem travar, mas a pergunta de aprovação diz isso com todas as letras e o <code>verified</code> registra "sem conferência".</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Publicação no DOORS pendente há dias</span><span class="tag adj">reforçar</span></div>
+<div class="passo">painel · publicacao-pendente &nbsp;·&nbsp; review</div>
+<div class="q">A FT-014 foi mergeada há 9 dias e o UC-399185 ainda não foi publicado no DOORS: o vigente lá está errado. Publicar agora?</div>
+<dl><dt>Por quê</dt><dd>Enquanto não publica, o DOORS diz uma regra e o sistema faz outra. Hoje é uma linha no painel, sem idade nem destaque.</dd>
+<dt>Proposta</dt><dd>Mostrar a idade, subir para o topo do painel depois de N dias (acordo do time) e levar para a pauta da review.</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Item assumido sem tarefa, com o acordo de id da tarefa no commit</span><span class="tag adj">reforçar</span></div>
+<div class="passo">iniciar · elm</div>
+<div class="q">O acordo do time pede o id da tarefa em cada commit. Sem a tarefa DEV da FT-031 no ELM, os commits vão sair sem id. Deseja criá-la agora?</div>
+<dl><dt>Por quê</dt><dd>Com esse acordo ligado, o "não" tem consequência: o <code>sa-status.pendencias</code> vai acusar commit sem id.</dd>
+<dt>Proposta</dt><dd>A pergunta diz a consequência; continua sem travar.</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Tarefa finalizada sem horas</span><span class="tag adj">reforçar</span></div>
+<div class="passo">sa-elm.finalizar · horas-antes</div>
+<div class="q">A DEV 679447 tem 0 h lançadas. Deseja lançar antes de finalizar?</div>
+<dl><dt>Por quê</dt><dd>Depois de finalizada, lançar hora na tarefa costuma exigir reabri-la.</dd>
+<dt>Proposta</dt><dd>O passo já oferece as horas; a mudança é mostrar o total lançado e dizer a consequência.</dd></dl></div>
+
+<div class="card"><div class="topo"><span class="quando">Busca do vigente em bundle velho</span><span class="tag adj">reforçar</span></div>
+<div class="passo">detalhar · artefatos &nbsp;·&nbsp; prd · entender</div>
+<div class="q">Os requisitos abaixo vieram do bundle de 12 dias atrás e podem não ser o vigente. Atualizo o bundle antes de classificar em inclui, altera ou exclui?</div>
+<dl><dt>Por quê</dt><dd>Classificar errado (inclui no lugar de altera) cria requisito duplicado no DOORS. Hoje a idade do bundle só é dita quando não há acesso ao ELM.</dd>
+<dt>Proposta</dt><dd>Dizer a idade sempre que o bundle for a fonte; acima de 7 dias, a pergunta vem antes da busca.</dd></dl></div>
+
+<div class="card" data-sem><div class="topo"><span class="quando">O que o Sabiá já trava e fica como está</span><span class="tag ok">já trava</span></div>
+<dl><dt>Escrita no ELM</dt><dd>Só com o "sim" da pessoa, depois da prévia; no autopilot, bloqueada.</dd>
+<dt>Plano</dt><dd>Só começa com todo arquivo de elm/ aprovado por quem tem especificador.</dd>
+<dt>Publicação</dt><dd>Só arquivo aprovado; artefato que mudou no DOORS desde a referência é pulado e volta ao especificador.</dd>
+<dt>Artefato exclusivo</dt><dd>Duas fatias não alteram o mesmo artefato ao mesmo tempo.</dd>
+<dt>elm/ pelo especificador</dt><dd>Entrou na 2.3.12: só a <code>sa-especificar.elm</code> cria e altera, no modelo do Sabiá.</dd></dl></div>
+
+<h2>Momentos de sugestão<small>por fluxo</small></h2>
+<div class="filtros" id="filtros"></div>
+<p class="conta" id="conta"></p>
+<div id="lista"></div>
+
+<div id="fim">
+<h2>Suas respostas</h2>
+<p class="conta" id="resumo"></p>
+<textarea id="saida" readonly aria-label="Respostas para copiar"></textarea>
+<button id="copiar">Copiar as respostas</button><button class="sec" id="limpar">Limpar tudo</button>
+<span class="conta" id="aviso" role="status"></span>
+</div>
+</main>
+<script>
+const G = [
+["Planejamento", "sa-planejamento", [
+ ["Sprint nova gravada", "sprint · seguir", "adj",
+  ["Deseja criar a Sprint 12 (02/12 a 13/12) no ELM?", "Deseja mover para a Sprint 12 as tarefas dos 6 itens planejados que já têm tarefa no ELM?"],
+  "Cria a iteração no EWM com o nome e as datas da sprint e planeja nela as tarefas dos itens.",
+  "Pergunta só \"criar a iteração no EWM?\", sem a sprint, as datas nem as tarefas dos itens."],
+ ["Virada de sprint, com itens que não terminaram", "sprint · virada", "novo",
+  ["A FT-028 e a FT-030 viraram para a Sprint 12. Deseja mover as tarefas abertas delas para a Sprint 12 no ELM?"],
+  "Troca a iteração planejada das tarefas abertas dos itens que viraram.", "Não pergunta."],
+ ["Sprint reabastecida no meio do ciclo", "sprint · gravar (reabastecer)", "novo",
+  ["A FT-040 entrou na Sprint 12. Deseja incluir esse item no ELM na Sprint 12?"],
+  "Cria o IB, se falta, e o planeja na iteração da sprint.", "Não pergunta."],
+ ["Review: itens entregues", "review · backlog", "adj",
+  ["Dos 5 itens entregues na Sprint 12, a FT-031 e a AT-012 ainda têm tarefa aberta no ELM. Deseja finalizá-las?", "Deseja conferir as tarefas da Sprint 12 com o EWM?"],
+  "Confere a sprint com o EWM e finaliza as tarefas dos itens concluídos que ficaram abertas.",
+  "Só oferece cancelar a tarefa do item cancelado na repriorização."],
+ ["Retrospectiva: sprint fechada", "retrospectiva · fechar", "novo",
+  ["Deseja o relatório de horas da Sprint 12 no ELM, por pessoa e por item?", "Deseja encerrar a Sprint 12 no ELM?"],
+  "Lê as horas lançadas na iteração e mostra quem não lançou; encerra a iteração.", "Não pergunta."],
+ ["Equipe alterada", "inicial · equipe", "novo",
+  ["Deseja conferir se os 2 usuários novos da equipe existem no ELM?"],
+  "Confere o usuário de cada pessoa no ELM, para a atribuição das tarefas não falhar depois.", "Não pergunta."],
+]],
+["Entrada e triagem", "sa-triar", [
+ ["Pedido que chega com número do EWM", "triar · ler", "ok",
+  ["O pedido cita o defeito 4567. Deseja que eu leia o WI 4567 no ELM?"],
+  "Lê o título, a descrição e o comportamento esperado do WI.", "Já oferece a leitura."],
+ ["Item aceito na triagem", "triar · registrar", "novo",
+  ["A FT-041 foi aceita. Deseja criar o item de backlog dela no ELM?"],
+  "Cria o IB no EWM e grava o número na linha do backlog.", "Não pergunta: o IB só nasce quando alguém assume o item."],
+ ["Item cancelado ou duplicado, vindo de um WI", "triar · decidir", "novo",
+  ["A demanda do WI 4567 foi cancelada como duplicada da FT-019. Deseja comentar isso no WI 4567?"],
+  "Comenta no WI a decisão e o item do Sabiá que a cobre.", "Não pergunta."],
+ ["Cadastro direto, sem triagem", "cadastrar · seguir", "novo",
+  ["A FT-042 foi registrada. Deseja criar o item de backlog dela no ELM agora ou só na triagem?"],
+  "Cria o IB já no cadastro.", "Não pergunta."],
+]],
+["Refinamento e PRD", "sa-refinar · sa-prd", [
+ ["Épico com decisão de investir", "moldar · seguir", "novo",
+  ["O EP-05 foi aprovado para investimento. Deseja criar o épico no ELM?"],
+  "Cria o item do épico no EWM, para as fatias se ligarem a ele.", "Não pergunta."],
+ ["PRD assumido", "prd · assumir", "adj",
+  ["Deseja incluir o PRD do EP-05 no ELM na Sprint 12, com uma tarefa ESP no seu nome?"],
+  "Cria a tarefa ESP na iteração da sprint, atribuída à pessoa.", "Pergunta \"quer criar o item no ELM?\", sem dizer a tarefa nem a sprint."],
+ ["PRD aprovado", "prd · concluir", "ok",
+  ["O PRD do EP-05 foi aprovado. Deseja finalizar a tarefa ESP 679001 no ELM?"],
+  "Finaliza a tarefa e oferece as horas.", "Já oferece."],
+ ["PRD alterado depois de aprovado", "mudanca · devolver", "novo",
+  ["O PRD do EP-05 mudou e atingiu a FT-033 e a FT-034. Deseja comentar a mudança nos IBs delas no ELM?"],
+  "Comenta em cada IB o que mudou e a versão do PRD.", "Não pergunta."],
+ ["Fatias aprovadas no fatiamento", "fatiar · proximos", "novo",
+  ["As 4 fatias do EP-05 foram aprovadas. Deseja criar os itens de backlog delas no ELM, ligados ao épico?"],
+  "Cria um IB por fatia e liga ao item do épico.", "Não pergunta."],
+ ["Fatia começa a ser detalhada", "detalhar · elm", "adj",
+  ["Deseja incluir a especificação da FT-031 no ELM na Sprint 12, com uma tarefa ESP no seu nome?"],
+  "Cria a tarefa ESP na iteração da sprint.", "Pergunta \"quer criar o item no ELM?\", sem dizer a tarefa nem a sprint."],
+ ["Busca do vigente com o bundle velho", "detalhar · artefatos", "adj",
+  ["O bundle do ELM é de 12 dias atrás. Deseja atualizá-lo antes de eu procurar os requisitos da FT-031?"],
+  "Baixa o bundle de novo e refaz a busca.", "Só oferece buscar no ELM ao vivo quando a busca local não basta; não fala da idade do bundle."],
+ ["Fatia dividida ou juntada", "ajustar · seguir", "adj",
+  ["A FT-033 foi dividida em FT-033 e FT-043. Deseja criar o IB da FT-043 no ELM?", "A FT-035 foi juntada à FT-034. Deseja cancelar o IB da FT-035 no ELM?"],
+  "Cria o IB da fatia nova; cancela o da fatia que deixou de existir.", "Só oferece cancelar a tarefa do item cancelado."],
+ ["Backlog reordenado", "ajustar · ordenar", "novo",
+  ["A ordem do backlog mudou. Deseja refletir a nova prioridade dos 5 primeiros itens no ELM?"],
+  "Atualiza a ordem ou a prioridade dos IBs.", "Não pergunta."],
+ ["ATA de reunião aprovada", "reuniao · devolver", "novo",
+  ["A ATA-07 trata da FT-031. Deseja anexá-la ao IB da FT-031 no ELM?", "Deseja lançar 1 h da reunião na sua tarefa?"],
+  "Anexa a ATA ao IB e lança as horas da reunião.", "Não pergunta."],
+ ["Protótipo aprovado pelo cliente", "prototipo · devolver", "novo",
+  ["O cliente aprovou o protótipo v2 do EP-05. Deseja anexar a aprovação ao épico no ELM?"],
+  "Anexa a evidência da aprovação ao item.", "Não pergunta."],
+]],
+["Especificação (elm/)", "sa-especificar.elm", [
+ ["Especificação assumida", "elm · tarefa", "adj",
+  ["Deseja incluir a especificação da FT-031 no ELM na Sprint 12, com uma tarefa ESP no seu nome?"],
+  "Cria a tarefa ESP na iteração e a põe em andamento.", "Pergunta \"quer criar o item no ELM?\"."],
+ ["Original baixado do DOORS", "elm · baixar", "ok",
+  ["Vou baixar do DOORS o UC-399185 e a REG-2087 para o elm/ da FT-031."],
+  "Baixa o texto inteiro e a versão de referência.", "Já faz; é leitura."],
+ ["Fim de uma sessão de edição", "elm · editar", "novo",
+  ["Deseja lançar as horas de hoje na ESP 679369?"],
+  "Lança as horas da sessão na tarefa de especificação.", "Não pergunta: as horas só aparecem ao finalizar."],
+ ["Antes de aprovar", "elm · conferir", "ok",
+  ["O UC-399185 mudou no DOORS desde o download. Mesclar ou seguir?"],
+  "Compara a versão do DOORS com a de referência.", "Já pergunta."],
+ ["Arquivos aprovados", "elm · devolver", "adj",
+  ["Os 2 arquivos da FT-031 foram aprovados. Deseja finalizar a ESP 679369 no ELM?", "Deseja avisar no IB da FT-031 que a especificação está pronta?"],
+  "Finaliza a tarefa ESP, oferece as horas e comenta no IB.", "Oferece finalizar a tarefa; não comenta no IB."],
+ ["Especificação manual: o especificador vai editar no DOORS", "elm · editar (manual)", "novo",
+  ["Deseja que eu abra a lista dos artefatos a alterar no DOORS com os links?"],
+  "Mostra o link de cada artefato afetado no DOORS.", "Só diz os ids."],
+]],
+["Desenvolvimento", "sa-plano · sa-desenvolver · sa-revisar · sa-verificar", [
+ ["Item assumido, depois de criar a branch", "iniciar · elm", "adj",
+  ["Deseja incluir a FT-031 no ELM na Sprint 12, com a tarefa DEV no seu nome e em andamento?"],
+  "Cria o IB, se falta, e a tarefa DEV na iteração da sprint; atribui à pessoa e põe em andamento.",
+  "Pergunta \"quer criar o item no ELM?\" no passo assumir, antes da branch, sem a sprint nem o estado."],
+ ["Plano aprovado", "plano · seguir", "novo",
+  ["O plano da FT-031 foi aprovado. Deseja comentar o resumo dele na DEV 679447?", "Deseja lançar as horas do planejamento?"],
+  "Comenta o resumo do plano na tarefa e lança as horas.", "Não pergunta."],
+ ["Fim de uma sessão de código", "fechar-sessao · horas", "ok",
+  ["Deseja lançar horas na DEV 679447?"],
+  "Lança as horas da sessão.", "Já pergunta."],
+ ["MR aberto", "codificar · avisar", "adj",
+  ["O MR !219 da FT-031 foi aberto. Deseja comentar o link na DEV 679447 e passar a tarefa para em revisão?", "Deseja lançar horas?"],
+  "Comenta o MR na tarefa, muda o estado e lança as horas.", "Só oferece as horas."],
+ ["Revisão do MR de outra pessoa", "revisar.mr · entrega", "ok",
+  ["Deseja lançar as horas da revisão do MR !219 na sua tarefa?"],
+  "Lança as horas da revisão.", "Já pergunta."],
+ ["Revisão humana feita", "revisao-humana · entrega", "ok",
+  ["Deseja lançar as horas da revisão humana da FT-031?"],
+  "Lança as horas.", "Já pergunta."],
+ ["Item impedido ou liberado", "situacao · impedir, liberar", "novo",
+  ["A FT-031 ficou impedida (aguarda o DBA). Deseja registrar o impedimento na DEV 679447?", "A FT-031 foi liberada. Deseja voltar a DEV 679447 para em andamento?"],
+  "Comenta o motivo e muda o estado da tarefa.", "Não pergunta."],
+ ["Item cancelado ou devolvido ao backlog", "situacao · seguir", "ok",
+  ["A FT-031 foi devolvida ao backlog. Deseja cancelar a DEV 679447 no ELM?"],
+  "Cancela a tarefa.", "Já pergunta."],
+ ["MR mergeado", "encerrar · finalizar", "adj",
+  ["A FT-031 foi mergeada. Deseja finalizar a DEV 679447 e o IB dela no ELM?"],
+  "Finaliza a tarefa DEV, oferece as horas e fecha o IB quando é a última tarefa.", "Pergunta \"finalizar a tarefa no ELM?\"."],
+ ["Spec arquivada depois do merge", "archive · publicar", "ok",
+  ["Deseja publicar no DOORS o UC-399185 e a REG-FT014-01 da FT-014?"],
+  "Confere a versão e publica os arquivos aprovados do elm/.", "Já pergunta a quem tem especificador."],
+ ["Último item do épico concluído", "encerrar · concluir", "novo",
+  ["A FT-034 era a última fatia do EP-05. Deseja finalizar o épico no ELM?"],
+  "Finaliza o item do épico.", "Não pergunta."],
+]],
+["Sustentação", "sa-atender", [
+ ["Atendimento assumido", "atender · assumir", "adj",
+  ["Deseja incluir a AT-012 no ELM na Sprint 12, com a tarefa ATD no seu nome?"],
+  "Cria o IB e a tarefa ATD na iteração.", "Pergunta \"quer criar o item no ELM?\"."],
+ ["Atendimento resolvido", "atender · finalizar", "ok",
+  ["A AT-012 foi resolvida. Deseja finalizar a ATD 679500 no ELM?"],
+  "Finaliza a tarefa e oferece as horas.", "Já pergunta."],
+ ["Atendimento que vira bug ou fatia", "atender · desdobramentos", "novo",
+  ["A AT-012 gerou a FT-044. Deseja criar o IB da FT-044 no ELM, ligado à tarefa do atendimento?"],
+  "Cria o IB e liga os dois itens.", "Não pergunta."],
+]],
+["Painel e pendências", "sa-status", [
+ ["Bom dia, com sprint aberta", "painel · sugestao", "novo",
+  ["3 itens da Sprint 12 estão em andamento sem tarefa no ELM e 2 pessoas não lançaram horas ontem. Deseja ver a lista?"],
+  "Mostra a seção \"ELM a fazer\": item sem tarefa, tarefa fora da iteração, horas não lançadas, publicação pendente.",
+  "Mostra só a publicação pendente e a trava de artefato."],
+ ["Consulta de um item", "item · mostrar-e-seguir", "novo",
+  ["A FT-031 está em andamento e não tem tarefa no ELM. Deseja incluí-la no ELM na Sprint 12?"],
+  "Oferece o que falta no ELM para aquele item.", "Não pergunta."],
+ ["Pendências", "pendencias · mostrar", "novo",
+  ["Deseja conferir as tarefas da Sprint 12 com o EWM?"],
+  "Compara o sprint-12.md com o EWM e lista as diferenças.", "Só a pedido (\"confere com o EWM\")."],
+]],
+["Configuração", "sa-setup", [
+ ["Projeto configurado", "configurar · elm", "ok",
+  ["Este projeto usa ELM?"], "Chama o setup do ELM e grava o pa.", "Já pergunta."],
+ ["Configuração atualizada, com ELM", "configurar · proximo", "novo",
+  ["O bundle do ELM é de 20 dias atrás. Deseja atualizá-lo agora?"],
+  "Baixa o bundle de novo.", "Não pergunta."],
+]],
+];
+const ROT = {ok:"já pergunta", adj:"adequar", novo:"novo"};
+let filtro = "todos";
+const CHAVE = "sabia-elm-sugestoes";
+let R = {};
+try { R = JSON.parse(localStorage.getItem(CHAVE) || "{}"); } catch { R = {}; }
+const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(R)); } catch { /* sem armazenamento: segue na memória */ } };
+const TITULO = {};
+const attr = (s) => esc(s).replace(/"/g, "&quot;");
+function resposta(id){
+  const r = R[id] || {};
+  return `<div class="resp" data-id="${id}"><span class="id">${id}</span>`
+    + `<label class="s"><input type="radio" name="r${id}" value="sim"${r.v === "sim" ? " checked" : ""}>sim</label>`
+    + `<label class="n"><input type="radio" name="r${id}" value="não"${r.v === "não" ? " checked" : ""}>não</label>`
+    + `<input type="text" placeholder="observação (opcional)" aria-label="Observação do ${id}" value="${attr(r.o || "")}"></div>`;
+}
+function saida(){
+  const ids = Object.keys(TITULO), linhas = [], sem = [];
+  let s = 0, n = 0;
+  for (const id of ids){
+    const r = R[id] || {};
+    if (!r.v && !r.o) { sem.push(id); continue; }
+    if (r.v === "sim") s++; else if (r.v === "não") n++;
+    linhas.push(`${id} ${r.v || "?"} — ${TITULO[id]}${r.o ? ` | obs: ${r.o}` : ""}`);
+  }
+  const txt = ["Respostas — sugestões de ELM (R = reforçar ou travar; os demais = momentos de sugestão)", ...linhas,
+    sem.length ? `Sem resposta: ${sem.join(", ")}` : "Sem resposta: nenhum"].join("\n");
+  document.getElementById("saida").value = txt;
+  document.getElementById("resumo").textContent = `${s} sim · ${n} não · ${sem.length} sem resposta, de ${ids.length}`;
+}
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function desenhar(){
+  let total = 0, n = {ok:0, adj:0, novo:0}, html = "";
+  for (const [fase, skill, itens] of G){
+    const vis = itens.filter((i) => filtro === "todos" || i[2] === filtro);
+    for (const i of itens) n[i[2]]++;
+    if (!vis.length) continue;
+    total += vis.length;
+    html += `<h2>${esc(fase)}<small>${esc(skill)}</small></h2>`;
+    const gi = G.findIndex((g) => g[0] === fase) + 1;
+    for (const item of vis){
+      const [quando, passo, sit, perguntas, faz, hoje] = item, id = `${gi}.${itens.indexOf(item) + 1}`;
+      html += `<div class="card"><div class="topo"><span class="quando">${esc(quando)}</span><span class="tag ${sit}">${ROT[sit]}</span></div>`
+        + `<div class="passo">${esc(passo)}</div>`
+        + perguntas.map((p) => `<div class="q">${esc(p)}</div>`).join("")
+        + `<dl><dt>No ELM</dt><dd>${esc(faz)}</dd><dt>Hoje</dt><dd>${esc(hoje)}</dd></dl>${resposta(id)}</div>`;
+    }
+  }
+  document.getElementById("lista").innerHTML = html;
+  const soma = n.ok + n.adj + n.novo;
+  document.getElementById("conta").textContent = `${total} de ${soma} momentos · ${n.novo} novos · ${n.adj} a adequar · ${n.ok} já perguntam`;
+  document.getElementById("filtros").innerHTML = [["todos","Todos"],["novo","Novos"],["adj","A adequar"],["ok","Já perguntam"]]
+    .map(([k, r]) => `<button data-k="${k}" aria-pressed="${k === filtro}">${r}</button>`).join("");
+}
+document.querySelectorAll("main > .card:not([data-sem])").forEach((c, i) => {
+  const id = `R${i + 1}`, q = c.querySelector(".quando");
+  if (!q) return;
+  TITULO[id] = q.textContent;
+  c.insertAdjacentHTML("beforeend", resposta(id));
+});
+G.forEach(([, , itens], gi) => itens.forEach((it, ii) => { TITULO[`${gi + 1}.${ii + 1}`] = it[0]; }));
+function mudou(e){
+  const d = e.target.closest(".resp"); if (!d) return;
+  const id = d.dataset.id, r = R[id] || (R[id] = {});
+  if (e.target.type === "radio") r.v = e.target.value; else r.o = e.target.value.trim();
+  guardar(); saida();
+}
+document.addEventListener("change", mudou);
+document.addEventListener("input", (e) => { if (e.target.type === "text") mudou(e); });
+document.getElementById("copiar").addEventListener("click", async () => {
+  const a = document.getElementById("saida"), av = document.getElementById("aviso");
+  try { await navigator.clipboard.writeText(a.value); av.textContent = "Copiado: cole na conversa."; }
+  catch { a.focus(); a.select(); av.textContent = "Selecionei o texto: copie com Ctrl+C."; }
+});
+document.getElementById("limpar").addEventListener("click", () => {
+  R = {}; guardar();
+  document.querySelectorAll(".resp input[type=radio]").forEach((x) => { x.checked = false; });
+  document.querySelectorAll(".resp input[type=text]").forEach((x) => { x.value = ""; });
+  saida(); document.getElementById("aviso").textContent = "";
+});
+document.getElementById("filtros").addEventListener("click", (e) => { const k = e.target.dataset?.k; if (k) { filtro = k; desenhar(); } });
+desenhar(); saida();
+</script>
+</body>
+</html>

@@ -7,7 +7,8 @@ A tarefa.
 
 ## Faça
 
-`elm_horas(<id>)`. Sem horas lançadas → pergunte "deseja lançar horas?". Com "sim", chame a `sa-elm.horas`,
+`elm_horas(<id>)`. Mostre o total lançado. Sem horas lançadas → pergunte, dizendo o total: "a <DEV|ESP|ATD|REV> <n> do
+<id> tem 0 h lançadas. Deseja lançar antes de finalizar?". Com "sim", chame a `sa-elm.horas`,
 que volta para cá. Com "não", siga.
 
 ## Saída

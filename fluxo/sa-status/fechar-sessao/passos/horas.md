@@ -7,7 +7,7 @@ A seção ELM do `.sabia/sabia.md`. Sem ela, pule.
 
 ## Faça
 
-Pergunte "deseja lançar horas?". Com o sim, chame a `sa-elm.horas`. Não lançar não é falta, e o fechamento segue.
+Pergunte "deseja lançar horas na <DEV|ESP|ATD|REV> <n> do <id>?". Com o sim, chame a `sa-elm.horas`. Não lançar não é falta, e o fechamento segue.
 
 ## Saída
 

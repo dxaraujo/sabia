@@ -14,6 +14,9 @@ O item `impedida` ou `impedido` e a coluna `motivo`.
    - `obs` ganha `impedida <desde> a <hoje>: <motivo>`, separado por ` · ` do que já havia.
 3. Peça o "sim". Depois de gravar, diga a `skill.fluxo` dona do status que voltou (`sa-status.item`).
 
+Com ELM e tarefa na linha da sprint: "<id> foi liberado. Deseja voltar a <DEV|ESP|ATD> <n> para em andamento?" (`sa-elm.item`,
+transição). A resposta não muda a situação gravada.
+
 ## Saída
 
 Com o "sim" → passo `gravar`, com a mensagem `<ID> liberar`.

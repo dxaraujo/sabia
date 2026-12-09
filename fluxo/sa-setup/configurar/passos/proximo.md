@@ -14,6 +14,8 @@ O commit feito ou recusado.
 3. Com a equipe → mostre a tabela "Quero… / Diga" do cartão final: "nova demanda: …" (`sa-triar`), "minha próxima"
    (`sa-status`), "onde parei?" (`sa-status`).
 
+Com ELM e bundle com mais de 7 dias: "o bundle do ELM é de <n> dias atrás. Deseja atualizá-lo agora?" (`sa-elm.baixar`).
+
 ## Saída
 
 Sim → passa a `sa-planejamento.inicial`. Só os dados do ELM → fim.

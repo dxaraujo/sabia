@@ -19,8 +19,9 @@ A sprint anterior (a de maior chave) e o `backlog.md` da branch base. Sem sprint
 4. **Não migra**: volta ao backlog com a branch, a ficha e a pasta mantidas. O item `em-andamento` passa a `elegivel`
    (sustentação: `nova`) e o responsável fica; no impedido, é o `de` do `motivo` que passa a `elegivel` (ou `nova`); os
    outros status não mudam. A mudança do `backlog.md` vai no commit do passo `gravar`.
-5. Com ELM, ofereça cancelar a tarefa do item que saiu (`sa-elm.finalizar`, só a tarefa; o IB fica) e mover os
-   migrados para a iteração nova (`sa-elm.iteracao`). Sem o sim, siga.
+5. Com ELM, ofereça pelo nome: "<ids> viraram para a Sprint <nn>. Deseja mover as tarefas abertas deles para a
+   Sprint <nn> no ELM?" (`sa-elm.iteracao`, depois de a iteração existir) e, para o item que saiu, "deseja cancelar a
+   <DEV|ESP|ATD> <n> do <id> no ELM?" (`sa-elm.finalizar`, só a tarefa; o IB fica). Sem o sim, siga.
 
 A sprint anterior não é alterada: os números dela estão na `## Métricas` (review e retrospectiva). Não existe "incompleto no fechamento".
 

@@ -1,7 +1,7 @@
 ---
 {"fluxo": "fatiar", "dono": "sa-especificador",
  "quando": ["PRD aprovado → fatias verticais P/M/G com artefatos afetados, aprovadas e ordenadas por quem tem produto, num commit", "fatiar o PRD", "fatiar o EP-04", "quebrar em histórias", "gerar o backlog do épico"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "artefato-exclusivo"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "artefato-exclusivo", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
    {"id": "rascunho", "chama": "sa-pesquisar.pesquisar"},

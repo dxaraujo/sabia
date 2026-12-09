@@ -21,7 +21,7 @@ const autopilot = (i) => /autopilot/i.test(i.autonomia ?? "");
  *  com `{id}` no lugar do id. `papel` é a booleana do `equipe.json` que a entrada do fluxo exige; `quem`, a regra de
  *  a quem o passo cabe. `troca_branch`: o fluxo troca a branch da pasta do projeto (a página avisa antes). */
 export const PASSOS = [
-  { caso: "publicar", quando: (i) => i.status === "concluida" && faltaSo(i, /publicar no ELM/), fluxo: "sa-elm.publicar", rotulo: "Publicar no ELM", prompt: "publicar a {id}", papel: "especificador", quem: "papel" },
+  { caso: "publicar", quando: (i) => i.status === "concluida" && faltaSo(i, /publicar no ELM/), fluxo: "sa-elm.publicar", rotulo: "Publicar no ELM", prompt: "publicar a {id}", papel: null, quem: "publicar" },
   { caso: "encerrar", quando: (i) => i.coluna === "encerramento", fluxo: "sa-desenvolver.encerrar", rotulo: "Encerrar o item", prompt: "fecha a {id}", papel: "desenvolvedor", quem: "em-curso" },
   { caso: "terminal", quando: (i) => TERMINAIS.includes(i.status), fluxo: null, rotulo: null, texto: "Item encerrado: não há próximo passo." },
   { caso: "impedida", quando: (i) => i.status === "impedida", fluxo: null, acao: "liberar", rotulo: "Liberar o item", quem: "situacao" },
@@ -56,7 +56,7 @@ export function quemPode(passo, item, ctx) {
   const com = (papel) => membros.filter((m) => m[papel] === true).map((m) => m.usuario);
   const aberta = (trabalho) => (ctx.tarefas ?? []).find((t) => t.trabalho === trabalho && !t.concluida_em && t.responsavel)?.responsavel ?? null;
   const emCurso = (ctx.tarefas ?? []).find((t) => t.iniciada_em && !t.concluida_em && t.responsavel)?.responsavel ?? item.responsavel ?? null;
-  const papel = passo.papel ?? null, temPapel = !papel || u?.[papel] === true;
+  const papel = passo.papel ?? null, temPapel = !papel || u?.[papel] === true || (papel === "especificador" && u?.produto === true);  // produto é dono da especificação: passa onde o papel é especificador
   const resp = (regra, quem, senao, textoSenao, produto = false) => {
     if (!quem) return { regra, usuarios: senao, texto: textoSenao, ok: Boolean(u) && temPapel && (senao === null || senao.includes(u.usuario)) };
     const usuarios = [...new Set([quem, ...(produto ? com("produto") : [])])];
@@ -64,7 +64,10 @@ export function quemPode(passo, item, ctx) {
   };
   let r;
   if (passo.quem === "situacao") r = { regra: "situacao", usuarios: [...new Set([...com("produto"), ...(emCurso ? [emCurso] : [])])], texto: "Cabe a quem tem produto ou ao responsável da tarefa em curso.", ok: item.pode === true };
-  else if (passo.quem === "papel") r = { regra: "papel", usuarios: com(papel), texto: `Cabe a quem é ${PAPEL[papel]}.`, ok: Boolean(u) && temPapel };
+  else if (passo.quem === "publicar") {  // o texto já foi aprovado: publica quem encerra (desenvolvedor) ou o especificador
+    const usuarios = [...new Set([...com("desenvolvedor"), ...com("especificador"), ...com("produto")])];
+    r = { regra: "publicar", usuarios, texto: "Cabe a quem é desenvolvedor ou especificador, ou a quem tem produto.", ok: Boolean(u) && usuarios.includes(u.usuario) };
+  } else if (passo.quem === "papel") r = { regra: "papel", usuarios: com(papel), texto: `Cabe a quem é ${PAPEL[papel]}.`, ok: Boolean(u) && temPapel };
   else if (passo.quem === "especificacao") r = resp("especificacao", aberta("especificação"), null, "Cabe a qualquer pessoa da equipe.", true);
   else if (passo.quem === "desenvolvimento") r = resp("desenvolvimento", aberta("desenvolvimento"), com("desenvolvedor"), "A tarefa de desenvolvimento está sem responsável: cabe a qualquer desenvolvedor.");
   else if (passo.quem === "atendimento") r = resp("atendimento", aberta("atendimento"), null, "O atendimento está sem responsável: cabe a qualquer pessoa da equipe.");

@@ -36,7 +36,7 @@ revisão e aceite sa-verificar.verificar · sa-revisar.mr · [sa-verificar.revis
 Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 
 - **Papéis** são booleanas no `equipe.json`. `desenvolvedor`: puxa item para desenvolvimento e revisa o MR de outro
-  autor. `especificador`: aprova os arquivos de `elm/` e publica no ELM. `produto`: toma a decisão de investimento, ordena e aprova
+  autor. `especificador`: aprova os arquivos de `elm/`; publicar no ELM o que já foi aprovado cabe a ele ou ao desenvolvedor que encerra. Quem tem `produto` é o dono da documentação e da especificação: pode também o que cabe ao `especificador`. `produto`: toma a decisão de investimento, ordena e aprova
   pitch, PRD e ficha. Cadastro, triagem e revisão humana ficam abertos a qualquer pessoa.
 - **Identidade** é o usuário do GitLab: o `usuario` do `equipe.json` é o autor do MR e o `@dono` no CODEOWNERS. O
   `elm_login` é opcional e só a `sa-elm` o lê.
@@ -75,7 +75,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 | Quem | Aprova | Onde fica |
 |---|---|---|
 | `produto` (o P.O.) | decisão de investimento, pitch, PRD e ficha | `Aprovado: <usuário> · <data>` no topo do documento; o que está em aberto bloqueia só o que depende dele |
-| `especificador` | o arquivo inteiro de cada artefato em `elm/`; publica depois do merge (`sa-elm.publicar`) | `status: stable` e `verified` no frontmatter do arquivo de `elm/` |
+| `especificador` | o arquivo inteiro de cada artefato em `elm/`; a publicação depois do merge (`sa-elm.publicar`) é dele ou do desenvolvedor que encerra | `status: stable` e `verified` no frontmatter do arquivo de `elm/` |
 | um `desenvolvedor` ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador | o MR |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
 

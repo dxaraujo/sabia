@@ -31,7 +31,7 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
    - `manual` — só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem como sempre.
    A autonomia vale até o fim da tarefa: não troca no meio.
 4. **Branch**: o nome sugerido, `<prefixo_branch>ft-<nnn>-<slug>` (quem pega pode trocar).
-5. **ELM** (só com a chave `elm`): "quer criar o item no ELM?". A resposta é executada no passo `elm`.
+5. **ELM** (só com a chave `elm`): a pergunta é do passo `elm`, depois da branch criada.
 
 ## Saída
 

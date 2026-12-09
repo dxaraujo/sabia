@@ -15,6 +15,9 @@ Os dados do ciclo, a meta da sprint e a `## Métricas` do `sprint-<nn>.md`.
 A sprint não tem situação: deixa de ser a aberta quando o próximo `sprint-<nn>.md` é gravado. Os itens em aberto ficam
 como estão até a virada (`sa-planejamento.sprint.virada`).
 
+Com ELM, ofereça: "deseja o relatório de horas da Sprint <nn> no ELM, por pessoa e por item?" (`sa-elm.horas`,
+relatório) e "deseja encerrar a Sprint <nn> no ELM?" (`sa-elm.iteracao`). A resposta não muda o fechamento.
+
 ## Saída
 
 A `## Métricas` conferida → passo `reserva-capacidade`.

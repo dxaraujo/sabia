@@ -47,6 +47,8 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    sessão), procurado no campo `usuario` do `equipe.json`. Papel `nenhuma`: siga mesmo fora do `equipe.json`, e o
    relator vira `externo: <nome>`. Outro papel: fora do `equipe.json` → "peça a inclusão na equipe
    (`sa-planejamento.inicial`)" e pare; sem a booleana → "isso é de quem tem `<booleana>`: `<nomes>`" e pare.
+   Quem tem `produto` é o dono da documentação e da especificação (pitch, PRD, ficha, `elm/`): passa também onde o
+   papel é `especificador`. O papel `desenvolvedor` (puxar, codificar, revisar MR, encerrar) continua só de quem o tem.
 6. **Dono.** Item com responsável diferente do usuário da sessão, num fluxo que grava o responsável → mostre de
    quem é e só siga com o "sim". O fluxo grava o novo responsável na linha.
 7. **Branch.** Branch `nao`: pule. Branch `fatia`, com a branch `<id>` do item diferente da atual → pergunte "troco

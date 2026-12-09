@@ -1,7 +1,7 @@
 ---
 {"fluxo": "configurar", "dono": "sa-especificador",
  "quando": ["instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, \"usa ELM?\", pasta do produto e os 5 agentes", "configurar o Sabiá", "atualizar a configuração do Sabiá", "regenerar os agentes", "ligar o toolkit", "aplicar os dados da sa-elm.setup"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*": "fim"}},
    {"id": "pre-checagem", "saidas": {"falta o uv ou as skills do Sabiá num alvo": "fim"}},

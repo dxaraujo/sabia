@@ -15,6 +15,9 @@ O item `concluida` ou `cancelada`, sem commit ainda (passo `finalizar`).
 3. O commit `<ID> concluir` pelo commit direto na branch base (passo `commit-na-branch-base`) leva o registro, o `backlog.md` e os cadastros.
 4. Ofereça "seguir para a próxima?".
 
+Com ELM e item novo nascido do atendimento: "<AT> gerou <novo>. Deseja criar o IB do <novo> no ELM, ligado à tarefa do
+atendimento?" (`sa-elm.item`, IB e ligação).
+
 ## Saída
 
 Desdobramento → passo `cadastro`, um por item; depois, o commit no passo `commit-na-branch-base`. Nada → passo

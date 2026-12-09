@@ -12,7 +12,9 @@ As decisões (passo `decisao`) e os cadastros gravados, se houve.
 2. Não há commit na branch: o `CT.csv` volta a ser escrito quando a `sa-desenvolver.codificar` reverifica depois da
    correção.
 3. Volte à branch anterior (a anotada no passo `branch`).
-4. Com ELM configurado: "deseja lançar horas?" → `sa-elm.horas`.
+4. Com ELM configurado: a tarefa `DEV` é do autor e o ELM aceita um só dono lançando horas por tarefa. Ofereça
+   "deseja criar a tarefa REV da <id> no seu nome, na Sprint <nn>, para lançar as horas da revisão humana?"
+   (`sa-elm.item`, tarefa `REV`) e, com ela criada, "deseja lançar horas na REV <n> do <id>?" (`sa-elm.horas`).
 5. Ofereça "seguir para a próxima?".
 
 ## Saída

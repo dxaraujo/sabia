@@ -10,8 +10,7 @@ O MR aprovado ou com mudanças pedidas (passo `veredito`) e os cadastros gravado
 1. Sem o MCP `gitlabpr`, entregue o texto das threads e da aprovação para a pessoa colar no MR.
 2. Diga o próximo passo do autor: com aprovação e CI verde, o merge pela `sa-desenvolver.encerrar`; com mudanças
    pedidas, o retrabalho pela `sa-desenvolver.codificar`, no mesmo MR.
-3. Com ELM configurado: "deseja lançar horas?" → `sa-elm.horas`, na tarefa da própria pessoa (não existe tarefa de
-   revisão).
+3. O ELM não é oferecido aqui: a tarefa `DEV` é do autor, e cada tarefa tem um só dono para lançar horas.
 4. Ofereça "seguir para a próxima?": outro MR à espera de revisão, ou o próprio trabalho pela `sa-status.painel`.
 
 ## Saída

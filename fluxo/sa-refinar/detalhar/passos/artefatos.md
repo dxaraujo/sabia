@@ -9,8 +9,10 @@ Regras e cenários dos passos anteriores, o Requisito citado da Entrada e, na fa
 ## Faça
 
 1. **Busque antes de perguntar**, a partir das Regras, dos Cenários e do Requisito citado: specs arquivadas, depois o bundle
-   (`docs/elm/<pa>/`), pelas tools `elm_*_local`. Bundle desatualizado, pelo critério da `sa-elm.regras`: mostre a data e
-   pergunte se baixa.
+   (`docs/elm/<pa>/`), pelas tools `elm_*_local`. Diga sempre a idade do bundle junto do que achou ("do bundle de <n> dias atrás"). Com mais de 7
+   dias, pergunte antes da busca: "o bundle do ELM é de <n> dias atrás. Deseja atualizá-lo antes de eu procurar os
+   requisitos da <id>?" (`sa-elm.baixar`): classificar pelo bundle velho pode trocar `altera` por `inclui` e duplicar o
+   requisito no DOORS.
 2. **Sem bundle, ou a busca local não bastou:** pergunte "busco no ELM? é mais demorado". Sem o aceite, não busque; siga com o
    que achou e registre que o ELM não foi consultado.
 3. **Classifique**: `inclui` — regra, mensagem, termo ou comportamento que não existe no vigente; `altera` — regra da
