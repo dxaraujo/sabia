@@ -33,7 +33,10 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
    - `IA autopilot` — o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
    - `manual` — só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem como sempre.
    A autonomia vale até o fim da tarefa: não troca no meio.
-4. **Branch**: o nome sugerido, `<prefixo_branch>ft-<nnn>-<slug>` (quem pega pode trocar).
+4. **Branch**: o nome sugerido, `<prefixo>ft-<nnn>-<slug>`, com o prefixo do tipo do item no `prefixo_branch` do
+   `agentes.json`: `fatia`, `bug` ou, no bug de prioridade `crítica`, `urgente` (ex.: `feature/ft-031-…`,
+   `bugfix/ft-032-…` e `hotfix/ft-033-…`). A branch da correção urgente também sai da branch base. Quem pega pode trocar o slug; o prefixo é
+   o do projeto.
 5. **ELM** (só com a chave `elm`): a pergunta é do passo `elm`, depois da branch criada.
 
 ## Saída

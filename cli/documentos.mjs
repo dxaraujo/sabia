@@ -212,7 +212,7 @@ function projetoDe(raiz, sabia, cfg, ler) {
   const linhas = [...linhasDeComando(com, "Ação"), ...linhasDeComando(ver, "Item")].map((l, k) => ({ ...l, k })).sort((a, b) => ordem(a) - ordem(b) || a.k - b.k).map(({ k, ...l }) => l);
   const ci = com.match(/^\*\*CI:\*\*\s*(.+?)\s*$/m)?.[1]?.replace(/^`(.*)`$/, "$1") ?? null;
   const texto = (x) => (typeof x === "string" && x.trim() ? x.trim() : null), openspec = cfg?.formato_spec === "openspec";
-  const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: texto(cfg.branch_base), prefixo_branch: texto(cfg.prefixo_branch),
+  const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: texto(cfg.branch_base), prefixo_branch: cfg.prefixo_branch && typeof cfg.prefixo_branch === "object" ? { fatia: texto(cfg.prefixo_branch.fatia), bug: texto(cfg.prefixo_branch.bug), urgente: texto(cfg.prefixo_branch.urgente) } : null,
     alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null };
   const arquivos = (d) => { try { return fs.readdirSync(path.join(raiz, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).sort().map((f) => f.split(path.sep)); } catch { return []; } };
   const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };

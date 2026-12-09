@@ -11,7 +11,9 @@ MCP, a pessoa diz o estado.
 Sem MR aberto, ou MR sem thread aberta, CI verde e sem conflito → nada a fazer; siga.
 
 1. Grave Fase `retrabalho` no `status.md`.
-2. Cada achado triado como `corrige` na `sa-revisar.mr` vira uma tarefa `[R<n>]` no `tasks.md`; no trivial, corrija
+2. Leia as conversas abertas do MR (`gitlab_comentarios_mr(so_abertas=true)`): cada uma vem com o arquivo, a linha
+   e o texto do revisor. Sem o MCP, a pessoa cola os comentários.
+   Cada achado triado como `corrige` na `sa-revisar.mr`, e cada conversa aberta do revisor, vira uma tarefa `[R<n>]` no `tasks.md`; no trivial, corrija
    direto. Os outros destinos já saíram na triagem do revisor.
 3. Validação vermelha (o pipeline, se há CI declarado; senão, a suíte local): a falha vira tarefa.
 4. Conflito: `git merge origin/<branch_base>` (fora do autopilot com o "sim"), resolva e rode o backpressure do trecho.

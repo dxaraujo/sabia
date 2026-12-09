@@ -10,7 +10,7 @@
   "alertas": {"mr_parado_dias": 1, "impedimento_dias": 7, "publicacao_pendente_dias": 3},
   "reserva_capacidade_pct": 20,
   "tamanhos": {"P": "horas", "M": "≈ 1 dia", "G": "2–3 dias"},
-  "dod": ["CI verde", "1 aprovação de desenvolvedor ≠ autor", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
+  "dod": ["CI verde", "1 aprovação de desenvolvedor ≠ autor (no item urgente, só sugerida)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
   "classes_de_servico": {"urgente": "prioridade crítica", "urgente_passa_wip": true},
   "disjuntor": {"tentativas": 3, "horas": 4, "creditos": 50},
   "id_no_commit": false,

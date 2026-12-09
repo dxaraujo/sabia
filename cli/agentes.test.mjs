@@ -57,7 +57,7 @@ beforeEach(() => {
   velhoHome = process.env.HOME;
   process.env.HOME = home;
   cfg = { alvos: ["kiro", "opencode"], sabia: JSON.parse(fs.readFileSync(path.join(REPO, "plugin.json"), "utf8")).version, formato_spec: "kiro",
-    produto: ".sabia/planejamento", branch_base: "develop", prefixo_branch: "feature/", glossario: "docs/glossario.md", adr: "docs/adr",
+    produto: ".sabia/planejamento", branch_base: "develop", prefixo_branch: { fatia: "feature/", bug: "bugfix/", urgente: "hotfix/" }, glossario: "docs/glossario.md", adr: "docs/adr",
     elm: ELM, toolkits: {}, passos: [], agentes: {} };
 });
 
@@ -221,7 +221,7 @@ describe("Agentes", () => {
     const linha = agentes["sa-desenvolvedor"].prompt.split("\n").find((l) => l.startsWith("No autopilot"));
     assert.ok(linha);
     const [liberados, negados] = linha.split("; negados");
-    for (const x of ["`cd .sabia/local/wt/*`", "`git push origin feature/*`", "`git push -u origin feature/*`", "`git merge origin/develop`", "`gitlabpr/gitlab_criar_mr`"])
+    for (const x of ["`cd .sabia/local/wt/*`", "`git push origin feature/*`", "`git push -u origin feature/*`", "`git push origin bugfix/*`", "`git push -u origin bugfix/*`", "`git push origin hotfix/*`", "`git push -u origin hotfix/*`", "`git merge origin/develop`", "`gitlabpr/gitlab_criar_mr`"])
       assert.ok(liberados.includes(x), x);
     for (const x of ["`git push * develop`", "`git push *:develop*`", "`git merge *--squash*`", "`curl *`", "`gitlabpr/gitlab_mesclar_mr`", "`elm/*`"])
       assert.ok(negados.includes(x), x);
@@ -634,4 +634,12 @@ describe("SabiaMd", () => {
     fs.writeFileSync(f, "# notas da pessoa\n\n## Projeto\n");
     assert.deepEqual(g.conferirSabiaMd(p, REPO), []);
   });
+});
+
+test("agentes.json: o prefixo da branch é um por tipo, nunca um texto só", () => {
+  const base = { produto: ".sabia/planejamento", branch_base: "develop" };
+  const valida = (p) => g.validarCfg({ ...base, prefixo_branch: p }, { agentes: {} });
+  valida({ fatia: "feature/", bug: "bugfix/", urgente: "hotfix/" });
+  valida({ fatia: "", bug: "", urgente: "" });
+  for (const ruim of ["feature/", { fatia: "feature/", bug: "bugfix/" }, { fatia: "feature/", bug: "bugfix/", urgente: "hotfix/", outro: "x/" }, { fatia: 1, bug: "bugfix/", urgente: "hotfix/" }]) assert.throws(() => valida(ruim), /prefixo_branch/);
 });

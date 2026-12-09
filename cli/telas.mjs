@@ -461,7 +461,7 @@ export function telasCliente() {
       // a ficha técnica: o que a sa-setup gravou no agentes.json
       const ficha = K ? painel("Projeto", esc(D.projeto || ""), [
         tile("Formato de spec", esc(K.formato_spec), "<code>" + esc(K.pasta_spec) + "/&lt;id&gt;-…</code>" + (K.validar_spec ? " · com validação" : ""), { texto: true }),
-        tile("Branch base", K.branch_base ? esc(K.branch_base) : "—", "o planejamento vai direto nela" + (K.prefixo_branch ? " · prefixo <code>" + esc(K.prefixo_branch) + "</code>" : ""), { texto: true }),
+        tile("Branch base", K.branch_base ? esc(K.branch_base) : "—", "o planejamento vai direto nela" + (K.prefixo_branch ? " · branch da fatia <code>" + esc(K.prefixo_branch.fatia || "sem prefixo") + "</code> · do bug <code>" + esc(K.prefixo_branch.bug || "sem prefixo") + "</code> · da correção urgente <code>" + esc(K.prefixo_branch.urgente || "sem prefixo") + "</code>" : ""), { texto: true }),
         tile("Agentes", K.alvos.length ? K.alvos.map((a) => esc(alvo(a))).join(" · ") : "—", "os 5 agentes fixos" + (K.sabia ? " · gerados com o Sabiá " + esc(K.sabia) : ""), { texto: true }),
         tile("ELM", K.elm ? "ligado" : "desligado", K.elm ? (K.elm.pa ? "pa_" + esc(K.elm.pa) + " · " : "") + "DOORS Next e EWM" : "requisitos e tarefas só no repositório", { texto: true })])
         : nada("Sem o <code>" + esc(DOC.arquivos.agentes) + "</code>: a <code>sa-setup</code> grava as escolhas do projeto.");

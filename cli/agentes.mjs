@@ -386,6 +386,9 @@ export function validarCfg(cfg, perfis) {
   const falta = ["produto", "branch_base"].filter((k) => typeof cfg[k] !== "string" || !cfg[k]);
   if (falta.length) erros.push(`falta ${pyLista(falta)}`);
   if (!["kiro", "openspec"].includes(cfg.formato_spec ?? "kiro")) erros.push(`formato_spec '${cfg.formato_spec}': use kiro ou openspec`);
+  const pb = cfg.prefixo_branch;
+  if (pb !== undefined && pb !== null && !(typeof pb === "object" && !Array.isArray(pb) && Object.keys(pb).sort().join() === "bug,fatia,urgente" && Object.values(pb).every((v) => typeof v === "string")))
+    erros.push('prefixo_branch: use {"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}, um prefixo por tipo (ex.: feature/, bugfix/ e hotfix/)');
   const validar = cfg.validar_spec ?? false;
   if (typeof validar !== "boolean") erros.push(`validar_spec '${validar}': use true ou false`);
   else if (validar && cfg.formato_spec !== "openspec") erros.push("validar_spec: só com formato_spec openspec (o Kiro não tem validador de spec em linha de comando)");
@@ -420,7 +423,7 @@ export function verificacao(projeto) {
 function valoresDo(projeto, cfg) {
   const [executar, urls] = verificacao(projeto);
   const um = (v) => (v !== null && v !== undefined ? [v] : null);
-  return { BASE: [cfg.branch_base], PREFIXO_BRANCH: [cfg.prefixo_branch ?? ""], PRODUTO: [cfg.produto], GLOSSARIO: um(cfg.glossario), ADR: um(cfg.adr),
+  return { BASE: [cfg.branch_base], PREFIXO_BRANCH: unicos([cfg.prefixo_branch?.fatia ?? "", cfg.prefixo_branch?.bug ?? "", cfg.prefixo_branch?.urgente ?? ""]), PRODUTO: [cfg.produto], GLOSSARIO: um(cfg.glossario), ADR: um(cfg.adr),
     BUNDLE: um((vazio(cfg.elm) ? {} : cfg.elm).bundle), EXECUTAR: executar, URL_TESTE: urls };
 }
 
