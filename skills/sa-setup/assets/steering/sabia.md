@@ -21,6 +21,9 @@ desenvolvedor que não é o autor e lido por uma pessoa antes do merge.
   identidade é o usuário do GitLab.
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
+- Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
+  nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da FT-nnn" lá.
+  A especificação tem autonomia própria na ficha, como a codificação: IA supervisionada, IA autopilot ou manual.
 - Nada inventado: sem fonte e sem a decisão de uma pessoa, fica em aberto. Nunca apague nem afrouxe teste.
 - Dado de cliente nunca vai para o git: fica em `.sabia/local/`.
 

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Edita o arquivo inteiro pela autonomia da ficha: IA supervisionada com o especificador, IA autopilot num subagente sem perguntas, ou manual direto no DOORS (diz e encerra)."}
+{"resumo": "Edita o arquivo inteiro pela autonomia da ficha: IA supervisionada com o especificador, IA autopilot num subagente sem perguntas, ou manual direto no DOORS (diz e encerra); o existente fora do modelo é avisado e adequado ao template do tipo antes da mudança."}
 ---
 ## Entrada
 
@@ -19,10 +19,25 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
 - **IA autopilot.** O `sa-especificador` como subagente edita sem perguntas: o que não tem fonte vai ao Em aberto da
   ficha com a recomendação. O subagente não fala com o ELM e não grava na branch base: devolve os arquivos, e a sessão da
   pessoa grava.
-- **Manual.** Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei FT-nnn`" e encerre.
+- **Manual.** Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei FT-nnn`" e encerre. Original fora do modelo →
+  diga também quais; a adequação, no manual, é do especificador, no DOORS.
 - **Exclui.** O texto fica como veio; a linha Ação diz exclui.
-- **Altera em requisito existente.** Mantenha a forma do texto vigente e mude só o necessário, mesmo fora do template do
-  tipo: o template vale para o requisito novo, e nenhum campo que o original não tem é inventado.
+- **Altera em requisito existente: adequação ao modelo.** Antes da mudança, em toda sessão de edição e não só na
+  primeira, confira o arquivo pelo template do tipo (rótulos, ordem e Checklist) e pelo `sa-elm/elm-arquivo.md`. Fora do
+  modelo (rótulos de outro padrão, fluxo sem FA e FE citados no passo, `\*\*` e `\` soltos da conversão do DOORS) → avise
+  antes de editar, sem perguntar: "`<id>` está fora do modelo do Sabiá: junto com a alteração, o arquivo sai inteiro no
+  template do tipo". Faça a adequação primeiro, num commit só dela (passo `gravar`, commit `FT-nnn elm: formata <ids>`):
+  o corpo inteiro no template, sem mudar regra, valor nem ator. O que o template pede e o original não tem não é
+  inventado, e o trecho que não cabe no template ou que a ficha contradiz não some calado: os dois vão ao Em aberto da
+  ficha, com a recomendação. Só depois vem a mudança da ficha, em outro commit. No IA autopilot, o subagente devolve a
+  adequação e a mudança e diz o que foi só forma.
+- **Manter o formato do ELM** só por decisão explícita de quem tem `especificador`, dita para aquele artefato e nunca
+  presumida: silêncio, "ok" ao aviso ou pressa não são essa decisão. Ela vira uma linha de Decisões da ficha
+  (`D-nn | manter o formato do DOORS em <id> | por quê | quem | quando`) antes da edição. Com a decisão, mude só o
+  necessário na forma que veio, sem inventar campo que o original não tem, e tire só o resto de conversão. No IA
+  autopilot não há quem decida: sem a linha já gravada na ficha, o subagente adequa.
+- **Antes de gravar.** Confira cada arquivo editado pelo Checklist do template do tipo e pelo `sa-elm/elm-arquivo.md` (o
+  frontmatter lê como YAML, `draft` sem `verified`, sem resto de conversão); achado de forma, corrija já.
 
 Cada sessão grava pelo commit direto na branch base (passo `gravar`, commit `FT-nnn elm: edita <ids>`) e volta aqui; a
 edição pode levar várias sessões.

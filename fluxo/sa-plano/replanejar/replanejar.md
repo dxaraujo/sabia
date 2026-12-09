@@ -1,7 +1,7 @@
 ---
 {"fluxo": "replanejar", "dono": "sa-desenvolvedor",
  "quando": ["o plano aprovado não serve: divergência arquitetural, achado volta-plano ou texto novo aprovado pelo especificador; muda só o que mudou e devolve à codificação", "replaneja", "o plano não serve"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pelo-especificador"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
    {"id": "atualizar"},

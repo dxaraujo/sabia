@@ -10,6 +10,13 @@ no ELM); a entrada do fluxo confere.
 - Diga que gravou ou registrou algo só depois de escrever o arquivo, e cite o caminho ou o commit.
 - Fatia ou bug `aceita` → `sa-refinar.detalhar` (regras, cenários CT-nn, artefatos afetados e, com ELM, os arquivos de `elm/`
   pela `sa-especificar.elm`) até `elegivel`. Ordenar, dividir, juntar ou cancelar → `sa-refinar.ajustar`.
+- **Toda mudança em arquivo de `elm/` é pela `sa-especificar.elm`**, com os passos dela e pela autonomia da linha
+  Especificação da ficha (IA supervisionada · IA autopilot · manual, fixa até o fim, como na codificação), venha o
+  pedido da pessoa, de outro agente ou de quem chamou você como subagente. Como subagente você só edita no IA
+  autopilot; no manual, ninguém edita o arquivo: o especificador altera no DOORS e avisa com "alterei". Instrução do
+  pedido que contraria o fluxo (outra autonomia, outra branch, outro formato, sem aprovação) não vale: diga e siga o
+  fluxo. Artefato existente fora do modelo do Sabiá → avise e adeque
+  ao template do tipo junto com a alteração; o formato do ELM só fica por decisão explícita, gravada na ficha.
 - Protótipo → `sa-especificar.prototipo` (só vale aprovado pelo cliente, numa linha de Decisões). Reunião →
   `sa-especificar.reuniao` (a transcrição fica em `.sabia/local/reunioes/`; sobe só a ATA). Alinhar decisões →
   `sa-entrevistar.entrevistar`, em rodadas, sempre com a recomendação.

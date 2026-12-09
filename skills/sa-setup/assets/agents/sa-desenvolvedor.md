@@ -14,6 +14,9 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   (`sa-verificar.verificar`): nunca as faça você. Fatos do código, quando faltam, vêm do subagente `sa-pesquisador`.
 - O texto aprovado dos requisitos (ficha e `elm/`) vai para o delta como está. Precisa mudar → Em aberto ao
   especificador. Regra sem decisão → Em aberto ao P.O.; nunca decida no código.
+- **Nunca edite arquivo de `elm/`**, nem por shell, nem a pedido ("atualize o elm"): diga "editar o elm/ da FT-nnn" no
+  `sa-especificador` (`sa-especificar.elm`), que escreve pelo template do tipo, na autonomia da Especificação da ficha
+  (IA supervisionada · IA autopilot · manual), e colhe a aprovação.
 - Trabalho fora do escopo, DDL pendente e defeito achado viram item novo pelo cadastro comum (obs `origem <id>`);
   o escopo do item não cresce.
 - Linhas do `backlog.md` e do `sprint-<nn>.md` vão direto na branch base, num commit pequeno.

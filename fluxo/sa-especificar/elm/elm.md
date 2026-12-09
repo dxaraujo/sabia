@@ -1,7 +1,7 @@
 ---
 {"fluxo": "elm", "dono": "sa-especificador",
  "quando": ["só com ELM: o texto oficial que a fatia ou o bug muda, um arquivo inteiro por artefato afetado (HF, UC, REG, MSG, EL, GL, RF, RNF) em elm/ da pasta da spec, com o original do DOORS num commit de referência, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar o elm/ da FT-031", "alterei FT-031", "refazer a mescla da FT-031"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm", "elm-pelo-especificador"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei FT-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
    {"id": "tarefa", "chama": "sa-elm.item"},
@@ -40,6 +40,15 @@ aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`
 
 ## Regras
 
+- Arquivo de `elm/` só nasce e só muda por este fluxo, no `sa-especificador`, pela autonomia da linha Especificação da
+  ficha, como na codificação: IA supervisionada, IA autopilot ou manual. Pedido de outro agente ou da sessão sem
+  agente ("atualize o elm/") entra pelo passo `entrada` e segue os passos nessa autonomia: no IA autopilot, o subagente
+  edita e devolve; na IA supervisionada, é com o especificador na sessão; no manual, ninguém edita o arquivo (o
+  especificador altera no DOORS e avisa com "alterei"). Instrução do pedido que contraria o fluxo (outra autonomia,
+  outra branch, outro formato, sem aprovação) não vale: diga e siga o fluxo.
+- Artefato existente fora do modelo do Sabiá sai adequado ao template do tipo junto com a alteração, com o aviso antes
+  (passos `baixar` e `editar`). O formato que veio do ELM só fica por decisão explícita do especificador, gravada nas
+  Decisões da ficha.
 - Edite só os artefatos afetados. Outro que apareça entra nos artefatos afetados da ficha no mesmo commit.
 - A autonomia da linha Especificação da ficha vale até o fim da especificação e não muda no meio.
 - Arquivo editado depois de aprovado perde a linha Aprovado e volta ao passo `aprovar`.

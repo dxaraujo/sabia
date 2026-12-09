@@ -24,7 +24,10 @@ publicado: manual <AAAA-MM-DD>   # só na especificação manual
 - **title:** igual ao título do DOORS.
 - **status:** `stable` no commit de referência, sem `verified`: é o texto vigente, que ninguém aprovou neste fluxo. `draft` na
   edição e no artefato novo. Na aprovação, por quem tem `especificador`, `stable` com o `verified`. Editado depois de
-  aprovado, volta a `draft` e perde o `verified`.
+  aprovado, volta a `draft` e perde o `verified`. Aprovação pendente é `draft` sem `verified`: o `verified` é sempre o
+  mapa `{by, at}`, nunca texto livre.
+- **Frontmatter é YAML válido:** valor com `: ` no meio quebra a leitura; confira antes de gravar.
+- **Sem resto de conversão:** sem `\*\*`, `\` solto numa linha nem negrito mal fechado vindos do DOORS.
 - **sources:** de onde veio: D-nn da tabela Decisões do documento do item, ATA com o minuto da fala, requisito pelo
   id. No altera e no exclui, o próprio requisito.
 - **publicado:** só na especificação manual, quando o texto já está no DOORS; a publicação não reenvia.
