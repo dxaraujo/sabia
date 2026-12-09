@@ -70,7 +70,7 @@
     <text style="fill:var(--on-navy)" class="s w" x="415" y="287">power em ~/.kiro/powers/installed/sabia/</text>
     <rect class="cx" x="401" y="324" width="268" height="56" rx="10"/>
     <text class="m" x="415" y="348">~/.sabia/toolkits/&lt;nome&gt;/</text>
-    <text class="s" x="415" y="367">fora da compilação</text>
+    <text class="s" x="415" y="367">uma pasta por versão, fora da compilação</text>
     <rect class="cx" x="401" y="392" width="268" height="56" rx="10"/>
     <text class="m" x="415" y="416">~/.sabia/inventario.json</text>
     <text class="s" x="415" y="435">o que foi instalado, com sha</text>
@@ -98,7 +98,7 @@
     <path class="seta" d="M685 140H758"/><text class="m" x="722" y="128" text-anchor="middle">sa-setup</text>
     <path class="seta ret" d="M685 352 C722 352 730 330 774 330"/><text class="s lb" x="722" y="372" text-anchor="middle">toolkit</text>
    </svg>
-   <figcaption>O <code>sabia instalar</code> compila o framework em skills para cada alvo. A <code>sa-setup</code>, na sessão sem agente, grava no projeto a configuração e os agentes. A seta tracejada mostra o toolkit, que entra pelos agentes, não pela compilação.</figcaption>
+   <figcaption>O <code>sabia instalar</code> compila o framework em skills para cada alvo. A <code>sa-setup</code>, na sessão sem agente, grava no projeto a configuração e os agentes. A seta tracejada mostra o toolkit, que entra pelos agentes, não pela compilação. Tudo do usuário fica em <code>~/.sabia/</code>: <code>framework/</code>, <code>compilado/</code>, <code>toolkits/</code> (uma pasta por versão), <code>inventario.json</code> e <code>indices.json</code>, com os índices de toolkits que a pessoa configurou; nenhum índice vem no Sabiá.</figcaption>
   </figure>
   <div class="duas">
    <div class="bloco"><h3>Por que compilar</h3><p>A fonte é escrita para pessoas: um passo por arquivo, sem repetir regras, com ids no lugar de caminhos. O que o agente lê tem outra forma: uma skill com o índice dos fluxos e os links já no caminho da ferramenta. O compilador faz essa ponte uma vez por instalação e confere o resultado antes de instalar.</p></div>
@@ -107,7 +107,7 @@
 </section>
 
 <section id="fonte">
-  <div class="lead-sec"><h2>A fonte: fluxos e passos</h2><p>Uma skill tem um ou mais fluxos: são 48 fluxos em 15 skills, mais a skill <code>sabia</code>, o guia, que não tem fluxo. Cada fluxo tem uma <b>definição do fluxo</b>, que diz os passos e as arestas, e um arquivo por passo, que diz o que fazer.</p></div>
+  <div class="lead-sec"><h2>A fonte: fluxos e passos</h2><p>Uma skill tem um ou mais fluxos: são 49 fluxos em 15 skills, mais a skill <code>sabia</code>, o guia, que não tem fluxo. Cada fluxo tem uma <b>definição do fluxo</b>, que diz os passos e as arestas, e um arquivo por passo, que diz o que fazer.</p></div>
   <div class="duas">
    <div class="bloco"><h3>A definição do fluxo</h3><p><code>fluxo/sa-desenvolver/codificar/codificar.md</code>: um JSON no front-matter e, no corpo, o propósito, os vizinhos e as regras do fluxo.</p>
 <pre class="cod">---
@@ -115,7 +115,8 @@
  <span class="k">"quando"</span>: [<span class="v">"codificar a fatia com TDD e backpressure…"</span>,
    <span class="v">"implementa a FT-031"</span>, <span class="v">"terminei"</span>, <span class="v">"abre o MR"</span>, …],
  <span class="k">"travas_gerais"</span>: [<span class="v">"sim-da-pessoa"</span>, <span class="v">"backpressure"</span>, <span class="v">"sem-force"</span>,
-   <span class="v">"elm-pela-sa-elm"</span>],
+   <span class="v">"elm-pela-sa-elm"</span>, <span class="v">"elm-pelo-especificador"</span>,
+   <span class="v">"elm-aprovado-no-merge"</span>],
  <span class="k">"passos"</span>: [
    {<span class="k">"id"</span>: <span class="v">"entrada"</span>, <span class="k">"de"</span>: <span class="v">"entrada"</span>, <span class="k">"papel"</span>: <span class="v">"desenvolvedor"</span>, <span class="k">"branch"</span>: <span class="v">"fatia"</span>},
    {<span class="k">"id"</span>: <span class="v">"ler"</span>, <span class="k">"saidas"</span>: {<span class="v">"volta da codificação manual ('terminei')"</span>: <span class="v">"validar"</span>}},
@@ -141,7 +142,7 @@ Do plano aprovado (ou da trilha trivial) ao MR aberto…
 - sem branch `&lt;id&gt;` → `sa-desenvolver.iniciar`
 - trilha rápida ou completo com Fase — (plano não aprovado) → `sa-plano.plano`
 - MR aprovado com CI verde, ou MR já mergeado → `sa-desenvolver.encerrar`</pre>
-   <ul><li><code>dono</code>: um dos 5 agentes; roda o fluxo e recebe no prompt o que o projeto mudou nele.</li><li><code>quando</code>: obrigatório quando a skill tem dois fluxos ou mais. A descrição e as frases de exemplo decidem o fluxo certo para o pedido.</li><li><code>de</code>: o passo vem de um arquivo comum de <code>fluxo/</code>: <code>entrada.md</code>, <code>cadastro.md</code> (a única cadastro, que grava o tipo) ou <code>commit-na-branch-base.md</code> (commit pequeno de estado direto na branch base).</li><li><code>papel</code> e <code>branch</code>: o passo <code>entrada</code> confere, nesta ordem, se o item existe, se é terminal, se está impedido, se é deste fluxo, o papel (a booleana <code>desenvolvedor</code>, <code>especificador</code> ou <code>produto</code> do <code>equipe.json</code>, ou <code>nenhuma</code>), o dono e, com <code>branch</code> <code>fatia</code>, a branch <code>&lt;id&gt;</code> do item. A sprint nunca é pré-condição. A seção <b>Entrada: vizinhos</b> diz a dona de cada estado que não é deste fluxo.</li><li><code>desvio</code>: o passo aceita um toolkit pelo <code>para</code> e pelos arquivos. Só <code>sa-desenvolver.codificar.tarefa</code> tem. O desvio <b>por tipo</b> vem do catálogo, nos passos que escrevem um tipo desviável.</li><li><code>removivel</code>: o projeto só remove passo com essa marca e sem trava. Nenhum passo do Sabiá a tem.</li></ul></div>
+   <ul><li><code>dono</code>: um dos 5 agentes; roda o fluxo e recebe no prompt o que o projeto mudou nele.</li><li><code>quando</code>: obrigatório quando a skill tem dois fluxos ou mais. A descrição e as frases de exemplo decidem o fluxo certo para o pedido.</li><li><code>de</code>: o passo vem de um arquivo comum de <code>fluxo/</code>: <code>entrada.md</code>, <code>cadastro.md</code> (o único mecanismo de cadastro, que grava o tipo) ou <code>commit-na-branch-base.md</code> (commit pequeno de estado direto na branch base).</li><li><code>papel</code> e <code>branch</code>: o passo <code>entrada</code> confere, nesta ordem, se o item existe, se é terminal, se está impedido, se é deste fluxo, o papel (a booleana <code>desenvolvedor</code>, <code>especificador</code> ou <code>produto</code> do <code>equipe.json</code>, ou <code>nenhuma</code>), o dono e, com <code>branch</code> <code>fatia</code>, a branch <code>&lt;id&gt;</code> do item. Quem tem <code>produto</code> passa também onde o papel é <code>especificador</code>. A sprint nunca é pré-condição. A seção <b>Entrada: vizinhos</b> diz a dona de cada estado que não é deste fluxo.</li><li><code>desvio</code>: o passo aceita um toolkit pelo <code>para</code> e pelos arquivos. Só <code>sa-desenvolver.codificar.tarefa</code> tem. O desvio <b>por tipo</b> vem do catálogo, nos passos que escrevem um tipo desviável.</li><li><code>removivel</code>: o projeto só remove passo com essa marca e sem trava. Nenhum passo do Sabiá a tem.</li></ul></div>
    <div class="bloco"><h3>Um passo</h3><p><code>fluxo/sa-desenvolver/codificar/passos/tarefa.md</code>: o resumo no front-matter e quatro seções, sempre as mesmas.</p>
 <pre class="cod">---
 {<span class="k">"resumo"</span>: <span class="v">"Uma tarefa por vez em TDD: teste pelo ponto de teste,
@@ -166,7 +167,7 @@ mudança pedida é a tarefa única.
 <span class="k">## Pare se</span>
 …</pre>
    <p>As travas não aparecem no corpo do passo. O compilador escreve as travas de cada passo na tabela do fluxo e o texto delas na seção Travas do <code>SKILL.md</code>. Assim a regra fica num só lugar.</p>
-   <h3>Templates e regras</h3><ul><li><code>template/&lt;skill&gt;/*.md</code>: o formato dos documentos da skill: o <code>status.md</code>, o MR e o <code>loop-&lt;id&gt;.md</code> da <code>sa-desenvolver</code>; o pitch e a ficha da <code>sa-refinar</code>; o PRD; o plano e o <code>research.md</code>; os critérios de revisão L e C; o registro da Sustentação; o arquivo de <code>elm/</code> da <code>sa-elm</code>.</li><li><code>template/requisitos/template-&lt;tipo&gt;.md</code>: o corpo de cada tipo do catálogo, compilado na skill <code>sabia</code>.</li><li><code>fluxo/&lt;skill&gt;/regras.md</code>: as regras que valem para todos os fluxos da skill.</li></ul><p>Os três entram na skill compilada.</p></div>
+   <h3>Templates e regras</h3><ul><li><code>template/&lt;skill&gt;/*.md</code>: o formato dos documentos da skill: o <code>status.md</code>, o MR e o <code>loop-&lt;id&gt;.md</code> da <code>sa-desenvolver</code>; o pitch e a ficha da <code>sa-refinar</code>; o PRD; a spec e o <code>research.md</code> da <code>sa-plano</code>; os critérios de revisão L e C; os documentos da <code>sa-planejamento</code> (acordos, equipe, roadmap, sprint, histórico de entregas e Regras aprendidas); o glossário; o registro da Sustentação; o arquivo de <code>elm/</code> da <code>sa-elm</code>.</li><li><code>template/requisitos/template-&lt;tipo&gt;.md</code>: o corpo de cada tipo do catálogo, compilado na skill <code>sabia</code>.</li><li><code>fluxo/&lt;skill&gt;/regras.md</code>: as regras que valem para todos os fluxos da skill.</li></ul><p>Os três entram na skill compilada.</p></div>
   </div>
 </section>
 
@@ -203,45 +204,49 @@ mudança pedida é a tarefa única.
   </tbody></table></div>
   <p style="margin-top:10px;max-width:90ch">O compilador confere todas as arestas: id que não existe, chamada a um agente que não pode ser chamado (aí, só a passagem), passagem ou vizinho para um passo de outro agente (vai ao fluxo), saída para um passo que não é do fluxo, vizinho fora do formato ou sem o agente dono. Com erro, nada é instalado. Todo agente recebe no prompt a mesma regra curta de como seguir essas ligações.</p>
   <div class="duas" style="margin-top:16px">
-   <div class="bloco"><h3>Exemplo: o épico</h3><p><code>sa-refinar.moldar</code> → <code>sa-prd.prd</code> → <code>sa-refinar.fatiar</code>, os três do <code>sa-especificador</code>.</p><ul><li><code>moldar</code>: <code>pitch</code> chama em linha <code>sa-entrevistar.entrevistar</code>, <code>sa-especificar.prototipo</code> e <code>sa-elm.baixar</code> → <code>decisao</code>: investir ou cancelar de quem tem <code>produto</code> → <code>commit-na-branch-base</code> → <code>seguir</code>: investir passa a <code>sa-prd.prd</code>; cabe em G passa a <code>sa-refinar.detalhar</code>.</li><li><code>prd</code>: <code>assumir</code> (<code>sa-elm.item</code>) → <code>abrir</code> → <code>entender</code> (<code>sa-pesquisar.pesquisar</code>, no subagente <code>sa-pesquisador</code>) → <code>esclarecer</code> → <code>similares</code> → <code>escrever</code> ⇢ (HF, UC, REG, MSG, EL), um bloco por requisito no <code>prd.md</code> → <code>validar</code> → <code>aprovar</code>: <code>Aprovado: &lt;usuário&gt; · &lt;data&gt;</code> no topo, de quem tem <code>produto</code> → <code>gravar</code> → <code>concluir</code> passa a <code>sa-refinar.fatiar</code>.</li><li><code>fatiar</code>: <code>rascunho</code> (<code>sa-pesquisar.pesquisar</code>) → <code>perguntar</code>: quem tem <code>produto</code> aprova e ordena; conceito do PRD que muda passa a <code>sa-prd.mudanca</code> → <code>gravar</code> → <code>proximos</code> passa a <code>sa-refinar.detalhar</code>.</li></ul><p>Tudo direto na branch base, sem MR e sem publicar: os requisitos sobem ao DOORS pelas fatias.</p></div>
-   <div class="bloco"><h3>Exemplo: a fatia</h3><p><code>sa-refinar.detalhar</code>, do <code>sa-especificador</code>: refinamento conjunto na fatia ou no bug <code>aceita</code> ou <code>elegivel</code>.</p><ul><li><code>regras</code> (<code>sa-entrevistar.entrevistar</code>) → <code>cenarios</code>: cada exemplo aceito vira um <code>CT-nn</code> Dado · Quando · Então → <code>artefatos</code>: <code>&lt;sigla&gt;-&lt;id&gt; · inclui | altera | exclui · versão de referência</code> (<code>sa-elm.baixar</code>).</li><li><code>elm</code> chama <code>sa-especificar.elm</code>, só com ELM: trava <code>artefato-exclusivo</code> → o original do DOORS em <code>elm/</code>, num commit de referência → <code>editar</code> ⇢ (HF, UC, REG, MSG, EL) pela autonomia da ficha → <code>aprovar</code>: <code>status: stable</code> com <code>verified</code>, de quem tem <code>especificador</code>.</li><li><code>duvidas</code> (<code>sa-pesquisar</code>, <code>sa-especificar.prototipo</code>, <code>sa-especificar.reuniao</code>): mais que G com corte passa a <code>sa-refinar.ajustar</code>; sem corte, vira épico pelo cadastro.</li><li><code>ficha</code>: DoR completa e ficha aprovada por quem tem <code>produto</code> → <code>elegivel</code> → <code>commit-na-branch-base</code> → <code>seguir</code>.</li></ul><p>Depois do merge do código, <code>sa-especificar.archive</code> chama <code>sa-elm.publicar</code>: quem encerra (desenvolvedor), o especificador ou quem tem produto sobe os arquivos de <code>elm/</code> já aprovados ao DOORS, conferindo a versão de referência.</p></div>
+   <div class="bloco"><h3>Exemplo: o épico</h3><p><code>sa-refinar.moldar</code> → <code>sa-prd.prd</code> → <code>sa-refinar.fatiar</code>, os três do <code>sa-especificador</code>.</p><ul><li><code>moldar</code>: <code>pitch</code> chama em linha <code>sa-entrevistar.entrevistar</code>, <code>sa-especificar.prototipo</code> e <code>sa-elm.baixar</code> → <code>decisao</code>: investir ou cancelar de quem tem <code>produto</code> → <code>commit-na-branch-base</code> → <code>seguir</code>: investir passa a <code>sa-prd.prd</code>; cabe em G passa a <code>sa-refinar.detalhar</code>.</li><li><code>prd</code>: <code>assumir</code> (<code>sa-elm.item</code>) → <code>abrir</code> → <code>entender</code> (<code>sa-pesquisar.pesquisar</code>, no subagente <code>sa-pesquisador</code>) → <code>esclarecer</code> → <code>similares</code> → <code>escrever</code> ⇢ (HF, UC, REG, MSG, EL, RF, RNF), um bloco por requisito no <code>prd.md</code> → <code>validar</code>, com a Validação formal de HF, UC e REG → <code>aprovar</code>: <code>Aprovado: &lt;usuário&gt; · &lt;data&gt;</code> no topo, de quem tem <code>produto</code> → <code>gravar</code> → <code>concluir</code> passa a <code>sa-refinar.fatiar</code>.</li><li><code>fatiar</code>: <code>rascunho</code> (<code>sa-pesquisar.pesquisar</code>) → <code>perguntar</code>: quem tem <code>produto</code> aprova e ordena; conceito do PRD que muda passa a <code>sa-prd.mudanca</code> → <code>gravar</code> → <code>proximos</code> passa a <code>sa-refinar.detalhar</code>.</li></ul><p>Tudo direto na branch base, sem MR e sem publicar: os requisitos sobem ao DOORS pelas fatias.</p></div>
+   <div class="bloco"><h3>Exemplo: a fatia</h3><p><code>sa-refinar.detalhar</code>, do <code>sa-especificador</code>: refinamento conjunto na fatia ou no bug <code>aceita</code> ou <code>elegivel</code>.</p><ul><li><code>regras</code> (<code>sa-entrevistar.entrevistar</code>) → <code>cenarios</code>: cada exemplo aceito vira um <code>CT-nn</code> Dado · Quando · Então → <code>artefatos</code>: <code>&lt;sigla&gt;-&lt;id&gt; · inclui | altera | exclui · versão de referência</code> (<code>sa-elm.baixar</code>).</li><li><code>elm</code> chama <code>sa-especificar.elm</code>, só com ELM: trava <code>artefato-exclusivo</code> → o original do DOORS em <code>elm/</code>, num commit de referência → <code>editar</code> ⇢ (HF, UC, REG, MSG, EL, RF, RNF) pela autonomia da ficha, com o arquivo no modelo do Sabiá e a Validação formal de HF, UC e REG → <code>aprovar</code>: <code>status: stable</code> com <code>verified</code>, de quem tem <code>especificador</code>.</li><li><code>duvidas</code> (<code>sa-pesquisar</code>, <code>sa-especificar.prototipo</code>, <code>sa-especificar.reuniao</code>): mais que G com corte passa a <code>sa-refinar.ajustar</code>; sem corte, vira épico pelo cadastro.</li><li><code>ficha</code>: DoR completa e ficha aprovada por quem tem <code>produto</code> → <code>elegivel</code> → <code>commit-na-branch-base</code> → <code>seguir</code>.</li></ul><p>Com ELM, o merge do código só acontece com todo arquivo de <code>elm/</code> da fatia aprovado e gravado na branch base. Depois do merge, <code>sa-especificar.archive</code> chama <code>sa-elm.publicar</code>: quem encerra (desenvolvedor), o especificador ou quem tem produto sobe os arquivos de <code>elm/</code> já aprovados ao DOORS, conferindo a versão de referência.</p></div>
   </div>
 </section>
 
 <section id="travas">
-  <div class="lead-sec"><h2>Travas</h2><p>Travas são as regras que nenhum projeto desliga. Valem para o fluxo inteiro (<code>travas_gerais</code>) ou para um passo, aparecem na coluna Travas da tabela e seguram o passo contra a remoção. O catálogo é fechado (<code>fluxo/travas.json</code>) e nenhuma trava pode ser liberada.</p></div>
+  <div class="lead-sec"><h2>Travas</h2><p>Travas são as regras que nenhum projeto desliga. Valem para o fluxo inteiro (<code>travas_gerais</code>) ou para um passo, aparecem na coluna Travas da tabela e seguram o passo contra a remoção. O catálogo é fechado (<code>fluxo/travas.json</code>, 14 travas) e nenhuma trava pode ser liberada.</p></div>
   <div class="scroll"><table><thead><tr><th>Trava</th><th>O que garante</th></tr></thead><tbody>
-   <tr><td><code>sim-da-pessoa</code></td><td>Push, merge e escrita no ELM e no GitLab só com o "sim" da pessoa. No autopilot, só o push da própria branch (sem <code>--force</code>), o merge da branch base nela e abrir ou atualizar o MR dela dispensam o sim.</td></tr>
-   <tr><td><code>backpressure</code></td><td>Nada é dado como pronto nem vai ao MR sem o <code>validar</code> verde: o trecho tocado a cada alteração, a suíte completa antes do MR e o CI do MR.</td></tr>
-   <tr><td><code>revisao-independente</code></td><td>O MR é revisado e aprovado por um desenvolvedor que não é o autor; o <code>CODEOWNERS</code> indica o dono da área.</td></tr>
+   <tr><td><code>sim-da-pessoa</code></td><td>Push, merge e escrita no ELM e no GitLab só com o "sim" da pessoa. No autopilot, só o push da própria branch (sem <code>--force</code>), o merge da branch base nela e abrir ou atualizar o MR dela dispensam o sim; merge do MR, ELM e rede seguem bloqueados.</td></tr>
+   <tr><td><code>backpressure</code></td><td>Nada é dado como pronto nem vai ao MR sem o <code>validar</code> verde (compila, testes passam, lint e cobertura pelo gate): o trecho tocado a cada alteração, a suíte completa antes do MR e, se o <code>.sabia/sabia.md</code> declara CI, o pipeline do MR.</td></tr>
+   <tr><td><code>revisao-independente</code></td><td>O MR é revisado e aprovado por um desenvolvedor que não é o autor; o <code>CODEOWNERS</code> indica o dono da área. No item urgente (prioridade <code>crítica</code> no <code>backlog.md</code>), em qualquer trilha, essa revisão é sugerida e não obrigatória: o autor pode fazer o merge sem ela, com a validação verde e a revisão e a verificação do agente na Evidência do MR, dizendo no MR que entrou sem revisão por ser urgente.</td></tr>
    <tr><td><code>aceite-independente</code></td><td>Quem implementou não verifica: a verificação roda no subagente <code>sa-verificador</code>, de contexto isolado.</td></tr>
-   <tr><td><code>pr-lido-por-pessoa</code></td><td>Merge só com o MR aprovado por uma pessoa e o CI verde; o autopilot nunca faz merge.</td></tr>
+   <tr><td><code>pr-lido-por-pessoa</code></td><td>Merge só com o MR aprovado por uma pessoa e a validação verde (o pipeline, se o <code>.sabia/sabia.md</code> declara CI; senão, a suíte completa local na Evidência do MR); o autopilot nunca faz merge.</td></tr>
    <tr><td><code>toolkit-sem-commit</code></td><td>O toolkit devolve código e testes, sem commit, push nem MR.</td></tr>
    <tr><td><code>sem-force</code></td><td>Nunca <code>--force</code> nem <code>--force-with-lease</code>; a branch se atualiza só por merge da branch base, nunca por rebase.</td></tr>
-   <tr><td><code>decisao-da-pessoa</code></td><td>Nunca invente regra, valor ou ator: sem fonte e sem a decisão de uma pessoa, fica em aberto.</td></tr>
+   <tr><td><code>decisao-da-pessoa</code></td><td>Nunca invente regra, valor ou ator: sem fonte e sem a decisão de uma pessoa, fica em aberto. Toda escolha mostra a recomendada e as outras opções, com o que muda em cada uma. Resposta parcial não aceita o resto, e a recomendação só vale com ok ou sim que cubra todas.</td></tr>
    <tr><td><code>aprovacao-do-cliente</code></td><td>O protótipo só vale aprovado pelo cliente, numa linha de Decisões do <code>pitch.md</code>, do <code>prd.md</code> ou da ficha, com quem (nome e papel), data, versão vN e evidência (ATA ou e-mail); nunca deduzida nem dada por quem especifica.</td></tr>
-   <tr><td><code>aprovacao-no-documento</code></td><td>Pitch, PRD e ficha só valem com <code>Aprovado: &lt;usuário&gt; · &lt;data&gt;</code> de quem tem <code>produto</code>, no topo do documento; arquivo de <code>elm/</code> só vale aprovado por quem tem <code>especificador</code>.</td></tr>
+   <tr><td><code>aprovacao-no-documento</code></td><td>Pitch, PRD e ficha só valem com <code>Aprovado: &lt;usuário&gt; · &lt;data&gt;</code> de quem tem <code>produto</code>, no topo do documento; a ficha também vale com <code>Aprovado: &lt;usuário da sessão&gt; · &lt;data&gt; · anuência de &lt;usuário com produto&gt;</code>, dita pela pessoa e nunca presumida; arquivo de <code>elm/</code> só vale aprovado por quem tem <code>especificador</code> ou <code>produto</code>.</td></tr>
    <tr><td><code>artefato-exclusivo</code></td><td>Duas fatias não alteram o mesmo artefato do ELM ao mesmo tempo: a segunda fica bloqueada até a primeira ficar cancelada ou com <code>Publicação: publicada</code> (sem ELM: concluída). A <code>sa-status</code> mostra o bloqueio.</td></tr>
-   <tr><td><code>elm-pela-sa-elm</code></td><td>Só a <code>sa-elm</code> fala com o ELM; as outras skills só oferecem, e a resposta nunca trava o fluxo.</td></tr>
+   <tr><td><code>elm-pelo-especificador</code></td><td>Arquivo de <code>elm/</code> só é criado ou alterado pela <code>sa-especificar.elm</code>, no <code>sa-especificador</code>, com os passos dela (template do tipo, aprovação do especificador, branch base) e pela autonomia da linha Especificação da ficha: IA supervisionada, IA autopilot ou manual. Outro agente ou a sessão sem agente não edita <code>elm/</code> nem por shell: registra o que precisa mudar em Em aberto ao especificador e diz "editar o elm/ da FT-nnn". Fora disso, só a <code>sa-elm.publicar</code>, que renomeia o arquivo e troca o id provisório.</td></tr>
+   <tr><td><code>elm-aprovado-no-merge</code></td><td>Com ELM, o merge só acontece com todo arquivo de <code>elm/</code> da fatia aprovado (<code>status: stable</code> e <code>verified</code>) e gravado na branch base; o MR abre com o aviso do que falta. Decisão que muda a regra de um artefato afetado durante a codificação deixa o <code>elm/</code> desatualizado: volta ao especificador (<code>sa-especificar.elm</code>), e o delta é recopiado antes do merge.</td></tr>
+   <tr><td><code>elm-pela-sa-elm</code></td><td>Só a <code>sa-elm</code> fala com o ELM; as outras skills oferecem no momento em que o trabalho tem reflexo no ELM, e a resposta nunca trava o fluxo. Toda oferta é nominal (o id do item, o número da tarefa e a sprint aberta) e diz numa linha o que vai fazer no ELM; várias no mesmo momento saem numa tabela numerada. O "não" vale pela sessão e não se repete. ELM fora do ar não dispensa a pergunta: com o sim, fica a fazer, e a <code>sa-status</code> mostra em "ELM a fazer".</td></tr>
   </tbody></table></div>
 </section>
 
 <section id="tipos">
   <div class="lead-sec"><h2>Tipos de artefato</h2><p><code>fluxo/tipos.json</code> é fechado: todo artefato de requisito é de um destes tipos, e um toolkit não cria tipo. O compilador valida o catálogo (sigla única, passos de <code>cria</code> e <code>desviavel</code> que existem, template que existe, <code>depois</code> sem ciclo) e gera o <code>references/tipos.md</code> da skill <code>sabia</code>.</p></div>
   <div class="scroll"><table><thead><tr><th>Sigla</th><th>Tipo</th><th>Onde mora</th><th>Cria</th><th>Desviável (⇢)</th><th>ELM</th></tr></thead><tbody>
-   <tr><td><code>HF</code></td><td>História</td><td><code>elm/&lt;id&gt;-HF-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td><td rowspan="5"><code>sa-prd.prd.escrever</code><br><code>sa-especificar.elm.editar</code></td><td rowspan="5">os dois passos</td><td rowspan="6">DOORS</td></tr>
+   <tr><td><code>HF</code></td><td>História</td><td><code>elm/&lt;id&gt;-HF-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td><td rowspan="7"><code>sa-prd.prd.escrever</code><br><code>sa-especificar.elm.editar</code></td><td rowspan="7">os dois passos</td><td rowspan="8">DOORS</td></tr>
    <tr><td><code>UC</code></td><td>Caso de uso (com Casos de uso = sim)</td><td><code>elm/&lt;id&gt;-UC-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
    <tr><td><code>REG</code></td><td>Regra</td><td><code>elm/&lt;id&gt;-REG-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
    <tr><td><code>MSG</code></td><td>Mensagem</td><td><code>elm/&lt;id&gt;-MSG-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
    <tr><td><code>EL</code></td><td>Especificação de layout (com Telas = sim)</td><td><code>elm/&lt;id&gt;-EL-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
+   <tr><td><code>RF</code></td><td>Requisito funcional</td><td><code>elm/&lt;id&gt;-RF-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
+   <tr><td><code>RNF</code></td><td>Requisito não funcional</td><td><code>elm/&lt;id&gt;-RNF-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
    <tr><td><code>GL</code></td><td>Termo de glossário</td><td><code>elm/&lt;id&gt;-GL-&lt;termo&gt;.md</code> · bloco do <code>prd.md</code></td><td>os mesmos</td><td>não</td></tr>
    <tr><td><code>ET</code></td><td>Especificação técnica, as-built</td><td>seções Components and Interfaces · Data Models · Decisões técnicas do <code>design.md</code></td><td><code>sa-desenvolver.codificar.as-built</code></td><td>sim</td><td>DOORS</td></tr>
    <tr><td><code>CT</code></td><td>Caso de teste</td><td>cenário <code>CT-nn</code> na ficha e na spec · linha do <code>CT.csv</code></td><td><code>sa-refinar.detalhar.cenarios</code><br><code>sa-verificar.verificar.casos</code></td><td><code>casos</code></td><td>— (fora do ELM)</td></tr>
    <tr><td><code>ATA</code></td><td>Ata de reunião</td><td><code>atas/ATA-&lt;nn&gt;-&lt;AAAA-MM-DD&gt;-&lt;assunto&gt;.md</code></td><td><code>sa-especificar.reuniao.escrever</code></td><td>sim</td><td>DOORS (não é requisito)</td></tr>
   </tbody></table></div>
-  <p style="margin-top:10px;max-width:90ch">Ordem de publicação dos requisitos, de baixo para cima, para cada um nascer com os ids que cita: <code>MSG</code> → <code>GL</code> → <code>REG</code> → <code>UC</code> → <code>EL</code> → <code>HF</code> → <code>ET</code>. A <code>REG</code> entra em embed no texto da <code>HF</code>; os demais links ficam hyperlink. Artefato novo tem id provisório (<code>REG-FT031-01</code>) até a publicação, que o troca pelo id do ELM; sem ELM, o provisório é o definitivo.</p>
+  <p style="margin-top:10px;max-width:90ch">Ordem de publicação dos requisitos, de baixo para cima, para cada um nascer com os ids que cita: <code>MSG</code> → <code>GL</code> → <code>REG</code> → <code>UC</code> → <code>EL</code> → <code>HF</code> → <code>RF</code> → <code>RNF</code> → <code>ET</code>. A <code>REG</code> entra em embed no texto da <code>HF</code>; os demais links ficam hyperlink. <code>RF</code> e <code>RNF</code> só entram quando o pedido traz uma capacidade ou uma métrica que vale por si (contrato, norma, requisito de qualidade); o comportamento continua em HF ou UC. Artefato novo tem id provisório (<code>REG-FT031-01</code>) até a publicação, que o troca pelo id do ELM; sem ELM, o provisório é o definitivo.</p>
   <div class="duas" style="margin-top:16px">
-   <div class="bloco"><h3>O arquivo de <code>elm/</code></h3><p>Um arquivo inteiro por artefato afetado, em <code>&lt;pasta da spec&gt;/elm/</code>, só com ELM. O id mora no nome: <code>2101-REG-limite-inscricoes.md</code> é a <code>REG-2101</code>.</p>
+   <div class="bloco"><h3>O arquivo de <code>elm/</code></h3><p>Um arquivo inteiro por artefato afetado, em <code>&lt;pasta da spec&gt;/elm/</code>, só com ELM. O id mora no nome: <code>2101-REG-limite-inscricoes.md</code> é a <code>REG-2101</code>; o artefato novo nasce como <code>FT031-01-REG-&lt;slug&gt;.md</code> (id provisório <code>REG-FT031-01</code>) e é renomeado na publicação. O arquivo fica sempre no modelo do Sabiá: o corpo inteiro pelo template do tipo.</p>
 <pre class="cod">---
 <span class="k">type</span>: <span class="v">Regra</span>
 <span class="k">title</span>: <span class="v">Limite de inscrições por turma</span>
@@ -249,28 +254,19 @@ mudança pedida é a tarefa única.
 <span class="k">verified</span>: {by: human:ana.lima, at: 2026-11-04}
 <span class="k">sources</span>: [{id: D-03}, {id: ATA-02 [12:40]}]
 ---
-**Módulo:** Inscrições · **Categoria:** Validação
-**Fonte:** D-03
-
-**Descrição:**
-
-Uma turma tem no máximo **40** inscrições **Confirmadas**.
-…
-**Referências:**
-
-- MSG-2140 Turma lotada · GL-2011 Inscrição</pre>
-   <ul><li><code>status</code>: <code>draft</code> na escrita; <code>stable</code> com <code>verified</code> na aprovação de quem tem <code>especificador</code>. Editado depois, volta a <code>draft</code>.</li><li>Ação e versão de referência moram nos artefatos afetados da ficha. Ao DOORS sobe só o corpo.</li><li>Corpo sem título Markdown, só rótulos em negrito: o mesmo texto serve ao <code>elm/</code>, ao bloco do <code>prd.md</code>, ao delta e ao DOORS.</li></ul></div>
-   <div class="bloco"><h3>Templates dos tipos</h3><p><code>template/requisitos/template-&lt;tipo&gt;.md</code>, um por tipo (HF, UC, REG, MSG, EL, GL, ET, CT, ATA), compilados em <code>sabia/references/template/requisitos/</code>. Cada um traz o corpo e as regras do tipo; nos requisitos, o Checklist do template é conferido antes de aprovar.</p>
+Uma turma tem no máximo **40** inscrições **Confirmadas**.</pre>
+   <ul><li><code>status</code>: <code>stable</code> sem <code>verified</code> no commit de referência (o texto vigente, que ninguém aprovou neste fluxo); <code>draft</code> na edição e no artefato novo; <code>stable</code> com <code>verified</code> na aprovação de quem tem <code>especificador</code>. Editado depois, volta a <code>draft</code> e perde o <code>verified</code>, que é sempre o mapa <code>{by, at}</code>, nunca texto livre.</li><li><b>Modelo do Sabiá:</b> o artefato existente fora do template do tipo é avisado no baixar e no editar e sai adequado junto com a alteração, num commit só da forma (<code>FT-nnn elm: formata &lt;ids&gt;</code>). O formato do ELM só fica por decisão explícita do especificador, gravada nas Decisões da ficha.</li><li><b>Validação formal:</b> HF, UC e REG têm a seção Validação formal no template do tipo (fluxos, numeração e referências). Ela roda item por item a cada edição e antes da aprovação; o que pede conteúdo vai ao Em aberto, sem inventar.</li><li><b>Quem edita:</b> só a <code>sa-especificar.elm</code>, no <code>sa-especificador</code> (trava <code>elm-pelo-especificador</code>).</li><li>Ação e versão de referência moram nos artefatos afetados da ficha. Ao DOORS sobe só o corpo.</li><li>Corpo sem título Markdown, só rótulos em negrito: o mesmo texto serve ao <code>elm/</code>, ao bloco do <code>prd.md</code>, ao delta e ao DOORS.</li></ul></div>
+   <div class="bloco"><h3>Templates dos tipos</h3><p><code>template/requisitos/template-&lt;tipo&gt;.md</code>, um por tipo (HF, UC, REG, MSG, EL, GL, RF, RNF, ET, CT, ATA), compilados em <code>sabia/references/template/requisitos/</code>. Cada um traz o corpo e as regras do tipo; nos requisitos, o Checklist do template é conferido antes de aprovar, e HF, UC e REG têm também a seção Validação formal.</p>
 <pre class="cod">.sabia/template/requisitos/template-reg.md   <span class="c">cópia do projeto, com base</span>
         ▼ vale sobre
 o template em vigor do tipo                 <span class="c">o do toolkit que desvia o tipo,</span>
                                           <span class="c">ou o do Sabiá</span></pre>
-   <ul><li>A cópia nasce na <code>sa-setup.customizar</code>, com a <code>base</code> pelo <code>--base</code> do gerador: <code>requisitos/template-&lt;tipo&gt;.md</code>, ou o caminho do template do toolkit quando ele desvia o tipo.</li><li><b>Referência só para baixo:</b> HF → REG, EL, MSG, GL, UC; UC → REG, MSG, GL, UC incluído; EL → REG, MSG, GL, outra EL; REG → REG, MSG, GL. Nunca para cima, nunca a ET. Existente no ELM leva link para o arquivo; novo, só o id provisório.</li><li>A ET cita as HF e os UC dos artefatos afetados na linha Atende.</li></ul></div>
+   <ul><li>A cópia nasce na <code>sa-setup.customizar</code>, com a <code>base</code> pelo <code>sabia agentes base</code>: <code>requisitos/template-&lt;tipo&gt;.md</code>, ou o caminho do template do toolkit quando ele desvia o tipo.</li><li><b>Referência só para baixo:</b> HF → REG, EL, MSG, GL, UC; UC → REG, MSG, GL, UC incluído; EL → REG, MSG, GL, outra EL; REG → REG, MSG, GL; RF → REG, MSG, GL; RNF → REG, RNF, GL. Nunca para cima, nunca a ET. Existente no ELM leva link para o arquivo; novo, só o id provisório.</li><li>A ET cita as HF e os UC dos artefatos afetados na linha Atende.</li></ul></div>
   </div>
 </section>
 
 <section id="compilar">
-  <div class="lead-sec"><h2>A compilação (as-built)</h2><p><code>npx sabia instalar</code> (ou <code>sabia instalar</code>, com o CLI instalado) e <code>sabia atualizar</code> rodam o compilador para cada alvo. Ele lê a fonte inteira, valida, monta uma skill por <code>sa-*</code>, confere a saída e só então instala. Conteúdo de toolkit não entra na compilação.</p></div>
+  <div class="lead-sec"><h2>A compilação (as-built)</h2><p><code>npx sabia instalar</code> (ou <code>sabia instalar</code>, com o CLI instalado) e <code>sabia atualizar</code> rodam o compilador para cada alvo. Ele lê a fonte inteira, valida, monta uma skill por <code>sa-*</code>, confere a saída e só então instala. Conteúdo de toolkit não entra na compilação. No Kiro só com a IDE, sem o <code>kiro-cli</code>, o power vai direto para <code>~/.kiro/powers/installed/sabia/</code>, com o nome no <code>installed.json</code>. No Windows, a fonte é clonada sem a conversão de fim de linha e lida com LF. Os MCPs do <code>mcp.json</code> sobem com <code>uvx</code>, numa versão fixa: <code>mcp-elm</code> 4.0.2 e <code>mcp-gitlabpr</code> 2.1.0.</p></div>
   <ol class="etapas">
    <li style="--c:var(--navy)"><b>Carregar</b><span>definições dos fluxos, passos, templates (com os dos tipos), regras, os catálogos de travas e de tipos e os agentes do perfis.json</span><code>carregar</code></li>
    <li style="--c:var(--blue)"><b>Validar</b><span>ids, arestas, donos, travas, "quando", papel e branch da entrada, vizinhos, tipos e as seções dos passos</span><code>validar</code></li>
@@ -278,50 +274,51 @@ o template em vigor do tipo                 <span class="c">o do toolkit que des
    <li style="--c:var(--green)"><b>Reescrever</b><span>ids e caminhos viram links no caminho da ferramenta</span><code>reescrever</code></li>
    <li style="--c:var(--lime)"><b>Montar</b><span>SKILL.md com Regras, Fluxos, a tabela de cada fluxo, Travas, Arquivos e "No projeto"; o grafo.md de cada fluxo; o tipos.md</span><code>compilar</code></li>
    <li class="claro" style="--c:var(--orange)"><b>Conferir</b><span>links, âncoras e nenhum caminho da fonte sobrando</span><code>conferirSaida</code></li>
-   <li style="--c:var(--teal)"><b>Instalar</b><span>opencode: copiar com os MCPs; Kiro: kiro-cli powers install</span><code>sabia instalar</code></li>
+   <li style="--c:var(--teal)"><b>Instalar</b><span>opencode: copiar com os MCPs; Kiro: kiro-cli powers install ou, só com a IDE, a cópia direta</span><code>sabia instalar</code></li>
   </ol>
   <div class="duas" style="margin-top:16px">
    <div class="bloco"><h3>O que sai: a skill compilada</h3>
 <pre class="cod">~/.config/opencode/skills/sa-planejamento/
 ├── SKILL.md                <span class="c">índice: Regras, Fluxos, um bloco por fluxo,</span>
 │                           <span class="c">Travas, Arquivos, No projeto</span>
-├── assets/equipe.schema.json
 └── references/
     ├── review/             <span class="c">um arquivo por passo do fluxo review</span>
     │   ├── inicio.md · rito.md · cadastro.md
-    │   ├── regras-aprendidas.md · gravar.md
+    │   ├── backlog.md · historico.md · metricas.md
+    │   ├── gravar.md
     │   ├── commit-na-branch-base.md   <span class="c">passo comum, em cada fluxo</span>
     │   ├── seguir.md
     │   └── grafo.md        <span class="c">gerado da definição do fluxo</span>
     ├── sprint/ · inicial/ · retrospectiva/
-    └── template/             <span class="c">acordos · equipe · roadmap · sprint · …</span></pre><p>A skill <code>sabia</code> leva o <code>references/tipos.md</code>, o <code>references/passos.md</code> (os desvios de toolkit) e o <code>references/template/requisitos/</code>.</p></div>
+    └── template/             <span class="c">acordos · equipe · roadmap · sprint · …</span></pre><p>A skill <code>sabia</code> leva o <code>references/tipos.md</code>, o <code>references/passos.md</code> (os desvios de toolkit), o <code>references/reversa.md</code> (as regras de leitura da extração do Reversa) e o <code>references/template/requisitos/</code>.</p></div>
    <div class="bloco"><h3>O bloco de um fluxo no SKILL.md</h3>
 <pre class="cod"><span class="k">## Fluxo review</span>
 **Review da sprint**
 
 Agente: `sa-especificador`. Sem ele, sugira à pessoa usá-lo; …
 
-| Passo             | Chama                       | Saídas              |
-|-------------------|-----------------------------|---------------------|
-| inicio            | —                           | —                   |
-| rito              | —                           | sem pedido novo →   |
-|                   |                             | regras-aprendidas   |
-| cadastro           | —                           | mais um pedido novo |
-|                   |                             | → cadastro           |
-| regras-aprendidas | sa-status.licoes-aprendidas (em linha) | —                   |
-| …                 |                             |                     |
-| seguir            | —                           | sim → passa a       |
-|                   |                             | sa-planejamento.    |
-|                   |                             | retrospectiva       |
+| Passo     | Chama                       | Saídas                    |
+|-----------|-----------------------------|---------------------------|
+| inicio    | —                           | —                         |
+| rito      | —                           | sem ideia nem necessidade |
+|           |                             | nova → backlog            |
+| cadastro  | —                           | mais uma ideia ou         |
+|           |                             | necessidade → cadastro    |
+| backlog   | sa-elm.finalizar (em linha) | —                         |
+| …         |                             |                           |
+| seguir    | —                           | sim → passa a             |
+|           |                             | sa-planejamento.          |
+|           |                             | retrospectiva             |
 
 Grafo: grafo.md
 
 Ao começar um passo, leia o arquivo dele (não os dos outros
-passos) e o que ele mandar ler. Nenhuma Saída casou → o
-próximo da lista. Travas do fluxo: sim-da-pessoa,
-decisao-da-pessoa.</pre><p>Recorte: a tabela real tem também as colunas # (a ordem), Arquivo (o link do passo) e Travas.</p></div>
+passos) e o que ele mandar ler. Nenhuma Saída casou (ou o
+passo não tem Saídas) → o próximo da lista; depois do último
+passo, o fluxo termina. Travas do fluxo: sim-da-pessoa,
+decisao-da-pessoa, elm-pela-sa-elm.</pre><p>Recorte: a tabela real tem também as colunas # (a ordem), Arquivo (o link do passo) e Travas.</p></div>
   </div>
-  <div class="bloco"><p>Com dois fluxos ou mais, o <code>SKILL.md</code> abre com a tabela <b>Fluxos</b> (fluxo e quando usar), e o agente escolhe por ela. O agente lê só o índice e, em cada passo, o arquivo desse passo, o que poupa contexto. O passo com desvio leva o <code>⇢</code> na tabela e, no desvio por tipo, as siglas: <code>escrever ⇢ (HF, UC, REG, MSG, EL)</code> na <code>sa-prd</code>. A seção <b>Travas</b> traz o texto de cada trava usada na skill. A seção <b>No projeto</b>, no fim, manda abrir antes <code>.sabia/fluxo/&lt;skill&gt;/&lt;fluxo&gt;/passos/&lt;passo&gt;.md</code>, <code>.sabia/template/&lt;skill&gt;/&lt;nome&gt;.md</code> e <code>.sabia/template/requisitos/template-&lt;tipo&gt;.md</code>: se o projeto trocou, vale o dele. Sem agente, os desvios valem pelas seções <b>Desvios de toolkit</b> e <b>Tipos com skill de toolkit</b> do <code>.sabia/sabia.md</code>. Cada fluxo ganha também um <code>references/&lt;fluxo&gt;/grafo.md</code>, gerado da definição do fluxo, com o link logo abaixo da tabela; a página <a href="fluxos.html">Fluxos</a> mostra todos.</p></div>
+  <div class="bloco"><p>Com dois fluxos ou mais, o <code>SKILL.md</code> abre com a tabela <b>Fluxos</b> (fluxo e quando usar), e o agente escolhe por ela. O agente lê só o índice e, em cada passo, o arquivo desse passo, o que poupa contexto. O passo com desvio leva o <code>⇢</code> na tabela e, no desvio por tipo, as siglas: <code>escrever ⇢ (HF, UC, REG, MSG, EL, RF, RNF)</code> na <code>sa-prd</code>. A seção <b>Travas</b> traz o texto de cada trava usada na skill. A seção <b>No projeto</b>, no fim, manda abrir antes <code>.sabia/fluxo/&lt;skill&gt;/&lt;fluxo&gt;/passos/&lt;passo&gt;.md</code>, <code>.sabia/template/&lt;skill&gt;/&lt;nome&gt;.md</code> e <code>.sabia/template/requisitos/template-&lt;tipo&gt;.md</code>: se o projeto trocou, vale o dele. Sem agente, os desvios valem pelas seções <b>Desvios de toolkit</b> e <b>Tipos com skill de toolkit</b> do <code>.sabia/sabia.md</code>. Cada fluxo ganha também um <code>references/&lt;fluxo&gt;/grafo.md</code>, gerado da definição do fluxo, com o link logo abaixo da tabela; a página <a href="fluxos.html">Fluxos</a> mostra todos.</p></div>
 </section>
 
 <section id="agentes">
@@ -329,12 +326,12 @@ decisao-da-pessoa.</pre><p>Recorte: a tabela real tem também as colunas # (a or
 <pre class="cod">principais <span class="c">(a pessoa escolhe ao abrir a sessão; o passo entrada confere a booleana do equipe.json)</span>
 ├─ sa-desenvolvedor   build · sa-desenvolver · sa-plano · sa-revisar.mr · sa-verificar.revisao-humana · sa-atender
 │                     · sa-especificar.archive
-└─ sa-especificador   build · sa-refinar · sa-prd · sa-especificar · sa-entrevistar · sa-planejamento
+└─ sa-especificador   build · sa-refinar · sa-prd · sa-especificar · sa-entrevistar · sa-planejamento (inclui o produto)
    nos dois: sa-triar · sa-status · sabia · ofertas da sa-elm · eles mesmos como subagente no autopilot
 subagentes <span class="c">(contexto isolado)</span>
 ├─ sa-pesquisador     leitura ── sa-pesquisar
-├─ sa-revisor         leitura ── sa-revisar.revisar + critérios de revisão dos toolkits
-└─ sa-verificador     leitura + Executar, curl à URL de teste e o CT.csv ── sa-verificar.verificar
+├─ sa-revisor         leitura ── sa-revisar.revisar + critérios de revisão dos toolkits + Regras aprendidas
+└─ sa-verificador     leitura + Executar, curl/wget só à URL de teste e o CT.csv ── sa-verificar.verificar
 sessão sem agente: sa-setup e sa-elm.setup <span class="c">(as únicas que gravam o harness)</span></pre>
   <figure class="diag">
    <svg viewBox="0 0 1000 330" role="img" aria-labelledby="d3t"><title id="d3t">Entradas do gerador e as partes do prompt de um agente</title>
@@ -361,14 +358,14 @@ sessão sem agente: sa-setup e sa-elm.setup <span class="c">(as únicas que grav
    <figcaption>O gerador recusa e não grava nada quando o override está órfão ou sem <code>base</code>, quando tenta remover passo sem a marca <code>removivel</code> ou com trava, ou liberar uma trava; quando um toolkit traz um tipo que não é desviável, ou a skill de tipo sem o papel do dono do passo; e quando dois toolkits disputam o mesmo tipo ou item de critério de revisão. Os itens de critério de revisão dos toolkits vão ao prompt do <code>sa-revisor</code> e o texto <code>verificacao</code> ao do <code>sa-verificador</code>. Para cada alvo, ele lista o que a ferramenta não consegue traduzir.</figcaption>
   </figure>
   <div class="duas">
-   <div class="bloco"><h3>Papéis e permissões</h3><ul><li><b>Papel é permissão:</b> as booleanas <code>desenvolvedor</code>, <code>especificador</code> e <code>produto</code> do <code>equipe.json</code>, conferidas pelo passo <code>entrada</code>; o usuário da sessão é o do GitLab. Nenhuma regra depende de senioridade. Cadastro, triagem e revisão humana: qualquer pessoa.</li><li><b>build</b> (<code>sa-desenvolvedor</code>, <code>sa-especificador</code>): ler e editar sem restrição por pasta, menos os segredos (<code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, <code>~/.ssh</code>, <code>~/.aws</code>) e o harness. Push, merge, <code>curl</code> e <code>wget</code> perguntam; rebase, <code>--force</code>, <code>--force-with-lease</code>, <code>reset --hard</code>, <code>--no-verify</code> e destrutivos são negados.</li><li><b>Harness:</b> <code>.kiro/agents</code>, <code>.kiro/settings</code>, <code>.kiro/steering/sabia.md</code>, <code>.opencode</code>, <code>opencode.json</code>, <code>.sabia/config</code>, <code>.sabia/fluxo</code>, <code>.sabia/template</code>. Nenhum dos 5 agentes edita.</li><li><b>leitura</b> (<code>sa-pesquisador</code>, <code>sa-revisor</code>): ler, sem editar; comandos e MCP só de leitura. O <code>sa-verificador</code> é leitura mais o Executar do <code>sabia.md</code>, <code>curl</code> só à URL de teste e o <code>CT.csv</code>.</li><li><b>Autopilot</b> (o <code>sa-desenvolvedor</code> como subagente na worktree <code>.sabia/local/wt/&lt;id&gt;</code>): liberados o push da própria branch, o merge da branch base nela e o MR dela; merge do MR, ELM e rede, bloqueados.</li><li>No Kiro, o agente leva só os nomes de capability; os limites por caminho e URL vão no prompt.</li></ul></div>
-   <div class="bloco"><h3>O delta, não a cópia</h3><p>O agente não recebe a skill inteira de novo quando o projeto muda um passo. Recebe só o que mudou, e só no agente dono do fluxo; template trocado vai a todos. Exemplo, do <code>sa-especificador</code> de um projeto que inseriu um passo de métricas na review, trocou o rito e o template da regra:</p>
+   <div class="bloco"><h3>Papéis e permissões</h3><ul><li><b>Papel é permissão:</b> as booleanas <code>desenvolvedor</code>, <code>especificador</code> e <code>produto</code> do <code>equipe.json</code>, conferidas pelo passo <code>entrada</code>; o usuário da sessão é o do GitLab. Nenhuma regra depende de senioridade. Cadastro, triagem e revisão humana: qualquer pessoa.</li><li><b>build</b> (<code>sa-desenvolvedor</code>, <code>sa-especificador</code>): ler e editar sem restrição por pasta, menos os segredos (<code>.env*</code>, <code>*.pem</code>, <code>*.key</code>, <code>~/.ssh</code>, <code>~/.aws</code>) e o harness. Push, merge, <code>curl</code> e <code>wget</code> perguntam; rebase, <code>--force</code>, <code>--force-with-lease</code>, <code>reset --hard</code>, <code>--no-verify</code> e destrutivos são negados. No GitLab (MCP <code>gitlabpr</code>), listar e ler o MR, com as conversas (<code>gitlab_comentarios_mr</code>) e quem aprovou, é liberado; abrir e mesclar MR perguntam.</li><li><b><code>elm/</code>:</b> só o <code>sa-especificador</code>, pela <code>sa-especificar.elm</code>, cria ou altera arquivo de <code>elm/</code>; os outros agentes e a sessão sem agente registram o que precisa mudar em Em aberto.</li><li><b>Harness:</b> <code>.kiro/agents</code>, <code>.kiro/settings</code>, <code>.kiro/steering/sabia.md</code>, <code>.opencode</code>, <code>opencode.json</code>, <code>.sabia/config</code>, <code>.sabia/fluxo</code>, <code>.sabia/template</code>. Nenhum dos 5 agentes edita.</li><li><b>leitura</b> (<code>sa-pesquisador</code>, <code>sa-revisor</code>): ler, sem editar; comandos e MCP só de leitura. O <code>sa-verificador</code> é leitura mais o Executar do <code>sabia.md</code>, <code>curl</code> e <code>wget</code> só à URL de teste e o <code>CT.csv</code>.</li><li><b>Autopilot</b> (o <code>sa-desenvolvedor</code> como subagente na worktree <code>.sabia/local/wt/&lt;id&gt;</code>): liberados o push da própria branch, o merge da branch base nela e o MR dela; merge do MR, ELM e rede, bloqueados.</li><li>No Kiro, o agente leva só os nomes de capability; os limites por caminho e URL vão no prompt.</li></ul></div>
+   <div class="bloco"><h3>O delta, não a cópia</h3><p>O agente não recebe a skill inteira de novo quando o projeto muda um passo. Recebe só o que mudou, e só no agente dono do fluxo; template trocado vai a todos. Exemplo, do <code>sa-especificador</code> de um projeto que trocou o rito da review, inseriu depois dele um passo com a nota de satisfação e trocou o template da regra:</p>
 <pre class="cod">O que este projeto mudou (vale sobre o SKILL.md):
 Fluxo `sa-planejamento.review`:
-- passo `metricas` (inserido depois de `rito`):
-  `.sabia/fluxo/sa-planejamento/review/passos/metricas.md`
 - passo `rito`: leia `.sabia/fluxo/sa-planejamento/review/
   passos/rito.md` (no lugar do da skill)
+- passo `satisfacao` (inserido depois de `rito`):
+  `.sabia/fluxo/sa-planejamento/review/passos/satisfacao.md`
 - template `requisitos/template-reg.md`:
   `.sabia/template/requisitos/template-reg.md` (no lugar do da skill)</pre></div>
   </div>
@@ -400,7 +397,7 @@ Fluxo `sa-planejamento.review`:
     <path class="seta ret" d="M90 410H296"/><text class="s lb" x="110" y="404">"sim"</text>
     <path class="seta sai" d="M300 444H94"/><text class="s lb" x="110" y="438">MR aberto → espera a sa-revisar.mr de outro desenvolvedor. Fim.</text>
    </svg>
-   <figcaption>Cada passo lê só o próprio arquivo. O override do projeto é conferido passo a passo, e o desvio de toolkit vem do prompt do agente. A revisão oficial do MR é de outro desenvolvedor, e o merge é da <code>sa-desenvolver.encerrar</code>. Cada fluxo termina dizendo o próximo e, na mesma tarefa, oferece seguir na mesma sessão.</figcaption>
+   <figcaption>Cada passo lê só o próprio arquivo. O override do projeto é conferido passo a passo, e o desvio de toolkit vem do prompt do agente. A revisão oficial do MR é de outro desenvolvedor (no item urgente, só sugerida), e o merge é da <code>sa-desenvolver.encerrar</code>, que lê no GitLab quem aprovou. Cada fluxo termina dizendo o próximo e, na mesma tarefa, oferece seguir na mesma sessão.</figcaption>
   </figure>
   <p style="margin-top:10px;max-width:90ch">A autonomia é escolhida antes de começar e vale até o fim daquele trabalho. Especificação e codificação têm autonomias independentes.</p>
   <div class="scroll"><table><thead><tr><th>Autonomia</th><th>Codificação (<code>sa-desenvolver.iniciar</code>; Autonomia do <code>status.md</code>)</th><th>Especificação (só com ELM; <code>sa-refinar.detalhar</code>; Especificação da ficha)</th></tr></thead><tbody>
@@ -414,21 +411,20 @@ Fluxo `sa-planejamento.review`:
   <div class="lead-sec"><h2>sabia rota: ver o fluxo resolvido</h2><p>O CLI mostra o fluxo como ele vale <b>neste projeto</b>, com o override e os desvios de toolkit.</p></div>
   <div class="duas">
    <div class="bloco"><h3><code>sabia rota --fluxo sa-desenvolver.codificar</code></h3>
-<pre class="cod">fluxo     sa-desenvolver.codificar  dono sa-desenvolvedor  Sabiá 2.3.17
-travas    sim-da-pessoa, backpressure, sem-force, elm-pela-sa-elm
-desvio ⇢  tarefa: "tarefa que cria ou altera um job ou step"
-          → skill spring-batch-job  toolkit spring-batch 1.0.0
+<pre class="cod">fluxo     sa-desenvolver.codificar    dono sa-desenvolvedor  Sabiá 2.3.17
+travas    sim-da-pessoa, backpressure, sem-force, elm-pela-sa-elm, elm-pelo-especificador, elm-aprovado-no-merge
+desvio ⇢  tarefa: **/*JobConfig.java  → batch-job            toolkit spring-batch 1.0.0
 
-#   passo       origem  chama                   travas                saídas
-1   entrada     Sabiá   —                       —                     —
-2   ler         Sabiá   —                       —                     volta da codificação manual ('terminei') → validar
+#   passo              origem  chama                   travas                saídas
+1   entrada            Sabiá   —                       —                     —
+2   ler                Sabiá   —                       —                     volta da codificação manual ('terminei') → validar
 …
-5   tarefa ⇢    Sabiá   —                       toolkit-sem-commit    ainda há tarefa → tarefa; …
-10  validar     Sabiá   —                       —                     vermelho novo: tarefa nova → tarefa; …
-11  revisar     Sabiá   sa-revisar.revisar      —                     …; volta-plano → passa a sa-plano.replanejar; …
-12  verificar   Sabiá   sa-verificar.verificar  aceite-independente   ACEITO → licoes-aprendidas; …
-15  as-built ⇢  Sabiá   —                       —                     —
-17  avisar      Sabiá   sa-elm.horas            revisao-independente  MR já aprovado e CI verde → passa a sa-desenvolver.encerrar; …
+5   tarefa ⇢           Sabiá   —                       toolkit-sem-commit    ainda há tarefa → tarefa; …
+10  validar            Sabiá   —                       —                     vermelho novo: tarefa nova → tarefa; …
+11  revisar            Sabiá   sa-revisar.revisar      —                     …; volta-plano → passa a sa-plano.replanejar; …
+12  verificar          Sabiá   sa-verificar.verificar  aceite-independente   ACEITO → licoes-aprendidas; …
+15  as-built ⇢         Sabiá   —                       —                     —
+17  avisar             Sabiá   sa-elm.horas            revisao-independente  MR já aprovado e CI verde → passa a sa-desenvolver.encerrar; …
 …
 
   ┌────────────────────────────┐
@@ -444,18 +440,20 @@ stateDiagram-v2
   …</pre></div>
    <div class="bloco"><h3><code>sabia rota --fluxo sa-planejamento.review</code></h3>
 <pre class="cod">fluxo   sa-planejamento.review  dono sa-especificador  Sabiá 2.3.17
-travas  sim-da-pessoa, decisao-da-pessoa
+travas  sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
-#  passo              origem                            chama
-1  inicio             Sabiá                             —
-2  rito               projeto (base 01a888f0593d)       —
-3  metricas           projeto, inserido depois de rito  —
-4  cadastro            Sabiá                             —
-5  regras-aprendidas  Sabiá                             sa-status.licoes-aprendidas
-6  gravar             Sabiá                             —
-7  commit-na-branch-base     Sabiá                             —
-8  seguir             Sabiá                             —</pre>
-   <ul><li>A tabela vem com as colunas travas e saídas, o grafo ASCII do fluxo e o Mermaid. Com um toolkit que escreve um tipo, a linha <code>tipo ⇢</code> diz o passo, a sigla, o fluxo do toolkit e a versão.</li><li><code>sabia rota &lt;arquivo&gt;</code>: por qual passo com desvio o arquivo passa, quem é o dono, qual toolkit, o motivo e as travas. <code>sabia rota &lt;tasks.md&gt;#&lt;tarefa&gt;</code> faz o mesmo pelos arquivos que a tarefa cita; sem casar, mostra o texto dela e os <code>para</code> dos desvios.</li><li><code>sabia rota --mapa</code>: todas as arestas entre fluxos (chamadas e passagens), em Mermaid.</li></ul></div>
+#   passo                  origem                            chama
+1   inicio                 Sabiá                             —
+2   rito                   projeto (base f76490cc4770)       —
+3   satisfacao             projeto, inserido depois de rito  —
+4   cadastro               Sabiá                             —
+5   backlog                Sabiá                             sa-elm.finalizar
+6   historico              Sabiá                             —
+7   metricas               Sabiá                             —
+8   gravar                 Sabiá                             —
+9   commit-na-branch-base  Sabiá                             —
+10  seguir                 Sabiá                             —</pre>
+   <ul><li>A tabela vem com as colunas travas e saídas, o grafo ASCII do fluxo e o Mermaid. A linha <code>desvio ⇢</code> diz o passo, os arquivos (ou o <code>para</code>) que levam ao toolkit, o agente ou a skill que assume e a versão. Com um toolkit que escreve um tipo, a linha <code>tipo ⇢</code> diz o passo, a sigla, o fluxo do toolkit e a versão.</li><li><code>sabia rota &lt;arquivo&gt;</code>: por qual passo com desvio o arquivo passa, quem é o dono, qual toolkit, o motivo e as travas. <code>sabia rota &lt;tasks.md&gt;#&lt;tarefa&gt;</code> faz o mesmo pelos arquivos que a tarefa cita; sem casar, mostra o texto dela e os <code>para</code> dos desvios.</li><li><code>sabia rota --mapa</code>: todas as arestas entre fluxos (chamadas e passagens), em Mermaid.</li></ul></div>
   </div>
   <div class="proxima"><a href="index.html">Voltar ao início</a></div>
 </section>
