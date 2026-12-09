@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Quadro Kanban · Sabiá</title>
-<meta name="description" content="O sabia kanban abre o quadro do projeto no navegador: raias, cards com avisos, lista por sprint e colunas ajustáveis.">
+<title>Painel e quadro Kanban · Sabiá</title>
+<meta name="description" content="O sabia painel abre as páginas do time no navegador: o quadro Kanban, a página do item, as telas do projeto, a review e a retrospectiva.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -24,7 +24,7 @@
   <nav class="tabs" aria-label="Páginas">
     <a href="index.html">Início</a><a href="como-funciona.html">Como funciona</a><a href="fluxos.html">Fluxos</a><a href="papeis.html">Papéis e agentes</a><a href="arquivos.html">Arquivos</a><a href="ciclo.html">Ciclo da fatia</a><a href="kanban.html" aria-current="page">Quadro Kanban</a><a href="toolkits.html">Toolkits</a><a href="elm.html">IBM ELM</a><a href="aprovacoes.html">Aprovações e travas</a><a href="glossario.html">Termos e glossário</a><a href="arquitetura.html">Arquitetura</a>
   </nav>
-  <header class="sign page"><h1>Quadro Kanban</h1><p class="lead">O <code>sabia kanban</code> abre o quadro do projeto no navegador. Ele desenha o mesmo estado que o <code>sabia status</code> devolve em JSON, lido do <code>backlog.md</code>, das sprints, dos acordos e do <code>status.md</code> de cada fatia: dá para acompanhar o dia a dia sem abrir os arquivos.</p><div class="bands" aria-hidden="true"><i></i><i></i><i></i></div></header>
+  <header class="sign page"><h1>Painel e quadro Kanban</h1><p class="lead">O <code>sabia painel</code> abre as páginas do time no navegador, num endereço só: o quadro Kanban, a página de cada item, as telas do projeto, a review e a retrospectiva. Tudo é lido do <code>backlog.md</code>, das sprints, dos acordos e do <code>status.md</code> de cada fatia: dá para acompanhar o dia a dia sem abrir os arquivos.</p><div class="bands" aria-hidden="true"><i></i><i></i><i></i></div></header>
 <style>
 .fig{margin:14px 0 6px}
 .fig img{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:var(--raised)}
@@ -38,23 +38,37 @@
 </style>
 <section id="kanban">
     <h3>Como abrir</h3>
-    <pre class="cod">npx sabia kanban                     # na raiz do projeto; mostra o link e fica no ar
-npx sabia kanban --projeto ../outro  # outro projeto
-npx sabia kanban --porta 5000        # padrão: 4780 (ocupada, usa uma livre)</pre>
-    <p class="phnote">O comando sobe um servidor local e escreve o link no terminal; é só clicar. Cada vez que a página carrega, ele lê o projeto de novo. Com <kbd>Ctrl</kbd>+<kbd>C</kbd> o servidor fecha e a página avisa que o quadro foi encerrado. Nada sai da máquina além do commit que você confirma.</p>
+    <pre class="cod">npx sabia painel                     # na raiz do projeto, na branch base; mostra o link e fica no ar
+npx sabia painel --projeto ../outro  # outro projeto
+npx sabia painel --porta 5000        # padrão: 4790 (ocupada, usa uma livre)
+npx sabia painel --rede              # escuta na rede local, na porta 4780, e mostra o link para o time</pre>
+    <p class="phnote">O comando sobe um servidor só, numa porta só, e escreve o link no terminal; é só clicar. Cada vez que a página carrega, ele lê o projeto de novo. Com <kbd>Ctrl</kbd>+<kbd>C</kbd> o servidor fecha e a página avisa que o quadro foi encerrado. O que o painel grava vai para o projeto com commit e push na branch base, e só depois da sua confirmação.</p>
+    <p class="phnote">Com <code>--rede</code>, o time abre o link na rede local: por ele o quadro só mostra, e quem grava é quem abriu o painel, na própria máquina. No WSL em modo NAT, o link para o time é o endereço do Windows, e o comando mostra como encaminhar a porta. O <code>sabia painel</code> substitui os antigos <code>sabia kanban</code>, <code>sabia review</code> e <code>sabia retrospective</code>.</p>
+
+    <h3>O que o painel reúne</h3>
+    <div class="scroll"><table><thead><tr><th>Página</th><th>Endereço</th><th>O que é</th></tr></thead><tbody>
+ <tr><td>Quadro</td><td><code>/</code></td><td>o quadro Kanban do projeto, com a vista Lista; também grava o cadastro e as transições que são só a decisão de uma pessoa</td></tr>
+ <tr><td>Página do item</td><td><code>/item/&lt;id&gt;</code></td><td>a ficha, a timeline, as tarefas, as abas ELM e Spec e o botão do próximo passo, que abre o agente num terminal</td></tr>
+ <tr><td>Telas do projeto</td><td>abas do quadro</td><td>Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto, só leitura</td></tr>
+ <tr><td>Review</td><td><code>/review/</code></td><td>a review da sprint, em etapas que o apresentador libera</td></tr>
+ <tr><td>Retrospectiva</td><td><code>/retrospectiva/</code></td><td>a retrospectiva, em etapas que o apresentador libera</td></tr>
+    </tbody></table></div>
+    <p class="phnote">O quadro desenha o mesmo estado que o <code>sabia status</code> devolve em JSON. A review e a retrospectiva abrem pelo botão <b>⋯</b> ao lado do seletor Sprint, e as páginas delas mostram as mesmas abas do painel.</p>
 
     <h3>O quadro</h3>
-    <figure class="fig"><img src="img/kanban-quadro.png" width="1760" height="980" alt="Quadro Kanban com as raias Backlog, Nova, Pronta para puxar, Em andamento, Concluída e Impedido, e cards com bolinhas de aviso" loading="lazy"><figcaption>A sprint atual, com o Em andamento recolhido numa raia só.</figcaption></figure>
+    <figure class="fig"><img src="img/kanban-quadro.png" width="1760" height="980" alt="Quadro Kanban da versão 2.1.37, com as raias Backlog, Nova, Pronta para puxar, Em andamento, Concluída e Impedido, e cards com bolinhas de aviso" loading="lazy"><figcaption>Captura da versão 2.1.37: os cards, os avisos e os filtros seguem assim. Hoje as duas primeiras raias são Product Backlog e Sprint Backlog, há o grupo Épico, as abas das telas e o botão + Novo item, e o WIP não aparece mais no cabeçalho do Em andamento.</figcaption></figure>
     <ul>
-      <li><b>Raias:</b> Backlog (o que ainda não entrou na sprint escolhida), os status do <code>backlog.md</code>, o grupo Em andamento, Concluída, Impedido e Cancelada.</li>
-      <li><b>Sprint:</b> o combo do topo lista as sprints, da atual para a primeira.</li>
-      <li><b>Card:</b> id e tipo (a cor é do tipo: fatia, bug, épico, sustentação), título, o nome da pessoa (do <code>equipe.json</code>), tamanho, idade, MR, pai, IB e as tarefas do EWM.</li>
+      <li><b>Raias:</b> Product Backlog (o que ainda não entrou na sprint escolhida; o card diz a situação: Nova, Aceita, Elegível), Sprint Backlog (o item da sprint ainda <code>nova</code>), o grupo Épico (A moldar, Em especificação e Fatiado), Aceita, Elegível, o grupo Em andamento, Concluída, Impedido e Cancelada.</li>
+      <li><b>Grupos:</b> o Épico e o Em andamento recolhem e expandem pela seta, cada um por conta própria. O Épico abre recolhido.</li>
+      <li><b>Sprint:</b> o combo da barra lista as sprints, da atual para a primeira. As ações do quadro valem só na sprint aberta.</li>
+      <li><b>Card:</b> id e tipo (a cor é do tipo: fatia, bug, épico, sustentação), título, o nome da pessoa (do <code>equipe.json</code>), tamanho, idade, lead time, MR, pai, IB, trilha, autonomia e as tarefas do EWM. O clique no card abre a página do item.</li>
       <li><b>Filtros:</b> por tipo, só com aviso, e por texto (id, título ou responsável).</li>
+      <li><b>+ Novo item:</b> quem é do <code>equipe.json</code> cadastra pelo quadro. O diálogo pede o tipo, quem pediu (gravado como relator), se é urgente e por quê, o nº no EWM, o épico pai, o item de origem, o esperado e os passos do bug, e o prazo e a origem do pedido de sustentação. Quem tem <code>produto</code> grava a prioridade <code>crítica</code>; quem não tem deixa o pedido de urgência para a triagem confirmar. O item ganha o próximo id da série, a linha no fim do <code>backlog.md</code> e a ficha ou o registro, num commit.</li>
     </ul>
 
     <h3>Em andamento, fase a fase</h3>
-    <figure class="fig"><img src="img/kanban-andamento.png" width="1760" height="980" alt="O grupo Em andamento aberto, com as raias Em desenvolvimento, Revisão do agente, Verificação do agente, Aguardando aprovação do MR, Retrabalho e Aguardando encerramento, onde dois cards dizem o que falta" loading="lazy"><figcaption>O grupo aberto: cada raia é uma Fase do <code>status.md</code> da fatia.</figcaption></figure>
-    <p class="phnote">O grupo recolhe e expande pela seta. Aberto, mostra onde cada item está: Iniciada (sem Fase ainda), Em desenvolvimento, Revisão do agente, Verificação do agente, Aguardando aprovação do MR, Retrabalho e Aguardando encerramento. No topo dele fica o WIP contra o limite do <code>acordos.json</code>.</p>
+    <figure class="fig"><img src="img/kanban-andamento.png" width="1760" height="980" alt="O grupo Em andamento aberto, com as raias Em desenvolvimento, Revisão do agente, Verificação do agente, Aguardando aprovação do MR, Retrabalho e Aguardando encerramento, onde dois cards dizem o que falta" loading="lazy"><figcaption>O grupo aberto: cada raia é uma Fase do <code>status.md</code> da fatia. Captura da versão 2.1.37.</figcaption></figure>
+    <p class="phnote">Aberto, o grupo mostra onde cada item está: Iniciada (sem Fase ainda), Em desenvolvimento, Revisão do agente, Verificação do agente, Aguardando aprovação do MR, Retrabalho e Aguardando encerramento. O cabeçalho do grupo traz só a contagem de itens: o WIP estourado contra o limite do <code>acordos.json</code> aparece nos avisos do quadro.</p>
 
     <h3>Aguardando encerramento</h3>
     <p class="phnote">Aprovar e mesclar o MR não encerra o item: ainda falta a <code>sa-desenvolver.encerrar</code>, que conclui, arquiva a spec, oferece a publicação no ELM e remove a worktree. O quadro não dá o item por concluído sozinho. Enquanto falta algo, o card fica nesta raia e diz o quê:</p>
@@ -64,49 +78,106 @@ npx sabia kanban --porta 5000        # padrão: 4780 (ocupada, usa uma livre)</p
  <tr><td>concluído, <code>Publicação: pendente</code> no <code>status.md</code></td><td>falta publicar no ELM (<code>sa-elm.publicar</code>)</td></tr>
  <tr><td>concluído, worktree do autopilot no lugar</td><td>falta remover a worktree (<code>sa-desenvolver.encerrar</code>)</td></tr>
     </tbody></table></div>
-    <p class="phnote">O MR mesclado é visto pelo GitLab, quando configurado, ou pelo git: a Fase <code>pr-aberto</code> com a branch do item já contida na branch base, ou já removida. O item nesta raia não conta no WIP. Só vai para Concluída quando não falta mais nada.</p>
+    <p class="phnote">O MR mesclado é visto pelo GitLab, quando configurado, ou pelo git: a Fase <code>pr-aberto</code> com a branch do item já contida na branch base, ou já removida. O item nesta raia não conta no WIP. Só vai para Concluída quando não falta mais nada. Com o MR já mesclado, um desenvolvedor pode registrar a conclusão pelo quadro (Concluir); o archive, a publicação e a worktree seguem na <code>sa-desenvolver.encerrar</code>.</p>
 
     <h3>Avisos</h3>
     <p class="phnote">A bolinha no card diz que há algo para olhar, e a lista embaixo diz o quê. Os avisos do quadro inteiro aparecem ao lado da meta da sprint.</p>
     <div class="scroll"><table><thead><tr><th>Onde</th><th>Vermelho · crítico</th><th>Âmbar · atenção</th></tr></thead><tbody>
- <tr><td>Card</td><td>urgente (prioridade crítica) · idade acima do SLE · impedido há mais dias que o limite dos acordos · devolvido pelo autopilot · Em aberto que bloqueia</td><td>MR parado · retrabalho · impedimento com a data vencida · <code>falta:</code> na triagem · sem responsável na sprint · em andamento fora da sprint</td></tr>
+ <tr><td>Card</td><td>urgente (prioridade crítica) · idade acima do SLE · impedido há mais dias que o limite dos acordos · devolvido pelo autopilot · Em aberto que bloqueia · publicação no DOORS pendente há mais dias que o limite dos acordos</td><td>MR parado · retrabalho · falta algo para encerrar · impedimento com a data vencida · impedida sem motivo · <code>falta:</code> na triagem · sem status no backlog · sem responsável na sprint · em andamento fora da sprint</td></tr>
  <tr><td>Quadro</td><td>WIP estourado · <code>acordos.json</code> ou <code>kanban.json</code> inválido</td><td>reserva de capacidade estourada · fim do ciclo</td></tr>
     </tbody></table></div>
-    <p class="phnote">Os limites vêm do <code>acordos.json</code>: <code>wip</code>, <code>sle</code>, <code>alertas.mr_parado_dias</code> e <code>alertas.impedimento_dias</code>. O <code>sle</code> é o prazo esperado: com <code>{"percentual": 85, "dias": 5}</code> (85% dos itens em até 5 dias), o item em andamento há mais de 5 dias ganha a bolinha vermelha e o aviso “idade N dias, acima do SLE de 5 dias”. O item impedido mostra o motivo, quem impede, há quantos dias e o status anterior.</p>
+    <p class="phnote">Os limites vêm do <code>acordos.json</code>: <code>wip</code>, <code>sle</code>, <code>alertas.mr_parado_dias</code>, <code>alertas.impedimento_dias</code> e, só com ELM, <code>alertas.publicacao_pendente_dias</code> (padrão 3, contados da conclusão do item). O <code>sle</code> é o prazo esperado: com <code>{"percentual": 85, "dias": 5}</code> (85% dos itens em até 5 dias), o item em andamento há mais de 5 dias ganha a bolinha vermelha e o aviso “idade N dias, acima do SLE de 5 dias”. O item impedido mostra o motivo, quem impede, há quantos dias e o status anterior; com a data “até” ainda no futuro, o impedimento é um adiamento combinado e não alarma.</p>
 
-    <h3>Mudar a situação pelo quadro</h3>
-    <figure class="fig"><img src="img/kanban-acoes.png" width="1760" height="760" alt="Menu de um card impedido com as ações Devolver ao backlog, Liberar e Cancelar" loading="lazy"><figcaption>O menu do card mostra só o que vale para aquele item e para quem está no quadro.</figcaption></figure>
-    <p class="phnote">O quadro também grava. Pelo menu dos três pontos do card, ou arrastando o card para a raia de destino, a página pede a confirmação e o servidor local altera os arquivos do projeto, faz o commit direto na branch base e o push.</p>
+    <h3>O que o quadro grava</h3>
+    <figure class="fig"><img src="img/kanban-acoes.png" width="1760" height="760" alt="Menu de um card impedido com as ações Devolver ao backlog, Liberar e Cancelar, na versão 2.1.37" loading="lazy"><figcaption>O menu do card mostra só o que vale para aquele item e para quem está no quadro. Captura da versão 2.1.37: hoje o menu traz também as transições sem agente.</figcaption></figure>
+    <p class="phnote">O quadro também grava. Pelo menu dos três pontos do card, arrastando o card para a raia de destino ou pelos botões da página do item, um diálogo mostra o que vai mudar, pede o que falta e, com a confirmação, o servidor local altera os arquivos do projeto, faz o commit direto na branch base e o push. São as transições que dependem só da decisão de uma pessoa; cada uma grava o que o fluxo dono grava, no mesmo formato.</p>
     <div class="scroll"><table><thead><tr><th>Ação</th><th>O que grava</th><th>Quem pode</th></tr></thead><tbody>
- <tr><td>Backlog → a raia do status do item</td><td>uma tarefa nova na sprint aberta, com o responsável; o status do item não muda. Entram: fatia ou bug elegível (desenvolvimento) ou aceita (especificação), épico a moldar ou em especificação (especificação) e sustentação nova ou em andamento (atendimento)</td><td>quem tem <code>produto</code></td></tr>
- <tr><td>Sprint → Backlog</td><td>as tarefas abertas saem da sprint; o item em andamento volta a elegível; o início e a tarefa do EWM ficam na <code>obs</code></td><td rowspan="4"><code>produto</code>, ou o responsável da tarefa em curso</td></tr>
+ <tr><td>+ Novo item</td><td>a linha no fim do <code>backlog.md</code>, com o próximo id da série, e a ficha ou o registro</td><td>qualquer pessoa da equipe</td></tr>
+ <tr><td>Aceitar na triagem (Sprint Backlog → Aceita)</td><td>a fatia ou o bug <code>nova</code> fica <code>aceita</code>, com o tamanho, a prioridade e o épico pai</td><td rowspan="3">qualquer pessoa da equipe</td></tr>
+ <tr><td>Pedir informação</td><td>o item continua <code>nova</code>, com <code>falta:</code> e a pergunta na <code>obs</code></td></tr>
+ <tr><td>Recusar, marcar duplicado ou adiar o item <code>nova</code></td><td>status <code>cancelada</code> com o motivo ou <code>duplicada de &lt;id&gt;</code>; ao adiar, <code>impedida</code> até a data</td></tr>
+ <tr><td>Investir no épico (A moldar → Em especificação) ou não investir</td><td>a Decisão e o Aprovado no <code>pitch.md</code>; o épico vai para <code>em-especificacao</code> ou fica cancelado</td><td rowspan="4">quem tem <code>produto</code></td></tr>
+ <tr><td>Aprovar o PRD</td><td>o Aprovado no topo do <code>prd.md</code>; destrava o fatiamento</td></tr>
+ <tr><td>Aprovar a ficha (Aceita → Elegível)</td><td>o Aprovado na ficha, com o resto da DoR já marcado; o item fica <code>elegivel</code></td></tr>
+ <tr><td>Tirar a aprovação da ficha (Elegível → Aceita)</td><td>a ficha volta a <code>Aprovado: —</code> e o item a <code>aceita</code>, com o porquê na <code>obs</code></td></tr>
+ <tr><td>Assumir o atendimento</td><td>a sustentação <code>nova</code> vai para <code>em-andamento</code>, com o responsável no backlog, no registro e na tarefa de atendimento</td><td>qualquer pessoa da equipe, dentro da reserva de capacidade; estourada, quem tem <code>produto</code></td></tr>
+ <tr><td>Assumir a especificação do épico</td><td>o responsável no backlog e na tarefa de especificação</td><td>qualquer pessoa da equipe</td></tr>
+ <tr><td>Concluir o atendimento</td><td>a resposta enviada no registro e o item <code>concluida</code></td><td>quem atende</td></tr>
+ <tr><td>Concluir a fatia ou o bug com o MR já mesclado</td><td>só a conclusão, no backlog e na sprint; o épico fecha na última fatia</td><td>quem é <code>desenvolvedor</code></td></tr>
+ <tr><td>Product Backlog → a raia do status do item</td><td>uma tarefa nova na sprint aberta, com o responsável; o status do item não muda. Entram: fatia ou bug elegível (desenvolvimento) ou aceita (especificação), épico a moldar ou em especificação (especificação) e sustentação nova ou em andamento (atendimento)</td><td>quem tem <code>produto</code></td></tr>
+ <tr><td>Sprint → Product Backlog</td><td>as tarefas abertas saem da sprint; o item em andamento volta a elegível; o início e a tarefa do EWM ficam na <code>obs</code></td><td rowspan="4"><code>produto</code>, ou o responsável da tarefa em curso</td></tr>
  <tr><td>→ Impedido</td><td>status <code>impedida</code> e o <code>motivo</code>: o que impede, quem, até quando e o status anterior</td></tr>
  <tr><td>Impedido → outra raia</td><td>o item volta ao status anterior; o período fica na <code>obs</code></td></tr>
  <tr><td>→ Cancelada</td><td>status <code>cancelada</code> e o <code>motivo</code>; a pasta da spec sai da branch base</td></tr>
- <tr><td>Ordem dentro do Backlog</td><td>a ordem das linhas do <code>backlog.md</code> (a prioridade)</td><td>quem tem <code>produto</code></td></tr>
+ <tr><td>Ordem dentro do Product Backlog</td><td>a ordem das linhas do <code>backlog.md</code> (a prioridade)</td><td>quem tem <code>produto</code></td></tr>
     </tbody></table></div>
     <ul>
-      <li><b>Quem está no quadro:</b> o usuário do GitLab ou do git da máquina, se ele está no <code>equipe.json</code>. Fora da equipe, o quadro só mostra.</li>
-      <li><b>Quando grava:</b> só com o projeto na branch base e sem alteração pendente. Fora disso, o topo diz “Só leitura” e o motivo.</li>
-            <li><b>O que continua nos fluxos:</b> iniciar um item, mudar a Fase do desenvolvimento, aprovar a ficha, concluir (<code>sa-desenvolver.encerrar</code>), o archive da spec e tudo do ELM.</li>
+      <li><b>Quem está no quadro:</b> o usuário do GitLab ou do git da máquina, se ele está no <code>equipe.json</code>. Fora da equipe, o quadro só mostra. O rodapé diz quem grava.</li>
+      <li><b>Quando grava:</b> só com o projeto na branch base e sem alteração pendente. Fora disso, a barra diz “Só leitura” e o motivo.</li>
+      <li><b>O que continua nos fluxos:</b> tudo o que produz conteúdo (pitch, PRD, ficha, plano, código), puxar a fatia ou o bug (<code>sa-desenvolver.iniciar</code>), mudar a Fase do desenvolvimento, o merge, o archive da spec e tudo do ELM.</li>
+    </ul>
+
+    <h3>A página do item</h3>
+    <p class="phnote">O clique no card abre a página do item, em <code>/item/&lt;id&gt;</code>:</p>
+    <ul>
+      <li><b>Ficha:</b> na fatia e no bug, a ficha do refinamento; no épico, o pitch, o PRD e as fatias; na sustentação, o registro.</li>
+      <li><b>Aba ELM</b> (fatia e bug): os arquivos do <code>elm/</code> da pasta da spec, com o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, vigente ou em rascunho. O artefato afetado sem arquivo também aparece.</li>
+      <li><b>Aba Spec</b> (fatia e bug): os documentos da pasta da spec, na pasta do projeto ou na worktree do item: pesquisa, proposta, requisitos, deltas, design, tarefas, status e o <code>CT.csv</code>.</li>
+      <li><b>Leitor:</b> cada aba só aparece quando há o que mostrar e abre o arquivo formatado, só leitura. Acima de 200 KB, o leitor manda abrir no editor.</li>
+      <li><b>Timeline e tarefas:</b> os fatos do item, dia a dia, com quem cadastrou, triou e refinou (lidos da <code>obs</code> do <code>backlog.md</code>), e as tarefas, com o responsável da que está em execução.</li>
+      <li><b>Transições sem agente:</b> as mesmas do quadro, como botões. A que não vale aparece desligada, com o motivo.</li>
+      <li><b>Botão do próximo passo:</b> diz a ação e a quem cabe, e abre o agente (Kiro ou opencode, os dois com a TUI) num terminal na própria página. O Kiro abre com <code>--trust-workspace</code>, que confia na pasta do projeto só naquela abertura; as ferramentas seguem com as permissões do agente.</li>
+    </ul>
+    <p class="phnote">O terminal só abre para quem rodou o <code>sabia painel</code>, na própria máquina; pela rede, a página só mostra. Ele depende do <code>node-pty</code>, instalado por você (<code>npm i -g node-pty</code>): o Sabiá não o instala, e a página diz o que falta. Os passos que trocam a branch da pasta (<code>sa-desenvolver.iniciar</code> e <code>sa-desenvolver.codificar</code>) avisam antes: até a pasta voltar à branch base, o quadro deixa de gravar.</p>
+
+    <h3>As telas do projeto</h3>
+    <p class="phnote">As abas ao lado do Quadro são telas de consulta, só leitura. Cada aba aparece quando o projeto tem o arquivo dela, e cada tela diz de onde vem o que mostra.</p>
+    <div class="scroll"><table><thead><tr><th>Tela</th><th>O que mostra</th></tr></thead><tbody>
+ <tr><td>Equipe</td><td>a capacidade da sprint atual (pessoas, horas por semana, as ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências</td></tr>
+ <tr><td>Acordos</td><td>os limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os tamanhos com a mediana medida</td></tr>
+ <tr><td>Entregas</td><td>um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela</td></tr>
+ <tr><td>Roadmap</td><td>um bloco por release, com o avanço das fatias de cada épico</td></tr>
+ <tr><td>Métricas</td><td>o cálculo da <code>sabia metricas</code>: o histórico (a vazão média e o previsto contra o feito das três últimas sprints fechadas, a vazão por sprint) e, da sprint escolhida, o lead time, o SLE e as entregas</td></tr>
+ <tr><td>Lições aprendidas</td><td>as Regras aprendidas, com as da última retrospectiva marcadas, e as lições à espera da próxima</td></tr>
+ <tr><td>Backlog</td><td>a subaba Itens, com o <code>backlog.md</code> inteiro (busca, filtros por situação, urgente e tipo, e os documentos de cada item), e as subabas Atas e Glossário</td></tr>
+ <tr><td>Projeto</td><td>a ficha do <code>.sabia/config/agentes.json</code> (formato de spec, branch base, agentes e ELM), os comandos do <code>.sabia/sabia.md</code> e as personalizações do fluxo</td></tr>
+    </tbody></table></div>
+    <pre class="cod">npx sabia metricas                              # a sprint aberta e o histórico, em JSON
+npx sabia metricas --sprint "2026/Sprint 14"    # outra sprint
+npx sabia metricas --md                         # a seção ## Métricas do sprint-&lt;nn&gt;.md, pronta para gravar</pre>
+    <p class="phnote">O <code>sabia metricas</code> só lê: calcula das sprints e do backlog. Da sprint, a conclusão, a vazão contra a prevista, o lead time, o SLE, a reserva de capacidade e as entregas; do histórico, a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85).</p>
+
+    <h3>Review e retrospectiva</h3>
+    <p class="phnote">As duas cerimônias são páginas em etapas. Só começam no botão <b>Iniciar</b>, de quem abriu o painel, na máquina dele: ele é o apresentador e libera cada etapa. Quem já está na página entra sozinho quando a cerimônia começa.</p>
+    <div class="scroll"><table><thead><tr><th>Cerimônia</th><th>Etapas</th><th>Quem registra</th></tr></thead><tbody>
+ <tr><td>Review</td><td>o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog</td><td>só o apresentador; os demais acompanham. A repriorização é de quem tem <code>produto</code></td></tr>
+ <tr><td>Retrospectiva</td><td>pontos, agrupamento, votação, ações e lições aprendidas (Sim ou Não)</td><td>o time entra pelo link da rede; cada pessoa vê só os seus pontos e o seu voto até o apresentador liberar</td></tr>
+    </tbody></table></div>
+    <ul>
+      <li><b>Publicar:</b> o <code>sprint-&lt;nn&gt;.md</code> só muda no botão Publicar, na última etapa, com commit e push. Na review, a repriorização altera o <code>backlog.md</code> no mesmo commit.</li>
+      <li><b>Depois, no agente:</b> a <code>sa-planejamento.review</code> grava o Histórico de Entregas e as Métricas, e a <code>sa-planejamento.retrospectiva</code> leva as lições marcadas às Regras aprendidas.</li>
+      <li><b>Sprints passadas:</b> abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas, mesmo sem a cerimônia ter começado.</li>
     </ul>
 
     <h3>Lista por sprint</h3>
-    <figure class="fig"><img src="img/kanban-lista.png" width="1760" height="980" alt="Lista com a tabela do backlog e a tabela da sprint, uma linha por tarefa, com início, fim e lead time" loading="lazy"><figcaption>A vista Lista: o backlog e, em cada sprint, uma linha por tarefa.</figcaption></figure>
+    <figure class="fig"><img src="img/kanban-lista.png" width="1760" height="980" alt="Lista com a tabela do backlog e a tabela da sprint, uma linha por tarefa, com início, fim e lead time" loading="lazy"><figcaption>A vista Lista: o backlog e, em cada sprint, uma linha por tarefa. Captura da versão 2.1.37.</figcaption></figure>
     <p class="phnote">O botão Lista troca o quadro por tabelas: primeiro o backlog, depois uma tabela por sprint, da atual para a primeira. Na sprint, cada linha é uma tarefa (especificação, desenvolvimento ou atendimento), com o responsável, o início, o fim e o lead time daquele trabalho.</p>
 
     <h3>As colunas do projeto</h3>
-    <figure class="fig"><img src="img/kanban-colunas.png" width="1760" height="620" alt="Menu de uma coluna com Renomear, Mover e Ocultar, e a barra que avisa das colunas alteradas com o botão Copiar JSON" loading="lazy"><figcaption>Depois de mexer nas colunas, o quadro oferece o JSON para gravar no projeto.</figcaption></figure>
+    <figure class="fig"><img src="img/kanban-colunas.png" width="1760" height="620" alt="Menu de uma coluna com Renomear, Mover e Ocultar, e a barra que avisa das colunas alteradas com o botão Copiar JSON" loading="lazy"><figcaption>Depois de mexer nas colunas, o quadro oferece o JSON para gravar no projeto. Captura da versão 2.1.37, sem o botão da cor da raia.</figcaption></figure>
     <ul>
-      <li>Arraste uma raia pelo cabeçalho para mudar a ordem, dê dois cliques no nome para renomear, ou use o menu dos três pontos (renomear, mover, ocultar).</li>
-      <li>A mudança vale só no seu navegador até você gravar. O botão <b>Copiar JSON</b> copia a configuração; cole em <code>.sabia/config/kanban.json</code> e faça o commit, e ela passa a valer para o time.</li>
+      <li>Arraste uma raia pelo cabeçalho para mudar a ordem, dê dois cliques no nome para renomear, ou use o menu dos três pontos (renomear, mover, ocultar). Os dois grupos também mudam de nome.</li>
+      <li>Cada raia ou grupo pode ter uma cor, de uma lista fixa, pelo botão de cor do cabeçalho. Só os dois grupos vêm com cor.</li>
+      <li>A mudança vale só no seu navegador até você gravar. O botão <b>Copiar JSON</b>, que só aparece com coluna alterada, copia a configuração; cole em <code>.sabia/config/kanban.json</code> e faça o commit, e ela passa a valer para o time.</li>
       <li>Sem esse arquivo, o quadro usa as colunas padrão do Sabiá.</li>
     </ul>
     <pre class="cod">{
   "grupo": "Em andamento",
+  "grupo_epico": "Épico",
+  "cores": { "elegivel": "verde", "impedida": "laranja" },
   "colunas": [
-    { "id": "backlog", "nome": "Backlog" },
-    { "id": "nova", "nome": "Nova" },
+    { "id": "backlog", "nome": "Product Backlog" },
+    { "id": "nova", "nome": "Sprint Backlog" },
     { "id": "aceita", "nome": "Aceita", "oculta": true },
     { "id": "elegivel", "nome": "Pronta para puxar" },
     { "id": "implementando", "nome": "Em desenvolvimento" },
@@ -114,11 +185,11 @@ npx sabia kanban --porta 5000        # padrão: 4780 (ocupada, usa uma livre)</p
     { "id": "concluida", "nome": "Concluída" }
   ]
 }</pre>
-    <p class="phnote">Os <code>id</code> são do Sabiá; o projeto escolhe a ordem, o nome e o que oculta. A coluna que faltar no arquivo entra no fim, e as do Em andamento ficam sempre juntas.</p>
+    <p class="phnote">Os <code>id</code> são do Sabiá; o projeto escolhe a ordem, o nome, a cor e o que oculta. Em <code>cores</code>, a chave é o id da coluna, <code>epico</code> ou <code>em-andamento</code>. A coluna que faltar no arquivo entra depois da que a antecede no padrão, e as de cada grupo (o Épico e o Em andamento) ficam sempre juntas.</p>
 
     <h3>Temas</h3>
-    <figure class="fig"><img src="img/kanban-sabia-escuro.png" width="1760" height="980" alt="O quadro na paleta Sabiá, modo escuro, com o cabeçalho de cada card na cor do tipo" loading="lazy"><figcaption>A paleta Sabiá no modo escuro: o cabeçalho do card leva a cor do tipo.</figcaption></figure>
-    <p class="phnote">O quadro usa o mesmo tema deste site: as paletas Sóbria e Sabiá, em claro e escuro, pelos botões do topo. Na Sóbria, o card é branco com um filete na cor do tipo; na Sabiá, o cabeçalho do card leva a cor.</p>
+    <figure class="fig"><img src="img/kanban-sabia-escuro.png" width="1760" height="980" alt="O quadro na paleta Sabiá, modo escuro, com o cabeçalho de cada card na cor do tipo" loading="lazy"><figcaption>A paleta Sabiá no modo escuro: o cabeçalho do card leva a cor do tipo. Captura da versão 2.1.37.</figcaption></figure>
+    <p class="phnote">O painel usa o mesmo tema deste site: as paletas Sóbria e Sabiá, em claro e escuro, pelos botões do topo. Na Sóbria, o card é branco com um filete na cor do tipo; na Sabiá, o cabeçalho do card leva a cor.</p>
 
     <h3>De onde vem cada informação</h3>
     <div class="scroll"><table><thead><tr><th>No quadro</th><th>Vem de</th></tr></thead><tbody>
@@ -126,9 +197,9 @@ npx sabia kanban --porta 5000        # padrão: 4780 (ocupada, usa uma livre)</p
  <tr><td>raia dentro do Em andamento, trilha, autonomia, MR, Em aberto que bloqueia</td><td><code>status.md</code> da fatia, na branch</td></tr>
  <tr><td>sprints, tarefas, responsável da tarefa, início, fim e lead time</td><td><code>sprints/&lt;AAAA&gt;/sprint-&lt;nn&gt;.md</code></td></tr>
  <tr><td>WIP, SLE e limites dos avisos</td><td><code>acordos.json</code></td></tr>
- <tr><td>nome das pessoas</td><td><code>equipe.json</code></td></tr>
- <tr><td>MR aberto e MR parado</td><td>GitLab, com <code>GITLAB_API_URL</code> e <code>GITLAB_API_TOKEN</code> (opcional)</td></tr>
- <tr><td>ordem, nome e colunas ocultas</td><td><code>.sabia/config/kanban.json</code></td></tr>
+ <tr><td>nome das pessoas e quem pode gravar</td><td><code>equipe.json</code></td></tr>
+ <tr><td>MR aberto, MR parado e MR mesclado</td><td>GitLab, com <code>GITLAB_API_URL</code> e <code>GITLAB_API_TOKEN</code> (opcional)</td></tr>
+ <tr><td>ordem, nome, cor e colunas ocultas; nome dos grupos</td><td><code>.sabia/config/kanban.json</code></td></tr>
     </tbody></table></div>
     <div class="proxima"><a href="toolkits.html">Próxima: Toolkits</a></div></section>
   <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 2.3.17, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
