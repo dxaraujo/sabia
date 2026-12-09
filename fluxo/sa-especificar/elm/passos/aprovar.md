@@ -10,9 +10,13 @@ Os arquivos de `elm/` editados ou sincronizados e o `equipe.json`.
 1. **Papel.** Só quem tem `especificador` no `equipe.json` aprova.
 2. **Conferir.** Antes de mostrar, confira cada arquivo pelo Checklist do template do tipo (o do Sabiá, ou o do toolkit
    que desvia o tipo); achado de forma, corrija; de negócio, Em aberto. No `altera`, o Checklist vale
-   para o trecho novo. O texto que fica não pode contradizer o trecho novo: contradição é achado de negócio.
+   para o arquivo inteiro: o que ainda está fora do modelo volta ao passo `editar`, para a adequação. Só o artefato com
+   a decisão de manter o formato do ELM nas Decisões da ficha é conferido pelo trecho novo. O texto que fica
+   não pode contradizer o trecho novo: contradição é achado de negócio.
 3. **Mostrar.** Para cada arquivo, `git diff <commit de referência> -- <arquivo>` (o novo, inteiro) e pergunte "aprova
-   `<arquivo>`? (sim | ajuste: <o quê>)".
+   `<arquivo>`? (sim | ajuste: <o quê>)". Arquivo com commit de adequação (`FT-nnn elm: formata <ids>`) → dois diffs: o
+   da adequação (`git diff <commit de referência> <commit da adequação> -- <arquivo>`), dito como só forma e com o que
+   foi ao Em aberto, e o da mudança (`git diff <commit da adequação> -- <arquivo>`).
 4. **Sim.** No frontmatter, `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}`. Quando todos os da sessão
    responderam, o commit é o do passo `gravar` (`FT-nnn elm: aprova <ids>`).
 5. **Ajuste.** O pedido volta ao passo `editar`.

@@ -10,6 +10,10 @@ As linhas livres dos artefatos afetados (passo `trava`) que ainda não têm arqu
 1. **Altera e exclui.** Peça à `sa-elm.baixar` (modo artefato) o texto inteiro, o título e o `modificado_em` pelo id.
    Grave `elm/<id do ELM>-<TIPO>-<slug>.md` pelo template `sa-elm/elm-arquivo.md`: o frontmatter (`type`, `title`
    do DOORS, `status: stable`, sem `verified`, e `sources` já finais: as D-nn da ficha e o próprio requisito) e o corpo como veio. A versão de referência vai também à linha dos artefatos afetados da ficha.
+   Corpo fora do template do tipo (formato antigo do DOORS) → avise já, na sessão: "`<id>` está fora do modelo do Sabiá:
+   junto com a alteração, o arquivo sai inteiro no template do tipo". A adequação é do passo `editar`; o commit de
+   referência guarda o original como veio. O formato do ELM só fica por decisão explícita do especificador (passo
+   `editar`).
 2. **Inclui.** Crie `elm/EP<nn>-<nn>-<TIPO>-<slug>.md` (fatia de épico, com o mesmo id do `prd.md`) ou
    `elm/FT<nnn>-<nn>-<TIPO>-<slug>.md` (ex.: `EP03-01-REG-limite-saque.md`), com o id provisório `<sigla>-EP<nn>-<nn>`
    ou `<sigla>-FT<nnn>-<nn>` (ex.: `REG-EP03-01`) no nome, o frontmatter com `status: draft` e o corpo vazio, pelo template do tipo. Na fatia de épico, o corpo vem do bloco do `prd.md`, igual, e os `sources`, da linha Fonte do bloco.
