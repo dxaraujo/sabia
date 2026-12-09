@@ -7,7 +7,9 @@ MRs, `status.md`, pitch, PRD, fichas e `elm/`.
 
 ## Faça
 
-- MR esperando revisão → qualquer desenvolvedor ≠ autor, com o dono por área pelo CODEOWNERS (`sa-revisar.mr`).
+- MR esperando revisão → qualquer desenvolvedor ≠ autor, com o dono por área pelo CODEOWNERS (`sa-revisar.mr`). No
+  item urgente, o MR com CI verde não fica preso à revisão: sugira-a e diga que o autor pode fazer o merge
+  (`sa-desenvolver.encerrar`).
 - MR aprovado com CI verde → o autor faz o merge (`sa-desenvolver.encerrar`).
 - Em aberto do `status.md` que bloqueia → quem tem `produto` responde, nas Decisões da ficha.
 - Documento sem `Aprovado: <usuário> · <data>` no topo: `pitch.md` esperando decisão de investimento (`sa-refinar.moldar`), `prd.md`

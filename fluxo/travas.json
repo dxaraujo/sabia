@@ -3,7 +3,7 @@
   "travas": {
     "sim-da-pessoa": {"texto": "push, merge e escrita no ELM e no GitLab só com o \"sim\" da pessoa; no autopilot, só o push da própria branch (sem --force), o merge da branch base nela e abrir ou atualizar o MR dela dispensam o sim; merge do MR, ELM e rede seguem bloqueados", "liberavel_por": []},
     "backpressure": {"texto": "nada é dado como pronto nem vai ao MR sem o validar verde (compila, testes passam, lint e cobertura pelo gate): o trecho tocado a cada alteração, a suíte completa antes do MR e, se o .sabia/sabia.md declara CI, o pipeline do MR", "liberavel_por": []},
-    "revisao-independente": {"texto": "o MR é revisado e aprovado por um desenvolvedor que não é o autor; o CODEOWNERS indica o dono da área", "liberavel_por": []},
+    "revisao-independente": {"texto": "o MR é revisado e aprovado por um desenvolvedor que não é o autor; o CODEOWNERS indica o dono da área. No item urgente (prioridade crítica no backlog.md), em qualquer trilha, essa revisão é sugerida e não obrigatória: a criticidade já justifica, e o autor pode fazer o merge sem ela, com a validação verde e a revisão e a verificação do agente na Evidência do MR, dizendo no MR que entrou sem revisão por ser urgente", "liberavel_por": []},
     "aceite-independente": {"texto": "quem implementou não verifica: a verificação roda no subagente sa-verificador, de contexto isolado", "liberavel_por": []},
     "pr-lido-por-pessoa": {"texto": "merge só com o MR aprovado por uma pessoa e a validação verde (o pipeline, se o .sabia/sabia.md declara CI; senão, a suíte completa local na Evidência do MR); o autopilot nunca faz merge", "liberavel_por": []},
     "toolkit-sem-commit": {"texto": "o toolkit devolve código e testes, sem commit, push nem MR", "liberavel_por": []},

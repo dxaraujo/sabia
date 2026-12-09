@@ -179,7 +179,7 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 |---|---|---|---|---|
 | 1 | Branch base | `<branch>` | ✅ | 🔍 <sinal: origin/HEAD · destino dos merges · única remota> |
 | 2 | Push na branch base | o estado e os documentos de planejamento vão direto nela | <✅ aceita | ⚠️ protegida — diga outra branch base> | 🔍 |
-| 3 | Prefixo das branches | `<prefixo>` | ✅ | 🔍 <branches remotas> |
+| 3 | Prefixo das branches | fatia `<prefixo>` · bug `<prefixo>` · urgente `<prefixo>` | ✅ | 🔍 <branches remotas> · ⭐ `feature/`, `bugfix/` e `hotfix/` sem padrão no repositório |
 | 4 | Padrão de commit | `<padrão>` (o id do WI só com `id_no_commit: true` no `acordos.json`) | ✅ | 🔍 <git log> |
 | 5 | MR | <MCP `gitlabpr` | entregar título e descrição> | <✅ respondeu | ⏸️ sem rede — testo de novo na etapa 9 | ❌ sem credencial> | 🔍 |
 | 6 | Banco (só consulta) | <`<servidor>/<tool>` | não há> | <✅ | ⏸️ …> | 🔍 <arquivo de MCP onde está> |
@@ -366,7 +366,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 |---|---|
 | Projeto | <nome> · <tipos> · <stack> |
 | Comandos | compilar `<…>` · testes `<…>` · cobertura `<…>` (<✅ rodados | ⏸️ não rodados>) |
-| Git | base `<…>` · prefixo `<…>` · commit `<…>` · MR <…> |
+| Git | base `<…>` · prefixo fatia `<…>` · bug `<…>` · urgente `<…>` · commit `<…>` · MR <…> |
 | Especificação | `<formato_spec>` <· validada pelo `openspec`> · `.sabia/planejamento` · ELM <`pa_<nome>` | não> |
 | Fluxos | <➖ o Sabiá como vem | <n> customizações — bloco Fluxos da etapa 5 (<n> ⚠️ base mudou)> |
 

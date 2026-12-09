@@ -8,7 +8,8 @@ O MR aberto da branch `<id>` e a pessoa que pode revisar (passo `revisor`).
 ## Faça
 
 1. Leia o MR pelo `gitlabpr` (`gitlab_obter_mr`): O quê · Porquê · Evidência (CI e o bloco 🔎) · Risco · Foco · Artefatos afetados,
-   os conflitos e as threads abertas. Sem o MCP, a pessoa informa o estado do MR.
+   os conflitos e as threads abertas (`gitlab_comentarios_mr`: o que já foi comentado, por quem e se está resolvido, para
+   não repetir achado). Sem o MCP, a pessoa informa o estado do MR.
 2. Validação do último commit: com CI declarado no `.sabia/sabia.md` (linha CI dos Comandos), o pipeline, lido pelo MCP
    do CI; sem CI, a saída da suíte completa na Evidência do MR.
 3. `git fetch origin <id>`, sem checkout e sem commit.

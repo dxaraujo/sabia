@@ -34,5 +34,5 @@ O passo `gravar` é o commit direto na branch base: outros passos o incluem e vo
 ## Entrada: vizinhos
 
 - sem MR da branch `<id>` → `sa-desenvolver.codificar`
-- MR aberto sem aprovação de desenvolvedor ≠ autor → `sa-revisar.mr`
+- MR aberto sem aprovação de desenvolvedor ≠ autor, em item que não é urgente → `sa-revisar.mr` (no item urgente a revisão é só sugerida e o fluxo segue)
 - MR com CI vermelho ou thread aberta → `sa-desenvolver.codificar`

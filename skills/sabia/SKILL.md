@@ -76,7 +76,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 |---|---|---|
 | `produto` (o P.O.) | decisão de investimento, pitch, PRD e ficha | `Aprovado: <usuário> · <data>` no topo do documento; o que está em aberto bloqueia só o que depende dele |
 | `especificador` | o arquivo inteiro de cada artefato em `elm/`; a publicação depois do merge (`sa-elm.publicar`) é dele ou do desenvolvedor que encerra | `status: stable` e `verified` no frontmatter do arquivo de `elm/` |
-| um `desenvolvedor` ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador | o MR |
+| um `desenvolvedor` ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; no item urgente (prioridade crítica) essa revisão é sugerida, não obrigatória | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
 
 O autor faz o merge com a aprovação e o CI verde. Não há rebase: a branch se atualiza só por merge da branch base.

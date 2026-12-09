@@ -23,7 +23,7 @@ PLANEJAMENTO ─────── sa-planejamento.inicial · .sprint · .review
                      páginas do time: sabia painel (quadro · review · retrospectiva)      números: sabia metricas
 DESENVOLVIMENTO ──── sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
                      trilha: trivial · rápida · completo       autonomia: IA supervisionada · IA autopilot · manual
-REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (desenvolvedor ≠ autor) · [sa-verificar.revisao-humana]
+REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (desenvolvedor ≠ autor; no urgente, só sugerida) · [sa-verificar.revisao-humana]
                      └─► sa-desenvolver.encerrar (merge) ─► sa-especificar.archive ─► [sa-elm.publicar]
 
 estado (backlog.md · sprint-<nn>.md) e documentos (pitch · prd · ficha · elm/): commit pequeno direto na branch base
@@ -147,11 +147,21 @@ a do `sa-revisor`, pelos critérios de revisão L, nos dois formatos.
 | `rapida` bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md` + delta MODIFIED + `tasks.md` |
 | `completo` | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" | `proposal.md` + delta + `design.md` + `tasks.md` |
 
+A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. A branch de trabalho leva o
+prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
+`bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`).
+
+O MR é revisado e aprovado por um desenvolvedor que não é o autor. No item urgente (prioridade `crítica`), em qualquer
+trilha, essa revisão é sugerida e não obrigatória: o autor pode fazer o merge com a validação verde e a revisão e a
+verificação do agente na Evidência do MR. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
+no MR, onde o GitLab não tem aprovação (CE 10.x).
+
 Rápida e completo têm também `research.md`, `status.md` e `CT.csv`. O delta traz sempre o texto completo dos
 requisitos tocados (OpenSpec: ADDED/MODIFIED/REMOVED; Kiro: o bloco completo de cada requisito). Depois do merge, o
 archive: sem ELM, o OpenSpec funde o delta na especificação vigente (`openspec/specs/`) e, no Kiro, o vigente são as specs em
 `.kiro/specs/`; com ELM, a `sa-elm.publicar` sobe os arquivos de `elm/` ao DOORS conferindo a versão de referência, ou o
-archive grava "Publicação: pendente" para o especificador.
+archive grava "Publicação: pendente". Publica quem encerra (desenvolvedor), o especificador ou quem tem `produto`, só
+com arquivos já aprovados.
 
 ## O que a setup instala no projeto
 
@@ -161,7 +171,7 @@ power são ignorados. Por isso a `sa-setup` grava no projeto, a partir de `skill
 | Arquivo | O quê |
 |---|---|
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas |
-| `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, pasta do produto, branch_base, prefixo da branch, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
+| `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, pasta do produto, branch_base, prefixo da branch por tipo do item, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 5 agentes (e os de toolkit), gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template; nenhum agente escreve |
@@ -198,7 +208,7 @@ Sem ELM configurado, nenhuma oferta aparece.
 | Momento | Fluxo | O quê |
 |---|---|---|
 | setup | `sa-elm.setup` | produz o `pa`, a chave `elm` do `agentes.json`, a seção ELM do `sabia.md` e as regras dos agentes; a `sa-setup` aplica |
-| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB e a tarefa `DEV` · `ESP` · `ATD` no EWM; horas só por pergunta ou pedido |
+| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido |
 | refinamento | `sa-elm.baixar` | o original do DOORS em `elm/` da fatia, com o commit de referência (original + versão de referência) |
 | depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
@@ -209,6 +219,15 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 `mcp-elm` lê o `pa` em `.sabia/config/elm/`; tools, retornos e erros em
 [`skills/sa-elm/references/mcp.md`](skills/sa-elm/references/mcp.md).
 
+## Documentação do legado (Reversa)
+
+Em projeto legado documentado pelo [Reversa](https://github.com/sandeco/reversa), a setup detecta a pasta da extração
+(padrão `_reversa_sdd/`), grava a linha Documentação do legado na Especificação do `sabia.md` e liga os arquivos de
+entrada que o projeto já tem (`AGENTS.md`, `CLAUDE.md`) como steering no Kiro e `instructions` no opencode. A extração
+diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 🟡 é pista, 🔴 vai à pessoa; o código e o
+`elm/` aprovado vencem. O que cada fluxo lê está em
+[`skills/sabia/references/reversa.md`](skills/sabia/references/reversa.md).
+
 ## Pré-requisitos
 
 - Uma das ferramentas: Kiro IDE 1.x ou Kiro CLI 2.32+ no motor V3 (`--agent-engine v3`, obrigatório; na V2 o agente
@@ -218,7 +237,7 @@ ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sig
 - Kiro Web não lê `~/.kiro`: os agentes do projeto aparecem lá, mas sem as skills do power — use a IDE ou o CLI.
 - MCPs do próprio power (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
   MCPs com que foi testada): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
-  que lista, lê, abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
+  que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
   `GITLAB_API_TOKEN`; sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
   [`mcp-elm`](https://pypi.org/project/mcp-elm/), que também consulta o bundle local. Cada schema fica no repositório dono, sem cópia: os do Sabiá em `schemas/`, e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na

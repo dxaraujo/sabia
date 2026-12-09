@@ -11,7 +11,7 @@ inclusion: always
 
 Este repositório usa o fluxo **Sabiá** (skills `sa-*`): alinhar antes, verificar depois. Fatias verticais
 pequenas, teste primeiro com backpressure, revisão e verificação do agente, em contexto isolado, MR revisado por um
-desenvolvedor que não é o autor e lido por uma pessoa antes do merge.
+desenvolvedor que não é o autor (no item urgente, sugerido e não obrigatório) e lido por uma pessoa antes do merge.
 
 - Como funciona e qual skill usar: `sabia`. Demanda nova: `sa-triar`. Onde parei ou minha próxima: `sa-status`.
 - Agentes principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`

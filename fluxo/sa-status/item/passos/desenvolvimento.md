@@ -13,7 +13,8 @@ O estado.
 - `em-andamento` sem branch publicada (a sessão parou antes do push) → só o responsável retoma
   (`sa-desenvolver.iniciar`).
 - Retrabalho ou autopilot devolvido → `sa-desenvolver.codificar`.
-- MR esperando revisão → qualquer desenvolvedor ≠ autor (`sa-revisar.mr`); ao autor, diga que espera.
+- MR esperando revisão → qualquer desenvolvedor ≠ autor (`sa-revisar.mr`); ao autor, diga que espera. No item
+  urgente a revisão é só sugerida: ao autor, diga que pode fazer o merge com o CI verde (`sa-desenvolver.encerrar`).
 - MR aprovado com CI verde, ou mergeado sem o item `concluida` → o autor (`sa-desenvolver.encerrar`).
 - MR fechado sem merge → mostre e aponte `sa-desenvolver.codificar`.
 - Aceite humano (revisão humana) pedido → qualquer pessoa (`sa-verificar.revisao-humana`).
