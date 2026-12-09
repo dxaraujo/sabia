@@ -14,6 +14,8 @@ Este passo roda na sessão da pessoa, mesmo com a autonomia IA autopilot: o suba
    andamento?" (cria o IB se falta, a tarefa `DEV` na iteração da sprint, atribui e assume). Com `id_no_commit` =
    `true` no `acordos.json`, lembre o acordo na mesma linha, sem insistir.
 3. Sim → chame a `sa-elm.item` (tarefa `DEV`), que volta para cá. Não → siga.
+   O tamanho foi corrigido no passo `assumir` e o item já tem IB → ofereça também "deseja atualizar os Pontos de
+   História do IB <n> de <x> para <y>?", pela tabela do [pontos.md](~/.sabia/framework/skills/sa-elm/references/pontos.md).
 4. O ELM fora do ar não dispensa a pergunta: com o sim e sem resposta do ELM, avise que ficou a fazer e siga.
 
 ## Saída

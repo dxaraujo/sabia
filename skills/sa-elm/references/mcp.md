@@ -43,7 +43,7 @@ Toda tool devolve `{"ok": true, "dados": {…}}` ou `{"ok": false, "erro": {"cod
 | `ja_estava` · `ja_existia` | nada a fazer: siga |
 
 Os campos que a PA exige por regra de processo (criar, mudar de estado, lançar horas) ficam em `obrigatorios` do tipo
-no `pa` e são exigidos já na criação. Estimativa → pergunte e passe `estimativa_h`; outro campo sem padrão → ofereça
+no `pa` e são exigidos já na criação. Estimativa → pergunte e passe `estimativa_h`; Pontos de História do IB → o valor sugerido pelo tamanho e confirmado na prévia ([pontos.md](pontos.md)), nos campos da chamada; outro campo sem padrão → ofereça
 a `sa-elm.setup`.
 
 ## Publicação de requisitos
