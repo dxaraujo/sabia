@@ -19,18 +19,19 @@ do `backlog.md` ou do pitch; sem a regra atendida, não suba. Diga na prévia a 
 
 | Item | Tamanho | Começa em | Sobe para | Quando sobe |
 |---|---|---|---|---|
-| fatia ou bug | `P` (horas) | `1 pt` | `2 pts` | a ficha tem regra de negócio ou mais de um cenário `CT-nn` |
+| fatia ou bug | `P` (horas; trilha `trivial` ou `rapida`) | `1 pt` | `2 pts` | a ficha tem regra de negócio ou mais de um cenário `CT-nn`, ou a trilha é `rapida` |
 | | | | `3 pts` | além disso, tem artefato afetado (requisito que muda) ou mudança de dado |
-| fatia ou bug | `M` (≈ 1 dia) | `3 pts` | `5 pts` | tem artefato afetado ou mais de três cenários `CT-nn` |
+| fatia ou bug | `M` (≈ 1 dia; trilha `completo`) | `3 pts` | `5 pts` | tem artefato afetado ou mais de três cenários `CT-nn` |
 | | | | `8 pts` | além disso, tem mudança de dado, integração com outro sistema ou risco dito na ficha |
-| fatia ou bug | `G` (2–3 dias) | `8 pts` | `13 pts` | tem mudança de dado, integração com outro sistema, risco dito na ficha ou mais de um módulo tocado |
+| fatia ou bug | `G` (2–3 dias; trilha `completo`) | `8 pts` | `13 pts` | tem mudança de dado, integração com outro sistema, risco dito na ficha ou mais de um módulo tocado |
 | épico | — | `20 pts` | `40 pts` | o pitch prevê de 4 a 6 fatias, ou o épico já tem esse número de fatias |
 | | | | `100 pts` | mais de 6 fatias, ou mais de um módulo ou sistema envolvido |
 | sustentação (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`) | — | `1 pt` | `2 pts` | há script, carga ou implantação a aplicar |
 | | | | `3 pts` | além disso, mais de um ambiente ou outra equipe envolvida |
 | fatia ou bug sem tamanho (ainda `nova`) | — | pergunte | — | — |
 
-Todo IB tem pontos, por regra da empresa: o Sabiá nunca sugere `0 pt` nem deixa o campo vazio. Ficha ainda sem os
+A trilha e o tamanho andam juntos (`sa-desenvolver.iniciar`): `trivial` e `rapida` são sempre `P`; `completo` é `M` ou
+`G`. Todo IB tem pontos, por regra da empresa: o Sabiá nunca sugere `0 pt` nem deixa o campo vazio. Ficha ainda sem os
 dados da regra (item só triado) → fica no menor valor da faixa, e os pontos são revistos quando o tamanho é confirmado.
 Item que pede mais de `13 pts` não é fatia: é candidato a épico (`sa-refinar.ajustar`).
 

@@ -22,9 +22,12 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
      ofereça cancelar a tarefa (`sa-elm.finalizar`). Ofereça "seguir para o pitch?" e termine.
 2. **Trilha**:
    - `trivial` — mudança pequena sem artefatos afetados: nenhum arquivo de spec, tudo no MR;
-   - `rapida` — mudança média, ou com artefatos afetados;
+   - `rapida` — mudança pequena com artefatos afetados, ou que pede um plano curto;
    - `completo` — desenho novo ou risco.
    Com artefatos afetados a trilha nunca é `trivial`: o delta é obrigatório.
+   **Trilha e tamanho andam juntos**: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. Recomende a
+   trilha pelo tamanho (`P` → `trivial` ou `rapida`; `M` e `G` → `completo`). A pessoa escolheu um par que não fecha
+   → mostre a regra e peça para corrigir o tamanho ou a trilha antes de seguir.
 3. **Autonomia** (quem codifica), gravada com o mesmo nome:
    - `IA supervisionada` — o `sa-desenvolvedor` na sessão da pessoa;
    - `IA autopilot` — o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
