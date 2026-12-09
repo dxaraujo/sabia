@@ -133,7 +133,7 @@ function acordosDe(raiz) {
   return {
     wip: Object.keys(wip).length ? wip : null,
     sle: Number.isFinite(a.sle?.dias) ? { percentual: a.sle.percentual ?? null, dias: a.sle.dias } : null,
-    alertas: { mr_parado_dias: num(a.alertas?.mr_parado_dias, 1), impedimento_dias: num(a.alertas?.impedimento_dias, 7) },
+    alertas: { mr_parado_dias: num(a.alertas?.mr_parado_dias, 1), impedimento_dias: num(a.alertas?.impedimento_dias, 7), publicacao_pendente_dias: num(a.alertas?.publicacao_pendente_dias, 3) },
     erro,
   };
 }
@@ -330,6 +330,9 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     const fechamento = st === "concluida" && (l.tipo === "fatia" || l.tipo === "bug") ? fechamentoDe(raiz, l.id) : [];
     const faltaEncerrar = mesclado ? [`concluir o item: ${mesclado.iid ? `MR !${mesclado.iid}` : "MR"} mesclado (sa-desenvolver.encerrar)`] : fechamento;
     for (const f of faltaEncerrar) aviso("encerramento", "atencao", `falta ${f}`);
+    // a publicação devida: o DOORS diz uma regra e o sistema faz outra enquanto ela não sai
+    const publicacaoHa = fechamento.some((f) => f.startsWith("publicar no ELM")) && data(l.concluida_em) ? dias(data(l.concluida_em)) : null;
+    if (publicacaoHa !== null && publicacaoHa > acordos.alertas.publicacao_pendente_dias) aviso("publicacao-pendente", "critico", `publicação no DOORS pendente há ${plural(publicacaoHa, "dia", "dias")}`);
     // quem pode mudar a situação: quem tem produto, ou o responsável da tarefa em curso (sem tarefa em curso, o do item)
     const emCurso = daSprint.find((x) => data(x.iniciada_em) && !data(x.concluida_em) && !semValor(x["Responsável"]))?.["Responsável"] ?? (semValor(l["responsável"]) ? null : l["responsável"]);
     if (md?.fase === "retrabalho") aviso("retrabalho", "atencao", "retrabalho: o dono retoma no mesmo MR");

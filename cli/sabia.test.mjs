@@ -809,9 +809,9 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   assert.equal(ruim.alertas[0].tipo, "config");
   // sem acordos.json: WIP vazio e sem SLE
   // o limite do MR parado e do impedimento vem dos alertas; sem eles, o padrão
-  assert.deepEqual(r.quadro.limites, { mr_parado_dias: 1, impedimento_dias: 7 });
+  assert.deepEqual(r.quadro.limites, { mr_parado_dias: 1, impedimento_dias: 7, publicacao_pendente_dias: 3 });
   escrever(proj, { ".sabia/planejamento/acordos.json": JSON.stringify({ alertas: { mr_parado_dias: 3 } }) });
-  assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.limites, { mr_parado_dias: 3, impedimento_dias: 7 });
+  assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.limites, { mr_parado_dias: 3, impedimento_dias: 7, publicacao_pendente_dias: 3 });
   // JSON inválido: sem WIP nem SLE, com o alerta
   escrever(proj, { ".sabia/planejamento/acordos.json": "{ wip: " });
   const semAcordos = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;

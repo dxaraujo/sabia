@@ -33,7 +33,7 @@
       "additionalProperties": false,
       "properties": {
         "mr_parado_dias": {"type": "integer", "minimum": 1, "description": "MR sem atualização há este número de dias ou mais (padrão 1)."},
-        "impedimento_dias": {"type": "integer", "minimum": 1, "description": "Item impedido há mais dias que este vira aviso crítico (padrão 7)."}
+        "impedimento_dias": {"type": "integer", "minimum": 1, "description": "Item impedido há mais dias que este vira aviso crítico (padrão 7)."}, "publicacao_pendente_dias": {"type": "integer", "minimum": 0, "description": "Só com ELM: publicação no DOORS pendente há mais dias que este, contados da conclusão do item, vira aviso crítico e sobe no painel (padrão 3)."}
       }
     },
     "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "% do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
