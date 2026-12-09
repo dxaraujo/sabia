@@ -38,6 +38,10 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   autopilot não há quem decida: sem a linha já gravada na ficha, o subagente adequa.
 - **Antes de gravar.** Confira cada arquivo editado pelo Checklist do template do tipo e pelo `sa-elm/elm-arquivo.md` (o
   frontmatter lê como YAML, `draft` sem `verified`, sem resto de conversão); achado de forma, corrija já.
+- **Validação formal.** HF, UC e REG têm a seção Validação formal no template do tipo: rode-a item por item em cada
+  arquivo editado, com as tabelas que ela pede, e mostre o resultado na sessão antes de gravar. Vale também para o
+  artefato mantido no formato do ELM, pelos ids e referências que ele usa. O que pede conteúdo vai ao Em aberto da
+  ficha; nunca crie fluxo, gatilho ou referência para fechar a conta.
 
 Cada sessão grava pelo commit direto na branch base (passo `gravar`, commit `FT-nnn elm: edita <ids>`) e volta aqui; a
 edição pode levar várias sessões.

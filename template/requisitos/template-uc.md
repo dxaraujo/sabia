@@ -58,3 +58,31 @@ O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de `elm/`.
 - [ ] Todo FA e FE citado no passo em que o desvio acontece, com o retorno.
 - [ ] Um passo por ação; o fluxo básico termina em "Caso de uso encerrado".
 - [ ] Sem termo vago (superlativo, subjetivo, "etc.", "se possível", "quando for o caso").
+
+## Validação formal
+
+Conferência mecânica, feita por você a cada edição e antes da aprovação, no bloco do `prd.md` e no arquivo de `elm/`.
+Não é leitura por cima: monte a tabela pedida, linha por linha do arquivo, e só então responda cada item. Mostre o
+resultado na sessão (`item · ok | falha · linha`). Falha de forma, corrija e confira de novo. Falha que pede conteúdo
+(fluxo que falta, desvio sem gatilho, referência a algo que não existe) não se resolve inventando: vai ao Em aberto,
+com a recomendação, e o arquivo não segue para a aprovação com ela escondida.
+
+Monte primeiro a tabela dos fluxos: `id · linha em que é definido · passos que o citam · última linha do bloco`, com
+todo FA e FE definido e todo id citado em algum passo.
+
+- [ ] **Formato do id:** `FAnn` e `FEnn`, com dois dígitos (`FA01`); nunca `FA 1`, `FA1`, `FA_01`, `FA-01`.
+- [ ] **Numeração sem salto nem repetição:** cada série começa em 01 e segue sem pular (FA01, FA03 sem FA02 = fluxo
+  que falta) e sem id definido duas vezes.
+- [ ] **Citado que não existe:** todo `(FAnn)` e `(FEnn)` num passo tem o bloco definido.
+- [ ] **Definido que ninguém chama:** todo FA e FE é citado em pelo menos um passo fora do próprio bloco.
+- [ ] **Onde se cita:** o desvio fica num passo numerado, do fluxo básico ou de outro FA ou FE; nunca no cabeçalho.
+- [ ] **Passos:** numerados de 1 a n, sem salto nem repetição, no fluxo básico e em cada bloco.
+- [ ] **Fim de cada fluxo:** o fluxo básico termina em "Caso de uso encerrado"; cada FA e FE termina com o retorno
+  ("Volta ao passo N", "Volta ao passo seguinte ao do desvio" ou "Caso de uso encerrado"), e o passo N existe no fluxo
+  básico.
+- [ ] **Rótulos:** "Fluxos alternativos:" existe se, e só se, há FA; "Fluxos de exceção:", se, e só se, há FE.
+- [ ] **Menção em texto corrido** a fluxo ou passo ("conforme o FA02", "passo 4") aponta para o que existe.
+- [ ] **Referências:** toda REG, MSG, GL e UC citado existe (arquivo em `elm/`, vigente, ou id provisório desta
+  fatia ou épico), com o título igual ao do artefato; link para arquivo que existe.
+- [ ] **Pós-condições:** cada resultado dito nas pós-condições é alcançado por algum fluxo, e cada fluxo que deixa
+  estado está nelas.

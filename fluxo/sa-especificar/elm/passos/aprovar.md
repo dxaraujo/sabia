@@ -9,7 +9,9 @@ Os arquivos de `elm/` editados ou sincronizados e o `equipe.json`.
 
 1. **Papel.** Só quem tem `especificador` no `equipe.json` aprova.
 2. **Conferir.** Antes de mostrar, confira cada arquivo pelo Checklist do template do tipo (o do Sabiá, ou o do toolkit
-   que desvia o tipo); achado de forma, corrija; de negócio, Em aberto. No `altera`, o Checklist vale
+   que desvia o tipo); achado de forma, corrija; de negócio, Em aberto. HF, UC e REG passam também pela Validação
+   formal do template: rode de novo, item por item, e mostre o resultado junto do diff; falha aberta aparece na
+   pergunta de aprovação, nunca escondida. No `altera`, o Checklist vale
    para o arquivo inteiro: o que ainda está fora do modelo volta ao passo `editar`, para a adequação. Só o artefato com
    a decisão de manter o formato do ELM nas Decisões da ficha é conferido pelo trecho novo. O texto que fica
    não pode contradizer o trecho novo: contradição é achado de negócio.

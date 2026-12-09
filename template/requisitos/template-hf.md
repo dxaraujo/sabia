@@ -87,3 +87,30 @@ FE01 · <condição>: <o que acontece>.
   outros", "se possível", "quando for o caso". O termo vago vai ao Em aberto com a pergunta do valor.
 - [ ] Nenhum componente de tela nem nome técnico.
 - [ ] Toda REG está citada no passo em que é aplicada.
+
+## Validação formal
+
+Conferência mecânica, feita por você a cada edição e antes da aprovação, no bloco do `prd.md` e no arquivo de `elm/`.
+Não é leitura por cima: monte a tabela pedida, linha por linha do arquivo, e só então responda cada item. Mostre o
+resultado na sessão (`item · ok | falha · linha`). Falha de forma, corrija e confira de novo. Falha que pede conteúdo
+(fluxo que falta, desvio sem gatilho, referência a algo que não existe) não se resolve inventando: vai ao Em aberto,
+com a recomendação, e o arquivo não segue para a aprovação com ela escondida.
+
+Monte primeiro duas tabelas: a dos fluxos (`id · linha em que é definido · passos que o citam · cenários que o
+cobrem`) e a dos cenários (`número · Quando · Então · fluxo coberto`).
+
+- [ ] **Formato do id:** `FAnn` e `FEnn`, com dois dígitos (`FA01`); nunca `FA 1`, `FA1`, `FA_01`, `FA-01`.
+- [ ] **Numeração sem salto nem repetição:** cada série começa em 01 e segue sem pular (FA01, FA03 sem FA02 = fluxo
+  que falta) e sem id definido duas vezes.
+- [ ] **Citado que não existe:** todo `(FAnn)` e `(FEnn)` num passo tem a linha do fluxo definida.
+- [ ] **Definido que ninguém chama:** todo FA e FE é citado em pelo menos um passo do fluxo básico.
+- [ ] **Passos:** numerados de 1 a n, sem salto nem repetição.
+- [ ] **Rótulos:** "Fluxos alternativos:" existe se, e só se, há FA; "Fluxos de exceção:", se, e só se, há FE.
+- [ ] **Cenários:** contextos numerados de 1 a n e cenários `<contexto>.<n>` sem salto nem repetição; cada cenário
+  com um só **Quando** e pelo menos um **Então**; o Esquema do cenário tem a tabela, e as colunas dela são as
+  variáveis `<…>` que o texto usa.
+- [ ] **Cobertura:** o fluxo básico e cada FA e FE têm pelo menos um cenário; cenário que não cobre fluxo nenhum é
+  fluxo que falta ou cenário a mais.
+- [ ] **Menção em texto corrido** a fluxo, passo ou cenário aponta para o que existe.
+- [ ] **Referências:** toda REG, EL, MSG, GL, UC e HF citada existe (arquivo em `elm/`, vigente, ou id provisório
+  desta fatia ou épico), com o título igual ao do artefato; link para arquivo que existe; cada REG citada uma vez.
