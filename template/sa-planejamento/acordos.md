@@ -7,7 +7,7 @@
   "timebox_semanas": 2,
   "wip": {"em-andamento": 3, "em-revisao": 2},
   "sle": {"percentual": 85, "dias": 5},
-  "alertas": {"mr_parado_dias": 1, "impedimento_dias": 7},
+  "alertas": {"mr_parado_dias": 1, "impedimento_dias": 7, "publicacao_pendente_dias": 3},
   "reserva_capacidade_pct": 20,
   "tamanhos": {"P": "horas", "M": "≈ 1 dia", "G": "2–3 dias"},
   "dod": ["CI verde", "1 aprovação de desenvolvedor ≠ autor", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
@@ -23,7 +23,7 @@
 | `timebox_semanas` | semanas da sprint | `sa-planejamento.sprint` (datas) |
 | `wip` | limite por status ∈ `aceita` · `elegivel` · `em-andamento` · `em-revisao` (derivado do MR aberto); conta fatia e bug | `sa-status.painel`, `sa-desenvolver.iniciar`, `sabia status` |
 | `sle` | o prazo esperado (SLE do Kanban): `percentual`% dos itens em até `dias` dias, ex. `{"percentual": 85, "dias": 5}`. O item em andamento com idade acima de `dias` vira aviso crítico. Opcional: sem a chave, não há aviso | `sa-status.painel` (idade), `sa-status.pendencias`, `sabia status` e `sabia painel` |
-| `alertas` | `mr_parado_dias` (padrão 1) · `impedimento_dias` (padrão 7); opcional | `sa-status.painel`, `sabia status` |
+| `alertas` | `mr_parado_dias` (padrão 1) · `impedimento_dias` (padrão 7) · `publicacao_pendente_dias` (padrão 3; só com ELM); opcional | `sa-status.painel`, `sabia status` |
 | `reserva_capacidade_pct` | % do tempo da sprint para o atendimento; o planejamento converte em itens: vazão × pct ÷ (100 − pct) | `sa-planejamento.sprint`, `sa-atender.atender` |
 | `tamanhos` | o que vale `P` · `M` · `G` (maior que G é épico) | `sa-triar.triar`, `sa-desenvolver.iniciar` |
 | `dod` | o checklist, um item por elemento | `sa-desenvolver.codificar`, `sa-revisar.mr` |
