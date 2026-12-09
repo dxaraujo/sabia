@@ -24,6 +24,8 @@ desenvolvedor que não é o autor e lido por uma pessoa antes do merge.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
   nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da FT-nnn" lá.
   A especificação tem autonomia própria na ficha, como a codificação: IA supervisionada, IA autopilot ou manual.
+- Com a extração do Reversa (linha Documentação do legado): ela diz como o sistema é hoje e é só leitura. 🟢 é fato, 🟡
+  se confere no código, 🔴 vai à pessoa; o código e o `elm/` aprovado vencem a extração.
 - Nada inventado: sem fonte e sem a decisão de uma pessoa, fica em aberto. Nunca apague nem afrouxe teste.
 - Dado de cliente nunca vai para o git: fica em `.sabia/local/`.
 
@@ -45,6 +47,7 @@ desenvolvedor que não é o autor e lido por uma pessoa antes do merge.
 | REG com dados técnicos | `<não | sim>` |
 | Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |
+| Documentação do legado | `<_reversa_sdd/ (Reversa) | não há>` — com a pasta: os agentes a leem como fonte do sistema de hoje, pelas regras do `reversa.md` da skill `sabia` |
 | Glossário · ADRs | `<GL do DOORS | .sabia/glossario.md | não há>` · `<docs/adr/ | não há>` |
 
 ## Comandos

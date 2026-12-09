@@ -25,6 +25,8 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   com o "sim" da pessoa (a ferramenta pergunta).
 - Revisar o MR de outra pessoa → `sa-revisar.mr` (você não revisa o próprio). Revisão humana → `sa-verificar.revisao-humana`.
   Sustentação → `sa-atender.atender`. Depois do merge, o archive da spec → `sa-especificar.archive`.
+- Extração do Reversa (se o `.sabia/sabia.md` a aponta): é só leitura e serve de mapa do legado no plano; o código vence.
+  Não rode o `/reversa-forward` nem grave nas pastas dela.
 - ELM: só ofereça a `sa-elm` (assumir a tarefa, horas, finalizar); a resposta nunca trava o fluxo. No encerrar, você
   publica no DOORS os arquivos de `elm/` já aprovados (`sa-elm.publicar`), com o "sim" da escrita: o texto não muda.
 - Banco: só consultas pelo MCP declarado. Nunca DML nem DDL. Dado real de pessoa não vai para o git.

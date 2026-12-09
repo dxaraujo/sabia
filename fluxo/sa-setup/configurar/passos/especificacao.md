@@ -1,5 +1,5 @@
 ---
-{"resumo": "Pergunta 'REG com dados técnicos', 'Telas' e 'Casos de uso' para a seção Especificação do sabia.md."}
+{"resumo": "Pergunta 'REG com dados técnicos', 'Telas' e 'Casos de uso' e detecta a extração do Reversa para a seção Especificação do sabia.md."}
 ---
 ## Entrada
 
@@ -13,6 +13,10 @@ Pergunte, uma por vez:
 2. **Telas:** não | sim (padrão sim em projeto `frontend`). Sim: o protótipo só vale com aprovação do cliente.
 3. **Casos de uso:** não (padrão) | sim. Sim: o projeto descreve em UC o que já está descrito assim (sistemas
    existentes, lote, serviço, integração); o comportamento novo continua em HF.
+
+Sem perguntar, procure a extração do Reversa: o `output_folder` do `.reversa/state.json` (padrão `_reversa_sdd/`), com pelo menos um `.md`. Achou → linha
+Documentação do legado com a pasta e a data do último commit dela, mostrada no cartão; não achou → `não há`. Regras de
+leitura: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).
 
 Vão na seção Especificação do `sabia.md`, com o `formato_spec` e o `validar_spec` (linha Validação da spec:
 `openspec validate <change> --strict` ou `só o sa-revisor`).

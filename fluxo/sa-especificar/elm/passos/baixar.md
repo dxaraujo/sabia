@@ -17,6 +17,9 @@ As linhas livres dos artefatos afetados (passo `trava`) que ainda não têm arqu
 2. **Inclui.** Crie `elm/EP<nn>-<nn>-<TIPO>-<slug>.md` (fatia de épico, com o mesmo id do `prd.md`) ou
    `elm/FT<nnn>-<nn>-<TIPO>-<slug>.md` (ex.: `EP03-01-REG-limite-saque.md`), com o id provisório `<sigla>-EP<nn>-<nn>`
    ou `<sigla>-FT<nnn>-<nn>` (ex.: `REG-EP03-01`) no nome, o frontmatter com `status: draft` e o corpo vazio, pelo template do tipo. Na fatia de épico, o corpo vem do bloco do `prd.md`, igual, e os `sources`, da linha Fonte do bloco.
+   Requisito não documentado de sistema legado, com a extração do Reversa: o rascunho sai do `requirements.md` e do `design.md` da unit e do
+   `domain.md`, no template do tipo, com o arquivo da extração e o `caminho:linha` do código nos `sources`; só o 🟢
+   conferido no código vira texto, e o 🟡 e o 🔴 vão ao Em aberto ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).
 3. **Sem acesso ao ELM.** A `sa-elm.baixar` não respondeu ou recusou por permissão → mostre, na sessão, `⚠️ não consegui ler o
    DOORS (<motivo>)` e a tabela Artefato · No bundle local · Sincronizado em (o `generated.at` do `sync.md`), dizendo a idade do
    bundle; com mais de 7 dias, diga que está desatualizado. Pergunte "usar o bundle como original provisório ou esperar o acesso
