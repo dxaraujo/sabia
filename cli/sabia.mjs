@@ -1009,7 +1009,23 @@ function aplicarNoProjeto(cfg, antes, sai = []) {
   }
   atualizarSabiaMd(cfg, r.tabelaTipos);
   tirarCopiasDoOpencode(sai);
+  tirarAgentesQueSairam(JSON.parse(antes), cfg);
   for (const a of r.avisos) ctx.tela.aviso(a);
+}
+
+/** O agente de um toolkit que saiu do projeto (ou que a versão nova não traz mais) sai dos alvos: o gerador só
+ * escreve os que existem, e o arquivo velho ficaria. Só os nomes do `agentes` dos manifestos; os do projeto ficam. */
+function tirarAgentesQueSairam(cfgAntes, cfg) {
+  const nomes = (c) => new Set(Object.keys(c.toolkits || {}).flatMap((n) => (manifestoDoCfgSeHouver(c, n)?.agentes || []).map((a) => a.nome)));
+  const ficam = nomes(cfg);
+  for (const n of nomes(cfgAntes)) {
+    if (ficam.has(n) || n.startsWith("sa-")) continue;
+    for (const f of [path.join(".kiro", "agents", `${n}.json`), path.join(".opencode", "agents", `${n}.md`)]) {
+      if (!fs.existsSync(path.join(process.cwd(), f))) continue;
+      fs.rmSync(path.join(process.cwd(), f));
+      ctx.tela.marca("✗", `${f} (agente do toolkit)`);
+    }
+  }
 }
 
 const PRONTO = "Pronto: agentes e sabia.md atualizados. Confira o diff e faça o commit.";

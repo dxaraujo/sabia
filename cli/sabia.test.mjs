@@ -697,6 +697,12 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     await assert.rejects(s.removerToolkits(["alfa"], { sim: true }), /restaurado:\nrecusado/);
     assert.equal(fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8"), antes);
     await assert.rejects(s.instalarToolkits(["beta"], { indice, sim: true }), /beta não está nos índices/);
+    // removido o toolkit, o agente dele sai dos alvos; o agente do próprio projeto fica
+    escrever(proj, { ".kiro/agents/alfa-job.json": "{}", ".opencode/agents/alfa-job.md": "x", ".kiro/agents/meu.json": "{}" });
+    s.ctx.gerarAgentes = () => ({ avisos: [], tabelaTipos: [] });
+    await s.removerToolkits(["alfa"], { sim: true });
+    assert.ok(!fs.existsSync(path.join(proj, ".kiro/agents/alfa-job.json")) && !fs.existsSync(path.join(proj, ".opencode/agents/alfa-job.md")));
+    assert.ok(fs.existsSync(path.join(proj, ".kiro/agents/meu.json")));
   });
 });
 
