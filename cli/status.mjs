@@ -3,6 +3,7 @@
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const VERSAO_SABIA = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
@@ -388,6 +389,14 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   });
   // os alertas do quadro: a configuração inválida, o WIP estourado, a reserva de capacidade e o fim do ciclo
   const alertas = [];
+  // toolkit do projeto que não está nesta máquina: os agentes ficam sem as skills dele, no Kiro e no opencode
+  let toolkits = {};
+  try { toolkits = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).toolkits ?? {}; } catch { /* sem agentes.json, sem toolkit */ }
+  const faltam = Object.entries(toolkits).filter(([n, t]) => {
+    const p = (t?.pasta ?? `~/.sabia/toolkits/${n}/${t?.versao}`).replace(/\/+$/, "");
+    return !fs.existsSync(path.join(p.startsWith("~/") ? path.join(os.homedir(), p.slice(2)) : path.join(raiz, p), "toolkit.json"));
+  }).map(([n, t]) => `${n} ${t?.versao ?? ""}`.trim());
+  if (faltam.length) alertas.push({ tipo: "toolkit", nivel: "critico", mensagem: `${faltam.length === 1 ? "toolkit" : "toolkits"} ${faltam.join(", ")} fora desta máquina: os agentes ficam sem as skills — rode sabia toolkits instalar no projeto` });
   if (acordos.erro) alertas.push({ tipo: "acordos", nivel: "critico", mensagem: `.sabia/planejamento/acordos.json inválido (${acordos.erro}): o quadro segue sem WIP nem SLE` });
   if (config.erro) alertas.push({ tipo: "config", nivel: "critico", mensagem: `${CONFIG_KANBAN} inválido (${config.erro}): o quadro usa o padrão` });
   for (const w of wip) if (w.atual > w.limite) alertas.push({ tipo: "wip", nivel: "critico", mensagem: `WIP estourado em ${w.nome}: ${w.atual} de ${w.limite}` });

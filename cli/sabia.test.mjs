@@ -330,7 +330,7 @@ test("toolkit em dois projetos: cada um na sua versão, e a pasta só sai quando
   });
 });
 
-test("toolkit: quem clona baixa as versões do projeto; opencode tem a cópia por projeto; fora de um projeto só baixa", async () => {
+test("toolkit: quem clona baixa as versões do projeto; opencode sem cópia no projeto; fora de um projeto só baixa", async () => {
   const indice = indiceDe([{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }]);
   toolkit(path.join(indice, "batch-alfa"));
   await assert.rejects(s.atualizarToolkits([], { indice }), /rode na raiz do projeto/);
@@ -340,19 +340,19 @@ test("toolkit: quem clona baixa as versões do projeto; opencode tem a cópia po
   await emProjeto(async (proj) => {
     await s.instalarToolkits(["batch-alfa"], { indice, sim: true });
     const copia = path.join(proj, ".opencode/skills/batch/SKILL.md");
-    assert.equal(fs.readFileSync(copia, "utf8"), "batch");
+    assert.ok(!fs.existsSync(copia));  // o opencode acha a skill pela chave skills do opencode.json, que o gerador escreve
     assert.ok(!fs.existsSync(skill("batch")));  // nada global: outro projeto pode estar em outra versão
     // o clone: a máquina não tem o toolkit, e o agentes.json diz de onde ele veio
     const c = cfgDe(proj);
     fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
-    fs.rmSync(copia);
     const inv = s.lerInventario(); inv.toolkits = {}; s.gravarInventario(inv);
     await s.instalarToolkits([], { indice, sim: true });
-    assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")) && fs.existsSync(copia));
+    assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
     assert.deepEqual(cfgDe(proj).toolkits, c.toolkits);
     saida = [];
     await s.instalarToolkits([], { indice, sim: true });
     assert.ok(saida.includes("batch-alfa 1.0.0 já está nesta máquina") && saida.includes("Nada a instalar."));
+    fs.mkdirSync(path.dirname(copia), { recursive: true }); fs.writeFileSync(copia, "batch");  // cópia de um Sabiá anterior
     await s.removerToolkits(["batch-alfa"], { sim: true });
     assert.ok(!fs.existsSync(copia));
   }, { alvos: ["opencode"] });
@@ -695,6 +695,12 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   assert.equal(r.quadro.itens.find((c) => c.id === "FT-003").lead_time_dias, null);
   assert.deepEqual(r.quadro.wip, []);
   assert.deepEqual(r.quadro.alertas, []);
+  // toolkit do agentes.json que não está nesta máquina vira alerta crítico
+  fs.mkdirSync(path.join(proj, ".sabia/config"), { recursive: true });
+  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
+  assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.alertas,
+    [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 fora desta máquina: os agentes ficam sem as skills — rode sabia toolkits instalar no projeto" }]);
+  fs.rmSync(path.join(proj, ".sabia/config/agentes.json"));
   // sprint vencida: o estado continua, sem as listas da sprint
   r = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora: new Date("2026-12-01T00:00:00Z") });
   assert.equal(r.sprint.aberta, false);
