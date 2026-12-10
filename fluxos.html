@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxos · Sabiá</title>
-<meta name="description" content="Os fluxos do Sabiá 2.3.18, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
+<meta name="description" content="Os fluxos do Sabiá 2.3.19, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">2.3.18 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">2.3.19 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -777,34 +777,42 @@
   ┌────────────────────────────┐
   │ 12 devolver                │──▶ ⇄ chama sa-elm.finalizar
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-especificar.prototipo"><summary><code>sa-especificar.prototipo</code> <span>5 passos</span><small>opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: registrar a versão vN do protótipo que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto; tenho o protótipo do EP-03; o cliente respondeu a v2; o cliente aprovou o protótipo</small></summary>
+  <details class="fluxo" id="sa-especificar.prototipo"><summary><code>sa-especificar.prototipo</code> <span>6 passos</span><small>opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto; gerar o protótipo do EP-03; gera a v2 com o ajuste do cliente; tenho o protótipo do EP-03; o cliente respondeu a v2; o cliente aprovou o protótipo</small></summary>
   <pre class="cod grafo">sa-especificar.prototipo   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
   ┌────────────────────────┐
   │ 1 entrada [nenhuma]    │──▶ ↪ vizinhos (diga e pare): ■ sustentação · ■ sem pessoa presente (subagente)
   └───────────┬────────────┘    ↓ aprovacao  (resposta do cliente a uma versão já registrada)
+                                ↓ registrar  (arquivos já na pasta (feitos fora))
               ▼
   ┌────────────────────────┐
-  │ 2 registrar            │──▶ ↓ devolver  (nenhum arquivo novo e nenhuma versão aguardando o cliente)
+  │ 2 gerar                │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 3 aprovacao            │──▶ 🔒 aprovacao-do-cliente
+  │ 3 registrar            │──▶ ↓ devolver  (nenhum arquivo novo e nenhuma versão aguardando o cliente)
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 4 aprovacao            │──▶ 🔒 aprovacao-do-cliente
   └───────────┬────────────┘    ↑ volta a registrar  (ajuste com a versão nova já na pasta)
+                                ↓ devolver  (aguardando: nada a gravar)
               ▼
   ┌────────────────────────┐
-  │ 4 gravar               │
+  │ 5 gravar               │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 5 devolver             │──▶ ⇒ passa a sa-prd.mudanca  (aprovado e a EL muda num prd.md já aprovado)
-  └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-especificar.reuniao"><summary><code>sa-especificar.reuniao</code> <span>7 passos</span><small>opcional: a transcrição de uma reunião (.vtt ou .md em .sabia/local/reunioes/) vira ATA aprovada em .sabia/planejamento/atas/, e as decisões vão à seção Decisões do documento do item; pedido direto de quem conduziu a reunião ou oferta da sa-prd.prd, da sa-prd.mudanca, da sa-refinar.moldar e da sa-refinar.detalhar; tenho a transcrição da reunião do EP-03; registrar a ata da reunião</small></summary>
+  │ 6 devolver             │──▶ ↑ volta a gerar  (ajuste pedido e a pessoa quer gerar a versão nova agora)
+  └────────────────────────┘    ⇒ passa a sa-refinar.detalhar  (aprovado com regra nova da versão)
+                                ⇒ passa a sa-prd.mudanca  (aprovado e a EL muda num prd.md já aprovado)</pre></details>
+  <details class="fluxo" id="sa-especificar.reuniao"><summary><code>sa-especificar.reuniao</code> <span>7 passos</span><small>opcional: a transcrição de uma reunião (.vtt, .md ou .txt em .sabia/local/reunioes/) vira ATA aprovada em .sabia/planejamento/atas/, e as decisões vão à seção Decisões do documento do item; pedido direto de quem conduziu a reunião ou oferta da sa-prd.prd, da sa-prd.mudanca, da sa-refinar.moldar e da sa-refinar.detalhar; tenho a transcrição da reunião do EP-03; registrar a ata da reunião</small></summary>
   <pre class="cod grafo">sa-especificar.reuniao   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
   ┌────────────────────────┐
-  │ 1 entrada [nenhuma]    │──▶ ↪ vizinhos (diga e pare): ■ sustentação · ■ sem transcrição em .sabia/local/reunioes/
+  │ 1 entrada [nenhuma]    │──▶ ↪ vizinhos (diga e pare): ■ sustentação · ■ sem transcrição em .sabia/local/reunioes/ nem um arquivo …
   └───────────┬────────────┘    ↓ aprovar  (ATA em rascunho para a mesma transcrição)
+                                ↓ transcricao  (pedido sem id ("tenho a transcrição da reunião"))
               ▼
   ┌────────────────────────┐
   │ 2 transcricao          │
@@ -1386,7 +1394,7 @@
 </section>
 
 <section id="sa-setup"><div class="lead-sec"><h2>sa-setup</h2><p>2 fluxos · dono <code>sa-especificador</code></p></div>
-  <details class="fluxo" id="sa-setup.configurar"><summary><code>sa-setup.configurar</code> <span>30 passos</span><small>instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, &quot;usa ELM?&quot;, pasta do produto e os 5 agentes; configurar o Sabiá; atualizar a configuração do Sabiá; regenerar os agentes; ligar o toolkit; aplicar os dados da sa-elm.setup</small></summary>
+  <details class="fluxo" id="sa-setup.configurar"><summary><code>sa-setup.configurar</code> <span>31 passos</span><small>instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, &quot;usa ELM?&quot;, pasta do produto e os 5 agentes; configurar o Sabiá; atualizar a configuração do Sabiá; regenerar os agentes; ligar o toolkit; aplicar os dados da sa-elm.setup</small></summary>
   <pre class="cod grafo">sa-setup.configurar   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────┐
@@ -1438,75 +1446,79 @@
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 13 sustentacao         │
+  │ 13 navegador           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 14 toolkits            │
+  │ 14 sustentacao         │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 15 perfis              │
+  │ 15 toolkits            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 16 regras-perfis       │
+  │ 16 perfis              │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 17 verificacao         │
+  │ 17 regras-perfis       │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 18 autonomia           │
+  │ 18 verificacao         │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 19 steering            │
+  │ 19 autonomia           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 20 sabia-md            │
+  │ 20 steering            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 21 ponteiros           │
+  │ 21 sabia-md            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 22 agentes             │──▶ ↑ volta a toolkits  (o gerador recusou (override ou caminho inválido))
+  │ 22 ponteiros           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 23 backlog             │
+  │ 23 agentes             │──▶ ↑ volta a toolkits  (o gerador recusou (override ou caminho inválido))
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 24 openspec            │
+  │ 24 backlog             │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 25 template-mr         │
+  │ 25 openspec            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 26 codeowners          │
+  │ 26 template-mr         │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 27 gitignore           │
+  │ 27 codeowners          │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 28 conferir            │
+  │ 28 gitignore           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 29 commit              │
+  │ 29 conferir            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 30 proximo             │──▶ ⇒ passa a sa-planejamento.inicial  (sim, seguir para o planejamento)
+  │ 30 commit              │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 31 proximo             │──▶ ⇒ passa a sa-planejamento.inicial  (sim, seguir para o planejamento)
   └────────────────────────┘    ■ fim  (veio só aplicar os dados de uma sa-elm.setup)</pre></details>
   <details class="fluxo" id="sa-setup.customizar"><summary><code>sa-setup.customizar</code> <span>6 passos</span><small>trocar, inserir ou remover um passo, ou trocar um template, neste projeto; ver o que ele mudou; descustomizar; customizar o passo …; trocar o template …; o que este projeto mudou?; descustomizar …</small></summary>
   <pre class="cod grafo">sa-setup.customizar   dono sa-especificador   travas sim-da-pessoa
@@ -1998,7 +2010,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 2.3.18, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 2.3.19, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>
