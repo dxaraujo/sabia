@@ -67,6 +67,10 @@ Então o desconto aplicado é de R$ 50,00
 - [x] ficha aprovada (bug sem artefatos afetados dispensa)
 ```
 
+A seção `## Comentários`, quando existe, é a última e é da `sa-status.comentar` e do quadro (um
+`### AAAA-MM-DD HH:MM · <usuario>` por comentário): quem reescreve o documento a mantém como está, e ela não conta
+para a aprovação.
+
 ## Campos
 
 | Campo | Valores | Quem preenche |

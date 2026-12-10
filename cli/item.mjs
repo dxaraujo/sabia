@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { podeGravar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
+import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
@@ -365,6 +365,7 @@ export function timelineDe({ linha, card, sprints, documentos }) {
     const nome = { ficha: "a ficha", pitch: "o pitch", prd: "o PRD", registro: "o registro" }[d.tipo], arq = path.basename(d.arquivo);
     if (d.aprovado) ev(d.aprovado.data, d.aprovado.usuario, `aprovou ${nome}`, arq, d.aprovado.anuencia ? `anuência de ${d.aprovado.anuencia}` : null);
     for (const x of d.decisoes) ev(x.Quando, (x.Quem ?? "").replace(/\s*\(.*\)\s*$/, ""), `decidiu **${x["D-nn"]}**: ${x["Decisão"] ?? ""}`, arq, semValor(x["Por quê"]) ? null : x["Por quê"]);
+    for (const c of lerComentarios(`## Comentários\n${d.secoes.find((s) => s.titulo === "Comentários")?.texto ?? ""}`)) ev(c.data, c.usuario, "comentou", arq, c.texto.split("\n")[0].slice(0, 160));
     if (d.tipo === "registro") for (const l of (d.secoes.find((s) => s.titulo === "Atividade")?.texto ?? "").split("\n")) {
       const m = l.match(/^\s*[-*]\s*(\d{4}-\d{2}-\d{2})\s*·\s*(.*)$/);
       if (m) ev(m[1], null, m[2].replace(/\s*·\s*próximo:.*$/, ""), arq, m[2].match(/próximo:\s*(.*)$/)?.[1]?.replace(/^—$/, "") || null);
@@ -415,6 +416,11 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   // as ações sem agente que o item aceita agora (as do quadro), com o motivo das que estão desligadas
   const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado]));
   const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados }) : [];
+  // os comentários do item (a seção Comentários do documento dele) e se quem abriu a página pode comentar agora
+  const docCom = documentos.find((x) => x.tipo === DOC_DOS_COMENTARIOS[card.tipo]);
+  const comentarios = docCom ? lerComentarios(lerTexto(path.join(raiz, docCom.arquivo))) : [];
+  let comenta = { ok: false, motivo: local ? "seu usuário do git não está no equipe.json" : "pela rede, a página só mostra" };
+  if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
   // o comando de cada CLI e modo, para a página mostrar antes de abrir e para copiar sem o terminal
   for (const p of [passo, ...passo.alternativas]) {
     p.comandos = {};
@@ -427,7 +433,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
     colunas: { ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])), ...SITUACOES }, grupo: st.quadro.grupo,
-    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card), timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
+    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card), comentarios, comenta, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
     epicos: st.quadro.itens.filter((c) => c.tipo === "épico" && !["concluido", "cancelado"].includes(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })),
     trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
@@ -624,6 +630,20 @@ button.arq-l:hover{background:var(--suave)}
 .l-pe .l-dica{margin-left:auto}
 
 /* a timeline: uma folha, o dia numa coluna à esquerda e os fatos dele num trilho; à direita, de onde o fato foi lido */
+.coms{border-radius:var(--r);background:var(--card);box-shadow:var(--sombra);padding:20px 24px}
+.coms form{display:grid;gap:8px}
+.coms label{font:600 13px/18px var(--body);color:var(--title)}
+.coms textarea{width:100%;min-height:76px;resize:vertical;padding:10px 12px;border:0;border-radius:var(--r-sm);background:var(--suave);color:var(--title);font:400 15px/22px var(--body)}
+.coms textarea:disabled{opacity:.6}
+.coms-pe{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.coms-pe span{flex:1;min-width:180px;font-size:13px;color:var(--muted)}
+.coms-pe .erro{flex-basis:100%;order:3;margin:0;color:var(--critico,#b42318);font-size:13px}
+.coms ol{list-style:none;margin:20px 0 0;padding:0;display:grid}
+.coms li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--fio)}
+.coms .quem{display:flex;gap:10px;align-items:baseline;margin:3px 0 4px;font-size:14px}
+.coms .quem b{color:var(--title);font-weight:600}
+.coms time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.coms>.vazio{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--fio)}
 .tl{--tipo:var(--muted);border-radius:var(--r);background:var(--card);box-shadow:var(--sombra);padding:4px 24px}
 .tl>.vazio{padding:12px 0}
 .tl section{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 16px;padding:16px 0;border-top:1px solid var(--fio)}
@@ -822,7 +842,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const documento = (doc) => {
     const ap = doc.aprovado, campos = Object.entries(doc.campos);
     const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${PLAN}/`, ""))}</span>`;
-    const feitas = doc.secoes.map((s) => [s, secao(doc, s)]), vazias = feitas.filter(([, h]) => !h).map(([s]) => s.titulo);
+    const feitas = doc.secoes.filter((s) => s.titulo !== "Comentários").map((s) => [s, secao(doc, s)]), vazias = feitas.filter(([, h]) => !h).map(([s]) => s.titulo);
     return `<article class="doc"><header class="doc-topo">${topo}</header>${feitas.filter(([, h]) => h).map(([, h]) => h).join("\n")}${vazias.length ? `<p class="doc-vazias">Sem conteúdo: ${esc(vazias.join(", "))}.</p>` : ""}</article>`;
   };
   const NOME_SITU = (f) => (f.status === "em-andamento" ? d.colunas[f.coluna] ?? f.coluna : d.colunas[f.status] ?? f.status);
@@ -888,6 +908,13 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const tl = `<div class="tl" data-painel="timeline" hidden>${d.timeline.length ? d.timeline.map((g) => `<section><h2>${dataBr(g.data)}<span>${plural(g.eventos.length, "fato", "fatos")}</span></h2><ol>${g.eventos.map((e) =>
     `<li>${av(e.quem)}<div>${e.quem ? `<b>${esc(nome(e.quem))}</b> ` : ""}${emLinha(e.texto, ids)}${e.nota ? `<span class="nota">${emLinha(e.nota, ids)}</span>` : ""}</div><span class="fonte">${esc(e.fonte)}</span></li>`).join("")}</ol></section>`).join("") : '<p class="vazio">Sem fatos com data para este item.</p>'}</div>`;
 
+  // os comentários: do mais novo para o mais antigo, com a caixa de escrever em cima; grava pelo /acao, como o quadro
+  const podeComentar = grava && d.comenta.ok, porque = !grava ? `O quadro não grava agora: ${d.gravacao?.motivo ?? "sem permissão"}.` : d.comenta.motivo;
+  const coms = `<div class="coms" data-painel="comentarios" hidden>
+    <form id="comentar"><label for="comentario">Comentar em ${esc(c.id)}</label><textarea id="comentario" name="texto" rows="3" maxlength="2000" placeholder="O comentário fica ${c.tipo === "épico" ? "no pitch do épico" : c.tipo === "sustentação" ? "no registro do atendimento" : "na ficha do item"}, com o seu usuário, a data e a hora."${podeComentar ? " required" : " disabled"}></textarea>
+    <div class="coms-pe">${podeComentar ? `<span>Vai num commit na branch base, com push.</span>` : `<span>${esc(porque)}</span>`}<p class="erro" role="alert" hidden></p><button type="submit" class="btn pri"${podeComentar ? "" : " disabled"}>Comentar</button></div></form>
+    ${d.comentarios.length ? `<ol>${[...d.comentarios].reverse().map((x) => `<li>${av(x.usuario)}<div><p class="quem"><b>${esc(nome(x.usuario))}</b><time datetime="${esc(x.data)}T${esc(x.hora)}">${dataBr(x.data)} às ${esc(x.hora)}</time></p><div class="sec-c">${mdParaHtml(x.texto, ids)}</div></div></li>`).join("")}</ol>` : '<p class="vazio">Sem comentários neste item.</p>'}</div>`;
+
   // a barra
   // só os pares com valor: uma linha de "—" não diz nada a quem lê de longe
   const bloco = (titulo, ps) => { const com = ps.filter(([, v]) => v != null && v !== "" && v !== "—"); return com.length ? `<section class="bloco-b"><h2>${titulo}</h2><dl>${com.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></section>` : ""; };
@@ -950,11 +977,12 @@ ${d.pasta.na_base ? "" : `<div class="faixa branch" role="status" id="faixa-bran
 ${cab}
 <main class="item-corpo">
   <div class="item-principal">
-    <div class="seg" role="group" aria-label="Conteúdo do item"><button type="button" data-aba="doc" aria-pressed="true">${abaDoc}</button>${d.elm ? `<button type="button" data-aba="elm" aria-pressed="false">ELM<b>${d.elm.resumo.arquivos}</b></button>` : ""}${d.spec ? `<button type="button" data-aba="spec" aria-pressed="false">Spec<b>${d.spec.arquivos.length}</b></button>` : ""}${d.prototipos ? `<button type="button" data-aba="prototipos" aria-pressed="false">Protótipos<b>${d.prototipos.versoes.filter((v) => v.versao).length || "—"}</b></button>` : ""}<button type="button" data-aba="timeline" aria-pressed="false">Timeline</button></div>
+    <div class="seg" role="group" aria-label="Conteúdo do item"><button type="button" data-aba="doc" aria-pressed="true">${abaDoc}</button>${d.elm ? `<button type="button" data-aba="elm" aria-pressed="false">ELM<b>${d.elm.resumo.arquivos}</b></button>` : ""}${d.spec ? `<button type="button" data-aba="spec" aria-pressed="false">Spec<b>${d.spec.arquivos.length}</b></button>` : ""}${d.prototipos ? `<button type="button" data-aba="prototipos" aria-pressed="false">Protótipos<b>${d.prototipos.versoes.filter((v) => v.versao).length || "—"}</b></button>` : ""}<button type="button" data-aba="comentarios" aria-pressed="false">Comentários<b>${d.comentarios.length || "—"}</b></button><button type="button" data-aba="timeline" aria-pressed="false">Timeline</button></div>
     ${docs}
     ${abaElm}
     ${abaSpec}
     ${abaProto}
+    ${coms}
     ${tl}
   </div>
   ${barra}
@@ -1034,6 +1062,16 @@ function clienteItem() {
   const cabecalho = (sobre, titulo, sub) => '<div class="cab-d"><span class="rot">' + esc(sobre) + '</span><h2 id="modal-titulo">' + esc(titulo) + "</h2>" + (sub ?? "") + "</div>";
   const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? "") ? d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : d ?? "");
   const fechar = () => modal.close();
+
+  // comentar: o texto vai para a seção Comentários do documento do item, pelo /acao
+  $("#comentar")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, b = f.querySelector('button[type="submit"]'), erro = f.querySelector(".erro"), texto = f.elements.texto.value.trim();
+    if (!texto) return;
+    b.disabled = true; erro.hidden = true;
+    try { await post("/acao", { tipo: "comentar", id: D.id, texto }); location.reload(); }
+    catch (err) { erro.textContent = err.message; erro.hidden = false; b.disabled = false; }
+  });
 
   // liberar o item impedido: a mesma ação do quadro, pelo /acao
   function abrirLiberar() {

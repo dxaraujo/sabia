@@ -24,8 +24,8 @@ as da `sa-triar.triar` (o item `nova`), da `sa-refinar.moldar` (o épico a molda
 `sa-refinar.ajustar` (os demais; o épico com fatias abertas só por ela).
 
 Quem pode: quem tem `produto`, ou o responsável da tarefa em curso (o Responsável da linha de especificação ou de
-desenvolvimento da sprint; no atendimento, o `responsável` do item). É a única exceção, com a `sa-status.fechar-sessao`,
-ao "só leitura" da skill.
+desenvolvimento da sprint; no atendimento, o `responsável` do item). É uma das exceções ao "só leitura" da skill, com a
+`sa-status.fechar-sessao` e a `sa-status.comentar`.
 
 Levar um item do backlog para a sprint é o reabastecimento da `sa-planejamento.sprint`. Cancelar um item que ainda
 não começou segue com o dono do status: `sa-triar.triar` (`nova`), `sa-refinar.ajustar` (`aceita`, `elegivel`, épico)

@@ -43,6 +43,10 @@ Clientes com parcelas atrasadas ligam para a central para renegociar: 3.000 liga
 ## Decisão
 ```
 
+A seção `## Comentários`, quando existe, é a última e é da `sa-status.comentar` e do quadro (um
+`### AAAA-MM-DD HH:MM · <usuario>` por comentário): quem reescreve o documento a mantém como está, e ela não conta
+para a aprovação.
+
 ## Campos
 
 | Campo | Valores | Quem preenche |
