@@ -473,6 +473,36 @@ test("toolkit numa subpasta de um repositório git: #subpasta, @ref lida do comm
   assert.equal(origem().indice, indice);
 });
 
+test("receita: skills_de traz as skills listadas do repositório de origem, presas ao sha; nada além delas", async () => {
+  s.ctx.exec = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: "utf8", ...o });
+  const ecc = escrever(path.join(raiz, "ecc"), { "skills/spring/SKILL.md": "spring", "skills/spring/references/a.md": "a", "skills/outra/SKILL.md": "outra", "README.md": "x" });
+  const g = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: ecc, encoding: "utf8" });
+  g("init", "-q"); g("add", "."); g("commit", "-qm", "v2"); g("tag", "-a", "v2", "-m", "v2");
+  const commit = g("rev-parse", "v2^{commit}").stdout.trim();
+  const receita = (mudar = {}) => escrever(path.join(raiz, `receita-${Math.random().toString(36).slice(2)}`), {
+    "toolkit.json": { nome: "ecc-spring", versao: "1.0.0", descricao: "receita", autor: { nome: "Ana Exemplo", area: "Equipe Alfa" }, "tipos-de-projeto": ["backend"],
+      skills_de: { url: ecc, ref: "v2", sha: commit }, skills: [{ caminho: "skills/spring/SKILL.md", papeis: ["desenvolvedor"] }], ...mudar } });
+  await s.baixarToolkit(receita(), {});
+  const v = path.join(home, ".sabia/toolkits/ecc-spring/1.0.0");
+  assert.equal(fs.readFileSync(path.join(v, "skills/spring/references/a.md"), "utf8"), "a");
+  assert.deepEqual([fs.existsSync(path.join(v, "skills/outra")), fs.existsSync(path.join(v, "README.md"))], [false, false]);
+  // o sha é o do commit: o do objeto da tag anotada, outro commit ou sem sha, recusado
+  const tagObj = g("rev-parse", "v2").stdout.trim();
+  await assert.rejects(s.baixarToolkit(receita({ skills_de: { url: ecc, ref: "v2", sha: tagObj } }), {}), /sha/);
+  await assert.rejects(s.baixarToolkit(receita({ skills_de: { url: ecc, ref: "v2" } }), {}), /url, ref e o sha/);
+  await assert.rejects(s.baixarToolkit(receita({ skills: [{ caminho: "../fora/SKILL.md", papeis: ["desenvolvedor"] }] }), {}), /fora da pasta/);
+  await assert.rejects(s.baixarToolkit(receita({ skills: [{ caminho: "skills/nao/SKILL.md", papeis: ["desenvolvedor"] }] }), {}), /não tem skills\/nao\/SKILL\.md/);
+  // quem clona: a máquina sem a pasta, o restaurar busca de novo na origem
+  fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
+  const r = receita();
+  await emProjeto(async (proj) => {
+    await s.instalarToolkits([r], { sim: true });
+    fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
+    await s.instalarToolkits([], { sim: true });
+    assert.equal(fs.readFileSync(path.join(v, "skills/spring/SKILL.md"), "utf8"), "spring");
+  });
+});
+
 test("toolkit inválido é recusado e nada é gravado", async () => {
   const pasta = toolkit(path.join(raiz, "ruim"), { nome: "sa-ruim" });
   await assert.rejects(s.baixarToolkit(pasta, {}), /toolkit recusado/);

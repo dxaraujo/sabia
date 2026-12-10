@@ -103,6 +103,33 @@
       "$ref": "#/$defs/deteccao",
       "description": "Como reconhecer, no repositório, que o toolkit se aplica."
     },
+    "skills_de": {
+      "type": "object",
+      "required": [
+        "url",
+        "ref",
+        "sha"
+      ],
+      "additionalProperties": false,
+      "description": "Receita: as skills moram em outro repositório (ex.: o ECC). O Sabiá baixa só as pastas das skills listadas, daquele commit, para a pasta da versão; cada caminho é o do repositório de origem (skills/<nome>/SKILL.md).",
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 5,
+          "description": "O repositório git das skills."
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A tag ou branch (ex.: v2.2.3)."
+        },
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "O sha do commit da ref (não o do objeto da tag anotada)."
+        }
+      }
+    },
     "skills": {
       "type": "array",
       "minItems": 1,
@@ -224,7 +251,9 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["skill"],
+        "required": [
+          "skill"
+        ],
         "additionalProperties": false,
         "properties": {
           "skill": {
