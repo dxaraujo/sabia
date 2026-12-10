@@ -3,7 +3,7 @@
 // ~/.sabia/ é a fonte (framework/ e toolkits/), cada ferramenta recebe uma cópia no padrão dela, e o
 // ~/.sabia/inventario.json registra cada cópia (com o hash de cada arquivo) e cada MCP: atualizar e desinstalar
 // mexem só no que está lá. Node 18+ e o @clack/prompts (as perguntas e as linhas ┌ ◇ └).
-import { cancel, confirm, intro, isCancel, log, multiselect, note, outro, spinner, text, updateSettings } from "@clack/prompts";
+import { cancel, confirm, intro, isCancel, log, multiselect, note, outro, select, spinner, text, updateSettings } from "@clack/prompts";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -112,6 +112,12 @@ export const ctx = {
       log.warn(`marque pelo menos ${minimo}`);
     }
   },
+  /** Escolha de uma opção. opcoes: [{ valor, rotulo, dica }]; devolve o valor escolhido. */
+  escolherUm: async ({ mensagem, opcoes }) => {
+    const r = await select({ message: mensagem, options: opcoes.map((o) => ({ value: o.valor, label: o.rotulo, hint: o.dica })) });
+    if (isCancel(r)) throw new Cancelado();
+    return r;
+  },
   /** Texto livre; vazio devolve "". */
   perguntar: async (mensagem, exemplo) => {
     const r = await text({ message: mensagem, placeholder: exemplo });
@@ -124,7 +130,7 @@ export const ctx = {
     return r;
   },
   tela: {
-    abrir: (t) => { quadroAberto = true; intro(t); },
+    abrir: (t) => { if (quadroAberto) return log.step(t); quadroAberto = true; intro(t); },
     fechar: (t) => { quadroAberto = false; outro(t); },
     passo: (t) => log.step(t),
     ok: (t) => log.message(t, { symbol: "✓" }),
@@ -343,7 +349,7 @@ export function detectarAlvos() {
 const DICA_ALVO = { kiro: "power em ~/.kiro/powers/installed/sabia", opencode: "~/.config/opencode/skills e os MCPs" };
 
 /** --alvo; com -y, as detectadas; senão, no terminal, a multisseleção de todas, desmarcadas (a pessoa escolhe). */
-async function escolherAlvos(opcoes, uso = "sabia instalar") {
+async function escolherAlvos(opcoes, uso = "sabia instalar", inv = { alvos: {} }) {
   if (opcoes.alvo) {
     const alvos = opcoes.alvo.split(",").filter(Boolean);
     const fora = alvos.filter((a) => !ALVOS.includes(a));
@@ -358,7 +364,7 @@ async function escolherAlvos(opcoes, uso = "sabia instalar") {
   }
   if (!ctx.interativo) throw new Error(`preciso escolher as ferramentas e não há terminal — use: ${opcoes.linha ?? uso} -a opencode -y`);
   return ctx.escolher({ mensagem: "Em quais ferramentas?", multi: true, minimo: 1,
-    opcoes: ALVOS.map((a) => ({ valor: a, rotulo: a, dica: `${DICA_ALVO[a]}${achadas.includes(a) ? "" : " · não achado no PATH"}`, marcado: false })) });
+    opcoes: ALVOS.map((a) => ({ valor: a, rotulo: a, dica: `${DICA_ALVO[a]}${achadas.includes(a) ? "" : " · não achado no PATH"}${inv.alvos?.[a] ? " · já instalado" : ""}`, marcado: Boolean(inv.alvos?.[a]) })) });
 }
 
 function servidoresMcp(fw) {
@@ -493,36 +499,20 @@ export function diferencas(antes, depois) {
 const linhasDif = (dif) => Object.entries(dif).filter(([, xs]) => xs.length)
   .map(([rotulo, xs]) => `${rotulo} (${xs.length}): ${xs.slice(0, 5).join(", ")}${xs.length > 5 ? ", …" : ""}`);
 
-/** Toolkits para instalar junto: -t; sem ele, no terminal, a multisseleção opcional dos que o índice tem e não estão instalados. */
-async function escolherToolkits(opcoes, inv) {
-  const pedidos = opcoes.toolkits?.split(",").filter(Boolean);
-  if (pedidos?.every(ehUrl) || (!pedidos && (opcoes.sim || !ctx.interativo))) return pedidos || [];
-  const todos = ctx.tela.esperar("lendo os índices de toolkits …", () => entradasDosIndices(opcoes), (l) => `${qt(l.length, "toolkit")} nos índices`);
-  // o -t é conferido antes do resumo: nome fora do índice não pode aparecer depois do framework gravado
-  if (pedidos) {
-    const fora = pedidos.filter((p) => { const [n, v] = separarRef(p); return !ehUrl(p) && !todos.some((e) => e.nome === n && (!v || e.versao === v)); });
-    if (fora.length) throw new Error(`${fora.length === 1 ? `toolkit ${fora[0]} não está` : `toolkits ${fora.join(", ")} não estão`} nos índices — veja: sabia toolkits`);
-    return pedidos;
-  }
-  if (!todos.length) { ctx.tela.aviso(semIndice(opcoes)); return []; }
-  const livres = maisNovas(todos).filter((e) => !inv.toolkits[e.nome]);
-  if (!livres.length) return [];
-  return ctx.escolher({ mensagem: "Toolkits (opcional)", multi: true, minimo: 0,
-    opcoes: livres.map((e) => ({ valor: e.nome, rotulo: e.nome, dica: [e.versao, e.descricao].filter(Boolean).join("  ") })) });
-}
-
 export async function instalar(opcoes = {}) {
   if (process.stdout.isTTY) ctx.log(BANNER + "\n");
   ctx.tela.abrir("sabia instalar");
+  // os toolkits têm comando próprio: o instalar só cuida do Sabiá nas ferramentas
+  if (opcoes.toolkits) throw new Error("o instalar não instala toolkits — use: sabia toolkits instalar <nome> (ou o menu: sabia toolkits)");
   const inv = lerInventario();
+  // já instalado e sem -a: atualizar é o caminho curto, sem perguntas de novo
+  if (inv.framework && !opcoes.alvo && !opcoes.forcar) ctx.tela.passo(`O Sabiá ${inv.framework.versao} já está instalado: para só atualizar, use sabia atualizar`);
   // todas as perguntas e o resumo antes de mexer em ~/.sabia: cancelar não deixa nada pela metade; as ferramentas antes
   // do download, que é o passo lento
-  const alvos = await escolherAlvos(opcoes, "sabia instalar");
+  const alvos = await escolherAlvos(opcoes, "sabia instalar", inv);
   const novo = baixando(() => baixarFramework(opcoes));
-  const toolkits = await escolherToolkits(opcoes, inv);
   const resumo = [["framework", `${inv.framework?.versao || "—"} → ${novo.versao}`],
-    ...alvos.flatMap((a) => previa(a, inv, novo, opcoes).map((t, i) => [i ? "" : a, t])),
-    ...(toolkits.length ? [["toolkits", toolkits.join(", ")]] : [])];
+    ...alvos.flatMap((a) => previa(a, inv, novo, opcoes).map((t, i) => [i ? "" : a, t]))];
   ctx.tela.nota(colunas(resumo), "Resumo");
   await confirmar(opcoes, "Instalar?", true, `sabia instalar -a ${alvos.join(",")}`);
   fs.rmSync(sabia("framework"), { recursive: true, force: true });
@@ -534,9 +524,9 @@ export async function instalar(opcoes = {}) {
   } finally {
     gravarInventario(inv);
   }
-  for (const t of toolkits) { const r = await baixarToolkit(t, opcoes); mostrar({ texto: `${r.nome} ${r.versao} baixado` }); }
   ctx.tela.fechar(`Pronto.${opcoes.semMcp ? " (MCPs não registrados: --sem-mcp)" : ""}\n` +
-    '   → na raiz do projeto, no Kiro ou no opencode, peça "configurar o Sabiá" (já configurado: "atualizar os agentes do Sabiá")');
+    '   → na raiz do projeto, no Kiro ou no opencode, peça "configurar o Sabiá" (já configurado: "atualizar os agentes do Sabiá")\n' +
+    "   → toolkits da stack do projeto: sabia toolkits");
 }
 
 export async function atualizar(opcoes = {}) {
@@ -1195,12 +1185,47 @@ export function listarToolkits(opcoes = {}) {
     }), null, 2));
     return linhas;
   }
+  if (opcoes.silencioso) return linhas;
   // no terminal, a descrição é cortada na largura da tela; em pipe ou arquivo, sai inteira
   const largura = process.stdout.columns;
   const corta = (s) => { const c = [...s]; return !largura || c.length <= largura ? s : c.slice(0, largura - 1).join("") + "…"; };
   ctx.log(colunas([["TOOLKIT", "AUTOR", "NO ÍNDICE", "INSTALADO", "NESTE PROJETO", "DESCRIÇÃO"], ...linhas]).split("\n").map(corta).join("\n"));
   return linhas;
 }
+
+/** `sabia toolkits` no terminal: a lista num quadro e o que fazer, no mesmo visual do instalar; cada ação chama o comando dela. */
+export async function menuToolkits(opcoes = {}) {
+  ctx.tela.abrir("sabia toolkits");
+  const linhas = ctx.tela.esperar("lendo os índices de toolkits …", () => listarToolkits({ ...opcoes, silencioso: true }), (l) => `${qt(l.length, "toolkit")}`);
+  const projeto = noProjeto();
+  ctx.tela.nota(linhas.length ? colunas([["TOOLKIT", "NO ÍNDICE", "INSTALADO", "NESTE PROJETO"], ...linhas.map((l) => [l[0], l[2], l[3], l[4]])])
+    : (indices().length || opcoes.indice ? "nenhum toolkit nos índices" : SEM_CONFIG), projeto ? "Toolkits · neste projeto" : "Toolkits · nesta máquina");
+  const doProjeto = linhas.filter((l) => l[4] !== "—").map((l) => l[0].replace(/^↳ /, ""));
+  const livres = linhas.filter((l) => l[2] !== "—" && l[4] === "—").map((l) => l[0].replace(/^↳ /, ""));
+  const acoes = [
+    ...(livres.length ? [{ valor: "instalar", rotulo: projeto ? "Instalar no projeto" : "Baixar para a máquina", dica: `${qt(livres.length, "toolkit")} disponível${livres.length === 1 ? "" : "is"}` }] : []),
+    ...(projeto && doProjeto.length ? [{ valor: "atualizar", rotulo: "Atualizar os do projeto", dica: doProjeto.join(", ") }] : []),
+    ...(projeto && doProjeto.length ? [{ valor: "remover", rotulo: "Remover do projeto", dica: "a versão sai da máquina se ninguém mais usar" }] : []),
+    ...(projeto && Object.keys(cfgToolkitsSeHouver()).length ? [{ valor: "restaurar", rotulo: "Baixar os que o projeto usa", dica: "quem clonou o projeto" }] : []),
+    { valor: "indice", rotulo: "Configurar o índice", dica: indices().length ? `${qt(indices().length, "índice")} configurado${indices().length === 1 ? "" : "s"}` : "nenhum configurado" },
+    { valor: "sair", rotulo: "Sair" }];
+  const acao = await ctx.escolherUm({ mensagem: "O que fazer?", opcoes: acoes });
+  if (acao === "sair") return ctx.tela.fechar("Nada alterado.");
+  if (acao === "indice") {
+    const url = await ctx.perguntar("URL git ou pasta do índice de toolkits", "https://gitlab.suaempresa.com.br/time/toolkits.git");
+    if (!url) return ctx.tela.fechar("Nada alterado.");
+    configurarIndice([url]);
+    return ctx.tela.fechar(`Índice configurado: ${url}\n   → sabia toolkits, de novo, para instalar`);
+  }
+  if (acao === "restaurar") return instalarToolkits([], opcoes);
+  if (acao === "atualizar") return atualizarToolkits([], opcoes);
+  const lista = acao === "instalar" ? livres : doProjeto;
+  const nomes = await ctx.escolher({ mensagem: acao === "instalar" ? "Quais toolkits?" : "Quais remover?", multi: true, minimo: 1,
+    opcoes: lista.map((n) => { const l = linhas.find((x) => x[0].replace(/^↳ /, "") === n); return { valor: n, rotulo: n, dica: [l[2] !== "—" ? l[2] : "", l[5]].filter(Boolean).join("  ") }; }) });
+  return acao === "instalar" ? instalarToolkits(nomes, opcoes) : removerToolkits(nomes, opcoes);
+}
+
+const cfgToolkitsSeHouver = () => (noProjeto() ? JSON.parse(fs.readFileSync(cfgDoProjeto(), "utf8")).toolkits || {} : {});
 
 // ---------- rota (diagnóstico, para pessoas) ----------
 
@@ -1421,10 +1446,10 @@ const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
 const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
 // [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
 const USO = [
-  ["sabia instalar", "instala o Sabiá (e toolkits) nas ferramentas", `[-a kiro,opencode] [-t <toolkit>,…] [-y] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia instalar", "instala o Sabiá nas ferramentas (os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] ${FONTE} [--forcar] [--sem-mcp]`],
   ["sabia atualizar", "atualiza o Sabiá instalado", `[-y] ${FONTE} [--forcar]`],
   ["sabia desinstalar", "tira o Sabiá das ferramentas", "[-a kiro,opencode] [-y] [--forcar]"],
-  ["sabia toolkits", "lista os toolkits (índice, instalados, projeto)", "[listar|ls] [--json] [--indice <url-git|pasta>]"],
+  ["sabia toolkits", "no terminal, o menu dos toolkits (listar, instalar, atualizar, remover, índice); em pipe, a lista", "[listar|ls] [--json] [--indice <url-git|pasta>]   (listar, ls ou --json: só a lista)"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
   ["sabia toolkits atualizar", "leva os toolkits do projeto à última versão", "[<nome> …] [-y] [--indice <url-git|pasta>]   (sem nome: todos os do projeto)"],
   ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); nenhum vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
@@ -1527,6 +1552,7 @@ const COMANDOS = {
   atualizar: (_, o) => atualizar(o),
   desinstalar: (_, o) => desinstalar(o),
   "toolkits listar": (_, o) => { listarToolkits(o); },
+  "toolkits menu": (_, o) => menuToolkits(o),
   "toolkits instalar": instalarToolkits,
   "toolkits atualizar": atualizarToolkits,
   "toolkits remover": removerToolkits,
@@ -1557,9 +1583,10 @@ export async function main(argv = process.argv.slice(2)) {
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
   const grupo = primeiro === "toolkit" || primeiro === "toolkits";
   const sub = grupo ? resto.shift() : null;
-  const cmd = grupo ? `toolkits ${APELIDOS[sub] ?? sub ?? "listar"}` : primeiro;
+  // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
+  const cmd = grupo ? `toolkits ${APELIDOS[sub] ?? sub ?? (ctx.interativo && !opcoes.json ? "menu" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `toolkits ${sub}` : cmd}" — veja sabia -h`); return 1; }
-  if (opcoes.ajuda) { ctx.log(ajudaDe(grupo && !sub ? "sabia toolkits" : `sabia ${cmd === "toolkits listar" ? "toolkits" : cmd}`)); return 0; }
+  if (opcoes.ajuda) { ctx.log(ajudaDe(grupo && !sub ? "sabia toolkits" : `sabia ${cmd === "toolkits listar" || cmd === "toolkits menu" ? "toolkits" : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
   const linha = ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => (/^[\w@%+=:,./~#-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
   try {
