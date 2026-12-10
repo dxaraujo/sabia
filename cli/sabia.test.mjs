@@ -34,6 +34,7 @@ beforeEach(() => {
   home = path.join(raiz, "home");
   fs.mkdirSync(home);
   process.env.HOME = home;
+  process.env.SABIA_INDICE_PADRAO = "";  // sem rede: o índice público entra só no teste dele
   chamadas = [];
   respostas = [];  // as respostas de escolher e confirmar, em ordem; sem resposta: o que vem marcado e o padrão
   saida = [];
@@ -1438,6 +1439,30 @@ test("toolkits indice: nenhum índice no código; configura, lista, recusa o que
   assert.equal((await rodar(["toolkits", "indice", "rm", indice])).codigo, 0);
   assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), []);
   assert.equal((await rodar(["toolkits", "indice", "rm", indice])).codigo, 1);
+});
+
+test("o índice público vem no Sabiá: junta-se aos da pessoa, depois deles; sai com rm e volta ao ser configurado", async () => {
+  const f = path.join(home, ".sabia/indices.json");
+  const pub = escrever(path.join(raiz, "pub"), { "index.json": { nome: "pub", toolkits: [{ nome: "ecc-x", versao: "2.2.3", fonte: { caminho: "./ecc-x" } }] } });
+  const casa = escrever(path.join(raiz, "casa"), { "index.json": { nome: "casa", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }] } });
+  toolkit(path.join(pub, "ecc-x"), { nome: "ecc-x", versao: "2.2.3" });
+  toolkit(path.join(casa, "batch-alfa"));
+  process.env.SABIA_INDICE_PADRAO = pub;
+  try {
+    assert.equal((await rodar(["toolkits", "indice"])).codigo, 0);
+    assert.equal(logs.at(-1), `${pub}  (o público, que vem no Sabiá)`);
+    // a lista antiga (só os da casa) ganha o público, sem regravar
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, JSON.stringify([casa]));
+    assert.equal((await rodar(["toolkits", "listar", "--json"])).codigo, 0);
+    assert.deepEqual(JSON.parse(logs.at(-1)).map((x) => x.nome), ["batch-alfa", "ecc-x"]);
+    assert.equal((await rodar(["toolkits", "indice", "rm", pub])).codigo, 0);
+    assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), { padrao: false, indices: [casa] });
+    assert.equal((await rodar(["toolkits", "indice"])).codigo, 0);
+    assert.equal(logs.at(-1), casa);
+    assert.equal((await rodar(["toolkits", "indice", pub])).codigo, 0);
+    assert.deepEqual(JSON.parse(fs.readFileSync(f, "utf8")), [casa]);
+  } finally { process.env.SABIA_INDICE_PADRAO = ""; }
 });
 
 test("sem índice configurado, o instalar no terminal pergunta o endereço do repositório do índice e o grava", async () => {

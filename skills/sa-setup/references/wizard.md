@@ -596,11 +596,11 @@ Também no "descustomizar" (a coluna Ação diz "apagar").
 
 ```
 ## 🧩 Toolkits · índice
-Nenhum índice de toolkits cadastrado nesta máquina. O Sabiá não traz nenhum: cada casa tem o seu (o interno, com os
-toolkits dela; o público, com as receitas do ECC), e você pode cadastrar mais de um.
+<Só o índice público, que vem no Sabiá (as receitas do ECC) | Nenhum índice cadastrado — o público foi tirado>. Os
+toolkits da sua casa estão no índice dela; com ele cadastrado, a lista junta os dois.
 
-> ❓ **Qual o endereço do índice?**
-> `<url git ou pasta>` cadastra · `parar` sai
+> ❓ **Qual o endereço do índice da sua casa?**
+> `<url git ou pasta>` cadastra · `seguir` fica com o que há · `parar` sai
 ```
 
 ## T2 · Toolkits — o que fazer (fluxo `toolkits`, passo `listar`)

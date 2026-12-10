@@ -12,8 +12,8 @@ avulsas (exceto `sabia` e `sa-*`) e mostre o cartão W5 com nome, para quê, ori
 
 0. **Os toolkits dos índices, pelo CLI:** `npx sabia toolkits listar --json` na raiz traz os toolkits de todos os índices
    cadastrados, com `mais_recente`, `projeto`, `tipos_de_projeto` e `detectado` (a detecção do toolkit casa com o
-   projeto), sem baixar nada. Entram no W5 com a origem "índice" e, os `detectado: true`, pré-marcados 🔍. Sem índice
-   cadastrado → o cartão T1 do [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md) e
+   projeto), sem baixar nada. Entram no W5 com a origem "índice" e, os `detectado: true`, pré-marcados 🔍. Só o índice público
+   (o que vem no Sabiá) ou nenhum → o cartão T1 do [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md) e
    `npx sabia toolkits indice <url>`. Os escolhidos são baixados no passo `agentes`, pelo CLI; a pessoa não precisa ir
    ao terminal.
 

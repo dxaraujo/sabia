@@ -201,9 +201,11 @@ números (`tirar 3,5`, `pôr 7`, `nenhuma skill`, `as mesmas do sa-<outro>`).
 A skill confirmada vai ao `agentes.json` pela fonte (`skill://~/.sabia/toolkits/<toolkit>/<versão>/skills/<skill>/SKILL.md`);
 a skill de um tipo, ligada também pelo `tipos`, não se repete.
 
-O Sabiá não traz nenhum índice: cada casa mantém o seu, num repositório dela, e cada pessoa o configura uma vez com
-`sabia toolkits indice <url-git|pasta>` (vai para `~/.sabia/indices.json`; `sabia toolkits indice` lista,
-`indice rm <url>` tira). Basta o endereço do repositório (GitLab, GitHub ou pasta): o `index.json` já está pronto lá
+O Sabiá traz um índice, o público (`https://github.com/dxaraujo/sabia-toolkits.git`), só com as receitas do ECC por
+stack. O de cada casa, com os toolkits e os endereços dela, mora num repositório dela, e cada pessoa o configura uma
+vez com `sabia toolkits indice <url-git|pasta>` (vai para `~/.sabia/indices.json`; `sabia toolkits indice` lista,
+`indice rm <url>` tira). A lista junta os índices, o público por último: num nome repetido, vale o da casa. Quem não
+quer o público tira com `indice rm` e o põe de volta com `indice <url>`. Basta o endereço do repositório (GitLab, GitHub ou pasta): o `index.json` já está pronto lá
 dentro, e o CLI só grava o índice que abre. Sem índice configurado, o `toolkits instalar` e o `toolkits atualizar`
 perguntam o endereço no terminal (com `-y`, dizem como configurar), e o `listar` mostra só os instalados;
 `instalar <url-git>@<ref>[#subpasta]` funciona sem índice. O `agentes.json` do projeto guarda a fonte do próprio
