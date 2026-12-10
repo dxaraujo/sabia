@@ -1,0 +1,37 @@
+/* Arquitetura: Quem chama quem e O que cada skill acessa (skills-mapa.js + skills-dados.js) */
+.skm-dupla{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.skm-dupla{grid-template-columns:1fr}}
+.diag.skm text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+.diag.skm .grupo{font:700 11.5px var(--display);fill:var(--muted);letter-spacing:.04em}
+.diag.skm-roda svg{min-width:560px;max-width:740px;margin:0 auto}
+.skm .no{cursor:pointer}
+.skm .no rect,.skm .no circle{fill:var(--card);stroke:var(--grey2)}
+.skm .no.sel rect,.skm .no.sel circle{stroke:var(--acento);stroke-width:2;fill:color-mix(in srgb,var(--acento) 16%,var(--card))}
+.skm .no.rec rect{fill:transparent;stroke:transparent}
+.skm .no.rec.sel rect{fill:color-mix(in srgb,var(--acento) 16%,var(--card));stroke:var(--acento)}
+.skm .no:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.skm .aresta{fill:none;stroke:var(--ink);stroke-opacity:.2;stroke-width:1}
+.skm .aresta.passa{stroke-dasharray:4 3}
+.skm svg.foco .aresta{stroke-opacity:.05}
+.skm svg.foco .aresta.sai{stroke:var(--acento);stroke-opacity:.95;stroke-width:1.7}
+.skm svg.foco .aresta.entra{stroke:var(--orange);stroke-opacity:.95;stroke-width:1.7}
+.skm svg.foco .no{opacity:.35}
+.skm svg.foco .no.viz{opacity:1}
+.skm-legenda{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted);margin-top:10px}
+.skm-legenda i{display:inline-block;width:22px;border-top:2px solid var(--ink);vertical-align:middle;margin-right:6px}
+.skm-legenda i.p{border-top-style:dashed}.skm-legenda i.s{border-color:var(--acento)}.skm-legenda i.e{border-color:var(--orange)}
+.skm-ficha{border:1px solid var(--grey2);border-radius:var(--r);padding:16px;margin:18px 0 6px;background:var(--bg)}
+.skm-ficha h3{font:600 15px var(--mono);margin:0 0 10px;color:var(--title)}
+.skm-ficha dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;font-size:14px}
+.skm-ficha dt{color:var(--muted)}.skm-ficha dd{margin:0}
+.skm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.skm-chips button{font:500 13px/1 var(--mono);padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--grey2);background:var(--bg);color:var(--ink);cursor:pointer}
+.skm-chips button:hover{border-color:var(--acento);color:var(--title)}
+.skm-chips button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:var(--bg)}
+.skm-chips button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.skm-usos{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:14px}
+.skm-usos h3{font-size:15px;margin:0 0 8px}
+.skm-usos ul{margin:0;padding-left:18px;columns:2 340px;font-size:13px}
+.skm-usos li{break-inside:avoid;margin:2px 0}
+.skm-usos a{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.skm-usos .de{color:var(--muted)}
