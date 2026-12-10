@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { carregar, compilar, grafoAscii, mapear, reescrever, slug, validar, validarToolkitFonte } from "./compilar.mjs";
+import { carregar, compilar, grafoAscii, mapear, reescrever, slug, validar, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "~/.config/opencode/skills";
@@ -366,4 +366,9 @@ test("a fonte com CRLF (o clone no Windows) valida como a com LF", () => {
     assert.deepEqual(validar(carregar(copia)), validar(carregar(fw)));
     assert.deepEqual(validar(carregar(copia)), []);
   } finally { fs.rmSync(copia, { recursive: true, force: true }); }
+});
+
+test("versaoMenor: até quatro números, com o que falta valendo zero", () => {
+  assert.ok(versaoMenor("2.2.3", "2.2.3.1") && versaoMenor("2.2.3.1", "2.2.4") && versaoMenor("1.9.0", "1.10.0"));
+  assert.ok(!versaoMenor("2.2.3", "2.2.3.0") && !versaoMenor("2.2.3.1", "2.2.3"));
 });

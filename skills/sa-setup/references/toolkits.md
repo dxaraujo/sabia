@@ -239,7 +239,7 @@ quais agentes, para qual stack, e onde elas moram. O conteúdo fica no repositó
 ```json
 {
   "nome": "ecc-spring-boot",
-  "versao": "1.0.0",
+  "versao": "2.2.3",
   "autor": { "nome": "ECC — Everything Claude Code", "area": "comunidade · github.com/affaan-m/ECC" },
   "descricao": "Spring Boot: padrões, segurança, testes e o padrão de código Java",
   "tipos-de-projeto": ["backend"],
@@ -254,7 +254,8 @@ quais agentes, para qual stack, e onde elas moram. O conteúdo fica no repositó
 
 - **Uma receita por stack**, e a mesma skill em duas receitas só quando as stacks não se juntam no mesmo projeto
   (Spring Boot e Quarkus): no opencode, duas pastas com a mesma skill viram um id só.
-- **A versão é da receita**, não da origem: trocar a `ref`, tirar ou pôr uma skill é uma versão nova da receita.
+- **A versão da receita é a da origem** (`2.2.3` para o ECC v2.2.3; a tag no índice, `ecc-2.2.3`). Curadoria mudada
+  sem a origem mudar (tirar ou pôr uma skill, acertar um papel) ganha o quarto número: `2.2.3.1`, `2.2.3.2`.
 - O `sha` é o do commit (`git rev-parse <tag>^{commit}`), não o do objeto da tag anotada; o CLI confere.
 - A skill fica intacta. Se ela cita um agente, comando ou skill do framework de origem que o projeto não tem, o
   agente ignora a citação e segue o fluxo do Sabiá.
