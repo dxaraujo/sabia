@@ -1,5 +1,5 @@
 ---
-{"resumo": "MR aberto com thread não resolvida, CI vermelho ou conflito: Fase retrabalho, achados 'corrige' viram tarefas [R<n>] e conflito sai por merge da branch base."}
+{"resumo": "MR aberto com thread não resolvida, CI vermelho, conflito ou atrás da base num projeto fast-forward: Fase retrabalho, achados 'corrige' viram tarefas [R<n>] e a branch se reconcilia por rebase na branch base."}
 ---
 ## Entrada
 
@@ -8,7 +8,8 @@ MCP, a pessoa diz o estado.
 
 ## Faça
 
-Sem MR aberto, ou MR sem thread aberta, CI verde e sem conflito → nada a fazer; siga.
+Sem MR aberto, ou MR sem thread aberta, CI verde, sem conflito e em dia com a base (quando o projeto é fast-forward
+ou semi-linear) → nada a fazer; siga.
 
 1. Grave Fase `retrabalho` no `status.md`.
 2. Leia as conversas abertas do MR (`gitlab_comentarios_mr(so_abertas=true)`): cada uma vem com o arquivo, a linha
@@ -16,8 +17,9 @@ Sem MR aberto, ou MR sem thread aberta, CI verde e sem conflito → nada a fazer
    Cada achado triado como `corrige` na `sa-revisar.mr`, e cada conversa aberta do revisor, vira uma tarefa `[R<n>]` no `tasks.md`; no trivial, corrija
    direto. Os outros destinos já saíram na triagem do revisor.
 3. Validação vermelha (o pipeline, se há CI declarado; senão, a suíte local): a falha vira tarefa.
-4. Conflito: `git merge origin/<branch_base>` (fora do autopilot com o "sim"), resolva e rode o backpressure do trecho.
-   Nunca rebase.
+4. Conflito, ou a branch atrás da base num projeto fast-forward ou semi-linear (o `gitlab_mesclar_mr` recusou): o
+   rebase do passo `atualizar` (fora do autopilot com o "sim"), resolva e rode o backpressure do trecho, e publique
+   com `--force-with-lease`. O rebase muda os commits: o GitLab pode zerar a aprovação, conforme o projeto.
 5. No fim, o mesmo MR é atualizado (passo `mr`).
 
 ## Saída

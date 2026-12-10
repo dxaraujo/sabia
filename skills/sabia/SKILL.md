@@ -80,7 +80,9 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 | um `desenvolvedor`, de preferência ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; a revisão de outro desenvolvedor é recomendada, não obrigatória: o autor pode aprovar e fazer o merge, dizendo no MR | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
 
-O autor faz o merge com a aprovação e o CI verde. Não há rebase: a branch se atualiza só por merge da branch base.
+O autor faz o merge com a aprovação e o CI verde, sempre com squash: os commits da fatia entram na base como um só (no
+projeto com Fast-forward merge, sem commit de merge). Durante o desenvolvimento, a branch se reconcilia com a base por
+rebase e se publica com `--force-with-lease`; base que só mudou `.sabia/planejamento/` não pede reconciliação.
 
 ## Autonomia
 
@@ -94,7 +96,7 @@ trabalho. Codificação e especificação têm autonomias independentes.
 - **Especificação** (só com ELM, ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo Especificação da
   ficha): IA supervisionada, IA autopilot ou manual (o especificador altera direto no DOORS e avisa "alterei"; a skill
   sincroniza).
-- **Autopilot:** o `sa-desenvolvedor` roda como subagente na worktree `.sabia/local/wt/<id>` enquanto a pessoa segue na branch base; várias tarefas podem correr em paralelo. Ficam liberados o push da própria branch (sem `--force`), o merge da branch base nela e abrir ou atualizar o MR dela. Merge do MR, ELM e rede continuam bloqueados. O autopilot leva até o MR,
+- **Autopilot:** o `sa-desenvolvedor` roda como subagente na worktree `.sabia/local/wt/<id>` enquanto a pessoa segue na branch base; várias tarefas podem correr em paralelo. Ficam liberados o push da própria branch (sem `--force`; com `--force-with-lease` depois do rebase), o rebase dela na branch base e abrir ou atualizar o MR dela. Merge do MR, ELM e rede continuam bloqueados. O autopilot leva até o MR,
   que passa pela mesma revisão humana. Não existe lote.
 - **Disjuntor:** dispara pelo teto do `acordos.json` ou por 2 reprovações seguidas, grava em `.sabia/local/loop-<id>.md`
   e devolve o item à pessoa.
@@ -188,11 +190,11 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
   pare a fase.
 - **Nada inventado:** tabela, coluna, regra e id se confirmam no código, no banco (só leitura) ou no ELM. Regra de
   negócio é decisão de uma pessoa, registrada com quem e quando.
-- **Sim da pessoa:** push, merge, `curl`, `wget`, escrita no GitLab e escrita no ELM passam pelo ask dos principais
-  `sa-desenvolvedor` e `sa-especificador`; nos subagentes e no autopilot, o que não é liberado é deny. `rebase`,
-  `--force`, `--force-with-lease`, `reset --hard` e `--no-verify` ficam em deny.
+- **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM passam pelo ask dos principais
+  `sa-desenvolvedor` e `sa-especificador`; nos subagentes e no autopilot, o que não é liberado é deny. Rebase
+  interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard` e `--no-verify` ficam em deny.
 - **Gravar na branch base:** estado e documentos de planejamento vão pelo commit direto na branch base. O código vai por MR, na
-  branch `<id>`, atualizada só por merge da branch base.
+  branch `<id>`, reconciliada com a base por rebase.
 - **MCPs:** o MR só pelo `gitlabpr`, nunca pelo `gh` nem pelo `glab`. O ELM só pelo MCP `elm`, e toda escrita no ELM
   passa pela `sa-elm`. Busca do vigente: specs arquivadas → bundle → ELM ao vivo.
 - **Dado de cliente** nunca vai para o git: fica em `.sabia/local/`. O agente não executa em ambiente de cliente nem

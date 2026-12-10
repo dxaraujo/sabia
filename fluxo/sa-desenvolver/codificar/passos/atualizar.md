@@ -1,5 +1,5 @@
 ---
-{"resumo": "Atualiza a branch com a branch base só por merge (git merge origin/<branch_base>), nunca rebase."}
+{"resumo": "Reconcilia a branch com a branch base por rebase (git rebase origin/<branch_base>) e a publica com --force-with-lease; não reconcilia quando a base só mudou o planejamento."}
 ---
 ## Entrada
 
@@ -7,10 +7,17 @@ Todas as tarefas marcadas.
 
 ## Faça
 
-1. `git fetch`. A branch está atrás de `origin/<branch_base>` → `git merge origin/<branch_base>`: fora do autopilot, com o "sim";
-   no autopilot, liberado.
-2. Conflito: resolva e rode o backpressure do trecho tocado.
-3. Nunca rebase, nunca `--force`.
+1. `git fetch`. A branch está em dia com `origin/<branch_base>` → siga.
+2. **Só planejamento:** `git diff --name-only <merge-base>..origin/<branch_base>` mostra só arquivos de
+   `.sabia/planejamento/` → não reconcilie: esses commits não tocam o código da fatia, e o MR compara contra o ponto
+   de partida. Siga.
+3. **Rebase:** `git rebase origin/<branch_base>`; fora do autopilot, com o "sim"; no autopilot, liberado. Nunca
+   rebase interativo, nunca merge da base na branch.
+4. **Conflito:** resolva commit a commit, `git add` dos arquivos resolvidos e `git rebase --continue`; no fim, rode o
+   backpressure do trecho tocado. O mesmo conflito volta em vários commits ou não fecha → `git rebase --abort`, avise
+   e devolva à pessoa (no autopilot, ao resumo).
+5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <id>`, só a própria branch; fora do
+   autopilot, com o "sim". Recusado (alguém publicou nela no meio-tempo) → pare e avise: nunca `--force`.
 
 ## Saída
 

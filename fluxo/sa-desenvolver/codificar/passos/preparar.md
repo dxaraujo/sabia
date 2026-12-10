@@ -20,4 +20,4 @@ Branch pronta e baseline anotado → passo `retrabalho`.
 
 ## Pare se
 
-- Árvore suja ou `pull --ff-only` falhou → avise e pare (nunca `stash`, `reset` nem rebase).
+- Árvore suja ou `pull --ff-only` falhou → avise e pare (nunca `stash` nem `reset`).

@@ -50,7 +50,7 @@ aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`
   (passos `baixar` e `editar`). O formato que veio do ELM só fica por decisão explícita do especificador, gravada nas
   Decisões da ficha.
 - O `elm/` é gravado só na branch base. Sessão em outra branch → o passo `gravar` troca para a base; nunca grave o
-  `elm/` na branch da fatia, onde a trava de artefato e a publicação não o veem. Ele chega à fatia pelo merge da base.
+  `elm/` na branch da fatia, onde a trava de artefato e a publicação não o veem. Ele chega à fatia pelo rebase da branch na base.
 - Edite só os artefatos afetados. Outro que apareça entra nos artefatos afetados da ficha no mesmo commit.
 - A autonomia da linha Especificação da ficha vale até o fim da especificação e não muda no meio.
 - Arquivo editado depois de aprovado perde a linha Aprovado e volta ao passo `aprovar`.

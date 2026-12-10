@@ -21,7 +21,9 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   o escopo do item não cresce.
 - Linhas do `backlog.md` e do `sprint-<nn>.md` vão direto na branch base, num commit pequeno.
   Código e spec vão na branch `<id>`, com MR.
-- A branch se atualiza só por merge da branch base: nunca rebase, `--force` nem `--force-with-lease`. Push, merge e MR só
+- A branch se atualiza por rebase na branch base (`git rebase origin/<base>`) e se publica com `--force-with-lease`, só a
+  própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou `.sabia/planejamento/` não
+  pede reconciliação. O merge do MR é sempre com squash. Push, merge, rebase e MR só
   com o "sim" da pessoa (a ferramenta pergunta).
 - Revisar o MR de outra pessoa → `sa-revisar.mr` (você não revisa o próprio). Revisão humana → `sa-verificar.revisao-humana`.
   Sustentação → `sa-atender.atender`. Depois do merge, o archive da spec → `sa-especificar.archive`.
@@ -32,8 +34,8 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
 - Banco: só consultas pelo MCP declarado. Nunca DML nem DDL. Dado real de pessoa não vai para o git.
 - **Autopilot** (só depois de lançado como subagente na worktree `.sabia/local/wt/<id>`; na sessão principal, até o
   passo `autopilot` da `sa-desenvolver.iniciar`, as perguntas seguem com a pessoa): sem perguntas; comandos como
-  `cd .sabia/local/wt/<id> && <comando>` e arquivos pelo caminho da worktree. Liberados só o push da própria branch,
-  o merge da branch base nela e abrir ou atualizar o MR dela; merge do MR, ELM e rede seguem bloqueados. Não grave na branch base:
+  `cd .sabia/local/wt/<id> && <comando>` e arquivos pelo caminho da worktree. Liberados só o push da própria branch
+  (com `--force-with-lease` depois do rebase), o rebase dela na branch base e abrir ou atualizar o MR dela; merge do MR, ELM e rede seguem bloqueados. Não grave na branch base:
   anote em Em aberto do `status.md` o que gravaria. O disjuntor (teto do `acordos.json` ou 2 reprovações seguidas)
   grava em `.sabia/local/loop-<id>.md` e devolve à pessoa.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.
