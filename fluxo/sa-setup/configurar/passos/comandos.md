@@ -9,12 +9,15 @@ Os tipos e módulos do passo `projeto`.
 
 1. Proponha (do build, do README, do `AGENTS.md` se houver, ou dos `comandos` do toolkit detectado): compilar, testes, teste do trecho tocado
    (`{alvo}`), lint e cobertura com o gate, uma coluna por módulo.
-2. Com o "ok", rode cada um uma vez (o teste do trecho com um teste que já existe; diga qual) e mostre o status e o
+2. **Projeto do zero** (🌱): proponha os comandos padrão da stack escolhida (ou os `comandos` do toolkit dela) e
+   não rode: Status `⏸️ sem código — confirmados na primeira atualização depois do esqueleto`. O teste do trecho
+   tocado fica com o `{alvo}` no formato da ferramenta de teste.
+3. Com código e o "ok", rode cada um uma vez (o teste do trecho com um teste que já existe; diga qual) e mostre o status e o
    tempo. `pular` fecha sem rodar, com ⏸️. Falhou → o cartão de bloqueio; a pessoa decide.
-3. Monte a tabela `## Comandos` do `.sabia/sabia.md` (Ação × módulo) por mescla: é o steering que o Kiro sempre
+4. Monte a tabela `## Comandos` do `.sabia/sabia.md` (Ação × módulo) por mescla: é o steering que o Kiro sempre
    carrega (o Kiro não lê o `AGENTS.md`). É a base do backpressure em camadas: o trecho tocado a cada alteração e a
    suíte completa antes do MR.
-4. **CI.** Pergunte "há um MCP de CI configurado, que lê o resultado do pipeline?". Sim: qual MCP, qual tool e como
+5. **CI.** Pergunte "há um MCP de CI configurado, que lê o resultado do pipeline?". Sim: qual MCP, qual tool e como
    usar (o que passar: job, branch ou commit; o que ela devolve). Confira que a tool existe no agente e, com o "ok",
    chame-a uma vez para o último pipeline da branch base. Grave logo abaixo da tabela a linha
    `**CI:** MCP <nome> — <tool> · como usar: <...>`. Não, ou não sabe: `**CI:** não há`. Os passos que precisam do
@@ -27,4 +30,4 @@ A tabela montada → passo `git`.
 
 ## Pare se
 
-- Nunca feche com "não rodados" depois de um "ok".
+- Nunca feche com "não rodados" depois de um "ok", menos no projeto do zero, em que não há o que rodar.
