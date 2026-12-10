@@ -261,8 +261,10 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    `~/.sabia/compilado/<alvo>/` e as instala na pasta do usuário — no Kiro, o power (`kiro-cli powers install`; só com a IDE, sem o `kiro-cli`, a cópia direta em
    `~/.kiro/powers/installed/sabia/`, com o nome no `installed.json`); no
    opencode, as skills em `~/.config/opencode/skills/` e os MCPs do `mcp.json` —, registrando
-   tudo em `~/.sabia/inventario.json`. Nada vai para o projeto. Depois: `sabia atualizar` (recompila), `sabia desinstalar` e `sabia toolkits
-   [listar|instalar|atualizar|remover|indice]` (o índice de toolkits não vem no Sabiá: configure o da sua casa com
+   tudo em `~/.sabia/inventario.json`. Nada vai para o projeto. O instalar não pergunta toolkits; já instalado, ele marca as ferramentas de antes e lembra o `sabia atualizar`, que
+   não pergunta nada além do sim. Depois: `sabia atualizar` (recompila), `sabia desinstalar` e `sabia toolkits` — no
+   terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
+   script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice de toolkits não vem no Sabiá: configure o da sua casa com
    `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra todos; o que
    falta na linha de comando vira pergunta no terminal, e `-y` responde sem perguntas, em script ou CI). Instale pelo CLI, não pelo painel **Powers** a partir deste repositório: as skills do repositório são a
    fonte, e o que roda é a compilação. Para ver por onde um arquivo passa (o passo com desvio, o dono, o toolkit e as

@@ -45,6 +45,7 @@ beforeEach(() => {
     escolhas.push(p);
     return respostas.length ? respostas.shift() : p.multi ? p.opcoes.filter((o) => o.marcado).map((o) => o.valor) : p.opcoes[0].valor;
   };
+  s.ctx.escolherUm = async (p) => { escolhas.push(p); return respostas.length ? respostas.shift() : p.opcoes.at(-1).valor; };
   s.ctx.perguntar = async (texto) => { saida.push(`? ${texto}`); return respostas.length ? respostas.shift() : ""; };
   s.ctx.confirmar = async (texto, padrao) => { saida.push(`? ${texto}`); return respostas.length ? respostas.shift() : padrao; };
   s.ctx.tela = { ...Object.fromEntries(["abrir", "fechar", "passo", "ok", "aviso", "cancelar"].map((k) => [k, (t) => saida.push(String(t))])),
@@ -565,13 +566,15 @@ test("instalar: a skill alterada à mão aparece com ✎ no resumo e fica; --for
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.1.0");
 });
 
-test("toolkits: sem subcomando lista; apelidos ls, i, rm e toolkit; idempotente; --json; o baixar saiu", async () => {
+test("toolkits: sem subcomando e sem terminal lista; apelidos ls, i, rm e toolkit; idempotente; --json; o baixar saiu", async () => {
   const indice = escrever(path.join(raiz, "indice"), {
     "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" }, descricao: "jobs" }] },
   });
   toolkit(path.join(indice, "batch-alfa"));
   const baixado = path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json");
+  s.ctx.interativo = false;  // sem terminal, o sabia toolkits é a lista; no terminal, o menu (teste próprio)
   assert.equal((await rodar(["toolkits", "--indice", indice])).codigo, 0);
+  s.ctx.interativo = true;
   assert.match(logs.at(-1), /^TOOLKIT +AUTOR[\s\S]*\nbatch-alfa +— +1\.0\.0 +— +— +jobs$/);
   assert.equal((await rodar(["toolkit", "ls", "--indice", indice])).codigo, 0);
   assert.equal(logs.at(-1), logs.at(-2));
@@ -1326,10 +1329,9 @@ test("desinstalar: a alterada à mão sai do total com ✎, fica registrada e o 
   assert.ok(!fs.existsSync(skill("sa-setup")) && !s.lerInventario().alvos.opencode);
 });
 
-test("instalar: -t fora do índice e -a desconhecido falham antes do resumo, sem gravar nada", async () => {
-  const indice = escrever(path.join(raiz, "indice"), { "index.json": { nome: "idx", toolkits: [] } });
+test("instalar: -t (toolkits) e -a desconhecido falham antes do resumo, sem gravar nada", async () => {
   const fw = framework("fw", "1.1.0");
-  await assert.rejects(s.instalar({ fonte: fw, alvo: "opencode", toolkits: "jav", indice, sim: true }), /toolkit jav não está nos índices — veja: sabia toolkits/);
+  await assert.rejects(s.instalar({ fonte: fw, alvo: "opencode", toolkits: "jav", sim: true }), /o instalar não instala toolkits — use: sabia toolkits instalar/);
   assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")) && !saida.some((x) => x.startsWith("[Resumo]")));
   saida = [];
   await assert.rejects(s.instalar({ fonte: fw, alvo: "vim", sim: true }), /ferramenta desconhecida: vim/);
@@ -1413,4 +1415,36 @@ test("schemas: cada um mora em schemas/, com o $id apontando para o próprio arq
   for (const nome of ["toolkit", "index", "equipe", "acordos"])
     assert.equal(JSON.parse(fs.readFileSync(path.join(REPO, "schemas", `${nome}.schema.json`), "utf8")).$id, `https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/${nome}.schema.json`, nome);
   assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "equipe.schema.json", "index.schema.json", "toolkit.schema.json"]);
+});
+
+test("instalar de novo: as ferramentas já instaladas vêm marcadas e o aviso aponta o sabia atualizar; nada de toolkits", async () => {
+  respostas = [["opencode"], true];
+  await s.instalar({ fonte: framework("fw", "1.1.0"), semMcp: true });
+  escolhas = []; saida = [];
+  respostas = [["opencode"], true];
+  await s.instalar({ fonte: framework("fw", "1.1.0"), semMcp: true });
+  const alvos = escolhas.find((p) => p.mensagem === "Em quais ferramentas?");
+  assert.deepEqual(alvos.opcoes.map((o) => [o.valor, o.marcado]), [["kiro", false], ["opencode", true]]);
+  assert.ok(saida.some((x) => /já está instalado: para só atualizar, use sabia atualizar/.test(x)));
+  assert.ok(!escolhas.some((p) => /oolkit/.test(p.mensagem)));
+});
+
+test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a ação escolhida; em pipe ou com listar, a tabela", async () => {
+  const indice = escrever(path.join(raiz, "indice-m"), { "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }] } });
+  toolkit(path.join(indice, "batch-alfa"));
+  const escolhidos = [];
+  s.ctx.escolherUm = async (p) => { escolhidos.push(p); return "sair"; };
+  assert.equal(await s.main(["toolkits", "--indice", indice]), 0);
+  assert.ok(saida.some((x) => x.startsWith("[Toolkits · nesta máquina]") && x.includes("batch-alfa")));
+  assert.deepEqual(escolhidos[0].opcoes.map((o) => o.valor), ["instalar", "indice", "sair"]);
+  assert.ok(!logs.some((x) => x.includes("DESCRIÇÃO")));
+  // a ação instalar leva à multisseleção e ao comando de sempre (fora de projeto: baixa para a máquina)
+  s.ctx.escolherUm = async () => "instalar";
+  respostas = [["batch-alfa"], true];
+  await s.menuToolkits({ indice });
+  assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
+  // listar: a tabela, sem menu
+  logs = [];
+  assert.equal(await s.main(["toolkits", "listar", "--indice", indice]), 0);
+  assert.ok(logs.some((x) => x.includes("DESCRIÇÃO")));
 });
