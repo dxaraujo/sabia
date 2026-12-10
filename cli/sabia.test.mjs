@@ -632,7 +632,7 @@ test("toolkits: sem subcomando e sem terminal lista; apelidos ls, i, rm e toolki
   s.ctx.interativo = false;  // sem terminal, o sabia toolkits é a lista; no terminal, o menu (teste próprio)
   assert.equal((await rodar(["toolkits", "--indice", indice])).codigo, 0);
   s.ctx.interativo = true;
-  assert.match(logs.at(-1), /^TOOLKIT +AUTOR[\s\S]*\nbatch-alfa +— +1\.0\.0 +— +— +jobs$/);
+  assert.match(logs.at(-1), /^TOOLKIT +AUTOR +MAIS RECENTE +NO PROJETO[\s\S]*\nbatch-alfa +— +1\.0\.0 +— +jobs$/);
   assert.equal((await rodar(["toolkit", "ls", "--indice", indice])).codigo, 0);
   assert.equal(logs.at(-1), logs.at(-2));
   // sem nome, fora de projeto: a multisseleção do índice sem os instalados
@@ -644,8 +644,16 @@ test("toolkits: sem subcomando e sem terminal lista; apelidos ls, i, rm e toolki
   assert.equal((await rodar(["toolkits", "instalar", "batch-alfa", "-y", "--indice", indice])).codigo, 0);
   assert.ok(saida.includes("batch-alfa 1.0.0 já está na máquina") && !saida.some((x) => x.startsWith("?")));
   assert.equal((await rodar(["toolkits", "listar", "--json", "--indice", indice])).codigo, 0);
-  assert.deepEqual(JSON.parse(logs.at(-1)), [{ nome: "batch-alfa", autor: "Ana Exemplo (Equipe Alfa)", indice: "1.0.0", instalado: "1.0.0",
-    projeto: null, descricao: "jobs", customiza: null }]);
+  assert.deepEqual(JSON.parse(logs.at(-1)), [{ nome: "batch-alfa", autor: "Ana Exemplo (Equipe Alfa)", mais_recente: "1.0.0",
+    projeto: null, descricao: "jobs", customiza: null, tipos_de_projeto: ["batch"], detectado: null }]);
+  // no projeto, a detecção da entrada do índice diz se casa, sem baixar nada
+  const idx2 = indiceDe([{ nome: "web-beta", versao: "2.0.0", descricao: "web", "tipos-de-projeto": ["frontend"], deteccao: { arquivos: ["package.json"], contem: ['"react"'] },
+    fonte: { caminho: "./web-beta" } }, { nome: "batch-gama", versao: "1.0.0", deteccao: { arquivos: ["pom.xml"] }, fonte: { caminho: "./batch-gama" } }]);
+  await emProjeto(async (proj) => {
+    fs.writeFileSync(path.join(proj, "package.json"), '{"dependencies":{"react":"19"}}');
+    assert.equal((await rodar(["toolkits", "listar", "--json", "--indice", idx2])).codigo, 0);
+    assert.deepEqual(JSON.parse(logs.at(-1)).filter((x) => x.mais_recente).map((x) => [x.nome, x.tipos_de_projeto, x.detectado]), [["web-beta", ["frontend"], true], ["batch-gama", null, false]]);
+  });
   // remover sem nome: a multisseleção dos instalados e o confirm (padrão N)
   respostas = [["batch-alfa"]];
   assert.equal((await rodar(["toolkits", "rm"])).codigo, 0);
@@ -751,7 +759,7 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   fs.mkdirSync(path.join(proj, ".sabia/config"), { recursive: true });
   fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.alertas,
-    [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 fora desta máquina: os agentes ficam sem as skills — rode sabia toolkits instalar no projeto" }]);
+    [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 fora desta máquina: os agentes ficam sem as skills — peça ao agente \"baixar os toolkits do projeto\" (ou rode sabia toolkits instalar no projeto)" }]);
   fs.rmSync(path.join(proj, ".sabia/config/agentes.json"));
   // sprint vencida: o estado continua, sem as listas da sprint
   r = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora: new Date("2026-12-01T00:00:00Z") });

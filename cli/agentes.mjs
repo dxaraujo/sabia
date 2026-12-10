@@ -245,7 +245,7 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
   for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
     const [pasta, real] = pastaDe(projeto, nome, t);
     if (!existe(path.join(real, "toolkit.json"))) {
-      erros.push(`toolkit ${nome}: ${pasta}/toolkit.json não encontrado nesta máquina (rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa, ou tire-o do agentes.json)`);
+      erros.push(`toolkit ${nome}: ${pasta}/toolkit.json não encontrado nesta máquina (peça "baixar os toolkits do projeto" na sa-setup, ou rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa; ou tire-o do agentes.json)`);
       continue;
     }
     const man = lerJson(path.join(real, "toolkit.json"));
@@ -342,7 +342,7 @@ function resolverPassos(projeto, cfg, fluxos) {
   for (const e of cfg.passos ?? []) {
     if (!tem(cfg.toolkits ?? {}, e.toolkit)) throw new Error(`agentes.json: passo de toolkit sem entrada em \`toolkits\`: ${e.toolkit ?? "None"}`);
     const [pasta, real] = pastaDe(projeto, e.toolkit, cfg.toolkits[e.toolkit]);
-    if (!existe(path.join(real, "toolkit.json"))) throw new Error(`toolkit ${e.toolkit}: ${pasta}/toolkit.json não encontrado nesta máquina (rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa, ou tire-o do agentes.json)`);
+    if (!existe(path.join(real, "toolkit.json"))) throw new Error(`toolkit ${e.toolkit}: ${pasta}/toolkit.json não encontrado nesta máquina (peça "baixar os toolkits do projeto" na sa-setup, ou rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa; ou tire-o do agentes.json)`);
     const man = JSON.parse(ler(path.join(real, "toolkit.json")));
     const sk = (man.skills ?? []).find((x) => x.caminho === e.skill && x.passo);
     if (!sk) throw new Error(`toolkit ${e.toolkit}: não há skill com \`passo\` em ${e.skill}`);

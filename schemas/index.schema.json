@@ -115,6 +115,32 @@
                 }
               }
             ]
+          },
+          "tipos-de-projeto": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cópia do toolkit.json: os tipos de projeto a que o toolkit serve (o agente propõe sem baixar)."
+          },
+          "deteccao": {
+            "type": "object",
+            "description": "Cópia da deteccao do toolkit.json (arquivos e contem): o sabia toolkits listar --json diz se casa com o projeto aberto.",
+            "additionalProperties": false,
+            "properties": {
+              "arquivos": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contem": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }

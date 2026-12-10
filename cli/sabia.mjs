@@ -728,7 +728,7 @@ export function lerIndice(fonte) {
   const m = JSON.parse(fs.readFileSync(path.join(raiz, "index.json"), "utf8"));
   return (m.toolkits || []).map((t) => {
     const f = t.fonte;
-    const base = { nome: t.nome, versao: t.versao, descricao: t.descricao, customiza: t.customiza, autor: t.autor, indice: fonte };
+    const base = { nome: t.nome, versao: t.versao, descricao: t.descricao, customiza: t.customiza, autor: t.autor, "tipos-de-projeto": t["tipos-de-projeto"], deteccao: t.deteccao, indice: fonte };
     if (f?.caminho) {
       const c = f.caminho.replace(/^\.\//, "");
       return { ...base, url: local ? path.resolve(raiz, dentro(c, fonte)) : fonte, subpasta: local ? null : c };
@@ -783,7 +783,6 @@ export function versoesLocais(nome) {
   return fs.existsSync(d) ? fs.readdirSync(d).filter((v) => fs.existsSync(path.join(d, v, "toolkit.json"))).sort(ordemVersao) : [];
 }
 
-/** Baixa e valida a entrada numa pasta temporária e diz o que muda na pasta da versão (nada é gravado). */
 /** A receita: o toolkit.json aponta, em `skills_de`, para o repositório onde as skills moram (url, ref e o sha do
  * commit). As pastas listadas vêm de lá, presas ao sha, para a pasta da versão; nenhum repositório nosso as guarda. */
 function trazerSkills(pasta) {
@@ -804,6 +803,7 @@ function trazerSkills(pasta) {
   }
 }
 
+/** Baixa e valida a entrada numa pasta temporária e diz o que muda na pasta da versão (nada é gravado). */
 function buscarEntrada(e) {
   const { pasta, sha } = baixar(e.url, e);
   trazerSkills(pasta);
@@ -1215,10 +1215,16 @@ export function listarToolkits(opcoes = {}) {
   }
   if (opcoes.json) {  // para o sa-status e para bots: um array só, sem cor; "—" vira null
     const v = (x) => (x === "—" || x === "" ? null : x);
-    ctx.log(JSON.stringify(linhas.map(([rotulo, autor, indice, instalado, projeto, descricao]) => {
+    ctx.log(JSON.stringify(linhas.map(([rotulo, autor, indice, , projeto, descricao]) => {
       const nome = rotulo.replace(/^↳ /, "");
-      return { nome, autor: v(autor), indice: v(indice), instalado: v(instalado), projeto: v(projeto), descricao: v(descricao),
-        customiza: (manifesto(nome).customiza ?? doIndice[nome]?.customiza)?.toolkit ?? null };
+      // para o agente propor sem baixar nada: os tipos de projeto e se a detecção casa com o projeto aberto (do índice
+      // ou, sem ela no índice, do toolkit baixado); null quando não há como saber ou fora de um projeto
+      const m = manifesto(nome), e = doIndice[nome] ?? {}, det = e.deteccao ?? m.deteccao;
+      // as duas versões que importam: a mais recente nos índices e a do projeto; as baixadas são cache do CLI
+      return { nome, autor: v(autor), mais_recente: v(indice), projeto: v(projeto), descricao: v(descricao),
+        customiza: (m.customiza ?? e.customiza)?.toolkit ?? null,
+        tipos_de_projeto: e["tipos-de-projeto"] ?? m["tipos-de-projeto"] ?? null,
+        detectado: noProjeto() && det?.arquivos?.length ? detectado(det) : null };
     }), null, 2));
     return linhas;
   }
@@ -1226,7 +1232,7 @@ export function listarToolkits(opcoes = {}) {
   // no terminal, a descrição é cortada na largura da tela; em pipe ou arquivo, sai inteira
   const largura = process.stdout.columns;
   const corta = (s) => { const c = [...s]; return !largura || c.length <= largura ? s : c.slice(0, largura - 1).join("") + "…"; };
-  ctx.log(colunas([["TOOLKIT", "AUTOR", "NO ÍNDICE", "INSTALADO", "NESTE PROJETO", "DESCRIÇÃO"], ...linhas]).split("\n").map(corta).join("\n"));
+  ctx.log(colunas([["TOOLKIT", "AUTOR", "MAIS RECENTE", "NO PROJETO", "DESCRIÇÃO"], ...linhas.map((l) => [l[0], l[1], l[2], l[4], l[5]])]).split("\n").map(corta).join("\n"));
   return linhas;
 }
 
@@ -1235,7 +1241,7 @@ export async function menuToolkits(opcoes = {}) {
   ctx.tela.abrir("sabia toolkits");
   const linhas = ctx.tela.esperar("lendo os índices de toolkits …", () => listarToolkits({ ...opcoes, silencioso: true }), (l) => `${qt(l.length, "toolkit")}`);
   const projeto = noProjeto();
-  ctx.tela.nota(linhas.length ? colunas([["TOOLKIT", "NO ÍNDICE", "INSTALADO", "NESTE PROJETO"], ...linhas.map((l) => [l[0], l[2], l[3], l[4]])])
+  ctx.tela.nota(linhas.length ? colunas([["TOOLKIT", "MAIS RECENTE", "NO PROJETO"], ...linhas.map((l) => [l[0], l[2], l[4]])])
     : (indices().length || opcoes.indice ? "nenhum toolkit nos índices" : SEM_CONFIG), projeto ? "Toolkits · neste projeto" : "Toolkits · nesta máquina");
   const doProjeto = linhas.filter((l) => l[4] !== "—").map((l) => l[0].replace(/^↳ /, ""));
   const livres = linhas.filter((l) => l[2] !== "—" && l[4] === "—").map((l) => l[0].replace(/^↳ /, ""));
