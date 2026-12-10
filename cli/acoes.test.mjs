@@ -130,7 +130,7 @@ test("transições sem agente: triagem, aprovações, assumir e concluir gravam 
   const p = path.join(raiz, "transicoes"), PL = ".sabia/planejamento", SP = `${PL}/sprints/2026/sprint-01.md`;
   const esc = (arqs) => { for (const [f, t] of Object.entries(arqs)) { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), t); } };
   const l = (id, tipo, status, mais = {}) => `| ${id} | ${id} | ${tipo} | ${status} | ${mais.prioridade ?? ""} | ${mais.tamanho ?? ""} | ${mais.resp ?? ""} | ${mais.pai ?? ""} | rui | | ${mais.motivo ?? ""} | ${mais.obs ?? ""} | 2026-11-09 | |\n`;
-  const DOR = (ok) => `## DoR\n- [x] entrada mínima do tipo\n- [${ok ? "x" : " "}] cenários CT-nn com Então verificável\n- [ ] com ELM, arquivos de elm/ aprovados pelo especificador\n- [ ] ficha aprovada pelo P.O. ou com a anuência dele (bug sem artefatos afetados dispensa)\n`;
+  const DOR = (ok) => `## DoR\n- [x] entrada mínima do tipo\n- [${ok ? "x" : " "}] cenários CT-nn com Então verificável\n- [ ] com ELM, arquivos de elm/ aprovados pelo especificador\n- [ ] ficha aprovada (bug sem artefatos afetados dispensa)\n`;
   esc({
     [BACKLOG]: "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
       + l("EP-01", "épico", "a-moldar") + l("EP-02", "épico", "em-especificacao") + l("EP-03", "épico", "fatiado") + l("EP-04", "épico", "a-moldar")
@@ -201,16 +201,18 @@ test("transições sem agente: triagem, aprovações, assumir e concluir gravam 
   // aprovar a ficha: o resto da DoR marcado (o item do ELM só conta com ELM) → Aprovado, a DoR, elegível e o fim da especificação
   assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-003" }), /falta 1 item da DoR: cenários CT-nn com Então verificável/);
   assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-004" }), /não é uma fatia ou um bug aceita/);
-  m = faz({ tipo: "aprovar-ficha", id: "FT-002" });
-  assert.match(m.arquivos[`${PL}/fatias/FT-002-dois.md`], /\*\*Aprovado:\*\* ana · 2026-11-21\n[\s\S]*- \[ \] com ELM[^\n]*\n- \[x\] ficha aprovada/);
+  // qualquer pessoa da equipe aprova a ficha: aqui, a bia, sem produto
+  m = faz({ tipo: "aprovar-ficha", id: "FT-002" }, bia);
+  assert.match(m.arquivos[`${PL}/fatias/FT-002-dois.md`], /\*\*Aprovado:\*\* bia · 2026-11-21\n[\s\S]*- \[ \] com ELM[^\n]*\n- \[x\] ficha aprovada/);
   assert.match(linha(m, "FT-002"), /\| fatia \| elegivel \|/);
   assert.equal(linha(m, "FT-002", SP), "| FT-002 | especificação | bia |  | 2026-11-17 | 2026-11-21 |");
   assert.equal(m.commit, "backlog: refinamento FT-002");
   esc({ ".sabia/config/elm/pa_x.json": "{}" });
-  assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-002" }), /falta 1 item da DoR: com ELM/);
+  assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-002" }, bia), /falta 1 item da DoR: com ELM/);
   fs.rmSync(path.join(p, ".sabia/config"), { recursive: true });
   // tirar a aprovação: volta a aceita, com o porquê na obs
-  m = faz({ tipo: "desaprovar-ficha", id: "FT-004", motivo: "regra mudou" });
+  assert.throws(() => faz({ tipo: "desaprovar-ficha", id: "FT-004", motivo: "regra mudou" }, null), /não está no equipe.json/);
+  m = faz({ tipo: "desaprovar-ficha", id: "FT-004", motivo: "regra mudou" }, caio);
   assert.match(m.arquivos[`${PL}/fatias/FT-004-quatro.md`], /\*\*Aprovado:\*\* —\n[\s\S]*- \[ \] ficha aprovada/);
   assert.match(linha(m, "FT-004"), /\| aceita \|.*\| aprovação retirada em 2026-11-21: regra mudou \|/);
 

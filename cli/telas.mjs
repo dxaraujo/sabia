@@ -263,7 +263,7 @@ export function telasCliente() {
         const agora = ns ? ["Na sprint", ns.length ? ns.map((l) => elo(l.item, "item") + (l.trabalho ? " · " + esc(l.trabalho) : "") + (l.concluida ? ' <span class="geral">(concluída)</span>' : "")).join("<br>") : "nada puxado"]
           : ["Em andamento agora", !m.ativo ? "—" : q ? '<a href="#quadro">' + pl(q, "item", "itens") + " no quadro</a>" : "nada puxado"];
         return '<article class="pessoa' + (m.ativo ? "" : " inativa") + '"><header><i class="av">' + esc(iniciais(m.nome)) + "</i><div><h3>" + esc(m.nome) + "</h3>" + (m.usuario ? "<code>" + esc(m.usuario) + "</code>" : "") + "</div>"
-          + (m.ativo ? (m.produto ? '<span class="decide" title="produto: ordena o backlog, aprova pitch, PRD e ficha">decide</span>' : "") : '<span class="ja">inativa</span>') + '</header><p class="papeis">'
+          + (m.ativo ? (m.produto ? '<span class="decide" title="produto: ordena o backlog, aprova pitch e PRD">decide</span>' : "") : '<span class="ja">inativa</span>') + '</header><p class="papeis">'
           + (papeis(m).map((p) => '<span class="selo" data-p="' + p + '">' + p + "</span>").join("") || '<span class="geral">sem papel marcado</span>') + "</p>"
           + "<dl><dt>Horas por semana</dt><dd>" + (m.horas_semana != null ? n(m.horas_semana) + " h" : "—") + "</dd><dt>Ausências</dt><dd>" + ausencias(m) + "</dd>" + (m.elm_login ? "<dt>Login do ELM</dt><dd><code>" + esc(m.elm_login) + "</code></dd>" : "")
           + (m.ativo ? (ns && ns.length ? '<dt class="lin">' + agora[0] + '</dt><dd class="lin">' : "<dt>" + agora[0] + "</dt><dd>") + agora[1] + "</dd>" : "") + "</dl></article>"; };

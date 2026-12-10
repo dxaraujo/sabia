@@ -1,6 +1,6 @@
 ---
 {"fluxo": "encerrar", "dono": "sa-desenvolvedor",
- "quando": ["MR aprovado por um desenvolvedor ≠ autor e CI verde: merge, concluida na branch base, épico concluido na última fatia, archive da spec e worktree", "mergeia a FT-031", "o MR da FT-031 foi aprovado", "MR mergeado", "fecha a FT-031"],
+ "quando": ["MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec e worktree", "mergeia a FT-031", "o MR da FT-031 foi aprovado", "MR mergeado", "fecha a FT-031"],
  "travas_gerais": ["sim-da-pessoa", "sem-force", "elm-pela-sa-elm", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"concluida com a spec por arquivar": "archive", "concluida com a spec já arquivada, ou trivial": "seguir", "MR já mergeado (auto-merge ou UI)": "conferir"}},
@@ -34,5 +34,5 @@ O passo `gravar` é o commit direto na branch base: outros passos o incluem e vo
 ## Entrada: vizinhos
 
 - sem MR da branch `<id>` → `sa-desenvolver.codificar`
-- MR aberto sem aprovação de desenvolvedor ≠ autor, em item que não é urgente → `sa-revisar.mr` (no item urgente a revisão é só sugerida e o fluxo segue)
+- MR aberto sem aprovação de outro desenvolvedor → recomende a `sa-revisar.mr`; com o "não" do autor, o fluxo segue (passo `aprovacao`)
 - MR com CI vermelho ou thread aberta → `sa-desenvolver.codificar`

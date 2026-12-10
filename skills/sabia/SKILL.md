@@ -37,7 +37,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 
 - **Papéis** são booleanas no `equipe.json`. `desenvolvedor`: puxa item para desenvolvimento e revisa o MR de outro
   autor. `especificador`: aprova os arquivos de `elm/`; publicar no ELM o que já foi aprovado cabe a ele ou ao desenvolvedor que encerra. Quem tem `produto` é o dono da documentação e da especificação: pode também o que cabe ao `especificador`. `produto`: toma a decisão de investimento, ordena e aprova
-  pitch, PRD e ficha. Cadastro, triagem e revisão humana ficam abertos a qualquer pessoa.
+  pitch e PRD. Cadastro, triagem, aprovação da ficha e revisão humana ficam abertos a qualquer pessoa da equipe.
 - **Identidade** é o usuário do GitLab: o `usuario` do `equipe.json` é o autor do MR e o `@dono` no CODEOWNERS. O
   `elm_login` é opcional e só a `sa-elm` o lê.
 - **Agentes.** A pessoa abre a sessão num dos dois principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana,
@@ -74,9 +74,10 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 
 | Quem | Aprova | Onde fica |
 |---|---|---|
-| `produto` (o P.O.) | decisão de investimento, pitch, PRD e ficha | `Aprovado: <usuário> · <data>` no topo do documento; o que está em aberto bloqueia só o que depende dele |
+| `produto` (o P.O.) | decisão de investimento, pitch e PRD | `Aprovado: <usuário> · <data>` no topo do documento; o que está em aberto bloqueia só o que depende dele |
+| qualquer pessoa do `equipe.json` | a ficha (com a DoR completa, o item fica `elegivel`) | `Aprovado: <usuário> · <data>` no topo da ficha, de quem está na sessão |
 | `especificador` | o arquivo inteiro de cada artefato em `elm/`; a publicação depois do merge (`sa-elm.publicar`) é dele ou do desenvolvedor que encerra | `status: stable` e `verified` no frontmatter do arquivo de `elm/` |
-| um `desenvolvedor` ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; no item urgente (prioridade crítica) essa revisão é sugerida, não obrigatória | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
+| um `desenvolvedor`, de preferência ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; a revisão de outro desenvolvedor é recomendada, não obrigatória: o autor pode aprovar e fazer o merge, dizendo no MR | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
 
 O autor faz o merge com a aprovação e o CI verde. Não há rebase: a branch se atualiza só por merge da branch base.

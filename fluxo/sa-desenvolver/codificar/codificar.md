@@ -28,7 +28,7 @@
 
 Do plano aprovado (ou da trilha trivial) ao MR aberto: uma tarefa por vez em TDD, backpressure em camadas,
 revisão do agente no subagente `sa-revisor`, verificação do agente no subagente `sa-verificador`, lições aprendidas e MR com evidência e
-Artefatos afetados. O fluxo termina no MR: a revisão oficial é de outro desenvolvedor e o merge é do fluxo `encerrar`.
+Artefatos afetados. O fluxo termina no MR: a revisão recomendada é de outro desenvolvedor, e o merge é do fluxo `encerrar`.
 
 Deste fluxo: item `em-andamento` com branch `<id>` e plano aprovado (Fase `implementando` ou `retrabalho`) ou trilha
 trivial; MR aberto com thread não resolvida, CI vermelho ou conflito (retrabalho); a volta da codificação manual

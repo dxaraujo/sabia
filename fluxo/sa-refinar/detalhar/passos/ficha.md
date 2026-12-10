@@ -13,10 +13,9 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 2. **DoR** (avisa, não trava): marque cada item do checklist do template. Requisito que Regras, Decisões ou Não muda
    dizem mudar não convive com `nenhum requisito`: deixe o item sem marcar e mostre a divergência. A conferência dos artefatos afetados só se marca com a Decisão do passo
    `artefatos`.
-3. **Aprovação**: mostre a ficha e peça o "sim" de quem tem `produto` → `**Aprovado:** <usuario> · AAAA-MM-DD`. Quem não
-   tem a booleana grava com a anuência de quem tem: pergunte o nome, que precisa ter `produto` no `equipe.json`, e nunca
-   presuma → `**Aprovado:** <usuario> · AAAA-MM-DD · anuência de <usuario com produto>`. Sem nenhum dos dois: mostre os
-   nomes com `produto`. Mudança em Objetivo, Regras, Cenários, Não muda ou Decisões, ou artefato afetado novo, volta a linha
+3. **Aprovação**: mostre a ficha e peça o "sim" da pessoa da sessão → `**Aprovado:** <usuario> · AAAA-MM-DD`. Qualquer
+   pessoa do `equipe.json` aprova a ficha, com ou sem booleana; fora do `equipe.json`, peça a inclusão na equipe
+   (`sa-planejamento.inicial`) e não grave. O Aprovado é sempre de quem está na sessão e disse o sim. Mudança em Objetivo, Regras, Cenários, Não muda ou Decisões, ou artefato afetado novo, volta a linha
    para `**Aprovado:** —` até a nova aprovação. DoR, linha Especificação, versão de referência e Em aberto resolvido sem
    mudar regra não tiram o Aprovado.
 4. **Linha**: DoR completa → status `elegivel`. Senão, fica `aceita`; a `elegivel` que perde um item da DoR volta a

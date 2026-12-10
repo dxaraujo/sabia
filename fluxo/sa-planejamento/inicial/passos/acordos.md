@@ -18,7 +18,7 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
 - **`alertas`** (opcional): `mr_parado_dias` (padrão 1), `impedimento_dias` (padrão 7) e, só com ELM,
   `publicacao_pendente_dias` (padrão 3): depois de quantos dias da conclusão a publicação pendente no DOORS vira aviso
   crítico e sobe no painel.
-- **`dod`**: CI verde · 1 aprovação de desenvolvedor ≠ autor (no item urgente, só sugerida) · Evidência no MR · Artefatos afetados no MR · Lições aprendidas no `status.md`.
+- **`dod`**: CI verde · aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória) · Evidência no MR · Artefatos afetados no MR · Lições aprendidas no `status.md`.
 - **`classes_de_servico`**: `urgente` = prioridade `crítica` (vai ao topo e é puxada sem aprovação) ·
   `urgente_passa_wip` (padrão `true`: pode passar o WIP em 1). O resto segue a ordem das linhas.
 - **`reserva_capacidade_pct`**: % do tempo da sprint para o atendimento (padrão 20). Sem as horas de cada tarefa, o

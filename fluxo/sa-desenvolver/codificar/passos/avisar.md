@@ -1,5 +1,5 @@
 ---
-{"resumo": "Avisa que o MR espera a revisão de um desenvolvedor ≠ autor, sugere a revisão humana no risco alto, oferece as horas e o merge."}
+{"resumo": "Recomenda a revisão do MR por outro desenvolvedor, sem travar o merge, sugere a revisão humana no risco alto, oferece as horas e o merge."}
 ---
 ## Entrada
 
@@ -7,10 +7,9 @@ O MR aberto e o `status.md`.
 
 ## Faça
 
-1. Avise que o MR espera a revisão de qualquer desenvolvedor ≠ autor pela `sa-revisar.mr`, com o dono da área no
-   `CODEOWNERS`. No item urgente (prioridade `crítica`), em qualquer trilha, a revisão é sugerida e não obrigatória:
-   diga "item urgente: a revisão de outro desenvolvedor é recomendada, mas não trava o merge" e ofereça as duas
-   saídas, pedir a revisão ou seguir para o merge com o CI verde.
+1. Recomende a revisão do MR por outro desenvolvedor pela `sa-revisar.mr`, com o dono da área no `CODEOWNERS`: "a
+   revisão de outro desenvolvedor é recomendada, mas não trava o merge". Ofereça as duas saídas, pedir a revisão ou
+   seguir para o merge com o CI verde (`sa-desenvolver.encerrar`), em todo item e em qualquer trilha.
 2. Risco alto → sugira a revisão humana (`sa-verificar.revisao-humana`).
 3. Fora do autopilot, com ELM, numa tabela só: "o MR !<n> da <id> foi aberto. Deseja comentar o link na DEV <n> e
    passá-la para em revisão?" (`sa-elm.item`, comentar e transição) e "deseja lançar horas na DEV <n> do <id>?"
