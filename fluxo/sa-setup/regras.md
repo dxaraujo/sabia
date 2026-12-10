@@ -23,7 +23,8 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
 - **Onde escreve:** `.sabia/sabia.md`, `.sabia/config/agentes.json`, `.sabia/fluxo/`,
   `.sabia/template/`, `.sabia/planejamento/` (as pastas e o `backlog.md`), `.kiro/steering/sabia.md`, `.kiro/steering/projeto.md` (o ponteiro dos arquivos de entrada do projeto), `.kiro/agents/`,
   `.opencode/agents/`, as `instructions` do `opencode.json`, `.gitlab/merge_request_templates/Default.md` (só se não
-  existir), `.gitignore` e `.gitattributes`.
+  existir), `.gitignore`, `.gitattributes` e, só os que faltam, `.kiro/steering/product.md`, `tech.md`, `structure.md`
+  e o `AGENTS.md` da raiz (passo `steering`). Numa pasta sem git, o `git init` e o `git remote add origin`, com o sim.
 - **Onde não escreve:** `.sabia/config/elm/` (é da `sa-elm.setup`), `.sabia/local/`, `CODEOWNERS` (só sugere),
   `equipe.json` e `acordos.json` (são da `sa-planejamento.inicial`). Nunca copie skills para o projeto: elas são
   compiladas na pasta do usuário pelo `sabia instalar`.

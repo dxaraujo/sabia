@@ -270,7 +270,12 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    mostra o texto dela e os `para` dos desvios); o fluxo resolvido no projeto (tabela, grafo ASCII e Mermaid):
    `sabia rota --fluxo <skill.fluxo>`.
 2. No projeto, na sessão sem agente, peça **"configurar o Sabiá"** e confirme as propostas (os padrões vêm marcados; uma
-   confirmação por bloco).
+   confirmação por bloco). A setup começa conferindo a máquina (git, Node com npm, uv, a ferramenta), mostra o que
+   tem e o que falta e oferece instalar. Cria os arquivos de orientação do agente que o projeto não tem
+   (`product.md`, `tech.md` e `structure.md` no Kiro, `AGENTS.md` no opencode), sem reescrever os que existem. Numa
+   **pasta vazia**, ela oferece o `git init` (só com o seu sim), pede a URL do projeto vazio no GitLab, pergunta o
+   produto e a stack, e deixa escrita a demanda do esqueleto do código, que entra no backlog pela triagem depois da
+   equipe criada e segue o fluxo normal; depois do merge dele, "atualizar a configuração do Sabiá" roda os Comandos.
 3. Abra a sessão no `sa-especificador` ou no `sa-desenvolvedor` e comece: **"nova demanda: …"** (a `sa-triar`
    registra e tria), **"minha próxima tarefa"** ou **"onde está a FT-031?"** (a `sa-status` mostra o estado e oferece
    seguir), **"puxar a FT-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.

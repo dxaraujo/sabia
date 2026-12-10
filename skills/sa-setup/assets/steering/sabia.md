@@ -35,6 +35,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 |---|---|---|
 | Tipos | `<backend · batch · frontend · mobile · dados>` | `<arquivo>` |
 | Stack | `<linguagem e versão, frameworks>` | `<arquivo>` |
+| Situação | `do zero — o esqueleto é o primeiro item do backlog` (só no projeto do zero, até o esqueleto chegar) | `sa-setup` |
 | Módulos | `<módulo: o que faz>` | `<pasta>` |
 | Regras críticas | `<o que, violado, causa perda de dado, duplicidade ou falha em produção>` | `<fonte>` |
 

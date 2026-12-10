@@ -20,7 +20,7 @@ ferramenta", use o nome da que está nos alvos.
 | De onde veio o valor | 🔍 detectado · 📐 padrão do Sabiá · 🙋 você · 🧩 ELM |
 | Seleção (primeira coluna da tabela) | `[✅]` marcado · `[ ]` desmarcado |
 | Permissão do agente | 🟢 livre · 🟡 pergunta antes · 🔴 negado |
-| Modo | ✨ configuração inicial · 🔄 atualização |
+| Modo | ✨ configuração inicial · 🌱 projeto do zero (pasta vazia) · 🔄 atualização |
 
 "✅" só com resposta real (comando que rodou, MCP que respondeu); falhou por rede ou credencial → ⏸️ com o motivo,
 nunca "testado".
@@ -70,7 +70,7 @@ Escolha numa lista → as opções numeradas logo acima da pergunta, a recomenda
 
 ```
 ## 👋 Configurar o Sabiá · <projeto>
-<✨ configuração inicial | 🔄 atualização da configuração de <data do sabia.md>>
+<✨ configuração inicial | 🌱 projeto do zero — a pasta está vazia: eu pergunto o produto e a stack, e o esqueleto do código vira o primeiro item do backlog | 🔄 atualização da configuração de <data do sabia.md>>
 
 O Sabiá organiza o trabalho do time em fatias pequenas: alinhar antes, teste primeiro com backpressure, revisão e
 verificação independentes e o MR lido por uma pessoa. São **9 etapas**, e **nada é gravado antes da etapa 8**,
@@ -88,23 +88,71 @@ quando você confere tudo numa tela só.
 | 8 | Gravação | tudo numa tela; só então grava |
 | 9 | Conferência | confere e diz o próximo passo |
 
+### 🖥️ Ambiente da máquina
+| # | Ferramenta | Comando | Achado | Precisa? | Status |
+|---|---|---|---|---|---|
+| 1 | git | `git --version` | <versão | —> | sim | <✅ | ❌ instalar> |
+| 2 | Node.js | `node --version` | <versão | —> | sim, 18+ | <✅ | ❌ instalar | ❌ <versão> é antiga — atualizar> |
+| 3 | npm | `npm --version` | <versão | —> | sim | <✅ | ❌ vem com o Node> |
+| 4 | uv | `uv --version` | <versão | —> | sim | <✅ | ❌ instalar> |
+| 5 | uvx | `uvx --version` | <versão | —> | sim | <✅ | ❌ vem com o uv> |
+| 6 | Kiro CLI (Kiro) | `kiro-cli --version` | <versão | —> | <sim | não, na IDE> | <✅ | ❌ instalar | ➖ sem ele, a conferência é só a do gerador> |
+| 7 | opencode (opencode) | `opencode --version` | <versão | —> | sim | <✅ | ❌ instalar> |
+| 8 | openspec | `openspec --version` | <versão | —> | só no OpenSpec | <✅ | ➖ obrigatório só se o formato for OpenSpec (etapa 4)> |
+| 9 | node-pty | `npm ls -g --depth=0 node-pty @lydell/node-pty` | <versão | —> | não | <✅ | ➖ sem ele, o painel não abre o terminal do agente — `npm i -g node-pty`> |
+
+Nada desta tabela é gravado. As linhas da ferramenta fora dos alvos saem, como em todo cartão.
+
 ### Pré-checagem
 | # | Item | Status |
 |---|---|---|
 | 1 | Repositório git | <✅ `<raiz>` | ❌ sem git — o fluxo depende de branch e MR> |
 | 2 | Shell | <✅ bash/zsh | ✅ fish — comandos compostos vão em `bash -c '…'`> |
-| 3 | `uv` (gera os agentes) | <✅ <versão> | ❌ instale: https://docs.astral.sh/uv/> |
-| 4 | `kiro-cli`, que valida os agentes (Kiro) | <✅ <versão> | ➖ sem ele, a conferência é só a do gerador> |
-| 4b | `openspec`, que cria, valida e arquiva a spec (OpenSpec) | <✅ <versão> | ➖ não instalado — obrigatório só se o formato for OpenSpec (etapa 4)> |
-| 5 | Credencial do GitLab | <⏸️ arquivo existe — a conexão é testada na etapa 3 | ❌ sem arquivo — modelo na etapa 3> |
-| 6 | Ferramentas do time | <só as dos alvos, separadas por ` · `: <ferramenta> ✅ 🔍 <onde detectou> | <ferramenta> ❌ skills do Sabiá não instaladas — `npx sabia instalar --alvo <ferramenta>`> (Kiro: só no motor v3 — a IDE ou `kiro-cli chat --agent-engine v3`) |
-| 7 | Sabiá instalado | <✅ <versão> | ⚠️ o projeto foi configurado com o Sabiá <versão do agentes.json> e o seu é o <versão> — `npx sabia atualizar` ou regenerar com a sua> |
+| 3 | Credenciais dos MCPs | ⏸️ o agente não lê as variáveis; o `gitlabpr` é testado na etapa 3 |
+| 4 | Ferramentas do time | <só as dos alvos, separadas por ` · `: <ferramenta> ✅ 🔍 <onde detectou> | <ferramenta> ❌ skills do Sabiá não instaladas — `npx sabia instalar --alvo <ferramenta>`> (Kiro: só no motor v3 — a IDE ou `kiro-cli chat --agent-engine v3`) |
+| 5 | Sabiá instalado | <✅ <versão> | ⚠️ o projeto foi configurado com o Sabiá <versão do agentes.json> e o seu é o <versão> — `npx sabia atualizar` ou regenerar com a sua> |
 
-Na linha 6, as ferramentas fora dos alvos não aparecem; a pessoa acrescenta uma com `6: + <ferramenta>`.
+Na linha 4, as ferramentas fora dos alvos não aparecem; a pessoa acrescenta uma com `4: + <ferramenta>`.
 
 > ❓ **Começamos pela etapa 1?**
 > `ok` começa · `<n>: …` corrige um item da pré-checagem
 ```
+
+## W0-B · Falta uma ferramenta obrigatória (passo `pre-checagem`)
+
+Depois da tabela do ambiente, no lugar da pergunta do W0. Os comandos são os do sistema da pessoa, só das linhas com ❌:
+
+```
+### ⚠️ Faltam <git | Node 18+ | uv | …> nesta máquina — sem <eles | ele>, o Sabiá não roda
+Sistema: <Linux | WSL (Ubuntu) | macOS | Windows>
+
+| # | Ferramenta | Como instalar |
+|---|---|---|
+| <n> | <ferramenta> | `<comando do sistema>` <(pede senha de administrador: você roda)> |
+
+| # | Opção | O que acontece |
+|---|---|---|
+| 1 | instalar agora ⭐ (recomendado) | rodo um comando por vez, mostrando antes; o que pede senha você roda; depois confiro de novo |
+| 2 | eu instalo e aviso | espero o `pronto` e confiro de novo |
+| 3 | parar aqui | nada é gravado |
+
+> ❓ **Instalo agora?**
+> `1` · `2` · `3`
+```
+
+Os comandos, por sistema (os mesmos da página Como começar do site):
+
+| Ferramenta | Linux e WSL (Ubuntu, Debian) | macOS (Homebrew) | Windows (PowerShell) |
+|---|---|---|---|
+| git | `sudo apt install -y git` | `brew install git` | `winget install --id Git.Git -e` |
+| Node.js e npm | `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh \| bash` e, num terminal novo, `nvm install --lts` | `brew install node` | `winget install --id OpenJS.NodeJS.LTS -e` |
+| uv e uvx | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `brew install uv` | `winget install --id astral-sh.uv -e` |
+| Kiro CLI | `curl -fsSL https://cli.kiro.dev/install \| bash` | `curl -fsSL https://cli.kiro.dev/install \| bash` | o instalador de https://kiro.dev/downloads/ |
+| opencode | `curl -fsSL https://opencode.ai/v2/install \| bash` | `brew install anomalyco/tap/opencode-v2` | o zip de https://opencode.ai/docs/, com a pasta no PATH |
+
+Sem Homebrew no macOS → a pessoa o instala antes, pelo comando de https://brew.sh. Depois de instalar o Node ou o uv,
+o PATH novo só vale num terminal novo: diga isso antes de conferir de novo, e confira com o caminho completo se
+preciso (`~/.local/bin/uv`, `~/.nvm/versions/node/<versão>/bin/node`).
 
 ## W0-A · Modo atualização (passo `pre-checagem`)
 
@@ -138,14 +186,39 @@ No lugar da tabela de etapas do W0 (a pré-checagem continua):
 | 2 | Stack | <linguagem e versão · frameworks · banco> | 🔍 <arquivo de build> |
 | 3 | Módulos | <único | lista dos módulos> | 🔍 <arquivo de build> |
 | 4 | Testes e cobertura | <framework de teste · ferramenta de cobertura e gate | sem cobertura> | 🔍 <arquivo de build> |
-| 5 | Steering de produto (Kiro) | <✅ `.kiro/steering/product.md` | ❌ não há> | 🔍 |
-| 6 | Steering de tecnologia (Kiro) | <✅ `.kiro/steering/tech.md` | ❌ não há> | 🔍 |
-| 7 | Steering de estrutura (Kiro) | <✅ `.kiro/steering/structure.md` | ❌ não há> | 🔍 |
+| 5 | Steering de produto (Kiro) | <✅ `.kiro/steering/product.md` | 📐 não há — eu crio na etapa 8 | ➖ o `AGENTS.md` vale como steering> | 🔍 |
+| 6 | Steering de tecnologia (Kiro) | <✅ `.kiro/steering/tech.md` | 📐 não há — eu crio na etapa 8 | ➖ o `AGENTS.md` vale como steering> | 🔍 |
+| 7 | Steering de estrutura (Kiro) | <✅ `.kiro/steering/structure.md` | 📐 não há — eu crio na etapa 8 | ➖ o `AGENTS.md` vale como steering> | 🔍 |
+| 7b | `AGENTS.md` (opencode) | <✅ existe | ✅ `CLAUDE.md`, que o opencode lê no lugar | 📐 não há — eu crio na etapa 8> | 🔍 |
 | 8 | Regras críticas | <1. … 2. … | nenhuma além do steering> | 🔍 <tech.md> |
-| 9 | IA já configurada | <✅ `AGENTS.md` · `.kiro/steering/*.md` · <outros arquivos de instrução de agente> | ❌ não há> — o que houver é lido como fonte e continua valendo como steering de base; o Sabiá não o altera | 🔍 |
+| 9 | IA já configurada | <✅ `AGENTS.md` · `.kiro/steering/*.md` · <outros arquivos de instrução de agente> | ❌ não há> — o que houver é lido como fonte e continua valendo como steering de base; o Sabiá não o altera e só cria o que falta | 🔍 |
 
 > ❓ **Está certo?**
-> `ok` aceita tudo · `<n>: <novo valor>` muda a linha <n> · steering ❌ → `<n>: <arquivo>`, `<n>: gerar` (você roda o "Generate Steering Docs" do Kiro e eu releio) ou `<n>: nenhum`
+> `ok` aceita tudo · `<n>: <novo valor>` muda a linha <n> · steering → `<n>: <arquivo>` (usar um que já existe), `<n>: gerar` (crio também o trio do Kiro ao lado do `AGENTS.md`) ou `<n>: nenhum` (não crio)
+```
+
+## W1-Z · Projeto do zero (passo `projeto`, modo 🌱)
+
+Uma pergunta por mensagem, nesta ordem, e no fim o W1 com a fonte 🙋 em todas as linhas e a linha
+`| 0 | Situação | do zero — o esqueleto é o primeiro item do backlog | 📐 |` no topo:
+
+```
+## 🧭 Etapa 1 de 9 · Projeto
+`◉○○○○○○○○` 🌱 A pasta está vazia: conte o projeto — <n> de 6.
+
+| # | Pergunta | Resposta |
+|---|---|---|
+| 1 | O que o sistema faz e para quem | <resposta | …> |
+| 2 | Objetivos e o que fica fora | <resposta | …> |
+| 3 | Tipo | <backend · batch · frontend · mobile · dados | …> |
+| 4 | Stack: linguagem, framework, banco e versões | <resposta | …> |
+| 5 | Módulos planejados | <único | lista | …> |
+| 6 | Regras críticas que já se sabem | <lista | nenhuma ainda | …> |
+
+(na pergunta 4) Sugestões, a recomendada com ⭐: <a `stack` dos toolkits instalados, se houver> · <o padrão de mercado do tipo, com a versão LTS>
+
+> ❓ **<a pergunta da vez>**
+> responda em texto · `voltar` refaz a anterior
 ```
 
 ## W2 · Comandos (passo `comandos`)
@@ -355,7 +428,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 > `ok` · `6: <comando> · <url>`
 ```
 
-## W8 · Gravação (passos `sabia-md` a `gitignore`)
+## W8 · Gravação (passos `steering` a `gitignore`)
 
 ```
 ## 🧭 Etapa 8 de 9 · Gravação
@@ -380,6 +453,8 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | `.sabia/config/agentes.json` | <criar | alterar> · `"sabia": "<versão instalada>"` |
 | `.kiro/agents/sa-*.json`, os 5 e os dos toolkits (Kiro) | <criar | alterar — diff abaixo> |
 | `.kiro/steering/sabia.md`, ponteiro do `sabia.md` (Kiro) | <criar | manter> |
+| `.kiro/steering/product.md` · `tech.md` · `structure.md` (Kiro) | <criar — conteúdo abaixo | ➖ já existe | ➖ o `AGENTS.md` vale como steering> |
+| `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
 | `.opencode/agents/sa-*.md`, os 5 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
