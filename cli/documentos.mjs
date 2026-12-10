@@ -179,10 +179,10 @@ function indiceDe(raiz, itens, cfg, ler) {
   const texto1 = (x) => (semValor(x) ? null : x);
   const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(/^(ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i)]).filter(([, m]) => m).map(([f, m]) => {
     const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
-    return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), item: t.match(/\*\*Item:\*\*\s*([A-Z]{2,3}-\d{1,5})/)?.[1] ?? null,
+    return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(/\b([A-Z]{2,3}-\d{1,5})\b/g)].map((x) => x[1]); return { item: its[0] ?? null, itens: its }; })(),
       aprovada: v && /^status:\s*stable\s*$/m.test(fm) ? { por: v[1], em: v[2] } : null,
       participantes: tabela(lerSecao(t, "Participantes").join("\n"), "Nome").map((l) => texto1(l.Nome)).filter(Boolean),
-      decisoes: tabela(lerSecao(t, "Decisões").join("\n"), "D-nn").filter((l) => /^D-\d+$/.test(l["D-nn"] ?? "")).map((l) => ({ id: l["D-nn"], decisao: l["Decisão"] ?? "", quem: texto1(l.Quem) })),
+      decisoes: tabela(lerSecao(t, "Decisões").join("\n"), "D-nn").filter((l) => /^D-\d+$/.test(l["D-nn"] ?? "")).map((l) => ({ id: l["D-nn"], item: texto1(l.Item), decisao: l["Decisão"] ?? "", quem: texto1(l.Quem) })),
       encaminhamentos: tabela(lerSecao(t, "Encaminhamentos").join("\n"), "O quê").filter((l) => !semValor(l["O quê"])).map((l) => ({ oque: l["O quê"], quem: texto1(l.Quem), ate: ehData(l["Até"]) ? l["Até"] : null })),
       arquivo: `${ARQUIVOS.atas}/${f}` };
   }).sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id, "en", { numeric: true }));

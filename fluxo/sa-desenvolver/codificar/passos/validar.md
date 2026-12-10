@@ -12,7 +12,7 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
    Cobrir testes e cenários é de quem codificou: aponte o que falta e não trave.
 2. **Suíte completa**, uma vez, em toda autonomia, comparada com o baseline do passo `preparar`. Com CI declarado no
    `.sabia/sabia.md`: push da branch e o pipeline dela, lido pelo MCP do CI. Sem CI, ou com o MCP fora do ar: a suíte
-   roda local, pelos Comandos. Cobertura pelo gate dos Comandos.
+   roda local, pelos Comandos, em todas as colunas. Cobertura pelo gate dos Comandos.
 3. **Spec**, só no OpenSpec com `validar_spec` e fora da trilha trivial:
    `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive`. Reprovada → o ajuste (tarefa sem
    checkbox, delta mexido no replanejar) vira tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`.

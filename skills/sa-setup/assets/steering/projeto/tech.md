@@ -5,13 +5,15 @@ inclusion: always
 
 ## Stack
 
-| Camada | Escolha | Versão |
-|---|---|---|
-| Linguagem | <…> | <…> |
-| Framework | <…> | <…> |
-| Banco | <… | não há> | <…> |
-| Testes | <framework de teste · cobertura> | <…> |
-| Build | <…> | <…> |
+Com mais de um módulo (ex.: back-end e front-end), uma linha por camada e módulo.
+
+| Módulo | Camada | Escolha | Versão |
+|---|---|---|---|
+| <módulo | o projeto> | Linguagem | <…> | <…> |
+| <…> | Framework | <…> | <…> |
+| <…> | Banco | <… | não há> | <…> |
+| <…> | Testes | <framework de teste · cobertura> | <…> |
+| <…> | Build | <…> | <…> |
 
 ## Bibliotecas e convenções
 

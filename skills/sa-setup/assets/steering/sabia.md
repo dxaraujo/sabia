@@ -37,6 +37,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 | Stack | `<linguagem e versão, frameworks>` | `<arquivo>` |
 | Situação | `do zero — o esqueleto é o primeiro item do backlog` (só no projeto do zero, até o esqueleto chegar) | `sa-setup` |
 | Módulos | `<módulo: o que faz>` | `<pasta>` |
+| Toolkits | `<tipo>: <toolkit> · <tipo>: nenhum>` (só quando algum tipo ficou sem toolkit) | `sa-setup` |
 | Regras críticas | `<o que, violado, causa perda de dado, duplicidade ou falha em produção>` | `<fonte>` |
 
 ## Especificação
@@ -61,8 +62,13 @@ tem CI que um MCP lê, o pipeline do MR.
 Com CI, os passos que precisam do resultado do pipeline (baseline, validar, revisão do MR, merge) o leem por esse MCP,
 do jeito descrito aqui.
 
+Uma coluna por módulo (os do `## Projeto`; um só módulo, uma coluna). Todo comando roda da raiz do repositório e leva o
+módulo no próprio comando (`mvn -f backend/pom.xml …`, `npm --prefix frontend …`), sem `cd`. Baseline e suíte completa
+rodam todas as colunas; o teste do trecho roda a coluna do módulo do arquivo alterado.
+
 | Ação | `<módulo>` |
 |---|---|
+| Dependências | `<comando que instala as dependências na pasta (ex.: npm --prefix frontend ci) | —>` |
 | Compilar | `<comando>` |
 | Testes | `<comando>` |
 | Teste do trecho (`{alvo}`) | `<comando com {alvo}>` |
@@ -73,10 +79,12 @@ do jeito descrito aqui.
 
 | Item | `<módulo>` |
 |---|---|
-| Executar | `<comando | job + parâmetros>` |
+| Executar | `<comando, da raiz e sem cd | job + parâmetros>` |
 | URL de teste | `<url — nunca a de produção | não se aplica>` |
 
-O `sa-verificador` exercita a aplicação direto, por curl ou navegador; o curl dele vale só para a URL de teste.
+O `sa-verificador` exercita a aplicação direto, por curl ou navegador; o curl dele vale só para as URLs de teste. Com mais
+de um módulo, quem chama o verificador sobe cada Executar em segundo plano, na ordem das colunas, e espera cada URL
+responder.
 
 ## Sustentação
 

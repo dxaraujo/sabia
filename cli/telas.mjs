@@ -433,11 +433,11 @@ export function telasCliente() {
       // as atas: a escolhida na árvore (a mais nova, de saída) desenhada ao lado
       const aberto = (I.atas.find((a) => a.id === docAberto) || I.atas[0] || {}).id || null, atual = (id) => (id === aberto ? ' aria-current="true"' : "");
       const arvore = '<nav class="arvore" aria-label="Atas"><h3>Atas</h3>' + I.atas.map((a) => '<button type="button" data-doc="' + esc(a.id) + '"' + atual(a.id) + ">" + dia(a.data) + " · " + esc(a.titulo) + "<small>"
-        + [pl(a.decisoes.length, "decisão", "decisões"), a.item].filter(Boolean).map(esc).join(" · ") + "</small></button>").join("") + "</nav>";
+        + [pl(a.decisoes.length, "decisão", "decisões"), (a.itens && a.itens.length ? a.itens : [a.item]).filter(Boolean).join(", ")].filter(Boolean).map(esc).join(" · ") + "</small></button>").join("") + "</nav>";
       const ata = (a) => '<article class="doc"><header>' + (a.aprovada ? '<span class="aprov">' + CERTO + " Aprovada: " + esc(a.aprovada.por) + " · " + dataBr(a.aprovada.em) + "</span>" : "") + "<code>" + esc(a.arquivo) + "</code></header><h1>" + esc(a.titulo) + "</h1>"
         + "<p><small>" + [dataBr(a.data), a.participantes.map(esc).join(", ")].filter(Boolean).join(" · ") + "</small></p>"
         + (a.decisoes.length ? '<h2>Decisões</h2><table><thead><tr><th>Decisão</th><th>Quem</th><th>Foi para</th></tr></thead><tbody>'
-          + a.decisoes.map((d) => '<tr><td class="tit">' + md(d.decisao) + "</td><td>" + (d.quem ? esc(d.quem) : "—") + '</td><td class="id">' + (a.item ? elo(a.item, "", a.item + " · " + d.id) : esc(d.id)) + "</td></tr>").join("") + "</tbody></table>" : "")
+          + a.decisoes.map((d) => '<tr><td class="tit">' + md(d.decisao) + "</td><td>" + (d.quem ? esc(d.quem) : "—") + '</td><td class="id">' + ((d.item || a.item) ? elo(d.item || a.item, "", (d.item || a.item) + " · " + d.id) : esc(d.id)) + "</td></tr>").join("") + "</tbody></table>" : "")
         + (a.encaminhamentos.length ? "<h2>Encaminhamentos</h2><ul>" + a.encaminhamentos.map((e) => "<li>" + md(e.oque) + (e.quem ? " — " + esc(e.quem) : "") + (e.ate ? " <small>até " + dia(e.ate) + "</small>" : "") + "</li>").join("") + "</ul>" : "")
         + (a.decisoes.length || a.encaminhamentos.length ? "" : "<p>A ata não tem decisão nem encaminhamento.</p>") + "</article>";
       const glossario = () => '<article class="doc"><header><code>' + esc(G.arquivo) + "</code></header><h1>Glossário</h1>" + (G.termos.length ? "<table><thead><tr><th>Termo</th><th>Definição</th><th>Evitar</th><th>Fonte</th></tr></thead><tbody>"

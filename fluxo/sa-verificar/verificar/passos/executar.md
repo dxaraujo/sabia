@@ -7,7 +7,10 @@ A aplicação no ar e os dados prontos (passo `ambiente`).
 
 ## Faça
 
-1. Rode cenário por cenário como um usuário real:
+1. Rode cenário por cenário como um usuário real. O modo vem da camada que o Então do cenário descreve, não só do tipo
+   do projeto: tela (o que o usuário vê) → navegador, na URL do front-end; resposta da API → `curl`, na URL do back-end.
+   Com back-end e front-end no mesmo repositório, o cenário de tela vai pelo navegador e, se o Então também fala do
+   dado gravado, confira-o pela API ou pelo banco, em leitura.
 
 | Tipo de projeto | Como |
 |---|---|

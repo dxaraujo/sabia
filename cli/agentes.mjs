@@ -592,8 +592,8 @@ export function conferirSabiaMd(projeto, fw) {
     }
     return out;
   };
-  // a linha Situação só existe no projeto do zero, até o esqueleto chegar: a falta dela não é desvio do modelo
-  const opcionais = new Set(["Projeto › Situação"]);
+  // a Situação só existe no projeto do zero, até o esqueleto chegar, e a Toolkits só com um tipo sem toolkit: a falta delas não é desvio do modelo
+  const opcionais = new Set(["Projeto › Situação", "Projeto › Toolkits"]);
   const modelo = new Set([...rotulos(ler(path.join(assets(fw), "steering", "sabia.md")))].filter((x) => !opcionais.has(x))), atual = rotulos(ler(f));
   for (const x of opcionais) atual.delete(x);
   const dif = (a, b) => [...a].filter((x) => !b.has(x)).sort();

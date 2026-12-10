@@ -6,9 +6,9 @@
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"resposta do cliente a uma versão já registrada": "aprovacao", "arquivos já na pasta (feitos fora)": "registrar"}},
    {"id": "gerar"},
    {"id": "registrar", "saidas": {"nenhum arquivo novo e nenhuma versão aguardando o cliente": "devolver"}},
-   {"id": "aprovacao", "travas": ["aprovacao-do-cliente"], "saidas": {"ajuste com a versão nova já na pasta": "registrar"}},
+   {"id": "aprovacao", "travas": ["aprovacao-do-cliente"], "saidas": {"ajuste com a versão nova já na pasta": "registrar", "aguardando: nada a gravar": "devolver"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
-   {"id": "devolver", "saidas": {"aprovado e a EL muda num prd.md já aprovado": "→ sa-prd.mudanca"}}
+   {"id": "devolver", "saidas": {"ajuste pedido e a pessoa quer gerar a versão nova agora": "gerar", "aprovado com regra nova da versão": "→ sa-refinar.detalhar", "aprovado e a EL muda num prd.md já aprovado": "→ sa-prd.mudanca"}}
  ]}
 ---
 # Protótipo — a versão que o cliente vê
@@ -30,7 +30,8 @@ depende dele.
   `.kiro/specs/<id em minúsculas>-<slug>/prototipos/` (Kiro) ou `openspec/changes/<id em minúsculas>-<slug>/prototipos/`
   (OpenSpec), pelo `formato_spec` do `agentes.json`; a pasta da spec que ainda não existe nasce aqui, só com
   `prototipos/`, e a `sa-desenvolver.iniciar` a reaproveita, como no `elm/`. As versões e as capturas do Playwright ficam
-  ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. Épico (pitch ou PRD), que ainda não tem
+  ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. O `<slug>` é o da ficha (o mesmo da
+  `sa-desenvolver.iniciar`), nunca um tirado do título: dois slugs fariam duas pastas da spec. Épico (pitch ou PRD), que ainda não tem
   spec: `.sabia/planejamento/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele, sem copiar.
 
 - Só dado fictício. Nome, documento, conta ou valor de cliente real → não registra.

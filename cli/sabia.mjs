@@ -944,10 +944,14 @@ function skillsNoProjeto(cfg, sai = []) {
   }
 }
 
-const detectado = ({ arquivos = [], contem = [] } = {}) => !arquivos.length || arquivos.some((a) => {
-  const f = path.join(process.cwd(), a);
-  return fs.existsSync(f) && (!contem.length || contem.some((c) => fs.readFileSync(f, "utf8").includes(c)));
-});
+// na raiz ou num módulo até dois níveis abaixo (backend/pom.xml, apps/web/package.json), fora das pastas de dependência e de build
+const PULAR_NA_DETECCAO = new Set(["node_modules", "target", "build", "dist", "vendor", "venv", ".venv"]);
+const pastasDeModulo = (raiz, nivel = 2) => [raiz, ...(nivel ? (() => { try { return fs.readdirSync(raiz, { withFileTypes: true }); } catch { return []; } })()
+  .filter((d) => d.isDirectory() && !d.name.startsWith(".") && !PULAR_NA_DETECCAO.has(d.name)).flatMap((d) => pastasDeModulo(path.join(raiz, d.name), nivel - 1)) : [])];
+const detectado = ({ arquivos = [], contem = [] } = {}) => !arquivos.length || pastasDeModulo(process.cwd()).some((p) => arquivos.some((a) => {
+  const f = path.join(p, a);
+  try { return fs.statSync(f).isFile() && (!contem.length || contem.some((c) => fs.readFileSync(f, "utf8").includes(c))); } catch { return false; }
+}));
 
 /** As seções geradas do sabia.md: a tabela de desvios vem do agentes.json e a de tipos, do gerador. */
 function atualizarSabiaMd(cfg, tabelaTipos) {

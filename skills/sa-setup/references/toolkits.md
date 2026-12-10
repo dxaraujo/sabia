@@ -219,8 +219,9 @@ de frontend — mas quem decide é a pessoa.
 
 ## Sem toolkit
 
-Nenhum toolkit encontrado para o tipo detectado → diga isso uma vez, siga com as skills avulsas e registre no
-`sabia.md` (`Toolkits: nenhum — <tipo>`). Os agentes passam a depender do steering de tecnologia e do
+Nenhum toolkit encontrado para um tipo detectado → diga isso uma vez, siga com as skills avulsas e registre no
+`## Projeto` do `sabia.md` a linha `| Toolkits | <tipo>: <toolkit> · <outro tipo>: nenhum | sa-setup |` (um par por
+tipo; com back-end coberto e front-end não, `backend: java · frontend: nenhum`). Os agentes passam a depender do steering de tecnologia e do
 código vizinho (pattern grounding) — funciona, mas com mais revisão. Sugira à pessoa criar as skills da stack em
 `.kiro/skills/` (ou um toolkit em `.sabia/toolkits/<nome>/`) e rodar a `sa-setup.configurar` em atualização depois.
 
