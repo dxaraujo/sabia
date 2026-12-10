@@ -13,7 +13,7 @@
         "ask": ["git push *", "git merge *", "git rebase *", "curl *", "wget *"],
         "deny": ["git push *--force", "git push *--force *", "git push *--force=*", "git push *--force-with-lease", "git push *--force-with-lease=*",
             "git push *--force-with-lease* {{BASE}}", "git push *--force-with-lease*:{{BASE}}*", "git push * -f*", "git push * +*", "git push *--mirror*", "git push *--delete*",
-            "git push * :*", "git rebase -i*", "git rebase *--interactive*", "git rebase * -i*", "git rebase *--onto*", "git rebase *--root*", "git rebase *--exec*", "git rebase * -x *", "git pull *--rebase*", "git reset --hard*", "git clean -f*", "git clean *-f*",
+            "git push * :*", "git rebase -i*", "git rebase *--interactive*", "git rebase * -i*", "git rebase *--onto*", "git rebase *--root*", "git rebase *--exec*", "git rebase * -x *", "git pull *--rebase*", "git pull *--no-rebase*", "git pull *--no-ff*", "git merge {{BASE}}", "git merge *origin/{{BASE}}*", "git reset --hard*", "git clean -f*", "git clean *-f*",
             "git stash*", "git checkout -- *", "git restore *", "git branch -D *", "git -c *", "*--no-verify*",
             "rm -rf *", "rm -fr *", "sudo *", "kubectl *", "helm *", "terraform apply*"]
       },

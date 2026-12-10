@@ -191,10 +191,11 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
 - **Nada inventado:** tabela, coluna, regra e id se confirmam no código, no banco (só leitura) ou no ELM. Regra de
   negócio é decisão de uma pessoa, registrada com quem e quando.
 - **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM passam pelo ask dos principais
-  `sa-desenvolvedor` e `sa-especificador`; nos subagentes e no autopilot, o que não é liberado é deny. Rebase
+  `sa-desenvolvedor` e `sa-especificador`; nos subagentes e no autopilot, o que não é liberado é deny. Merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase
   interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard` e `--no-verify` ficam em deny.
 - **Gravar na branch base:** estado e documentos de planejamento vão pelo commit direto na branch base. O código vai por MR, na
-  branch `<id>`, reconciliada com a base por rebase.
+  branch `<id>`, reconciliada com a base por rebase. A branch base nunca ganha commit de merge: commit local sem
+  publicar com o remoto à frente vai para cima dele por rebase, no commit direto na branch base.
 - **MCPs:** o MR só pelo `gitlabpr`, nunca pelo `gh` nem pelo `glab`. O ELM só pelo MCP `elm`, e toda escrita no ELM
   passa pela `sa-elm`. Busca do vigente: specs arquivadas → bundle → ELM ao vivo.
 - **Dado de cliente** nunca vai para o git: fica em `.sabia/local/`. O agente não executa em ambiente de cliente nem
