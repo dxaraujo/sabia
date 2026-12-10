@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR" data-sobria="sobria-sabia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como começar · Sabiá</title>
+<meta name="description" content="Como começar com o Sabiá: o que instalar, como preparar a máquina no Linux, WSL, Windows e macOS, as credenciais dos MCPs e os primeiros passos no projeto.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="sabia.css">
+<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
+    <span class="ver">2.3.18 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
+    <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
+  </div>
+  <nav class="tabs" aria-label="Páginas">
+    <a href="index.html">Início</a><a href="como-comecar.html" aria-current="page">Como começar</a><a href="como-funciona.html">Como funciona</a><a href="fluxos.html">Fluxos</a><a href="papeis.html">Papéis e agentes</a><a href="arquivos.html">Arquivos</a><a href="ciclo.html">Ciclo da fatia</a><a href="kanban.html">Quadro Kanban</a><a href="toolkits.html">Toolkits</a><a href="elm.html">IBM ELM</a><a href="aprovacoes.html">Aprovações e travas</a><a href="glossario.html">Termos e glossário</a><a href="arquitetura.html">Arquitetura</a>
+  </nav>
+  <header class="sign page"><h1>Como começar com o Sabiá</h1><p class="lead">Do computador sem nada até a primeira demanda: o que instalar, como preparar a máquina no Linux ou WSL, no Windows e no macOS, onde ficam as credenciais dos MCPs e o que pedir ao agente depois do <code>npx sabia instalar</code>.</p>
+  <nav class="indice" aria-label="Nesta página"><a href="#precisa">O que precisa ter</a><a href="#maquina">Preparar a máquina</a><a href="#instalar">Instalar o Sabiá</a><a href="#credenciais">Credenciais dos MCPs</a><a href="#projeto">Configurar o projeto</a><a href="#opcionais">Opcionais: ELK e ELM</a><a href="#problemas">Problemas comuns</a></nav>
+  <div class="bands" aria-hidden="true"><i></i><i></i><i></i></div></header>
+
+<section id="precisa">
+  <div class="lead-sec"><h2>O que precisa ter</h2><p>Quatro ferramentas na máquina, uma conta no GitLab e o repositório do projeto. O Python não precisa ser instalado à parte: o <code>uv</code> baixa a versão que os scripts e os MCPs usam.</p></div>
+  <div class="scroll"><table><thead><tr><th>O quê</th><th>Versão</th><th>Precisa?</th><th>Para quê</th></tr></thead><tbody>
+    <tr><td><b>git</b></td><td>qualquer recente</td><td><span class="pill">sim</span></td><td>Branch por item, merge da branch base e MR: o fluxo inteiro passa pelo git.</td></tr>
+    <tr><td><b>Node.js</b> (com o npm)</td><td>18 ou mais novo</td><td><span class="pill">sim</span></td><td>Roda o CLI <code>sabia</code>: <code>npx sabia instalar</code>, <code>sabia painel</code>, <code>sabia toolkits</code>.</td></tr>
+    <tr><td><b>uv</b> (traz o <code>uvx</code>)</td><td>qualquer recente</td><td><span class="pill">sim</span></td><td>Sobe os MCPs (<code>mcp-gitlabpr</code>, <code>mcp-elm</code>) e roda os scripts da setup e da <code>sa-status</code>. Baixa o Python sozinho.</td></tr>
+    <tr><td><b>Kiro</b> ou <b>opencode</b></td><td>Kiro IDE 1.x ou Kiro CLI 3.x · opencode 2.x</td><td><span class="pill">um dos dois</span></td><td>A ferramenta onde os agentes <code>sa-*</code> rodam. O Kiro CLI 3.x usa o motor V3 por padrão; na 2.32 ou mais nova, abra com <code>--agent-engine v3</code>.</td></tr>
+    <tr><td><b>Conta no GitLab</b></td><td>token com escopo <code>api</code></td><td><span class="pill">sim</span></td><td>O repositório do projeto no GitLab, com a branch base aceitando push (ex.: <code>develop</code>), e o token para o <code>mcp-gitlabpr</code> abrir e ler os MRs.</td></tr>
+    <tr><td><b>node-pty</b></td><td>—</td><td><span class="pill no">opcional</span></td><td>O terminal do agente dentro da página do item, no <code>sabia painel</code>. Sem ele, o painel funciona e só não abre o terminal.</td></tr>
+    <tr><td><b>openspec</b></td><td>Node 22.20 ou mais novo</td><td><span class="pill no">opcional</span></td><td>Só se o projeto usar o formato de spec OpenSpec.</td></tr>
+    <tr><td><b>mcp-elk</b> · IBM ELM</td><td>—</td><td><span class="pill no">opcional</span></td><td>Logs na Sustentação e o ELM como registro oficial. Veja <a href="#opcionais">Opcionais</a>.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="maquina">
+  <div class="lead-sec"><h2>Preparar a máquina</h2><p>Escolha o seu sistema e rode os comandos na ordem. Depois de instalar, feche e abra o terminal, para o PATH valer.</p></div>
+
+  <div class="bloco"><h3>Linux e WSL (Ubuntu e Debian)</h3>
+<pre class="cod"><span class="c"># git, curl e o compilador (o node-pty compila na instalação: precisa de Python, make e g++)</span>
+sudo apt update &amp;&amp; sudo apt install -y git curl build-essential python3
+
+<span class="c"># Node.js LTS pelo nvm (a versão mais nova do script está em github.com/nvm-sh/nvm)</span>
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+<span class="c"># feche e abra o terminal</span>
+nvm install --lts
+
+<span class="c"># uv</span>
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+<span class="c"># a ferramenta: Kiro CLI ou opencode (ou as duas)</span>
+curl -fsSL https://cli.kiro.dev/install | bash
+curl -fsSL https://opencode.ai/v2/install | bash</pre>
+  <div class="aviso"><b>No WSL</b>, instale tudo dentro do Linux e deixe o projeto numa pasta do Linux (<code>~/projetos/…</code>), não em <code>/mnt/c</code>: o git fica lento e os fins de linha se misturam. Use o Kiro CLI ou o opencode dentro do WSL. O Sabiá instalado no Windows e o instalado no WSL são instalações separadas, cada uma com a sua pasta de usuário.</div>
+  </div>
+
+  <div class="bloco"><h3>Windows (PowerShell)</h3>
+<pre class="cod"><span class="c"># git, Node.js LTS e uv</span>
+winget install --id Git.Git -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id astral-sh.uv -e</pre>
+  <ul>
+    <li><b>Kiro IDE:</b> baixe o instalador em <a href="https://kiro.dev/downloads/">kiro.dev/downloads</a>. O <i>User Installer</i> não pede administrador.</li>
+    <li><b>Kiro CLI:</b> roda no Windows 11 pelo PowerShell. Instale pelo que <a href="https://kiro.dev/downloads/">kiro.dev/downloads</a> indicar para o Windows.</li>
+    <li><b>opencode:</b> não tem instalador por gerenciador de pacotes no Windows. Baixe o zip em <a href="https://opencode.ai/docs/">opencode.ai</a> e ponha a pasta no PATH, ou use o opencode pelo WSL. O <code>sabia instalar</code> precisa achar o comando <code>opencode</code> para registrar os MCPs.</li>
+  </ul>
+  </div>
+
+  <div class="bloco"><h3>macOS</h3>
+<pre class="cod"><span class="c"># ferramentas de linha de comando da Apple (o compilador para o node-pty)</span>
+xcode-select --install
+
+<span class="c"># instale o Homebrew antes, pelo comando de brew.sh</span>
+
+<span class="c"># git, Node.js e uv</span>
+brew install git node uv
+
+<span class="c"># a ferramenta: Kiro CLI ou opencode (ou as duas)</span>
+curl -fsSL https://cli.kiro.dev/install | bash
+brew install anomalyco/tap/opencode-v2</pre>
+  <p>Kiro IDE: baixe o instalador em <a href="https://kiro.dev/downloads/">kiro.dev/downloads</a>.</p>
+  </div>
+
+  <div class="bloco"><h3>Confira antes de seguir</h3>
+<pre class="cod">git --version
+node --version        <span class="c"># v18 ou mais novo</span>
+uv --version
+kiro-cli --version    <span class="c"># ou: opencode --version</span></pre>
+  <p>Entre na ferramenta uma vez antes de instalar o Sabiá: <code>kiro-cli login</code> no Kiro CLI, ou <code>opencode auth login</code> no opencode (na TUI, <code>/connect</code>).</p>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="lead-sec"><h2>Instalar o Sabiá</h2><p>Uma vez por máquina. Nada vai para o projeto: o Sabiá fica na pasta do usuário.</p></div>
+<pre class="cod">npx sabia instalar                    <span class="c"># pergunta as ferramentas (Kiro, opencode)</span>
+npm i -g sabia                        <span class="c"># opcional: deixa o comando sabia no PATH</span>
+sabia toolkits indice &lt;url-git&gt;       <span class="c"># opcional: o índice de toolkits da sua casa</span></pre>
+  <div class="bloco"><ul>
+    <li>O CLI baixa o Sabiá para <code>~/.sabia/framework/</code>, compila as skills em <code>~/.sabia/compilado/&lt;alvo&gt;/</code> e instala: no Kiro, o power (<code>~/.kiro/powers/installed/sabia/</code>); no opencode, as skills em <code>~/.config/opencode/skills/</code> e os MCPs pelo <code>opencode mcp add</code>.</li>
+    <li>Tudo fica registrado em <code>~/.sabia/inventario.json</code>. Depois: <code>sabia atualizar</code>, <code>sabia desinstalar</code>, e <code>npx sabia</code> lista todos os comandos.</li>
+    <li>Instale pelo CLI, nunca pelo painel <b>Powers</b> do Kiro a partir do repositório: o que roda é a compilação, não a fonte.</li>
+    <li>Num script ou no CI, <code>-y</code> responde sem perguntas: <code>npx sabia instalar -a kiro,opencode -y</code>.</li>
+  </ul></div>
+</section>
+
+<section id="credenciais">
+  <div class="lead-sec"><h2>Credenciais dos MCPs</h2><p>O Sabiá registra os MCPs sem nenhum segredo: só com <code>UV_SYSTEM_CERTS=true</code>. As credenciais vêm de <b>variáveis de ambiente</b> que o Kiro ou o opencode herdam de onde foram abertos. Não há arquivo de configuração nem senha gravada pelo Sabiá.</p></div>
+  <div class="scroll"><table><thead><tr><th>MCP</th><th>Variável</th><th>Precisa?</th><th>O que é</th></tr></thead><tbody>
+    <tr><td rowspan="3" style="white-space:nowrap"><code>gitlabpr</code></td><td><code>GITLAB_API_URL</code></td><td><span class="pill">sim</span></td><td>URL do GitLab (com ou sem <code>/api/v4</code>).</td></tr>
+    <tr><td><code>GITLAB_API_TOKEN</code></td><td><span class="pill">sim</span></td><td>Personal access token com o escopo <code>api</code>, em <i>Settings → Access Tokens</i>. Sem ele, o fluxo entrega o título e a descrição do MR, e a pessoa abre o MR à mão.</td></tr>
+    <tr><td><code>GITLAB_CA_BUNDLE</code></td><td><span class="pill no">não</span></td><td>Arquivo PEM com a cadeia do servidor, somada às CAs da máquina.</td></tr>
+    <tr><td rowspan="3" style="white-space:nowrap"><code>elm</code></td><td><code>ELM_SERVER</code>, <code>ELM_USER</code>, <code>ELM_PASSWORD</code></td><td><span class="pill no">só com ELM</span></td><td>Servidor, usuário e senha do IBM ELM.</td></tr>
+    <tr><td><code>ELM_PROVIDER_URL</code>, <code>ELM_PROVIDER_API_KEY</code></td><td><span class="pill no">só para a busca semântica</span></td><td>API compatível com OpenAI, para embedding e rerank no bundle local.</td></tr>
+    <tr><td><code>ELM_CA_BUNDLE</code></td><td><span class="pill no">não</span></td><td>Arquivo PEM com a cadeia do servidor.</td></tr>
+  </tbody></table></div>
+
+  <div class="bloco"><h3>Linux e WSL</h3>
+  <p>Guarde as variáveis num arquivo só seu e carregue-o ao abrir a ferramenta. Assim elas ficam só na sessão aberta por esse comando, e não em todo terminal, como ficariam com um <code>export</code> no <code>~/.bashrc</code>.</p>
+<pre class="cod">mkdir -p ~/.config/sabia
+touch ~/.config/sabia/credenciais &amp;&amp; chmod 600 ~/.config/sabia/credenciais
+
+<span class="c"># conteúdo de ~/.config/sabia/credenciais</span>
+export GITLAB_API_URL=<span class="v">https://gitlab.suaempresa.com.br</span>
+export GITLAB_API_TOKEN=<span class="v">glpat-…</span>
+
+<span class="c"># abrir a ferramenta com as credenciais (ponha no ~/.bashrc como atalho)</span>
+alias kiro-sabia='( . ~/.config/sabia/credenciais &amp;&amp; kiro-cli )'
+alias opencode-sabia='( . ~/.config/sabia/credenciais &amp;&amp; opencode )'</pre>
+  <p>No WSL, as variáveis do Windows não chegam ao Linux: defina-as dentro do WSL, como acima.</p>
+  </div>
+
+  <div class="bloco"><h3>Windows</h3>
+  <p>Grave como variável de usuário e <b>feche e abra</b> o Kiro (ou o terminal do opencode): só os programas abertos depois enxergam o valor.</p>
+<pre class="cod">setx GITLAB_API_URL "<span class="v">https://gitlab.suaempresa.com.br</span>"
+setx GITLAB_API_TOKEN "<span class="v">glpat-…</span>"</pre>
+  <p>O mesmo pelo menu: <i>Editar as variáveis de ambiente da sua conta</i>. Para valer só numa sessão, sem gravar: <code>$env:GITLAB_API_TOKEN = "glpat-…"</code> e abra a ferramenta nesse mesmo PowerShell.</p>
+  </div>
+
+  <div class="bloco"><h3>macOS</h3>
+  <p>No Kiro CLI e no opencode, use o arquivo e os atalhos do Linux (no <code>~/.zshrc</code>). O <b>Kiro IDE aberto pelo Dock não herda</b> o <code>export</code> do terminal: entregue as variáveis à sessão gráfica e só então abra o Kiro.</p>
+<pre class="cod">launchctl setenv GITLAB_API_URL "<span class="v">https://gitlab.suaempresa.com.br</span>"
+launchctl setenv GITLAB_API_TOKEN "<span class="v">glpat-…</span>"
+<span class="c"># vale até reiniciar o Mac; depois, rode de novo antes de abrir o Kiro</span></pre>
+  </div>
+
+  <div class="aviso"><b>Cuidado com o token.</b> Os comandos que o agente roda na sessão herdam as mesmas variáveis e podem ler o valor, e o <code>setx</code> e o <code>launchctl</code> o guardam em texto puro. Use um token só para isso, com o escopo <code>api</code> e validade curta, e revogue-o ao trocar de máquina.</div>
+  <div class="aviso"><b>Rede corporativa.</b> O <code>UV_SYSTEM_CERTS=true</code> já faz o <code>uvx</code> usar as CAs da máquina para baixar os MCPs. Se o <code>npx</code> falhar por certificado, aponte <code>NODE_EXTRA_CA_CERTS</code> para o PEM da empresa. Atrás de proxy, defina <code>HTTPS_PROXY</code> (e <code>NO_PROXY</code> para o GitLab interno, se for o caso).</div>
+</section>
+
+<section id="projeto">
+  <div class="lead-sec"><h2>Configurar o projeto</h2><p>Uma vez por projeto, por quem conduz. A setup grava a configuração e os agentes no repositório: quem chega depois instala o Sabiá na própria máquina e define as próprias credenciais.</p></div>
+  <ol class="passos">
+    <li><h3>Abra o projeto</h3><p>Num clone do repositório do GitLab, na branch base. Abra o Kiro ou o opencode <b>na sessão sem agente</b>: a setup grava os arquivos que os agentes não podem alterar.</p></li>
+    <li><h3>Peça “configurar o Sabiá”</h3><p>São nove etapas, cada uma num cartão com os padrões marcados: projeto, comandos (rodados uma vez), git, GitLab e banco, especificação, skills, agentes, regras e autonomia, gravação e conferência. Confirme com <code>ok</code> ou corrija a linha.</p></li>
+    <li><h3>Comece a trabalhar</h3><p>Abra a sessão no <code>sa-especificador</code> ou no <code>sa-desenvolvedor</code> e diga <b>“nova demanda: …”</b>, <b>“minha próxima tarefa”</b> ou <b>“onde parei?”</b>. O quadro do time abre com <code>sabia painel</code>.</p></li>
+  </ol>
+  <div class="aviso"><b>Pasta vazia, projeto do zero:</b> a setup de hoje espera um repositório que já tem código, porque detecta a stack e roda os comandos de build e teste. O caminho para começar de uma pasta vazia está em construção.</div>
+  <div class="bloco"><ul>
+    <li>Depois de atualizar o Sabiá ou um toolkit, peça <b>“atualizar os agentes do Sabiá”</b>.</li>
+    <li>Não use o <code>/upgrade-agent</code> (nem o <code>kiro-cli agent upgrade</code>) nos agentes <code>sa-*</code>: quem os gera é a setup.</li>
+  </ul></div>
+</section>
+
+<section id="opcionais">
+  <div class="lead-sec"><h2>Opcionais: ELK e ELM</h2><p>Nenhum dos dois é necessário para o fluxo. Entram quando o projeto pede.</p></div>
+
+  <div class="bloco"><h3>Logs do ELK na Sustentação (<code>mcp-elk</code>)</h3>
+  <p>O <a href="https://pypi.org/project/mcp-elk/">mcp-elk</a> fica fora do Sabiá: o <code>sabia instalar</code> não o registra. Com ele, quem atende consulta os logs do Kibana ou do Elasticsearch durante o diagnóstico.</p>
+  <ol>
+    <li><b>Registre o servidor com o nome <code>elk</code>.</b> No Kiro, em <code>~/.kiro/settings/mcp.json</code> (todos os projetos):
+<pre class="cod">{
+  "mcpServers": {
+    "elk": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-elk@4.0.2"],
+      "env": { "UV_SYSTEM_CERTS": "true" }
+    }
+  }
+}</pre>
+    No opencode:
+<pre class="cod">opencode mcp add --global --env UV_SYSTEM_CERTS=true elk -- uvx mcp-elk@4.0.2</pre></li>
+    <li><b>Defina as variáveis</b>, do mesmo jeito que as do GitLab: <code>ELK_USER</code>, <code>ELK_PASSWORD</code> e <code>ELK_URL_PROD</code> (a URL do Kibana de produção). Opcionais: <code>ELK_URL_HOMOL</code>, <code>ELK_URL_DEV</code>, <code>ES_URL_&lt;AMBIENTE&gt;</code> (o Elasticsearch direto) e <code>ELK_CA_BUNDLE</code>.</li>
+    <li><b>Ligue aos agentes de quem atende.</b> Na <code>sa-setup</code>, acrescente <code>"elk"</code> em <code>agentes.&lt;agente&gt;.mcp</code> do <code>sa-desenvolvedor</code> e do <code>sa-especificador</code>.</li>
+    <li><b>Configure o projeto.</b> Peça ao agente <b>“configurar o ELK”</b>: a tool <code>elk_configurar</code> grava <code>.sabia/config/elk/elk-&lt;ambiente&gt;.json</code> com o índice, o campo de tempo e o recorte do sistema.</li>
+  </ol>
+  </div>
+
+  <div class="bloco"><h3>IBM ELM</h3>
+  <p>O <code>mcp-elm</code> já vem com o Sabiá. Para usá-lo, defina <code>ELM_SERVER</code>, <code>ELM_USER</code> e <code>ELM_PASSWORD</code> (tabela acima) e peça <b>“configurar o ELM”</b>: a <code>sa-elm.setup</code> descobre a project area, e a configuração fica em <code>.sabia/config/elm/pa_&lt;nome&gt;.json</code>. Detalhes em <a href="elm.html">IBM ELM</a>.</p>
+  </div>
+
+  <div class="bloco"><h3>Terminal do agente no painel (<code>node-pty</code>)</h3>
+<pre class="cod">npm i -g node-pty
+<span class="c"># no Linux e no WSL ele compila (Python, make e g++); sem compilar, o pacote com o binário pronto:</span>
+npm i -g @lydell/node-pty@1.1.0</pre>
+  <p>Não precisa reiniciar o painel: na página do item, clique em <i>Verificar de novo</i>.</p>
+  </div>
+</section>
+
+<section id="problemas">
+  <div class="lead-sec"><h2>Problemas comuns</h2><p>O sintoma e o que conferir.</p></div>
+  <div class="pontos">
+    <article style="--c:var(--orange)"><h3>“Mode not found” no Kiro CLI</h3><p>O agente está no motor V2. No Kiro CLI 3.x o V3 é o padrão; na 2.x, abra com <code>--agent-engine v3</code>.</p></article>
+    <article style="--c:var(--blue)"><h3>O MR não é aberto pelo agente</h3><p>O <code>gitlabpr</code> subiu sem <code>GITLAB_API_URL</code> ou <code>GITLAB_API_TOKEN</code>. Confira se a ferramenta foi aberta depois de definir as variáveis (no Windows, feche e abra; no macOS, pelo <code>launchctl</code>).</p></article>
+    <article style="--c:var(--teal)"><h3>“não achei o comando opencode”</h3><p>O <code>sabia instalar</code> registra os MCPs com o <code>opencode mcp add</code>. Ponha o <code>opencode</code> no PATH, ou instale com <code>--sem-mcp</code> e registre depois.</p></article>
+    <article style="--c:var(--green)"><h3>As skills não aparecem no Kiro Web</h3><p>O Kiro Web não lê <code>~/.kiro</code>: os agentes do projeto aparecem, mas sem as skills do power. Use o Kiro IDE ou o Kiro CLI.</p></article>
+    <article style="--c:var(--lime)"><h3>O <code>uvx</code> não baixa o MCP</h3><p>Certificado ou proxy da empresa: confira o <code>UV_SYSTEM_CERTS</code>, o <code>HTTPS_PROXY</code> e, se o servidor usa uma CA própria, o <code>*_CA_BUNDLE</code> do MCP.</p></article>
+    <article style="--c:var(--navy)"><h3>O terminal da página não abre</h3><p>Falta o <code>node-pty</code>, ou ele foi instalado sem compilar. A própria página diz o que falta e como habilitar.</p></article>
+  </div>
+  <div class="proxima"><a href="como-funciona.html">Próxima: Como funciona</a></div>
+</section>
+  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 2.3.18, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+</div>
+</body>
+</html>
