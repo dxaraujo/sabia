@@ -253,19 +253,23 @@ test("customização: cópia modificada da base, listada abaixo dela e recusada 
   assert.equal(linhas[0][1], "Ana Exemplo (Equipe Alfa)");  // do toolkit baixado
 });
 
-test("toolkit no projeto: instalar baixa na pasta da versão, liga e regenera; atualizar troca a versão sem desfazer escolhas; remover limpa", async () => {
+test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, liga e regenera; atualizar troca a versão sem desfazer escolhas; remover limpa", async () => {
   const dois = { skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor", "revisor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job", agente: "batch-job" } }] };
   const fonte = toolkit(path.join(raiz, "fonte/batch-alfa"), dois);
   const indice = escrever(path.join(raiz, "indice"), { "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "../fonte/batch-alfa".replace("../fonte/", "./") } }] } });
   fs.cpSync(fonte, path.join(indice, "batch-alfa"), { recursive: true });
   const v1 = path.join(home, ".sabia/toolkits/batch-alfa/1.0.0"), v2 = path.join(home, ".sabia/toolkits/batch-alfa/1.1.0");
-  const id = (v, c = "skills/batch/SKILL.md") => `skill://~/.sabia/toolkits/batch-alfa/${v}/${c}`;
+  const id = (v, c = "skills/batch/SKILL.md") => `skill://.agents/${c}`;
   await emProjeto(async (proj) => {
     await s.instalarToolkits(["batch-alfa"], { indice, sim: true });
     assert.ok(fs.existsSync(path.join(v1, "toolkit.json")));
     assert.equal(JSON.parse(fs.readFileSync(path.join(v1, ".origem.json"), "utf8")).indice, indice);
+    // a cópia no projeto, que vai para o git: o manifesto (e o que mais houver fora de skills/) e as skills em .agents/skills/
+    const noProj = (f) => fs.existsSync(path.join(proj, f));
+    assert.ok(noProj(".sabia/toolkits/batch-alfa/toolkit.json") && noProj(".sabia/toolkits/batch-alfa/.origem.json") && noProj(".sabia/toolkits/batch-alfa/agentes/job.md"));
+    assert.ok(noProj(".agents/skills/batch/SKILL.md") && !noProj(".sabia/toolkits/batch-alfa/skills"));
     let c = cfgDe(proj);
-    assert.equal(c.toolkits["batch-alfa"].pasta, "~/.sabia/toolkits/batch-alfa/1.0.0");
+    assert.equal(c.toolkits["batch-alfa"].pasta, ".sabia/toolkits/batch-alfa");
     assert.deepEqual(c.passos, [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }]);
     assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [id("1.0.0")]);
     assert.match(chamadas.at(-1), /"gravar":true/);
@@ -294,6 +298,8 @@ test("toolkit no projeto: instalar baixa na pasta da versão, liga e regenera; a
     assert.deepEqual(c.agentes["sa-revisor"].skills, []);
     assert.deepEqual(c.agentes["sa-verificador"].skills, [id("1.1.0", "skills/nova/SKILL.md")]);
     assert.ok(fs.existsSync(path.join(v2, "toolkit.json")) && !fs.existsSync(v1));  // ninguém mais usa a 1.0.0
+    assert.ok(fs.existsSync(path.join(proj, ".agents/skills/nova/SKILL.md")));
+    assert.equal(JSON.parse(fs.readFileSync(path.join(proj, ".sabia/toolkits/batch-alfa/toolkit.json"), "utf8")).versao, "1.1.0");
 
     await assert.rejects(s.removerToolkits(["batch-alfa"], { indice }), s.Cancelado);  // destrutivo: padrão N
     assert.ok(fs.existsSync(v2));
@@ -302,8 +308,54 @@ test("toolkit no projeto: instalar baixa na pasta da versão, liga e regenera; a
     c = cfgDe(proj);
     assert.deepEqual([c.toolkits, c.passos, c.agentes["sa-desenvolvedor"].skills], [{}, [], []]);
     assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa")));
+    assert.ok(!fs.existsSync(path.join(proj, ".sabia/toolkits/batch-alfa")) && !fs.existsSync(path.join(proj, ".agents/skills/batch")) && !fs.existsSync(path.join(proj, ".agents/skills/nova")));
     assert.deepEqual(s.lerInventario().toolkits, {});
   });
+});
+
+test("toolkits que trazem a mesma skill dividem a cópia em .agents/skills/; a skill do projeto nunca é sobrescrita", async () => {
+  const indice = indiceDe([{ nome: "ecc-a", versao: "1.0.0", fonte: { caminho: "./a" } }, { nome: "ecc-b", versao: "1.0.0", fonte: { caminho: "./b" } },
+    { nome: "ecc-c", versao: "1.0.0", fonte: { caminho: "./c" } }]);
+  const comum = { caminho: "skills/comum/SKILL.md", papeis: ["desenvolvedor"] };
+  for (const [n, p, so] of [["ecc-a", "a", "sa"], ["ecc-b", "b", "sb"], ["ecc-c", "c", "minha"]]) {
+    toolkit(path.join(indice, p), { nome: n, skills: [comum, { caminho: `skills/${so}/SKILL.md`, papeis: ["revisor"] }], agentes: [] });
+    escrever(path.join(indice, p), { "skills/comum/SKILL.md": "comum", [`skills/${so}/SKILL.md`]: so });
+  }
+  await emProjeto(async (proj) => {
+    const tem = (s) => fs.existsSync(path.join(proj, ".agents/skills", s, "SKILL.md"));
+    await s.instalarToolkits(["ecc-a", "ecc-b"], { indice, sim: true });
+    assert.ok(tem("comum") && tem("sa") && tem("sb"));
+    assert.deepEqual(cfgDe(proj).agentes["sa-desenvolvedor"].skills, ["skill://.agents/skills/comum/SKILL.md"]);
+    await s.removerToolkits(["ecc-a"], { sim: true });
+    assert.ok(tem("comum") && !tem("sa") && tem("sb"));  // a comum fica: o ecc-b ainda a traz
+    assert.deepEqual(cfgDe(proj).agentes["sa-desenvolvedor"].skills, ["skill://.agents/skills/comum/SKILL.md"]);
+    await s.removerToolkits(["ecc-b"], { sim: true });
+    assert.ok(!tem("comum") && !tem("sb"));
+    assert.deepEqual(cfgDe(proj).agentes["sa-desenvolvedor"].skills, []);
+    // a skill que o projeto já tem, de toolkit nenhum: recusa antes de mexer em qualquer coisa
+    escrever(proj, { ".agents/skills/minha/SKILL.md": "do projeto" });
+    await assert.rejects(s.instalarToolkits(["ecc-c"], { indice, sim: true }), /\.agents\/skills\/minha já existe neste projeto e não é de toolkit/);
+    assert.ok(!tem("comum") && fs.readFileSync(path.join(proj, ".agents/skills/minha/SKILL.md"), "utf8") === "do projeto");
+  });
+});
+
+test("pasta_skills por-alvo: a cópia na pasta de cada ferramenta; trocada a pasta na setup, o instalar sem nome refaz a cópia", async () => {
+  const indice = indiceDe([{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }]);
+  toolkit(path.join(indice, "batch-alfa"));
+  await emProjeto(async (proj) => {
+    const tem = (p) => fs.existsSync(path.join(proj, p, "batch/SKILL.md"));
+    await s.instalarToolkits(["batch-alfa"], { indice, sim: true });
+    assert.ok(tem(".kiro/skills") && tem(".opencode/skills") && !tem(".agents/skills"));
+    assert.deepEqual(cfgDe(proj).agentes["sa-desenvolvedor"].skills, ["skill://.kiro/skills/batch/SKILL.md"]);
+    // a setup passou para .agents/skills
+    const c = cfgDe(proj); delete c.pasta_skills;
+    fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify(c));
+    await s.instalarToolkits([], { indice, sim: true });
+    assert.ok(!tem(".kiro/skills") && !tem(".opencode/skills") && tem(".agents/skills"));
+    assert.deepEqual(cfgDe(proj).agentes["sa-desenvolvedor"].skills, ["skill://.agents/skills/batch/SKILL.md"]);
+    await s.removerToolkits(["batch-alfa"], { sim: true });
+    assert.ok(!tem(".agents/skills") && !fs.existsSync(path.join(proj, ".sabia/toolkits/batch-alfa")));
+  }, { alvos: ["opencode", "kiro"], pasta_skills: "por-alvo" });
 });
 
 test("toolkit em dois projetos: cada um na sua versão, e a pasta só sai quando ninguém mais a usa", async () => {
@@ -331,7 +383,7 @@ test("toolkit em dois projetos: cada um na sua versão, e a pasta só sai quando
   });
 });
 
-test("toolkit: quem clona baixa as versões do projeto; opencode sem cópia no projeto; fora de um projeto só baixa", async () => {
+test("toolkit: quem clona já tem tudo (a cópia vem com o git); o opencode lê .agents/skills/; fora de um projeto só baixa", async () => {
   const indice = indiceDe([{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }]);
   toolkit(path.join(indice, "batch-alfa"));
   await assert.rejects(s.atualizarToolkits([], { indice }), /rode na raiz do projeto/);
@@ -341,18 +393,17 @@ test("toolkit: quem clona baixa as versões do projeto; opencode sem cópia no p
   await emProjeto(async (proj) => {
     await s.instalarToolkits(["batch-alfa"], { indice, sim: true });
     const copia = path.join(proj, ".opencode/skills/batch/SKILL.md");
-    assert.ok(!fs.existsSync(copia));  // o opencode acha a skill pela chave skills do opencode.json, que o gerador escreve
+    assert.ok(!fs.existsSync(copia) && fs.existsSync(path.join(proj, ".agents/skills/batch/SKILL.md")));  // o opencode lê .agents/skills/ sozinho
     assert.ok(!fs.existsSync(skill("batch")));  // nada global: outro projeto pode estar em outra versão
-    // o clone: a máquina não tem o toolkit, e o agentes.json diz de onde ele veio
+    // o clone: a máquina não tem o toolkit no cache, e nada falta — a cópia está no projeto
     const c = cfgDe(proj);
     fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
     const inv = s.lerInventario(); inv.toolkits = {}; s.gravarInventario(inv);
-    await s.instalarToolkits([], { indice, sim: true });
-    assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
-    assert.deepEqual(cfgDe(proj).toolkits, c.toolkits);
     saida = [];
     await s.instalarToolkits([], { indice, sim: true });
-    assert.ok(saida.includes("batch-alfa 1.0.0 já está nesta máquina") && saida.includes("Nada a instalar."));
+    assert.ok(saida.includes("Os toolkits deste projeto já estão nele (batch-alfa): vêm com o git."));
+    assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa")));
+    assert.deepEqual(cfgDe(proj).toolkits, c.toolkits);
     fs.mkdirSync(path.dirname(copia), { recursive: true }); fs.writeFileSync(copia, "batch");  // cópia de um Sabiá anterior
     await s.removerToolkits(["batch-alfa"], { sim: true });
     assert.ok(!fs.existsSync(copia));
@@ -374,17 +425,18 @@ test("toolkit já registrado no inventário sem a lista de versões continua ins
   assert.ok(s.lerInventario().toolkits["batch-alfa"].versoes["1.0.0"]);
 });
 
-test("projeto com a pasta sem versão, ou que a máquina não tem: instalar e atualizar refazem em vez de travar", async () => {
+test("projeto de um Sabiá anterior (pasta do usuário, com ou sem versão): instalar e atualizar trazem o toolkit para o projeto", async () => {
   const indice = indiceDe([{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }]);
   toolkit(path.join(indice, "batch-alfa"));
   const antigo = (versao) => ({ toolkits: { "batch-alfa": { pasta: "~/.sabia/toolkits/batch-alfa", versao } }, passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }],
     agentes: { "sa-desenvolvedor": { skills: ["skill://~/.sabia/toolkits/batch-alfa/skills/batch/SKILL.md"] } } });
-  const certo = "skill://~/.sabia/toolkits/batch-alfa/1.0.0/skills/batch/SKILL.md";
+  const certo = "skill://.agents/skills/batch/SKILL.md";
   for (const [i, faz] of [["instalar", () => s.instalarToolkits(["batch-alfa"], { indice, sim: true })], ["atualizar", () => s.atualizarToolkits([], { indice, sim: true })]]) {
     await emProjeto(async (proj) => {
       await faz();
       const c = cfgDe(proj);
-      assert.equal(c.toolkits["batch-alfa"].pasta, "~/.sabia/toolkits/batch-alfa/1.0.0", i);
+      assert.equal(c.toolkits["batch-alfa"].pasta, ".sabia/toolkits/batch-alfa", i);
+      assert.ok(fs.existsSync(path.join(proj, ".agents/skills/batch/SKILL.md")), i);
       assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [certo], i);
       assert.deepEqual(c.passos, [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }], i);
     }, antigo("0.9.0"), `projeto-${i}`);
@@ -493,14 +545,17 @@ test("receita: skills_de traz as skills listadas do repositório de origem, pres
   await assert.rejects(s.baixarToolkit(receita({ skills_de: { url: ecc, ref: "v2" } }), {}), /url, ref e o sha/);
   await assert.rejects(s.baixarToolkit(receita({ skills: [{ caminho: "../fora/SKILL.md", papeis: ["desenvolvedor"] }] }), {}), /fora da pasta/);
   await assert.rejects(s.baixarToolkit(receita({ skills: [{ caminho: "skills/nao/SKILL.md", papeis: ["desenvolvedor"] }] }), {}), /não tem skills\/nao\/SKILL\.md/);
-  // quem clona: a máquina sem a pasta, o restaurar busca de novo na origem
+  // no projeto: as skills da receita copiadas para .agents/skills/, com as references; quem clona não busca nada
   fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
   const r = receita();
   await emProjeto(async (proj) => {
     await s.instalarToolkits([r], { sim: true });
+    assert.equal(fs.readFileSync(path.join(proj, ".agents/skills/spring/references/a.md"), "utf8"), "a");
+    assert.ok(!fs.existsSync(path.join(proj, ".agents/skills/outra")));
     fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
+    saida = [];
     await s.instalarToolkits([], { sim: true });
-    assert.equal(fs.readFileSync(path.join(v, "skills/spring/SKILL.md"), "utf8"), "spring");
+    assert.ok(saida.includes("Os toolkits deste projeto já estão nele (ecc-spring): vêm com o git."));
   });
 });
 
@@ -680,14 +735,14 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     s.ctx.gerarAgentes = () => ({ avisos: ["olhe isto"], tabelaTipos: ["| Tipo |", "|---|", "| `REG` |"] });
     await s.instalarToolkits(["alfa"], { indice, sim: true });
     const c = cfgDe(proj);
-    assert.equal(c.toolkits.alfa.pasta, "~/.sabia/toolkits/alfa/1.2.0");
+    assert.equal(c.toolkits.alfa.pasta, ".sabia/toolkits/alfa");
     // o projeto guarda a fonte do toolkit, não o endereço do índice
     assert.equal(c.toolkits.alfa.fonte.indice, true);
     assert.equal(c.toolkits.alfa.fonte.url, path.join(indice, "alfa"));
     assert.ok(!JSON.stringify(c.toolkits).includes(`"${indice}"`));
     assert.deepEqual(c.passos, [{ toolkit: "alfa", skill: "skills/job/SKILL.md", agente: true }]);
-    assert.deepEqual(c.agentes["sa-verificador"].skills, ["skill://~/.sabia/toolkits/alfa/1.2.0/skills/teste/SKILL.md"]);
-    assert.deepEqual(c.agentes["sa-revisor"].skills, ["skill://~/.sabia/toolkits/alfa/1.2.0/skills/job/SKILL.md"]);
+    assert.deepEqual(c.agentes["sa-verificador"].skills, ["skill://.agents/skills/teste/SKILL.md"]);
+    assert.deepEqual(c.agentes["sa-revisor"].skills, ["skill://.agents/skills/job/SKILL.md"]);
     const md = fs.readFileSync(path.join(proj, ".sabia/sabia.md"), "utf8");
     assert.match(md, /Intro\.\n\n\| Passo \| Toolkit[^]*`alfa` 1\.2\.0 \| criar job \| `job` \| `alfa-job` \|\n\n## Tipos/);
     assert.match(md, /\| `REG` \|\n\n## Regras aprendidas\n\n- r/);
@@ -697,6 +752,13 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     await assert.rejects(s.removerToolkits(["alfa"], { sim: true }), /restaurado:\nrecusado/);
     assert.equal(fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8"), antes);
     await assert.rejects(s.instalarToolkits(["beta"], { indice, sim: true }), /beta não está nos índices/);
+    // o gerador recusa a instalação: a cópia no projeto também volta (aqui, a do alfa, que já estava)
+    fs.writeFileSync(path.join(proj, ".agents/skills/job/SKILL.md"), "editada");
+    const c0 = cfgDe(proj); delete c0.toolkits.alfa.versao; c0.toolkits.alfa.versao = "1.0.0";
+    fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify(c0));
+    await assert.rejects(s.instalarToolkits(["alfa@1.2.0"], { indice, sim: true }), /restaurado:\nrecusado/);
+    assert.equal(fs.readFileSync(path.join(proj, ".agents/skills/job/SKILL.md"), "utf8"), "editada");
+    fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), antes);
     // removido o toolkit, o agente dele sai dos alvos; o agente do próprio projeto fica
     escrever(proj, { ".kiro/agents/alfa-job.json": "{}", ".opencode/agents/alfa-job.md": "x", ".kiro/agents/meu.json": "{}" });
     s.ctx.gerarAgentes = () => ({ avisos: [], tabelaTipos: [] });
@@ -766,7 +828,7 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   fs.mkdirSync(path.join(proj, ".sabia/config"), { recursive: true });
   fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.alertas,
-    [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 fora desta máquina: os agentes ficam sem as skills — peça ao agente \"baixar os toolkits do projeto\" (ou rode sabia toolkits instalar no projeto)" }]);
+    [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente \"trazer os toolkits para o projeto\" (ou rode sabia toolkits instalar no projeto)" }]);
   fs.rmSync(path.join(proj, ".sabia/config/agentes.json"));
   // sprint vencida: o estado continua, sem as listas da sprint
   r = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora: new Date("2026-12-01T00:00:00Z") });

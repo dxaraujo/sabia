@@ -1,10 +1,12 @@
 ---
-{"resumo": "Entrada: instalar, atualizar, remover ou baixar os toolkits do projeto, ou ver os que existem."}
+{"resumo": "Entrada: instalar, atualizar, remover ou trazer os toolkits para o projeto, ou ver os que existem."}
 ---
 ## Entrada
 
-Um pedido: "instalar o toolkit X", "atualizar os toolkits", "remover o toolkit X", "baixar os toolkits do projeto"
-(quem clonou, ou o alerta "toolkit fora desta máquina" do painel), "quais toolkits existem?" ou "cadastrar o índice".
+Um pedido: "instalar o toolkit X", "atualizar os toolkits", "remover o toolkit X", "trazer os toolkits para o projeto"
+(projeto configurado num Sabiá anterior, que apontava para a pasta do usuário, ou o alerta "toolkit sem a cópia no
+projeto" do painel), "quais toolkits existem?" ou "cadastrar o índice". Quem clona não precisa de nada: a cópia vem
+com o git.
 
 ## Faça
 
@@ -16,7 +18,7 @@ Um pedido: "instalar o toolkit X", "atualizar os toolkits", "remover o toolkit X
 
 ## Saída
 
-"Baixar os toolkits do projeto" → passo `aplicar`. Os demais → passo `indice`. Dentro de um agente ou sem
+"Trazer os toolkits para o projeto" → passo `aplicar`. Os demais → passo `indice`. Dentro de um agente ou sem
 `agentes.json` → fim.
 
 ## Pare se

@@ -16,6 +16,10 @@ avulsas (exceto `sabia` e `sa-*`) e mostre o cartão W5 com nome, para quê, ori
    (o que vem no Sabiá) ou nenhum → o cartão T1 do [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md) e
    `npx sabia toolkits indice <url>`. Os escolhidos são baixados no passo `agentes`, pelo CLI; a pessoa não precisa ir
    ao terminal.
+0. **A pasta das skills dos toolkits** (`pasta_skills` do `agentes.json`): no W5, a linha "Pasta das skills" com
+   `.agents/skills/` 📐 padrão (uma cópia, que o Kiro IDE e o opencode leem sozinhos e o Kiro CLI pelo `skill://`) ou
+   `por-alvo` (uma cópia em `.kiro/skills/` e outra em `.opencode/skills/`, conforme os alvos). Só pergunte se a pessoa
+   quiser mudar; o padrão não grava a chave.
 
 1. `skills[].papeis` e `steering[].papeis` mapeiam 1:1 para os agentes: desenvolvedor → `sa-desenvolvedor`,
    especificador e produto → `sa-especificador`, pesquisador → `sa-pesquisador`, revisor → `sa-revisor`, verificador

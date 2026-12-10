@@ -39,7 +39,8 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `glossario` | `".sabia/glossario.md"` \| `null` | o glossário opcional (só sem GL do DOORS) |
 | `adr` | `"docs/adr"` \| `null` | os ADRs opcionais |
 | `elm` | `false` \| `{"pa": "<nome>", "bundle": "<caminho>", "regras": {"allow": [], "ask": [], "deny": []}}` | os dados da `sa-elm.setup`; as regras só entram com `elm` diferente de `false` |
-| `toolkits` | `{"<nome>": {"pasta": "~/.sabia/toolkits/<nome>/<versão>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`; `fonte` é de onde baixar a mesma versão em outra máquina |
+| `toolkits` | `{"<nome>": {"pasta": ".sabia/toolkits/<nome>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`: a cópia no projeto (o manifesto na `pasta`, as skills na pasta de `pasta_skills`); `fonte` é de onde veio, para o `atualizar` |
+| `pasta_skills` | ausente (= `.agents/skills`) \| `"por-alvo"` | para onde o `sabia toolkits` copia as skills dos toolkits: `.agents/skills/` (padrão; o Kiro IDE e o opencode leem sozinhos, o Kiro CLI pelo `skill://` de cada agente) ou uma cópia na pasta de cada alvo (`.kiro/skills/`, `.opencode/skills/`). Decidido na `sa-setup`; trocar e rodar `sabia toolkits instalar` refaz a cópia |
 | `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>", "agente": true \| false}]` | as skills de toolkit com `passo`; `agente: true` gera o agente do toolkit |
 | `agentes.<agente>.modelo` | `"<modelo>"` | o modelo, se não for o padrão |
 | `agentes.<agente>.mcp` | `["<servidor>/<tool>" \| "<servidor>"]` | MCPs do projeto (banco: só a tool de consulta) |

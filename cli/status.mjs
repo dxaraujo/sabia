@@ -389,14 +389,14 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   });
   // os alertas do quadro: a configuração inválida, o WIP estourado, a reserva de capacidade e o fim do ciclo
   const alertas = [];
-  // toolkit do projeto que não está nesta máquina: os agentes ficam sem as skills dele, no Kiro e no opencode
+  // toolkit sem a cópia no projeto (ou de um Sabiá anterior, na pasta do usuário, que esta máquina não tem): os agentes ficam sem as skills dele
   let toolkits = {};
   try { toolkits = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).toolkits ?? {}; } catch { /* sem agentes.json, sem toolkit */ }
   const faltam = Object.entries(toolkits).filter(([n, t]) => {
     const p = (t?.pasta ?? `~/.sabia/toolkits/${n}/${t?.versao}`).replace(/\/+$/, "");
     return !fs.existsSync(path.join(p.startsWith("~/") ? path.join(os.homedir(), p.slice(2)) : path.join(raiz, p), "toolkit.json"));
   }).map(([n, t]) => `${n} ${t?.versao ?? ""}`.trim());
-  if (faltam.length) alertas.push({ tipo: "toolkit", nivel: "critico", mensagem: `${faltam.length === 1 ? "toolkit" : "toolkits"} ${faltam.join(", ")} fora desta máquina: os agentes ficam sem as skills — peça ao agente "baixar os toolkits do projeto" (ou rode sabia toolkits instalar no projeto)` });
+  if (faltam.length) alertas.push({ tipo: "toolkit", nivel: "critico", mensagem: `${faltam.length === 1 ? "toolkit" : "toolkits"} ${faltam.join(", ")} sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente "trazer os toolkits para o projeto" (ou rode sabia toolkits instalar no projeto)` });
   if (acordos.erro) alertas.push({ tipo: "acordos", nivel: "critico", mensagem: `.sabia/planejamento/acordos.json inválido (${acordos.erro}): o quadro segue sem WIP nem SLE` });
   if (config.erro) alertas.push({ tipo: "config", nivel: "critico", mensagem: `${CONFIG_KANBAN} inválido (${config.erro}): o quadro usa o padrão` });
   for (const w of wip) if (w.atual > w.limite) alertas.push({ tipo: "wip", nivel: "critico", mensagem: `WIP estourado em ${w.nome}: ${w.atual} de ${w.limite}` });

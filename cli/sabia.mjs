@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AGENTE_DO_PAPEL, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
+import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, pastasDasSkills, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
@@ -875,11 +875,20 @@ function preparar(alvo, opcoes) {
 const pastaReal = (nome, t) => (t.pasta?.startsWith("~/") ? longo(t.pasta) : t.pasta ? path.resolve(process.cwd(), t.pasta) : pastaTk(nome, t.versao));
 const manifestoDoCfg = (cfg, nome) => {
   const f = path.join(pastaReal(nome, cfg.toolkits[nome]), "toolkit.json");
-  if (!fs.existsSync(f)) throw new Error(`${nome} ${cfg.toolkits[nome].versao ?? ""} não está nesta máquina — use: sabia toolkits instalar`);
+  if (!fs.existsSync(f)) throw new Error(`${nome} ${cfg.toolkits[nome].versao ?? ""}: ${cfg.toolkits[nome].pasta ?? "a pasta"}/toolkit.json não existe — use: sabia toolkits instalar`);
   return JSON.parse(fs.readFileSync(f, "utf8"));
 };
-/** O agentes.json aponta para uma pasta de versão que não existe nesta máquina (projeto clonado, ou pasta sem a versão no caminho). */
-const foraDoLugar = (nome, t) => t.pasta?.startsWith("~/") && (t.pasta !== `~/.sabia/toolkits/${nome}/${t.versao}` || !fs.existsSync(path.join(longo(t.pasta), "toolkit.json")));
+/** O toolkit baixado não tem a cópia no projeto: aponta para a pasta do usuário (Sabiá anterior) ou a pasta sumiu.
+ * O toolkit escrito no próprio projeto (sem fonte) nunca está fora do lugar. */
+const foraDoLugar = (nome, t, cfg) => {
+  if (t.pasta?.startsWith("~/")) return true;
+  if (!t.fonte) return false;
+  const f = path.join(process.cwd(), t.pasta ?? pastaNoProjeto(nome), "toolkit.json");
+  if (!fs.existsSync(f)) return true;
+  // a setup mudou a pasta das skills (pasta_skills), ou alguém apagou uma: a cópia é refeita
+  const m = JSON.parse(fs.readFileSync(f, "utf8"));
+  return Boolean(cfg) && pastasDasSkills(cfg).some((p) => skillsDoTk(m).some((s) => !fs.existsSync(path.join(process.cwd(), p, s, "SKILL.md"))));
+};
 const nomeDaSkill = (caminho) => path.basename(path.dirname(caminho));
 const projetosDe = (nome, versao) => lerInventario().toolkits[nome]?.versoes?.[versao]?.projetos ?? [];
 
@@ -916,26 +925,114 @@ function soltarVersao(nome, versao) {
   if (!quemUsa(nome, versao).length) apagarVersao(nome, versao);
 }
 
-/** Tira o toolkit do agentes.json: a entrada, os passos e as skills ligadas aos agentes. */
-function tirarDoCfg(cfg, nome) {
+// No projeto: o manifesto em .sabia/toolkits/<nome>/ e as skills em .agents/skills/<skill>/, versionados com ele; quem
+// clona já tem tudo. A pasta da versão em ~/.sabia/toolkits/ é só o cache de onde a cópia sai.
+const pastaNoProjeto = (nome) => `.sabia/toolkits/${nome}`;
+const unicos = (xs) => [...new Set(xs)];
+/** As pastas de skill do toolkit (`skills/<x>/…` → x), as que vão para .agents/skills/. */
+const skillsDoTk = (m) => [...new Set((m?.skills || []).map((s) => s.caminho.split("/")).filter((p) => p[0] === "skills" && p.length >= 3).map((p) => p[1]))];
+/** Como o agente cita a skill: a do toolkit baixado vem da pasta de skills do projeto (`pasta_skills`); a do toolkit
+ * escrito no projeto, da pasta dele. */
+const idDaSkill = (cfg, nome, caminho) => {
+  const pasta = cfg.toolkits[nome].pasta;
+  return `skill://${!pasta.startsWith("~/") && cfg.toolkits[nome].fonte && caminho.startsWith("skills/") ? `${pastasDasSkills(cfg)[0]}/${caminho.slice(7)}` : `${pasta}/${caminho}`}`;
+};
+/** Das skills do toolkit, a quem cada uma também pertence: outro toolkit do projeto pode trazer a mesma (receitas do
+ * ECC repetem skills); ela só sai do projeto, e dos agentes, quando nenhum deles a traz. */
+const donosDasSkills = (cfg, exceto) => {
+  const d = {};
+  for (const n of Object.keys(cfg.toolkits || {})) if (n !== exceto) for (const s of skillsDoTk(manifestoDoCfgSeHouver(cfg, n))) (d[s] ||= []).push(n);
+  return d;
+};
+
+/** Tira o toolkit do agentes.json: a entrada, os passos e as skills ligadas aos agentes (menos as que outro toolkit traz). */
+function tirarDoCfg(cfg, nome, m = manifestoDoCfgSeHouver(cfg, nome)) {
+  const outros = donosDasSkills(cfg, nome);
+  const ids = new Set(skillsDoTk(m).filter((s) => !outros[s]).flatMap((s) => PASTAS_DE_SKILLS.map((p) => `skill://${p}/${s}/`)));
   delete cfg.toolkits?.[nome];
   cfg.passos = (cfg.passos || []).filter((p) => p.toolkit !== nome);
   for (const a of Object.values(cfg.agentes || {}))
-    if (a.skills) a.skills = a.skills.filter((s) => !s.startsWith(`skill://~/.sabia/toolkits/${nome}/`));
+    if (a.skills) a.skills = a.skills.filter((s) => !s.startsWith(`skill://~/.sabia/toolkits/${nome}/`) && !s.startsWith(`skill://${pastaNoProjeto(nome)}/`) && ![...ids].some((p) => s.startsWith(p)));
 }
 
 const entradaCfg = (nome, versao) => {
   const o = lerOrigem(nome, versao);
   // o projeto guarda de onde veio o toolkit, nunca o endereço do índice: `indice: true` só diz que o atualizar procura a
   // versão nova pelo nome, nos índices que cada pessoa configurou
-  return { pasta: `~/.sabia/toolkits/${nome}/${versao}`, versao, ...(o ? { sha: o.sha, fonte: { ...(o.indice ? { indice: true } : {}), url: o.url, ref: o.ref, subpasta: o.subpasta } } : {}) };
+  return { pasta: pastaNoProjeto(nome), versao, ...(o ? { sha: o.sha, fonte: { ...(o.indice ? { indice: true } : {}), url: o.url, ref: o.ref, subpasta: o.subpasta } } : {}) };
 };
+
+/** Antes de mexer em nada: a skill que o projeto já tem em .agents/skills/ e não é de toolkit nenhum não é sobrescrita. */
+function conferirCopia(cfg, nome, m) {
+  const t = cfg.toolkits?.[nome], minhas = t && !t.pasta?.startsWith("~/") ? skillsDoTk(manifestoDoCfgSeHouver(cfg, nome)) : [];
+  const outros = donosDasSkills(cfg, nome);
+  for (const s of skillsDoTk(m)) {
+    if (minhas.includes(s) || outros[s]) continue;
+    for (const p of pastasDasSkills(cfg)) if (fs.existsSync(path.join(process.cwd(), p, s)))
+      throw new Error(`${p}/${s} já existe neste projeto e não é de toolkit: renomeie-a ou tire-a antes de instalar ${nome}`);
+  }
+}
+
+/** Copia a versão do cache para o projeto: o manifesto (e o que mais houver fora de skills/) em .sabia/toolkits/<nome>/
+ * e cada skill na pasta de skills do projeto (`pasta_skills`: .agents/skills/, ou a de cada ferramenta); a skill da
+ * versão anterior que a nova não traz sai, se outro toolkit não a tiver, e a que ficou numa pasta que não é mais a
+ * escolhida (a setup mudou a pasta) também. */
+function copiarParaProjeto(cfg, nome, versao) {
+  const de = pastaTk(nome, versao), m = manifestoTk(nome, versao), raiz = process.cwd(), pastas = pastasDasSkills(cfg);
+  const destino = path.join(raiz, pastaNoProjeto(nome)), outros = donosDasSkills(cfg, nome);
+  const velhas = fs.existsSync(path.join(destino, "toolkit.json")) ? skillsDoTk(JSON.parse(fs.readFileSync(path.join(destino, "toolkit.json"), "utf8"))) : [];
+  const novas = skillsDoTk(m);
+  for (const p of PASTAS_DE_SKILLS) {
+    // na pasta escolhida, sai a skill que a versão nova não traz; nas outras, todas as do toolkit (cópia de antes da troca)
+    const saem = pastas.includes(p) ? velhas.filter((s) => !novas.includes(s)) : unicos([...velhas, ...novas]);
+    for (const s of saem) if (!outros[s]) fs.rmSync(path.join(raiz, p, s), { recursive: true, force: true });
+  }
+  for (const p of pastas) for (const s of skillsDoTk(m)) {
+    const alvo = path.join(raiz, p, s);
+    if (outros[s] && !velhas.includes(s) && fs.existsSync(alvo)) continue;  // já veio com outro toolkit
+    fs.rmSync(alvo, { recursive: true, force: true });
+    fs.mkdirSync(path.dirname(alvo), { recursive: true });
+    fs.cpSync(path.join(de, "skills", s), alvo, { recursive: true });
+  }
+  fs.rmSync(destino, { recursive: true, force: true });
+  fs.mkdirSync(destino, { recursive: true });
+  for (const f of fs.readdirSync(de)) if (f !== "skills") fs.cpSync(path.join(de, f), path.join(destino, f), { recursive: true });
+  const sobra = path.join(de, "skills");  // o que houver em skills/ fora das pastas de skill (raro) fica junto do manifesto
+  if (fs.existsSync(sobra)) for (const f of fs.readdirSync(sobra)) if (!skillsDoTk(m).includes(f)) fs.cpSync(path.join(sobra, f), path.join(destino, "skills", f), { recursive: true });
+}
+
+/** Guarda o que a cópia vai mexer (a pasta de cada toolkit e as das skills dele, em todas as pastas de skills) e
+ * devolve uma função que põe tudo de volta: o gerador que recusa não deixa cópia pela metade no projeto. */
+function guardarCopia(nomes, manifestos) {
+  const raiz = process.cwd(), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-copia-"));
+  const caminhos = unicos(nomes.flatMap((n, i) => [pastaNoProjeto(n), ...PASTAS_DE_SKILLS.flatMap((p) => manifestos[i].flatMap(skillsDoTk).map((s) => `${p}/${s}`))]));
+  for (const c of caminhos) if (fs.existsSync(path.join(raiz, c))) fs.cpSync(path.join(raiz, c), path.join(tmp, c), { recursive: true });
+  return {
+    desfazer() {
+      for (const c of caminhos) {
+        fs.rmSync(path.join(raiz, c), { recursive: true, force: true });
+        if (fs.existsSync(path.join(tmp, c))) fs.cpSync(path.join(tmp, c), path.join(raiz, c), { recursive: true });
+      }
+      fs.rmSync(tmp, { recursive: true, force: true });
+    },
+    descartar() { fs.rmSync(tmp, { recursive: true, force: true }); },
+  };
+}
+
+/** Tira do projeto a cópia do toolkit: a pasta do manifesto e as skills que nenhum outro toolkit traz. */
+function tirarDoProjeto(cfgAntes, nome) {
+  const t = cfgAntes.toolkits?.[nome];
+  if (!t || t.pasta?.startsWith("~/") || !t.fonte) return;  // o toolkit escrito no projeto é da pessoa: fica
+  const outros = donosDasSkills(cfgAntes, nome), raiz = process.cwd();
+  for (const s of skillsDoTk(manifestoDoCfgSeHouver(cfgAntes, nome))) if (!outros[s]) for (const p of pastasDasSkills(cfgAntes)) fs.rmSync(path.join(raiz, p, s), { recursive: true, force: true });
+  fs.rmSync(path.join(raiz, t.pasta), { recursive: true, force: true });
+}
 
 /** Liga a skill: `passo` vai a `passos`, e a skill vai aos agentes dos seus papéis. */
 function ligarSkill(cfg, nome, s, ligadas) {
   if (s.passo && !(cfg.passos ||= []).some((p) => p.toolkit === nome && p.skill === s.caminho)) cfg.passos.push({ toolkit: nome, skill: s.caminho, agente: Boolean(s.passo.agente) });
   for (const ag of new Set((s.papeis || []).map((p) => AGENTE_DO_PAPEL[p]).filter(Boolean))) {
-    const a = ((cfg.agentes ||= {})[ag] ||= {}), id = `skill://${cfg.toolkits[nome].pasta}/${s.caminho}`;
+    const a = ((cfg.agentes ||= {})[ag] ||= {}), id = idDaSkill(cfg, nome, s.caminho);
     if (!(a.skills ||= []).includes(id)) a.skills.push(id);
     ligadas.push(`${nomeDaSkill(s.caminho)} → ${ag}`);
   }
@@ -952,10 +1049,22 @@ function porNoCfg(cfg, nome, m) {
 /** Troca a versão sem desfazer o que a pessoa escolheu: as ligações ficam, sai o que deixou de existir e entra o que é novo. */
 function moverNoCfg(cfg, nome, m0, m1) {
   const velha = cfg.toolkits[nome].pasta, antes = new Map((m0.skills || []).map((s) => [s.caminho, s])), agora = new Map((m1.skills || []).map((s) => [s.caminho, s]));
+  const outros = donosDasSkills(cfg, nome);
   cfg.toolkits[nome] = entradaCfg(nome, m1.versao);
-  const pasta = cfg.toolkits[nome].pasta, prefixo = `skill://${velha}/`;
+  // a ligação antiga, pelo caminho que ela citava (a pasta do usuário, a do projeto ou .agents/skills/), vira a nova
+  const relDe = (s) => {
+    if (s.startsWith(`skill://${velha}/`)) return s.slice(velha.length + 9);
+    const p = PASTAS_DE_SKILLS.find((x) => s.startsWith(`skill://${x}/`));
+    const rel = p ? `skills/${s.slice(`skill://${p}/`.length)}` : null;
+    return rel && (antes.has(rel) || agora.has(rel)) ? rel : null;
+  };
   for (const a of Object.values(cfg.agentes || {}))
-    if (a.skills) a.skills = a.skills.flatMap((s) => (!s.startsWith(prefixo) ? [s] : agora.has(s.slice(prefixo.length)) ? [`skill://${pasta}/${s.slice(prefixo.length)}`] : []));
+    if (a.skills) a.skills = unicos(a.skills.flatMap((s) => {
+      const rel = relDe(s);
+      if (rel === null) return [s];
+      if (agora.has(rel)) return [idDaSkill(cfg, nome, rel)];
+      return outros[nomeDaSkill(rel)] ? [s] : [];
+    }));
   cfg.passos = (cfg.passos || []).filter((p) => p.toolkit !== nome || agora.get(p.skill)?.passo);
   const ligadas = [];
   for (const s of agora.values()) {
@@ -997,7 +1106,8 @@ function atualizarSabiaMd(cfg, tabelaTipos) {
 }
 
 /** Grava o agentes.json e regenera; se o gerador recusa, o arquivo volta como estava. */
-function aplicarNoProjeto(cfg, antes, sai = []) {
+/** `agentesAntes`: os agentes dos toolkits antes da troca, lidos antes de a cópia nova sobrescrever o manifesto. */
+function aplicarNoProjeto(cfg, antes, sai = [], agentesAntes = agentesDosToolkits(JSON.parse(antes))) {
   const f = cfgDoProjeto();
   fs.writeFileSync(f, JSON.stringify(cfg, null, 2) + "\n");
   let r;
@@ -1009,16 +1119,16 @@ function aplicarNoProjeto(cfg, antes, sai = []) {
   }
   atualizarSabiaMd(cfg, r.tabelaTipos);
   tirarCopiasDoOpencode(sai);
-  tirarAgentesQueSairam(JSON.parse(antes), cfg);
+  tirarAgentesQueSairam(agentesAntes, cfg);
   for (const a of r.avisos) ctx.tela.aviso(a);
 }
 
 /** O agente de um toolkit que saiu do projeto (ou que a versão nova não traz mais) sai dos alvos: o gerador só
  * escreve os que existem, e o arquivo velho ficaria. Só os nomes do `agentes` dos manifestos; os do projeto ficam. */
-function tirarAgentesQueSairam(cfgAntes, cfg) {
-  const nomes = (c) => new Set(Object.keys(c.toolkits || {}).flatMap((n) => (manifestoDoCfgSeHouver(c, n)?.agentes || []).map((a) => a.nome)));
-  const ficam = nomes(cfg);
-  for (const n of nomes(cfgAntes)) {
+const agentesDosToolkits = (c) => new Set(Object.keys(c.toolkits || {}).flatMap((n) => (manifestoDoCfgSeHouver(c, n)?.agentes || []).map((a) => a.nome)));
+function tirarAgentesQueSairam(antes, cfg) {
+  const ficam = agentesDosToolkits(cfg);
+  for (const n of antes) {
     if (ficam.has(n) || n.startsWith("sa-")) continue;
     for (const f of [path.join(".kiro", "agents", `${n}.json`), path.join(".opencode", "agents", `${n}.md`)]) {
       if (!fs.existsSync(path.join(process.cwd(), f))) continue;
@@ -1055,22 +1165,16 @@ async function instalarNaMaquina(nomes, opcoes) {
   ctx.tela.fechar(`Pronto.\n   → na raiz do projeto: sabia toolkits instalar ${itens.map((x) => x.nome).join(" ")}`);
 }
 
-/** Quem clonou o projeto: baixa as versões que ele já usa, sem mudar o agentes.json. */
+/** Sem nome, no projeto: os toolkits já vêm com ele (o git traz .sabia/toolkits/ e .agents/skills/). O de um Sabiá
+ * anterior, que aponta para a pasta do usuário, ou cuja cópia sumiu, é trazido para o projeto na mesma versão. */
 async function restaurarDoProjeto(cfg, opcoes) {
-  const nomes = Object.keys(cfg.toolkits || {});
-  ctx.tela.passo(`Este projeto usa: ${nomes.map((n) => `${n}@${cfg.toolkits[n].versao ?? "?"}`).join(", ") || "nenhum toolkit"}`);
-  const faltam = nomes.filter((n) => {
-    if (fs.existsSync(path.join(pastaReal(n, cfg.toolkits[n]), "toolkit.json"))) { ctx.tela.ok(`${n} ${cfg.toolkits[n].versao ?? ""} já está nesta máquina`); return false; }
-    return true;
-  });
-  const buscados = faltam.map((n) => { const t = cfg.toolkits[n]; return t.fonte?.url ? buscarEntrada({ nome: n, sha: t.sha, ...t.fonte, ref: t.fonte.ref ?? undefined, subpasta: t.fonte.subpasta ?? undefined }) : buscarToolkit(`${n}@${t.versao}`, opcoes); });
-  if (buscados.length) {
-    ctx.tela.nota(colunas(buscados.map((b) => [b.m.nome, b.m.versao])), "Baixar");
-    await confirmar(opcoes, `Baixar ${qt(buscados.length, "toolkit")}?`, true, "sabia toolkits instalar");
-    for (const b of buscados) gravarToolkit(b);
-  }
-  for (const n of nomes) if (cfg.toolkits[n].versao) registrarUso(n, cfg.toolkits[n].versao);
-  ctx.tela.fechar(buscados.length ? "Pronto." : "Nada a instalar.");
+  const nomes = Object.keys(cfg.toolkits || {}), fora = nomes.filter((n) => foraDoLugar(n, cfg.toolkits[n], cfg));
+  if (!fora.length) return ctx.tela.fechar(nomes.length ? `Os toolkits deste projeto já estão nele (${nomes.join(", ")}): vêm com o git.` : "Este projeto não tem toolkit.");
+  ctx.tela.passo(`Trazer para o projeto: ${fora.map((n) => `${n} ${cfg.toolkits[n].versao ?? ""}`.trim()).join(", ")}`);
+  return instalarToolkits(fora.map((n) => {
+    const t = cfg.toolkits[n], o = t.fonte ?? lerOrigem(n, t.versao) ?? {};
+    return o.indice || !o.url ? `${n}@${t.versao}` : `${o.url}${o.ref ? "@" + o.ref : ""}${o.subpasta ? "#" + o.subpasta : ""}`;
+  }), opcoes);
 }
 
 /** `sabia toolkits instalar [nome[@versão]…]`: no projeto, baixa, liga e regenera; fora dele, só baixa. */
@@ -1088,7 +1192,8 @@ export async function instalarToolkits(nomes = [], opcoes = {}) {
     // a customização é uma cópia modificada da base: as duas juntas no projeto dão skills e agentes repetidos
     const rival = Object.keys(cfg.toolkits || {}).find((n) => n !== x.nome && (manifestoDoCfgSeHouver(cfg, n)?.customiza?.toolkit ?? n) === familia);
     if (rival) throw new Error(`${x.nome} e ${rival} são versões do mesmo toolkit (base ${familia}); use um só: sabia toolkits remover ${rival}`);
-    const noLugar = t && !foraDoLugar(x.nome, t);
+    conferirCopia(cfg, x.nome, x.m);
+    const noLugar = t && !foraDoLugar(x.nome, t, cfg);
     if (noLugar && t.versao === x.versao) { ctx.tela.ok(`${x.nome} ${x.versao} já está neste projeto`); continue; }
     if (noLugar && !x.fixada) { ctx.tela.aviso(`${x.nome} já está neste projeto na ${t.versao}: use sabia toolkits atualizar ${x.nome}`); continue; }
     if (!detectado(x.m.deteccao)) ctx.tela.aviso(`${x.nome}: a detecção do toolkit não casou com este projeto`);
@@ -1098,14 +1203,19 @@ export async function instalarToolkits(nomes = [], opcoes = {}) {
   if (!trocas.length) return ctx.tela.fechar("Nada a instalar.");
   ctx.tela.nota(linhas.join("\n"), "Instalar no projeto");
   await confirmar(opcoes, `Instalar ${qt(trocas.length, "toolkit")} e regenerar os agentes?`, true, `sabia toolkits instalar ${nomes.join(" ")}`);
-  const sai = [], velhas = [];
-  for (const x of trocas) {
-    const m0 = x.de ? manifestoDoCfgSeHouver(cfg, x.nome) ?? { skills: [] } : null;
-    if (x.b) gravarToolkit(x.b);
-    if (m0) { sai.push(...moverNoCfg(cfg, x.nome, m0, x.m).saiu); if (x.de !== x.versao) velhas.push([x.nome, x.de]); }
-    else for (const l of porNoCfg(cfg, x.nome, x.m)) ctx.tela.passo(`${x.nome}: ${l}`);
-  }
-  aplicarNoProjeto(cfg, antes, sai);
+  const sai = [], velhas = [], agentesAntes = agentesDosToolkits(cfg);
+  const guarda = guardarCopia(trocas.map((x) => x.nome), trocas.map((x) => [x.m, manifestoDoCfgSeHouver(cfg, x.nome)]));
+  try {
+    for (const x of trocas) {
+      const m0 = x.de ? manifestoDoCfgSeHouver(cfg, x.nome) ?? { skills: [] } : null;
+      if (x.b) gravarToolkit(x.b);
+      copiarParaProjeto(cfg, x.nome, x.versao);
+      if (m0) { sai.push(...moverNoCfg(cfg, x.nome, m0, x.m).saiu); if (x.de !== x.versao) velhas.push([x.nome, x.de]); }
+      else for (const l of porNoCfg(cfg, x.nome, x.m)) ctx.tela.passo(`${x.nome}: ${l}`);
+    }
+    aplicarNoProjeto(cfg, antes, sai, agentesAntes);
+  } catch (e) { guarda.desfazer(); throw e; }
+  guarda.descartar();
   for (const x of trocas) registrarUso(x.nome, x.versao);
   for (const [n, v] of velhas) soltarVersao(n, v);
   ctx.tela.fechar(PRONTO);
@@ -1116,7 +1226,7 @@ export async function atualizarToolkits(nomes = [], opcoes = {}) {
   ctx.tela.abrir("sabia toolkits atualizar");
   if (!noProjeto()) throw new Error("rode na raiz do projeto: cada projeto tem as suas versões de toolkit");
   const antes = fs.readFileSync(cfgDoProjeto(), "utf8"), cfg = JSON.parse(antes);
-  if (!nomes.length) nomes = Object.keys(cfg.toolkits || {}).filter((n) => cfg.toolkits[n].pasta?.startsWith("~/"));
+  if (!nomes.length) nomes = Object.keys(cfg.toolkits || {}).filter((n) => cfg.toolkits[n].pasta?.startsWith("~/") || cfg.toolkits[n].fonte);
   if (!nomes.length) return ctx.tela.fechar("este projeto não tem toolkit instalado — use: sabia toolkits instalar <nome>");
   for (const n of nomes) if (!cfg.toolkits?.[n]) throw new Error(`${n} não está neste projeto — use: sabia toolkits instalar ${n}`);
   if (nomes.some((n) => (cfg.toolkits[n].fonte ?? lerOrigem(n, cfg.toolkits[n].versao))?.indice)) await pedirIndice(opcoes);
@@ -1127,8 +1237,11 @@ export async function atualizarToolkits(nomes = [], opcoes = {}) {
     const indice = opcoes.indice || (typeof o.indice === "string" && (indices().includes(o.indice) || fs.existsSync(o.indice)) ? o.indice : undefined);
     return { n, de: t.versao, b: buscarToolkit(alvo, { ...opcoes, indice }) };
   }), (l) => `${qt(l.length, "toolkit")} conferido${l.length === 1 ? "" : "s"}`);
-  for (const { n, b, de } of buscados) if (b.m.versao === de && !b.mudou) ctx.tela.ok(`${n} já na última versão (${de})`);
-  const novos = buscados.filter(({ b, de }) => b.m.versao !== de || b.mudou);
+  // a mesma versão sem a cópia no projeto (Sabiá anterior) também entra: é trazida para o projeto
+  const precisa = ({ n, b, de }) => b.m.versao !== de || b.mudou || foraDoLugar(n, cfg.toolkits[n], cfg);
+  for (const x of buscados) if (!precisa(x)) ctx.tela.ok(`${x.n} já na última versão (${x.de})`);
+  const novos = buscados.filter(precisa);
+  for (const { n, b } of novos) conferirCopia(cfg, n, b.m);
   if (!novos.length) return ctx.tela.fechar("Nada a atualizar.");
   ctx.tela.nota(colunas(novos.map(({ n, b, de }) => {
     const dif = diferencas(pastaReal(n, cfg.toolkits[n]), b.pasta);  // sem a pasta antiga, tudo aparece como novo
@@ -1136,13 +1249,18 @@ export async function atualizarToolkits(nomes = [], opcoes = {}) {
     return [n, `${de} → ${b.m.versao}`, linhasDif(dif).join("; ")];
   })), "Atualizar");
   await confirmar(opcoes, `Atualizar ${qt(novos.length, "toolkit")} e regenerar os agentes?`, true, `sabia toolkits atualizar ${novos.map((x) => x.n).join(" ")}`);
-  const sai = [];
-  for (const { n, b } of novos) {
-    const m0 = manifestoDoCfgSeHouver(cfg, n) ?? { skills: [] };
-    gravarToolkit(b);
-    sai.push(...moverNoCfg(cfg, n, m0, b.m).saiu);
-  }
-  aplicarNoProjeto(cfg, antes, sai);
+  const sai = [], agentesAntes = agentesDosToolkits(cfg);
+  const guarda = guardarCopia(novos.map((x) => x.n), novos.map((x) => [x.b.m, manifestoDoCfgSeHouver(cfg, x.n)]));
+  try {
+    for (const { n, b } of novos) {
+      const m0 = manifestoDoCfgSeHouver(cfg, n) ?? { skills: [] };
+      gravarToolkit(b);
+      copiarParaProjeto(cfg, n, b.m.versao);
+      sai.push(...moverNoCfg(cfg, n, m0, b.m).saiu);
+    }
+    aplicarNoProjeto(cfg, antes, sai, agentesAntes);
+  } catch (e) { guarda.desfazer(); throw e; }
+  guarda.descartar();
   for (const { n, b, de } of novos) {
     registrarUso(n, b.m.versao);
     if (de !== b.m.versao) soltarVersao(n, de);
@@ -1168,12 +1286,19 @@ export async function removerToolkits(nomes = [], opcoes = {}) {
     const t = cfg.toolkits[n];
     ctx.tela.marca("✗", `${n} ${t.versao ?? ""} deste projeto`);
     const outros = t.versao ? quemUsa(n, t.versao).filter((p) => p !== process.cwd()) : [];
-    if (t.pasta?.startsWith("~/")) { if (outros.length) ctx.tela.passo(`${n} ${t.versao} continua na máquina: ${outros.map(curto).join(", ")}`); else ctx.tela.marca("✗", `~/.sabia/toolkits/${n}/${t.versao}`); versoes.push([n, t.versao]); }
+    if (t.pasta?.startsWith("~/") || t.fonte) {
+      if (outros.length) ctx.tela.passo(`${n} ${t.versao} continua no cache: ${outros.map(curto).join(", ")}`); else if (fs.existsSync(pastaTk(n, t.versao))) ctx.tela.marca("✗", `~/.sabia/toolkits/${n}/${t.versao}`);
+      if (!t.pasta?.startsWith("~/")) ctx.tela.marca("✗", `${t.pasta} e as skills dele em ${pastasDasSkills(cfg).join(" e ")}/`);
+      versoes.push([n, t.versao]);
+    }
     sai.push(...(manifestoDoCfgSeHouver(cfg, n)?.skills || []).map((s) => nomeDaSkill(s.caminho)));
   }
   await confirmar(opcoes, `Remover ${qt(saem.length, "toolkit")} deste projeto?`, false, `sabia toolkits remover ${saem.join(" ")}`);
+  const cfgAntes = JSON.parse(antes);
   for (const n of saem) tirarDoCfg(cfg, n);
-  aplicarNoProjeto(cfg, antes, sai);
+  aplicarNoProjeto(cfg, antes, sai, agentesDosToolkits(cfgAntes));
+  // a cópia sai depois de regenerar: os manifestos dela dizem que agentes e skills eram do toolkit
+  for (const n of saem) tirarDoProjeto({ ...cfgAntes, toolkits: Object.fromEntries(Object.entries(cfgAntes.toolkits).filter(([k]) => k === n || !saem.includes(k))) }, n);
   for (const [n, v] of versoes) soltarVersao(n, v);
   ctx.tela.fechar(PRONTO);
 }

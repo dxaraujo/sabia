@@ -323,6 +323,9 @@ cartões dela e devolve os dados; a linha 3 mostra o `pa` que ela gravou.
 |---|---|---|---|---|---|---|---|
 | 1 | `<nome da skill>` | <início da description> | <projeto | usuário | power `<nome>`> | <`<nome>` 🔍 detectado | `<nome>` · tipo `<tipo>` (sugerido) | `<nome>` ↳ customiza `<branch_base>` <versão> | —> | <`<skills[].papeis>` | —> | <`<autor.nome>` (<autor.area>) | —> | <`<stack>` 🔍 casa | `<stack>` | —> |
 
+Pasta das skills dos toolkits: <`.agents/skills/` 📐 padrão | `.kiro/skills/` e `.opencode/skills/` (por alvo) 🙋> — o
+`sabia toolkits` copia para ela as skills dos toolkits; vai para o git com o projeto.
+
 (se há toolkit com `customiza`) Logo abaixo da tabela, uma linha por cópia: `↳ <cópia> customiza <branch_base> <versão>, por <autor.nome> (<autor.area>): <mudanças>`
 — com a branch base também presente, `<branch_base>` fica fora (substituído pela cópia); base mais nova que a versão da cópia → ⚠️.
 
@@ -354,7 +357,7 @@ Agentes do projeto (podem virar subagentes dos agentes principais):
 <o bloco Fluxos (W5-F)>
 
 > ❓ **Falta alguma skill ou agente que eu não achei?**
-> `ok` segue · `<caminho>` acrescenta · (se há toolkit de tipo) `toolkit <n>: sim` liga · `toolkit <n>: não` desliga
+> `ok` segue · `<caminho>` acrescenta · `pasta: por-alvo` ou `pasta: .agents` · (se há toolkit de tipo) `toolkit <n>: sim` liga · `toolkit <n>: não` desliga
 ```
 
 ## W5-F · Fluxos (passo `toolkits`)
@@ -633,10 +636,10 @@ Só a lista ("quais existem?"): a tabela sem a coluna de marcação e sem a perg
 
 | Arquivo | Mudança |
 |---|---|
-| `<.sabia/config/agentes.json · opencode.json · .kiro/agents/… · .opencode/agents/… · .sabia/sabia.md>` | <+n −m> |
+| `<.sabia/config/agentes.json · .sabia/toolkits/<nome>/ · .agents/skills/<skill>/ · .kiro/agents/… · .opencode/agents/… · .sabia/sabia.md>` | <+n −m> |
 
 > ❓ **Faço o commit `sabia: toolkits <nome> <versão>, …`?**
 > `ok` commita · `push` commita e envia · `não` deixa para você
 ```
 
-Baixar os do projeto (quem clonou): `✅ <n> toolkits na máquina, nas versões do projeto — nada a commitar.`, sem a pergunta.
+Já no projeto (sem nada a trazer): `✅ Os toolkits deste projeto já estão nele: vêm com o git.`, sem a pergunta.

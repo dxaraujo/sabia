@@ -472,6 +472,32 @@ describe("Toolkits", () => {
       { message: new RegExp(esc("o tipo tem de ser desviável e não pendente")) });
   });
 
+  test("toolkit copiado para o projeto: manifesto em .sabia/toolkits/<nome>/ e skills em .agents/skills/, sem nada na pasta do usuário", () => {
+    const tk = path.join(projeto, ".sabia/toolkits/batch-alfa");
+    escrever({ ".sabia/toolkits/batch-alfa/toolkit.json": { nome: "batch-alfa", versao: "1.0.0",
+      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job", agente: "batch-job" } },
+        { caminho: "skills/hf/SKILL.md", papeis: ["especificador"] }],
+      agentes: [{ nome: "batch-job", descricao: "job", prompt: "skills/batch/agents/job.md", skills: ["skills/batch/SKILL.md"] }],
+      tipos: { HF: { skill: "skills/hf/SKILL.md", fluxo: "skills/hf/references/fluxo-hf.md", template: "skills/hf/assets/template-hf.md" } },
+      steering: [{ caminho: "skills/hf/references/regras.md", papeis: ["especificador"] }] },
+      ".agents/skills/batch/SKILL.md": "x", ".agents/skills/batch/agents/job.md": "o job {{BASE}}",
+      ".agents/skills/hf/SKILL.md": "x", ".agents/skills/hf/references/fluxo-hf.md": "x", ".agents/skills/hf/assets/template-hf.md": "x", ".agents/skills/hf/references/regras.md": "x" });
+    assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits")) && fs.existsSync(tk));
+    const c = { toolkits: { "batch-alfa": { pasta: ".sabia/toolkits/batch-alfa", versao: "1.0.0", sha: "abc", fonte: { indice: true, url: "https://x/y" } } },
+      passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }],
+      agentes: { "sa-desenvolvedor": { skills: ["skill://.agents/skills/batch/SKILL.md"] } } };
+    const agentes = gerar(c);  // gerar confere que todo caminho existe
+    assert.ok(g.kiro(agentes["sa-desenvolvedor"]).resources.includes("skill://.agents/skills/batch/SKILL.md"));
+    assert.ok(agentes["batch-job"].prompt.includes("o job"));
+    assert.deepEqual(agentes["batch-job"].skills_projeto, ["skill://.agents/skills/batch/SKILL.md"]);
+    const e = agentes["sa-especificador"];
+    assert.ok(g.kiro(e).resources.includes("skill://.agents/skills/hf/SKILL.md"));
+    assert.ok(e.prompt.includes("siga `.agents/skills/hf/references/fluxo-hf.md` com o template `.agents/skills/hf/assets/template-hf.md`"));
+    assert.ok(e.prompt.includes("Steering do toolkit `batch-alfa`: leia `.agents/skills/hf/references/regras.md` antes de começar."));
+    // o opencode lê .agents/skills/ sozinho: nada na chave skills
+    assert.deepEqual(g.pastasDeSkills(projeto, c), []);
+  });
+
   test("receita: os agentes das skills de outro repositório ignoram as citações do framework de origem", () => {
     const tk = casaTk("rec", { papeis: ["desenvolvedor", "revisor"], tipos: {}, rubricas: [], extra: { skills_de: { url: "https://x/y", ref: "v1", sha: "abcdef1" } } });
     const { porAgente } = g.fonteToolkits(projeto, { toolkits: tk }, REPO, g.carregarFluxos ? g.carregarFluxos(REPO) : {});

@@ -27,8 +27,9 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
   e o `AGENTS.md` da raiz (passo `steering`). Numa pasta sem git, o `git init` e o `git remote add origin`, com o sim. Com o sim do passo `navegador`, o servidor
   `playwright` em `.kiro/settings/mcp.json` e na chave `mcp` do `opencode.json`, por mescla.
 - **Onde não escreve:** `.sabia/config/elm/` (é da `sa-elm.setup`), `.sabia/local/`, `CODEOWNERS` (só sugere),
-  `equipe.json` e `acordos.json` (são da `sa-planejamento.inicial`). Nunca copie skills para o projeto: elas são
-  compiladas na pasta do usuário pelo `sabia instalar`.
+  `equipe.json` e `acordos.json` (são da `sa-planejamento.inicial`). Nunca copie skills à mão: as do Sabiá são
+  compiladas na pasta do usuário pelo `sabia instalar`; as dos toolkits, o `sabia toolkits` copia para
+  `.agents/skills/`.
 - Nada que a ferramenta carrega é gravado sem o "ok" do cartão que o mostra. Em atualização, mostre o diff de cada
   arquivo que muda. Recusa de uma confirmação da ferramenta → diga o que ficou de fora e ofereça regravar.
 - Os agentes saem só do gerador ([agentes.md](~/.sabia/framework/skills/sa-setup/references/agentes.md)): nunca os

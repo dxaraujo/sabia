@@ -34,14 +34,15 @@ e quais verificações a `sa-verificar` usa para executar os cenários de aceite
 
 ## Onde procurar (nesta ordem)
 
-1. **Usuário (CLI `sabia`):** `~/.sabia/toolkits/*/*/toolkit.json` (uma pasta por versão) — baixados por `sabia toolkits instalar`, com a
-   origem (índice, url, ref, sha e versão) em `.origem.json`. O índice guarda todas as versões publicadas, uma entrada por
-   versão; a lista mostra a mais nova, e `@versão` instala qualquer uma delas
-2. **Projeto:** `.sabia/toolkits/*/toolkit.json` (o toolkit do próprio projeto, versionado)
+1. **Projeto:** `.sabia/toolkits/*/toolkit.json` — a cópia de um toolkit instalado (com `.origem.json`; as skills em
+   `.agents/skills/`) ou o toolkit escrito no próprio projeto (as skills na pasta dele), versionados
+2. **Índices e cache (CLI `sabia`):** `npx sabia toolkits listar --json` (os dos índices) e `~/.sabia/toolkits/*/*/toolkit.json`
+   (uma pasta por versão baixada, com a origem em `.origem.json`). O índice guarda todas as versões publicadas, uma
+   entrada por versão; a lista mostra a mais nova, e `@versão` instala qualquer uma delas
 3. **Powers instalados:** `~/.kiro/powers/installed/*/toolkit.json` (um toolkit pode ser distribuído como power;
    não achou nada ali → `~/.kiro/powers/**/toolkit.json`)
 4. **Sem manifesto** (toolkit implícito): skills em `.kiro/skills/`, `.opencode/skills/` e
-   `.agents/skills/` (no projeto e no home), em `~/.config/opencode/skills/` (exceto `sabia` e `sa-*`) e em
+   `.agents/skills/` (no projeto e no home; no projeto, fora as que um toolkit de `.sabia/toolkits/` traz), em `~/.config/opencode/skills/` (exceto `sabia` e `sa-*`) e em
    `~/.kiro/powers/installed/*/skills/`, cada uma `*/SKILL.md`, cujo
    frontmatter traga `metadata.toolkit` (nome do toolkit) — e, opcionalmente, `metadata.papeis` e
    `metadata.tipos-de-projeto`. Skills com o mesmo `metadata.toolkit` formam um toolkit (sem passos nem agentes:
@@ -215,20 +216,24 @@ baixá-lo. `"indice": true` no `agentes.json` só diz que o `atualizar` procura 
 versão nova pelo nome, nos índices de quem roda.
 
 **Pela conversa, primeiro:** a pessoa pede ao agente ("instalar o toolkit X", "atualizar os toolkits", "remover o
-toolkit X", "baixar os toolkits do projeto", "quais toolkits existem?") e o fluxo `sa-setup.toolkits` roda o CLI com
+toolkit X", "trazer os toolkits para o projeto", "quais toolkits existem?") e o fluxo `sa-setup.toolkits` roda o CLI com
 `-y` e mostra o resultado (cartões T1 a T3); a configuração (`sa-setup.configurar`) lista os toolkits dos índices pelo
 `sabia toolkits listar --json`, que diz a versão mais recente, a do projeto e se a detecção casa, sem baixar nada. O
 menu do `sabia toolkits` no terminal é a segunda forma. As versões que importam são duas: a mais recente nos índices e
-a do projeto; a pasta em `~/.sabia/toolkits/` é o cache do CLI.
+a do projeto; a pasta em `~/.sabia/toolkits/` é o cache do CLI, de onde a cópia do projeto sai.
 
-No projeto, `sabia toolkits instalar <nome>[@versão]` baixa a versão, liga cada skill aos agentes dos seus papéis e regenera os
-agentes e as seções do `sabia.md`, sem modelo. `sabia toolkits atualizar` leva à última versão, mantendo o que a pessoa
-escolheu, e `sabia toolkits remover` tira do projeto. Cada projeto aponta para a sua versão; a pasta só sai da máquina quando
-nenhum projeto a usa. As duas ferramentas leem as skills da pasta da versão, em `~/.sabia/toolkits/<nome>/<versão>/`:
-o Kiro pelo `skill://` de cada agente, o opencode pela chave `skills` do `opencode.json` do projeto, que o gerador
-escreve com a pasta de cada toolkit (as entradas de fora do Sabiá ficam). Nada é copiado para o projeto; a cópia em
-`.opencode/skills/` de um Sabiá anterior sai na próxima geração. Quem clona pede "baixar os toolkits do projeto" (ou roda `sabia toolkits instalar` sem nome),
-que baixa as versões que o projeto usa; até lá, o gerador recusa e o painel mostra o alerta do toolkit fora da máquina.
+No projeto, `sabia toolkits instalar <nome>[@versão]` baixa a versão para o cache (`~/.sabia/toolkits/<nome>/<versão>/`) e
+**copia para o projeto**: o manifesto (`toolkit.json`, `.origem.json` e o que mais houver fora de `skills/`) em
+`.sabia/toolkits/<nome>/` e cada skill em `.agents/skills/<skill>/`. Depois liga cada skill aos agentes dos seus papéis
+e regenera os agentes e as seções do `sabia.md`, sem modelo. `sabia toolkits atualizar` troca a cópia pela última
+versão, mantendo o que a pessoa escolheu, e `sabia toolkits remover` tira do projeto a cópia e as ligações. A cópia vai
+para o git: **quem clona já tem tudo**, sem rodar nada. O Kiro IDE e o opencode leem `.agents/skills/` sozinhos, e o
+Kiro CLI pelo `skill://.agents/skills/<skill>/SKILL.md` de cada agente; o gerador tira da chave `skills` do
+`opencode.json` as pastas de um Sabiá anterior (`~/.sabia/toolkits/…`) e apaga as cópias antigas em `.opencode/skills/`.
+Toolkits que trazem a mesma skill (receitas do ECC repetem skills) dividem a cópia: ela só sai quando nenhum deles a
+traz. A skill que o projeto já tem em `.agents/skills/`, de toolkit nenhum, nunca é sobrescrita: o CLI recusa antes de
+mexer em qualquer coisa. O projeto de um Sabiá anterior, que aponta para a pasta do usuário, é trazido para o projeto
+pelo `atualizar` ou pelo `instalar` sem nome ("trazer os toolkits para o projeto"); até lá, o painel mostra o alerta.
 
 Num projeto 100% Spring Batch, o normal é o desenvolvedor receber as skills de batch e Java, e não as de REST ou
 de frontend — mas quem decide é a pessoa.
