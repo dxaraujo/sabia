@@ -281,8 +281,23 @@ export function baixar(url, { ref = null, sha = null, subpasta = null } = {}) {
       const r = ctx.exec("tar", ["-xf", tar, "-C", repo]);
       if (r.status !== 0) throw new Error(`tar: ${(r.stderr || "").trim()}`);
     } else {
-      fs.cpSync(url, repo, { recursive: true, filter: (f) => path.basename(f) !== ".git" });
-      if (topo.status === 0) atual = git(["rev-parse", "HEAD"], url);
+      if (topo.status === 0 && topo.stdout?.trim()) {
+        // a árvore de trabalho como o git a vê: os versionados (com a alteração ainda sem commit) e os novos que o
+        // .gitignore não exclui; o node_modules, as configurações locais e o resto do ignorado ficam de fora
+        const r = ctx.exec("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: url, maxBuffer: 64 * 1024 * 1024 });
+        if (r.status !== 0) throw new Error(`git ls-files: ${(r.stderr || "").trim()}`);
+        fs.mkdirSync(repo);
+        for (const rel of r.stdout.split("\0").filter(Boolean)) {
+          const o = path.join(url, rel);
+          if (!fs.existsSync(o) || !fs.lstatSync(o).isFile()) continue;  // apagado sem commit, ou link
+          fs.mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true });
+          fs.copyFileSync(o, path.join(repo, rel));
+        }
+        atual = git(["rev-parse", "HEAD"], url);
+      } else {
+        fs.cpSync(url, repo, { recursive: true, filter: (f) => ![".git", "node_modules"].includes(path.basename(f)) });
+        if (topo.status === 0) atual = git(["rev-parse", "HEAD"], url) || null;
+      }
     }
   } else {
     // sem a conversão de fim de linha do Windows: a fonte e o toolkit ficam com LF, como no repositório
