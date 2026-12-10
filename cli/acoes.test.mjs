@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { executar, preparar, prepararLote, transicoesDe } from "./acoes.mjs";
-import { tabela } from "./status.mjs";
+import { comFimDeLinha, lerTexto, tabela } from "./status.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-acoes-"));
 after(() => fs.rmSync(raiz, { recursive: true, force: true }));
@@ -260,4 +260,17 @@ test("transições sem agente: triagem, aprovações, assumir e concluir gravam 
   assert.deepEqual(de("EP-03", ana), ["impedir", "cancelar"]);  // com fatias abertas, o cancelar do épico recusa ao gravar
   assert.deepEqual(de("FT-001", null), ["aceitar ✗ seu usuário do git não está no equipe.json", "pedir-informacao ✗ seu usuário do git não está no equipe.json"]);
   assert.equal(transicoesDe(p, { id: "FT-001", tipo: "fatia", status: "cancelada" }, { usuario: ana, agora }).length, 0);
+});
+
+test("Windows: o backlog.md com CRLF (core.autocrlf) é lido como o com LF, e a gravação mantém o fim de linha do arquivo", () => {
+  const p = projeto("crlf"), f = path.join(p, BACKLOG), lf = fs.readFileSync(f, "utf8");
+  fs.writeFileSync(f, "\uFEFF" + lf.replace(/\n/g, "\r\n"));
+  assert.equal(lerTexto(f), lf);  // sem BOM e sem \r
+  const m = preparar(p, { tipo: "reordenar", ids: ["FT-005", "FT-002", "FT-004"] }, { usuario: ana, agora });
+  assert.deepEqual(ordem(m.arquivos[BACKLOG]), ["EP-01", "FT-001", "FT-005", "FT-003", "FT-002", "FT-004"]);
+  assert.ok(!m.arquivos[BACKLOG].includes("\r"), "a regra trabalha com LF");
+  const gravado = comFimDeLinha(m.arquivos[BACKLOG], fs.readFileSync(f, "utf8"));
+  assert.ok(gravado.includes("\r\n") && !/[^\r]\n/.test(gravado), "o arquivo que era CRLF segue CRLF, sem linha mista");
+  assert.equal(comFimDeLinha("a\nb\n", "x\ny\n"), "a\nb\n");  // o que era LF segue LF
+  assert.equal(comFimDeLinha("a\nb\n", null), "a\nb\n");  // arquivo novo: LF
 });

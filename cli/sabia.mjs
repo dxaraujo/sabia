@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, pastasDasSkills, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
-import { statusDoProjeto } from "./status.mjs";
+import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
 
@@ -1100,9 +1100,10 @@ function atualizarSabiaMd(cfg, tabelaTipos) {
     return s?.passo ? [`| \`${s.passo.passo}\` | \`${p.toolkit}\` ${m.versao} | ${s.passo.para} | \`${nomeDaSkill(p.skill)}\` | ${p.agente ? `\`${s.passo.agente}\`` : "—"} |`] : [];
   });
   const tipos = tabelaTipos.join("\n");
-  let md = fs.readFileSync(f, "utf8");
+  const cru = fs.readFileSync(f, "utf8");
+  let md = lerTexto(f);
   md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill | Agente |", "|---|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
-  fs.writeFileSync(f, corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."));
+  fs.writeFileSync(f, comFimDeLinha(corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."), cru));
 }
 
 /** Grava o agentes.json e regenera; se o gerador recusa, o arquivo volta como estava. */
@@ -1426,7 +1427,7 @@ const cfgToolkitsSeHouver = () => (noProjeto() ? JSON.parse(fs.readFileSync(cfgD
 // ---------- rota (diagnóstico, para pessoas) ----------
 
 const lerJson = (f, padrao) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : padrao);
-const lerFm = (f) => (fs.existsSync(f) ? partes(fs.readFileSync(f, "utf8")).dados || {} : null);
+const lerFm = (f) => (fs.existsSync(f) ? partes(lerTexto(f)).dados || {} : null);
 
 /** Glob do `passo.arquivos`: `**` atravessa `/`; `*` e `?` não. */
 export function casaGlob(glob, arquivo) {
@@ -1517,7 +1518,7 @@ const travasDe = (fl, x) => [...new Set([...(fl.d.travas_gerais || []), ...(x?.t
 export function lerTarefa(arquivo, id) {
   if (!fs.existsSync(arquivo)) throw new Error(`${arquivo} não existe`);
   const norm = (t) => t.replace(/^T-?/i, "").split(".").map(Number).join(".");
-  const linhas = fs.readFileSync(arquivo, "utf8").split("\n");
+  const linhas = lerTexto(arquivo).split("\n");
   let achado;
   const i = linhas.findIndex((l) => (achado = l.match(/^\s*- \[.\]\*? (\d+(?:\.\d+)*)\.? /)) && norm(achado[1]) === norm(id));
   if (i < 0) throw new Error(`${arquivo}: não há a tarefa ${id} (use o número dela, ex.: #2 ou #2.1)`);

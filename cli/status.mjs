@@ -6,7 +6,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const VERSAO_SABIA = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+/** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
+ *  tabelas, as seções e o front-matter contam com \n. */
+export const lerTexto = (f) => fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+/** O texto que vai para o disco com o fim de linha que o arquivo já tinha (CRLF fica CRLF): o commit só leva a linha que mudou. */
+export const comFimDeLinha = (novo, antes) => (antes && antes.includes("\r\n") ? novo.replace(/\r?\n/g, "\r\n") : novo);
+
+const VERSAO_SABIA = JSON.parse(lerTexto(new URL("./package.json", import.meta.url))).version;
 const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"];
 const NAO_INICIADO = ["aceita", "elegivel"];
 // As colunas padrão do quadro, na ordem do fluxo: [id, nome]. Os ids são do framework: os status do `backlog.md`
@@ -67,7 +73,7 @@ export function sprintsDe(raiz, hoje) {
   const chave = (f) => f.split("/").slice(-2).join("/");
   // o caminho sempre com `/`: no Windows a leitura recursiva devolve `2026\sprint-01.md`
   return fs.readdirSync(dir, { recursive: true }).map((f) => String(f).split(path.sep).join("/")).filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true })).map((f) => {
-    const texto = fs.readFileSync(path.join(dir, f), "utf8");
+    const texto = lerTexto(path.join(dir, f));
     const c = texto.match(/^# (\d{4}\/Sprint \d+) · (\d{4}-\d{2}-\d{2}) → (\d{4}-\d{2}-\d{2})/m);
     const reserva = texto.match(/^\*\*Reserva de capacidade:\*\* (\d+)/m);
     // o previsto no planejamento: `**Capacidade:** vazão prevista <n> · migrados <n> · sobra <n>`
@@ -80,14 +86,14 @@ export function sprintsDe(raiz, hoje) {
 /** Os nomes das pessoas pelo `usuario` do equipe.json; vazio sem o arquivo. */
 function pessoasDe(raiz) {
   try {
-    return Object.fromEntries(JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.usuario && m.nome).map((m) => [m.usuario, m.nome]));
+    return Object.fromEntries(JSON.parse(lerTexto(path.join(raiz, ".sabia/planejamento/equipe.json"))).membros.filter((m) => m.usuario && m.nome).map((m) => [m.usuario, m.nome]));
   } catch { return {}; }
 }
 
 /** Os `usuario` dos membros ativos do equipe.json (quem pode ser o relator de um item novo); vazio sem o arquivo. */
 function ativosDe(raiz) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.usuario && m.ativo !== false).map((m) => m.usuario);
+    return JSON.parse(lerTexto(path.join(raiz, ".sabia/planejamento/equipe.json"))).membros.filter((m) => m.usuario && m.ativo !== false).map((m) => m.usuario);
   } catch { return []; }
 }
 
@@ -129,7 +135,7 @@ function mrsDoGitlab(raiz, exec) {
 function acordosDe(raiz) {
   const f = path.join(raiz, ".sabia/planejamento/acordos.json"), num = (x, padrao) => (Number.isFinite(x) && x > 0 ? x : padrao);
   let a = {}, erro = null;
-  if (fs.existsSync(f)) try { a = JSON.parse(fs.readFileSync(f, "utf8")) ?? {}; } catch (e) { erro = e.message; a = {}; }
+  if (fs.existsSync(f)) try { a = JSON.parse(lerTexto(f)) ?? {}; } catch (e) { erro = e.message; a = {}; }
   const wip = Object.fromEntries(Object.entries(a.wip ?? {}).filter(([, n]) => Number.isFinite(n)));
   return {
     wip: Object.keys(wip).length ? wip : null,
@@ -167,7 +173,7 @@ function statusDaBranch(raiz, exec, id) {
       for (const d of fs.readdirSync(dir)) {
         if (!d.toLowerCase().startsWith(pref)) continue;
         const f = path.join(dir, d, "status.md");
-        if (fs.existsSync(f)) return { ...lerStatusMd(fs.readFileSync(f, "utf8")), origem: "worktree" };
+        if (fs.existsSync(f)) return { ...lerStatusMd(lerTexto(f)), origem: "worktree" };
       }
     }
   }
@@ -208,7 +214,7 @@ export function pastasDaSpec(raiz, id, dirs = (d) => { try { return fs.readdirSy
 /** O que falta fechar num item concluído, pelos arquivos da branch base: a spec do OpenSpec fora de `archive/`, a
  *  linha `Publicação: pendente` do status.md (com ELM) e a worktree do autopilot que ficou. */
 function fechamentoDe(raiz, id) {
-  const pref = id.toLowerCase() + "-", falta = [], ler = (f) => { try { return lerStatusMd(fs.readFileSync(f, "utf8")); } catch { return null; } };
+  const pref = id.toLowerCase() + "-", falta = [], ler = (f) => { try { return lerStatusMd(lerTexto(f)); } catch { return null; } };
   const dirs = (d) => (fs.existsSync(d) ? fs.readdirSync(d) : []);
   const os = path.join(raiz, "openspec/changes");
   if (dirs(os).some((d) => d.toLowerCase().startsWith(pref))) falta.push("arquivar a spec (sa-desenvolver.encerrar)");
@@ -225,7 +231,7 @@ function fechamentoDe(raiz, id) {
 function colunasDoProjeto(raiz) {
   const f = path.join(raiz, CONFIG_KANBAN), padrao = new Map(COLUNAS);
   let cfg = null, erro = null;
-  if (fs.existsSync(f)) try { cfg = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { erro = e.message; }
+  if (fs.existsSync(f)) try { cfg = JSON.parse(lerTexto(f)); } catch (e) { erro = e.message; }
   const vistos = new Set();
   const doProjeto = (Array.isArray(cfg?.colunas) ? cfg.colunas : []).filter((c) => padrao.has(c?.id) && !vistos.has(c.id) && vistos.add(c.id));
   // a coluna que o arquivo não tem entra logo depois da que vem antes dela no padrão; sem nenhuma dessas, no fim
@@ -254,7 +260,7 @@ function colunasDoProjeto(raiz) {
 export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuario = null }) {
   const raiz = path.resolve(projeto), f = path.join(raiz, ".sabia/planejamento/backlog.md");
   if (!fs.existsSync(f)) throw new Error(`${f} não existe: rode na raiz de um projeto com o Sabiá configurado`);
-  const backlog = tabela(fs.readFileSync(f, "utf8"), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l]));
+  const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l]));
   const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje), sprint = sprints[0] ?? null;
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
   // as datas são da tarefa (a linha da sprint). O início do item é o primeiro `iniciada_em` das linhas do trabalho
@@ -281,7 +287,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const refBase = () => {
     if (baseRef !== undefined) return baseRef;
     let nome = null;
-    try { nome = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).branch_base ?? null; } catch { /* sem agentes.json, vale o origin/HEAD */ }
+    try { nome = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale o origin/HEAD */ }
     return (baseRef = [nome && `origin/${nome}`, "origin/HEAD"].filter(Boolean).find((r) => exec("git", ["-C", raiz, "rev-parse", "--verify", "--quiet", r]).status === 0) ?? null);
   };
   const mescladoDe = (l) => {
@@ -303,7 +309,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   };
   const devolvido = (id) => [id, id.toLowerCase()].some((n) => {
     const a = path.join(raiz, ".sabia/local", `loop-${n}.md`);
-    return fs.existsSync(a) && /^Devolvido:/m.test(fs.readFileSync(a, "utf8"));
+    return fs.existsSync(a) && /^Devolvido:/m.test(lerTexto(a));
   });
 
   // os cards: o backlog inteiro, mais as linhas da sprint que não estão nele; `na_sprint` separa a sprint
@@ -391,7 +397,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const alertas = [];
   // toolkit sem a cópia no projeto (ou de um Sabiá anterior, na pasta do usuário, que esta máquina não tem): os agentes ficam sem as skills dele
   let toolkits = {};
-  try { toolkits = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).toolkits ?? {}; } catch { /* sem agentes.json, sem toolkit */ }
+  try { toolkits = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).toolkits ?? {}; } catch { /* sem agentes.json, sem toolkit */ }
   const faltam = Object.entries(toolkits).filter(([n, t]) => {
     const p = (t?.pasta ?? `~/.sabia/toolkits/${n}/${t?.versao}`).replace(/\/+$/, "");
     return !fs.existsSync(path.join(p.startsWith("~/") ? path.join(os.homedir(), p.slice(2)) : path.join(raiz, p), "toolkit.json"));
