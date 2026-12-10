@@ -675,16 +675,26 @@ export function validarToolkit(pasta, nomeEsperado = null, fw = null) {
   return erros;
 }
 
-// Nenhum índice vem no código: o Sabiá é público e o índice de uma casa, com os endereços dos repositórios dela,
-// não entra nele. Cada pessoa configura os seus com `sabia toolkits indice <url-git|pasta>`.
-function indices() {
+// Um índice vem no código, o público (as receitas do ECC por stack, sem nada de casa nenhuma); o de cada casa, com os
+// endereços dos repositórios dela, não entra: cada pessoa o configura com `sabia toolkits indice <url-git|pasta>`, e a
+// lista junta os dois. O público vem depois dos da pessoa (no mesmo nome, vale o da casa) e sai com `indice rm`,
+// que grava { "padrao": false, "indices": [...] }; a lista simples continua valendo, com o público.
+export const INDICE_PUBLICO = "https://github.com/dxaraujo/sabia-toolkits.git";
+const indicePadrao = () => process.env.SABIA_INDICE_PADRAO ?? INDICE_PUBLICO;  // vazio: sem o público (testes)
+function lerIndices() {
   const f = sabia("indices.json");
-  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
+  const d = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
+  return Array.isArray(d) ? { padrao: true, proprios: d } : { padrao: d.padrao !== false, proprios: d.indices || [] };
+}
+function indices() {
+  const { padrao, proprios } = lerIndices(), p = indicePadrao();
+  return [...proprios.filter((x) => x !== p), ...(padrao && p ? [p] : [])];
 }
 
-const gravarIndices = (lista) => {
+const gravarIndices = (lista, padrao = lerIndices().padrao) => {
+  const p = indicePadrao(), proprios = lista.filter((x) => x !== p);
   fs.mkdirSync(sabia(), { recursive: true });
-  fs.writeFileSync(sabia("indices.json"), JSON.stringify(lista, null, 2) + "\n");
+  fs.writeFileSync(sabia("indices.json"), JSON.stringify(padrao ? proprios : { padrao: false, indices: proprios }, null, 2) + "\n");
 };
 
 /**
@@ -702,19 +712,20 @@ async function pedirIndice(opcoes) {
 export function configurarIndice([a, b] = [], { silencioso = false } = {}) {
   const lista = indices();
   if (!a) {
-    ctx.log(lista.length ? lista.join("\n") : SEM_CONFIG);
+    ctx.log(lista.length ? lista.map((x) => (x === indicePadrao() ? `${x}  (o público, que vem no Sabiá)` : x)).join("\n") : SEM_CONFIG);
     return;
   }
   if (a === "rm" || a === "remover") {
     if (!b) throw new Error("diga o índice — use: sabia toolkits indice rm <url-git|pasta>");
     if (!lista.includes(b)) throw new Error(`${b} não está nos índices — veja: sabia toolkits indice`);
-    gravarIndices(lista.filter((x) => x !== b));
+    gravarIndices(lista.filter((x) => x !== b), b === indicePadrao() ? false : undefined);
     ctx.log(`índice removido: ${b}`);
     return;
   }
   // a pasta vale pelo caminho absoluto: o CLI roda de qualquer pasta
   const fonte = !ehUrl(a) || fs.existsSync(a) ? path.resolve(a) : a;
   if (lista.includes(fonte)) { ctx.log(`${fonte} já está nos índices`); return; }
+  if (fonte === indicePadrao()) { gravarIndices(lista, true); if (!silencioso) ctx.log(`índice configurado: ${fonte} (o público, que vem no Sabiá)`); return; }
   // só grava o índice que abre: url errada ou sem acesso aparece agora, não no próximo instalar
   const n = ctx.tela.esperar("lendo o índice …", () => lerIndice(fonte), (l) => `${qt(l.length, "toolkit")} no índice`).length;
   gravarIndices([...lista, fonte]);
@@ -1496,7 +1507,7 @@ const USO = [
   ["sabia toolkits", "no terminal, o menu dos toolkits (listar, instalar, atualizar, remover, índice); em pipe, a lista", "[listar|ls] [--json] [--indice <url-git|pasta>]   (listar, ls ou --json: só a lista)"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
   ["sabia toolkits atualizar", "leva os toolkits do projeto à última versão", "[<nome> …] [-y] [--indice <url-git|pasta>]   (sem nome: todos os do projeto)"],
-  ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); nenhum vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
+  ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); o público, com as receitas do ECC, vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
   ["sabia toolkits remover", "tira do projeto; a versão sai da máquina se ninguém mais usar", "[<nome>[@versao] …] [-y]   (apelido rm; fora de um projeto: apaga da máquina)"],
   ["sabia status", "o estado do fluxo em JSON, para bots e scripts (só lê)", "[--projeto <pasta>]"],
   ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
