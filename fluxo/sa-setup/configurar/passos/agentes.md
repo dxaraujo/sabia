@@ -11,7 +11,7 @@ Tudo o que os passos montaram e os dados do passo `elm`.
    [agentes.md](~/.sabia/framework/skills/sa-setup/references/agentes.md): `alvos`, `sabia` (a versão instalada),
    `formato_spec`, `validar_spec`, `produto`, `branch_base`, `prefixo_branch`, `glossario`, `adr`, `elm` (`false` ou `{pa, bundle, regras}`),
    `agentes.<agente>.{modelo, mcp, skills, subagentes}`, sem `toolkits` nem `passos`: quem os preenche é o CLI, no item 2.
-2. Para cada toolkit confirmado, `npx sabia toolkits instalar <nome> -y` na raiz: baixa a versão, liga cada skill aos agentes
+2. Para cada toolkit confirmado, `npx sabia toolkits instalar <nome> -y` na raiz (baixa do índice, se ainda não está na máquina): liga cada skill aos agentes
    pelos papéis e preenche `toolkits` e `passos`. A skill que a pessoa desmarcou sai de `agentes.<agente>.skills`.
 3. `npx sabia agentes gerar --projeto <raiz>` sem `--gravar` imprime
    a tabela dos agentes (é a do cartão W8). Diferente do combinado → corrija o `agentes.json` e rode de novo.

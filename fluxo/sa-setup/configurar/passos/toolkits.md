@@ -10,6 +10,13 @@ Os tipos do projeto.
 Siga o [toolkits.md](~/.sabia/framework/skills/sa-setup/references/toolkits.md): procure toolkits e skills
 avulsas (exceto `sabia` e `sa-*`) e mostre o cartão W5 com nome, para quê, origem, toolkit e papéis.
 
+0. **Os toolkits dos índices, pelo CLI:** `npx sabia toolkits listar --json` na raiz traz os toolkits de todos os índices
+   cadastrados, com `mais_recente`, `projeto`, `tipos_de_projeto` e `detectado` (a detecção do toolkit casa com o
+   projeto), sem baixar nada. Entram no W5 com a origem "índice" e, os `detectado: true`, pré-marcados 🔍. Sem índice
+   cadastrado → o cartão T1 do [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md) e
+   `npx sabia toolkits indice <url>`. Os escolhidos são baixados no passo `agentes`, pelo CLI; a pessoa não precisa ir
+   ao terminal.
+
 1. `skills[].papeis` e `steering[].papeis` mapeiam 1:1 para os agentes: desenvolvedor → `sa-desenvolvedor`,
    especificador e produto → `sa-especificador`, pesquisador → `sa-pesquisador`, revisor → `sa-revisor`, verificador
    → `sa-verificador`.

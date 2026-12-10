@@ -207,8 +207,17 @@ O Sabiá não traz nenhum índice: cada casa mantém o seu, num repositório del
 dentro, e o CLI só grava o índice que abre. Sem índice configurado, o `toolkits instalar` e o `toolkits atualizar`
 perguntam o endereço no terminal (com `-y`, dizem como configurar), e o `listar` mostra só os instalados;
 `instalar <url-git>@<ref>[#subpasta]` funciona sem índice. O `agentes.json` do projeto guarda a fonte do próprio
-toolkit (url, ref, subpasta e sha), nunca o endereço do índice: `"indice": true` só diz que o `atualizar` procura a
+toolkit (url, ref, subpasta e sha), nunca o endereço do índice. A entrada do índice pode trazer, copiados do
+`toolkit.json`, os `tipos-de-projeto` e a `deteccao`: o `listar --json` diz então se o toolkit casa com o projeto sem
+baixá-lo. `"indice": true` no `agentes.json` só diz que o `atualizar` procura a
 versão nova pelo nome, nos índices de quem roda.
+
+**Pela conversa, primeiro:** a pessoa pede ao agente ("instalar o toolkit X", "atualizar os toolkits", "remover o
+toolkit X", "baixar os toolkits do projeto", "quais toolkits existem?") e o fluxo `sa-setup.toolkits` roda o CLI com
+`-y` e mostra o resultado (cartões T1 a T3); a configuração (`sa-setup.configurar`) lista os toolkits dos índices pelo
+`sabia toolkits listar --json`, que diz a versão mais recente, a do projeto e se a detecção casa, sem baixar nada. O
+menu do `sabia toolkits` no terminal é a segunda forma. As versões que importam são duas: a mais recente nos índices e
+a do projeto; a pasta em `~/.sabia/toolkits/` é o cache do CLI.
 
 No projeto, `sabia toolkits instalar <nome>[@versão]` baixa a versão, liga cada skill aos agentes dos seus papéis e regenera os
 agentes e as seções do `sabia.md`, sem modelo. `sabia toolkits atualizar` leva à última versão, mantendo o que a pessoa
@@ -216,7 +225,7 @@ escolheu, e `sabia toolkits remover` tira do projeto. Cada projeto aponta para a
 nenhum projeto a usa. As duas ferramentas leem as skills da pasta da versão, em `~/.sabia/toolkits/<nome>/<versão>/`:
 o Kiro pelo `skill://` de cada agente, o opencode pela chave `skills` do `opencode.json` do projeto, que o gerador
 escreve com a pasta de cada toolkit (as entradas de fora do Sabiá ficam). Nada é copiado para o projeto; a cópia em
-`.opencode/skills/` de um Sabiá anterior sai na próxima geração. Quem clona roda `sabia toolkits instalar` sem nome,
+`.opencode/skills/` de um Sabiá anterior sai na próxima geração. Quem clona pede "baixar os toolkits do projeto" (ou roda `sabia toolkits instalar` sem nome),
 que baixa as versões que o projeto usa; até lá, o gerador recusa e o painel mostra o alerta do toolkit fora da máquina.
 
 Num projeto 100% Spring Batch, o normal é o desenvolvedor receber as skills de batch e Java, e não as de REST ou

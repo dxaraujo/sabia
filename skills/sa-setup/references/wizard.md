@@ -591,3 +591,52 @@ Também no "descustomizar" (a coluna Ação diz "apagar").
 > ❓ **Quer mudar algo?**
 > `ok` · `customizar <n>` · `descustomizar <n>` · `fundir <n>` (base ⚠️)
 ```
+
+## T1 · Toolkits — o índice (fluxo `toolkits`, passo `indice`)
+
+```
+## 🧩 Toolkits · índice
+Nenhum índice de toolkits cadastrado nesta máquina. O Sabiá não traz nenhum: cada casa tem o seu (o interno, com os
+toolkits dela; o público, com as receitas do ECC), e você pode cadastrar mais de um.
+
+> ❓ **Qual o endereço do índice?**
+> `<url git ou pasta>` cadastra · `parar` sai
+```
+
+## T2 · Toolkits — o que fazer (fluxo `toolkits`, passo `listar`)
+
+```
+## 🧩 Toolkits · <instalar | atualizar | remover | os que existem> · <projeto>
+
+| | # | Toolkit | Mais recente | No projeto | Para quê | Autor |
+|---|---|---|---|---|---|---|
+| <[✅] | [ ]> | <n> | `<nome>` <🔍 casa com o projeto | tipo `<tipo>`> | <versão | —> | <versão | —> | <descrição> | <autor.nome (autor.area) | —> |
+
+(se há cópia) `↳ <cópia> customiza <base> <versão>` logo abaixo da base; as duas nunca marcadas juntas.
+
+> ❓ **<Instalo | Atualizo | Removo> os marcados?**
+> `ok` · `<n>: sim` · `<n>: não` · `<n>@<versão>` (uma versão anterior) · `parar` sai sem mudar nada
+```
+
+Só a lista ("quais existem?"): a tabela sem a coluna de marcação e sem a pergunta.
+
+## T3 · Toolkits — o resultado (fluxo `toolkits`, passo `resultado`)
+
+```
+## ✅ Toolkits · <projeto>
+
+| Toolkit | Antes | Agora | Skills ligadas |
+|---|---|---|---|
+| `<nome>` | <versão | —> | <versão | removido> | `<skill>` → `<agente>`, … |
+
+(se o CLI avisou) `⚠️ <aviso>`
+
+| Arquivo | Mudança |
+|---|---|
+| `<.sabia/config/agentes.json · opencode.json · .kiro/agents/… · .opencode/agents/… · .sabia/sabia.md>` | <+n −m> |
+
+> ❓ **Faço o commit `sabia: toolkits <nome> <versão>, …`?**
+> `ok` commita · `push` commita e envia · `não` deixa para você
+```
+
+Baixar os do projeto (quem clonou): `✅ <n> toolkits na máquina, nas versões do projeto — nada a commitar.`, sem a pergunta.
