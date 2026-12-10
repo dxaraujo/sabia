@@ -38,7 +38,7 @@ diz o passo.
 **Manual**: só a geração do código-fonte é da pessoa. No "terminei", o fluxo segue do validar com as mesmas
 validações e, dali em diante, roda como na IA supervisionada (a pessoa decide e dá o sim).
 
-**Autopilot**: sem perguntas; os sins que o autopilot libera (push da própria branch, merge da branch base nela, MR dela)
+**Autopilot**: sem perguntas; os sins que o autopilot libera (push da própria branch, rebase dela na branch base, MR dela)
 seguem direto, e o resto devolve à pessoa. Tudo roda em `cd .sabia/local/wt/<id> && <comando>`.
 
 Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.

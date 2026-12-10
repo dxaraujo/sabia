@@ -15,7 +15,7 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-gitlabpr@2.1.0"
+        "mcp-gitlabpr@2.2.0"
       ],
       "env": {
         "UV_SYSTEM_CERTS": "true"

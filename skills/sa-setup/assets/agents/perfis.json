@@ -10,9 +10,10 @@
       "editar": {"padrao": "allow"},
       "comandos": {
         "padrao": "allow",
-        "ask": ["git push *", "git merge *", "curl *", "wget *"],
-        "deny": ["git push *--force*", "git push * -f*", "git push * +*", "git push *--mirror*", "git push *--delete*",
-            "git push * :*", "git rebase*", "git pull *--rebase*", "git reset --hard*", "git clean -f*", "git clean *-f*",
+        "ask": ["git push *", "git merge *", "git rebase *", "curl *", "wget *"],
+        "deny": ["git push *--force", "git push *--force *", "git push *--force=*", "git push *--force-with-lease", "git push *--force-with-lease=*",
+            "git push *--force-with-lease* {{BASE}}", "git push *--force-with-lease*:{{BASE}}*", "git push * -f*", "git push * +*", "git push *--mirror*", "git push *--delete*",
+            "git push * :*", "git rebase -i*", "git rebase *--interactive*", "git rebase * -i*", "git rebase *--onto*", "git rebase *--root*", "git rebase *--exec*", "git rebase * -x *", "git pull *--rebase*", "git reset --hard*", "git clean -f*", "git clean *-f*",
             "git stash*", "git checkout -- *", "git restore *", "git branch -D *", "git -c *", "*--no-verify*",
             "rm -rf *", "rm -fr *", "sudo *", "kubectl *", "helm *", "terraform apply*"]
       },
@@ -51,7 +52,7 @@
       "autopilot": {
         "comandos": {
           "allow": ["cd .sabia/local/wt/*", "git push origin {{PREFIXO_BRANCH}}*", "git push -u origin {{PREFIXO_BRANCH}}*",
-              "git merge origin/{{BASE}}"],
+              "git push --force-with-lease origin {{PREFIXO_BRANCH}}*", "git rebase origin/{{BASE}}", "git rebase --continue", "git rebase --abort"],
           "deny": ["git push * {{BASE}}", "git push *:{{BASE}}*", "git merge *--squash*", "curl *", "wget *"]
         },
         "mcp": {

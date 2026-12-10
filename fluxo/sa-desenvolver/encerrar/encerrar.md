@@ -6,7 +6,7 @@
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"concluida com a spec por arquivar": "archive", "concluida com a spec já arquivada, ou trivial": "seguir", "MR já mergeado (auto-merge ou UI)": "conferir"}},
    {"id": "ler-mr", "saidas": {"conflito com a branch base: retrabalho": "→ sa-desenvolver.codificar", "fechado sem merge": "fim"}},
    {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"falta aprovação ou CI verde": "fim"}},
-   {"id": "merge", "saidas": {"sem o sim ao merge": "fim"}},
+   {"id": "merge", "saidas": {"sem o sim ao merge": "fim", "a branch está atrás da base num projeto fast-forward ou semi-linear: rebase no retrabalho": "→ sa-desenvolver.codificar"}},
    {"id": "conferir", "saidas": {"não mergeado": "fim"}},
    {"id": "concluir"},
    {"id": "finalizar", "chama": "sa-elm.finalizar"},

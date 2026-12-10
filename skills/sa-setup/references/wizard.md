@@ -255,6 +255,7 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 | 3 | Prefixo das branches | fatia `<prefixo>` · bug `<prefixo>` · urgente `<prefixo>` | ✅ | 🔍 <branches remotas> · ⭐ `feature/`, `bugfix/` e `hotfix/` sem padrão no repositório |
 | 4 | Padrão de commit | `<padrão>` (o id do WI só com `id_no_commit: true` no `acordos.json`) | ✅ | 🔍 <git log> |
 | 5 | MR | <MCP `gitlabpr` | entregar título e descrição> | <✅ respondeu | ⏸️ sem rede — testo de novo na etapa 9 | ❌ sem credencial> | 🔍 |
+| 5b | Merge do MR | sempre com squash · recomendado no projeto do GitLab: *Fast-forward merge* (1 commit por item) e squash *Allow* ou *Encourage*, em Settings → Merge requests — quem administra o projeto liga; sem o Fast-forward, entra o squash mais o commit de merge | ➖ | 📐 |
 | 6 | Banco (só consulta) | <`<servidor>/<tool>` | não há> | <✅ | ⏸️ …> | 🔍 <arquivo de MCP onde está> |
 
 > ❓ **Está certo?**
@@ -411,11 +412,11 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | build (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, curl, wget · 🔴 rebase, `--force`, `reset --hard`, `--no-verify` · GitLab 🟢 leitura 🟡 escrita | 📐 fixo |
+| 1 | build (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch · 🔴 rebase interativo, `--force`, `reset --hard`, `--no-verify` · GitLab 🟢 leitura 🟡 escrita | 📐 fixo |
 | 2 | só leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos e MCP só de leitura | 📐 fixo |
 | 3 | `sa-verificador` | só leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
 | 4 | ELM | <🟢 leitura · 🟡 escrita nos principais · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
-| 5 | Autopilot | 🟢 push da própria branch, merge da branch base nela, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
+| 5 | Autopilot | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
 | 6 | Executar · URL de teste | <`<comando>` · `<url>` | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
 | 8 | Disjuntor do autopilot | no `acordos.json` (`sa-planejamento.inicial`) | 📐 |

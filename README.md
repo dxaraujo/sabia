@@ -106,7 +106,7 @@ sessão sem agente: sa-setup e sa-elm.setup (as únicas que gravam o harness)
 
 | Modelo | Ler | Editar | Comandos | MCP |
 |---|---|---|---|---|
-| `build` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `curl`, `wget`; deny: `rebase`, `--force`, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
+| `build` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `git rebase`, `curl`, `wget`; deny: rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
 | `leitura` | tudo, menos segredos | deny | só leitura (`git status/diff/log/show`, `grep`, `ls`) | só leitura |
 
 No Kiro, os agentes levam só os nomes de capability; os limites por caminho e URL vão no prompt. Detalhes em
@@ -122,7 +122,7 @@ Especificação e codificação têm autonomias independentes.
 | **Codificação** (`sa-desenvolver.iniciar`; campo Autonomia do `status.md`) | o `sa-desenvolvedor` na sessão da pessoa | o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`; a pessoa segue na branch base e pode puxar outro item | só a geração do código-fonte é da pessoa; no "terminei", o fluxo segue da validação com as mesmas checagens |
 | **Especificação** (só com ELM; `sa-refinar.detalhar`; campo Especificação da ficha) | o `sa-especificador` edita o arquivo inteiro de `elm/` com o especificador | o `sa-especificador` como subagente edita sem perguntas; o que não tem fonte vai ao Em aberto, e o especificador aprova | o especificador altera direto no DOORS e avisa "alterei"; a skill sincroniza `elm/`, os artefatos afetados e o delta |
 
-No autopilot ficam liberados o push da própria branch (sem `--force`), o merge da branch base nela e abrir ou atualizar o
+No autopilot ficam liberados o push da própria branch (sem `--force`; com `--force-with-lease` depois do rebase), o rebase dela na branch base e abrir ou atualizar o
 MR dela; merge do MR, ELM e rede seguem bloqueados. O disjuntor (teto do `acordos.json` ou 2 reprovações seguidas)
 grava `.sabia/local/loop-<id>.md` e devolve o item à pessoa. O MR passa pela mesma revisão humana.
 

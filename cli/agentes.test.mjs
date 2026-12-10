@@ -156,7 +156,9 @@ describe("Agentes", () => {
       for (const alvo of [".env", "api/.env.prod", "~/.ssh/id_rsa"]) assert.equal(oc(p.read, alvo), "deny", `${nome} ${alvo}`);
       assert.equal(oc(p.read, "src/main/App.java"), "allow");
       for (const [cmd, e] of [["mvn -q test", "allow"], ["git commit -m x", "allow"], ["git push origin ft-001", "ask"],
-        ["git merge origin/develop", "ask"], ["curl http://x", "ask"], ["git rebase develop", "deny"],
+        ["git merge origin/develop", "ask"], ["curl http://x", "ask"], ["git rebase origin/develop", "ask"],
+        ["git rebase -i HEAD~3", "deny"], ["git rebase --onto develop x", "deny"], ["git push --force-with-lease origin feature/ft-001-x", "ask"],
+        ["git push --force-with-lease origin develop", "deny"], ["git push --force-with-lease=x origin y", "deny"], ["git push origin --force", "deny"],
         ["git push --force origin x", "deny"], ["git reset --hard HEAD", "deny"], ["git commit --no-verify", "deny"],
         ["rm -rf build", "deny"], ["sudo ls", "deny"]])
         assert.equal(oc(p.bash, cmd), e, `${nome} ${cmd}`);
@@ -221,7 +223,7 @@ describe("Agentes", () => {
     const linha = agentes["sa-desenvolvedor"].prompt.split("\n").find((l) => l.startsWith("No autopilot"));
     assert.ok(linha);
     const [liberados, negados] = linha.split("; negados");
-    for (const x of ["`cd .sabia/local/wt/*`", "`git push origin feature/*`", "`git push -u origin feature/*`", "`git push origin bugfix/*`", "`git push -u origin bugfix/*`", "`git push origin hotfix/*`", "`git push -u origin hotfix/*`", "`git merge origin/develop`", "`gitlabpr/gitlab_criar_mr`"])
+    for (const x of ["`cd .sabia/local/wt/*`", "`git push origin feature/*`", "`git push -u origin feature/*`", "`git push origin bugfix/*`", "`git push -u origin bugfix/*`", "`git push origin hotfix/*`", "`git push -u origin hotfix/*`", "`git rebase origin/develop`", "`git push --force-with-lease origin feature/*`", "`gitlabpr/gitlab_criar_mr`"])
       assert.ok(liberados.includes(x), x);
     for (const x of ["`git push * develop`", "`git push *:develop*`", "`git merge *--squash*`", "`curl *`", "`gitlabpr/gitlab_mesclar_mr`", "`elm/*`"])
       assert.ok(negados.includes(x), x);

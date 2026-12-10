@@ -60,8 +60,8 @@ as skills que roda e os subagentes que chama. O `sa-verificador` tem as liberaç
 - **Harness** (deny): `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`,
   `.sabia/config`, `.sabia/fluxo` e `.sabia/template`. Liberados: `.kiro/specs`, `openspec/`, `.sabia/planejamento` e
   `.sabia/creditos`.
-- **build:** ler e editar sem restrição por pasta; push, merge, curl e wget em ask; rebase, `--force`,
-  `--force-with-lease`, `reset --hard`, `--no-verify` e destrutivos em deny; GitLab: leitura allow, escrita ask.
+- **build:** ler e editar sem restrição por pasta; push, merge, rebase, curl e wget em ask; `--force-with-lease` só da
+  própria branch em ask; rebase interativo, `--force`, `reset --hard`, `--no-verify` e destrutivos em deny; GitLab: leitura allow, escrita ask.
 - **leitura:** ler allow, editar deny, comandos e MCP só de leitura.
 - **autopilot** (o `sa-desenvolvedor` como subagente na worktree): o push da própria branch (sem `--force`), o merge
   da branch base nela e abrir ou atualizar o MR dela; merge do MR, ELM e rede bloqueados.
