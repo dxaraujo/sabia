@@ -238,15 +238,21 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
 - MCPs do próprio power (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
   MCPs com que foi testada): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
   que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
-  `GITLAB_API_TOKEN`; sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
+  `GITLAB_API_TOKEN` (e `GITLAB_CA_BUNDLE`, opcional); sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
   [`mcp-elm`](https://pypi.org/project/mcp-elm/), que também consulta o bundle local. Cada schema fica no repositório dono, sem cópia: os do Sabiá em `schemas/`, e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na
-  ferramenta com o nome `elk`, grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende
+  ferramenta com o nome `elk`, defina `ELK_USER`, `ELK_PASSWORD` e `ELK_URL_PROD` (opcionais: `ELK_URL_HOMOL`,
+  `ELK_URL_DEV`, `ES_URL_<AMBIENTE>` e `ELK_CA_BUNDLE`), grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende
   (`sa-desenvolvedor` e `sa-especificador`), na `sa-setup`.
-- Opcional: IBM ELM — credencial nas variáveis de ambiente `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` e o `pa` gerado pela `sa-elm.setup`; MCP de
+- Opcional: IBM ELM — credencial nas variáveis de ambiente `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` (e `ELM_CA_BUNDLE`, opcional);
+  para a busca semântica, `ELM_PROVIDER_URL` e `ELM_PROVIDER_API_KEY`, com os modelos em `ELM_PROVIDER_EMBED_MODEL` (padrão
+  `text-embedding-3-small`) e `ELM_PROVIDER_RERANK_MODEL` (opcional); e o `pa` gerado pela `sa-elm.setup`; MCP de
   consulta ao banco (somente leitura); MCP de browser/Playwright para verificar frontend.
 - Com o formato OpenSpec: o CLI `openspec` (Node 22.20+ pelo npm, ou Homebrew).
 - Toolkits da stack do projeto (opcional — sem eles os agentes dependem do steering e do código vizinho).
+
+O passo a passo da máquina (Linux/WSL, Windows e macOS), a tabela de todas as variáveis dos MCPs e como defini-las em cada
+sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.html).
 
 ## Primeiros passos
 
