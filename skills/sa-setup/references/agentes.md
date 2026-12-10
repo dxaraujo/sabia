@@ -100,7 +100,7 @@ do `sa-<nome>.md`:
 
 ## Testes
 
-O `cli/agentes.test.mjs` (`cd cli && node --test`) cobre os
+Os testes do gerador, no repositório do Sabiá, cobrem os
 5 agentes × 2 formatos, com e sem `elm`, o bloco `autopilot`, as liberações do `sa-verificador`, o mapeamento 1:1 de
 papéis e o agente de toolkit com as permissões do dono. Mudar uma regra é no `perfis.json`, com o teste; os projetos
 pegam a mudança com "regenerar os agentes".

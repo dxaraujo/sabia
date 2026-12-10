@@ -1,7 +1,7 @@
 ---
 {"resumo": "Ficha da fatia e do bug: Aprovado no topo, cabeçalho, Entrada do tipo, regras, cenários CT-nn, artefatos afetados, Em aberto, Decisões e DoR."}
 ---
-# Ficha — `.sabia/planejamento/fatias/FT-<nnn>-<slug>.md`
+# Ficha — `.sabia/planejamento/fatias/FT-nnn-<slug>.md`
 
 Toda fatia e todo bug têm ficha. Nasce curta no cadastro (só a Entrada), cresce no detalhar e é editável até alguém
 puxar (status `em-andamento`). Fica direto na branch base. Seção sem conteúdo fica só com o título.

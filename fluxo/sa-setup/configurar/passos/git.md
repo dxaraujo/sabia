@@ -16,7 +16,7 @@ O repositório.
 2. **Base:** `git symbolic-ref refs/remotes/origin/HEAD`, as remotas `develop`, `desenvolvimento`, `dev`, `main`,
    `master` e o destino dos últimos merges (`git log --merges -30 --format=%s`). Sinais divergentes → pergunte, com
    os candidatos.
-3. **Push na branch base:** o estado e os documentos de planejamento vão direto nela (`fluxo/commit-na-branch-base.md`). Base
+3. **Push na branch base:** o estado e os documentos de planejamento vão direto nela (o commit direto na branch base). Base
    protegida contra o push de quem trabalha → avise e peça outra branch base.
 4. **Prefixo da branch**, um por tipo do item (`prefixo_branch` do `agentes.json`:
    `{"fatia": …, "bug": …, "urgente": …}`): leia o que as branches remotas já usam e pergunte os três, mostrando o que

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A branch `<id>`, a ficha `.sabia/planejamento/fatias/FT-<nnn>-<slug>.md` e a pasta da spec pelo `formato_spec` do
+A branch `<id>`, a ficha `.sabia/planejamento/fatias/FT-nnn-<slug>.md` e a pasta da spec pelo `formato_spec` do
 `agentes.json`. Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pessoa.
 
 ## Faça
