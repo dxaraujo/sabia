@@ -84,7 +84,8 @@ export function carregar(fw) {
 
 /** a < b em versão semântica (os três números). */
 export function versaoMenor(a, b) {
-  const [x, y] = [a, b].map((v) => String(v).split(/[.-]/).slice(0, 3).map(Number));
+  // até quatro números: a receita leva a versão da origem (2.2.3) e a curadoria mudada sem ela, o quarto (2.2.3.1)
+  const [x, y] = [a, b].map((v) => { const p = String(v).split(/[.-]/).slice(0, 4).map(Number); while (p.length < 4) p.push(0); return p; });
   const i = x.findIndex((n, k) => n !== y[k]);
   return i >= 0 && x[i] < y[i];
 }
