@@ -4,7 +4,7 @@
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
 import path from "node:path";
-import { pastasDaSpec, sprintsDe, tabela, semValor } from "./status.mjs";
+import { pastasDaSpec, sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 
@@ -230,7 +230,7 @@ function projetoDe(raiz, sabia, cfg, ler) {
  *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva; o roadmap e o índice
  *  dos documentos tiram deles o título e o status de cada item. */
 export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {}) {
-  const ler = (f) => { try { return fs.readFileSync(path.join(raiz, f), "utf8"); } catch { return null; } };
+  const ler = (f) => { try { return lerTexto(path.join(raiz, f)); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
   const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje), sprint = sprints[0] ?? null;
   const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.regras), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;

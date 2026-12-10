@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { statusDoProjeto, sprintsDe, tabela, semValor } from "./status.mjs";
+import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
 import { usuarioDaMaquina, prepararLote, atualizarBase } from "./acoes.mjs";
 import { numerosDaSprint, resumoDaSprint } from "./metricas.mjs";
 import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc } from "./kanban.mjs";
@@ -92,7 +92,7 @@ const norma = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g
  *  Sustentação. O texto do ponto é a regra proposta (sem ela, a lição); `ja_esta` marca a que já é Regra aprendida do
  *  `.sabia/sabia.md`. A lição do MR da trilha trivial não é lida aqui. */
 export function licoesDoCiclo(raiz, sprint, itens) {
-  const ler = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return ""; } };
+  const ler = (f) => { try { return lerTexto(f); } catch { return ""; } };
   const dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } };
   const sabiaMd = ler(path.join(raiz, ".sabia/sabia.md")), regras = lerSecao(sabiaMd, "Regras aprendidas").filter((l) => /^- /.test(l)).map((l) => norma(l.slice(2).split(" · ")[0]));
   const out = [];
@@ -132,7 +132,7 @@ export function podePublicar(raiz, exec, usuario) {
   const atual = exec("git", ["-C", raiz, "rev-parse", "--abbrev-ref", "HEAD"]);
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
   let base = null;
-  try { base = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
+  try { base = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
   if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; a cerimônia publica só na ${base}` };
   return { ok: true, motivo: null };
 }
@@ -146,10 +146,10 @@ export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date
   if (!sprints.length) throw new Error("não há sprint: planeje pela sa-planejamento.sprint");
   if (!sprint) throw new Error(`não há a sprint ${chave}`);
   // a sprint passada (qualquer uma que não a da cerimônia) abre só para leitura: o que a seção dela guarda
-  const leitura = sprint !== sprints[0], gravado = leitura ? lerSecao(fs.readFileSync(path.join(projeto, sprint.arquivo), "utf8"), MODOS[modo].secao) : [];
+  const leitura = sprint !== sprints[0], gravado = leitura ? lerSecao(lerTexto(path.join(projeto, sprint.arquivo)), MODOS[modo].secao) : [];
   const pessoas = st.quadro.pessoas, nome = (u) => pessoas[u] ?? u;
   let reservaPct = null;
-  try { reservaPct = JSON.parse(fs.readFileSync(path.join(projeto, ".sabia/planejamento/acordos.json"), "utf8")).reserva_capacidade_pct ?? null; } catch { /* sem acordos, sem a reserva */ }
+  try { reservaPct = JSON.parse(lerTexto(path.join(projeto, ".sabia/planejamento/acordos.json"))).reserva_capacidade_pct ?? null; } catch { /* sem acordos, sem a reserva */ }
   let grupos;
   if (modo === "retrospective") grupos = RETRO.map((g) => ({ id: g.id, nome: g.nome, tag: g.tag, cor: g.id, dono: g.id === "acao" }));
   else {
@@ -200,7 +200,7 @@ export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date
 export function cerimoniaPassada({ projeto = ".", modo, chave, ...resto }) {
   const dados = cerimoniaDoProjeto({ projeto, modo, chave, ...resto });
   if (!dados.leitura) throw new Error(`${chave} é a sprint da cerimônia, não uma passada`);
-  const estado = juntarLicoes({ versao: 1, modo, sprint: dados.sprint.chave, etapa: ETAPAS_DE[modo].at(-1).id, itens: importarSecao(dados, fs.readFileSync(path.join(projeto, dados.sprint.arquivo), "utf8")) }, dados.licoes);
+  const estado = juntarLicoes({ versao: 1, modo, sprint: dados.sprint.chave, etapa: ETAPAS_DE[modo].at(-1).id, itens: importarSecao(dados, lerTexto(path.join(projeto, dados.sprint.arquivo))) }, dados.licoes);
   estado.itens = estado.itens.filter((i) => i.grupo !== "licao" || i.manter === true);
   return { dados, estado };
 }
@@ -493,12 +493,13 @@ export function publicar(raiz, dados, estado, { exec, usuario, mensagem, acoes =
   const arquivo = dados.sprint.arquivo, texto = String(mensagem ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 300) || mensagemPadrao(dados);
   atualizarBase(git, falha);
   const lote = acoes.length ? prepararLote(raiz, acoes, { usuario }) : { arquivos: {}, remover: [], avisos: [] };
-  const ler = (c) => fs.readFileSync(path.join(raiz, c), "utf8"), antes = { [arquivo]: ler(arquivo) }, depois = { ...lote.arquivos, [arquivo]: comASecao(dados, estado, lote.arquivos[arquivo] ?? antes[arquivo]) };
+  // cru: o arquivo como está no disco, para desfazer byte a byte e manter o fim de linha dele; a regra trabalha com LF
+  const cru = {}, ler = (c) => (cru[c] ??= fs.readFileSync(path.join(raiz, c), "utf8")).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"), antes = { [arquivo]: ler(arquivo) }, depois = { ...lote.arquivos, [arquivo]: comASecao(dados, estado, lote.arquivos[arquivo] ?? antes[arquivo]) };
   const caminhos = Object.keys(depois);
   for (const c of caminhos) antes[c] ??= ler(c);
   if (caminhos.every((c) => depois[c] === antes[c]) && !lote.remover.length && !git("status", "--porcelain", "--", arquivo).stdout.trim()) throw new Error(`nada a publicar: a seção ${dados.secao} do ${path.basename(arquivo)} já está assim no repositório`);
-  const desfaz = () => { for (const c of caminhos) fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet", "--", ...caminhos, ...lote.remover); for (const d of lote.remover) git("checkout", "--", d); };
-  for (const c of caminhos) fs.writeFileSync(path.join(raiz, c), depois[c]);
+  const desfaz = () => { for (const c of caminhos) fs.writeFileSync(path.join(raiz, c), cru[c]); git("reset", "--quiet", "--", ...caminhos, ...lote.remover); for (const d of lote.remover) git("checkout", "--", d); };
+  for (const c of caminhos) fs.writeFileSync(path.join(raiz, c), comFimDeLinha(depois[c], cru[c]));
   // a pasta da spec do item cancelado sai no mesmo commit
   for (const d of lote.remover) { const r = git("rm", "-r", "--quiet", d); if (r.status !== 0) { desfaz(); throw new Error(`git rm ${d}: ${falha(r)}`); } }
   const add = git("add", "--", ...caminhos), commit = add.status === 0 ? git("commit", "--quiet", "-m", texto, "--", ...caminhos, ...lote.remover) : add;
@@ -1158,7 +1159,7 @@ export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = nul
   // o backlog da repriorização (review): a lista de quando a página abriu, a nova ordem e os itens a cancelar
   const backlogNovo = () => ({ itens: dados.backlog, ordem: null, cancelar: {} });
   // a cerimônia fica na memória: o sprint-<nn>.md só muda no Publicar; `nao_publicado` diz à página se há o que publicar
-  const marcar = () => { const t = fs.readFileSync(md(), "utf8"); estado.nao_publicado = comASecao(dados, estado, t) !== t; return estado; };
+  const marcar = () => { const t = lerTexto(md()); estado.nao_publicado = comASecao(dados, estado, t) !== t; return estado; };
   // quem está na página: cada um recebe a visão dele do estado (o que é oculto não sai daqui); `espera` é quem
   // aguarda o início
   const vivos = new Set(), espera = new Set(), quemE = (nome, local) => ({ chave: chaveDe(nomeLimpo(nome)) || null, apresentador: local });
@@ -1167,7 +1168,7 @@ export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = nul
     if (estado) return;
     dados = gerar();
     // de onde a cerimônia parte: o que já está na seção do sprint-<nn>.md; ponto novo, só quem está na página inclui
-    const inicial = fs.readFileSync(md(), "utf8"), novo = { versao: 1, modo, sprint: dados.sprint.chave, itens: importarSecao(dados, inicial) };
+    const inicial = lerTexto(md()), novo = { versao: 1, modo, sprint: dados.sprint.chave, itens: importarSecao(dados, inicial) };
     // a cerimônia começa pela primeira etapa; a que já está no sprint-<nn>.md foi feita: abre na última, com tudo à vista
     // (a review publicada sem feedback nenhum tem só as linhas "sem feedback": vale a seção ter linha)
     const feita = modo === "retrospective" ? novo.itens.length > 0 : lerSecao(inicial, dados.secao).length > 0;
@@ -1201,7 +1202,7 @@ export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = nul
             if (estado.etapa !== ETAPAS_DE[modo].at(-1).id) throw new Error(`a ${dados.titulo.toLowerCase()} é publicada na última etapa (${ETAPAS_DE[modo].at(-1).nome})`);
             // quem não pode fazer o commit (fora da equipe ou da branch base) ainda grava o arquivo
             const acoes = modo === "review" ? acoesDoBacklog(estado) : [];
-            const r = dados.publicar.ok ? publicar(projeto, dados, estado, { exec, usuario, mensagem: acao.mensagem, acoes }) : (fs.writeFileSync(md(), comASecao(dados, estado, fs.readFileSync(md(), "utf8"))), { commit: null, gravado: path.basename(dados.sprint.arquivo) });
+            const r = dados.publicar.ok ? publicar(projeto, dados, estado, { exec, usuario, mensagem: acao.mensagem, acoes }) : (fs.writeFileSync(md(), comFimDeLinha(comASecao(dados, estado, lerTexto(md())), fs.readFileSync(md(), "utf8"))), { commit: null, gravado: path.basename(dados.sprint.arquivo) });
             // o backlog.md mudou: a página passa a partir da ordem gravada
             if (acoes.length) { dados = gerar(); estado.backlog = backlogNovo(); }
             marcar();

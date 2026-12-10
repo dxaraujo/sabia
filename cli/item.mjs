@@ -8,7 +8,7 @@ import path from "node:path";
 import { podeGravar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { proximoPasso } from "./passo.mjs";
-import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela } from "./status.mjs";
+import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
@@ -129,7 +129,7 @@ const tabelaDe = (texto, coluna) => tabela(texto, coluna).filter((l) => !semValo
  *  (sustentação). → [{ tipo, nome, arquivo, ...lerFicha }]. */
 export function documentosDe(raiz, card) {
   const pref = card.id.toLowerCase() + "-", acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith(pref)).sort()[0] ?? null : null; };
-  const ler = (tipo, nome, rel) => { const f = path.join(raiz, PLAN, rel); return fs.existsSync(f) ? [{ tipo, nome, arquivo: `${PLAN}/${rel}`, ...lerFicha(fs.readFileSync(f, "utf8")) }] : []; };
+  const ler = (tipo, nome, rel) => { const f = path.join(raiz, PLAN, rel); return fs.existsSync(f) ? [{ tipo, nome, arquivo: `${PLAN}/${rel}`, ...lerFicha(lerTexto(f)) }] : []; };
   if (card.tipo === "épico") { const d = acha("epicos"); return d ? [...ler("pitch", "Pitch", `epicos/${d}/pitch.md`), ...ler("prd", "PRD", `epicos/${d}/prd.md`)] : []; }
   if (card.tipo === "sustentação") { const f = acha("sustentacao"); return f ? ler("registro", "Registro", `sustentacao/${f}`) : []; }
   const f = acha("fatias");
@@ -223,7 +223,7 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
     try {
       const st = f && fs.statSync(f);
       if (!st?.isFile()) return null;
-      if (st.size <= LIMITE_ARQUIVO) return { texto: limpo(fs.readFileSync(f, "utf8")), bytes: st.size, grande: false, comeco: null };
+      if (st.size <= LIMITE_ARQUIVO) return { texto: limpo(lerTexto(f)), bytes: st.size, grande: false, comeco: null };
       const fd = fs.openSync(f, "r"), b = Buffer.alloc(8192);
       try { return { texto: null, bytes: st.size, grande: true, comeco: limpo(b.subarray(0, fs.readSync(fd, b, 0, b.length, 0)).toString("utf8")) }; } finally { fs.closeSync(fd); }
     } catch { return null; }
@@ -392,12 +392,12 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   if (!ID_ITEM.test(id ?? "")) return null;
   const raiz = path.resolve(projeto), st = statusDoProjeto({ projeto: raiz, exec, agora, usuario });
   const card = st.quadro.itens.find((c) => c.id === id);
-  const linha = tabela(fs.readFileSync(path.join(raiz, PLAN, "backlog.md"), "utf8"), "id").find((l) => l.id === id);
+  const linha = tabela(lerTexto(path.join(raiz, PLAN, "backlog.md")), "id").find((l) => l.id === id);
   if (!card || !linha) return null;
   const hoje = agora.toISOString().slice(0, 10);
   let membros = [];
-  try { membros = JSON.parse(fs.readFileSync(path.join(raiz, PLAN, "equipe.json"), "utf8")).membros.filter((m) => m.ativo !== false && m.usuario).map((m) => ({ usuario: m.usuario, nome: m.nome ?? m.usuario, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true })); } catch { /* sem equipe */ }
-  const sprints = sprintsDe(raiz, hoje).map((sp) => ({ ...sp, review: reviewDe(fs.readFileSync(path.join(raiz, sp.arquivo), "utf8")) }));
+  try { membros = JSON.parse(lerTexto(path.join(raiz, PLAN, "equipe.json"))).membros.filter((m) => m.ativo !== false && m.usuario).map((m) => ({ usuario: m.usuario, nome: m.nome ?? m.usuario, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true })); } catch { /* sem equipe */ }
+  const sprints = sprintsDe(raiz, hoje).map((sp) => ({ ...sp, review: reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
   const tarefas = st.quadro.sprints.flatMap((sp) => sp.itens.filter((x) => x.id === id).map((x) => ({ ...x, sprint: sp.chave, aberta: sp.aberta })));
   const emCurso = tarefas.find((t) => t.iniciada_em && !t.concluida_em && t.responsavel) ?? null;
   const documentos = documentosDe(raiz, card);
@@ -406,7 +406,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;
-  try { const cfg = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")); base = cfg.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
+  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = cfg.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   const pasta = { branch, base, na_base: !base || !branch || branch === base };
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };

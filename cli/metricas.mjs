@@ -5,7 +5,7 @@
 // Nada é guardado à parte: o histórico é sempre derivado das sprints. A página da retrospectiva usa os mesmos números.
 import fs from "node:fs";
 import path from "node:path";
-import { sprintsDe, tabela, semValor } from "./status.mjs";
+import { sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
 
 const TRABALHOS = ["especificação", "desenvolvimento", "atendimento"];
 // a vazão planejável: o trabalho do time de desenvolvimento (desenvolvimento, com a revisão e a verificação nas
@@ -97,7 +97,7 @@ export function historicoDe(sprints, backlog) {
 export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = null } = {}) {
   const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(projeto, hoje), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
-  const ler = (f) => { try { return fs.readFileSync(path.join(projeto, f), "utf8"); } catch { return ""; } };
+  const ler = (f) => { try { return lerTexto(path.join(projeto, f)); } catch { return ""; } };
   const backlog = tabela(ler(".sabia/planejamento/backlog.md"), "id");
   let acordos = {};
   try { acordos = JSON.parse(ler(".sabia/planejamento/acordos.json")); } catch { /* sem acordos, sem SLE nem reserva em % */ }

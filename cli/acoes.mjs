@@ -11,7 +11,7 @@
 // no commit do Publicar dela.
 import fs from "node:fs";
 import path from "node:path";
-import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto } from "./status.mjs";
+import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
 const PLAN = ".sabia/planejamento", BACKLOG = `${PLAN}/backlog.md`;
 // as seis categorias da Sustentação (a série do id)
@@ -102,7 +102,7 @@ const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "")
 function identidade(raiz, exec) {
   const base = "seu usuário do git não está no equipe.json", f = path.join(raiz, ".sabia/planejamento/equipe.json");
   let todos = [];
-  try { todos = JSON.parse(fs.readFileSync(f, "utf8").replace(/^﻿/, "")).membros; if (!Array.isArray(todos)) throw new Error("sem a lista membros"); }
+  try { todos = JSON.parse(lerTexto(f).replace(/^﻿/, "")).membros; if (!Array.isArray(todos)) throw new Error("sem a lista membros"); }
   catch (e) { return { usuario: null, motivo: fs.existsSync(f) ? `${base}: o arquivo não pôde ser lido (${e.message})` : base }; }
   const membros = todos.filter((m) => m.ativo !== false);
   const acha = (pred, em = membros) => { const m = em.find(pred); return m ? { usuario: m.usuario, nome: m.nome, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true } : null; };
@@ -129,7 +129,7 @@ export function podeGravar(raiz, exec, usuario) {
   const atual = git("rev-parse", "--abbrev-ref", "HEAD");
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
   let base = null;
-  try { base = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/config/agentes.json"), "utf8")).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
+  try { base = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
   if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; o quadro grava só na ${base}` };
   if (git("status", "--porcelain").stdout.trim()) return { ok: false, motivo: "há alteração pendente no projeto: faça o commit ou desfaça antes" };
   return { ok: true, motivo: null };
@@ -150,7 +150,7 @@ export function atualizarBase(git, falha) {
  *  arquivo do disco: é como o lote encadeia as ações, cada uma sobre o que a anterior deixou. */
 export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {}, mesclados = null, memo = null }) {
   // `memo` guarda o que já foi lido, para a sonda de muitos itens seguidos (`transicoesDe`) não reler o projeto
-  const hoje = agora.toISOString().slice(0, 10), doDisco = (rel) => (memo ? (memo[rel] ??= fs.readFileSync(path.join(raiz, rel), "utf8")) : fs.readFileSync(path.join(raiz, rel), "utf8"));
+  const hoje = agora.toISOString().slice(0, 10), doDisco = (rel) => (memo ? (memo[rel] ??= lerTexto(path.join(raiz, rel))) : lerTexto(path.join(raiz, rel)));
   const ler = (rel) => textos[rel] ?? doDisco(rel);
   if (!fs.existsSync(path.join(raiz, BACKLOG))) throw new Error(`${BACKLOG} não existe`);
   let backlog = ler(BACKLOG);
@@ -184,7 +184,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (ext) { if (!ext[1].trim()) throw new Error("diga de onde vem o pedido externo: externo: <área ou nome>"); relator = `externo: ${ext[1].trim()}`; }
     else if (quem && quem !== usuario.usuario) {
       let membros = [];
-      try { membros = JSON.parse(fs.readFileSync(path.join(raiz, ".sabia/planejamento/equipe.json"), "utf8")).membros.filter((m) => m.ativo !== false).map((m) => m.usuario); } catch { /* sem equipe.json, ninguém mais é da equipe */ }
+      try { membros = JSON.parse(lerTexto(path.join(raiz, ".sabia/planejamento/equipe.json"))).membros.filter((m) => m.ativo !== false).map((m) => m.usuario); } catch { /* sem equipe.json, ninguém mais é da equipe */ }
       if (!membros.includes(quem)) throw new Error(`${quem} não é da equipe: quem pediu é um usuario do equipe.json ou externo: <área ou nome>`);
       relator = quem;
     }
@@ -568,7 +568,7 @@ export function executar(raiz, acao, { exec, usuario, agora }) {
   // o arquivo que a ação cria (a ficha ou o registro do item novo) não existia: desfazer é apagá-lo
   const antes = Object.fromEntries(caminhos.map((c) => [c, fs.existsSync(path.join(raiz, c)) ? fs.readFileSync(path.join(raiz, c), "utf8") : null]));
   const desfaz = () => { for (const c of caminhos) if (antes[c] == null) fs.rmSync(path.join(raiz, c), { force: true }); else fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };
-  for (const c of caminhos) { fs.mkdirSync(path.dirname(path.join(raiz, c)), { recursive: true }); fs.writeFileSync(path.join(raiz, c), m.arquivos[c]); }
+  for (const c of caminhos) { fs.mkdirSync(path.dirname(path.join(raiz, c)), { recursive: true }); fs.writeFileSync(path.join(raiz, c), comFimDeLinha(m.arquivos[c], antes[c])); }
   for (const d of m.remover) { const r = git("rm", "-r", "--quiet", d); if (r.status !== 0) { desfaz(); throw new Error(`git rm ${d}: ${falha(r)}`); } }
   const add = git("add", "--", ...caminhos), commit = add.status === 0 ? git("commit", "--quiet", "-m", m.commit) : add;
   if (commit.status !== 0) { desfaz(); throw new Error(`git commit: ${falha(commit)}`); }
