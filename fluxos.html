@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxos · Sabiá</title>
-<meta name="description" content="Os fluxos do Sabiá 2.3.17, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
+<meta name="description" content="Os fluxos do Sabiá 2.3.18, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -17,12 +17,12 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">2.3.17 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">2.3.18 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
   <nav class="tabs" aria-label="Páginas">
-    <a href="index.html">Início</a><a href="como-funciona.html">Como funciona</a><a href="fluxos.html" aria-current="page">Fluxos</a><a href="papeis.html">Papéis e agentes</a><a href="arquivos.html">Arquivos</a><a href="ciclo.html">Ciclo da fatia</a><a href="kanban.html">Quadro Kanban</a><a href="toolkits.html">Toolkits</a><a href="elm.html">IBM ELM</a><a href="aprovacoes.html">Aprovações e travas</a><a href="glossario.html">Termos e glossário</a><a href="arquitetura.html">Arquitetura</a>
+    <a href="index.html">Início</a><a href="como-comecar.html">Como começar</a><a href="como-funciona.html">Como funciona</a><a href="fluxos.html" aria-current="page">Fluxos</a><a href="papeis.html">Papéis e agentes</a><a href="arquivos.html">Arquivos</a><a href="ciclo.html">Ciclo da fatia</a><a href="kanban.html">Quadro Kanban</a><a href="toolkits.html">Toolkits</a><a href="elm.html">IBM ELM</a><a href="aprovacoes.html">Aprovações e travas</a><a href="glossario.html">Termos e glossário</a><a href="arquitetura.html">Arquitetura</a>
   </nav>
   <header class="sign page"><h1>Fluxos</h1><p class="lead">Os 49 fluxos das 15 skills do Sabiá, cada um com o grafo que o compilador gera do mestre. É o mesmo arquivo que a skill instalada traz em <code>references/&lt;fluxo&gt;/grafo.md</code> e o que o <code>sabia rota --fluxo</code> mostra, já com o que o projeto mudou.</p>
   <nav class="indice" aria-label="Skills"><a href="#sa-atender">sa-atender</a><a href="#sa-desenvolver">sa-desenvolver</a><a href="#sa-elm">sa-elm</a><a href="#sa-entrevistar">sa-entrevistar</a><a href="#sa-especificar">sa-especificar</a><a href="#sa-pesquisar">sa-pesquisar</a><a href="#sa-planejamento">sa-planejamento</a><a href="#sa-plano">sa-plano</a><a href="#sa-prd">sa-prd</a><a href="#sa-refinar">sa-refinar</a><a href="#sa-revisar">sa-revisar</a><a href="#sa-setup">sa-setup</a><a href="#sa-status">sa-status</a><a href="#sa-triar">sa-triar</a><a href="#sa-verificar">sa-verificar</a></nav>
@@ -170,7 +170,7 @@
   ┌────────────────────────────┐
   │ 19 gravar                  │
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-desenvolver.encerrar"><summary><code>sa-desenvolver.encerrar</code> <span>11 passos</span><small>MR aprovado por um desenvolvedor ≠ autor e CI verde: merge, concluida na branch base, épico concluido na última fatia, archive da spec e worktree; mergeia a FT-031; o MR da FT-031 foi aprovado; MR mergeado; fecha a FT-031</small></summary>
+  <details class="fluxo" id="sa-desenvolver.encerrar"><summary><code>sa-desenvolver.encerrar</code> <span>11 passos</span><small>MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec e worktree; mergeia a FT-031; o MR da FT-031 foi aprovado; MR mergeado; fecha a FT-031</small></summary>
   <pre class="cod grafo">sa-desenvolver.encerrar   dono sa-desenvolvedor   travas sim-da-pessoa, sem-force, elm-pela-sa-elm, elm-aprovado-no-merge
 
   ┌────────────────────────────┐
@@ -1327,7 +1327,7 @@
 </section>
 
 <section id="sa-revisar"><div class="lead-sec"><h2>sa-revisar</h2><p>2 fluxos · dono <code>sa-desenvolvedor</code>, <code>sa-revisor</code></p></div>
-  <details class="fluxo" id="sa-revisar.mr"><summary><code>sa-revisar.mr</code> <span>8 passos</span><small>revisão oficial do MR de código por um desenvolvedor que não é o autor, em qualquer autonomia; revisa o MR da FT-031; revisar o MR !42; aprovar o MR da FT-031</small></summary>
+  <details class="fluxo" id="sa-revisar.mr"><summary><code>sa-revisar.mr</code> <span>8 passos</span><small>revisão oficial do MR de código, recomendada a um desenvolvedor que não é o autor e aberta ao próprio autor, em qualquer autonomia; revisa o MR da FT-031; revisar o MR !42; aprovar o MR da FT-031</small></summary>
   <pre class="cod grafo">sa-revisar.mr   dono sa-desenvolvedor   travas revisao-independente, pr-lido-por-pessoa, sim-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────────┐
@@ -1335,7 +1335,7 @@
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 2 revisor                  │──▶ ■ fim  (a pessoa é o autor do MR ou não tem a booleana desenvolvedor)
+  │ 2 revisor                  │──▶ ■ fim  (a pessoa não tem a booleana desenvolvedor, ou é o autor e prefere pedir a outro)
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
@@ -1994,7 +1994,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 2.3.17, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 2.3.18, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>
