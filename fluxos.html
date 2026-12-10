@@ -1386,15 +1386,15 @@
 </section>
 
 <section id="sa-setup"><div class="lead-sec"><h2>sa-setup</h2><p>2 fluxos · dono <code>sa-especificador</code></p></div>
-  <details class="fluxo" id="sa-setup.configurar"><summary><code>sa-setup.configurar</code> <span>29 passos</span><small>instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, &quot;usa ELM?&quot;, pasta do produto e os 5 agentes; configurar o Sabiá; atualizar a configuração do Sabiá; regenerar os agentes; ligar o toolkit; aplicar os dados da sa-elm.setup</small></summary>
+  <details class="fluxo" id="sa-setup.configurar"><summary><code>sa-setup.configurar</code> <span>30 passos</span><small>instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, &quot;usa ELM?&quot;, pasta do produto e os 5 agentes; configurar o Sabiá; atualizar a configuração do Sabiá; regenerar os agentes; ligar o toolkit; aplicar os dados da sa-elm.setup</small></summary>
   <pre class="cod grafo">sa-setup.configurar   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────┐
-  │ 1 inicio               │──▶ ■ fim  (dentro de um agente sa-*)
+  │ 1 inicio               │──▶ ■ fim  (dentro de um agente sa-*, ou sem git e sem o sim para o g…)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 2 pre-checagem         │──▶ ■ fim  (falta o uv ou as skills do Sabiá num alvo)
+  │ 2 pre-checagem         │──▶ ■ fim  (falta uma ferramenta obrigatória (git, Node 18+ com npm, …)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
@@ -1406,7 +1406,7 @@
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 5 git                  │
+  │ 5 git                  │──▶ ■ fim  (projeto do zero sem o projeto no GitLab: a pessoa o cria …)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
@@ -1462,47 +1462,51 @@
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 19 sabia-md            │
+  │ 19 steering            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 20 ponteiros           │
+  │ 20 sabia-md            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 21 agentes             │──▶ ↑ volta a toolkits  (o gerador recusou (override ou caminho inválido))
+  │ 21 ponteiros           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 22 backlog             │
+  │ 22 agentes             │──▶ ↑ volta a toolkits  (o gerador recusou (override ou caminho inválido))
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 23 openspec            │
+  │ 23 backlog             │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 24 template-mr         │
+  │ 24 openspec            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 25 codeowners          │
+  │ 25 template-mr         │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 26 gitignore           │
+  │ 26 codeowners          │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 27 conferir            │
+  │ 27 gitignore           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 28 commit              │
+  │ 28 conferir            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 29 proximo             │──▶ ⇒ passa a sa-planejamento.inicial  (sim, seguir para o planejamento)
+  │ 29 commit              │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 30 proximo             │──▶ ⇒ passa a sa-planejamento.inicial  (sim, seguir para o planejamento)
   └────────────────────────┘    ■ fim  (veio só aplicar os dados de uma sa-elm.setup)</pre></details>
   <details class="fluxo" id="sa-setup.customizar"><summary><code>sa-setup.customizar</code> <span>6 passos</span><small>trocar, inserir ou remover um passo, ou trocar um template, neste projeto; ver o que ele mudou; descustomizar; customizar o passo …; trocar o template …; o que este projeto mudou?; descustomizar …</small></summary>
   <pre class="cod grafo">sa-setup.customizar   dono sa-especificador   travas sim-da-pessoa
