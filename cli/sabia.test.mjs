@@ -457,8 +457,13 @@ test("toolkit numa subpasta de um repositório git: #subpasta, @ref lida do comm
   assert.equal(lido(), "batch");
   assert.equal(origem().subpasta, "batch-alfa");
   assert.match(origem().sha, /^[0-9a-f]{40}$/);
+  // o ignorado pelo .gitignore (node_modules, configuração local) não vem; o arquivo novo não ignorado vem
+  fs.writeFileSync(path.join(mono, ".gitignore"), "node_modules/\n*.local.json\n");
+  escrever(path.join(mono, "batch-alfa"), { "node_modules/x/index.js": "x", "config.local.json": "{}", "notas-novas.md": "novo" });
   await s.baixarToolkit(path.join(mono, "batch-alfa"), {});  // sem @ref: a árvore de trabalho, com o sha do HEAD
   assert.equal(lido(), "árvore suja");
+  const v1 = path.join(home, ".sabia/toolkits/batch-alfa/1.0.0");
+  assert.deepEqual([fs.existsSync(path.join(v1, "node_modules")), fs.existsSync(path.join(v1, "config.local.json")), fs.existsSync(path.join(v1, "notas-novas.md"))], [false, false, true]);
   assert.match(origem().sha, /^[0-9a-f]{40}$/);
   await assert.rejects(s.baixarToolkit(`${path.join(mono, "batch-alfa")}@nao-existe`, {}), /nao-existe/);
   // o mesmo conteúdo de outra fonte: nada é copiado, mas a origem passa a ser a nova
