@@ -212,7 +212,11 @@ versão nova pelo nome, nos índices de quem roda.
 No projeto, `sabia toolkits instalar <nome>[@versão]` baixa a versão, liga cada skill aos agentes dos seus papéis e regenera os
 agentes e as seções do `sabia.md`, sem modelo. `sabia toolkits atualizar` leva à última versão, mantendo o que a pessoa
 escolheu, e `sabia toolkits remover` tira do projeto. Cada projeto aponta para a sua versão; a pasta só sai da máquina quando
-nenhum projeto a usa. No opencode, a cópia da skill fica em `.opencode/skills/` do projeto.
+nenhum projeto a usa. As duas ferramentas leem as skills da pasta da versão, em `~/.sabia/toolkits/<nome>/<versão>/`:
+o Kiro pelo `skill://` de cada agente, o opencode pela chave `skills` do `opencode.json` do projeto, que o gerador
+escreve com a pasta de cada toolkit (as entradas de fora do Sabiá ficam). Nada é copiado para o projeto; a cópia em
+`.opencode/skills/` de um Sabiá anterior sai na próxima geração. Quem clona roda `sabia toolkits instalar` sem nome,
+que baixa as versões que o projeto usa; até lá, o gerador recusa e o painel mostra o alerta do toolkit fora da máquina.
 
 Num projeto 100% Spring Batch, o normal é o desenvolvedor receber as skills de batch e Java, e não as de REST ou
 de frontend — mas quem decide é a pessoa.

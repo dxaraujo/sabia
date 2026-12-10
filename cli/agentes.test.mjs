@@ -471,6 +471,28 @@ describe("Toolkits", () => {
     assert.throws(() => g.fonteToolkits(projeto, { toolkits: casaTk("casa", { tipos: { HF: { skill: "skills/casa/SKILL.md" } } }) }, fw, {}),
       { message: new RegExp(esc("o tipo tem de ser desviável e não pendente")) });
   });
+
+  test("opencode: a pasta de cada toolkit vai à chave skills do opencode.json, sem cópia no projeto", () => {
+    const toolkits = { ...casaTk("casa"), ...casaTk("outro") }, cfg = { toolkits };
+    assert.deepEqual(g.pastasDeSkills(projeto, cfg), ["~/.sabia/toolkits/casa/skills", "~/.sabia/toolkits/outro/skills"]);
+    // a entrada de fora do Sabiá fica; a do toolkit que saiu, não; a cópia antiga em .opencode/skills/ sai
+    fs.writeFileSync(path.join(projeto, "opencode.json"), JSON.stringify({ instructions: [".sabia/sabia.md"], skills: ["./time", "~/.sabia/toolkits/velho/1.0.0/skills"] }));
+    fs.mkdirSync(path.join(projeto, ".opencode/skills/casa"), { recursive: true });
+    fs.writeFileSync(path.join(projeto, ".opencode/skills/casa/SKILL.md"), "x");
+    const { arquivos } = g.skillsDoOpencode(projeto, cfg);
+    assert.deepEqual(JSON.parse(arquivos[path.join(projeto, "opencode.json")]),
+      { instructions: [".sabia/sabia.md"], skills: ["./time", "~/.sabia/toolkits/casa/skills", "~/.sabia/toolkits/outro/skills"] });
+    assert.equal(arquivos[path.join(projeto, ".opencode/skills/casa")], null);
+    // sem toolkit, a chave sai; sem opencode.json e sem toolkit, nada a escrever
+    assert.deepEqual(JSON.parse(g.skillsDoOpencode(projeto, {}).arquivos[path.join(projeto, "opencode.json")]), { instructions: [".sabia/sabia.md"], skills: ["./time"] });
+    fs.rmSync(path.join(projeto, "opencode.json"));
+    assert.deepEqual(g.skillsDoOpencode(projeto, {}).arquivos, {});
+    // JSONC: o Sabiá não reescreve, avisa
+    fs.writeFileSync(path.join(projeto, "opencode.jsonc"), "{}");
+    assert.match(g.skillsDoOpencode(projeto, cfg).avisos[0], /opencode\.jsonc: acrescente/);
+    fs.rmSync(path.join(projeto, "opencode.jsonc"));
+    fs.rmSync(path.join(projeto, ".opencode"), { recursive: true });
+  });
 });
 
 describe("Fluxos", () => {

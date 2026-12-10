@@ -245,7 +245,7 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
   for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
     const [pasta, real] = pastaDe(projeto, nome, t);
     if (!existe(path.join(real, "toolkit.json"))) {
-      erros.push(`toolkit ${nome}: ${pasta}/toolkit.json não encontrado (instale o toolkit ou tire-o do agentes.json)`);
+      erros.push(`toolkit ${nome}: ${pasta}/toolkit.json não encontrado nesta máquina (rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa, ou tire-o do agentes.json)`);
       continue;
     }
     const man = lerJson(path.join(real, "toolkit.json"));
@@ -337,7 +337,7 @@ function resolverPassos(projeto, cfg, fluxos) {
   for (const e of cfg.passos ?? []) {
     if (!tem(cfg.toolkits ?? {}, e.toolkit)) throw new Error(`agentes.json: passo de toolkit sem entrada em \`toolkits\`: ${e.toolkit ?? "None"}`);
     const [pasta, real] = pastaDe(projeto, e.toolkit, cfg.toolkits[e.toolkit]);
-    if (!existe(path.join(real, "toolkit.json"))) throw new Error(`toolkit ${e.toolkit}: ${pasta}/toolkit.json não encontrado (instale o toolkit ou tire-o do agentes.json)`);
+    if (!existe(path.join(real, "toolkit.json"))) throw new Error(`toolkit ${e.toolkit}: ${pasta}/toolkit.json não encontrado nesta máquina (rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa, ou tire-o do agentes.json)`);
     const man = JSON.parse(ler(path.join(real, "toolkit.json")));
     const sk = (man.skills ?? []).find((x) => x.caminho === e.skill && x.passo);
     if (!sk) throw new Error(`toolkit ${e.toolkit}: não há skill com \`passo\` em ${e.skill}`);
@@ -646,6 +646,53 @@ export function baseDe(id, framework) {
   return sha12(f);
 }
 
+const PREFIXO_TK = "~/.sabia/toolkits/";
+
+/** As pastas que o opencode varre atrás das skills de cada toolkit (a chave `skills` do opencode.json): a de cada
+ * versão, na pasta do usuário, como o `skill://` do Kiro. Cada projeto aponta para a sua versão, sem cópia. */
+export function pastasDeSkills(projeto, cfg) {
+  const out = [];
+  for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
+    const [pasta, real] = pastaDe(projeto, nome, t), f = path.join(real, "toolkit.json");
+    if (!existe(f)) continue;
+    for (const s of JSON.parse(ler(f)).skills ?? []) {
+      const pai = path.posix.dirname(path.posix.dirname(dentro(s.caminho, nome)));
+      const p = pai === "." ? pasta : `${pasta}/${pai}`;
+      if (!out.includes(p)) out.push(p);
+    }
+  }
+  return out;
+}
+
+/** O opencode.json com as pastas dos toolkits na chave `skills` (as de fora do Sabiá ficam) e as cópias antigas em
+ * .opencode/skills/ das skills desses toolkits, que agora sairiam em dobro. {arquivos: {caminho: conteúdo|null}, avisos}. */
+export function skillsDoOpencode(projeto, cfg) {
+  const f = path.join(projeto, "opencode.json"), avisos = [], arquivos = {};
+  const pastas = pastasDeSkills(projeto, cfg);
+  if (!existe(f) && existe(path.join(projeto, "opencode.jsonc"))) {
+    if (pastas.length) avisos.push(`opencode.jsonc: acrescente à chave "skills" ${pastas.map((p) => `"${p}"`).join(", ")} (o Sabiá não reescreve JSONC)`);
+  } else {
+    let j = {};
+    if (existe(f)) try { j = JSON.parse(ler(f)); } catch (e) { throw new Error(`opencode.json: ${e.message}`); }
+    const fora = (Array.isArray(j.skills) ? j.skills : []).filter((p) => typeof p !== "string" || !p.startsWith(PREFIXO_TK));
+    const lista = [...fora.filter((p) => !pastas.includes(p)), ...pastas];
+    const novo = { ...(existe(f) ? {} : { $schema: "https://opencode.ai/config.json" }), ...j };
+    if (lista.length) novo.skills = lista; else delete novo.skills;
+    if (JSON.stringify(novo) !== JSON.stringify(j) && (existe(f) || lista.length)) arquivos[f] = `${JSON.stringify(novo, null, 2)}\n`;
+  }
+  for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
+    const real = pastaDe(projeto, nome, t)[1], m = path.join(real, "toolkit.json");
+    if (!existe(m)) continue;
+    for (const s of JSON.parse(ler(m)).skills ?? []) {
+      const pasta = path.posix.dirname(s.caminho);
+      if (pasta === ".") continue;
+      const copia = path.join(projeto, ".opencode/skills", path.posix.basename(pasta));
+      if (existe(path.join(copia, "SKILL.md"))) arquivos[copia] = null;
+    }
+  }
+  return { arquivos, avisos };
+}
+
 /** Gera (e, com `gravar`, escreve) os agentes do projeto; devolve o texto do relatório, o resultado e os arquivos tocados. */
 export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = false } = {}) {
   const raiz = path.resolve(projeto);
@@ -669,6 +716,20 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, novo);
     linhas.push(`gravado ${f}`);
+  }
+  if (alvos.includes("opencode")) {
+    const oc = skillsDoOpencode(raiz, cfg);
+    r.avisos.push(...oc.avisos);
+    for (const [f, novo] of Object.entries(oc.arquivos)) {
+      if (novo === null) {
+        if (gravar) fs.rmSync(f, { recursive: true, force: true });
+        linhas.push(`${gravar ? "removido" : "sai"} ${f} (a skill vem da pasta do toolkit, pela chave skills do opencode.json)`);
+        continue;
+      }
+      if (!gravar) { linhas.push(`${existe(f) ? "alterado" : "novo"} ${f}`); continue; }
+      fs.writeFileSync(f, novo);
+      linhas.push(`gravado ${f}`);
+    }
   }
   if (gravar) r.avisos.push(...conferirSabiaMd(raiz, framework ?? padraoFw()));  // o sabia.md já foi gravado: a conferência é contra o do disco
   const texto = [...linhas, "", resumo(r.agentes).trimEnd(),

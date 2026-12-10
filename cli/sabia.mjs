@@ -929,19 +929,11 @@ function moverNoCfg(cfg, nome, m0, m1) {
   return { ligadas, saiu: [...antes.keys()].filter((c) => !agora.has(c)).map(nomeDaSkill) };
 }
 
-/** No opencode a skill é achada pelo nome: cada projeto leva a cópia da sua versão em .opencode/skills/. */
-function skillsNoProjeto(cfg, sai = []) {
-  if (!(cfg.alvos ?? ["kiro"]).includes("opencode")) return;
+/** A cópia antiga em .opencode/skills/ do toolkit que saiu do projeto. As skills dos que ficam o opencode acha pela
+ * chave `skills` do opencode.json, que o gerador escreve com a pasta de cada versão (e apaga as cópias delas). */
+function tirarCopiasDoOpencode(sai = []) {
   const raiz = path.join(process.cwd(), ".opencode", "skills");
-  for (const s of sai) fs.rmSync(path.join(raiz, s), { recursive: true, force: true });
-  for (const nome of Object.keys(cfg.toolkits || {})) {
-    const m = manifestoDoCfg(cfg, nome), base = pastaReal(nome, cfg.toolkits[nome]);
-    for (const s of m.skills || []) {
-      const destino = path.join(raiz, nomeDaSkill(s.caminho));
-      fs.rmSync(destino, { recursive: true, force: true });
-      fs.cpSync(path.dirname(path.join(base, s.caminho)), destino, { recursive: true });
-    }
-  }
+  for (const s of sai) if (fs.existsSync(path.join(raiz, s, "SKILL.md"))) fs.rmSync(path.join(raiz, s), { recursive: true, force: true });
 }
 
 // na raiz ou num módulo até dois níveis abaixo (backend/pom.xml, apps/web/package.json), fora das pastas de dependência e de build
@@ -980,7 +972,7 @@ function aplicarNoProjeto(cfg, antes, sai = []) {
     throw new Error(`o gerador recusou; agentes.json restaurado:\n${e.message}`);
   }
   atualizarSabiaMd(cfg, r.tabelaTipos);
-  skillsNoProjeto(cfg, sai);
+  tirarCopiasDoOpencode(sai);
   for (const a of r.avisos) ctx.tela.aviso(a);
 }
 
@@ -1026,7 +1018,6 @@ async function restaurarDoProjeto(cfg, opcoes) {
     for (const b of buscados) gravarToolkit(b);
   }
   for (const n of nomes) if (cfg.toolkits[n].versao) registrarUso(n, cfg.toolkits[n].versao);
-  skillsNoProjeto(cfg);
   ctx.tela.fechar(buscados.length ? "Pronto." : "Nada a instalar.");
 }
 
