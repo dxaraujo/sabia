@@ -257,10 +257,32 @@ function colunasDoProjeto(raiz) {
 
 /** O estado do fluxo. `agora` e `exec` são parâmetros para o teste. `usuario` ({ usuario, produto }) é quem está
  *  no quadro Kanban: com ele, cada card diz se a pessoa pode mudar a situação do item. */
+/** Quantos comentários cada item tem: os `### AAAA-MM-DD HH:MM · <usuario>` da seção `## Comentários` do documento
+ *  dele (ficha, registro ou pitch do épico). → { <id>: n }, só dos itens com comentário. */
+export function comentariosPorItem(raiz) {
+  const plan = path.join(raiz, ".sabia/planejamento"), out = {};
+  const conta = (id, arq) => {
+    let t; try { t = lerTexto(arq); } catch { return; }
+    const i = t.split("\n"), de = i.findIndex((l) => l.trim() === "## Comentários");
+    if (de < 0) return;
+    let n = 0;
+    for (const l of i.slice(de + 1)) { if (/^## /.test(l)) break; if (/^###\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}\s+·\s+\S/.test(l)) n++; }
+    if (n) out[id] = (out[id] ?? 0) + n;
+  };
+  for (const [dir, arquivo] of [["fatias", null], ["sustentacao", null], ["epicos", "pitch.md"]]) {
+    let nomes = []; try { nomes = fs.readdirSync(path.join(plan, dir)).sort(); } catch { continue; }
+    for (const f of nomes) {
+      const id = f.match(/^([A-Za-z]{2,3}-\d+)-/)?.[1]?.toUpperCase();
+      if (id && !(id in out) && (arquivo || f.endsWith(".md"))) conta(id, arquivo ? path.join(plan, dir, f, arquivo) : path.join(plan, dir, f));
+    }
+  }
+  return out;
+}
+
 export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuario = null }) {
   const raiz = path.resolve(projeto), f = path.join(raiz, ".sabia/planejamento/backlog.md");
   if (!fs.existsSync(f)) throw new Error(`${f} não existe: rode na raiz de um projeto com o Sabiá configurado`);
-  const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l]));
+  const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l])), comentarios = comentariosPorItem(raiz);
   const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje), sprint = sprints[0] ?? null;
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
   // as datas são da tarefa (a linha da sprint). O início do item é o primeiro `iniciada_em` das linhas do trabalho
@@ -378,6 +400,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       mr: mrG ? { iid: mrG.iid, url: mrG.url } : (md?.mr ?? null),
       motivo,
       mesclado,
+      comentarios: comentarios[l.id] ?? 0,
       falta: faltaEncerrar,
       pode: Boolean(usuario && (usuario.produto || (emCurso && emCurso === usuario.usuario))),
       impedida_dias: st === "impedida" && desde ? dias(desde) : null,

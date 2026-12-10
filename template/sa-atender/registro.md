@@ -36,6 +36,10 @@ Planilha com as contas bloqueadas por tentativas, por dia.
 
 Seção sem conteúdo fica só com o título.
 
+A seção `## Comentários`, quando existe, é a última e é da `sa-status.comentar` e do quadro (um
+`### AAAA-MM-DD HH:MM · <usuario>` por comentário): quem reescreve o documento a mantém como está, e ela não conta
+para a aprovação.
+
 | Campo | Significado | Valores | Preenche |
 |---|---|---|---|
 | Categoria | Confirmada antes de gravar; define a série do id e não muda | AT (Atendimento) · IM (Implantação) · BD (Banco de dados) · IN (Infra) · OP (Operação) · EX (Apoio a outros times) | cadastro comum, pela `sa-atender.atender` ou pela `sa-triar.triar` |

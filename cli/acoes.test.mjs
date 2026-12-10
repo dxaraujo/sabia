@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { executar, preparar, prepararLote, transicoesDe } from "./acoes.mjs";
+import { executar, lerComentarios, preparar, prepararLote, transicoesDe } from "./acoes.mjs";
 import { comFimDeLinha, lerTexto, tabela } from "./status.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-acoes-"));
@@ -273,4 +273,30 @@ test("Windows: o backlog.md com CRLF (core.autocrlf) é lido como o com LF, e a 
   assert.ok(gravado.includes("\r\n") && !/[^\r]\n/.test(gravado), "o arquivo que era CRLF segue CRLF, sem linha mista");
   assert.equal(comFimDeLinha("a\nb\n", "x\ny\n"), "a\nb\n");  // o que era LF segue LF
   assert.equal(comFimDeLinha("a\nb\n", null), "a\nb\n");  // arquivo novo: LF
+});
+
+test("comentar: o comentário é do item e vai para o fim da seção Comentários do documento dele, com data, hora e quem comentou", () => {
+  const p = projeto("comentar"), FICHA = ".sabia/planejamento/fatias/FT-003-exportar.md", REG = ".sabia/planejamento/sustentacao/AT-001-extracao.md";
+  fs.mkdirSync(path.join(p, ".sabia/planejamento/fatias"), { recursive: true });
+  fs.mkdirSync(path.join(p, ".sabia/planejamento/sustentacao"), { recursive: true });
+  fs.writeFileSync(path.join(p, FICHA), "# FT-003 · Exportar\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** exportar\n\n## DoR\n- [ ] entrada mínima do tipo\n");
+  fs.writeFileSync(path.join(p, REG), "# AT-001 · Extração\n\n## Pedido\nextrair\n");
+  fs.appendFileSync(path.join(p, BACKLOG), linha("AT-001", "sustentação", "nova"));
+  const quando = new Date(2026, 10, 21, 9, 5), depois = new Date(2026, 10, 21, 14, 30);
+  // qualquer pessoa da equipe comenta, em qualquer status; só a ficha muda (o backlog fica como está)
+  const m = preparar(p, { tipo: "comentar", id: "FT-003", texto: "  ## Falta o layout do arquivo\r\n\r\n\r\n\r\nPergunto à área. <!-- some -->  " }, { usuario: bia, agora: quando });
+  assert.deepEqual([Object.keys(m.arquivos), m.commit, m.remover], [[FICHA], "FT-003 comentário", []]);
+  assert.ok(m.arquivos[FICHA].endsWith("## DoR\n- [ ] entrada mínima do tipo\n\n## Comentários\n### 2026-11-21 09:05 · bia\nFalta o layout do arquivo\n\nPergunto à área.\n"));
+  // o segundo entra depois do primeiro, e o que veio antes na ficha não muda
+  const m2 = preparar(p, { tipo: "comentar", id: "FT-003", texto: "O layout é o do REG-2101." }, { usuario: ana, agora: depois, textos: m.arquivos });
+  assert.deepEqual(lerComentarios(m2.arquivos[FICHA]), [{ data: "2026-11-21", hora: "09:05", usuario: "bia", texto: "Falta o layout do arquivo\n\nPergunto à área." }, { data: "2026-11-21", hora: "14:30", usuario: "ana", texto: "O layout é o do REG-2101." }]);
+  assert.ok(m2.arquivos[FICHA].startsWith(m.arquivos[FICHA].trimEnd()));
+  // o item concluído também recebe comentário; a sustentação comenta no registro
+  assert.equal(preparar(p, { tipo: "comentar", id: "AT-001", texto: "ok" }, { usuario: bia, agora: quando }).arquivos[REG], "# AT-001 · Extração\n\n## Pedido\nextrair\n\n## Comentários\n### 2026-11-21 09:05 · bia\nok\n");
+  assert.deepEqual(preparar(p, { tipo: "comentar", id: "FT-003", sonda: true }, { usuario: bia, agora }), { sonda: true });
+  assert.throws(() => preparar(p, { tipo: "comentar", id: "FT-003", texto: " \n " }, { usuario: bia, agora }), /escreva o comentário/);
+  assert.throws(() => preparar(p, { tipo: "comentar", id: "FT-003", texto: "x" }, { usuario: null, agora }), /equipe\.json/);
+  assert.throws(() => preparar(p, { tipo: "comentar", id: "FT-002", texto: "x" }, { usuario: bia, agora }), /FT-002 não tem ficha/);
+  assert.throws(() => preparar(p, { tipo: "comentar", id: "EP-01", texto: "x" }, { usuario: ana, agora }), /ainda não tem pitch/);
+  assert.deepEqual(lerComentarios("# x\n\n## Entrada\nnada\n"), []);
 });

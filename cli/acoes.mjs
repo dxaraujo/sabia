@@ -38,6 +38,23 @@ export function arquivosDoItem(raiz, item) {
 const aprovadoDe = (t) => { const v = t.match(/^\*\*Aprovado:\*\*[ \t]*(.*)$/m)?.[1].trim(); return v && !semValor(v) ? v : null; };
 // a linha Aprovado fica logo abaixo do título; nasce ali se o documento não a tem
 const comAprovado = (t, valor) => (/^\*\*Aprovado:\*\*.*$/m.test(t) ? t.replace(/^\*\*Aprovado:\*\*.*$/m, () => `**Aprovado:** ${valor}`) : /^# .*$/m.test(t) ? t.replace(/^# .*$/m, (l) => `${l}\n\n**Aprovado:** ${valor}`) : `**Aprovado:** ${valor}\n\n${t}`);
+/** O documento que guarda os comentários do item: a ficha (fatia e bug), o registro (sustentação) ou o pitch (épico). */
+export const DOC_DOS_COMENTARIOS = { fatia: "ficha", bug: "ficha", "sustentação": "registro", "épico": "pitch" };
+/** Os comentários do item, lidos da seção `## Comentários` do documento dele: um `### AAAA-MM-DD HH:MM · <usuario>`
+ *  por comentário, com o texto embaixo. → [{ data, hora, usuario, texto }], na ordem do arquivo (o mais antigo primeiro). */
+export function lerComentarios(texto) {
+  const s = secaoDe(String(texto ?? ""), "Comentários"), out = [];
+  if (!s) return out;
+  for (const l of s.ls.slice(s.i + 1, s.j)) {
+    const m = l.match(/^###\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+·\s+(.+?)\s*$/);
+    if (m) out.push({ data: m[1], hora: m[2], usuario: m[3], linhas: [] });
+    else out.at(-1)?.linhas.push(l);
+  }
+  return out.map(({ linhas, ...c }) => ({ ...c, texto: linhas.join("\n").trim() }));
+}
+// a data e a hora do comentário, no relógio da máquina de quem comenta
+const dataHora = (d) => { const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
 const secaoDe = (t, titulo) => {
   const ls = t.split("\n"), i = ls.findIndex((l) => l.trim() === `## ${titulo}`);
   if (i < 0) return null;
@@ -494,6 +511,18 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       out.avisos.push("o archive da spec, a publicação no ELM e a worktree seguem pela sa-desenvolver.encerrar");
     } else throw new Error("o épico se conclui com a última fatia");
     out.commit = `${item.id} concluir`;
+  } else if (acao.tipo === "comentar") {
+    // o comentário é do item, não da tarefa: vai para o fim da seção Comentários do documento dele, em qualquer status
+    daEquipe();
+    const k = DOC_DOS_COMENTARIOS[item.tipo], atual = k ? doc(k) : null;
+    if (atual === null) throw new Error(epico ? "o épico ainda não tem pitch: o comentário entra depois do moldar" : `${item.id} não tem ${k ?? "documento"} em ${PLAN}/`);
+    if (sonda) return SONDA;
+    // sem título no meio (o `###` é a marca do comentário) e sem comentário HTML, que a página não mostra
+    const texto = String(acao.texto ?? "").replace(/\r\n?/g, "\n").replace(/<!--[\s\S]*?-->/g, "").replace(/^[ \t]*#+[ \t]*/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 2000);
+    if (!texto) throw new Error("escreva o comentário");
+    const s = secaoDe(atual, "Comentários");
+    gravaDoc(k, comSecao(atual, "Comentários", [s?.texto, `### ${dataHora(agora)} · ${usuario.usuario}\n${texto}`].filter(Boolean).join("\n\n")));
+    out.commit = `${item.id} comentário`;
   } else throw new Error("ação desconhecida");
 
   if (backlog !== ler(BACKLOG)) out.arquivos[BACKLOG] = backlog;

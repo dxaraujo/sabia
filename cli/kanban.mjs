@@ -236,6 +236,11 @@ td .ponto{margin-right:6px}
 .card-btn{flex:none;display:grid;place-items:center;width:24px;height:24px;margin:-4px -6px -4px 0;padding:0;border:0;border-radius:var(--r-sm);background:none;color:inherit;opacity:.75}
 .card-btn:hover{background:color-mix(in srgb,currentColor 14%,transparent);opacity:1}
 .chapeu .ponto,.chapeu .card-btn{margin-left:auto}
+.chapeu .com-n{display:inline-flex;align-items:center;gap:3px;margin-left:auto;font:600 12px/16px var(--body);color:inherit;opacity:.8;text-decoration:none;font-variant-numeric:tabular-nums}
+.chapeu .com-n:hover{opacity:1}
+.chapeu .com-n svg.i{width:14px;height:14px}
+.chapeu .com-n .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chapeu .com-n~:is(.ponto,.card-btn){margin-left:0}
 .chapeu .ponto+.card-btn{margin-left:4px}
 .alvo{box-shadow:inset 0 0 0 2px var(--blue)}
 .antes-de{box-shadow:var(--sombra),0 -3px 0 var(--blue)}
@@ -350,6 +355,7 @@ function cliente() {
   const dataBr = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
   const svg = (d) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
   const PONTOS = svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'), SETA = svg('<path d="m6 9 6 6 6-6"/>');
+  const BALAO = svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>');
   const NIVEL = { critico: "Crítico", atencao: "Atenção" };
   const ponto = (nivel) => '<span class="ponto ' + nivel + '" role="img" aria-label="' + NIVEL[nivel] + '"></span>';
   const nivelDe = (c) => (c.avisos.some((a) => a.nivel === "critico") ? "critico" : c.avisos.length ? "atencao" : null);
@@ -424,7 +430,8 @@ function cliente() {
     if (c.trilha) d.push(esc(c.trilha));
     if (c.autonomia) d.push(esc(c.autonomia));
     for (const l of linhasDe(c)) if (l.tarefas) d.push(esc(l.tarefas));
-    return '<article class="cartao" data-card="' + esc(c.id) + '" data-tipo="' + esc(c.tipo) + '"' + (arrasta ? ' draggable="true"' : "") + '><div class="chapeu"><a class="id" href="/item/' + encodeURIComponent(c.id) + '" title="Abrir o item">' + esc(c.id) + '</a><span class="tipo">' + esc(c.tipo ?? "sem tipo") + "</span>" + (nv ? ponto(nv) : "")
+    return '<article class="cartao" data-card="' + esc(c.id) + '" data-tipo="' + esc(c.tipo) + '"' + (arrasta ? ' draggable="true"' : "") + '><div class="chapeu"><a class="id" href="/item/' + encodeURIComponent(c.id) + '" title="Abrir o item">' + esc(c.id) + '</a><span class="tipo">' + esc(c.tipo ?? "sem tipo") + "</span>"
+      + (c.comentarios ? '<a class="com-n" href="/item/' + encodeURIComponent(c.id) + '" title="' + c.comentarios + (c.comentarios === 1 ? " comentário" : " comentários") + '">' + BALAO + "<span>" + c.comentarios + '</span><span class="sr"> ' + (c.comentarios === 1 ? "comentário" : "comentários") + "</span></a>" : "") + (nv ? ponto(nv) : "")
       + (acs.length ? '<button type="button" class="card-btn" data-card-menu="' + esc(c.id) + '" aria-label="Ações de ' + esc(c.id) + '">' + PONTOS + "</button>" : "") + "</div>"
       + '<div class="corpo"><h3>' + (c.titulo ? esc(c.titulo) : '<span class="semtitulo">sem título</span>') + "</h3>"
       + (mv?.texto ? '<p class="motivo">' + esc(mv.texto) + "</p>" : "")

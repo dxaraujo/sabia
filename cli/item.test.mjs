@@ -155,6 +155,33 @@ test("timeline: só datas, do dia mais novo para o mais antigo, com a fonte de c
   assert.deepEqual(timelineDe({ linha: {}, card: { id: "X-1" }, sprints: [], documentos: [] }), []);
 });
 
+test("comentários do item: a aba lê a seção Comentários da ficha, mostra quem e quando, entra na timeline e some da ficha; sem permissão a caixa desliga", () => {
+  const F = ".sabia/planejamento/fatias/FT-031-limitar-desconto-pontualidade.md";
+  const proj = escrever(path.join(raiz, "coment"), { ...ARQUIVOS, [F]: FICHA + "\n## Comentários\n### 2026-11-30 09:05 · bia.lima\nFalta o teto para **renegociados** <b>x</b>.\n\n### 2026-12-01 14:30 · caio.reis\nVale o da D-01.\n" });
+  const d = dadosDe(proj, "FT-031");
+  assert.deepEqual(d.comentarios, [{ data: "2026-11-30", hora: "09:05", usuario: "bia.lima", texto: "Falta o teto para **renegociados** <b>x</b>." }, { data: "2026-12-01", hora: "14:30", usuario: "caio.reis", texto: "Vale o da D-01." }]);
+  assert.deepEqual(d.comenta, { ok: true, motivo: null });
+  // o card do quadro leva a contagem, com o ícone e o link para o item; o item sem comentário não leva
+  assert.deepEqual([d.item.comentarios, dadosDe(proj, "FT-036").item.comentarios, dadosDe(proj, "EP-03").item.comentarios], [2, 0, 0]);
+  assert.deepEqual(d.timeline.find((g) => g.data === "2026-12-01").eventos.filter((e) => e.texto === "comentou"), [{ quem: "caio.reis", texto: "comentou", nota: "Vale o da D-01.", fonte: path.basename(F) }]);
+  const html = paginaItem(d, "tok");
+  assert.ok(html.includes('data-aba="comentarios" aria-pressed="false">Comentários<b>2</b>'));
+  // o mais novo em cima, com o nome da pessoa, a data e a hora; o texto vai escapado
+  const painel = html.slice(html.indexOf('data-painel="comentarios"'), html.indexOf('data-painel="timeline"'));
+  assert.ok(painel.indexOf("Caio Reis") < painel.indexOf("Bia Lima") && painel.includes('<time datetime="2026-11-30T09:05">30/11/2026 às 09:05</time>'));
+  assert.ok(painel.includes("<b>renegociados</b> &#60;b&#62;x") && !painel.includes("<b>x</b>") && /<textarea id="comentario"[^>]* required>/.test(painel) && !/type="submit" class="btn pri" disabled/.test(painel));
+  assert.ok(!html.slice(html.indexOf('data-painel="doc"'), html.indexOf('data-painel="comentarios"')).includes("Vale o da D-01."));  // a ficha não repete os comentários
+  // quem não está na equipe, o quadro que não grava e a rede: a lista aparece e a caixa fica desligada, com o motivo
+  const fora = paginaItem(dadosDe(proj, "FT-031", { usuario: null }));
+  assert.ok(/<textarea id="comentario"[^>]* disabled>/.test(fora) && fora.includes("Bia Lima"));
+  assert.ok(paginaItem(dadosDe(proj, "FT-031", { gravacao: { ok: false, motivo: "há alteração pendente no projeto" } })).includes("<span>O quadro não grava agora: há alteração pendente no projeto.</span>"));
+  assert.ok(paginaItem(dadosDe(proj, "FT-031", { local: false, clis: [] })).includes("pela rede, a página só mostra"));
+  // o item sem documento: não há onde gravar
+  const sem = dadosDe(proj, "FT-036");
+  assert.deepEqual([sem.comentarios, sem.comenta.ok, /não tem ficha/.test(sem.comenta.motivo)], [[], false, true]);
+  assert.ok(paginaItem(sem).includes("Sem comentários neste item."));
+});
+
 test("página do item: o cabeçalho, o botão com o dono, as abas, a barra e o que só vai com o terminal", () => {
   const proj = escrever(path.join(raiz, "pag"), ARQUIVOS);
   const html = paginaItem(dadosDe(proj, "FT-031"), "tok");
@@ -342,7 +369,7 @@ test("página do item: as abas ELM e Spec com a contagem, as linhas, o conteúdo
   fs.writeFileSync(path.join(proj, WT, "research.md"), "# Research\n" + "x".repeat(LIMITE_ARQUIVO));
   const html = paginaItem(dadosDe(proj, "FT-031"), "tok");
   // as abas novas entre a Ficha e a Timeline, cada uma com a contagem de arquivos
-  assert.match(html, /data-aba="doc" aria-pressed="true">Ficha<\/button><button type="button" data-aba="elm" aria-pressed="false">ELM<b>5<\/b><\/button><button type="button" data-aba="spec" aria-pressed="false">Spec<b>7<\/b><\/button><button type="button" data-aba="timeline"/);
+  assert.match(html, /data-aba="doc" aria-pressed="true">Ficha<\/button><button type="button" data-aba="elm" aria-pressed="false">ELM<b>5<\/b><\/button><button type="button" data-aba="spec" aria-pressed="false">Spec<b>7<\/b><\/button><button type="button" data-aba="comentarios" aria-pressed="false">Comentários<b>—<\/b><\/button><button type="button" data-aba="timeline"/);
   for (const pedaco of ['<div class="painel" data-painel="elm" hidden>', '<div class="painel" data-painel="spec" hidden>', '<dialog id="leitor" aria-labelledby="l-tit">', `<code>${KIRO}/elm/</code> · na pasta do projeto, na branch <code>develop</code>`, `<code>${WT}/</code> · na worktree do item`,
     "<span><b>5</b> arquivos</span>", "<b>1</b> aprovado</span>", "<b>1</b> vigente</span>", "<b>2</b> em rascunho</span>", "<b>1</b> sem arquivo</span>", "<span>Publicação: <b>pendente</b></span>",
     '<span class="arq-id">REG-2101</span><span class="arq-tit"><b>Limite de saque &#60;diário&#62;</b><small>2101-REG-limite-saque.md</small></span><span class="arq-acao altera">altera</span>', "Aprovado<small>Bia Lima · 01/12/2026</small>",
