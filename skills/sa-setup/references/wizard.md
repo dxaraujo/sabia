@@ -231,13 +231,17 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 ## 🧭 Etapa 2 de 9 · Comandos
 `●◉○○○○○○○` Backpressure em camadas: o trecho tocado a cada alteração, a suíte completa antes do MR.
 
-| # | Ação | Comando | Status | Fonte |
-|---|---|---|---|---|
-| 1 | Compilar | `<comando do projeto>` | <✅ <tempo> | ❌ <erro em uma linha> | ⏸️ ainda não rodado> | 🔍 <arquivo de onde veio> |
-| 2 | Testes | `<…>` | <…> | <…> |
-| 3 | Teste do trecho tocado | `<… -Dtest={alvo} …>` | <…> | <…> |
-| 4 | Lint | `<… | não há>` | <… | ➖> | <…> |
-| 5 | Cobertura e gate | `<…>` · <gate> | <…> | <…> |
+| # | Ação | Módulo | Comando | Status | Fonte |
+|---|---|---|---|---|---|
+| 1 | Dependências | <módulo> | `<… | —>` | <✅ <tempo> | ❌ <erro em uma linha> | ⏸️ ainda não rodado | ➖> | 🔍 <arquivo de onde veio> |
+| 2 | Compilar | <módulo> | `<comando do projeto, da raiz, com o módulo nele>` | <…> | <…> |
+| 3 | Testes | <módulo> | `<…>` | <…> | <…> |
+| 4 | Teste do trecho tocado | <módulo> | `<… -Dtest={alvo} …>` | <…> | <…> |
+| 5 | Lint | <módulo> | `<… | não há>` | <… | ➖> | <…> |
+| 6 | Cobertura e gate | <módulo> | `<…>` · <gate> | <…> | <…> |
+
+Com mais de um módulo, uma linha por ação e módulo, numeradas em sequência (`2a` e `2b` não: `<n>` aponta uma linha
+só); a tabela `## Comandos` grava uma coluna por módulo.
 
 > ❓ **Rodo os comandos uma vez para confirmar?** (recomendado — backpressure que não roda não é backpressure)
 > `ok` roda · `pular` segue sem rodar · `<n>: <novo comando>` troca um
@@ -419,12 +423,12 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | 3 | `sa-verificador` | só leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
 | 4 | ELM | <🟢 leitura · 🟡 escrita nos principais · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
 | 5 | Autopilot | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
-| 6 | Executar · URL de teste | <`<comando>` · `<url>` | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
+| 6 | Executar · URL de teste | <por módulo: `<módulo>` `<comando>` · `<url>` (uma linha por módulo que sobe, ex.: 6 back-end, 6b front-end) | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
 | 8 | Disjuntor do autopilot | no `acordos.json` (`sa-planejamento.inicial`) | 📐 |
 
-(se o projeto é `backend` ou `frontend` e a URL não está no repositório)
-> ❓ **Qual é a URL do ambiente de teste?** (nunca a de produção)
+(se o projeto é `backend` ou `frontend` e a URL de algum módulo não está no repositório)
+> ❓ **Qual é a URL do ambiente de teste de <módulo>?** (nunca a de produção; uma pergunta por módulo que falta)
 
 (senão)
 > ❓ **Está certo?**

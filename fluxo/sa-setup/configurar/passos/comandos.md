@@ -7,8 +7,11 @@ Os tipos e módulos do passo `projeto`.
 
 ## Faça
 
-1. Proponha (do build, do README, do `AGENTS.md` se houver, ou dos `comandos` do toolkit detectado): compilar, testes, teste do trecho tocado
-   (`{alvo}`), lint e cobertura com o gate, uma coluna por módulo.
+1. Proponha (do build, do README, do `AGENTS.md` se houver, ou dos `comandos` do toolkit detectado): dependências,
+   compilar, testes, teste do trecho tocado (`{alvo}`), lint e cobertura com o gate, uma coluna por módulo. Todo comando
+   roda da raiz e leva o módulo nele mesmo, sem `cd` (`mvn -f backend/pom.xml -q test`, `npm --prefix frontend test`);
+   o comando do toolkit, escrito para a raiz do módulo, ganha esse ajuste ao entrar na coluna. Dependências é o que
+   prepara uma pasta recém-clonada ou uma worktree nova (`npm ci`; `—` quando o build já baixa, como no Maven).
 2. **Projeto do zero** (🌱): proponha os comandos padrão da stack escolhida (ou os `comandos` do toolkit dela) e
    não rode: Status `⏸️ sem código — confirmados na primeira atualização depois do esqueleto`. O teste do trecho
    tocado fica com o `{alvo}` no formato da ferramenta de teste.

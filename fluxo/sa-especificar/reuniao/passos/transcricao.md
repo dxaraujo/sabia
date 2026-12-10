@@ -8,10 +8,14 @@ A transcrição `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md>` sem ATA (nenh
 
 ## Faça
 
+0. **Pedido sem id** ("tenho a transcrição da reunião de ontem") → pergunte de que item é (o principal, se forem
+   vários), a data da reunião e onde está o arquivo, e mova-o (não copie: nenhuma cópia fica fora de
+   `.sabia/local/`) para `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>`. O id passa pela regra da
+   `entrada` (existe, não terminal); o cadastro só se a pessoa disser que o item ainda não existe.
 1. **Converter.** Da raiz do projeto:
    `uv run --no-project python ~/.sabia/framework/skills/sa-especificar/scripts/transcricao.py .sabia/local/reunioes/<arquivo>`.
-   Grava `<arquivo>.transcricao.md` ao lado e lista no stderr os falantes sem papel e as falas sem falante (`?`: não
-   as atribua a ninguém).
+   Grava `<arquivo>.transcricao.md` ao lado (`[mm:ss] Nome (papel): fala`) e lista no stderr os falantes sem papel e
+   as falas sem falante (`?`: não as atribua a ninguém).
 2. **Papéis.** Pergunte o papel de cada falante (P.O., cliente — `<área>`, analista…); nunca deduza. Rode de novo com
    `--papel "Nome=papel"` por falante.
 

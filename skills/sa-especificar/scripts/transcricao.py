@@ -1,6 +1,6 @@
 """Transcrição de reunião (.vtt ou .md) → .md de falas "[mm:ss] papel: fala" (só biblioteca padrão).
 
-Uso: uv run --no-project python transcricao.py <entrada.vtt|.md> [--papel "Nome=papel"]... [-o <saida.md>]
+Uso: uv run --no-project python transcricao.py <entrada.vtt|.md|.txt> [--papel "Nome=papel"]... [-o <saida.md>]
 
 Entrada .vtt: as falas dos cues, cada trecho com o falante do seu <v Nome>; arquivo sem nenhum <v>, o prefixo
 "Nome: " da primeira linha do cue. Cue sem falante → "?". Entrada .md: linhas "[hh:mm:ss] Nome: fala" (ou sem
@@ -24,6 +24,7 @@ PREFIXO = re.compile(r"^([^:]{1,60}?):\s+(.+)$")
 INLINE = re.compile(rf"^\[?({TEMPO})\]?\s+([^:\[\]]+?):\s*(.*)$")
 CABECALHO = re.compile(rf"^\**\s*([^\[\]*:]+?)\s*\**\s+({TEMPO})\s*$")
 SUFIXO = ".transcricao.md"
+JUNTAR = 10  # segundos
 
 
 def _seg(t):
@@ -82,17 +83,21 @@ def converter(caminho, papeis=None):
     caminho, papeis = Path(caminho), papeis or {}
     bruto = caminho.read_bytes()
     texto = bruto.decode("utf-8-sig")
-    falas = _vtt(texto) if caminho.suffix.lower() == ".vtt" else _md(texto)
+    falas = _vtt(texto) if caminho.suffix.lower() == ".vtt" else _md(texto)  # .md e .txt: o mesmo formato de linha
+    # falas seguidas do mesmo falante se juntam só até JUNTAR segundos (o .vtt quebra uma frase em vários cues); mais
+    # longe, cada uma fica com o próprio tempo, e o [mm:ss] da Fonte da ATA aponta a fala certa
     juntas = []
     for t, quem, fala in falas:
-        if juntas and juntas[-1][1] == quem:
+        if juntas and juntas[-1][1] == quem and t - juntas[-1][3] <= JUNTAR:
             juntas[-1][2] += " " + fala
+            juntas[-1][3] = t
         else:
-            juntas.append([t, quem, fala])
+            juntas.append([t, quem, fala, t])
     linhas = [f"<!-- transcrição de {caminho.name} · sha256 {hashlib.sha256(bruto).hexdigest()} · só local -->", ""]
-    linhas += [f"[{t // 60:02d}:{t % 60:02d}] {papeis.get(quem, quem)}: {fala}" for t, quem, fala in juntas]
-    sem = sorted({q for _, q, _ in juntas if q not in papeis and q != "?"})
-    return (linhas if juntas else []), sem, sum(q == "?" for _, q, _ in juntas)
+    # o nome fica, com o papel ao lado: a ATA precisa dos dois, e dois falantes do mesmo papel não se confundem
+    linhas += [f"[{t // 60:02d}:{t % 60:02d}] {quem} ({papeis[quem]}): {fala}" if quem in papeis else f"[{t // 60:02d}:{t % 60:02d}] {quem}: {fala}" for t, quem, fala, _ in juntas]
+    sem = sorted({q for _, q, _, _ in juntas if q not in papeis and q != "?"})
+    return (linhas if juntas else []), sem, sum(q == "?" for _, q, _, _ in juntas)
 
 
 def main(argv=None):
@@ -102,8 +107,8 @@ def main(argv=None):
     a.add_argument("-o", "--saida")
     o = a.parse_args(argv)
     e = Path(o.entrada)
-    if e.name.endswith(SUFIXO) or e.suffix.lower() not in (".vtt", ".md"):
-        a.error(f"entrada .vtt ou .md (não {SUFIXO})")
+    if e.name.endswith(SUFIXO) or e.suffix.lower() not in (".vtt", ".md", ".txt"):
+        a.error(f"entrada .vtt, .md ou .txt (não {SUFIXO})")
     papeis = {}
     for p in o.papel:
         nome, sep, papel = p.partition("=")

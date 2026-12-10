@@ -9,7 +9,7 @@ status: draft | stable
 verified: {by: human:<usuario>, at: <AAAA-MM-DD>}   # só com status: stable
 sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 ---
-**Reunião:** <AAAA-MM-DD> · <h>h<mm> · <assunto> · **Item:** EP-<nn> | FT-<nnn>
+**Reunião:** <AAAA-MM-DD> · duração <h>h<mm> · <assunto> · **Item:** <EP-<nn> | FT-<nnn>, o principal primeiro; vários separados por ` · `>
 **Tipo:** Refinamento | Alinhamento com o cliente | Técnica | Kickoff · **Funcionalidades:** <…>
 
 ## Participantes
@@ -49,13 +49,13 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 
 ## Decisões
 
-| D-nn | Decisão | Por quê | Quem | Quando | Fonte |
-|---|---|---|---|---|---|
-| D-07 | <a decisão, como foi dita> | <por quê, numa frase \| —> | Ana Souza (P.O.) | <data da reunião> | ATA-<nn> [18:05] |
+| D-nn | Item | Decisão | Por quê | Quem | Quando | Fonte |
+|---|---|---|---|---|---|---|
+| D-07 | FT-031 | <a decisão, como foi dita> | <por quê, numa frase \| —> | Ana Souza (P.O.) | <data da reunião> | ATA-<nn> [18:05] |
 
 ## Em aberto
 
-- <pergunta> — para <nome (papel)>
+- <pergunta> — para <nome (papel)> · bloqueia <esta fatia | CT-nn | <sigla>-<id> | nada>
 
 ## Encaminhamentos
 
@@ -77,8 +77,9 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
   do contexto); abaixo de Baixa, o item não entra. Requisito novo é o que o documento do item não tem; o que ele tem
   em parte é complemento. **Responsável:** o especificador da funcionalidade; sem como saber, "A definir", resolvido
   na aprovação.
-- **Decisões:** só as ditas pelo P.O. ou pelo representante do cliente; o D-nn é o próximo livre na seção Decisões do
-  documento do item, para onde a decisão é copiada. Decisão ambígua vai ao Em aberto.
+- **Decisões:** só as ditas pelo P.O. ou pelo representante do cliente; uma linha por decisão e item, com o D-nn que
+  é o próximo livre na seção Decisões do documento daquele item, para onde a decisão é copiada (a decisão que vale
+  para o épico e para a fatia são duas linhas, cada uma com o seu D-nn). Decisão ambígua vai ao Em aberto.
 - **Encaminhamentos:** uma pessoa e uma data por item. Sem prazo dito, o item vai ao Em aberto ("prazo de <ação>?").
   Termo novo → Encaminhamentos.
 - **Só o que a transcrição diz**, resumido; o `[mm:ss]` aponta a fala. Conversa informal e ruído de transcrição

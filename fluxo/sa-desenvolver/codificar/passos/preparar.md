@@ -9,7 +9,9 @@ A branch `<id>` (ou a worktree do autopilot).
 
 1. Confira a branch `<id>` (no autopilot, a worktree), a árvore limpa e `git pull --ff-only` da própria branch.
 2. **Baseline**: com CI declarado no `.sabia/sabia.md` (linha CI dos Comandos), o último pipeline da branch base, lido
-   pelo MCP do CI; sem CI, a suíte local rodada antes de mexer (Comandos do `.sabia/sabia.md`).
+   pelo MCP do CI; sem CI, a suíte local rodada antes de mexer (Comandos do `.sabia/sabia.md`): antes, a linha
+   Dependências de cada módulo que a tem (a worktree nova não traz `node_modules`); depois, os Testes de todas as
+   colunas. Dependência que não instala é ambiente, não teste vermelho: avise e pare.
    Projeto do zero (o `## Projeto` com a Situação `do zero`, ainda sem código): o baseline é vazio, sem rodar, e a
    primeira tarefa do esqueleto faz os Comandos rodarem.
    Teste vermelho herdado entra no baseline e não bloqueia. A regra é que nenhum teste verde fique vermelho.

@@ -7,8 +7,10 @@ O roteiro (passo `roteiro`) e a seção Verificação de aceite do `sabia.md`.
 
 ## Faça
 
-1. Suba a aplicação ou o job pelo comando Executar do `sabia.md`, local ou na URL de teste. Nunca use produção nem
-   dado real de pessoa.
+1. Confira cada URL de teste da Verificação de aceite: a que já responde (quem chamou subiu) vale como está. A que não
+   responde: suba pelo Executar daquele módulo, como está escrito (na worktree, `cd .sabia/local/wt/<id> && <Executar>`).
+   Com dois ou mais módulos sem resposta, não suba um atrás do outro (o primeiro prende o shell): os cenários deles
+   ficam ⚠️ ambiente, com "suba os módulos antes de chamar o verificador". Nunca use produção nem dado real de pessoa.
 2. Os dados do cenário nascem pela própria aplicação (as chamadas do cenário) ou pelos fixtures do projeto. Nunca
    escreva direto no banco; consulte só pelo MCP de banco, em leitura.
 3. DDL da fatia não aplicada no ambiente → procure no `backlog.md` o item BD com `origem FT-nnn` na `obs`. Achou:

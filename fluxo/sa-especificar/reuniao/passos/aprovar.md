@@ -8,7 +8,9 @@ O rascunho da ATA em `.sabia/local/reunioes/`.
 ## Faça
 
 Confira que cada D-nn do rascunho ainda é o próximo livre no documento do item; tomado por outra decisão, renumere.
-Mostre a ATA inteira e pergunte a quem conduziu a reunião:
+Mostre a ATA inteira e pergunte a quem conduziu a reunião. Quem aprova é uma pessoa do `equipe.json` (a da sessão,
+ou quem conduziu, se está na equipe); o cliente e os outros participantes não aprovam a ATA: as decisões deles entram
+pelo sim de quem conduziu. Quem conduziu não está na equipe → aprova quem tem `produto` na sessão.
 
 ```
 ATA — <AAAA-MM-DD> <assunto> · <id>
@@ -17,7 +19,7 @@ Aprovar? (sim | ajuste: <o quê>)
 ```
 
 - **Sim.** `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}` no frontmatter, `<nn>` = a maior ATA de `.sabia/planejamento/atas/`
-  + 1, o `ATA-nn` nas Fontes, e o arquivo vai para `.sabia/planejamento/atas/ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`
+  + 1 (provisório: o passo `gravar` o confere depois do pull e renumera se outro commit o usou), o `ATA-nn` nas Fontes, e o arquivo vai para `.sabia/planejamento/atas/ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`
   (`<assunto>` em kebab-case, sem acento, até 5 palavras).
 - **Ajuste** → passo `escrever`, com o pedido.
 

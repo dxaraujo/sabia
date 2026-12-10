@@ -90,7 +90,7 @@
       "skills": ["sa-verificar"],
       "subagentes": [],
       "liberacoes": {
-        "comandos": {"allow": ["{{EXECUTAR}}", "curl {{URL_TESTE}}*", "curl * {{URL_TESTE}}*", "wget {{URL_TESTE}}*",
+        "comandos": {"allow": ["{{EXECUTAR}}", "cd .sabia/local/wt/* && {{EXECUTAR}}", "curl {{URL_TESTE}}*", "curl * {{URL_TESTE}}*", "wget {{URL_TESTE}}*",
             "wget * {{URL_TESTE}}*"]},
         "editar": {"allow": [".kiro/specs/*/CT.csv", "openspec/changes/*/CT.csv", ".sabia/local/wt/*/.kiro/specs/*/CT.csv",
             ".sabia/local/wt/*/openspec/changes/*/CT.csv"]}

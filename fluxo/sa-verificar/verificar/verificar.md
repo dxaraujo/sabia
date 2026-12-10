@@ -24,7 +24,7 @@ cenários da revisão humana, com a pessoa acompanhando) ou a pessoa ("verifica 
 `<id>` antes de chamar o subagente). Roda no subagente `sa-verificador`, sem o contexto de quem implementou. Seja
 cético: "feito" é uma afirmação, o que vale é a evidência.
 
-Leia antes a seção Verificação de aceite do `.sabia/sabia.md` (Executar · URL de teste · Onde verificar · Token).
+Leia antes a seção Verificação de aceite do `.sabia/sabia.md` (Executar e URL de teste, uma coluna por módulo).
 Sem essa seção, ofereça a `sa-setup.configurar` e pare.
 
 Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha. No autopilot, a branch

@@ -1,9 +1,9 @@
 ---
 {"fluxo": "reuniao", "dono": "sa-especificador",
- "quando": ["opcional: a transcrição de uma reunião (.vtt ou .md em .sabia/local/reunioes/) vira ATA aprovada em .sabia/planejamento/atas/, e as decisões vão à seção Decisões do documento do item; pedido direto de quem conduziu a reunião ou oferta da sa-prd.prd, da sa-prd.mudanca, da sa-refinar.moldar e da sa-refinar.detalhar", "tenho a transcrição da reunião do EP-03", "registrar a ata da reunião"],
+ "quando": ["opcional: a transcrição de uma reunião (.vtt, .md ou .txt em .sabia/local/reunioes/) vira ATA aprovada em .sabia/planejamento/atas/, e as decisões vão à seção Decisões do documento do item; pedido direto de quem conduziu a reunião ou oferta da sa-prd.prd, da sa-prd.mudanca, da sa-refinar.moldar e da sa-refinar.detalhar", "tenho a transcrição da reunião do EP-03", "registrar a ata da reunião"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"ATA em rascunho para a mesma transcrição": "aprovar"}},
+   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"ATA em rascunho para a mesma transcrição": "aprovar", "pedido sem id (\"tenho a transcrição da reunião\")": "transcricao"}},
    {"id": "transcricao"},
    {"id": "escrever"},
    {"id": "aprovar", "saidas": {"ajuste pedido": "escrever", "sem o \"sim\" (o rascunho fica em .sabia/local/reunioes/)": "devolver"}},
@@ -19,15 +19,18 @@ seção Decisões do documento do item: o `pitch.md` (antes da decisão de inves
 máquina. Nada vai ao ELM aqui: a ATA sobe junto da publicação, se a `sa-elm.publicar` perguntar.
 
 Entrada: o item (`EP-nn` ou `FT-nnn`) não terminal e a transcrição em
-`.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md>`.
+`.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>`. Uma reunião pode tratar de mais de um item (o épico e uma
+fatia dele): o `<id>` do nome é o principal, e a ATA lista todos no `**Item:**`.
 
 ## Entrada: vizinhos
 
 - sustentação → "a ATA é de épico, fatia ou bug" ■
-- sem transcrição em `.sabia/local/reunioes/` → "ponha a transcrição em `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md>`" ■
+- sem transcrição em `.sabia/local/reunioes/` nem um arquivo dito pela pessoa → "ponha a transcrição em `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>`" ■
 
 ## Regras
 
 - A transcrição e o `.transcricao.md` ficam em `.sabia/local/reunioes/`: nunca vão ao git nem ao ELM.
 - Nunca invente fala, decisão ou participante: o que a transcrição não diz não entra na ATA.
-- Aprovada, a ATA não muda.
+- Aprovada, a ATA não muda. Renumerar o `ATA-nn` ou um `D-nn` porque outro commit chegou antes não é mudar.
+- Decisão num `prd.md` aprovado não entra direto: a ATA vai sozinha, e a decisão segue pela `sa-prd.mudanca`, que tira a
+  aprovação e registra a versão antes de editar.

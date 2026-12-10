@@ -76,9 +76,9 @@ class Transcricao(unittest.TestCase):
         return p
 
     def test_vtt_e_md_dao_as_mesmas_falas(self):
-        esperado = ["[00:05] P.O.: Bom dia a todos. Vamos falar do bloqueio.",
+        esperado = ["[00:05] Ana Souza (P.O.): Bom dia a todos. Vamos falar do bloqueio.",
                     "[01:02] Bruno Lima: Três tentativas bastam?",
-                    "[62:03] P.O.: Sim, três."]
+                    "[62:03] Ana Souza (P.O.): Sim, três."]
         md = esperado[:1] + ["[01:02] Bruno Lima: Três tentativas bastam? Volto a falar disso às 14:00"] + esperado[2:]
         for nome, texto, saida in (("r.vtt", VTT, esperado), ("p.vtt", VTT_PREFIXO, esperado), ("r.md", MD, md)):
             p = self.arquivo(nome, texto)
@@ -94,11 +94,16 @@ class Transcricao(unittest.TestCase):
                                       "[00:07] ?: Atenção: isso é importante."])
         self.assertEqual((sem, sem_falante), (["Ana Souza", "Bruno Lima"], 1))
 
+    def test_falas_longe_nao_se_juntam(self):
+        linhas, _, _ = converter(self.arquivo("j.md", "[00:04:52] Ana Souza: primeira\n[00:05:10] Ana Souza: segunda\n"))
+        self.assertEqual(linhas[2:], ["[04:52] Ana Souza: primeira", "[05:10] Ana Souza: segunda"])
+
     def test_main_grava_ao_lado_e_recusa_o_que_nao_e_transcricao(self):
         p = self.arquivo("r.vtt", VTT)
         self.assertEqual(main([str(p), "--papel", "Ana Souza=P.O.", "--papel", "Bruno Lima=cliente"]), 0)
         saida = p.with_name("r.vtt.transcricao.md").read_text(encoding="utf-8")
-        self.assertIn("[01:02] cliente: Três tentativas bastam?", saida)
+        self.assertIn("[01:02] Bruno Lima (cliente): Três tentativas bastam?", saida)
+        self.assertEqual(main([str(self.arquivo("r.txt", MD))]), 0)  # .txt: o formato do .md
         self.assertEqual(main([str(self.arquivo("vazio.md", "# só título\n"))]), 1)
         cp1252 = p.with_name("cp.md")
         cp1252.write_bytes("[00:01] Ana Souza: atenção".encode("cp1252"))
