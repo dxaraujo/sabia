@@ -270,6 +270,13 @@ export function validar(m) {
       const fmYaml = t.match(FM);
       const corpo = fmYaml ? t.slice(fmYaml[0].length) : t;
       const pulo = fmYaml ? fmYaml[0].split("\n").length - 1 : 0;
+      if (path.basename(f) === "SKILL.md" && fmYaml) {
+        // o formato de skills limita a description a 1024 caracteres: acima disso o Kiro e o opencode pulam a skill
+        const linha = fmYaml[0].match(/^description:\s*(.*)$/m)?.[1]?.trim() ?? "";
+        let desc = linha;
+        try { if (linha.startsWith('"')) desc = JSON.parse(linha); } catch { /* fica a linha crua */ }
+        if ([...desc].length > 1024) e(f, 3, `description com ${[...desc].length} caracteres: o limite é 1024 (o Kiro e o opencode pulam a skill)`);
+      }
       if (path.basename(f) === "SKILL.md" && porSkill[s]) {
         const resto = corpo.split("\n").filter((l) => l.trim() && !l.startsWith("# "));
         if (resto.length) e(f, pulo + 1, `skill de fluxo com corpo além do H1 (${resto.length} linhas): vai para "quando" ou regras.md`);
