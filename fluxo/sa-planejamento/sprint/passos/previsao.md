@@ -12,7 +12,7 @@ e o `backlog.md` da branch base.
    `backlog.md`, até a sobra menos as linhas de especificação escolhidas. Item impedido não entra. O item preso pela trava de artefato
    (`sa-status.pendencias`) entra com o aviso `aguarda <FT> (artefato <id>)`.
 2. **Atendimento**: itens sustentação `nova` ou `em-andamento` com prazo dentro da sprint, até a reserva de capacidade.
-3. Os desenvolvedores dizem se cabe; quem tem `produto` decide. A DoR é só o checklist da ficha.
+3. Qualquer pessoa da equipe diz se cabe; quem tem `produto` decide. A DoR é só o checklist da ficha.
 
 ## Saída
 

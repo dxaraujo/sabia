@@ -74,9 +74,11 @@ export function quemPode(passo, item, ctx) {
   else if (passo.quem === "em-curso") r = resp("em-curso", emCurso, com("desenvolvedor"), "Sem responsável em curso: cabe a qualquer desenvolvedor.");
   else if (passo.quem === "autor") r = resp("autor", ctx.autor_mr ?? item.responsavel ?? null, com("desenvolvedor"), "Sem autor conhecido: cabe a qualquer desenvolvedor.");
   else if (passo.quem === "nao-autor") {
-    const autor = ctx.autor_mr ?? item.responsavel ?? null, usuarios = com("desenvolvedor").filter((x) => x !== autor);
-    r = { regra: "nao-autor", usuarios, texto: `Cabe a um desenvolvedor que não é o autor do MR${autor ? ` (${nome(autor)})` : ""}.`, ok: Boolean(u) && temPapel && u.usuario !== autor };
-    if (u && u.usuario === autor) r.motivo = "Você é o autor do MR: a revisão é de outro desenvolvedor.";
+    // a revisão de outro desenvolvedor é a recomendada, não a obrigatória: o autor também pode revisar (a sa-revisar.mr avisa)
+    const autor = ctx.autor_mr ?? item.responsavel ?? null, usuarios = [...com("desenvolvedor").filter((x) => x !== autor), ...com("desenvolvedor").filter((x) => x === autor)];
+    const doAutor = Boolean(u) && u.usuario === autor;
+    r = { regra: "nao-autor", usuarios, texto: doAutor ? "Você é o autor do MR: o recomendado é a revisão de outro desenvolvedor, mas você também pode revisar."
+      : `Cabe a um desenvolvedor; o recomendado é quem não é o autor do MR${autor ? ` (${nome(autor)})` : ""}.`, ok: Boolean(u) && temPapel };
   } else r = { regra: "equipe", usuarios: null, texto: "Cabe a qualquer pessoa da equipe.", ok: Boolean(u) };
   if (!r.ok && !r.motivo) {
     r.motivo = !u ? "Seu usuário do git não está no equipe.json." : !temPapel && !(r.usuarios ?? []).includes(u.usuario) ? `Você não é ${PAPEL[papel]}.`

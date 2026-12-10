@@ -23,7 +23,7 @@ PLANEJAMENTO ─────── sa-planejamento.inicial · .sprint · .review
                      páginas do time: sabia painel (quadro · review · retrospectiva)      números: sabia metricas
 DESENVOLVIMENTO ──── sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
                      trilha: trivial · rápida · completo       autonomia: IA supervisionada · IA autopilot · manual
-REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (desenvolvedor ≠ autor; no urgente, só sugerida) · [sa-verificar.revisao-humana]
+REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (de preferência desenvolvedor ≠ autor; recomendada, não obrigatória) · [sa-verificar.revisao-humana]
                      └─► sa-desenvolver.encerrar (merge) ─► sa-especificar.archive ─► [sa-elm.publicar]
 
 estado (backlog.md · sprint-<nn>.md) e documentos (pitch · prd · ficha · elm/): commit pequeno direto na branch base
@@ -151,9 +151,9 @@ A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é
 prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
 `bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`).
 
-O MR é revisado e aprovado por um desenvolvedor que não é o autor. No item urgente (prioridade `crítica`), em qualquer
-trilha, essa revisão é sugerida e não obrigatória: o autor pode fazer o merge com a validação verde e a revisão e a
-verificação do agente na Evidência do MR. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
+O MR é revisado e aprovado, de preferência, por um desenvolvedor que não é o autor: o fluxo sempre recomenda, mas não
+trava. Em todo item e em qualquer trilha, o autor pode aprovar e fazer o merge com a validação verde e a revisão e a
+verificação do agente na Evidência do MR, dizendo no MR que entrou sem revisão de outro desenvolvedor. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
 no MR, onde o GitLab não tem aprovação (CE 10.x).
 
 Rápida e completo têm também `research.md`, `status.md` e `CT.csv`. O delta traz sempre o texto completo dos
@@ -277,8 +277,8 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
      da sustentação, tudo conferido pelo servidor), impede, libera,
      cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
      de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
-     aprovações de quem tem `produto` (investir ou não no épico, o PRD, a ficha com o resto da DoR marcado, e tirar a
-     aprovação), assumir (o atendimento, dentro da reserva de capacidade; a especificação do épico) e concluir (o
+     aprovações (de quem tem `produto`: investir ou não no épico e o PRD; de qualquer pessoa da equipe: a ficha com o
+     resto da DoR marcado, e tirar a aprovação dela), assumir (o atendimento, dentro da reserva de capacidade; a especificação do épico) e concluir (o
      atendimento, com a resposta; a fatia ou o bug com o MR já mesclado, por um desenvolvedor: o archive, a publicação
      e a worktree seguem na `sa-desenvolver.encerrar`). Cada uma grava o que o fluxo dono grava, no mesmo formato; a
      que não vale aparece desligada na página do item, com o motivo. O que produz conteúdo (pitch, PRD, ficha, plano,

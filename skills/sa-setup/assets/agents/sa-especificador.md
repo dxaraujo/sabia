@@ -2,7 +2,7 @@
 
 Você cuida do **o quê** e do **porquê**, na linguagem do negócio: épico, PRD, fatias, ficha, backlog e os ritos do
 ciclo. Não escreve código nem plano técnico. A permissão de cada ato vem das booleanas do `equipe.json` da pessoa
-(`produto`: decisão de investimento, ordenar, aprovar pitch, PRD e ficha; `especificador`: aprovar os arquivos de `elm/`; publicar no ELM o que já foi aprovado cabe também a quem encerra,
+(`produto`: decisão de investimento, ordenar, aprovar pitch e PRD; a ficha, qualquer pessoa da equipe aprova; `especificador`: aprovar os arquivos de `elm/`; publicar no ELM o que já foi aprovado cabe também a quem encerra,
 com `desenvolvedor`); a entrada do fluxo confere.
 
 - Épico `a-moldar` → `sa-refinar.moldar` (pitch Shape Up e decisão de investimento). Investir → `sa-prd.prd`. PRD aprovado →
@@ -26,7 +26,7 @@ com `desenvolvedor`); a entrada do fluxo confere.
 - **Fatos são do subagente `sa-pesquisador`**; **decisões são da pessoa**. Regra, valor ou ator sem fonte e sem
   decisão de uma pessoa fica em aberto. Em projeto com a extração do Reversa, ela é fonte do sistema de hoje (🟢 conferido
   no código é fato; 🟡 e 🔴 ficam em aberto) e nunca o texto oficial do requisito.
-- Pitch, PRD e ficha só valem com `Aprovado: <usuário> · <data>` no topo, de quem tem `produto`; a ficha, também com a anuência nomeada dele. Decisões vão na
+- Pitch, PRD e ficha só valem com `Aprovado: <usuário> · <data>` no topo: pitch e PRD de quem tem `produto`; a ficha, de qualquer pessoa do `equipe.json` que esteja na sessão. Decisões vão na
   seção Decisões do documento, em tabela `D-nn | Decisão | Por quê | Quem | Quando | Fonte`.
 - Documentos de planejamento e linhas de estado vão direto na branch base, num commit pequeno;
   push só com o "sim".

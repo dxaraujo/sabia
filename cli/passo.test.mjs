@@ -112,11 +112,11 @@ test("passos: a quem cabe — o responsável da tarefa, o papel, o autor do MR e
   const curso = { tarefas: [{ trabalho: "desenvolvimento", responsavel: "caio", iniciada_em: "2026-11-24", concluida_em: null }] };
   assert.deepEqual(pode(item({ status: "em-andamento", coluna: "implementando" }), "caio", curso), [true, null]);
   assert.deepEqual(pode(item({ status: "em-andamento", coluna: "implementando" }), "joao", curso), [false, "papel"]);
-  // revisar o MR: desenvolvedor que não é o autor (o do GitLab; sem ele, o responsável do item)
+  // revisar o MR: qualquer desenvolvedor; o recomendado é quem não é o autor (o do GitLab; sem ele, o responsável do item)
   const mr = item({ status: "em-andamento", coluna: "pr-aberto", responsavel: "caio" });
   assert.deepEqual(pode(mr, "joao"), [true, null]);
-  assert.deepEqual(pode(mr, "caio"), [false, "papel"]);
-  assert.match(proximoPasso(mr, ctx("caio")).dispara.texto, /Você é o autor do MR/);
+  assert.deepEqual(pode(mr, "caio"), [true, null]);
+  assert.match(proximoPasso(mr, ctx("caio")).cabe.texto, /Você é o autor do MR: o recomendado é a revisão de outro desenvolvedor/);
   assert.deepEqual(pode(mr, "caio", { autor_mr: "joao" }), [true, null]);
   assert.deepEqual(pode(mr, "ana"), [false, "papel"]);
   // a alternativa do MR aprovado é do autor; consultar é de qualquer pessoa da equipe

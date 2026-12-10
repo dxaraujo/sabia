@@ -406,8 +406,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     out.avisos.push("o fatiamento é da sa-refinar.fatiar");
   } else if (acao.tipo === "aprovar-ficha") {
     // a aprovação da ficha (sa-refinar.detalhar, passo ficha): com o resto da DoR marcado, o item fica elegível.
-    // O código confere o checklist, não o conteúdo: isso é de quem aprova
-    soCom("produto", "tem produto");
+    // O código confere o checklist, não o conteúdo: isso é de quem aprova, qualquer pessoa da equipe
+    daEquipe();
     if (!fb || item.status !== "aceita") throw new Error(`${item.id} não é uma fatia ou um bug aceita`);
     const ficha = doc("ficha");
     if (ficha === null) throw new Error("o item ainda não tem ficha");
@@ -422,7 +422,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     out.avisos.push("puxar o item é da sa-desenvolver.iniciar");
   } else if (acao.tipo === "desaprovar-ficha") {
     // o caminho de volta: a ficha perde o Aprovado e o item volta a aceita, como a elegível que perde um item da DoR
-    soCom("produto", "tem produto");
+    daEquipe();
     if (!fb || item.status !== "elegivel") throw new Error(`${item.id} não é uma fatia ou um bug elegível`);
     if (sonda) return SONDA;
     const motivo = limpo(acao.motivo);

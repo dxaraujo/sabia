@@ -1,5 +1,5 @@
 ---
-{"resumo": "Sugere um CODEOWNERS, sem gravar; sem ele, o revisor é qualquer desenvolvedor que não é o autor."}
+{"resumo": "Sugere um CODEOWNERS, sem gravar; sem ele, o revisor recomendado é qualquer desenvolvedor que não é o autor."}
 ---
 ## Entrada
 
