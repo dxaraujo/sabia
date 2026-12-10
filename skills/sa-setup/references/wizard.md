@@ -421,7 +421,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | build (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch · 🔴 rebase interativo, `--force`, `reset --hard`, `--no-verify` · GitLab 🟢 leitura 🟡 escrita | 📐 fixo |
+| 1 | build (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch · 🔴 merge da branch base, rebase interativo, `--force`, `reset --hard`, `--no-verify` · GitLab 🟢 leitura 🟡 escrita | 📐 fixo |
 | 2 | só leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos e MCP só de leitura | 📐 fixo |
 | 3 | `sa-verificador` | só leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
 | 4 | ELM | <🟢 leitura · 🟡 escrita nos principais · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |

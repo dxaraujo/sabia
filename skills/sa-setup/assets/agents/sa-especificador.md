@@ -29,7 +29,8 @@ com `desenvolvedor`); a entrada do fluxo confere.
 - Pitch, PRD e ficha só valem com `Aprovado: <usuário> · <data>` no topo: pitch e PRD de quem tem `produto`; a ficha, de qualquer pessoa do `equipe.json` que esteja na sessão. Decisões vão na
   seção Decisões do documento, em tabela `D-nn | Decisão | Por quê | Quem | Quando | Fonte`.
 - Documentos de planejamento e linhas de estado vão direto na branch base, num commit pequeno;
-  push só com o "sim".
+  push só com o "sim". Nela, nunca `git merge origin/<base>` nem `git pull` sem `--ff-only`: commit local sem publicar
+  com o remoto à frente → `git rebase origin/<base>` e push sem `--force`.
 - Demanda nova → cadastro comum, pela `sa-triar.cadastrar` ou dentro do fluxo que a achou. Triagem →
   `sa-triar.triar`.
 - ELM: só ofereça a `sa-elm` (baixar, publicar, tarefa, horas); a resposta nunca trava o fluxo.

@@ -135,6 +135,16 @@ export function podeGravar(raiz, exec, usuario) {
   return { ok: true, motivo: null };
 }
 
+/** Traz a branch base do remoto antes de gravar, como o Atualizar do `fluxo/commit-na-branch-base.md`: `git pull
+ *  --rebase` avança a base e põe em cima do remoto o commit local que ficou sem publicar, sem commit de merge. O que
+ *  não fecha sozinho (conflito) é desfeito com `git rebase --abort`, e a branch base fica como estava. */
+export function atualizarBase(git, falha) {
+  const pull = git("pull", "--rebase");
+  if (pull.status === 0) return;
+  git("rebase", "--abort");
+  throw new Error(`git pull --rebase: ${falha(pull)}`);
+}
+
 /** Prepara a mudança: lê o projeto, confere a regra e devolve { arquivos: {caminho: texto}, remover: [pastas],
  *  commit, avisos }. Não grava nada. `agora` é parâmetro para o teste. `textos` (caminho → texto) vale no lugar do
  *  arquivo do disco: é como o lote encadeia as ações, cada uma sobre o que a anterior deixou. */
@@ -545,14 +555,13 @@ export function prepararLote(raiz, acoes, ctx) {
   return out;
 }
 
-/** Faz a mudança: confere a branch e a árvore, `git pull --ff-only`, grava, commit e push. Se o commit falha, os
+/** Faz a mudança: confere a branch e a árvore, `git pull --rebase` (`atualizarBase`), grava, commit e push. Se o commit falha, os
  *  arquivos voltam ao que eram; se só o push falha, o commit fica local e o erro diz isso. */
 export function executar(raiz, acao, { exec, usuario, agora }) {
   const pode = podeGravar(raiz, exec, usuario);
   if (!pode.ok) throw new Error(pode.motivo);
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
-  const pull = git("pull", "--ff-only");
-  if (pull.status !== 0) throw new Error(`git pull --ff-only: ${falha(pull)}`);
+  atualizarBase(git, falha);
   // concluir a fatia ou o bug depende do MR mesclado: é o quadro (o GitLab ou, sem ele, o git) quem diz
   const mesclados = acao.tipo === "concluir" ? Object.fromEntries(statusDoProjeto({ projeto: raiz, exec, agora, usuario }).quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])) : null;
   const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados }), caminhos = Object.keys(m.arquivos);

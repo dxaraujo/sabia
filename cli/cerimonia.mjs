@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor } from "./status.mjs";
-import { usuarioDaMaquina, prepararLote } from "./acoes.mjs";
+import { usuarioDaMaquina, prepararLote, atualizarBase } from "./acoes.mjs";
 import { numerosDaSprint, resumoDaSprint } from "./metricas.mjs";
 import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc } from "./kanban.mjs";
 import { CSS_TELAS } from "./telas.mjs";
@@ -481,7 +481,7 @@ export function comASecao(dados, estado, texto) {
 /** A mensagem de commit que a página propõe: a do fluxo, `<AAAA>/Sprint <nn>: retrospectiva` (ou `review`). */
 export const mensagemPadrao = (dados) => `${dados.sprint.chave}: ${MODOS[dados.modo].commit}`;
 
-/** Publicar: só aqui o `sprint-<nn>.md` muda. Depois do `git pull --ff-only`, grava a seção como está na página e faz
+/** Publicar: só aqui o `sprint-<nn>.md` muda. Depois do `git pull --rebase` (`atualizarBase`), grava a seção como está na página e faz
  *  o commit só do que a página mudou, com a mensagem que a pessoa confirmou, e o push na branch base. `acoes` são as
  *  mudanças do backlog da review (`acoesDoBacklog`): entram no mesmo commit, pelas regras do `acoes.mjs`; a que a
  *  regra recusa (o backlog mudou no pull) cancela o Publicar antes de gravar. Se o commit falha, tudo volta ao que era;
@@ -491,8 +491,7 @@ export function publicar(raiz, dados, estado, { exec, usuario, mensagem, acoes =
   if (!pode.ok) throw new Error(pode.motivo);
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
   const arquivo = dados.sprint.arquivo, texto = String(mensagem ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 300) || mensagemPadrao(dados);
-  const pull = git("pull", "--ff-only");
-  if (pull.status !== 0) throw new Error(`git pull --ff-only: ${falha(pull)}`);
+  atualizarBase(git, falha);
   const lote = acoes.length ? prepararLote(raiz, acoes, { usuario }) : { arquivos: {}, remover: [], avisos: [] };
   const ler = (c) => fs.readFileSync(path.join(raiz, c), "utf8"), antes = { [arquivo]: ler(arquivo) }, depois = { ...lote.arquivos, [arquivo]: comASecao(dados, estado, lote.arquivos[arquivo] ?? antes[arquivo]) };
   const caminhos = Object.keys(depois);

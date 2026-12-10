@@ -1192,14 +1192,16 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   let vistos = [];
   const r = executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git(base, vistos), usuario: bia, agora });
   assert.deepEqual(r, { commit: "backlog: ordem", avisos: [] });
-  assert.deepEqual(vistos, ["rev-parse --abbrev-ref HEAD", "status --porcelain", "pull --ff-only", "add -- .sabia/planejamento/backlog.md", "commit --quiet -m backlog: ordem", "push --quiet"]);
+  assert.deepEqual(vistos, ["rev-parse --abbrev-ref HEAD", "status --porcelain", "pull --rebase", "add -- .sabia/planejamento/backlog.md", "commit --quiet -m backlog: ordem", "push --quiet"]);
   assert.deepEqual(ids(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8")), ["FT-003", "FT-001", "FT-002"]);
   fs.writeFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), antes);
   // o commit falhou: os arquivos voltam ao que eram; só o push falhou: o commit fica e o erro diz
   assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, commit: { status: 1, stderr: "hook recusou" } }), usuario: bia, agora }), /git commit: hook recusou/);
   assert.equal(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8"), antes);
   assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, push: { status: 1, stderr: "rejected" } }), usuario: bia, agora }), /ficou só nesta máquina; o push falhou: rejected/);
-  assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, pull: { status: 1, stderr: "divergiu" } }), usuario: bia, agora }), /git pull --ff-only: divergiu/);
+  assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, pull: { status: 1, stderr: "divergiu" } }, vistos = []), usuario: bia, agora }), /git pull --rebase: divergiu/);
+  // o pull que não fecha (conflito) desfaz o rebase: a branch base fica como estava, e nada é gravado
+  assert.deepEqual(vistos, ["rev-parse --abbrev-ref HEAD", "status --porcelain", "pull --rebase", "rebase --abort"]);
 });
 
 test("painel: a linha de comando — ajuda sem executar, o erro quando não há backlog, e os comandos antigos não existem mais", async () => {

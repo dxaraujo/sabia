@@ -465,7 +465,7 @@ test("review: a repriorização do backlog — quem apresenta, com produto, reor
   assert.deepEqual([backlog(), ler(p)], antes);
   const chamadas = [];
   assert.deepEqual(publicar(p, dados, er, { exec: git({ chamadas }), usuario: ana, acoes }), { commit: "2026/Sprint 02: review" });
-  assert.deepEqual(chamadas, ["pull --ff-only", `add -- ${BACKLOG} ${SPRINT}`, `commit --quiet -m 2026/Sprint 02: review -- ${BACKLOG} ${SPRINT}`]);  // um commit só, com os dois
+  assert.deepEqual(chamadas, ["pull --rebase", `add -- ${BACKLOG} ${SPRINT}`, `commit --quiet -m 2026/Sprint 02: review -- ${BACKLOG} ${SPRINT}`]);  // um commit só, com os dois
   assert.deepEqual(ordem(), ["FT-001", "FT-002", "FT-006", "FT-003", "FT-004", "EP-01"]);
   assert.match(backlog(), /\| FT-004 \| FT-004 \| fatia \| cancelada \|.*\| fora do escopo · desde \d{4}-\d{2}-\d{2} \|/);
   assert.match(ler(p), /## Review\n- FT-001 · sem feedback\n- Backlog: ordem FT-006, FT-003, FT-004, EP-01 · cancelada FT-004 \(fora do escopo\) — por ana\n## Retro/);
@@ -483,7 +483,7 @@ test("cerimônia: publicar faz o commit só do sprint-<nn>.md, com a mensagem do
   assert.equal(ler(p), antes);  // o commit falhou: o arquivo volta ao que era
   assert.deepEqual(publicar(p, dados, estado, { exec: git({ chamadas }), usuario: ana }), { commit: "2026/Sprint 02: review" });
   assert.ok(ler(p).endsWith("## Review\n- AT-001 · sem feedback\n- FT-001 · sem feedback\n## Retro\n"));
-  assert.deepEqual(chamadas, ["pull --ff-only", `add -- ${SPRINT}`, `commit --quiet -m 2026/Sprint 02: review -- ${SPRINT}`]);
+  assert.deepEqual(chamadas, ["pull --rebase", `add -- ${SPRINT}`, `commit --quiet -m 2026/Sprint 02: review -- ${SPRINT}`]);
   assert.throws(() => publicar(p, dados, estado, { exec: git({ limpo: true }), usuario: ana }), /nada a publicar/);
   assert.throws(() => publicar(p, dados, estado, { exec: git({ push: { status: 1, stderr: "rejected" } }), usuario: ana, mensagem: "Task 7 - review\n" }), /o commit "Task 7 - review" ficou só nesta máquina; o push falhou: rejected/);
   assert.throws(() => publicar(p, dados, estado, { exec: git(), usuario: null }), /não está no equipe\.json/);

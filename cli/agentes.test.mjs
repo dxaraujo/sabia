@@ -156,7 +156,7 @@ describe("Agentes", () => {
       for (const alvo of [".env", "api/.env.prod", "~/.ssh/id_rsa"]) assert.equal(oc(p.read, alvo), "deny", `${nome} ${alvo}`);
       assert.equal(oc(p.read, "src/main/App.java"), "allow");
       for (const [cmd, e] of [["mvn -q test", "allow"], ["git commit -m x", "allow"], ["git push origin ft-001", "ask"],
-        ["git merge origin/develop", "ask"], ["curl http://x", "ask"], ["git rebase origin/develop", "ask"],
+        ["git merge outra", "ask"], ["git merge origin/develop", "deny"], ["git merge --no-ff origin/develop", "deny"], ["git merge develop", "deny"], ["git pull --no-rebase", "deny"], ["curl http://x", "ask"], ["git rebase origin/develop", "ask"],
         ["git rebase -i HEAD~3", "deny"], ["git rebase --onto develop x", "deny"], ["git push --force-with-lease origin feature/ft-001-x", "ask"],
         ["git push --force-with-lease origin develop", "deny"], ["git push --force-with-lease=x origin y", "deny"], ["git push origin --force", "deny"],
         ["git push --force origin x", "deny"], ["git reset --hard HEAD", "deny"], ["git commit --no-verify", "deny"],

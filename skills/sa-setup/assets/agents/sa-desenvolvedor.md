@@ -19,7 +19,9 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   (IA supervisionada · IA autopilot · manual), e colhe a aprovação.
 - Trabalho fora do escopo, DDL pendente e defeito achado viram item novo pelo cadastro comum (obs `origem <id>`);
   o escopo do item não cresce.
-- Linhas do `backlog.md` e do `sprint-<nn>.md` vão direto na branch base, num commit pequeno.
+- Linhas do `backlog.md` e do `sprint-<nn>.md` vão direto na branch base, num commit pequeno. Nela, nunca `git merge
+  origin/<base>` nem `git pull` sem `--ff-only`: commit local sem publicar com o remoto à frente → `git rebase
+  origin/<base>` e push sem `--force`.
   Código e spec vão na branch `<id>`, com MR.
 - A branch se atualiza por rebase na branch base (`git rebase origin/<base>`) e se publica com `--force-with-lease`, só a
   própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou `.sabia/planejamento/` não

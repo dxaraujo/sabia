@@ -106,7 +106,7 @@ sessão sem agente: sa-setup e sa-elm.setup (as únicas que gravam o harness)
 
 | Modelo | Ler | Editar | Comandos | MCP |
 |---|---|---|---|---|
-| `build` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `git rebase`, `curl`, `wget`; deny: rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
+| `build` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `git rebase`, `curl`, `wget`; deny: merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
 | `leitura` | tudo, menos segredos | deny | só leitura (`git status/diff/log/show`, `grep`, `ls`) | só leitura |
 
 No Kiro, os agentes levam só os nomes de capability; os limites por caminho e URL vão no prompt. Detalhes em
