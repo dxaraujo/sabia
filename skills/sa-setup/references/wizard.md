@@ -100,6 +100,7 @@ quando você confere tudo numa tela só.
 | 7 | opencode (opencode) | `opencode --version` | <versão | —> | sim | <✅ | ❌ instalar> |
 | 8 | openspec | `openspec --version` | <versão | —> | só no OpenSpec | <✅ | ➖ obrigatório só se o formato for OpenSpec (etapa 4)> |
 | 9 | node-pty | `npm ls -g --depth=0 node-pty @lydell/node-pty` | <versão | —> | não | <✅ | ➖ sem ele, o painel não abre o terminal do agente — `npm i -g node-pty`> |
+| 10 | Chrome (Playwright) | Linux/WSL: `google-chrome --version` · macOS: `ls "/Applications/Google Chrome.app"` · Windows: `Test-Path "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"` | <achado | —> | não | <✅ | ➖ desejável com front-end: protótipo e verificação no navegador — `npx -y playwright@latest install chrome`> |
 
 Nada desta tabela é gravado. As linhas da ferramenta fora dos alvos saem, como em todo cartão.
 
@@ -272,7 +273,7 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 > `<n>` escolhe · `<branch>` diz outra
 ```
 
-## W4 · Especificação e ELM (passos `formato-spec` a `sustentacao`)
+## W4 · Especificação e ELM (passos `formato-spec` a `sustentacao`, com o `navegador`)
 
 ```
 ## 🧭 Etapa 4 de 9 · Especificação e ELM
@@ -289,6 +290,7 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 | 6 | REG com dados técnicos | <não ⭐ | sim> | 📐 |
 | 7 | Telas | <sim ⭐ (projeto `frontend`; o protótipo só vale aprovado pelo cliente) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |
 | 8 | Casos de uso | <não ⭐ | sim (o que o projeto já descreve em UC; o novo, em HF)> | 📐 |
+| 9 | Playwright (opcional) | <sim ⭐ — o `sa-especificador` gera e confere o protótipo, o `sa-verificador` exercita as telas | não — protótipo feito fora | ➖ sem front-end nem telas> | <🙋 | ➖> |
 
 ### Sustentação
 | # | Categoria | Descrição | Exemplo |
@@ -379,7 +381,7 @@ Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Pa
 | | # | MCP | Acesso |
 |---|---|---|---|
 | <[✅] | [ ]> | <n> | `<servidor>/<tool>` | 🟢 só consulta |
-| <[✅] | [ ]> | <n> | `<servidor de browser>` | 🟢 servidor inteiro (só `sa-verificador`, projeto `frontend`) |
+| <[✅] | [ ]> | <n> | `playwright` | 🟢 servidor inteiro (só `sa-especificador` e `sa-verificador`, com o sim da etapa 4) |
 
 (só nos principais) subagentes: os do perfil, `[✅]` fixos, e os agentes do projeto, desmarcados
 | | # | Subagente | Para quê |
@@ -458,6 +460,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
 | `.opencode/agents/sa-*.md`, os 5 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
+| `playwright` em `.kiro/settings/mcp.json` (Kiro) · na chave `mcp` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
 | `openspec/` (`openspec init --tools none`, OpenSpec) | <criar | ➖ já existe> |
 | `.gitlab/merge_request_templates/Default.md` | <criar | ➖ já existe> |

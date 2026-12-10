@@ -15,6 +15,7 @@
    {"id": "elm", "chama": "sa-elm.setup"},
    {"id": "glossario"},
    {"id": "especificacao"},
+   {"id": "navegador"},
    {"id": "sustentacao"},
    {"id": "toolkits"},
    {"id": "perfis"},

@@ -1,0 +1,42 @@
+---
+{"resumo": "Pedido para gerar: o sa-especificador escreve o protótipo em HTML com dado fictício a partir do documento do item e, com o Playwright, confere a navegação e captura as telas; os arquivos ficam soltos na pasta do protótipo, para o passo registrar."}
+---
+## Entrada
+
+O pedido "gerar o protótipo de <id>" (ou "gera a v<N+1> com o ajuste"), o documento do item (`pitch.md`, `prd.md` ou
+a ficha: o que a tela resolve, as regras, as EL e o Em aberto) e, no ajuste, o pedido do cliente registrado no Em
+aberto.
+
+## Faça
+
+0. **Sem pedido de gerar** e sem arquivo novo na pasta → pergunte "gero o protótipo de <id>?" (com o Playwright
+   ligado, ele confere e captura as telas). Não → passo `registrar`, que diz onde pôr os arquivos feitos fora.
+1. **O que entra.** Liste as telas e o caminho entre elas, tirados do documento, e mostre antes de gerar: tela ·
+   o que mostra · de onde veio (regra, EL, cenário). Tela sem fonte no documento fica fora, ou vira pergunta.
+2. **Gerar.** Escreva na pasta do protótipo (a regra do fluxo: na fatia e no bug, `prototipos/` da pasta da spec; no
+   épico, `.sabia/planejamento/prototipos/<id>-<slug>/`), soltos, fora de `v<N>/`: um `index.html` por protótipo, uma
+   seção ou arquivo por tela, links entre as telas e CSS no próprio arquivo, com `<link rel="icon" href="data:,">` no
+   `<head>` (sem ele, o navegador pede o `favicon.ico` e o console acusa um 404 que não é do protótipo); nada de
+   framework, build nem recurso de rede. Só dado fictício, visivelmente de exemplo (nomes como "Cliente Exemplo", documentos com o
+   formato certo e dígitos inválidos). No ajuste, parta da última `v<N>/` e mude só o que o cliente pediu.
+3. **Conferir no navegador (com o Playwright ligado).** Sirva a pasta num endereço local (o MCP não abre `file://`):
+   `npx -y http-server@14 <pasta do protótipo> -p 4791 -a 127.0.0.1 -c-1`, em segundo plano. Abra
+   `http://127.0.0.1:4791/` (`browser_navigate`) e percorra cada tela pelo caminho do item 1: o `browser_snapshot` dá a
+   `ref` de cada link e botão, e o `browser_click` age por ela (`target`). Anote link quebrado, erro no console
+   (`browser_console_messages`), texto cortado e a tela em 1280 px e em 390 px de largura (`browser_resize`). Corrija e
+   confira de novo. Tire uma captura por tela (`browser_take_screenshot`, na largura de 1280 px) com o `filename` pelo
+   caminho a partir da raiz do projeto, `<pasta do protótipo>/<nn>-<tela>.png` — o nome sozinho cai na raiz do projeto.
+   Pare o servidor no fim.
+4. **Sem o Playwright:** só o HTML; diga como abrir (o `index.html` no navegador) e que a conferência é da pessoa.
+5. Mostre a lista dos arquivos gerados e o resumo da conferência (✅ ou o que ficou, com a tela). O que vai ao cliente é
+   o que a pessoa escolher entre o HTML e as capturas; o passo `registrar` faz deles a versão nova.
+
+## Saída
+
+Arquivos gerados na pasta → passo `registrar`.
+
+## Pare se
+
+- O documento do item não diz o que a tela resolve: pergunte, nunca invente a tela.
+- Dado que parece real (nome, documento, conta ou valor de cliente) no documento de origem: não o copie para o
+  protótipo.

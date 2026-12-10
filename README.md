@@ -247,7 +247,11 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
 - Opcional: IBM ELM — credencial nas variáveis de ambiente `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` (e `ELM_CA_BUNDLE`, opcional);
   para a busca semântica, `ELM_PROVIDER_URL` e `ELM_PROVIDER_API_KEY`, com os modelos em `ELM_PROVIDER_EMBED_MODEL` (padrão
   `text-embedding-3-small`) e `ELM_PROVIDER_RERANK_MODEL` (opcional); e o `pa` gerado pela `sa-elm.setup`; MCP de
-  consulta ao banco (somente leitura); MCP de browser/Playwright para verificar frontend.
+  consulta ao banco (somente leitura).
+- Desejável com front-end (opcional): o MCP do Playwright (`@playwright/mcp`, pelo `npx`, com o Chrome da máquina), ligado
+  no projeto pela `sa-setup` com o sim — o `sa-especificador` gera o protótipo em HTML, confere a navegação e captura as
+  telas (as capturas ficam com a versão, em `prototipos/` da pasta da spec da fatia), e o `sa-verificador` exercita as
+  telas nos cenários CT-nn. Sem ele, o protótipo é feito fora e a verificação do front-end segue o que a pessoa indicar.
 - Com o formato OpenSpec: o CLI `openspec` (Node 22.20+ pelo npm, ou Homebrew).
 - Toolkits da stack do projeto (opcional — sem eles os agentes dependem do steering e do código vizinho).
 

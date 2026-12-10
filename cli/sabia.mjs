@@ -680,7 +680,7 @@ async function pedirIndice(opcoes) {
 }
 
 /** `sabia toolkits indice [<url-git|pasta>] | indice rm <url-git|pasta>`: lista, acrescenta ou tira um índice de ~/.sabia/indices.json. */
-export function configurarIndice([a, b] = []) {
+export function configurarIndice([a, b] = [], { silencioso = false } = {}) {
   const lista = indices();
   if (!a) {
     ctx.log(lista.length ? lista.join("\n") : SEM_CONFIG);
@@ -699,7 +699,7 @@ export function configurarIndice([a, b] = []) {
   // só grava o índice que abre: url errada ou sem acesso aparece agora, não no próximo instalar
   const n = ctx.tela.esperar("lendo o índice …", () => lerIndice(fonte), (l) => `${qt(l.length, "toolkit")} no índice`).length;
   gravarIndices([...lista, fonte]);
-  ctx.log(`índice configurado: ${fonte} (${qt(n, "toolkit")})`);
+  if (!silencioso) ctx.log(`índice configurado: ${fonte} (${qt(n, "toolkit")})`);
 }
 
 /** Entradas do índice (`index.json`), cada uma resolvida para { nome, versao, url, ref, sha, subpasta }. */
@@ -1149,7 +1149,7 @@ export function listarToolkits(opcoes = {}) {
   const manifesto = (n) => { const v = versoesLocais(n).at(-1); return v ? manifestoTk(n, v) : {}; };
   const baixadas = (n) => versoesLocais(n).join(", ") || "—";
   const linhas = [], doIndice = {};
-  if (!opcoes.indice && !indices().length) console.error(`sabia: ${SEM_CONFIG}`);  // a lista segue com os instalados
+  if (!opcoes.indice && !indices().length && !opcoes.silencioso) console.error(`sabia: ${SEM_CONFIG}`);  // a lista segue com os instalados
   for (const i of opcoes.indice ? [opcoes.indice] : indices()) {
     try {
       for (const e of maisNovas(lerIndice(i))) {
@@ -1157,7 +1157,9 @@ export function listarToolkits(opcoes = {}) {
         linhas.push([e.nome, "", e.versao || "—", baixadas(e.nome), doProjeto[e.nome]?.versao || "—", e.descricao || ""]);
       }
     } catch (err) {
-      console.error(`sabia: índice ${i}: ${err.message}`);  // no stderr: o stdout do --json fica um JSON só
+      // no menu, um aviso no quadro, só com a causa (o fatal do git); na lista, no stderr: o stdout do --json fica um JSON só
+      if (opcoes.silencioso) ctx.tela.aviso(`índice ${i} fora do ar: ${(err.message.match(/fatal: (.*)$/m)?.[1] ?? err.message).trim()} — a lista segue sem ele`);
+      else console.error(`sabia: índice ${i}: ${err.message}`);
     }
   }
   for (const n of Object.keys(inv.toolkits)) if (!linhas.some((l) => l[0] === n)) linhas.push([n, "", "—", baixadas(n), doProjeto[n]?.versao || "—", "(fora dos índices)"]);
@@ -1214,8 +1216,9 @@ export async function menuToolkits(opcoes = {}) {
   if (acao === "indice") {
     const url = await ctx.perguntar("URL git ou pasta do índice de toolkits", "https://gitlab.suaempresa.com.br/time/toolkits.git");
     if (!url) return ctx.tela.fechar("Nada alterado.");
-    configurarIndice([url]);
-    return ctx.tela.fechar(`Índice configurado: ${url}\n   → sabia toolkits, de novo, para instalar`);
+    configurarIndice([url], { silencioso: true });
+    ctx.tela.ok(`Índice configurado: ${url}`);
+    return menuToolkits(opcoes);  // a lista de novo, já com o índice novo, e o que fazer
   }
   if (acao === "restaurar") return instalarToolkits([], opcoes);
   if (acao === "atualizar") return atualizarToolkits([], opcoes);
@@ -1465,8 +1468,8 @@ const USO = [
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
     "      aprovações do pitch, do PRD e da ficha, assumir e concluir) com commit e push na branch base,\n" +
     "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
-    "      o clique no card abre a página do item (ficha, na fatia e no bug as abas ELM e Spec, com os arquivos do elm/ e os\n" +
-    "      documentos da pasta da spec num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
+    "      o clique no card abre a página do item (ficha, na fatia e no bug as abas ELM, Spec e Protótipos, com os arquivos do elm/, os\n" +
+    "      documentos da pasta da spec e as versões do protótipo com as capturas das telas num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog (itens, atas e glossário) e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
