@@ -372,3 +372,13 @@ test("versaoMenor: até quatro números, com o que falta valendo zero", () => {
   assert.ok(versaoMenor("2.2.3", "2.2.3.1") && versaoMenor("2.2.3.1", "2.2.4") && versaoMenor("1.9.0", "1.10.0"));
   assert.ok(!versaoMenor("2.2.3", "2.2.3.0") && !versaoMenor("2.2.3.1", "2.2.3"));
 });
+
+test("toda description de SKILL.md cabe no limite de 1024 caracteres do formato de skills", () => {
+  const erros = validar(carregar(REPO)).filter((x) => x.includes("description com"));
+  assert.deepEqual(erros, []);
+  for (const s of fs.readdirSync(path.join(REPO, "skills"))) {
+    const linha = fs.readFileSync(path.join(REPO, "skills", s, "SKILL.md"), "utf8").match(/^description:\s*(.*)$/m)[1].trim();
+    const d = linha.startsWith('"') ? JSON.parse(linha) : linha;
+    assert.ok([...d].length <= 1024, `${s}: ${[...d].length}`);
+  }
+});
