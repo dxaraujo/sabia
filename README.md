@@ -27,6 +27,7 @@ REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (de preferê
                      └─► sa-desenvolver.encerrar (merge) ─► sa-especificar.archive ─► [sa-elm.publicar]
 
 estado (backlog.md · sprint-<nn>.md) e documentos (pitch · prd · ficha · elm/): commit pequeno direto na branch base
+branch base: nunca ganha commit de merge; commit local sem publicar com o remoto à frente → git rebase origin/<base>, push sem --force
 MR: só para código, com o delta da spec, o design e as tasks
 ELM (borda, só com ELM configurado): sa-elm — a skill do trabalho oferece e nunca trava
 ```
@@ -310,7 +311,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      terminal na própria página; o Kiro abre com `--trust-workspace`, que confia na pasta do projeto só naquela
      abertura, e as ferramentas seguem com as permissões do agente. O terminal só abre para quem rodou o `sabia painel`, na própria máquina; pela rede, a página só
      mostra. Os passos que trocam a branch da pasta (`sa-desenvolver.iniciar` e `.codificar`) avisam antes: até a
-     pasta voltar à branch base, o quadro deixa de gravar.
+     pasta voltar à branch base, o quadro deixa de gravar. Antes de gravar, o quadro traz a branch base com
+     `git pull --rebase`: o commit que ficou só na máquina vai para cima do remoto, sem commit de merge; se o
+     rebase não fecha, ele é desfeito, nada é gravado e a página diz o erro.
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
    - **Equipe**, **Acordos**, **Entregas**, **Roadmap**, **Métricas**, **Lições aprendidas**, **Backlog** e **Projeto**: as
