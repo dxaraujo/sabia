@@ -592,7 +592,10 @@ export function conferirSabiaMd(projeto, fw) {
     }
     return out;
   };
-  const modelo = rotulos(ler(path.join(assets(fw), "steering", "sabia.md"))), atual = rotulos(ler(f));
+  // a linha Situação só existe no projeto do zero, até o esqueleto chegar: a falta dela não é desvio do modelo
+  const opcionais = new Set(["Projeto › Situação"]);
+  const modelo = new Set([...rotulos(ler(path.join(assets(fw), "steering", "sabia.md")))].filter((x) => !opcionais.has(x))), atual = rotulos(ler(f));
+  for (const x of opcionais) atual.delete(x);
   const dif = (a, b) => [...a].filter((x) => !b.has(x)).sort();
   return [["sem estas linhas do", dif(modelo, atual)], ["com linhas que não estão no", dif(atual, modelo)]].filter(([, x]) => x.length)
     .map(([o, x]) => `.sabia/sabia.md ${o} modelo (assets/steering/sabia.md): ${x.join(", ")}; monte o arquivo pelo modelo`);
