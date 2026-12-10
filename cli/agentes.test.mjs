@@ -472,6 +472,13 @@ describe("Toolkits", () => {
       { message: new RegExp(esc("o tipo tem de ser desviável e não pendente")) });
   });
 
+  test("receita: os agentes das skills de outro repositório ignoram as citações do framework de origem", () => {
+    const tk = casaTk("rec", { papeis: ["desenvolvedor", "revisor"], tipos: {}, rubricas: [], extra: { skills_de: { url: "https://x/y", ref: "v1", sha: "abcdef1" } } });
+    const { porAgente } = g.fonteToolkits(projeto, { toolkits: tk }, REPO, g.carregarFluxos ? g.carregarFluxos(REPO) : {});
+    for (const ag of ["sa-desenvolvedor", "sa-revisor"]) assert.equal(porAgente[ag].linhas.filter((l) => l.startsWith("Skills de receita")).length, 1, ag);
+    assert.ok(!porAgente["sa-especificador"]);
+  });
+
   test("opencode: a pasta de cada toolkit vai à chave skills do opencode.json, sem cópia no projeto", () => {
     const toolkits = { ...casaTk("casa"), ...casaTk("outro") }, cfg = { toolkits };
     assert.deepEqual(g.pastasDeSkills(projeto, cfg), ["~/.sabia/toolkits/casa/skills", "~/.sabia/toolkits/outro/skills"]);

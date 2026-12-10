@@ -297,6 +297,11 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
         tabRubricas.push(`| \`${r.id}\` | ${r.tipo || "—"} | ${r.severidade} | ${r.verificacao} | ${versao} |`);
       }
     }
+    if (man.skills_de) {  // receita: a skill vem intacta do repositório de origem e pode citar o framework de lá
+      const linha = "Skills de receita (vêm intactas de outro repositório): se uma delas cita agente, comando ou skill que este projeto não tem, ignore a citação e siga o fluxo do Sabiá; o plano, o teste primeiro, a validação, a revisão e o commit continuam do Sabiá.";
+      for (const ag of unicos((man.skills ?? []).flatMap((s) => s.papeis ?? []).filter((p) => tem(AGENTE_DO_PAPEL, p)).map((p) => AGENTE_DO_PAPEL[p])))
+        if (!(extras[ag] ??= []).includes(linha)) extras[ag].push(linha);
+    }
     if (man.verificacao) (extras["sa-verificador"] ??= []).push(`Verificação de aceite do toolkit \`${nome}\`: ${man.verificacao}`);
     for (const s of man.steering ?? []) {
       if (!existe(path.join(real, dentro(s.caminho, nome)))) {

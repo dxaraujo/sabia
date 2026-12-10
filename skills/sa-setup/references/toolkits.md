@@ -109,6 +109,7 @@ Formato definido por [toolkit.schema.json](~/.sabia/framework/schemas/toolkit.sc
 | `criterios_revisao` | opcional — itens que o toolkit **acrescenta** à revisão: `id` (maiúsculas e número, ex.: `EX1`), `verificacao`, `severidade` (`BLOQUEANTE`, `IMPORTANTE` ou `SUGESTÃO`) e, opcional, o `tipo`; vão no prompt do revisor |
 | `requer` | opcional — `{"sabia": "<versão mínima>"}`: o toolkit usa o catálogo de tipos e ids de passo do Sabiá; abaixo dela, o CLI recusa o toolkit |
 | `autor` | **obrigatório:** `nome` e `area` de quem fez e responde pelo toolkit (`email` opcional). Aparece no W5 e no `sabia toolkits listar`; toolkit sem autor é recusado |
+| `skills_de` | opcional — **receita**: as skills moram em outro repositório (`url`, `ref` e o `sha` do commit da ref), e cada `caminho` é o de lá (`skills/<nome>/SKILL.md`). O CLI baixa só as pastas listadas, daquele commit, para a pasta da versão; nenhum repositório da casa guarda cópia — ver [Receita](#receita) |
 | `customiza` | opcional: o toolkit é uma **cópia modificada** de outro (`toolkit`, a `versao` de onde saiu e as `mudancas`) — ver [Customização](#customização) |
 | `agentes[]` | agentes neutros do toolkit (nome, descrição, prompt, skills, subagentes); sem campo de permissão |
 | `steering[]` | regras da stack: vira `file://` nos agentes dos papéis indicados |
@@ -228,6 +229,36 @@ Nenhum toolkit encontrado para um tipo detectado → diga isso uma vez, siga com
 tipo; com back-end coberto e front-end não, `backend: java · frontend: nenhum`). Os agentes passam a depender do steering de tecnologia e do
 código vizinho (pattern grounding) — funciona, mas com mais revisão. Sugira à pessoa criar as skills da stack em
 `.kiro/skills/` (ou um toolkit em `.sabia/toolkits/<nome>/`) e rodar a `sa-setup.configurar` em atualização depois.
+
+## Receita
+
+Uma receita é um toolkit que só aponta: diz quais skills de um repositório de terceiros (o ECC, por exemplo) vão a
+quais agentes, para qual stack, e onde elas moram. O conteúdo fica no repositório de origem; a curadoria é o
+`toolkit.json`, no índice da casa.
+
+```json
+{
+  "nome": "ecc-spring-boot",
+  "versao": "1.0.0",
+  "autor": { "nome": "ECC — Everything Claude Code", "area": "comunidade · github.com/affaan-m/ECC" },
+  "descricao": "Spring Boot: padrões, segurança, testes e o padrão de código Java",
+  "tipos-de-projeto": ["backend"],
+  "deteccao": { "arquivos": ["pom.xml", "build.gradle", "build.gradle.kts"], "contem": ["spring-boot"] },
+  "skills_de": { "url": "https://github.com/affaan-m/ECC", "ref": "v2.2.3", "sha": "c05b2d6614f62f6db0047669aa4eefb223d478f9" },
+  "skills": [
+    { "caminho": "skills/springboot-patterns/SKILL.md", "papeis": ["desenvolvedor", "revisor"] },
+    { "caminho": "skills/springboot-tdd/SKILL.md", "papeis": ["desenvolvedor"] }
+  ]
+}
+```
+
+- **Uma receita por stack**, e a mesma skill em duas receitas só quando as stacks não se juntam no mesmo projeto
+  (Spring Boot e Quarkus): no opencode, duas pastas com a mesma skill viram um id só.
+- **A versão é da receita**, não da origem: trocar a `ref`, tirar ou pôr uma skill é uma versão nova da receita.
+- O `sha` é o do commit (`git rev-parse <tag>^{commit}`), não o do objeto da tag anotada; o CLI confere.
+- A skill fica intacta. Se ela cita um agente, comando ou skill do framework de origem que o projeto não tem, o
+  agente ignora a citação e segue o fluxo do Sabiá.
+- Receita não tem `passo`, `tipos` nem `agentes` próprios por ora: é skill de apoio ligada pelos papéis.
 
 ## Customização
 

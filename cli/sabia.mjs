@@ -263,7 +263,7 @@ export function separarRef(fonte) {
 const temporarios = new Set();
 process.on("exit", () => { for (const t of temporarios) fs.rmSync(t, { recursive: true, force: true }); });
 
-export function baixar(url, { ref = null, sha = null, subpasta = null } = {}) {
+export function baixar(url, { ref = null, sha = null, subpasta = null, pastas = null } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-"));
   temporarios.add(tmp);
   const repo = path.join(tmp, "repo");
@@ -301,7 +301,11 @@ export function baixar(url, { ref = null, sha = null, subpasta = null } = {}) {
     }
   } else {
     // sem a conversão de fim de linha do Windows: a fonte e o toolkit ficam com LF, como no repositório
-    git(["-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--no-recurse-submodules", ...(ref ? ["--branch", ref] : []), url, repo]);
+    // com `pastas` (as skills de uma receita), o clone parcial traz só elas; git antigo sem o filtro cai no clone raso
+    const base = ["-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--no-recurse-submodules", ...(ref ? ["--branch", ref] : [])];
+    const parcial = pastas?.length && ctx.exec("git", [...base, "--filter=blob:none", "--sparse", url, repo]).status === 0
+      && ctx.exec("git", ["-C", repo, "sparse-checkout", "set", "--", ...pastas]).status === 0;
+    if (!parcial) { fs.rmSync(repo, { recursive: true, force: true }); git([...base, url, repo]); }
     atual = git(["rev-parse", "HEAD"], repo);
     fs.rmSync(path.join(repo, ".git"), { recursive: true, force: true });
   }
@@ -780,8 +784,26 @@ export function versoesLocais(nome) {
 }
 
 /** Baixa e valida a entrada numa pasta temporária e diz o que muda na pasta da versão (nada é gravado). */
+/** A receita: o toolkit.json aponta, em `skills_de`, para o repositório onde as skills moram (url, ref e o sha do
+ * commit). As pastas listadas vêm de lá, presas ao sha, para a pasta da versão; nenhum repositório nosso as guarda. */
+function trazerSkills(pasta) {
+  const m = JSON.parse(fs.readFileSync(path.join(pasta, "toolkit.json"), "utf8")), o = m.skills_de;
+  if (!o) return;
+  if (!o.url || !o.ref || !/^[0-9a-f]{7,40}$/.test(String(o.sha ?? ""))) throw new Error(`toolkit ${m.nome}: skills_de precisa de url, ref e o sha do commit`);
+  const pastas = [...new Set((m.skills || []).map((s) => path.posix.dirname(dentro(String(s.caminho), `toolkit ${m.nome}`))))];
+  if (pastas.some((p) => p === ".")) throw new Error(`toolkit ${m.nome}: com skills_de, cada skill é a pasta dela (skills/<nome>/SKILL.md)`);
+  const r = baixar(o.url, { ref: o.ref, sha: o.sha, pastas });
+  for (const p of pastas) {
+    const de = path.join(r.pasta, p);
+    if (!fs.existsSync(path.join(de, "SKILL.md"))) throw new Error(`toolkit ${m.nome}: ${o.url}@${o.ref} não tem ${p}/SKILL.md`);
+    fs.rmSync(path.join(pasta, p), { recursive: true, force: true });
+    fs.cpSync(de, path.join(pasta, p), { recursive: true, filter: (x) => !fs.lstatSync(x).isSymbolicLink() });
+  }
+}
+
 function buscarEntrada(e) {
   const { pasta, sha } = baixar(e.url, e);
+  trazerSkills(pasta);
   const erros = validarToolkit(pasta, e.nome, sabia("framework"));
   if (erros.length) throw new Error(`toolkit recusado:\n- ${erros.join("\n- ")}`);
   const m = JSON.parse(fs.readFileSync(path.join(pasta, "toolkit.json"), "utf8"));
