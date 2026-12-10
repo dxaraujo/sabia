@@ -503,6 +503,28 @@ test("receita: skills_de traz as skills listadas do repositório de origem, pres
   });
 });
 
+test("receita com subpasta: as skills de um repositório com vários toolkits, com o agente e os arquivos dentro da skill", async () => {
+  s.ctx.exec = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: "utf8", ...o });
+  const conteudo = escrever(path.join(raiz, "conteudo"), {
+    "batch/skills/batch/SKILL.md": "batch", "batch/skills/batch/agents/job.md": "job", "batch/skills/batch/references/fluxo.md": "fluxo",
+    "outro/skills/batch/SKILL.md": "do outro toolkit" });
+  const g = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: conteudo, encoding: "utf8" });
+  g("init", "-q"); g("add", "."); g("commit", "-qm", "c"); g("tag", "batch-1.0.0");
+  const sha = g("rev-parse", "HEAD").stdout.trim();
+  const receita = escrever(path.join(raiz, "receita-sub"), {
+    "toolkit.json": { nome: "batch-alfa", versao: "1.0.0", descricao: "receita", autor: { nome: "Ana Exemplo", area: "Equipe Alfa" }, "tipos-de-projeto": ["batch"],
+      skills_de: { url: conteudo, ref: "batch-1.0.0", sha, subpasta: "batch" },
+      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"] }],
+      agentes: [{ nome: "batch-job", descricao: "codifica um job", prompt: "skills/batch/agents/job.md", skills: ["skills/batch/SKILL.md"] }] } });
+  await s.baixarToolkit(receita, {});
+  const v = path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/skills/batch");
+  assert.deepEqual(["SKILL.md", "agents/job.md", "references/fluxo.md"].map((f) => fs.readFileSync(path.join(v, f), "utf8")), ["batch", "job", "fluxo"]);
+  // subpasta fora do repositório é recusada
+  const m = JSON.parse(fs.readFileSync(path.join(receita, "toolkit.json"), "utf8"));
+  m.skills_de.subpasta = "../fora"; fs.writeFileSync(path.join(receita, "toolkit.json"), JSON.stringify(m));
+  await assert.rejects(s.baixarToolkit(receita, {}), /fora da pasta/);
+});
+
 test("toolkit inválido é recusado e nada é gravado", async () => {
   const pasta = toolkit(path.join(raiz, "ruim"), { nome: "sa-ruim" });
   await assert.rejects(s.baixarToolkit(pasta, {}), /toolkit recusado/);

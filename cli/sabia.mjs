@@ -792,10 +792,13 @@ function trazerSkills(pasta) {
   if (!o.url || !o.ref || !/^[0-9a-f]{7,40}$/.test(String(o.sha ?? ""))) throw new Error(`toolkit ${m.nome}: skills_de precisa de url, ref e o sha do commit`);
   const pastas = [...new Set((m.skills || []).map((s) => path.posix.dirname(dentro(String(s.caminho), `toolkit ${m.nome}`))))];
   if (pastas.some((p) => p === ".")) throw new Error(`toolkit ${m.nome}: com skills_de, cada skill é a pasta dela (skills/<nome>/SKILL.md)`);
-  const r = baixar(o.url, { ref: o.ref, sha: o.sha, pastas });
+  // `subpasta`: as skills estão numa pasta do repositório de origem (um repositório com vários toolkits); os caminhos
+  // da receita continuam relativos a ela (skills/<nome>/SKILL.md)
+  const sub = o.subpasta ? dentro(String(o.subpasta), `toolkit ${m.nome}`).replace(/\/+$/, "") : null;
+  const r = baixar(o.url, { ref: o.ref, sha: o.sha, subpasta: sub, pastas: pastas.map((p) => (sub ? `${sub}/${p}` : p)) });
   for (const p of pastas) {
     const de = path.join(r.pasta, p);
-    if (!fs.existsSync(path.join(de, "SKILL.md"))) throw new Error(`toolkit ${m.nome}: ${o.url}@${o.ref} não tem ${p}/SKILL.md`);
+    if (!fs.existsSync(path.join(de, "SKILL.md"))) throw new Error(`toolkit ${m.nome}: ${o.url}@${o.ref} não tem ${sub ? `${sub}/` : ""}${p}/SKILL.md`);
     fs.rmSync(path.join(pasta, p), { recursive: true, force: true });
     fs.cpSync(de, path.join(pasta, p), { recursive: true, filter: (x) => !fs.lstatSync(x).isSymbolicLink() });
   }

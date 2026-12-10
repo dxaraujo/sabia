@@ -109,7 +109,7 @@ Formato definido por [toolkit.schema.json](~/.sabia/framework/schemas/toolkit.sc
 | `criterios_revisao` | opcional — itens que o toolkit **acrescenta** à revisão: `id` (maiúsculas e número, ex.: `EX1`), `verificacao`, `severidade` (`BLOQUEANTE`, `IMPORTANTE` ou `SUGESTÃO`) e, opcional, o `tipo`; vão no prompt do revisor |
 | `requer` | opcional — `{"sabia": "<versão mínima>"}`: o toolkit usa o catálogo de tipos e ids de passo do Sabiá; abaixo dela, o CLI recusa o toolkit |
 | `autor` | **obrigatório:** `nome` e `area` de quem fez e responde pelo toolkit (`email` opcional). Aparece no W5 e no `sabia toolkits listar`; toolkit sem autor é recusado |
-| `skills_de` | opcional — **receita**: as skills moram em outro repositório (`url`, `ref` e o `sha` do commit da ref), e cada `caminho` é o de lá (`skills/<nome>/SKILL.md`). O CLI baixa só as pastas listadas, daquele commit, para a pasta da versão; nenhum repositório da casa guarda cópia — ver [Receita](#receita) |
+| `skills_de` | opcional — **receita**: as skills moram em outro repositório (`url`, `ref`, o `sha` do commit da ref e, opcional, a `subpasta`), e cada `caminho` é o de lá (`skills/<nome>/SKILL.md`). O CLI baixa só as pastas listadas, daquele commit, para a pasta da versão; nenhum repositório da casa guarda cópia — ver [Receita](#receita) |
 | `customiza` | opcional: o toolkit é uma **cópia modificada** de outro (`toolkit`, a `versao` de onde saiu e as `mudancas`) — ver [Customização](#customização) |
 | `agentes[]` | agentes neutros do toolkit (nome, descrição, prompt, skills, subagentes); sem campo de permissão |
 | `steering[]` | regras da stack: vira `file://` nos agentes dos papéis indicados |
@@ -259,7 +259,12 @@ quais agentes, para qual stack, e onde elas moram. O conteúdo fica no repositó
 - O `sha` é o do commit (`git rev-parse <tag>^{commit}`), não o do objeto da tag anotada; o CLI confere.
 - A skill fica intacta. Se ela cita um agente, comando ou skill do framework de origem que o projeto não tem, o
   agente ignora a citação e segue o fluxo do Sabiá.
-- Receita não tem `passo`, `tipos` nem `agentes` próprios por ora: é skill de apoio ligada pelos papéis.
+- **A receita tem tudo o que um toolkit tem:** `passo`, `agentes`, `tipos`, `steering`, `criterios_revisao`,
+  `comandos`. Os caminhos apontam para dentro das skills, que vêm inteiras da origem: o prompt de um agente em
+  `skills/<skill>/agents/<agente>.md`, o fluxo e o template de um tipo em `skills/<skill>/references/` e
+  `skills/<skill>/assets/`, o steering em `skills/<skill>/references/`. Arquivo fora das pastas das skills não vem.
+- **`subpasta`** (opcional): as skills estão numa pasta do repositório de origem, num repositório com vários
+  toolkits (`toolkits/spring-batch-pab/skills/…`); os caminhos continuam `skills/<nome>/SKILL.md`.
 
 ## Customização
 

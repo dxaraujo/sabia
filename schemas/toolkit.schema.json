@@ -127,6 +127,11 @@
           "type": "string",
           "pattern": "^[0-9a-f]{7,40}$",
           "description": "O sha do commit da ref (não o do objeto da tag anotada)."
+        },
+        "subpasta": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opcional: a pasta do repositório de origem onde estão as skills (repositório com vários toolkits); os caminhos da receita são relativos a ela."
         }
       }
     },
