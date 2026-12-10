@@ -31,7 +31,7 @@
 <section id="precisa">
   <div class="lead-sec"><h2>O que precisa ter</h2><p>Quatro ferramentas na máquina, uma conta no GitLab e o repositório do projeto. O Python não precisa ser instalado à parte: o <code>uv</code> baixa a versão que os scripts e os MCPs usam.</p></div>
   <div class="scroll"><table><thead><tr><th>O quê</th><th>Versão</th><th>Precisa?</th><th>Para quê</th></tr></thead><tbody>
-    <tr><td><b>git</b></td><td>qualquer recente</td><td><span class="pill">sim</span></td><td>Branch por item, merge da branch base e MR: o fluxo inteiro passa pelo git.</td></tr>
+    <tr><td><b>git</b></td><td>qualquer recente</td><td><span class="pill">sim</span></td><td>Branch por item, rebase na branch base e MR com squash: o fluxo inteiro passa pelo git.</td></tr>
     <tr><td><b>Node.js</b> (com o npm)</td><td>18 ou mais novo</td><td><span class="pill">sim</span></td><td>Roda o CLI <code>sabia</code>: <code>npx sabia instalar</code>, <code>sabia painel</code>, <code>sabia toolkits</code>.</td></tr>
     <tr><td><b>uv</b> (traz o <code>uvx</code>)</td><td>qualquer recente</td><td><span class="pill">sim</span></td><td>Sobe os MCPs (<code>mcp-gitlabpr</code>, <code>mcp-elm</code>) e roda os scripts da setup e da <code>sa-status</code>. Baixa o Python sozinho.</td></tr>
     <tr><td><b>Kiro</b> ou <b>opencode</b></td><td>Kiro IDE 1.x ou Kiro CLI 3.x · opencode 2.x</td><td><span class="pill">um dos dois</span></td><td>A ferramenta onde os agentes <code>sa-*</code> rodam. O Kiro CLI 3.x usa o motor V3 por padrão; na 2.32 ou mais nova, abra com <code>--agent-engine v3</code>.</td></tr>
