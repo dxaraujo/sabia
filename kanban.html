@@ -48,7 +48,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
     <h3>O que o painel reúne</h3>
     <div class="scroll"><table><thead><tr><th>Página</th><th>Endereço</th><th>O que é</th></tr></thead><tbody>
  <tr><td>Quadro</td><td><code>/</code></td><td>o quadro Kanban do projeto, com a vista Lista; também grava o cadastro e as transições que são só a decisão de uma pessoa</td></tr>
- <tr><td>Página do item</td><td><code>/item/&lt;id&gt;</code></td><td>a ficha, a timeline, as tarefas, as abas ELM, Spec e Protótipos (as versões com as capturas das telas, que abrem no leitor; o HTML abre numa aba isolada) e o botão do próximo passo, que abre o agente num terminal</td></tr>
+ <tr><td>Página do item</td><td><code>/item/&lt;id&gt;</code></td><td>a ficha, os comentários, a timeline, as tarefas, as abas ELM, Spec e Protótipos (as versões com as capturas das telas, que abrem no leitor; o HTML abre numa aba isolada) e o botão do próximo passo, que abre o agente num terminal</td></tr>
  <tr><td>Telas do projeto</td><td>abas do quadro</td><td>Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto, só leitura</td></tr>
  <tr><td>Review</td><td><code>/review/</code></td><td>a review da sprint, em etapas que o apresentador libera</td></tr>
  <tr><td>Retrospectiva</td><td><code>/retrospectiva/</code></td><td>a retrospectiva, em etapas que o apresentador libera</td></tr>
@@ -124,6 +124,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
       <li><b>Aba ELM</b> (fatia e bug): os arquivos do <code>elm/</code> da pasta da spec, com o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, vigente ou em rascunho. O artefato afetado sem arquivo também aparece.</li>
       <li><b>Aba Spec</b> (fatia e bug): os documentos da pasta da spec, na pasta do projeto ou na worktree do item: pesquisa, proposta, requisitos, deltas, design, tarefas, status e o <code>CT.csv</code>.</li>
       <li><b>Leitor:</b> cada aba só aparece quando há o que mostrar e abre o arquivo formatado, só leitura. Acima de 200 KB, o leitor manda abrir no editor.</li>
+      <li><b>Aba Comentários:</b> os comentários do item, do mais novo para o mais antigo, com quem comentou, a data e a hora, e a caixa para escrever. O comentário é do item, não da tarefa: vai para a seção <code>Comentários</code> da ficha (fatia e bug), do registro (sustentação) ou do pitch (épico), com commit e push na branch base. Qualquer pessoa da equipe comenta, em qualquer status; o card do quadro mostra o balão com a contagem. O agente faz o mesmo pela <code>sa-status.comentar</code>.</li>
       <li><b>Timeline e tarefas:</b> os fatos do item, dia a dia, com quem cadastrou, triou e refinou (lidos da <code>obs</code> do <code>backlog.md</code>), e as tarefas, com o responsável da que está em execução.</li>
       <li><b>Transições sem agente:</b> as mesmas do quadro, como botões. A que não vale aparece desligada, com o motivo.</li>
       <li><b>Botão do próximo passo:</b> diz a ação e a quem cabe, e abre o agente (Kiro ou opencode, os dois com a TUI) num terminal na própria página. O Kiro abre com <code>--trust-workspace</code>, que confia na pasta do projeto só naquela abertura; as ferramentas seguem com as permissões do agente.</li>
