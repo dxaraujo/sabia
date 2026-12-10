@@ -16,7 +16,7 @@ no Em aberto.
 
 **1. Protótipos**
 
-**Visão <perfil>:** prototipos/<id>-<slug>/v<N>/<arquivo> · aprovado em D-<nn>
+**Visão <perfil>:** <pasta do protótipo>/v<N>/<arquivo> (na fatia, `prototipos/` da pasta da spec; no épico, `.sabia/planejamento/prototipos/<id>-<slug>/`) · aprovado em D-<nn>
 
 **2. <Filtros | Formulário>**
 

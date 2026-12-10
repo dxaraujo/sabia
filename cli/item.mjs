@@ -271,6 +271,55 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
   return { elm, spec };
 }
 
+// ---------- os protótipos ----------
+
+// o que o painel mostra de um protótipo: a imagem no leitor; o HTML e o PDF abrem numa aba, isolados (sandbox)
+export const TIPO_PROTOTIPO = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", pdf: "application/pdf" };
+const EH_IMAGEM = /\.(png|jpe?g|gif|webp)$/i;
+
+/** As versões do protótipo de um item, só do que está em arquivo dentro do projeto: na fatia e no bug, `prototipos/` da
+ *  pasta da spec (as do `pastasDaSpec`, a primeira que tem cada arquivo); no épico, `.sabia/planejamento/prototipos/<id>-*`.
+ *  Os arquivos soltos (fora de `v<N>/`) são a versão em preparo. → { pastas, versoes: [{ versao, arquivos }] } ou nulo. */
+export function prototiposDe(raiz, card) {
+  let real = raiz;
+  try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
+  const dentro = (rel) => { try { const f = fs.realpathSync(path.join(real, rel)); return f.startsWith(real + path.sep) ? f : null; } catch { return null; } };
+  const listar = (rel) => { const d = dentro(rel); try { return d && fs.statSync(d).isDirectory() ? fs.readdirSync(d, { recursive: true }).map((x) => String(x).split(path.sep).join("/")).sort() : []; } catch { return []; } };
+  const pre = card.id.toLowerCase() + "-";
+  const pastas = card.tipo === "fatia" || card.tipo === "bug" ? pastasDaSpec(raiz, card.id, (d) => { const x = dentro(d); try { return x ? fs.readdirSync(x) : []; } catch { return []; } }).map((p) => ({ caminho: `${p.pasta}/prototipos`, origem: p.origem }))
+    : card.tipo === "épico" ? listar(`${PLAN}/prototipos`).filter((x) => !x.includes("/") && x.toLowerCase().startsWith(pre)).map((x) => ({ caminho: `${PLAN}/prototipos/${x}`, origem: "projeto" })) : [];
+  const vistos = new Map();
+  for (const p of pastas) for (const rel of listar(p.caminho)) {
+    const ext = rel.split(".").pop().toLowerCase(), f = dentro(`${p.caminho}/${rel}`);
+    if (!TIPO_PROTOTIPO[ext] || !f || vistos.has(rel)) continue;
+    let bytes = 0;
+    try { const st = fs.statSync(f); if (!st.isFile()) continue; bytes = st.size; } catch { continue; }
+    const versao = rel.match(/^(v\d+)\//)?.[1] ?? null;
+    vistos.set(rel, { arquivo: versao ? rel.slice(versao.length + 1) : rel, versao, caminho: `${p.caminho}/${rel}`, origem: p.origem, imagem: EH_IMAGEM.test(rel), formato: ext, bytes });
+  }
+  if (!vistos.size) return null;
+  const num = (v) => (v ? Number(v.slice(1)) : Infinity), porVersao = new Map();
+  for (const a of vistos.values()) porVersao.set(a.versao, [...(porVersao.get(a.versao) ?? []), a]);
+  const versoes = [...porVersao.entries()].sort((a, b) => num(b[0]) - num(a[0])).map(([versao, arquivos]) => ({ versao, arquivos: arquivos.sort((a, b) => a.arquivo.localeCompare(b.arquivo)) }));
+  return { pastas: pastas.filter((p) => [...vistos.values()].some((a) => a.caminho.startsWith(`${p.caminho}/`))), versoes };
+}
+
+/** O arquivo de protótipo que a página pede (`/item/<id>/arquivo?c=<caminho>`): só um da lista do item, conferido de novo
+ *  pelo caminho real dentro do projeto. → { corpo: Buffer, tipo, cabecalhos } ou nulo. */
+export function arquivoDoPrototipo(raiz, prototipos, caminho) {
+  const a = prototipos?.versoes.flatMap((v) => v.arquivos).find((x) => x.caminho === caminho);
+  if (!a) return null;
+  let real = raiz;
+  try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
+  try {
+    const f = fs.realpathSync(path.join(real, a.caminho));
+    if (!f.startsWith(real + path.sep) || !fs.statSync(f).isFile()) return null;
+    // o HTML e o PDF do protótipo nunca rodam na origem do painel, que grava e abre terminal: sandbox sem allow-same-origin
+    const cabecalhos = { "x-content-type-options": "nosniff", ...(a.imagem ? {} : { "content-security-policy": "sandbox allow-scripts; default-src 'self' 'unsafe-inline' data:" }) };
+    return { corpo: fs.readFileSync(f), tipo: TIPO_PROTOTIPO[a.formato], cabecalhos };
+  } catch { return null; }
+}
+
 // ---------- a timeline ----------
 
 /** Quem fez cada etapa do item e quando, lido da `obs` (`cadastro | triagem | refinamento por <usuario> em
@@ -378,7 +427,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
     colunas: { ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])), ...SITUACOES }, grupo: st.quadro.grupo,
-    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
+    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card), timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
     epicos: st.quadro.itens.filter((c) => c.tipo === "épico" && !["concluido", "cancelado"].includes(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })),
     trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
@@ -525,6 +574,22 @@ button.arq-l:hover{background:var(--suave)}
 .arq-abre{color:var(--muted);justify-self:end}
 .arq-l.falta .arq-tit b{font-weight:400;color:var(--muted)}
 .arq-pe{margin:0;padding-top:10px;border-top:1px solid var(--fio);font-size:12px;line-height:18px;color:var(--muted)}
+
+/* a aba Protótipos: as capturas em grade, o HTML e o PDF numa linha que abre numa aba */
+.proto-v{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px;font:600 15px/22px var(--display);color:var(--title)}
+.proto-v small{font:400 12px/16px var(--body);color:var(--muted)}
+.proto-arqs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.proto-arq{display:block;padding:8px 12px;border:1px solid var(--fio);border-radius:var(--r-sm);text-decoration:none;color:var(--title)}
+.proto-arq:hover{background:var(--suave)}
+.proto-arq b{display:block;font-weight:500}
+.proto-arq small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.proto-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:6px}
+.proto-img{display:flex;flex-direction:column;gap:6px;margin:0;padding:8px;border:1px solid var(--fio);border-radius:var(--r-sm);background:none;cursor:pointer;text-align:left;font:400 12px/16px var(--mono);color:var(--muted)}
+.proto-img:hover{background:var(--suave)}
+.proto-img img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:4px;background:var(--suave)}
+.proto-img span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l-img{margin:0;text-align:center}
+.l-img img{max-width:100%;height:auto;border:1px solid var(--fio);border-radius:var(--r-sm)}
 
 /* o leitor: o documento abre num diálogo grande, com a coluna de leitura e a rolagem dele */
 #leitor{width:min(1100px,92vw);height:92dvh;max-width:none;max-height:none;overflow:hidden;border-radius:var(--r)}
@@ -804,7 +869,20 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
     <div class="arq-lista">${d.spec.arquivos.map(linhaSpec).join("")}</div>
     <p class="arq-pe">Só leitura · o que existe na pasta da spec; a trilha trivial não tem pasta, e o plano vive na branch do item até o merge</p>
   </section></div>`;
-  const leitor = d.elm || d.spec ? `<dialog id="leitor" aria-labelledby="l-tit"><div class="l-caixa"><header class="l-topo"><div><h2 id="l-tit"></h2><small id="l-arq"></small></div><span class="l-est" id="l-est"></span><button type="button" class="btn" id="l-fechar" aria-label="Fechar o leitor">Fechar ✕</button></header><div class="l-corpo" id="l-corpo"></div><footer class="l-pe"><button type="button" class="btn" id="l-ant">← Anterior</button><button type="button" class="btn" id="l-prox">Próximo →</button><span id="l-pos"></span><span class="l-dica">Esc fecha · ← → trocam de documento</span></footer></div></dialog>` : "";
+  // a aba Protótipos: uma folha por versão (a mais nova primeiro, os soltos em preparo no topo); a imagem abre no
+  // leitor, o HTML e o PDF numa aba nova, isolados pelo sandbox de quem serve
+  const urlArq = (a) => `/item/${encodeURIComponent(c.id)}/arquivo?c=${encodeURIComponent(a.caminho)}`;
+  const linhaProto = (a) => a.imagem
+    ? `<button type="button" class="proto-img" data-ler data-titulo="${esc(a.arquivo)}" data-arquivo="${esc(a.caminho)}"><img src="${esc(urlArq(a))}" alt="${esc(a.arquivo)}" loading="lazy"><span>${esc(a.arquivo)}</span><span class="arq-est" hidden>${kb(a.bytes)}</span></button><template><figure class="l-img"><img src="${esc(urlArq(a))}" alt="${esc(a.arquivo)}"></figure></template>`
+    : `<a class="proto-arq" href="${esc(urlArq(a))}" target="_blank" rel="noopener"><b>${esc(a.arquivo)}</b><small>${esc(a.formato.toUpperCase())} · ${kb(a.bytes)} · abre numa aba</small></a>`;
+  const abaProto = !d.prototipos ? "" : `<div class="painel" data-painel="prototipos" hidden><section class="arqs proto" aria-label="Protótipos">
+    ${deOnde(d.prototipos.pastas)}
+    ${d.prototipos.versoes.map((v) => `<h3 class="proto-v">${v.versao ? esc(v.versao) : "Em preparo"}<small>${plural(v.arquivos.length, "arquivo", "arquivos")}${v.versao ? "" : " · soltos, ainda sem versão"}</small></h3>
+    ${v.arquivos.some((a) => !a.imagem) ? `<div class="proto-arqs">${v.arquivos.filter((a) => !a.imagem).map(linhaProto).join("")}</div>` : ""}
+    ${v.arquivos.some((a) => a.imagem) ? `<div class="proto-grade">${v.arquivos.filter((a) => a.imagem).map(linhaProto).join("")}</div>` : ""}`).join("")}
+    <p class="arq-pe">Só leitura · as versões que o cliente vê, com as capturas das telas; registra e aprova pela <code>sa-especificar.prototipo</code></p>
+  </section></div>`;
+  const leitor = d.elm || d.spec || d.prototipos ? `<dialog id="leitor" aria-labelledby="l-tit"><div class="l-caixa"><header class="l-topo"><div><h2 id="l-tit"></h2><small id="l-arq"></small></div><span class="l-est" id="l-est"></span><button type="button" class="btn" id="l-fechar" aria-label="Fechar o leitor">Fechar ✕</button></header><div class="l-corpo" id="l-corpo"></div><footer class="l-pe"><button type="button" class="btn" id="l-ant">← Anterior</button><button type="button" class="btn" id="l-prox">Próximo →</button><span id="l-pos"></span><span class="l-dica">Esc fecha · ← → trocam de documento</span></footer></div></dialog>` : "";
 
   // a timeline
   const tl = `<div class="tl" data-painel="timeline" hidden>${d.timeline.length ? d.timeline.map((g) => `<section><h2>${dataBr(g.data)}<span>${plural(g.eventos.length, "fato", "fatos")}</span></h2><ol>${g.eventos.map((e) =>
@@ -872,10 +950,11 @@ ${d.pasta.na_base ? "" : `<div class="faixa branch" role="status" id="faixa-bran
 ${cab}
 <main class="item-corpo">
   <div class="item-principal">
-    <div class="seg" role="group" aria-label="Conteúdo do item"><button type="button" data-aba="doc" aria-pressed="true">${abaDoc}</button>${d.elm ? `<button type="button" data-aba="elm" aria-pressed="false">ELM<b>${d.elm.resumo.arquivos}</b></button>` : ""}${d.spec ? `<button type="button" data-aba="spec" aria-pressed="false">Spec<b>${d.spec.arquivos.length}</b></button>` : ""}<button type="button" data-aba="timeline" aria-pressed="false">Timeline</button></div>
+    <div class="seg" role="group" aria-label="Conteúdo do item"><button type="button" data-aba="doc" aria-pressed="true">${abaDoc}</button>${d.elm ? `<button type="button" data-aba="elm" aria-pressed="false">ELM<b>${d.elm.resumo.arquivos}</b></button>` : ""}${d.spec ? `<button type="button" data-aba="spec" aria-pressed="false">Spec<b>${d.spec.arquivos.length}</b></button>` : ""}${d.prototipos ? `<button type="button" data-aba="prototipos" aria-pressed="false">Protótipos<b>${d.prototipos.versoes.filter((v) => v.versao).length || "—"}</b></button>` : ""}<button type="button" data-aba="timeline" aria-pressed="false">Timeline</button></div>
     ${docs}
     ${abaElm}
     ${abaSpec}
+    ${abaProto}
     ${tl}
   </div>
   ${barra}
@@ -1156,6 +1235,7 @@ export function ligarItem({ projeto = ".", exec, agora, usuario = null, terminal
       const d = await dados(partes[1], { local, forcar: local && u.searchParams.get("verificar") === "1" });
       if (!d) return { codigo: 404, corpo: "item não encontrado", tipo: "text/plain; charset=utf-8" };
       if (partes[2] === "dados.json") return { codigo: 200, corpo: JSON.stringify(d, null, 2), tipo: "application/json; charset=utf-8" };
+      if (partes[2] === "arquivo") { const a = arquivoDoPrototipo(projeto, d.prototipos, u.searchParams.get("c") ?? ""); return a ? { codigo: 200, ...a } : { codigo: 404, corpo: "arquivo não encontrado", tipo: "text/plain; charset=utf-8" }; }
       return partes.length === 2 ? { codigo: 200, corpo: paginaItem(d, token), tipo: "text/html; charset=utf-8" } : null;
     },
     /** POST do terminal (quem serve já conferiu o token, a origem e que o pedido é local). O comando sai do estado

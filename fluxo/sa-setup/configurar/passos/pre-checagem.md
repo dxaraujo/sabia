@@ -21,6 +21,7 @@ A raiz do repositório.
    | opencode (opencode) | `opencode --version` | com o opencode nos alvos |
    | openspec | `openspec --version` | não; o passo `formato-spec` o exige se o formato for OpenSpec |
    | node-pty | `npm ls -g --depth=0 node-pty @lydell/node-pty` | não; o terminal do agente no `sabia painel` |
+   | Chrome (Playwright) | Linux/WSL: `google-chrome --version` · macOS: `ls "/Applications/Google Chrome.app"` · Windows: `Test-Path "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"` | não; desejável com front-end — o passo `navegador` liga o MCP do Playwright |
 
    O comando que não existe ou falha → ❌ no obrigatório, ➖ no opcional. Node abaixo do 18 → ❌ com a versão achada.
    As variáveis de credencial dos MCPs não entram aqui: o agente não as lê, e o MCP as testa na etapa 3.

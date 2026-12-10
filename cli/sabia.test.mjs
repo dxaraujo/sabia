@@ -1443,6 +1443,16 @@ test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a aç
   respostas = [["batch-alfa"], true];
   await s.menuToolkits({ indice });
   assert.ok(fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/toolkit.json")));
+  // configurar o índice volta ao menu, com a lista já do índice novo
+  fs.rmSync(path.join(home, ".sabia/indices.json"), { force: true });
+  const acoes = ["indice", "sair"], vistas = [];
+  s.ctx.escolherUm = async (p) => { vistas.push(p.opcoes.map((o) => o.valor)); return acoes.shift(); };
+  respostas = [indice];
+  saida = [];
+  await s.menuToolkits({});
+  assert.equal(vistas.length, 2);
+  assert.equal(saida.filter((x) => x.startsWith("[Toolkits")).length, 2);
+  assert.ok(saida.filter((x) => x.startsWith("[Toolkits")).at(-1).includes("1.0.0"));
   // listar: a tabela, sem menu
   logs = [];
   assert.equal(await s.main(["toolkits", "listar", "--indice", indice]), 0);

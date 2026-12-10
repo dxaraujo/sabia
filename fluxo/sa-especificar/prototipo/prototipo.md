@@ -1,9 +1,10 @@
 ---
 {"fluxo": "prototipo", "dono": "sa-especificador",
- "quando": ["opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: registrar a versão vN do protótipo que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto", "tenho o protótipo do EP-03", "o cliente respondeu a v2", "o cliente aprovou o protótipo"],
+ "quando": ["opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto", "gerar o protótipo do EP-03", "gera a v2 com o ajuste do cliente", "tenho o protótipo do EP-03", "o cliente respondeu a v2", "o cliente aprovou o protótipo"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"resposta do cliente a uma versão já registrada": "aprovacao"}},
+   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"resposta do cliente a uma versão já registrada": "aprovacao", "arquivos já na pasta (feitos fora)": "registrar"}},
+   {"id": "gerar"},
    {"id": "registrar", "saidas": {"nenhum arquivo novo e nenhuma versão aguardando o cliente": "devolver"}},
    {"id": "aprovacao", "travas": ["aprovacao-do-cliente"], "saidas": {"ajuste com a versão nova já na pasta": "registrar"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
@@ -12,8 +13,9 @@
 ---
 # Protótipo — a versão que o cliente vê
 
-Opcional. Registra a versão `v<N>` do protótipo que o cliente vê, um conjunto de arquivos só com dado fictício, em
-`.sabia/planejamento/prototipos/<id>-<slug>/v<N>/`, e grava a resposta do cliente no documento do item: o `pitch.md`
+Opcional. Gera o protótipo em HTML a partir do documento do item (com o Playwright ligado, conferido no navegador e
+capturado tela a tela) ou recebe o feito fora, e registra a versão `v<N>` que o cliente vê, um conjunto de arquivos só com dado fictício, em
+`<pasta do protótipo>/v<N>/`, e grava a resposta do cliente no documento do item: o `pitch.md`
 (épico em `a-moldar`), o `prd.md` (épico depois da decisão de investir) ou a ficha (fatia ou bug). Não condiciona o PRD: só a EL
 depende dele.
 
@@ -24,6 +26,13 @@ depende dele.
 
 ## Regras
 
+- **A pasta do protótipo.** Fatia ou bug: `prototipos/` dentro da pasta da spec, ao lado do `elm/` —
+  `.kiro/specs/<id em minúsculas>-<slug>/prototipos/` (Kiro) ou `openspec/changes/<id em minúsculas>-<slug>/prototipos/`
+  (OpenSpec), pelo `formato_spec` do `agentes.json`; a pasta da spec que ainda não existe nasce aqui, só com
+  `prototipos/`, e a `sa-desenvolver.iniciar` a reaproveita, como no `elm/`. As versões e as capturas do Playwright ficam
+  ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. Épico (pitch ou PRD), que ainda não tem
+  spec: `.sabia/planejamento/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele, sem copiar.
+
 - Só dado fictício. Nome, documento, conta ou valor de cliente real → não registra.
-- Só arquivo (PDF, imagens, HTML exportado), nunca link: o link muda depois da aprovação.
+- Só arquivo (PDF, imagens, HTML, as capturas do Playwright), nunca link: o link muda depois da aprovação.
 - A aprovação é do cliente, com evidência; nunca deduzida de silêncio nem dada por quem especifica.

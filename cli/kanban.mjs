@@ -933,7 +933,7 @@ export function paginaHtml(status, token = "") {
 export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, livre = false } = {}) {
   const token = randomUUID();
   const server = http.createServer((req, res) => {
-    const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8") => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store" }); res.end(corpo); };
+    const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8", cabecalhos = {}) => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store", ...cabecalhos }); res.end(corpo); };
     const json = (codigo, o) => fim(codigo, JSON.stringify(o), "application/json; charset=utf-8");
     // pela rede (--rede) o quadro só mostra: quem grava é quem o abriu, na máquina dela
     const local = LOCAIS.includes(req.socket.remoteAddress);
@@ -959,7 +959,7 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rot
     if (req.method !== "GET" && req.method !== "HEAD") return fim(405, "use GET");
     // a página do item e o xterm.js dela
     if (item && /^\/(item|vendor)\//.test(req.url))
-      return void item.get(req.url, { local, token }).then((r) => (r ? fim(r.codigo, r.corpo, r.tipo) : fim(404, "não encontrado")), (e) => fim(500, `sabia painel: ${e.message}`));
+      return void item.get(req.url, { local, token }).then((r) => (r ? fim(r.codigo, r.corpo, r.tipo, r.cabecalhos) : fim(404, "não encontrado")), (e) => fim(500, `sabia painel: ${e.message}`));
     if (req.url === "/vivo") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }); return res.write(": vivo\n\n"); }
     try {
       if (req.url === "/dados.json") return fim(200, JSON.stringify(doPedido(), null, 2), "application/json; charset=utf-8");

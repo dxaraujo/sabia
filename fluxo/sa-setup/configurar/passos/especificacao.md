@@ -23,7 +23,7 @@ Vão na seção Especificação do `sabia.md`, com o `formato_spec` e o `validar
 
 ## Saída
 
-→ passo `sustentacao`.
+→ passo `navegador`.
 
 ## Pare se
 

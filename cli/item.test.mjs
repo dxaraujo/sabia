@@ -367,3 +367,39 @@ test("página do item: as abas ELM e Spec com a contagem, as linhas, o conteúdo
   assert.ok(paginaItem(dadosDe(proj, "FT-030")).includes("<code>openspec/changes/archive/2026-11-18-ft-030-calcular/</code> · spec arquivada"));
   for (const id of ["FT-039", "EP-03", "AT-011"]) { const p = paginaItem(dadosDe(proj, id)); assert.ok(!p.includes('data-aba="elm"') && !p.includes('data-aba="spec"') && !p.includes('<dialog id="leitor"') && p.includes('data-aba="timeline"'), id); }
 });
+
+test("protótipos: as versões da pasta da spec, a imagem servida só do item, o HTML isolado e a aba com o leitor", async () => {
+  const png = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+  const proj = escrever(path.join(raiz, "proto"), { ...ARQUIVOS, [`${KIRO}/prototipos/v1/index.html`]: "<!DOCTYPE html><script>alert(1)</script>", [`${KIRO}/prototipos/v2/notas.txt`]: "não entra" });
+  fs.mkdirSync(path.join(proj, KIRO, "prototipos/v2"), { recursive: true });
+  for (const f of ["v1/01-lista.png", "v2/01-lista.png", "v2/02-exportar.png", "03-ajuste.png"]) fs.writeFileSync(path.join(proj, KIRO, "prototipos", f), png);
+  let comLink = true;
+  try { fs.writeFileSync(path.join(raiz, "fora.png"), png); fs.symlinkSync(path.join(raiz, "fora.png"), path.join(proj, KIRO, "prototipos/v2/fora.png")); } catch { comLink = false; }
+  const d = dadosDe(proj, "FT-031");
+  assert.deepEqual(d.prototipos.versoes.map((v) => [v.versao, v.arquivos.map((a) => a.arquivo)]), [[null, ["03-ajuste.png"]], ["v2", ["01-lista.png", "02-exportar.png"]], ["v1", ["01-lista.png", "index.html"]]]);
+  assert.deepEqual(d.prototipos.pastas, [{ caminho: `${KIRO}/prototipos`, origem: "projeto" }]);
+  // a página: a aba com as versões numeradas, a miniatura que abre no leitor e o HTML numa aba nova
+  const html = paginaItem(d);
+  assert.ok(html.includes('data-aba="prototipos" aria-pressed="false">Protótipos<b>2</b>'));
+  assert.ok(html.includes(`<img src="/item/FT-031/arquivo?c=${encodeURIComponent(`${KIRO}/prototipos/v2/02-exportar.png`)}"`));
+  assert.ok(html.includes('class="proto-arq"') && html.includes('target="_blank"') && !html.includes("alert(1)"));
+  // a rota: só arquivo da lista do item; a imagem com nosniff, o HTML com sandbox sem allow-same-origin
+  const porta = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => r(port)); }); });
+  const q = await abrirQuadro({ projeto: proj, exec: execDe("caio.reis@x"), log: () => {}, porta, agora: AGORA, terminal: { detectar: () => ({ disponivel: false, motivo: "nao-encontrado" }), clis: CLIS } });
+  try {
+    const pega = (c) => fetch(`${q.url}item/FT-031/arquivo?c=${encodeURIComponent(c)}`);
+    const img = await pega(`${KIRO}/prototipos/v2/01-lista.png`);
+    assert.deepEqual([img.status, img.headers.get("content-type"), img.headers.get("x-content-type-options")], [200, "image/png", "nosniff"]);
+    assert.deepEqual(Buffer.from(await img.arrayBuffer()), png);
+    const pag = await pega(`${KIRO}/prototipos/v1/index.html`);
+    assert.equal(pag.status, 200);
+    assert.match(pag.headers.get("content-security-policy"), /^sandbox allow-scripts;/);
+    assert.ok(!pag.headers.get("content-security-policy").includes("allow-same-origin"));
+    for (const c of [`${KIRO}/prototipos/v2/notas.txt`, `${KIRO}/prototipos/../ficha.md`, ".sabia/planejamento/backlog.md", `${KIRO}/prototipos/v2/fora.png`, "../fora.png"]) assert.equal((await pega(c)).status, 404, c);
+    if (comLink) assert.ok(!d.prototipos.versoes.flatMap((v) => v.arquivos).some((a) => a.arquivo === "fora.png"));
+  } finally { q.fechar(); await q.fechou; }
+  // o épico: a pasta do planejamento; o item sem protótipo não tem a aba
+  const ep = escrever(path.join(raiz, "proto"), { ".sabia/planejamento/prototipos/EP-03-saque/v1/01-tela.png": "x" });
+  assert.equal(dadosDe(ep, "EP-03").prototipos?.versoes[0].arquivos[0].caminho, ".sabia/planejamento/prototipos/EP-03-saque/v1/01-tela.png");
+  assert.equal(dadosDe(escrever(path.join(raiz, "sem-proto"), ARQUIVOS), "FT-031").prototipos, null);
+});
