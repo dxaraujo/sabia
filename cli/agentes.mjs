@@ -16,7 +16,7 @@ const CATEGORIAS = ["ler", "editar", "comandos", "mcp"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
 // a regra da sa-elm.setup (passo dados): nos subagentes só a leitura do ELM, sem o sync e sem reindexar o bundle
 const ELM_SO_PRIMARIOS = ["elm/elm_sync", "elm/elm_indexar_local"];
-const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes"]);
+const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
 const LEITURA_OC = ["glob", "grep", "list", "lsp", "todoread", "todowrite"];
 const PH = /\{\{([A-Z_]+)\}\}/g;
@@ -227,6 +227,30 @@ function pastaDe(projeto, nome, t) {
   return [pasta, pasta.startsWith("~/") ? path.join(os.homedir(), pasta.slice(2)) : path.join(projeto, pasta)];
 }
 
+export const SKILLS_DO_PROJETO = ".agents/skills";
+export const PASTAS_DE_SKILLS = [SKILLS_DO_PROJETO, ".kiro/skills", ".opencode/skills"];
+
+/** Para onde as skills dos toolkits são copiadas no projeto (`pasta_skills` do agentes.json, decidido na setup):
+ * `.agents/skills` (padrão: o Kiro IDE e o opencode leem sozinhos, o Kiro CLI pelo skill:// relativo) ou `por-alvo`,
+ * uma cópia na pasta de cada ferramenta (`.kiro/skills`, `.opencode/skills`). A primeira é a que os agentes citam. */
+export function pastasDasSkills(cfg) {
+  if (cfg.pasta_skills !== "por-alvo") return [SKILLS_DO_PROJETO];
+  const alvos = [...(cfg.alvos ?? ["kiro"])].sort((a, b) => (a === "kiro" ? -1 : b === "kiro" ? 1 : 0));
+  return alvos.map((a) => (a === "kiro" ? ".kiro/skills" : ".opencode/skills"));
+}
+
+/** [como o agente cita, caminho real] de um arquivo do toolkit. No projeto, o manifesto fica na pasta do toolkit
+ * (.sabia/toolkits/<nome>/) e as skills, copiadas para a pasta de skills do projeto: `skills/<x>/…` vai para lá.
+ * A skill que mora na própria pasta (toolkit escrito no projeto) e a pasta do usuário (Sabiá anterior) ficam como estão. */
+function arquivoDe(projeto, pasta, real, rel, base = SKILLS_DO_PROJETO) {
+  if (!pasta.startsWith("~/") && rel.startsWith("skills/") && !existe(path.join(real, rel))) {
+    const c = `${base}/${rel.slice("skills/".length)}`;
+    return [c, path.join(projeto, c)];
+  }
+  return [`${pasta}/${rel}`, path.join(real, rel)];
+}
+const naoAchado = (nome, pasta) => `toolkit ${nome}: ${pasta}/toolkit.json não encontrado (rode \`sabia toolkits instalar\` no projeto, que traz para ele os toolkits de um Sabiá anterior, ou tire-o do agentes.json)`;
+
 /** Tipos, critérios de revisão, verificacao e steering dos toolkits do projeto. O mesmo tipo ou item de critério de
  * revisão em dois toolkits é recusado. O Sabiá não compila conteúdo de toolkit. */
 export function fonteToolkits(projeto, cfg, fw, fluxos) {
@@ -244,8 +268,9 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
   };
   for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
     const [pasta, real] = pastaDe(projeto, nome, t);
+    const arq = (rel) => arquivoDe(projeto, pasta, real, rel, pastasDasSkills(cfg)[0]);
     if (!existe(path.join(real, "toolkit.json"))) {
-      erros.push(`toolkit ${nome}: ${pasta}/toolkit.json não encontrado nesta máquina (peça "baixar os toolkits do projeto" na sa-setup, ou rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa; ou tire-o do agentes.json)`);
+      erros.push(naoAchado(nome, pasta));
       continue;
     }
     const man = lerJson(path.join(real, "toolkit.json"));
@@ -254,7 +279,7 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
       const tipo = catalogo[sg] ?? {};
       const ks = ["fluxo", "template"].filter((k) => ehObjeto(q) && tem(q, k));
       if (!ehObjeto(q) || vazio(tipo.desviavel) || tipo.pendente || !(man.skills ?? []).some((x) => x.caminho === q.skill)
-        || ks.some((k) => typeof q[k] !== "string" || !existe(path.join(real, dentro(q[k], nome))))) {
+        || ks.some((k) => typeof q[k] !== "string" || !existe(arq(dentro(q[k], nome))[1]))) {
         erros.push(`toolkit ${nome}: tipo ${sg} → ${ehObjeto(q) ? q.skill ?? "None" : q}: use {skill, fluxo, template} (fluxo e template opcionais);`
           + " o tipo tem de ser desviável e não pendente no catálogo, a skill uma das skills do toolkit"
           + (ks.length ? `, e o ${ks.join(" e o ")} arquivos da pasta do toolkit` : ""));
@@ -271,23 +296,23 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
       }
       if (!meu(`tipo ${sg}`, nome)) continue;
       const sk = nomeSkill(q.skill);
-      const fl = q.fluxo ? `\`${pasta}/${q.fluxo}\`` : "";
+      const fl = q.fluxo ? `\`${arq(q.fluxo)[0]}\`` : "";
       const copia = `.sabia/template/requisitos/template-${sg.toLowerCase()}.md`;
       let pd;
       if (q.template && existe(path.join(projeto, copia))) {  // a cópia do projeto vale sobre o template do toolkit
-        originais[`template-${sg.toLowerCase()}.md`] = path.join(real, dentro(q.template, nome));
-        pd = `o template \`${copia}\` (cópia do projeto sobre \`${pasta}/${q.template}\`)`;
-      } else pd = q.template ? `o template \`${pasta}/${q.template}\`` : "";
+        originais[`template-${sg.toLowerCase()}.md`] = arq(dentro(q.template, nome))[1];
+        pd = `o template \`${copia}\` (cópia do projeto sobre \`${arq(q.template)[0]}\`)`;
+      } else pd = q.template ? `o template \`${arq(q.template)[0]}\`` : "";
       const segue = (fl ? ` e siga ${fl}` : "") + (pd ? ` com ${pd}` : "") || " e siga as references dela";
       for (const c of criam) {  // a skill vai ao dono do passo de desvio
         const ag = dono(c);
         if (!porPasso.has(ag)) porPasso.set(ag, new Map());
         const ps = porPasso.get(ag);
         ps.set(c, [...(ps.get(c) || []), `${sg} → carregue a skill \`${sk}\`${segue}`]);
-        const sks = (porAgente[ag] ??= novoAg()).skills, id = `skill://${pasta}/${q.skill}`;
+        const sks = (porAgente[ag] ??= novoAg()).skills, id = `skill://${arq(q.skill)[0]}`;
         if (!sks.includes(id)) sks.push(id);
       }
-      tabTipos.push(`| \`${sg}\` | \`${pasta}/${q.skill}\` | ${(fl && pd ? `${fl} com ${pd}` : fl || pd) || "—"} | ${versao} | ${criam.map((c) => `\`${c}\``).join(", ")} |`);
+      tabTipos.push(`| \`${sg}\` | \`${arq(q.skill)[0]}\` | ${(fl && pd ? `${fl} com ${pd}` : fl || pd) || "—"} | ${versao} | ${criam.map((c) => `\`${c}\``).join(", ")} |`);
     }
     for (const r of man.criterios_revisao ?? []) {
       if (!(r.id && r.verificacao && ["BLOQUEANTE", "IMPORTANTE", "SUGESTÃO"].includes(r.severidade)))
@@ -304,12 +329,12 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
     }
     if (man.verificacao) (extras["sa-verificador"] ??= []).push(`Verificação de aceite do toolkit \`${nome}\`: ${man.verificacao}`);
     for (const s of man.steering ?? []) {
-      if (!existe(path.join(real, dentro(s.caminho, nome)))) {
+      if (!existe(arq(dentro(s.caminho, nome))[1])) {
         erros.push(`toolkit ${nome}: steering ${s.caminho} não existe na pasta do toolkit`);
         continue;
       }
       for (const ag of unicos((s.papeis ?? []).filter((p) => tem(AGENTE_DO_PAPEL, p)).map((p) => AGENTE_DO_PAPEL[p])))
-        (extras[ag] ??= []).push(`Steering do toolkit \`${nome}\`: leia \`${pasta}/${s.caminho}\` antes de começar.`);
+        (extras[ag] ??= []).push(`Steering do toolkit \`${nome}\`: leia \`${arq(s.caminho)[0]}\` antes de começar.`);
     }
   }
   if (erros.length) throw new Error(`toolkits do projeto recusados (nada foi gravado):\n${erros.join("\n")}`);
@@ -342,7 +367,8 @@ function resolverPassos(projeto, cfg, fluxos) {
   for (const e of cfg.passos ?? []) {
     if (!tem(cfg.toolkits ?? {}, e.toolkit)) throw new Error(`agentes.json: passo de toolkit sem entrada em \`toolkits\`: ${e.toolkit ?? "None"}`);
     const [pasta, real] = pastaDe(projeto, e.toolkit, cfg.toolkits[e.toolkit]);
-    if (!existe(path.join(real, "toolkit.json"))) throw new Error(`toolkit ${e.toolkit}: ${pasta}/toolkit.json não encontrado nesta máquina (peça "baixar os toolkits do projeto" na sa-setup, ou rode \`sabia toolkits instalar\` no projeto, que baixa as versões que ele usa; ou tire-o do agentes.json)`);
+    const arq = (rel) => arquivoDe(projeto, pasta, real, dentro(rel, e.toolkit), pastasDasSkills(cfg)[0]);
+    if (!existe(path.join(real, "toolkit.json"))) throw new Error(naoAchado(e.toolkit, pasta));
     const man = JSON.parse(ler(path.join(real, "toolkit.json")));
     const sk = (man.skills ?? []).find((x) => x.caminho === e.skill && x.passo);
     if (!sk) throw new Error(`toolkit ${e.toolkit}: não há skill com \`passo\` em ${e.skill}`);
@@ -352,7 +378,7 @@ function resolverPassos(projeto, cfg, fluxos) {
     if (!(sk.papeis ?? []).some((p) => aceitos.includes(p)))
       throw new Error(`toolkit ${e.toolkit}: a skill ${e.skill} não traz o papel ${(PAPEIS_DO_AGENTE[dono] ?? ["?"]).join(" ou ")} em papeis (dono do passo ${pid})`);
     const d = (porAgente[dono] ??= { skills: [], subagentes: [], passos: [] });
-    d.skills.push(`skill://${pasta}/${dentro(e.skill, e.toolkit)}`);
+    d.skills.push(`skill://${arq(e.skill)[0]}`);
     const comAgente = Boolean(e.agente && ext.agente);
     d.passos.push({ skill: nomeSkill(e.skill), para: ext.para, passo: pid, arquivos: ext.arquivos ?? [], agente: comAgente ? ext.agente : null });
     if (!comAgente) continue;
@@ -363,8 +389,8 @@ function resolverPassos(projeto, cfg, fluxos) {
       if (tem(doToolkit, n)) continue;
       if (n.startsWith("sa-") || !tem(defs, n)) throw new Error(`toolkit ${e.toolkit}: agente ${n} ${n.startsWith("sa-") ? "não pode começar com sa-" : "não está em `agentes`"}`);
       const a = defs[n];
-      doToolkit[n] = { dono, nome: n, descricao: a.descricao, prompt: ler(path.join(real, dentro(a.prompt, e.toolkit))),
-        skills: (a.skills ?? []).map((x) => `skill://${pasta}/${dentro(x, e.toolkit)}`), subagentes: a.subagentes ?? [] };
+      doToolkit[n] = { dono, nome: n, descricao: a.descricao, prompt: ler(arq(a.prompt)[1]),
+        skills: (a.skills ?? []).map((x) => `skill://${arq(x)[0]}`), subagentes: a.subagentes ?? [] };
       fila.push(...(a.subagentes ?? []));
     }
   }
@@ -391,6 +417,7 @@ export function validarCfg(cfg, perfis) {
   const falta = ["produto", "branch_base"].filter((k) => typeof cfg[k] !== "string" || !cfg[k]);
   if (falta.length) erros.push(`falta ${pyLista(falta)}`);
   if (!["kiro", "openspec"].includes(cfg.formato_spec ?? "kiro")) erros.push(`formato_spec '${cfg.formato_spec}': use kiro ou openspec`);
+  if (cfg.pasta_skills !== undefined && cfg.pasta_skills !== "por-alvo") erros.push(`pasta_skills '${cfg.pasta_skills}': use "por-alvo" ou tire a chave (.agents/skills)`);
   const pb = cfg.prefixo_branch;
   if (pb !== undefined && pb !== null && !(typeof pb === "object" && !Array.isArray(pb) && Object.keys(pb).sort().join() === "bug,fatia,urgente" && Object.values(pb).every((v) => typeof v === "string")))
     erros.push('prefixo_branch: use {"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}, um prefixo por tipo (ex.: feature/, bugfix/ e hotfix/)');
@@ -653,14 +680,16 @@ export function baseDe(id, framework) {
 
 const PREFIXO_TK = "~/.sabia/toolkits/";
 
-/** As pastas que o opencode varre atrás das skills de cada toolkit (a chave `skills` do opencode.json): a de cada
- * versão, na pasta do usuário, como o `skill://` do Kiro. Cada projeto aponta para a sua versão, sem cópia. */
+/** As pastas que o opencode varre atrás das skills de cada toolkit (a chave `skills` do opencode.json): só as que não
+ * estão em .agents/skills/, que ele lê sozinho (o toolkit escrito no projeto, com a skill na própria pasta, e o de
+ * um Sabiá anterior, na pasta do usuário). */
 export function pastasDeSkills(projeto, cfg) {
   const out = [];
   for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
     const [pasta, real] = pastaDe(projeto, nome, t), f = path.join(real, "toolkit.json");
     if (!existe(f)) continue;
     for (const s of JSON.parse(ler(f)).skills ?? []) {
+      if (arquivoDe(projeto, pasta, real, dentro(s.caminho, nome))[0].startsWith(".agents/")) continue;  // na pasta do projeto: o opencode já a lê
       const pai = path.posix.dirname(path.posix.dirname(dentro(s.caminho, nome)));
       const p = pai === "." ? pasta : `${pasta}/${pai}`;
       if (!out.includes(p)) out.push(p);
@@ -687,7 +716,7 @@ export function skillsDoOpencode(projeto, cfg) {
   }
   for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
     const real = pastaDe(projeto, nome, t)[1], m = path.join(real, "toolkit.json");
-    if (!existe(m)) continue;
+    if (!existe(m) || pastasDasSkills(cfg).includes(".opencode/skills")) continue;  // por-alvo: a cópia é essa
     for (const s of JSON.parse(ler(m)).skills ?? []) {
       const pasta = path.posix.dirname(s.caminho);
       if (pasta === ".") continue;

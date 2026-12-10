@@ -1,9 +1,9 @@
 ---
-{"resumo": "Roda o CLI com -y: instalar, atualizar, remover ou baixar os do projeto."}
+{"resumo": "Roda o CLI com -y: instalar, atualizar, remover ou trazer para o projeto."}
 ---
 ## Entrada
 
-Os toolkits escolhidos no passo `listar`, ou "baixar os toolkits do projeto".
+Os toolkits escolhidos no passo `listar`, ou "trazer os toolkits para o projeto".
 
 ## Faça
 
@@ -14,10 +14,11 @@ Na raiz do projeto, um comando por vez, mostrando a saída:
 | instalar | `npx sabia toolkits instalar <nome>[@versão] … -y` |
 | atualizar | `npx sabia toolkits atualizar [<nome> …] -y` |
 | remover | `npx sabia toolkits remover <nome> … -y` |
-| baixar os do projeto | `npx sabia toolkits instalar -y` (sem nome: baixa as versões que o `agentes.json` usa, sem mudar nada nele) |
+| trazer para o projeto | `npx sabia toolkits instalar -y` (sem nome: copia para o projeto, na mesma versão, o toolkit que ainda aponta para a pasta do usuário ou cuja cópia sumiu; os demais já estão nele) |
 
-O CLI baixa para `~/.sabia/toolkits/<nome>/<versão>/` (com as skills da receita, quando a fonte é outra), liga cada
-skill aos agentes pelos papéis, preenche `toolkits` e `passos` do `agentes.json` e regenera os agentes e as seções do
+O CLI baixa para o cache, `~/.sabia/toolkits/<nome>/<versão>/` (com as skills da receita, quando a fonte é outra), e
+copia para o projeto: o manifesto em `.sabia/toolkits/<nome>/` e cada skill em `.agents/skills/<skill>/` (a skill que
+o projeto já tem ali, de toolkit nenhum, faz o CLI recusar). Liga cada skill aos agentes pelos papéis, preenche `toolkits` e `passos` do `agentes.json` e regenera os agentes e as seções do
 `sabia.md`. Avisos do CLI vão para o cartão T3.
 
 ## Saída
