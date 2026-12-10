@@ -1,9 +1,9 @@
 ---
-{"resumo": "Converte o .vtt ou o .md em falas '[mm:ss] papel: fala' pelo transcricao.py, com o papel de cada falante dito pela pessoa."}
+{"resumo": "Converte o .vtt, o .md ou o .txt em falas '[mm:ss] papel: fala' pelo transcricao.py, com o papel de cada falante dito pela pessoa."}
 ---
 ## Entrada
 
-A transcrição `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md>` sem ATA (nenhuma ATA em
+A transcrição `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>` sem ATA (nenhuma ATA em
 `.sabia/planejamento/atas/` nem rascunho ao lado com o mesmo nome de origem).
 
 ## Faça

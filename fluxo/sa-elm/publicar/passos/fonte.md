@@ -15,7 +15,7 @@ A fatia (`ft-<nnn>-<slug>`).
 3. Onde a seção ELM do `sabia.md` diz `ET as-built: sim`, a ET sai das seções Components and Interfaces · Data
    Models · Decisões técnicas do `design.md` da spec (OpenSpec: Decisions).
 4. A ação (`inclui` · `altera` · `exclui`) e a versão de referência de cada artefato vêm dos artefatos afetados da ficha
-   (`.sabia/planejamento/fatias/FT-<nnn>-<slug>.md`).
+   (`.sabia/planejamento/fatias/FT-nnn-<slug>.md`).
 
 ## Saída
 

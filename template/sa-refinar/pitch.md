@@ -1,7 +1,7 @@
 ---
 {"resumo": "Pitch do épico (Shape Up), uma página: Aprovado no topo, problema, limite de investimento, esboço da solução, riscos, fora do escopo, Decisões, Em aberto e a decisão de investimento."}
 ---
-# Pitch — `.sabia/planejamento/epicos/EP-<nn>-<slug>/pitch.md`
+# Pitch — `.sabia/planejamento/epicos/EP-nn-<slug>/pitch.md`
 
 Uma página, escrita na moldagem do épico, direto na branch base. A pasta do épico nasce com ele, e o `prd.md` nasce ao investir.
 Ao cancelar, a pasta fica.

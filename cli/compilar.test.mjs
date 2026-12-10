@@ -92,6 +92,9 @@ test("reescrita: link do framework, relativo, âncora local, id e template viram
   assert.ok(ini.includes(`[\`sa-b.y.fim\`](${BASE}/sa-b/references/y/fim.md)`));
   assert.ok(ini.includes(`[proc](${BASE}/sa-a/references/proc.md)`));
   assert.ok(ini.includes("o passo `rev`"), "passo do mesmo fluxo fica texto");
+  // o template citado sem "o template" antes, e o de outra skill, também viram link
+  const st2 = compilar(fixture({ "fluxo/sa-b/x/passos/olhar.md": passo("Olha.", "Siga `sa-a/modelo.md`.") }), path.join(raiz, "st-tpl"), { base: BASE });
+  assert.ok(out(st2, "sa-b/references/x/olhar.md").includes(`Siga [\`sa-a/modelo.md\`](${BASE}/sa-a/references/template/modelo.md).`));
   const proc = out(st, "sa-a/references/proc.md");
   assert.ok(proc.includes(`[b](${BASE}/sa-b/SKILL.md)`) && proc.includes(`[fim](${BASE}/sa-a/references/proc.md#proc)`));
   assert.ok(out(st, "sabia/SKILL.md").includes(`[proc](${BASE}/sa-a/references/proc.md)`));
@@ -127,6 +130,12 @@ test("validação: recusa a fonte com erro, com arquivo:linha", () => {
   assert.match(e, /prefixo ~\/\.sabia\/fluxo/);
   const g = carregar(fixture({ "fluxo/sa-b/y/y.md": mestre({ fluxo: "y", dono: "sa-dois", quando: ["q"], passos: [{ id: "grafo" }] }), "fluxo/sa-b/y/passos/grafo.md": passo("x") }));
   assert.match(validar(g).join("\n"), /fluxo\/sa-b\/y\/y\.md:2: passo grafo: id reservado/);
+});
+
+test("validação: template citado que não existe em template/ é recusado", () => {
+  const e = validar(carregar(fixture({ "fluxo/sa-b/x/passos/olhar.md": passo("Olha.", "Siga `sa-a/nao-existe.md` e `requisitos/template-zz.md`.") }))).join("\n");
+  assert.match(e, /template `sa-a\/nao-existe\.md` inexistente/);
+  assert.match(e, /template `requisitos\/template-zz\.md` inexistente/);
 });
 
 test("tipos: catálogo validado (sigla, cria, template, elm, depois sem ciclo) e tipos.md com a ordem de publicação", () => {

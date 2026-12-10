@@ -296,6 +296,8 @@ export function validar(m) {
       if (/~\/\.sabia\/(fluxo|template)\//.test(linha)) e(t.arq, n, "prefixo ~/.sabia/fluxo|template/ → ~/.sabia/framework/fluxo|template/");
       if (cerca) return;
       for (const [, q] of linha.matchAll(ID)) if (!/\.(md|json|sh|py)$/.test(q) && !resolverId(m, q)) e(t.arq, n, `id inexistente \`${q}\``);
+      for (const [, s, nome] of linha.matchAll(/`((?:sa-[a-z]+|requisitos))\/([a-z0-9.-]+\.md)`/g))
+        if (!m.padroes[s]?.some((p) => p.nome === nome)) e(t.arq, n, `template \`${s}/${nome}\` inexistente em template/`);
       const semId = linha.replace(ID, "ID");
       for (const rx of legado) if (rx.test(semId)) e(t.arq, n, `referência em prosa → use o id: …${semId.match(rx)[0]}…`);
       for (const [, grupo] of semId.matchAll(passoRx))
@@ -359,8 +361,9 @@ export function reescrever(texto, origem, ctx) {
       const alvo = destinoId(base, r);
       return `[\`${q}\`](${alvo})`;
     });
-    return linha.replace(/o template `([a-z-]+)\/([a-z0-9.-]+\.md)`(?!\])/g, (todo, s, n) =>
-      m.padroes[s]?.some((p) => p.nome === n) ? `o template [\`${s}/${n}\`](${base}/${padraoDir(s)}/${n})` : todo);
+    // todo code-span que é um template conhecido vira link, com ou sem "o template" antes
+    return linha.replace(/(\[)?`([a-z-]+)\/([a-z0-9.-]+\.md)`(\]\()?/g, (todo, abre, s, n, fecha) =>
+      !abre && !fecha && m.padroes[s]?.some((p) => p.nome === n) ? `[\`${s}/${n}\`](${base}/${padraoDir(s)}/${n})` : todo);
   }).join("\n");
 }
 
@@ -528,7 +531,7 @@ const comVersao = (fmYaml, versao) => (versao ? fmYaml.replace(/^(\s+version:\s*
 function copiarArvore(origem, destino, transformar) {
   fs.mkdirSync(destino, { recursive: true });
   for (const n of fs.readdirSync(origem)) {
-    if (n === "__pycache__" || n === ".DS_Store") continue;
+    if (n === "__pycache__" || n === ".DS_Store" || /^test_.*\.py$/.test(n)) continue;  // o teste do script fica na fonte
     const o = path.join(origem, n), d = path.join(destino, n);
     if (fs.statSync(o).isDirectory()) copiarArvore(o, d, transformar);
     else if (n.endsWith(".md")) fs.writeFileSync(d, transformar(ler(o), o));
