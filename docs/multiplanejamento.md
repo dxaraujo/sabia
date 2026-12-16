@@ -75,7 +75,7 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 | C12 | Mensagem de commit e do squash do MR | `feat(FT-031): …` | integração (histórico único) | o histórico não diz de qual equipe é; `git log --grep` traz as duas |
 | C13 | Marca do cenário no teste (`ct_no_teste`) | `FT-031 CT-01` no nome ou comentário do teste | integração (código único) | rastreio ambíguo do `CT.csv` ao teste; uma busca acha os testes das duas |
 | C14 | Commits diretos na base | os 3 arquivos de estado vão "direto na branch base" | integração | conflito no `backlog.md` e nos demais, se a pasta for a mesma |
-| C15 | Regra "a base nunca ganha commit de merge" | `fluxo/commit-na-branch-base.md`, `fluxo/travas.json` | integração | o *back-merge* da integração na base de uma equipe é um commit de merge: o Sabiá recusaria ou trataria como desvio. Precisa de decisão (seção 8) |
+| C15 | Regra "a base nunca ganha commit de merge" (resolvida pela Q2) | `fluxo/commit-na-branch-base.md`, `fluxo/travas.json` | integração | o *back-merge* da integração na base de uma equipe é um commit de merge: o Sabiá recusaria ou trataria como desvio. Precisa de decisão (seção 8) |
 
 ### 5.4 Arquivos do repositório que hoje são "do projeto"
 
@@ -160,7 +160,7 @@ Com uma equipe só, sem a chave `equipes`, `<planejamento>` é `.sabia/planejame
 
 ### 6.1 Equipe como conceito, com sigla
 
-Cada planejamento tem uma **sigla** (2 a 4 letras maiúsculas, única no repositório: `COR`, `PAG`). Ela é a chave de
+Cada planejamento tem uma **sigla** (**3 a 5 letras** maiúsculas, única no repositório: `COR`, `PAG`, `CADAS`; decisão Q1). Ela é a chave de
 tudo o que a equipe cria.
 
 Os dados ficam numa chave nova do `.sabia/config/agentes.json`, igual em todas as bases (não colide na integração). A
@@ -218,7 +218,7 @@ Alternativas avaliadas:
 |---|---|---|
 | `COR-FT-031` (recomendado) | ordena por equipe; lê-se bem; a série continua visível | id mais longo; regex muda em todo lugar |
 | `FT-COR-031` | a série vem primeiro, como hoje | quebra a leitura "série-número"; ordena por série |
-| `FTC031` / `FT-C031` | curto | sigla de uma letra estoura; ilegível |
+| `FTC031` / `FT-C031` | curto | sigla de uma letra estoura; ilegível (descartado: a sigla tem 3 a 5 letras) |
 | Faixas de número por equipe | nenhuma mudança de código | frágil (a faixa estoura), o id não diz a equipe, não resolve C16–C28 |
 
 ### 6.3 Pastas: o que é da equipe e o que é do repositório
@@ -261,6 +261,12 @@ para cada equipe da chave `equipes`.
 Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra. Para mitigar, o passo
 `commit-na-branch-base` confere a equipe ativa antes de trocar de base ou publicar.
 
+A branch de integração (chave `integracao`, só no modo multiplanejamento) entra no `deny` de push de todos os agentes:
+o Sabiá nunca grava nela. O *back-merge* que chega na base da equipe (Q2) não muda o passo Atualizar do
+`commit-na-branch-base`: o commit local continua indo por `git rebase origin/<base>`, por cima do merge que já está no
+remoto. A exceção vale só para a verificação "a base não tem commit de merge", que passa a aceitar o merge cujo segundo
+pai vem de `origin/<integracao>`.
+
 ### 6.7 CLI e painel
 
 | Comando | Comportamento |
@@ -274,7 +280,7 @@ Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra
 | `sabia instalar` · `atualizar` | Inalterados; avisam quando há a chave `equipes` e a versão do Sabiá difere entre as bases (C21: ver Q6) |
 | `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada na chave `equipes` e regera os agentes e a tabela do `sabia.md`) · `migrar <sigla>` (6.9) |
 | `pastasDaSpec`, `fechamentoDe`, MR mesclado | Casam pelo id completo com a sigla (C4, C7) |
-| Regex de id | Uma constante só, exportada (hoje são 5 regex diferentes: seção 4), aceitando a sigla opcional |
+| Regex de id | Uma constante só, exportada (hoje são 5 regex diferentes: seção 4): `^(?:[A-Z]{3,5}-)?[A-Z]{2,3}-\d{1,5}$`, com a sigla opcional (os ids antigos não têm). A sigla não pode ser igual a uma série (`EP`, `FT`, `AT`…), o que as 3 a 5 letras já garantem para as séries de 2 letras |
 
 ### 6.8 ELM — C29 a C36
 
@@ -311,8 +317,9 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 
 | # | Questão | Recomendação |
 |---|---|---|
-| Q1 | Formato do id: `COR-FT-031`, `FT-COR-031` ou outro? | `COR-FT-031` |
-| Q2 | O *back-merge* da integração nas bases é um commit de merge na base. O Sabiá aceita? (C15) | aceitar o commit de merge **vindo da branch de integração** (a chave `integracao` do `agentes.json`) e continuar proibindo os demais |
+| Q1 | ✅ **Decidido:** `<SIGLA>-<série>-<n>` (`COR-FT-031`), com sigla de **3 a 5 letras** | — |
+| Q2 | ✅ **Decidido:** sim, **só no modo multiplanejamento**. As bases das equipes entregam por merge numa branch de integração única, que gera o binário de desenvolvimento; ela é a chave `integracao` do `agentes.json`. O Sabiá não grava nela nem cobra regra dela (P2). Na base da equipe continua valendo "nunca commit de merge", com **uma exceção**: o merge que vem da branch de integração (o *back-merge*, para a equipe receber o que as outras entregaram). Sem a chave `equipes`, a regra fica como hoje, sem exceção | — |
+| Q2a | Esse *back-merge* existe na prática, e quem o faz (a pessoa ou um job)? Se não existir, a base de uma equipe nunca recebe o código das outras e diverge até a integração | confirmar; a exceção da Q2 só faz sentido se existir |
 | Q3 | Pode existir épico com fatias de várias equipes? (C40) | não na primeira versão: cada equipe tem o seu épico, e a ligação entre eles vai na `obs` |
 | Q4 | O bundle do ELM fica no git, um só do repositório, ou sai para `.sabia/local/`? (C27) | no git, um só, com um responsável pelo download |
 | Q5 | As Regras aprendidas são da equipe, do repositório ou dos dois? | dos dois: a curadoria da retrospectiva escolhe onde grava |
