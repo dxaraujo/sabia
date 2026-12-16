@@ -56,10 +56,18 @@ Liste os times (`ccm.times`) com as categorias de cada um; recomende o de quem c
 
 Um tipo por mensagem (IB, tarefa, defeito se houver). Todos os campos da descoberta numa tabela `| | # | Campo | Tipo
 do valor | Obrigatório |` com a caixa `[✅]`/`[ ]`. Já vêm marcados os do fluxo (Planejado para, Responsável,
-Estimativa na tarefa) e, como 🔒, no IB, **Pontos de História** (obrigatório no `pa` mesmo que a PA o traga opcional: todo IB do Sabiá nasce com ele; PA sem o campo → diga e siga sem), e também os que a descoberta trouxe em `obrigatorios` e os que a PA cobra por processo mesmo
+Estimativa na tarefa) e, como 🔒, no IB, **Pontos de História** (obrigatório no `pa` mesmo que a PA o traga opcional: todo IB do Sabiá nasce com ele; PA sem o campo → diga e siga sem) e **Descrição** (vai em
+`obrigatorios` com esse nome, sem entrar em `campos`: o MCP a confere pelo `descricao_md`; a PA a cobra para concluir o
+IB, e todo IB do Sabiá nasce com ela), e também os que a descoberta trouxe em `obrigatorios` e os que a PA cobra por processo mesmo
 marcados opcionais (no IB, `Categoria`; na tarefa, a categoria de integração de horas, o código do produto e a
 classificação da tarefa, quando a PA os tem). `tirar <n>` tira (confirme: sem ele a PA recusa depois); `pôr <n>`
 acrescenta. A categoria do time (`filedAgainst`) não é o campo `Categoria` do tipo: nunca use um como valor do outro.
+
+Depois dos campos, as **transições** do tipo (`transicoes` do schema): o workflow não diz de onde cada ação parte, e
+sem mapa o MCP busca o caminho. Para cada estado aberto do tipo (`Novo`, `Em Análise`… da descoberta), o caminho até
+concluir, em estados (`["Em Desenvolvimento", "Pronto"]`): da pessoa ou do histórico de status de um item que já
+fechou (nunca deduzido). Tabela `| # | Estado | concluir | Fonte |`; estado sem passagem obrigatória (a ação de
+concluir parte dele) fica de fora. Estado que a pessoa não sabe → fica de fora e a busca do MCP vale para ele.
 
 ## 4. Valores
 
@@ -110,7 +118,7 @@ iteração `Backlog` com o plano: tem → a pessoa escolhe o candidato ou cola o
 
 ## 9. Conferência
 
-Mostre o `pa` inteiro numa tabela legível (PA, time e categoria, cada tipo com campos, obrigatórios, padrões e
-`por-prefixo`, horas, RM com cada sigla, bundle e backlog), com a origem de cada valor (descoberta, pessoa ou fixo), e
+Mostre o `pa` inteiro numa tabela legível (PA, time e categoria, cada tipo com campos, obrigatórios, padrões,
+`por-prefixo` e `transicoes`, horas, RM com cada sigla, bundle e backlog), com a origem de cada valor (descoberta, pessoa ou fixo), e
 depois o JSON que será gravado, byte a byte, conferido contra o schema. Outra project area → repita tudo num outro
 `pa_<nome>.json` e diga na seção ELM qual é o padrão.
