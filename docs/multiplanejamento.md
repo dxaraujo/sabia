@@ -531,8 +531,8 @@ vencida (`cli/status.mjs:368-373`).
 | 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
 | 10 | `sabia equipes adicionar · migrar` + README e guia | 6.11, 6.10 |
 | 11 | ADRs em `.sabia/adr/` com a sigla no nome (independente das outras; pode entrar a qualquer momento) | C24, Q10, 6.12 |
-| 13 | Impedimento por lista de itens, inclusive de outras equipes, com a revalidação e os avisos no painel, na `sabia status` e na `sa-status` | P5, 6.14 |
 | 12 | Glossário como escolha do projeto na setup (`"doors"` · `.sabia/glossario.md` · nenhum), com ou sem ELM (independente das outras) | Q13, 6.13 |
+| 13 | Impedimento por lista de itens, inclusive de outras equipes, com a revalidação e os avisos no painel, na `sabia status` e na `sa-status` | P5, 6.14 |
 
 
 ---
