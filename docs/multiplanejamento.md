@@ -103,9 +103,9 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 |---|---|---|---|
 | C29 | Título do IB | `[FT-031] <título>` | dois IBs com o mesmo prefixo; `elm_listar_wi(titulo_prefixo)` traz os dois |
 | C30 | Título da tarefa | `[DEV] FT-031 <título>` | idem |
-| C31 | Iteração da sprint | `Sprint 12` (`sa-elm.iteracao`) | as equipes com sprints em datas diferentes brigam pelo mesmo nome na mesma linha do tempo |
+| C31 | Iteração da sprint | `Sprint 12` (`sa-elm.iteracao`) | **sem colisão** (Q7): cada equipe tem a sua linha do tempo no EWM, e a `Sprint 12` de uma não é a da outra. O Sabiá só precisa criar a iteração na linha do tempo da equipe ativa |
 | C32 | Time e categoria (`filedAgainst`) | `pa_<nome>.json` guarda **um** time (`skills/sa-elm/references/pa.md:42-45`) | os itens de todas as equipes caem no time de quem configurou |
-| C33 | `sa-elm.importar-backlog` | importa defeitos e IBs do EWM | sem filtro pela equipe, cada equipe importa o backlog de todas |
+| C33 | `sa-elm.importar-backlog` | importa defeitos e IBs do EWM | cada equipe tem o seu backlog no EWM (Q7): a importação lê o backlog e o time da equipe ativa, e não o da PA inteira |
 | C34 | `sa-elm.conferir` | sprint × EWM | compara a sprint de uma equipe com os itens de todas |
 | C35 | Publicação no DOORS | dois `elm/` mudando o mesmo requisito | o Sabiá já confere a versão de referência antes de publicar: **não é colisão nova**, mas o segundo a publicar vai ver "o DOORS mudou" com mais frequência |
 | C36 | ELK (`.sabia/config/elk/elk-<ambiente>.json`) | horas e relatórios | o relatório de horas precisa do recorte por equipe |
@@ -172,9 +172,10 @@ Os dados ficam numa chave nova do `.sabia/config/agentes.json`, igual em todas a
 {
   "equipes": [
     { "sigla": "COR", "nome": "Core",       "branch_base": "develop-cor", "planejamento": ".sabia/planejamento/cor",
-      "elm": { "time": "<time no EWM>", "categoria": "<filedAgainst>", "iteracao": "COR Sprint <nn>" } },
+      "elm": { "time": "<time no EWM>", "categoria": "<filedAgainst>",
+               "linha_do_tempo": "<da equipe>", "backlog": "<iteração de backlog da equipe>" } },
     { "sigla": "PAG", "nome": "Pagamentos", "branch_base": "develop-pag", "planejamento": ".sabia/planejamento/pag",
-      "elm": { "time": "…", "categoria": "…", "iteracao": "PAG Sprint <nn>" } }
+      "elm": { "time": "…", "categoria": "…", "linha_do_tempo": "…", "backlog": "…" } }
   ],
   "integracao": "develop"
 }
@@ -288,11 +289,11 @@ pai vem de `origin/<integracao>`.
 
 ### 6.8 ELM — C29 a C36
 
-- `pa_<nome>.json` continua um só (a PA é a mesma: P3). Time, categoria e nome da iteração vêm da equipe ativa
-  (chave `equipes`).
+- `pa_<nome>.json` continua um só (a PA é a mesma: P3, P6). Time, categoria, linha do tempo e iteração de backlog
+  vêm da equipe ativa (chave `equipes`), preenchidos pela `sa-elm.setup` uma vez por equipe.
 - IB e tarefa levam o id com a sigla no título (6.2).
-- `sa-elm.iteracao`: o nome da iteração pelo padrão da equipe (`COR Sprint 12`). Se as equipes usam linhas do tempo
-  diferentes no EWM, vale a da equipe (Q7).
+- `sa-elm.iteracao`: cria `Sprint <nn>` na linha do tempo da equipe ativa, com o mesmo nome de hoje (Q7).
+- IB novo vai para a iteração de backlog da equipe, e não para um `backlog` único.
 - `sa-elm.importar-backlog` e `sa-elm.conferir` filtram pelo time ou pela categoria da equipe.
 - `sa-elm.publicar`: sem mudança de regra. Ganha só a menção à equipe na mensagem de "o DOORS mudou".
 - Horas e relatórios: recorte por equipe.
@@ -327,7 +328,7 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Q4 | ✅ **Decidido:** sem mudança. O bundle fica fora do git (no `.gitignore` ou fora do repositório), e a `sa-elm.baixar` já trata esse caso: "bundle no `.gitignore` → sem commit" (`fluxo/sa-elm/baixar/passos/baixar-bundle.md:17`). Cada máquina tem a sua cópia, sem conflito na integração. No modo multiplanejamento, a `sa-elm.setup` passa a recomendar o bundle fora do git | — |
 | Q5 | ✅ **Decidido (P5):** as Regras aprendidas da retrospectiva são da equipe (`<planejamento>/regras-aprendidas.md`). O que já está no `sabia.md` fica como regra do repositório, e o revisor cobra as duas | — |
 | Q6 | ✅ **Decidido (P6):** uma versão do Sabiá para todas as equipes. A atualização é do repositório, não de uma equipe: entra uma vez e chega às bases pelo caminho da integração (Q2a). O `sabia atualizar` avisa se a base atual está numa versão diferente da integração | — |
-| Q7 | No EWM, as equipes têm times e linhas do tempo próprios? | confirmar com quem administra a PA |
+| Q7 | ✅ **Decidido:** cada equipe tem, no EWM, o seu time, as suas iterações (linha do tempo) e o seu backlog. O Sabiá guarda os quatro por equipe na chave `equipes` e usa os da equipe ativa em toda chamada ao EWM. O nome da iteração não precisa de sigla | — |
 | Q8 | ✅ **Decidido (P5):** o Sabiá não move item entre equipes. Se for preciso, são duas operações independentes: cancelar num backlog e cadastrar no outro | — |
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
 | Q10 | O glossário e os ADRs têm dono? Como numerar ADR sem colisão? (C24, C25) | ADR com a data no nome (`AAAA-MM-DD-<slug>.md`) ou com a sigla (`COR-0007`) |
