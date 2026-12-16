@@ -255,7 +255,7 @@ Ordem de resolução, a mesma no CLI, nas skills e no painel:
 - O ponteiro `.kiro/steering/sabia.md` não muda (`inclusion: always`).
 - As regras aprendidas saem do `sabia.md` e vão para o arquivo da equipe. O `sa-revisor` e o `sa-plano` leem **as da
   equipe ativa e as do repositório**. Para o Kiro, dá para criar um ponteiro por equipe com `inclusion: fileMatch` em
-  `.sabia/planejamento/<sigla>/**` ou `inclusion: manual` (`#sabia-cor`). Isso fica em aberto (Q5): o mais simples é a skill ler o
+  `.sabia/planejamento/<sigla>/**` ou `inclusion: manual` (`#sabia-cor`). Isso fica em aberto (Q12): o mais simples é a skill ler o
   arquivo pelo caminho, sem steering.
 
 ### 6.6 Agentes gerados — C16, C17
@@ -453,6 +453,14 @@ lá ou movê-los na migração (6.11), com `git mv`.
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
 | Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `.sabia/adr/<SIGLA>-NNNN-<titulo>.md` (a pasta muda: 6.12), NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
 | Q11 | ✅ **Decidido:** sigla em todo projeto, mesmo com uma equipe (6.9). Com uma equipe, o planejamento fica direto em `.sabia/planejamento/`; com várias, uma subpasta por equipe (6.10). A equipe que já usa o Sabiá migra uma vez (6.11) | — |
+| Q12 | 🟡 Como o agente lê as Regras aprendidas da equipe: a skill lê o arquivo da pasta da equipe, ou um steering do Kiro por equipe (`inclusion: fileMatch` ou `manual`)? E as regras que já estão no `sabia.md` ficam como regras do repositório? | a skill lê o arquivo; as atuais ficam no `sabia.md` |
+| Q13 | 🟡 O glossário é um só (P6). Qualquer equipe edita, ou tem um dono? | qualquer equipe edita, pela `sa-especificar` de sempre; o conflito de texto se resolve na integração |
+| Q14 | 🟡 A sigla é única no repositório ou na organização (pensando no Sabiá app juntando vários projetos)? | única na organização |
+| Q15 | 🟡 Push na branch de integração: os agentes `sa-*` ficam proibidos (a conversa da Q2a acontece fora deles) ou podem, com o "sim" da pessoa? | proibidos |
+| Q16 | 🟡 Na conversa, a pessoa pode dizer o id curto (`FT-031`) e o agente completa com a sigla da equipe ativa? | sim; em arquivo, commit, branch e EWM vai sempre o id completo |
+| Q17 | 🟡 Agentes: um conjunto só para o repositório, com permissão nas bases de todas as equipes (e a trava da equipe ativa no commit), ou um conjunto por equipe? | um conjunto só (por equipe, os arquivos dos agentes colidiriam na integração) |
+| Q18 | 🟡 Painel: além do quadro por equipe, uma visão "Todas", só leitura, com os itens de todas as equipes? | sim |
+| Q19 | 🟡 A mudança no MCP `gitlabpr` (receber o projeto em cada chamada, R5) entra nesta entrega? | sim, se o MCP for mantido junto com o Sabiá |
 
 ## 9. Fatiamento sugerido
 
