@@ -93,7 +93,7 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 | C22 | `.kiro/settings/mcp.json` · `opencode.json` | integração | idem C21 (versão fixa dos MCPs) — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C23 | `.sabia/fluxo/` · `.sabia/template/` (customização) | integração | a customização de uma equipe vale para todas — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C24 | ADRs (hoje `docs/adr/NNNN-…`) | integração | duas `0007-…`. Resolvida pela Q10 (sigla) e pela 6.12 (`.sabia/adr/`) |
-| C25 | Glossário (`.sabia/glossario.md`, só sem ELM; com ELM, o GL do DOORS) | integração | um arquivo só do repositório (Q13): duas equipes editando o mesmo termo dão conflito de texto, resolvido na integração. Com ELM, não há arquivo no git |
+| C25 | Glossário (`.sabia/glossario.md`, quando o projeto o escolhe: Q13) | integração | um arquivo só do repositório: duas equipes editando o mesmo termo dão conflito de texto, resolvido na integração. Com o GL no DOORS, não há arquivo no git |
 | C26 | Especificação vigente (`openspec/specs/`) | integração | os archives das duas equipes fundem deltas no mesmo requisito; é conflito de conteúdo, como o de código (P2), mas é o Sabiá quem escreve |
 | C27 | Bundle do ELM (`elm.bundle`, ex.: `docs/elm/<pa>/`) | — | **sem colisão** quando o bundle está fora do git, como neste projeto (Q4). Só colidiria se fosse versionado e baixado por equipes em datas diferentes |
 | C28 | `.sabia/creditos/<usuario>.csv` | integração | o conflito de linhas já é resolvido pelo `merge=union` do `.gitattributes` (`fluxo/sa-setup/configurar/passos/gitignore.md`); falta só a coluna da equipe nos créditos de quem está em duas |
@@ -426,6 +426,31 @@ conjunto só para o repositório (P6), e o Sabiá app os leva junto com o resto 
 O caminho continua vindo da chave `adr`: o projeto que já tem ADRs em `docs/adr/` pode manter a chave apontando para
 lá ou movê-los na migração (6.11), com `git mv`.
 
+### 6.13 Glossário: escolha do projeto (Q13)
+
+Hoje o ELM decide sozinho: com ELM, o glossário é o GL do DOORS e a `sa-setup` nem oferece o `glossario.md`
+(`fluxo/sa-elm/setup/passos/gl.md`, `fluxo/sa-setup/configurar/passos/glossario.md`). Passa a ser uma **pergunta da
+setup**, gravada na chave `glossario` do `agentes.json`:
+
+| Valor de `glossario` | Quando | O que vale |
+|---|---|---|
+| `"doors"` | só com ELM | o GL do DOORS é o oficial; termo novo ou alterado entra nos artefatos afetados (`GL-<id>`) e vai ao DOORS pela `sa-especificar.elm` e pela `sa-elm.publicar`, como hoje |
+| `".sabia/glossario.md"` | com ou sem ELM | o arquivo é o oficial; a entrevista grava o termo nele (template `sa-entrevistar/glossario.md`); **nenhum** artefato GL é criado em `elm/` nem publicado |
+| `null` | com ou sem ELM | sem glossário |
+
+Recomendação mostrada na pergunta: com ELM, `"doors"`; sem ELM, `".sabia/glossario.md"`.
+
+| Onde muda | Hoje |
+|---|---|
+| `fluxo/sa-setup/configurar/passos/glossario.md` | oferece o arquivo só sem GL do DOORS; passa a perguntar sempre (com ELM, as duas opções) |
+| `fluxo/sa-elm/setup/passos/gl.md` | anota que a setup não oferece o arquivo; passa só a dizer se a PA tem o tipo GL (a opção `"doors"` só aparece com ele) |
+| `skills/sa-setup/references/agentes.md:44` · `wizard.md:292` | a chave `glossario` aceita `"doors"` |
+| `fluxo/sa-entrevistar/entrevistar/passos/linguagem.md` | decide por "com ELM / sem ELM"; passa a decidir pela chave `glossario` |
+| `fluxo/sa-prd/prd/passos/entender.md` · `escrever.md` e `sa-especificar.elm` | o tipo GL só entra nos artefatos com `glossario: "doors"` |
+| `fluxo/sa-elm/publicar/passos/fonte.md` · `sa-elm.lint` | publicam e comparam o GL só com `"doors"`; com o arquivo, o lint compara os requisitos com o `glossario.md` |
+| `skills/sa-setup/assets/steering/sabia.md:53` · `skills/sabia/SKILL.md:157` | o texto "GL no DOORS, onde há ELM" vira "o que a setup escolheu" |
+| `cli/agentes.mjs` (validação) e o painel (aba Backlog, leitor do glossário) | aceitam `"doors"`; o leitor mostra o arquivo quando ele é o escolhido |
+
 ## 7. Impacto estimado
 
 | Área | O que muda |
@@ -455,7 +480,7 @@ lá ou movê-los na migração (6.11), com `git mv`.
 | Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `.sabia/adr/<SIGLA>-NNNN-<titulo>.md` (a pasta muda: 6.12), NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
 | Q11 | ✅ **Decidido:** sigla em todo projeto, mesmo com uma equipe (6.9). Com uma equipe, o planejamento fica direto em `.sabia/planejamento/`; com várias, uma subpasta por equipe (6.10). A equipe que já usa o Sabiá migra uma vez (6.11) | — |
 | Q12 | ✅ **Decidido:** a skill lê o arquivo de Regras aprendidas da pasta da equipe (sem steering por equipe); as regras que já estão no `sabia.md` ficam lá, como regras do repositório. O revisor e o plano cobram as duas | — |
-| Q13 | ✅ **Decidido:** com ELM, o glossário oficial continua sendo o GL do DOORS (sem mudança). Sem ELM, o glossário é **um arquivo só, `.sabia/glossario.md`**, do repositório, como os ADRs (`.sabia/adr/`). Qualquer equipe edita; o conflito de texto se resolve na integração | — |
+| Q13 | ✅ **Decidido:** onde mora o glossário é **escolha do projeto na `sa-setup`**, não uma consequência automática do ELM (6.13). Com ELM, o projeto escolhe entre o GL do DOORS e o `.sabia/glossario.md`; sem ELM, só o `.sabia/glossario.md` (ou nenhum). O arquivo é um só, do repositório, como os ADRs; qualquer equipe edita, e o conflito de texto se resolve na integração | — |
 | Q14 | ✅ **Decidido:** a sigla é única **no repositório**. Unicidade na organização só quando existir o Sabiá app | — |
 | Q15 | ✅ **Resolvida pela A1:** sem regras finas, não há `deny` de push nos agentes. A branch de integração e as bases ficam protegidas no GitLab (A2); a conversa da Q2a acontece com o "sim" da pessoa | — |
 | Q16 | ✅ **Decidido:** na conversa, o agente pode aceitar o id curto (`FT-031`) desde que resolva a equipe ativa com segurança (`sabia equipe`); na dúvida, pergunta. Todo comando copiado do painel já vai com o id completo (`COR-FT-031`). Em arquivo, commit, branch e EWM, sempre o id completo | — |
@@ -478,6 +503,7 @@ lá ou movê-los na migração (6.11), com `git mv`.
 | 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
 | 10 | `sabia equipes adicionar · migrar` + README e guia | 6.11, 6.10 |
 | 11 | ADRs em `.sabia/adr/` com a sigla no nome (independente das outras; pode entrar a qualquer momento) | C24, Q10, 6.12 |
+| 12 | Glossário como escolha do projeto na setup (`"doors"` · `.sabia/glossario.md` · nenhum), com ou sem ELM (independente das outras) | Q13, 6.13 |
 
 
 ---
