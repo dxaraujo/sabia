@@ -492,7 +492,18 @@ export function planoMcp(raiz, alvo, servidores, { criados = [], tirarTudo = fal
     return { ...r, linhas: [], criados: criados.filter((n) => n in sec && !tirarTudo),
       aviso: `${relativo(raiz, arq)} tem comentários e o Sabiá não o reescreve — acerte à mão: ${linhas.join("; ")}` };
   }
-  return { ...r, texto: comFimDeLinha(JSON.stringify(j, null, 2) + "\n", original) };
+  return { ...r, texto: comFimDeLinha(manterCompactas(JSON.stringify(j, null, 2) + "\n", original), original) };
+}
+
+/** A lista de valores simples que a pessoa escreveu numa linha (`["-mcp"]`) volta a uma linha: o diff mostra só o que
+ * o Sabiá mudou. */
+export function manterCompactas(texto, original) {
+  if (!original) return texto;
+  const plano = original.replace(/\r\n/g, "\n");
+  return texto.replace(/\[\n(\s*(?:"(?:[^"\\\n]|\\.)*"|-?\d[\d.eE+-]*|true|false|null)(?:,\n\s*(?:"(?:[^"\\\n]|\\.)*"|-?\d[\d.eE+-]*|true|false|null))*)\n\s*\]/g, (todo, corpo) => {
+    const itens = corpo.split(/,\n\s*/).map((x) => x.trim());
+    return [`[${itens.join(", ")}]`, `[${itens.join(",")}]`, `[ ${itens.join(", ")} ]`].find((c) => plano.includes(c)) ?? todo;
+  });
 }
 
 // ---------- o Sabiá no projeto ----------

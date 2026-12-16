@@ -112,6 +112,15 @@ test("MCPs: o que a pessoa acrescentou fica; a versão do framework entra; o JSO
   assert.deepEqual(lerInstalacao(proj).mcp, { kiro: ["gitlabpr"], opencode: [] });
 });
 
+test("MCPs: a lista que a pessoa escreveu numa linha continua numa linha; o diff mostra só o que o Sabiá mudou", async () => {
+  const kiro = '{\n  "mcpServers": {\n    "sqlcl": {\n      "command": "sql",\n      "args": ["-mcp"]\n    }\n  }\n}\n';
+  const proj = projeto({ ".kiro/settings/mcp.json": kiro });
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });
+  const texto = fs.readFileSync(path.join(proj, ".kiro/settings/mcp.json"), "utf8");
+  assert.ok(texto.includes('"args": ["-mcp"]'), texto);
+  assert.ok(texto.includes('"args": [\n        "mcp-elm@latest"\n      ]'), texto);  // o que o Sabiá acrescenta sai no formato padrão
+});
+
 test("atualizar leva a nova versão dos MCPs ao Kiro e ao opencode; a alterada à mão fica com ✎, salvo --forcar; sem mudança, já na última versão", async () => {
   const proj = projeto();
   await assert.rejects(s.atualizar({ projeto: proj }), /o Sabiá não está neste projeto — na raiz, use: npx sabia instalar/);
