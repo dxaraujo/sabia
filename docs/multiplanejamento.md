@@ -20,6 +20,7 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 | P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
 | P4 | O Sabiá continua funcionando como hoje no projeto de uma equipe só (retrocompatível). |
 | P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
+| P6 | **Só o planejamento muda por equipe.** O resto é um só para o repositório: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração e ELM. |
 
 ## 3. Fora de escopo
 
@@ -87,9 +88,9 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 | C18 | `.sabia/sabia.md` — seção **Regras aprendidas** | integração | as duas retrospectivas acrescentam linhas no mesmo trecho: conflito; `origem FT-031` ambígua |
 | C19 | `.sabia/sabia.md` — Projeto, Comandos, Verificação de aceite, Sustentação | integração | é do repositório, deveria ser um só; se uma equipe roda a `sa-setup` e muda, a outra herda na integração |
 | C20 | Ponteiro do steering (`.kiro/steering/sabia.md`, `instructions` do `opencode.json`) | — | com um `sabia.md` por equipe, o Kiro carrega **todos** (`inclusion: always`) ou só um; não há escolha por equipe |
-| C21 | `.sabia/instalacao.json` e `.agents/skills/sa-*` (versão do Sabiá) | integração | se uma equipe atualiza o Sabiá na sua base, as skills compiladas e o hash entram em conflito, e as equipes rodam versões diferentes até a integração voltar |
-| C22 | `.kiro/settings/mcp.json` · `opencode.json` | integração | idem C21 (versão fixa dos MCPs) |
-| C23 | `.sabia/fluxo/` · `.sabia/template/` (customização) | integração | a customização de uma equipe vale para todas |
+| C21 | `.sabia/instalacao.json` e `.agents/skills/sa-*` (versão do Sabiá) | integração | se uma equipe atualiza o Sabiá na sua base, as skills compiladas e o hash entram em conflito, e as equipes rodam versões diferentes até a integração voltar — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
+| C22 | `.kiro/settings/mcp.json` · `opencode.json` | integração | idem C21 (versão fixa dos MCPs) — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
+| C23 | `.sabia/fluxo/` · `.sabia/template/` (customização) | integração | a customização de uma equipe vale para todas — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C24 | ADRs (`docs/adr/NNNN-…`) | integração | duas `0007-…` |
 | C25 | Glossário (`.sabia/glossario.md`) | integração | conflito de conteúdo; termo definido duas vezes |
 | C26 | Especificação vigente (`openspec/specs/`) | integração | os archives das duas equipes fundem deltas no mesmo requisito; é conflito de conteúdo, como o de código (P2), mas é o Sabiá quem escreve |
@@ -325,7 +326,7 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Q3 | ✅ **Decidido (P5):** não. Cada equipe tem os seus épicos, e uma fatia só aponta para um épico da mesma equipe | — |
 | Q4 | ✅ **Decidido:** sem mudança. O bundle fica fora do git (no `.gitignore` ou fora do repositório), e a `sa-elm.baixar` já trata esse caso: "bundle no `.gitignore` → sem commit" (`fluxo/sa-elm/baixar/passos/baixar-bundle.md:17`). Cada máquina tem a sua cópia, sem conflito na integração. No modo multiplanejamento, a `sa-elm.setup` passa a recomendar o bundle fora do git | — |
 | Q5 | ✅ **Decidido (P5):** as Regras aprendidas da retrospectiva são da equipe (`<planejamento>/regras-aprendidas.md`). O que já está no `sabia.md` fica como regra do repositório, e o revisor cobra as duas | — |
-| Q6 | A versão do Sabiá é uma por repositório? Quem atualiza? (C21) | uma só, atualizada pela integração e propagada às bases |
+| Q6 | ✅ **Decidido (P6):** uma versão do Sabiá para todas as equipes. A atualização é do repositório, não de uma equipe: entra uma vez e chega às bases pelo caminho da integração (Q2a). O `sabia atualizar` avisa se a base atual está numa versão diferente da integração | — |
 | Q7 | No EWM, as equipes têm times e linhas do tempo próprios? | confirmar com quem administra a PA |
 | Q8 | ✅ **Decidido (P5):** o Sabiá não move item entre equipes. Se for preciso, são duas operações independentes: cancelar num backlog e cadastrar no outro | — |
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
