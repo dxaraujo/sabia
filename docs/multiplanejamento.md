@@ -261,8 +261,10 @@ para cada equipe da chave `equipes`.
 Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra. Para mitigar, o passo
 `commit-na-branch-base` confere a equipe ativa antes de trocar de base ou publicar.
 
-A branch de integração (chave `integracao`, só no modo multiplanejamento) entra no `deny` de push de todos os agentes:
-o Sabiá nunca grava nela. O *back-merge* que chega na base da equipe (Q2) não muda o passo Atualizar do
+A branch de integração (chave `integracao`, só no modo multiplanejamento) entra no `deny` de push dos agentes `sa-*`:
+nenhum passo do Sabiá grava nela. A ida da base para a integração e a volta da integração para a base (Q2a) são
+pedidas numa conversa fora dos agentes do Sabiá (a sessão sem agente, ou o agente padrão do Kiro ou do opencode), onde
+essas regras não se aplicam e vale o "sim" da pessoa. O *back-merge* que chega na base da equipe (Q2) não muda o passo Atualizar do
 `commit-na-branch-base`: o commit local continua indo por `git rebase origin/<base>`, por cima do merge que já está no
 remoto. A exceção vale só para a verificação "a base não tem commit de merge", que passa a aceitar o merge cujo segundo
 pai vem de `origin/<integracao>`.
@@ -319,7 +321,7 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 |---|---|---|
 | Q1 | ✅ **Decidido:** `<SIGLA>-<série>-<n>` (`COR-FT-031`), com sigla de **3 a 5 letras** | — |
 | Q2 | ✅ **Decidido:** sim, **só no modo multiplanejamento**. As bases das equipes entregam por merge numa branch de integração única, que gera o binário de desenvolvimento; ela é a chave `integracao` do `agentes.json`. O Sabiá não grava nela nem cobra regra dela (P2). Na base da equipe continua valendo "nunca commit de merge", com **uma exceção**: o merge que vem da branch de integração (o *back-merge*, para a equipe receber o que as outras entregaram). Sem a chave `equipes`, a regra fica como hoje, sem exceção | — |
-| Q2a | Esse *back-merge* existe na prática, e quem o faz (a pessoa ou um job)? Se não existir, a base de uma equipe nunca recebe o código das outras e diverge até a integração | confirmar; a exceção da Q2 só faz sentido se existir |
+| Q2a | ✅ **Decidido:** o *back-merge* existe e **fica fora do fluxo do Sabiá**. É uma conversa livre: a pessoa, ou o agente a pedido dela, mescla a base da equipe na integração, e cada equipe atualiza a sua base a partir da integração. O Sabiá não tem skill nem passo para isso; ele só **tolera o resultado** (o commit de merge vindo da integração no histórico da base, Q2) | — |
 | Q3 | Pode existir épico com fatias de várias equipes? (C40) | não na primeira versão: cada equipe tem o seu épico, e a ligação entre eles vai na `obs` |
 | Q4 | O bundle do ELM fica no git, um só do repositório, ou sai para `.sabia/local/`? (C27) | no git, um só, com um responsável pelo download |
 | Q5 | As Regras aprendidas são da equipe, do repositório ou dos dois? | dos dois: a curadoria da retrospectiva escolhe onde grava |
