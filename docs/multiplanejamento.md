@@ -1,0 +1,282 @@
+# Sabiá multiplanejamento — levantamento da demanda
+
+> Situação: levantamento, para decisão. Nada foi implementado. Base: Sabiá 2.4.2.
+
+## 1. Pedido
+
+Num **repositório único**, várias equipes trabalham no mesmo produto, cada uma com o **seu planejamento** Sabiá
+(backlog, equipe, acordos, sprints, fichas, épicos) e a **sua branch base**. As branches base das equipes são
+mescladas numa branch de integração que reúne as entregas de todas.
+
+Objetivo: permitir N planejamentos no mesmo repositório **sem colisão** de ids, arquivos, branches, specs, commits,
+marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering sabendo de qual equipe é cada coisa.
+
+## 2. Premissas (da conversa)
+
+| # | Premissa |
+|---|---|
+| P1 | Um repositório, um código. Cada equipe tem a sua branch base (ex.: `develop-cor`, `develop-pag`). |
+| P2 | A branch de integração, que recebe o merge das bases das equipes, **não é escopo do Sabiá** (quem mescla, quando e como resolve conflito de código). |
+| P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
+| P4 | O Sabiá continua funcionando como hoje no projeto de uma equipe só (retrocompatível). |
+
+## 3. Fora de escopo
+
+- A estratégia de integração: merge das bases na branch de integração, *back-merge* da integração nas bases, release
+  e conflito de código entre equipes.
+- Dependência formal entre equipes (um item de uma bloqueia o de outra), a não ser como texto na `obs`.
+- Portfólio: uma visão de produto acima das equipes, com priorização entre elas.
+
+## 4. Diagnóstico: o que hoje supõe um planejamento só
+
+| Ponto | Hoje | Onde |
+|---|---|---|
+| Pasta do planejamento | A chave `produto` existe no `agentes.json`, mas o CLI ignora: `.sabia/planejamento` está fixo no código **20 vezes** | `cli/acoes.mjs:16`, `cli/documentos.mjs:11`, `cli/item.mjs:15`, `cli/status.mjs` (71, 89, 96, 136, 263, 283, 429), `cli/metricas.mjs:101`, `cli/cerimonia.mjs:106,152` |
+| Fluxos, templates e skills | Citam `.sabia/planejamento/…` em ~60 arquivos | `fluxo/**`, `template/**`, `skills/sabia/SKILL.md`, `skills/sa-setup/**` |
+| Próximo id | É o "maior da série no `backlog.md` + 1": dois backlogs geram a mesma `FT-031` | `skills/sabia/SKILL.md:51`, `skills/sa-triar/references/backlog.md:29`, `cli/acoes.mjs:227-229` |
+| Formato do id | Regex `^[A-Z]{2,3}-\d+` (um id com a sigla da equipe não passa) | `cli/acoes.mjs:228`, `cli/item.mjs:16` (`ID_ITEM`), `cli/item.mjs:27` e `:148`, `cli/telas.mjs:207`; `pastasDaSpec` casa pelo prefixo `<id>-` (`cli/status.mjs:208-211`) |
+| Branch base | **Uma** `branch_base` no `agentes.json`, e o quadro só grava nela | `cli/acoes.mjs:149-150` (`podeGravar`), `fluxo/commit-na-branch-base.md` |
+| Agentes gerados | `{{BASE}}`, `{{PREFIXO_BRANCH}}` e `{{PRODUTO}}` ficam **gravados** nas regras de permissão | `skills/sa-setup/assets/agents/perfis.json:15,55-56`, `cli/agentes.mjs:458` |
+| Steering | Um `.sabia/sabia.md`, ligado por `.kiro/steering/sabia.md` (`#[[file:.sabia/sabia.md]]`, `inclusion: always`) e pelo `instructions` do `opencode.json`. Os agentes têm `file://.kiro/steering/sabia.md` em `resources` | `fluxo/sa-setup/configurar/passos/ponteiros.md:10`, `cli/agentes.mjs:535` |
+| Papéis | `equipe.json` é um só, e o usuário do git o identifica | `cli/acoes.mjs:120,143-144`, `cli/status.mjs:89,96` |
+| Painel | Um servidor e um quadro, que lê um backlog | `cli/painel.mjs:1`, `cli/kanban.mjs` |
+
+## 5. Mapa de colisões
+
+Coluna **Quando** — *já*: colide desde o primeiro dia (o remoto é um só); *integração*: só colide quando as bases
+se encontram na branch de integração, onde a colisão vira conflito de merge ou duas coisas com o mesmo nome;
+*ELM*: colide no ELM compartilhado.
+
+### 5.1 Identidade do item
+
+| # | O que | Exemplo | Quando | Efeito |
+|---|---|---|---|---|
+| C1 | Id do item (`EP-nn`, `FT-nnn`, `AT-nnn`…) | as duas equipes criam `FT-031` | já | todo o resto colide por arrasto |
+| C2 | Branch de trabalho `<prefixo><id>` | `feature/FT-031` das duas equipes | **já** (remoto único) | o push de uma cai na branch da outra, ou é recusado; `git rebase origin/<base>` na branch errada |
+| C3 | Worktree do autopilot e loop | `.sabia/local/wt/FT-031`, `loop-FT-031.md` | já, na máquina de quem está nas duas equipes | uma worktree sobre a outra |
+| C4 | MR no GitLab | título ou branch `FT-031`; o quadro acha o MR mesclado pelo id/branch (`cli/status.mjs:128,357`) | já | o card de uma equipe mostra o MR da outra como "mesclado" |
+
+### 5.2 Spec e documentos da fatia
+
+| # | O que | Exemplo | Quando | Efeito |
+|---|---|---|---|---|
+| C5 | Pasta da spec (Kiro) | `.kiro/specs/ft-031-<slug>/` | integração; já, se as bases trocam arquivos | duas specs na mesma pasta (o slug só às vezes salva) |
+| C6 | Pasta da spec (OpenSpec) | `openspec/changes/ft-031-<slug>/`, `openspec validate ft-031-…` | integração | idem; o `validate` pega a pasta errada |
+| C7 | Archive do OpenSpec | `openspec/changes/archive/<data>-ft-031-<slug>/` | integração | colide no mesmo dia; `pastasDaSpec` acha a arquivada da outra equipe |
+| C8 | Arquivos de `elm/` provisórios | `FT031-01-HF-<slug>.md`; o id provisório `HF-FT-01` | integração e ELM | dois artefatos provisórios com o mesmo nome até a publicação |
+| C9 | Fichas, épicos e registros | `fatias/FT-031-<slug>.md`, `epicos/EP-04-<slug>/`, `sustentacao/AT-012-…` | integração, se a pasta for a mesma | resolvido pela pasta por equipe (seção 6.3) |
+| C10 | Atas | `atas/ATA-07-<data>-<assunto>.md` (a série é por pasta: `cli/documentos.mjs:180`) | integração, se a pasta for a mesma | duas `ATA-07` |
+| C11 | Protótipos do épico | `prototipos/EP-04-*` | integração | idem C9 |
+
+### 5.3 Código e git
+
+| # | O que | Exemplo | Quando | Efeito |
+|---|---|---|---|---|
+| C12 | Mensagem de commit e do squash do MR | `feat(FT-031): …` | integração (histórico único) | o histórico não diz de qual equipe é; `git log --grep` traz as duas |
+| C13 | Marca do cenário no teste (`ct_no_teste`) | `FT-031 CT-01` no nome ou comentário do teste | integração (código único) | rastreio ambíguo do `CT.csv` ao teste; uma busca acha os testes das duas |
+| C14 | Commits diretos na base | os 3 arquivos de estado vão "direto na branch base" | integração | conflito no `backlog.md` e nos demais, se a pasta for a mesma |
+| C15 | Regra "a base nunca ganha commit de merge" | `fluxo/commit-na-branch-base.md`, `fluxo/travas.json` | integração | o *back-merge* da integração na base de uma equipe é um commit de merge: o Sabiá recusaria ou trataria como desvio. Precisa de decisão (seção 8) |
+
+### 5.4 Arquivos do repositório que hoje são "do projeto"
+
+| # | O que | Quando | Efeito |
+|---|---|---|---|
+| C16 | `.sabia/config/agentes.json` (`branch_base`, `produto`, `prefixo_branch`, `elm`) | integração | cada base com a sua `branch_base` → conflito certo no merge |
+| C17 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` (gerados com `{{BASE}}`) | integração | conflito certo; o agente de uma equipe **nega** o push e o rebase na base da outra e libera os da sua |
+| C18 | `.sabia/sabia.md` — seção **Regras aprendidas** | integração | as duas retrospectivas acrescentam linhas no mesmo trecho: conflito; `origem FT-031` ambígua |
+| C19 | `.sabia/sabia.md` — Projeto, Comandos, Verificação de aceite, Sustentação | integração | é do repositório, deveria ser um só; se uma equipe roda a `sa-setup` e muda, a outra herda na integração |
+| C20 | Ponteiro do steering (`.kiro/steering/sabia.md`, `instructions` do `opencode.json`) | — | com um `sabia.md` por equipe, o Kiro carrega **todos** (`inclusion: always`) ou só um; não há escolha por equipe |
+| C21 | `.sabia/instalacao.json` e `.agents/skills/sa-*` (versão do Sabiá) | integração | se uma equipe atualiza o Sabiá na sua base, as skills compiladas e o hash entram em conflito, e as equipes rodam versões diferentes até a integração voltar |
+| C22 | `.kiro/settings/mcp.json` · `opencode.json` | integração | idem C21 (versão fixa dos MCPs) |
+| C23 | `.sabia/fluxo/` · `.sabia/template/` (customização) | integração | a customização de uma equipe vale para todas |
+| C24 | ADRs (`docs/adr/NNNN-…`) | integração | duas `0007-…` |
+| C25 | Glossário (`.sabia/glossario.md`) | integração | conflito de conteúdo; termo definido duas vezes |
+| C26 | Especificação vigente (`openspec/specs/`) | integração | os archives das duas equipes fundem deltas no mesmo requisito; é conflito de conteúdo, como o de código (P2), mas é o Sabiá quem escreve |
+| C27 | Bundle do ELM (`elm.bundle`, ex.: `docs/elm/<pa>/`) | integração | cada equipe baixa em datas diferentes: duas cópias da mesma fonte, com conflito no merge, sem que nenhuma esteja "errada" |
+| C28 | `.sabia/creditos/<usuario>.csv` | integração | o mesmo arquivo nas duas bases para quem está nas duas equipes; os créditos não dizem a equipe |
+
+### 5.5 ELM (compartilhado, fora do git)
+
+| # | O que | Exemplo | Efeito |
+|---|---|---|---|
+| C29 | Título do IB | `[FT-031] <título>` | dois IBs com o mesmo prefixo; `elm_listar_wi(titulo_prefixo)` traz os dois |
+| C30 | Título da tarefa | `[DEV] FT-031 <título>` | idem |
+| C31 | Iteração da sprint | `Sprint 12` (`sa-elm.iteracao`) | as equipes com sprints em datas diferentes brigam pelo mesmo nome na mesma linha do tempo |
+| C32 | Time e categoria (`filedAgainst`) | `pa_<nome>.json` guarda **um** time (`skills/sa-elm/references/pa.md:42-45`) | os itens de todas as equipes caem no time de quem configurou |
+| C33 | `sa-elm.importar-backlog` | importa defeitos e IBs do EWM | sem filtro pela equipe, cada equipe importa o backlog de todas |
+| C34 | `sa-elm.conferir` | sprint × EWM | compara a sprint de uma equipe com os itens de todas |
+| C35 | Publicação no DOORS | dois `elm/` mudando o mesmo requisito | o Sabiá já confere a versão de referência antes de publicar: **não é colisão nova**, mas o segundo a publicar vai ver "o DOORS mudou" com mais frequência |
+| C36 | ELK (`.sabia/config/elk/elk-<ambiente>.json`) | horas e relatórios | o relatório de horas precisa do recorte por equipe |
+
+### 5.6 Pessoas e papéis
+
+| # | O que | Efeito |
+|---|---|---|
+| C37 | Pessoa em duas equipes | o `equipe.json` hoje é um só; quem está nas duas precisa estar em cada `equipe.json`, com papéis possivelmente diferentes (produto numa, desenvolvedor na outra) |
+| C38 | `sa-status.minha-proxima` e `pendencias` | olham um backlog: a pessoa nas duas equipes não vê o todo, ou vê misturado |
+| C39 | Item que muda de equipe | se o id leva a sigla, mudar de equipe muda o id (e a branch, a spec, os títulos no EWM) |
+| C40 | Épico com fatias de equipes diferentes | o `pai` de uma fatia aponta para um `EP` de outro planejamento; o quadro e o fechamento do épico ("épico fechado na última fatia") supõem o mesmo backlog |
+
+## 6. Proposta de solução
+
+### 6.1 Equipe como conceito, com sigla
+
+Cada planejamento tem uma **sigla** (2 a 4 letras maiúsculas, única no repositório: `COR`, `PAG`). Ela é a chave de
+tudo o que a equipe cria.
+
+Nova configuração **compartilhada**, igual em todas as bases (não colide na integração): `.sabia/config/equipes.json`.
+
+```json
+{
+  "equipes": [
+    { "sigla": "COR", "nome": "Core",      "branch_base": "develop-cor", "produto": ".sabia/planejamento/cor",
+      "elm": { "time": "<time no EWM>", "categoria": "<filedAgainst>", "iteracao": "COR Sprint <nn>" } },
+    { "sigla": "PAG", "nome": "Pagamentos", "branch_base": "develop-pag", "produto": ".sabia/planejamento/pag",
+      "elm": { "time": "…", "categoria": "…", "iteracao": "PAG Sprint <nn>" } }
+  ]
+}
+```
+
+Sem `equipes.json`, ou com uma equipe só, sem sigla, vale o comportamento de hoje (P4).
+
+### 6.2 Id com a sigla
+
+`<SIGLA>-<série>-<n>`: `COR-FT-031`, `COR-EP-04`, `PAG-AT-012`. A série e a numeração continuam por backlog. Um
+único ponto de mudança resolve C1–C8, C10–C13 e C29–C30, porque tudo deriva do id:
+
+| Derivado | Fica |
+|---|---|
+| Branch | `feature/COR-FT-031` |
+| Spec | `.kiro/specs/cor-ft-031-<slug>/` · `openspec/changes/cor-ft-031-<slug>/` (e o archive) |
+| `elm/` provisório | `COR-FT031-01-HF-<slug>.md` · id provisório `HF-COR-FT-01` |
+| Commit e MR | `feat(COR-FT-031): …` |
+| Marca no teste | `COR-FT-031 CT-01` |
+| EWM | `[COR-FT-031] <título>` · `[DEV] COR-FT-031 <título>` |
+| Worktree | `.sabia/local/wt/COR-FT-031` |
+| Regras aprendidas | `origem COR-FT-031` |
+
+**O id diz a equipe:** qualquer pedido com id ("vamos trabalhar na COR-FT-031") resolve a equipe sem perguntar.
+
+Alternativas avaliadas:
+
+| Formato | A favor | Contra |
+|---|---|---|
+| `COR-FT-031` (recomendado) | ordena por equipe; lê-se bem; a série continua visível | id mais longo; regex muda em todo lugar |
+| `FT-COR-031` | a série vem primeiro, como hoje | quebra a leitura "série-número"; ordena por série |
+| `FTC031` / `FT-C031` | curto | sigla de uma letra estoura; ilegível |
+| Faixas de número por equipe | nenhuma mudança de código | frágil (a faixa estoura), o id não diz a equipe, não resolve C16–C28 |
+
+### 6.3 Pastas: o que é da equipe e o que é do repositório
+
+| Da equipe (`<produto>` = `.sabia/planejamento/<sigla>/`) | Do repositório (um só, igual em todas as bases) |
+|---|---|
+| `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/`, `historico-de-entregas.md`, `fatias/`, `epicos/`, `prototipos/`, `atas/`, `sustentacao/` | `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação, Sustentação, ELM, toolkits), `.sabia/config/agentes.json` sem `branch_base`, `equipes.json`, `.sabia/config/elm/`, glossário, ADRs, `openspec/specs/`, `.agents/skills/`, `.sabia/instalacao.json`, MCPs, customização |
+| **Regras aprendidas da equipe**: `<produto>/regras-aprendidas.md` (resolve C18) | — |
+| Créditos: `.sabia/creditos/<usuario>.csv` com a coluna `equipe` | — |
+
+Assim, a pasta de uma equipe só é escrita na base dela, e as pastas nunca se cruzam na integração.
+
+### 6.4 Equipe ativa
+
+Ordem de resolução, a mesma no CLI, nas skills e no painel:
+
+1. o **id** citado no pedido ou o da branch de trabalho atual (`feature/COR-FT-031` → `COR`);
+2. a **branch atual** igual à `branch_base` de uma equipe;
+3. o **usuário do git** presente em um só `equipe.json`;
+4. a opção `--equipe <sigla>` do CLI;
+5. senão, **pergunta** (nunca escolhe calado).
+
+### 6.5 Steering (Kiro e opencode) — C19, C20
+
+- `.sabia/sabia.md` continua **um só**, do repositório, e ganha a seção **Equipes**: a tabela do `equipes.json` e a
+  regra de resolução da 6.4 ("toda leitura e escrita de planejamento vai na pasta da equipe ativa").
+- O ponteiro `.kiro/steering/sabia.md` não muda (`inclusion: always`).
+- As regras aprendidas saem do `sabia.md` e vão para o arquivo da equipe. O `sa-revisor` e o `sa-plano` leem **as da
+  equipe ativa e as do repositório**. Para o Kiro, dá para criar um ponteiro por equipe com `inclusion: fileMatch` em
+  `.sabia/planejamento/<sigla>/**` ou `inclusion: manual` (`#sabia-cor`). Isso fica em aberto (Q5): o mais simples é a skill ler o
+  arquivo pelo caminho, sem steering.
+
+### 6.6 Agentes gerados — C16, C17
+
+O gerador passa a produzir **um conjunto de agentes para o repositório**, com as regras de **todas** as bases:
+`{{BASE}}` e `{{PREFIXO_BRANCH}}` viram listas (o gerador já trata `PREFIXO_BRANCH` como lista, `cli/agentes.mjs:458`).
+Assim, `.kiro/agents/` é igual em todas as bases e não colide. A `branch_base` sai do `agentes.json` e fica no
+`equipes.json`.
+
+Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra. Para mitigar, o passo
+`commit-na-branch-base` confere a equipe ativa antes de trocar de base ou publicar.
+
+### 6.7 CLI e painel
+
+| Comando | Comportamento |
+|---|---|
+| `sabia painel` | Um servidor, uma porta. Ganha um **seletor de equipe** no topo (rota `/<sigla>/…`; `/item/<id>` já resolve pela sigla). Abre na equipe ativa (6.4). Visão **Todas** só leitura: quadro consolidado, com a sigla no card. O quadro grava só na base da equipe exibida (`podeGravar` compara com a `branch_base` dela); na branch de outra equipe, o motivo diz qual é a base certa |
+| Cadastro pelo quadro (`acoes.mjs` `criar`) | O próximo id é o da série **na pasta da equipe**, com a sigla; `pai` só aceita épico da mesma equipe (C40: ver Q3) |
+| `sabia status` · `sabia metricas` | `--equipe <sigla>` (padrão: a ativa) e `--todas` (as métricas por equipe, lado a lado; sem somar vazão de equipes diferentes num número só) |
+| Review e retrospectiva (`cerimonia.mjs`) | Por equipe: sprints, acordos, reserva de capacidade e histórico de entregas da pasta dela |
+| `sabia agentes gerar` | Lê o `equipes.json` (6.6) |
+| `sabia instalar` · `atualizar` | Inalterados; avisam quando há `equipes.json` e a versão do Sabiá difere entre as bases (C21: ver Q6) |
+| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada no `equipes.json` e regera os agentes) · `migrar <sigla>` (6.9) |
+| `pastasDaSpec`, `fechamentoDe`, MR mesclado | Casam pelo id completo com a sigla (C4, C7) |
+| Regex de id | Uma constante só, exportada (hoje são 5 regex diferentes: seção 4), aceitando a sigla opcional |
+
+### 6.8 ELM — C29 a C36
+
+- `pa_<nome>.json` continua um só (a PA é a mesma: P3). Time, categoria e nome da iteração vêm do `equipes.json` da
+  equipe ativa.
+- IB e tarefa levam o id com a sigla no título (6.2).
+- `sa-elm.iteracao`: o nome da iteração pelo padrão da equipe (`COR Sprint 12`). Se as equipes usam linhas do tempo
+  diferentes no EWM, vale a da equipe (Q7).
+- `sa-elm.importar-backlog` e `sa-elm.conferir` filtram pelo time ou pela categoria da equipe.
+- `sa-elm.publicar`: sem mudança de regra. Ganha só a menção à equipe na mensagem de "o DOORS mudou".
+- Horas e relatórios: recorte por equipe.
+- Bundle (C27): **um só, do repositório**, baixado só por quem é responsável (ou movido para `.sabia/local/`, fora do
+  git). Ver Q4.
+
+### 6.9 Migração do projeto de uma equipe
+
+`sabia equipes migrar <sigla>` move `.sabia/planejamento/*` para `.sabia/planejamento/<sigla>/`, cria o `equipes.json`,
+move as Regras aprendidas e regera os agentes. **Os ids que já existem ficam sem sigla** e valem como da equipe
+migrada: renomear branch, spec arquivada, títulos do EWM e marcas de teste custa mais do que ganha. O regex aceita
+os dois formatos. Dali em diante, os ids novos nascem com a sigla.
+
+## 7. Impacto estimado
+
+| Área | O que muda |
+|---|---|
+| CLI | `acoes.mjs`, `status.mjs`, `item.mjs`, `documentos.mjs`, `metricas.mjs`, `cerimonia.mjs`, `kanban.mjs`, `painel.mjs`, `telas.mjs`, `agentes.mjs`, `sabia.mjs` (novo `sabia equipes`); a resolução da equipe ativa num módulo novo (`equipes.mjs`) |
+| Fluxos | cerca de 50 passos que citam `.sabia/planejamento` passam a dizer `<produto da equipe>`; `fluxo/cadastro.md` (id com sigla); `fluxo/commit-na-branch-base.md` (base da equipe); `sa-setup.configurar` (pergunta "mais de uma equipe?"); `sa-planejamento.inicial` (cria a pasta da equipe); `sa-planejamento.retrospectiva` (regras na pasta da equipe); `sa-elm.*` (time, categoria e iteração da equipe) |
+| Templates e assets | `template/sa-planejamento/*`, `skills/sa-setup/assets/steering/sabia.md` (seção Equipes, sem as Regras aprendidas da equipe), `perfis.json` (bases em lista) |
+| Schemas | Novo `equipes.schema.json`; `equipe.schema.json` e `acordos.schema.json` sem mudança de forma |
+| Testes | Casos de duas equipes em `acoes.test`, `status`/`item`, `metricas.test`, `agentes.test` (bases em lista), `prova.test` (nenhum `.sabia/planejamento` fixo fora da constante) |
+| Docs | README (tabela "O que a setup instala", "Onde as coisas moram"), `skills/sabia/SKILL.md`, ajuda do CLI |
+
+## 8. Questões em aberto (decisão de quem pede)
+
+| # | Questão | Recomendação |
+|---|---|---|
+| Q1 | Formato do id: `COR-FT-031`, `FT-COR-031` ou outro? | `COR-FT-031` |
+| Q2 | O *back-merge* da integração nas bases é um commit de merge na base. O Sabiá aceita? (C15) | aceitar o commit de merge **vindo da branch de integração** (nomeada no `equipes.json`) e continuar proibindo os demais |
+| Q3 | Pode existir épico com fatias de várias equipes? (C40) | não na primeira versão: cada equipe tem o seu épico, e a ligação entre eles vai na `obs` |
+| Q4 | O bundle do ELM fica no git, um só do repositório, ou sai para `.sabia/local/`? (C27) | no git, um só, com um responsável pelo download |
+| Q5 | As Regras aprendidas são da equipe, do repositório ou dos dois? | dos dois: a curadoria da retrospectiva escolhe onde grava |
+| Q6 | A versão do Sabiá é uma por repositório? Quem atualiza? (C21) | uma só, atualizada pela integração e propagada às bases |
+| Q7 | No EWM, as equipes têm times e linhas do tempo próprios? | confirmar com quem administra a PA |
+| Q8 | Um item pode mudar de equipe? (C39) | só antes de alguém puxar: cancela num backlog, com `virou PAG-FT-007`, e nasce no outro, como o "vira épico" de hoje |
+| Q9 | A Sustentação é por equipe ou de uma fila comum? | por equipe (a reserva de capacidade é da equipe) |
+| Q10 | O glossário e os ADRs têm dono? Como numerar ADR sem colisão? (C24, C25) | ADR com a data no nome (`AAAA-MM-DD-<slug>.md`) ou com a sigla (`COR-0007`) |
+
+## 9. Fatiamento sugerido
+
+| Fatia | Entrega | Resolve |
+|---|---|---|
+| 1 | `equipes.json` + schema + módulo da equipe ativa (6.4) + regex único de id com sigla opcional; sem mudar comportamento com uma equipe | base de tudo |
+| 2 | Cadastro e triagem com id `<SIGLA>-…` na pasta da equipe (CLI e `fluxo/cadastro.md`) | C1, C9, C10 |
+| 3 | CLI lê a pasta da equipe: `status`, `metricas`, `cerimonia`, `item`, `documentos`; `--equipe`/`--todas` | C38, seção 4 |
+| 4 | Painel: seletor de equipe, visão consolidada só leitura, `podeGravar` pela base da equipe | painel |
+| 5 | Fluxos e templates com `<produto da equipe>`; `commit-na-branch-base` com a base da equipe | C14 |
+| 6 | Agentes com várias bases; `branch_base` sai do `agentes.json` | C16, C17 |
+| 7 | Steering: seção Equipes; Regras aprendidas por equipe | C18, C19, C20 |
+| 8 | Nomes derivados do id: branch, spec, archive, `elm/` provisório, commit, marca de teste, worktree | C2–C8, C12, C13 |
+| 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
+| 10 | `sabia equipes adicionar · migrar` + README e guia | 6.9 |
