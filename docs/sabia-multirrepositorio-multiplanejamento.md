@@ -1,7 +1,8 @@
 # Sabiá multirrepositório e multiplanejamento
 
 > Demanda em planejamento. Todas as decisões estão tomadas. Nada foi implementado.
-> Base: Sabiá 2.4.2.
+> Base: Sabiá 2.4.2. O plano de entrega (fatias, critérios de aceite, versões) está em
+> [sabia-multirrepositorio-multiplanejamento-plano.md](sabia-multirrepositorio-multiplanejamento-plano.md).
 
 ## Sumário
 
