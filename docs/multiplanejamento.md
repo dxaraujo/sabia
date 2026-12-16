@@ -119,25 +119,80 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 
 ## 6. Proposta de solução
 
+### 6.0 Desenho: um `.sabia/`, um `sabia.md`, N pastas de planejamento
+
+Direção pedida: **uma pasta `.sabia/` só**, com a configuração, as skills, os agentes e o steering do repositório, e
+**várias pastas de planejamento** dentro dela. O `sabia.md` vira o **steering do multiplanejamento**: diz quais
+planejamentos existem, a pasta e a branch base de cada um e como saber qual está ativo.
+
+```
+.sabia/
+├── sabia.md                 ← um só: Projeto · Comandos · … · Equipes (a tabela e a regra da equipe ativa)
+├── config/agentes.json      ← um só: a chave equipes é a fonte de dados (6.1)
+├── config/elm/pa_<nome>.json
+├── instalacao.json
+└── planejamento/
+    ├── cor/                 ← backlog.md · equipe.json · acordos.json · sprints/ · fatias/ · regras-aprendidas.md …
+    └── pag/
+```
+
+**É possível, e casa com o que o Sabiá já faz.** O `sabia.md` já traz tabelas que o gerador imprime a partir do
+`agentes.json` (Desvios de toolkit, Tipos com skill de toolkit): a tabela **Equipes** segue o mesmo padrão. Os dados
+ficam no `agentes.json`, que o CLI e o gerador leem sem interpretar Markdown, e a tabela fica no `sabia.md`, que o
+agente lê no Kiro (`inclusion: always`) e no opencode (`instructions`). O ponteiro `.kiro/steering/sabia.md` não
+muda: o Kiro continua carregando um arquivo só (resolve C20).
+
+**O desafio não é o arquivo, é o agente escolher a pasta certa toda vez.** O texto do steering sozinho não basta,
+porque o modelo pode errar a pasta ou escrever na de outra equipe. Por isso o desenho tem três travas:
+
+1. **A resolução é determinística, no CLI, não no modelo.** Um comando novo, `npx sabia equipe`, responde à pergunta
+   "qual equipe está ativa aqui?" pela ordem da 6.4 (id → branch → usuário) e imprime a sigla, a pasta, a branch
+   base e o padrão de id. A regra do `sabia.md` manda o agente rodá-lo antes de ler ou gravar planejamento e usar o
+   que ele devolve. Se o comando não decide, a pessoa escolhe.
+2. **O caminho nos fluxos vira marcador.** Os passos deixam de dizer `.sabia/planejamento/backlog.md` e passam a dizer
+   `<planejamento>/backlog.md`, com uma linha no topo do passo: "`<planejamento>` é a pasta da equipe ativa
+   (`npx sabia equipe`)". As skills são compiladas uma vez por repositório (`.agents/skills/`), e não por equipe, por
+   isso o marcador se resolve em tempo de uso, não na compilação.
+3. **O commit confere a pasta.** O passo `commit-na-branch-base` recusa um commit na base da equipe X com arquivo em
+   `<planejamento>` de outra equipe. Isso pega o erro do modelo antes do push.
+
+Com uma equipe só, sem a chave `equipes`, `<planejamento>` é `.sabia/planejamento` e tudo fica como hoje (P4).
+
 ### 6.1 Equipe como conceito, com sigla
 
 Cada planejamento tem uma **sigla** (2 a 4 letras maiúsculas, única no repositório: `COR`, `PAG`). Ela é a chave de
 tudo o que a equipe cria.
 
-Nova configuração **compartilhada**, igual em todas as bases (não colide na integração): `.sabia/config/equipes.json`.
+Os dados ficam numa chave nova do `.sabia/config/agentes.json`, igual em todas as bases (não colide na integração). A
+`branch_base` e o `produto` saem da raiz e vão para cada equipe:
 
 ```json
 {
   "equipes": [
-    { "sigla": "COR", "nome": "Core",      "branch_base": "develop-cor", "produto": ".sabia/planejamento/cor",
+    { "sigla": "COR", "nome": "Core",       "branch_base": "develop-cor", "planejamento": ".sabia/planejamento/cor",
       "elm": { "time": "<time no EWM>", "categoria": "<filedAgainst>", "iteracao": "COR Sprint <nn>" } },
-    { "sigla": "PAG", "nome": "Pagamentos", "branch_base": "develop-pag", "produto": ".sabia/planejamento/pag",
+    { "sigla": "PAG", "nome": "Pagamentos", "branch_base": "develop-pag", "planejamento": ".sabia/planejamento/pag",
       "elm": { "time": "…", "categoria": "…", "iteracao": "PAG Sprint <nn>" } }
-  ]
+  ],
+  "integracao": "develop"
 }
 ```
 
-Sem `equipes.json`, ou com uma equipe só, sem sigla, vale o comportamento de hoje (P4).
+O gerador imprime a tabela no `sabia.md`:
+
+```markdown
+## Equipes
+
+Antes de ler ou gravar planejamento, rode `npx sabia equipe` e use a pasta que ele devolve como `<planejamento>`.
+Não grave na pasta de outra equipe. Sem resposta do comando, pergunte qual equipe.
+
+| Sigla | Equipe | Pasta (`<planejamento>`) | Branch base | Id |
+|---|---|---|---|---|
+| COR | Core | `.sabia/planejamento/cor` | `develop-cor` | `COR-FT-nnn` |
+| PAG | Pagamentos | `.sabia/planejamento/pag` | `develop-pag` | `PAG-FT-nnn` |
+```
+
+Sem a chave `equipes`, ou com uma equipe só, sem sigla, vale o comportamento de hoje (P4).
 
 ### 6.2 Id com a sigla
 
@@ -170,7 +225,7 @@ Alternativas avaliadas:
 
 | Da equipe (`<produto>` = `.sabia/planejamento/<sigla>/`) | Do repositório (um só, igual em todas as bases) |
 |---|---|
-| `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/`, `historico-de-entregas.md`, `fatias/`, `epicos/`, `prototipos/`, `atas/`, `sustentacao/` | `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação, Sustentação, ELM, toolkits), `.sabia/config/agentes.json` sem `branch_base`, `equipes.json`, `.sabia/config/elm/`, glossário, ADRs, `openspec/specs/`, `.agents/skills/`, `.sabia/instalacao.json`, MCPs, customização |
+| `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/`, `historico-de-entregas.md`, `fatias/`, `epicos/`, `prototipos/`, `atas/`, `sustentacao/` | `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação, Sustentação, ELM, toolkits), `.sabia/config/agentes.json` (com a chave `equipes`), `.sabia/config/elm/`, glossário, ADRs, `openspec/specs/`, `.agents/skills/`, `.sabia/instalacao.json`, MCPs, customização |
 | **Regras aprendidas da equipe**: `<produto>/regras-aprendidas.md` (resolve C18) | — |
 | Créditos: `.sabia/creditos/<usuario>.csv` com a coluna `equipe` | — |
 
@@ -188,8 +243,8 @@ Ordem de resolução, a mesma no CLI, nas skills e no painel:
 
 ### 6.5 Steering (Kiro e opencode) — C19, C20
 
-- `.sabia/sabia.md` continua **um só**, do repositório, e ganha a seção **Equipes**: a tabela do `equipes.json` e a
-  regra de resolução da 6.4 ("toda leitura e escrita de planejamento vai na pasta da equipe ativa").
+- `.sabia/sabia.md` continua **um só**, do repositório, e ganha a seção **Equipes** (6.0 e 6.1): a tabela gerada e a
+  regra "rode `npx sabia equipe` antes de ler ou gravar planejamento".
 - O ponteiro `.kiro/steering/sabia.md` não muda (`inclusion: always`).
 - As regras aprendidas saem do `sabia.md` e vão para o arquivo da equipe. O `sa-revisor` e o `sa-plano` leem **as da
   equipe ativa e as do repositório**. Para o Kiro, dá para criar um ponteiro por equipe com `inclusion: fileMatch` em
@@ -200,8 +255,8 @@ Ordem de resolução, a mesma no CLI, nas skills e no painel:
 
 O gerador passa a produzir **um conjunto de agentes para o repositório**, com as regras de **todas** as bases:
 `{{BASE}}` e `{{PREFIXO_BRANCH}}` viram listas (o gerador já trata `PREFIXO_BRANCH` como lista, `cli/agentes.mjs:458`).
-Assim, `.kiro/agents/` é igual em todas as bases e não colide. A `branch_base` sai do `agentes.json` e fica no
-`equipes.json`.
+Assim, `.kiro/agents/` é igual em todas as bases e não colide. A `branch_base` sai da raiz do `agentes.json` e vai
+para cada equipe da chave `equipes`.
 
 Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra. Para mitigar, o passo
 `commit-na-branch-base` confere a equipe ativa antes de trocar de base ou publicar.
@@ -214,16 +269,17 @@ Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra
 | Cadastro pelo quadro (`acoes.mjs` `criar`) | O próximo id é o da série **na pasta da equipe**, com a sigla; `pai` só aceita épico da mesma equipe (C40: ver Q3) |
 | `sabia status` · `sabia metricas` | `--equipe <sigla>` (padrão: a ativa) e `--todas` (as métricas por equipe, lado a lado; sem somar vazão de equipes diferentes num número só) |
 | Review e retrospectiva (`cerimonia.mjs`) | Por equipe: sprints, acordos, reserva de capacidade e histórico de entregas da pasta dela |
-| `sabia agentes gerar` | Lê o `equipes.json` (6.6) |
-| `sabia instalar` · `atualizar` | Inalterados; avisam quando há `equipes.json` e a versão do Sabiá difere entre as bases (C21: ver Q6) |
-| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada no `equipes.json` e regera os agentes) · `migrar <sigla>` (6.9) |
+| `sabia agentes gerar` | Lê a chave `equipes` (6.6) e imprime a tabela Equipes no `sabia.md` |
+| `sabia equipe` (novo) | Resolve a equipe ativa (6.4) e imprime sigla, pasta, branch base e padrão de id; `--json` para os scripts. É o que o steering manda o agente rodar |
+| `sabia instalar` · `atualizar` | Inalterados; avisam quando há a chave `equipes` e a versão do Sabiá difere entre as bases (C21: ver Q6) |
+| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada na chave `equipes` e regera os agentes e a tabela do `sabia.md`) · `migrar <sigla>` (6.9) |
 | `pastasDaSpec`, `fechamentoDe`, MR mesclado | Casam pelo id completo com a sigla (C4, C7) |
 | Regex de id | Uma constante só, exportada (hoje são 5 regex diferentes: seção 4), aceitando a sigla opcional |
 
 ### 6.8 ELM — C29 a C36
 
-- `pa_<nome>.json` continua um só (a PA é a mesma: P3). Time, categoria e nome da iteração vêm do `equipes.json` da
-  equipe ativa.
+- `pa_<nome>.json` continua um só (a PA é a mesma: P3). Time, categoria e nome da iteração vêm da equipe ativa
+  (chave `equipes`).
 - IB e tarefa levam o id com a sigla no título (6.2).
 - `sa-elm.iteracao`: o nome da iteração pelo padrão da equipe (`COR Sprint 12`). Se as equipes usam linhas do tempo
   diferentes no EWM, vale a da equipe (Q7).
@@ -235,7 +291,7 @@ Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra
 
 ### 6.9 Migração do projeto de uma equipe
 
-`sabia equipes migrar <sigla>` move `.sabia/planejamento/*` para `.sabia/planejamento/<sigla>/`, cria o `equipes.json`,
+`sabia equipes migrar <sigla>` move `.sabia/planejamento/*` para `.sabia/planejamento/<sigla>/`, cria a chave `equipes`,
 move as Regras aprendidas e regera os agentes. **Os ids que já existem ficam sem sigla** e valem como da equipe
 migrada: renomear branch, spec arquivada, títulos do EWM e marcas de teste custa mais do que ganha. O regex aceita
 os dois formatos. Dali em diante, os ids novos nascem com a sigla.
@@ -245,9 +301,9 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Área | O que muda |
 |---|---|
 | CLI | `acoes.mjs`, `status.mjs`, `item.mjs`, `documentos.mjs`, `metricas.mjs`, `cerimonia.mjs`, `kanban.mjs`, `painel.mjs`, `telas.mjs`, `agentes.mjs`, `sabia.mjs` (novo `sabia equipes`); a resolução da equipe ativa num módulo novo (`equipes.mjs`) |
-| Fluxos | cerca de 50 passos que citam `.sabia/planejamento` passam a dizer `<produto da equipe>`; `fluxo/cadastro.md` (id com sigla); `fluxo/commit-na-branch-base.md` (base da equipe); `sa-setup.configurar` (pergunta "mais de uma equipe?"); `sa-planejamento.inicial` (cria a pasta da equipe); `sa-planejamento.retrospectiva` (regras na pasta da equipe); `sa-elm.*` (time, categoria e iteração da equipe) |
+| Fluxos | cerca de 50 passos que citam `.sabia/planejamento` passam a dizer `<planejamento>` (6.0); `fluxo/cadastro.md` (id com sigla); `fluxo/commit-na-branch-base.md` (base da equipe); `sa-setup.configurar` (pergunta "mais de uma equipe?"); `sa-planejamento.inicial` (cria a pasta da equipe); `sa-planejamento.retrospectiva` (regras na pasta da equipe); `sa-elm.*` (time, categoria e iteração da equipe) |
 | Templates e assets | `template/sa-planejamento/*`, `skills/sa-setup/assets/steering/sabia.md` (seção Equipes, sem as Regras aprendidas da equipe), `perfis.json` (bases em lista) |
-| Schemas | Novo `equipes.schema.json`; `equipe.schema.json` e `acordos.schema.json` sem mudança de forma |
+| Schemas | A chave `equipes` na validação do `agentes.json` (`cli/agentes.mjs:19,417`); `equipe.schema.json` e `acordos.schema.json` sem mudança de forma |
 | Testes | Casos de duas equipes em `acoes.test`, `status`/`item`, `metricas.test`, `agentes.test` (bases em lista), `prova.test` (nenhum `.sabia/planejamento` fixo fora da constante) |
 | Docs | README (tabela "O que a setup instala", "Onde as coisas moram"), `skills/sabia/SKILL.md`, ajuda do CLI |
 
@@ -256,7 +312,7 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | # | Questão | Recomendação |
 |---|---|---|
 | Q1 | Formato do id: `COR-FT-031`, `FT-COR-031` ou outro? | `COR-FT-031` |
-| Q2 | O *back-merge* da integração nas bases é um commit de merge na base. O Sabiá aceita? (C15) | aceitar o commit de merge **vindo da branch de integração** (nomeada no `equipes.json`) e continuar proibindo os demais |
+| Q2 | O *back-merge* da integração nas bases é um commit de merge na base. O Sabiá aceita? (C15) | aceitar o commit de merge **vindo da branch de integração** (a chave `integracao` do `agentes.json`) e continuar proibindo os demais |
 | Q3 | Pode existir épico com fatias de várias equipes? (C40) | não na primeira versão: cada equipe tem o seu épico, e a ligação entre eles vai na `obs` |
 | Q4 | O bundle do ELM fica no git, um só do repositório, ou sai para `.sabia/local/`? (C27) | no git, um só, com um responsável pelo download |
 | Q5 | As Regras aprendidas são da equipe, do repositório ou dos dois? | dos dois: a curadoria da retrospectiva escolhe onde grava |
@@ -270,13 +326,13 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 
 | Fatia | Entrega | Resolve |
 |---|---|---|
-| 1 | `equipes.json` + schema + módulo da equipe ativa (6.4) + regex único de id com sigla opcional; sem mudar comportamento com uma equipe | base de tudo |
+| 1 | Chave `equipes` no `agentes.json` + `npx sabia equipe` (6.4) + regex único de id com sigla opcional; sem mudar o comportamento com uma equipe | base de tudo |
 | 2 | Cadastro e triagem com id `<SIGLA>-…` na pasta da equipe (CLI e `fluxo/cadastro.md`) | C1, C9, C10 |
 | 3 | CLI lê a pasta da equipe: `status`, `metricas`, `cerimonia`, `item`, `documentos`; `--equipe`/`--todas` | C38, seção 4 |
 | 4 | Painel: seletor de equipe, visão consolidada só leitura, `podeGravar` pela base da equipe | painel |
-| 5 | Fluxos e templates com `<produto da equipe>`; `commit-na-branch-base` com a base da equipe | C14 |
+| 5 | Fluxos e templates com `<planejamento>`; `commit-na-branch-base` com a base da equipe e a trava da pasta (6.0) | C14 |
 | 6 | Agentes com várias bases; `branch_base` sai do `agentes.json` | C16, C17 |
-| 7 | Steering: seção Equipes; Regras aprendidas por equipe | C18, C19, C20 |
+| 7 | Steering do multiplanejamento: seção Equipes gerada no `sabia.md`; Regras aprendidas por equipe | C18, C19, C20 |
 | 8 | Nomes derivados do id: branch, spec, archive, `elm/` provisório, commit, marca de teste, worktree | C2–C8, C12, C13 |
 | 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
 | 10 | `sabia equipes adicionar · migrar` + README e guia | 6.9 |
