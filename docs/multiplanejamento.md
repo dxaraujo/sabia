@@ -19,7 +19,7 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 | P2 | A branch de integração, que recebe o merge das bases das equipes, **não é escopo do Sabiá** (quem mescla, quando e como resolve conflito de código). |
 | P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
 | P4 | O projeto que já usa o Sabiá (hoje, uma equipe) passa para o formato com sigla **uma vez**: os arquivos pelo `sabia equipes migrar` e o histórico do git por um rebase combinado (6.11). Depois disso, não sobra id sem sigla; o CLI só lê o formato antigo para fazer a migração. |
-| P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
+| P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. **Única exceção: o impedimento** (6.14): um item pode estar impedido por itens de outras equipes, e o painel confere se o impedimento já foi resolvido. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 | P6 | **Só o planejamento muda por equipe.** O resto é um só para o repositório: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração e ELM. |
 | P7 | **Preparar o Sabiá app.** Os documentos do Sabiá vão, no futuro, para um aplicativo. Por isso todos moram em `.sabia/` (inclusive os ADRs, 6.12) e todo id é único com a sigla, mesmo num projeto de uma equipe (Q11). |
 
@@ -27,7 +27,7 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 
 - A estratégia de integração: merge das bases na branch de integração, *back-merge* da integração nas bases, release
   e conflito de código entre equipes.
-- Qualquer ligação entre planejamentos (P5): épico com fatias de várias equipes, dependência entre itens, item que muda de equipe, fila comum. Fica para uma versão futura.
+- Qualquer ligação entre planejamentos além do impedimento (P5, 6.14): épico com fatias de várias equipes, dependência planejada entre itens, item que muda de equipe, fila comum. Fica para uma versão futura.
 - Portfólio: uma visão de produto acima das equipes, com priorização entre elas.
 
 ## 4. Diagnóstico: o que hoje supõe um planejamento só
@@ -451,6 +451,31 @@ Recomendação mostrada na pergunta: com ELM, `"doors"`; sem ELM, `".sabia/gloss
 | `skills/sa-setup/assets/steering/sabia.md:53` · `skills/sabia/SKILL.md:157` | o texto "GL no DOORS, onde há ELM" vira "o que a setup escolheu" |
 | `cli/agentes.mjs` (validação) e o painel (aba Backlog, leitor do glossário) | aceitam `"doors"`; o leitor mostra o arquivo quando ele é o escolhido |
 
+### 6.14 Impedimento entre equipes: o único ponto de junção (P5)
+
+**Hoje:** o item impedido grava na coluna `motivo` do `backlog.md`
+`<motivo> · por <externo: área ou nome | id | usuario> · desde … · até … · de <status anterior>`
+(`skills/sa-triar/references/backlog.md:68-78`, `cli/acoes.mjs:300-312`). O `por` aceita **um** valor, e o Sabiá não
+confere se o item que impede já foi resolvido: o painel só avisa pelo tempo (`impedimento_dias`) e pela data `até`
+vencida (`cli/status.mjs:368-373`).
+
+**Com o multiplanejamento:**
+
+| Ponto | Como fica |
+|---|---|
+| Lista no `por` | O `por` passa a aceitar **vários** valores, separados por vírgula: `por PAG-FT-012, PAG-EP-03, externo: infra` |
+| Item de outra equipe | Um id com a sigla de outra equipe é válido no `por`; a sigla diz em qual planejamento procurar. Ao impedir, o Sabiá confere que o id existe no backlog daquela equipe |
+| De onde vem o estado do outro item | Do `backlog.md` da outra equipe **na branch base dela no remoto** (`git fetch` e `git show origin/<branch_base da equipe>:<planejamento dela>/backlog.md`), porque a cópia local da pasta da outra equipe pode estar velha ou nem existir na base da equipe ativa. O `status.mjs` já lê arquivos assim de outras branches (`cli/status.mjs:180-187`) |
+| Revalidação | A cada montagem do painel (e na `sabia status`, na `sa-status.painel` e nas `pendencias`), cada id do `por` é conferido |
+| Aviso: resolvido | Todos os itens do `por` concluídos (`concluida` · `concluido`) → aviso "impedimento resolvido: PAG-FT-012 concluída em 2026-12-10; pode liberar" |
+| Aviso: parcial | Parte dos itens resolvida → o card mostra quais faltam |
+| Aviso: cancelado | Item do `por` cancelado → aviso "PAG-FT-012 foi cancelada: reveja o impedimento" |
+| Aviso: não achado | Id que não existe no backlog da equipe dele → aviso de atenção |
+| Aviso: sem conferir | Sem acesso ao remoto (ou sem a branch da outra equipe) → "não deu para conferir o impedimento por PAG-FT-012", sem bloquear o painel |
+| Liberar | **Continua com a pessoa**: o Sabiá avisa, não libera sozinho, e não grava nada no planejamento da outra equipe (P5) |
+| Mesmo planejamento | A mesma revalidação vale para `por <id>` da própria equipe (hoje também não é conferido) |
+| Multirrepositório | Sem diferença: todos os planejamentos ficam no repositório principal (R1) |
+
 ## 7. Impacto estimado
 
 | Área | O que muda |
@@ -487,6 +512,9 @@ Recomendação mostrada na pergunta: com ELM, `"doors"`; sem ELM, `".sabia/gloss
 | Q17 | ✅ **Resolvida pela A1:** um conjunto só de agentes para o repositório, sem branch base gravada; não colide entre as bases | — |
 | Q18 | ✅ **Decidido:** o quadro é sempre de uma equipe. A visão consolidada não é um quadro: é um **roadmap completo**, só leitura, com as releases de todas as equipes | — |
 | Q19 | ✅ **Decidido:** o MCP `gitlabpr` entra nesta entrega: passa a receber o projeto do GitLab em cada chamada | — |
+| I1 | 🟡 Quando o impedimento é resolvido, o Sabiá só avisa (a pessoa libera) ou libera sozinho? | só avisa |
+| I2 | 🟡 O quadro da equipe que impede mostra, só leitura, "este item impede COR-FT-031"? | sim, na página do item e como um selo discreto no card |
+| I3 | 🟡 "Resolvido" é o item que impede estar `concluida`/`concluido`, ou precisa de algo além (MR mesclado na integração, release)? | `concluida`/`concluido` |
 
 ## 9. Fatiamento sugerido
 
@@ -503,6 +531,7 @@ Recomendação mostrada na pergunta: com ELM, `"doors"`; sem ELM, `".sabia/gloss
 | 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
 | 10 | `sabia equipes adicionar · migrar` + README e guia | 6.11, 6.10 |
 | 11 | ADRs em `.sabia/adr/` com a sigla no nome (independente das outras; pode entrar a qualquer momento) | C24, Q10, 6.12 |
+| 13 | Impedimento por lista de itens, inclusive de outras equipes, com a revalidação e os avisos no painel, na `sabia status` e na `sa-status` | P5, 6.14 |
 | 12 | Glossário como escolha do projeto na setup (`"doors"` · `.sabia/glossario.md` · nenhum), com ou sem ELM (independente das outras) | Q13, 6.13 |
 
 
