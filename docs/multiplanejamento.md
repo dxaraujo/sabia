@@ -475,7 +475,7 @@ lá ou movê-los na migração (6.11), com `git mv`.
 
 # Parte 2 — Multirrepositório (polirrepositório)
 
-> Situação: anotação e primeira análise, para decisão. Mesma entrega da Parte 1.
+> Situação: análise com as questões R1 a R7 decididas. Mesma entrega da Parte 1.
 
 ## 10. Pedido
 
@@ -505,7 +505,7 @@ Hoje o Sabiá supõe que **o planejamento e o código moram no mesmo repositóri
 | Spec da fatia | `.kiro/specs/…` ou `openspec/changes/…` no repositório do código | precisa de um repositório "dono" |
 | `status.md` | uma branch e um MR | a lista de repositórios, com a branch, o MR e o estado de cada um |
 | Comandos e backpressure | `## Comandos`, uma coluna por módulo, com comandos que rodam da raiz | o módulo vira repositório; o caminho de cada um muda |
-| Encerrar | o MR mesclado → `concluida` | todos os MRs mesclados, numa ordem (a biblioteca antes de quem a usa) |
+| Encerrar | o MR mesclado → `concluida` | todos os MRs mesclados (a ordem é da equipe: R7) |
 | Painel | acha o MR mesclado pela branch, num projeto do GitLab | consulta N projetos do GitLab |
 | MCP `gitlabpr` | o projeto do `origin` | o projeto de cada repositório |
 | Autopilot | uma worktree em `.sabia/local/wt/<id>` | uma worktree por repositório tocado |
@@ -514,65 +514,105 @@ Hoje o Sabiá supõe que **o planejamento e o código moram no mesmo repositóri
 | Toolkits | detectados pelo tipo do projeto | detectados por repositório (stacks diferentes) |
 | Kiro e opencode | abrem o repositório | precisam abrir um lugar que enxergue todos os repositórios |
 
-## 12. Proposta inicial: o repositório do produto
+## 12. Proposta: o repositório principal
 
-Um repositório **do produto** (o "hub") guarda o `.sabia/` inteiro, como na Parte 1: `sabia.md`, configuração,
-planejamento, ADRs, glossário, specs e skills. Os repositórios de código ficam **clonados dentro dele**, numa pasta
-fora do git, e a ferramenta (Kiro ou opencode) é aberta no hub.
+Um dos repositórios é o **principal**: ele guarda o `.sabia/` inteiro (`sabia.md`, configuração, planejamento, ADRs,
+glossário, skills) e as specs das fatias. Pode ser **um repositório de produto, sem código, ou um dos repositórios de
+código** (R1). A ferramenta (Kiro ou opencode) é aberta nele.
+
+O `sabia.md` ganha a seção **Repositórios**: quais são, onde ficam na máquina e como acessá-los (R2). Segue o mesmo
+padrão da seção Equipes (6.1): os dados ficam na chave `repositorios` do `agentes.json`, e o gerador imprime a tabela
+no `sabia.md`, que é o que o agente lê.
+
+**Exemplo 1 — o principal é um repositório de produto:**
 
 ```
-produto/                                 ← repositório do produto (o hub)
+produto/                                 ← repositório principal (sem código)
 ├── .sabia/
-│   ├── sabia.md                         Comandos: uma coluna por repositório
+│   ├── sabia.md                         seções Equipes e Repositórios · Comandos: uma coluna por repositório
 │   ├── config/agentes.json              equipes: […] · repositorios: […]
 │   ├── planejamento/                    (ou planejamento/<sigla>/ com várias equipes)
 │   └── adr/COR-0007-<titulo>.md
 ├── .agents/skills/ · .kiro/ · opencode.json
-├── .kiro/specs/cor-ft-031-<slug>/       a spec mora no hub
-├── openspec/                            idem
-└── repos/                               no .gitignore do hub
-    ├── backend/                         repositório próprio · branch feature/COR-FT-031
-    ├── frontend/                        repositório próprio · branch feature/COR-FT-031
-    └── lib-comum/                       repositório próprio
+├── .kiro/specs/cor-ft-031-<slug>/       a spec mora no principal (R3)
+└── repos/                               fora do git do principal (o caminho é o que o sabia.md disser)
+    ├── backend/                         branch feature/COR-FT-031
+    └── frontend/                        branch feature/COR-FT-031
 ```
 
-A configuração ganha a chave `repositorios`, ao lado de `equipes`:
+**Exemplo 2 — o principal é o repositório do backend:**
+
+```
+backend/                                 ← repositório principal (com código)
+├── .sabia/ · .agents/skills/ · .kiro/
+├── .kiro/specs/cor-ft-031-<slug>/       a spec vai no MR do backend, na branch feature/COR-FT-031
+├── src/ …
+└── repos/frontend/                      fora do git do backend · branch feature/COR-FT-031
+```
+
+A configuração ganha a chave `repositorios`:
 
 ```json
 {
   "repositorios": [
-    { "nome": "backend",   "caminho": "repos/backend",   "remoto": "<url-git>", "branch_base": "develop", "depende_de": ["lib-comum"] },
-    { "nome": "frontend",  "caminho": "repos/frontend",  "remoto": "<url-git>", "branch_base": "develop" },
-    { "nome": "lib-comum", "caminho": "repos/lib-comum", "remoto": "<url-git>", "branch_base": "main" }
+    { "nome": "backend",  "caminho": ".",              "remoto": "<url-git>", "principal": true },
+    { "nome": "frontend", "caminho": "repos/frontend", "remoto": "<url-git>" }
   ]
 }
 ```
 
-O monorrepositório de hoje é o caso de um repositório só, o próprio hub (`{"nome": "<projeto>", "caminho": "."}`).
-Assim, há um caminho só no código, como na Q11.
+E o gerador imprime no `sabia.md`:
+
+```markdown
+## Repositórios
+
+O principal é `backend`: o `.sabia/`, o planejamento e as specs ficam nele. Os outros ficam no caminho abaixo, a partir
+da raiz do principal; sem a pasta, rode `npx sabia repos clonar`. Todo comando de git de um repositório leva o
+caminho dele (`git -C repos/frontend …`).
+
+| Repositório | Caminho | Remoto | Branch base (por equipe) |
+|---|---|---|---|
+| backend (principal) | `.` | `<url-git>` | COR `develop-cor` · PAG `develop-pag` |
+| frontend | `repos/frontend` | `<url-git>` | COR `develop-cor` · PAG `develop-pag` |
+```
+
+O monorrepositório de hoje é o caso de um repositório só, o principal (`caminho: "."`), e a seção sai do
+`sabia.md`. Assim há um caminho só no código, como na Q11.
 
 | Ponto | Como fica |
 |---|---|
-| Clonar | `sabia repos clonar` (ou `atualizar`) clona ou atualiza os repositórios da lista em `repos/` |
-| Item | A ficha (Artefatos afetados) e o `research.md` dizem quais repositórios a fatia toca; o `status.md` guarda a lista |
-| Iniciar | Cria a branch `<prefixo><id>` em cada repositório tocado e a branch da spec no hub |
+| Caminho na máquina (R2) | O caminho é relativo à raiz do principal e igual para todos. Quem tiver o repositório em outro lugar grava o seu em `.sabia/local/repositorios.json` (fora do git), que vale sobre o do `sabia.md` naquela máquina |
+| Clonar | `npx sabia repos clonar` (ou `atualizar`) clona ou atualiza os repositórios da lista nos caminhos do `sabia.md` |
+| Spec (R3) | Sempre no principal. Se o principal tem código, a spec vai na branch `<id>` dele, no mesmo MR do código. Se a fatia não toca o código do principal (ou o principal é de produto), o principal ganha a branch `<id>` só com a spec, e o MR dela |
+| Item | A ficha (Artefatos afetados) e o `research.md` dizem quais repositórios a fatia toca; o `status.md` guarda a lista, com a branch e o MR de cada um |
+| Iniciar | Cria a branch `<prefixo><id>` em cada repositório tocado, a partir da branch base da equipe naquele repositório |
 | Codificar | Backpressure por repositório, com os comandos da coluna dele no `## Comandos` |
-| MR | Um por repositório tocado, cada um com o link para os outros e para a spec; o MR da spec, no hub |
-| Encerrar | Mescla na ordem do `depende_de`; o item só fica `concluida` com todos mesclados; o archive da spec vem por último |
+| MR (R4) | Um por repositório tocado, cada um com os links para os outros MRs do item e para a spec |
+| Encerrar (R4) | O Sabiá acompanha **todos** os MRs do item: o item só fica `concluida`, e o archive da spec só acontece, com todos mesclados. A ordem dos merges é da equipe (R7) |
 | Painel | O card mostra um MR por repositório; "mesclado" só com todos |
-| Id com sigla | Já resolve a colisão de branch entre repositórios e equipes: `feature/COR-FT-031` é a mesma em todos |
+| GitLab (R5) | Todos os repositórios no mesmo GitLab (o mesmo servidor), com o mesmo token. O `gitlabpr` recebe o projeto em cada chamada, tirado do `remoto` do repositório |
+| Várias equipes (R6) | Nenhuma equipe é dona de um repositório: **cada equipe tem a sua branch base em cada repositório** (`develop-cor` no backend e no frontend), e a fatia vertical atravessa os repositórios que precisar |
+| Dependências entre pacotes (R7) | Fora do Sabiá: versão de biblioteca, publicação de pacote e ordem de merge são configuração da equipe (pipeline, build). O Sabiá só garante que todos os MRs do item foram mesclados |
+| Id com sigla | Resolve a colisão de branch entre repositórios e equipes: `feature/COR-FT-031` é a mesma em todos |
 
-## 13. Questões em aberto (multirrepositório)
+Para a R6, a branch base sai da equipe e passa a valer por repositório. Na chave `equipes`, `branch_base` continua
+sendo o padrão da equipe, e `branches_base` (opcional) troca o nome num repositório:
 
-| # | Questão | Recomendação |
+```json
+{ "sigla": "COR", "branch_base": "develop-cor", "branches_base": { "frontend": "dev-cor" } }
+```
+
+## 13. Questões do multirrepositório
+
+| # | Questão | Decisão |
 |---|---|---|
-| R1 | Onde mora o planejamento: um repositório só do produto (hub) ou um dos repositórios de código? | um repositório do produto, sem código; um repositório de código também pode ser o hub, se a equipe preferir |
-| R2 | Como os repositórios de código ficam na máquina: clonados dentro do hub (fora do git dele), lado a lado (`../backend`) ou como submódulos? | dentro do hub, em `repos/`, fora do git; lado a lado esbarra nas permissões do Kiro e do opencode fora da pasta aberta, e o submódulo prende versões |
-| R3 | A spec da fatia mora no hub (com branch e MR próprios) ou no repositório de código principal da fatia? | no hub, com o MR mesclado por último |
-| R4 | Fatia que toca vários repositórios é comum? Se a entrega sair pela metade (um MR mesclado e outro não), o que vale? | aceitar, com a ordem do `depende_de` e o item só concluído com todos; feature flag fica com a equipe |
-| R5 | Todos os repositórios estão no mesmo GitLab? O `gitlabpr` aceita o projeto por chamada? | confirmar; pode exigir mudança no MCP |
-| R6 | Com várias equipes, cada uma cuida de alguns repositórios? A branch base pode ser diferente por equipe e por repositório? | sim: a branch base fica no repositório e a equipe pode trocá-la (`develop-cor` no backend) |
-| R7 | Versão de biblioteca entre repositórios (publicar a `lib-comum` antes de o backend usar) entra no fluxo? | fora do escopo nesta entrega: a equipe publica a versão; o Sabiá só respeita a ordem do `depende_de` |
+| R1 | Onde mora o planejamento? | ✅ No **repositório principal**, que pode ser de produto ou de código |
+| R2 | Como os repositórios ficam na máquina? | ✅ Descrito no `sabia.md` (seção Repositórios): onde fica cada um e como acessá-lo; caminho relativo ao principal, igual para todos, com exceção por máquina em `.sabia/local/` |
+| R3 | Onde mora a spec da fatia? | ✅ No **repositório principal**, seja de produto ou de código |
+| R4 | Fatia que toca vários repositórios? | ✅ Sim, é o normal (fatia vertical em backend e frontend). O Sabiá controla os vários MRs, em repositórios separados, e só dá a entrega por feita com todos mesclados |
+| R5 | Mesmo servidor de git? | ✅ Sim: todos os repositórios no mesmo GitLab (o Sabiá usa só GitLab) |
+| R6 | Várias equipes e vários repositórios? | ✅ A equipe não é dona de um repositório: tem uma branch base em cada repositório e faz fatias verticais que atravessam vários |
+| R7 | Dependências e versões de pacotes entre repositórios? | ✅ Configuração da equipe, fora do Sabiá |
 
 ## 14. Uma entrega só
 
@@ -581,9 +621,9 @@ que resolve a equipe ativa e o regex único. Depois, as duas trilhas podem andar
 
 | Trilha | Fatias |
 |---|---|
-| Base | sigla e regex · `equipes` · `repositorios` (um repositório = o hub) · `sabia equipe` |
+| Base | sigla e regex · `equipes` · `repositorios` (um repositório só = o principal) · `sabia equipe` |
 | Multiplanejamento | as fatias 2 a 11 da seção 9 |
-| Multirrepositório | clonar os repositórios · Comandos por repositório · branch e worktree por repositório · `status.md` com a lista · MR por repositório e ordem do encerrar · painel com N MRs · agentes com os caminhos e pushes dos repositórios |
+| Multirrepositório | chave `repositorios` e seção Repositórios no `sabia.md` · `sabia repos clonar` · Comandos por repositório · branch base da equipe por repositório · branch e worktree por repositório · `status.md` com a lista · MR por repositório e o encerrar com todos mesclados · spec no principal · painel com N MRs · `gitlabpr` com o projeto por chamada · agentes com os caminhos e pushes dos repositórios |
 
 A trilha do multirrepositório é a maior das duas, porque muda o ciclo de desenvolvimento (várias branches e MRs por
 item), e não só onde as coisas moram.
