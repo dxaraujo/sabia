@@ -25,7 +25,7 @@ ficha curta (passos · atual · esperado · reproduzido). A aprovação da ficha
 Quadro Kanban (`sabia painel`), com o resto da DoR já marcado, e por ele se tira (a linha volta a `aceita`). Aceita
 fatia ou bug em `aceita` ou `elegivel`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug `nova` → `sa-triar.triar`
 - fatia ou bug `em-andamento` → `sa-desenvolver.codificar` (agente `sa-desenvolvedor`)

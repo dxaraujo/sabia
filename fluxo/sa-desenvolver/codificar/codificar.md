@@ -43,7 +43,7 @@ seguem direto, e o resto devolve à pessoa. Tudo roda em `cd .sabia/local/wt/<id
 
 Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - sem branch `<id>` → `sa-desenvolver.iniciar`
 - `elegivel` com branch `<id>` (voltou na virada) → `sa-desenvolver.iniciar`

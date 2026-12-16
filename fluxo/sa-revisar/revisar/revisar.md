@@ -31,7 +31,7 @@ volta a quem chamou, que tria e grava.
 Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o plano (critérios de revisão L) ou diff contra `origin/<branch_base>`
 (critérios de revisão C). No autopilot, a branch está na worktree `.sabia/local/wt/<id>`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug sem plano na branch `<id>` (critérios de revisão L) → nada a revisar: o plano é da `sa-plano.plano` (agente `sa-desenvolvedor`)
 - fatia ou bug sem diff contra `origin/<branch_base>` (critérios de revisão C) → nada a revisar: o código é da `sa-desenvolver.codificar` (agente `sa-desenvolvedor`)

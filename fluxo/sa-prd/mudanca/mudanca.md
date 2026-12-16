@@ -21,7 +21,7 @@ texto muda só no que muda, o P.O. reaprova no documento e a mudança chega às 
 
 Entrada: o `prd.md` aprovado e o épico `em-especificacao` ou `fatiado`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - épico `a-moldar` → `sa-refinar.moldar`
 - épico `em-especificacao` sem o `prd.md` aprovado → `sa-prd.prd`

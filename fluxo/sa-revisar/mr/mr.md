@@ -25,7 +25,7 @@ conferência de sprint.
 Aceita: fatia ou bug com MR aberto da branch `<id>`. MR em Draft: avise que o autor ainda não pediu revisão e só
 siga com o "sim".
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug sem MR aberto da branch `<id>` → `sa-desenvolver.codificar` (o MR é aberto por ela)
 - MR mergeado e o item ainda não `concluida` → `sa-desenvolver.encerrar`

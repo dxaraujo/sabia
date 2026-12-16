@@ -16,7 +16,7 @@ Roda depois do merge do código. No OpenSpec, arquiva a spec da fatia; no Kiro, 
 são as specs em `.kiro/specs/`. Com ELM, quem encerra publica no DOORS os arquivos já aprovados, com o "sim" da escrita; sem o sim, grava
 `Publicação: pendente` no `status.md`, e a `sa-status.painel` mostra a pendência. Nunca trava.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - épico ou sustentação → "o archive é da spec de fatia ou bug" ■
 - fatia ou bug antes de `concluida` (MR aberto ou sem merge) → `sa-desenvolver.encerrar`

@@ -1,5 +1,5 @@
 // Gera os 5 agentes do Sabiá e os agentes de toolkit a partir de skills/sa-setup/assets/agents (perfis.json e prompts) do
-// framework do projeto (.sabia/framework) e do .sabia/config/agentes.json do projeto, para cada alvo: kiro (.kiro/agents/<nome>.json, só nomes
+// framework da versão instalada (o do pacote) e do .sabia/config/agentes.json do projeto, para cada alvo: kiro (.kiro/agents/<nome>.json, só nomes
 // de capability em tools; os limites por caminho e URL vão no prompt) e opencode (.opencode/agents/<nome>.md, com mode e
 // permission). O agente dono de cada fluxo recebe no prompt só o que o projeto mudou (.sabia/fluxo/, .sabia/template/), e
 // todo agente a regra de chamada entre fluxos.

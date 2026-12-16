@@ -22,7 +22,7 @@ Entrada: o item (`EP-nn` ou `FT-nnn`) não terminal e a transcrição em
 `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>`. Uma reunião pode tratar de mais de um item (o épico e uma
 fatia dele): o `<id>` do nome é o principal, e a ATA lista todos no `**Item:**`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - sustentação → "a ATA é de épico, fatia ou bug" ■
 - sem transcrição em `.sabia/local/reunioes/` nem um arquivo dito pela pessoa → "ponha a transcrição em `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>`" ■

@@ -23,7 +23,7 @@ booleana: quem a pessoa é sai do `equipe.json` pelo `usuario`.
 
 Aceita: fatia ou bug com MR aberto da branch `<id>`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug sem MR aberto da branch `<id>` → `sa-desenvolver.codificar` (a verificação do agente e o MR são dela)
 - MR mergeado → a revisão humana é antes do merge ■

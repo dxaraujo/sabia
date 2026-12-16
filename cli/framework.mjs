@@ -1,13 +1,11 @@
-// O Sabiá no projeto: a cópia do framework em .sabia/framework/ (fora do git), as skills compiladas em .agents/skills/
-// e o registro da instalação em .sabia/instalacao.json (versão, alvos, o hash de cada skill e os MCPs criados).
+// O Sabiá no projeto: as skills compiladas em .agents/skills/ (cada uma com tudo o que usa) e o registro da instalação em .sabia/instalacao.json (versão, alvos, o hash de cada skill e os MCPs criados).
 // O framework vem com o CLI: rodando do repositório, a raiz dele; do npm, a pasta framework/ do pacote.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** O que do framework vai para .sabia/framework/: o CLI fica no pacote do npm. */
+/** O que do framework vai no pacote do npm (cli/framework/), ao lado do CLI. */
 export const PARTES = ["plugin.json", "mcp.json", "README.md", "LICENSE", "fluxo", "skills", "template", "schemas"];
-export const FW_NO_PROJETO = ".sabia/framework";
 export const INSTALACAO = ".sabia/instalacao.json";
 
 const CLI = path.dirname(fileURLToPath(import.meta.url));
@@ -30,25 +28,15 @@ export function gravarInstalacao(raiz, inst) {
   fs.writeFileSync(path.join(raiz, INSTALACAO), JSON.stringify({ ...inst, skills }, null, 2) + "\n");
 }
 
-/** Copia as partes do framework para .sabia/framework/ (recriada do zero), com o .gitignore que a deixa fora do git. */
-export function copiarFramework(origem, raiz) {
-  const destino = path.join(raiz, FW_NO_PROJETO);
-  fs.rmSync(destino, { recursive: true, force: true });
-  fs.mkdirSync(destino, { recursive: true });
-  for (const p of PARTES) if (fs.existsSync(path.join(origem, p))) fs.cpSync(path.join(origem, p), path.join(destino, p), { recursive: true });
-  fs.writeFileSync(path.join(destino, ".gitignore"), "# cópia do framework, refeita pelo npx sabia instalar e atualizar\n*\n");
-  return destino;
-}
-
 /**
- * A pasta do framework do projeto. Quem clona não tem a cópia (fica fora do git): se o CLI traz a mesma versão do
- * .sabia/instalacao.json, ela é refeita aqui; com outra versão, o erro diz qual usar.
+ * O framework de um projeto com o Sabiá, para o gerador de agentes, a rota e a validação: nada dele fica no projeto
+ * (as skills compiladas em .agents/skills/ levam tudo o que usam). É o que vem com o CLI, se for a versão do
+ * .sabia/instalacao.json, ou a pasta de onde o projeto foi instalado (desenvolvimento do Sabiá); senão, o erro diz qual CLI usar.
  */
 export function frameworkDoProjeto(raiz) {
-  const fw = path.join(raiz, FW_NO_PROJETO);
-  if (ehFramework(fw)) return fw;
   const inst = lerInstalacao(raiz), embutido = frameworkEmbutido();
-  if (!inst) throw new Error(`o Sabiá não está neste projeto (falta ${FW_NO_PROJETO}) — na raiz, rode: npx sabia instalar`);
-  if (embutido && versaoDe(embutido) === inst.versao) return copiarFramework(embutido, raiz);
-  throw new Error(`o projeto usa o Sabiá ${inst.versao} e falta a cópia em ${FW_NO_PROJETO} — na raiz, rode: npx sabia@${inst.versao} atualizar`);
+  if (!inst) throw new Error("o Sabiá não está neste projeto — na raiz, rode: npx sabia instalar");
+  if (embutido && versaoDe(embutido) === inst.versao) return embutido;
+  if (inst.fonte && path.isAbsolute(inst.fonte) && ehFramework(inst.fonte) && versaoDe(inst.fonte) === inst.versao) return inst.fonte;
+  throw new Error(`o projeto usa o Sabiá ${inst.versao} e este CLI é o ${embutido ? versaoDe(embutido) : "sem framework"} — rode com: npx sabia@${inst.versao}`);
 }

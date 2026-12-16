@@ -53,8 +53,8 @@ const batchAlfa = () => escrever(path.join(raiz, "fontes/batch-alfa"), {
 /** Um projeto sintético: o sabia.md (as linhas que o fluxo lê; elm = as linhas da seção ELM), o agentes.json e os extras. */
 function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = {}) {
   const linhas = Object.entries(elm).map(([k, v]) => `| ${k} | \`${v}\` |\n`).join("");
-  // o Sabiá instalado como no projeto base: a cópia do framework, as skills compiladas e o registro
-  for (const f of [".sabia/framework", ".agents/skills", ".sabia/instalacao.json"]) fs.cpSync(path.join(base(), f), path.join(raiz, nome, f), { recursive: true });
+  // o Sabiá instalado como no projeto base: as skills compiladas e o registro (o framework vem com o CLI)
+  for (const f of [".agents/skills", ".sabia/instalacao.json"]) fs.cpSync(path.join(base(), f), path.join(raiz, nome, f), { recursive: true });
   return escrever(path.join(raiz, nome), {
     ".sabia/sabia.md": `# Sabiá — ${nome}\n\n## Projeto\n\n| Item | Valor |\n|---|---|\n| Tipos · stack · módulos | \`${tipos}\` |\n\n## ELM\n\n| Item | Valor |\n|---|---|\n${linhas}`,
     ".sabia/config/agentes.json": { sabia: VERSAO_FW, alvos: ["kiro", "opencode"], formato_spec: "kiro", produto: ".sabia/planejamento",
@@ -63,7 +63,7 @@ function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = 
   });
 }
 
-/** O gerador de verdade, sobre o .sabia/framework do projeto; devolve a saída (o resumo e as tabelas). */
+/** O gerador de verdade, sobre o framework que vem com o CLI; devolve a saída (o resumo e as tabelas). */
 function gerar(proj) {
   const { texto } = gerarProjeto({ projeto: proj, gravar: true });
   assert.doesNotMatch(texto, /^aviso:/m);
@@ -94,7 +94,7 @@ after(() => fs.rmSync(raiz, { recursive: true, force: true }));
 
 test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada fluxo igual ao da definição do fluxo, e os MCPs dos dois alvos", () => {
   assert.ifError(falhaInstalar);
-  const m = carregar(path.join(base(), ".sabia/framework"));
+  const m = carregar(REPO);
   const mcp = JSON.parse(fs.readFileSync(path.join(REPO, "mcp.json"), "utf8")).mcpServers;
   const kiro = JSON.parse(fs.readFileSync(path.join(base(), ".kiro/settings/mcp.json"), "utf8")).mcpServers;
   const oc = JSON.parse(fs.readFileSync(path.join(base(), "opencode.json"), "utf8")).mcp;
@@ -102,9 +102,26 @@ test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada 
     assert.deepEqual(kiro[n].args, sv.args, n);
     assert.deepEqual(oc[n].command, [sv.command, ...sv.args], n);
   }
-  // nenhuma skill compilada aponta para fora do projeto
+  // padrão Agent Skills: nada do Sabiá fora das skills (sem .sabia/framework), e todo link relativo à raiz da skill
+  // resolve (references/…, assets/…, scripts/…; outra skill, ../<skill>/…)
+  assert.ok(!fs.existsSync(path.join(base(), ".sabia/framework")));
   const md = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? md(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []));
-  for (const f of md(path.join(base(), ".agents/skills"))) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /\]\(~\/|\]\(\.sabia\/framework/, f);
+  const dirSkills = path.join(base(), ".agents/skills");
+  let links = 0;
+  for (const sk of fs.readdirSync(dirSkills)) {
+    assert.ok(fs.existsSync(path.join(dirSkills, sk, "SKILL.md")), sk);
+    for (const f of md(path.join(dirSkills, sk))) {
+      const texto = fs.readFileSync(f, "utf8");
+      assert.doesNotMatch(texto, /\]\(~\/|\]\(\.sabia\/framework|\]\(\.agents\/skills/, f);
+      const semCodigo = texto.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");  // exemplos não são links
+      for (const [, alvo] of semCodigo.matchAll(/\]\(([^)\s]+)\)/g)) {
+        if (/^(https?:|mailto:|#)/.test(alvo) || alvo.includes("<")) continue;
+        links++;
+        assert.ok(fs.existsSync(path.join(dirSkills, sk, decodeURI(alvo.split("#")[0]))), `${path.relative(dirSkills, f)}: ${alvo}`);
+      }
+    }
+  }
+  assert.ok(links > 1000, `só ${links} links`);
   for (const [alvo, skills] of [["projeto", path.join(base(), ".agents/skills")]]) {
     for (const q of Object.keys(m.fluxos)) {
       const [sk, fl] = q.split(".");
@@ -119,7 +136,7 @@ test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada 
 
 test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do projeto num passo do Sabiá, gerado e na rota", () => {
   assert.ifError(falhaInstalar);
-  const fonte = path.join(base(), ".sabia/framework/fluxo/sa-prd/prd/passos/entender.md");
+  const fonte = path.join(REPO, "fluxo/sa-prd/prd/passos/entender.md");
   const sha = sha12(fonte);
   const proj = projeto("loja", { tipos: "backend, frontend", toolkits: { casa: { pasta: "~/.sabia/toolkits/casa/1.0.0", versao: "1.0.0" } },
     elm: { "ET as-built": "sim", "REG com dados técnicos": "sim", Telas: "sim" } },

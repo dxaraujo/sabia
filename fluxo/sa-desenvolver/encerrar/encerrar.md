@@ -31,7 +31,7 @@ regra de dono da entrada comum.
 
 O passo `gravar` é o commit direto na branch base: outros passos o incluem e voltam.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - sem MR da branch `<id>` → `sa-desenvolver.codificar`
 - MR aberto sem aprovação de outro desenvolvedor → recomende a `sa-revisar.mr`; com o "não" do autor, o fluxo segue (passo `aprovacao`)

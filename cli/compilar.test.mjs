@@ -183,26 +183,26 @@ test("dono: só agente do perfis.json", () => {
 });
 
 const ENTRADA = { id: "entrada", de: "entrada", papel: "desenvolvedor", branch: "fatia" };
-const VIZ = "# Título\n\nIntro.\n\n## Entrada: vizinhos\n\n- `pronta` com a tarefa aberta → `sa-b.x` (agente `sa-dois`)\n- `bloqueada` aguardando troca → \"fale com o P.O.\" ■\n\n## Regras\n\n- Uma.\n";
+const VIZ = "# Título\n\nIntro.\n\n## Entrada: desvios do fluxo\n\n- `pronta` com a tarefa aberta → `sa-b.x` (agente `sa-dois`)\n- `bloqueada` aguardando troca → \"fale com o P.O.\" ■\n\n## Regras\n\n- Uma.\n";
 const comEntrada = (passos = [ENTRADA, { id: "ini" }, { id: "rev" }], corpo = VIZ, extra = {}) => fixture({
   "fluxo/entrada.md": passo("Entrada comum.", "Pule se chamado."),
   "fluxo/sa-a/a/a.md": mestre({ fluxo: "a", dono: "sa-um", passos }, corpo), ...extra });
 
-test("passo compartilhado: corpo de fluxo/entrada.md, linha do papel e da branch injetada, na tabela e no grafo; vizinhos no SKILL.md", () => {
+test("passo compartilhado: corpo de fluxo/entrada.md, linha do papel e da branch injetada, na tabela e no grafo; desvios do fluxo no SKILL.md", () => {
   const fw = comEntrada();
   assert.deepEqual(validar(carregar(fw)), []);
   const st = compilar(fw, path.join(raiz, "st"), { base: BASE });
   assert.equal(out(st, "sa-a/references/a/entrada.md").split("\n## Entrada")[0],
-    `_Entrada comum._\n\nPapel deste fluxo: \`desenvolvedor\`. Branch deste fluxo: \`fatia\`. Vizinhos: a seção Entrada: vizinhos do [Fluxo a](${BASE}/sa-a/SKILL.md#fluxo-a).\n`);
+    `_Entrada comum._\n\nPapel deste fluxo: \`desenvolvedor\`. Branch deste fluxo: \`fatia\`. Desvios do fluxo: a seção Entrada: desvios do fluxo do [Fluxo a](${BASE}/sa-a/SKILL.md#fluxo-a).\n`);
   assert.ok(out(st, "sa-a/references/a/entrada.md").includes("Pule se chamado."));
   const s = out(st, "sa-a/SKILL.md");
   assert.match(s, /\| 1 \| `entrada` \| \[entrada\.md\]\(~\/\.config\/opencode\/skills\/sa-a\/references\/a\/entrada\.md\)/);
-  assert.ok(s.includes(`### Entrada: vizinhos\n\n- \`pronta\` com a tarefa aberta → [\`sa-b.x\`](${BASE}/sa-b/SKILL.md#fluxo-x)`));
+  assert.ok(s.includes(`### Entrada: desvios do fluxo\n\n- \`pronta\` com a tarefa aberta → [\`sa-b.x\`](${BASE}/sa-b/SKILL.md#fluxo-x)`));
   const g = out(st, "sa-a/references/a/grafo.md");
-  assert.match(g, /│ 1 entrada \[desenvolvedor\] +│──▶ ↪ vizinhos \(diga e pare\): sa-b\.x · ■ bloqueada aguardando troca\n/);
+  assert.match(g, /│ 1 entrada \[desenvolvedor\] +│──▶ ↪ desvios do fluxo \(diga e pare\): sa-b\.x · ■ bloqueada aguardando troca\n/);
 });
 
-test("passo compartilhado além da entrada (cadastro, commit-na-branch-base): só o arquivo comum, sem papel, branch nem vizinhos", () => {
+test("passo compartilhado além da entrada (cadastro, commit-na-branch-base): só o arquivo comum, sem papel, branch nem desvios do fluxo", () => {
   const fw = fixture({ "fluxo/cadastro.md": passo("Cadastro comum."),
     "fluxo/sa-a/a/a.md": mestre({ fluxo: "a", dono: "sa-um", passos: [{ id: "ini" }, { id: "cadastrar", de: "cadastro" }, { id: "rev" }] }) });
   assert.deepEqual(validar(carregar(fw)), []);
@@ -211,7 +211,7 @@ test("passo compartilhado além da entrada (cadastro, commit-na-branch-base): s�
   assert.match(out(st, "sa-a/references/a/grafo.md"), /│ 2 cadastrar +│\n/);
 });
 
-test("passo compartilhado: recusa passos/entrada.md, de sem arquivo, papel fora do catálogo, campo sprint, branch fora de fatia|nao, id entrada local e falta dos vizinhos", () => {
+test("passo compartilhado: recusa passos/entrada.md, de sem arquivo, papel fora do catálogo, campo sprint, branch fora de fatia|nao, id entrada local e falta dos desvios do fluxo", () => {
   const casos = [
     [() => comEntrada(undefined, undefined, { "fluxo/sa-a/a/passos/entrada.md": passo("x") }), /a\.md:2: passo entrada: vem de fluxo\/entrada\.md; apague passos\/entrada\.md/],
     [() => comEntrada([{ ...ENTRADA, de: "nada" }, { id: "ini" }, { id: "rev" }]), /passo entrada: de "nada" sem fluxo\/nada\.md/],
@@ -219,7 +219,7 @@ test("passo compartilhado: recusa passos/entrada.md, de sem arquivo, papel fora 
     [() => comEntrada([{ ...ENTRADA, sprint: "exige" }, { id: "ini" }, { id: "rev" }]), /passo entrada: o campo sprint não existe/],
     [() => comEntrada([{ ...ENTRADA, branch: undefined }, { id: "ini" }, { id: "rev" }]), /passo entrada: branch "" \(use fatia ou nao\)/],
     [() => comEntrada([{ id: "entrada" }, { id: "ini" }, { id: "rev" }], VIZ, { "fluxo/sa-a/a/passos/entrada.md": passo("x") }), /passo entrada: id reservado ao passo compartilhado/],
-    [() => comEntrada(undefined, "# Título\n"), /passo entrada sem a seção "## Entrada: vizinhos"/],
+    [() => comEntrada(undefined, "# Título\n"), /passo entrada sem a seção "## Entrada: desvios do fluxo"/],
   ];
   for (const [fw, erro] of casos) {
     assert.match(validar(carregar(fw())).join("\n"), erro);
@@ -227,16 +227,16 @@ test("passo compartilhado: recusa passos/entrada.md, de sem arquivo, papel fora 
   }
 });
 
-test("vizinhos: formato, id que resolve, dono que é agente e passo só do mesmo agente", () => {
-  const viz = (linha) => `# Título\n\n## Entrada: vizinhos\n\n${linha}\n`;
+test("desvios do fluxo: formato, id que resolve, dono que é agente e passo só do mesmo agente", () => {
+  const viz = (linha) => `# Título\n\n## Entrada: desvios do fluxo\n\n${linha}\n`;
   const casos = [
-    ["- `pronta` vai para a outra skill", /a\.md:8: vizinho fora do formato/],
-    ["- `pronta` → a outra skill", /a\.md:8: vizinho fora do formato/],
+    ["- `pronta` vai para a outra skill", /a\.md:8: desvio fora do formato/],
+    ["- `pronta` → a outra skill", /a\.md:8: desvio fora do formato/],
     ["- `pronta` → `sa-b.zz`", /a\.md:8: id inexistente `sa-b\.zz`/],
-    ["- `pronta` → `sa-c.z`", /a\.md:8: vizinho → sa-c\.z: o dono sa-tres não é agente do perfis\.json/],
-    ["- `pronta` → `sa-b.y.fim`", /a\.md:8: vizinho → sa-b\.y\.fim: passo de outro agente \(sa-dois\) → use o fluxo \(sa-b\.y\)/],
-    ["- `pronta` → `sa-a.a.rev`", /a\.md:8: vizinho → sa-a\.a\.rev: é deste fluxo → declare como saída do passo entrada/],
-    ["- `pronta` → `sa-b.x`", /a\.md:8: vizinho → sa-b\.x: dono sa-dois é outro agente → acrescente "\(agente `sa-dois`\)" na linha/],
+    ["- `pronta` → `sa-c.z`", /a\.md:8: desvio → sa-c\.z: o dono sa-tres não é agente do perfis\.json/],
+    ["- `pronta` → `sa-b.y.fim`", /a\.md:8: desvio → sa-b\.y\.fim: passo de outro agente \(sa-dois\) → use o fluxo \(sa-b\.y\)/],
+    ["- `pronta` → `sa-a.a.rev`", /a\.md:8: desvio → sa-a\.a\.rev: é deste fluxo → declare como saída do passo entrada/],
+    ["- `pronta` → `sa-b.x`", /a\.md:8: desvio → sa-b\.x: dono sa-dois é outro agente → acrescente "\(agente `sa-dois`\)" na linha/],
   ];
   const sac = { "fluxo/sa-c/z/z.md": mestre({ fluxo: "z", dono: "sa-tres", passos: [{ id: "p" }] }), "fluxo/sa-c/z/passos/p.md": passo("P."), "skills/sa-c/SKILL.md": skill("sa-c") };
   for (const [linha, erro] of casos) {
