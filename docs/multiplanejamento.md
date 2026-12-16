@@ -456,9 +456,9 @@ lá ou movê-los na migração (6.11), com `git mv`.
 | Q12 | 🟡 Como o agente lê as Regras aprendidas da equipe: a skill lê o arquivo da pasta da equipe, ou um steering do Kiro por equipe (`inclusion: fileMatch` ou `manual`)? E as regras que já estão no `sabia.md` ficam como regras do repositório? | a skill lê o arquivo; as atuais ficam no `sabia.md` |
 | Q13 | 🟡 O glossário é um só (P6). Qualquer equipe edita, ou tem um dono? | qualquer equipe edita, pela `sa-especificar` de sempre; o conflito de texto se resolve na integração |
 | Q14 | 🟡 A sigla é única no repositório ou na organização (pensando no Sabiá app juntando vários projetos)? | única na organização |
-| Q15 | 🟡 Push na branch de integração: os agentes `sa-*` ficam proibidos (a conversa da Q2a acontece fora deles) ou podem, com o "sim" da pessoa? | proibidos |
+| Q15 | ✅ **Resolvida pela A1:** sem regras finas, não há `deny` de push nos agentes. A branch de integração e as bases ficam protegidas no GitLab (A2); a conversa da Q2a acontece com o "sim" da pessoa | — |
 | Q16 | 🟡 Na conversa, a pessoa pode dizer o id curto (`FT-031`) e o agente completa com a sigla da equipe ativa? | sim; em arquivo, commit, branch e EWM vai sempre o id completo |
-| Q17 | 🟡 Agentes: um conjunto só para o repositório, com permissão nas bases de todas as equipes (e a trava da equipe ativa no commit), ou um conjunto por equipe? | um conjunto só (por equipe, os arquivos dos agentes colidiriam na integração) |
+| Q17 | ✅ **Resolvida pela A1:** um conjunto só de agentes para o repositório, sem branch base gravada; não colide entre as bases | — |
 | Q18 | 🟡 Painel: além do quadro por equipe, uma visão "Todas", só leitura, com os itens de todas as equipes? | sim |
 | Q19 | 🟡 A mudança no MCP `gitlabpr` (receber o projeto em cada chamada, R5) entra nesta entrega? | sim, se o MCP for mantido junto com o Sabiá |
 
@@ -640,7 +640,7 @@ item), e não só onde as coisas moram.
 
 # Parte 3 — Revisão das permissões dos agentes
 
-> Situação: análise e recomendação, para decisão. Entra na mesma entrega, porque muda o gerador de agentes que as
+> Situação: A1 a A4 decididas. Entra na mesma entrega, porque muda o gerador de agentes que as
 > Partes 1 e 2 já iam mexer (C16, C17, Q15, Q17).
 
 ## 15. O que o Sabiá tem hoje
@@ -735,10 +735,10 @@ Riscos e como ficam cobertos:
 
 | # | Questão | Recomendação |
 |---|---|---|
-| A1 | Tirar as regras finas e ficar com Markdown + capacidade (`leitura` · `escrita`), ou tirar tudo e ficar só com o texto? | Markdown + capacidade |
-| A2 | A branch base protegida no GitLab (sem push direto, sem force, merge por MR com aprovação) passa a ser **requisito** conferido pela `sa-setup`? | sim; sem ela, aviso e o autopilot desligado |
-| A3 | O autopilot só pode rodar com o sandbox do harness ligado (ex.: Codex `workspace-write` sem rede; no Kiro e no opencode, o equivalente)? | sim |
-| A4 | Novos harnesses (Claude Code, Codex, Gemini, Cursor, Copilot) entram nesta entrega ou na seguinte? | na seguinte; esta deixa o formato pronto para eles |
+| A1 | ✅ **Decidido:** Markdown + capacidade (`leitura` · `escrita`); saem as regras finas (comandos, caminhos, URLs, marcadores, `elm.regras`, regras do autopilot) | — |
+| A2 | ✅ **Decidido:** a branch base protegida no GitLab (sem push direto, sem force push, merge só por MR com aprovação) é requisito conferido pela `sa-setup`; sem ela, aviso e o autopilot desligado | — |
+| A3 | ✅ **Decidido:** o autopilot só roda com o sandbox do harness ligado | — |
+| A4 | ✅ **Decidido:** só Kiro e opencode, nesta entrega e sem plano de outros harnesses por ora. O formato em Markdown + capacidade continua sendo o que facilitaria, se um dia entrar | — |
 
 Fontes da seção 16: [BMAD (BMAD+, host-managed)](https://cdn.jsdelivr.net/npm/bmad-plus@0.22.0/README.md) ·
 [BMAD agents](https://www.mintlify.com/bmad-code-org/BMAD-METHOD/reference/agents/overview) ·
