@@ -19,12 +19,13 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 | P2 | A branch de integração, que recebe o merge das bases das equipes, **não é escopo do Sabiá** (quem mescla, quando e como resolve conflito de código). |
 | P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
 | P4 | O Sabiá continua funcionando como hoje no projeto de uma equipe só (retrocompatível). |
+| P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 
 ## 3. Fora de escopo
 
 - A estratégia de integração: merge das bases na branch de integração, *back-merge* da integração nas bases, release
   e conflito de código entre equipes.
-- Dependência formal entre equipes (um item de uma bloqueia o de outra), a não ser como texto na `obs`.
+- Qualquer ligação entre planejamentos (P5): épico com fatias de várias equipes, dependência entre itens, item que muda de equipe, fila comum. Fica para uma versão futura.
 - Portfólio: uma visão de produto acima das equipes, com priorização entre elas.
 
 ## 4. Diagnóstico: o que hoje supõe um planejamento só
@@ -322,13 +323,13 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Q1 | ✅ **Decidido:** `<SIGLA>-<série>-<n>` (`COR-FT-031`), com sigla de **3 a 5 letras** | — |
 | Q2 | ✅ **Decidido:** sim, **só no modo multiplanejamento**. As bases das equipes entregam por merge numa branch de integração única, que gera o binário de desenvolvimento; ela é a chave `integracao` do `agentes.json`. O Sabiá não grava nela nem cobra regra dela (P2). Na base da equipe continua valendo "nunca commit de merge", com **uma exceção**: o merge que vem da branch de integração (o *back-merge*, para a equipe receber o que as outras entregaram). Sem a chave `equipes`, a regra fica como hoje, sem exceção | — |
 | Q2a | ✅ **Decidido:** o *back-merge* existe e **fica fora do fluxo do Sabiá**. É uma conversa livre: a pessoa, ou o agente a pedido dela, mescla a base da equipe na integração, e cada equipe atualiza a sua base a partir da integração. O Sabiá não tem skill nem passo para isso; ele só **tolera o resultado** (o commit de merge vindo da integração no histórico da base, Q2) | — |
-| Q3 | Pode existir épico com fatias de várias equipes? (C40) | não na primeira versão: cada equipe tem o seu épico, e a ligação entre eles vai na `obs` |
+| Q3 | ✅ **Decidido (P5):** não. Cada equipe tem os seus épicos, e uma fatia só aponta para um épico da mesma equipe | — |
 | Q4 | O bundle do ELM fica no git, um só do repositório, ou sai para `.sabia/local/`? (C27) | no git, um só, com um responsável pelo download |
-| Q5 | As Regras aprendidas são da equipe, do repositório ou dos dois? | dos dois: a curadoria da retrospectiva escolhe onde grava |
+| Q5 | ✅ **Decidido (P5):** as Regras aprendidas da retrospectiva são da equipe (`<planejamento>/regras-aprendidas.md`). O que já está no `sabia.md` fica como regra do repositório, e o revisor cobra as duas | — |
 | Q6 | A versão do Sabiá é uma por repositório? Quem atualiza? (C21) | uma só, atualizada pela integração e propagada às bases |
 | Q7 | No EWM, as equipes têm times e linhas do tempo próprios? | confirmar com quem administra a PA |
-| Q8 | Um item pode mudar de equipe? (C39) | só antes de alguém puxar: cancela num backlog, com `virou PAG-FT-007`, e nasce no outro, como o "vira épico" de hoje |
-| Q9 | A Sustentação é por equipe ou de uma fila comum? | por equipe (a reserva de capacidade é da equipe) |
+| Q8 | ✅ **Decidido (P5):** o Sabiá não move item entre equipes. Se for preciso, são duas operações independentes: cancelar num backlog e cadastrar no outro | — |
+| Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
 | Q10 | O glossário e os ADRs têm dono? Como numerar ADR sem colisão? (C24, C25) | ADR com a data no nome (`AAAA-MM-DD-<slug>.md`) ou com a sigla (`COR-0007`) |
 
 ## 9. Fatiamento sugerido
