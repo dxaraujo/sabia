@@ -31,7 +31,7 @@ O manual segue as regras da IA supervisionada: a pessoa está presente.
 
 Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - trilha trivial → `sa-desenvolver.codificar`
 - sem branch `<id>` ou sem pasta da spec → `sa-desenvolver.iniciar`

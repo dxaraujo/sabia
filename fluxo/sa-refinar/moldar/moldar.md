@@ -20,7 +20,7 @@ A decisão de investimento
 (investir ou não) também se registra pelo Quadro Kanban (`sabia painel`), com o pitch já escrito e as mesmas regras do
 passo `decisao`. Aceita épico em `a-moldar`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - épico `em-especificacao` → `sa-prd.prd`
 - épico `fatiado` → `sa-refinar.ajustar`

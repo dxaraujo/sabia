@@ -30,7 +30,7 @@ Sem essa seção, ofereça a `sa-setup.configurar` e pare.
 Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha. No autopilot, a branch
 está na worktree `.sabia/local/wt/<id>`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug sem código na branch `<id>` → a implementação é da `sa-desenvolver.codificar` (agente `sa-desenvolvedor`)
 - épico ou item de Sustentação → não há cenários de fatia a verificar ■

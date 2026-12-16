@@ -31,7 +31,7 @@ Leia antes o `.sabia/sabia.md` (seção Sustentação: Categoria · Descrição 
 
 Aceita: item de Sustentação `nova` ou `em-andamento`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - `EP-nn` ou `FT-nnn` → não é Sustentação: veja `sa-status <id>` ■
 

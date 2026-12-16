@@ -170,8 +170,7 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 
 | Arquivo | O quê |
 |---|---|
-| `.sabia/framework/` (fora do git, com o próprio `.gitignore`) | a cópia do framework da versão instalada: a fonte do gerador de agentes, da customização e da `sabia rota`; quem clona a refaz com o `npx sabia` da mesma versão |
-| `.agents/skills/sa-*` · `.agents/skills/sabia` | as skills compiladas (`SKILL.md`, `references/`, `assets/`, `scripts/`), com os links relativos à raiz do projeto — as mesmas para o Kiro e o opencode, versionadas |
+| `.agents/skills/sa-*` · `.agents/skills/sabia` | as skills compiladas no padrão Agent Skills: cada uma é uma pasta com o `SKILL.md` e as subpastas `references/` (os fluxos e os passos), `assets/` (templates e schemas) e `scripts/`, com os caminhos relativos à raiz da skill (`references/…`; outra skill, `../<skill>/…`) — as mesmas para o Kiro e o opencode, versionadas. Nada do Sabiá fica fora delas: o gerador de agentes, a customização e a `sabia rota` leem o framework que vem no pacote do `npx sabia` da versão instalada |
 | `.kiro/settings/mcp.json` · `opencode.json` (chave `mcp`) | os MCPs do Sabiá (`gitlabpr`, `elm`) na versão fixa do `mcp.json`; o que a pessoa acrescentou ao servidor fica, e o arquivo mantém a forma em que foi escrito (o diff mostra só o que o Sabiá mudou) |
 | `.sabia/instalacao.json` | a versão, os alvos, o hash de cada skill (a alterada à mão fica: ✎) e os MCPs que o Sabiá criou |
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas |
@@ -264,7 +263,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
 ## Primeiros passos
 
 1. Na raiz do projeto, instale com o CLI (Node 18+): **`npx sabia instalar`**. O pacote do npm traz o Sabiá da mesma
-   versão: ele o copia para `.sabia/framework/` (fora do git), pergunta as ferramentas do time (Kiro, opencode; `-a`
+   versão: ele pergunta as ferramentas do time (Kiro, opencode; `-a`
    as diz), **compila** as skills (fluxos, templates e skills do framework) em `.agents/skills/` — o Kiro e o opencode
    leem a mesma cópia — e grava os MCPs de cada ferramenta (`.kiro/settings/mcp.json`, `opencode.json`), registrando
    tudo em `.sabia/instalacao.json`. Faça o commit das skills, dos MCPs e do registro: quem clona já tem tudo. O

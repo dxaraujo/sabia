@@ -29,7 +29,7 @@ merge) e o texto que a `sa-plano.plano` copia para o delta. Tudo vai direto na b
 Leia antes: a ficha da fatia (`.sabia/planejamento/fatias/FT-nnn-<slug>.md`: Especificação, artefatos afetados, Decisões, Em
 aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug `nova` → `sa-triar.triar`
 - épico → `sa-prd.prd`

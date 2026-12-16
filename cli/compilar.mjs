@@ -25,7 +25,7 @@ export function partes(texto) {
 export const slug = (titulo) => titulo.trim().toLowerCase().replace(/`/g, "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/ /g, "-");
 const ancoras = (texto) => new Set([...texto.matchAll(/^#+ (.+)$/gm)].map((m) => slug(m[1])));
 
-export const VIZINHOS = "## Entrada: vizinhos";
+export const DESVIOS = "## Entrada: desvios do fluxo";
 export const PAPEL = ["desenvolvedor", "especificador", "produto", "nenhuma"];
 export const BRANCH = ["fatia", "nao"];
 /** Papéis do toolkit.json (skills[].papeis) que cada agente dono de passo aceita. */
@@ -34,9 +34,9 @@ export const PAPEIS_DO_AGENTE = { "sa-desenvolvedor": ["desenvolvedor"], "sa-esp
 /** Id antigo de passo com desvio → o id que vale (o toolkit pode ainda trazer o antigo). */
 export const ALIAS_PASSO = { "sa-codificar.codificar.tarefa": "sa-desenvolver.codificar.tarefa" };
 
-/** As linhas "- <estado> → <destino>" da seção Entrada: vizinhos do corpo da definição do fluxo (null sem a seção). */
-function vizinhos(corpo, pulo) {
-  const ls = corpo.split("\n"), i = ls.findIndex((l) => l.trim() === VIZINHOS);
+/** As linhas "- <estado> → <destino>" da seção Entrada: desvios do fluxo do corpo da definição do fluxo (null sem a seção). */
+function desvios(corpo, pulo) {
+  const ls = corpo.split("\n"), i = ls.findIndex((l) => l.trim() === DESVIOS);
   if (i < 0) return null;
   const out = [];
   for (let j = i + 1; j < ls.length && !/^#{1,6} /.test(ls[j]); j++) {
@@ -72,7 +72,7 @@ export function carregar(fw) {
         const arq = x.de ? path.join(dirFluxo, `${x.de}.md`) : path.join(ds, f, "passos", `${x.id}.md`);
         return { ...x, arq, ...(fs.existsSync(arq) ? partes(ler(arq)) : { dados: null, corpo: "", pulo: 0 }) };
       });
-      m.fluxos[`${s}.${f}`] = { skill: s, fluxo: f, arq: mestre, d: p.dados || {}, corpo: p.corpo, pulo: p.pulo, passos, vizinhos: vizinhos(p.corpo, p.pulo) };
+      m.fluxos[`${s}.${f}`] = { skill: s, fluxo: f, arq: mestre, d: p.dados || {}, corpo: p.corpo, pulo: p.pulo, passos, desvios: desvios(p.corpo, p.pulo) };
     }
   }
   const dirPadrao = path.join(fw, "template");
@@ -191,18 +191,18 @@ export function validar(m) {
       ? mds(path.join(path.dirname(fl.arq), "passos")).map((f) => f.slice(0, -3)).filter((x) => !ids.includes(x)) : [];
     for (const o of orfaos) e(fl.arq, 2, `passo ${o} órfão (tem arquivo, não está na definição do fluxo)`);
     for (const t of d.travas_gerais || []) if (!m.travas[t]) e(fl.arq, 2, `trava ${t} fora do catálogo`);
-    if (fl.passos.some((x) => x.de === "entrada") && !fl.vizinhos?.length)
-      e(fl.arq, 2, `passo entrada sem a seção "${VIZINHOS}" no corpo da definição do fluxo (uma linha "- <estado> → <dona>" por vizinho)`);
-    for (const v of fl.vizinhos || []) {
+    if (fl.passos.some((x) => x.de === "entrada") && !fl.desvios?.length)
+      e(fl.arq, 2, `passo entrada sem a seção "${DESVIOS}" no corpo da definição do fluxo (uma linha "- <estado> → <dona>" por desvio)`);
+    for (const v of fl.desvios || []) {
       const alvos = v.destino ? [...v.destino.matchAll(ID)].map((r) => r[1]) : [];
-      if (!alvos.length && !v.destino?.endsWith("■")) { e(fl.arq, v.n, 'vizinho fora do formato "- <estado> → `sa-x.f[.p]`" ou "- <estado> → <frase> ■"'); continue; }
+      if (!alvos.length && !v.destino?.endsWith("■")) { e(fl.arq, v.n, 'desvio fora do formato "- <estado> → `sa-x.f[.p]`" ou "- <estado> → <frase> ■"'); continue; }
       for (const q2 of alvos) {
         const r = resolverId(m, q2);
         if (!r) continue;  // o id inexistente já sai na varredura do texto
-        if (r.fl === fl) e(fl.arq, v.n, `vizinho → ${q2}: é deste fluxo → declare como saída do passo entrada ("saidas" na definição do fluxo)`);
-        else if (!m.subag[r.fl.d.dono]) e(fl.arq, v.n, `vizinho → ${q2}: o dono ${r.fl.d.dono} não é agente do perfis.json`);
-        else if (r.passo && r.fl.d.dono !== d.dono) e(fl.arq, v.n, `vizinho → ${q2}: passo de outro agente (${r.fl.d.dono}) → use o fluxo (${r.fl.skill}.${r.fl.fluxo})`);
-        else if (r.fl.d.dono !== d.dono && !(v.estado + " → " + v.destino).includes("agente `" + r.fl.d.dono + "`")) e(fl.arq, v.n, `vizinho → ${q2}: dono ${r.fl.d.dono} é outro agente → acrescente "(agente \`${r.fl.d.dono}\`)" na linha`);
+        if (r.fl === fl) e(fl.arq, v.n, `desvio → ${q2}: é deste fluxo → declare como saída do passo entrada ("saidas" na definição do fluxo)`);
+        else if (!m.subag[r.fl.d.dono]) e(fl.arq, v.n, `desvio → ${q2}: o dono ${r.fl.d.dono} não é agente do perfis.json`);
+        else if (r.passo && r.fl.d.dono !== d.dono) e(fl.arq, v.n, `desvio → ${q2}: passo de outro agente (${r.fl.d.dono}) → use o fluxo (${r.fl.skill}.${r.fl.fluxo})`);
+        else if (r.fl.d.dono !== d.dono && !(v.estado + " → " + v.destino).includes("agente `" + r.fl.d.dono + "`")) e(fl.arq, v.n, `desvio → ${q2}: dono ${r.fl.d.dono} é outro agente → acrescente "(agente \`${r.fl.d.dono}\`)" na linha`);
       }
     }
     for (const x of fl.passos) {
@@ -335,6 +335,9 @@ export function mapear(fw, src) {
 
 /** Reescreve links e caminhos do framework para o caminho das skills no alvo (`base`) e liga ids e templates. O arquivo do
  * framework que não vira skill (os schemas) é copiado para os assets/ da skill que o cita: a skill não depende da fonte. */
+/** Os arquivos que a compilação gera e que a fonte já cita (não existem em disco). */
+const gerado = (fw) => (f) => f === path.join(fw, "skills/sabia/references/tipos.md");
+
 export function reescrever(texto, origem, ctx) {
   const { fw, base, m } = ctx;
   const destino = (alvo) => {
@@ -349,7 +352,9 @@ export function reescrever(texto, origem, ctx) {
       }
     }
     else if (!cam) src = origem;
+    // relativo ao arquivo da fonte (`pontos.md`, `../assets/x`): vira o caminho na skill, relativo à raiz dela no fim
     else if (cam.startsWith("../") || cam.startsWith("references/") || cam.endsWith("SKILL.md")) src = path.resolve(path.dirname(origem), cam);
+    else if (!/^[a-z][a-z0-9+.-]*:|^[/~<{]/i.test(cam) && [fs.existsSync, gerado(fw)].some((ok) => ok(path.resolve(path.dirname(origem), cam)))) src = path.resolve(path.dirname(origem), cam);
     else return null;
     const r = mapear(fw, src);
     return r ? `${base}/${r}${anc ? "#" + anc : ""}` : null;
@@ -398,7 +403,7 @@ const destinoId = (base, r) => (r.passo ? `${base}/${r.fl.skill}/references/${r.
 const cel = (t) => String(t).replace(/\|/g, "\\|").replace(/\n/g, " ");
 const italico = (resumo) => (resumo ? `_${resumo}_\n\n` : "");
 
-export const LEGENDA = "↓ segue · ↑ volta · ↺ repete · ⇄ chama · ⇒ passa a (o fluxo termina) · ↪ vizinhos da entrada (diga a dona, ou a frase da linha ■, e pare) · ■ fim · 🔒 trava · ⇢ passo com desvio de toolkit (pelo para e arquivos, ou pelo tipo que o passo cria)";
+export const LEGENDA = "↓ segue · ↑ volta · ↺ repete · ⇄ chama · ⇒ passa a (o fluxo termina) · ↪ desvios do fluxo na entrada (diga a dona, ou a frase da linha ■, e pare) · ■ fim · 🔒 trava · ⇢ passo com desvio de toolkit (pelo para e arquivos, ou pelo tipo que o passo cria)";
 
 /** O passo aceita desvio de toolkit: pelo para e arquivos ("desvio": true) ou pelo tipo do catálogo que ele cria. */
 export const temDesvio = (x) => !!(x.desvio || x.tipos?.length);
@@ -416,9 +421,9 @@ export function grafoAscii(fl, passos = fl.passos, { notas = () => [] } = {}) {
   out.push(`${fl.skill}.${fl.fluxo}   dono ${fl.d.dono}   travas ${(fl.d.travas_gerais || []).join(", ") || "—"}`, "");
   passos.forEach((x, i) => {
     const lado = [...notas(x)];
-    // os vizinhos numa linha só: a entrada diz a dona e para, não é passagem de trabalho (⇒)
-    const viz = x.de === "entrada" ? (fl.vizinhos || []).filter((v) => v.destino).map((v) => [...v.destino.matchAll(ID)][0]?.[1] || `■ ${cond(v.estado.replace(/`/g, ""))}`) : [];
-    if (viz.length) lado.push(`↪ vizinhos (diga e pare): ${[...new Set(viz)].join(" · ")}`);
+    // os desvios do fluxo numa linha só: a entrada diz a dona e para, não é passagem de trabalho (⇒)
+    const viz = x.de === "entrada" ? (fl.desvios || []).filter((v) => v.destino).map((v) => [...v.destino.matchAll(ID)][0]?.[1] || `■ ${cond(v.estado.replace(/`/g, ""))}`) : [];
+    if (viz.length) lado.push(`↪ desvios do fluxo (diga e pare): ${[...new Set(viz)].join(" · ")}`);
     if (x.tipos?.length) lado.push(`⇢ por tipo: ${x.tipos.join(", ")}`);
     if (x.chama) lado.push(`⇄ chama ${[].concat(x.chama).join(", ")}`);
     if (x.travas?.length) lado.push(`🔒 ${x.travas.join(", ")}`);
@@ -584,7 +589,7 @@ function escreverSkill(m, s, out, ctx, versao = null) {
     for (const fl of fluxosDa(m, s)) {
       fs.mkdirSync(path.join(out, "references", fl.fluxo), { recursive: true });
       fs.writeFileSync(path.join(out, "references", fl.fluxo, "grafo.md"), grafoMd(fl));
-      const linhaEntrada = (x) => (x.de === "entrada" ? `Papel deste fluxo: \`${x.papel}\`. Branch deste fluxo: \`${x.branch}\`. Vizinhos: a seção Entrada: vizinhos do [Fluxo ${fl.fluxo}](${base}/${s}/SKILL.md#${slug(`Fluxo ${fl.fluxo}`)}).\n\n` : "");
+      const linhaEntrada = (x) => (x.de === "entrada" ? `Papel deste fluxo: \`${x.papel}\`. Branch deste fluxo: \`${x.branch}\`. Desvios do fluxo: a seção Entrada: desvios do fluxo do [Fluxo ${fl.fluxo}](${base}/${s}/SKILL.md#${slug(`Fluxo ${fl.fluxo}`)}).\n\n` : "");
       for (const x of fl.passos)
         fs.writeFileSync(path.join(out, "references", fl.fluxo, `${x.id}.md`), italico(x.dados.resumo) + linhaEntrada(x) + reescrever(x.corpo, x.arq, ctx).replace(/^\n+/, ""));
     }
@@ -602,7 +607,7 @@ function escreverSkill(m, s, out, ctx, versao = null) {
  * Compila o framework `fw` no `staging` (recriado do zero): staging/skills/<s>/… e, com `raiz`, plugin.json, mcp.json,
  * README.md e LICENSE. `base` é onde as skills ficam, como o agente o lê: no projeto, `.agents/skills` (relativo à raiz).
  */
-export function compilar(fw, staging, { base, raiz = false, versao = null } = {}) {
+export function compilar(fw, staging, { base, raiz = false, versao = null, relativo = false } = {}) {
   const m = carregar(fw);
   const erros = validar(m);
   if (erros.length) throw new Error(`a fonte do Sabiá tem ${erros.length} erro(s):\n${erros.slice(0, 40).join("\n")}`);
@@ -621,5 +626,30 @@ export function compilar(fw, staging, { base, raiz = false, versao = null } = {}
   if (raiz) for (const f of ["plugin.json", "mcp.json", "README.md", "LICENSE"]) if (fs.existsSync(path.join(fw, f))) fs.copyFileSync(path.join(fw, f), path.join(staging, f));
   const ruins = conferirSaida(staging, base);
   if (ruins.length) throw new Error(`a skill compilada tem ${ruins.length} erro(s):\n${ruins.slice(0, 40).join("\n")}`);
+  if (relativo) relativizar(staging, base);
   return staging;
+}
+
+/**
+ * Como no padrão Agent Skills, todo caminho de uma skill fica relativo à raiz dela: `references/…`, `scripts/…`,
+ * `assets/…` e, para outra skill do Sabiá, `../<skill>/…`. Roda depois da conferência, que valida os links pela `base`.
+ */
+export function relativizar(staging, base) {
+  const raizSkills = path.join(staging, "skills"), nomes = new Set(fs.readdirSync(raizSkills));
+  const esc = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(\\]\\(|\`|\\s)${esc}/([^/)\`#\\s]+)/`, "g");
+  for (const s of nomes) {
+    const pilha = [path.join(raizSkills, s)];
+    while (pilha.length) {
+      const d = pilha.pop();
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const f = path.join(d, e.name);
+        if (e.isDirectory()) { pilha.push(f); continue; }
+        if (!f.endsWith(".md")) continue;
+        const antes = fs.readFileSync(f, "utf8");
+        const depois = antes.replace(re, (todo, pre, dono) => (nomes.has(dono) ? `${pre}${dono === s ? "" : `../${dono}/`}` : todo));
+        if (depois !== antes) fs.writeFileSync(f, depois);
+      }
+    }
+  }
 }

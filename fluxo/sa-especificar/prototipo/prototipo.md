@@ -19,7 +19,7 @@ capturado tela a tela) ou recebe o feito fora, e registra a versão `v<N>` que o
 (épico em `a-moldar`), o `prd.md` (épico depois da decisão de investir) ou a ficha (fatia ou bug). Não condiciona o PRD: só a EL
 depende dele.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - sustentação → "o protótipo é de épico, fatia ou bug" ■
 - sem pessoa presente (subagente) → "a resposta do cliente é com uma pessoa" ■

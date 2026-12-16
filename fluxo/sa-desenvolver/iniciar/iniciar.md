@@ -30,7 +30,7 @@ primeiro item do `sprint-<nn>.md` aberto com Trabalho `desenvolvimento`, status 
 
 Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - tipo sustentação → `sa-atender.atender`
 - tipo épico → épico não se puxa para desenvolvimento: `sa-status <id>` mostra a fase e o dono ■

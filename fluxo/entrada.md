@@ -5,11 +5,11 @@
 
 Um id do Sabiá (`EP-nn`, `FT-nnn`, `AT-nnn`, `IM-nnn`, `BD-nnn`, `IN-nnn`, `OP-nnn`, `EX-nnn`), um número do EWM, uma
 tarefa do EWM (`DEV`, `ESP` ou `ATD` com o número) ou um pedido em texto. O que muda de um fluxo para outro vem de
-Papel e de Branch deste fluxo (acima) e da seção Entrada: vizinhos do fluxo:
+Papel e de Branch deste fluxo (acima) e da seção Entrada: desvios do fluxo:
 
 - **Papel**: a booleana do `equipe.json` que o fluxo exige: `desenvolvedor`, `especificador`, `produto` ou `nenhuma`.
 - **Branch**: `fatia` (o trabalho é na branch `<id>` do item) ou `nao`.
-- **Vizinhos**: uma linha por estado que é de outro fluxo, com a dona.
+- **Desvios do fluxo**: uma linha por estado que é de outro fluxo, com o fluxo para onde o item desvia.
 
 A sprint nunca é pré-condição. Cada fluxo grava o próprio responsável, e o ELM é só oferecido (`sa-elm.item`).
 
@@ -26,7 +26,7 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    coluna `ib`. Tarefa do EWM → a linha do `sprint-<nn>.md` que a tem em Tarefas e, por ela, o item. Fatia ou bug
    com branch `<id>`: o `status.md` dela (Fase) completa o estado, mas o status vem da linha da branch base. Pedido em
    texto ou id fora do `backlog.md` → pergunte "não está registrado: cadastro agora?". Com o "sim", rode o cadastro
-   comum (a linha nasce `nova`; épico, `a-moldar`) e siga só se os vizinhos deste fluxo aceitam esse status; senão
+   comum (a linha nasce `nova`; épico, `a-moldar`) e siga só se os desvios deste fluxo aceitam esse status; senão
    diga "cadastrado `<id>`; a triagem é pela `sa-triar.triar`" e pare. Nunca invente dado de work item: o EWM (pela
    `sa-elm.item`) e a pessoa só completam.
 2. **Terminal?** Status `concluida`, `concluido`, `cancelada` ou `cancelado` → mostre o status e a `obs` e pare. Com
@@ -39,10 +39,10 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    `obs` ganha `impedida <desde> a <hoje>: <motivo>`. A correção grava pelo commit direto na branch base junto com a
    próxima gravação do fluxo (ou logo, se o fluxo não grava estado). O item segue pelo status que voltou.
 4. **É deste fluxo?** O estado do item (tipo, status da linha e, na fatia em andamento, a Fase do `status.md` ou o MR
-   aberto, que dá o `em-revisao` derivado) casa com uma linha dos vizinhos → linha com a dona: "`<id>` está
+   aberto, que dá o `em-revisao` derivado) casa com uma linha dos desvios do fluxo → linha com a dona: "`<id>` está
    `<estado>`: entre pela `<skill.fluxo>`" (com o agente dela, quando é outro) e pare; linha terminada em ■: diga a
-   frase da linha, como está, e pare. Uma linha dos vizinhos vence o caso terminal; o caso impedida vem antes dos vizinhos e vale para todo fluxo. Estado aceito por
-   este fluxo: siga. Nem deste fluxo nem dos vizinhos → "não é deste fluxo: veja `sa-status.item`" e pare.
+   frase da linha, como está, e pare. Uma linha dos desvios do fluxo vence o caso terminal; o caso impedida vem antes dos desvios e vale para todo fluxo. Estado aceito por
+   este fluxo: siga. Nem deste fluxo nem dos desvios → "não é deste fluxo: veja `sa-status.item`" e pare.
 5. **Papel.** O usuário da sessão é o usuário do GitLab (o MCP `gitlabpr` informa; sem o MCP, pergunte uma vez na
    sessão), procurado no campo `usuario` do `equipe.json`. Papel `nenhuma`: siga mesmo fora do `equipe.json`, e o
    relator vira `externo: <nome>`. Outro papel: fora do `equipe.json` → "peça a inclusão na equipe
@@ -54,7 +54,7 @@ Senão, nesta ordem; o primeiro caso que casar decide:
 7. **Branch.** Branch `nao`: pule. Branch `fatia`, com a branch `<id>` do item diferente da atual → pergunte "troco
    para `<id>`?" (nunca ofereça descartar, `stash` nem `reset`). Sem o "sim": pare. Árvore suja: avise e pare. Branch
    aberta numa worktree do autopilot (`git worktree list` mostra `.sabia/local/wt/<id>`) → "`<id>` está no
-   autopilot: espere a devolução" e pare. Sem branch `<id>`, o fluxo decide pelos vizinhos.
+   autopilot: espere a devolução" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
 
 ## Saída
 
@@ -63,7 +63,7 @@ passo `entrada` na definição do fluxo indica para aquele estado.
 
 ## Pare se
 
-- Não registrado sem o "sim" ao cadastro, terminal, impedida sem o "sim", vizinho ou fora deste fluxo → a frase do caso,
+- Não registrado sem o "sim" ao cadastro, terminal, impedida sem o "sim", desvio do fluxo ou fora deste fluxo → a frase do caso,
   com a `skill.fluxo` seguinte quando há uma, e pare.
 - Fora do `equipe.json` ou sem a booleana do papel → a frase do caso e pare.
 - Branch `fatia`: sem o "sim" à troca, árvore suja ou branch no autopilot → avise e pare.

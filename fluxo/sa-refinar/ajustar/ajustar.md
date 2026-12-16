@@ -24,7 +24,7 @@ juntar, editar, cancelar a fatia ou o épico. Também recebe a mudança do PRD n
 `sa-prd.mudanca`, com as fatias pelos artefatos afetados). Cada ajuste mostra a prévia, só grava com o ok do P.O. e vai num commit.
 Aceita fatia ou bug em `aceita` ou `elegivel`, e épico em `em-especificacao` ou `fatiado` (para ordenar e cancelar).
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia, bug ou sustentação `nova` → `sa-triar.triar`
 - fatia ou bug `em-andamento` → `sa-desenvolver.codificar` (agente `sa-desenvolvedor`; a mudança vira descoberta na spec da própria fatia, e quem ajusta avisa o responsável da linha)

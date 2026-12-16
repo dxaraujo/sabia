@@ -22,7 +22,7 @@ quando; a lacuna de rotina vira suposição; o que fica em aberto bloqueia só o
 Entrada: o item e o documento, de quem chama. Na chamada direta, o documento sai do id: `pitch.md` (épico em
 `a-moldar`), `prd.md` (épico depois da decisão de investir) ou a ficha (fatia ou bug).
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - sustentação → "a Sustentação não passa pela entrevista: `sa-atender.atender` (agente `sa-desenvolvedor`)" ■
 

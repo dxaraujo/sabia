@@ -19,7 +19,7 @@ devolve à codificação.
 Deste fluxo: trilha rápida ou completo, Fase diferente de `—`, e o motivo de quem chamou (esperado × encontrado, o
 achado ou o texto novo).
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - trilha trivial → `sa-desenvolver.codificar`
 - Fase — (plano não aprovado) → `sa-plano.plano`

@@ -25,7 +25,7 @@ ordena. As fatias nascem `aceita`, com ficha (Objetivo, artefatos afetados e os 
 - O fatiamento não muda conceito do PRD: o que precisa mudar vai à `sa-prd.mudanca` antes.
 - Tamanho é o sinal de que a fatia cabe num MR revisável, não promessa de prazo.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - épico `em-especificacao` sem o `prd.md` aprovado → `sa-prd.prd`
 - épico `a-moldar` → `sa-refinar.moldar`

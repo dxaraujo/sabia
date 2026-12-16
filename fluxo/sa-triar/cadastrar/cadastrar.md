@@ -15,6 +15,6 @@ Entrada direta "registrar sem triar": roda o cadastro comum com o tipo que a pes
 com a recomendação), grava a linha `nova` (épico: `a-moldar`) com o corpo mínimo e oferece triar. As outras skills
 não chamam este fluxo: incluem o cadastro comum.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - item já registrado no `backlog.md` → o cadastrar só cria item: diga o id e o status e pare ■

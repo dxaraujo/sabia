@@ -25,7 +25,7 @@ devolve ao status anterior. O Quadro Kanban (`sabia painel`) faz o caso óbvio p
 troca o tipo. Item já registrado em outro estado é
 de outro fluxo:
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug `elegivel` → `sa-refinar.ajustar`
 - fatia ou bug `em-andamento` → `sa-desenvolver.codificar` (agente `sa-desenvolvedor`)

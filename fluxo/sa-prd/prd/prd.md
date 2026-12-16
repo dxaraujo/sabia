@@ -25,7 +25,7 @@ escrever → validar (avisa) → aprovação do P.O. gravada no topo do `prd.md`
 `sa-especificar.archive`). Assumir a especificação do épico e a aprovação do P.O. também se registram pelo Quadro
 Kanban (`sabia painel`), com as mesmas regras dos passos `assumir` e `aprovar`.
 
-## Entrada: vizinhos
+## Entrada: desvios do fluxo
 
 - fatia ou bug → `sa-refinar.detalhar` ("PRD é só do épico")
 - épico `a-moldar` (sem decisão de investir) → `sa-refinar.moldar`

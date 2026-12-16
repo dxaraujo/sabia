@@ -177,8 +177,8 @@ template/template-hf.md                template do tipo HF, idem
 - **Template no projeto:** `.sabia/template/requisitos/template-<tipo>.md` vale sobre o template em vigor do tipo: o do toolkit
   que o desvia (a `base` é o sha do template do toolkit, e a linha Tipos com skill de toolkit aponta para a cópia) ou o do
   Sabiá. O template do toolkit segue o mesmo nome, `template/requisitos/template-<tipo>.md`.
-- **Links:** nos arquivos do toolkit, o link para o Sabiá aponta para a skill compilada no projeto
-  (`.agents/skills/<sa-x>/references/...`). O Sabiá não confere esses links: um quebrado só aparece quando o
+- **Links:** nos arquivos do toolkit, o link para o Sabiá aponta para a skill compilada no projeto,
+  relativo à raiz da skill do toolkit, como no padrão Agent Skills (`../<sa-x>/references/...`). O Sabiá não confere esses links: um quebrado só aparece quando o
   agente o lê.
 - **Critérios de revisão:** cada item se soma aos critérios de revisão do revisor (no prompt do `sa-revisor`; sem agente, na seção **Tipos com
   skill de toolkit** do `sabia.md`), com a severidade dele; o toolkit não troca nem afrouxa item do Sabiá.
