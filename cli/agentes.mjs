@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE } from "./compilar.mjs";
+import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE, realocarLinks } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
@@ -669,14 +669,48 @@ export function arquivos(agentes, projeto, alvos) {
   return out;
 }
 
-/** `sabia agentes base <id>`: o id do passo (sa-x.f.p), o template (sa-x/nome.md, requisitos/template-<tipo>.md) ou o caminho do template de um toolkit. */
-export function baseDe(id, framework) {
-  const fw = framework ?? padraoFw(), p = id.split(".");
-  const fl = p.length === 3 ? carregar(fw).fluxos[p.slice(0, 2).join(".")] : undefined;
-  const tk = id.startsWith("~/") ? path.join(os.homedir(), id.slice(2)) : id;
-  const f = fl ? arqPasso(fl, p[2]) : path.isAbsolute(tk) ? tk : path.join(fw, "template", id);
+/** O template do Sabiá é citado como `<skill>/<nome>.md` ou `requisitos/template-<tipo>.md`; o resto é o caminho de um arquivo de toolkit. */
+const ehTemplateDoSabia = (id) => /^[^/~.][^/]*\/[^/]+\.md$/.test(id) && !path.isAbsolute(id);
+/** O arquivo de toolkit como o `sabia.md` o cita: `~/…`, absoluto ou relativo à raiz do projeto. */
+const caminhoDoToolkit = (id, projeto = ".") => (id.startsWith("~/") ? path.join(os.homedir(), id.slice(2)) : path.resolve(projeto, id));
+
+/** `sabia skills base <id>`: o id do passo (sa-x.f.p), o template (sa-x/nome.md, requisitos/template-<tipo>.md) ou o caminho do template de um toolkit. */
+export function baseDe(id, framework, projeto) {
+  const fw = framework ?? padraoFw(projeto), p = id.split(".");
+  const fl = p.length === 3 && !id.includes("/") ? carregar(fw).fluxos[p.slice(0, 2).join(".")] : undefined;
+  const f = fl ? arqPasso(fl, p[2]) : ehTemplateDoSabia(id) ? path.join(fw, "template", id) : caminhoDoToolkit(id, projeto);
   if (!existe(f)) throw new Error(`não existe no framework: ${id} (${f})`);
   return sha12(f);
+}
+
+/**
+ * `sabia skills copiar <id>`: a cópia de um passo ou template para customizar, em .sabia/fluxo/<skill>/<fluxo>/passos/ ou
+ * .sabia/template/: a `base` (o sha do original no framework) e o corpo compilado de .agents/skills/, com os links
+ * realocados para a pasta da cópia (continuam relativos ao arquivo, como diz o aviso no topo). A cópia que já existe fica.
+ * Devolve o caminho da cópia, relativo ao projeto.
+ */
+export function copiaDe(id, { projeto = ".", framework } = {}) {
+  const raiz = path.resolve(projeto), base = baseDe(id, framework ?? padraoFw(raiz), raiz), p = id.split(".");
+  const skills = path.join(raiz, SKILLS_DO_PROJETO);
+  let origem, destino;
+  if (p.length === 3 && !id.includes("/")) {
+    origem = path.join(skills, p[0], "references", p[1], `${p[2]}.md`);
+    destino = path.join(raiz, ".sabia/fluxo", p[0], p[1], "passos", `${p[2]}.md`);
+  } else if (ehTemplateDoSabia(id)) {
+    const [s, nome] = id.split("/");
+    origem = s === "requisitos" ? path.join(skills, "sabia/references/template", id) : path.join(skills, s, "references/template", nome);
+    destino = path.join(raiz, ".sabia/template", s, nome);
+  } else {  // o template de um tipo, de um toolkit: vale sobre ele a cópia de requisitos/ com o mesmo nome
+    origem = caminhoDoToolkit(id, raiz);
+    destino = path.join(raiz, ".sabia/template/requisitos", path.basename(origem));
+  }
+  const rel = path.relative(raiz, destino).split(path.sep).join("/");
+  if (existe(destino)) throw new Error(`${rel} já existe: edite essa cópia (ou apague-a para copiar de novo)`);
+  if (!existe(origem)) throw new Error(`falta ${path.relative(raiz, origem)} (rode na raiz: npx sabia atualizar)`);
+  const corpo = realocarLinks(ler(origem), path.dirname(origem), path.dirname(destino)).replace(/^---\n[\s\S]*?\n---\n/, "");
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.writeFileSync(destino, `---\n${JSON.stringify({ base })}\n---\n${corpo}`);
+  return rel;
 }
 
 const PREFIXO_TK = "~/.sabia/toolkits/";

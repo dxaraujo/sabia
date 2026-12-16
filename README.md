@@ -170,14 +170,14 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 
 | Arquivo | O quê |
 |---|---|
-| `.agents/skills/sa-*` · `.agents/skills/sabia` | as skills compiladas no padrão Agent Skills: cada uma é uma pasta com o `SKILL.md` e as subpastas `references/` (os fluxos e os passos), `assets/` (templates e schemas) e `scripts/`, com os caminhos relativos à raiz da skill (`references/…`; outra skill, `../<skill>/…`) — as mesmas para o Kiro e o opencode, versionadas. Nada do Sabiá fica fora delas: o gerador de agentes, a customização e a `sabia rota` leem o framework que vem no pacote do `npx sabia` da versão instalada |
+| `.agents/skills/sa-*` · `.agents/skills/sabia` | as skills compiladas no padrão Agent Skills: cada uma é uma pasta com o `SKILL.md` e as subpastas `references/` (os fluxos e os passos), `assets/` (templates e schemas) e `scripts/`, com cada link relativo ao arquivo que o tem, como em Markdown (no `SKILL.md`, `references/…` e, outra skill, `../<skill>/…`; num passo, `../pontos.md`, `../../../<skill>/SKILL.md`, com uma frase no topo que avisa isso) — as mesmas para o Kiro e o opencode, versionadas. Nada do Sabiá fica fora delas: o gerador de agentes, a customização e a `sabia rota` leem o framework que vem no pacote do `npx sabia` da versão instalada |
 | `.kiro/settings/mcp.json` · `opencode.json` (chave `mcp`) | os MCPs do Sabiá (`gitlabpr`, `elm`) na versão fixa do `mcp.json`; o que a pessoa acrescentou ao servidor fica, e o arquivo mantém a forma em que foi escrito (o diff mostra só o que o Sabiá mudou) |
 | `.sabia/instalacao.json` | a versão, os alvos, o hash de cada skill (a alterada à mão fica: ✎) e os MCPs que o Sabiá criou |
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas |
 | `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, pasta do produto, branch_base, prefixo da branch por tipo do item, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 5 agentes (e os de toolkit), gerados pelo `sabia agentes gerar` |
-| `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template; nenhum agente escreve |
+| `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
 | pasta do produto (template `.sabia/planejamento`) | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md`, `fatias/`, `epicos/EP-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `.sabia/creditos/<usuario>.csv` | créditos do Kiro por sessão, gravados pela `sa-status.fechar-sessao` |
 | `.sabia/local/` (fora do git) | worktrees do autopilot, `loop-<id>.md`, transcrições e dados de cliente |
@@ -384,9 +384,7 @@ subagente no autopilot (no opencode, se precisa de `mode: all`); e EARS em portu
   nome, o `OT_` e os atributos obrigatórios de cada um (`elm_setup_descobrir`).
 - **CI:** opcional. O `.sabia/sabia.md` declara se o projeto tem CI e qual MCP lê o pipeline; sem isso, a validação é a
   suíte completa local. O Sabiá não traz um MCP de CI.
-- **A construir:** o `sabia validar-spec`
-  (forma e ligações da spec nos dois formatos); a busca da configuração do `mcp-elm` e do `mcp-elk` em
-  `.sabia/config/<mcp>`.
+- **A construir:** a busca da configuração do `mcp-elm` e do `mcp-elk` em `.sabia/config/<mcp>`.
 - **Próxima versão:** o ELM como toolkit; toolkits oficiais (backend Java/Spring, Spring Batch, frontend
   Angular/React); e — quando o MCP do ELM suportar — atributos de requisito, links entre requisitos, módulos, change
   sets e baselines automáticos.

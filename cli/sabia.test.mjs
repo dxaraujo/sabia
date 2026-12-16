@@ -1366,6 +1366,11 @@ test("rota de um arquivo: o desvio que casa, o dono, o motivo e as travas; sem c
   const fora = s.rota("x.java", { framework: o.framework, projeto: path.join(raiz, "vazio") });
   assert.match(fora, /^passo +sa-desenvolver\.codificar\.tarefa +.*fw-rota\/fluxo\/sa-desenvolver\/codificar\/passos\/tarefa\.md \(Sabiá 2\.0\.0\)$/m);
   assert.match(fora, /agente não gerado neste projeto/);
+  // com o Sabiá instalado no projeto: o passo compilado, o arquivo que o agente lê (não a fonte do pacote)
+  fs.mkdirSync(path.join(raiz, "comskills/.agents/skills/sa-desenvolver/references/codificar"), { recursive: true });
+  fs.writeFileSync(path.join(raiz, "comskills/.agents/skills/sa-desenvolver/references/codificar/tarefa.md"), "tarefa\n");
+  assert.match(s.rota("x.java", { framework: o.framework, projeto: path.join(raiz, "comskills") }),
+    /^passo +sa-desenvolver\.codificar\.tarefa +\.agents\/skills\/sa-desenvolver\/references\/codificar\/tarefa\.md \(Sabiá 2\.0\.0\)$/m);
 });
 
 test("rota: toolkit instalado com o passo sem o id avisa o que fazer e não desvia", () => {

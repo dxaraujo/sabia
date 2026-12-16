@@ -673,6 +673,15 @@ describe("Main", () => {
       ["sa-desenvolver.codificar.entrada", "fluxo/entrada.md"]])  // passo compartilhado: a base é a de fluxo/entrada.md
       assert.equal(g.baseDe(arg, REPO), base(rel), arg);
     assert.throws(() => g.baseDe("sa-desenvolver.codificar.nada", REPO), Error);
+    assert.equal(g.baseDe("requisitos/template-hf.md", REPO), base("template/requisitos/template-hf.md"));
+    // o template de tipo de um toolkit, citado como no sabia.md: relativo à raiz do projeto, absoluto ou com ~
+    const tk = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-tk-"));
+    fs.mkdirSync(path.join(tk, ".agents/skills/casa/template"), { recursive: true });
+    fs.writeFileSync(path.join(tk, ".agents/skills/casa/template/template-hf.md"), "# HF da casa\n");
+    const sha = g.sha12(path.join(tk, ".agents/skills/casa/template/template-hf.md"));
+    assert.equal(g.baseDe(".agents/skills/casa/template/template-hf.md", REPO, tk), sha);
+    assert.equal(g.baseDe(path.join(tk, ".agents/skills/casa/template/template-hf.md"), REPO), sha);
+    fs.rmSync(tk, { recursive: true, force: true });
   });
 });
 

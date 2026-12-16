@@ -15,13 +15,18 @@ npx sabia agentes gerar --projeto <raiz>            # lista o que muda e mostra 
 npx sabia agentes gerar --projeto <raiz> --gravar   # grava
 ... --alvo kiro,opencode           # padrão: os alvos do agentes.json
 ... --framework <dir>              # padrão: o do pacote, na versão instalada (os testes passam outro)
-npx sabia agentes base sa-desenvolver.codificar.tarefa  # a base de uma cópia
 ```
 
 Sai com código 1, sem gravar nada, se sobrou um `{{…}}`, se um caminho não existe ou é absoluto, ou se o override ou
-um desvio de toolkit é recusado. O `--base <id>` imprime o sha12 do original no framework (o id do passo ou o template
-`<skill>/<nome>.md`) e não gera nada. Roda no passo `agentes` do `sa-setup.configurar` e no passo `regenerar` do
+um desvio de toolkit é recusado. Roda no passo `agentes` do `sa-setup.configurar` e no passo `regenerar` do
 `sa-setup.customizar`.
+
+As cópias da customização são do `npx sabia skills`, não do gerador:
+
+```bash
+npx sabia skills copiar sa-desenvolver.codificar.tarefa  # grava a cópia em .sabia/fluxo/ ou .sabia/template/: a base e o corpo compilado, com os links refeitos a partir da pasta dela (a que já existe fica)
+npx sabia skills base sa-desenvolver.codificar.tarefa    # só imprime a base (o sha12 do original no framework), para gravar na cópia ao fundir
+```
 
 ## `agentes.json`
 
