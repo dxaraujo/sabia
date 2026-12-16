@@ -18,9 +18,10 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 | P1 | Um repositório, um código. Cada equipe tem a sua branch base (ex.: `develop-cor`, `develop-pag`). |
 | P2 | A branch de integração, que recebe o merge das bases das equipes, **não é escopo do Sabiá** (quem mescla, quando e como resolve conflito de código). |
 | P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
-| P4 | O projeto que já usa o Sabiá passa para o formato com sigla **uma vez**, por um comando de migração (6.11); o Sabiá continua aceitando os ids antigos sem sigla. |
+| P4 | O projeto que já usa o Sabiá (hoje, uma equipe) passa para o formato com sigla **uma vez**: os arquivos pelo `sabia equipes migrar` e o histórico do git por um rebase combinado (6.11). Depois disso, não sobra id sem sigla; o CLI só lê o formato antigo para fazer a migração. |
 | P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 | P6 | **Só o planejamento muda por equipe.** O resto é um só para o repositório: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração e ELM. |
+| P7 | **Preparar o Sabiá app.** Os documentos do Sabiá vão, no futuro, para um aplicativo. Por isso todos moram em `.sabia/` (inclusive os ADRs, 6.12) e todo id é único com a sigla, mesmo num projeto de uma equipe (Q11). |
 
 ## 3. Fora de escopo
 
@@ -158,7 +159,8 @@ porque o modelo pode errar a pasta ou escrever na de outra equipe. Por isso o de
 3. **O commit confere a pasta.** O passo `commit-na-branch-base` recusa um commit na base da equipe X com arquivo em
    `<planejamento>` de outra equipe. Isso pega o erro do modelo antes do push.
 
-Com uma equipe só, sem a chave `equipes`, `<planejamento>` é `.sabia/planejamento` e tudo fica como hoje (P4).
+Com uma equipe só, `<planejamento>` é `.sabia/planejamento`, sem subpasta (6.10). Todo projeto tem a chave `equipes`
+(Q11); o projeto que ainda não a tem é lido como hoje só até rodar a migração (6.11).
 
 ### 6.1 Equipe como conceito, com sigla
 
@@ -195,7 +197,9 @@ Não grave na pasta de outra equipe. Sem resposta do comando, pergunte qual equi
 | PAG | Pagamentos | `.sabia/planejamento/pag` | `develop-pag` | `PAG-FT-nnn` |
 ```
 
-Sem a chave `equipes`, ou com uma equipe só, sem sigla, vale o comportamento de hoje (P4).
+Todo projeto tem a chave `equipes`, com uma ou mais equipes, e toda equipe tem sigla (Q11). Sem a chave, o projeto
+está no formato antigo e o CLI o lê como hoje só até a migração (6.11). A chave `integracao` só é aceita com duas
+equipes ou mais (Q2).
 
 ### 6.2 Id com a sigla
 
@@ -264,7 +268,7 @@ para cada equipe da chave `equipes`.
 Risco: o agente de uma equipe ganha permissão de push e rebase na base da outra. Para mitigar, o passo
 `commit-na-branch-base` confere a equipe ativa antes de trocar de base ou publicar.
 
-A branch de integração (chave `integracao`, só no modo multiplanejamento) entra no `deny` de push dos agentes `sa-*`:
+A branch de integração (chave `integracao`, aceita só com duas equipes ou mais: Q2) entra no `deny` de push dos agentes `sa-*`:
 nenhum passo do Sabiá grava nela. A ida da base para a integração e a volta da integração para a base (Q2a) são
 pedidas numa conversa fora dos agentes do Sabiá (a sessão sem agente, ou o agente padrão do Kiro ou do opencode), onde
 essas regras não se aplicam e vale o "sim" da pessoa. O *back-merge* que chega na base da equipe (Q2) não muda o passo Atualizar do
@@ -315,7 +319,7 @@ A única diferença entre uma e várias equipes é **a pasta** (6.10): com uma e
 | Conversa | Dentro da equipe ativa, a pessoa pode dizer "FT-031", e o agente completa para `COR-FT-031`. Em arquivo, commit, branch e EWM vai sempre o id completo |
 | A sigla é para sempre | Ela entra em branch, commit, título no EWM e teste: **trocar de sigla não é suportado**. A setup avisa isso ao pedir |
 | Unicidade | Única no repositório. Para o Sabiá app, a chave do item é `repositório + id`; se o app juntar vários repositórios da mesma organização, vale recomendar sigla única na organização |
-| Regra da Q2 | A exceção do merge vindo da integração depende da chave `integracao`, e não do número de equipes |
+| Regra da Q2 | A exceção do merge vindo da integração depende da chave `integracao`, que só é aceita com duas equipes ou mais: com uma equipe, a base continua sem nenhum commit de merge |
 
 ### 6.10 Estrutura de diretórios
 
@@ -386,12 +390,22 @@ renomeia os ids nos arquivos do planejamento e das specs (`FT-031` → `COR-FT-0
 atas, pastas de spec e ADRs, e grava a tabela `id antigo → id novo` no commit. O que fica fora do repositório tem
 passo próprio, com o "sim" da pessoa: branches abertas, títulos de IB e tarefa no EWM e as marcas `CT-nn` nos testes.
 
-Reescrever o histórico do git para trocar os ids nas mensagens de commit é possível (um rebase), mas é **opcional e
-arriscado**: exige push com `--force` na base (que o Sabiá proíbe), quebra os clones, MRs abertos e worktrees de toda
-a equipe, e desalinha os hashes citados no `status.md` e nos MRs. Recomendação: **não reescrever**. O regex aceita o
-id sem sigla para sempre, e a tabela `id antigo → id novo` do commit de migração (e o `sabia equipe` com `--id
-FT-031`) liga o histórico antigo ao id novo. Se a equipe quiser reescrever assim mesmo, é uma operação manual, fora do
-Sabiá, com todos parados e combinada antes.
+**Histórico do git (decisão de quem pede):** como hoje só uma equipe usa o Sabiá, a migração dela inclui também
+reescrever as mensagens de commit do histórico com um rebase (`FT-031` → `COR-FT-031`), uma vez só. Depois disso não
+sobra id sem sigla no projeto. Cuidados, porque é a única vez que o Sabiá admite reescrever a base:
+
+- é uma operação **combinada e com todos parados**: MRs abertos mesclados ou fechados antes, ninguém com commit
+  local por publicar;
+- o push da base reescrita é com `--force-with-lease`, feito pela pessoa, fora dos agentes `sa-*` (que continuam
+  proibidos de forçar push na base);
+- depois, cada pessoa clona de novo (ou faz `git fetch` e `git reset --hard origin/<base>`) e apaga as worktrees de
+  `.sabia/local/wt/`;
+- os hashes citados em `status.md` e nos MRs antigos mudam: o commit de migração guarda a tabela
+  `hash antigo → hash novo` ao lado de `id antigo → id novo`;
+- as branches remotas antigas (`feature/FT-031`) são apagadas ou renomeadas no mesmo momento.
+
+O `sabia equipes migrar` faz a parte dos arquivos e **imprime** o roteiro do rebase; quem executa o rebase e o push é
+a pessoa.
 
 ### 6.12 ADRs dentro do `.sabia/`
 
@@ -444,7 +458,7 @@ lá ou movê-los na migração (6.11), com `git mv`.
 
 | Fatia | Entrega | Resolve |
 |---|---|---|
-| 1 | Chave `equipes` no `agentes.json` + `npx sabia equipe` (6.4) + regex único de id com sigla opcional; sem mudar o comportamento com uma equipe | base de tudo |
+| 1 | Chave `equipes` no `agentes.json` (com sigla, também para uma equipe) + `npx sabia equipe` (6.4) + regex único de id com sigla; o projeto sem a chave continua lido como hoje até a migração | base de tudo |
 | 2 | Cadastro e triagem com id `<SIGLA>-…` na pasta da equipe (CLI e `fluxo/cadastro.md`) | C1, C9, C10 |
 | 3 | CLI lê a pasta da equipe: `status`, `metricas`, `cerimonia`, `item`, `documentos`; `--equipe`/`--todas` | C38, seção 4 |
 | 4 | Painel: seletor de equipe, visão consolidada só leitura, `podeGravar` pela base da equipe | painel |
