@@ -18,7 +18,7 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 | P1 | Um repositório, um código. Cada equipe tem a sua branch base (ex.: `develop-cor`, `develop-pag`). |
 | P2 | A branch de integração, que recebe o merge das bases das equipes, **não é escopo do Sabiá** (quem mescla, quando e como resolve conflito de código). |
 | P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
-| P4 | O projeto que já usa o Sabiá continua funcionando: os ids, arquivos e branches que já existem não mudam (ver Q11 e 6.10). |
+| P4 | O projeto que já usa o Sabiá passa para o formato com sigla **uma vez**, por um comando de migração (6.11); o Sabiá continua aceitando os ids antigos sem sigla. |
 | P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 | P6 | **Só o planejamento muda por equipe.** O resto é um só para o repositório: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração e ELM. |
 
@@ -283,7 +283,7 @@ pai vem de `origin/<integracao>`.
 | `sabia agentes gerar` | Lê a chave `equipes` (6.6) e imprime a tabela Equipes no `sabia.md` |
 | `sabia equipe` (novo) | Resolve a equipe ativa (6.4) e imprime sigla, pasta, branch base e padrão de id; `--json` para os scripts. É o que o steering manda o agente rodar |
 | `sabia instalar` · `atualizar` | Inalterados; avisam quando há a chave `equipes` e a versão do Sabiá difere entre as bases (C21: ver Q6) |
-| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada na chave `equipes` e regera os agentes e a tabela do `sabia.md`) · `migrar <sigla>` (6.9) |
+| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada na chave `equipes` e regera os agentes e a tabela do `sabia.md`) · `migrar <sigla>` (6.11) |
 | `pastasDaSpec`, `fechamentoDe`, MR mesclado | Casam pelo id completo com a sigla (C4, C7) |
 | Regex de id | Uma constante só, exportada (hoje são 5 regex diferentes: seção 4): `^(?:[A-Z]{3,5}-)?[A-Z]{2,3}-\d{1,5}$`, com a sigla opcional (os ids antigos não têm). A sigla não pode ser igual a uma série (`EP`, `FT`, `AT`…), o que as 3 a 5 letras já garantem para as séries de 2 letras |
 
@@ -299,27 +299,99 @@ pai vem de `origin/<integracao>`.
 - Horas e relatórios: recorte por equipe.
 - Bundle (C27): fora do git, uma cópia por máquina, sem mudança (Q4).
 
-### 6.10 Sigla sempre (Q11, a confirmar)
+### 6.9 Sigla sempre (Q11)
 
-Se a Q11 for aceita, deixa de existir "modo de uma equipe" e "modo multiplanejamento": todo projeto tem a chave
-`equipes`, com uma ou mais equipes.
+Todo projeto tem a chave `equipes`, com uma ou mais equipes, e **todo id nasce com a sigla**, mesmo com uma equipe
+só. Passar de uma para várias equipes não renomeia nenhum id, branch, título no EWM ou marca de teste. É também o que
+o Sabiá app precisa para juntar documentos de vários planejamentos.
+
+A única diferença entre uma e várias equipes é **a pasta** (6.10): com uma equipe, o planejamento fica direto em
+`.sabia/planejamento/`; com várias, cada equipe tem a sua subpasta.
 
 | Ponto | Como fica |
 |---|---|
-| Projeto novo | A `sa-setup.configurar` pede a sigla (3 a 5 letras) e o nome da primeira equipe. A pasta já nasce em `.sabia/planejamento/<sigla>/` |
-| Ids novos | Sempre `<SIGLA>-<série>-<n>`; ADR `<SIGLA>-NNNN`; ata `<SIGLA>-ATA-<nn>`; `elm/` provisório com a sigla |
-| Projeto que já existe | Os ids antigos (`FT-031`, `0007-…`, `ATA-07`) **ficam como estão** e valem como da primeira equipe; o regex aceita os dois formatos para sempre. Só os ids novos levam a sigla. A pasta muda uma vez (`git mv`, um commit, sem reescrever histórico). Passo único: `sabia equipes migrar <sigla>` |
+| Projeto novo | A `sa-setup.configurar` pede a sigla (3 a 5 letras) e o nome da equipe |
+| Ids | Sempre `<SIGLA>-<série>-<n>`; ADR `<SIGLA>-NNNN`; ata `<SIGLA>-ATA-<nn>`; `elm/` provisório com a sigla |
 | Conversa | Dentro da equipe ativa, a pessoa pode dizer "FT-031", e o agente completa para `COR-FT-031`. Em arquivo, commit, branch e EWM vai sempre o id completo |
 | A sigla é para sempre | Ela entra em branch, commit, título no EWM e teste: **trocar de sigla não é suportado**. A setup avisa isso ao pedir |
 | Unicidade | Única no repositório. Para o Sabiá app, a chave do item é `repositório + id`; se o app juntar vários repositórios da mesma organização, vale recomendar sigla única na organização |
-| O que muda nas regras da Q2 | A exceção do merge vindo da integração depende da chave `integracao`, e não do número de equipes |
+| Regra da Q2 | A exceção do merge vindo da integração depende da chave `integracao`, e não do número de equipes |
 
-### 6.9 Migração do projeto de uma equipe
+### 6.10 Estrutura de diretórios
 
-`sabia equipes migrar <sigla>` move `.sabia/planejamento/*` para `.sabia/planejamento/<sigla>/`, cria a chave `equipes`,
-move as Regras aprendidas e regera os agentes. **Os ids que já existem ficam sem sigla** e valem como da equipe
-migrada: renomear branch, spec arquivada, títulos do EWM e marcas de teste custa mais do que ganha. O regex aceita
-os dois formatos. Dali em diante, os ids novos nascem com a sigla.
+**Uma equipe (`COR`)** — o planejamento fica direto em `.sabia/planejamento/`:
+
+```
+<repositório>/
+├── .sabia/
+│   ├── sabia.md                         steering; seção Equipes com 1 linha
+│   ├── instalacao.json
+│   ├── config/
+│   │   ├── agentes.json                 equipes: [{ sigla: "COR", planejamento: ".sabia/planejamento", branch_base: "develop", elm: {…} }]
+│   │   └── elm/pa_<nome>.json
+│   ├── creditos/<usuario>.csv
+│   ├── local/                           fora do git: wt/COR-FT-031/ · loop-COR-FT-031.md · reunioes/
+│   └── planejamento/
+│       ├── backlog.md                   COR-EP-04 · COR-FT-031 · COR-AT-004 …
+│       ├── equipe.json · acordos.json · roadmap.md · historico-de-entregas.md
+│       ├── regras-aprendidas.md
+│       ├── sprints/2026/sprint-12.md
+│       ├── fatias/COR-FT-031-<slug>.md
+│       ├── epicos/COR-EP-04-<slug>/     pitch.md · prd.md
+│       ├── prototipos/
+│       ├── atas/COR-ATA-07-2026-12-16-<assunto>.md
+│       └── sustentacao/COR-AT-004-<slug>.md
+├── .agents/skills/sa-*/                 uma versão do Sabiá (P6)
+├── .kiro/
+│   ├── steering/sabia.md                #[[file:.sabia/sabia.md]]
+│   ├── agents/sa-*.json
+│   └── specs/cor-ft-031-<slug>/         status.md · research.md · … · CT.csv · elm/
+├── openspec/changes/cor-ft-031-<slug>/  (archive/2026-12-16-cor-ft-031-<slug>/)
+└── docs/adr/COR-0007-<titulo>.md
+
+branches: develop · feature/COR-FT-031 · bugfix/COR-FT-032 · hotfix/COR-FT-033
+```
+
+**Várias equipes (`COR`, `PAG`)** — muda só o que está em `planejamento/`; o resto é o mesmo de cima:
+
+```
+<repositório>/
+├── .sabia/
+│   ├── sabia.md                         seção Equipes com 2 linhas
+│   ├── config/agentes.json              equipes: [COR → .sabia/planejamento/cor · develop-cor, PAG → .sabia/planejamento/pag · develop-pag]
+│   │                                    integracao: "develop"
+│   └── planejamento/                    só subpastas de equipe, nenhum arquivo solto
+│       ├── cor/                         backlog.md · equipe.json · acordos.json · sprints/ · fatias/COR-FT-031-… · atas/COR-ATA-07-… …
+│       └── pag/                         backlog.md · equipe.json · acordos.json · sprints/ · fatias/PAG-FT-031-… · atas/PAG-ATA-02-… …
+├── .kiro/specs/cor-ft-031-<slug>/ · .kiro/specs/pag-ft-031-<slug>/
+├── openspec/changes/cor-ft-031-<slug>/ · openspec/changes/pag-ft-031-<slug>/
+└── docs/adr/COR-0007-<titulo>.md · docs/adr/PAG-0001-<titulo>.md
+
+branches: develop (integração) · develop-cor · develop-pag · feature/COR-FT-031 · feature/PAG-FT-031
+```
+
+Regras da pasta: ou `.sabia/planejamento/` tem os arquivos de **uma** equipe, ou tem **só subpastas** de equipe,
+nunca as duas coisas (o CLI recusa a mistura). Specs, ADRs, branches e worktrees não ganham subpasta: a sigla no nome
+já os separa.
+
+### 6.11 Migração
+
+**De uma para várias equipes** (`sabia equipes adicionar <sigla>`): no primeiro acréscimo, o planejamento da equipe
+que já existe desce para `.sabia/planejamento/<sigla>/` (um `git mv`, um commit, sem reescrever histórico; o
+`git log --follow` acompanha), a chave `equipes` ganha a segunda equipe e a pasta dela nasce pelo template. Nenhum
+id muda.
+
+**Do Sabiá de hoje para o da sigla** (a equipe que já usa o Sabiá; acontece uma vez): `sabia equipes migrar <sigla>`
+renomeia os ids nos arquivos do planejamento e das specs (`FT-031` → `COR-FT-031`), os nomes das fichas, épicos,
+atas, pastas de spec e ADRs, e grava a tabela `id antigo → id novo` no commit. O que fica fora do repositório tem
+passo próprio, com o "sim" da pessoa: branches abertas, títulos de IB e tarefa no EWM e as marcas `CT-nn` nos testes.
+
+Reescrever o histórico do git para trocar os ids nas mensagens de commit é possível (um rebase), mas é **opcional e
+arriscado**: exige push com `--force` na base (que o Sabiá proíbe), quebra os clones, MRs abertos e worktrees de toda
+a equipe, e desalinha os hashes citados no `status.md` e nos MRs. Recomendação: **não reescrever**. O regex aceita o
+id sem sigla para sempre, e a tabela `id antigo → id novo` do commit de migração (e o `sabia equipe` com `--id
+FT-031`) liga o histórico antigo ao id novo. Se a equipe quiser reescrever assim mesmo, é uma operação manual, fora do
+Sabiá, com todos parados e combinada antes.
 
 ## 7. Impacto estimado
 
@@ -347,7 +419,7 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Q8 | ✅ **Decidido (P5):** o Sabiá não move item entre equipes. Se for preciso, são duas operações independentes: cancelar num backlog e cadastrar no outro | — |
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
 | Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `docs/adr/<SIGLA>-NNNN-<titulo>.md`, NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
-| Q11 | 🟡 **Proposta, a confirmar:** a sigla é **obrigatória em todo projeto**, mesmo com um planejamento só. Um projeto de uma equipe é o caso N = 1 do multiplanejamento: ids, ADRs e atas nascem com a sigla, e passar a ter várias equipes não reescreve nenhum id, branch, título no EWM ou histórico do git. Também prepara o Sabiá app, que vai juntar documentos de vários planejamentos e precisa de ids únicos. Detalhes na seção 6.10 | sim |
+| Q11 | ✅ **Decidido:** sigla em todo projeto, mesmo com uma equipe (6.9). Com uma equipe, o planejamento fica direto em `.sabia/planejamento/`; com várias, uma subpasta por equipe (6.10). A equipe que já usa o Sabiá migra uma vez (6.11) | — |
 
 ## 9. Fatiamento sugerido
 
@@ -362,4 +434,4 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | 7 | Steering do multiplanejamento: seção Equipes gerada no `sabia.md`; Regras aprendidas por equipe | C18, C19, C20 |
 | 8 | Nomes derivados do id: branch, spec, archive, `elm/` provisório, commit, marca de teste, worktree | C2–C8, C12, C13 |
 | 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
-| 10 | `sabia equipes adicionar · migrar` + README e guia | 6.9 |
+| 10 | `sabia equipes adicionar · migrar` + README e guia | 6.11, 6.10 |
