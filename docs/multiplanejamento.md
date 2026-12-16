@@ -18,7 +18,7 @@ marcas de teste e itens do ELM, e com o CLI, o painel, os agentes e o steering s
 | P1 | Um repositório, um código. Cada equipe tem a sua branch base (ex.: `develop-cor`, `develop-pag`). |
 | P2 | A branch de integração, que recebe o merge das bases das equipes, **não é escopo do Sabiá** (quem mescla, quando e como resolve conflito de código). |
 | P3 | O ELM (DOORS Next e EWM) e a documentação oficial são **um só para todas as equipes** e ficam fora do git. |
-| P4 | O Sabiá continua funcionando como hoje no projeto de uma equipe só (retrocompatível). |
+| P4 | O projeto que já usa o Sabiá continua funcionando: os ids, arquivos e branches que já existem não mudam (ver Q11 e 6.10). |
 | P5 | **Nesta versão, cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 | P6 | **Só o planejamento muda por equipe.** O resto é um só para o repositório: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração e ELM. |
 
@@ -299,6 +299,21 @@ pai vem de `origin/<integracao>`.
 - Horas e relatórios: recorte por equipe.
 - Bundle (C27): fora do git, uma cópia por máquina, sem mudança (Q4).
 
+### 6.10 Sigla sempre (Q11, a confirmar)
+
+Se a Q11 for aceita, deixa de existir "modo de uma equipe" e "modo multiplanejamento": todo projeto tem a chave
+`equipes`, com uma ou mais equipes.
+
+| Ponto | Como fica |
+|---|---|
+| Projeto novo | A `sa-setup.configurar` pede a sigla (3 a 5 letras) e o nome da primeira equipe. A pasta já nasce em `.sabia/planejamento/<sigla>/` |
+| Ids novos | Sempre `<SIGLA>-<série>-<n>`; ADR `<SIGLA>-NNNN`; ata `<SIGLA>-ATA-<nn>`; `elm/` provisório com a sigla |
+| Projeto que já existe | Os ids antigos (`FT-031`, `0007-…`, `ATA-07`) **ficam como estão** e valem como da primeira equipe; o regex aceita os dois formatos para sempre. Só os ids novos levam a sigla. A pasta muda uma vez (`git mv`, um commit, sem reescrever histórico). Passo único: `sabia equipes migrar <sigla>` |
+| Conversa | Dentro da equipe ativa, a pessoa pode dizer "FT-031", e o agente completa para `COR-FT-031`. Em arquivo, commit, branch e EWM vai sempre o id completo |
+| A sigla é para sempre | Ela entra em branch, commit, título no EWM e teste: **trocar de sigla não é suportado**. A setup avisa isso ao pedir |
+| Unicidade | Única no repositório. Para o Sabiá app, a chave do item é `repositório + id`; se o app juntar vários repositórios da mesma organização, vale recomendar sigla única na organização |
+| O que muda nas regras da Q2 | A exceção do merge vindo da integração depende da chave `integracao`, e não do número de equipes |
+
 ### 6.9 Migração do projeto de uma equipe
 
 `sabia equipes migrar <sigla>` move `.sabia/planejamento/*` para `.sabia/planejamento/<sigla>/`, cria a chave `equipes`,
@@ -331,7 +346,8 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Q7 | ✅ **Decidido:** cada equipe tem, no EWM, o seu time, as suas iterações (linha do tempo) e o seu backlog. O Sabiá guarda os quatro por equipe na chave `equipes` e usa os da equipe ativa em toda chamada ao EWM. O nome da iteração não precisa de sigla | — |
 | Q8 | ✅ **Decidido (P5):** o Sabiá não move item entre equipes. Se for preciso, são duas operações independentes: cancelar num backlog e cadastrar no outro | — |
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
-| Q10 | O glossário e os ADRs têm dono? Como numerar ADR sem colisão? (C24, C25) | ADR com a data no nome (`AAAA-MM-DD-<slug>.md`) ou com a sigla (`COR-0007`) |
+| Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `docs/adr/<SIGLA>-NNNN-<titulo>.md`, NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
+| Q11 | 🟡 **Proposta, a confirmar:** a sigla é **obrigatória em todo projeto**, mesmo com um planejamento só. Um projeto de uma equipe é o caso N = 1 do multiplanejamento: ids, ADRs e atas nascem com a sigla, e passar a ter várias equipes não reescreve nenhum id, branch, título no EWM ou histórico do git. Também prepara o Sabiá app, que vai juntar documentos de vários planejamentos e precisa de ids únicos. Detalhes na seção 6.10 | sim |
 
 ## 9. Fatiamento sugerido
 
