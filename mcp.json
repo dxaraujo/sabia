@@ -5,7 +5,7 @@
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "mcp-elm@4.0.2"
+        "mcp-elm@4.1.0"
       ],
       "env": {
         "UV_SYSTEM_CERTS": "true"
