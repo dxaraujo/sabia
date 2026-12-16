@@ -1,4 +1,4 @@
-# Sabiá multiplanejamento e multirrepositório — levantamento da demanda
+# Sabiá multiplanejamento, multirrepositório e permissões — levantamento da demanda
 
 > Situação: levantamento, para decisão. Nada foi implementado. Base: Sabiá 2.4.2.
 
@@ -635,3 +635,117 @@ que resolve a equipe ativa e o regex único. Depois, as duas trilhas podem andar
 
 A trilha do multirrepositório é a maior das duas, porque muda o ciclo de desenvolvimento (várias branches e MRs por
 item), e não só onde as coisas moram.
+
+---
+
+# Parte 3 — Revisão das permissões dos agentes
+
+> Situação: análise e recomendação, para decisão. Entra na mesma entrega, porque muda o gerador de agentes que as
+> Partes 1 e 2 já iam mexer (C16, C17, Q15, Q17).
+
+## 15. O que o Sabiá tem hoje
+
+| Peça | Tamanho | O que faz |
+|---|---|---|
+| `skills/sa-setup/assets/agents/perfis.json` | 100 linhas | 2 modelos de permissão (`build`: 39 comandos negados, 5 com pergunta; `leitura`: 18 liberados, 14 negados), harness e segredos negados, regras do autopilot, liberações por agente |
+| `cli/agentes.mjs` | 809 linhas | junta o `perfis.json` com o `agentes.json` e grava `.kiro/agents/*.json` e `.opencode/agents/*.md`, com os marcadores `{{BASE}}`, `{{PREFIXO_BRANCH}}`, `{{EXECUTAR}}`, `{{URL_TESTE}}` preenchidos |
+| `cli/agentes.test.mjs` | 711 linhas | os testes do gerador |
+| `skills/sa-setup/references/agentes.md` | 111 linhas | o esquema do `agentes.json` e das regras |
+| Chave `elm.regras` | — | regras `allow`/`ask`/`deny` das tools do ELM, gravadas pela `sa-elm.setup` |
+
+O que o próprio Sabiá já admite (`LACUNAS`, `cli/agentes.mjs`):
+
+- **Kiro:** "sem regras por caminho, comando ou URL nos agentes: os limites vão no prompt". No Kiro, quase tudo já é
+  **texto**: as regras finas só valem de fato no opencode.
+- **opencode:** a negação do shell é por trecho do comando: `grep -r`, glob ou variável chegam a um `.env` sem citá-lo;
+  e o autopilot roda com as permissões do supervisionado.
+
+## 16. Como o mercado trata
+
+| Framework ou ferramenta | Permissão por agente |
+|---|---|
+| **BMAD-METHOD** | Agentes em YAML por papel, sem campo de permissão; a permissão é do host ("host-managed: your tool supplies the model, permissions, command execution") |
+| **GitHub Spec Kit** | Grava comandos e regras de contexto por agente; nenhuma permissão própria |
+| **obra/superpowers** | Skills em Markdown e prioridade de instruções (AGENTS.md, CLAUDE.md, GEMINI.md acima das skills); sem regras de permissão próprias |
+| **Agent Skills** (padrão das skills que o Sabiá já segue) | `allowed-tools` é opcional e **experimental**, e cada agente o trata de um jeito |
+| **GitHub Copilot custom agents** | `.agent.md` com uma lista `tools` (capacidades); sem a lista, todas as ferramentas |
+| **Claude Code subagents** | campo `tools` (capacidades) no frontmatter; o resto é a política de permissão da sessão |
+| **Codex CLI** | `sandbox_mode` e `approval_policy` **da sessão** (`read-only`, `workspace-write`, `danger-full-access`), sem regra por agente no framework |
+| **wshobson/agents** (multi-harness) | transpila uma definição só para cada harness e **descarta** o que o harness não tem (no Codex, tira o `tools`) |
+
+O padrão do mercado:
+
+1. **O agente é um Markdown** com nome, descrição, instruções e, no máximo, uma lista de capacidades (ler, editar,
+   shell, MCP). Ninguém mantém regras por padrão de comando ou caminho no framework.
+2. **A segurança forte é do harness** (sandbox e aprovação da sessão) **e do servidor** (branch protegida, MR com
+   aprovação), e não do prompt nem de regras do framework.
+3. Os frameworks que funcionam em vários harnesses ficam no **menor denominador comum** e descartam o resto.
+
+## 17. Análise: o que cada regra protege e onde a proteção deveria morar
+
+| O que o Sabiá protege hoje | Valor real | Onde é mais forte e portátil |
+|---|---|---|
+| Push, `--force` e merge na branch base; rebase interativo | **Alto** (irreversível) | **GitLab**: branch protegida (sem push direto, sem force push, merge só por MR com aprovação). Vale para pessoas e para qualquer harness |
+| Merge do MR pelo agente | Alto | GitLab: aprovação obrigatória no MR; o MCP `gitlabpr` pede confirmação |
+| Escrita no ELM (DOORS, EWM) | Alto | O próprio harness: tool de MCP não liberada pede confirmação por padrão em todos eles. Basta o Sabiá **não liberar** |
+| Subagentes só leitura (pesquisador, revisor, verificador) | **Alto** e barato: sustenta "gerador ≠ avaliador" (fundamento 11) | Capacidade no frontmatter (`tools` só de leitura), que todo harness com subagente entende |
+| Não ler segredos (`.env`, chaves) | Médio | Sandbox do harness e o `.gitignore`; a regra por caminho já vaza (`LACUNAS`) |
+| Não editar o harness (`.kiro/agents`, `.sabia/config`) | Médio | Texto no prompt e revisão do MR (o diff aparece); o servidor não deixa passar sem aprovação |
+| `curl` do verificador só nas URLs de teste | Baixo | Texto no prompt |
+| Regras do autopilot (push só da própria branch, sem merge, sem ELM, sem `curl`) | Alto, mas só porque roda sem pessoa | Branch protegida + aprovação no MR (o dano possível fica na branch do item) + sandbox do harness (`workspace-write`, sem rede) |
+| Comandos liberados para não perguntar (o `allow` do modelo `leitura`) | Conforto, não segurança | Configuração de quem usa, no harness |
+
+Custo de manter: o gerador e os testes (~1.500 linhas), um tradutor por harness (hoje só Kiro e opencode), as
+`LACUNAS` a explicar, e as colisões C16 e C17 do multiplanejamento: os agentes levam `{{BASE}}` gravado e por isso
+colidem entre as bases das equipes.
+
+## 18. Recomendação
+
+**Tirar as regras finas e ficar com Markdown e capacidade.** Remover tudo, até a capacidade, não é o melhor: o
+"só leitura" dos subagentes é a única regra barata, portátil e que sustenta um fundamento do Sabiá.
+
+| Fica | Sai |
+|---|---|
+| Agente como **Markdown** (nome, descrição, prompt, skills) | `perfis.json` com os modelos `build` e `leitura`, as listas de comandos, caminhos e URLs |
+| Uma capacidade por agente: **`leitura`** (pesquisador, revisor, verificador) ou **`escrita`** (desenvolvedor, especificador), traduzida para o campo de cada harness (`tools` no Kiro, Claude Code e Copilot; `permission.edit: deny` no opencode; descartada onde não existe) | Marcadores `{{BASE}}`, `{{PREFIXO_BRANCH}}`, `{{EXECUTAR}}`, `{{URL_TESTE}}` nos agentes |
+| As **travas em texto** (`fluxo/travas.json`), no prompt e no `sabia.md`, como já é no Kiro | A chave `elm.regras` (as tools do ELM ficam no padrão do harness: pedem confirmação) |
+| **Requisitos de servidor**, conferidos pela `sa-setup`: branch base protegida no GitLab, sem force push, merge só por MR com aprovação | As regras do autopilot por comando (ficam o texto, o sandbox do harness e a proteção do servidor) |
+| Um guia curto por harness: "como rodar o autopilot no sandbox" e "o que liberar para perguntar menos" (opcional, da pessoa) | O `allow` de conforto (vai para o guia, como sugestão) |
+
+Ganhos:
+
+- **Portabilidade:** com o agente em Markdown e uma capacidade, gerar para Claude Code, Codex, Gemini, Cursor ou
+  Copilot vira tradução de frontmatter, não um novo motor de regras.
+- **Multiplanejamento e multirrepositório mais simples:** sem a branch base gravada nos agentes, C16, C17, Q15 e Q17
+  deixam de existir. Os agentes são os mesmos em todas as bases e repositórios.
+- **Proteção mais forte onde importa:** a branch protegida no GitLab vale para qualquer harness, qualquer modelo e
+  qualquer pessoa. A regra no prompt, não.
+- **Menos código:** o gerador encolhe para um tradutor de frontmatter; a maior parte das ~1.500 linhas sai.
+
+Riscos e como ficam cobertos:
+
+| Risco | Cobertura |
+|---|---|
+| O modelo desobedece o texto e roda algo que a regra negaria | O que é irreversível fica barrado no servidor; o resto aparece no diff do MR, que uma pessoa lê |
+| Mais pedidos de permissão no dia a dia (o `allow` de conforto sai) | O guia por harness diz o que liberar; é escolha de quem usa |
+| Projeto com GitLab sem permissão para proteger branch | A `sa-setup` avisa e registra; o Sabiá funciona, sem a garantia do servidor |
+| Autopilot sem pessoa | Só roda com o sandbox do harness ligado e a base protegida; sem isso, a `sa-desenvolver` não oferece o autopilot |
+
+## 19. Questões das permissões
+
+| # | Questão | Recomendação |
+|---|---|---|
+| A1 | Tirar as regras finas e ficar com Markdown + capacidade (`leitura` · `escrita`), ou tirar tudo e ficar só com o texto? | Markdown + capacidade |
+| A2 | A branch base protegida no GitLab (sem push direto, sem force, merge por MR com aprovação) passa a ser **requisito** conferido pela `sa-setup`? | sim; sem ela, aviso e o autopilot desligado |
+| A3 | O autopilot só pode rodar com o sandbox do harness ligado (ex.: Codex `workspace-write` sem rede; no Kiro e no opencode, o equivalente)? | sim |
+| A4 | Novos harnesses (Claude Code, Codex, Gemini, Cursor, Copilot) entram nesta entrega ou na seguinte? | na seguinte; esta deixa o formato pronto para eles |
+
+Fontes da seção 16: [BMAD (BMAD+, host-managed)](https://cdn.jsdelivr.net/npm/bmad-plus@0.22.0/README.md) ·
+[BMAD agents](https://www.mintlify.com/bmad-code-org/BMAD-METHOD/reference/agents/overview) ·
+[Spec Kit](https://github.github.com/spec-kit/) ·
+[Agent Skills, especificação](https://agentskills.io/specification.md) ·
+[GitHub Copilot custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration) ·
+[Codex, configuração](https://developers.openai.com/codex/config-reference) ·
+[Codex, sandbox](https://developers.openai.com/codex/concepts/sandboxing) ·
+[wshobson/agents](https://raw.githubusercontent.com/wshobson/agents/HEAD/AGENTS.md) ·
+[superpowers (Marc Nuri)](https://blog.marcnuri.com/superpowers-claude-code-skills-framework).
