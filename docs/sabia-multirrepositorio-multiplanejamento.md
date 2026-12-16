@@ -1,6 +1,6 @@
 # Sabiá multirrepositório e multiplanejamento
 
-> Demanda em planejamento. Todas as decisões estão tomadas, menos I1 a I3 (seção 9). Nada foi implementado.
+> Demanda em planejamento. Todas as decisões estão tomadas. Nada foi implementado.
 > Base: Sabiá 2.4.2.
 
 ## Sumário
@@ -348,9 +348,12 @@ item que impede foi resolvido: só avisa pelo tempo e pela data `até` vencida.
 | Item de outra equipe | Válido; a sigla diz em qual planejamento procurar. Ao impedir, o Sabiá confere que o id existe lá |
 | De onde vem o estado | Do `backlog.md` da outra equipe **na branch base dela no remoto** (`git fetch` e `git show origin/<base dela>:<planejamento dela>/backlog.md`): a cópia local pode estar velha ou nem existir |
 | Revalidação | A cada montagem do painel, na `sabia status`, na `sa-status.painel` e nas `pendencias` |
+| Resolvido | O item que impede está `concluida` (fatia, bug) ou `concluido` (épico); nada além disso (I3) |
 | Avisos | **resolvido** (todos concluídos: "pode liberar") · **parcial** (quais faltam) · **cancelado** ("reveja o impedimento") · **não achado** · **sem conferir** (sem acesso ao remoto; não trava o painel) |
 | Mesma equipe | A revalidação vale também para `por <id>` da própria equipe |
-| O que o Sabiá não faz | Não grava nada no planejamento da outra equipe. Se libera sozinho ou só avisa: I1 |
+| Liberar | O Sabiá **só avisa**; quem libera é a pessoa (I1) |
+| Na equipe que impede | Só um **aviso**, no card e na página do item que impede: "PAG-FT-012 foi citada como impedimento de COR-FT-031". Lido do backlog da equipe impedida no remoto, como na revalidação (I2) |
+| O que o Sabiá não faz | Não grava nada no planejamento da outra equipe (P5) |
 
 ### 6.6 CLI
 
@@ -374,7 +377,7 @@ item que impede foi resolvido: só avisa pelo tempo e pela data `até` vencida.
 | Visão consolidada | **Roadmap de todas as equipes**, só leitura: as releases de cada equipe numa linha do tempo, com o avanço (Q18). Não é um quadro |
 | Comandos copiados | Sempre com o id completo (Q16) |
 | Multirrepositório | O card e a página do item mostram um MR por repositório; "mesclado" só com todos |
-| Impedimento | Os avisos da 6.5 no card e na página do item |
+| Impedimento | Os avisos da 6.5 no card e na página do item, na equipe impedida e na que impede |
 | Glossário | O leitor mostra o arquivo quando ele é o escolhido (6.3) |
 
 ### 6.8 Agentes e permissões
@@ -497,13 +500,17 @@ acompanha), e a pasta da nova nasce pelo template. Nenhum id muda.
 | A3 | Autopilot só com o sandbox do harness ligado |
 | A4 | Só Kiro e opencode |
 
+### Impedimento entre equipes
+
+| # | Decisão |
+|---|---|
+| I1 | O Sabiá só avisa que o impedimento foi resolvido; a pessoa libera |
+| I2 | A equipe que impede recebe só um aviso de que o item dela foi citado como impedimento |
+| I3 | Resolvido = o item que impede está `concluida` (fatia, bug) ou `concluido` (épico) |
+
 ## 9. Questões em aberto
 
-| # | Questão | Recomendação |
-|---|---|---|
-| I1 | Quando o impedimento é resolvido, o Sabiá só avisa (a pessoa libera) ou libera sozinho? | só avisa |
-| I2 | O quadro da equipe que impede mostra, só leitura, "este item impede COR-FT-031"? | sim, na página do item e como um selo discreto no card |
-| I3 | "Resolvido" é o item que impede estar `concluida`/`concluido`, ou precisa de algo além (MR mesclado na integração, release)? | `concluida`/`concluido` |
+Nenhuma. As últimas (I1 a I3) estão na seção 8.
 
 ## 10. Fatiamento
 
@@ -531,7 +538,7 @@ duas trilhas podem andar em paralelo.
 | 10 | **`sabia equipes adicionar`:** subpastas, segunda equipe, chave `integracao` | 7, 8 | Q2, 5.2 |
 | 11 | **Painel:** seletor de equipe, roadmap de todas as equipes, comandos com id completo, gravação pela base da equipe | 7 | Q16, Q18 |
 | 12 | **ELM por equipe:** time, categoria, linha do tempo, backlog, importar, conferir, horas | 1 | Q7 |
-| 13 | **Impedimento entre equipes:** `por` em lista, revalidação no remoto e os avisos no painel, na `sabia status` e na `sa-status` | 7, 11 | P5, I1–I3 |
+| 13 | **Impedimento entre equipes:** `por` em lista, revalidação no remoto, os avisos na equipe impedida e na que impede, no painel, na `sabia status` e na `sa-status` | 7, 11 | P5, I1–I3 |
 
 ### Multirrepositório
 
