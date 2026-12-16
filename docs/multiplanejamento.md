@@ -93,8 +93,8 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 | C24 | ADRs (`docs/adr/NNNN-…`) | integração | duas `0007-…` |
 | C25 | Glossário (`.sabia/glossario.md`) | integração | conflito de conteúdo; termo definido duas vezes |
 | C26 | Especificação vigente (`openspec/specs/`) | integração | os archives das duas equipes fundem deltas no mesmo requisito; é conflito de conteúdo, como o de código (P2), mas é o Sabiá quem escreve |
-| C27 | Bundle do ELM (`elm.bundle`, ex.: `docs/elm/<pa>/`) | integração | cada equipe baixa em datas diferentes: duas cópias da mesma fonte, com conflito no merge, sem que nenhuma esteja "errada" |
-| C28 | `.sabia/creditos/<usuario>.csv` | integração | o mesmo arquivo nas duas bases para quem está nas duas equipes; os créditos não dizem a equipe |
+| C27 | Bundle do ELM (`elm.bundle`, ex.: `docs/elm/<pa>/`) | — | **sem colisão** quando o bundle está fora do git, como neste projeto (Q4). Só colidiria se fosse versionado e baixado por equipes em datas diferentes |
+| C28 | `.sabia/creditos/<usuario>.csv` | integração | o conflito de linhas já é resolvido pelo `merge=union` do `.gitattributes` (`fluxo/sa-setup/configurar/passos/gitignore.md`); falta só a coluna da equipe nos créditos de quem está em duas |
 
 ### 5.5 ELM (compartilhado, fora do git)
 
@@ -295,8 +295,7 @@ pai vem de `origin/<integracao>`.
 - `sa-elm.importar-backlog` e `sa-elm.conferir` filtram pelo time ou pela categoria da equipe.
 - `sa-elm.publicar`: sem mudança de regra. Ganha só a menção à equipe na mensagem de "o DOORS mudou".
 - Horas e relatórios: recorte por equipe.
-- Bundle (C27): **um só, do repositório**, baixado só por quem é responsável (ou movido para `.sabia/local/`, fora do
-  git). Ver Q4.
+- Bundle (C27): fora do git, uma cópia por máquina, sem mudança (Q4).
 
 ### 6.9 Migração do projeto de uma equipe
 
@@ -324,7 +323,7 @@ os dois formatos. Dali em diante, os ids novos nascem com a sigla.
 | Q2 | ✅ **Decidido:** sim, **só no modo multiplanejamento**. As bases das equipes entregam por merge numa branch de integração única, que gera o binário de desenvolvimento; ela é a chave `integracao` do `agentes.json`. O Sabiá não grava nela nem cobra regra dela (P2). Na base da equipe continua valendo "nunca commit de merge", com **uma exceção**: o merge que vem da branch de integração (o *back-merge*, para a equipe receber o que as outras entregaram). Sem a chave `equipes`, a regra fica como hoje, sem exceção | — |
 | Q2a | ✅ **Decidido:** o *back-merge* existe e **fica fora do fluxo do Sabiá**. É uma conversa livre: a pessoa, ou o agente a pedido dela, mescla a base da equipe na integração, e cada equipe atualiza a sua base a partir da integração. O Sabiá não tem skill nem passo para isso; ele só **tolera o resultado** (o commit de merge vindo da integração no histórico da base, Q2) | — |
 | Q3 | ✅ **Decidido (P5):** não. Cada equipe tem os seus épicos, e uma fatia só aponta para um épico da mesma equipe | — |
-| Q4 | O bundle do ELM fica no git, um só do repositório, ou sai para `.sabia/local/`? (C27) | no git, um só, com um responsável pelo download |
+| Q4 | ✅ **Decidido:** sem mudança. O bundle fica fora do git (no `.gitignore` ou fora do repositório), e a `sa-elm.baixar` já trata esse caso: "bundle no `.gitignore` → sem commit" (`fluxo/sa-elm/baixar/passos/baixar-bundle.md:17`). Cada máquina tem a sua cópia, sem conflito na integração. No modo multiplanejamento, a `sa-elm.setup` passa a recomendar o bundle fora do git | — |
 | Q5 | ✅ **Decidido (P5):** as Regras aprendidas da retrospectiva são da equipe (`<planejamento>/regras-aprendidas.md`). O que já está no `sabia.md` fica como regra do repositório, e o revisor cobra as duas | — |
 | Q6 | A versão do Sabiá é uma por repositório? Quem atualiza? (C21) | uma só, atualizada pela integração e propagada às bases |
 | Q7 | No EWM, as equipes têm times e linhas do tempo próprios? | confirmar com quem administra a PA |
