@@ -6,6 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { afterEach, beforeEach, test } from "node:test";
 import * as s from "./sabia.mjs";
+import { frameworkDoProjeto, lerInstalacao } from "./framework.mjs";
 import { statusDoProjeto } from "./status.mjs";
 import { paginaHtml } from "./kanban.mjs";
 import { abrirPainel as abrirQuadro } from "./painel.mjs";
@@ -21,10 +22,10 @@ function escrever(base, arquivos) {
   return base;
 }
 
-function framework(nome, versao, skills = ["sabia", "sa-setup", "sa-desenvolver"]) {
+function framework(nome, versao, skills = ["sabia", "sa-setup", "sa-desenvolver"], mcps = { elm: "mcp-elm@latest" }) {
   return escrever(path.join(raiz, nome), {
     "plugin.json": { name: "sabia", version: versao },
-    "mcp.json": { mcpServers: { elm: { type: "stdio", command: "uvx", args: ["mcp-elm@latest"], env: { UV_SYSTEM_CERTS: "true" } } } },
+    "mcp.json": { mcpServers: Object.fromEntries(Object.entries(mcps).map(([n, pacote]) => [n, { type: "stdio", command: "uvx", args: [pacote], env: { UV_SYSTEM_CERTS: "true" } }])) },
     ...Object.fromEntries(skills.map((k) => [`skills/${k}/SKILL.md`, `${k} ${versao}`])),
   });
 }
@@ -60,64 +61,92 @@ beforeEach(() => {
 
 afterEach(() => fs.rmSync(raiz, { recursive: true, force: true }));
 
-const skill = (nome) => path.join(home, ".config/opencode/skills", nome, "SKILL.md");
+// o projeto onde o Sabiá é instalado (as skills em .agents/skills/); skillGlobal é a pasta da instalação antiga
+const P = () => path.join(raiz, "proj");
+const projeto = (arquivos = {}) => { fs.mkdirSync(P(), { recursive: true }); return escrever(P(), arquivos); };
+const skill = (nome) => path.join(P(), ".agents/skills", nome, "SKILL.md");
+const skillGlobal = (nome) => path.join(home, ".config/opencode/skills", nome, "SKILL.md");
+const lerJ = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+const kiroMcp = () => lerJ(path.join(P(), ".kiro/settings/mcp.json")).mcpServers;
+const ELM = { UV_SYSTEM_CERTS: "true" };
 
-test("instala no opencode e no Kiro, com o inventário; cursor é ferramenta desconhecida", async () => {
-  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "opencode,kiro" });
+test("instala no projeto para o opencode e o Kiro: o framework fora do git, as skills em .agents/skills, os MCPs de cada ferramenta e o registro", async () => {
+  const proj = projeto();
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode,kiro" });
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.1.0");
-  assert.ok(fs.existsSync(path.join(home, ".sabia/framework/skills/sa-setup/SKILL.md")));
-  const inv = s.lerInventario();
-  assert.equal(inv.framework.versao, "1.1.0");
-  const p = "~/.config/opencode/skills/";
-  assert.deepEqual(Object.keys(inv.alvos.opencode.copias).sort(), [`${p}sa-desenvolver`, `${p}sa-setup`, `${p}sabia`]);
-  assert.match(inv.alvos.opencode.copias[`${p}sa-setup`]["SKILL.md"], /^[0-9a-f]{64}$/);
-  assert.deepEqual(inv.alvos.opencode.mcp, ["elm"]);
-  assert.deepEqual(inv.alvos.kiro, { power: "sabia" });
-  assert.ok(chamadas.includes("opencode mcp add --global --env UV_SYSTEM_CERTS=true elm -- uvx mcp-elm@latest"));
-  await assert.rejects(s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "cursor" }), /ferramenta desconhecida: cursor \(use kiro, opencode\)/);
-  assert.ok(!("cursor" in s.lerInventario().alvos));
+  assert.ok(fs.existsSync(path.join(proj, ".sabia/framework/skills/sa-setup/SKILL.md")));
+  assert.match(fs.readFileSync(path.join(proj, ".sabia/framework/.gitignore"), "utf8"), /^\*$/m);
+  const inst = lerInstalacao(proj);
+  assert.equal(inst.versao, "1.1.0");
+  assert.deepEqual(inst.alvos, ["opencode", "kiro"]);
+  assert.deepEqual(Object.keys(inst.skills), [".agents/skills/sa-desenvolver", ".agents/skills/sa-setup", ".agents/skills/sabia"]);
+  assert.match(inst.skills[".agents/skills/sa-setup"], /^[0-9a-f]{64}$/);  // um hash por skill: o registro vai para o git
+  assert.deepEqual(inst.mcp, { opencode: ["elm"], kiro: ["elm"] });
+  assert.deepEqual(kiroMcp(), { elm: { command: "uvx", args: ["mcp-elm@latest"], env: ELM } });
+  assert.deepEqual(lerJ(path.join(proj, "opencode.json")), { $schema: "https://opencode.ai/config.json",
+    mcp: { elm: { type: "local", command: ["uvx", "mcp-elm@latest"], environment: ELM } } });
+  // nada na pasta do usuário: nem skill, nem power, nem MCP global
+  assert.ok(!fs.existsSync(skillGlobal("sa-setup")) && !chamadas.some((c) => /^(opencode mcp|kiro-cli powers)/.test(c)));
+  await assert.rejects(s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "cursor" }), /ferramenta desconhecida: cursor \(use kiro, opencode\)/);
+  assert.deepEqual(lerInstalacao(proj).alvos, ["opencode", "kiro"]);
 });
 
-test("MCP que já existe não é registrado nem entra no inventário", async () => {
-  escrever(home, { ".config/opencode/opencode.jsonc": '{\n  // meus MCPs\n  "x": "http://a//b",\n  "mcp": { "servers": { "elm": {} } },\n}\n' });
-  assert.deepEqual(s.mcpsDoOpencode(), ["elm"]);
-  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "opencode" });
-  assert.ok(!chamadas.some((c) => c.startsWith("opencode mcp add")));
-  assert.deepEqual(s.lerInventario().alvos.opencode.mcp, []);
+test("MCPs: o que a pessoa acrescentou fica; a versão do framework entra; o JSONC com comentário só troca a versão, o resto vira aviso", async () => {
+  const jsonc = '{\n  // meus MCPs\n  "mcp": {\n    "meu": { "type": "local", "command": ["x"] },\n'
+    + '    "elm": { "type": "local", "command": ["uvx", "mcp-elm@4.0.1"], "environment": { "UV_SYSTEM_CERTS": "true", "ELM_USER": "eu" } }\n  }\n}\n';
+  const proj = projeto({ "opencode.jsonc": jsonc,
+    ".kiro/settings/mcp.json": { mcpServers: { elm: { command: "uvx", args: ["mcp-elm@4.0.1"], env: { ELM_USER: "eu" }, disabled: false }, meu: { command: "y" } } } });
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0", undefined, { elm: "mcp-elm@4.0.2" }), alvo: "kiro,opencode" });
+  const resumo = saida.find((x) => x.startsWith("[Resumo]"));
+  assert.match(resumo, /\nkiro +MCP elm: mcp-elm@4\.0\.1 → mcp-elm@4\.0\.2 · \.kiro\/settings\/mcp\.json\nopencode +MCP elm: mcp-elm@4\.0\.1 → mcp-elm@4\.0\.2 · opencode\.jsonc/);
+  assert.deepEqual(kiroMcp(), { elm: { command: "uvx", args: ["mcp-elm@4.0.2"], env: { ELM_USER: "eu", ...ELM }, disabled: false }, meu: { command: "y" } });
+  assert.equal(fs.readFileSync(path.join(proj, "opencode.jsonc"), "utf8"), jsonc.replace("mcp-elm@4.0.1", "mcp-elm@4.0.2"));
+  // o MCP que já existia não é do Sabiá: não sai na desinstalação
+  assert.deepEqual(lerInstalacao(proj).mcp, { kiro: [], opencode: [] });
+  // um MCP novo no JSONC com comentário: o arquivo não muda, e o aviso diz o que acertar
+  saida = [];
+  await s.atualizar({ projeto: proj, fonte: framework("fw2", "1.2.0", undefined, { elm: "mcp-elm@4.0.2", gitlabpr: "mcp-gitlabpr@2.2.0" }) });
+  assert.ok(saida.some((x) => /opencode\.jsonc tem comentários e o Sabiá não o reescreve — acerte à mão: MCP gitlabpr \(mcp-gitlabpr@2\.2\.0\)/.test(x)));
+  assert.equal(fs.readFileSync(path.join(proj, "opencode.jsonc"), "utf8"), jsonc.replace("mcp-elm@4.0.1", "mcp-elm@4.0.2"));
+  assert.deepEqual(kiroMcp().gitlabpr, { command: "uvx", args: ["mcp-gitlabpr@2.2.0"], env: ELM });
+  assert.deepEqual(lerInstalacao(proj).mcp, { kiro: ["gitlabpr"], opencode: [] });
 });
 
-test("skill que já existe e não é do Sabiá é recusada", async () => {
-  escrever(home, { ".config/opencode/skills/sa-setup/SKILL.md": "de outra pessoa" });
-  await assert.rejects(s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "opencode", semMcp: true }), /não foi instalado pelo Sabiá/);
-  assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "de outra pessoa");
-});
-
-test("atualizar: resumo e um confirm (padrão S); a alterada à mão fica com ✎, salvo --forcar; sem mudança, já na última versão", async () => {
-  await s.instalar({ fonte: framework("fw1", "1.1.0"), alvo: "opencode", semMcp: true });
+test("atualizar leva a nova versão dos MCPs ao Kiro e ao opencode; a alterada à mão fica com ✎, salvo --forcar; sem mudança, já na última versão", async () => {
+  const proj = projeto();
+  await assert.rejects(s.atualizar({ projeto: proj }), /o Sabiá não está neste projeto — na raiz, use: npx sabia instalar/);
+  await s.instalar({ projeto: proj, fonte: framework("fw1", "1.1.0", undefined, { elm: "mcp-elm@4.0.2", gitlabpr: "mcp-gitlabpr@2.1.0" }), alvo: "kiro,opencode" });
   fs.writeFileSync(skill("sa-desenvolver"), "mexi");
-  await s.atualizar({ fonte: framework("fw2", "1.2.0", ["sabia", "sa-setup", "sa-desenvolver"]) });
+  saida = [];
+  await s.atualizar({ projeto: proj, fonte: framework("fw2", "1.2.0", undefined, { elm: "mcp-elm@4.0.2", gitlabpr: "mcp-gitlabpr@2.2.0" }) });
+  const resumo = saida.find((x) => x.startsWith("[Resumo]"));
+  assert.match(resumo, /framework +1\.1\.0 → 1\.2\.0/);
+  assert.match(resumo, /\n +✎ \.agents\/skills\/sa-desenvolver alterada à mão — mantida \(--forcar sobrescreve\)/);
+  assert.match(resumo, /\nkiro +MCP gitlabpr: mcp-gitlabpr@2\.1\.0 → mcp-gitlabpr@2\.2\.0 · \.kiro\/settings\/mcp\.json\nopencode +MCP gitlabpr: mcp-gitlabpr@2\.1\.0 → mcp-gitlabpr@2\.2\.0 · opencode\.json/);
+  assert.deepEqual(kiroMcp().gitlabpr.args, ["mcp-gitlabpr@2.2.0"]);
+  assert.deepEqual(lerJ(path.join(proj, "opencode.json")).mcp.gitlabpr.command, ["uvx", "mcp-gitlabpr@2.2.0"]);
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.2.0");
   assert.equal(fs.readFileSync(skill("sa-desenvolver"), "utf8"), "mexi");
-  assert.ok(saida.includes("✎ ~/.config/opencode/skills/sa-desenvolver alterada à mão — mantida (--forcar sobrescreve)"));
+  assert.equal(lerInstalacao(proj).versao, "1.2.0");
   assert.ok(saida.includes("? Atualizar?"));
-  assert.equal(s.lerInventario().framework.versao, "1.2.0");
 
   respostas = [false];  // "não" no confirm: nada muda
-  await assert.rejects(s.atualizar({ fonte: framework("fw3", "1.3.0", ["sabia", "sa-setup"]) }), s.Cancelado);
-  assert.equal(s.lerInventario().framework.versao, "1.2.0");
-  // a skill que saiu do framework sai da ferramenta; a alterada à mão fica
-  await s.atualizar({ fonte: path.join(raiz, "fw3") });
+  await assert.rejects(s.atualizar({ projeto: proj, fonte: framework("fw3", "1.3.0", ["sabia", "sa-setup"]) }), s.Cancelado);
+  assert.equal(lerInstalacao(proj).versao, "1.2.0");
+  // a skill que saiu do framework sai do projeto, menos a alterada à mão; o MCP que saiu, se o Sabiá o criou, também
+  await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw3") });
   assert.equal(fs.readFileSync(skill("sa-desenvolver"), "utf8"), "mexi");
-  assert.ok("~/.config/opencode/skills/sa-desenvolver" in s.lerInventario().alvos.opencode.copias);
+  assert.ok(".agents/skills/sa-desenvolver" in lerInstalacao(proj).skills);
+  assert.deepEqual(Object.keys(kiroMcp()), ["elm"]);
   saida = [];
-  await s.atualizar({ fonte: framework("fw3b", "1.3.0", ["sabia", "sa-setup"]) });  // o mesmo conteúdo
-  assert.ok(saida.includes("já na última versão (1.3.0)") && !saida.includes("? Atualizar?"));
-  await s.atualizar({ fonte: framework("fw4", "1.4.0", ["sabia", "sa-setup"]), forcar: true });
+  await s.atualizar({ projeto: proj, fonte: framework("fw3b", "1.3.0", ["sabia", "sa-setup"]) });  // o mesmo conteúdo
+  assert.ok(saida.some((x) => x.startsWith("já na última versão (1.3.0)")) && !saida.includes("? Atualizar?"));
+  await s.atualizar({ projeto: proj, fonte: framework("fw4", "1.4.0", ["sabia", "sa-setup"]), forcar: true });
   assert.ok(!fs.existsSync(skill("sa-desenvolver")));
-  assert.ok(!("~/.config/opencode/skills/sa-desenvolver" in s.lerInventario().alvos.opencode.copias));
+  assert.ok(!(".agents/skills/sa-desenvolver" in lerInstalacao(proj).skills));
 });
 
-test("skill de fluxo é compilada: os passos gerados entram no inventário e o passo editado à mão é detectado", async () => {
+test("skill de fluxo é compilada com os links do projeto: os passos gerados entram no registro e o passo editado à mão é detectado", async () => {
   const fw = framework("fw", "2.0.0");
   escrever(fw, {
     "skills/sa-desenvolver/SKILL.md": "---\nname: sa-desenvolver\nmetadata:\n  version: \"2.0.0\"\n---\n# sa-desenvolver\n",
@@ -125,63 +154,88 @@ test("skill de fluxo é compilada: os passos gerados entram no inventário e o p
     "fluxo/sa-desenvolver/codificar/codificar.md": '---\n{"fluxo": "codificar", "dono": "sa-x", "passos": [{"id": "tarefa"}]}\n---\n# Codificar\n',
     "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo.\n\n## Saída\n\n## Pare se\n\n—\n',
   });
-  await s.instalar({ fonte: fw, alvo: "opencode" });
-  const dir = path.join(home, ".config/opencode/skills/sa-desenvolver");
-  assert.match(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"), /## Fluxo codificar/);
-  const copias = s.lerInventario().alvos.opencode.copias["~/.config/opencode/skills/sa-desenvolver"];
-  assert.match(copias["references/codificar/tarefa.md"], /^[0-9a-f]{64}$/);
-  assert.equal(s.lerInventario().framework.compilador, JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version);
+  const proj = projeto();
+  await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode" });
+  const dir = path.join(proj, ".agents/skills/sa-desenvolver");
+  const md = fs.readFileSync(path.join(dir, "SKILL.md"), "utf8");
+  assert.match(md, /## Fluxo codificar/);
+  assert.match(md, /\]\(\.agents\/skills\/sa-desenvolver\/references\/codificar\/tarefa\.md\)/);
+  const inst = lerInstalacao(proj);
+  assert.equal(inst.skills[".agents/skills/sa-desenvolver"], s.resumoDe(s.hashes(dir)));
+  assert.equal(inst.compilador, JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version);
   fs.appendFileSync(path.join(dir, "references/codificar/tarefa.md"), "editado\n");
   escrever(fw, { "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo novo.\n\n## Saída\n\n## Pare se\n\n—\n' });
-  await s.atualizar({ fonte: fw });  // confirm no padrão (S); o passo editado à mão fica
+  await s.atualizar({ projeto: proj });  // instalado de uma pasta: atualiza de lá; o passo editado à mão fica
   assert.match(fs.readFileSync(path.join(dir, "references/codificar/tarefa.md"), "utf8"), /editado/);
 });
 
-test("kiro sem o kiro-cli (só a IDE): o power vai para ~/.kiro/powers/installed, com o nome no installed.json, e sai na desinstalação", async () => {
-  s.ctx.exec = (cmd, args) => { chamadas.push([cmd, ...args].join(" ")); return { status: cmd === "kiro-cli" ? 1 : 0, stdout: "", stderr: "", ...(cmd === "kiro-cli" ? { error: new Error("ENOENT") } : {}) }; };
-  assert.ok(!s.detectarAlvos().includes("kiro"));  // sem o comando e sem a pasta da IDE
-  escrever(home, { ".kiro/powers/installed.json": { installedPowers: [{ name: "outro" }] } });
-  assert.ok(s.detectarAlvos().includes("kiro"));
-  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });
-  const power = path.join(home, ".kiro/powers/installed/sabia"), lista = () => JSON.parse(fs.readFileSync(path.join(home, ".kiro/powers/installed.json"), "utf8")).installedPowers.map((x) => x.name);
-  assert.ok(fs.existsSync(path.join(power, "plugin.json")) && fs.existsSync(path.join(power, "skills/sa-setup/SKILL.md")));
-  assert.ok(fs.existsSync(path.join(home, ".kiro/powers/data/sabia")));
-  assert.deepEqual(lista(), ["outro", "sabia"]);
-  assert.deepEqual(s.lerInventario().alvos.kiro, { power: "sabia" });
-  assert.ok(!chamadas.some((c) => c.startsWith("kiro-cli powers")));
-  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });  // de novo: não duplica
-  assert.deepEqual(lista(), ["outro", "sabia"]);
-  await s.desinstalar({ sim: true });
-  assert.ok(!fs.existsSync(power));
-  assert.deepEqual(lista(), ["outro"]);
+test("skill que já existe no projeto e não é do Sabiá é recusada; fora da raiz do repositório, também", async () => {
+  const proj = projeto({ ".agents/skills/sa-setup/SKILL.md": "de outra pessoa" });
+  await assert.rejects(s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode" }), /\.agents\/skills\/sa-setup já existe e não foi instalada pelo Sabiá \(use --forcar/);
+  assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "de outra pessoa");
+  assert.ok(!lerInstalacao(proj) && !fs.existsSync(path.join(proj, ".sabia/framework")));
+  s.ctx.exec = (cmd, args) => ({ status: 0, stdout: cmd === "git" && args[0] === "rev-parse" ? raiz + "\n" : "", stderr: "" });
+  await assert.rejects(s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", forcar: true }), /rode na raiz do repositório/);
 });
 
-test("desinstalar apaga só o que o inventário registrou", async () => {
-  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "opencode,kiro" });
-  escrever(home, { ".config/opencode/skills/minha/SKILL.md": "minha", ".config/opencode/opencode.json": { mcp: { servers: { elm: {}, meu: {} } } } });
-  await assert.rejects(s.desinstalar({}), s.Cancelado);  // destrutivo: o padrão do confirm é N
+test("ferramentas: o Kiro e o opencode do projeto (.kiro/, .opencode/, opencode.json) ou da máquina", () => {
+  s.ctx.exec = (cmd) => ({ status: 1, stdout: "", stderr: "", error: new Error(`${cmd}: ENOENT`) });
+  const proj = projeto();
+  assert.deepEqual(s.detectarAlvos(proj), []);
+  escrever(proj, { ".kiro/steering/x.md": "x", "opencode.json": "{}" });
+  assert.deepEqual(s.detectarAlvos(proj), ["kiro", "opencode"]);
+  escrever(home, { ".kiro/powers/installed.json": { installedPowers: [] } });
+  const vazio = path.join(raiz, "vazio");
+  fs.mkdirSync(vazio);
+  assert.deepEqual(s.detectarAlvos(vazio), ["kiro"]);  // a ~/.kiro da IDE
+});
+
+test("desinstalar: -a tira só os MCPs daquela ferramenta; sem -a, as skills, a cópia do framework, o registro e só os MCPs que o Sabiá criou", async () => {
+  const proj = projeto({ "opencode.json": { mcp: { meu: { type: "local", command: ["x"] } } } });
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode,kiro" });
+  escrever(proj, { ".agents/skills/minha/SKILL.md": "minha" });
+  await s.desinstalar({ projeto: proj, alvo: "kiro", sim: true });
+  assert.deepEqual(kiroMcp(), {});
+  assert.deepEqual(lerInstalacao(proj).alvos, ["opencode"]);
   assert.ok(fs.existsSync(skill("sa-setup")));
-  assert.match(saida.find((x) => x.startsWith("[Sai]")), /✗ opencode: 3 skills · MCP elm\n✗ kiro: power sabia\n✗ ~\/\.sabia\/framework/);
-  await s.desinstalar({ sim: true });
-  assert.ok(!fs.existsSync(skill("sa-setup")));
-  assert.ok(fs.existsSync(skill("minha")));
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, ".config/opencode/opencode.json"), "utf8")).mcp.servers, { meu: {} });
-  assert.ok(chamadas.some((c) => c.startsWith("kiro-cli powers install ")));
-  assert.ok(chamadas.includes("kiro-cli powers uninstall sabia"));
-  const inv = s.lerInventario();
-  assert.deepEqual(inv.alvos, {});
-  assert.equal(inv.framework, null);
-  assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")));
+  saida = [];
+  await assert.rejects(s.desinstalar({ projeto: proj }), s.Cancelado);  // destrutivo: o padrão do confirm é N
+  assert.ok(fs.existsSync(skill("sa-setup")));
+  assert.match(saida.find((x) => x.startsWith("[Sai]")), /✗ 3 skills em \.agents\/skills\/\n✗ opencode: MCP elm\n✗ \.sabia\/framework\/ e \.sabia\/instalacao\.json/);
+  await s.desinstalar({ projeto: proj, sim: true });
+  assert.ok(!fs.existsSync(skill("sa-setup")) && fs.existsSync(skill("minha")));
+  assert.deepEqual(lerJ(path.join(proj, "opencode.json")).mcp, { meu: { type: "local", command: ["x"] } });
+  assert.ok(!fs.existsSync(path.join(proj, ".sabia/framework")) && !lerInstalacao(proj));
+  saida = [];
+  await s.desinstalar({ projeto: proj, sim: true });
+  assert.ok(saida.includes("nada a desinstalar: o Sabiá não está neste projeto"));
 });
 
-test("power do Kiro instalado por fora é recusado, e falha não deixa rastro no inventário", async () => {
-  escrever(home, { ".kiro/powers/installed/sabia/plugin.json": "{}" });
-  await assert.rejects(s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "kiro" }), /não foi instalado pelo CLI/);
-  assert.equal(s.lerInventario().alvos.kiro, undefined);
-  s.ctx.exec = (cmd, args) => ({ status: args[1] === "install" ? 1 : 0, stderr: "falhou" });
-  fs.rmSync(path.join(home, ".kiro"), { recursive: true });
-  await assert.rejects(s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "kiro" }), /falhou/);
-  assert.equal(s.lerInventario().alvos.kiro, undefined);
+test("a instalação antiga na pasta do usuário: o instalar avisa e o desinstalar --global a tira", async () => {
+  escrever(home, { ".config/opencode/skills/sa-setup/SKILL.md": "sa-setup 1.0.0", ".config/opencode/opencode.json": { mcp: { servers: { elm: {}, meu: {} } } } });
+  s.gravarInventario({ versao: 1, framework: { versao: "1.0.0" }, toolkits: {}, alvos: {
+    opencode: { copias: { "~/.config/opencode/skills/sa-setup": s.hashes(path.dirname(skillGlobal("sa-setup"))) }, mcp: ["elm"] }, kiro: { power: "sabia" } } });
+  const proj = projeto();
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true });
+  assert.ok(saida.some((x) => /o Sabiá também está na pasta do usuário \(opencode, kiro\): as skills sairiam em dobro — tire com: sabia desinstalar --global/.test(x)));
+  await s.desinstalar({ global: true, sim: true });
+  assert.ok(!fs.existsSync(skillGlobal("sa-setup")));
+  assert.deepEqual(lerJ(path.join(home, ".config/opencode/opencode.json")).mcp.servers, { meu: {} });
+  assert.ok(chamadas.includes("kiro-cli powers uninstall sabia"));
+  assert.deepEqual(s.lerInventario().alvos, {});
+  assert.ok(fs.existsSync(skill("sa-setup")));  // o do projeto fica
+});
+
+test("quem clona não tem a cópia do framework: o CLI da mesma versão a refaz; de outra versão, diz qual usar", () => {
+  const versao = JSON.parse(fs.readFileSync(path.join(REPO, "plugin.json"), "utf8")).version;
+  const proj = projeto({ ".sabia/instalacao.json": { versao, alvos: ["opencode"], skills: {}, mcp: {} } });
+  const fw = frameworkDoProjeto(proj);
+  assert.equal(fw, path.join(proj, ".sabia/framework"));
+  assert.ok(fs.existsSync(path.join(fw, "fluxo")) && !fs.existsSync(path.join(fw, "cli")));
+  fs.rmSync(fw, { recursive: true });
+  escrever(proj, { ".sabia/instalacao.json": { versao: "0.0.1", alvos: [], skills: {}, mcp: {} } });
+  assert.throws(() => frameworkDoProjeto(proj), /o projeto usa o Sabiá 0\.0\.1 .* npx sabia@0\.0\.1 atualizar/);
+  assert.throws(() => frameworkDoProjeto(path.join(raiz, "nada")), /o Sabiá não está neste projeto .* npx sabia instalar/);
 });
 
 test("separa a ref sem confundir com git@host:", () => {
@@ -394,7 +448,7 @@ test("toolkit: quem clona já tem tudo (a cópia vem com o git); o opencode lê 
     await s.instalarToolkits(["batch-alfa"], { indice, sim: true });
     const copia = path.join(proj, ".opencode/skills/batch/SKILL.md");
     assert.ok(!fs.existsSync(copia) && fs.existsSync(path.join(proj, ".agents/skills/batch/SKILL.md")));  // o opencode lê .agents/skills/ sozinho
-    assert.ok(!fs.existsSync(skill("batch")));  // nada global: outro projeto pode estar em outra versão
+    assert.ok(!fs.existsSync(skillGlobal("batch")));  // nada global: outro projeto pode estar em outra versão
     // o clone: a máquina não tem o toolkit no cache, e nada falta — a cópia está no projeto
     const c = cfgDe(proj);
     fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
@@ -600,63 +654,55 @@ async function rodar(argv) {
 }
 
 test("instalar: a multisseleção traz as ferramentas desmarcadas, o resumo antes do confirm, e só então o disco muda", async () => {
+  const proj = projeto();
   respostas = [["opencode"], true];
-  await s.instalar({ fonte: framework("fw", "1.1.0"), semMcp: true });
-  const alvos = escolhas.find((p) => p.mensagem === "Em quais ferramentas?");
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), semMcp: true });
+  const alvos = escolhas.find((p) => p.mensagem === "Para quais ferramentas?");
   assert.deepEqual(alvos.opcoes.map((o) => [o.valor, o.marcado]), [["kiro", false], ["opencode", false]]);
   assert.equal(alvos.minimo, 1);
-  assert.deepEqual(Object.keys(s.lerInventario().alvos), ["opencode"]);
-  const i = saida.findIndex((x) => x.startsWith("[Resumo]"));
-  assert.ok(i >= 0 && i < saida.indexOf("? Instalar?") && saida.indexOf("? Instalar?") < saida.indexOf("opencode: 3 skills"));
-  assert.match(saida[i], /framework +— → 1\.1\.0\nopencode +3 skills/);
+  assert.deepEqual(lerInstalacao(proj).alvos, ["opencode"]);
+  const i = saida.findIndex((x) => x.startsWith("[Resumo]")), fim = saida.findIndex((x) => x.startsWith("Sabiá 1.1.0 no projeto: 3 skills"));
+  assert.ok(i >= 0 && i < saida.indexOf("? Instalar?") && saida.indexOf("? Instalar?") < fim);
+  assert.match(saida[i], /framework +— → 1\.1\.0 .*\nskills +3 skills em \.agents\/skills\/ \(3 novas\)\nopencode +MCPs não mexidos \(--sem-mcp\)/);
+  assert.ok(!fs.existsSync(path.join(proj, "opencode.json")));
 });
 
 test("instalar: com uma ferramenta detectada ainda pergunta; Esc ou não no confirm: cancelado, nada gravado", async () => {
+  const proj = projeto();
   s.ctx.exec = (cmd, args) => { chamadas.push([cmd, ...args].join(" ")); return { status: cmd === "kiro-cli" ? 1 : 0, stdout: "", stderr: "" }; };
   respostas = [["opencode"], false];
-  assert.equal((await rodar(["instalar", "--fonte", framework("fw", "1.1.0"), "--sem-mcp"])).codigo, 0);
-  const alvos = escolhas.find((p) => p.mensagem === "Em quais ferramentas?");
-  assert.ok(alvos && alvos.opcoes.find((o) => o.valor === "kiro").dica.includes("não achado no PATH"));
+  assert.equal((await rodar(["instalar", "--projeto", proj, "--fonte", framework("fw", "1.1.0")])).codigo, 0);
+  const alvos = escolhas.find((p) => p.mensagem === "Para quais ferramentas?");
+  assert.ok(alvos && alvos.opcoes.find((o) => o.valor === "kiro").dica.includes("não achado"));
   assert.ok(saida.includes("cancelado — nada foi alterado"));
-  assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")) && !fs.existsSync(skill("sa-setup")));
+  assert.ok(!fs.existsSync(path.join(proj, ".sabia")) && !fs.existsSync(skill("sa-setup")));
   s.ctx.escolher = async () => { throw new s.Cancelado(); };  // Esc na multisseleção
   s.ctx.exec = () => ({ status: 0, stdout: "", stderr: "" });
-  assert.equal((await rodar(["instalar", "--fonte", path.join(raiz, "fw")])).codigo, 0);
-  assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")));
+  assert.equal((await rodar(["instalar", "--projeto", proj, "--fonte", path.join(raiz, "fw")])).codigo, 0);
+  assert.ok(!fs.existsSync(path.join(proj, ".sabia")));
 });
 
-test("instalar no opencode sem o comando opencode: erro antes de gravar (os MCPs ficariam de fora)", async () => {
-  const semOpencode = (cmd) => cmd === "opencode" || cmd === s.OPENCODE_APP;  // nem no PATH, nem no app
-  s.ctx.exec = (cmd, args) => { chamadas.push([cmd, ...args].join(" ")); return { status: semOpencode(cmd) ? 1 : 0, stdout: "", stderr: "" }; };
-  respostas = [["opencode"]];
-  const r = await rodar(["instalar", "--fonte", framework("fw", "1.1.0")]);
-  assert.equal(r.codigo, 1);
-  assert.match(r.erro, /não achei o comando opencode.*--sem-mcp/);
-  assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")) && !fs.existsSync(skill("sa-setup")));
-});
-
-test("opencode desktop: sem o comando no PATH, usa o CLI que vem no app para registrar os MCPs", async () => {
+test("opencode desktop: sem o comando no PATH, usa o CLI que vem no app", async () => {
   const app = s.OPENCODE_APP;
   if (!fs.existsSync(app)) return;  // só na máquina com o app
   s.ctx.exec = (cmd, args) => { chamadas.push([cmd, ...args].join(" ")); return { status: cmd === "opencode" ? 1 : 0, stdout: "", stderr: "" }; };
   assert.equal(s.comandoOpencode(), app);
-  assert.ok(s.detectarAlvos().includes("opencode"));
+  assert.ok(s.detectarAlvos(projeto()).includes("opencode"));
 });
 
 test("sem terminal: sem -y, a pergunta necessária vira saída 1 com a flag; com -y, as detectadas e sem perguntas", async () => {
   s.ctx.interativo = false;
-  const fw = framework("fw", "1.1.0");
-  let r = await rodar(["instalar", "--fonte", fw]);
+  const fw = framework("fw", "1.1.0"), proj = projeto();
+  let r = await rodar(["instalar", "--projeto", proj, "--fonte", fw]);
   assert.equal(r.codigo, 1);
-  // a dica repete as flags da pessoa; o erro vem antes do download
-  assert.equal(r.erro, `sabia: preciso escolher as ferramentas e não há terminal — use: sabia instalar --fonte ${fw} -a opencode -y`);
-  assert.ok(!saida.some((x) => x.includes("baixado")));
-  r = await rodar(["instalar", "--fonte", fw, "-a", "opencode", "--sem-mcp"]);
+  // a dica repete as flags da pessoa; o erro vem antes de qualquer gravação
+  assert.equal(r.erro, `sabia: preciso escolher as ferramentas e não há terminal — use: sabia instalar --projeto ${proj} --fonte ${fw} -a opencode -y`);
+  r = await rodar(["instalar", "--projeto", proj, "--fonte", fw, "-a", "opencode", "--sem-mcp"]);
   assert.equal(r.codigo, 1);
-  assert.equal(r.erro, `sabia: preciso confirmar e não há terminal — use: sabia instalar --fonte ${fw} -a opencode --sem-mcp -y`);
-  assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")));
-  assert.equal((await rodar(["instalar", "--fonte", fw, "-y", "--sem-mcp"])).codigo, 0);
-  assert.deepEqual(Object.keys(s.lerInventario().alvos).sort(), ["kiro", "opencode"]);
+  assert.equal(r.erro, `sabia: preciso confirmar e não há terminal — use: sabia instalar --projeto ${proj} --fonte ${fw} -a opencode --sem-mcp -y`);
+  assert.ok(!fs.existsSync(path.join(proj, ".sabia")));
+  assert.equal((await rodar(["instalar", "--projeto", proj, "--fonte", fw, "-y", "--sem-mcp"])).codigo, 0);
+  assert.deepEqual(lerInstalacao(proj).alvos, ["kiro", "opencode"]);
   assert.ok(!escolhas.length && !saida.some((x) => x.startsWith("?")));
   // escolher o toolkit sem terminal: erro com o comando; nada instalado: só o aviso
   r = await rodar(["toolkits", "instalar"]);
@@ -667,15 +713,15 @@ test("sem terminal: sem -y, a pergunta necessária vira saída 1 com a flag; com
 });
 
 test("instalar: a skill alterada à mão aparece com ✎ no resumo e fica; --forcar sobrescreve", async () => {
-  const fw = framework("fw", "1.1.0");
-  await s.instalar({ fonte: fw, alvo: "opencode", semMcp: true });
+  const fw = framework("fw", "1.1.0"), proj = projeto();
+  await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode", semMcp: true });
   fs.writeFileSync(skill("sa-setup"), "mexi");
   saida = [];
-  await s.instalar({ fonte: fw, alvo: "opencode", semMcp: true });
-  assert.match(saida.find((x) => x.startsWith("[Resumo]")), /\n +✎ ~\/\.config\/opencode\/skills\/sa-setup alterada à mão — mantida \(--forcar sobrescreve\)/);
-  assert.ok(saida.includes("opencode: 2 skills"));
+  await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode", semMcp: true });
+  assert.match(saida.find((x) => x.startsWith("[Resumo]")), /\n +✎ \.agents\/skills\/sa-setup alterada à mão — mantida \(--forcar sobrescreve\)/);
+  assert.ok(saida.includes("Sabiá 1.1.0 no projeto: 2 skills em .agents/skills/, para opencode"));
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "mexi");
-  await s.instalar({ fonte: fw, alvo: "opencode", semMcp: true, forcar: true });
+  await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode", semMcp: true, forcar: true });
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.1.0");
 });
 
@@ -1218,14 +1264,14 @@ test("painel: a linha de comando — ajuda sem executar, o erro quando não há 
 
 test("<cmd> -h mostra a ajuda do comando e nunca executa; -v a versão; as flags curtas", async () => {
   assert.equal((await rodar(["instalar", "-h"])).codigo, 0);
-  assert.match(logs.at(-1), /^uso:\n {2}sabia instalar — instala o Sabiá[\s\S]*-y, --sim/);
+  assert.match(logs.at(-1), /^uso:\n {2}sabia instalar — na raiz do projeto: o Sabiá em \.sabia\/framework\/[\s\S]*-y, --sim/);
   assert.ok(!fs.existsSync(path.join(home, ".sabia")) && !chamadas.length);
   assert.equal((await rodar(["toolkits", "-h"])).codigo, 0);
   assert.equal(logs.at(-1).match(/^ {2}sabia toolkits/gm).length, 5);
   assert.equal((await rodar(["-v"])).codigo, 0);
   assert.equal(logs.at(-1), JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version);
   assert.equal((await rodar([])).codigo, 0);
-  assert.match(logs.at(-1), /experimente: npx sabia instalar$/);
+  assert.match(logs.at(-1), /na raiz do projeto: npx sabia instalar$/);
   assert.deepEqual(s.lerArgs(["instalar", "-a", "kiro", "-t", "x,y", "-y"]), { posicionais: ["instalar"], opcoes: { alvo: "kiro", toolkits: "x,y", sim: true } });
   assert.throws(() => s.lerArgs(["instalar", "-a", "-y"]), /--alvo precisa de um valor/);
 });
@@ -1461,23 +1507,24 @@ test("opção com valor sem o valor é recusada sem engolir a seguinte", async (
 });
 
 test("desinstalar: a alterada à mão sai do total com ✎, fica registrada e o fecho diz como apagá-la", async () => {
-  await s.instalar({ fonte: framework("fw", "1.1.0"), alvo: "opencode", semMcp: true });
+  const proj = projeto();
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", semMcp: true });
   fs.writeFileSync(skill("sa-setup"), "mexi");
-  await s.desinstalar({ sim: true });
-  assert.match(saida.find((x) => x.startsWith("[Sai]")), /✗ opencode: 2 skills\n✎ ~\/\.config\/opencode\/skills\/sa-setup alterada à mão — mantida \(--forcar apaga\)/);
-  assert.match(saida.at(-1), /→ para tirar as cópias alteradas: sabia desinstalar -a opencode --forcar/);
-  assert.ok(s.lerInventario().alvos.opencode);
-  await s.desinstalar({ sim: true, forcar: true });
-  assert.ok(!fs.existsSync(skill("sa-setup")) && !s.lerInventario().alvos.opencode);
+  await s.desinstalar({ projeto: proj, sim: true });
+  assert.match(saida.find((x) => x.startsWith("[Sai]")), /✗ 2 skills em \.agents\/skills\/\n✎ \.agents\/skills\/sa-setup alterada à mão — mantida \(--forcar apaga\)\n✗ \.sabia\/framework\/$/);
+  assert.match(saida.at(-1), /→ para tirar as cópias alteradas: sabia desinstalar --forcar/);
+  assert.ok(".agents/skills/sa-setup" in lerInstalacao(proj).skills);
+  await s.desinstalar({ projeto: proj, sim: true, forcar: true });
+  assert.ok(!fs.existsSync(skill("sa-setup")) && !lerInstalacao(proj));
 });
 
 test("instalar: -t (toolkits) e -a desconhecido falham antes do resumo, sem gravar nada", async () => {
-  const fw = framework("fw", "1.1.0");
-  await assert.rejects(s.instalar({ fonte: fw, alvo: "opencode", toolkits: "jav", sim: true }), /o instalar não instala toolkits — use: sabia toolkits instalar/);
-  assert.ok(!fs.existsSync(path.join(home, ".sabia/framework")) && !saida.some((x) => x.startsWith("[Resumo]")));
+  const fw = framework("fw", "1.1.0"), proj = projeto();
+  await assert.rejects(s.instalar({ projeto: proj, fonte: fw, alvo: "opencode", toolkits: "jav", sim: true }), /o instalar não instala toolkits — use: sabia toolkits instalar/);
+  assert.ok(!fs.existsSync(path.join(proj, ".sabia")) && !saida.some((x) => x.startsWith("[Resumo]")));
   saida = [];
-  await assert.rejects(s.instalar({ fonte: fw, alvo: "vim", sim: true }), /ferramenta desconhecida: vim/);
-  assert.ok(!saida.some((x) => x.includes("baixado")));
+  await assert.rejects(s.instalar({ projeto: proj, fonte: fw, alvo: "vim", sim: true }), /ferramenta desconhecida: vim/);
+  assert.ok(!saida.some((x) => x.startsWith("[Resumo]")));
 });
 
 test("índice vazio ou inacessível: o toolkits instalar diz o que conferir e sai 1", async () => {
@@ -1584,15 +1631,33 @@ test("schemas: cada um mora em schemas/, com o $id apontando para o próprio arq
 });
 
 test("instalar de novo: as ferramentas já instaladas vêm marcadas e o aviso aponta o sabia atualizar; nada de toolkits", async () => {
+  const proj = projeto();
   respostas = [["opencode"], true];
-  await s.instalar({ fonte: framework("fw", "1.1.0"), semMcp: true });
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), semMcp: true });
   escolhas = []; saida = [];
   respostas = [["opencode"], true];
-  await s.instalar({ fonte: framework("fw", "1.1.0"), semMcp: true });
-  const alvos = escolhas.find((p) => p.mensagem === "Em quais ferramentas?");
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), semMcp: true });
+  const alvos = escolhas.find((p) => p.mensagem === "Para quais ferramentas?");
   assert.deepEqual(alvos.opcoes.map((o) => [o.valor, o.marcado]), [["kiro", false], ["opencode", true]]);
-  assert.ok(saida.some((x) => /já está instalado: para só atualizar, use sabia atualizar/.test(x)));
+  assert.ok(saida.some((x) => /já está neste projeto: para só atualizar, use sabia atualizar/.test(x)));
   assert.ok(!escolhas.some((p) => /oolkit/.test(p.mensagem)));
+});
+
+test("instalar de novo só acrescenta: o -a com uma ferramenta não tira a outra; desmarcar na lista também não; quem tira é o desinstalar -a", async () => {
+  const proj = projeto();
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "kiro,opencode", sim: true });
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });
+  assert.deepEqual(lerInstalacao(proj).alvos, ["kiro", "opencode"]);
+  assert.deepEqual(lerInstalacao(proj).mcp, { kiro: ["elm"], opencode: ["elm"] });
+  assert.ok(lerJ(path.join(proj, "opencode.json")).mcp.elm);
+  respostas = [["kiro"], true];  // na lista, só o Kiro marcado: o opencode fica
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0") });
+  assert.deepEqual(lerInstalacao(proj).alvos, ["kiro", "opencode"]);
+  assert.match(escolhas.at(-1).opcoes.find((o) => o.valor === "opencode").dica, /já instalado \(fica; para tirar: sabia desinstalar -a opencode\)/);
+  await s.desinstalar({ projeto: proj, alvo: "opencode", sim: true });
+  assert.deepEqual(lerInstalacao(proj).alvos, ["kiro"]);
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true });
+  assert.deepEqual(lerInstalacao(proj).alvos, ["kiro", "opencode"]);
 });
 
 test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a ação escolhida; em pipe ou com listar, a tabela", async () => {

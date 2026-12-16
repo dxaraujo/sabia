@@ -1,7 +1,7 @@
 {
   "name": "sabia",
-  "version": "2.3.24",
-  "description": "Instala, atualiza e desinstala o Sabiá e os toolkits dele no Kiro e no opencode, com um inventário em ~/.sabia/, e explica a rota dos fluxos (sabia rota). O sabia painel abre o quadro do projeto, com a página de cada item e o agente num terminal nela.",
+  "version": "2.4.0",
+  "description": "Instala, atualiza e desinstala o Sabiá no projeto, para o Kiro e o opencode (o framework vem no pacote: .sabia/framework/, as skills em .agents/skills/ e os MCPs de cada ferramenta), cuida dos toolkits e explica a rota dos fluxos (sabia rota). O sabia painel abre o quadro do projeto, com a página de cada item e o agente num terminal nela.",
   "type": "module",
   "bin": {
     "sabia": "sabia.mjs"
@@ -21,13 +21,16 @@
     "terminal.mjs",
     "metricas.mjs",
     "documentos.mjs",
-    "telas.mjs"
+    "telas.mjs",
+    "framework.mjs",
+    "framework"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "prepack": "node empacotar.mjs"
   },
   "repository": {
     "type": "git",
