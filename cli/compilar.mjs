@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const FM = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
+// como as fontes citam o próprio framework; na saída vira a base das skills ou a cópia do framework no projeto
+const FW_FONTE = "~/.sabia/framework/";
 const ID = /`(sa-[a-z]+(?:\.[a-z][a-z-]*){1,2})`/g;
 const LINK = /\]\(([^)\s]+)\)/g;
 
@@ -331,13 +333,21 @@ export function mapear(fw, src) {
   return null;
 }
 
-/** Reescreve links e caminhos do framework para o caminho absoluto do alvo (`base`) e liga ids e templates. */
+/** Reescreve links e caminhos do framework para o caminho das skills no alvo (`base`) e liga ids e templates. O arquivo do
+ * framework que não vira skill (os schemas) é copiado para os assets/ da skill que o cita: a skill não depende da fonte. */
 export function reescrever(texto, origem, ctx) {
   const { fw, base, m } = ctx;
   const destino = (alvo) => {
     const [cam, anc = ""] = alvo.split("#");
     let src;
-    if (cam.startsWith("~/.sabia/framework/")) src = path.join(fw, cam.slice("~/.sabia/framework/".length));
+    if (cam.startsWith(FW_FONTE)) {
+      src = path.join(fw, cam.slice(FW_FONTE.length));
+      const dono = mapear(fw, origem)?.split("/")[0];
+      if (!mapear(fw, src) && ctx.anexos && dono && cam.startsWith(`${FW_FONTE}schemas/`) && fs.existsSync(src)) {
+        ctx.anexos.add(`${dono}\0${src}`);
+        return `${base}/${dono}/assets/${path.basename(src)}${anc ? "#" + anc : ""}`;
+      }
+    }
     else if (!cam) src = origem;
     else if (cam.startsWith("../") || cam.startsWith("references/") || cam.endsWith("SKILL.md")) src = path.resolve(path.dirname(origem), cam);
     else return null;
@@ -590,15 +600,20 @@ function escreverSkill(m, s, out, ctx, versao = null) {
 
 /**
  * Compila o framework `fw` no `staging` (recriado do zero): staging/skills/<s>/… e, com `raiz`, plugin.json, mcp.json,
- * README.md e LICENSE (o power do Kiro). `base` é o caminho absoluto com ~ onde as skills ficam no alvo.
+ * README.md e LICENSE. `base` é onde as skills ficam, como o agente o lê: no projeto, `.agents/skills` (relativo à raiz).
  */
 export function compilar(fw, staging, { base, raiz = false, versao = null } = {}) {
   const m = carregar(fw);
   const erros = validar(m);
   if (erros.length) throw new Error(`a fonte do Sabiá tem ${erros.length} erro(s):\n${erros.slice(0, 40).join("\n")}`);
   fs.rmSync(staging, { recursive: true, force: true });
-  const ctx = { fw, base, m };
+  const ctx = { fw, base, m, anexos: new Set() };
   for (const s of skillsDe(fw)) escreverSkill(m, s, path.join(staging, "skills", s), ctx, versao);
+  for (const a of ctx.anexos) {
+    const [dono, src] = a.split("\0");
+    fs.mkdirSync(path.join(staging, "skills", dono, "assets"), { recursive: true });
+    fs.copyFileSync(src, path.join(staging, "skills", dono, "assets", path.basename(src)));
+  }
   if (Object.keys(m.tipos).length && fs.existsSync(path.join(staging, "skills/sabia"))) {
     fs.mkdirSync(path.join(staging, "skills/sabia/references"), { recursive: true });
     fs.writeFileSync(path.join(staging, "skills/sabia/references/tipos.md"), tiposMd(m, ctx));

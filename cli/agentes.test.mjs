@@ -48,7 +48,7 @@ beforeEach(() => {
   home = path.join(tmp, "home");
   projeto = path.join(tmp, "projeto");
   for (const s of new Set(Object.values(PERFIS.agentes).flatMap((a) => a.skills))) {
-    const f = path.join(home, ".kiro/powers/installed/sabia/skills", s, "SKILL.md");
+    const f = path.join(projeto, ".agents/skills", s, "SKILL.md");
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, "x");
   }
@@ -132,7 +132,7 @@ describe("Agentes", () => {
       assert.ok(a.prompt.includes("Limites deste agente"));
       assert.ok(k.resources.includes("file://.kiro/steering/sabia.md"));
       for (const s of PERFIS.agentes[nome].skills) {
-        assert.ok(k.resources.includes(`skill://${g.POWER}/skills/${s}/SKILL.md`));
+        assert.ok(k.resources.includes(`skill://.agents/skills/${s}/SKILL.md`));
         assert.equal(o.permission.skill[s], "allow");
       }
     }
@@ -605,7 +605,7 @@ describe("Fluxos", () => {
   });
 
   test("framework sem fluxo recusa", () => {
-    assert.throws(() => g.gerar(projeto, cfg, path.join(home, ".sabia/framework")), { message: /não tem o Sabiá instalado|não tem os fluxos/ });
+    assert.throws(() => g.gerar(projeto, cfg, path.join(home, ".sabia/framework")), { message: /não tem o Sabiá: na raiz do projeto, rode `npx sabia instalar`|não tem os fluxos/ });
   });
 });
 
@@ -655,7 +655,7 @@ describe("Main", () => {
     // o módulo copiado para fora do repositório só enxerga o framework passado: fluxo/, template/ e os assets da setup
     const copia = path.join(tmp, "instalado/cli");
     fs.mkdirSync(copia, { recursive: true });
-    for (const f of ["agentes.mjs", "compilar.mjs", "package.json"]) fs.copyFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), path.join(copia, f));
+    for (const f of ["agentes.mjs", "compilar.mjs", "framework.mjs", "package.json"]) fs.copyFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), path.join(copia, f));
     const fw = path.join(tmp, "fw");
     for (const d of ["fluxo", "template", "skills/sa-setup/assets"]) fs.cpSync(path.join(REPO, d), path.join(fw, d), { recursive: true });
     fs.copyFileSync(path.join(REPO, "plugin.json"), path.join(fw, "plugin.json"));

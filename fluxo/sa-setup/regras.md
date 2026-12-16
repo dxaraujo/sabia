@@ -10,7 +10,7 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
 - **Voz do wizard:** português do Brasil em tudo que a pessoa lê, qualquer que seja o idioma da ferramenta. Entre
   uma ferramenta e outra, no máximo uma linha `🔎 <o que está fazendo>…`. Toda mensagem é um cartão de
   [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md), copiado como está; sem o `wizard.md` → diga
-  que a instalação está incompleta (`npx sabia atualizar`) e pare.
+  que a instalação está incompleta (`npx sabia atualizar` na raiz) e pare.
 - **Uma pergunta por mensagem**, no fim. Tabela que a pessoa pode mudar tem linhas numeradas: ela responde `ok` ou
   `<n>: <novo valor>`. Resposta ambígua → repita o que entendeu e pare.
 - **Padrão primeiro:** o que se detecta ou tem padrão vai no cartão com a fonte (🔍 detectado · 📐 padrão · 🙋 você ·

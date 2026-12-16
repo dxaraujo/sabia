@@ -30,12 +30,13 @@ A raiz do repositório.
    Com o sim, rode um comando por vez, mostrando cada um antes; o que pede senha de administrador (`sudo`, instalador
    gráfico) a pessoa roda. Depois, rode de novo os comandos do item 1 e mostre a tabela atualizada. O opcional que
    falta só ganha a sugestão na linha, sem perguntar.
-3. **Alvos** (`alvos` do `agentes.json`: `kiro` · `opencode`): os que o projeto usa (`.kiro/`, `.opencode/`,
-   `opencode.json`, detectados por `ls -A` na raiz) mais a ferramenta desta sessão. Confira que as skills do Sabiá
-   estão instaladas em cada alvo; faltando → o comando `npx sabia instalar --alvo <alvo>`. O Kiro vale só no motor
-   v3 (a IDE ou `kiro-cli chat --agent-engine v3`).
-4. **Versão:** a instalada é o `version` de `~/.sabia/framework/plugin.json`. Projeto configurado com outra (o
-   `sabia` do `agentes.json`) → ⚠️: atualize a sua (`npx sabia atualizar`) ou regenere com a sua.
+3. **Alvos** (`alvos` do `agentes.json`: `kiro` · `opencode`): os do `.sabia/instalacao.json`, que o
+   `npx sabia instalar` gravou com as skills em `.agents/skills/` e os MCPs de cada um (`.kiro/settings/mcp.json`,
+   `opencode.json`). A ferramenta desta sessão fora deles → o comando `npx sabia instalar -a <esta>` (acrescenta; as de antes ficam)
+   na raiz. Sem o `.sabia/instalacao.json`, o Sabiá não está no projeto: o comando `npx sabia instalar` e pare.
+   O Kiro vale só no motor v3 (a IDE ou `kiro-cli chat --agent-engine v3`).
+4. **Versão:** a instalada é o `versao` do `.sabia/instalacao.json`. Projeto configurado com outra (o `sabia` do
+   `agentes.json`) → ⚠️: regenere os agentes com a instalada; para outra versão, `npx sabia@<versão> atualizar`.
 5. **Modo:** projeto do zero (passo `inicio`) → 🌱, com a tabela de etapas do W0 e a linha "a pasta está vazia: eu
    pergunto o produto e a stack, e o esqueleto do código vira o primeiro item do backlog". Com
    `.sabia/config/agentes.json` → atualização: mostre a configuração atual (cartão W0-A) e pergunte o
@@ -45,8 +46,8 @@ A raiz do repositório.
 
 ## Saída
 
-Pré-checagem com o "ok" → passo `projeto`. Falta uma ferramenta obrigatória e a pessoa não instala agora, ou faltam
-as skills num alvo → diga como instalar e fim.
+Pré-checagem com o "ok" → passo `projeto`. Falta uma ferramenta obrigatória e a pessoa não instala agora, ou o Sabiá
+não está no projeto (sem `.sabia/instalacao.json`) → diga como instalar e fim.
 
 ## Pare se
 

@@ -7,14 +7,14 @@ Os agentes são **gerados**, nunca editados à mão. O comando `sabia agentes ge
 | `perfis.json` | [../assets/agents/perfis.json](../assets/agents/perfis.json) | harness, segredos, os 2 modelos de permissão, a condicional banco e os 5 agentes |
 | `sa-<nome>.md` | [../assets/agents/](../assets/agents/) | o prompt de cada um dos 5 agentes |
 | `agentes.json` | `.sabia/config/agentes.json` (projeto, versionado) | as escolhas do projeto |
-| definições dos fluxos e `tipos.json` | o framework instalado (`~/.sabia/framework`; `--framework` troca) | o dono de cada fluxo, os passos com desvio e o passo que cria cada tipo |
+| definições dos fluxos e `tipos.json` | o framework do projeto (`.sabia/framework`, que o `npx sabia instalar` copia; `--framework` troca) | o dono de cada fluxo, os passos com desvio e o passo que cria cada tipo |
 | override | `.sabia/fluxo/` e `.sabia/template/` (projeto, esparso; harness) | o delta no prompt do agente que roda a skill do passo |
 
 ```bash
 npx sabia agentes gerar --projeto <raiz>            # lista o que muda e mostra a tabela
 npx sabia agentes gerar --projeto <raiz> --gravar   # grava
 ... --alvo kiro,opencode           # padrão: os alvos do agentes.json
-... --framework <dir>              # padrão: ~/.sabia/framework (os testes passam outro)
+... --framework <dir>              # padrão: .sabia/framework do projeto (os testes passam outro)
 npx sabia agentes base sa-desenvolver.codificar.tarefa  # a base de uma cópia
 ```
 

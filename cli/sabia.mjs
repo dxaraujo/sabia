@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Sabiá CLI — instala, atualiza e desinstala o Sabiá e os toolkits no Kiro e no opencode, e explica a rota (`sabia rota`).
-// ~/.sabia/ é a fonte (framework/ e toolkits/), cada ferramenta recebe uma cópia no padrão dela, e o
-// ~/.sabia/inventario.json registra cada cópia (com o hash de cada arquivo) e cada MCP: atualizar e desinstalar
-// mexem só no que está lá. Node 18+ e o @clack/prompts (as perguntas e as linhas ┌ ◇ └).
+// Sabiá CLI — instala, atualiza e desinstala o Sabiá no projeto, para o Kiro e o opencode, cuida dos toolkits e explica a
+// rota (`sabia rota`). No projeto: a cópia do framework em .sabia/framework/ (fora do git), as skills compiladas em
+// .agents/skills/, os MCPs no arquivo de cada ferramenta e o registro em .sabia/instalacao.json (com o hash de cada
+// skill e os MCPs criados): atualizar e desinstalar mexem só no que está lá. ~/.sabia/ guarda os toolkits baixados, os
+// índices e o inventário da instalação antiga na pasta do usuário. Node 18+ e o @clack/prompts (as linhas ┌ ◇ └).
 import { cancel, confirm, intro, isCancel, log, multiselect, note, outro, select, spinner, text, updateSettings } from "@clack/prompts";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -10,7 +11,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, pastasDasSkills, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
+import { copiarFramework, frameworkDoProjeto, frameworkEmbutido, FW_NO_PROJETO, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
+import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
@@ -166,7 +168,7 @@ function mostrar({ texto, mantidos = [] }, forcar) {
 }
 
 /** As cópias que o apagar() manteria (alteradas à mão), sem apagar nada: para a prévia do remover e do desinstalar. */
-const ficariam = (copias, opcoes) => (opcoes.forcar ? [] : Object.keys(copias).filter((k) => alteradosAMao(longo(k), copias[k]).length));
+const ficariam = (copias, opcoes, raiz = null) => (opcoes.forcar ? [] : Object.keys(copias).filter((k) => alteradosAMao(destinoDe(k, raiz), copias[k]).length));
 
 // ---------- caminhos e inventário ----------
 
@@ -176,9 +178,6 @@ const sabia = (...p) => path.join(home(), ".sabia", ...p);
 export const curto = (p) => (p.startsWith(home() + path.sep) ? "~/" + path.relative(home(), p).split(path.sep).join("/") : p);
 export const longo = (p) => (p.startsWith("~/") ? path.join(home(), ...p.slice(2).split("/")) : p);
 
-export const PASTA_SKILLS = {
-  opencode: () => path.join(home(), ".config", "opencode", "skills"),
-};
 
 export function lerInventario() {
   const f = sabia("inventario.json");
@@ -203,20 +202,29 @@ export function hashes(dir) {
   return Object.fromEntries(arquivos(dir).sort().map((f) => [f, createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex")]));
 }
 
-/** O que mudou na cópia desde que foi registrada: arquivos alterados, novos e apagados à mão. */
+/** Um hash só para a pasta inteira (o registro do projeto, que vai para o git, guarda um por skill). */
+export const resumoDe = (mapa) => createHash("sha256").update(JSON.stringify(Object.entries(mapa).sort())).digest("hex");
+
+/** O que mudou na cópia desde que foi registrada: arquivos alterados, novos e apagados à mão. Registrada com um hash só
+ * (o do projeto), diz só se mudou: ["*"]. */
 export function alteradosAMao(dir, registrado) {
   if (!fs.existsSync(dir)) return [];
   const atual = hashes(dir);
+  if (typeof registrado === "string") return resumoDe(atual) === registrado ? [] : ["*"];
   return [...new Set([...Object.keys(atual), ...Object.keys(registrado)])].filter((f) => atual[f] !== registrado[f]);
 }
 
+/** A chave de uma cópia: no projeto (`raiz`), o caminho relativo a ele; na pasta do usuário, com `~/`. */
+const chaveDe = (destino, raiz = null) => (raiz ? path.relative(raiz, destino).split(path.sep).join("/") : curto(destino));
+const destinoDe = (chave, raiz = null) => (raiz ? path.join(raiz, ...chave.split("/")) : longo(chave));
+
 /**
- * Copia `origem` para `destino` e registra em `copias` (destino curto → hashes). Destino que existe e não está no
+ * Copia `origem` para `destino` e registra em `copias` (a chave do destino → hashes). Destino que existe e não está no
  * inventário é de outra pessoa ou ferramenta: recusa, salvo `forcar`. Cópia alterada à mão: mantida, salvo `forcar`.
  * Devolve "copiado" ou "mantido".
  */
-export function copiar(origem, destino, copias, { forcar = false } = {}) {
-  const chave = curto(destino);
+export function copiar(origem, destino, copias, { forcar = false, raiz = null } = {}) {
+  const chave = chaveDe(destino, raiz);
   if (fs.existsSync(destino)) {
     if (!copias[chave] && !forcar) throw new Error(`${chave} já existe e não foi instalado pelo Sabiá (use --forcar para sobrescrever)`);
     if (!forcar && alteradosAMao(destino, copias[chave]).length) return "mantido";
@@ -229,10 +237,10 @@ export function copiar(origem, destino, copias, { forcar = false } = {}) {
 }
 
 /** Apaga as cópias registradas; a alterada à mão fica, salvo `forcar`. Devolve as mantidas. */
-export function apagar(copias, { forcar = false } = {}) {
+export function apagar(copias, { forcar = false, raiz = null } = {}) {
   const mantidos = [];
   for (const [chave, registrado] of Object.entries(copias)) {
-    const destino = longo(chave);
+    const destino = destinoDe(chave, raiz);
     if (!forcar && alteradosAMao(destino, registrado).length) { mantidos.push(chave); continue; }
     fs.rmSync(destino, { recursive: true, force: true });
     delete copias[chave];
@@ -332,19 +340,12 @@ function temComando(cmd) {
   return !r.error && r.status === 0;
 }
 
-// O Kiro só com a IDE, sem o kiro-cli: o power vai direto para onde o `kiro-cli powers install` o põe — a pasta
-// ~/.kiro/powers/installed/<nome>, o nome no installed.json e a pasta de dados dele.
+// A instalação antiga, na pasta do usuário (o power do Kiro, ~/.config/opencode/skills e os MCPs do opencode): só o
+// `sabia desinstalar --global` mexe nela. O power sem o kiro-cli fica em ~/.kiro/powers/installed/<nome>, com o nome
+// no installed.json.
 const pastaKiro = (...p) => path.join(home(), ".kiro", ...p);
 const powersDoKiro = () => { try { const j = JSON.parse(fs.readFileSync(pastaKiro("powers", "installed.json"), "utf8")); return Array.isArray(j?.installedPowers) ? j : { ...j, installedPowers: [] }; } catch { return { installedPowers: [] }; } };
 const gravarPowers = (j) => { fs.mkdirSync(pastaKiro("powers"), { recursive: true }); fs.writeFileSync(pastaKiro("powers", "installed.json"), JSON.stringify(j, null, 2) + "\n"); };
-function porPowerNaPasta(fw, nome) {
-  const destino = pastaKiro("powers", "installed", nome), j = powersDoKiro();
-  fs.rmSync(destino, { recursive: true, force: true });
-  fs.mkdirSync(path.dirname(destino), { recursive: true });
-  fs.cpSync(fw, destino, { recursive: true });
-  fs.mkdirSync(pastaKiro("powers", "data", nome), { recursive: true });
-  if (!j.installedPowers.some((x) => x?.name === nome)) gravarPowers({ ...j, installedPowers: [...j.installedPowers, { name: nome }] });
-}
 function tirarPowerDaPasta(nome) {
   const j = powersDoKiro();
   fs.rmSync(pastaKiro("powers", "installed", nome), { recursive: true, force: true });
@@ -360,47 +361,53 @@ export function comandoOpencode() {
   return fs.existsSync(OPENCODE_APP) && temComando(OPENCODE_APP) ? OPENCODE_APP : null;
 }
 
-export function detectarAlvos() {
-  // o Kiro: o kiro-cli ou, só com a IDE, a pasta ~/.kiro que ela cria
-  return ALVOS.filter((a) => (a === "kiro" ? temComando("kiro-cli") || fs.existsSync(pastaKiro()) : comandoOpencode()));
+/** As ferramentas do projeto (.kiro/, .opencode/, opencode.json) ou da máquina (o kiro-cli ou a ~/.kiro da IDE; o opencode). */
+export function detectarAlvos(raiz = process.cwd()) {
+  const tem = (...ps) => ps.some((p) => fs.existsSync(path.join(raiz, p)));
+  return ALVOS.filter((a) => (a === "kiro" ? tem(".kiro") || temComando("kiro-cli") || fs.existsSync(pastaKiro())
+    : tem(".opencode", "opencode.json", "opencode.jsonc") || comandoOpencode()));
 }
 
-const DICA_ALVO = { kiro: "power em ~/.kiro/powers/installed/sabia", opencode: "~/.config/opencode/skills e os MCPs" };
+const DICA_ALVO = { kiro: ".kiro/agents e os MCPs em .kiro/settings/mcp.json", opencode: ".opencode/agents e os MCPs no opencode.json" };
 
-/** --alvo; com -y, as detectadas; senão, no terminal, a multisseleção de todas, desmarcadas (a pessoa escolhe). */
-async function escolherAlvos(opcoes, uso = "sabia instalar", inv = { alvos: {} }) {
+/** --alvo; com -y, as detectadas; senão, no terminal, a multisseleção de todas, com as do projeto marcadas. */
+async function escolherAlvos(opcoes, uso = "sabia instalar", atuais = [], raiz = process.cwd()) {
   if (opcoes.alvo) {
     const alvos = opcoes.alvo.split(",").filter(Boolean);
     const fora = alvos.filter((a) => !ALVOS.includes(a));
     if (fora.length || !alvos.length) throw new Error(`ferramenta desconhecida: ${fora.join(", ")} (use ${ALVOS.join(", ")})`);
+    return [...new Set(alvos)];
+  }
+  const achadas = detectarAlvos(raiz);
+  if (opcoes.sim) {
+    const alvos = atuais.length ? atuais : achadas;
+    if (!alvos.length) throw new Error(`nenhuma ferramenta achada (Kiro, opencode) — use: ${opcoes.linha ?? uso} -a opencode -y`);
+    ctx.tela.passo(`Instalando para: ${alvos.join(", ")}`);
     return alvos;
   }
-  const achadas = detectarAlvos();
-  if (opcoes.sim) {
-    if (!achadas.length) throw new Error(`nenhuma ferramenta achada (Kiro, opencode) — use: ${opcoes.linha ?? uso} -a opencode -y`);
-    ctx.tela.passo(`Instalando em: ${achadas.join(", ")}`);
-    return achadas;
-  }
   if (!ctx.interativo) throw new Error(`preciso escolher as ferramentas e não há terminal — use: ${opcoes.linha ?? uso} -a opencode -y`);
-  return ctx.escolher({ mensagem: "Em quais ferramentas?", multi: true, minimo: 1,
-    opcoes: ALVOS.map((a) => ({ valor: a, rotulo: a, dica: `${DICA_ALVO[a]}${achadas.includes(a) ? "" : " · não achado no PATH"}${inv.alvos?.[a] ? " · já instalado" : ""}`, marcado: Boolean(inv.alvos?.[a]) })) });
+  return ctx.escolher({ mensagem: "Para quais ferramentas?", multi: true, minimo: 1,
+    opcoes: ALVOS.map((a) => ({ valor: a, rotulo: a, dica: `${DICA_ALVO[a]}${achadas.includes(a) ? "" : " · não achado"}${atuais.includes(a) ? " · já instalado (fica; para tirar: sabia desinstalar -a " + a + ")" : ""}`, marcado: atuais.includes(a) })) });
 }
 
 function servidoresMcp(fw) {
-  return JSON.parse(fs.readFileSync(path.join(fw, "mcp.json"), "utf8")).mcpServers;
+  const f = path.join(fw, "mcp.json");
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")).mcpServers ?? {} : {};
 }
+
+/** JSONC → JSON: sem os comentários e as vírgulas finais (as strings ficam como estão). */
+const semComentarios = (t) => t.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, s) => s || "").replace(/,(\s*[}\]])/g, "$1");
+const temComentario = (t) => t.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, s) => s || "") !== t;
 
 function configOpencode() {
   return ["opencode.jsonc", "opencode.json"].map((f) => path.join(home(), ".config", "opencode", f)).find((f) => fs.existsSync(f));
 }
 
-/** Quais MCPs já existem no opencode (lê o JSONC sem os comentários). */
+/** Quais MCPs existem no opencode da pasta do usuário (lê o JSONC sem os comentários). */
 export function mcpsDoOpencode() {
   const arq = configOpencode();
   if (!arq) return [];
-  const sem = fs.readFileSync(arq, "utf8").replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, s) => s || "")
-    .replace(/,(\s*[}\]])/g, "$1");
-  const c = JSON.parse(sem);
+  const c = JSON.parse(semComentarios(fs.readFileSync(arq, "utf8")));
   return Object.keys(c.mcp?.servers || c.mcp || {});
 }
 
@@ -418,92 +425,97 @@ function tirarMcpDoOpencode(nome) {
   }
 }
 
-/** Os MCPs do framework no opencode (no Kiro, vão no mcp.json do power); o que já existe lá fica. Devolve quantos registrou. */
-function registrarMcps(fw, reg) {
-  reg.mcp ||= [];
-  const ja = mcpsDoOpencode();
-  let n = 0;
-  for (const [nome, s] of Object.entries(servidoresMcp(fw))) {
-    if (ja.includes(nome)) continue;
-    const env = Object.entries(s.env || {}).map(([k, v]) => `${k}=${v}`);
-    const r = ctx.exec(comandoOpencode() || "opencode", ["mcp", "add", "--global", ...env.flatMap((e) => ["--env", e]), nome, "--", s.command, ...s.args]);
-    if (r.status !== 0) throw new Error(`MCP ${nome} no opencode: ${(r.stderr || r.error?.message || "").trim()}`);
-    if (!reg.mcp.includes(nome)) reg.mcp.push(nome);
-    n++;
-  }
-  return n;
-}
+// ---------- MCPs no projeto ----------
 
-/** Onde as skills do Sabiá ficam no alvo (caminho com ~). */
-const baseSabia = (alvo) => (alvo === "kiro" ? "~/.kiro/powers/installed/sabia/skills" : curto(PASTA_SKILLS[alvo]()));
+/** Onde cada ferramenta lê os MCPs do projeto e como fica nela um servidor do mcp.json do framework. */
+const MCP_DO_ALVO = {
+  kiro: { arquivos: [".kiro/settings/mcp.json"], env: "env",
+    secao: (j) => (j.mcpServers ??= {}),
+    formato: (s) => ({ command: s.command, args: s.args ?? [], ...(s.env ? { env: s.env } : {}) }),
+    comando: (x) => [x.command, ...(x.args ?? [])] },
+  opencode: { arquivos: ["opencode.json", "opencode.jsonc"], env: "environment", novo: { $schema: "https://opencode.ai/config.json" },
+    secao: (j) => (j.mcp?.servers && typeof j.mcp.servers === "object" ? j.mcp.servers : (j.mcp ??= {})),
+    formato: (s) => ({ type: "local", command: [s.command, ...(s.args ?? [])], ...(s.env ? { environment: s.env } : {}) }),
+    comando: (x) => (Array.isArray(x.command) ? x.command : [x.command, ...(x.args ?? [])]) },
+};
 
-/** Compila o framework para o alvo em ~/.sabia/compilado/<alvo>/. */
-function compilarPara(alvo, fw) {
-  const versao = JSON.parse(fs.readFileSync(path.join(fw, "plugin.json"), "utf8")).version;
-  return compilar(fw, sabia("compilado", alvo), { base: baseSabia(alvo), raiz: alvo === "kiro", versao });
-}
+const relativo = (raiz, f) => path.relative(raiz, f).split(path.sep).join("/");
 
-/** Instala no alvo o framework de ~/.sabia/framework; devolve a linha do alvo e as cópias mantidas (✎). */
-function instalarAlvo(alvo, inv, opcoes) {
-  const fw = compilarPara(alvo, sabia("framework"));
-  if (alvo === "kiro") {
-    const nosso = inv.alvos.kiro?.power;
-    if (!temComando("kiro-cli")) {
-      porPowerNaPasta(fw, "sabia");
-      inv.alvos.kiro = { power: "sabia" };
-      return { texto: "kiro: power sabia (sem o kiro-cli: copiado para ~/.kiro/powers/installed/sabia; reabra o Kiro)" };
+/**
+ * Os MCPs do framework no arquivo que o alvo lê no projeto. O que falta entra; o que já está recebe o comando e o env
+ * do framework (o que a pessoa acrescentou fica: outras chaves e variáveis); com `tirarTudo`, ou quando saiu do
+ * framework, o que o Sabiá criou (`criados`) sai. Arquivo com comentários (JSONC) não é reescrito: só a troca de
+ * versão, texto a texto; o resto vira aviso. Devolve { alvo, arq, texto (null: nada a gravar), linhas, criados, aviso }.
+ */
+export function planoMcp(raiz, alvo, servidores, { criados = [], tirarTudo = false } = {}) {
+  const d = MCP_DO_ALVO[alvo];
+  const existente = d.arquivos.map((f) => path.join(raiz, f)).find((f) => fs.existsSync(f));
+  const arq = existente ?? path.join(raiz, d.arquivos[0]);
+  const original = existente ? fs.readFileSync(arq, "utf8") : null;
+  let j;
+  try { j = original === null ? { ...d.novo } : JSON.parse(semComentarios(original)); } catch (e) { throw new Error(`${relativo(raiz, arq)}: ${e.message}`); }
+  const sec = d.secao(j), linhas = [], fica = [], trocas = [];
+  let estrutural = false;
+  for (const [nome, s] of Object.entries(tirarTudo ? {} : servidores)) {
+    const novo = d.formato(s), atual = sec[nome];
+    if (!atual) {
+      sec[nome] = novo;
+      fica.push(nome);
+      estrutural = true;
+      linhas.push(`MCP ${nome} (${d.comando(novo).slice(1).join(" ")})`);
+      continue;
     }
-    if (nosso || opcoes.forcar) ctx.exec("kiro-cli", ["powers", "uninstall", "sabia"]);
-    const r = ctx.exec("kiro-cli", ["powers", "install", fw]);
-    if (r.status !== 0) throw new Error(`kiro-cli powers install: ${(r.stderr || r.error?.message || "").trim()}`);
-    inv.alvos.kiro = { power: "sabia" };
-    return { texto: "kiro: power sabia" };
+    if (criados.includes(nome)) fica.push(nome);
+    const env = novo[d.env] || atual[d.env] ? { [d.env]: { ...atual[d.env], ...novo[d.env] } } : {};
+    const junto = { ...atual, ...novo, ...env };
+    if (JSON.stringify(junto) === JSON.stringify(atual)) continue;
+    const v = d.comando(atual), n = d.comando(novo);
+    const sai = v.filter((x) => !n.includes(x)), entra = n.filter((x) => !v.includes(x));
+    linhas.push(`MCP ${nome}: ${sai.length || entra.length ? `${sai.join(" ") || "—"} → ${entra.join(" ") || "—"}` : "variáveis de ambiente"}`);
+    // a troca de versão (um argumento por outro, o resto igual) dá para fazer no texto, sem perder os comentários
+    if (sai.length === 1 && entra.length === 1 && v.length === n.length && JSON.stringify({ ...junto, command: 0, args: 0 }) === JSON.stringify({ ...atual, command: 0, args: 0 }))
+      trocas.push([sai[0], entra[0]]);
+    else estrutural = true;
+    sec[nome] = junto;
   }
-  const reg = (inv.alvos[alvo] ||= { copias: {}, mcp: [] });
-  const skills = skillsDoFluxo(fw), mantidos = [];
-  for (const s of skills) {
-    const destino = path.join(PASTA_SKILLS[alvo](), s);
-    if (copiar(path.join(fw, "skills", s), destino, reg.copias, opcoes) === "mantido") mantidos.push(curto(destino));
+  for (const nome of criados.filter((n) => tirarTudo || !(n in servidores)))
+    if (nome in sec) { delete sec[nome]; estrutural = true; linhas.push(`✗ MCP ${nome}`); }
+  const r = { alvo, arq, texto: null, linhas, criados: fica, aviso: null };
+  if (!linhas.length) return r;
+  if (original !== null && temComentario(original)) {
+    let t = original;
+    const unica = ([a]) => t.split(JSON.stringify(a)).length === 2;
+    if (!estrutural && trocas.every(unica)) {
+      for (const [a, b] of trocas) t = t.replace(JSON.stringify(a), JSON.stringify(b));
+      return { ...r, texto: t };
+    }
+    return { ...r, linhas: [], criados: criados.filter((n) => n in sec && !tirarTudo),
+      aviso: `${relativo(raiz, arq)} tem comentários e o Sabiá não o reescreve — acerte à mão: ${linhas.join("; ")}` };
   }
-  const mcps = opcoes.semMcp ? 0 : registrarMcps(sabia("framework"), reg);
-  return { texto: `${alvo}: ${qt(skills.length - mantidos.length, "skill")}${mcps ? `, ${qt(mcps, "MCP")}` : ""}`, mantidos };
+  return { ...r, texto: comFimDeLinha(JSON.stringify(j, null, 2) + "\n", original) };
 }
 
-/** O que o instalar fará no alvo, para o resumo; o que seria recusado (cópia de outra pessoa, power de fora) é erro já aqui,
- * antes de qualquer gravação. */
-function previa(alvo, inv, novo, opcoes) {
-  if (alvo === "kiro") {
-    // o painel Powers instala em ~/.kiro/powers/installed/sabia: fora do inventário, é de outra instalação
-    if (!inv.alvos.kiro?.power && fs.existsSync(path.join(home(), ".kiro", "powers", "installed", "sabia")) && !opcoes.forcar)
-      throw new Error("o power sabia já está no Kiro e não foi instalado pelo CLI (desinstale pelo painel Powers ou use --forcar)");
-    return ["power sabia"];
-  }
-  const copias = inv.alvos[alvo]?.copias || {}, skills = skillsDoFluxo(novo.pasta), mantidas = [];
-  for (const s of skills) {
-    const destino = path.join(PASTA_SKILLS[alvo](), s), chave = curto(destino);
-    if (!fs.existsSync(destino) || opcoes.forcar) continue;
-    if (!copias[chave]) throw new Error(`${chave} já existe e não foi instalado pelo Sabiá (use --forcar para sobrescrever)`);
-    if (alteradosAMao(destino, copias[chave]).length) mantidas.push(chave);
-  }
-  const mcps = opcoes.semMcp ? 0 : Object.keys(servidoresMcp(novo.pasta)).filter((n) => !mcpsDoOpencode().includes(n)).length;
-  // os MCPs entram pelo `opencode mcp add`: sem o comando, a cópia das skills sairia sem eles
-  if (mcps && !comandoOpencode())
-    throw new Error("não achei o comando opencode (nem no PATH, nem no app em /Applications): sem ele não registro os MCPs (opencode mcp add) — ponha o opencode no PATH ou use --sem-mcp");
-  return [`${qt(skills.length, "skill")}${mcps ? ` · ${qt(mcps, "MCP")}` : ""}`,
-    ...mantidas.map((k) => `✎ ${alterada(k)}`)];
-}
+// ---------- o Sabiá no projeto ----------
 
-/** Baixa o framework para uma pasta temporária (nada muda em ~/.sabia/ ainda). */
+/** Baixa o framework para uma pasta temporária (nada muda no projeto ainda). */
 function baixarFramework(opcoes) {
   const versao = opcoes.versao || VERSAO;
   const [url, ref] = opcoes.fonte ? separarRef(opcoes.fonte) : [REPO, `sabia-${versao}`];
   const { pasta, sha } = baixar(url, { ref });
   if (!fs.existsSync(path.join(pasta, "skills", "sa-setup", "SKILL.md"))) throw new Error(`${url}: não parece o Sabiá (falta skills/sa-setup)`);
-  const plugin = JSON.parse(fs.readFileSync(path.join(pasta, "plugin.json"), "utf8"));
-  return { pasta, sha, ref, versao: plugin.version, fonte: opcoes.fonte || REPO };
+  return { pasta, sha, ref, versao: versaoDe(pasta), fonte: opcoes.fonte || REPO };
 }
 
 const baixando = (fn) => ctx.tela.esperar("baixando o Sabiá …", fn, (n) => `Sabiá ${n.versao} baixado (${n.ref || curto(n.fonte)})`);
+
+/** O framework da versão do CLI vem com ele; outra versão (--versao) ou outra fonte (--fonte) é baixada. */
+function obterFramework(opcoes) {
+  if (!opcoes.fonte && (!opcoes.versao || opcoes.versao === VERSAO)) {
+    const pasta = frameworkEmbutido();
+    if (pasta) return { pasta, sha: null, ref: null, versao: versaoDe(pasta), fonte: "npm" };
+  }
+  return baixando(() => baixarFramework(opcoes));
+}
 
 export function diferencas(antes, depois) {
   const a = fs.existsSync(antes) ? hashes(antes) : {};
@@ -518,75 +530,196 @@ export function diferencas(antes, depois) {
 const linhasDif = (dif) => Object.entries(dif).filter(([, xs]) => xs.length)
   .map(([rotulo, xs]) => `${rotulo} (${xs.length}): ${xs.slice(0, 5).join(", ")}${xs.length > 5 ? ", …" : ""}`);
 
+/** A raiz do projeto: --projeto ou a pasta atual, que tem de ser a raiz do repositório quando há um. */
+function raizDoProjeto(opcoes) {
+  const raiz = path.resolve(opcoes.projeto ?? process.cwd());
+  const topo = ctx.exec("git", ["rev-parse", "--show-toplevel"], { cwd: raiz });
+  const r = topo.status === 0 && topo.stdout?.trim() ? path.resolve(topo.stdout.trim()) : null;
+  if (r && fs.realpathSync(r) !== fs.realpathSync(raiz)) throw new Error(`rode na raiz do repositório (${r}), não numa subpasta`);
+  return raiz;
+}
+
+/** A instalação antiga na pasta do usuário ainda está lá: as skills sairiam em dobro. */
+function avisarGlobal() {
+  const alvos = Object.keys(lerInventario().alvos ?? {});
+  if (alvos.length) ctx.tela.aviso(`o Sabiá também está na pasta do usuário (${alvos.join(", ")}): as skills sairiam em dobro — tire com: sabia desinstalar --global`);
+}
+
+/** Compila o framework para o projeto numa pasta temporária: as skills como ficam em .agents/skills/. */
+function compilarParaProjeto(fw) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-compilado-"));
+  temporarios.add(tmp);
+  compilar(fw, tmp, { base: SKILLS_DO_PROJETO, versao: versaoDe(fw) });
+  return path.join(tmp, "skills");
+}
+
+/** O que instalar ou atualizar fará no projeto, sem gravar nada: as skills (novas, alteradas, ✎, que saem) e os MCPs. */
+function planejar(raiz, inst, novo, alvos, opcoes) {
+  const compiladas = compilarParaProjeto(novo.pasta);
+  const registradas = inst?.skills ?? {}, nomes = fs.readdirSync(compiladas).sort();
+  const p = { raiz, compiladas, nomes, novas: [], alteradas: [], mantidas: [], sai: [], saiMantidas: [], mcps: [] };
+  for (const s of nomes) {
+    const destino = path.join(raiz, SKILLS_DO_PROJETO, s), chave = chaveDe(destino, raiz);
+    if (!fs.existsSync(destino)) { p.novas.push(s); continue; }
+    if (!registradas[chave] && !opcoes.forcar) throw new Error(`${chave} já existe e não foi instalada pelo Sabiá (use --forcar para sobrescrever)`);
+    if (!opcoes.forcar && alteradosAMao(destino, registradas[chave]).length) { p.mantidas.push(chave); continue; }
+    if (resumoDe(hashes(path.join(compiladas, s))) !== resumoDe(hashes(destino))) p.alteradas.push(s);
+  }
+  p.sai = Object.keys(registradas).filter((k) => !nomes.includes(path.posix.basename(k)));
+  p.saiMantidas = opcoes.forcar ? [] : p.sai.filter((k) => alteradosAMao(destinoDe(k, raiz), registradas[k]).length);
+  if (!opcoes.semMcp) {
+    const servidores = servidoresMcp(novo.pasta);
+    p.mcps = ALVOS.filter((a) => alvos.includes(a) || inst?.alvos?.includes(a))
+      .map((a) => planoMcp(raiz, a, servidores, { criados: inst?.mcp?.[a] ?? [], tirarTudo: !alvos.includes(a) }));
+  }
+  return p;
+}
+
+// a skill que saiu do framework e foi alterada à mão fica: não é mudança
+const nadaMuda = (p) => !p.novas.length && !p.alteradas.length && p.sai.every((k) => p.saiMantidas.includes(k)) && p.mcps.every((m) => m.texto === null && !m.aviso);
+
+function resumoDoPlano(p, inst, novo, alvos, opcoes) {
+  const det = [p.novas.length && qt(p.novas.length, "nova"), p.alteradas.length && qt(p.alteradas.length, "alterada")].filter(Boolean);
+  const r = [["framework", `${inst?.versao ?? "—"} → ${novo.versao}${novo.fonte === "npm" ? "" : ` (${novo.ref || curto(novo.fonte)})`}`],
+    ["skills", `${qt(p.nomes.length, "skill")} em ${SKILLS_DO_PROJETO}/${det.length ? ` (${det.join(", ")})` : ""}`],
+    ...p.mantidas.map((k) => ["", `✎ ${alterada(k)}`]),
+    ...p.sai.map((k) => ["", p.saiMantidas.includes(k) ? `✎ ${alterada(k, "apaga")}` : `✗ ${k} (saiu do Sabiá)`])];
+  if (inst?.compilador && inst.compilador !== VERSAO) r.push(["compilador", `${inst.compilador} → ${VERSAO}`]);
+  for (const a of ALVOS.filter((x) => alvos.includes(x) || inst?.alvos?.includes(x))) {
+    const m = p.mcps.find((x) => x.alvo === a), rot = alvos.includes(a) ? a : `${a} (sai)`;
+    const ls = opcoes.semMcp ? ["MCPs não mexidos (--sem-mcp)"] : m.aviso ? [`⚠ ${m.aviso}`]
+      : m.linhas.length ? m.linhas.map((l, i) => (i ? l : `${l} · ${relativo(p.raiz, m.arq)}`)) : ["MCPs em dia"];
+    ls.forEach((l, i) => r.push([i ? "" : rot, l]));
+  }
+  return r;
+}
+
+/** As ferramentas do agentes.json (os agentes são gerados para elas) seguem as da instalação. */
+function alvosNoAgentesJson(raiz, alvos) {
+  const f = path.join(raiz, ".sabia", "config", "agentes.json");
+  if (!fs.existsSync(f)) return;
+  const antes = fs.readFileSync(f, "utf8"), cfg = JSON.parse(lerTexto(f));
+  if (JSON.stringify(cfg.alvos) === JSON.stringify(alvos)) return;
+  fs.writeFileSync(f, comFimDeLinha(JSON.stringify({ ...cfg, alvos }, null, 2) + "\n", antes));
+  ctx.tela.passo(`.sabia/config/agentes.json: alvos ${alvos.join(", ")} — peça "atualizar os agentes do Sabiá"`);
+}
+
+/** Grava o plano: a cópia do framework, as skills (a alterada à mão fica), os MCPs e o registro. Devolve as mantidas. */
+function aplicar(raiz, inst, novo, p, alvos, opcoes) {
+  copiarFramework(novo.pasta, raiz);
+  const copias = { ...(inst?.skills ?? {}) }, mantidos = [];
+  for (const s of p.nomes) {
+    const destino = path.join(raiz, SKILLS_DO_PROJETO, s);
+    if (copiar(path.join(p.compiladas, s), destino, copias, { forcar: opcoes.forcar, raiz }) === "mantido") mantidos.push(chaveDe(destino, raiz));
+  }
+  const sai = Object.fromEntries(p.sai.map((k) => [k, copias[k]]));
+  mantidos.push(...apagar(sai, { forcar: opcoes.forcar, raiz }));
+  for (const k of p.sai) if (!(k in sai)) delete copias[k];
+  const mcp = { ...(inst?.mcp ?? {}) };
+  for (const m of p.mcps) {
+    if (m.texto !== null) { fs.mkdirSync(path.dirname(m.arq), { recursive: true }); fs.writeFileSync(m.arq, m.texto); }
+    if (alvos.includes(m.alvo)) mcp[m.alvo] = m.criados; else delete mcp[m.alvo];
+  }
+  gravarInstalacao(raiz, { versao: novo.versao, sha: novo.sha, fonte: novo.fonte, compilador: VERSAO, alvos, skills: porSkill(copias), mcp });
+  alvosNoAgentesJson(raiz, alvos);
+  return mantidos;
+}
+
+/** No registro do projeto, um hash por skill (o copiar registra o de cada arquivo). */
+const porSkill = (copias) => Object.fromEntries(Object.entries(copias).map(([k, v]) => [k, typeof v === "string" ? v : resumoDe(v)]));
+
+const COMMIT = "   → faça o commit de .agents/skills/, .sabia/instalacao.json e dos MCPs (a .sabia/framework/ fica fora do git)";
+
 export async function instalar(opcoes = {}) {
   if (process.stdout.isTTY) ctx.log(BANNER + "\n");
   ctx.tela.abrir("sabia instalar");
-  // os toolkits têm comando próprio: o instalar só cuida do Sabiá nas ferramentas
+  // os toolkits têm comando próprio: o instalar só cuida do Sabiá no projeto
   if (opcoes.toolkits) throw new Error("o instalar não instala toolkits — use: sabia toolkits instalar <nome> (ou o menu: sabia toolkits)");
-  const inv = lerInventario();
-  // já instalado e sem -a: atualizar é o caminho curto, sem perguntas de novo
-  if (inv.framework && !opcoes.alvo && !opcoes.forcar) ctx.tela.passo(`O Sabiá ${inv.framework.versao} já está instalado: para só atualizar, use sabia atualizar`);
-  // todas as perguntas e o resumo antes de mexer em ~/.sabia: cancelar não deixa nada pela metade; as ferramentas antes
-  // do download, que é o passo lento
-  const alvos = await escolherAlvos(opcoes, "sabia instalar", inv);
-  const novo = baixando(() => baixarFramework(opcoes));
-  const resumo = [["framework", `${inv.framework?.versao || "—"} → ${novo.versao}`],
-    ...alvos.flatMap((a) => previa(a, inv, novo, opcoes).map((t, i) => [i ? "" : a, t]))];
-  ctx.tela.nota(colunas(resumo), "Resumo");
+  const raiz = raizDoProjeto(opcoes), inst = lerInstalacao(raiz);
+  if (inst && !opcoes.alvo && !opcoes.forcar) ctx.tela.passo(`O Sabiá ${inst.versao} já está neste projeto: para só atualizar, use sabia atualizar`);
+  avisarGlobal();
+  // todas as perguntas e o resumo antes de gravar: cancelar não deixa nada pela metade
+  // instalar só acrescenta ferramentas: a que já está fica (quem a tira é o sabia desinstalar -a)
+  const alvos = [...new Set([...(inst?.alvos ?? []), ...await escolherAlvos(opcoes, "sabia instalar", inst?.alvos ?? [], raiz)])];
+  const novo = obterFramework(opcoes);
+  const p = planejar(raiz, inst, novo, alvos, opcoes);
+  ctx.tela.nota(colunas(resumoDoPlano(p, inst, novo, alvos, opcoes)), "Resumo");
   await confirmar(opcoes, "Instalar?", true, `sabia instalar -a ${alvos.join(",")}`);
-  fs.rmSync(sabia("framework"), { recursive: true, force: true });
-  fs.mkdirSync(sabia(), { recursive: true });
-  fs.cpSync(novo.pasta, sabia("framework"), { recursive: true });
-  inv.framework = { versao: novo.versao, sha: novo.sha, fonte: novo.fonte, compilador: VERSAO, instalado_em: new Date().toISOString() };
-  try {
-    for (const alvo of alvos) mostrar(instalarAlvo(alvo, inv, opcoes));
-  } finally {
-    gravarInventario(inv);
-  }
-  ctx.tela.fechar(`Pronto.${opcoes.semMcp ? " (MCPs não registrados: --sem-mcp)" : ""}\n` +
-    '   → na raiz do projeto, no Kiro ou no opencode, peça "configurar o Sabiá" (já configurado: "atualizar os agentes do Sabiá")\n' +
+  const mantidos = aplicar(raiz, inst, novo, p, alvos, opcoes);
+  for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
+  mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
+  ctx.tela.fechar(`Pronto.${opcoes.semMcp ? " (MCPs não mexidos: --sem-mcp)" : ""}\n${COMMIT}\n` +
+    '   → no Kiro ou no opencode, na raiz do projeto, peça "configurar o Sabiá" (já configurado: "atualizar os agentes do Sabiá")\n' +
     "   → toolkits da stack do projeto: sabia toolkits");
 }
 
 export async function atualizar(opcoes = {}) {
   ctx.tela.abrir("sabia atualizar");
-  const inv = lerInventario();
-  if (!inv.framework) throw new Error("o Sabiá não está instalado — use: sabia instalar");
-  const fonte = { fonte: inv.framework.fonte === REPO ? undefined : inv.framework.fonte, ...opcoes };
-  const novo = baixando(() => baixarFramework(fonte));
-  // o compilador também conta: a mesma fonte compilada por outro CLI pode dar outra skill
-  const compilador = inv.framework.compilador === VERSAO ? [] : [`compilador ${inv.framework.compilador || "—"} → ${VERSAO}`];
-  const muda = [...linhasDif(diferencas(sabia("framework"), novo.pasta)), ...compilador];
-  if (!muda.length) return ctx.tela.fechar(`já na última versão (${novo.versao})`);
-  ctx.tela.nota([`framework ${inv.framework.versao} → ${novo.versao}`, ...muda, `em ${Object.keys(inv.alvos).join(", ") || "nenhuma ferramenta"}`].join("\n"), "Resumo");
+  const raiz = raizDoProjeto(opcoes), inst = lerInstalacao(raiz);
+  if (!inst) throw new Error("o Sabiá não está neste projeto — na raiz, use: npx sabia instalar");
+  avisarGlobal();
+  // instalado de uma pasta ou de um repositório git (desenvolvimento do Sabiá): atualiza de lá
+  const fonte = !opcoes.versao && inst.fonte && inst.fonte !== "npm" && inst.fonte !== REPO ? { fonte: inst.fonte } : {};
+  const novo = obterFramework({ ...fonte, ...opcoes });
+  const p = planejar(raiz, inst, novo, inst.alvos, opcoes);
+  const semCopia = !fs.existsSync(path.join(raiz, FW_NO_PROJETO, "plugin.json"));
+  if (inst.versao === novo.versao && inst.compilador === VERSAO && !semCopia && nadaMuda(p))
+    return ctx.tela.fechar(`já na última versão (${novo.versao})${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}`);
+  ctx.tela.nota(colunas(resumoDoPlano(p, inst, novo, inst.alvos, opcoes)), "Resumo");
   await confirmar(opcoes, "Atualizar?", true, "sabia atualizar");
-  fs.rmSync(sabia("framework"), { recursive: true, force: true });
-  fs.cpSync(novo.pasta, sabia("framework"), { recursive: true });
-  inv.framework = { ...inv.framework, versao: novo.versao, sha: novo.sha, compilador: VERSAO, instalado_em: new Date().toISOString() };
-  try {
-    for (const alvo of Object.keys(inv.alvos)) {
-      const mantidos = [];
-      if (alvo !== "kiro") {  // skill que saiu do framework sai da ferramenta
-        const copias = inv.alvos[alvo].copias;
-        const fica = new Set(skillsDoFluxo(sabia("framework")).map((s) => curto(path.join(PASTA_SKILLS[alvo](), s))));
-        const sai = Object.fromEntries(Object.entries(copias).filter(([k]) => !fica.has(k)));
-        mantidos.push(...apagar(sai, opcoes));
-        for (const k of Object.keys(copias)) if (!fica.has(k) && !(k in sai)) delete copias[k];
-      }
-      const r = instalarAlvo(alvo, inv, { ...opcoes, semMcp: true });
-      mostrar({ ...r, mantidos: [...mantidos, ...(r.mantidos || [])] });
-    }
-  } finally {
-    gravarInventario(inv);
-  }
-  ctx.tela.fechar('Pronto.\n   → em cada projeto, peça "atualizar os agentes do Sabiá"');
+  const mantidos = aplicar(raiz, inst, novo, p, inst.alvos, opcoes);
+  for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
+  mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/`, mantidos });
+  ctx.tela.fechar(`Pronto.\n${COMMIT}\n   → no Kiro ou no opencode, peça "atualizar os agentes do Sabiá"`);
 }
 
 export async function desinstalar(opcoes = {}) {
+  if (opcoes.global) return desinstalarGlobal(opcoes);
   ctx.tela.abrir("sabia desinstalar");
+  const raiz = raizDoProjeto(opcoes), inst = lerInstalacao(raiz);
+  if (!inst) {
+    const global = Object.keys(lerInventario().alvos ?? {}).length ? " (há uma instalação na pasta do usuário: sabia desinstalar --global)" : "";
+    return ctx.tela.fechar(`nada a desinstalar: o Sabiá não está neste projeto${global}`);
+  }
+  const tirar = opcoes.alvo ? await escolherAlvos(opcoes, "sabia desinstalar") : inst.alvos;
+  const fora = tirar.filter((a) => !inst.alvos.includes(a));
+  if (fora.length) throw new Error(`o Sabiá não está para ${fora.join(", ")} neste projeto (está para ${inst.alvos.join(", ") || "nenhuma ferramenta"})`);
+  const ficam = inst.alvos.filter((a) => !tirar.includes(a));
+  const mcps = tirar.map((a) => planoMcp(raiz, a, {}, { criados: inst.mcp?.[a] ?? [], tirarTudo: true }));
+  const sai = mcps.flatMap((m) => (m.aviso ? [`⚠ ${m.aviso}`] : m.linhas.map((l) => `${m.alvo}: ${l.replace(/^✗ /, "")}`))).map((l) => (l.startsWith("⚠") ? l : `✗ ${l}`));
+  const todos = !ficam.length, fica = todos ? ficariam(inst.skills ?? {}, opcoes, raiz) : [];
+  if (todos) {
+    sai.unshift(`✗ ${qt(Object.keys(inst.skills ?? {}).length - fica.length, "skill")} em ${SKILLS_DO_PROJETO}/`, ...fica.map((k) => `✎ ${alterada(k, "apaga")}`));
+    sai.push(`✗ ${FW_NO_PROJETO}/${fica.length ? "" : ` e ${INSTALACAO}`}`);
+  }
+  ctx.tela.nota(sai.join("\n"), "Sai");
+  await confirmar(opcoes, `Desinstalar o Sabiá ${todos ? "deste projeto" : `para ${tirar.join(", ")}`}?`, false, `sabia desinstalar${opcoes.alvo ? ` -a ${tirar.join(",")}` : ""}`);
+  for (const m of mcps) {
+    if (m.texto !== null) fs.writeFileSync(m.arq, m.texto);
+    if (m.aviso) ctx.tela.aviso(m.aviso);
+  }
+  const mcp = Object.fromEntries(Object.entries(inst.mcp ?? {}).filter(([a]) => !tirar.includes(a)));
+  if (!todos) {
+    gravarInstalacao(raiz, { ...inst, alvos: ficam, mcp });
+    alvosNoAgentesJson(raiz, ficam);
+    return ctx.tela.fechar(`Pronto: o Sabiá fica para ${ficam.join(", ")}.\n   → peça "atualizar os agentes do Sabiá" (os agentes de ${tirar.join(", ")} ficam até lá)`);
+  }
+  const copias = { ...(inst.skills ?? {}) }, mantidos = apagar(copias, { forcar: opcoes.forcar, raiz });
+  fs.rmSync(path.join(raiz, FW_NO_PROJETO), { recursive: true, force: true });
+  // com cópia alterada à mão, o registro fica para o --forcar achá-la
+  if (mantidos.length) gravarInstalacao(raiz, { ...inst, alvos: [], mcp: {}, skills: porSkill(copias) });
+  else fs.rmSync(path.join(raiz, INSTALACAO), { force: true });
+  mostrar({ texto: `Sabiá ${mantidos.length ? "desinstalado deste projeto, menos as cópias alteradas à mão" : "desinstalado deste projeto"}`, mantidos }, "apaga");
+  ctx.tela.fechar(mantidos.length ? "Pronto.\n   → para tirar as cópias alteradas: sabia desinstalar --forcar"
+    : "Pronto.\n   → os agentes (.kiro/agents, .opencode/agents) e a configuração em .sabia/ ficam: apague-os se o projeto não for mais usar o Sabiá\n   → para voltar: npx sabia instalar");
+}
+
+/** A instalação antiga, na pasta do usuário: o power do Kiro, as skills em ~/.config/opencode/skills e os MCPs do opencode. */
+async function desinstalarGlobal(opcoes) {
+  ctx.tela.abrir("sabia desinstalar --global");
   const inv = lerInventario();
-  const alvos = (opcoes.alvo ? opcoes.alvo.split(",") : Object.keys(inv.alvos)).filter((a) => inv.alvos[a]);
-  if (!alvos.length) return ctx.tela.fechar("nada a desinstalar: o Sabiá não está em nenhuma ferramenta");
+  const alvos = (opcoes.alvo ? opcoes.alvo.split(",") : Object.keys(inv.alvos ?? {})).filter((a) => inv.alvos?.[a]);
+  if (!alvos.length) return ctx.tela.fechar("nada a desinstalar: o Sabiá não está na pasta do usuário");
   const sai = alvos.flatMap((a) => {
     const reg = inv.alvos[a];
     const fica = a === "kiro" ? [] : ficariam(reg.copias, opcoes);
@@ -597,7 +730,7 @@ export async function desinstalar(opcoes = {}) {
   // com cópia alterada que fica, o alvo fica no inventário e o framework também
   if (alvos.length === Object.keys(inv.alvos).length && !sai.some((l) => l.startsWith("✎"))) sai.push("✗ ~/.sabia/framework e ~/.sabia/compilado");
   ctx.tela.nota(sai.join("\n"), "Sai");
-  await confirmar(opcoes, `Desinstalar o Sabiá de ${alvos.join(", ")}?`, false, `sabia desinstalar -a ${alvos.join(",")}`);
+  await confirmar(opcoes, `Desinstalar o Sabiá da pasta do usuário (${alvos.join(", ")})?`, false, `sabia desinstalar --global -a ${alvos.join(",")}`);
   const sobrou = [];
   try {
     for (const alvo of alvos) {
@@ -620,8 +753,8 @@ export async function desinstalar(opcoes = {}) {
   } finally {
     gravarInventario(inv);
   }
-  ctx.tela.fechar(sobrou.length ? `Pronto.\n   → para tirar as cópias alteradas: sabia desinstalar -a ${sobrou.join(",")} --forcar`
-    : 'Pronto.\n   → para voltar: sabia instalar');
+  ctx.tela.fechar(sobrou.length ? `Pronto.\n   → para tirar as cópias alteradas: sabia desinstalar --global -a ${sobrou.join(",")} --forcar`
+    : "Pronto.\n   → em cada projeto: npx sabia instalar");
 }
 
 // ---------- toolkits ----------
@@ -814,11 +947,16 @@ function trazerSkills(pasta) {
   }
 }
 
+/** O framework contra o qual o toolkit é validado: o do projeto (a pasta atual), senão o que vem com o CLI. */
+function fwParaValidar() {
+  try { return frameworkDoProjeto(process.cwd()); } catch { return frameworkEmbutido(); }
+}
+
 /** Baixa e valida a entrada numa pasta temporária e diz o que muda na pasta da versão (nada é gravado). */
 function buscarEntrada(e) {
   const { pasta, sha } = baixar(e.url, e);
   trazerSkills(pasta);
-  const erros = validarToolkit(pasta, e.nome, sabia("framework"));
+  const erros = validarToolkit(pasta, e.nome, fwParaValidar());
   if (erros.length) throw new Error(`toolkit recusado:\n- ${erros.join("\n- ")}`);
   const m = JSON.parse(fs.readFileSync(path.join(pasta, "toolkit.json"), "utf8"));
   const destino = pastaTk(m.nome, m.versao);
@@ -1442,11 +1580,11 @@ const colunas = (linhas) => {
   return linhas.map((l) => l.map((c, i) => (i < l.length - 1 ? c.padEnd(w[i]) : c)).join("  ").trimEnd()).join("\n");
 };
 
-/** Framework instalado (ou --framework), projeto (ou --projeto) e os desvios ligados nele, como o gerador os resolve. */
+/** Framework do projeto (ou --framework), projeto (ou --projeto) e os desvios ligados nele, como o gerador os resolve. */
 function contextoRota(opcoes) {
-  const fw = path.resolve(opcoes.framework || sabia("framework"));
-  if (!fs.existsSync(path.join(fw, "fluxo"))) throw new Error(`${curto(fw)} não tem fluxo/: rode \`sabia instalar\` ou passe --framework`);
   const projeto = path.resolve(opcoes.projeto || process.cwd());
+  const fw = opcoes.framework ? path.resolve(opcoes.framework) : frameworkDoProjeto(projeto);
+  if (!fs.existsSync(path.join(fw, "fluxo"))) throw new Error(`${curto(fw)} não tem fluxo/: rode \`npx sabia instalar\` na raiz do projeto ou passe --framework`);
   const cfg = lerJson(path.join(projeto, ".sabia", "config", "agentes.json"), {});
   const m = carregar(fw);
   const dirTk = (nome) => { const t = cfg.toolkits?.[nome], pasta = t?.pasta; return !pasta ? sabia("toolkits", nome, String(t?.versao ?? "")) : pasta.startsWith("~/") ? longo(pasta) : path.resolve(projeto, pasta); };
@@ -1643,9 +1781,9 @@ const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
 const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
 // [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
 const USO = [
-  ["sabia instalar", "instala o Sabiá nas ferramentas (os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] ${FONTE} [--forcar] [--sem-mcp]`],
-  ["sabia atualizar", "atualiza o Sabiá instalado", `[-y] ${FONTE} [--forcar]`],
-  ["sabia desinstalar", "tira o Sabiá das ferramentas", "[-a kiro,opencode] [-y] [--forcar]"],
+  ["sabia instalar", "na raiz do projeto: o Sabiá em .sabia/framework/, as skills em .agents/skills/ e os MCPs do Kiro e do opencode; de novo, com -a, acrescenta a ferramenta (as de antes ficam; os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills e versões dos MCPs", `[-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia desinstalar", "tira o Sabiá do projeto (com -a, só os MCPs daquela ferramenta); --global, a instalação antiga na pasta do usuário", "[-a kiro,opencode] [-y] [--projeto <pasta>] [--forcar] [--global]"],
   ["sabia toolkits", "no terminal, o menu dos toolkits (listar, instalar, atualizar, remover, índice); em pipe, a lista", "[listar|ls] [--json] [--indice <url-git|pasta>]   (listar, ls ou --json: só a lista)"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
   ["sabia toolkits atualizar", "leva os toolkits do projeto à última versão", "[<nome> …] [-y] [--indice <url-git|pasta>]   (sem nome: todos os do projeto)"],
@@ -1682,26 +1820,28 @@ const USO = [
     "  sabia rota <tasks.md>#<tarefa>     o mesmo pelos arquivos que a tarefa (#2, #2.1) cita; sem casar, o texto dela\n" +
     "  sabia rota --fluxo <skill.fluxo>   o fluxo resolvido no projeto (tabela, grafo ASCII e Mermaid)\n" +
     "  sabia rota --mapa                  as arestas entre fluxos (chama e passagens), em Mermaid\n" +
-    "      [--projeto <pasta>] (padrão: a atual) [--framework <pasta>] (padrão: ~/.sabia/framework)"],
+    "      [--projeto <pasta>] (padrão: a atual) [--framework <pasta>] (padrão: o .sabia/framework do projeto)"],
 ];
 
 // [a flag como aparece no USO, a linha]: o `<cmd> -h` mostra só as que o comando aceita
 const OPCOES = [
-  ["[-a", "  -a, --alvo      as ferramentas (kiro, opencode); sem ela, as detectadas"],
+  ["[-a", "  -a, --alvo      as ferramentas (kiro, opencode); sem ela, as do projeto ou as detectadas"],
   ["[-t", "  -t, --toolkits  toolkits para instalar junto com o Sabiá"],
   ["[-y]", "  -y, --sim       sem perguntas: as ferramentas detectadas e todo confirm vale como sim (sem terminal, é obrigatório)"],
   ["[--forcar]", "  --forcar        sobrescreve ou apaga o que não foi instalado pelo Sabiá ou foi alterado à mão (sem ela, a cópia alterada fica: ✎)"],
-  ["[--sem-mcp]", "  --sem-mcp       não registra os MCPs"],
+  ["[--sem-mcp]", "  --sem-mcp       não mexe nos MCPs (.kiro/settings/mcp.json, opencode.json)"],
+  ["[--global]", "  --global        a instalação antiga na pasta do usuário: o power do Kiro, ~/.config/opencode/skills e os MCPs do opencode"],
 ];
 
-const AJUDA = `sabia ${VERSAO} — instala o Sabiá e os toolkits no Kiro e no opencode
+const AJUDA = `sabia ${VERSAO} — instala o Sabiá no projeto, para o Kiro e o opencode, e os toolkits dele
 
 ${USO.map(([u, o]) => `  ${u.padEnd(27)}${o}`).join("\n")}
   -y sem perguntas · -h ajuda do comando · -v versão
 
-Tudo fica em ~/.sabia/ (framework/, compilado/, toolkits/, inventario.json e indices.json).
+No projeto: .sabia/framework/ (fora do git), as skills em .agents/skills/, os MCPs em .kiro/settings/mcp.json e
+opencode.json e o registro em .sabia/instalacao.json. Em ~/.sabia/: os toolkits baixados e os índices.
 
-experimente: npx sabia instalar`;
+na raiz do projeto: npx sabia instalar`;
 
 /** `sabia <cmd> -h`: as linhas do comando (de `sabia toolkits`, todas as do grupo), com as opções; nunca executa nada. */
 function ajudaDe(prefixo) {
@@ -1713,7 +1853,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "mapa", "ajuda", "version", "json", "gravar", "rede", "md"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint"];
 
 export function lerArgs(argv) {

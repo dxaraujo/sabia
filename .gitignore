@@ -3,3 +3,6 @@ __pycache__/
 
 # sessões locais do Claude Code
 .claude/
+
+# o framework empacotado pelo prepack do npm (cli/empacotar.mjs)
+cli/framework/

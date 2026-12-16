@@ -166,11 +166,14 @@ com arquivos já aprovados.
 
 ## O que a setup instala no projeto
 
-O power do Kiro (Agent Plugins, `plugin.json`) carrega só `skills/` e `mcp.json`; steering e agentes dentro de um
-power são ignorados. Por isso a `sa-setup` grava no projeto, a partir de `skills/sa-setup/assets/`:
+O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a partir de `skills/sa-setup/assets/`:
 
 | Arquivo | O quê |
 |---|---|
+| `.sabia/framework/` (fora do git, com o próprio `.gitignore`) | a cópia do framework da versão instalada: a fonte do gerador de agentes, da customização e da `sabia rota`; quem clona a refaz com o `npx sabia` da mesma versão |
+| `.agents/skills/sa-*` · `.agents/skills/sabia` | as skills compiladas (`SKILL.md`, `references/`, `assets/`, `scripts/`), com os links relativos à raiz do projeto — as mesmas para o Kiro e o opencode, versionadas |
+| `.kiro/settings/mcp.json` · `opencode.json` (chave `mcp`) | os MCPs do Sabiá (`gitlabpr`, `elm`) na versão fixa do `mcp.json`; o que a pessoa acrescentou ao servidor fica |
+| `.sabia/instalacao.json` | a versão, os alvos, o hash de cada skill (a alterada à mão fica: ✎) e os MCPs que o Sabiá criou |
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas |
 | `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, pasta do produto, branch_base, prefixo da branch por tipo do item, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
@@ -183,7 +186,7 @@ power são ignorados. Por isso a `sa-setup` grava no projeto, a partir de `skill
 ## Toolkits
 
 O fluxo não sabe programar em nenhuma stack: o conhecimento de Java, Spring Batch, Angular, React etc. vem de
-**toolkits** — pacotes de skills mantidos fora do power, um por tipo de projeto ou stack. A `sa-setup` os procura
+**toolkits** — pacotes de skills mantidos fora do Sabiá, um por tipo de projeto ou stack. A `sa-setup` os procura
 (`.sabia/toolkits/`, `~/.sabia/toolkits/`, powers instalados com `toolkit.json`, ou skills com `metadata.toolkit`),
 detecta o tipo do projeto e **propõe, agente por agente**, as skills a ligar.
 
@@ -235,12 +238,11 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
   dá "Mode not found") ou opencode; repositório git no GitLab, com a branch base aceitando push (ex.: `develop`); e `uv`
   para os scripts da setup e da `sa-status`. No opencode, a proteção por agente é menor que no Kiro: o gerador lista
   o que não tem tradução.
-- Kiro Web não lê `~/.kiro`: os agentes do projeto aparecem lá, mas sem as skills do power — use a IDE ou o CLI.
-- MCPs do próprio power (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
-  MCPs com que foi testada): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
+- MCPs do Sabiá (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
+  MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
   que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
   `GITLAB_API_TOKEN` (e `GITLAB_CA_BUNDLE`, opcional); sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
-  [`mcp-elm`](https://pypi.org/project/mcp-elm/), que também consulta o bundle local. Cada schema fica no repositório dono, sem cópia: os do Sabiá em `schemas/`, e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
+  [`mcp-elm`](https://pypi.org/project/mcp-elm/), que também consulta o bundle local. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na
   ferramenta com o nome `elk`, defina `ELK_USER`, `ELK_PASSWORD` e `ELK_URL_PROD` (opcionais: `ELK_URL_HOMOL`,
   `ELK_URL_DEV`, `ES_URL_<AMBIENTE>` e `ELK_CA_BUNDLE`), grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende
@@ -261,18 +263,21 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
 
 ## Primeiros passos
 
-1. Instale com o CLI (Node 18+): **`npx sabia instalar`**. Ele baixa o Sabiá para `~/.sabia/framework/`,
-   pergunta as ferramentas do time (Kiro, opencode), **compila** as skills (fluxos, templates e skills do framework) em
-   `~/.sabia/compilado/<alvo>/` e as instala na pasta do usuário — no Kiro, o power (`kiro-cli powers install`; só com a IDE, sem o `kiro-cli`, a cópia direta em
-   `~/.kiro/powers/installed/sabia/`, com o nome no `installed.json`); no
-   opencode, as skills em `~/.config/opencode/skills/` e os MCPs do `mcp.json` —, registrando
-   tudo em `~/.sabia/inventario.json`. Nada vai para o projeto. O instalar não pergunta toolkits; já instalado, ele marca as ferramentas de antes e lembra o `sabia atualizar`, que
-   não pergunta nada além do sim. Depois: `sabia atualizar` (recompila), `sabia desinstalar` e `sabia toolkits` — no
+1. Na raiz do projeto, instale com o CLI (Node 18+): **`npx sabia instalar`**. O pacote do npm traz o Sabiá da mesma
+   versão: ele o copia para `.sabia/framework/` (fora do git), pergunta as ferramentas do time (Kiro, opencode; `-a`
+   as diz), **compila** as skills (fluxos, templates e skills do framework) em `.agents/skills/` — o Kiro e o opencode
+   leem a mesma cópia — e grava os MCPs de cada ferramenta (`.kiro/settings/mcp.json`, `opencode.json`), registrando
+   tudo em `.sabia/instalacao.json`. Faça o commit das skills, dos MCPs e do registro: quem clona já tem tudo. O
+   instalar não pergunta toolkits; já instalado, ele marca as ferramentas de antes e lembra o `sabia atualizar`, que
+   não pergunta nada além do sim. Acrescentar uma ferramenta: `npx sabia instalar -a opencode` (as de antes ficam; tirar uma: `sabia desinstalar -a <ferramenta>`). Depois:
+   `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs), `sabia desinstalar` (com
+   `-a`, só os MCPs de uma ferramenta; `--global` tira a instalação antiga da pasta do usuário: o power do Kiro e
+   `~/.config/opencode/skills`) e `sabia toolkits` — no
    terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
    script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice de toolkits não vem no Sabiá: configure o da sua casa com
    `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra todos; o que
-   falta na linha de comando vira pergunta no terminal, e `-y` responde sem perguntas, em script ou CI). Instale pelo CLI, não pelo painel **Powers** a partir deste repositório: as skills do repositório são a
-   fonte, e o que roda é a compilação. Para ver por onde um arquivo passa (o passo com desvio, o dono, o toolkit e as
+   falta na linha de comando vira pergunta no terminal, e `-y` responde sem perguntas, em script ou CI). As skills do
+   repositório são a fonte, e o que roda é a compilação: não copie `skills/` deste repositório para o projeto. Para ver por onde um arquivo passa (o passo com desvio, o dono, o toolkit e as
    travas): `sabia rota <arquivo>`, ou `sabia rota <spec>/tasks.md#2.1` (pelos arquivos que a tarefa cita; sem casar,
    mostra o texto dela e os `para` dos desvios); o fluxo resolvido no projeto (tabela, grafo ASCII e Mermaid):
    `sabia rota --fluxo <skill.fluxo>`.
@@ -348,7 +353,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint.
 
-Depois de atualizar o power ou um toolkit, peça "atualizar os agentes do Sabiá".
+Depois do `npx sabia atualizar` ou de atualizar um toolkit, peça "atualizar os agentes do Sabiá".
 
 Não use o `/upgrade-agent` (nem `kiro-cli agent upgrade`) nos agentes `sa-*`: quem os gera é o script da setup
 ("atualizar os agentes do Sabiá").
@@ -359,12 +364,12 @@ Não use o `/upgrade-agent` (nem `kiro-cli agent upgrade`) nos agentes `sa-*`: q
 steering, custom agents e referência de configuração, subagentes, permissões, hooks, specs, workflows, CLI V3 e
 migração), mais o schema do `plugin.json` (Agent Plugins) e a especificação Agent Skills.
 
-Com o **Kiro CLI**: `kiro-cli powers install <pasta>` instala o power em `~/.kiro/powers/installed/sabia/`, com todas
-as skills, `references/` e `assets/`; o formato `.md` de agente não é carregado pela engine V2, por isso os agentes
+Com o **Kiro CLI**: as skills do projeto entram nos agentes como `skill://.agents/skills/<skill>/SKILL.md`, e os MCPs
+pelo `.kiro/settings/mcp.json` (`includeMcpJson`); o formato `.md` de agente não é carregado pela engine V2, por isso os agentes
 do Kiro são JSON; padrões de comando encadeado (`cd … && …`) são descartados pelo `kiro-cli agent upgrade`, por isso
 as permissões usam comandos simples.
 
-**Prova do núcleo**, só com fixtures sintéticas (`node --test` em `cli/`): o framework deste repositório validado, compilado e instalado no Kiro e no opencode, com
+**Prova do núcleo**, só com fixtures sintéticas (`node --test` em `cli/`): o framework deste repositório validado, compilado e instalado num projeto para o Kiro e o opencode (as skills em `.agents/skills/` e os MCPs dos dois), com
 o grafo de cada fluxo igual ao da definição do fluxo e todo link da saída resolvido; um projeto front+back com um toolkit de
 especificação (HF ⇢ a skill dele, com o fluxo e o template do tipo) e um passo do Sabiá trocado no projeto; e um
 projeto batch com o desvio da tarefa de job ao agente do toolkit. Nos dois, os 5 agentes são gerados pelo

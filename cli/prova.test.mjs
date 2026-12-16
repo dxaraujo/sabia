@@ -1,5 +1,5 @@
 // node --test   (nesta pasta) — prova do núcleo de ponta a ponta, só com fixtures sintéticas: o framework deste
-// repositório instalado e compilado nos dois alvos, os toolkits instalados, os agentes gerados pelo gerador do CLI
+// repositório (o que vem com o CLI) instalado e compilado num projeto, para os dois alvos, os toolkits instalados, os agentes gerados pelo gerador do CLI
 // (o de verdade, sobre a instalação) e a rota e o grafo dos fluxos no projeto.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -16,6 +16,7 @@ import * as s from "./sabia.mjs";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSAO_FW = JSON.parse(fs.readFileSync(path.join(REPO, "plugin.json"), "utf8")).version;  // o projeto configurado com o Sabiá deste repositório
 let raiz, home, falhaInstalar = null;
+const base = () => path.join(raiz, "base");  // o projeto onde o npx sabia instalar roda de verdade
 
 const fm = (d) => `---\n${JSON.stringify(d)}\n---\n`;
 const sha12 = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex").slice(0, 12);
@@ -52,6 +53,8 @@ const batchAlfa = () => escrever(path.join(raiz, "fontes/batch-alfa"), {
 /** Um projeto sintético: o sabia.md (as linhas que o fluxo lê; elm = as linhas da seção ELM), o agentes.json e os extras. */
 function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = {}) {
   const linhas = Object.entries(elm).map(([k, v]) => `| ${k} | \`${v}\` |\n`).join("");
+  // o Sabiá instalado como no projeto base: a cópia do framework, as skills compiladas e o registro
+  for (const f of [".sabia/framework", ".agents/skills", ".sabia/instalacao.json"]) fs.cpSync(path.join(base(), f), path.join(raiz, nome, f), { recursive: true });
   return escrever(path.join(raiz, nome), {
     ".sabia/sabia.md": `# Sabiá — ${nome}\n\n## Projeto\n\n| Item | Valor |\n|---|---|\n| Tipos · stack · módulos | \`${tipos}\` |\n\n## ELM\n\n| Item | Valor |\n|---|---|\n${linhas}`,
     ".sabia/config/agentes.json": { sabia: VERSAO_FW, alvos: ["kiro", "opencode"], formato_spec: "kiro", produto: ".sabia/planejamento",
@@ -60,7 +63,7 @@ function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = 
   });
 }
 
-/** O gerador de verdade, sobre o ~/.sabia/framework instalado; devolve a saída (o resumo e as tabelas). */
+/** O gerador de verdade, sobre o .sabia/framework do projeto; devolve a saída (o resumo e as tabelas). */
 function gerar(proj) {
   const { texto } = gerarProjeto({ projeto: proj, gravar: true });
   assert.doesNotMatch(texto, /^aviso:/m);
@@ -78,15 +81,10 @@ before(async () => {
   process.env.HOME = home;
   s.ctx.log = () => {};
   s.ctx.tela = { ...Object.fromEntries(["abrir", "fechar", "passo", "ok", "aviso", "marca", "nota", "cancelar"].map((k) => [k, () => {}])), esperar: (t, fn) => fn() };
-  // o kiro-cli não roda no teste: o "powers install" vira a cópia da compilação para onde o Kiro a poria
-  s.ctx.exec = (cmd, args) => {
-    if (cmd === "kiro-cli" && args[0] === "powers" && args[1] === "install") fs.cpSync(args[2], path.join(home, ".kiro/powers/installed/sabia"), { recursive: true });
-    return { status: 0, stdout: "", stderr: "" };
-  };
-  const fw = path.join(raiz, "fw");
-  for (const f of ["fluxo", "template", "skills", "plugin.json", "mcp.json", "README.md", "LICENSE"]) if (fs.existsSync(path.join(REPO, f))) fs.cpSync(path.join(REPO, f), path.join(fw, f), { recursive: true });
+  s.ctx.exec = () => ({ status: 0, stdout: "", stderr: "" });
+  fs.mkdirSync(base());
   try {
-    await s.instalar({ fonte: fw, alvo: "opencode,kiro", semMcp: true, sim: true });
+    await s.instalar({ projeto: base(), alvo: "opencode,kiro", sim: true });  // sem --fonte: o framework que vem com o CLI
     await s.baixarToolkit(casa(), {});
     await s.baixarToolkit(batchAlfa(), {});
   } catch (e) { falhaInstalar = e; }
@@ -94,10 +92,20 @@ before(async () => {
 
 after(() => fs.rmSync(raiz, { recursive: true, force: true }));
 
-test("prova: o framework compilado nos dois alvos tem o catálogo e o grafo de cada fluxo igual ao da definição do fluxo", () => {
+test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada fluxo igual ao da definição do fluxo, e os MCPs dos dois alvos", () => {
   assert.ifError(falhaInstalar);
-  const m = carregar(path.join(home, ".sabia/framework"));
-  for (const [alvo, skills] of [["opencode", path.join(home, ".config/opencode/skills")], ["kiro", path.join(home, ".kiro/powers/installed/sabia/skills")]]) {
+  const m = carregar(path.join(base(), ".sabia/framework"));
+  const mcp = JSON.parse(fs.readFileSync(path.join(REPO, "mcp.json"), "utf8")).mcpServers;
+  const kiro = JSON.parse(fs.readFileSync(path.join(base(), ".kiro/settings/mcp.json"), "utf8")).mcpServers;
+  const oc = JSON.parse(fs.readFileSync(path.join(base(), "opencode.json"), "utf8")).mcp;
+  for (const [n, sv] of Object.entries(mcp)) {
+    assert.deepEqual(kiro[n].args, sv.args, n);
+    assert.deepEqual(oc[n].command, [sv.command, ...sv.args], n);
+  }
+  // nenhuma skill compilada aponta para fora do projeto
+  const md = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? md(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []));
+  for (const f of md(path.join(base(), ".agents/skills"))) assert.doesNotMatch(fs.readFileSync(f, "utf8"), /\]\(~\/|\]\(\.sabia\/framework/, f);
+  for (const [alvo, skills] of [["projeto", path.join(base(), ".agents/skills")]]) {
     for (const q of Object.keys(m.fluxos)) {
       const [sk, fl] = q.split(".");
       assert.ok(fs.readFileSync(path.join(skills, sk, "references", fl, "grafo.md"), "utf8").includes(grafoAscii(m.fluxos[q])), `${alvo} ${q}`);
@@ -111,11 +119,11 @@ test("prova: o framework compilado nos dois alvos tem o catálogo e o grafo de c
 
 test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do projeto num passo do Sabiá, gerado e na rota", () => {
   assert.ifError(falhaInstalar);
-  const fonte = path.join(home, ".sabia/framework/fluxo/sa-prd/prd/passos/entender.md");
-  const base = sha12(fonte);
+  const fonte = path.join(base(), ".sabia/framework/fluxo/sa-prd/prd/passos/entender.md");
+  const sha = sha12(fonte);
   const proj = projeto("loja", { tipos: "backend, frontend", toolkits: { casa: { pasta: "~/.sabia/toolkits/casa/1.0.0", versao: "1.0.0" } },
     elm: { "ET as-built": "sim", "REG com dados técnicos": "sim", Telas: "sim" } },
-  { ".sabia/fluxo/sa-prd/prd/passos/entender.md": fm({ base }) + "## Entrada\n\nO pedido, com as telas do protótipo aprovado.\n" });
+  { ".sabia/fluxo/sa-prd/prd/passos/entender.md": fm({ base: sha }) + "## Entrada\n\nO pedido, com as telas do protótipo aprovado.\n" });
   gerar(proj);
   // o especificador: a linha do tipo, a skill do toolkit como veio (nada compilado) e o passo do projeto
   const tk = "~/.sabia/toolkits/casa/1.0.0";
@@ -131,7 +139,7 @@ test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do pro
   const prd = s.rotaFluxo("sa-prd.prd", o);
   assert.match(prd, /^tipo ⇢ +escrever: HF +→ skill casa \(fluxo\/fluxo-hf\.md\) +toolkit casa 1\.0\.0$/m);
   assert.match(prd, /│ \d+ escrever ⇢ +│──▶ ⇢ tipo HF → skill casa \(fluxo\/fluxo-hf\.md\) \(toolkit casa 1\.0\.0\)\n.*┘ {4}⇢ por tipo: HF, UC, REG, MSG, EL, RF, RNF\n/);
-  assert.match(prd, new RegExp(`│ \\d+ entender +│──▶ origem: projeto \\(base ${base}\\)`));
+  assert.match(prd, new RegExp(`│ \\d+ entender +│──▶ origem: projeto \\(base ${sha}\\)`));
   assert.match(s.rotaFluxo("sa-especificar.elm", o), /│ \d+ editar ⇢ +│──▶ ⇢ tipo HF → skill casa/);
   assert.match(s.rotaFluxo("sa-especificar.reuniao", o), /│ \d+ escrever ⇢ +│──▶ ⇢ por tipo: ATA\n/);
 });

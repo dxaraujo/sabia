@@ -1,5 +1,5 @@
 // Gera os 5 agentes do Sabiá e os agentes de toolkit a partir de skills/sa-setup/assets/agents (perfis.json e prompts) do
-// framework instalado e do .sabia/config/agentes.json do projeto, para cada alvo: kiro (.kiro/agents/<nome>.json, só nomes
+// framework do projeto (.sabia/framework) e do .sabia/config/agentes.json do projeto, para cada alvo: kiro (.kiro/agents/<nome>.json, só nomes
 // de capability em tools; os limites por caminho e URL vão no prompt) e opencode (.opencode/agents/<nome>.md, com mode e
 // permission). O agente dono de cada fluxo recebe no prompt só o que o projeto mudou (.sabia/fluxo/, .sabia/template/), e
 // todo agente a regra de chamada entre fluxos.
@@ -8,9 +8,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE } from "./compilar.mjs";
+import { frameworkDoProjeto } from "./framework.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
-export const POWER = "~/.kiro/powers/installed/sabia";  // onde o `sabia instalar` põe o power do Kiro, com as skills compiladas
 const EFEITOS = ["allow", "ask", "deny"];  // nesta ordem no opencode (a última regra que casa vence): deny vence ask, ask vence allow
 const CATEGORIAS = ["ler", "editar", "comandos", "mcp"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
@@ -47,7 +47,7 @@ const nomeSkill = (s) => path.basename(path.dirname(s.replace(/^skill:\/\//, "")
 const pyLista = (xs) => `[${xs.map((x) => `'${x}'`).join(", ")}]`;
 export const lista = (ps) => ps.map((x) => `\`${x}\``).join(", ");
 const VERBO = { allow: "liberado", ask: "pede o \"sim\"", deny: "negado" };
-const padraoFw = () => path.join(os.homedir(), ".sabia", "framework");
+const padraoFw = (projeto = process.cwd()) => frameworkDoProjeto(path.resolve(projeto));
 const assets = (fw) => path.join(fw, "skills/sa-setup/assets");
 
 /** Casamento de curinga do shell (`*` atravessa `/`), como no opencode. */
@@ -521,7 +521,7 @@ function agente(nome, perfis, cfg, valores, fw, { ext, tk, fluxo = "" } = {}) {
   prompt = prompt.replace(PH, (t, n) => (vazio(valores[n]) ? t : valores[n].join(", ")));
   prompt = `${prompt.replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
   return { name: tk ? tk.nome : nome, description: tk ? tk.descricao : p.descricao, mode: tk ? "subagent" : p.mode, permissao: p.permissao, dono: nome, prompt,
-    perm, skills: tk ? [] : p.skills, skills_projeto: skillsProjeto, subagentes, mcp_projeto: !vazio(extra.mcp), modelo: extra.modelo };
+    perm, skills: tk ? [] : p.skills, skills_projeto: skillsProjeto, subagentes, modelo: extra.modelo };
 }
 
 /** .kiro/agents/<nome>.json: só nomes de capability em tools, sem toolsSettings nem allowedTools. */
@@ -532,8 +532,9 @@ export function kiro(a) {
   const mcp = unicos(["allow", "ask"].flatMap((e) => perm.mcp[e]).filter((m) => efeito(perm.mcp, m) !== "deny").map((m) => `@${m.replace(/\/\*$/, "")}`));
   const k = { name: a.name, description: a.description, prompt: a.prompt,
     tools: ["read", ...(escreve ? ["write"] : []), ...(shell ? ["shell"] : []), ...(a.subagentes.length ? ["subagent"] : []), ...mcp],
-    resources: ["file://.kiro/steering/sabia.md", ...a.skills.map((s) => `skill://${POWER}/skills/${s}/SKILL.md`), ...a.skills_projeto],
-    includeMcpJson: a.mcp_projeto, includePowers: true };
+    resources: ["file://.kiro/steering/sabia.md", ...a.skills.map((s) => `skill://${SKILLS_DO_PROJETO}/${s}/SKILL.md`), ...a.skills_projeto],
+    // os MCPs do Sabiá (gitlabpr, elm) ficam no .kiro/settings/mcp.json do projeto, gravado pelo npx sabia instalar
+    includeMcpJson: true, includePowers: true };
   if (a.modelo) k.model = a.modelo;
   return k;
 }
@@ -574,7 +575,7 @@ export function opencode(a) {
     task: a.subagentes.length ? { "*": "deny", ...Object.fromEntries(a.subagentes.map((s) => [s, "allow"])) } : "deny",
     skill: { "*": "deny", ...Object.fromEntries([...a.skills, ...a.skills_projeto.map(nomeSkill)].map((s) => [s, "allow"])) },
     webfetch: rede, websearch: rede,
-    external_directory: { "*": "ask", "~/.sabia/*": "allow", "~/.config/opencode/*": "allow" } };
+    external_directory: { "*": "ask", "~/.sabia/*": "allow" } };
   for (const e of EFEITOS) for (const x of perm.mcp[e]) { const k = x.replace("/", "_"); delete p[k]; p[k] = e; }
   const fr = { description: a.description, mode: a.mode, ...(a.modelo ? { model: a.modelo } : {}), permission: p };
   return `---\n${yaml(fr).join("\n")}\n---\n\n${a.prompt}`;
@@ -635,13 +636,13 @@ export function conferirSabiaMd(projeto, fw) {
 
 /** {agentes, avisos, tabelaTipos}: os 5 agentes e os de toolkit, no formato interno que kiro() e opencode() traduzem. */
 export function gerar(projeto, cfg, framework) {
-  const fw = framework ?? padraoFw();
+  const fw = framework ?? padraoFw(projeto);
   const arqPerfis = path.join(assets(fw), "agents/perfis.json");
-  if (!existe(arqPerfis)) throw new Error(`${fw} não tem o Sabiá instalado: rode \`sabia instalar\` ou passe --framework`);
+  if (!existe(arqPerfis)) throw new Error(`${fw} não tem o Sabiá: na raiz do projeto, rode \`npx sabia instalar\`, ou passe --framework`);
   const perfis = JSON.parse(ler(arqPerfis));
   validarCfg(cfg, perfis);
   const { fluxos } = carregar(fw);
-  if (!Object.keys(fluxos).length) throw new Error(`${fw} não tem os fluxos (fluxo/ ausente ou sem definições de fluxo): rode \`sabia instalar\` ou passe --framework`);
+  if (!Object.keys(fluxos).length) throw new Error(`${fw} não tem os fluxos (fluxo/ ausente ou sem definições de fluxo): na raiz do projeto, rode \`npx sabia instalar\`, ou passe --framework`);
   const tk = fonteToolkits(projeto, cfg, fw, fluxos);
   const { delta, padroes, avisos } = override(projeto, fw, fluxos, tk.originais);
   const plugin = path.join(fw, "plugin.json");
@@ -765,7 +766,7 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
       linhas.push(`gravado ${f}`);
     }
   }
-  if (gravar) r.avisos.push(...conferirSabiaMd(raiz, framework ?? padraoFw()));  // o sabia.md já foi gravado: a conferência é contra o do disco
+  if (gravar) r.avisos.push(...conferirSabiaMd(raiz, framework ?? padraoFw(raiz)));  // o sabia.md já foi gravado: a conferência é contra o do disco
   const texto = [...linhas, "", resumo(r.agentes).trimEnd(),
     ...(r.tabelaTipos.length ? ["", "Tipos com skill de toolkit (seção do sabia.md):", ...r.tabelaTipos] : []),
     ...r.avisos.map((a) => `aviso: ${a}`),
