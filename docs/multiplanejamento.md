@@ -93,7 +93,7 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 | C22 | `.kiro/settings/mcp.json` · `opencode.json` | integração | idem C21 (versão fixa dos MCPs) — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C23 | `.sabia/fluxo/` · `.sabia/template/` (customização) | integração | a customização de uma equipe vale para todas — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C24 | ADRs (hoje `docs/adr/NNNN-…`) | integração | duas `0007-…`. Resolvida pela Q10 (sigla) e pela 6.12 (`.sabia/adr/`) |
-| C25 | Glossário (`.sabia/glossario.md`) | integração | conflito de conteúdo; termo definido duas vezes |
+| C25 | Glossário (`.sabia/glossario.md`) | integração | um arquivo só do repositório (Q13): duas equipes editando o mesmo termo dão conflito de texto, resolvido na integração |
 | C26 | Especificação vigente (`openspec/specs/`) | integração | os archives das duas equipes fundem deltas no mesmo requisito; é conflito de conteúdo, como o de código (P2), mas é o Sabiá quem escreve |
 | C27 | Bundle do ELM (`elm.bundle`, ex.: `docs/elm/<pa>/`) | — | **sem colisão** quando o bundle está fora do git, como neste projeto (Q4). Só colidiria se fosse versionado e baixado por equipes em datas diferentes |
 | C28 | `.sabia/creditos/<usuario>.csv` | integração | o conflito de linhas já é resolvido pelo `merge=union` do `.gitattributes` (`fluxo/sa-setup/configurar/passos/gitignore.md`); falta só a coluna da equipe nos créditos de quem está em duas |
@@ -280,7 +280,7 @@ pai vem de `origin/<integracao>`.
 
 | Comando | Comportamento |
 |---|---|
-| `sabia painel` | Um servidor, uma porta. Ganha um **seletor de equipe** no topo (rota `/<sigla>/…`; `/item/<id>` já resolve pela sigla). Abre na equipe ativa (6.4). Visão **Todas** só leitura: quadro consolidado, com a sigla no card. O quadro grava só na base da equipe exibida (`podeGravar` compara com a `branch_base` dela); na branch de outra equipe, o motivo diz qual é a base certa |
+| `sabia painel` | Um servidor, uma porta. Ganha um **seletor de equipe** no topo (rota `/<sigla>/…`; `/item/<id>` já resolve pela sigla). Abre na equipe ativa (6.4). O quadro é sempre de uma equipe. A visão consolidada é o **Roadmap de todas as equipes**, só leitura: as releases de cada equipe numa linha do tempo, com o avanço de cada uma (Q18). Todo comando que o painel copia leva o id completo (Q16). O quadro grava só na base da equipe exibida (`podeGravar` compara com a `branch_base` dela); na branch de outra equipe, o motivo diz qual é a base certa |
 | Cadastro pelo quadro (`acoes.mjs` `criar`) | O próximo id é o da série **na pasta da equipe**, com a sigla; `pai` só aceita épico da mesma equipe (C40: ver Q3) |
 | `sabia status` · `sabia metricas` | `--equipe <sigla>` (padrão: a ativa) e `--todas` (as métricas por equipe, lado a lado; sem somar vazão de equipes diferentes num número só) |
 | Review e retrospectiva (`cerimonia.mjs`) | Por equipe: sprints, acordos, reserva de capacidade e histórico de entregas da pasta dela |
@@ -435,6 +435,7 @@ lá ou movê-los na migração (6.11), com `git mv`.
 | Templates e assets | `template/sa-planejamento/*`, `skills/sa-setup/assets/steering/sabia.md` (seção Equipes, sem as Regras aprendidas da equipe), `perfis.json` (bases em lista) |
 | Schemas | A chave `equipes` na validação do `agentes.json` (`cli/agentes.mjs:19,417`); `equipe.schema.json` e `acordos.schema.json` sem mudança de forma |
 | Testes | Casos de duas equipes em `acoes.test`, `status`/`item`, `metricas.test`, `agentes.test` (bases em lista), `prova.test` (nenhum `.sabia/planejamento` fixo fora da constante) |
+| MCP `gitlabpr` | O projeto do GitLab em cada chamada (Q19, R5), em vez do `origin` do repositório aberto |
 | Docs | README (tabela "O que a setup instala", "Onde as coisas moram"), `skills/sabia/SKILL.md`, ajuda do CLI |
 
 ## 8. Questões em aberto (decisão de quem pede)
@@ -453,14 +454,14 @@ lá ou movê-los na migração (6.11), com `git mv`.
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
 | Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `.sabia/adr/<SIGLA>-NNNN-<titulo>.md` (a pasta muda: 6.12), NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
 | Q11 | ✅ **Decidido:** sigla em todo projeto, mesmo com uma equipe (6.9). Com uma equipe, o planejamento fica direto em `.sabia/planejamento/`; com várias, uma subpasta por equipe (6.10). A equipe que já usa o Sabiá migra uma vez (6.11) | — |
-| Q12 | 🟡 Como o agente lê as Regras aprendidas da equipe: a skill lê o arquivo da pasta da equipe, ou um steering do Kiro por equipe (`inclusion: fileMatch` ou `manual`)? E as regras que já estão no `sabia.md` ficam como regras do repositório? | a skill lê o arquivo; as atuais ficam no `sabia.md` |
-| Q13 | 🟡 O glossário é um só (P6). Qualquer equipe edita, ou tem um dono? | qualquer equipe edita, pela `sa-especificar` de sempre; o conflito de texto se resolve na integração |
-| Q14 | 🟡 A sigla é única no repositório ou na organização (pensando no Sabiá app juntando vários projetos)? | única na organização |
+| Q12 | ✅ **Decidido:** a skill lê o arquivo de Regras aprendidas da pasta da equipe (sem steering por equipe); as regras que já estão no `sabia.md` ficam lá, como regras do repositório. O revisor e o plano cobram as duas | — |
+| Q13 | ✅ **Decidido:** o glossário é **um arquivo só, `.sabia/glossario.md`**, do repositório, como os ADRs (`.sabia/adr/`). Qualquer equipe edita; o conflito de texto se resolve na integração | — |
+| Q14 | ✅ **Decidido:** a sigla é única **no repositório**. Unicidade na organização só quando existir o Sabiá app | — |
 | Q15 | ✅ **Resolvida pela A1:** sem regras finas, não há `deny` de push nos agentes. A branch de integração e as bases ficam protegidas no GitLab (A2); a conversa da Q2a acontece com o "sim" da pessoa | — |
-| Q16 | 🟡 Na conversa, a pessoa pode dizer o id curto (`FT-031`) e o agente completa com a sigla da equipe ativa? | sim; em arquivo, commit, branch e EWM vai sempre o id completo |
+| Q16 | ✅ **Decidido:** na conversa, o agente pode aceitar o id curto (`FT-031`) desde que resolva a equipe ativa com segurança (`sabia equipe`); na dúvida, pergunta. Todo comando copiado do painel já vai com o id completo (`COR-FT-031`). Em arquivo, commit, branch e EWM, sempre o id completo | — |
 | Q17 | ✅ **Resolvida pela A1:** um conjunto só de agentes para o repositório, sem branch base gravada; não colide entre as bases | — |
-| Q18 | 🟡 Painel: além do quadro por equipe, uma visão "Todas", só leitura, com os itens de todas as equipes? | sim |
-| Q19 | 🟡 A mudança no MCP `gitlabpr` (receber o projeto em cada chamada, R5) entra nesta entrega? | sim, se o MCP for mantido junto com o Sabiá |
+| Q18 | ✅ **Decidido:** o quadro é sempre de uma equipe. A visão consolidada não é um quadro: é um **roadmap completo**, só leitura, com as releases de todas as equipes | — |
+| Q19 | ✅ **Decidido:** o MCP `gitlabpr` entra nesta entrega: passa a receber o projeto do GitLab em cada chamada | — |
 
 ## 9. Fatiamento sugerido
 
