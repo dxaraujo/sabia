@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
-import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, ganchoDe, gerarProjeto } from "./agentes.mjs";
+import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto } from "./agentes.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
@@ -997,7 +997,7 @@ function gravarToolkit({ e, pasta, sha, m, destino, mudou }) {
   return { nome: m.nome, versao: m.versao };
 }
 
-/** Só baixa a versão para ~/.sabia/toolkits: usado fora de um projeto e no `sabia instalar -t`. */
+/** Só baixa a versão para ~/.sabia/toolkits (usado fora de um projeto). */
 export async function baixarToolkit(alvo, opcoes = {}) {
   return gravarToolkit(buscarToolkit(alvo, opcoes));
 }
@@ -1680,6 +1680,12 @@ export function lerTarefa(arquivo, id) {
   return { id: achado[1], texto, arquivos: [...new Set([...texto.matchAll(/`([^`\s]+)`/g)].map((m) => m[1]))] };
 }
 
+/** O arquivo que o agente lê para o passo do Sabiá: o compilado em .agents/skills/ do projeto; sem ele, o da fonte. */
+const arqDoPasso = (c, fl, x) => {
+  const rel = `${SKILLS_DO_PROJETO}/${fl.skill}/references/${fl.fluxo}/${x.id}.md`;
+  return fs.existsSync(path.join(c.projeto, rel)) ? rel : curto(x.arq);
+};
+
 /** `sabia rota <arquivo>` (ou `<tasks.md>#<tarefa>`, pelos arquivos que ela cita): o passo com gancho cujo desvio
  * casa, o dono, o toolkit, o motivo e as travas. */
 export function rota(arquivo, opcoes = {}) {
@@ -1703,7 +1709,7 @@ export function rota(arquivo, opcoes = {}) {
   const agentes = [`.opencode/agents/${fl.d.dono}.md`, `.kiro/agents/${fl.d.dono}.json`].filter((f) => fs.existsSync(path.join(c.projeto, f)));
   const linhas = [
     ...(tarefa ? [["tarefa", tarefa.id, tarefa.texto]] : []),
-    ["passo", pid, x.origem === "projeto" ? `${path.relative(c.projeto, x.arq)} (projeto)` : `${curto(x.arq)} (Sabiá ${c.versao})`],
+    ["passo", pid, x.origem === "projeto" ? `${path.relative(c.projeto, x.arq)} (projeto)` : `${arqDoPasso(c, fl, x)} (Sabiá ${c.versao})`],
     ["dono", fl.d.dono, agentes.join(", ") || "agente não gerado neste projeto"],
   ];
   if (casou) linhas.push(["desvio", casou.d.agente || `skill ${casou.d.skill}`, `toolkit ${casou.d.toolkit} ${casou.d.versao}`],
@@ -1823,7 +1829,8 @@ const USO = [
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +
     "      as sprints passadas abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas"],
   ["sabia agentes gerar", "gera os agentes do projeto; sem --gravar, só mostra o que muda", "[--gravar] [-a kiro,opencode] [--projeto <pasta>] [--config <arquivo>] [--framework <pasta>]"],
-  ["sabia agentes base <id>", "a base de uma cópia: o sha do passo ou do template", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | ~/.sabia/toolkits/…> [--framework <pasta>]"],
+  ["sabia skills copiar <id>", "a cópia para customizar, em .sabia/fluxo/ ou .sabia/template/: a base e o corpo compilado, com os links relativos à pasta da cópia", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
+  ["sabia skills base <id>", "a base de uma cópia (o sha do passo ou do template original), para gravar na cópia ao fundir", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
   ["sabia rota <arquivo>", "explica a rota de um arquivo", "o passo com desvio de toolkit, o dono, o toolkit, o motivo e as travas\n" +
     "  sabia rota <tasks.md>#<tarefa>     o mesmo pelos arquivos que a tarefa (#2, #2.1) cita; sem casar, o texto dela\n" +
     "  sabia rota --fluxo <skill.fluxo>   o fluxo resolvido no projeto (tabela, grafo ASCII e Mermaid)\n" +
@@ -1834,7 +1841,6 @@ const USO = [
 // [a flag como aparece no USO, a linha]: o `<cmd> -h` mostra só as que o comando aceita
 const OPCOES = [
   ["[-a", "  -a, --alvo      as ferramentas (kiro, opencode); sem ela, as do projeto ou as detectadas"],
-  ["[-t", "  -t, --toolkits  toolkits para instalar junto com o Sabiá"],
   ["[-y]", "  -y, --sim       sem perguntas: as ferramentas detectadas e todo confirm vale como sim (sem terminal, é obrigatório)"],
   ["[--forcar]", "  --forcar        sobrescreve ou apaga o que não foi instalado pelo Sabiá ou foi alterado à mão (sem ela, a cópia alterada fica: ✎)"],
   ["[--sem-mcp]", "  --sem-mcp       não mexe nos MCPs (.kiro/settings/mcp.json, opencode.json)"],
@@ -1911,8 +1917,12 @@ const COMANDOS = {
   },
   agentes: ([sub, id], o) => {
     if (sub === "gerar") ctx.log(gerarProjeto({ projeto: o.projeto, config: o.config, alvo: o.alvo, framework: o.framework, gravar: o.gravar }).texto);
-    else if (sub === "base" && id) ctx.log(baseDaCopia(id, o.framework));
-    else throw new Error("use: sabia agentes gerar [--gravar], ou sabia agentes base <id> — veja: sabia agentes -h");
+    else throw new Error("use: sabia agentes gerar [--gravar] — veja: sabia agentes -h");
+  },
+  skills: ([sub, id], o) => {
+    if (sub === "copiar" && id) ctx.log(copiaDe(id, { projeto: o.projeto, framework: o.framework }));
+    else if (sub === "base" && id) ctx.log(baseDaCopia(id, o.framework, o.projeto));
+    else throw new Error("use: sabia skills copiar <id> ou sabia skills base <id> — veja: sabia skills -h");
   },
   rota: ([arquivo], o) => {
     if (!arquivo && !o.fluxo && !o.mapa) throw new Error("diga o arquivo, o --fluxo ou o --mapa — veja: sabia rota -h");

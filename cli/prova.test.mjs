@@ -9,8 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { carregar, grafoAscii } from "./compilar.mjs";
-import { gerarProjeto } from "./agentes.mjs";
+import { AVISO_LINKS, carregar, grafoAscii } from "./compilar.mjs";
+import { copiaDe, gerarProjeto } from "./agentes.mjs";
 import * as s from "./sabia.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -102,8 +102,8 @@ test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada 
     assert.deepEqual(kiro[n].args, sv.args, n);
     assert.deepEqual(oc[n].command, [sv.command, ...sv.args], n);
   }
-  // padrão Agent Skills: nada do Sabiá fora das skills (sem .sabia/framework), e todo link relativo à raiz da skill
-  // resolve (references/…, assets/…, scripts/…; outra skill, ../<skill>/…)
+  // nada do Sabiá fora das skills (sem .sabia/framework), e todo link resolve a partir do arquivo que o tem, como em
+  // Markdown (no SKILL.md, references/… e ../<skill>/…); o arquivo de references/ com link traz o aviso no topo
   assert.ok(!fs.existsSync(path.join(base(), ".sabia/framework")));
   const md = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? md(path.join(d, e.name)) : e.name.endsWith(".md") ? [path.join(d, e.name)] : []));
   const dirSkills = path.join(base(), ".agents/skills");
@@ -117,8 +117,10 @@ test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada 
       for (const [, alvo] of semCodigo.matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^(https?:|mailto:|#)/.test(alvo) || alvo.includes("<")) continue;
         links++;
-        assert.ok(fs.existsSync(path.join(dirSkills, sk, decodeURI(alvo.split("#")[0]))), `${path.relative(dirSkills, f)}: ${alvo}`);
+        assert.ok(fs.existsSync(path.resolve(path.dirname(f), decodeURI(alvo.split("#")[0]))), `${path.relative(dirSkills, f)}: ${alvo}`);
       }
+      if (path.dirname(f) !== path.join(dirSkills, sk) && /\]\((\.\.\/|[\w-]+\.md)/.test(semCodigo))
+        assert.ok(texto.split("\n").slice(0, 3).includes(AVISO_LINKS), `${path.relative(dirSkills, f)}: sem o aviso dos links`);
     }
   }
   assert.ok(links > 1000, `só ${links} links`);
@@ -159,6 +161,35 @@ test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do pro
   assert.match(prd, new RegExp(`│ \\d+ entender +│──▶ origem: projeto \\(base ${sha}\\)`));
   assert.match(s.rotaFluxo("sa-especificar.elm", o), /│ \d+ editar ⇢ +│──▶ ⇢ tipo HF → skill casa/);
   assert.match(s.rotaFluxo("sa-especificar.reuniao", o), /│ \d+ escrever ⇢ +│──▶ ⇢ por tipo: ATA\n/);
+});
+
+test("prova customizar: o sabia skills copiar grava passo e templates com a base do framework e os links da cópia resolvendo", () => {
+  assert.ifError(falhaInstalar);
+  const proj = projeto("custom", { tipos: "backend" });
+  const copias = [
+    ["sa-elm.item.ib", ".sabia/fluxo/sa-elm/item/passos/ib.md", "fluxo/sa-elm/item/passos/ib.md"],
+    ["sa-refinar/ficha.md", ".sabia/template/sa-refinar/ficha.md", "template/sa-refinar/ficha.md"],
+    ["requisitos/template-hf.md", ".sabia/template/requisitos/template-hf.md", "template/requisitos/template-hf.md"],
+  ];
+  for (const [id, rel, fonte] of copias) {
+    assert.equal(copiaDe(id, { projeto: proj }), rel);
+    const f = path.join(proj, rel), texto = fs.readFileSync(f, "utf8");
+    assert.ok(texto.startsWith(fm({ base: sha12(path.join(REPO, fonte)) })), rel);
+    assert.ok(texto.includes(AVISO_LINKS), rel);
+    const semCodigo = texto.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+    let links = 0;
+    for (const [, alvo] of semCodigo.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^(https?:|mailto:|#)/.test(alvo) || alvo.includes("<")) continue;
+      links++;
+      assert.ok(fs.existsSync(path.resolve(path.dirname(f), alvo.split("#")[0])), `${rel}: ${alvo}`);
+    }
+    assert.ok(links > 0, `${rel} sem link`);
+    assert.throws(() => copiaDe(id, { projeto: proj }), /já existe/);  // a cópia que existe fica
+  }
+  assert.match(fs.readFileSync(path.join(proj, ".sabia/fluxo/sa-elm/item/passos/ib.md"), "utf8"), /\]\(\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/\.agents\/skills\/sa-elm\/references\/pontos\.md\)/);
+  gerar(proj);  // o gerador aceita as cópias: a base é a do framework
+  const dono = fs.readdirSync(path.join(proj, ".opencode/agents")).filter((n) => fs.readFileSync(path.join(proj, ".opencode/agents", n), "utf8").includes("- passo `ib`: leia `.sabia/fluxo/sa-elm/item/passos/ib.md`"));
+  assert.equal(dono.length, 1, "o agente dono do sa-elm.item lê a cópia");
 });
 
 test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvos, sem tipo de toolkit", () => {

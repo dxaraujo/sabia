@@ -13,7 +13,7 @@
 ---
 # Customizar — o override do projeto
 
-Trocar, inserir ou remover um passo e trocar um template, em `.sabia/fluxo/` e `.sabia/template/`, com a base pelo
-`--base` do gerador. O delta vai ao prompt do agente que roda a skill do passo; na sessão sem agente, o compilado
+Trocar, inserir ou remover um passo e trocar um template, em `.sabia/fluxo/` e `.sabia/template/`, com a cópia pelo
+`npx sabia skills copiar` (a base e os links acertados para a pasta da cópia). O delta vai ao prompt do agente que roda a skill do passo; na sessão sem agente, o compilado
 abre o override antes do arquivo da skill. Cartões C1 a C4 do
 [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md).
