@@ -91,7 +91,7 @@ se encontram na branch de integração, onde a colisão vira conflito de merge o
 | C21 | `.sabia/instalacao.json` e `.agents/skills/sa-*` (versão do Sabiá) | integração | se uma equipe atualiza o Sabiá na sua base, as skills compiladas e o hash entram em conflito, e as equipes rodam versões diferentes até a integração voltar — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C22 | `.kiro/settings/mcp.json` · `opencode.json` | integração | idem C21 (versão fixa dos MCPs) — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
 | C23 | `.sabia/fluxo/` · `.sabia/template/` (customização) | integração | a customização de uma equipe vale para todas — **resolvida pela P6/Q6**: uma versão e uma configuração só, alteradas no repositório e não por equipe |
-| C24 | ADRs (`docs/adr/NNNN-…`) | integração | duas `0007-…` |
+| C24 | ADRs (hoje `docs/adr/NNNN-…`) | integração | duas `0007-…`. Resolvida pela Q10 (sigla) e pela 6.12 (`.sabia/adr/`) |
 | C25 | Glossário (`.sabia/glossario.md`) | integração | conflito de conteúdo; termo definido duas vezes |
 | C26 | Especificação vigente (`openspec/specs/`) | integração | os archives das duas equipes fundem deltas no mesmo requisito; é conflito de conteúdo, como o de código (P2), mas é o Sabiá quem escreve |
 | C27 | Bundle do ELM (`elm.bundle`, ex.: `docs/elm/<pa>/`) | — | **sem colisão** quando o bundle está fora do git, como neste projeto (Q4). Só colidiria se fosse versionado e baixado por equipes em datas diferentes |
@@ -226,9 +226,9 @@ Alternativas avaliadas:
 
 ### 6.3 Pastas: o que é da equipe e o que é do repositório
 
-| Da equipe (`<produto>` = `.sabia/planejamento/<sigla>/`) | Do repositório (um só, igual em todas as bases) |
+| Da equipe (`<planejamento>` = `.sabia/planejamento/` com uma equipe; `.sabia/planejamento/<sigla>/` com várias) | Do repositório (um só, igual em todas as bases) |
 |---|---|
-| `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/`, `historico-de-entregas.md`, `fatias/`, `epicos/`, `prototipos/`, `atas/`, `sustentacao/` | `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação, Sustentação, ELM, toolkits), `.sabia/config/agentes.json` (com a chave `equipes`), `.sabia/config/elm/`, glossário, ADRs, `openspec/specs/`, `.agents/skills/`, `.sabia/instalacao.json`, MCPs, customização |
+| `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/`, `historico-de-entregas.md`, `fatias/`, `epicos/`, `prototipos/`, `atas/`, `sustentacao/` | `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação, Sustentação, ELM, toolkits), `.sabia/config/agentes.json` (com a chave `equipes`), `.sabia/config/elm/`, glossário, ADRs (`.sabia/adr/`, 6.12), `openspec/specs/`, `.agents/skills/`, `.sabia/instalacao.json`, MCPs, customização |
 | **Regras aprendidas da equipe**: `<produto>/regras-aprendidas.md` (resolve C18) | — |
 | Créditos: `.sabia/creditos/<usuario>.csv` com a coluna `equipe` | — |
 
@@ -310,7 +310,7 @@ A única diferença entre uma e várias equipes é **a pasta** (6.10): com uma e
 
 | Ponto | Como fica |
 |---|---|
-| Projeto novo | A `sa-setup.configurar` pede a sigla (3 a 5 letras) e o nome da equipe |
+| Projeto novo | A `sa-setup.configurar` pede a sigla (3 a 5 letras) e o nome da equipe. O planejamento fica direto em `.sabia/planejamento/`, **sem subpasta**: a subpasta só aparece quando entra a segunda equipe. Mesmo assim, itens, artefatos, commits, branches, specs e ADRs já levam a sigla no nome e no texto, e por isso a mudança de pasta não toca em nenhum deles |
 | Ids | Sempre `<SIGLA>-<série>-<n>`; ADR `<SIGLA>-NNNN`; ata `<SIGLA>-ATA-<nn>`; `elm/` provisório com a sigla |
 | Conversa | Dentro da equipe ativa, a pessoa pode dizer "FT-031", e o agente completa para `COR-FT-031`. Em arquivo, commit, branch e EWM vai sempre o id completo |
 | A sigla é para sempre | Ela entra em branch, commit, título no EWM e teste: **trocar de sigla não é suportado**. A setup avisa isso ao pedir |
@@ -347,7 +347,7 @@ A única diferença entre uma e várias equipes é **a pasta** (6.10): com uma e
 │   ├── agents/sa-*.json
 │   └── specs/cor-ft-031-<slug>/         status.md · research.md · … · CT.csv · elm/
 ├── openspec/changes/cor-ft-031-<slug>/  (archive/2026-12-16-cor-ft-031-<slug>/)
-└── docs/adr/COR-0007-<titulo>.md
+└── .sabia/adr/COR-0007-<titulo>.md
 
 branches: develop · feature/COR-FT-031 · bugfix/COR-FT-032 · hotfix/COR-FT-033
 ```
@@ -365,7 +365,7 @@ branches: develop · feature/COR-FT-031 · bugfix/COR-FT-032 · hotfix/COR-FT-03
 │       └── pag/                         backlog.md · equipe.json · acordos.json · sprints/ · fatias/PAG-FT-031-… · atas/PAG-ATA-02-… …
 ├── .kiro/specs/cor-ft-031-<slug>/ · .kiro/specs/pag-ft-031-<slug>/
 ├── openspec/changes/cor-ft-031-<slug>/ · openspec/changes/pag-ft-031-<slug>/
-└── docs/adr/COR-0007-<titulo>.md · docs/adr/PAG-0001-<titulo>.md
+└── .sabia/adr/COR-0007-<titulo>.md · .sabia/adr/PAG-0001-<titulo>.md
 
 branches: develop (integração) · develop-cor · develop-pag · feature/COR-FT-031 · feature/PAG-FT-031
 ```
@@ -393,6 +393,25 @@ id sem sigla para sempre, e a tabela `id antigo → id novo` do commit de migra�
 FT-031`) liga o histórico antigo ao id novo. Se a equipe quiser reescrever assim mesmo, é uma operação manual, fora do
 Sabiá, com todos parados e combinada antes.
 
+### 6.12 ADRs dentro do `.sabia/`
+
+Os ADRs saem de `docs/adr/` e vão para **`.sabia/adr/`**, ao lado do `glossario.md`: são documentos do Sabiá, um
+conjunto só para o repositório (P6), e o Sabiá app os leva junto com o resto de `.sabia/`. Com a Q10, o nome fica
+`.sabia/adr/<SIGLA>-NNNN-<titulo>.md`.
+
+| Onde muda | Hoje |
+|---|---|
+| Padrão da chave `adr` do `agentes.json` | `"docs/adr"` (`skills/sa-setup/references/agentes.md:45`) |
+| Wizard da setup (pergunta 5) | `docs/adr/` (`skills/sa-setup/references/wizard.md:293`) |
+| Passo da setup | `fluxo/sa-setup/configurar/passos/glossario.md:2,13` |
+| Passo que cria o ADR | `fluxo/sa-desenvolver/codificar/passos/as-built.md:10` (`docs/adr/NNNN-<titulo>.md`, NNNN = maior da pasta + 1) |
+| Steering | `skills/sa-setup/assets/steering/sabia.md:53` |
+| Guia | `skills/sabia/SKILL.md:157` |
+| Testes | `cli/prova.test.mjs:61`, `cli/documentos.test.mjs:182` |
+
+O caminho continua vindo da chave `adr`: o projeto que já tem ADRs em `docs/adr/` pode manter a chave apontando para
+lá ou movê-los na migração (6.11), com `git mv`.
+
 ## 7. Impacto estimado
 
 | Área | O que muda |
@@ -418,7 +437,7 @@ Sabiá, com todos parados e combinada antes.
 | Q7 | ✅ **Decidido:** cada equipe tem, no EWM, o seu time, as suas iterações (linha do tempo) e o seu backlog. O Sabiá guarda os quatro por equipe na chave `equipes` e usa os da equipe ativa em toda chamada ao EWM. O nome da iteração não precisa de sigla | — |
 | Q8 | ✅ **Decidido (P5):** o Sabiá não move item entre equipes. Se for preciso, são duas operações independentes: cancelar num backlog e cadastrar no outro | — |
 | Q9 | ✅ **Decidido (P5):** a Sustentação é por equipe, com a reserva de capacidade de cada uma | — |
-| Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `docs/adr/<SIGLA>-NNNN-<titulo>.md`, NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
+| Q10 | ✅ **Decidido:** ADR com a sigla de quem o criou: `.sabia/adr/<SIGLA>-NNNN-<titulo>.md` (a pasta muda: 6.12), NNNN = maior da sigla + 1 (hoje: maior da pasta + 1, `fluxo/sa-desenvolver/codificar/passos/as-built.md:10`). O ADR continua sendo do repositório (P6); a sigla diz a origem, não o alcance. Glossário: um só, do repositório | — |
 | Q11 | ✅ **Decidido:** sigla em todo projeto, mesmo com uma equipe (6.9). Com uma equipe, o planejamento fica direto em `.sabia/planejamento/`; com várias, uma subpasta por equipe (6.10). A equipe que já usa o Sabiá migra uma vez (6.11) | — |
 
 ## 9. Fatiamento sugerido
@@ -435,3 +454,4 @@ Sabiá, com todos parados e combinada antes.
 | 8 | Nomes derivados do id: branch, spec, archive, `elm/` provisório, commit, marca de teste, worktree | C2–C8, C12, C13 |
 | 9 | ELM por equipe: título, iteração, time/categoria, filtros de importar e conferir, horas | C29–C36 |
 | 10 | `sabia equipes adicionar · migrar` + README e guia | 6.11, 6.10 |
+| 11 | ADRs em `.sabia/adr/` com a sigla no nome (independente das outras; pode entrar a qualquer momento) | C24, Q10, 6.12 |
