@@ -3,15 +3,15 @@
 // dele (a capacidade da sprint atual e as métricas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o fluxo dele. O arquivo que falta
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
-import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, baseDoCfg, nomeDoId } from "./equipes.mjs";
+import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 
-const PLAN = ".sabia/planejamento";
-export const ARQUIVOS = { equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
-  backlog: `${PLAN}/backlog.md`, atas: `${PLAN}/atas`, agentes: ".sabia/config/agentes.json", glossario: ".sabia/glossario.md" };
+/** Os arquivos que as telas leem, com a pasta de planejamento da equipe (`PLAN`). */
+export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
+  backlog: `${PLAN}/backlog.md`, atas: `${PLAN}/atas`, agentes: ".sabia/config/agentes.json", glossario: ".sabia/glossario.md" });
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const ehId = (x) => ID_ITEM.test(x ?? "");
 const TERMINAIS = ["concluida", "cancelada"];
@@ -147,7 +147,8 @@ export function capacidadeDe(membros, sprint) {
 /** O índice dos documentos: de cada item, quais existem na pasta do projeto (o conteúdo é da página do item) e qual
  *  falta para a etapa dele; as atas e o glossário. O plano e o `status.md` vivem na branch do item até o merge: aqui
  *  só aparecem quando estão na pasta (ou na worktree do item), e a falta deles não é apontada. */
-function indiceDe(raiz, itens, cfg, ler) {
+function indiceDe(raiz, itens, cfg, ler, PLAN) {
+  const ARQUIVOS = arquivosDe(PLAN);
   const dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } }, tem = (...p) => fs.existsSync(path.join(raiz, ...p));
   const epicos = dirs(`${PLAN}/epicos`), fatias = dirs(`${PLAN}/fatias`), sust = dirs(`${PLAN}/sustentacao`);
   // as pastas da spec de cada item saem do `pastasDaSpec`; cada pasta é listada uma vez só
@@ -206,7 +207,7 @@ function linhasDeComando(texto, coluna) {
  *  ELM e as tools de MCP que os agentes têm — a de banco, só de consulta, é a que a `sa-setup` põe ali) e o que o
  *  projeto mudou no fluxo (as cópias em `.sabia/fluxo/` e `.sabia/template/`: a cópia com `base` troca o original, a
  *  sem ela é passo novo, e o `<fluxo>.md` do projeto diz o que insere e o que remove). Nenhum segredo sai daqui. */
-function projetoDe(raiz, sabia, cfg, ler) {
+function projetoDe(raiz, sabia, cfg, ler, base = null) {
   if (sabia == null && !cfg) return null;
   const sec = (t) => lerSecao(sabia ?? "", t).join("\n"), cabecalho = (t, coluna) => tabela(t, coluna).length ? Object.keys(tabela(t, coluna)[0]).slice(1).map((x) => x.replace(/^`(.*)`$/, "$1")) : [];
   const PRIMEIRO = [/^testes?$/i, /^teste do trecho/i, /^executar$/i, /^url de teste$/i], ordem = (l) => { const k = PRIMEIRO.findIndex((r) => r.test(l.acao)); return k < 0 ? PRIMEIRO.length : k; };
@@ -214,7 +215,7 @@ function projetoDe(raiz, sabia, cfg, ler) {
   const linhas = [...linhasDeComando(com, "Ação"), ...linhasDeComando(ver, "Item")].map((l, k) => ({ ...l, k })).sort((a, b) => ordem(a) - ordem(b) || a.k - b.k).map(({ k, ...l }) => l);
   const ci = com.match(/^\*\*CI:\*\*\s*(.+?)\s*$/m)?.[1]?.replace(/^`(.*)`$/, "$1") ?? null;
   const texto = (x) => (typeof x === "string" && x.trim() ? x.trim() : null), openspec = cfg?.formato_spec === "openspec";
-  const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: baseDoCfg(cfg), prefixo_branch: cfg.prefixo_branch && typeof cfg.prefixo_branch === "object" ? { fatia: texto(cfg.prefixo_branch.fatia), bug: texto(cfg.prefixo_branch.bug), urgente: texto(cfg.prefixo_branch.urgente) } : null,
+  const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: base, prefixo_branch: cfg.prefixo_branch && typeof cfg.prefixo_branch === "object" ? { fatia: texto(cfg.prefixo_branch.fatia), bug: texto(cfg.prefixo_branch.bug), urgente: texto(cfg.prefixo_branch.urgente) } : null,
     alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null };
   const arquivos = (d) => { try { return fs.readdirSync(path.join(raiz, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).sort().map((f) => f.split(path.sep)); } catch { return []; } };
   const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
@@ -231,13 +232,14 @@ function projetoDe(raiz, sabia, cfg, ler) {
 /** O que as telas desenham. `itens` são os cards do quadro (`statusDoProjeto().quadro.itens`): as lições que esperam a
  *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva; o roadmap e o índice
  *  dos documentos tiram deles o título e o status de cada item. */
-export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {}) {
+export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equipe: sigla = null } = {}) {
   const ler = (f) => { try { return lerTexto(path.join(raiz, f)); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje), sprint = sprints[0] ?? null;
+  const eqCli = equipeDoCli(path.resolve(raiz), { equipe: sigla }), PLAN = eqCli?.planejamento ?? planDe(raiz), ARQUIVOS = arquivosDe(PLAN);
+  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, PLAN), sprint = sprints[0] ?? null;
   const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.regras), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
-  const regras = sabia == null ? [] : regrasAprendidas(sabia), licoes = sprint ? licoesDoCiclo(raiz, sprint, itens).filter((l) => !l.ja_esta) : [];
+  const regras = sabia == null ? [] : regrasAprendidas(sabia), licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const metricas = metricasDe(sprints, backlog, { sle, reservaPct, ler }), comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
@@ -258,7 +260,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
     retro: sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,
     sabia: sabia == null ? null : projetoDoSabia(sabia),
-    indice: indiceDe(raiz, itens, cfg, ler),
-    projeto: projetoDe(raiz, sabia, cfg, ler),
+    indice: indiceDe(raiz, itens, cfg, ler, PLAN),
+    projeto: projetoDe(raiz, sabia, cfg, ler, eqCli?.branch_base ?? null),
   };
 }

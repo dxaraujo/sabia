@@ -11,7 +11,7 @@
 // O seletor Sprint do topo abre as sprints passadas só para leitura (`?sprint=<chave>`): o que a seção delas guarda.
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
-import { ID_FONTE, arquivadaDoId, branchBaseDe, nomeDoId } from "./equipes.mjs";
+import { ID_FONTE, arquivadaDoId, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
@@ -92,7 +92,7 @@ const norma = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g
  *  da fatia (Kiro `.kiro/specs/<id>-…/`, OpenSpec `openspec/changes/<id>-…/` ou o archive) e do registro de
  *  Sustentação. O texto do ponto é a regra proposta (sem ela, a lição); `ja_esta` marca a que já é Regra aprendida do
  *  `.sabia/sabia.md`. A lição do MR da trilha trivial não é lida aqui. */
-export function licoesDoCiclo(raiz, sprint, itens) {
+export function licoesDoCiclo(raiz, sprint, itens, plan = planDe(raiz)) {
   const ler = (f) => { try { return lerTexto(f); } catch { return ""; } };
   const dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } };
   const sabiaMd = ler(path.join(raiz, ".sabia/sabia.md")), regras = lerSecao(sabiaMd, "Regras aprendidas").filter((l) => /^- /.test(l)).map((l) => norma(l.slice(2).split(" · ")[0]));
@@ -104,7 +104,7 @@ export function licoesDoCiclo(raiz, sprint, itens) {
       ...dirs(".kiro/specs").filter(doId).map((d) => path.join(".kiro/specs", d, "status.md")),
       ...dirs("openspec/changes").filter(doId).map((d) => path.join("openspec/changes", d, "status.md")),
       ...dirs("openspec/changes/archive").filter((d) => arquivadaDoId(d, id)).map((d) => path.join("openspec/changes/archive", d, "status.md")),
-      ...dirs(".sabia/planejamento/sustentacao").filter(doId).map((d) => path.join(".sabia/planejamento/sustentacao", d)),
+      ...dirs(`${plan}/sustentacao`).filter(doId).map((d) => path.join(plan, "sustentacao", d)),
     ];
     for (const arq of arquivos) for (const l of tabela(ler(path.join(raiz, arq)), "Lição")) {
       if (semValor(l["Lição"])) continue;
@@ -128,11 +128,11 @@ export function juntarLicoes(estado, licoes) {
 }
 
 /** Se a máquina pode publicar (commit e push): quem está nela é da equipe e o projeto está na branch base. */
-export function podePublicar(raiz, exec, usuario) {
+export function podePublicar(raiz, exec, usuario, equipe = null) {
   if (!usuario) return { ok: false, motivo: "seu usuário do git não está no equipe.json" };
   const atual = exec("git", ["-C", raiz, "rev-parse", "--abbrev-ref", "HEAD"]);
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
-  const base = branchBaseDe(raiz);  // sem agentes.json, vale a branch atual
+  const base = equipeDoCli(raiz, { equipe })?.branch_base ?? null;  // sem agentes.json, vale a branch atual
   if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; a cerimônia publica só na ${base}` };
   return { ok: true, motivo: null };
 }
@@ -140,16 +140,17 @@ export function podePublicar(raiz, exec, usuario) {
 /** O que a página desenha: a sprint da cerimônia (a aberta, a de maior chave), os grupos em que se inclui ponto e,
  *  na retro, os números do ciclo. Na review, um grupo por entrega (a fatia, o bug e o atendimento cujo trabalho principal
  *  foi concluído na sprint, e o épico concluído ou com entrega no ciclo) e o das novas ideias e necessidades. */
-export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date(), usuario = null, chave = null }) {
+export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date(), usuario = null, chave = null, equipe = null }) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
-  const st = statusDoProjeto({ projeto, exec, agora, usuario }), sprints = sprintsDe(projeto, agora.toISOString().slice(0, 10)), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
+  const st = statusDoProjeto({ projeto, exec, agora, usuario, equipe }), plan = st.equipe?.planejamento ?? planDe(projeto);
+  const sprints = sprintsDe(projeto, agora.toISOString().slice(0, 10), plan), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprints.length) throw new Error("não há sprint: planeje pela sa-planejamento.sprint");
   if (!sprint) throw new Error(`não há a sprint ${chave}`);
   // a sprint passada (qualquer uma que não a da cerimônia) abre só para leitura: o que a seção dela guarda
   const leitura = sprint !== sprints[0], gravado = leitura ? lerSecao(lerTexto(path.join(projeto, sprint.arquivo)), MODOS[modo].secao) : [];
   const pessoas = st.quadro.pessoas, nome = (u) => pessoas[u] ?? u;
   let reservaPct = null;
-  try { reservaPct = JSON.parse(lerTexto(path.join(projeto, ".sabia/planejamento/acordos.json"))).reserva_capacidade_pct ?? null; } catch { /* sem acordos, sem a reserva */ }
+  try { reservaPct = JSON.parse(lerTexto(path.join(projeto, plan, "acordos.json"))).reserva_capacidade_pct ?? null; } catch { /* sem acordos, sem a reserva */ }
   let grupos;
   if (modo === "retrospective") grupos = RETRO.map((g) => ({ id: g.id, nome: g.nome, tag: g.tag, cor: g.id, dono: g.id === "acao" }));
   else {
@@ -183,16 +184,16 @@ export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date
   return { versao: 1, sabia: st.sabia, projeto: st.projeto, gerado_em: st.gerado_em, modo, titulo: MODOS[modo].titulo, secao: MODOS[modo].secao, votos: modo === "retrospective", etapas: ETAPAS_DE[modo],
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, arquivo: sprint.arquivo }, pessoas, grupos,
     // as sprints do projeto, da mais nova para a primeira: a página troca entre elas; só a primeira (a da cerimônia) muda
-    sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim })), atual: sprints[0].chave, leitura,
+    sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim })), atual: sprints[0].chave, leitura, equipe: st.equipe?.sigla ?? null,
     ...(leitura ? { publicada: gravado.length > 0, backlog_gravado: gravado.filter((l) => /^- Backlog:/.test(l)).map((l) => l.replace(/^- Backlog:\s*/, "")) } : {}),
     numeros: modo === "retrospective" ? numerosDaSprint(sprint) : [], sle: st.quadro.sle ?? null,
     // o backlog da repriorização (review): os itens abertos, na ordem do backlog.md; cancela-se aqui só o que ainda não
     // está em andamento (o resto é da sa-status.situacao e, o épico com fatia aberta, da sa-refinar.ajustar)
     backlog: modo !== "review" || leitura ? [] : st.quadro.itens.filter((c) => !TERMINAIS.includes(c.status) && c.status !== "sem-dados").map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, na_sprint: c.na_sprint,
       cancelavel: c.status !== "em-andamento" && c.motivo?.de !== "em-andamento" && !(c.tipo === "épico" && st.quadro.itens.some((f) => f.pai === c.id && !TERMINAIS.includes(f.status))) })),
-    licoes: modo === "retrospective" ? licoesDoCiclo(projeto, sprint, st.quadro.itens) : [],
+    licoes: modo === "retrospective" ? licoesDoCiclo(projeto, sprint, st.quadro.itens, plan) : [],
     resumo: modo === "retrospective" ? resumoDaSprint(sprint, { sle: st.quadro.sle ?? null, reservaPct, todas: sprints }) : null,
-    publicar: leitura ? { usuario, ok: false, motivo: "sprint passada: só leitura" } : { usuario, ...podePublicar(projeto, exec, usuario) } };
+    publicar: leitura ? { usuario, ok: false, motivo: "sprint passada: só leitura" } : { usuario, ...podePublicar(projeto, exec, usuario, equipe) } };
 }
 
 /** A cerimônia de uma sprint passada, só para leitura: os dados dela e o estado como a seção do `sprint-<nn>.md`
@@ -487,12 +488,12 @@ export const mensagemPadrao = (dados) => `${dados.sprint.chave}: ${MODOS[dados.m
  *  regra recusa (o backlog mudou no pull) cancela o Publicar antes de gravar. Se o commit falha, tudo volta ao que era;
  *  se só o push falha, o commit fica local e o erro diz isso. */
 export function publicar(raiz, dados, estado, { exec, usuario, mensagem, acoes = [] }) {
-  const pode = podePublicar(raiz, exec, usuario);
+  const pode = podePublicar(raiz, exec, usuario, dados.equipe ?? null);
   if (!pode.ok) throw new Error(pode.motivo);
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
   const arquivo = dados.sprint.arquivo, texto = String(mensagem ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 300) || mensagemPadrao(dados);
   atualizarBase(git, falha);
-  const lote = acoes.length ? prepararLote(raiz, acoes, { usuario }) : { arquivos: {}, remover: [], avisos: [] };
+  const lote = acoes.length ? prepararLote(raiz, acoes, { usuario, equipe: dados.equipe ?? null }) : { arquivos: {}, remover: [], avisos: [] };
   // cru: o arquivo como está no disco, para desfazer byte a byte e manter o fim de linha dele; a regra trabalha com LF
   const cru = {}, ler = (c) => (cru[c] ??= fs.readFileSync(path.join(raiz, c), "utf8")).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"), antes = { [arquivo]: ler(arquivo) }, depois = { ...lote.arquivos, [arquivo]: comASecao(dados, estado, lote.arquivos[arquivo] ?? antes[arquivo]) };
   const caminhos = Object.keys(depois);
@@ -1151,9 +1152,9 @@ ${abasDoPainel(modo, telas)}
  *  { local, token })` atende o pedido, com `url.pathname` já sem o prefixo: GET / (a página; com `?sprint=<chave>`, a
  *  de uma sprint passada, só para leitura, mesmo sem ter começado), /dados.json, /vivo?nome=<quem> (a visão da pessoa
  *  a cada mudança) e POST /iniciar e /acao (com o token que só a página conhece). */
-export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = null, telas: telasDoPainel = () => [] } = {}) {
+export function ligarCerimonia({ projeto = ".", modo, exec, agora, usuario = null, equipe = null, telas: telasDoPainel = () => [] } = {}) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
-  const gerar = () => cerimoniaDoProjeto({ projeto, modo, exec, agora, usuario });
+  const gerar = () => cerimoniaDoProjeto({ projeto, modo, exec, agora, usuario, equipe });
   let dados = null, estado = null;
   const md = () => path.join(projeto, dados.sprint.arquivo);
   // o backlog da repriorização (review): a lista de quando a página abriu, a nova ordem e os itens a cancelar

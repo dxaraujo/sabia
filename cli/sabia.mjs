@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto } from "./agentes.mjs";
-import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva } from "./equipes.mjs";
+import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe } from "./equipes.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
@@ -1865,12 +1865,12 @@ const USO = [
   ["sabia toolkits remover", "tira do projeto; a versão sai da máquina se ninguém mais usar", "[<nome>[@versao] …] [-y]   (apelido rm; fora de um projeto: apaga da máquina)"],
   ["sabia equipe", "a equipe ativa (sigla, pasta de planejamento, branch base, padrão do id) e por onde ela foi resolvida (só lê)", "[--equipe <sigla>] [--id <id>] [--json] [--projeto <pasta>]\n" +
     "      a ordem: --equipe, a sigla do --id, a da branch de trabalho, a branch base de uma equipe, o usuário do git num equipe.json só, a única equipe; senão, pergunte (código 2, com as candidatas)"],
-  ["sabia status", "o estado do fluxo em JSON, para bots e scripts (só lê)", "[--projeto <pasta>]"],
-  ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
+  ["sabia status", "o estado do fluxo da equipe em JSON, para bots e scripts (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (uma entrada por equipe)"],
+  ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar"],
-  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
+  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--equipe <sigla>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
     "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
@@ -1929,7 +1929,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla"];
 
 export function lerArgs(argv) {
@@ -1972,10 +1972,17 @@ const COMANDOS = {
   "toolkits remover": removerToolkits,
   "toolkits indice": (args) => configurarIndice(args),
   equipe: (_, o) => equipeDoProjeto(o),
-  status: (_, o) => { ctx.log(JSON.stringify(statusDoProjeto({ projeto: o.projeto, exec: ctx.exec }), null, 2)); },
-  metricas: (_, o) => { const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
+  status: (_, o) => {
+    // --todas: uma entrada por equipe, lado a lado
+    const st = o.todas ? { equipes: equipesDe(path.resolve(o.projeto || process.cwd())).map((e) => statusDoProjeto({ projeto: o.projeto, exec: ctx.exec, equipe: e.sigla })) }
+      : statusDoProjeto({ projeto: o.projeto, exec: ctx.exec, equipe: o.equipe });
+    ctx.log(JSON.stringify(st, null, 2));
+  },
+  metricas: (_, o) => {
+    if (o.todas && o.md) throw new Error("--todas sai em JSON: tire o --md");
+    const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   painel: async (_, o) => {
-    const q = await abrirPainel({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede });
+    const q = await abrirPainel({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede, equipe: o.equipe });
     q.item.aquecer();  // o node-pty do terminal do item é detectado já na subida, sem segurar o painel
     return ateFechar(q);
   },

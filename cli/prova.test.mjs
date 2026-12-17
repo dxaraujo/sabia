@@ -265,3 +265,10 @@ test("prova M1: o projeto do Sabiá 2 → sabia atualizar --sigla pab → a equi
   assert.ok(!/"bash"|"webfetch"|"doom_loop"/.test(dev));
   assert.equal(await s.main(["rota", "--mapa", "--projeto", p]), 0);
 });
+
+test("prova F07: nenhum `.sabia/planejamento` literal fora do equipes.mjs (regra 1 do plano do Sabiá 3)", () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const fora = fs.readdirSync(dir).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs") && f !== "equipes.mjs")
+    .flatMap((f) => fs.readFileSync(path.join(dir, f), "utf8").split("\n").map((l, i) => [f, i + 1, l]).filter(([, , l]) => l.includes(".sabia/planejamento")).map(([f, n]) => `${f}:${n}`));
+  assert.deepEqual(fora, []);
+});

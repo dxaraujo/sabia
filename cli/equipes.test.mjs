@@ -185,3 +185,31 @@ test("pastas da spec com a sigla (F03): COR-FT-031 não acha a da PAG nem a anti
   assert.deepEqual(pastasDaSpec("/x", "COR-FT-031", (k) => d[k] ?? []).map((p) => p.pasta), [".kiro/specs/cor-ft-031-exportar", "openspec/changes/archive/2026-12-01-cor-ft-031-x"]);
   assert.deepEqual(pastasDaSpec("/x", "FT-031", (k) => d[k] ?? []).map((p) => p.pasta), [".kiro/specs/ft-031-antiga"]);
 });
+
+test("F07 duas equipes: o CLI lê e grava na pasta da equipe, com a base e o equipe.json dela", async () => {
+  const { statusDoProjeto } = await import("./status.mjs");
+  const { preparar, podeGravar } = await import("./acoes.mjs");
+  const { metricasDoProjeto } = await import("./metricas.mjs");
+  const CAB = "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+  const sprint = (id) => `# 2026/Sprint 01 · 2026-12-01 → 2026-12-31\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| ${id} | desenvolvimento | ana | | 2026-12-02 | |\n`;
+  const p = projeto("f07", DUAS, {
+    ".sabia/planejamento/cor/backlog.md": CAB + "| cor-ft-001 | Da COR | fatia | em-andamento | | | ana | | ana | | | | 2026-12-01 | |\n",
+    ".sabia/planejamento/pag/backlog.md": CAB + "| pag-ft-007 | Da PAG | fatia | nova | | | | | caio | | | | 2026-12-01 | |\n",
+    ".sabia/planejamento/cor/equipe.json": equipeJson("ana"), ".sabia/planejamento/pag/equipe.json": equipeJson("caio"),
+    ".sabia/planejamento/cor/sprints/2026/sprint-01.md": sprint("cor-ft-001"), ".sabia/planejamento/pag/sprints/2026/sprint-01.md": sprint("pag-ft-007"),
+  });
+  const agora = new Date("2026-12-10T12:00:00Z"), ex = git({ branch: "develop-pag" });
+  // a leitura: a pedida, ou a ativa pela branch
+  assert.deepEqual(statusDoProjeto({ projeto: p, exec: ex, agora, equipe: "cor" }).quadro.itens.map((c) => c.id), ["cor-ft-001"]);
+  const st = statusDoProjeto({ projeto: p, exec: ex, agora });
+  assert.deepEqual([st.equipe.sigla, st.quadro.itens.map((c) => c.id), st.quadro.ativos], ["pag", ["pag-ft-007"], ["caio"]]);
+  assert.throws(() => statusDoProjeto({ projeto: p, exec: git({ branch: "main" }), agora }), /várias equipes \(cor, pag\): diga qual com --equipe/);
+  // as métricas: por equipe, lado a lado, sem somar
+  assert.deepEqual(metricasDoProjeto({ projeto: p, agora, todas: true }).equipes.map((m) => [m.sigla, m.equipe, m.sprint.arquivo]), [["cor", "cor", ".sabia/planejamento/cor/sprints/2026/sprint-01.md"], ["pag", "pag", ".sabia/planejamento/pag/sprints/2026/sprint-01.md"]]);
+  // a escrita: o item novo nasce na pasta e com a sigla da equipe; a base é a dela
+  const c = preparar(p, { tipo: "criar", item: "fatia", titulo: "Novo", pedido: "x" }, { usuario: { usuario: "ana", produto: true }, agora, equipe: "cor" });
+  assert.deepEqual([c.id, Object.keys(c.arquivos)], ["cor-ft-002", [".sabia/planejamento/cor/backlog.md", ".sabia/planejamento/cor/fatias/cor-ft-002-novo.md"]]);
+  const gitStatus = (branch) => (cmd, a) => (a.includes("rev-parse") ? { status: 0, stdout: branch + "\n" } : { status: 0, stdout: "" });
+  assert.deepEqual(podeGravar(p, gitStatus("develop-pag"), { usuario: "ana" }, "cor"), { ok: false, motivo: "o projeto está na branch develop-pag; o quadro da equipe cor grava só na develop-cor" });
+  assert.equal(podeGravar(p, gitStatus("develop-cor"), { usuario: "ana" }, "cor").ok, true);
+});

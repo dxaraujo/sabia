@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
+import { equipeDoCli, equipesDe, planDe } from "./equipes.mjs";
 
 const TRABALHOS = ["especificação", "desenvolvimento", "atendimento"];
 // a vazão planejável: o trabalho do time de desenvolvimento (desenvolvimento, com a revisão e a verificação nas
@@ -93,16 +94,21 @@ export function historicoDe(sprints, backlog) {
     duracao_por_tamanho: Object.fromEntries(Object.entries(duracoes).sort().map(([t, v]) => [t, { itens: v.length, mediana: percentil(v, 50), p85: percentil(v, 85) }])) };
 }
 
-/** As métricas do projeto: a sprint pedida (`chave`, ex. "2026/Sprint 03"; sem ela, a aberta) e o histórico. */
-export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = null } = {}) {
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(projeto, hoje), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
+/** As métricas da equipe (`equipe`, a sigla; sem ela, a do `equipeDoCli`): a sprint pedida (`chave`, ex.
+ *  "2026/Sprint 03"; sem ela, a aberta) e o histórico. Com `todas`, uma entrada por equipe, lado a lado, sem somar
+ *  a vazão de equipes diferentes. */
+export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = null, equipe = null, todas = false } = {}) {
+  if (todas) return { versao: 1, projeto: path.basename(path.resolve(projeto)), gerado_em: agora.toISOString(),
+    equipes: equipesDe(path.resolve(projeto)).map((e) => ({ sigla: e.sigla, ...metricasDoProjeto({ projeto, agora, chave, equipe: e.sigla }) })) };
+  const eq = equipeDoCli(path.resolve(projeto), { equipe }), plan = eq?.planejamento ?? planDe(projeto);
+  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(projeto, hoje, plan), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
   const ler = (f) => { try { return lerTexto(path.join(projeto, f)); } catch { return ""; } };
-  const backlog = tabela(ler(".sabia/planejamento/backlog.md"), "id");
+  const backlog = tabela(ler(`${plan}/backlog.md`), "id");
   let acordos = {};
-  try { acordos = JSON.parse(ler(".sabia/planejamento/acordos.json")); } catch { /* sem acordos, sem SLE nem reserva em % */ }
+  try { acordos = JSON.parse(ler(`${plan}/acordos.json`)); } catch { /* sem acordos, sem SLE nem reserva em % */ }
   const sle = acordos.sle?.dias ? { dias: acordos.sle.dias, percentual: acordos.sle.percentual } : null;
-  return { versao: 1, projeto: path.basename(path.resolve(projeto)), gerado_em: agora.toISOString(),
+  return { versao: 1, projeto: path.basename(path.resolve(projeto)), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, aberta: sprint.aberta, arquivo: sprint.arquivo, capacidade: sprint.capacidade ?? null, reserva: sprint.reserva ?? null,
       numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null, todas: sprints }), entregas: entregasDaSprint(sprint, backlog) },
     historico: historicoDe(sprints, backlog) };

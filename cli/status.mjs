@@ -3,7 +3,7 @@
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
-import { arquivadaDoId, branchBaseDe, branchDoId, idDoNome, nomeDoId } from "./equipes.mjs";
+import { arquivadaDoId, branchDoId, equipeDoCli, idDoNome, nomeDoId, planDe } from "./equipes.mjs";
 import os from "node:os";
 import path from "node:path";
 
@@ -67,9 +67,10 @@ export function tabela(texto, coluna) {
   return out;
 }
 
-/** As sprints do projeto, da mais nova para a mais antiga; a primeira é a aberta (a de maior chave). */
-export function sprintsDe(raiz, hoje) {
-  const dir = path.join(raiz, ".sabia/planejamento/sprints");
+/** As sprints da equipe (`plan`, a pasta de planejamento dela), da mais nova para a mais antiga; a primeira é a aberta
+ *  (a de maior chave). */
+export function sprintsDe(raiz, hoje, plan = planDe(raiz)) {
+  const dir = path.join(raiz, plan, "sprints");
   if (!fs.existsSync(dir)) return [];
   const chave = (f) => f.split("/").slice(-2).join("/");
   // o caminho sempre com `/`: no Windows a leitura recursiva devolve `2026\sprint-01.md`
@@ -80,21 +81,21 @@ export function sprintsDe(raiz, hoje) {
     // o previsto no planejamento: `**Capacidade:** vazão prevista <n> · migrados <n> · sobra <n>`
     const cap = texto.match(/^\*\*Capacidade:\*\* vazão prevista (\d+) · migrados (\d+) · sobra (\d+)/m);
     return c && { chave: c[1], inicio: c[2], fim: c[3], meta: texto.match(/^\*\*Meta:\*\* (.*)$/m)?.[1] ?? null, reserva: reserva ? +reserva[1] : null, capacidade: cap ? { prevista: +cap[1], migrados: +cap[2], sobra: +cap[3] } : null, aberta: hoje <= c[3], itens: tabela(texto, "Item"),
-      arquivo: `.sabia/planejamento/sprints/${f}` };
+      arquivo: `${plan}/sprints/${f}` };
   }).filter(Boolean);
 }
 
 /** Os nomes das pessoas pelo `usuario` do equipe.json; vazio sem o arquivo. */
-function pessoasDe(raiz) {
+function pessoasDe(raiz, plan = planDe(raiz)) {
   try {
-    return Object.fromEntries(JSON.parse(lerTexto(path.join(raiz, ".sabia/planejamento/equipe.json"))).membros.filter((m) => m.usuario && m.nome).map((m) => [m.usuario, m.nome]));
+    return Object.fromEntries(JSON.parse(lerTexto(path.join(raiz, plan, "equipe.json"))).membros.filter((m) => m.usuario && m.nome).map((m) => [m.usuario, m.nome]));
   } catch { return {}; }
 }
 
 /** Os `usuario` dos membros ativos do equipe.json (quem pode ser o relator de um item novo); vazio sem o arquivo. */
-function ativosDe(raiz) {
+function ativosDe(raiz, plan = planDe(raiz)) {
   try {
-    return JSON.parse(lerTexto(path.join(raiz, ".sabia/planejamento/equipe.json"))).membros.filter((m) => m.usuario && m.ativo !== false).map((m) => m.usuario);
+    return JSON.parse(lerTexto(path.join(raiz, plan, "equipe.json"))).membros.filter((m) => m.usuario && m.ativo !== false).map((m) => m.usuario);
   } catch { return []; }
 }
 
@@ -133,8 +134,8 @@ function mrsDoGitlab(raiz, exec) {
 
 /** Os acordos do time (`acordos.json`): WIP por status, SLE e os limites de alerta, com o padrão no que falta.
  *  Sem o arquivo, sem WIP nem SLE; JSON inválido devolve `erro`, e o quadro avisa. */
-function acordosDe(raiz) {
-  const f = path.join(raiz, ".sabia/planejamento/acordos.json"), num = (x, padrao) => (Number.isFinite(x) && x > 0 ? x : padrao);
+function acordosDe(raiz, plan = planDe(raiz)) {
+  const f = path.join(raiz, plan, "acordos.json"), num = (x, padrao) => (Number.isFinite(x) && x > 0 ? x : padrao);
   let a = {}, erro = null;
   if (fs.existsSync(f)) try { a = JSON.parse(lerTexto(f)) ?? {}; } catch (e) { erro = e.message; a = {}; }
   const wip = Object.fromEntries(Object.entries(a.wip ?? {}).filter(([, n]) => Number.isFinite(n)));
@@ -263,8 +264,8 @@ function colunasDoProjeto(raiz) {
  *  no quadro Kanban: com ele, cada card diz se a pessoa pode mudar a situação do item. */
 /** Quantos comentários cada item tem: os `### AAAA-MM-DD HH:MM · <usuario>` da seção `## Comentários` do documento
  *  dele (ficha, registro ou pitch do épico). → { <id em minúsculas>: n }, só dos itens com comentário. */
-export function comentariosPorItem(raiz) {
-  const plan = path.join(raiz, ".sabia/planejamento"), out = {};
+export function comentariosPorItem(raiz, rel = planDe(raiz)) {
+  const plan = path.join(raiz, rel), out = {};
   const conta = (id, arq) => {
     let t; try { t = lerTexto(arq); } catch { return; }
     const i = t.split("\n"), de = i.findIndex((l) => l.trim() === "## Comentários");
@@ -283,11 +284,13 @@ export function comentariosPorItem(raiz) {
   return out;
 }
 
-export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuario = null }) {
-  const raiz = path.resolve(projeto), f = path.join(raiz, ".sabia/planejamento/backlog.md");
+/** O estado da equipe `equipe` (sigla; sem ela, a do `equipeDoCli`: a única, ou a ativa). */
+export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuario = null, equipe = null }) {
+  const raiz = path.resolve(projeto), eq = equipeDoCli(raiz, { equipe, ...(exec ? { exec } : {}) }), plan = eq?.planejamento ?? planDe(raiz);
+  const f = path.join(raiz, plan, "backlog.md");
   if (!fs.existsSync(f)) throw new Error(`${f} não existe: rode na raiz de um projeto com o Sabiá configurado`);
-  const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l])), comentarios = comentariosPorItem(raiz);
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje), sprint = sprints[0] ?? null;
+  const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l])), comentarios = comentariosPorItem(raiz, plan);
+  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, plan), sprint = sprints[0] ?? null;
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
   // as datas são da tarefa (a linha da sprint). O início do item é o primeiro `iniciada_em` das linhas do trabalho
   // principal dele, em qualquer sprint; a idade e o lead time do item partem daí
@@ -300,7 +303,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const itens = sprint?.aberta ? sprint.itens.map((x) => ({ ...x, linha: porId[x.Item] })).filter((x) => x.linha && !TERMINAIS.includes(x.linha.status)) : [];
 
   // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.md dos itens em andamento
-  const { abertos: mrs, mesclados } = mrsDoGitlab(raiz, exec), acordos = acordosDe(raiz), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
+  const { abertos: mrs, mesclados } = mrsDoGitlab(raiz, exec), acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
   const mrGitlabDe = (id) => mrs.disponivel ? (mrs.itens.find((x) => branchDoId(x.branch, id) && !x.rascunho) ?? null) : null;
@@ -312,7 +315,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   let baseRef;
   const refBase = () => {
     if (baseRef !== undefined) return baseRef;
-    const nome = branchBaseDe(raiz);  // sem agentes.json, vale o origin/HEAD
+    const nome = eq?.branch_base ?? null;  // sem agentes.json, vale o origin/HEAD
     return (baseRef = [nome && `origin/${nome}`, "origin/HEAD"].filter(Boolean).find((r) => exec("git", ["-C", raiz, "rev-parse", "--verify", "--quiet", r]).status === 0) ?? null);
   };
   const mescladoDe = (l) => {
@@ -431,7 +434,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     return !fs.existsSync(path.join(p.startsWith("~/") ? path.join(os.homedir(), p.slice(2)) : path.join(raiz, p), "toolkit.json"));
   }).map(([n, t]) => `${n} ${t?.versao ?? ""}`.trim());
   if (faltam.length) alertas.push({ tipo: "toolkit", nivel: "critico", mensagem: `${faltam.length === 1 ? "toolkit" : "toolkits"} ${faltam.join(", ")} sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente "trazer os toolkits para o projeto" (ou rode sabia toolkits instalar no projeto)` });
-  if (acordos.erro) alertas.push({ tipo: "acordos", nivel: "critico", mensagem: `.sabia/planejamento/acordos.json inválido (${acordos.erro}): o quadro segue sem WIP nem SLE` });
+  if (acordos.erro) alertas.push({ tipo: "acordos", nivel: "critico", mensagem: `${plan}/acordos.json inválido (${acordos.erro}): o quadro segue sem WIP nem SLE` });
   if (config.erro) alertas.push({ tipo: "config", nivel: "critico", mensagem: `${CONFIG_KANBAN} inválido (${config.erro}): o quadro usa o padrão` });
   for (const w of wip) if (w.atual > w.limite) alertas.push({ tipo: "wip", nivel: "critico", mensagem: `WIP estourado em ${w.nome}: ${w.atual} de ${w.limite}` });
   const atendimentos = linhas.filter((x) => x.Trabalho === "atendimento").length;
@@ -445,6 +448,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     versao: 4,
     sabia: VERSAO_SABIA,
     projeto: path.basename(raiz),
+    equipe: eq ? { sigla: eq.sigla, nome: eq.nome, planejamento: plan, branch_base: eq.branch_base } : null,
     gerado_em: agora.toISOString(),
     sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, reserva: sprint.reserva, aberta: sprint.aberta },
     por_status: porStatus,
@@ -454,7 +458,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       iniciada_em: inicioDe(l), idade_dias: inicioDe(l) ? dias(inicioDe(l)) : null })),
     mrs_aguardando: mrs,
     quadro: {
-      config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz), ativos: ativosDe(raiz),
+      config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
       sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,

@@ -12,7 +12,7 @@ const min = (x) => String(x).toLowerCase();
 const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** O agentes.json do Sabiá 2 com a equipe: `equipes` com a sigla, `ids_com_sigla: false`, sem `produto` e
- *  `branch_base` na raiz. Lança com o motivo (sigla inválida, planejamento fora de .sabia/planejamento). */
+ *  `branch_base` na raiz. Lança com o motivo (sigla inválida, planejamento fora da pasta padrão). */
 export function cfgComEquipe(cfg, sigla) {
   const s = min(String(sigla ?? "").trim());
   const produto = cfg.produto ?? PLANEJAMENTO;

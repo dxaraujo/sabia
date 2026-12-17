@@ -879,7 +879,7 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   assert.deepEqual(r.quadro.alertas, []);
   // toolkit do agentes.json que não está nesta máquina vira alerta crítico
   fs.mkdirSync(path.join(proj, ".sabia/config"), { recursive: true });
-  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
+  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: true, toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.alertas,
     [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente \"trazer os toolkits para o projeto\" (ou rode sabia toolkits instalar no projeto)" }]);
   fs.rmSync(path.join(proj, ".sabia/config/agentes.json"));
@@ -1237,7 +1237,7 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   assert.equal(podeGravar(proj, () => ({ status: null, stdout: "", error: new Error("spawnSync git ENOENT") }), null).motivo, "seu usuário do git não está no equipe.json: o git não respondeu (spawnSync git ENOENT)");
   // só grava na branch base, com a árvore limpa
   const git = (respostas, vistos = []) => (cmd, args) => { const a = args.slice(2); vistos.push(a.join(" ")); const r = respostas[a[0]]; return typeof r === "function" ? r(a) : r ?? { status: 0, stdout: "" }; };
-  assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro grava só na develop" });
+  assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro da equipe pab grava só na develop" });
   assert.equal(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "develop\n" }, status: { status: 0, stdout: " M x\n" } }), bia).ok, false);
   assert.equal(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "develop\n" } }), null).ok, false);
   // executar: pull, grava, add só dos arquivos da mudança, commit e push
@@ -1259,7 +1259,7 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
 
 test("painel: a linha de comando — ajuda sem executar, o erro quando não há backlog, e os comandos antigos não existem mais", async () => {
   assert.equal((await rodar(["painel", "-h"])).codigo, 0);
-  assert.match(logs.at(-1), /^uso:\n {2}sabia painel — as páginas do time num endereço só[\s\S]*\n    \[--projeto <pasta>\] \[--porta <n>\]/);
+  assert.match(logs.at(-1), /^uso:\n {2}sabia painel — as páginas do time num endereço só[\s\S]*\n    \[--projeto <pasta>\] \[--equipe <sigla>\] \[--porta <n>\]/);
   assert.equal((await rodar([])).codigo, 0);
   assert.match(logs.at(-1), /sabia painel/);
   assert.doesNotMatch(logs.at(-1), /sabia (kanban|review|retrospective)/);

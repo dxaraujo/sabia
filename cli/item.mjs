@@ -7,13 +7,12 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
-import { ID_FONTE, ID_ITEM, baseDoCfg, branchDoId, mesmoId, nomeDoId } from "./equipes.mjs";
+import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
-const PLAN = ".sabia/planejamento";
 export { ID_ITEM };
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dataBr = (d) => (ehData(d) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d ?? "—");
@@ -128,7 +127,7 @@ const tabelaDe = (texto, coluna) => tabela(texto, coluna).filter((l) => !semValo
 
 /** Os documentos do item, lidos da pasta do projeto: a ficha (fatia e bug), o pitch e o PRD (épico) ou o registro
  *  (sustentação). → [{ tipo, nome, arquivo, ...lerFicha }]. */
-export function documentosDe(raiz, card) {
+export function documentosDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
   const acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, card.id)).sort()[0] ?? null : null; };
   const ler = (tipo, nome, rel) => { const f = path.join(raiz, PLAN, rel); return fs.existsSync(f) ? [{ tipo, nome, arquivo: `${PLAN}/${rel}`, ...lerFicha(lerTexto(f)) }] : []; };
   if (card.tipo === "épico") { const d = acha("epicos"); return d ? [...ler("pitch", "Pitch", `epicos/${d}/pitch.md`), ...ler("prd", "PRD", `epicos/${d}/prd.md`)] : []; }
@@ -281,9 +280,10 @@ export const TIPO_PROTOTIPO = { png: "image/png", jpg: "image/jpeg", jpeg: "imag
 const EH_IMAGEM = /\.(png|jpe?g|gif|webp)$/i;
 
 /** As versões do protótipo de um item, só do que está em arquivo dentro do projeto: na fatia e no bug, `prototipos/` da
- *  pasta da spec (as do `pastasDaSpec`, a primeira que tem cada arquivo); no épico, `.sabia/planejamento/prototipos/<id>-*`.
+ *  pasta da spec (as do `pastasDaSpec`, a primeira que tem cada arquivo); no épico, `prototipos/<id>-*` da pasta de
+ *  planejamento da equipe.
  *  Os arquivos soltos (fora de `v<N>/`) são a versão em preparo. → { pastas, versoes: [{ versao, arquivos }] } ou nulo. */
-export function prototiposDe(raiz, card) {
+export function prototiposDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
   let real = raiz;
   try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
   const dentro = (rel) => { try { const f = fs.realpathSync(path.join(real, rel)); return f.startsWith(real + path.sep) ? f : null; } catch { return null; } };
@@ -391,9 +391,12 @@ function reviewDe(texto) {
 
 /** Os dados da página do item. Nulo se o id não é de um item do backlog. `terminal` é o resultado do `detectarPty`,
  *  `clis` o do `clisDoProjeto`, `sessao` a sessão de terminal que o item já tem. */
-export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usuario = null, local = true, terminal = null, clis = [], sessao = null, gravacao = null }) {
+export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usuario = null, local = true, terminal = null, clis = [], sessao = null, gravacao = null, equipe = null }) {
   if (!ID_ITEM.test(id ?? "")) return null;
-  const raiz = path.resolve(projeto), st = statusDoProjeto({ projeto: raiz, exec, agora, usuario });
+  const raiz = path.resolve(projeto);
+  // a equipe do item: a pedida, a da sigla do id, ou a do CLI
+  const eq = equipeDoCli(raiz, { equipe, id, ...(exec ? { exec } : {}) }), PLAN = eq?.planejamento ?? planDe(raiz);
+  const st = statusDoProjeto({ projeto: raiz, exec, agora, usuario, equipe: eq?.sigla ?? null });
   const card = st.quadro.itens.find((c) => mesmoId(c.id, id));
   const linha = card && tabela(lerTexto(path.join(raiz, PLAN, "backlog.md")), "id").find((l) => l.id === card.id);
   if (!card || !linha) return null;
@@ -401,16 +404,16 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const hoje = agora.toISOString().slice(0, 10);
   let membros = [];
   try { membros = JSON.parse(lerTexto(path.join(raiz, PLAN, "equipe.json"))).membros.filter((m) => m.ativo !== false && m.usuario).map((m) => ({ usuario: m.usuario, nome: m.nome ?? m.usuario, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true })); } catch { /* sem equipe */ }
-  const sprints = sprintsDe(raiz, hoje).map((sp) => ({ ...sp, review: reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
+  const sprints = sprintsDe(raiz, hoje, PLAN).map((sp) => ({ ...sp, review: reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
   const tarefas = st.quadro.sprints.flatMap((sp) => sp.itens.filter((x) => x.id === id).map((x) => ({ ...x, sprint: sp.chave, aberta: sp.aberta })));
   const emCurso = tarefas.find((t) => t.iniciada_em && !t.concluida_em && t.responsavel) ?? null;
-  const documentos = documentosDe(raiz, card);
+  const documentos = documentosDe(raiz, card, PLAN);
   const prd = documentos.find((d) => d.tipo === "prd");
   const mrAberto = st.mrs_aguardando.itens.find((m) => branchDoId(m.branch, id));
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;
-  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = baseDoCfg(cfg); comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
+  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = eq?.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   const pasta = { branch, base, na_base: !base || !branch || branch === base };
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };
@@ -418,25 +421,25 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const passo = proximoPasso(card, ctx);
   // as ações sem agente que o item aceita agora (as do quadro), com o motivo das que estão desligadas
   const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado]));
-  const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados }) : [];
+  const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados, equipe: eq?.sigla ?? null }) : [];
   // os comentários do item (a seção Comentários do documento dele) e se quem abriu a página pode comentar agora
   const docCom = documentos.find((x) => x.tipo === DOC_DOS_COMENTARIOS[card.tipo]);
   const comentarios = docCom ? lerComentarios(lerTexto(path.join(raiz, docCom.arquivo))) : [];
   let comenta = { ok: false, motivo: local ? "seu usuário do git não está no equipe.json" : "pela rede, a página só mostra" };
-  if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
+  if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora, equipe: eq?.sigla ?? null }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
   // o comando de cada CLI e modo, para a página mostrar antes de abrir e para copiar sem o terminal
   for (const p of [passo, ...passo.alternativas]) {
     p.comandos = {};
     if (p.fluxo) for (const c of clis) if (c.comando && c.agentes.includes(p.agente)) p.comandos[c.id] = Object.fromEntries(MODOS.map((m) => [m, comandoDe({ cli: c.id, modo: m, agente: p.agente, prompt: p.prompt }).mostra]));
   }
   return {
-    versao: 1, sabia: st.sabia, projeto: st.projeto, gerado_em: st.gerado_em, usuario, local,
+    versao: 1, sabia: st.sabia, projeto: st.projeto, equipe: st.equipe, planejamento: PLAN, gerado_em: st.gerado_em, usuario, local,
     item: { ...card, relator: semValor(linha.relator) ? null : linha.relator, obs: semValor(linha.obs) ? null : linha.obs },
     sprint: st.sprint, tarefas, em_curso: emCurso, pasta,
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
     colunas: { ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])), ...SITUACOES }, grupo: st.quadro.grupo,
-    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card), comentarios, comenta, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
+    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card, PLAN), comentarios, comenta, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
     epicos: st.quadro.itens.filter((c) => c.tipo === "épico" && !["concluido", "cancelado"].includes(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })),
     trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
@@ -844,14 +847,14 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   };
   const documento = (doc) => {
     const ap = doc.aprovado, campos = Object.entries(doc.campos);
-    const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${PLAN}/`, ""))}</span>`;
+    const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${d.planejamento}/`, ""))}</span>`;
     const feitas = doc.secoes.filter((s) => s.titulo !== "Comentários").map((s) => [s, secao(doc, s)]), vazias = feitas.filter(([, h]) => !h).map(([s]) => s.titulo);
     return `<article class="doc"><header class="doc-topo">${topo}</header>${feitas.filter(([, h]) => h).map(([, h]) => h).join("\n")}${vazias.length ? `<p class="doc-vazias">Sem conteúdo: ${esc(vazias.join(", "))}.</p>` : ""}</article>`;
   };
   const NOME_SITU = (f) => (f.status === "em-andamento" ? d.colunas[f.coluna] ?? f.coluna : d.colunas[f.status] ?? f.status);
   const fatias = c.tipo === "épico" ? `<h2>Fatias</h2><section class="doc">${d.filhas.length ? `<ul class="filhas">${d.filhas.map((f) => `<li><a href="/item/${esc(f.id)}">${esc(f.id)}</a>${esc(f.titulo ?? "sem título")}<span>${esc(NOME_SITU(f))}${f.responsavel ? ` · ${esc(nome(f.responsavel))}` : ""}</span></li>`).join("")}</ul>` : '<p class="vazio">Ainda sem fatias: nascem ao fatiar o épico.</p>'}</section>` : "";
   const abaDoc = c.tipo === "épico" ? "Documentos" : c.tipo === "sustentação" ? "Registro" : "Ficha";
-  const semDoc = `<p class="vazio">${c.tipo === "épico" ? "O épico ainda não tem pitch nem PRD em .sabia/planejamento/epicos/." : c.tipo === "sustentação" ? "O item ainda não tem registro em .sabia/planejamento/sustentacao/." : "O item ainda não tem ficha em .sabia/planejamento/fatias/."}</p>`;
+  const semDoc = `<p class="vazio">${c.tipo === "épico" ? `O épico ainda não tem pitch nem PRD em ${esc(d.planejamento)}/epicos/.` : c.tipo === "sustentação" ? `O item ainda não tem registro em ${esc(d.planejamento)}/sustentacao/.` : `O item ainda não tem ficha em ${esc(d.planejamento)}/fatias/.`}</p>`;
   // o épico que já tem fatias abre por elas: é nelas que o trabalho segue
   const docs = `<div class="painel" data-painel="doc">${d.filhas.length ? fatias : ""}${d.documentos.length ? d.documentos.map((doc) => (d.documentos.length > 1 ? `<h2>${esc(doc.nome)}</h2>` : "") + documento(doc)).join("\n") : `<section class="doc">${semDoc}</section>`}${d.filhas.length ? "" : fatias}</div>`;
 
@@ -1262,7 +1265,7 @@ export function ligarItem({ projeto = ".", exec, agora, usuario = null, terminal
     if (!ID_ITEM.test(id ?? "")) return null;
     const pty = local ? await term.detectar(forcar) : null;
     return itemDoProjeto({ projeto, id, exec, agora: agora ?? new Date(), usuario, local, terminal: pty && { ...pty }, clis: local ? term.clis() : [], sessao: local ? term.sessaoDe(id) : null,
-      gravacao: { usuario, ...podeGravar(projeto, exec, usuario) } });
+      gravacao: { usuario, ...podeGravar(projeto, exec, usuario, equipeDoCli(path.resolve(projeto), { id, ...(exec ? { exec } : {}) })?.sigla ?? null) } });
   };
   return {
     terminal: term, dados,
