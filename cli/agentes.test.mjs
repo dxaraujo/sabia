@@ -110,7 +110,7 @@ function casaTk(nome = "casa", { rubricas, papeis = ["especificador"], extra, ti
 }
 
 describe("Agentes", () => {
-  test("cinco agentes nos dois formatos", () => {
+  test("seis agentes nos dois formatos", () => {
     const agentes = gerar();
     assert.deepEqual(Object.keys(agentes), NOMES);
     for (const [nome, a] of Object.entries(agentes)) {
@@ -129,8 +129,13 @@ describe("Agentes", () => {
       assert.deepEqual(Object.keys(o.permission).filter((x) => !["edit", "task", "skill", "external_directory"].includes(x)), [], nome);
     }
     assert.deepEqual(perm(agentes["sa-desenvolvedor"]).task,
-      { "*": "deny", "sa-pesquisador": "allow", "sa-revisor": "allow", "sa-verificador": "allow", "sa-desenvolvedor": "allow" });
+      { "*": "deny", "sa-pesquisador": "allow", "sa-revisor": "allow", "sa-verificador": "allow" });
     assert.equal(perm(agentes["sa-pesquisador"]).task, "deny");
+    // o autopilot: o sa-autopilot (sessão) lança o sa-desenvolvedor, que roda na sessão e como subagente
+    assert.equal(frente(g.opencode(agentes["sa-desenvolvedor"])).mode, "all");
+    assert.deepEqual(perm(agentes["sa-autopilot"]).task, { "*": "deny", "sa-desenvolvedor": "allow" });
+    assert.equal(frente(g.opencode(agentes["sa-autopilot"])).mode, "primary");
+    assert.ok(g.kiro(agentes["sa-autopilot"]).tools.includes("subagent"));
   });
 
   test("capacidade leitura e escrita", () => {
@@ -177,10 +182,12 @@ describe("Agentes", () => {
       ["harness", NOMES, "Não edite o harness nem a configuração do Sabiá"],
       ["segredos", NOMES, "Não leia nem edite segredos: `.env`"],
       ["git destrutivo", ["sa-desenvolvedor", "sa-especificador"], "No shell, nunca: `--force`"],
+      ["git do coordenador", ["sa-autopilot"], "No shell, só git"],
       ["push e rede com sim", ["sa-desenvolvedor", "sa-especificador"], "Push, merge, rebase e rede (`curl`, `wget`) só com o \"sim\" da pessoa."],
       ["shell de leitura", ["sa-pesquisador", "sa-revisor"], "Shell só para git em leitura"],
       ["curl só nas URLs de teste", ["sa-verificador"], "`curl` ou `wget`\n  nas URLs de teste"],
-      ["autopilot", ["sa-desenvolvedor"], "No autopilot, nunca push na branch base"],
+      ["autopilot", ["sa-autopilot"], "nunca faça merge (`gitlab_mesclar_mr`) nem use o ELM"],
+      ["pedido do coordenador", ["sa-desenvolvedor"], "Lançado pelo `sa-autopilot` com uma pasta de trabalho e um arquivo de retorno"],
     ];
     for (const [trava, donos, frase] of travas) for (const n of donos) assert.ok(agentes[n].prompt.includes(frase), `${trava}: ${n}`);
   });
@@ -234,7 +241,8 @@ describe("Agentes", () => {
 
   test("resumo", () => {
     const linhas = Object.fromEntries(g.resumo(gerar(toolkit())).split("\n").slice(2).filter(Boolean).map((l) => [l.split("|")[1].trim(), l]));
-    assert.ok(linhas["**sa-desenvolvedor**"].includes("| primary | escrita |"));
+    assert.ok(linhas["**sa-desenvolvedor**"].includes("| all | escrita |"));
+    assert.ok(linhas["**sa-autopilot**"].includes("| primary | escrita |"));
     assert.ok(linhas["**sa-revisor**"].includes("| subagent | leitura |"));
     assert.ok(linhas["**batch-job**"].includes("escrita (do sa-desenvolvedor)"));
     assert.ok(linhas["**sa-desenvolvedor**"].includes("`batch-job`"));
@@ -565,7 +573,7 @@ describe("Main", () => {
     fs.rmSync(path.join(home, ".kiro"), { recursive: true, force: true });
     config({ alvos: ["opencode"] });
     main({ gravar: true });
-    assert.equal(lista(path.join(projeto, ".opencode/agents"), ".md").filter((f) => f.startsWith("sa-")).length, 5);
+    assert.equal(lista(path.join(projeto, ".opencode/agents"), ".md").filter((f) => f.startsWith("sa-")).length, 6);
     assert.ok(!fs.existsSync(path.join(projeto, ".kiro/agents")));
     assert.throws(() => main({ alvo: "cursor" }), { message: /alvo desconhecido \['cursor'\]/ });
   });

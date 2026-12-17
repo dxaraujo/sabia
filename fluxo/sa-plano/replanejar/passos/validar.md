@@ -18,4 +18,4 @@ Válido, ou nada a validar → passo `aprovar`. Reprovado → passo `atualizar`.
 
 ## Pare se
 
-- `validar_spec` ligado e o CLI `openspec` não achado → mostre como instalar e pare; no autopilot, devolva à pessoa.
+- `validar_spec` ligado e o CLI `openspec` não achado → mostre como instalar e pare.

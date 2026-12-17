@@ -1,7 +1,7 @@
 # Sabiá multirrepositório e multiplanejamento — plano de entrega
 
 > Plano final da demanda descrita em [demanda.md](demanda.md)
-> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 e F02 concluídas; a próxima é a F21.
+> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01, F02 e F21 concluídas; a próxima é a F03.
 > Base: Sabiá 2.4.2, 200 testes (`node --test` em `cli/`, 199 passam, 1 pulado).
 
 ## Sumário
@@ -96,7 +96,7 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 |---|---|---|---|---|
 | [F01 — Equipe, sigla e id](fatias/F01-equipe-sigla-id.md) | M | `sabia3/f01-equipe-sigla-id` | — | concluída |
 | [F02 — Agentes em Markdown + capacidade](fatias/F02-agentes-markdown.md) | G → 2a, 2b, 2c | `sabia3/f02-agentes-markdown` | — | concluída |
-| [F21 — Autopilot coordenado](fatias/F21-autopilot-coordenado.md) | G → 21a, 21b | `sabia3/f21-autopilot-coordenado` | [F02](fatias/F02-agentes-markdown.md) | não iniciada |
+| [F21 — Autopilot coordenado](fatias/F21-autopilot-coordenado.md) | G → 21a, 21b | `sabia3/f21-autopilot-coordenado` | [F02](fatias/F02-agentes-markdown.md) | concluída |
 | [F03 — Nomes com a sigla](fatias/F03-nomes-com-sigla.md) | G → 3a, 3b, 3c | `sabia3/f03-nomes-com-sigla` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F04 — ADRs em `.sabia/adr/`](fatias/F04-adr-no-sabia.md) | P | `sabia3/f04-adr-no-sabia` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F05 — Glossário como escolha do projeto](fatias/F05-glossario-escolha.md) | M | `sabia3/f05-glossario-escolha` | — | não iniciada |

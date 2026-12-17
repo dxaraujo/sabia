@@ -32,4 +32,4 @@ Aceita: fatia ou bug com MR aberto da branch `<id>`.
 
 - A revisão humana não grava arquivo na branch do autor: o `CT.csv` e o `status.md` são dele.
 - O ELM aparece só como oferta das horas.
-- Não há contagem de rodadas; o disjuntor vale só no autopilot.
+- Não há contagem de rodadas; o disjuntor é do `sa-autopilot`.

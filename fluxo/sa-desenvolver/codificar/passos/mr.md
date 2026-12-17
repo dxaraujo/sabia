@@ -12,7 +12,7 @@ A branch verificada, com lições aprendidas e as-built, o resumo da revisão do
    Risco (Reversível?, DDL pendente `BD-nnn`, ADRs) · Foco (como ler) · Artefatos afetados · Lições aprendidas (só no trivial).
 2. Entrega, nesta ordem:
    1. commit do que faltar, com a árvore limpa;
-   2. push da branch (com o "sim"; liberado no autopilot);
+   2. push da branch (com o "sim");
    3. conferência no remoto: `git fetch` e `git rev-parse HEAD` = `git rev-parse origin/<branch>`;
    4. MR pelo `gitlabpr`: já existe (retrabalho) → o push o atualizou, atualize a descrição; senão
       `gitlab_criar_mr` (destino `<branch_base>`, `remover_origem: true`: o MR já nasce com "apagar a branch de origem após o

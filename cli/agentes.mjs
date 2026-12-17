@@ -1,4 +1,4 @@
-// Gera os 5 agentes do Sabiá e os agentes de toolkit a partir de skills/sa-setup/assets/agents (perfis.json e prompts) do
+// Gera os 6 agentes do Sabiá e os agentes de toolkit a partir de skills/sa-setup/assets/agents (perfis.json e prompts) do
 // framework da versão instalada (o do pacote) e do .sabia/config/agentes.json do projeto, para cada alvo: kiro (.kiro/agents/<nome>.json, só nomes
 // de capability em tools) e opencode (.opencode/agents/<nome>.md, com mode e o edit negado na capacidade leitura). Os
 // limites finos são travas em texto no prompt; a proteção forte é a da branch base no GitLab. O agente dono de cada fluxo recebe no prompt só o que o projeto mudou (.sabia/fluxo/, .sabia/template/), e
@@ -506,7 +506,7 @@ export function conferirSabiaMd(projeto, fw) {
     .map(([o, x]) => `.sabia/sabia.md ${o} modelo (assets/steering/sabia.md): ${x.join(", ")}; monte o arquivo pelo modelo`);
 }
 
-/** {agentes, avisos, tabelaTipos}: os 5 agentes e os de toolkit, no formato interno que kiro() e opencode() traduzem. */
+/** {agentes, avisos, tabelaTipos}: os 6 agentes e os de toolkit, no formato interno que kiro() e opencode() traduzem. */
 export function gerar(projeto, cfg, framework) {
   const fw = framework ?? padraoFw(projeto);
   const arqPerfis = path.join(assets(fw), "agents/perfis.json");

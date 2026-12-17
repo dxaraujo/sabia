@@ -19,8 +19,8 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
 4. Mostre a evidência: o comando e o resultado. "Passou" sem a saída não vale.
 5. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`; no manual, vai a
    quem codificou, que avisa de novo.
-6. Falha de ambiente (não do código) → registre `⚠️ ambiente: <o que faltou>` no Retomar; fora do autopilot, a
-   pessoa decide se segue; no autopilot, devolva à pessoa.
+6. Falha de ambiente (não do código) → registre `⚠️ ambiente: <o que faltou>` no Retomar; a pessoa decide se
+   segue.
 
 ## Saída
 
@@ -28,4 +28,4 @@ Suíte verde contra o baseline → passo `revisar`.
 
 ## Pare se
 
-- Falha de ambiente sem o "sim" de seguir, ou no autopilot.
+- Falha de ambiente sem o "sim" de seguir.

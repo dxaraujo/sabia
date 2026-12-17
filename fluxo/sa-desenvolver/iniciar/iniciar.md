@@ -11,8 +11,7 @@
    {"id": "pasta"},
    {"id": "push"},
    {"id": "elm", "chama": "sa-elm.item"},
-   {"id": "seguir", "saidas": {"IA supervisionada ou manual, trilha rápida ou completo": "→ sa-plano.plano", "IA supervisionada, trilha trivial": "→ sa-desenvolver.codificar", "manual, trilha trivial: sessão encerrada até o 'terminei'": "fim", "IA autopilot": "autopilot"}},
-   {"id": "autopilot", "saidas": {"subagente lançado: a devolução vem no fim do codificar ou no disjuntor": "fim"}},
+   {"id": "seguir", "saidas": {"IA supervisionada ou manual, trilha rápida ou completo": "→ sa-plano.plano", "IA supervisionada, trilha trivial": "→ sa-desenvolver.codificar", "manual, trilha trivial: sessão encerrada até o 'terminei'": "fim", "IA autopilot": "→ sa-desenvolver.autopilot"}},
    {"id": "cadastro", "de": "cadastro", "saidas": {"cadastrado: a triagem vem antes do desenvolvimento": "→ sa-triar.triar"}},
    {"id": "gravar", "de": "commit-na-branch-base"}
  ]}

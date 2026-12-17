@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | concluída |
 | **Marco** | M1 — Base · publicação na **3.0.0** · executada logo depois da F02 |
 | **Branch** | `sabia3/f21-autopilot-coordenado` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F02](F02-agentes-markdown.md) |
@@ -70,13 +70,36 @@ ferramenta de subagente.
 **Depois desta fatia.** Decidir com a pessoa a conferência da proteção da branch base no GitLab (o resto da 2c da
 F02): manter, reduzir a aviso ou tirar.
 
-## Mudanças em relação à demanda
+## Mudanças em relação à demanda e ao plano
 
 - **6 agentes, não 5:** entra o `sa-autopilot`.
 - O autopilot deixa de ser o `sa-desenvolvedor` lançando a si mesmo.
+
+- **D1 — A worktree continua nascendo no `sa-desenvolver.iniciar`.** A pasta da spec, o `status.md` e o push da
+  branch são feitos nela, para a pessoa não sair da branch base. O passo `worktree` do coordenador só confere a
+  worktree ou a recria (volta da virada, worktree removida).
+- **D2 — As regras do autopilot ficam no template `sa-desenvolver/briefing-autopilot.md`**, e não num
+  `fluxo/sa-desenvolver/autopilot/regras.md`: o compilador só conhece o `regras.md` da skill, e o pedido de
+  lançamento é o lugar natural do texto que o coordenador preenche.
+- **D3 — O disjuntor fica dividido.** Quem desenvolve encerra a etapa com `parou` depois de 2 reprovações seguidas ou
+  sem progresso (regra do pedido); o coordenador conta as tentativas e o tempo, relança abaixo do teto e grava o
+  `Devolvido:`. O relançamento pedido pela pessoa troca `Devolvido:` por `Resolvido:` (a linha que o painel lê).
+- **D4 — Pergunta sem recomendação.** No pedido, a pergunta que só pede uma pista segue sem ela; o `revisar` da
+  `sa-plano.plano` e do replanejar ganhou a recomendação (sim no completo, não na rápida), que era o comportamento do
+  autopilot.
+- **D5 — Guardas genéricas.** O `commit-na-branch-base` e o `cadastro` mantêm a guarda "sem a pessoa (subagente numa
+  worktree) não grava na branch base", sem citar o autopilot; o `entrada` mantém o aviso de branch numa worktree do
+  autopilot.
+
+## Pendente
+
+- O `sa-especificador` ainda lança a si mesmo como subagente na autonomia IA autopilot da Especificação
+  (`sa-especificar.elm`): o mesmo problema, fora do escopo desta fatia.
+- Conferir num Kiro e num opencode reais os 3 requisitos (README, "A conferir").
 
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
 | 17/12 | — | Fatia criada com a pessoa. |
+| 17/12 | (este MR) | 21a: `sa-autopilot` no `perfis.json` (6 agentes; `sa-desenvolvedor` `mode: all` e fora da própria lista de subagentes), prompt `sa-autopilot.md`, fluxo `sa-desenvolver.autopilot` (entrada, escolher, worktree, lancar, acompanhar, decidir, devolver), templates `briefing-autopilot.md` e `loop.md` novo, `paralelo` no `disjuntor` do `acordos.json`. 21b: saem os trechos de autopilot de `codificar` (e o passo `disjuntor`), `sa-plano.plano`, `sa-plano.replanejar`, `sa-revisar`, `sa-verificar`, `sa-elm.regras` (o passo `autopilot`) e do prompt do `sa-desenvolvedor`; o `iniciar` passa ao `sa-desenvolver.autopilot`; setup, wizard, guias por harness, `sabia/SKILL.md` e README com os 6 agentes. 208 testes passam. |

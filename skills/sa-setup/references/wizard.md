@@ -83,7 +83,7 @@ quando você confere tudo numa tela só.
 | 3 | Git, GitLab e banco | branch base, MR, consulta ao banco |
 | 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário, Sustentação |
 | 5 | Skills | o que o projeto já sabe fazer (toolkits) |
-| 6 | Agentes | os extras de cada um dos 5 agentes |
+| 6 | Agentes | os extras de cada um dos 6 agentes |
 | 7 | Regras e autonomia | capacidade e regras dos agentes, verificação de aceite e backpressure |
 | 8 | Gravação | tudo numa tela; só então grava |
 | 9 | Conferência | confere e diz o próximo passo |
@@ -373,10 +373,10 @@ Na mesma mensagem do W5, antes da pergunta; também no C4 ("o que este projeto m
 Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Para mudar: "customizar …", "descustomizar …".
 ```
 
-## W6 · Um agente (passo `perfis`) — cinco cartões, um por mensagem
+## W6 · Um agente (passo `perfis`) — seis cartões, um por mensagem
 
 ```
-## 🧭 Etapa 6 de 9 · Agentes — <n> de 5 · `sa-<nome>`
+## 🧭 Etapa 6 de 9 · Agentes — <n> de 6 · `sa-<nome>`
 `●●●●●◉○○○` <o agente em uma frase: ex. "leva a fatia de elegível ao merge">
 
 **Já vem do perfil:** <as skills do agente no `perfis.json`> · <principal | subagente> · <escrita | leitura>
@@ -425,7 +425,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | 2 | leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos só de leitura | 📐 fixo |
 | 3 | `sa-verificador` | leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
 | 4 | ELM | <🟢 leitura · 🟡 escrita nos principais, com a prévia · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
-| 5 | Autopilot | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
+| 5 | Autopilot (`sa-autopilot` → `sa-desenvolvedor`) | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
 | 6 | Executar · URL de teste | <por módulo: `<módulo>` `<comando>` · `<url>` (uma linha por módulo que sobe, ex.: 6 back-end, 6b front-end) | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
 | 8 | Disjuntor do autopilot | no `acordos.json` (`sa-planejamento.inicial`) | 📐 |
@@ -461,11 +461,11 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 |---|---|
 | `.sabia/sabia.md` | <criar | alterar — diff abaixo (Regras aprendidas preservadas) | manter> |
 | `.sabia/config/agentes.json` | <criar | alterar> · `"sabia": "<versão instalada>"` |
-| `.kiro/agents/sa-*.json`, os 5 e os dos toolkits (Kiro) | <criar | alterar — diff abaixo> |
+| `.kiro/agents/sa-*.json`, os 6 e os dos toolkits (Kiro) | <criar | alterar — diff abaixo> |
 | `.kiro/steering/sabia.md`, ponteiro do `sabia.md` (Kiro) | <criar | manter> |
 | `.kiro/steering/product.md` · `tech.md` · `structure.md` (Kiro) | <criar — conteúdo abaixo | ➖ já existe | ➖ o `AGENTS.md` vale como steering> |
 | `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
-| `.opencode/agents/sa-*.md`, os 5 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
+| `.opencode/agents/sa-*.md`, os 6 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
 | `playwright` em `.kiro/settings/mcp.json` (Kiro) · na chave `mcp` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
@@ -491,7 +491,7 @@ por engano, diga `regravar <arquivo>`.
 | # | Verificação | Status |
 |---|---|---|
 | 1 | Agentes gerados = os combinados (tabela do gerador) | <✅ | ❌ <diferença>> |
-| 2 | `kiro-cli agent validate` e `agent list`: os 5 e os de toolkit (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
+| 2 | `kiro-cli agent validate` e `agent list`: os 6 e os de toolkit (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
 | 3 | Agente de toolkit com a capacidade do dono do passo (Kiro) | <✅ | ❌ <agente> | ➖ sem toolkit> |
 | 4 | `opencode debug agents` lista os `sa-*` (opencode) | <✅ | ❌ <agente que falta>> |
 | 5 | Comandos do `.sabia/sabia.md`, um a um | <✅ <comando> <tempo> · … | ❌ <primeiro que falhou: erro em uma linha> | ⏸️ não rodado> |

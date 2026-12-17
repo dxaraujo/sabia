@@ -16,7 +16,7 @@ O fluxo que incluiu as regras.
 
 ## Saída
 
-Configurado ou não configurado → passo `autopilot`.
+Configurado ou não configurado → passo `escrita`.
 
 ## Pare se
 
