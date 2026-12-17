@@ -48,7 +48,7 @@ Entram na mesma entrega, porque mexem nas mesmas peças:
 | P1 | Um produto pode estar num repositório ou em vários. Cada equipe tem a sua **branch base em cada repositório** (ex.: `develop-cor`). |
 | P2 | A branch de integração, que recebe o merge das bases das equipes e gera o binário de desenvolvimento, **não é escopo do Sabiá**: quem mescla, quando e como resolve o conflito de código. |
 | P3 | O ELM (DOORS Next e EWM) é **um só para todas as equipes** e fica fora do git. |
-| P4 | O projeto que já usa o Sabiá (hoje, só a PAB) passa para o formato novo no **`sabia atualizar` para a 3.0.0**: a sigla da equipe é obrigatória, e o comando pergunta se renomeia os ids nos arquivos e reescreve o histórico (seção 7). |
+| P4 | O projeto que já usa o Sabiá (hoje, só a PAB) passa para o formato novo no **`sabia atualizar` para a 3.0.0**: a sigla da equipe é obrigatória, e todos os ids do projeto passam a ter a sigla. O Sabiá não faz a troca: gera a orientação para o agente com tudo que precisa mudar, e a equipe decide quando e como (seção 7). |
 | P5 | **Cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. **Única exceção: o impedimento** (6.5). Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 | P6 | **Só o planejamento muda por equipe.** O resto é um só: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração, ADRs, glossário e ELM. |
 | P7 | **Preparar o Sabiá app.** Os documentos do Sabiá vão, no futuro, para um aplicativo: todos moram em `.sabia/`, e todo id é único com a sigla. |
@@ -88,10 +88,11 @@ que deriva do id ganha a sigla:
 | Regras aprendidas | `origem COR-FT-031` |
 
 Regex único, numa constante só (hoje são 5 diferentes, Apêndice A): `^(?:[A-Z]{3,5}-)?[A-Z]{2,3}-\d{1,5}$`. A sigla
-é opcional na leitura porque o projeto que não renomear os ids na migração (seção 7) segue com os antigos (`FT-031`)
-valendo como da equipe dele; todo id novo nasce com a sigla e continua a numeração da série (`FT-031` →
-`PAB-FT-032`). A equipe dona dos ids sem sigla fica marcada no `agentes.json` (`"ids_sem_sigla": true`); só uma
-pode ter a marca.
+é opcional na leitura só enquanto a migração do projeto não terminou (seção 7): a chave `ids_com_sigla` do
+`agentes.json` vale para o projeto todo, é `true` obrigatório nos projetos novos e fica `false` no projeto que veio
+do Sabiá 2 até a troca dos ids ser concluída. Com `false`, os ids antigos (`FT-031`) são lidos como da única equipe
+do projeto; todo id novo já nasce com a sigla e continua a numeração da série (`FT-031` → `PAB-FT-032`). Com `true`,
+o regex exige a sigla.
 
 **Na conversa** (Q16), o agente pode aceitar o id curto (`FT-031`) quando resolve a equipe ativa com segurança; na
 dúvida, pergunta. Todo comando copiado do painel já vai com o id completo. Em arquivo, commit, branch e EWM, sempre o
@@ -140,7 +141,8 @@ Os dados ficam no `.sabia/config/agentes.json`, igual em todas as bases e reposi
     { "nome": "frontend", "caminho": "repos/frontend", "remoto": "<url-git>" }
   ],
   "glossario": "doors",
-  "adr": ".sabia/adr"
+  "adr": ".sabia/adr",
+  "ids_com_sigla": true
 }
 ```
 
@@ -152,6 +154,7 @@ Os dados ficam no `.sabia/config/agentes.json`, igual em todas as bases e reposi
 | `repositorios` | opcional; sem ela, um repositório só, o principal (`caminho: "."`) |
 | `glossario` | `"doors"` (só com ELM) · `".sabia/glossario.md"` · `null` — escolha do projeto (Q13) |
 | `adr` | padrão `.sabia/adr` |
+| `ids_com_sigla` | do projeto, vale para todas as equipes. `true` obrigatório em projeto novo; `false` só no projeto que veio do Sabiá 2, até a migração terminar (seção 7). Quem vira para `true` é a equipe, à mão, até o M4; depois, a verificação da fatia 20 |
 
 ### 4.6 O `sabia.md` como steering
 
@@ -364,12 +367,12 @@ item que impede foi resolvido: só avisa pelo tempo e pela data `até` vencida.
 | Comando | Como fica |
 |---|---|
 | `sabia equipe` (novo) | Resolve a equipe ativa (4.4) e imprime sigla, pasta, bases e padrão de id; `--json` |
-| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada em `equipes`, regera agentes e `sabia.md`; na segunda equipe, desce a primeira para a subpasta) · `migrar <sigla>` (seção 7) |
+| `sabia equipes` (novo) | `listar` · `adicionar <sigla>` (cria a pasta pelo template, a entrada em `equipes`, regera agentes e `sabia.md`; na segunda equipe, desce a primeira para a subpasta; com `ids_com_sigla: false`, recusa e pede que a migração seja concluída antes (não existe legado com várias equipes)) |
 | `sabia repos` (novo) | `clonar` · `atualizar` · `listar` |
 | `sabia status` · `sabia metricas` | `--equipe <sigla>` (padrão: a ativa) e `--todas` (por equipe, lado a lado; sem somar vazão de equipes diferentes) |
 | Review e retrospectiva | Por equipe: sprints, acordos, reserva e histórico da pasta dela |
 | `sabia agentes gerar` | Gera os agentes em Markdown + capacidade (6.8) e as seções Equipes e Repositórios do `sabia.md` |
-| `sabia instalar` · `atualizar` | Uma versão do Sabiá para o repositório (Q6); `atualizar` avisa quando a base atual está numa versão diferente da integração; na passagem para a 3.0.0, faz a migração (seção 7) |
+| `sabia instalar` · `atualizar` | Uma versão do Sabiá para o repositório (Q6); `atualizar` avisa quando a base atual está numa versão diferente da integração; na passagem para a 3.0.0, cadastra a sigla e gera a orientação da migração (seção 7) |
 | Leitura de arquivos | Nenhum `.sabia/planejamento` fixo no código: tudo pela pasta da equipe ativa |
 
 ### 6.7 Painel
@@ -383,6 +386,7 @@ item que impede foi resolvido: só avisa pelo tempo e pela data `até` vencida.
 | Multirrepositório | O card e a página do item mostram um MR por repositório; "mesclado" só com todos |
 | Impedimento | Os avisos da 6.5 no card e na página do item, na equipe impedida e na que impede |
 | Glossário | O leitor mostra o arquivo quando ele é o escolhido (6.3) |
+| Migração pendente | Com `ids_com_sigla: false`, um aviso no topo aponta para `.sabia/migracao-v3.md`; o resto funciona normalmente |
 
 ### 6.8 Agentes e permissões
 
@@ -423,36 +427,38 @@ vez de usar o `origin` do repositório aberto. Um token para todos, porque todos
 
 ## 7. Migração
 
-**Do Sabiá de hoje para o formato novo** — no `sabia atualizar` que leva o projeto à 3.0.0 (hoje, só a PAB usa o
-Sabiá). Projeto sem a chave `equipes`:
+**Do Sabiá de hoje para o formato novo**, no `sabia atualizar` que leva o projeto à 3.0.0 (hoje, só a PAB usa o
+Sabiá). Não existe legado com várias equipes: o projeto que vem do Sabiá 2 tem uma equipe só. Projeto sem a chave
+`equipes`:
 
 1. **A sigla é obrigatória.** O comando pede a sigla da equipe (3 a 5 letras) e não segue sem ela; com `-y`, exige
-   `--sigla <SIGLA>`. Cria a chave `equipes` com ela; o planejamento continua em `.sabia/planejamento/`. Move os ADRs
-   para `.sabia/adr/` e as Regras aprendidas da retrospectiva para `regras-aprendidas.md`; regera os agentes (6.8) e o
-   `sabia.md`.
-2. **Pergunta: renomear os ids?** "Deseja trocar todos os ids pelo formato com a sigla (`FT-031` → `PAB-FT-031`) nos
-   artefatos: backlog, fichas, épicos, registros, sprints, atas, `status.md`, pastas e arquivos das specs e ADRs?"
-   - **Sim:** troca tudo, mostra a prévia antes de gravar e grava no commit a tabela `id antigo → id novo`. O que fica
-     fora do repositório tem passo próprio, com o "sim" da pessoa: branches abertas, títulos de IB e tarefa no EWM,
-     marcas `CT-nn` nos testes.
-   - **Não:** os ids antigos continuam valendo, como da equipe; os novos nascem com a sigla. Dá para renomear depois,
-     com `sabia equipes migrar`.
-3. **Pergunta (só com o sim do passo 2): reescrever o histórico?** "Deseja fazer o rebase do histórico para trocar os
-   ids nas mensagens de commit?"
-   - **Sim:** o comando confere as condições (árvore limpa, na branch base, em dia com o remoto), pede
-     à pessoa a confirmação de que nenhum MR do projeto está aberto, faz a reescrita **local** e grava a tabela `hash antigo → hash novo`; o push forçado fica com a
-     pessoa, com o roteiro impresso.
-   - **Não:** só os arquivos mudam; o histórico antigo fica com os ids antigos, ligado aos novos pela tabela do commit.
+   `--sigla <SIGLA>`. Cria a chave `equipes` com ela e `"ids_com_sigla": false`; o planejamento continua em
+   `.sabia/planejamento/`. Move os ADRs para `.sabia/adr/` e as Regras aprendidas da retrospectiva para
+   `regras-aprendidas.md`; regera os agentes (6.8) e o `sabia.md`.
+2. **Gera a orientação da migração** em `.sabia/migracao-v3.md`: um texto para o agente, com o levantamento de tudo
+   que precisa ganhar a sigla, nada trocado ainda:
+   - ids nos artefatos: backlog, fichas, épicos, registros, sprints, atas, `status.md`, pastas e arquivos das specs
+     e ADRs (com a tabela `id antigo → id novo`);
+   - nomes de arquivos e pastas a renomear;
+   - o histórico do git: as mensagens de commit com ids antigos, para reescrever;
+   - as branches remotas abertas;
+   - os textos no ELM: títulos de IB e de tarefa no EWM (`sa-elm`);
+   - as marcas `CT-nn` nos testes.
+3. **A equipe decide quando e como fazer.** O Sabiá não troca os ids, não reescreve o histórico e não faz push.
+   Enquanto a chave é `false`, o Sabiá funciona normalmente, os ids novos já nascem com a sigla, e o painel avisa que
+   a migração está pendente.
+4. **A chave vira `true` depois da troca.** Até o M4, a própria equipe vira a chave à mão, depois de seguir a
+   orientação. A partir do M4 (fatia 20), o comando `sabia migracao verificar` (nome provisório) confere o repositório, o histórico e as branches remotas; a parte do ELM é conferida pela skill `sa-elm`; a chave só vira `true` com as duas partes certas.
 
-Cuidados com a reescrita do histórico, a única vez que o Sabiá admite reescrever a base:
+Cuidados que a orientação traz para a reescrita do histórico, a única vez que se admite reescrever a base:
 
 - operação **combinada e com todos parados**: MRs abertos mesclados ou fechados antes, ninguém com commit local por
   publicar;
-- o push da base reescrita é com `--force-with-lease`, feito pela pessoa (a proteção do GitLab precisa ser aberta e
-  fechada de novo para isso);
+- o push da base reescrita é com `--force-with-lease`, e a proteção do GitLab precisa ser aberta e fechada de novo
+  para isso;
 - depois, cada pessoa clona de novo (ou `git fetch` e `git reset --hard origin/<base>`) e apaga as worktrees de
   `.sabia/local/wt/`;
-- os hashes citados em `status.md` e nos MRs antigos mudam: a tabela `hash antigo → hash novo` os liga;
+- os hashes citados em `status.md` e nos MRs antigos mudam: a orientação pede a tabela `hash antigo → hash novo`;
 - as branches remotas antigas (`feature/FT-031`) são apagadas ou renomeadas no mesmo momento.
 
 **De uma para várias equipes**, por `sabia equipes adicionar <sigla>`: na segunda equipe, o planejamento da primeira
@@ -521,10 +527,14 @@ acompanha), e a pasta da nova nasce pelo template. Nenhum id muda.
 
 | # | Decisão |
 |---|---|
-| E1 | Versões: **3.0.0** (base), **3.0.1** (multiplanejamento), **3.0.2** (multirrepositório) |
-| E2 | Hoje só a PAB usa o Sabiá. A migração acontece no `sabia atualizar`: sigla obrigatória e as perguntas de renomear os ids e reescrever o histórico (seção 7) |
+| E1 | **Uma publicação só, a 3.0.0**, com os quatro marcos prontos. M1 (base), M2 (multiplanejamento), M3 (multirrepositório) e M4 (verificação da migração) são marcos internos, sem versão própria |
+| E2 | Hoje só a PAB usa o Sabiá, e não existe legado com várias equipes. Na migração, todos os ids do projeto ganham a sigla (arquivos, nomes, histórico do git, branches remotas, ELM). O `sabia atualizar` só cadastra a sigla e gera a orientação em `.sabia/migracao-v3.md`; a equipe decide quando e como fazer (seção 7) |
 | E3 | Na implementação, a máquina terá acesso ao repositório do `mcp-gitlabpr` (fatia 15) |
 | E4 | A execução é documentada em Markdown no projeto, com **uma branch por fatia** (o plano) |
+| E5 | A chave `ids_com_sigla` é do projeto: `true` obrigatório nos novos, `false` só no legado até a migração terminar. Com `false`, o Sabiá funciona e os ids novos já nascem com a sigla |
+| E6 | Até o M4, a equipe vira a chave à mão. O M4 traz a verificação: comando do CLI, com a parte do ELM pela skill `sa-elm` |
+| E7 | `sabia equipes adicionar` com `ids_com_sigla: false`, recusa e pede que a migração seja concluída antes (não existe legado com várias equipes) |
+| E8 | O plano mora na branch `sabia3/integracao`, de onde partem as branches das fatias; o `main` só recebe a integração uma vez, na publicação da 3.0.0 |
 
 ## 9. Questões em aberto
 
@@ -544,7 +554,7 @@ duas trilhas podem andar em paralelo.
 | 3 | **Nomes com a sigla:** cadastro e triagem (CLI e `fluxo/cadastro.md`), branch, spec, archive, `elm/` provisório, commit, marca de teste, worktree, ata, títulos no EWM | 1 | Q1, 4.2 |
 | 4 | **ADRs em `.sabia/adr/`** com a sigla no nome | 1 | Q10 |
 | 5 | **Glossário como escolha do projeto** na setup, com ou sem ELM | — | Q13 |
-| 6 | **Migração no `sabia atualizar`:** sigla obrigatória; perguntas de renomear os ids e reescrever o histórico; `sabia equipes migrar` para depois | 1, 3, 4 | P4, E2, seção 7 |
+| 6 | **Migração no `sabia atualizar`:** sigla obrigatória; `ids_com_sigla: false`; a orientação `.sabia/migracao-v3.md` com tudo que a equipe precisa trocar; aviso no painel | 1, 3, 4 | P4, E2, E5, seção 7 |
 
 ### Multiplanejamento
 
@@ -568,11 +578,17 @@ duas trilhas podem andar em paralelo.
 | 17 | **Item em N repositórios:** iniciar com uma branch por repositório, `status.md` com a lista, worktrees, um MR por repositório, spec no principal, encerrar com todos mesclados | 14, 15, 16 | R3, R4, R7 |
 | 18 | **Painel com N MRs** por item | 11, 17 | R4 |
 
+### Verificação da migração
+
+| # | Fatia | Depende de | Decisões |
+|---|---|---|---|
+| 20 | **Verificação da migração:** confere que nada ficou sem a sigla e só então vira `ids_com_sigla` para `true` (comando do CLI, com a parte do ELM pela skill `sa-elm`) | 6 | E6 |
+
 ### Fechamento
 
 | # | Fatia | Depende de |
 |---|---|---|
-| 19 | **Documentação:** README, guia `sabia`, ajuda do CLI, referências da `sa-setup` | todas |
+| 19 | **Documentação:** README, guia `sabia`, ajuda do CLI, referências da `sa-setup` | todas, a 20 inclusive |
 
 ## 11. Impacto nos arquivos
 
@@ -582,7 +598,7 @@ duas trilhas podem andar em paralelo.
 | Fluxos | cerca de 50 passos com `<planejamento>`; `fluxo/cadastro.md`; `fluxo/commit-na-branch-base.md`; `fluxo/travas.json`; `sa-setup.configurar` (sigla, equipes, repositórios, glossário, proteção no GitLab); `sa-planejamento.inicial` e `.retrospectiva`; `sa-desenvolver` (N repositórios); `sa-elm.*` (equipe e GL); `sa-entrevistar` (glossário); `sa-status` (impedimento) |
 | Templates e assets | `template/sa-planejamento/*`; `skills/sa-setup/assets/steering/sabia.md` (Equipes, Repositórios, sem as Regras aprendidas da equipe); `skills/sa-setup/assets/agents/` (sai o `perfis.json` com as regras; ficam os prompts e a capacidade) |
 | Referências | `skills/sa-setup/references/agentes.md`, `wizard.md`; `skills/sa-triar/references/backlog.md` (`por` em lista); `skills/sabia/SKILL.md` |
-| Schemas | validação do `agentes.json` (`equipes`, `integracao`, `repositorios`, `glossario`) |
+| Schemas | validação do `agentes.json` (`equipes`, `integracao`, `repositorios`, `glossario`, `ids_com_sigla`) |
 | Testes | casos de duas equipes e dois repositórios em `acoes`, `status`, `item`, `metricas`, `cerimonia`; `agentes.test` reescrito para o tradutor; `prova.test` (nenhum `.sabia/planejamento` fixo) |
 | MCP | `mcp-gitlabpr`: o projeto em cada chamada |
 | Docs | README, ajuda do CLI |

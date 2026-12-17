@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M1 — Base · **3.0.0** |
+| **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f03-nomes-com-sigla` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F01](F01-equipe-sigla-id.md) |
 | **Tamanho** | G → 3a, 3b, 3c |

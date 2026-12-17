@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M3 — Multirrepositório · **3.0.2** |
+| **Marco** | M3 — Multirrepositório · publicação na **3.0.0** |
 | **Branch** | `sabia3/f17-item-em-n-repositorios` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F14](F14-repositorios.md), [F15](F15-mcp-gitlabpr.md), [F16](F16-comandos-por-repositorio.md) |
 | **Tamanho** | G → 17a, 17b, 17c |

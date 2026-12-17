@@ -5,11 +5,11 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M2 — Multiplanejamento · **3.0.1** |
+| **Marco** | M2 — Multiplanejamento · publicação na **3.0.0** |
 | **Branch** | `sabia3/f10-equipes-adicionar` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F07](F07-cli-por-equipe.md), [F08](F08-fluxos-planejamento.md) |
 | **Tamanho** | M |
-| **Decisões da demanda** | Q2, 5.2 |
+| **Decisões da demanda** | Q2, 5.2, E7 |
 
 **Na demanda (seção 10):** **`sabia equipes adicionar`:** subpastas, segunda equipe, chave `integracao`
 
@@ -21,6 +21,8 @@
 - CT-01 Uma equipe → `adicionar PAG` → `planejamento/cor/` e `planejamento/pag/`, nenhum arquivo solto, nenhum id
   alterado, `git log --follow` da ficha antiga mostra o histórico.
 - CT-02 Mistura de arquivos soltos e subpastas → o CLI recusa com a explicação.
+- CT-03 Com `ids_com_sigla: false` → recusa, não muda nada e aponta para `.sabia/migracao-v3.md` (não existe legado
+  com várias equipes).
 
 ## Como fechar
 

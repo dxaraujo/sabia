@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M3 — Multirrepositório · **3.0.2** |
+| **Marco** | M3 — Multirrepositório · publicação na **3.0.0** |
 | **Branch** | `sabia3/f16-comandos-por-repositorio` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F14](F14-repositorios.md) |
 | **Tamanho** | M |
