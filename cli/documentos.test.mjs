@@ -159,11 +159,11 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
     { nome: "template sa-refinar/ficha.md", arquivo: ".sabia/template/sa-refinar/ficha.md", forma: "trocado", resumo: null }]);
   assert.deepEqual(telasDe(d).map(([id]) => id), ["equipe", "acordos", "metricas", "backlog", "projeto"]);
   // o glossário que o agentes.json desliga (null) ou aponta para fora do projeto não é lido
-  fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: null }));
+  fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: false, glossario: null }));
   const semElm = documentosDoProjeto(p, itens, { agora });
   // sem ELM, o elm_login não sai do arquivo; o formato de spec padrão é o Kiro
   assert.deepEqual([semElm.indice.glossario, semElm.equipe[0].elm_login, semElm.projeto.config.formato_spec, semElm.projeto.config.pasta_spec, semElm.projeto.config.elm], [null, null, "Kiro", ".kiro/specs", null]);
-  fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ glossario: "../telas/.sabia/glossario.md" }));
+  fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: false, glossario: "../telas/.sabia/glossario.md" }));
   assert.equal(documentosDoProjeto(p, itens, { agora }).indice.glossario, null);
 });
 

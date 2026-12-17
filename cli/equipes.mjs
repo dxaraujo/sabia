@@ -2,6 +2,7 @@
 // item: `<sigla>-<série>-<n>`, em minúsculas (cor-ft-031). É o único lugar que conhece o formato do id e a pasta de planejamento de
 // cada equipe; quem lê ou grava planejamento pergunta aqui. O projeto do Sabiá 2 (sem `equipes`) é recusado: o
 // `sabia atualizar` cadastra a equipe (migracao.mjs).
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -212,4 +213,24 @@ export function descreverEquipe(r, cfg) {
   const e = r.equipe, eqs = lerEquipes(cfg);
   return { sigla: e.sigla, nome: e.nome, planejamento: e.planejamento, branch_base: e.branch_base, bases: { ".": e.branch_base, ...e.branches_base },
     padrao_id: `${e.sigla}-<série>-<n>`, ids_com_sigla: eqs.ids_com_sigla, por: r.por };
+}
+
+const gitPadrao = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8" });
+/** A equipe com que o CLI lê e grava: a pedida (`--equipe`), a única, ou a ativa pela ordem do `equipeAtiva` (a
+ *  sigla do `id`, a branch, a base, o usuário). Sem agentes.json, nula: o projeto ainda não configurado lê `.sabia/planejamento`.
+ *  Várias equipes sem como decidir → lança, pedindo o `--equipe`. */
+export function equipeDoCli(raiz, { equipe = null, id = null, exec = gitPadrao } = {}) {
+  let cfg;
+  try { cfg = JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, "")); } catch { return null; }
+  const eqs = lerEquipes(cfg);
+  if (!equipe && eqs.equipes.length === 1) return eqs.equipes[0];
+  const r = equipeAtiva({ raiz, exec, equipe, id: id && partesDoId(id)?.sigla ? id : null, cfg });
+  if (!r.equipe) throw new Error(`o projeto tem várias equipes (${r.candidatas.join(", ")}): diga qual com --equipe <sigla>`);
+  return r.equipe;
+}
+/** A pasta de planejamento (relativa à raiz) da equipe do CLI; sem agentes.json, `.sabia/planejamento`. */
+export const planDe = (raiz, opcoes) => equipeDoCli(path.resolve(raiz), opcoes)?.planejamento ?? PLANEJAMENTO;
+/** As equipes do projeto, para o `--todas`: [{ sigla, planejamento, branch_base }]; sem agentes.json, a pasta padrão. */
+export function equipesDe(raiz) {
+  try { return lerEquipes(JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, ""))).equipes; } catch { return [{ sigla: null, planejamento: PLANEJAMENTO, branch_base: null }]; }
 }
