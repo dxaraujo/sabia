@@ -11,13 +11,13 @@ Pergunte:
 
 ```
 Protótipo v<N> — <id>: qual a resposta do cliente?
-aprovado: <nome (papel)> · <AAAA-MM-DD> · <ATA-<nn> | e-mail>
+aprovado: <nome (papel)> · <AAAA-MM-DD> · <ata-<nn> | e-mail>
 ajuste: <o que o cliente pediu>
 aguardando
 ```
 
 - **Aprovado.** Só com quem, data, versão e evidência; faltando uma, é aguardando. Linha nova em Decisões:
-  `D-nn | Protótipo v<N> aprovado | o cliente aprovou a tela | <nome> (<papel>) | <AAAA-MM-DD> | <ATA-nn | e-mail>` (as
+  `D-nn | Protótipo v<N> aprovado | o cliente aprovou a tela | <nome> (<papel>) | <AAAA-MM-DD> | <ata-nn | e-mail>` (as
   seis colunas da tabela Decisões), com o próximo D-nn do documento. A linha `aprovação do cliente da v<N>` sai do Em
   aberto. O e-mail fica com quem o recebeu. A decisão do protótipo não tira o Aprovado da ficha nem do PRD; o que a
   versão aprovada traz e as Regras e os Cenários não têm (um filtro, um campo) vira, no mesmo commit, a linha

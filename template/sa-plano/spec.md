@@ -48,7 +48,7 @@ abaixo, todo requisito com `#### Scenario:` e toda tarefa com checkbox.
 ## `proposal.md` (OpenSpec)
 
 ```markdown
-**Fatia:** [FT-<nnn>](<caminho da ficha>) · **Trilha:** <rapida | completo>
+**Fatia:** [ft-<nnn>](<caminho da ficha>) · **Trilha:** <rapida | completo>
 
 ## Why
 <motivo, a partir da Entrada e do Objetivo da ficha>
@@ -96,7 +96,7 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 
 - Operação pela ação dos artefatos afetados: `ADDED` = inclui · `MODIFIED` = altera · `REMOVED` = exclui. `RENAMED` não se usa:
   renomear é altera.
-- `<sigla>` ∈ HF · UC · REG · MSG · EL · GL · RF · RNF; `<id>` = id do ELM, ou o provisório `<EP|FT>nn-nn` no requisito novo (sem ELM, o
+- `<sigla>` ∈ HF · UC · REG · MSG · EL · GL · RF · RNF; `<id>` = id do ELM, ou o provisório `<ep|ft>nn-nn` no requisito novo (sem ELM, o
   provisório é o definitivo).
 - `<cap>` em kebab-case; um requisito vive numa só. Requisito existente na especificação vigente mantém a `<cap>` de lá; o novo
   usa o slug do épico pai, ou o da fatia sem pai.
@@ -109,7 +109,7 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 # Requirements Document
 
 ## Introduction
-FT-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> Ficha: `<caminho da ficha>`.
+ft-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> Ficha: `<caminho da ficha>`.
 
 ## Glossary
 - **<Sistema_X>**: <o componente que responde pelos critérios>
@@ -137,7 +137,7 @@ numerados `N.M`, cada um com o `CT-nn` que o evidência; o `tasks.md` cita `N.M`
 # Bugfix Requirements Document
 
 ## Introduction
-FT-<nnn> — <título>. Ficha: `<caminho da ficha>`. Fonte do comportamento correto: <sigla>-<id> | D-nn | regra óbvia.
+ft-<nnn> — <título>. Ficha: `<caminho da ficha>`. Fonte do comportamento correto: <sigla>-<id> | D-nn | regra óbvia.
 
 ## Bug Analysis
 
@@ -176,7 +176,7 @@ requisito. As primeiras tarefas do bug são sempre o teste que reproduz o defeit
 Kiro (completo e Quick Spec):
 
 ```markdown
-# Design Document: FT-<nnn> <título>
+# Design Document: ft-<nnn> <título>
 
 ## Overview
 <abordagem em 3–6 linhas; no bug, a causa raiz com arquivo:linha do research.md>
@@ -242,7 +242,7 @@ Onde o projeto mantém ET, a forma dessas seções é o template `requisitos/tem
 Kiro:
 
 ````markdown
-# Implementation Plan: FT-<nnn> <título>
+# Implementation Plan: ft-<nnn> <título>
 
 ## Overview
 <1–2 linhas: ordem e estratégia (teste primeiro, do núcleo para a borda)>

@@ -174,13 +174,13 @@ function indiceDe(raiz, itens, cfg, ler) {
     }
     return { id: c.id, docs, falta, fatias: null, prd_aprovado: null, decisao: null };
   };
-  // a ata aprovada: `<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no Sabiá 2), com o título e a aprovação de quem conduziu no frontmatter
+  // a ata aprovada: `<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no Sabiá 2), com o título e a aprovação de quem conduziu no frontmatter
   // (`status: stable` e `verified`), o item, os participantes (só o nome), as Decisões (a decisão é copiada, com o
   // mesmo D-nn, para o documento do item) e os Encaminhamentos
   const texto1 = (x) => (semValor(x) ? null : x);
   const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(ATA_NO_NOME)]).filter(([, m]) => m).map(([f, m]) => {
     const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
-    return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:(?:[A-Z]{3,5}-)?ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
+    return { id: m[1].toLowerCase(), data: m[2], titulo: t.match(/^title:\s*(?:(?:[A-Za-z]{3,5}-)?ata\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/im)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
       aprovada: v && /^status:\s*stable\s*$/m.test(fm) ? { por: v[1], em: v[2] } : null,
       participantes: tabela(lerSecao(t, "Participantes").join("\n"), "Nome").map((l) => texto1(l.Nome)).filter(Boolean),
       decisoes: tabela(lerSecao(t, "Decisões").join("\n"), "D-nn").filter((l) => /^D-\d+$/.test(l["D-nn"] ?? "")).map((l) => ({ id: l["D-nn"], item: texto1(l.Item), decisao: l["Decisão"] ?? "", quem: texto1(l.Quem) })),

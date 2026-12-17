@@ -14,9 +14,9 @@ As linhas livres dos artefatos afetados (passo `trava`) que ainda não têm arqu
    junto com a alteração, o arquivo sai inteiro no template do tipo". A adequação é do passo `editar`; o commit de
    referência guarda o original como veio. O formato do ELM só fica por decisão explícita do especificador (passo
    `editar`).
-2. **Inclui.** Crie `elm/EP<nn>-<nn>-<TIPO>-<slug>.md` (fatia de épico, com o mesmo id do `prd.md`) ou
-   `elm/FT<nnn>-<nn>-<TIPO>-<slug>.md` (ex.: `EP03-01-REG-limite-saque.md`), com o id provisório `<sigla>-EP<nn>-<nn>`
-   ou `<sigla>-FT<nnn>-<nn>` (ex.: `REG-EP03-01`) no nome (com a chave `equipes`, o item leva a sigla da equipe: arquivo `COR-FT031-01-HF-<slug>.md`, id provisório `HF-COR-FT031-01`), o frontmatter com `status: draft` e o corpo vazio, pelo template do tipo. Na fatia de épico, o corpo vem do bloco do `prd.md`, igual, e os `sources`, da linha Fonte do bloco.
+2. **Inclui.** Crie `elm/ep<nn>-<nn>-<TIPO>-<slug>.md` (fatia de épico, com o mesmo id do `prd.md`) ou
+   `elm/ft<nnn>-<nn>-<TIPO>-<slug>.md` (ex.: `ep03-01-REG-limite-saque.md`), com o id provisório `<sigla>-ep<nn>-<nn>`
+   ou `<sigla>-ft<nnn>-<nn>` (ex.: `REG-ep03-01`) no nome (com a chave `equipes`, o item leva a sigla da equipe: arquivo `cor-ft031-01-HF-<slug>.md`, id provisório `HF-cor-ft031-01`), o frontmatter com `status: draft` e o corpo vazio, pelo template do tipo. Na fatia de épico, o corpo vem do bloco do `prd.md`, igual, e os `sources`, da linha Fonte do bloco.
    Requisito não documentado de sistema legado, com a extração do Reversa: o rascunho sai do `requirements.md` e do `design.md` da unit e do
    `domain.md`, no template do tipo, com o arquivo da extração e o `caminho:linha` do código nos `sources`; só o 🟢
    conferido no código vira texto, e o 🟡 e o 🔴 vão ao Em aberto ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).

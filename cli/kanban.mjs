@@ -600,7 +600,7 @@ function cliente() {
       + '<label>Nº no EWM (IB)<input type="text" name="ib" inputmode="numeric" pattern="\\d*" maxlength="12" placeholder="só o número"></label>'
       + (EPICOS.length ? '<label data-so="fatia bug">Épico pai<select name="pai"><option value="">— nenhum —</option>' + EPICOS.map((x) => '<option value="' + esc(x.id) + '">' + esc(x.id) + " · " + esc(x.titulo ?? "") + "</option>").join("") + "</select></label>" : "")
       + '<label data-so="sustentação">Prazo<input type="date" name="prazo"></label>'
-      + '<label>Nasceu de outro item (origem)<input type="text" name="origem" maxlength="10" list="ids-novo" placeholder="FT-011" autocomplete="off"></label>'
+      + '<label>Nasceu de outro item (origem)<input type="text" name="origem" maxlength="20" list="ids-novo" placeholder="pab-ft-011" autocomplete="off"></label>'
       + '</div><label data-so="sustentação">Origem do pedido<textarea name="origem_pedido" rows="3" maxlength="120" placeholder="chamado ESC…, EWM DM.…"></textarea></label><datalist id="ids-novo">' + Q.itens.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.titulo ?? "") + "</option>").join("") + "</datalist></details>"
       + '<p class="nota" data-nota></p><p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
     const f = modal.querySelector("form"), erro = f.querySelector(".erro"), el = f.elements;
@@ -640,7 +640,7 @@ function cliente() {
       e.preventDefault();
       // só vai o que vale para o tipo; o servidor confere tudo de novo
       const v = (n) => (el[n] ? el[n].value.trim() : ""), fb = tp === "fatia" || tp === "bug", sust = tp === "sustentação", ep = tp === "épico";
-      const acao = { tipo: "criar", item: tp, titulo: el.titulo.value, pedido: ep ? "" : el.pedido.value, quem: ep ? "" : relator(), ib: v("ib"), origem: v("origem").toUpperCase(),
+      const acao = { tipo: "criar", item: tp, titulo: el.titulo.value, pedido: ep ? "" : el.pedido.value, quem: ep ? "" : relator(), ib: v("ib"), origem: v("origem"),
         ...(sust ? { categoria: el.categoria.value, prazo: v("prazo"), origem_pedido: v("origem_pedido") } : {}), ...(fb ? { pai: v("pai") } : {}),
         ...(tp === "bug" ? { esperado: v("esperado"), passos: v("passos") } : {}), ...(!ep && el.urgente.checked ? { urgente: true, porque: v("porque") } : {}) };
       const botao = f.querySelector('[type="submit"]');

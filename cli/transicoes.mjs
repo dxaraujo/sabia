@@ -25,7 +25,7 @@ export function clienteTransicoes() {
     else if (tipo === "liberar") campos = nota(esc(m?.texto ?? "sem motivo registrado") + (m?.por ? " · por " + esc(m.por) : "") + (m?.desde ? " · desde " + dataBr(m.desde) : "") + (m?.ate ? " · até " + dataBr(m.ate) : ""))
       + "<p>O item volta para <b>" + esc(m?.de ? nomeDe(m.de) : "o status anterior") + "</b>.</p>";
     else if (tipo === "cancelar") campos = texto(nova ? "Motivo da recusa" : "Motivo do cancelamento", "motivo", 300, nova ? "" : " required")
-      + (nova ? '<label>Ou é duplicado de (id do item que fica)<input type="text" name="duplicada" maxlength="10" placeholder="FT-031" autocomplete="off"></label>' : "")
+      + (nova ? '<label>Ou é duplicado de (id do item que fica)<input type="text" name="duplicada" maxlength="20" placeholder="pab-ft-031" autocomplete="off"></label>' : "")
       + nota("O cancelamento não se desfaz pelo quadro." + (c.tipo === "épico" ? " No épico a moldar, a decisão vai também ao pitch (não investir)." : sust ? " O motivo vai também à Resposta do registro." : " A pasta da spec sai da branch base; MR, branch e tarefa do EWM você fecha à parte."));
     else if (tipo === "para-sprint") campos = "<p>Entra uma tarefa de <b>" + esc(ctx.trabalho ?? "trabalho") + "</b> na " + esc(sp) + ", sem data de início.</p>"
       + '<label>Responsável<select name="responsavel"><option value="">sem responsável</option>' + pessoas.map(([u, n]) => '<option value="' + esc(u) + '">' + esc(n) + "</option>").join("") + "</select></label>"

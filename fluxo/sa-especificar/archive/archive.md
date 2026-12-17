@@ -1,6 +1,6 @@
 ---
 {"fluxo": "archive", "dono": "sa-desenvolvedor",
- "quando": ["depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com ELM, pergunta se publica no DOORS; chamado pela sa-desenvolver.encerrar ou direto", "archive da FT-031"],
+ "quando": ["depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com ELM, pergunta se publica no DOORS; chamado pela sa-desenvolver.encerrar ou direto", "archive da ft-031"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"fatia ou bug concluida, com o MR do item mergeado": "arquivar"}},

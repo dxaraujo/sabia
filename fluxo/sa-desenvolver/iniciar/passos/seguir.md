@@ -7,7 +7,7 @@ O item assumido: título, tamanho, trilha, autonomia, branch, pasta e, com ELM, 
 
 ## Faça
 
-1. Mostre `🚦 FT-nnn — <título> · <tamanho> · <trilha> · <autonomia> · <branch> · <pasta | sem pasta>`, com
+1. Mostre `🚦 ft-nnn — <título> · <tamanho> · <trilha> · <autonomia> · <branch> · <pasta | sem pasta>`, com
    ` · ELM: <tarefa | não | pendente>` no fim quando houver a chave `elm`.
 2. Pela autonomia:
    - **IA supervisionada**: ofereça "seguir?" na mesma sessão, para a `sa-plano.plano` (rápida e completo) ou a
@@ -24,4 +24,4 @@ A saída da definição do fluxo pela autonomia e pela trilha.
 
 ## Pare se
 
-- Sem o "sim" para seguir → termine com o resumo e a frase de retomada ("vamos trabalhar na FT-nnn").
+- Sem o "sim" para seguir → termine com o resumo e a frase de retomada ("vamos trabalhar na ft-nnn").

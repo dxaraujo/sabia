@@ -1,6 +1,6 @@
 ---
 {"fluxo": "autopilot", "dono": "sa-autopilot",
- "quando": ["coordenar o autopilot: criar ou conferir a worktree, lançar quem desenvolve uma etapa por vez (plano, codificação), em sequência ou em paralelo, ler o arquivo de retorno, contar o disjuntor, relançar ou devolver à pessoa", "autopilot FT-031", "toca a FT-031 e a FT-032 no autopilot", "relança o autopilot da FT-031"],
+ "quando": ["coordenar o autopilot: criar ou conferir a worktree, lançar quem desenvolve uma etapa por vez (plano, codificação), em sequência ou em paralelo, ler o arquivo de retorno, contar o disjuntor, relançar ou devolver à pessoa", "autopilot ft-031", "toca a ft-031 e a ft-032 no autopilot", "relança o autopilot da ft-031"],
  "travas_gerais": ["sim-da-pessoa", "pr-lido-por-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao"},

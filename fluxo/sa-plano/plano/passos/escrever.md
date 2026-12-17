@@ -24,7 +24,7 @@ O delta, o `research.md`, as decisões, a trilha (`status.md`), o tipo (fatia ou
    a suíte completa.
 5. Aplique as Regras aprendidas do `.sabia/sabia.md`.
 6. O plano mostra que a fatia passa de G → pare e ofereça "vira épico", como no `sa-desenvolver.iniciar.assumir`:
-   pelo passo `gravar`, a linha `EP-nn` (`a-moldar`, `obs` `veio de FT-nnn`) e a FT `cancelada` com `virou EP-nn`.
+   pelo passo `gravar`, a linha `ep-nn` (`a-moldar`, `obs` `veio de ft-nnn`) e a FT `cancelada` com `virou ep-nn`.
 
 ## Saída
 

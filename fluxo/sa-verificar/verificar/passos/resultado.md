@@ -11,7 +11,7 @@ Os resultados por cenário (passo `executar`), a seção Fora dos cenários (pas
 1. Monte o bloco:
 
 ```
-🔎 Verificação FT-<nnn> · <AAAA-MM-DD>
+🔎 Verificação ft-<nnn> · <AAAA-MM-DD>
 | CT-nn | Resultado | Esperado × obtido | Evidência |
 |---|---|---|---|
 Cenários: <a> ✅ · <r> ❌ · <e> ⚠️ · <p> 🔁

@@ -10,19 +10,19 @@
 
 ### Novidades
 
-- **Bloqueio de conta após 3 tentativas inválidas** — a conta bloqueia sozinha e o cliente recebe o aviso por e-mail · FT-031 · EP-03 · MR !42
+- **Bloqueio de conta após 3 tentativas inválidas** — a conta bloqueia sozinha e o cliente recebe o aviso por e-mail · ft-031 · ep-03 · MR !42
 
 ### Correções
 
-- **Erro 500 no login com senha vazia** — o login mostra a mensagem de campo obrigatório · FT-034 · MR !45
+- **Erro 500 no login com senha vazia** — o login mostra a mensagem de campo obrigatório · ft-034 · MR !45
 
 ### Atendimentos
 
-- AT-012 · Extrair contas bloqueadas de outubro
+- at-012 · Extrair contas bloqueadas de outubro
 
 ### Épicos concluídos
 
-- EP-03 · Bloqueio de conta por tentativas (FT-030, FT-031)
+- ep-03 · Bloqueio de conta por tentativas (ft-030, ft-031)
 ```
 
 - Caminho: `.sabia/planejamento/historico-de-entregas.md`, um arquivo só, cumulativo. Uma seção por sprint, a mais nova

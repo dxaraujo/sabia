@@ -1,6 +1,6 @@
 ---
 {"fluxo": "mr", "dono": "sa-desenvolvedor",
- "quando": ["revisão oficial do MR de código, recomendada a um desenvolvedor que não é o autor e aberta ao próprio autor, em qualquer autonomia", "revisa o MR da FT-031", "revisar o MR !42", "aprovar o MR da FT-031"],
+ "quando": ["revisão oficial do MR de código, recomendada a um desenvolvedor que não é o autor e aberta ao próprio autor, em qualquer autonomia", "revisa o MR da ft-031", "revisar o MR !42", "aprovar o MR da ft-031"],
  "travas_gerais": ["revisao-independente", "pr-lido-por-pessoa", "sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao"},

@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
-import { ID_FONTE, ID_ITEM, baseDoCfg, branchDoId, nomeDoId } from "./equipes.mjs";
+import { ID_FONTE, ID_ITEM, baseDoCfg, branchDoId, mesmoId, nomeDoId } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
@@ -146,18 +146,19 @@ export const LIMITE_ARQUIVO = 200 * 1024;
  *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
 export function artefatosAfetados(ficha) {
   const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
-  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Z]{3,5}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
+  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Za-z]{3,5}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
     const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
     return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
   });
 }
 
 /** O id que mora no nome do arquivo do `elm/`: `2101-REG-limite-saque.md` → `REG-2101`; o provisório
- *  `EP03-01-REG-limite-saque.md` → `REG-EP03-01`, e com a sigla da equipe `COR-FT031-01-HF-x.md` → `HF-COR-FT031-01`.
+ *  `ep03-01-REG-limite-saque.md` → `REG-ep03-01` (o tipo em maiúsculas; o item, em minúsculas), e com a sigla da equipe
+ *  `cor-ft031-01-HF-x.md` → `HF-cor-ft031-01`.
  *  Nulo no nome fora do padrão. → { id, slug }. */
 export function idDoArquivoElm(nome) {
   const m = String(nome ?? "").match(/^(\d+|(?:[A-Z]{3,5}-)?(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
-  return m ? { id: `${m[2]}-${m[1]}`.toUpperCase(), slug: m[3] } : null;
+  return m ? { id: `${m[2].toUpperCase()}-${m[1].toLowerCase()}`, slug: m[3] } : null;
 }
 
 /** Um arquivo do `elm/` (template `sa-elm/elm-arquivo.md`): o frontmatter (`type`, `title`, `status`, `verified`,
@@ -258,13 +259,13 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
     if (doElm.has(f)) continue;
     const a = ler(`${p.pasta}/elm/${f}`);
     if (!a) continue;
-    const { corpo, ...fm } = lerArquivoElm(a.texto ?? a.comeco), nome = idDoArquivoElm(f), af = nome && afetados.find((x) => x.id.toUpperCase() === nome.id);
+    const { corpo, ...fm } = lerArquivoElm(a.texto ?? a.comeco), nome = idDoArquivoElm(f), af = nome && afetados.find((x) => mesmoId(x.id, nome.id));
     doElm.set(f, { id: nome?.id ?? null, titulo: fm.titulo ?? nome?.slug.replace(/-/g, " ") ?? f, arquivo: f, caminho: `${p.pasta}/elm/${f}`, origem: p.origem, acao: af?.acao ?? null, versao: af?.versao ?? null,
       estado: fm.estado, status: fm.status, aprovado: fm.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: fm.publicado, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : corpo });
   }
   // na ordem da ficha, com o "sem arquivo" no lugar dele; depois, os arquivos que a ficha não cita
   const soltos = [...doElm.values()], tem = soltos.length > 0;
-  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => x.id === af.id.toUpperCase()); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, origem: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
+  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => mesmoId(x.id, af.id)); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, origem: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
   const linhas = [...daFicha, ...soltos], conta = (e) => linhas.filter((x) => x.estado === e).length;
   // a Publicação é a do status.md da spec (`pendente` até a sa-elm.publicar, depois do merge)
   const publicacao = tabela(daSpec.get("status.md")?.texto ?? "", "Campo").find((x) => x.Campo === "Publicação")?.Valor;
@@ -393,9 +394,10 @@ function reviewDe(texto) {
 export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usuario = null, local = true, terminal = null, clis = [], sessao = null, gravacao = null }) {
   if (!ID_ITEM.test(id ?? "")) return null;
   const raiz = path.resolve(projeto), st = statusDoProjeto({ projeto: raiz, exec, agora, usuario });
-  const card = st.quadro.itens.find((c) => c.id === id);
-  const linha = tabela(lerTexto(path.join(raiz, PLAN, "backlog.md")), "id").find((l) => l.id === id);
+  const card = st.quadro.itens.find((c) => mesmoId(c.id, id));
+  const linha = card && tabela(lerTexto(path.join(raiz, PLAN, "backlog.md")), "id").find((l) => l.id === card.id);
   if (!card || !linha) return null;
+  id = card.id;  // o id como está no backlog
   const hoje = agora.toISOString().slice(0, 10);
   let membros = [];
   try { membros = JSON.parse(lerTexto(path.join(raiz, PLAN, "equipe.json"))).membros.filter((m) => m.ativo !== false && m.usuario).map((m) => ({ usuario: m.usuario, nome: m.nome ?? m.usuario, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true })); } catch { /* sem equipe */ }

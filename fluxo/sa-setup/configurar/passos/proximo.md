@@ -15,7 +15,7 @@ O commit feito ou recusado.
    que a setup deixa escrita para a pessoa colar no `sa-especificador`: **"nova demanda: criar o esqueleto do projeto
    — <stack, módulos e estrutura planejados do `## Projeto` e do steering>; pronto quando os Comandos do
    `.sabia/sabia.md` rodam e a estrutura planejada do steering é confirmada"**. A `sa-triar` a cadastra pelo caminho
-   de sempre (num backlog vazio, `FT-001`), e o esqueleto segue como fatia, com plano, TDD e MR. Depois do merge dele, peça "atualizar a configuração do
+   de sempre (num backlog vazio, `ft-001`), e o esqueleto segue como fatia, com plano, TDD e MR. Depois do merge dele, peça "atualizar a configuração do
    Sabiá" para rodar os Comandos e trocar a estrutura planejada pela real.
 4. Com a equipe → mostre a tabela "Quero… / Diga" do cartão final: "nova demanda: …" (`sa-triar`), "minha próxima"
    (`sa-status`), "onde parei?" (`sa-status`).

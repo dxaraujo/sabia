@@ -11,7 +11,7 @@ O backlog, os `prd.md` e as fatias por `pai`.
 - Épico `a-moldar` → `sa-refinar.moldar`.
 - Épico `em-especificacao` sem `prd.md` aprovado → `sa-prd.prd`; com `prd.md` aprovado e sem fatias →
   `sa-refinar.fatiar`.
-- Épico `fatiado` → o andamento das fatias (`pai` = `EP-nn`).
+- Épico `fatiado` → o andamento das fatias (`pai` = `ep-nn`).
 
 ## Saída
 

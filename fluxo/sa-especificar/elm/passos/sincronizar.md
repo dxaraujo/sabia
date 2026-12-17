@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O "alterei FT-nnn" (nesta ou em outra sessão), a ficha com Especificação `manual` e os arquivos de `elm/` com commit de referência.
+O "alterei ft-nnn" (nesta ou em outra sessão), a ficha com Especificação `manual` e os arquivos de `elm/` com commit de referência.
 
 ## Faça
 
@@ -16,7 +16,7 @@ O "alterei FT-nnn" (nesta ou em outra sessão), a ficha com Especificação `man
    ADDED · MODIFIED · REMOVED; Kiro, `requirements.md` (no bug, `bugfix.md`) com o bloco completo de cada requisito.
 4. **Publicado.** Em cada arquivo, `publicado: manual <AAAA-MM-DD>` no frontmatter, para a `sa-elm.publicar` não
    reenviar.
-5. **Gravar.** Pelo commit direto na branch base (passo `gravar`, commit `FT-nnn elm: sincroniza <ids>`), e volte aqui.
+5. **Gravar.** Pelo commit direto na branch base (passo `gravar`, commit `ft-nnn elm: sincroniza <ids>`), e volte aqui.
 
 ## Saída
 

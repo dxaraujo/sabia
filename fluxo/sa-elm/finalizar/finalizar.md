@@ -9,7 +9,7 @@
    {"id": "concluir"},
    {"id": "ligar-artefatos"},
    {"id": "ib", "saidas": {"feito": "devolver"}},
-   {"id": "cancelar", "saidas": {"vira épico: copiar o ib para a linha EP-nn": "gravar", "demais casos": "devolver"}},
+   {"id": "cancelar", "saidas": {"vira épico: copiar o ib para a linha ep-nn": "gravar", "demais casos": "devolver"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "devolver"}
  ]}

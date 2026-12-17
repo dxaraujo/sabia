@@ -72,7 +72,7 @@ FE01 · <condição>: <o que acontece>.
 - **Desvio:** `(FA01)` ou `(FE01)` no passo em que acontece. O título do FA e do FE é só a condição, porque mais de um passo pode desviar para ele.
 - **Quebra de linha:** linhas seguidas do mesmo bloco terminam com ` \`; sem isso, o ELM junta tudo numa linha.
 - **Referência só para baixo:** REG, EL, MSG, GL e UC, nunca a ET. O que já existe no ELM leva link para o arquivo
-  dele (`[REG-2087 <título>](2087-REG-<slug>.md)`); o novo, só o id provisório (`REG-EP03-02`). Na publicação, a REG
+  dele (`[REG-2087 <título>](2087-REG-<slug>.md)`); o novo, só o id provisório (`REG-ep03-02`). Na publicação, a REG
   entra em embed na história de usuário.
 - Os cenários não têm CT-nn: o CT-nn nasce na ficha da fatia, que diz qual cenário cobre.
 - Só dado fictício nos exemplos.

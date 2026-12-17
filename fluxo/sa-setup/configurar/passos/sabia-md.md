@@ -10,7 +10,7 @@ Tudo o que os passos anteriores montaram.
 1. Monte do modelo [sabia.md](~/.sabia/framework/skills/sa-setup/assets/steering/sabia.md), sem `<…>` sobrando, com
    estas seções, fechadas: Resumo do fluxo · Especificação · Verificação de aceite · Sustentação · ELM (o texto da
    `sa-elm.setup`, só com ELM) · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas
-   (`- <regra> · origem <FT-nnn | AT-nnn…> · AAAA-MM-DD`).
+   (`- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD`).
 2. Em atualização, monte do modelo, não do antigo, e preserve a seção Regras aprendidas como está no disco (do título
    até a próxima `## `): ela é da `sa-planejamento.retrospectiva`.
 3. Monte o `agentes.json` do passo `agentes` e rode o gerador sem `--gravar`: ele imprime a tabela dos agentes.

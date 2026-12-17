@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Um id do Sabiá (`EP-nn`, `FT-nnn`, `AT-nnn`, `IM-nnn`, `BD-nnn`, `IN-nnn`, `OP-nnn`, `EX-nnn`), um número do EWM, uma
+Um id do Sabiá (`ep-nn`, `ft-nnn`, `at-nnn`, `im-nnn`, `bd-nnn`, `in-nnn`, `op-nnn`, `ex-nnn`), um número do EWM, uma
 tarefa do EWM (`DEV`, `ESP` ou `ATD` com o número) ou um pedido em texto. O que muda de um fluxo para outro vem de
 Papel e de Branch deste fluxo (acima) e da seção Entrada: desvios do fluxo:
 

@@ -38,11 +38,11 @@ precisa aceitar push (ex.: `develop`).
       volta como estava), mostre os commits e os arquivos e pare: a pessoa decide.
    3. Confira os ids dos commits locais como no Escrever; o que precisou renumerar vai num commit pequeno a mais.
 4. **Escrever.** Leia o `backlog.md` já atualizado (o próximo id se calcula aqui) e escreva só as linhas e os
-   arquivos do fluxo que ainda faltam. O id que o fluxo calculou antes (o `ATA-nn`, o `D-nn`, a versão `v<N>`) se
+   arquivos do fluxo que ainda faltam. O id que o fluxo calculou antes (o `ata-nn`, o `D-nn`, a versão `v<N>`) se
    confere aqui, depois do pull: já usado por outro commit → renumere o arquivo e as referências a ele. Renumerar não é
    mudar o conteúdo aprovado.
 5. **Commit.** `git add` só desses caminhos e um commit pequeno com a mensagem do fluxo (ex.: `backlog: triagem
-   FT-031`, `backlog: refinamento FT-031`, `EP-04 investir`). O id da tarefa do EWM entra na mensagem só se o `acordos.json`
+   ft-031`, `backlog: refinamento ft-031`, `ep-04 investir`). O id da tarefa do EWM entra na mensagem só se o `acordos.json`
    pedir (chave `id no commit`).
 6. **Push.** Mostre `git show --stat` e pergunte "publico na `<branch_base>`?". Sim: `git push` (nunca `--force`). Push
    recusado porque a branch base andou: `git fetch` e o Reconciliar do Atualizar (o commit fica, nada sai do disco;

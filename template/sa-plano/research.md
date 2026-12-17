@@ -2,7 +2,7 @@
 {"resumo": "Formato do research.md da fatia, escrito pela sa-plano com os fatos devolvidos pela sa-pesquisar (curto na rápida)."}
 ---
 ```markdown
-# Pesquisa — FT-<nnn> <título>
+# Pesquisa — ft-<nnn> <título>
 
 ## Perguntas e respostas
 1. <pergunta> → <fato> (`caminho/arquivo.ext:42`, `:88-97`)

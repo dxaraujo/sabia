@@ -18,14 +18,14 @@ prioridade, pai) e as próprias linhas.
    um aberto → mostre e pergunte "é o mesmo?"; com o "sim", não crie e devolva o id existente. Achou um terminal →
    crie o novo com `origem <id>` na `obs`.
 3. **Id.** Lido depois do pull do commit direto na branch base: próximo id = maior id da série no `backlog.md` + 1,
-   contando as canceladas. Séries: épico → `EP-nn`; fatia e bug → `FT-nnn`; sustentação → `<categoria>-nnn`. Com a
-   chave `equipes`, o id leva a sigla da equipe (`COR-FT-031`) e conta só a série da sigla; com `ids_com_sigla: false`,
-   também os antigos sem sigla (`FT-031` → `PAB-FT-032`). A sigla vem do `npx sabia equipe`. O id
+   contando as canceladas. Séries: épico → `ep-nn`; fatia e bug → `ft-nnn`; sustentação → `<categoria>-nnn`. Com a
+   chave `equipes`, o id leva a sigla da equipe (`cor-ft-031`) e conta só a série da sigla; com `ids_com_sigla: false`,
+   também os antigos sem sigla (`ft-031` → `pab-ft-032`). A sigla vem do `npx sabia equipe`. O id
    nunca muda: troca de série é linha nova com `veio de <id>`, e a antiga fica `cancelada` com `virou <novo id>`.
    Push recusado: o id se recalcula.
 4. **Linha.** No fim da tabela (a ordem é a prioridade; quem tem `produto` reordena pela `sa-refinar.ajustar`):
    status `nova` (épico: `a-moldar`); tamanho e responsável vazios; prioridade vazia, salvo o urgente (abaixo); `pai` =
-   `EP-nn` aberto ou vazio (só fatia e bug); relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`;
+   `ep-nn` aberto ou vazio (só fatia e bug); relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`;
    `ib` = só o número, quando veio do EWM; `obs` `origem <id>` quando nasceu do trabalho em outro item e sempre `cadastro por <usuario> em <hoje>`, com
    o `usuario` do `equipe.json` de quem está na sessão (o relator é quem pediu; este é quem cadastrou); `entrou_em` =
    hoje e `concluida_em` vazia.
@@ -33,7 +33,7 @@ prioridade, pai) e as próprias linhas.
    prioridade `crítica` e `urgente: <porquê>` na `obs`; quem não tem deixa a prioridade vazia e grava
    `pedido como urgente por <usuario>: <porquê>` na `obs`, e a triagem decide com quem tem `produto`
    (`sa-triar.triar`, na classificação).
-5. **Corpo.** Fatia: ficha curta `.sabia/planejamento/fatias/<id>-<slug>.md` (`COR-FT-031-exportar-extrato.md`, título `# COR-FT-031 · …`) com a seção Entrada (pedido · quem
+5. **Corpo.** Fatia: ficha curta `.sabia/planejamento/fatias/<id>-<slug>.md` (`cor-ft-031-exportar-extrato.md`, título `# cor-ft-031 · …`) com a seção Entrada (pedido · quem
    pediu · requisito, se souber). Bug: a mesma ficha, com Entrada (passos · atual · esperado · reproduzido: sim | não
    | detalhe insuficiente). Sustentação: registro `.sabia/planejamento/sustentacao/<ID>-<slug>.md`, pelo template
    `sa-atender/registro.md`, com o cabeçalho Categoria · Origem · Pedido por · Prazo · Responsável e a seção Pedido.
