@@ -1,5 +1,5 @@
 ---
-{"resumo": "Só com validar_spec (OpenSpec): openspec validate ft-<nnn>-<slug> --strict --no-interactive no plano inteiro; erro ou aviso volta ao escrever."}
+{"resumo": "Só com validar_spec (OpenSpec): openspec validate <id>-<slug> --strict --no-interactive no plano inteiro; erro ou aviso volta ao escrever."}
 ---
 ## Entrada
 
@@ -9,7 +9,7 @@ O plano escrito e revisado (todos os arquivos da matriz) e o `formato_spec` e o 
 
 1. Kiro, ou `validar_spec` diferente de `true` → nada a fazer; siga.
 2. Na raiz da branch, rode
-   `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive` e mostre o comando e a saída.
+   `openspec validate <id>-<slug> --type change --strict --no-interactive` e mostre o comando e a saída.
    "Passou" sem a saída não vale.
 3. `ERROR` ou `WARNING` (o `--strict` reprova os dois) → corrija no passo `escrever` o que a ferramenta apontou,
    sem mudar o texto aprovado do requisito: título fora do formato, requisito sem `#### Scenario:`, delta sem

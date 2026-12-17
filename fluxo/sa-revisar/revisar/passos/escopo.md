@@ -9,8 +9,8 @@ O pedido de quem chamou: os critérios de revisão, o item `FT-nnn` e a parte do
 
 1. Leia inteira os critérios de revisão do pedido, no template `sa-revisar/criterios-revisao.md`, com os itens de critério de revisão do toolkit que o
    seu prompt traz. As Regras aprendidas do `.sabia/sabia.md` entram como itens dos critérios de revisão.
-2. Leia a entrada dos critérios de revisão. A pasta da spec sai do `formato_spec` do `agentes.json`: `.kiro/specs/ft-<nnn>-<slug>/`
-   (Kiro) ou `openspec/changes/ft-<nnn>-<slug>/` (OpenSpec).
+2. Leia a entrada dos critérios de revisão. A pasta da spec sai do `formato_spec` do `agentes.json`: `.kiro/specs/<id>-<slug>/`
+   (Kiro) ou `openspec/changes/<id>-<slug>/` (OpenSpec).
 
 | Critérios de revisão | Entrada |
 |---|---|

@@ -26,7 +26,7 @@ desse início até o `concluida_em` do backlog.
 
 | Campo | Valores | Quem preenche |
 |---|---|---|
-| `id` | `EP-nn` (épico) · `FT-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série + 1, contando as canceladas, lido depois do pull |
+| `id` | `EP-nn` (épico) · `FT-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`); com a chave `equipes`, com a sigla da equipe na frente (`COR-FT-031`, `COR-EP-04`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série (da sigla; com `ids_com_sigla: false`, também os antigos sem sigla) + 1, contando as canceladas, lido depois do pull |
 | `título` | o comportamento ou pedido em linguagem do negócio, numa linha; o `<slug>` dos arquivos sai daqui (até 5 palavras, kebab-case, minúsculas, sem acento) | quem cadastro; a `sa-triar.triar` e a `sa-refinar` ajustam |
 | `tipo` | `épico` · `fatia` · `bug` · `sustentação` | o cadastro; a `sa-triar.triar` confirma; do EWM, Defeito → bug e Item de Backlog → fatia |
 | `status` | abaixo, por tipo | cada fluxo, na sua transição |

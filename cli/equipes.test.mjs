@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { ID_ITEM, ID_NO_TEXTO, RESERVADAS, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, partesDoId, branchBaseDe } from "./equipes.mjs";
+import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDoCfg, branchBaseDe } from "./equipes.mjs";
 import { validarCfg } from "./agentes.mjs";
 import * as s from "./sabia.mjs";
 
@@ -147,4 +147,40 @@ test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a part
   assert.doesNotThrow(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis));
   assert.throws(() => validarCfg({ ...DUAS, ids_com_sigla: false }, perfis), /agentes\.json: .*ids_com_sigla: false só com uma equipe/);
   assert.throws(() => validarCfg({ ...UMA, equipes: [{ ...UMA.equipes[0], cor: "azul" }] }, perfis), /equipes\[0\] \(PAB\): chave fora do esquema \['cor'\]/);
+});
+
+test("nomes derivados do id (F03): a pasta, a arquivada, a branch e a ata casam a sigla", () => {
+  assert.ok(nomeDoId("cor-ft-031-exportar", "COR-FT-031"));
+  assert.ok(nomeDoId("COR-FT-031-exportar.md", "COR-FT-031"));
+  assert.ok(!nomeDoId("pag-ft-031-exportar", "COR-FT-031"));
+  assert.ok(!nomeDoId("ft-031-exportar", "COR-FT-031"));
+  assert.ok(!nomeDoId("cor-ft-031-exportar", "FT-031"));
+  assert.ok(!nomeDoId("cor-ft-0310-x", "COR-FT-031"));
+  assert.ok(arquivadaDoId("2026-12-01-cor-ft-031-exportar", "COR-FT-031"));
+  assert.ok(!arquivadaDoId("2026-12-01-cor-ft-031-exportar", "FT-031"));  // o includes antigo achava
+  assert.ok(arquivadaDoId("2026-12-01-ft-031-exportar", "FT-031"));
+  assert.ok(branchDoId("feature/COR-FT-031", "COR-FT-031"));
+  assert.ok(branchDoId("COR-FT-031", "cor-ft-031"));
+  assert.ok(!branchDoId("feature/PAG-FT-031", "COR-FT-031"));
+  assert.ok(!branchDoId("feature/PAG-FT-031", "FT-031"));
+  assert.ok(!branchDoId(null, "FT-031"));
+  assert.deepEqual("COR-ATA-07-2026-12-01-kickoff.md".match(ATA_NO_NOME).slice(1), ["COR-ATA-07", "2026-12-01", "kickoff"]);
+  assert.deepEqual("ATA-02-2026-11-11-x.md".match(ATA_NO_NOME).slice(1), ["ATA-02", "2026-11-11", "x"]);
+});
+
+test("próximo id (F03): a sigla da única equipe, a numeração pela chave ids_com_sigla", () => {
+  const ids = ["FT-031", "PAB-FT-010", "EP-03", "COR-FT-050"];
+  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: false }), "PAB-FT-032");
+  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: true }), "PAB-FT-011");
+  assert.equal(proximoId(ids, "EP", { sigla: "PAB", ids_com_sigla: true }), "PAB-EP-01");
+  assert.equal(proximoId(ids, "FT"), "FT-032");  // Sabiá 2: só os sem sigla
+  assert.deepEqual(siglaDoCfg(UMA), { sigla: "PAB", ids_com_sigla: true });
+  assert.deepEqual(siglaDoCfg({ branch_base: "main", produto: "docs" }), { sigla: null, ids_com_sigla: false });
+});
+
+test("pastas da spec com a sigla (F03): COR-FT-031 não acha a da PAG nem a antiga", async () => {
+  const { pastasDaSpec } = await import("./status.mjs");
+  const d = { ".kiro/specs": ["cor-ft-031-exportar", "pag-ft-031-outra", "ft-031-antiga"], "openspec/changes": [], "openspec/changes/archive": ["2026-12-01-cor-ft-031-x", "2026-12-01-pag-ft-031-y"] };
+  assert.deepEqual(pastasDaSpec("/x", "COR-FT-031", (k) => d[k] ?? []).map((p) => p.pasta), [".kiro/specs/cor-ft-031-exportar", "openspec/changes/archive/2026-12-01-cor-ft-031-x"]);
+  assert.deepEqual(pastasDaSpec("/x", "FT-031", (k) => d[k] ?? []).map((p) => p.pasta), [".kiro/specs/ft-031-antiga"]);
 });

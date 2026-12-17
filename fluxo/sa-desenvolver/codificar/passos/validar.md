@@ -14,7 +14,7 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
    `.sabia/sabia.md`: push da branch e o pipeline dela, lido pelo MCP do CI. Sem CI, ou com o MCP fora do ar: a suíte
    roda local, pelos Comandos, em todas as colunas. Cobertura pelo gate dos Comandos.
 3. **Spec**, só no OpenSpec com `validar_spec` e fora da trilha trivial:
-   `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive`. Reprovada → o ajuste (tarefa sem
+   `openspec validate <id>-<slug> --type change --strict --no-interactive`. Reprovada → o ajuste (tarefa sem
    checkbox, delta mexido no replanejar) vira tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`.
 4. Mostre a evidência: o comando e o resultado. "Passou" sem a saída não vale.
 5. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`; no manual, vai a

@@ -3,7 +3,7 @@
 // dele (a capacidade da sprint atual e as métricas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o fluxo dele. O arquivo que falta
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
-import { ID_ITEM, ID_NO_TEXTO, baseDoCfg } from "./equipes.mjs";
+import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, baseDoCfg, nomeDoId } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
@@ -154,7 +154,7 @@ function indiceDe(raiz, itens, cfg, ler) {
   const listadas = new Map(), dirsUmaVez = (d) => { if (!listadas.has(d)) listadas.set(d, dirs(d)); return listadas.get(d); };
   const PLANO = ["tasks.md", "design.md", "proposal.md", "requirements.md", "bugfix.md"];
   const doItem = (c) => {
-    const pre = c.id.toLowerCase() + "-", acha = (l) => l.find((f) => f.toLowerCase().startsWith(pre)), docs = [], falta = [], aberto = !TERMINAIS.includes(c.status);
+    const acha = (l) => l.find((f) => nomeDoId(f, c.id)), docs = [], falta = [], aberto = !TERMINAIS.includes(c.status);
     const doc = (nome, existe, cobra = aberto) => { if (existe) docs.push(nome); else if (cobra) falta.push(nome); };
     if (c.tipo === "épico") {
       const d = acha(epicos), prd = d ? ler(`${PLAN}/epicos/${d}/prd.md`) : null, [quem, quando] = (prd?.match(/^\*\*Aprovado:\*\*\s*(.*)$/m)?.[1] ?? "").split(" · ").map((x) => x.trim());
@@ -174,13 +174,13 @@ function indiceDe(raiz, itens, cfg, ler) {
     }
     return { id: c.id, docs, falta, fatias: null, prd_aprovado: null, decisao: null };
   };
-  // a ata aprovada: `ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`, com o título e a aprovação de quem conduziu no frontmatter
+  // a ata aprovada: `<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no Sabiá 2), com o título e a aprovação de quem conduziu no frontmatter
   // (`status: stable` e `verified`), o item, os participantes (só o nome), as Decisões (a decisão é copiada, com o
   // mesmo D-nn, para o documento do item) e os Encaminhamentos
   const texto1 = (x) => (semValor(x) ? null : x);
-  const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(/^(ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i)]).filter(([, m]) => m).map(([f, m]) => {
+  const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(ATA_NO_NOME)]).filter(([, m]) => m).map(([f, m]) => {
     const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
-    return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
+    return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:(?:[A-Z]{3,5}-)?ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
       aprovada: v && /^status:\s*stable\s*$/m.test(fm) ? { por: v[1], em: v[2] } : null,
       participantes: tabela(lerSecao(t, "Participantes").join("\n"), "Nome").map((l) => texto1(l.Nome)).filter(Boolean),
       decisoes: tabela(lerSecao(t, "Decisões").join("\n"), "D-nn").filter((l) => /^D-\d+$/.test(l["D-nn"] ?? "")).map((l) => ({ id: l["D-nn"], item: texto1(l.Item), decisao: l["Decisão"] ?? "", quem: texto1(l.Quem) })),

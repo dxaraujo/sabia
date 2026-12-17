@@ -272,14 +272,15 @@ test("markdown do leitor: títulos de todos os níveis, lista numerada, fio, a q
 });
 
 test("elm/: o id pelos dois formatos de nome, o frontmatter com os três estados e os Artefatos afetados da ficha", () => {
-  assert.deepEqual([idDoArquivoElm("2101-REG-limite-saque.md"), idDoArquivoElm("EP03-01-REG-limite-saque.md"), idDoArquivoElm("FT031-02-gl-teto.md"), idDoArquivoElm("notas.md"), idDoArquivoElm("../2101-REG-x.md")],
-    [{ id: "REG-2101", slug: "limite-saque" }, { id: "REG-EP03-01", slug: "limite-saque" }, { id: "GL-FT031-02", slug: "teto" }, null, null]);
+  assert.deepEqual([idDoArquivoElm("2101-REG-limite-saque.md"), idDoArquivoElm("EP03-01-REG-limite-saque.md"), idDoArquivoElm("FT031-02-gl-teto.md"), idDoArquivoElm("notas.md"), idDoArquivoElm("../2101-REG-x.md"), idDoArquivoElm("COR-FT031-01-HF-bloquear.md")],
+    [{ id: "REG-2101", slug: "limite-saque" }, { id: "REG-EP03-01", slug: "limite-saque" }, { id: "GL-FT031-02", slug: "teto" }, null, null, { id: "HF-COR-FT031-01", slug: "bloquear" }]);
   const ap = lerArquivoElm("---\ntype: Regra\ntitle: Limite de saque diário\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01}\nsources: [{id: D-03}, {id: ATA-02 [12:40]}, {id: REG-2101}]\npublicado: manual 2026-12-02   # só na especificação manual\n---\n**Regra:** texto\n");
   assert.deepEqual(ap, { tipo: "Regra", titulo: "Limite de saque diário", status: "stable", aprovado: { por: "bia.lima", em: "2026-12-01" }, estado: "aprovado", fontes: ["D-03", "ATA-02 [12:40]", "REG-2101"], publicado: "manual 2026-12-02", corpo: "**Regra:** texto\n" });
   assert.deepEqual([lerArquivoElm("---\nstatus: stable\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").aprovado, lerArquivoElm("sem frontmatter").estado, lerArquivoElm("sem frontmatter").corpo],
     ["vigente", "rascunho", null, "sem-status", "sem frontmatter"]);
   assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md"))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-FT031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- nenhum requisito\n- HF-12 · exclui\n- REG-9 · consulta · versão de referência —\n")), [{ id: "HF-12", acao: "exclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- HF-COR-FT031-01 · inclui · versão de referência —\n")), [{ id: "HF-COR-FT031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(undefined), []);
 });
 

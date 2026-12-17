@@ -1,5 +1,5 @@
 ---
-{"resumo": "Acha ou cria <spec>/ft-<nnn>-<slug>/elm/ pelo formato_spec e diz, na retomada, onde cada arquivo está."}
+{"resumo": "Acha ou cria <spec>/<id>-<slug>/elm/ pelo formato_spec e diz, na retomada, onde cada arquivo está."}
 ---
 ## Entrada
 
@@ -7,9 +7,9 @@ O `formato_spec` do `agentes.json` e o `<nnn>` e o `<slug>` da ficha, em minúsc
 
 ## Faça
 
-1. **Caminho.** `formato_spec` = `kiro` → `.kiro/specs/ft-<nnn>-<slug>/elm/`; `openspec` →
-   `openspec/changes/ft-<nnn>-<slug>/elm/`. Fatia `concluida` no OpenSpec: a pasta arquivada,
-   `openspec/changes/archive/<AAAA-MM-DD>-ft-<nnn>-<slug>/elm/`.
+1. **Caminho.** `formato_spec` = `kiro` → `.kiro/specs/<id>-<slug>/elm/`; `openspec` →
+   `openspec/changes/<id>-<slug>/elm/`. Fatia `concluida` no OpenSpec: a pasta arquivada,
+   `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/elm/`.
 2. **Criar.** A pasta da spec ainda não existe → ela nasce aqui só com `elm/`; a `sa-desenvolver.iniciar` a
    reaproveita depois.
 3. **Retomada.** Para cada linha dos artefatos afetados com inclui, altera ou exclui, diga onde o arquivo está: sem arquivo ou sem

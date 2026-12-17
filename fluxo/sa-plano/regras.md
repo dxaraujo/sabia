@@ -7,7 +7,7 @@ Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Regras aprend
 (`formato_spec`, `validar_spec`, `elm`). Sem o `.sabia/sabia.md` → ofereça a `sa-setup.configurar` e pare.
 
 - **Validação da spec:** só no OpenSpec com `validar_spec: true`, pelo CLI:
-  `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive`, com o comando e a saída como
+  `openspec validate <id>-<slug> --type change --strict --no-interactive`, com o comando e a saída como
   evidência. Reprovada → o plano não é aprovado. No Kiro não há validador em linha de comando: vale a revisão do
   `sa-revisor` (critérios de revisão L).
 

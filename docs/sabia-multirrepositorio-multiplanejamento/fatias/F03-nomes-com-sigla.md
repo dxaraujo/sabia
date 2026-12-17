@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | concluída |
 | **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f03-nomes-com-sigla` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F01](F01-equipe-sigla-id.md) |
@@ -39,9 +39,23 @@
 
 ## Mudanças em relação ao plano
 
-Nenhuma até agora.
+- **D1 — O id de fluxo no texto.** Os fluxos continuam com `FT-nnn`, `EP-nn` e `<id>`: a `sabia/SKILL.md` diz uma vez
+  que eles são o id completo, com a sigla. Só mudou o texto onde o nome derivado tem formato próprio: a pasta da spec
+  (`ft-<nnn>-<slug>` → `<id>-<slug>`, em minúsculas, em 25 arquivos), a branch, o commit, a marca `<id> CT-nn`, a ata,
+  o `elm/` provisório e a ficha do cadastro.
+- **D2 — A branch é `<prefixo><id>`, sem slug** (`feature/COR-FT-031`), como na demanda (4.2). O `assumir` sugeria
+  `<prefixo>ft-<nnn>-<slug>`, e o CLI só achava o MR e o `status.md` com a branch igual ao id: com prefixo, o painel não
+  achava. Agora o CLI acha `<id>` ou `<prefixo>/<id>` (`branchDoId`, e o `statusDaBranch` procura nas branches remotas).
+- **D3 — Id provisório do `elm/` com a sigla:** `HF-COR-FT031-01` (a demanda diz `HF-COR-FT-01`, sem o número da
+  fatia; seguimos o formato de hoje, `REG-FT031-01`, com a sigla na frente). O arquivo é `COR-FT031-01-HF-<slug>.md`,
+  como na demanda.
+- **D4 — A arquivada do OpenSpec** (`<data>-<id>-<slug>`) passa a casar pelo começo depois da data
+  (`arquivadaDoId`): o `includes` de antes achava `2026-12-01-cor-ft-031-x` para o `FT-031`.
+- **D5 — Com várias equipes, o CLI ainda não dá sigla ao id** (sem equipe ativa no CLI): é a F07. Com uma equipe, a
+  sigla dela; sem `equipes`, sem sigla.
 
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
+| 17/12 | (este MR) | `equipes.mjs`: `proximoId`, `siglaDoCfg`/`siglaDe`, `nomeDoId`, `arquivadaDoId`, `branchDoId`, `ATA_NO_NOME`. `acoes.mjs` (cadastro com a sigla), `status.mjs`, `item.mjs`, `documentos.mjs` e `cerimonia.mjs` pelas funções; `idDoArquivoElm` e `artefatosAfetados` com a sigla. Textos: `cadastro.md`, `sabia/SKILL.md` (Sigla no id), `backlog.md`, pasta da spec, branch (`assumir`), commit (`git.md`, wizard), marca `<id> CT-nn`, atas (`reuniao.aprovar`, `template-ata`, `tipos.json`), `elm/` provisório, README. 212 testes passam. |

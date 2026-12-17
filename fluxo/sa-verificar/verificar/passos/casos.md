@@ -13,7 +13,7 @@ Os resultados por cenário (passo `executar`) e a trilha da fatia.
    trabalho recebida, dentro dela) com uma linha por cenário ✅, no template `requisitos/template-ct.md`. Tipo `CT` com skill de toolkit no seu
    prompt (sem agente: a seção Tipos com skill de toolkit do `.sabia/sabia.md`) → as linhas saem pela skill, com o
    fluxo e o template do tipo; o arquivo, a codificação e as colunas continuam as do template do Sabiá. Os cenários ❌, ⚠️ e 🔁 não entram.
-3. Responsável = o `usuario` de quem disparou a verificação (quando quem chamou é um subagente, quem desenvolve o item). O `<FT-nnn> CT-nn` do
+3. Responsável = o `usuario` de quem disparou a verificação (quando quem chamou é um subagente, quem desenvolve o item). O `<id> CT-nn` do
    Resumo é a mesma marca do teste automatizado.
 
 ## Saída
