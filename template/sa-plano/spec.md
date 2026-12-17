@@ -207,7 +207,7 @@ Kiro (completo e Quick Spec):
 | CT-01 <título> | <chamada, tela ou job> | <o "Então" do cenário, com os mesmos valores visíveis> | <resposta · banco · log> |
 
 ## Decisões técnicas
-- <decisão> — <motivo>; <consequência: o que fica mais fácil ou mais difícil> (<ADR NNNN | local>)
+- <decisão> — <motivo>; <consequência: o que fica mais fácil ou mais difícil> (<ADR <sigla>-NNNN | local>)
 
 ## Riscos
 <concorrência, volume, dependências, DDL pendente>
@@ -223,7 +223,7 @@ OpenSpec (só completo):
 **Goals:** <…> · **Non-Goals:** <…>
 
 ## Decisions
-- <decisão> — <motivo>; <consequência> (<ADR NNNN | local>)
+- <decisão> — <motivo>; <consequência> (<ADR <sigla>-NNNN | local>)
 <!-- contratos e dados; os critérios de pronto (Cenário CT-nn · Como executar · Esperado · Onde verificar) também aqui -->
 
 ## Risks / Trade-offs

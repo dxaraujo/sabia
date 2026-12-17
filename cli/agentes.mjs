@@ -410,7 +410,8 @@ function agente(nome, perfis, cfg, fw, { ext, tk, fluxo = "" } = {}) {
   trocar("{{SUBAGENTES}}", subsProjeto.length ? `Subagentes do projeto: ${subsProjeto.map((s) => `\`${s.nome}\` (${s.para})`).join(", ")}` : "");
   prompt = [prompt.trimEnd(), ...(tk ? [] : [fluxo, CHAMADA].filter(Boolean))].join("\n\n");
   // glossário ou ADR "não há" (null): a linha do prompt que cita o caminho sai
-  const caminhos = { GLOSSARIO: cfg.glossario, ADR: cfg.adr };
+  // o ADR sem a chave vai a .sabia/adr (o padrão do Sabiá 3); null = o projeto não usa
+  const caminhos = { GLOSSARIO: cfg.glossario, ADR: cfg.adr === undefined ? ".sabia/adr" : cfg.adr };
   prompt = prompt.split("\n").filter((l) => ![...l.matchAll(PH)].some((m) => tem(caminhos, m[1]) && vazio(caminhos[m[1]]))).join("\n");
   prompt = prompt.replace(PH, (t, n) => (tem(caminhos, n) ? caminhos[n] : NEUTROS[n] ?? t));
   prompt = `${prompt.replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
