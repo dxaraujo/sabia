@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
-import { ID_FONTE, ID_ITEM, baseDoCfg } from "./equipes.mjs";
+import { ID_FONTE, ID_ITEM, baseDoCfg, branchDoId, nomeDoId } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
@@ -129,7 +129,7 @@ const tabelaDe = (texto, coluna) => tabela(texto, coluna).filter((l) => !semValo
 /** Os documentos do item, lidos da pasta do projeto: a ficha (fatia e bug), o pitch e o PRD (épico) ou o registro
  *  (sustentação). → [{ tipo, nome, arquivo, ...lerFicha }]. */
 export function documentosDe(raiz, card) {
-  const pref = card.id.toLowerCase() + "-", acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith(pref)).sort()[0] ?? null : null; };
+  const acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, card.id)).sort()[0] ?? null : null; };
   const ler = (tipo, nome, rel) => { const f = path.join(raiz, PLAN, rel); return fs.existsSync(f) ? [{ tipo, nome, arquivo: `${PLAN}/${rel}`, ...lerFicha(lerTexto(f)) }] : []; };
   if (card.tipo === "épico") { const d = acha("epicos"); return d ? [...ler("pitch", "Pitch", `epicos/${d}/pitch.md`), ...ler("prd", "PRD", `epicos/${d}/prd.md`)] : []; }
   if (card.tipo === "sustentação") { const f = acha("sustentacao"); return f ? ler("registro", "Registro", `sustentacao/${f}`) : []; }
@@ -146,16 +146,17 @@ export const LIMITE_ARQUIVO = 200 * 1024;
  *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
 export function artefatosAfetados(ficha) {
   const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
-  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
+  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Z]{3,5}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
     const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
     return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
   });
 }
 
 /** O id que mora no nome do arquivo do `elm/`: `2101-REG-limite-saque.md` → `REG-2101`; o provisório
- *  `EP03-01-REG-limite-saque.md` → `REG-EP03-01`. Nulo no nome fora do padrão. → { id, slug }. */
+ *  `EP03-01-REG-limite-saque.md` → `REG-EP03-01`, e com a sigla da equipe `COR-FT031-01-HF-x.md` → `HF-COR-FT031-01`.
+ *  Nulo no nome fora do padrão. → { id, slug }. */
 export function idDoArquivoElm(nome) {
-  const m = String(nome ?? "").match(/^(\d+|(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
+  const m = String(nome ?? "").match(/^(\d+|(?:[A-Z]{3,5}-)?(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
   return m ? { id: `${m[2]}-${m[1]}`.toUpperCase(), slug: m[3] } : null;
 }
 
@@ -286,9 +287,8 @@ export function prototiposDe(raiz, card) {
   try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
   const dentro = (rel) => { try { const f = fs.realpathSync(path.join(real, rel)); return f.startsWith(real + path.sep) ? f : null; } catch { return null; } };
   const listar = (rel) => { const d = dentro(rel); try { return d && fs.statSync(d).isDirectory() ? fs.readdirSync(d, { recursive: true }).map((x) => String(x).split(path.sep).join("/")).sort() : []; } catch { return []; } };
-  const pre = card.id.toLowerCase() + "-";
   const pastas = card.tipo === "fatia" || card.tipo === "bug" ? pastasDaSpec(raiz, card.id, (d) => { const x = dentro(d); try { return x ? fs.readdirSync(x) : []; } catch { return []; } }).map((p) => ({ caminho: `${p.pasta}/prototipos`, origem: p.origem }))
-    : card.tipo === "épico" ? listar(`${PLAN}/prototipos`).filter((x) => !x.includes("/") && x.toLowerCase().startsWith(pre)).map((x) => ({ caminho: `${PLAN}/prototipos/${x}`, origem: "projeto" })) : [];
+    : card.tipo === "épico" ? listar(`${PLAN}/prototipos`).filter((x) => !x.includes("/") && nomeDoId(x, card.id)).map((x) => ({ caminho: `${PLAN}/prototipos/${x}`, origem: "projeto" })) : [];
   const vistos = new Map();
   for (const p of pastas) for (const rel of listar(p.caminho)) {
     const ext = rel.split(".").pop().toLowerCase(), f = dentro(`${p.caminho}/${rel}`);
@@ -404,7 +404,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const emCurso = tarefas.find((t) => t.iniciada_em && !t.concluida_em && t.responsavel) ?? null;
   const documentos = documentosDe(raiz, card);
   const prd = documentos.find((d) => d.tipo === "prd");
-  const mrAberto = st.mrs_aguardando.itens.find((m) => (m.branch ?? "").toLowerCase() === id.toLowerCase());
+  const mrAberto = st.mrs_aguardando.itens.find((m) => branchDoId(m.branch, id));
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;

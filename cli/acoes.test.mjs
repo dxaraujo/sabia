@@ -300,3 +300,16 @@ test("comentar: o comentário é do item e vai para o fim da seção Comentário
   assert.throws(() => preparar(p, { tipo: "comentar", id: "EP-01", texto: "x" }, { usuario: ana, agora }), /ainda não tem pitch/);
   assert.deepEqual(lerComentarios("# x\n\n## Entrada\nnada\n"), []);
 });
+
+test("criar com a sigla (F03): o id nasce <SIGLA>-<série>-<n>; com ids_com_sigla false a numeração continua a dos ids antigos, com true conta só os da sigla", () => {
+  const p = projeto("criar-sigla"), cfg = (ids) => fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "PAB", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: ids }));
+  fs.mkdirSync(path.join(p, ".sabia/config"), { recursive: true });
+  cfg(false);
+  const f = preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar o extrato", pedido: "CSV" }, { usuario: bia, agora });
+  assert.deepEqual([f.id, f.commit], ["PAB-FT-006", "backlog: cadastro PAB-FT-006"]);  // continua FT-005
+  assert.equal(f.arquivos[".sabia/planejamento/fatias/PAB-FT-006-exportar-o-extrato.md"].split("\n")[0], "# PAB-FT-006 · Exportar o extrato");
+  assert.equal(preparar(p, { tipo: "criar", item: "épico", titulo: "Cobrança" }, { usuario: bia, agora }).id, "PAB-EP-02");
+  cfg(true);
+  assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { usuario: bia, agora }).id, "PAB-FT-001");  // os antigos não contam
+  assert.equal(preparar(p, { tipo: "criar", item: "sustentação", categoria: "AT", titulo: "Boletos", pedido: "x" }, { usuario: bia, agora }).id, "PAB-AT-001");
+});

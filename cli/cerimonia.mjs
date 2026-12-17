@@ -11,7 +11,7 @@
 // O seletor Sprint do topo abre as sprints passadas só para leitura (`?sprint=<chave>`): o que a seção delas guarda.
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
-import { ID_FONTE, branchBaseDe } from "./equipes.mjs";
+import { ID_FONTE, arquivadaDoId, branchBaseDe, nomeDoId } from "./equipes.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
@@ -100,11 +100,11 @@ export function licoesDoCiclo(raiz, sprint, itens) {
   for (const id of new Set(sprint.itens.map((x) => x.Item))) {
     const item = itens.find((c) => c.id === id);
     if (!item || !TERMINAIS_OK.includes(item.status)) continue;
-    const pre = id.toLowerCase() + "-", arquivos = [
-      ...dirs(".kiro/specs").filter((d) => d.toLowerCase().startsWith(pre)).map((d) => path.join(".kiro/specs", d, "status.md")),
-      ...dirs("openspec/changes").filter((d) => d.toLowerCase().startsWith(pre)).map((d) => path.join("openspec/changes", d, "status.md")),
-      ...dirs("openspec/changes/archive").filter((d) => d.toLowerCase().includes("-" + pre)).map((d) => path.join("openspec/changes/archive", d, "status.md")),
-      ...dirs(".sabia/planejamento/sustentacao").filter((d) => d.toLowerCase().startsWith(pre)).map((d) => path.join(".sabia/planejamento/sustentacao", d)),
+    const doId = (d) => nomeDoId(d, id), arquivos = [
+      ...dirs(".kiro/specs").filter(doId).map((d) => path.join(".kiro/specs", d, "status.md")),
+      ...dirs("openspec/changes").filter(doId).map((d) => path.join("openspec/changes", d, "status.md")),
+      ...dirs("openspec/changes/archive").filter((d) => arquivadaDoId(d, id)).map((d) => path.join("openspec/changes/archive", d, "status.md")),
+      ...dirs(".sabia/planejamento/sustentacao").filter(doId).map((d) => path.join(".sabia/planejamento/sustentacao", d)),
     ];
     for (const arq of arquivos) for (const l of tabela(ler(path.join(raiz, arq)), "Lição")) {
       if (semValor(l["Lição"])) continue;

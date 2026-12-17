@@ -10,7 +10,7 @@
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
-import { ID_FONTE, branchBaseDe, partesDoId } from "./equipes.mjs";
+import { ID_FONTE, branchBaseDe, nomeDoId, partesDoId, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
@@ -27,7 +27,7 @@ const junta = (...partes) => partes.filter(Boolean).join(" · ");
 
 // ---------- os documentos do item (ficha, pitch, PRD, registro): o pouco que as transições leem e gravam neles ----------
 
-const achaDoc = (raiz, dir, id) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith(id.toLowerCase() + "-")).sort()[0] ?? null : null; };
+const achaDoc = (raiz, dir, id) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, id)).sort()[0] ?? null : null; };
 /** Os caminhos dos documentos do item, pelo id: { ficha } (fatia e bug), { pitch, prd } (épico) ou { registro }
  *  (sustentação). O arquivo pode ainda não existir (o PRD, antes de investir). */
 export function arquivosDoItem(raiz, item) {
@@ -224,9 +224,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (urgente && tipo === "épico") throw new Error("o épico não é urgente: a urgência é de fatia, bug ou sustentação");
     if (urgente && !porque) throw new Error("diga por que é urgente");
     const marca = !urgente ? "" : usuario.produto ? `urgente: ${porque}` : `pedido como urgente por ${usuario.usuario}: ${porque}`;
-    // o próximo id da série, contando os cancelados
-    const n = Math.max(0, ...itens.map((l) => partesDoId(l.id)).filter((p) => p?.serie === serie).map((p) => p.numero)) + 1;
-    const id = `${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
+    // o próximo id da série, contando os cancelados, com a sigla da equipe
+    const id = proximoId(itens.map((l) => l.id), serie, siglaDe(raiz));
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
     const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
     const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, obs, entrou_em: hoje }]);
@@ -337,7 +336,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     // a pasta da spec sai da branch base, para não valer como vigente nem prender artefato
     for (const base of [".kiro/specs", "openspec/changes"]) {
       const dir = path.join(raiz, base);
-      if (!epico && fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (d.toLowerCase().startsWith(item.id.toLowerCase() + "-")) out.remover.push(path.join(base, d));
+      if (!epico && fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (nomeDoId(d, item.id)) out.remover.push(path.join(base, d));
     }
     out.commit = triagem ? `backlog: triagem ${item.id}` : `${item.id} cancelar`;
     if (item.status === "em-andamento" || lerMotivo(item.motivo)?.de === "em-andamento") out.avisos.push("feche o MR, apague a branch remota e remova a worktree; com ELM, cancele a tarefa pela sa-elm.finalizar");

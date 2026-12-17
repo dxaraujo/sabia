@@ -10,7 +10,7 @@ A primeira tarefa não marcada do `tasks.md`; no trivial, a mudança pedida é a
 1. Grave Fase `implementando` (na primeira tarefa da sessão).
 2. **Vermelho**: o teste pelo ponto de teste do `design.md` (interface pública, sem mock de detalhe interno), que
    falha pelo motivo certo. O teste de um cenário leva o `CT-nn` no nome (com `ct_no_teste: true` no `acordos.json`, a
-   marca `<FT-nnn> CT-nn`). Defeito: o teste que reproduz e a correção fecham no mesmo ciclo.
+   marca `<id> CT-nn`). Defeito: o teste que reproduz e a correção fecham no mesmo ciclo.
 3. **Verde**: a menor mudança de produção, imitando o análogo do `design.md`.
 4. **Arrumar** só o que acabou de escrever, com os testes verdes.
 5. **Backpressure**: compile e rode os testes do trecho tocado (Comandos do `.sabia/sabia.md`, na coluna do módulo de

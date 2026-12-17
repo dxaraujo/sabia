@@ -134,13 +134,13 @@ merge do MR, ELM e rede seguem bloqueados. O `sa-autopilot` lê o retorno, conta
 
 O formato é decidido por projeto na `sa-setup`, que sempre pergunta Kiro (recomendado, padrão da empresa) ou
 OpenSpec. Fica em `formato_spec` no `agentes.json` e na seção Especificação do `sabia.md`. A pasta é
-`.kiro/specs/ft-<nnn>-<slug>/` ou `openspec/changes/ft-<nnn>-<slug>/`.
+`.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`.
 
 O OpenSpec exige o CLI [`openspec`](https://openspec.dev/docs/installation) (`npm install -g @fission-ai/openspec@latest`
 ou `brew install openspec`) na máquina de quem planeja e arquiva: a setup cria a estrutura com
 `openspec init --tools none` (sem as skills do OpenSpec, que disputariam o trabalho com o Sabiá) e o archive usa o
 `openspec archive`. A setup pergunta também se o CLI valida a spec (`validar_spec` no `agentes.json`): com sim,
-`openspec validate ft-<nnn>-<slug> --strict` reprova o plano antes da aprovação, na volta do replanejar e antes do
+`openspec validate <id>-<slug> --strict` reprova o plano antes da aprovação, na volta do replanejar e antes do
 MR. O Kiro não tem validador de spec em linha de comando (o `kiro-cli` só valida os agentes): a conferência da spec é
 a do `sa-revisor`, pelos critérios de revisão L, nos dois formatos.
 
@@ -153,7 +153,9 @@ a do `sa-revisor`, pelos critérios de revisão L, nos dois formatos.
 
 A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. A branch de trabalho leva o
 prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
-`bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`).
+`bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`), seguido do id completo:
+`feature/COR-FT-031`. Com a chave `equipes`, todo id e tudo o que nasce dele (ficha, branch, pasta da spec, commit,
+marca no teste, títulos no EWM, atas) leva a sigla da equipe.
 
 O MR é revisado e aprovado, de preferência, por um desenvolvedor que não é o autor: o fluxo sempre recomenda, mas não
 trava. Em todo item e em qualquer trilha, o autor pode aprovar e fazer o merge com a validação verde e a revisão e a

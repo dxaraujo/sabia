@@ -65,7 +65,8 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 ```
 
 - **Arquivo:** rascunho em `.sabia/local/reunioes/`, ao lado da transcrição, com `<nn>` = `—`; aprovada, vai para
-  `.sabia/planejamento/atas/ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`, com `<nn>` = a maior da pasta + 1 e `<assunto>` em
+  `.sabia/planejamento/atas/<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a chave `equipes`, sem a sigla), com
+  `<nn>` = a maior da sigla na pasta + 1 (com `ids_com_sigla: false`, contando as antigas sem sigla) e `<assunto>` em
   kebab-case, sem acento, até 5 palavras.
 - **status:** `draft` na escrita; `stable` com o `verified` de quem conduziu a reunião (não é a aprovação de
   produto). Aprovada, a ATA não muda. Ao DOORS sobe só o corpo.
