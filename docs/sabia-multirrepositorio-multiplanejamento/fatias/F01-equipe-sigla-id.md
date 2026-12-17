@@ -60,6 +60,8 @@ equipe.
 
 ## Desvios do plano
 
+Revistos um a um e aceitos em 2026-12-17 (D1 a D7, na ordem abaixo: teste primeiro fora da conta).
+
 - **Teste primeiro (regra 3):** os CTs foram escritos logo depois do módulo, e não antes; nenhum entrou vermelho.
 - **Mais regex do que os 5 da ficha:** além de `acoes.mjs`, `item.mjs` (2), `telas.mjs` e `documentos.mjs` (2),
   passaram à constante o id no nome da ficha (`status.mjs`, comentários), o id cadastrado no fim da ideia da review
