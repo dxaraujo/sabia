@@ -1,5 +1,5 @@
 ---
-{"resumo": "Linha do glossario.md do projeto, usado só sem GL no DOORS: Termo, Definição, Evitar e Fonte."}
+{"resumo": "Linha do glossário em arquivo do projeto (chave glossario com o caminho, com ou sem ELM): Termo, Definição, Evitar e Fonte."}
 ---
 ```markdown
 | Termo | Definição | Evitar | Fonte |

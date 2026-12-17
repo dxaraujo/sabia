@@ -19,7 +19,8 @@
 ---
 # Elm — o texto oficial que a fatia muda
 
-Só com ELM. Para cada artefato afetado da ficha (HF, UC, REG, MSG, EL, GL, RF, RNF), o original do DOORS vem pela `sa-elm.baixar` para
+Só com ELM. O GL só entra com `glossario: "doors"`; com o glossário em arquivo, o termo vai a ele, e não há GL em
+`elm/`. Para cada artefato afetado da ficha (HF, UC, REG, MSG, EL, GL, RF, RNF), o original do DOORS vem pela `sa-elm.baixar` para
 `<pasta da spec>/elm/`, num commit de referência (original + versão de referência), antes de qualquer edição. Depois, pela autonomia da
 linha Especificação da ficha, o arquivo inteiro é editado (IA supervisionada ou IA autopilot) ou, no manual, o
 especificador altera direto no DOORS e a skill sincroniza na volta ("alterei"). O especificador aprova cada arquivo,

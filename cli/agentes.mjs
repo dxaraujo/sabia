@@ -377,6 +377,11 @@ export function validarCfg(cfg, perfis) {
   if (elm !== false && !(ehObjeto(elm) && Object.keys(elm).every((k) => ["pa", "bundle", "regras"].includes(k))))
     erros.push('elm: false ou {"pa", "bundle"}');
   else if (ehObjeto(elm) && tem(elm, "regras")) avisos.push("elm.regras: chave descontinuada, ignorada (as tools do ELM ficam no padrão do harness); tire-a do agentes.json");
+  // o glossário é escolha do projeto: o GL do DOORS (só com ELM), um arquivo do repositório, ou nenhum
+  const gl = cfg.glossario;
+  if (gl === "doors") { if (elm === false) erros.push('glossario "doors": só com ELM (a chave elm); sem ELM, use ".sabia/glossario.md" ou null'); }
+  else if (gl !== undefined && gl !== null && !(typeof gl === "string" && gl.endsWith(".md") && !path.isAbsolute(gl) && !gl.split(/[\\/]/).includes("..")))
+    erros.push(`glossario '${gl}': use "doors" (o GL do DOORS, com ELM), o arquivo do repositório (ex.: ".sabia/glossario.md") ou null`);
   for (const [n, a] of Object.entries(cfg.agentes ?? {})) {
     if (!tem(perfis.agentes, n)) erros.push(`agente desconhecido ${n}; use ${pyLista(Object.keys(perfis.agentes))}`);
     else {
@@ -411,7 +416,7 @@ function agente(nome, perfis, cfg, fw, { ext, tk, fluxo = "" } = {}) {
   prompt = [prompt.trimEnd(), ...(tk ? [] : [fluxo, CHAMADA].filter(Boolean))].join("\n\n");
   // glossário ou ADR "não há" (null): a linha do prompt que cita o caminho sai
   // o ADR sem a chave vai a .sabia/adr (o padrão do Sabiá 3); null = o projeto não usa
-  const caminhos = { GLOSSARIO: cfg.glossario, ADR: cfg.adr === undefined ? ".sabia/adr" : cfg.adr };
+  const caminhos = { GLOSSARIO: cfg.glossario === "doors" ? "o GL do DOORS" : cfg.glossario, ADR: cfg.adr === undefined ? ".sabia/adr" : cfg.adr };
   prompt = prompt.split("\n").filter((l) => ![...l.matchAll(PH)].some((m) => tem(caminhos, m[1]) && vazio(caminhos[m[1]]))).join("\n");
   prompt = prompt.replace(PH, (t, n) => (tem(caminhos, n) ? caminhos[n] : NEUTROS[n] ?? t));
   prompt = `${prompt.replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
