@@ -54,7 +54,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   `<SIGLA>-<série>-<n>` (`COR-FT-031`, `COR-EP-04`, `COR-AT-012`). Nos fluxos, `FT-nnn`, `EP-nn` e `<id>` são sempre o
   id completo. Com `ids_com_sigla: false` (o projeto que veio do Sabiá 2 e ainda migra), a numeração continua a dos
   ids antigos (`FT-031` → `PAB-FT-032`); com `true`, conta só os da sigla. Tudo o que nasce do id leva o id completo:
-  ficha e registro `<id>-<slug>.md`, branch `<prefixo><id>`, pasta da spec `<id>-<slug>` em minúsculas, worktree
+  ficha e registro `<id>-<slug>.md`, branch `<prefixo><id>-<slug>` e pasta da spec `<id>-<slug>` em minúsculas, worktree
   `.sabia/local/wt/<id>`, commit e MR, a marca `<id> CT-nn` no teste, os títulos no EWM, as atas
   `<SIGLA>-ATA-<nn>` e a `origem <id>`. Sem a chave `equipes` (Sabiá 2), o id é sem sigla, como antes.
 - **Status.** O `backlog.md` é o dono único. Fatia e bug: `nova` → `aceita` → `elegivel` → `em-andamento` →

@@ -160,6 +160,10 @@ test("nomes derivados do id (F03): a pasta, a arquivada, a branch e a ata casam 
   assert.ok(!arquivadaDoId("2026-12-01-cor-ft-031-exportar", "FT-031"));  // o includes antigo achava
   assert.ok(arquivadaDoId("2026-12-01-ft-031-exportar", "FT-031"));
   assert.ok(branchDoId("feature/COR-FT-031", "COR-FT-031"));
+  assert.ok(branchDoId("feature/cor-ft-031-exportar-extrato", "COR-FT-031"));
+  assert.ok(branchDoId("ft-031-exportar", "FT-031"));
+  assert.ok(!branchDoId("feature/cor-ft-0310-x", "COR-FT-031"));
+  assert.ok(!branchDoId("feature/pab-ft-031-x", "FT-031"));
   assert.ok(branchDoId("COR-FT-031", "cor-ft-031"));
   assert.ok(!branchDoId("feature/PAG-FT-031", "COR-FT-031"));
   assert.ok(!branchDoId("feature/PAG-FT-031", "FT-031"));
