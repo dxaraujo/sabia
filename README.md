@@ -274,7 +274,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    tudo em `.sabia/instalacao.json`. Faça o commit das skills, dos MCPs e do registro: quem clona já tem tudo. O
    instalar não pergunta toolkits; já instalado, ele marca as ferramentas de antes e lembra o `sabia atualizar`, que
    não pergunta nada além do sim. Acrescentar uma ferramenta: `npx sabia instalar -a opencode` (as de antes ficam; tirar uma: `sabia desinstalar -a <ferramenta>`). Depois:
-   `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs), `sabia desinstalar` (com
+   `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs; no projeto do Sabiá 2, pede a
+   sigla da equipe, cadastra a chave `equipes`, move os ADRs para `.sabia/adr/` e gera a `.sabia/migracao-v3.md`, a
+   orientação para o agente trocar os ids, sem trocar nada; com `-y`, `--sigla <sigla>`), `sabia desinstalar` (com
    `-a`, só os MCPs de uma ferramenta; `--global` tira a instalação antiga da pasta do usuário: o power do Kiro e
    `~/.config/opencode/skills`) e `sabia toolkits` — no
    terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em

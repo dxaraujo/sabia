@@ -57,8 +57,8 @@ function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = 
   for (const f of [".agents/skills", ".sabia/instalacao.json"]) fs.cpSync(path.join(base(), f), path.join(raiz, nome, f), { recursive: true });
   return escrever(path.join(raiz, nome), {
     ".sabia/sabia.md": `# Sabiá — ${nome}\n\n## Projeto\n\n| Item | Valor |\n|---|---|\n| Tipos · stack · módulos | \`${tipos}\` |\n\n## ELM\n\n| Item | Valor |\n|---|---|\n${linhas}`,
-    ".sabia/config/agentes.json": { sabia: VERSAO_FW, alvos: ["kiro", "opencode"], formato_spec: "kiro", produto: ".sabia/planejamento",
-      branch_base: "develop", prefixo_branch: { fatia: "", bug: "", urgente: "" }, glossario: ".sabia/glossario.md", adr: "docs/adr", elm: false, toolkits, passos, agentes: {} },
+    ".sabia/config/agentes.json": { sabia: VERSAO_FW, alvos: ["kiro", "opencode"], formato_spec: "kiro",
+      equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, prefixo_branch: { fatia: "", bug: "", urgente: "" }, glossario: ".sabia/glossario.md", adr: "docs/adr", elm: false, toolkits, passos, agentes: {} },
     ...extra,
   });
 }
@@ -226,4 +226,42 @@ test("prova F01: um regex de id de item só, o do equipes.mjs (regra 2 do plano 
   const fora = fs.readdirSync(dir).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs") && f !== "equipes.mjs")
     .flatMap((f) => fs.readFileSync(path.join(dir, f), "utf8").split("\n").map((l, i) => [f, i + 1, l]).filter(([, , l]) => ID_A_MAO.test(l)).map(([f, n]) => `${f}:${n}`));
   assert.deepEqual(fora, []);
+});
+
+test("prova M1: o projeto do Sabiá 2 → sabia atualizar --sigla pab → a equipe, a orientação, o id novo com a sigla, o aviso no painel e os agentes sem regras finas", async () => {
+  const { preparar } = await import("./acoes.mjs");
+  const { statusDoProjeto } = await import("./status.mjs");
+  const real = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: "utf8", ...o });
+  const p = escrever(path.join(raiz, "m1"), {
+    ".sabia/config/agentes.json": { produto: ".sabia/planejamento", branch_base: "develop", alvos: ["kiro", "opencode"], formato_spec: "kiro", adr: "docs/adr", elm: false },
+    ".sabia/planejamento/backlog.md": "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| FT-031 | Bloquear | fatia | nova | | | | | ana | | | | 2026-10-02 | |\n",
+    ".sabia/planejamento/equipe.json": { membros: [{ usuario: "ana", nome: "Ana", desenvolvedor: true, produto: true }] },
+    ".sabia/planejamento/fatias/FT-031-bloquear.md": "# FT-031 · Bloquear\n",
+    "docs/adr/0001-filas.md": "# 0001\n",
+  });
+  const git = (...a) => { const r = real("git", ["-C", p, ...a]); assert.equal(r.status, 0, r.stderr); return r.stdout; };
+  git("init", "-q", "-b", "develop"); git("-c", "user.email=a@x", "-c", "user.name=A", "add", "."); git("-c", "user.email=a@x", "-c", "user.name=A", "commit", "-qm", "feat(FT-031): bloquear");
+  const antes = s.ctx.exec;
+  s.ctx.exec = real;
+  try {
+    // o Sabiá 2 é recusado pelos comandos do projeto, menos pelo que instala e atualiza
+    assert.equal(await s.main(["status", "--projeto", p]), 1);
+    await s.instalar({ projeto: p, alvo: "opencode,kiro", sim: true, semMcp: true });
+    await s.atualizar({ projeto: p, sim: true, sigla: "pab", semMcp: true });
+  } finally { s.ctx.exec = antes; }
+  const cfg = JSON.parse(fs.readFileSync(path.join(p, ".sabia/config/agentes.json"), "utf8"));
+  assert.deepEqual([cfg.equipes[0].sigla, cfg.ids_com_sigla, cfg.adr], ["pab", false, ".sabia/adr"]);
+  const md = fs.readFileSync(path.join(p, ".sabia/migracao-v3.md"), "utf8");
+  for (const x of ["| FT-031 | pab-ft-031 |", "`.sabia/planejamento/fatias/FT-031-bloquear.md`", "feat(FT-031): bloquear", "`.sabia/adr/pab-0001-filas.md`"]) assert.ok(md.includes(x), x);
+  // nada foi trocado nem publicado: o id antigo fica, e o atualizar não roda push nem reescrita
+  assert.ok(fs.existsSync(path.join(p, ".sabia/planejamento/fatias/FT-031-bloquear.md")));
+  const codigo = ["sabia.mjs", "migracao.mjs"].map((f) => fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), "utf8")).join("\n");
+  assert.ok(!/exec\([^)]*"(?:push|filter-repo|filter-branch|rebase)"/.test(codigo));
+  // o id novo nasce com a sigla, continuando a série; o painel avisa; os agentes saem sem regras finas
+  assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { usuario: { usuario: "ana", produto: true }, agora: new Date("2026-12-17") }).id, "pab-ft-032");
+  assert.ok(statusDoProjeto({ projeto: p, exec: () => ({ status: 1, stdout: "" }) }).quadro.alertas.some((a) => a.tipo === "migracao"));
+  gerarProjeto({ projeto: p, gravar: true });
+  const dev = fs.readFileSync(path.join(p, ".opencode/agents/sa-desenvolvedor.md"), "utf8");
+  assert.ok(!/"bash"|"webfetch"|"doom_loop"/.test(dev));
+  assert.equal(await s.main(["rota", "--mapa", "--projeto", p]), 0);
 });
