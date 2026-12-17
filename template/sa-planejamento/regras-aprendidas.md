@@ -4,11 +4,11 @@
 ```markdown
 ## Regras aprendidas
 
-- Toda consulta de extrato filtra pelo período antes de paginar · origem FT-031 · 2026-11-20
-- Reprocessar arquivo de retorno só depois de conferir o lote no banco · origem AT-012 · 2026-11-20
+- Toda consulta de extrato filtra pelo período antes de paginar · origem ft-031 · 2026-11-20
+- Reprocessar arquivo de retorno só depois de conferir o lote no banco · origem at-012 · 2026-11-20
 ```
 
-- Uma linha por regra: `- <regra> · origem <FT-nnn | AT-nnn…> · AAAA-MM-DD` (data da retrospectiva). A origem é o item cuja
+- Uma linha por regra: `- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD` (data da retrospectiva). A origem é o item cuja
   Lição gerou a regra: fatia ou bug (Lições aprendidas do `status.md`) ou Sustentação (Lições aprendidas do registro).
 - A regra é curta e imperativa, uma frase. A explicação longa fica na Lição de origem.
 - Antes de virar regra, escolha o lugar certo da correção: erro mecânico → checagem determinística (lint, teste, hook,

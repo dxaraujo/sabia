@@ -2,7 +2,7 @@
 {"resumo": "PRD do épico (prd.md): Aprovado no topo, Problema, Objetivos e métricas, Atores, Requisitos (um bloco por requisito com Tipo e Ação), Fora do escopo, Decisões, Em aberto e Mudanças, com o checklist do validar."}
 ---
 ```markdown
-# PRD — EP-<nn> <título>
+# PRD — ep-<nn> <título>
 **Aprovado:** <usuario> · <AAAA-MM-DD> | —
 
 ## Problema
@@ -22,7 +22,7 @@
 ## Requisitos
 
 ### <sigla>-<id> · <título>
-**Tipo:** HF | UC | REG | MSG | EL | GL | RF | RNF · **Ação:** inclui | altera | exclui · **Fonte:** D-<nn> | ATA-<nn> [mm:ss] | <sigla>-<id>
+**Tipo:** HF | UC | REG | MSG | EL | GL | RF | RNF · **Ação:** inclui | altera | exclui · **Fonte:** D-<nn> | ata-<nn> [mm:ss] | <sigla>-<id>
 
 <corpo pelo template do tipo>
 
@@ -34,13 +34,13 @@
 
 | D-nn | Decisão | Por quê | Quem | Quando | Fonte |
 |---|---|---|---|---|---|
-| D-04 | <decisão> | <por quê, numa frase \| —> | <nome> (<papel>) \| suposição | <AAAA-MM-DD> | conversa \| ATA-nn \| e-mail \| protótipo v<N> |
+| D-04 | <decisão> | <por quê, numa frase \| —> | <nome> (<papel>) \| suposição | <AAAA-MM-DD> | conversa \| ata-nn \| e-mail \| protótipo v<N> |
 
 ## Em aberto
 
 | Pergunta | Para quem | Bloqueia |
 |---|---|---|
-| <pergunta> | <nome (papel)> | <sigla>-<id> \| FT-nnn \| nada |
+| <pergunta> | <nome (papel)> | <sigla>-<id> \| ft-nnn \| nada |
 
 ## Mudanças
 
@@ -52,11 +52,11 @@
 - **Aprovado:** de quem tem `produto`, logo abaixo do título, gravado pela `sa-prd.prd` ou pelo Quadro Kanban. Mudança depois da aprovação tira a linha (volta a `—`),
   ganha uma linha em Mudanças e pede a aprovação de novo.
 - **Id do requisito:** existente = `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente); novo = provisório
-  `<sigla>-EP<nn>-<nn>` (ex.: `REG-EP03-01`; com a chave `equipes`, `REG-COR-EP03-01`), trocado pelo id do ELM na publicação da fatia. O id nunca é
+  `<sigla>-ep<nn>-<nn>` (ex.: `REG-ep03-01`; com a chave `equipes`, `REG-cor-ep03-01`), trocado pelo id do ELM na publicação da fatia. O id nunca é
   reaproveitado; o que sai fica com Ação exclui.
 - **Requisito só citado** (o existente que não muda) vai no texto pelo id, sem bloco.
 - **Decisões** continuam a numeração D-nn do `pitch.md`.
-- **Mudanças:** Versão = `v<N>`; Origem ∈ pedido · `ATA-nn` · `protótipo v<N>` · `FT-nnn`. A aprovação de cada versão
+- **Mudanças:** Versão = `v<N>`; Origem ∈ pedido · `ata-nn` · `protótipo v<N>` · `ft-nnn`. A aprovação de cada versão
   é a linha Aprovado do topo.
 - Sem caminho de arquivo, classe nem SQL. Seção sem conteúdo fica só com o título.
 

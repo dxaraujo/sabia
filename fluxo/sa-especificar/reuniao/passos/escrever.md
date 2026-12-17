@@ -18,7 +18,7 @@ Senão, escreva `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.ata.md` pelo template `
 - Discussão com `[mm:ss]`; Decisões só as ditas pelo P.O. ou pelo representante do cliente, uma linha por decisão e
   item (`D-nn | Item | Decisão | Por quê | Quem | Quando | Fonte`): a que vale para o épico e para a fatia são duas
   linhas, cada uma com o próximo D-nn livre do documento daquele item. Quem = `<nome> (<papel>)`, Quando = a data da
-  reunião e Fonte = `ATA-nn [mm:ss]` (o `nn` entra na aprovação).
+  reunião e Fonte = `ata-nn [mm:ss]` (o `nn` entra na aprovação).
 - Em aberto como no documento: `- <pergunta> — para <nome (papel)> · bloqueia <esta fatia | CT-nn | <sigla>-<id> | nada>`;
   sem cenários ainda, `esta fatia`.
 - Em aberto e Encaminhamentos (`O quê | Quem | Até`).

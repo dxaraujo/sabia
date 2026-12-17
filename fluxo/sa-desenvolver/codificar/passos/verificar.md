@@ -17,7 +17,7 @@ A branch revisada, sem BLOQUEANTE aberto.
 4. Por cenário: ✅ aceito · ❌ rejeitado · ⚠️ ambiente · 🔁 possível alteração. Fecho: `ACEITO`, `REJEITADO` ou
    `AMBIENTE`. Rápida e completo: o verificador grava o `CT.csv`; trivial: só a evidência, que vai ao MR.
 5. ❌ → tarefa. 🔁 → decida antes do MR: código errado vira ❌; a spec muda → Em aberto ao especificador.
-   "Fora dos cenários" do 🔎 → passo `cadastro` (`obs` `origem FT-nnn`).
+   "Fora dos cenários" do 🔎 → passo `cadastro` (`obs` `origem ft-nnn`).
 6. `AMBIENTE`: a pessoa decide.
 7. Commit do `CT.csv` na branch.
 

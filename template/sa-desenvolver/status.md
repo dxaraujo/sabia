@@ -1,7 +1,7 @@
 ---
 {"resumo": "Formato do status.md da fatia (rápida e completo): Trilha, Autonomia, Fase, MR, Publicação e as seções Desvios, Em aberto, Lições aprendidas e Retomar."}
 ---
-# FT-<nnn> — <título>
+# ft-<nnn> — <título>
 
 | Campo | Valor |
 |---|---|
@@ -34,9 +34,9 @@
 | Pergunta | Para quem | Bloqueia |
 |---|---|---|
 
-<!-- Pergunta ao especificador ou ao P.O., ou dependência (ex.: BD-nnn da DDL). Para quem ∈ especificador · P.O. ·
+<!-- Pergunta ao especificador ou ao P.O., ou dependência (ex.: bd-nnn da DDL). Para quem ∈ especificador · P.O. ·
      <usuario>. Bloqueia ∈ tarefa N.M · MR · nada. No autopilot, o que gravaria na branch base entra aqui como
-     "cadastrar: <tipo> · <título> · origem FT-<nnn>" e volta à pessoa no resumo. -->
+     "cadastrar: <tipo> · <título> · origem ft-<nnn>" e volta à pessoa no resumo. -->
 
 ## Lições aprendidas
 

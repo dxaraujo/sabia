@@ -15,7 +15,7 @@ A fatia ou o bug `concluida`, o `formato_spec` e a chave `elm` do `agentes.json`
    - sem ELM: `openspec archive <id>-<slug> --yes`, que funde o delta na especificação vigente (`openspec/specs/`);
    - com ELM: `openspec archive <id>-<slug> --skip-specs --yes`, porque a especificação vigente é o DOORS.
 
-   Commit `FT-nnn archive`.
+   Commit `ft-nnn archive`.
 
 ## Saída
 

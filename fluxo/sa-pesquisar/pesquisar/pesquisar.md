@@ -1,6 +1,6 @@
 ---
 {"fluxo": "pesquisar", "dono": "sa-pesquisador",
- "quando": ["pesquisa neutra e só de leitura para quem chama (sa-plano, sa-prd, sa-refinar, sa-entrevistar, sa-atender): recebe escopo e perguntas e devolve fatos com arquivo:linha, sem gravar nada", "pesquisa o código da FT-031", "onde isso está implementado", "entender o código antes de planejar"],
+ "quando": ["pesquisa neutra e só de leitura para quem chama (sa-plano, sa-prd, sa-refinar, sa-entrevistar, sa-atender): recebe escopo e perguntas e devolve fatos com arquivo:linha, sem gravar nada", "pesquisa o código da ft-031", "onde isso está implementado", "entender o código antes de planejar"],
  "travas_gerais": ["decisao-da-pessoa"],
  "passos": [
    {"id": "escopo"},

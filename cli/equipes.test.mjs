@@ -35,11 +35,14 @@ const git = ({ branch = "main", email = "", nome = "" } = {}) => (cmd, a) => {
 };
 const equipeJson = (...usuarios) => ({ membros: usuarios.map((u) => ({ nome: u, usuario: u, ativo: true })) });
 
-test("F01 CT-01 sigla de 3 a 5 letras maiúsculas, única e fora das séries do Sabiá", () => {
+test("F01 CT-01 sigla de 3 a 5 letras, única, sem contar maiúscula, e fora das séries do Sabiá", () => {
   const com = (sigla, outra = PAG) => ({ ...DUAS, equipes: [{ ...COR, sigla }, outra] });
   assert.equal(erros(com("CADAS")), "");
-  for (const ruim of ["CO", "CADAST", "cor", "Cor", "CÓR", "C0R"]) assert.match(erros(com(ruim)), /de 3 a 5 letras maiúsculas/, ruim);
+  assert.equal(erros(com("cadas")), "");
+  for (const ruim of ["CO", "CADAST", "CÓR", "C0R"]) assert.match(erros(com(ruim)), /de 3 a 5 letras, sem acento/, ruim);
   assert.match(erros(com("PAG")), /sigla 'PAG' repetida/);
+  assert.match(erros(com("pag")), /sigla 'PAG' repetida/);  // pag e PAG são a mesma
+  assert.match(erros(com("ata")), /sigla 'ata' é uma série do Sabiá/);
   for (const r of RESERVADAS.filter((x) => x.length >= 3)) assert.match(erros(com(r)), new RegExp(`sigla '${r}' é uma série do Sabiá`), r);
   assert.ok(["EP", "FT", "AT", "ATA", "ADR", "RNF", "DEV", "ESP", "ATD", "REV"].every((x) => RESERVADAS.includes(x)));
 });
@@ -60,33 +63,33 @@ test("F01 CT-03 cada equipe tem a sua pasta de planejamento, uma fora da outra",
 });
 
 test("F01 CT-04 um regex de id só: com a sigla, e sem ela só na leitura do id antigo", () => {
-  for (const ok of ["COR-FT-031", "CADAS-EP-04", "FT-031", "PAG-AT-012", "COR-ATA-07"]) assert.ok(ID_ITEM.test(ok), ok);
-  for (const ruim of ["CO-FT-031", "COR-FT-", "cor-ft-031", "CADAST-FT-031", "COR-FT-123456", "COR FT-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
-  assert.deepEqual(partesDoId("COR-FT-031"), { sigla: "COR", serie: "FT", numero: 31 });
-  assert.deepEqual(partesDoId("EP-04"), { sigla: null, serie: "EP", numero: 4 });
-  assert.equal(partesDoId("cor-ft-031"), null);
-  assert.deepEqual(["COR-FT-031-exportar.md", "ft-031-exportar.md", "cor-ep-04-cadastro", "EP-04-cadastro", "notas.md"].map(idDoNome), ["COR-FT-031", "FT-031", "COR-EP-04", "EP-04", null]);
-  assert.deepEqual("a COR-FT-031 depende da FT-030 e da CADAS-EP-04".match(new RegExp(ID_NO_TEXTO.source, "g")), ["COR-FT-031", "FT-030", "CADAS-EP-04"]);
+  for (const ok of ["cor-ft-031", "COR-FT-031", "cadas-ep-04", "FT-031", "pag-at-012", "cor-ata-07"]) assert.ok(ID_ITEM.test(ok), ok);
+  for (const ruim of ["co-ft-031", "cor-ft-", "cadast-ft-031", "cor-ft-123456", "cor ft-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
+  assert.deepEqual(partesDoId("cor-ft-031"), { sigla: "cor", serie: "ft", numero: 31 });
+  assert.deepEqual(partesDoId("COR-FT-031"), { sigla: "cor", serie: "ft", numero: 31 });  // o Sabiá 2 gravou em maiúsculas
+  assert.deepEqual(partesDoId("EP-04"), { sigla: null, serie: "ep", numero: 4 });
+  assert.deepEqual(["COR-FT-031-exportar.md", "ft-031-exportar.md", "cor-ep-04-cadastro", "EP-04-cadastro", "notas.md"].map(idDoNome), ["cor-ft-031", "ft-031", "cor-ep-04", "ep-04", null]);
+  assert.deepEqual("a cor-ft-031 depende da FT-030 e da cadas-ep-04".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cor-ft-031", "FT-030", "cadas-ep-04"]);
 });
 
 test("F01 CT-05 a equipe ativa pela ordem, sempre dizendo por onde", () => {
   const p = projeto("ct05", DUAS, { ".sabia/planejamento/cor/equipe.json": equipeJson("ana", "bia"), ".sabia/planejamento/pag/equipe.json": equipeJson("bia", "caio") });
   const ativa = (o, g = {}) => { const r = equipeAtiva({ raiz: p, exec: git(g), ...o }); return [r.equipe?.sigla ?? null, r.por]; };
-  assert.deepEqual(ativa({ equipe: "pag", id: "COR-FT-031" }, { branch: "develop-cor" }), ["PAG", "opcao"]);
-  assert.deepEqual(ativa({ id: "PAG-FT-002" }, { branch: "feature/COR-FT-031" }), ["PAG", "id"]);
-  assert.deepEqual(ativa({}, { branch: "feature/COR-FT-031", email: "caio@x" }), ["COR", "branch"]);
-  assert.deepEqual(ativa({}, { branch: "COR-FT-031" }), ["COR", "branch"]);
-  assert.deepEqual(ativa({}, { branch: "develop-pag", email: "ana@x" }), ["PAG", "branch_base"]);
-  assert.deepEqual(ativa({}, { branch: "dev-cor" }), ["COR", "branch_base"]);
-  assert.deepEqual(ativa({}, { branch: "main", email: "Ana@empresa" }), ["COR", "usuario"]);
-  assert.deepEqual(ativa({}, { branch: "main", email: "x@y", nome: "Caio" }), ["PAG", "usuario"]);
+  assert.deepEqual(ativa({ equipe: "pag", id: "COR-FT-031" }, { branch: "develop-cor" }), ["pag", "opcao"]);
+  assert.deepEqual(ativa({ id: "PAG-FT-002" }, { branch: "feature/COR-FT-031" }), ["pag", "id"]);
+  assert.deepEqual(ativa({}, { branch: "feature/COR-FT-031", email: "caio@x" }), ["cor", "branch"]);
+  assert.deepEqual(ativa({}, { branch: "cor-ft-031-exportar" }), ["cor", "branch"]);
+  assert.deepEqual(ativa({}, { branch: "develop-pag", email: "ana@x" }), ["pag", "branch_base"]);
+  assert.deepEqual(ativa({}, { branch: "dev-cor" }), ["cor", "branch_base"]);
+  assert.deepEqual(ativa({}, { branch: "main", email: "Ana@empresa" }), ["cor", "usuario"]);
+  assert.deepEqual(ativa({}, { branch: "main", email: "x@y", nome: "Caio" }), ["pag", "usuario"]);
   const duvida = equipeAtiva({ raiz: p, exec: git({ branch: "main", email: "bia@x" }) });
-  assert.deepEqual([duvida.equipe, duvida.por, duvida.candidatas], [null, "pergunte", ["COR", "PAG"]]);
-  assert.deepEqual(equipeAtiva({ raiz: p, exec: git({ branch: "main" }) }).candidatas, ["COR", "PAG"]);
-  assert.throws(() => ativa({ equipe: "XYZ" }), /--equipe XYZ: não é equipe do projeto \(COR, PAG\)/);
-  assert.throws(() => ativa({ id: "XYZ-FT-001" }), /a sigla XYZ não é de nenhuma equipe/);
+  assert.deepEqual([duvida.equipe, duvida.por, duvida.candidatas], [null, "pergunte", ["cor", "pag"]]);
+  assert.deepEqual(equipeAtiva({ raiz: p, exec: git({ branch: "main" }) }).candidatas, ["cor", "pag"]);
+  assert.throws(() => ativa({ equipe: "XYZ" }), /--equipe XYZ: não é equipe do projeto \(cor, pag\)/);
+  assert.throws(() => ativa({ id: "XYZ-FT-001" }), /a sigla xyz não é de nenhuma equipe/);
   const u = projeto("ct05-uma", UMA);
-  assert.deepEqual([equipeAtiva({ raiz: u, exec: git() }).equipe.sigla, equipeAtiva({ raiz: u, exec: git() }).por], ["PAB", "unica"]);
+  assert.deepEqual([equipeAtiva({ raiz: u, exec: git() }).equipe.sigla, equipeAtiva({ raiz: u, exec: git() }).por], ["pab", "unica"]);
 });
 
 test("F01 CT-05 sabia equipe --json e o código 2 quando é para perguntar", async () => {
@@ -96,13 +99,13 @@ test("F01 CT-05 sabia equipe --json e o código 2 quando é para perguntar", asy
   s.ctx.exec = git({ branch: "develop-cor" });
   try {
     assert.equal(await s.main(["equipe", "--json", "--projeto", p]), 0);
-    assert.deepEqual(JSON.parse(logs.pop()), { sigla: "COR", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
-      bases: { ".": "develop-cor", frontend: "dev-cor" }, padrao_id: "COR-<série>-<n>", ids_com_sigla: true, por: "branch_base" });
+    assert.deepEqual(JSON.parse(logs.pop()), { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
+      bases: { ".": "develop-cor", frontend: "dev-cor" }, padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "branch_base" });
     s.ctx.exec = git({ branch: "main" });
     assert.equal(await s.main(["equipe", "--projeto", p]), 2);
-    assert.match(logs.pop(), /pergunte qual — COR, PAG/);
+    assert.match(logs.pop(), /pergunte qual — cor, pag/);
     assert.equal(await s.main(["equipe", "--id", "PAG-FT-001", "--projeto", p]), 0);
-    assert.match(logs.pop(), /^equipe\s+PAG\s+Pagamentos[\s\S]*por\s+id/);
+    assert.match(logs.pop(), /^equipe\s+pag\s+Pagamentos[\s\S]*por\s+id/);
   } finally { s.ctx.log = log; s.ctx.exec = exec; }
 });
 
@@ -110,12 +113,12 @@ test("F01 CT-06 ids_com_sigla: obrigatória com equipes; false aceita o id antig
   assert.match(erros({ equipes: UMA.equipes }), /ids_com_sigla: true \(projeto novo\) ou false/);
   assert.match(erros({ ...UMA, ids_com_sigla: "sim" }), /ids_com_sigla/);
   const legado = lerEquipes({ ...UMA, ids_com_sigla: false }), novo = lerEquipes(UMA);
-  assert.equal(equipeDoId("FT-031", legado).sigla, "PAB");
-  assert.equal(equipeDoId("PAB-FT-031", legado).sigla, "PAB");
-  assert.equal(equipeDoId("PAB-FT-031", novo).sigla, "PAB");
-  assert.throws(() => equipeDoId("FT-031", novo), /id 'FT-031' sem a sigla da equipe: use PAB-FT-031/);
+  assert.equal(equipeDoId("FT-031", legado).sigla, "pab");
+  assert.equal(equipeDoId("pab-ft-031", legado).sigla, "pab");
+  assert.equal(equipeDoId("PAB-FT-031", novo).sigla, "pab");
+  assert.throws(() => equipeDoId("FT-031", novo), /id 'FT-031' sem a sigla da equipe: use pab-ft-031/);
   const p = projeto("ct06", { ...UMA, ids_com_sigla: false });
-  assert.deepEqual([equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).equipe.sigla, equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).por], ["PAB", "id"]);
+  assert.deepEqual([equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).equipe.sigla, equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).por], ["pab", "id"]);
 });
 
 test("F01 CT-08 ids_com_sigla false só com uma equipe", () => {
@@ -174,11 +177,11 @@ test("nomes derivados do id (F03): a pasta, a arquivada, a branch e a ata casam 
 
 test("próximo id (F03): a sigla da única equipe, a numeração pela chave ids_com_sigla", () => {
   const ids = ["FT-031", "PAB-FT-010", "EP-03", "COR-FT-050"];
-  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: false }), "PAB-FT-032");
-  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: true }), "PAB-FT-011");
-  assert.equal(proximoId(ids, "EP", { sigla: "PAB", ids_com_sigla: true }), "PAB-EP-01");
-  assert.equal(proximoId(ids, "FT"), "FT-032");  // Sabiá 2: só os sem sigla
-  assert.deepEqual(siglaDoCfg(UMA), { sigla: "PAB", ids_com_sigla: true });
+  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: false }), "pab-ft-032");
+  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: true }), "pab-ft-011");
+  assert.equal(proximoId(ids, "EP", { sigla: "PAB", ids_com_sigla: true }), "pab-ep-01");
+  assert.equal(proximoId(ids, "FT"), "ft-032");  // Sabiá 2: só os sem sigla
+  assert.deepEqual(siglaDoCfg(UMA), { sigla: "pab", ids_com_sigla: true });
   assert.deepEqual(siglaDoCfg({ branch_base: "main", produto: "docs" }), { sigla: null, ids_com_sigla: false });
 });
 

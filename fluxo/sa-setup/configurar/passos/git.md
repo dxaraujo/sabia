@@ -24,7 +24,7 @@ O repositório.
    urgente (o bug de prioridade `crítica`); a pessoa confirma ou troca (`""` = sem prefixo). A branch de trabalho é
    `<prefixo do tipo><id>-<slug>`. O prefixo nunca é fixo no Sabiá: vale o que ficou gravado aqui.
 5. **Padrão de commit:** o que aparece no `git log`; sem histórico, pergunte (sugestão: Conventional Commits). O id
-   do item entra completo, com a sigla da equipe (`feat(COR-FT-031): …`). O id do WI só entra no commit se o
+   do item entra completo, com a sigla da equipe (`feat(cor-ft-031): …`). O id do WI só entra no commit se o
    `acordos.json` pedir (`id_no_commit: true`).
 
 ## Saída

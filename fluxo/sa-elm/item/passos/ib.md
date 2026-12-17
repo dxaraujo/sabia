@@ -16,7 +16,7 @@ inventar (fatia e bug: Entrada e, se houver, Objetivo da ficha; sustentação: P
 pitch ou do `prd.md`; sem nenhum → pergunte uma frase), com a origem (`Descrição: da Entrada da ficha`); `descricao
 <texto>` troca antes do "sim". Nunca crie IB sem Descrição: a PA a exige para concluir. Guarde o número para o passo
 `gravar-ids`. Já tem `ib` → use esse; sem Descrição no EWM (`elm_ler_wi`) → ofereça a montada, com prévia
-(`elm_atualizar_wi`). O item tem pai `EP-nn` com IB → o IB nasce filho dele.
+(`elm_atualizar_wi`). O item tem pai `ep-nn` com IB → o IB nasce filho dele.
 
 ## Saída
 

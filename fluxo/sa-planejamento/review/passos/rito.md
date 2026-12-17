@@ -32,7 +32,7 @@ A sprint e o `backlog.md` da branch base.
    passo `gravar`.
 4. Com o "publicamos", atualize a branch base e leia a `## Review`. Cada linha `ideia ou necessidade` vira item
    `nova` pelo passo `cadastro`, com `origem review <AAAA>/Sprint <nn>` na `obs`; depois do cadastro, a linha ganha o
-   id no fim: `… (FT-040)`. A triagem (tipo, tamanho, prioridade) é depois, pela `sa-triar`. Item concluído não
+   id no fim: `… (ft-040)`. A triagem (tipo, tamanho, prioridade) é depois, pela `sa-triar`. Item concluído não
    reabre: a necessidade sobre ele também entra pelo cadastro.
 
 ## Saída

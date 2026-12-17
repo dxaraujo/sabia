@@ -17,8 +17,8 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
 
 1. **Tamanho**: o triado (`P` = horas · `M` ≈ 1 dia · `G` = 2–3 dias, chave `tamanhos` do `acordos.json`). O corrigido
    vai à linha do `backlog.md` no commit da atribuição.
-   - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nasce a linha `EP-nn` (tipo `épico`, status
-     `a-moldar`, `obs` `veio de FT-nnn`) e a FT fica `cancelada` com `obs` `virou EP-nn`, num commit só. Com ELM,
+   - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nasce a linha `ep-nn` (tipo `épico`, status
+     `a-moldar`, `obs` `veio de ft-nnn`) e a FT fica `cancelada` com `obs` `virou ep-nn`, num commit só. Com ELM,
      ofereça cancelar a tarefa (`sa-elm.finalizar`). Ofereça "seguir para o pitch?" e termine.
 2. **Trilha**:
    - `trivial` — mudança pequena sem artefatos afetados: nenhum arquivo de spec, tudo no MR;

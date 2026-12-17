@@ -1,5 +1,5 @@
 // As equipes do projeto (a chave `equipes` do .sabia/config/agentes.json), a sigla de cada uma e o formato do id do
-// item: `<SIGLA>-<série>-<n>` (COR-FT-031). É o único lugar que conhece o formato do id e a pasta de planejamento de
+// item: `<sigla>-<série>-<n>`, em minúsculas (cor-ft-031). É o único lugar que conhece o formato do id e a pasta de planejamento de
 // cada equipe; quem lê ou grava planejamento pergunta aqui. O projeto do Sabiá 2 (sem `equipes`) é lido como uma
 // equipe implícita, sem sigla, com o planejamento em .sabia/planejamento e a branch_base da raiz.
 import fs from "node:fs";
@@ -10,12 +10,13 @@ export const AGENTES_JSON = ".sabia/config/agentes.json";
 /** As séries de id e de artefato do Sabiá: nenhuma sigla de equipe pode ser uma delas. */
 export const RESERVADAS = ["EP", "FT", "AT", "IM", "BD", "IN", "OP", "EX", "ATA", "CT", "ADR", "GL", "HF", "UC", "REG", "MSG", "EL",
   "RF", "RNF", "ET", "DEV", "ESP", "ATD", "REV"];
-const SIGLA = /^[A-Z]{3,5}$/;
-const FONTE_ID = "(?:([A-Z]{3,5})-)?([A-Z]{2,3})-(\\d{1,5})";
-/** O id do item, com a sigla ou (no projeto que ainda não migrou) sem ela. */
+const SIGLA = /^[A-Za-z]{3,5}$/;
+const FONTE_ID = "(?:([A-Za-z]{3,5})-)?([A-Za-z]{2,3})-(\\d{1,5})";
+/** O id do item, com a sigla ou (no projeto que ainda não migrou) sem ela. O id do Sabiá 3 é todo em minúsculas
+ *  (`pab-ft-031`); a leitura aceita as maiúsculas do Sabiá 2 (`FT-031`). */
 export const ID_ITEM = new RegExp(`^${FONTE_ID}$`);
 /** O id sem âncoras nem grupos, para compor outro padrão (o cliente do painel o recebe na página). */
-export const ID_FONTE = "(?:[A-Z]{3,5}-)?[A-Z]{2,3}-\\d{1,5}";
+export const ID_FONTE = "(?:[A-Za-z]{3,5}-)?[A-Za-z]{2,3}-\\d{1,5}";
 /** O mesmo id dentro de um texto (sem grupos: serve ao replace, ao split e ao match). */
 export const ID_NO_TEXTO = new RegExp(`\\b${ID_FONTE}\\b`);
 const ELM_EQUIPE = ["time", "categoria", "linha_do_tempo", "backlog"];
@@ -27,46 +28,49 @@ const semBarra = (p) => path.posix.normalize(String(p).replace(/\\/g, "/")).repl
 const dentro = (a, b) => a === b || a.startsWith(b + "/") || b.startsWith(a + "/");
 
 const ID_NO_NOME = new RegExp(`^(${ID_FONTE})-`, "i");
-/** O id no começo do nome da ficha, do registro ou da pasta do épico (`COR-FT-031-<slug>.md`, `ft-031-x`), em
- *  maiúsculas; nulo fora do padrão. */
-export const idDoNome = (nome) => String(nome ?? "").match(ID_NO_NOME)?.[1]?.toUpperCase() ?? null;
+/** O id no começo do nome da ficha, do registro ou da pasta do épico (`cor-ft-031-<slug>.md`, `FT-031-x`), em
+ *  minúsculas; nulo fora do padrão. */
+export const idDoNome = (nome) => String(nome ?? "").match(ID_NO_NOME)?.[1]?.toLowerCase() ?? null;
 
 const min = (x) => String(x ?? "").toLowerCase();
+/** Dois ids são o mesmo sem contar maiúscula (o Sabiá 3 grava em minúsculas; o Sabiá 2 gravou em maiúsculas). */
+export const mesmoId = (a, b) => a != null && b != null && min(a) === min(b);
 /** O nome (ficha, registro, pasta da spec, protótipo, worktree) é do id: começa por `<id>-`, sem contar maiúscula.
- *  `COR-FT-031` não acha `pag-ft-031-x` nem `ft-031-x`, e `FT-031` não acha `cor-ft-031-x`. */
+ *  `cor-ft-031` não acha `pag-ft-031-x` nem `ft-031-x`, e `FT-031` não acha `cor-ft-031-x`. */
 export const nomeDoId = (nome, id) => min(nome).startsWith(min(id) + "-");
 /** A pasta arquivada do OpenSpec (`<AAAA-MM-DD>-<id>-<slug>`) é do id. */
 export const arquivadaDoId = (nome, id) => { const m = min(nome).match(/^\d{4}-\d{2}-\d{2}-(.+)$/); return Boolean(m) && nomeDoId(m[1], id); };
 /** A branch (a do MR) é a do id: o último trecho é `<id>` ou `<id>-<slug>`, com ou sem prefixo
  *  (`feature/cor-ft-031-exportar`), nunca a de outra sigla nem a de outro número. */
 export const branchDoId = (branch, id) => { const s = min(branch).split("/").at(-1), i = min(id); return Boolean(i) && (s === i || s.startsWith(i + "-")); };
-/** O nome da ata: `<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no projeto do Sabiá 2) → [nome, id, data, assunto]. */
+/** O nome da ata: `<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no projeto do Sabiá 2) → [nome, id, data, assunto]. */
 export const ATA_NO_NOME = /^((?:[A-Z]{3,5}-)?ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i;
 
 /** A sigla com que o id novo nasce, do agentes.json já lido: a da única equipe (nula no Sabiá 2, sem `equipes`, e com
  *  várias equipes, até o CLI ler a equipe ativa). → { sigla, ids_com_sigla }. */
 export function siglaDoCfg(cfg) {
   const eqs = ehObjeto(cfg) && Array.isArray(cfg.equipes) ? cfg.equipes : null;
-  return { sigla: eqs?.length === 1 && SIGLA.test(eqs[0]?.sigla ?? "") ? eqs[0].sigla : null, ids_com_sigla: cfg?.ids_com_sigla === true };
+  return { sigla: eqs?.length === 1 && SIGLA.test(eqs[0]?.sigla ?? "") ? eqs[0].sigla.toLowerCase() : null, ids_com_sigla: cfg?.ids_com_sigla === true };
 }
 /** O mesmo, lendo o agentes.json da raiz (sem ele, ou ilegível, sem sigla). */
 export function siglaDe(raiz) {
   try { return siglaDoCfg(JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, ""))); } catch { return { sigla: null, ids_com_sigla: false }; }
 }
 
-/** O próximo id da série entre os `ids` (contando os cancelados): `<SIGLA>-<série>-<n>`. Com `ids_com_sigla` false (o
- *  projeto que ainda migra), a numeração continua a dos ids antigos sem sigla (`FT-031` → `PAB-FT-032`); com true, conta
+/** O próximo id da série entre os `ids` (contando os cancelados): `<sigla>-<série>-<n>`, em minúsculas (`pab-ft-032`). Com `ids_com_sigla` false (o
+ *  projeto que ainda migra), a numeração continua a dos ids antigos sem sigla (`FT-031` → `pab-ft-032`); com true, conta
  *  só os da sigla. Sem sigla (Sabiá 2), o id sem sigla, como antes. O épico tem 2 dígitos; o resto, 3. */
 export function proximoId(ids, serie, { sigla = null, ids_com_sigla = false } = {}) {
+  serie = min(serie); sigla = sigla ? min(sigla) : null;
   const conta = (p) => p?.serie === serie && (sigla ? p.sigla === sigla || (!ids_com_sigla && !p.sigla) : !p.sigla);
   const n = Math.max(0, ...ids.map(partesDoId).filter(conta).map((p) => p.numero)) + 1;
-  return `${sigla ? sigla + "-" : ""}${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
+  return `${sigla ? sigla + "-" : ""}${serie}-${String(n).padStart(serie === "ep" ? 2 : 3, "0")}`;
 }
 
 /** As partes do id: → { sigla (nula no id antigo), serie, numero } ou nulo fora do formato. */
 export function partesDoId(id) {
   const m = String(id ?? "").match(ID_ITEM);
-  return m ? { sigla: m[1] ?? null, serie: m[2], numero: Number(m[3]) } : null;
+  return m ? { sigla: m[1]?.toLowerCase() ?? null, serie: m[2].toLowerCase(), numero: Number(m[3]) } : null;
 }
 
 /** Os erros da parte de equipes do agentes.json (vazio = ok). Sem `equipes`, o formato do Sabiá 2: `produto` e
@@ -89,10 +93,10 @@ export function errosDeEquipes(cfg) {
     if (!ehObjeto(e)) { erros.push(`${onde}: um objeto {"sigla", "nome", "planejamento", "branch_base"}`); return; }
     const fora = Object.keys(e).filter((k) => !["sigla", "nome", "planejamento", "branch_base", "branches_base", "elm"].includes(k)).sort();
     if (fora.length) erros.push(`${onde}: chave fora do esquema [${fora.map((k) => `'${k}'`).join(", ")}]`);
-    if (!SIGLA.test(e.sigla ?? "")) erros.push(`${onde}: sigla '${e.sigla ?? ""}': de 3 a 5 letras maiúsculas, sem acento (ex.: COR, CADAS)`);
-    else if (RESERVADAS.includes(e.sigla)) erros.push(`${onde}: sigla '${e.sigla}' é uma série do Sabiá; use outra (reservadas: ${lista(RESERVADAS)})`);
-    else if (vistas.has(e.sigla)) erros.push(`${onde}: sigla '${e.sigla}' repetida; cada equipe tem a sua`);
-    vistas.add(e.sigla);
+    if (!SIGLA.test(e.sigla ?? "")) erros.push(`${onde}: sigla '${e.sigla ?? ""}': de 3 a 5 letras, sem acento (ex.: cor, cadas)`);
+    else if (RESERVADAS.includes(e.sigla.toUpperCase())) erros.push(`${onde}: sigla '${e.sigla}' é uma série do Sabiá; use outra (reservadas: ${lista(RESERVADAS.map(min))})`);
+    else if (vistas.has(min(e.sigla))) erros.push(`${onde}: sigla '${e.sigla}' repetida; cada equipe tem a sua`);
+    vistas.add(min(e.sigla));
     for (const k of ["nome", "planejamento", "branch_base"]) if (!texto(e[k])) erros.push(`${onde}: falta '${k}'`);
     if (e.branches_base !== undefined && !(ehObjeto(e.branches_base) && Object.values(e.branches_base).every(texto)))
       erros.push(`${onde}: branches_base: {"<repositório>": "<branch>"}`);
@@ -123,7 +127,7 @@ export function lerEquipes(cfg) {
   if (erros.length) throw new Error(`agentes.json: ${erros.join("; ")}`);
   if (cfg.equipes === undefined)
     return { equipes: [{ sigla: null, nome: null, planejamento: PLANEJAMENTO, branch_base: cfg.branch_base, branches_base: {}, elm: null }], implicita: true, ids_com_sigla: false, integracao: null };
-  return { equipes: cfg.equipes.map((e) => ({ sigla: e.sigla, nome: e.nome, planejamento: semBarra(e.planejamento), branch_base: e.branch_base, branches_base: e.branches_base ?? {}, elm: e.elm ?? null })),
+  return { equipes: cfg.equipes.map((e) => ({ sigla: e.sigla.toLowerCase(), nome: e.nome, planejamento: semBarra(e.planejamento), branch_base: e.branch_base, branches_base: e.branches_base ?? {}, elm: e.elm ?? null })),
     implicita: false, ids_com_sigla: cfg.ids_com_sigla, integracao: cfg.integracao ?? null };
 }
 
@@ -146,16 +150,16 @@ export function baseDoCfg(cfg) {
  *  → a equipe do id. Lança com a sigla esperada. */
 export function equipeDoId(id, eqs) {
   const p = partesDoId(id);
-  if (!p) throw new Error(`id '${id}' fora do formato <SIGLA>-<série>-<n> (ex.: ${exemplo(eqs)})`);
+  if (!p) throw new Error(`id '${id}' fora do formato <sigla>-<série>-<n> (ex.: ${exemplo(eqs)})`);
   if (!p.sigla) {
-    if (eqs.ids_com_sigla) throw new Error(`id '${id}' sem a sigla da equipe: use ${eqs.equipes.map((e) => `${e.sigla}-${id}`).join(" ou ")}`);
+    if (eqs.ids_com_sigla) throw new Error(`id '${id}' sem a sigla da equipe: use ${eqs.equipes.map((e) => `${e.sigla}-${min(id)}`).join(" ou ")}`);
     return eqs.equipes[0];
   }
   const e = eqs.equipes.find((x) => x.sigla === p.sigla);
   if (!e) throw new Error(`id '${id}': a sigla ${p.sigla} não é de nenhuma equipe do projeto (${eqs.implicita ? "o projeto ainda não tem a chave equipes" : lista(eqs.equipes.map((x) => x.sigla))})`);
   return e;
 }
-const exemplo = (eqs) => `${eqs.equipes[0]?.sigla ?? "COR"}-FT-031`;
+const exemplo = (eqs) => `${eqs.equipes[0]?.sigla ?? "cor"}-ft-031`;
 
 const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 /** As equipes cujo equipe.json tem o usuário do git da máquina (a parte do e-mail antes do @, ou o nome), ativo. */
@@ -184,7 +188,7 @@ export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = 
   const ok = (e, por) => ({ equipe: e, por, candidatas: siglas.filter(Boolean) });
   if (equipe) {
     if (eqs.implicita) throw new Error(`--equipe ${equipe}: o projeto ainda não tem equipes (Sabiá 2, sem a chave equipes)`);
-    const e = eqs.equipes.find((x) => x.sigla === String(equipe).toUpperCase());
+    const e = eqs.equipes.find((x) => x.sigla === min(equipe));
     if (!e) throw new Error(`--equipe ${equipe}: não é equipe do projeto (${lista(siglas)})`);
     return ok(e, "opcao");
   }

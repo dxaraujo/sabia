@@ -2,11 +2,11 @@
 {"resumo": "O pedido com que o coordenador do autopilot lança quem desenvolve: a etapa, a pasta de trabalho, o arquivo de retorno e as regras de quem trabalha sem a pessoa."}
 ---
 ```markdown
-Rode a <sa-plano.plano | sa-desenvolver.codificar> da <FT-nnn> e encerre no fim dela, sem passar ao fluxo seguinte.
+Rode a <sa-plano.plano | sa-desenvolver.codificar> da <ft-nnn> e encerre no fim dela, sem passar ao fluxo seguinte.
 
-- Pasta de trabalho: `<raiz>/.sabia/local/wt/<FT-nnn>`, com a branch `<FT-nnn>`. Rode todo comando a partir dela
+- Pasta de trabalho: `<raiz>/.sabia/local/wt/<ft-nnn>`, com a branch `<ft-nnn>`. Rode todo comando a partir dela
   (`cd <pasta> && <comando>`) e leia e grave os arquivos pelo caminho dela. Ao chamar um subagente, passe a pasta.
-- Arquivo de retorno: `<raiz>/.sabia/local/loop-<FT-nnn>.md`, pelo template `sa-desenvolver/loop.md`. Uma linha ao fim
+- Arquivo de retorno: `<raiz>/.sabia/local/loop-<ft-nnn>.md`, pelo template `sa-desenvolver/loop.md`. Uma linha ao fim
   de cada tarefa (`andando`), a cada reprovação do revisor ou do verificador (`reprovado`) e ao encerrar
   (`terminou`, `parou` ou `precisa da pessoa`, com o motivo).
 - Sem a pessoa: onde o passo pergunta, siga a recomendação (a do passo, a do revisor) e registre em Desvios do

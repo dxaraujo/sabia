@@ -23,7 +23,17 @@
 
 ## Mudanças em relação ao plano
 
-Nenhuma até agora.
+Decididas com a pessoa em 17/12:
+
+- **D1 — A setup começa sempre com uma equipe.** Sai a pergunta "mais de uma equipe?" da `sa-setup.configurar`: ela
+  pede só a sigla da primeira equipe e cria o planejamento em `.sabia/planejamento/`, sem subpasta. Toda equipe nova
+  entra pelo `sabia equipes adicionar`.
+- **D2 — O CLI move e cria, mas não faz commit.** `npx sabia equipes adicionar <sigla>`, com a sigla da nova equipe:
+  na segunda equipe, `git mv` do planejamento da primeira para `.sabia/planejamento/<sigla da primeira>/`; cria
+  `.sabia/planejamento/<sigla nova>/` pelo template; atualiza `equipes` no `agentes.json`, a seção Equipes do
+  `sabia.md` e os agentes. Deixa tudo no índice do git e mostra o commit pronto, sem rodar.
+- **D3 — Na sessão, o agente chama o mesmo CLI** e, depois, pede o "sim" para o commit na branch base (pelo commit
+  direto na branch base, com push). Pelo terminal, quem rodou o CLI faz o commit.
 
 ## Registro de execução
 

@@ -13,8 +13,8 @@ O roteiro (passo `roteiro`) e a seção Verificação de aceite do `sabia.md`.
    ficam ⚠️ ambiente, com "suba os módulos antes de chamar o verificador". Nunca use produção nem dado real de pessoa.
 2. Os dados do cenário nascem pela própria aplicação (as chamadas do cenário) ou pelos fixtures do projeto. Nunca
    escreva direto no banco; consulte só pelo MCP de banco, em leitura.
-3. DDL da fatia não aplicada no ambiente → procure no `backlog.md` o item BD com `origem FT-nnn` na `obs`. Achou:
-   os cenários que dependem dela ficam ⚠️ ambiente, citando o `BD-nnn`, e os outros seguem. Não achou: o caso vai
+3. DDL da fatia não aplicada no ambiente → procure no `backlog.md` o item BD com `origem ft-nnn` na `obs`. Achou:
+   os cenários que dependem dela ficam ⚠️ ambiente, citando o `bd-nnn`, e os outros seguem. Não achou: o caso vai
    para o passo `fora-dos-cenarios`.
 
 ## Saída

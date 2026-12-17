@@ -1,6 +1,6 @@
 ---
 {"fluxo": "prototipo", "dono": "sa-especificador",
- "quando": ["opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto", "gerar o protótipo do EP-03", "gera a v2 com o ajuste do cliente", "tenho o protótipo do EP-03", "o cliente respondeu a v2", "o cliente aprovou o protótipo"],
+ "quando": ["opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto", "gerar o protótipo do ep-03", "gera a v2 com o ajuste do cliente", "tenho o protótipo do ep-03", "o cliente respondeu a v2", "o cliente aprovou o protótipo"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"resposta do cliente a uma versão já registrada": "aprovacao", "arquivos já na pasta (feitos fora)": "registrar"}},

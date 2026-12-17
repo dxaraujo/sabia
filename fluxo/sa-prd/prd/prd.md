@@ -1,9 +1,9 @@
 ---
 {"fluxo": "prd", "dono": "sa-especificador",
- "quando": ["o PRD do épico depois da decisão de investir no pitch.md: prd.md na pasta do épico, direto na branch base, proporcional ao tamanho, com a aprovação do P.O. gravada no topo; chamado pela sa-refinar.moldar ao investir ou direto", "escrever o PRD do EP-03", "aprovar o PRD do EP-03", "retomar o PRD do EP-03"],
+ "quando": ["o PRD do épico depois da decisão de investir no pitch.md: prd.md na pasta do épico, direto na branch base, proporcional ao tamanho, com a aprovação do P.O. gravada no topo; chamado pela sa-refinar.moldar ao investir ou direto", "escrever o PRD do ep-03", "aprovar o PRD do ep-03", "retomar o PRD do ep-03"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"pedido de aprovação ('aprovar o PRD do EP-nn')": "aprovar"}},
+   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"pedido de aprovação ('aprovar o PRD do ep-nn')": "aprovar"}},
    {"id": "assumir", "chama": "sa-elm.item"},
    {"id": "abrir"},
    {"id": "entender", "chama": "sa-pesquisar.pesquisar"},
@@ -18,7 +18,7 @@
 ---
 # PRD — o quê e por quê do épico
 
-Depois da decisão de investir no `pitch.md`, o `prd.md` nasce em `.sabia/planejamento/epicos/EP-nn-<slug>/`, ao lado do pitch, direto
+Depois da decisão de investir no `pitch.md`, o `prd.md` nasce em `.sabia/planejamento/epicos/ep-nn-<slug>/`, ao lado do pitch, direto
 na branch base. Entender (fatos pela `sa-pesquisar.pesquisar`) → esclarecer (`sa-entrevistar.entrevistar`) → similares →
 escrever → validar (o checklist) → aprovação do P.O. gravada no topo do `prd.md` → "seguir para o fatiamento?"
 (`sa-refinar.fatiar`). Sem MR e sem publicar: os requisitos sobem ao DOORS pelas fatias (`sa-especificar.elm` e

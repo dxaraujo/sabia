@@ -44,7 +44,7 @@ RESULTADO ESPERADO:
 MASSA DE TESTE:
 - <dados fictícios usados: perfil, identificadores, datas, valores>
 
-EVIDÊNCIA (FT-<nnn>, <AAAA-MM-DD>):
+EVIDÊNCIA (ft-<nnn>, <AAAA-MM-DD>):
 - <resumo do obtido, sem dado real>
 - MR: <link do MR | —>"
 ```
@@ -69,7 +69,7 @@ EVIDÊNCIA (FT-<nnn>, <AAAA-MM-DD>):
 
 ```
 Tipo;Resumo;Responsável;Descrição
-Caso de Teste;FT-031 CT-01 - Bloquear após a terceira tentativa;joao.lima;"OBJETIVO:
+Caso de Teste;ft-031 CT-01 - Bloquear após a terceira tentativa;joao.lima;"OBJETIVO:
 Bloquear a conta na terceira senha errada. Conforme cenário 1.3 da HF-117 · REG-118 (CT-01)
 
 PRÉ-CONDIÇÕES:
@@ -85,7 +85,7 @@ RESULTADO ESPERADO:
 MASSA DE TESTE:
 - conta fictícia 000123, senha errada 'x'
 
-EVIDÊNCIA (FT-031, 2026-11-07):
+EVIDÊNCIA (ft-031, 2026-11-07):
 - 3ª tentativa devolveu 423 e situacao = BLOQUEADA
 - MR: —"
 ```

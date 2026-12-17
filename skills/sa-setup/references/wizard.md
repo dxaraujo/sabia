@@ -258,7 +258,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 | 1 | Branch base | `<branch>` | ✅ | 🔍 <sinal: origin/HEAD · destino dos merges · única remota> |
 | 2 | Push na branch base | o estado e os documentos de planejamento vão direto nela | <✅ aceita | ⚠️ protegida — diga outra branch base> | 🔍 |
 | 3 | Prefixo das branches | fatia `<prefixo>` · bug `<prefixo>` · urgente `<prefixo>` | ✅ | 🔍 <branches remotas> · ⭐ `feature/`, `bugfix/` e `hotfix/` sem padrão no repositório |
-| 4 | Padrão de commit | `<padrão>`, com o id completo (`feat(COR-FT-031): …`; o id do WI só com `id_no_commit: true` no `acordos.json`) | ✅ | 🔍 <git log> |
+| 4 | Padrão de commit | `<padrão>`, com o id completo (`feat(cor-ft-031): …`; o id do WI só com `id_no_commit: true` no `acordos.json`) | ✅ | 🔍 <git log> |
 | 5 | MR | <MCP `gitlabpr` | entregar título e descrição> | <✅ respondeu | ⏸️ sem rede — testo de novo na etapa 9 | ❌ sem credencial> | 🔍 |
 | 5b | Merge do MR | sempre com squash · recomendado no projeto do GitLab: *Fast-forward merge* (1 commit por item) e squash *Allow* ou *Encourage*, em Settings → Merge requests — quem administra o projeto liga; sem o Fast-forward, entra o squash mais o commit de merge | ➖ | 📐 |
 | 6 | Banco (só consulta) | <`<servidor>/<tool>` | não há> | <✅ | ⏸️ …> | 🔍 <arquivo de MCP onde está> |
