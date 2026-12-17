@@ -2,7 +2,7 @@
 
 > Demanda em planejamento. Todas as decisões estão tomadas. Nada foi implementado.
 > Base: Sabiá 2.4.2. O plano de entrega (fatias, critérios de aceite, versões) está em
-> [sabia-multirrepositorio-multiplanejamento-plano.md](sabia-multirrepositorio-multiplanejamento-plano.md).
+> [plano.md](plano.md).
 
 ## Sumário
 
@@ -48,7 +48,7 @@ Entram na mesma entrega, porque mexem nas mesmas peças:
 | P1 | Um produto pode estar num repositório ou em vários. Cada equipe tem a sua **branch base em cada repositório** (ex.: `develop-cor`). |
 | P2 | A branch de integração, que recebe o merge das bases das equipes e gera o binário de desenvolvimento, **não é escopo do Sabiá**: quem mescla, quando e como resolve o conflito de código. |
 | P3 | O ELM (DOORS Next e EWM) é **um só para todas as equipes** e fica fora do git. |
-| P4 | O projeto que já usa o Sabiá (hoje, uma equipe) passa para o formato novo **uma vez** (seção 7). |
+| P4 | O projeto que já usa o Sabiá (hoje, só a PAB) passa para o formato novo no **`sabia atualizar` para a 3.0.0**: a sigla da equipe é obrigatória, e o comando pergunta se renomeia os ids nos arquivos e reescreve o histórico (seção 7). |
 | P5 | **Cada planejamento é independente.** Nenhum item, épico, sprint, regra ou fila liga uma equipe a outra. **Única exceção: o impedimento** (6.5). Planejar integração entre itens de equipes diferentes fica para uma versão futura. |
 | P6 | **Só o planejamento muda por equipe.** O resto é um só: versão do Sabiá, skills, agentes, MCPs, customização, `sabia.md`, configuração, ADRs, glossário e ELM. |
 | P7 | **Preparar o Sabiá app.** Os documentos do Sabiá vão, no futuro, para um aplicativo: todos moram em `.sabia/`, e todo id é único com a sigla. |
@@ -88,7 +88,10 @@ que deriva do id ganha a sigla:
 | Regras aprendidas | `origem COR-FT-031` |
 
 Regex único, numa constante só (hoje são 5 diferentes, Apêndice A): `^(?:[A-Z]{3,5}-)?[A-Z]{2,3}-\d{1,5}$`. A sigla
-opcional só existe para ler o formato antigo durante a migração.
+é opcional na leitura porque o projeto que não renomear os ids na migração (seção 7) segue com os antigos (`FT-031`)
+valendo como da equipe dele; todo id novo nasce com a sigla e continua a numeração da série (`FT-031` →
+`PAB-FT-032`). A equipe dona dos ids sem sigla fica marcada no `agentes.json` (`"ids_sem_sigla": true`); só uma
+pode ter a marca.
 
 **Na conversa** (Q16), o agente pode aceitar o id curto (`FT-031`) quando resolve a equipe ativa com segurança; na
 dúvida, pergunta. Todo comando copiado do painel já vai com o id completo. Em arquivo, commit, branch e EWM, sempre o
@@ -366,7 +369,7 @@ item que impede foi resolvido: só avisa pelo tempo e pela data `até` vencida.
 | `sabia status` · `sabia metricas` | `--equipe <sigla>` (padrão: a ativa) e `--todas` (por equipe, lado a lado; sem somar vazão de equipes diferentes) |
 | Review e retrospectiva | Por equipe: sprints, acordos, reserva e histórico da pasta dela |
 | `sabia agentes gerar` | Gera os agentes em Markdown + capacidade (6.8) e as seções Equipes e Repositórios do `sabia.md` |
-| `sabia instalar` · `atualizar` | Uma versão do Sabiá para o repositório (Q6); `atualizar` avisa quando a base atual está numa versão diferente da integração |
+| `sabia instalar` · `atualizar` | Uma versão do Sabiá para o repositório (Q6); `atualizar` avisa quando a base atual está numa versão diferente da integração; na passagem para a 3.0.0, faz a migração (seção 7) |
 | Leitura de arquivos | Nenhum `.sabia/planejamento` fixo no código: tudo pela pasta da equipe ativa |
 
 ### 6.7 Painel
@@ -420,20 +423,28 @@ vez de usar o `origin` do repositório aberto. Um token para todos, porque todos
 
 ## 7. Migração
 
-**Do Sabiá de hoje para o formato novo** (a equipe que já usa o Sabiá; uma vez), por `sabia equipes migrar <sigla>`:
+**Do Sabiá de hoje para o formato novo** — no `sabia atualizar` que leva o projeto à 3.0.0 (hoje, só a PAB usa o
+Sabiá). Projeto sem a chave `equipes`:
 
-- cria a chave `equipes` com a equipe e a sigla; o planejamento continua em `.sabia/planejamento/`;
-- renomeia os ids nos arquivos do planejamento e das specs (`FT-031` → `COR-FT-031`) e os nomes das fichas, épicos,
-  atas, pastas de spec e ADRs;
-- move os ADRs para `.sabia/adr/` e as Regras aprendidas da retrospectiva para `regras-aprendidas.md`;
-- regera os agentes (6.8) e o `sabia.md`;
-- grava no commit as tabelas `id antigo → id novo`;
-- o que fica fora do repositório tem passo próprio, com o "sim" da pessoa: branches abertas, títulos de IB e tarefa no
-  EWM, marcas `CT-nn` nos testes;
-- **imprime o roteiro do rebase do histórico**.
+1. **A sigla é obrigatória.** O comando pede a sigla da equipe (3 a 5 letras) e não segue sem ela; com `-y`, exige
+   `--sigla <SIGLA>`. Cria a chave `equipes` com ela; o planejamento continua em `.sabia/planejamento/`. Move os ADRs
+   para `.sabia/adr/` e as Regras aprendidas da retrospectiva para `regras-aprendidas.md`; regera os agentes (6.8) e o
+   `sabia.md`.
+2. **Pergunta: renomear os ids?** "Deseja trocar todos os ids pelo formato com a sigla (`FT-031` → `PAB-FT-031`) nos
+   artefatos: backlog, fichas, épicos, registros, sprints, atas, `status.md`, pastas e arquivos das specs e ADRs?"
+   - **Sim:** troca tudo, mostra a prévia antes de gravar e grava no commit a tabela `id antigo → id novo`. O que fica
+     fora do repositório tem passo próprio, com o "sim" da pessoa: branches abertas, títulos de IB e tarefa no EWM,
+     marcas `CT-nn` nos testes.
+   - **Não:** os ids antigos continuam valendo, como da equipe; os novos nascem com a sigla. Dá para renomear depois,
+     com `sabia equipes migrar`.
+3. **Pergunta (só com o sim do passo 2): reescrever o histórico?** "Deseja fazer o rebase do histórico para trocar os
+   ids nas mensagens de commit?"
+   - **Sim:** o comando confere as condições (árvore limpa, na branch base, em dia com o remoto), pede
+     à pessoa a confirmação de que nenhum MR do projeto está aberto, faz a reescrita **local** e grava a tabela `hash antigo → hash novo`; o push forçado fica com a
+     pessoa, com o roteiro impresso.
+   - **Não:** só os arquivos mudam; o histórico antigo fica com os ids antigos, ligado aos novos pela tabela do commit.
 
-**Histórico do git** (decisão: P4): a migração inclui reescrever as mensagens de commit com um rebase
-(`FT-031` → `COR-FT-031`), uma vez só. É a única vez que o Sabiá admite reescrever a base:
+Cuidados com a reescrita do histórico, a única vez que o Sabiá admite reescrever a base:
 
 - operação **combinada e com todos parados**: MRs abertos mesclados ou fechados antes, ninguém com commit local por
   publicar;
@@ -441,11 +452,8 @@ vez de usar o `origin` do repositório aberto. Um token para todos, porque todos
   fechada de novo para isso);
 - depois, cada pessoa clona de novo (ou `git fetch` e `git reset --hard origin/<base>`) e apaga as worktrees de
   `.sabia/local/wt/`;
-- o commit de migração guarda também a tabela `hash antigo → hash novo`, porque os hashes citados em `status.md` e nos
-  MRs antigos mudam;
+- os hashes citados em `status.md` e nos MRs antigos mudam: a tabela `hash antigo → hash novo` os liga;
 - as branches remotas antigas (`feature/FT-031`) são apagadas ou renomeadas no mesmo momento.
-
-Depois da migração não sobra id sem sigla; o CLI só lê o formato antigo para migrar.
 
 **De uma para várias equipes**, por `sabia equipes adicionar <sigla>`: na segunda equipe, o planejamento da primeira
 desce para `.sabia/planejamento/<sigla>/` (`git mv`, um commit, sem reescrever histórico; o `git log --follow`
@@ -509,13 +517,22 @@ acompanha), e a pasta da nova nasce pelo template. Nenhum id muda.
 | I2 | A equipe que impede recebe só um aviso de que o item dela foi citado como impedimento |
 | I3 | Resolvido = o item que impede está `concluida` (fatia, bug) ou `concluido` (épico) |
 
+### Execução
+
+| # | Decisão |
+|---|---|
+| E1 | Versões: **3.0.0** (base), **3.0.1** (multiplanejamento), **3.0.2** (multirrepositório) |
+| E2 | Hoje só a PAB usa o Sabiá. A migração acontece no `sabia atualizar`: sigla obrigatória e as perguntas de renomear os ids e reescrever o histórico (seção 7) |
+| E3 | Na implementação, a máquina terá acesso ao repositório do `mcp-gitlabpr` (fatia 15) |
+| E4 | A execução é documentada em Markdown no projeto, com **uma branch por fatia** (o plano) |
+
 ## 9. Questões em aberto
 
 Nenhuma. As últimas (I1 a I3) estão na seção 8.
 
 ## 10. Fatiamento
 
-Ordem de entrega. A **base** vem primeiro e já serve à equipe que usa o Sabiá hoje (com a migração dela); depois, as
+Cada fatia tem uma ficha em [`fatias/`](fatias/) e uma branch própria (plano, seção 4). Ordem de entrega. A **base** vem primeiro e já serve à equipe que usa o Sabiá hoje (com a migração dela); depois, as
 duas trilhas podem andar em paralelo.
 
 ### Base
@@ -527,7 +544,7 @@ duas trilhas podem andar em paralelo.
 | 3 | **Nomes com a sigla:** cadastro e triagem (CLI e `fluxo/cadastro.md`), branch, spec, archive, `elm/` provisório, commit, marca de teste, worktree, ata, títulos no EWM | 1 | Q1, 4.2 |
 | 4 | **ADRs em `.sabia/adr/`** com a sigla no nome | 1 | Q10 |
 | 5 | **Glossário como escolha do projeto** na setup, com ou sem ELM | — | Q13 |
-| 6 | **Migração** (`sabia equipes migrar`) e o roteiro do rebase; a equipe atual migra aqui | 1, 3, 4 | P4, seção 7 |
+| 6 | **Migração no `sabia atualizar`:** sigla obrigatória; perguntas de renomear os ids e reescrever o histórico; `sabia equipes migrar` para depois | 1, 3, 4 | P4, E2, seção 7 |
 
 ### Multiplanejamento
 
