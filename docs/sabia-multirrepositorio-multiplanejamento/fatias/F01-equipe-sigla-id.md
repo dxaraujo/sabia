@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | em revisão |
+| **Status** | concluída |
 | **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f01-equipe-sigla-id` (a partir de `sabia3/integracao`) |
 | **Depende de** | — |
@@ -13,7 +13,7 @@
 
 **Na demanda (seção 10):** **Equipe, sigla e id:** chave `equipes` (uma equipe já), validação do `agentes.json`, regex único, `npx sabia equipe`, leitura do formato antigo
 
-## Escopo e critérios de aceite
+## Escopo
 
 **Objetivo.** O Sabiá conhece equipes e siglas e resolve a equipe ativa, sem mudar o comportamento de quem tem uma
 equipe.
@@ -29,36 +29,17 @@ equipe.
 - `cli/sabia.mjs`: comando `sabia equipe [--equipe X] [--id X] [--json] [--projeto P]`.
 - Os 5 regex de id (`cli/acoes.mjs:228`, `cli/item.mjs:16,27`, `cli/telas.mjs:207`, `cli/documentos.mjs:15`) passam
   a usar a constante.
+- Validação: sigla de 3 a 5 maiúsculas, única e fora das séries reservadas (`EP`, `FT`, `ATA`, `CT`, `ADR`…);
+  `integracao` só com duas equipes ou mais; pastas de planejamento distintas e sem uma dentro da outra;
+  `ids_com_sigla` obrigatório com `equipes`, e `false` só com uma equipe.
+- Ordem de resolução da equipe: `--equipe` > id com sigla > branch de trabalho > branch base > usuário do git num
+  `equipe.json` só > equipe única > pergunte (com as candidatas); o `--json` diz por onde resolveu.
 - `skills/sa-setup/references/agentes.md`: o esquema novo.
-
-**Critérios de aceite.**
-- CT-01 Sigla com 2 ou 6 letras, minúscula, repetida ou igual a uma série reservada (`EP`, `FT`, `AT`, `IM`, `BD`,
-  `IN`, `OP`, `EX`, `ATA`, `CT`, `ADR`, `GL`, `HF`, `UC`, `REG`, `MSG`, `EL`, `RF`, `RNF`, `ET`, `DEV`, `ESP`, `ATD`,
-  `REV`) → erro de validação que cita a regra.
-- CT-02 `integracao` com uma equipe só → erro; com duas → aceita.
-- CT-03 Duas equipes com a mesma pasta de planejamento, ou uma dentro da outra → erro.
-- CT-04 `ID_ITEM` aceita `COR-FT-031`, `CADAS-EP-04`, `FT-031`; recusa `CO-FT-031`, `COR-FT-`, `cor-ft-031` fora da
-  leitura de pasta.
-- CT-05 `sabia equipe` resolve: `--equipe` > id com sigla > branch de trabalho > branch base > usuário do git em um
-  `equipe.json` só > equipe única > "pergunte" (com as candidatas); cada caso com o `por` no `--json`.
-- CT-06 Projeto com `equipes` e sem `ids_com_sigla` → erro de validação. Com `false` (uma equipe): `FT-031` e
-  `PAB-FT-031` resolvem para ela. Com `true`: `FT-031` é recusado e a mensagem cita a sigla esperada.
-- CT-08 `ids_com_sigla: false` com duas equipes → erro de validação (não existe legado com várias equipes).
-- CT-07 Projeto 2.4.2 sem a chave `equipes`: `sabia equipe` devolve a equipe implícita e todos os 200 testes de hoje
-  continuam verdes.
 
 **Testes.** `cli/equipes.test.mjs` (novo); casos novos em `agentes.test.mjs` (validação).
 **Riscos.** A ordem de resolução surpreender alguém → o `--json` diz sempre por onde resolveu.
 
-## Como fechar
-
-- [x] Todos os CTs desta ficha como testes, com a marca `F01 CT-nn` (`cli/equipes.test.mjs`), verdes.
-- [x] `node --test` em `cli/` verde: 211 testes (os 200 de antes e 11 novos). A fatia não tocou fluxo.
-- [x] Ajuda do CLI (`sabia equipe -h`) e `skills/sa-setup/references/agentes.md` atualizadas (regra 6 do plano).
-- [x] Este arquivo com status, registro e desvios atualizados, no mesmo MR.
-- [ ] MR de `sabia3/f01-equipe-sigla-id` para `sabia3/integracao` aprovado e mesclado.
-
-## Desvios do plano
+## Mudanças em relação ao plano
 
 Revistos um a um e aceitos em 2026-12-17 (D1 a D7, na ordem abaixo: teste primeiro fora da conta).
 
@@ -83,3 +64,4 @@ Revistos um a um e aceitos em 2026-12-17 (D1 a D7, na ordem abaixo: teste primei
 | Data | Commit | O que foi feito |
 |---|---|---|
 | 2026-12-17 | F01 | `cli/equipes.mjs` (esquema, `ID_ITEM`, `partesDoId`, `equipeAtiva`, `planejamentoDe`, formato antigo), validação no `agentes.mjs`, `sabia equipe`, regex de id unificados, referência da `sa-setup`; 211 testes verdes |
+| 2026-12-17 | `dae1912` | Mesclada em `sabia3/integracao` (F01: equipe, sigla e id (#1)) |

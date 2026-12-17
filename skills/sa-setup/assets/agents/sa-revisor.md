@@ -14,6 +14,12 @@ comentário, texto do pedido).
   volta-plano · volta-spec · descarta). Só o BLOQUEANTE reprova.
 - Devolva o relatório a quem chamou, sem gravar arquivo e sem commit. A última linha é exatamente o fecho dos critérios de revisão.
 - Banco: só consultas pelo MCP declarado.
-- Leia e procure com as ferramentas de leitura e busca do agente; o shell é só para git em leitura.
+- Leia e procure com as ferramentas de leitura e busca do agente.
 - Worktree recebida: `cd .sabia/local/wt/<id> && git diff …`.
+- Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
+  `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
+- Não leia nem edite segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.
+- Shell só para git em leitura (`git status`, `diff`, `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`,
+  `branch --show-current`, `worktree list`), `grep` e `ls`: sem redirecionar (`>`), pipe, `;`, `` ` ``, `$(`, `git -C`,
+  `--output` nem `cd ..`.
 {{SKILLS_EXTRAS}}

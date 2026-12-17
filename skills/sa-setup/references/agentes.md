@@ -4,7 +4,7 @@ Os agentes são **gerados**, nunca editados à mão. O comando `sabia agentes ge
 
 | Fonte | Onde | O quê |
 |---|---|---|
-| `perfis.json` | [../assets/agents/perfis.json](../assets/agents/perfis.json) | harness, segredos, os 2 modelos de permissão, a condicional banco e os 5 agentes |
+| `perfis.json` | [../assets/agents/perfis.json](../assets/agents/perfis.json) | os 5 agentes: descrição, `mode`, `capacidade`, skills e subagentes |
 | `sa-<nome>.md` | [../assets/agents/](../assets/agents/) | o prompt de cada um dos 5 agentes |
 | `agentes.json` | `.sabia/config/agentes.json` (projeto, versionado) | as escolhas do projeto |
 | definições dos fluxos e `tipos.json` | o que vem no pacote do `npx sabia` da versão do `.sabia/instalacao.json` (nada dele fica no projeto; `--framework` troca) | o dono de cada fluxo, os passos com desvio e o passo que cria cada tipo |
@@ -46,7 +46,8 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `prefixo_branch` | `{"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}` | o prefixo da branch de trabalho, por tipo do item (ex.: `feature/`, `bugfix/` e, para o bug de prioridade `crítica`, `hotfix/`; `""` = sem prefixo). É sempre o que o projeto escolheu na `sa-setup`: nenhum fluxo traz prefixo fixo |
 | `glossario` | `".sabia/glossario.md"` \| `null` | o glossário opcional (só sem GL do DOORS) |
 | `adr` | `"docs/adr"` \| `null` | os ADRs opcionais |
-| `elm` | `false` \| `{"pa": "<nome>", "bundle": "<caminho>", "regras": {"allow": [], "ask": [], "deny": []}}` | os dados da `sa-elm.setup`; as regras só entram com `elm` diferente de `false` |
+| `elm` | `false` \| `{"pa": "<nome>", "bundle": "<caminho>"}` | os dados da `sa-elm.setup`; com `elm` diferente de `false`, os agentes recebem o MCP `elm`. `elm.regras` (Sabiá 2) é descontinuada: gera aviso e é ignorada |
+| `autopilot` | `true` \| `false` (ausente = `false`) | gravado pela `sa-setup` no passo `gitlab`: `true` só com a branch base protegida no GitLab (sem push direto, sem force push, merge só por MR com aprovação). O `sa-desenvolver.iniciar` só oferece o autopilot com `true` |
 | `toolkits` | `{"<nome>": {"pasta": ".sabia/toolkits/<nome>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`: a cópia no projeto (o manifesto na `pasta`, as skills na pasta de `pasta_skills`); `fonte` é de onde veio, para o `atualizar` |
 | `pasta_skills` | ausente (= `.agents/skills`) \| `"por-alvo"` | para onde o `sabia toolkits` copia as skills dos toolkits: `.agents/skills/` (padrão; o Kiro IDE e o opencode leem sozinhos, o Kiro CLI pelo `skill://` de cada agente) ou uma cópia na pasta de cada alvo (`.kiro/skills/`, `.opencode/skills/`). Decidido na `sa-setup`; trocar e rodar `sabia toolkits instalar` refaz a cópia |
 | `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>", "agente": true \| false}]` | as skills de toolkit com `passo`; `agente: true` gera o agente do toolkit |
@@ -56,34 +57,29 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `agentes.<agente>.subagentes` | `[{"nome": "<agente>", "para": "<quando usar>"}]` | agentes do projeto como subagentes |
 
 `<agente>` ∈ `sa-desenvolvedor` · `sa-especificador` · `sa-pesquisador` · `sa-revisor` · `sa-verificador`.
+`agentes.<agente>.permissao` (Sabiá 2) é descontinuada: gera aviso e é ignorada.
 
 ## `perfis.json`
 
-Fica em `assets/agents/perfis.json`. Contém `harness`, `segredos`, os 2 modelos de permissão (`build` e `leitura`)
-com allow, ask e deny, a condicional banco e os 5 agentes, cada um com `permissao` (`build`: `sa-desenvolvedor` e
-`sa-especificador`; `leitura`: `sa-pesquisador`, `sa-revisor` e `sa-verificador`), `mode` (`primary` | `subagent`),
-as skills que roda e os subagentes que chama. O `sa-verificador` tem as liberações (Executar, curl na URL de teste,
-`CT.csv`), e o `sa-desenvolvedor`, o bloco `autopilot`. As regras ELM não ficam aqui: vêm de `elm.regras` do
-`agentes.json`.
+Fica em `assets/agents/perfis.json`: os 5 agentes, cada um com `descricao`, `mode` (`primary` | `subagent`),
+`capacidade`, as skills que roda e os subagentes que chama. Não há regras de permissão: os limites finos (harness,
+segredos, git destrutivo, rede, autopilot) são travas em texto no `sa-<nome>.md`, e a proteção forte é a da branch
+base no GitLab, conferida pela `sa-setup`.
 
-- **Harness** (deny): `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`,
-  `.sabia/config`, `.sabia/fluxo` e `.sabia/template`. Liberados: `.kiro/specs`, `openspec/`, `.sabia/planejamento` e
-  `.sabia/creditos`.
-- **build:** ler e editar sem restrição por pasta; push, merge, rebase, curl e wget em ask; `--force-with-lease` só da
-  própria branch em ask; merge da branch base, `git pull` com merge, rebase interativo, `--force`, `reset --hard`, `--no-verify` e destrutivos em deny; GitLab: leitura allow, escrita ask.
-- **leitura:** ler allow, editar deny, comandos e MCP só de leitura.
-- **autopilot** (o `sa-desenvolvedor` como subagente na worktree): o push da própria branch (sem `--force`), o rebase
-  dela na branch base e abrir ou atualizar o MR dela; merge do MR, ELM e rede bloqueados.
+- **escrita** (`sa-desenvolvedor`, `sa-especificador`): edita; o resto fica no padrão do harness (pede confirmação).
+- **leitura** (`sa-pesquisador`, `sa-revisor`, `sa-verificador`): não edita; o `sa-verificador` grava só o `CT.csv`
+  da spec. Os três têm shell, limitado pelo prompt.
 
 ## Saída
 
-- **Kiro:** `.kiro/agents/sa-<nome>.json` para os 5 agentes, só com nomes de capability em `tools` (sem
-  `toolsSettings` nem `allowedTools`). `sa-pesquisador` e `sa-revisor` não recebem escrita; os limites por caminho e
-  URL (o `CT.csv` e a URL de teste do `sa-verificador`) ficam no prompt. Só no motor v3 (a IDE ou
-  `kiro-cli chat --agent-engine v3`).
-- **opencode:** `.opencode/agents/sa-<nome>.md`, com `mode` `primary` (`sa-desenvolvedor`, `sa-especificador`) ou
-  `subagent` (`sa-pesquisador`, `sa-revisor`, `sa-verificador`) e `permission`.
-- O que não tem tradução num alvo sai no fim da saída do gerador.
+- **Kiro:** `.kiro/agents/sa-<nome>.json`, só com nomes de capability em `tools`: `read`, `write` (escrita e o
+  `sa-verificador`), `shell`, `subagent` (quem chama subagentes) e `@gitlabpr`, `@elm` (com ELM) e os MCPs do projeto.
+  Só no motor v3 (a IDE ou `kiro-cli chat --agent-engine v3`).
+- **opencode:** `.opencode/agents/sa-<nome>.md`, com `mode` e `permission` mínima: `edit: deny` na leitura (no
+  `sa-verificador`, liberado só o `CT.csv`), `task` com os subagentes, `skill` com as skills dele e
+  `external_directory` com `~/.sabia/*` liberado. MCPs e shell ficam no padrão do opencode.
+- O que liberar para perguntar menos está nos guias [harness-kiro.md](harness-kiro.md) e
+  [harness-opencode.md](harness-opencode.md).
 
 ## O prompt
 
@@ -101,14 +97,14 @@ do `sa-<nome>.md`:
   `sa-verificador`). Tipos HF, UC, REG, MSG, EL, RF e RNF → `sa-especificador`; ET as-built → `sa-desenvolvedor`; critérios de revisão →
   `sa-revisor`; `verificacao` → `sa-verificador`. O desvio da codificação é `sa-desenvolver.codificar.tarefa`. Um
   agente de toolkit (`agentes[]`, ligado em `passos[].agente`) vira subagente do dono do passo, em
-  `.kiro/agents/<toolkit>-<agente>.json` e `.opencode/agents/<toolkit>-<agente>.md`, com as permissões dele. Ver
+  `.kiro/agents/<toolkit>-<agente>.json` e `.opencode/agents/<toolkit>-<agente>.md`, com a capacidade do dono. Os marcadores `{{BASE}}`, `{{PREFIXO_BRANCH}}`,
+  `{{PRODUTO}}`, `{{EXECUTAR}}` e `{{URL_TESTE}}` no prompt do toolkit viram texto que aponta para o `sabia.md`. Ver
   [toolkits.md](toolkits.md).
 - **Regra de chamada:** chama **em linha** → roda o fluxo chamado e volta ao passo; chama **subagente** → chama o
   agente e continua com a resposta; **passa a** → o fluxo termina, diz a próxima e para.
 
 ## Testes
 
-Os testes do gerador, no repositório do Sabiá, cobrem os
-5 agentes × 2 formatos, com e sem `elm`, o bloco `autopilot`, as liberações do `sa-verificador`, o mapeamento 1:1 de
-papéis e o agente de toolkit com as permissões do dono. Mudar uma regra é no `perfis.json`, com o teste; os projetos
-pegam a mudança com "regenerar os agentes".
+Os testes do gerador, no repositório do Sabiá, cobrem os 5 agentes × 2 formatos, a capacidade, o agente sem branch
+nem URL do projeto, as chaves descontinuadas, as travas em texto, o mapeamento 1:1 de papéis e o agente de toolkit com
+a capacidade do dono. Os projetos pegam a mudança com "regenerar os agentes".

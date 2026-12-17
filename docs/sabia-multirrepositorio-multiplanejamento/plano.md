@@ -1,7 +1,7 @@
 # Sabiá multirrepositório e multiplanejamento — plano de entrega
 
 > Plano final da demanda descrita em [demanda.md](demanda.md)
-> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. Nada foi implementado.
+> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 concluída; F02 em andamento.
 > Base: Sabiá 2.4.2, 200 testes (`node --test` em `cli/`, 199 passam, 1 pulado).
 
 ## Sumário
@@ -22,8 +22,6 @@
   da seção 10 da demanda.
 - **Tamanho:** P (até ~1 dia), M (2 a 4 dias), G (mais de 4 dias). Pela regra do próprio Sabiá, **toda fatia G é
   dividida antes de começar**; a divisão sugerida já vai junto (1a, 1b…).
-- **CT-nn** = critério de aceite falsificável. Cada um vira teste automatizado no `cli/` (ou no `prova.test.mjs`) com
-  a marca `Fnn CT-nn`.
 - **Arquivos** = onde a mudança cai. Os números de linha são do 2.4.2 e servem de ponto de partida.
 
 ## 2. Versões e marcos
@@ -65,18 +63,18 @@ Valem para todas as fatias.
 1. **Nenhum caminho de planejamento fixo no código.** Toda leitura passa por um módulo só (`cli/equipes.mjs`, fatia
    1). O `prova.test.mjs` ganha a checagem: nenhum `".sabia/planejamento` literal fora dele.
 2. **Um regex de id só**, exportado pelo mesmo módulo. A prova falha se aparecer outro `[A-Z]{2,3}-\d` no CLI.
-3. **Teste primeiro**, como manda o próprio Sabiá: cada CT entra vermelho e sai verde.
+3. **Testes para o comportamento novo**, no `cli/` (ou no `prova.test.mjs`).
 4. **Fixtures com duas equipes e dois repositórios** a partir da fatia 7 e da 14; os testes de uma equipe continuam
    (o caso N = 1).
 5. **Os fluxos mudam pelo compilador**: todo passo editado continua passando no `compilar.test.mjs` e na `sabia rota`.
 6. **Cada fatia atualiza** a ajuda do CLI e a referência da skill que ela toca; a fatia 19 só revisa o conjunto.
 7. **Versão** no `plugin.json` e no `cli/package.json` só uma vez, na publicação da 3.0.0, depois da fatia 19.
-8. **Uma branch por fatia**, com a ficha da fatia atualizada na própria branch (seção 4.1).
+8. **Uma branch por fatia**, com a ficha (o registro do trabalho) atualizada na própria branch (seção 4.1).
 
 ## 4. Fatias
 
-Cada fatia tem a sua ficha em [`fatias/`](fatias/), com escopo, arquivos, critérios de aceite (CT-nn), como fechar e
-o registro de execução. A ficha é a fonte do andamento; esta tabela só aponta para elas.
+Cada fatia tem a sua ficha em [`fatias/`](fatias/): o registro do trabalho, para retomar de onde parou. Diz o que a
+fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o que mudou. Esta tabela aponta para elas.
 
 ### 4.1 Como executar: uma branch por fatia
 
@@ -86,9 +84,9 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
   mescladas. Nome na ficha e na tabela abaixo.
 - **Fatia G dividida** (2a, 2b…): as partes são commits (ou MRs) em sequência na mesma branch; cada parte deixa os
   testes verdes.
-- **Ficha na branch:** ao começar, a ficha passa a `em andamento` e ganha a primeira linha do registro; cada commit
-  relevante ganha uma linha; o que mudou em relação ao plano vai em "Desvios do plano". O MR leva a ficha `concluída`.
-- **Status possíveis:** não iniciada · em andamento · em revisão · concluída · bloqueada (com o motivo na ficha).
+- **Ficha na branch:** ao começar, a ficha passa a `em andamento`; o que foi feito vai no "Registro de execução" e o
+  que mudou em "Mudanças em relação ao plano". O MR leva a ficha `concluída`.
+- **Status possíveis:** não iniciada · em andamento · concluída.
 - **Fatia 15:** a mesma branch `sabia3/f15-mcp-gitlabpr` no repositório do `mcp-gitlabpr` e neste (só o `mcp.json`).
 - **Commits:** a mensagem cita a fatia (`F07: …`); sem dados do produto de quem usa o Sabiá.
 
@@ -96,8 +94,8 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 
 | Fatia | Tamanho | Branch | Depende de | Status |
 |---|---|---|---|---|
-| [F01 — Equipe, sigla e id](fatias/F01-equipe-sigla-id.md) | M | `sabia3/f01-equipe-sigla-id` | — | em revisão |
-| [F02 — Agentes em Markdown + capacidade](fatias/F02-agentes-markdown.md) | G → 2a, 2b, 2c | `sabia3/f02-agentes-markdown` | — | não iniciada |
+| [F01 — Equipe, sigla e id](fatias/F01-equipe-sigla-id.md) | M | `sabia3/f01-equipe-sigla-id` | — | concluída |
+| [F02 — Agentes em Markdown + capacidade](fatias/F02-agentes-markdown.md) | G → 2a, 2b, 2c | `sabia3/f02-agentes-markdown` | — | em andamento |
 | [F03 — Nomes com a sigla](fatias/F03-nomes-com-sigla.md) | G → 3a, 3b, 3c | `sabia3/f03-nomes-com-sigla` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F04 — ADRs em `.sabia/adr/`](fatias/F04-adr-no-sabia.md) | P | `sabia3/f04-adr-no-sabia` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F05 — Glossário como escolha do projeto](fatias/F05-glossario-escolha.md) | M | `sabia3/f05-glossario-escolha` | — | não iniciada |
@@ -171,7 +169,7 @@ não faz a troca**: ele orienta, e a equipe decide quando e como (E2).
 | Risco | Efeito | Resposta |
 |---|---|---|
 | O modelo grava na pasta de outra equipe | planejamento misturado | travas da demanda 4.6: comando decide, marcador nos passos, commit confere a pasta |
-| A fatia 8a é grande (63 arquivos de texto) | revisão cansativa, erro de cópia | mudança mecânica e validada pelo compilador (CT-01 da 8a); revisão por amostragem + a prova |
+| A fatia 8a é grande (63 arquivos de texto) | revisão cansativa, erro de cópia | mudança mecânica e validada pelo compilador (passo com o caminho literal não compila); revisão por amostragem + a prova |
 | Reescrita do histórico feita pela equipe | clones quebrados, MRs perdidos | a orientação traz as condições e o roteiro (seção 6); a verificação do M4 confere o resultado |
 | Ids antigos e novos convivendo enquanto a migração não termina | buscas e links com dois formatos | com `ids_com_sigla: false`, o regex aceita os dois; os novos já nascem com a sigla; aviso no painel |
 | Ler o remoto de outra equipe (impedimento, roadmap) deixa o painel lento | painel demora | um `git fetch` por montagem, com cache curto; aviso "não atualizado" em vez de esperar |
@@ -200,7 +198,7 @@ Todas decididas; o plano está pronto para começar pela fatia 1, que só começ
 | E1 | **Uma publicação só, a 3.0.0**, com M1, M2, M3 e M4 prontos; os marcos são internos, sem versão própria |
 | E2 | Hoje só a **PAB** usa o Sabiá, e não existe legado com várias equipes. Todos os ids ganham a sigla; o `sabia atualizar` só cadastra a sigla e gera a orientação `.sabia/migracao-v3.md`; a equipe faz a troca quando e como decidir (fatia 6) |
 | E3 | A máquina da implementação terá acesso ao repositório do `mcp-gitlabpr` (fatia 15) |
-| E4 | A execução é documentada em Markdown no projeto, **uma ficha e uma branch por fatia** (seção 4) |
+| E4 | A execução é documentada em Markdown no projeto, **uma ficha (registro) e uma branch por fatia** (seção 4) |
 | E5 | `ids_com_sigla` é do projeto: `true` obrigatório nos novos; `false` só no legado até a migração terminar; com `false`, o Sabiá funciona, os ids novos nascem com a sigla e o painel avisa |
 | E6 | Até o M4, a equipe vira a chave à mão. No M4, `sabia migracao verificar` (CLI) confere repositório, histórico e branches remotas, e a `sa-elm` confere o ELM (fatia 20) |
 | E7 | `sabia equipes adicionar` recusa enquanto `ids_com_sigla` for `false` (fatia 10) |
