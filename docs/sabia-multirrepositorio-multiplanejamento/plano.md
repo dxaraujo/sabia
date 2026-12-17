@@ -19,7 +19,7 @@
 ## 1. Como ler este plano
 
 - **Fatia** = uma entrega vertical, com testes e documentação dela, que deixa o Sabiá funcionando. A numeração é a
-  da seção 10 da demanda.
+  da seção 10 da demanda; a F21 nasceu na execução (E9) e roda logo depois da F02.
 - **Tamanho:** P (até ~1 dia), M (2 a 4 dias), G (mais de 4 dias). Pela regra do próprio Sabiá, **toda fatia G é
   dividida antes de começar**; a divisão sugerida já vai junto (1a, 1b…).
 - **Arquivos** = onde a mudança cai. Os números de linha são do 2.4.2 e servem de ponto de partida.
@@ -79,7 +79,7 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 ### 4.1 Como executar: uma branch por fatia
 
 - **Branch de integração:** `sabia3/integracao`, criada a partir de `main` com este plano (é nela que o plano mora).
-  As fatias se mesclam nela; o `main` só a recebe uma vez, com as 20 fatias prontas, na publicação da 3.0.0 (E8).
+  As fatias se mesclam nela; o `main` só a recebe uma vez, com as 21 fatias prontas, na publicação da 3.0.0 (E8).
 - **Branch da fatia:** `sabia3/fNN-<nome>`, a partir de `sabia3/integracao` já com as fatias de que ela depende
   mescladas. Nome na ficha e na tabela abaixo.
 - **Fatia G dividida** (2a, 2b…): as partes são commits (ou MRs) em sequência na mesma branch; cada parte deixa os
@@ -96,6 +96,7 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 |---|---|---|---|---|
 | [F01 — Equipe, sigla e id](fatias/F01-equipe-sigla-id.md) | M | `sabia3/f01-equipe-sigla-id` | — | concluída |
 | [F02 — Agentes em Markdown + capacidade](fatias/F02-agentes-markdown.md) | G → 2a, 2b, 2c | `sabia3/f02-agentes-markdown` | — | em andamento |
+| [F21 — Autopilot coordenado](fatias/F21-autopilot-coordenado.md) | G → 21a, 21b | `sabia3/f21-autopilot-coordenado` | [F02](fatias/F02-agentes-markdown.md) | não iniciada |
 | [F03 — Nomes com a sigla](fatias/F03-nomes-com-sigla.md) | G → 3a, 3b, 3c | `sabia3/f03-nomes-com-sigla` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F04 — ADRs em `.sabia/adr/`](fatias/F04-adr-no-sabia.md) | P | `sabia3/f04-adr-no-sabia` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F05 — Glossário como escolha do projeto](fatias/F05-glossario-escolha.md) | M | `sabia3/f05-glossario-escolha` | — | não iniciada |
@@ -162,7 +163,7 @@ não faz a troca**: ele orienta, e a equipe decide quando e como (E2).
    (`--force-with-lease`, com a proteção do GitLab aberta e fechada de novo) são da equipe.
 5. Até o M4, a equipe vira `ids_com_sigla` para `true` à mão. Com o M4, `sabia migracao verificar` confere o
    repositório, o histórico e as branches remotas, a `sa-elm` confere o ELM, e só então a chave vira `true`.
-6. A `sa-setup` confere a proteção da base (fatia 2c).
+6. A conferência da proteção da base pela `sa-setup` (resto da fatia 2c) é decidida depois da F21 (E9).
 
 ## 7. Riscos do plano
 
@@ -180,12 +181,12 @@ não faz a troca**: ele orienta, e a equipe decide quando e como (E2).
 
 | Marco | Fatias | P | M | G (já divididas) |
 |---|---|---|---|---|
-| M1 | 1–6 | 1 (4) | 3 (1, 5, 6) | 2 (2, 3 → 6 partes M/P) |
+| M1 | 1–6, 21 | 1 (4) | 3 (1, 5, 6) | 3 (2, 3, 21 → 8 partes M/P) |
 | M2 | 7–13 | — | 4 (9, 10, 12, 13) | 3 (7, 8, 11 → 6 partes M) |
 | M3 | 14–18 | — | 4 (14, 15, 16, 18) | 1 (17 → 3 partes M) |
 | M4 | 20 | — | 1 (20) | — |
 | Publicação | 19 | — | 1 (19) | — |
-| **Total** | **20 fatias → 29 entregas** (M1: 10 · M2: 10 · M3: 7 · M4: 1 · publicação: 1) | | | |
+| **Total** | **21 fatias → 31 entregas** (M1: 12 · M2: 10 · M3: 7 · M4: 1 · publicação: 1) | | | |
 
 Ordem de grandeza: M1 é o maior marco (quebra de formato e migração); M2 e M3 são parecidos entre si.
 
@@ -203,3 +204,4 @@ Todas decididas; o plano está pronto para começar pela fatia 1, que só começ
 | E6 | Até o M4, a equipe vira a chave à mão. No M4, `sabia migracao verificar` (CLI) confere repositório, histórico e branches remotas, e a `sa-elm` confere o ELM (fatia 20) |
 | E7 | `sabia equipes adicionar` recusa enquanto `ids_com_sigla` for `false` (fatia 10) |
 | E8 | O plano mora na `sabia3/integracao`, criada do `main`; as fatias partem dela; o `main` só recebe na publicação da 3.0.0 |
+| E9 | **Autopilot coordenado (F21, 17/12):** um coordenador `sa-autopilot` lança o `sa-desenvolvedor`, que segue o fluxo padrão e só acrescenta o retorno em `loop-<id>.md` pelas regras de `autopilot/regras.md`; os trechos de autopilot saem dos fluxos padrão; 6 agentes; sem depender de ferramenta. A F02 fecha sem mexer no autopilot; a conferência da proteção no GitLab (resto da 2c) é decidida depois da F21 |

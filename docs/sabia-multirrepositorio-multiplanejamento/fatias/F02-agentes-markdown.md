@@ -77,13 +77,12 @@ para conferir a proteção → a setup pergunta à pessoa e registra a resposta.
 
 ## Pendente (para retomar)
 
-- **Decisão aberta com a pessoa:** a 2c é necessária? Ela questionou as exigências novas de proteção no GitLab e
-  apontou um problema maior: o `sa-desenvolvedor` em sessão (primary) não consegue lançar outro `sa-desenvolvedor`
-  como subagente no autopilot. Opções levantadas: `mode: all` no `sa-desenvolvedor`, um agente orquestrador, ou uma
-  skill de orquestração no agente padrão. Conforme a resposta: manter, reduzir a aviso ou tirar a 2c (e descartar
-  ou não a tool do `mcp-gitlabpr`).
-- Se a 2c ficar: `fluxo/sa-setup/configurar/passos/gitlab.md` (chamar `gitlab_protecao_branch`, gravar `"autopilot"`),
-  `fluxo/sa-desenvolver/iniciar/passos/autopilot.md` (só com `autopilot: true`), `mcp.json` para `mcp-gitlabpr@2.3.0`.
+- **Decidido com a pessoa (17/12, plano E9):** o autopilot vai para a fatia nova
+  [F21 — Autopilot coordenado](F21-autopilot-coordenado.md). A F02 fecha sem mexer no autopilot: o
+  `fluxo/sa-desenvolver/iniciar/passos/autopilot.md` fica como está, e sai da F02 o que a 2c previa para ele.
+- **Adiado para depois da F21:** a conferência da proteção da branch base no GitLab (resto da 2c): manter, reduzir a
+  aviso ou tirar. Até lá, a tool `gitlab_protecao_branch` (commit local `c2874a6` no `mcp-gitlabpr`) fica sem push e o
+  `mcp.json` continua em `mcp-gitlabpr@2.2.0`.
 - Textos de fluxo ainda com o modelo antigo de permissão: `fluxo/sa-setup/configurar/passos/regras-perfis.md`,
   `elm.md`, `fluxo/sa-elm/setup/passos/dados.md` (chave `elm.regras`), `fluxo/sa-desenvolver/iniciar/passos/autopilot.md`
   item 3.
