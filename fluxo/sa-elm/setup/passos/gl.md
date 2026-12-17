@@ -1,14 +1,14 @@
 ---
-{"resumo": "Com ELM, o glossário é o GL do DOORS: a sa-setup não oferece o glossario.md."}
+{"resumo": "Diz à sa-setup se a PA tem o tipo GL: a escolha do glossário é da sa-setup."}
 ---
 ## Entrada
 
-O `pa` com a sigla GL.
+O `pa` com a sigla GL, ou sem ela.
 
 ## Faça
 
-Com ELM, o glossário é o GL do DOORS Next. Anote para a devolução: a `sa-setup` não oferece o `glossario.md` (a
-chave `glossario` do `agentes.json` fica `null`, salvo um glossário que já existe no repositório).
+Anote para a devolução se a PA tem o tipo GL no DOORS Next. A escolha de onde mora o glossário é da `sa-setup`
+(chave `glossario` do `agentes.json`): com GL na PA, ela recomenda `"doors"`; sem GL, o `.sabia/glossario.md`.
 
 ## Saída
 

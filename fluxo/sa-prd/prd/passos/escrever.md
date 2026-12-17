@@ -20,6 +20,9 @@ Proporcional ao tamanho. Cada requisito é um bloco na seção Requisitos:
 <corpo pelo template do tipo>
 ```
 
+O tipo GL só com `glossario: "doors"`; com o glossário em arquivo, o termo novo vai a ele pela entrevista, e não vira
+requisito.
+
 - Corpo pelo template do tipo: `requisitos/template-hf.md`, `requisitos/template-uc.md`, `requisitos/template-reg.md`, `requisitos/template-msg.md`, `requisitos/template-el.md`,
   `requisitos/template-gl.md`, `requisitos/template-rf.md`, `requisitos/template-rnf.md`. O corpo não tem título Markdown (rótulos em negrito), então vai igual ao bloco, ao arquivo de
   `elm/`, ao delta e ao DOORS. Sem frontmatter no bloco: ele só existe no arquivo de `elm/`. No altera, o texto

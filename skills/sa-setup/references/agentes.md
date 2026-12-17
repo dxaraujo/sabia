@@ -44,7 +44,7 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `produto` | `".sabia/planejamento"` | Sabiá 2, sem `equipes`: a pasta do produto. Com `equipes`, sai da raiz |
 | `branch_base` | `"<branch>"` | Sabiá 2, sem `equipes`: a branch base, sem `origin/`. Com `equipes`, sai da raiz (`equipes[].branch_base`) |
 | `prefixo_branch` | `{"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}` | o prefixo da branch de trabalho, por tipo do item (ex.: `feature/`, `bugfix/` e, para o bug de prioridade `crítica`, `hotfix/`; `""` = sem prefixo). É sempre o que o projeto escolheu na `sa-setup`: nenhum fluxo traz prefixo fixo |
-| `glossario` | `".sabia/glossario.md"` \| `null` | o glossário opcional (só sem GL do DOORS) |
+| `glossario` | `"doors"` \| `".sabia/glossario.md"` \| `null` | onde mora o glossário, escolha do projeto: `"doors"` = o GL do DOORS (só com ELM); o arquivo = o oficial, um só do repositório, com ou sem ELM (nenhum GL em `elm/`); `null` = sem glossário |
 | `adr` | `".sabia/adr"` (o padrão, sem a chave) \| `"<outra pasta>"` \| `null` | os ADRs opcionais: `<sigla>-NNNN-<titulo>.md`, com a sigla da equipe que decidiu e NNNN = o maior da sigla + 1 (`pab-0007-banco-de-filas.md`); `null` = o projeto não usa |
 | `elm` | `false` \| `{"pa": "<nome>", "bundle": "<caminho>"}` | os dados da `sa-elm.setup`; com `elm` diferente de `false`, os agentes recebem o MCP `elm`. `elm.regras` (Sabiá 2) é descontinuada: gera aviso e é ignorada |
 | `toolkits` | `{"<nome>": {"pasta": ".sabia/toolkits/<nome>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`: a cópia no projeto (o manifesto na `pasta`, as skills na pasta de `pasta_skills`); `fonte` é de onde veio, para o `atualizar` |

@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | concluída |
 | **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f05-glossario-escolha` (a partir de `sabia3/integracao`) |
 | **Depende de** | — |
@@ -26,9 +26,12 @@
 
 ## Mudanças em relação ao plano
 
-Nenhuma até agora.
+- **D1 — O caminho do arquivo é livre** dentro do projeto (`.md`, relativo, sem `..`), com `.sabia/glossario.md` de
+  padrão: o projeto que já tem um glossário aponta a chave para ele.
+- **D2 — No painel**, com `"doors"`, não há leitor de glossário (o GL está no DOORS); com o arquivo, o leitor de hoje.
 
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
+| 17/12 | (este MR) | Validação da chave `glossario` no `agentes.mjs` (`"doors"` só com ELM; arquivo `.md` do projeto; `null`) e o texto do prompt; painel sem leitor com `"doors"`. Textos: `sa-setup` (passo `glossario` pergunta sempre, `agentes.md`, wizard), `sa-elm.setup` (`gl` só informa), `sa-entrevistar` (`linguagem` pela chave), `sa-prd` (`entender`, `escrever`), `sa-especificar.elm`, `sa-refinar.detalhar` (`artefatos`), `sa-elm.lint`, `sabia/SKILL.md`, template do glossário. 213 testes passam. |
