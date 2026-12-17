@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M3 — Multirrepositório · **3.0.2** |
+| **Marco** | M3 — Multirrepositório · publicação na **3.0.0** |
 | **Branch** | `sabia3/f15-mcp-gitlabpr` (a partir de `sabia3/integracao` e no repositório do `mcp-gitlabpr`) |
 | **Depende de** | — |
 | **Tamanho** | M (fora deste repositório) |

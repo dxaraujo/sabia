@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M3 — Multirrepositório · **3.0.2** |
+| **Marco** | M3 — Multirrepositório · publicação na **3.0.0** |
 | **Branch** | `sabia3/f18-painel-n-mrs` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F11](F11-painel-equipes.md), [F17](F17-item-em-n-repositorios.md) |
 | **Tamanho** | M |

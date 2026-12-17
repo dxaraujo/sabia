@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M1 — Base · **3.0.0** |
+| **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f04-adr-no-sabia` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F01](F01-equipe-sigla-id.md) |
 | **Tamanho** | P |

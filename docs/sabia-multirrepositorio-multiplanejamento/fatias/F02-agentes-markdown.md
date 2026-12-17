@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M1 — Base · **3.0.0** |
+| **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f02-agentes-markdown` (a partir de `sabia3/integracao`) |
 | **Depende de** | — |
 | **Tamanho** | G → 2a, 2b, 2c |

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M2 — Multiplanejamento · **3.0.1** |
+| **Marco** | M2 — Multiplanejamento · publicação na **3.0.0** |
 | **Branch** | `sabia3/f11-painel-equipes` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F07](F07-cli-por-equipe.md) |
 | **Tamanho** | G → 11a, 11b |

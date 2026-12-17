@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M2 — Multiplanejamento · **3.0.1** |
+| **Marco** | M2 — Multiplanejamento · publicação na **3.0.0** |
 | **Branch** | `sabia3/f12-elm-por-equipe` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F01](F01-equipe-sigla-id.md) |
 | **Tamanho** | M |

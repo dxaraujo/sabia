@@ -28,33 +28,34 @@
 
 ## 2. Versões e marcos
 
-A mudança do formato do id, do formato dos agentes e da pasta dos ADRs **quebra compatibilidade**: o marco da base é
-uma versão maior.
+A mudança do formato do id, do formato dos agentes e da pasta dos ADRs **quebra compatibilidade**: é uma versão
+maior. **Há uma publicação só, a 3.0.0**, com os quatro marcos prontos (E1). Os marcos são internos, sem versão
+própria, e o `main` só recebe a integração nessa publicação.
 
-| Marco | Versão | Fatias | O que a equipe de hoje ganha |
-|---|---|---|---|
-| M1 — Base | **3.0.0** | 1 a 6 | Ids com sigla, agentes simples, ADRs e glossário no `.sabia/`, migração no `sabia atualizar` |
-| M2 — Multiplanejamento | **3.0.1** | 7 a 13 | Segunda equipe no mesmo repositório, painel por equipe, roadmap de todas, impedimento entre equipes |
-| M3 — Multirrepositório | **3.0.2** (+ `mcp-gitlabpr` novo) | 14 a 19 | Fatias que atravessam backend e frontend em repositórios separados; documentação revista (a 19 fecha a 3.0.2) |
+| Marco | Fatias | O que entrega |
+|---|---|---|
+| M1 — Base | 1 a 6 | Ids com sigla, agentes simples, ADRs e glossário no `.sabia/`, migração no `sabia atualizar` (sigla e orientação) |
+| M2 — Multiplanejamento | 7 a 13 | Segunda equipe no mesmo repositório, painel por equipe, roadmap de todas, impedimento entre equipes |
+| M3 — Multirrepositório | 14 a 18 (+ `mcp-gitlabpr` novo) | Fatias que atravessam backend e frontend em repositórios separados |
+| M4 — Verificação da migração | 20 | Comando que confere a migração e vira `ids_com_sigla` para `true` |
+| Publicação **3.0.0** | 19 | Documentação revista; a integração vai para o `main` com a versão |
 
-A numeração é a decidida (E1): a quebra de compatibilidade fica toda na 3.0.0; a 3.0.1 e a 3.0.2 só acrescentam.
-
-Depois do M1, as trilhas M2 e M3 podem andar em paralelo; a fatia 18 espera a 11.
+Depois do M1, as trilhas M2, M3 e M4 podem andar em paralelo; a fatia 18 espera a 11.
 
 ```
-1 ──┬── 3 ──┬── 6 (migração) ──► M1 3.0.0
-    ├── 4 ──┘
+1 ──┬── 3 ──┬── 6 (migração) ──┬──► M1
+    ├── 4 ──┘                  └── 20 ──► M4
 2 ──┤   5 ──┘
     │
     ├── 7 ──┬── 10
-    │       ├── 11 ──┬── 13 ──► M2 3.0.1
+    │       ├── 11 ──┬── 13 ──► M2
     ├── 8 ──┴── 9    │
     ├── 12           │
     │                │
     ├── 14 ──┬── 16 ─┤
-    │        │       ├── 17 ── 18 ──► M3 3.0.2
+    │        │       ├── 17 ── 18 ──► M3
     └── 15 ──┴───────┘
-                                     19 ──► fecha a 3.0.2
+                                     19 ──► publicação 3.0.0 (main)
 ```
 
 ## 3. Regras de engenharia
@@ -69,7 +70,7 @@ Valem para todas as fatias.
    (o caso N = 1).
 5. **Os fluxos mudam pelo compilador**: todo passo editado continua passando no `compilar.test.mjs` e na `sabia rota`.
 6. **Cada fatia atualiza** a ajuda do CLI e a referência da skill que ela toca; a fatia 19 só revisa o conjunto.
-7. **Versão** no `plugin.json` e no `cli/package.json` só no fechamento de cada marco.
+7. **Versão** no `plugin.json` e no `cli/package.json` só uma vez, na publicação da 3.0.0, depois da fatia 19.
 8. **Uma branch por fatia**, com a ficha da fatia atualizada na própria branch (seção 4.1).
 
 ## 4. Fatias
@@ -79,8 +80,8 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 
 ### 4.1 Como executar: uma branch por fatia
 
-- **Branch de integração:** `sabia3/integracao`, criada a partir de `main` no começo do M1. As fatias se mesclam nela;
-  ao fim de cada marco, ela vai para `main` com a versão (3.0.0, 3.0.1, 3.0.2) e a publicação.
+- **Branch de integração:** `sabia3/integracao`, criada a partir de `main` com este plano (é nela que o plano mora).
+  As fatias se mesclam nela; o `main` só a recebe uma vez, com as 20 fatias prontas, na publicação da 3.0.0 (E8).
 - **Branch da fatia:** `sabia3/fNN-<nome>`, a partir de `sabia3/integracao` já com as fatias de que ela depende
   mescladas. Nome na ficha e na tabela abaixo.
 - **Fatia G dividida** (2a, 2b…): as partes são commits (ou MRs) em sequência na mesma branch; cada parte deixa os
@@ -91,7 +92,7 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 - **Fatia 15:** a mesma branch `sabia3/f15-mcp-gitlabpr` no repositório do `mcp-gitlabpr` e neste (só o `mcp.json`).
 - **Commits:** a mensagem cita a fatia (`F07: …`); sem dados do produto de quem usa o Sabiá.
 
-### 4.2 Marco M1 — Base (3.0.0)
+### 4.2 Marco M1 — Base
 
 | Fatia | Tamanho | Branch | Depende de | Status |
 |---|---|---|---|---|
@@ -100,9 +101,9 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 | [F03 — Nomes com a sigla](fatias/F03-nomes-com-sigla.md) | G → 3a, 3b, 3c | `sabia3/f03-nomes-com-sigla` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F04 — ADRs em `.sabia/adr/`](fatias/F04-adr-no-sabia.md) | P | `sabia3/f04-adr-no-sabia` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F05 — Glossário como escolha do projeto](fatias/F05-glossario-escolha.md) | M | `sabia3/f05-glossario-escolha` | — | não iniciada |
-| [F06 — Migração no `sabia atualizar`](fatias/F06-migracao-atualizar.md) | G → 6a, 6b | `sabia3/f06-migracao-atualizar` | [F01](fatias/F01-equipe-sigla-id.md), [F03](fatias/F03-nomes-com-sigla.md), [F04](fatias/F04-adr-no-sabia.md) | não iniciada |
+| [F06 — Migração no `sabia atualizar`](fatias/F06-migracao-atualizar.md) | M | `sabia3/f06-migracao-atualizar` | [F01](fatias/F01-equipe-sigla-id.md), [F03](fatias/F03-nomes-com-sigla.md), [F04](fatias/F04-adr-no-sabia.md) | não iniciada |
 
-### 4.3 Marco M2 — Multiplanejamento (3.0.1)
+### 4.3 Marco M2 — Multiplanejamento
 
 | Fatia | Tamanho | Branch | Depende de | Status |
 |---|---|---|---|---|
@@ -114,7 +115,7 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 | [F12 — ELM por equipe](fatias/F12-elm-por-equipe.md) | M | `sabia3/f12-elm-por-equipe` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F13 — Impedimento entre equipes](fatias/F13-impedimento-entre-equipes.md) | M | `sabia3/f13-impedimento-entre-equipes` | [F07](fatias/F07-cli-por-equipe.md), [F11](fatias/F11-painel-equipes.md) | não iniciada |
 
-### 4.4 Marco M3 — Multirrepositório (3.0.2)
+### 4.4 Marco M3 — Multirrepositório
 
 | Fatia | Tamanho | Branch | Depende de | Status |
 |---|---|---|---|---|
@@ -123,7 +124,18 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 | [F16 — Comandos por repositório e base por repositório](fatias/F16-comandos-por-repositorio.md) | M | `sabia3/f16-comandos-por-repositorio` | [F14](fatias/F14-repositorios.md) | não iniciada |
 | [F17 — Item em N repositórios](fatias/F17-item-em-n-repositorios.md) | G → 17a, 17b, 17c | `sabia3/f17-item-em-n-repositorios` | [F14](fatias/F14-repositorios.md), [F15](fatias/F15-mcp-gitlabpr.md), [F16](fatias/F16-comandos-por-repositorio.md) | não iniciada |
 | [F18 — Painel com N MRs](fatias/F18-painel-n-mrs.md) | M | `sabia3/f18-painel-n-mrs` | [F11](fatias/F11-painel-equipes.md), [F17](fatias/F17-item-em-n-repositorios.md) | não iniciada |
-| [F19 — Documentação](fatias/F19-documentacao.md) | M | `sabia3/f19-documentacao` | todas as anteriores | não iniciada |
+
+### 4.5 Marco M4 — Verificação da migração
+
+| Fatia | Tamanho | Branch | Depende de | Status |
+|---|---|---|---|---|
+| [F20 — Verificação da migração](fatias/F20-verificacao-migracao.md) | M | `sabia3/f20-verificacao-migracao` | [F06](fatias/F06-migracao-atualizar.md) | não iniciada |
+
+### 4.6 Publicação 3.0.0
+
+| Fatia | Tamanho | Branch | Depende de | Status |
+|---|---|---|---|---|
+| [F19 — Documentação](fatias/F19-documentacao.md) | M | `sabia3/f19-documentacao` | todas as anteriores, a F20 inclusive | não iniciada |
 
 ## 5. Prova de ponta a ponta
 
@@ -131,27 +143,27 @@ Ao fim de cada marco, o `cli/prova.test.mjs` ganha um cenário completo, com fix
 
 | Marco | Cenário |
 |---|---|
-| M1 | Projeto 2.4.2 → `sabia atualizar --sigla PAB --renomear-ids` (e, noutro cenário, `--manter-ids`) → cadastro de um item novo (`PAB-FT-…`) → agentes gerados sem regras finas → `sabia rota` ok |
+| M1 | Projeto 2.4.2 → `sabia atualizar --sigla PAB` → `ids_com_sigla: false` e `.sabia/migracao-v3.md` com todos os ids, nomes, commits e branches a trocar → cadastro de um item novo (`PAB-FT-…`) → painel com o aviso de migração pendente → agentes gerados sem regras finas → `sabia rota` ok |
 | M2 | O projeto do M1 → `sabia equipes adicionar PAG` → cada equipe cadastra e impede um item; COR impedida por PAG; PAG conclui; o painel da COR mostra "resolvido" e o da PAG mostra "citada como impedimento"; o roadmap mostra as duas |
 | M3 | Principal + `repos/frontend` (remotos `--bare` locais) → um item que toca os dois → duas branches, dois MRs simulados → encerrar só com os dois mesclados |
+| M4 | O projeto do M1 com a orientação aplicada na fixture → `sabia migracao verificar` passa e vira `ids_com_sigla` para `true`; com um id antigo esquecido num arquivo ou numa mensagem de commit → recusa e cita onde |
 
 ## 6. Migração da equipe que usa o Sabiá hoje
 
-Hoje só a **PAB** usa o Sabiá. A migração acontece **uma vez**, no `sabia atualizar` para a 3.0.0, com a equipe
-combinada:
+Hoje só a **PAB** usa o Sabiá, com uma equipe só. Na 3.0.0, todos os ids do projeto ganham a sigla, mas **o Sabiá
+não faz a troca**: ele orienta, e a equipe decide quando e como (E2).
 
-1. Se for reescrever o histórico: fechar ou mesclar os MRs abertos; ninguém com commit local por publicar.
-2. `npx sabia@3.0.0 atualizar` no projeto. O comando pede a sigla (`PAB`) e não segue sem ela.
-3. Pergunta "renomear todos os ids?": a prévia mostra o que muda.
-   - **Não:** os ids antigos seguem valendo como da PAB; os novos nascem `PAB-…`. Fim (dá para rodar
-     `sabia equipes migrar PAB` depois).
-   - **Sim:** troca nos arquivos e segue.
-4. Pergunta "reescrever o histórico?":
-   - **Sim:** o comando reescreve localmente e imprime o roteiro. A pessoa abre a proteção da base no GitLab, faz o
-     push com `--force-with-lease`, fecha a proteção; todos clonam de novo e apagam `.sabia/local/wt/`.
-   - **Não:** só os arquivos mudam.
-5. Os passos fora do repositório, cada um com o "sim" da pessoa: branches remotas abertas, títulos no EWM, marcas
-   `CT-nn`.
+1. `npx sabia@3.0.0 atualizar` no projeto. O comando pede a sigla (`PAB`) e não segue sem ela; grava
+   `"ids_com_sigla": false`.
+2. O comando gera `.sabia/migracao-v3.md`: a orientação para o agente, com o levantamento de tudo que precisa
+   ganhar a sigla (ids nos artefatos, nomes de arquivos e pastas, mensagens de commit, branches remotas abertas,
+   títulos de IB e tarefa no EWM, marcas `CT-nn`) e os cuidados da reescrita do histórico.
+3. Enquanto a chave é `false`, o Sabiá funciona normalmente; os ids novos nascem `PAB-…`; o painel avisa que a
+   migração está pendente; `sabia equipes adicionar` recusa até a migração terminar.
+4. A equipe segue a orientação quando quiser, com o agente. A reescrita do histórico e o push forçado
+   (`--force-with-lease`, com a proteção do GitLab aberta e fechada de novo) são da equipe.
+5. Até o M4, a equipe vira `ids_com_sigla` para `true` à mão. Com o M4, `sabia migracao verificar` confere o
+   repositório, o histórico e as branches remotas, a `sa-elm` confere o ELM, e só então a chave vira `true`.
 6. A `sa-setup` confere a proteção da base (fatia 2c).
 
 ## 7. Riscos do plano
@@ -160,8 +172,8 @@ combinada:
 |---|---|---|
 | O modelo grava na pasta de outra equipe | planejamento misturado | travas da demanda 4.6: comando decide, marcador nos passos, commit confere a pasta |
 | A fatia 8a é grande (63 arquivos de texto) | revisão cansativa, erro de cópia | mudança mecânica e validada pelo compilador (CT-01 da 8a); revisão por amostragem + a prova |
-| Rebase do histórico | clones quebrados, MRs perdidos | opcional, com as condições conferidas pelo comando e o push feito pela pessoa (seção 6) |
-| Ids antigos e novos convivendo (se a PAB não renomear) | buscas e links com dois formatos | um regex que aceita os dois e a marca `ids_sem_sigla` (fatia 1); `sabia equipes migrar` a qualquer hora |
+| Reescrita do histórico feita pela equipe | clones quebrados, MRs perdidos | a orientação traz as condições e o roteiro (seção 6); a verificação do M4 confere o resultado |
+| Ids antigos e novos convivendo enquanto a migração não termina | buscas e links com dois formatos | com `ids_com_sigla: false`, o regex aceita os dois; os novos já nascem com a sigla; aviso no painel |
 | Ler o remoto de outra equipe (impedimento, roadmap) deixa o painel lento | painel demora | um `git fetch` por montagem, com cache curto; aviso "não atualizado" em vez de esperar |
 | Mais pedidos de permissão no harness | atrito no dia a dia | guia por harness (2c) |
 | GitLab sem a proteção configurável por quem roda a setup | autopilot desligado | a setup explica o que pedir ao administrador |
@@ -170,20 +182,26 @@ combinada:
 
 | Marco | Fatias | P | M | G (já divididas) |
 |---|---|---|---|---|
-| M1 | 1–6 | 1 (4) | 2 (1, 5) | 3 (2, 3, 6 → 8 partes M/P) |
+| M1 | 1–6 | 1 (4) | 3 (1, 5, 6) | 2 (2, 3 → 6 partes M/P) |
 | M2 | 7–13 | — | 4 (9, 10, 12, 13) | 3 (7, 8, 11 → 6 partes M) |
-| M3 | 14–19 | — | 5 (14, 15, 16, 18, 19) | 1 (17 → 3 partes M) |
-| **Total** | **19 fatias → 29 entregas** (M1: 11 · M2: 10 · M3: 8) | | | |
+| M3 | 14–18 | — | 4 (14, 15, 16, 18) | 1 (17 → 3 partes M) |
+| M4 | 20 | — | 1 (20) | — |
+| Publicação | 19 | — | 1 (19) | — |
+| **Total** | **20 fatias → 29 entregas** (M1: 10 · M2: 10 · M3: 7 · M4: 1 · publicação: 1) | | | |
 
 Ordem de grandeza: M1 é o maior marco (quebra de formato e migração); M2 e M3 são parecidos entre si.
 
 ## 9. Decisões de execução
 
-Todas decididas; o plano está pronto para começar pela fatia 1.
+Todas decididas; o plano está pronto para começar pela fatia 1, que só começa quando for liberada.
 
 | # | Decisão |
 |---|---|
-| E1 | Versões **3.0.0** (base), **3.0.1** (multiplanejamento) e **3.0.2** (multirrepositório) |
-| E2 | Hoje só a **PAB** usa o Sabiá. A migração fica no `sabia atualizar`: sigla obrigatória; perguntas de renomear os ids e de reescrever o histórico; com "não", os ids antigos seguem valendo (fatia 6) |
+| E1 | **Uma publicação só, a 3.0.0**, com M1, M2, M3 e M4 prontos; os marcos são internos, sem versão própria |
+| E2 | Hoje só a **PAB** usa o Sabiá, e não existe legado com várias equipes. Todos os ids ganham a sigla; o `sabia atualizar` só cadastra a sigla e gera a orientação `.sabia/migracao-v3.md`; a equipe faz a troca quando e como decidir (fatia 6) |
 | E3 | A máquina da implementação terá acesso ao repositório do `mcp-gitlabpr` (fatia 15) |
 | E4 | A execução é documentada em Markdown no projeto, **uma ficha e uma branch por fatia** (seção 4) |
+| E5 | `ids_com_sigla` é do projeto: `true` obrigatório nos novos; `false` só no legado até a migração terminar; com `false`, o Sabiá funciona, os ids novos nascem com a sigla e o painel avisa |
+| E6 | Até o M4, a equipe vira a chave à mão. No M4, `sabia migracao verificar` (CLI) confere repositório, histórico e branches remotas, e a `sa-elm` confere o ELM (fatia 20) |
+| E7 | `sabia equipes adicionar` recusa enquanto `ids_com_sigla` for `false` (fatia 10) |
+| E8 | O plano mora na `sabia3/integracao`, criada do `main`; as fatias partem dela; o `main` só recebe na publicação da 3.0.0 |

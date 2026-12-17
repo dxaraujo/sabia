@@ -5,9 +5,9 @@
 | | |
 |---|---|
 | **Status** | não iniciada |
-| **Marco** | M3 — Multirrepositório · **3.0.2** |
+| **Marco** | Publicação da **3.0.0** (fecha a versão; depois dela, a integração vai para o `main`) |
 | **Branch** | `sabia3/f19-documentacao` (a partir de `sabia3/integracao`) |
-| **Depende de** | todas as anteriores |
+| **Depende de** | todas as anteriores, a [F20](F20-verificacao-migracao.md) inclusive |
 | **Tamanho** | M |
 | **Decisões da demanda** | — |
 
