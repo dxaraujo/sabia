@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | em andamento |
+| **Status** | concluída |
 | **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f02-agentes-markdown` (a partir de `sabia3/integracao`) |
 | **Depende de** | — |
@@ -73,18 +73,13 @@ para conferir a proteção → a setup pergunta à pessoa e registra a resposta.
 
 | Data | Commit | O que foi feito |
 |---|---|---|
-| 17/12 | (commit intermediário) | 2a feita: `perfis.json` enxuto (descricao, mode, capacidade, skills, subagentes); motor de regras fora do `cli/agentes.mjs`; tradutor Kiro/opencode; chaves `elm.regras` e `agentes.<n>.permissao` viram aviso; `autopilot` aceito no esquema; testes reescritos. 2b feita: travas em texto nos 5 prompts. 2c parcial: guias `harness-kiro.md` e `harness-opencode.md`; tool `gitlab_protecao_branch` no `mcp-gitlabpr` 2.3.0 (commit local `c2874a6` na branch `sabia3/f02-agentes-markdown` daquele repositório, sem push). |
+| 17/12 | `f263b08` (commit intermediário) | 2a feita: `perfis.json` enxuto (descricao, mode, capacidade, skills, subagentes); motor de regras fora do `cli/agentes.mjs`; tradutor Kiro/opencode; chaves `elm.regras` e `agentes.<n>.permissao` viram aviso; `autopilot` aceito no esquema; testes reescritos. 2b feita: travas em texto nos 5 prompts. 2c parcial: guias `harness-kiro.md` e `harness-opencode.md`; tool `gitlab_protecao_branch` no `mcp-gitlabpr` 2.3.0 (commit local `c2874a6` na branch `sabia3/f02-agentes-markdown` daquele repositório, sem push). |
+| 17/12 | (este MR) | Plano ganha a F21 (autopilot coordenado, E9); a F02 fecha sem mexer no autopilot e a 2c da proteção fica para depois da F21. Textos de fluxo sem o modelo antigo de permissão: `sa-setup` (`regras`, `inicio`, `perfis` com a capacidade, `regras-perfis`, `elm`, `agentes`, `verificacao`, `conferir`, `SKILL.md`, `wizard.md` W6/W7/conferência), `sa-elm` (`setup`, `setup/inicio`, `setup/dados` sem `regras`, `regras/escrita`), `sa-desenvolver.encerrar.merge`, `sabia/SKILL.md` (Sim da pessoa), `sabia/references/passos.md`. A chave `autopilot` do `agentes.json` (D2) sai do esquema até a decisão da 2c. 208 testes passam. |
 
 ## Pendente (para retomar)
 
-- **Decidido com a pessoa (17/12, plano E9):** o autopilot vai para a fatia nova
-  [F21 — Autopilot coordenado](F21-autopilot-coordenado.md). A F02 fecha sem mexer no autopilot: o
-  `fluxo/sa-desenvolver/iniciar/passos/autopilot.md` fica como está, e sai da F02 o que a 2c previa para ele.
-- **Adiado para depois da F21:** a conferência da proteção da branch base no GitLab (resto da 2c): manter, reduzir a
-  aviso ou tirar. Até lá, a tool `gitlab_protecao_branch` (commit local `c2874a6` no `mcp-gitlabpr`) fica sem push e o
-  `mcp.json` continua em `mcp-gitlabpr@2.2.0`.
-- Textos de fluxo ainda com o modelo antigo de permissão: `fluxo/sa-setup/configurar/passos/regras-perfis.md`,
-  `elm.md`, `fluxo/sa-elm/setup/passos/dados.md` (chave `elm.regras`), `fluxo/sa-desenvolver/iniciar/passos/autopilot.md`
-  item 3.
-- Ajuda do CLI (`sabia agentes gerar`) e saída do `gerarProjeto` conferidas; rodar `node --test` em `cli/`.
-- PR para `sabia3/integracao` e merge.
+- **Depois da F21:** decidir com a pessoa a conferência da proteção da branch base no GitLab (resto da 2c): manter,
+  reduzir a aviso ou tirar. Até lá, a tool `gitlab_protecao_branch` (commit local `c2874a6` no `mcp-gitlabpr`) fica
+  sem push e o `mcp.json` continua em `mcp-gitlabpr@2.2.0`.
+- **Formato V2 do opencode** (lista `permissions` com `action`, `resource`, `effect`): o gerador continua no formato
+  antigo, que o opencode ainda lê. Trocar quando a pessoa decidir.

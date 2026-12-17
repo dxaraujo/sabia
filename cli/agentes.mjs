@@ -13,7 +13,7 @@ import { errosDeEquipes } from "./equipes.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
-const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "ids_com_sigla", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills", "autopilot"]);
+const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "ids_com_sigla", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
 const DESCONTINUADAS_AGENTE = new Set(["permissao"]);
 const PH = /\{\{([A-Z_]+)\}\}/g;
@@ -367,7 +367,6 @@ export function validarCfg(cfg, perfis) {
   erros.push(...errosDeEquipes(cfg));
   if (!["kiro", "openspec"].includes(cfg.formato_spec ?? "kiro")) erros.push(`formato_spec '${cfg.formato_spec}': use kiro ou openspec`);
   if (cfg.pasta_skills !== undefined && cfg.pasta_skills !== "por-alvo") erros.push(`pasta_skills '${cfg.pasta_skills}': use "por-alvo" ou tire a chave (.agents/skills)`);
-  if (cfg.autopilot !== undefined && typeof cfg.autopilot !== "boolean") erros.push(`autopilot '${cfg.autopilot}': use true ou false`);
   const pb = cfg.prefixo_branch;
   if (pb !== undefined && pb !== null && !(typeof pb === "object" && !Array.isArray(pb) && Object.keys(pb).sort().join() === "bug,fatia,urgente" && Object.values(pb).every((v) => typeof v === "string")))
     erros.push('prefixo_branch: use {"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}, um prefixo por tipo (ex.: feature/, bugfix/ e hotfix/)');

@@ -193,11 +193,6 @@ describe("Agentes", () => {
     }
   });
 
-  test("autopilot no agentes.json", () => {
-    assert.doesNotThrow(() => gerar({ autopilot: false }));
-    assert.throws(() => g.gerar(projeto, { ...cfg, autopilot: "desligado" }, REPO), /autopilot 'desligado': use true ou false/);
-  });
-
   test("esquema fechado do agentes.json", () => {
     for (const [mudar, erro] of [[{ bundle: null }, /chave fora do esquema \['bundle'\]/],
       [{ agentes: { desenvolvedor: {} } }, /agente desconhecido desenvolvedor/],

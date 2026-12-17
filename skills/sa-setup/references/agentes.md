@@ -47,7 +47,6 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `glossario` | `".sabia/glossario.md"` \| `null` | o glossário opcional (só sem GL do DOORS) |
 | `adr` | `"docs/adr"` \| `null` | os ADRs opcionais |
 | `elm` | `false` \| `{"pa": "<nome>", "bundle": "<caminho>"}` | os dados da `sa-elm.setup`; com `elm` diferente de `false`, os agentes recebem o MCP `elm`. `elm.regras` (Sabiá 2) é descontinuada: gera aviso e é ignorada |
-| `autopilot` | `true` \| `false` (ausente = `false`) | gravado pela `sa-setup` no passo `gitlab`: `true` só com a branch base protegida no GitLab (sem push direto, sem force push, merge só por MR com aprovação). O `sa-desenvolver.iniciar` só oferece o autopilot com `true` |
 | `toolkits` | `{"<nome>": {"pasta": ".sabia/toolkits/<nome>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`: a cópia no projeto (o manifesto na `pasta`, as skills na pasta de `pasta_skills`); `fonte` é de onde veio, para o `atualizar` |
 | `pasta_skills` | ausente (= `.agents/skills`) \| `"por-alvo"` | para onde o `sabia toolkits` copia as skills dos toolkits: `.agents/skills/` (padrão; o Kiro IDE e o opencode leem sozinhos, o Kiro CLI pelo `skill://` de cada agente) ou uma cópia na pasta de cada alvo (`.kiro/skills/`, `.opencode/skills/`). Decidido na `sa-setup`; trocar e rodar `sabia toolkits instalar` refaz a cópia |
 | `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>", "agente": true \| false}]` | as skills de toolkit com `passo`; `agente: true` gera o agente do toolkit |
@@ -63,8 +62,7 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 
 Fica em `assets/agents/perfis.json`: os 5 agentes, cada um com `descricao`, `mode` (`primary` | `subagent`),
 `capacidade`, as skills que roda e os subagentes que chama. Não há regras de permissão: os limites finos (harness,
-segredos, git destrutivo, rede, autopilot) são travas em texto no `sa-<nome>.md`, e a proteção forte é a da branch
-base no GitLab, conferida pela `sa-setup`.
+segredos, git destrutivo, rede, autopilot) são travas em texto no `sa-<nome>.md`.
 
 - **escrita** (`sa-desenvolvedor`, `sa-especificador`): edita; o resto fica no padrão do harness (pede confirmação).
 - **leitura** (`sa-pesquisador`, `sa-revisor`, `sa-verificador`): não edita; o `sa-verificador` grava só o `CT.csv`
