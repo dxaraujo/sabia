@@ -1,5 +1,5 @@
 ---
-{"resumo": "Grava o agentes.json e roda o gerador, que escreve os 5 agentes e os de toolkit nos alvos."}
+{"resumo": "Grava o agentes.json e roda o gerador, que escreve os 6 agentes e os de toolkit nos alvos."}
 ---
 ## Entrada
 

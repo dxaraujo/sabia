@@ -15,7 +15,7 @@ A sprint nunca é pré-condição. Cada fluxo grava o próprio responsável, e o
 
 ## Faça
 
-**Chamado por outro fluxo** (em linha, como subagente ou pelo autopilot) → pule este passo inteiro: quem chamou já
+**Chamado por outro fluxo** (em linha ou como subagente) → pule este passo inteiro: quem chamou já
 entrou. A passagem (a saída `→ skill.fluxo` de outro fluxo, que a pessoa aceita) não é chamada: a entrada roda. Uma
 saída do passo `entrada` na definição do fluxo que casa com o estado vence a frase do caso.
 
@@ -54,7 +54,7 @@ Senão, nesta ordem; o primeiro caso que casar decide:
 7. **Branch.** Branch `nao`: pule. Branch `fatia`, com a branch `<id>` do item diferente da atual → pergunte "troco
    para `<id>`?" (nunca ofereça descartar, `stash` nem `reset`). Sem o "sim": pare. Árvore suja: avise e pare. Branch
    aberta numa worktree do autopilot (`git worktree list` mostra `.sabia/local/wt/<id>`) → "`<id>` está no
-   autopilot: espere a devolução" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
+   autopilot: espere a devolução do `sa-autopilot`" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
 
 ## Saída
 

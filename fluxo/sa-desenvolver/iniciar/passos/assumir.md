@@ -12,7 +12,7 @@ O item conferido, a ficha (Regras, Cenários `CT-nn`, artefatos afetados), o có
 `status.md`; no trivial, sem `status.md`, confirme só a autonomia): mostre e siga.
 
 Senão, leia o código do trecho tocado e mostre, de uma vez, as escolhas abaixo com a recomendação; quem pega confirma ou
-corrige. Vale para qualquer autonomia: a IA autopilot só começa no passo `autopilot`, e até lá as perguntas seguem com a pessoa.
+corrige. Vale para qualquer autonomia: a IA autopilot só começa no `sa-desenvolver.autopilot`, e até lá as perguntas seguem com a pessoa.
 Em cada escolha, mostre a recomendada e as outras opções, com o que muda em cada uma:
 
 1. **Tamanho**: o triado (`P` = horas · `M` ≈ 1 dia · `G` = 2–3 dias, chave `tamanhos` do `acordos.json`). O corrigido
@@ -30,7 +30,7 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
    → mostre a regra e peça para corrigir o tamanho ou a trilha antes de seguir.
 3. **Autonomia** (quem codifica), gravada com o mesmo nome:
    - `IA supervisionada` — o `sa-desenvolvedor` na sessão da pessoa;
-   - `IA autopilot` — o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
+   - `IA autopilot` — o `sa-autopilot` lança o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
    - `manual` — só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem como sempre.
    A autonomia vale até o fim da tarefa: não troca no meio.
 4. **Branch**: o nome sugerido, `<prefixo>ft-<nnn>-<slug>`, com o prefixo do tipo do item no `prefixo_branch` do

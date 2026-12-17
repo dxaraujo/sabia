@@ -3,7 +3,7 @@
  "quando": ["o sim a \"deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM?\" ao concluir um trabalho", "finalizar a tarefa no ELM", "concluir a DEV 123", "cancelar no EWM", "o item foi cancelado, cancela o IB"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim", "cancelamento": "cancelar"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "cancelamento": "cancelar"}},
    {"id": "achar-tarefa", "saidas": {"sem tarefa": "devolver"}},
    {"id": "horas-antes", "chama": "sa-elm.horas"},
    {"id": "concluir"},

@@ -8,7 +8,7 @@ O plano escrito e revisado (todos os arquivos da matriz) e o `formato_spec` e o 
 ## Faça
 
 1. Kiro, ou `validar_spec` diferente de `true` → nada a fazer; siga.
-2. Na raiz da branch (ou da worktree, no autopilot), rode
+2. Na raiz da branch, rode
    `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive` e mostre o comando e a saída.
    "Passou" sem a saída não vale.
 3. `ERROR` ou `WARNING` (o `--strict` reprova os dois) → corrija no passo `escrever` o que a ferramenta apontou,
@@ -25,5 +25,5 @@ Válido, ou nada a validar → passo `aprovar`. Reprovado → passo `escrever`.
 ## Pare se
 
 - `validar_spec` ligado e o CLI `openspec` não achado → mostre como instalar
-  (`npm install -g @fission-ai/openspec@latest` · `brew install openspec`) e pare; no autopilot, devolva à pessoa.
+  (`npm install -g @fission-ai/openspec@latest` · `brew install openspec`) e pare.
 - Nunca aprove o plano com a validação reprovada.

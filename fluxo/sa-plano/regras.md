@@ -16,5 +16,3 @@ Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Regras aprend
 - Nunca invente regra, valor ou ator. Regra sem decisão fica Em aberto ao P.O. e para só o que depende dela.
 - Plano curto: quem aprova lê tudo numa sentada. Seção fixa sem conteúdo leva `Não se aplica.`.
 - Tudo na branch `<id>`, no MR do código: não há MR de spec separado.
-- No autopilot: sem perguntas; a decisão técnica vai pela recomendada e fica registrada; o arquitetural, o
-  irreversível e a falta de aprovação devolvem à pessoa.

@@ -1,9 +1,9 @@
 {
-  "$comment": "Fonte única dos 5 agentes do Sabiá. O gerador da sa-setup junta isto com o .sabia/config/agentes.json do projeto e grava .kiro/agents/sa-<nome>.json e .opencode/agents/sa-<nome>.md, com o prompt de assets/agents/sa-<nome>.md. capacidade: escrita (edita) ou leitura (não edita; o sa-verificador grava só o CT.csv). Kiro: tools read, write (escrita e o sa-verificador), shell e subagent; opencode: mode e permission.edit deny na leitura. Os limites finos (harness, segredos, git, rede, autopilot) são travas em texto no prompt.",
+  "$comment": "Fonte única dos 6 agentes do Sabiá. O gerador da sa-setup junta isto com o .sabia/config/agentes.json do projeto e grava .kiro/agents/sa-<nome>.json e .opencode/agents/sa-<nome>.md, com o prompt de assets/agents/sa-<nome>.md. capacidade: escrita (edita) ou leitura (não edita; o sa-verificador grava só o CT.csv). Kiro: tools read, write (escrita e o sa-verificador), shell e subagent; opencode: mode (all: o sa-desenvolvedor roda na sessão e como subagente do sa-autopilot) e permission.edit deny na leitura. Os limites finos (harness, segredos, git, rede, autopilot) são travas em texto no prompt.",
   "agentes": {
     "sa-desenvolvedor": {
-      "descricao": "Sabiá developer — takes a slice (fatia) or bug from elegível to merge: assumes it in one step (size, track trivial · rápida · completo, and autonomy: supervised AI, AI autopilot or manual), writes the plan when the track has one, codes it with TDD and backpressure, gets an agent review from sa-revisor and an agent verification from sa-verificador, and opens the MR with the evidence. Also reviews other people's MRs (sa-revisar.mr), runs the revisão humana (sa-verificar.revisao-humana), handles Sustentação (sa-atender) and archives the spec after the merge. In autopilot it runs as its own subagent in the worktree .sabia/local/wt/<id>.",
-      "mode": "primary",
+      "descricao": "Sabiá developer — takes a slice (fatia) or bug from elegível to merge: assumes it in one step (size, track trivial · rápida · completo, and autonomy: supervised AI, AI autopilot or manual), writes the plan when the track has one, codes it with TDD and backpressure, gets an agent review from sa-revisor and an agent verification from sa-verificador, and opens the MR with the evidence. Also reviews other people's MRs (sa-revisar.mr), runs the revisão humana (sa-verificar.revisao-humana), handles Sustentação (sa-atender) and archives the spec after the merge. Also runs as the subagent that sa-autopilot launches in a worktree, one stage at a time.",
+      "mode": "all",
       "capacidade": "escrita",
       "skills": [
         "sa-desenvolver",
@@ -20,7 +20,18 @@
       "subagentes": [
         "sa-pesquisador",
         "sa-revisor",
-        "sa-verificador",
+        "sa-verificador"
+      ]
+    },
+    "sa-autopilot": {
+      "descricao": "Sabiá autopilot coordinator — for slices and bugs with the AI autopilot autonomy: checks the worktree .sabia/local/wt/<id>, launches sa-desenvolvedor as a subagent one stage at a time (plan, then coding) in sequence or in parallel, reads the return file .sabia/local/loop-<id>.md, counts the circuit breaker, relaunches or hands back to the person with the MR, the deviations and the open questions. Never writes code, never merges.",
+      "mode": "primary",
+      "capacidade": "escrita",
+      "skills": [
+        "sa-desenvolver",
+        "sabia"
+      ],
+      "subagentes": [
         "sa-desenvolvedor"
       ]
     },

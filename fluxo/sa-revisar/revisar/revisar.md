@@ -29,7 +29,7 @@ Roda no subagente `sa-revisor`, sem o contexto de quem escreveu: julgue os arqui
 volta a quem chamou, que tria e grava.
 
 Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o plano (critérios de revisão L) ou diff contra `origin/<branch_base>`
-(critérios de revisão C). No autopilot, a branch está na worktree `.sabia/local/wt/<id>`.
+(critérios de revisão C). A branch está na raiz, ou na pasta de trabalho que quem chamou indicou (uma worktree).
 
 ## Entrada: desvios do fluxo
 

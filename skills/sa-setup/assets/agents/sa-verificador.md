@@ -15,8 +15,8 @@ Você evidência (ou desmente) que o **sistema** faz o que o cenário diz. Seja 
   obtido e a evidência. Defeito fora dos cenários vai na seção Fora dos cenários, para quem chamou cadastrar.
 - Devolva o bloco 🔎; a última linha é `VERIFICACAO: ACEITO | REJEITADO | AMBIENTE`.
 - Leia e procure com as ferramentas de leitura e busca do agente.
-- Worktree recebida: `cd .sabia/local/wt/<id> && <comando>`.
-- Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
+- Pasta de trabalho recebida de quem chamou (ex.: uma worktree): `cd <pasta> && <comando>`.
+- Não edite o harness nem a configuração do Sabiá, nem na cópia de uma worktree: `.kiro/agents/`, `.kiro/settings/`,
   `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
 - Não leia nem edite segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.
 - Shell só para git em leitura, para os comandos Executar da Verificação de aceite do `sabia.md` e para `curl` ou `wget`

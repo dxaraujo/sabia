@@ -16,7 +16,7 @@ Rode e mostre o cartão W9 com o status de cada um:
 4. opencode nos alvos → `opencode debug agents` lista os `sa-*` (a primeira chamada pode voltar vazia: rode de
    novo).
 5. Kiro nos alvos e `kiro-cli` disponível → `kiro-cli agent validate --path .kiro/agents/<agente>.json` para cada um
-   e `kiro-cli agent list`: os 5 fixos e os de toolkit. Confira também que o agente de toolkit tem a capacidade do
+   e `kiro-cli agent list`: os 6 fixos e os de toolkit. Confira também que o agente de toolkit tem a capacidade do
    dono do passo, que o workspace é confiável e que as ferramentas que varrem a raiz excluem `.sabia/local/`.
 6. Com ELM: `elm_status(projeto=<raiz>)` → válido.
 7. OpenSpec → `openspec list` acha a raiz `openspec/`; com `validar_spec`, `openspec validate --all --no-interactive`

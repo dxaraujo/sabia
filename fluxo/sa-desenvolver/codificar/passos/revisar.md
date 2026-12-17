@@ -16,7 +16,7 @@ A branch com a suíte verde e o diff contra `origin/<branch_base>`.
    - `volta-plano` → `sa-plano.replanejar`;
    - `volta-spec` → Em aberto ao especificador;
    - `descarta` → o motivo vai no MR.
-4. Fora do autopilot, a pessoa tria. No autopilot, siga a recomendação do revisor e registre em Desvios.
+4. A pessoa tria, com a recomendação do revisor.
 5. Guarde o resumo para a Evidência do MR.
 
 ## Saída
@@ -25,4 +25,4 @@ Sem BLOQUEANTE aberto → passo `verificar`.
 
 ## Pare se
 
-- `VEREDITO: AMBIENTE` fora do autopilot → a pessoa decide se segue.
+- `VEREDITO: AMBIENTE` → a pessoa decide se segue.
