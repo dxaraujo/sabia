@@ -153,8 +153,8 @@ a do `sa-revisor`, pelos critérios de revisão L, nos dois formatos.
 
 A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. A branch de trabalho leva o
 prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
-`bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`), seguido do id completo:
-`feature/COR-FT-031`. Com a chave `equipes`, todo id e tudo o que nasce dele (ficha, branch, pasta da spec, commit,
+`bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`), seguido do id completo e do
+slug: `feature/cor-ft-031-exportar-extrato`. Com a chave `equipes`, todo id e tudo o que nasce dele (ficha, branch, pasta da spec, commit,
 marca no teste, títulos no EWM, atas) leva a sigla da equipe.
 
 O MR é revisado e aprovado, de preferência, por um desenvolvedor que não é o autor: o fluxo sempre recomenda, mas não

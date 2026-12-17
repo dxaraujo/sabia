@@ -37,8 +37,9 @@ const min = (x) => String(x ?? "").toLowerCase();
 export const nomeDoId = (nome, id) => min(nome).startsWith(min(id) + "-");
 /** A pasta arquivada do OpenSpec (`<AAAA-MM-DD>-<id>-<slug>`) é do id. */
 export const arquivadaDoId = (nome, id) => { const m = min(nome).match(/^\d{4}-\d{2}-\d{2}-(.+)$/); return Boolean(m) && nomeDoId(m[1], id); };
-/** A branch (a do MR) é a do id: `<id>` ou `<prefixo>/<id>` (`feature/COR-FT-031`), nunca a de outra sigla. */
-export const branchDoId = (branch, id) => { const b = min(branch), i = min(id); return Boolean(i) && (b === i || b.endsWith("/" + i)); };
+/** A branch (a do MR) é a do id: o último trecho é `<id>` ou `<id>-<slug>`, com ou sem prefixo
+ *  (`feature/cor-ft-031-exportar`), nunca a de outra sigla nem a de outro número. */
+export const branchDoId = (branch, id) => { const s = min(branch).split("/").at(-1), i = min(id); return Boolean(i) && (s === i || s.startsWith(i + "-")); };
 /** O nome da ata: `<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no projeto do Sabiá 2) → [nome, id, data, assunto]. */
 export const ATA_NO_NOME = /^((?:[A-Z]{3,5}-)?ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i;
 
