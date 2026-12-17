@@ -16,7 +16,7 @@ A `## Retro` do `sprint-<nn>.md`, com as linhas `- Lição:` das lições marcad
    `- Lição:` no mesmo formato.
 3. Para cada lição marcada, na ordem da `## Retro`, proponha a regra: a "já está" nas Regras aprendidas do `.sabia/sabia.md`
    não entra de novo. Cada uma vira uma linha na seção Regras aprendidas do `.sabia/sabia.md`, pelo template
-   `sa-planejamento/regras-aprendidas.md`: `- <regra> · origem <FT-nnn | AT-nnn…> · AAAA-MM-DD`. A pessoa pode reescrever
+   `sa-planejamento/regras-aprendidas.md`: `- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD`. A pessoa pode reescrever
    a regra antes do "ok". Erro mecânico vira checagem (lint, teste, hook, CI), não regra.
 
 ## Saída

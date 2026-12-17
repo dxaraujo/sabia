@@ -15,25 +15,25 @@ desse início até o `concluida_em` do backlog.
 
 | id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| EP-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | ana.souza | 612010 | | | 2026-10-02 | |
-| FT-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | EP-03 | ana.souza | | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
-| FT-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | externo: suporte | 4567 | | | 2026-10-20 | |
-| FT-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | EP-03 | ana.souza | | | | 2026-10-12 | 2026-11-06 |
-| AT-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | externo: financeiro | | | | 2026-11-03 | |
+| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | ana.souza | 612010 | | | 2026-10-02 | |
+| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | ana.souza | | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
+| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | externo: suporte | 4567 | | | 2026-10-20 | |
+| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | ana.souza | | | | 2026-10-12 | 2026-11-06 |
+| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | externo: financeiro | | | | 2026-11-03 | |
 ```
 
 ## Colunas
 
 | Campo | Valores | Quem preenche |
 |---|---|---|
-| `id` | `EP-nn` (épico) · `FT-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`); com a chave `equipes`, com a sigla da equipe na frente (`COR-FT-031`, `COR-EP-04`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série (da sigla; com `ids_com_sigla: false`, também os antigos sem sigla) + 1, contando as canceladas, lido depois do pull |
+| `id` | `ep-nn` (épico) · `ft-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`); com a chave `equipes`, com a sigla da equipe na frente (`cor-ft-031`, `cor-ep-04`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série (da sigla; com `ids_com_sigla: false`, também os antigos sem sigla) + 1, contando as canceladas, lido depois do pull |
 | `título` | o comportamento ou pedido em linguagem do negócio, numa linha; o `<slug>` dos arquivos sai daqui (até 5 palavras, kebab-case, minúsculas, sem acento) | quem cadastro; a `sa-triar.triar` e a `sa-refinar` ajustam |
 | `tipo` | `épico` · `fatia` · `bug` · `sustentação` | o cadastro; a `sa-triar.triar` confirma; do EWM, Defeito → bug e Item de Backlog → fatia |
 | `status` | abaixo, por tipo | cada fluxo, na sua transição |
 | `prioridade` | `crítica` · vazio | o cadastro, só quando quem cadastra tem `produto` e marca urgente · `sa-triar.triar` · `sa-atender.atender` |
 | `tamanho` | `P` (horas) · `M` (≈ 1 dia) · `G` (2–3 dias) · vazio (épico e sustentação); maior que G é épico | `sa-triar.triar` · `sa-refinar.fatiar` · `sa-refinar.detalhar` |
 | `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação) · `sa-prd.prd` (quem assume a especificação do épico) |
-| `pai` | `EP-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
+| `pai` | `ep-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
 | `relator` | `usuario` do `equipe.json` · `externo: <área ou nome>` | o cadastro · `sa-elm.importar-backlog` |
 | `ib` | só o número do IB no EWM · vazio | `sa-elm.item` · `sa-elm.importar-backlog` |
 | `motivo` | só com o status `impedida`, `impedido`, `cancelada` ou `cancelado`; formato abaixo | quem impede ou cancela; fica vazia quando o item é liberado |

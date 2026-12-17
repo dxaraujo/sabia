@@ -9,7 +9,7 @@ O plano escrito, revisado e, com `validar_spec`, validado pelo `openspec` (passo
 
 1. **Confira a pasta:** os arquivos da matriz do template `sa-plano/spec.md` para a trilha, o tipo (fatia ou bug) e o formato,
    e o `research.md`. Faltando um deles, ou com arquivo fora da matriz (como um `plano.md`) → volta ao passo `escrever`.
-2. Mostre o resumo `🧭 FT-nnn — <trilha> · <arquivos> · <n> tarefas · decisões · Em aberto` e
+2. Mostre o resumo `🧭 ft-nnn — <trilha> · <arquivos> · <n> tarefas · decisões · Em aberto` e
    quem desenvolve aprova (ou pede ajuste). A aprovação é uma pergunta própria, sem juntar com a revisão ou com o seguir.
 3. No `status.md`: Fase `implementando` e o Retomar `Próximo: sa-desenvolver.codificar`.
 4. Commit dos arquivos do plano na branch e push (com o "sim").

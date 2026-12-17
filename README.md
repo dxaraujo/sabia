@@ -14,7 +14,7 @@ Desenvolvido por Daniel Xavier Araújo.
 demanda ─► cadastro (fluxo/cadastro.md; entrada direta sa-triar.cadastrar)   tipo ∈ épico · fatia · bug · sustentação
    └─► TRIAGEM ───────── sa-triar.triar                                    (qualquer pessoa)
         ├─ épico ──────► REFINAMENTO sa-refinar.moldar: pitch.md ─► decisão de investimento (produto)
-        │                  └─ investir ─► ESPECIFICAÇÃO sa-prd.prd: prd.md aprovado ─► sa-refinar.fatiar ─► FT-nnn
+        │                  └─ investir ─► ESPECIFICAÇÃO sa-prd.prd: prd.md aprovado ─► sa-refinar.fatiar ─► ft-nnn
         ├─ fatia · bug ► REFINAMENTO sa-refinar.detalhar: ficha (regras · CT-nn · Artefatos afetados) [+ elm/] ─► elegível
         │                  └─ sa-refinar.ajustar até alguém puxar
         └─ sustentação ► SUSTENTAÇÃO sa-atender.atender (AT · IM · BD · IN · OP · EX, dentro da reserva de capacidade)
@@ -183,7 +183,7 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 6 agentes (e os de toolkit), gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| pasta do produto (template `.sabia/planejamento`) | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md`, `fatias/`, `epicos/EP-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| pasta do produto (template `.sabia/planejamento`) | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md`, `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `.sabia/creditos/<usuario>.csv` | créditos do Kiro por sessão, gravados pela `sa-status.fechar-sessao` |
 | `.sabia/local/` (fora do git) | worktrees do autopilot, `loop-<id>.md`, transcrições e dados de cliente |
 
@@ -223,7 +223,7 @@ Sem ELM configurado, nenhuma oferta aparece.
 
 Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `REG` regra de negócio, `EL` especificação de layout
 (só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nn` na
-ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sigla>-<EP|FT>-nn` até a publicação. O MCP
+ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sigla>-<ep|ft>-nn` até a publicação. O MCP
 `mcp-elm` lê o `pa` em `.sabia/config/elm/`; tools, retornos e erros em
 [`skills/sa-elm/references/mcp.md`](skills/sa-elm/references/mcp.md).
 
@@ -293,8 +293,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    produto e a stack, e deixa escrita a demanda do esqueleto do código, que entra no backlog pela triagem depois da
    equipe criada e segue o fluxo normal; depois do merge dele, "atualizar a configuração do Sabiá" roda os Comandos.
 3. Abra a sessão no `sa-especificador` ou no `sa-desenvolvedor` e comece: **"nova demanda: …"** (a `sa-triar`
-   registra e tria), **"minha próxima tarefa"** ou **"onde está a FT-031?"** (a `sa-status` mostra o estado e oferece
-   seguir), **"puxar a FT-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.
+   registra e tria), **"minha próxima tarefa"** ou **"onde está a ft-031?"** (a `sa-status` mostra o estado e oferece
+   seguir), **"puxar a ft-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.
 4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
    projeto: ele mostra o link (`--rede` dá o link para o time abrir na rede local; Ctrl+C encerra) e as páginas são
    abas do mesmo endereço:

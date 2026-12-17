@@ -10,7 +10,7 @@
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
-import { ID_FONTE, branchBaseDe, nomeDoId, partesDoId, proximoId, siglaDe } from "./equipes.mjs";
+import { ID_FONTE, branchBaseDe, mesmoId, nomeDoId, partesDoId, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
@@ -74,7 +74,7 @@ const marcarDor = (t, re, ok) => t.split("\n").map((l) => { const m = l.match(/^
 // o item da DoR que é a própria aprovação, e os que só valem com ELM
 const DOR_APROVACAO = /^ficha aprovada/i, DOR_ELM = /^com ELM/i;
 const usaElm = (raiz) => { const d = path.join(raiz, ".sabia/config/elm"); return fs.existsSync(d) && fs.readdirSync(d).some((f) => /^pa_.*\.json$/.test(f)); };
-// o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** EP-03`)
+// o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** pab-ep-03`)
 const comPai = (t, pai) => t.replace(/^\*\*Tipo:\*\*.*$/m, (l) => (/\*\*Pai:\*\*/.test(l) ? l.replace(/(\*\*Pai:\*\*\s*)[^·]*?(\s*·|$)/, (_, a, b) => `${a}${pai || "—"}${b}`)
   : pai ? l.replace(/^(\*\*Tipo:\*\*\s*[^·]*?)(\s*·.*)?$/, (_, a, b) => `${a} · **Pai:** ${pai}${b ?? ""}`) : l));
 // quem fez cada etapa do item e quando, na `obs`: `cadastro | triagem | refinamento por <usuario> em AAAA-MM-DD`. A
@@ -178,7 +178,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   if (acao.tipo === "reordenar") {
     if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
     if (!usuario.produto) throw new Error("isso é de quem tem produto");
-    const ids = Array.isArray(acao.ids) ? acao.ids : [], fora = ids.find((id) => !itens.some((l) => l.id === id));
+    const ids = (Array.isArray(acao.ids) ? acao.ids : []).map((id) => itens.find((l) => mesmoId(l.id, id))?.id ?? id), fora = ids.find((id) => !itens.some((l) => l.id === id));
     if (fora) throw new Error(`${fora} não está no backlog`);
     if (new Set(ids).size !== ids.length) throw new Error("a nova ordem repete item");
     const nova = editarTabela(backlog, "id", (ls) => { const out = [...ls], pos = ls.flatMap((l, k) => (ids.includes(l.id) ? [k] : [])); pos.forEach((k, n) => { out[k] = ls.find((l) => l.id === ids[n]); }); return out; });
@@ -206,7 +206,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       relator = quem;
     }
     // os campos opcionais: o nº no EWM, o épico pai (fatia e bug, só épico aberto), o item de origem, o prazo da sustentação
-    const ib = limpo(acao.ib, 20), pai = limpo(acao.pai, 10), origem = limpo(acao.origem, 10), prazo = limpo(acao.prazo, 10);
+    // o id digitado vale sem contar maiúscula: vira o id como está no backlog
+    const doBacklog = (x) => (x ? itens.find((l) => mesmoId(l.id, x))?.id ?? x : x);
+    const ib = limpo(acao.ib, 20), pai = doBacklog(limpo(acao.pai, 20)), origem = doBacklog(limpo(acao.origem, 20)), prazo = limpo(acao.prazo, 10);
     if (ib && !/^\d{1,12}$/.test(ib)) throw new Error("o nº no EWM (IB) é só o número");
     const mesmoIb = ib && itens.find((l) => l.ib === ib && !TERMINAIS.includes(l.status));
     if (mesmoIb) throw new Error(`o IB ${ib} já está no ${mesmoIb.id}, aberto: é o mesmo item?`);
@@ -241,7 +243,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
     return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [aviso, ...avisoUrg], id };
   }
-  const item = itens.find((l) => l.id === acao.id);
+  const item = itens.find((l) => mesmoId(l.id, acao.id));
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
   const sprint = (memo ? (memo["#sprints"] ??= sprintsDe(raiz, hoje)) : sprintsDe(raiz, hoje))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
   const terminal = TERMINAIS.includes(item.status), impedido = IMPEDIDOS.includes(item.status), epico = item.tipo === "épico";
@@ -321,7 +323,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (terminal) throw new Error(`${item.id} está ${item.status}`);
     if (sonda) return SONDA;
     // na triagem, o duplicado diz de quem (`duplicada de <id>`)
-    const dup = String(acao.duplicada ?? "").trim().toUpperCase();
+    const dup0 = String(acao.duplicada ?? "").trim(), dup = itens.find((l) => mesmoId(l.id, dup0))?.id ?? dup0;
     if (dup && (dup === item.id || !itens.some((l) => l.id === dup))) throw new Error(`${dup} não serve de original: não está no backlog`);
     const motivo = dup ? `duplicada de ${dup}` : limpo(acao.motivo);
     if (!motivo) throw new Error("diga o motivo do cancelamento");
@@ -381,7 +383,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     daEquipe();
     if (!fb || !triagem) throw new Error(`${item.id} não está na triagem: aceita-se a fatia ou o bug que está nova`);
     if (sonda) return SONDA;
-    const tamanho = String(acao.tamanho ?? "").trim().toUpperCase(), pai = String(acao.pai ?? "").trim().toUpperCase();
+    const tamanho = String(acao.tamanho ?? "").trim().toUpperCase(), pai0 = String(acao.pai ?? "").trim(), pai = itens.find((l) => mesmoId(l.id, pai0))?.id ?? pai0;
     if (!["P", "M", "G"].includes(tamanho)) throw new Error("escolha o tamanho: P, M ou G (maior que G é épico)");
     if (pai && !itens.some((l) => l.id === pai && l.tipo === "épico" && !TERMINAIS.includes(l.status))) throw new Error(`${pai} não é um épico aberto`);
     naLinha((l) => { l.status = "aceita"; l.tamanho = tamanho; l.prioridade = acao.prioridade === "crítica" ? "crítica" : ""; l.pai = pai; l.obs = comRastro(semFalta(l.obs), "triagem", usuario.usuario, hoje); });
@@ -495,7 +497,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       gravaDoc("registro", comSecao(doc("registro"), "Resposta", resposta));
       naLinha((l) => { l.status = "concluida"; l.concluida_em = hoje; });
       naTarefa("atendimento", (l) => { l.concluida_em = hoje; }, false);
-      const origem = [item.obs?.match(new RegExp(`origem (${ID_FONTE})`))?.[1]].find((x) => partesDoId(x)?.serie === "FT");
+      const origem = [item.obs?.match(new RegExp(`origem (${ID_FONTE})`))?.[1]].find((x) => partesDoId(x)?.serie === "ft");
       if (origem) out.avisos.push(`a ${origem} pode seguir: quem desenvolve tira o ${item.id} do Em aberto do status.md dela`);
       out.avisos.push("com ELM, finalize a tarefa pela sa-elm.finalizar");
     } else if (fb) {

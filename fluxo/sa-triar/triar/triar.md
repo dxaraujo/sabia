@@ -1,6 +1,6 @@
 ---
 {"fluxo": "triar", "dono": "sa-especificador",
- "quando": ["triagem item a item: pedido em texto, número do EWM, id do backlog.md ou a fila de itens nova", "triagem", "triar a fila", "nova demanda", "chegou um pedido", "o cliente pediu", "registra o defeito 4567 e tria", "triar a FT-031"],
+ "quando": ["triagem item a item: pedido em texto, número do EWM, id do backlog.md ou a fila de itens nova", "triagem", "triar a fila", "nova demanda", "chegou um pedido", "o cliente pediu", "registra o defeito 4567 e tria", "triar a ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"sem .sabia/planejamento/backlog.md na branch base: diga 'rode a sa-setup'": "fim", "pedido em texto, número do EWM ou nada informado (não é o caso 'não registrado' da entrada comum)": "ler"}},

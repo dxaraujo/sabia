@@ -8,8 +8,8 @@ A branch verificada, com lições aprendidas e as-built, o resumo da revisão do
 ## Faça
 
 1. Texto pelo `.gitlab/merge_request_templates/Default.md` do projeto ou, sem ele, pelo template
-   `sa-desenvolver/pr.md`. Título `<FT-nnn> — <título>`. Seções: O quê · Porquê · Evidência (CI, 🔎, revisão do agente) ·
-   Risco (Reversível?, DDL pendente `BD-nnn`, ADRs) · Foco (como ler) · Artefatos afetados · Lições aprendidas (só no trivial).
+   `sa-desenvolver/pr.md`. Título `<ft-nnn> — <título>`. Seções: O quê · Porquê · Evidência (CI, 🔎, revisão do agente) ·
+   Risco (Reversível?, DDL pendente `bd-nnn`, ADRs) · Foco (como ler) · Artefatos afetados · Lições aprendidas (só no trivial).
 2. Entrega, nesta ordem:
    1. commit do que faltar, com a árvore limpa;
    2. push da branch (com o "sim");

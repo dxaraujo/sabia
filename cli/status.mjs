@@ -178,7 +178,7 @@ function statusDaBranch(raiz, exec, id) {
       }
     }
   }
-  // a branch do item no remoto: `<id>` ou `<prefixo>/<id>` (feature/COR-FT-031), nunca a de outra sigla
+  // a branch do item no remoto: `<id>` ou `<prefixo>/<id>` (feature/cor-ft-031-<slug>), nunca a de outra sigla
   const refs = exec("git", ["-C", raiz, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"]);
   const comPrefixo = refs.status === 0 ? String(refs.stdout ?? "").split("\n").map((r) => r.trim().replace(/^origin\//, "")).filter((r) => r && !nomes.includes(r) && branchDoId(r, id)) : [];
   for (const nome of [...nomes, ...comPrefixo]) {
@@ -262,7 +262,7 @@ function colunasDoProjeto(raiz) {
 /** O estado do fluxo. `agora` e `exec` são parâmetros para o teste. `usuario` ({ usuario, produto }) é quem está
  *  no quadro Kanban: com ele, cada card diz se a pessoa pode mudar a situação do item. */
 /** Quantos comentários cada item tem: os `### AAAA-MM-DD HH:MM · <usuario>` da seção `## Comentários` do documento
- *  dele (ficha, registro ou pitch do épico). → { <id>: n }, só dos itens com comentário. */
+ *  dele (ficha, registro ou pitch do épico). → { <id em minúsculas>: n }, só dos itens com comentário. */
 export function comentariosPorItem(raiz) {
   const plan = path.join(raiz, ".sabia/planejamento"), out = {};
   const conta = (id, arq) => {
@@ -403,7 +403,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       mr: mrG ? { iid: mrG.iid, url: mrG.url } : (md?.mr ?? null),
       motivo,
       mesclado,
-      comentarios: comentarios[l.id] ?? 0,
+      comentarios: comentarios[l.id.toLowerCase()] ?? 0,
       falta: faltaEncerrar,
       pode: Boolean(usuario && (usuario.produto || (emCurso && emCurso === usuario.usuario))),
       impedida_dias: st === "impedida" && desde ? dias(desde) : null,

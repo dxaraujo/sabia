@@ -13,7 +13,7 @@
    `concluida_em` = hoje. Pedido retirado: status `cancelada` com
    `<texto> · desde <hoje>` na coluna `motivo`.
 4. O commit sai no passo `desdobramentos`.
-5. Item com `origem FT-nnn` (ex.: a DDL de uma fatia) → avise que a `FT-nnn` pode seguir; quem desenvolve tira o
+5. Item com `origem ft-nnn` (ex.: a DDL de uma fatia) → avise que a `ft-nnn` pode seguir; quem desenvolve tira o
    `<ID>` do Em aberto do `status.md` dela.
 6. Com ELM configurado: "deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM?" → `sa-elm.finalizar`, que oferece as horas. Qualquer resposta
    segue.

@@ -7,7 +7,7 @@ As linhas propostas (passos `especificacao` e `previsao`).
 
 ## Faça
 
-Pergunte se já há alguém definido para algum item (`FT-031: <usuario>`). Nunca aloque sozinho; sugira pelo
+Pergunte se já há alguém definido para algum item (`ft-031: <usuario>`). Nunca aloque sozinho; sugira pelo
 `equipe.json` só se a pessoa pedir. O que fica sem dono entra com Responsável `—`, e quem puxar vira o responsável
 (`sa-desenvolver.iniciar`, `sa-atender.atender`).
 

@@ -23,4 +23,4 @@ A saída da definição do fluxo pela autonomia.
 
 ## Pare se
 
-- Sem o "sim" para seguir → termine com a frase de retomada ("retoma a FT-nnn").
+- Sem o "sim" para seguir → termine com a frase de retomada ("retoma a ft-nnn").

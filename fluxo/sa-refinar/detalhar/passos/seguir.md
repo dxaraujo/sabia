@@ -7,9 +7,9 @@ A ficha e a linha gravadas no passo `commit-na-branch-base`, ou o épico nascido
 
 ## Faça
 
-- `elegivel` → "elegível para puxar: `sa-desenvolver.iniciar` FT-nnn" (é outra tarefa: sugira sessão nova).
+- `elegivel` → "elegível para puxar: `sa-desenvolver.iniciar` ft-nnn" (é outra tarefa: sugira sessão nova).
 - `aceita` → liste o que falta na DoR.
-- Virou épico → ofereça seguir na `sa-refinar.moldar` com o `EP-nn`.
+- Virou épico → ofereça seguir na `sa-refinar.moldar` com o `ep-nn`.
 
 Depois ofereça "refinar o próximo?": a próxima fatia ou bug `aceita` na ordem do `backlog.md`.
 

@@ -1,9 +1,9 @@
 ---
 {"fluxo": "detalhar", "dono": "sa-especificador",
- "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn e artefatos afetados e, com ELM, a pasta elm/, até elegível", "refinar a FT-031", "detalhar a FT-031", "refinamento conjunto", "ficha da FT-031", "alterei FT-031"],
+ "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn e artefatos afetados e, com ELM, a pasta elm/, até elegível", "refinar a ft-031", "detalhar a ft-031", "refinamento conjunto", "ficha da ft-031", "alterei ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "aprovacao-do-cliente", "artefato-exclusivo", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"volta da especificação manual ('alterei FT-nnn')": "elm"}},
+   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "elm"}},
    {"id": "regras", "chama": "sa-entrevistar.entrevistar"},
    {"id": "cenarios"},
    {"id": "artefatos", "chama": "sa-elm.baixar"},

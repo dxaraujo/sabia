@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Os artefatos afetados do passo `artefatos`; na volta da especificação manual (`alterei FT-nnn`), a ficha com `Especificação: manual`.
+Os artefatos afetados do passo `artefatos`; na volta da especificação manual (`alterei ft-nnn`), a ficha com `Especificação: manual`.
 
 ## Faça
 

@@ -1,14 +1,14 @@
 ---
-{"resumo": "Template do MR (.gitlab/merge_request_templates/Default.md): título <FT-nnn> — <título> e as seções O quê · Porquê · Evidência · Risco · Foco · Artefatos afetados."}
+{"resumo": "Template do MR (.gitlab/merge_request_templates/Default.md): título <ft-nnn> — <título> e as seções O quê · Porquê · Evidência · Risco · Foco · Artefatos afetados."}
 ---
 ```markdown
-FT-<nnn> — <título>
+ft-<nnn> — <título>
 
 ## O quê
 <1–3 linhas do comportamento entregue>
 
 ## Porquê
-<motivo, da Entrada e do Objetivo da ficha> · Ficha: [FT-<nnn>](<caminho da ficha>) · Spec: <pasta da spec | trivial: sem pasta>
+<motivo, da Entrada e do Objetivo da ficha> · Ficha: [ft-<nnn>](<caminho da ficha>) · Spec: <pasta da spec | trivial: sem pasta>
 
 ## Evidência
 - CI: <pipeline do último commit: verde | vermelho | sem CI: suíte local verde> (baseline: último pipeline da branch base)
@@ -21,7 +21,7 @@ FT-<nnn> — <título>
 
 ## Risco
 - Reversível: <sim | não — <o que fazer>>
-- DDL: <— | BD-nnn>
+- DDL: <— | bd-nnn>
 - ADRs: <NNNN, … | —>
 
 ## Foco

@@ -10,7 +10,7 @@ Os resultados (passo `executar`) e o que apareceu fora dos cenários, inclusive 
 
 1. Cada caso vai para a seção Fora dos cenários do 🔎, com o tipo (`bug` ou sustentação `BD`) e uma ficha curta:
    passos · atual · esperado.
-2. Quem chamou faz o cadastro pelo cadastro comum, com `origem FT-nnn` na `obs`; no pedido direto, é a sessão da
+2. Quem chamou faz o cadastro pelo cadastro comum, com `origem ft-nnn` na `obs`; no pedido direto, é a sessão da
    pessoa que cadastro.
 3. Isso não vira CT, não entra no veredito e não trava a fatia.
 

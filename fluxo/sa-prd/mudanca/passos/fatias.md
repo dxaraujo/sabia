@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Os requisitos mudados (ids) e as linhas do `backlog.md` com pai = `EP-nn`.
+Os requisitos mudados (ids) e as linhas do `backlog.md` com pai = `ep-nn`.
 
 ## Faça
 
@@ -13,8 +13,8 @@ Para cada fatia do épico cujos artefatos afetados ou cenários citam um requisi
   cancelar).
 - **`em-andamento`** → avise o responsável (coluna responsável do `backlog.md`); com ELM, o texto do `elm/` volta ao
   especificador pela `sa-especificar.elm`.
-- **`concluida`** → o que muda vira item novo pelo cadastro comum (passo `cadastrar`): tipo fatia, pai `EP-nn`, obs
-  `veio de EP-nn v<N>`.
+- **`concluida`** → o que muda vira item novo pelo cadastro comum (passo `cadastrar`): tipo fatia, pai `ep-nn`, obs
+  `veio de ep-nn v<N>`.
 
 ## Saída
 

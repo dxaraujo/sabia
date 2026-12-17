@@ -22,7 +22,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
-  nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da FT-nnn" lá.
+  nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da ft-nnn" lá.
   A especificação tem autonomia própria na ficha, como a codificação: IA supervisionada, IA autopilot ou manual.
 - Com a extração do Reversa (linha Documentação do legado): ela diz como o sistema é hoje e é só leitura. 🟢 é fato, 🟡
   se confere no código, 🔴 vai à pessoa; o código e o `elm/` aprovado vencem a extração.
@@ -134,6 +134,6 @@ imprime.
 
 Gravadas pela curadoria da `sa-planejamento.retrospectiva`; a `sa-setup` as preserva ao regravar este arquivo. O revisor as
 cobra como itens dos critérios de revisão; o plano as respeita. Uma por linha:
-`- <regra> · origem <FT-nnn | AT-nnn…> · AAAA-MM-DD`.
+`- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD`.
 
 <!-- Nenhuma regra ainda. -->

@@ -103,7 +103,7 @@ ambiente, sem BLOQUEANTE).
 ## Formato do relatório
 
 ```markdown
-# Revisão <L | C> — FT-<nnn>
+# Revisão <L | C> — ft-<nnn>
 
 ## Resumo
 <1–2 frases: o que foi revisado e a impressão geral>

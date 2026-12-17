@@ -52,6 +52,14 @@
   como na demanda.
 - **D4 — A arquivada do OpenSpec** (`<data>-<id>-<slug>`) passa a casar pelo começo depois da data
   (`arquivadaDoId`): o `includes` de antes achava `2026-12-01-cor-ft-031-x` para o `FT-031`.
+- **D6 — Todo id do Sabiá em minúsculas** (decidido com a pessoa em 17/12; muda a demanda 4.1 e 4.2, que pediam a
+  sigla em maiúsculas): `pab-ft-031`, `pab-ep-03`, `pab-at-004`, `pab-ata-07`, no backlog, nos títulos, nos nomes, na
+  branch (`feature/pab-ft-031-<slug>`), no commit (`feat(pab-ft-031): …`), na marca `pab-ft-031 CT-01` e no EWM. O
+  id provisório do `elm/` leva o item em minúsculas e o tipo em maiúsculas (`HF-pab-ft031-01`, arquivo
+  `pab-ft031-01-HF-<slug>.md`); `CT-nn`, `D-nn` e os ids do DOORS (`REG-2101`) não mudam. A sigla no `agentes.json`
+  vale em qualquer caixa e é lida em minúsculas. A leitura aceita as maiúsculas do Sabiá 2 (`FT-031`), e o CLI casa
+  o id sem contar maiúscula (`mesmoId`): o id digitado vira o do backlog. Os textos de fluxo, skills, templates e o
+  README passaram a minúsculas.
 - **D5 — Com várias equipes, o CLI ainda não dá sigla ao id** (sem equipe ativa no CLI): é a F07. Com uma equipe, a
   sigla dela; sem `equipes`, sem sigla.
 
@@ -60,4 +68,5 @@
 | Data | Commit | O que foi feito |
 |---|---|---|
 | 17/12 | `c898005` | `equipes.mjs`: `proximoId`, `siglaDoCfg`/`siglaDe`, `nomeDoId`, `arquivadaDoId`, `branchDoId`, `ATA_NO_NOME`. `acoes.mjs` (cadastro com a sigla), `status.mjs`, `item.mjs`, `documentos.mjs` e `cerimonia.mjs` pelas funções; `idDoArquivoElm` e `artefatosAfetados` com a sigla. Textos: `cadastro.md`, `sabia/SKILL.md` (Sigla no id), `backlog.md`, pasta da spec, branch (`assumir`), commit (`git.md`, wizard), marca `<id> CT-nn`, atas (`reuniao.aprovar`, `template-ata`, `tipos.json`), `elm/` provisório, README. 212 testes passam. |
-| 17/12 | (este MR) | Correção: a branch volta a ter o slug, só com a sigla (D2). |
+| 17/12 | `e024241` | Correção: a branch volta a ter o slug, só com a sigla (D2). |
+| 17/12 | (este MR) | Ids em minúsculas (D6): `equipes.mjs` (regex nas duas caixas, `partesDoId`, `proximoId`, `idDoNome`, sigla e `mesmoId`), `acoes.mjs`, `item.mjs`, `documentos.mjs`, `status.mjs`, campos do quadro; textos em 162 arquivos. Fichas da F06 e da F10 com as decisões de 17/12. 212 testes passam. |

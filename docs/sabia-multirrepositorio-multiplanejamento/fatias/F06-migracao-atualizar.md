@@ -43,7 +43,9 @@ reescreve histórico e não faz push: a equipe decide quando e como (demanda, se
 
 ## Mudanças em relação ao plano
 
-Nenhuma até agora.
+- **D1 — Sem a chave `equipes`, o CLI recusa** (decidido com a pessoa em 17/12): todo comando que lê o projeto para com
+  "o projeto é do Sabiá 2: rode `npx sabia atualizar`", e o `atualizar` grava a chave. Sai o caminho "sem sigla" do
+  `equipes.mjs` (a equipe implícita do Sabiá 2) e dos testes. A transição do PAB é feita com a pessoa.
 
 ## Registro de execução
 

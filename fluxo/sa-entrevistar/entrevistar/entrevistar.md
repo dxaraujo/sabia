@@ -1,6 +1,6 @@
 ---
 {"fluxo": "entrevistar", "dono": "sa-especificador",
- "quando": ["esclarecimento proporcional do trecho tocado: árvore de decisões, rodadas de até 5 perguntas com recomendação e registro nas seções Decisões e Em aberto do documento do item (pitch.md, prd.md ou ficha); chamado pela sa-refinar.moldar, sa-refinar.detalhar, sa-prd.prd, sa-prd.mudanca, sa-desenvolver.codificar ou direto", "vamos alinhar o FT-031", "responder o em aberto do EP-03", "me entreviste", "o que falta definir"],
+ "quando": ["esclarecimento proporcional do trecho tocado: árvore de decisões, rodadas de até 5 perguntas com recomendação e registro nas seções Decisões e Em aberto do documento do item (pitch.md, prd.md ou ficha); chamado pela sa-refinar.moldar, sa-refinar.detalhar, sa-prd.prd, sa-prd.mudanca, sa-desenvolver.codificar ou direto", "vamos alinhar o ft-031", "responder o em aberto do ep-03", "me entreviste", "o que falta definir"],
  "travas_gerais": ["decisao-da-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O pedido de quem chamou: os critérios de revisão, o item `FT-nnn` e a parte do plano (L) ou o diff (C).
+O pedido de quem chamou: os critérios de revisão, o item `ft-nnn` e a parte do plano (L) ou o diff (C).
 
 ## Faça
 
@@ -14,7 +14,7 @@ O pedido de quem chamou: os critérios de revisão, o item `FT-nnn` e a parte do
 
 | Critérios de revisão | Entrada |
 |---|---|
-| L | Kiro: `requirements.md` (no bug, `bugfix.md`), `design.md` e `tasks.md`. OpenSpec: `proposal.md`, o delta `specs/<cap>/spec.md`, `tasks.md` e, no completo, `design.md`. Nos dois: `research.md`, a ficha `.sabia/planejamento/fatias/FT-nnn-<slug>.md` (Regras, Cenários CT-nn, Não muda, artefatos afetados, Decisões), o `prd.md` do épico na fatia com pai e, com ELM, os arquivos aprovados de `elm/` da pasta da spec |
+| L | Kiro: `requirements.md` (no bug, `bugfix.md`), `design.md` e `tasks.md`. OpenSpec: `proposal.md`, o delta `specs/<cap>/spec.md`, `tasks.md` e, no completo, `design.md`. Nos dois: `research.md`, a ficha `.sabia/planejamento/fatias/ft-nnn-<slug>.md` (Regras, Cenários CT-nn, Não muda, artefatos afetados, Decisões), o `prd.md` do épico na fatia com pai e, com ELM, os arquivos aprovados de `elm/` da pasta da spec |
 | C | `git diff origin/<branch_base>...HEAD` (com a pasta de trabalho recebida, `cd <pasta> && git diff origin/<branch_base>...HEAD`; no apoio ao `sa-revisar.mr`, `git diff origin/<branch_base>...origin/<id>`), a mesma pasta da spec e a ficha. Com o MR aberto, os campos O quê · Porquê · Evidência · Risco · Foco · Artefatos afetados. Na trivial, só o diff, a ficha e o MR |
 
 3. Sempre: o `.sabia/sabia.md` (Projeto e Comandos). O delta já traz o texto completo dos requisitos

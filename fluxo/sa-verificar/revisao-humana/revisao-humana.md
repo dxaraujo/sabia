@@ -1,6 +1,6 @@
 ---
 {"fluxo": "revisao-humana", "dono": "sa-desenvolvedor",
- "quando": ["revisão humana sobre o MR aberto, só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa", "revisão humana da FT-031", "teste de aceite do usuário"],
+ "quando": ["revisão humana sobre o MR aberto, só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa", "revisão humana da ft-031", "teste de aceite do usuário"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
@@ -18,7 +18,7 @@ revisão humana, feito só quando o risco pede (o Risco do MR, o revisor ou o P.
 do MR aberto. A pessoa escolhe os cenários e a `sa-verificar.verificar` os roda com ela. Os achados são triados no
 MR, e só o `corrige` segura o merge.
 
-Quem chama: a pessoa ("revisão humana da FT-nnn") ou a oferta da `sa-revisar.mr` (agente `sa-desenvolvedor`). Não há sprint nem
+Quem chama: a pessoa ("revisão humana da ft-nnn") ou a oferta da `sa-revisar.mr` (agente `sa-desenvolvedor`). Não há sprint nem
 booleana: quem a pessoa é sai do `equipe.json` pelo `usuario`.
 
 Aceita: fatia ou bug com MR aberto da branch `<id>`.

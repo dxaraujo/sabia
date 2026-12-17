@@ -1,6 +1,6 @@
 ---
 {"fluxo": "encerrar", "dono": "sa-desenvolvedor",
- "quando": ["MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec e worktree", "mergeia a FT-031", "o MR da FT-031 foi aprovado", "MR mergeado", "fecha a FT-031"],
+ "quando": ["MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec e worktree", "mergeia a ft-031", "o MR da ft-031 foi aprovado", "MR mergeado", "fecha a ft-031"],
  "travas_gerais": ["sim-da-pessoa", "sem-force", "elm-pela-sa-elm", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"concluida com a spec por arquivar": "archive", "concluida com a spec já arquivada, ou trivial": "seguir", "MR já mergeado (auto-merge ou UI)": "conferir"}},
