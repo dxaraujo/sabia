@@ -187,8 +187,9 @@ function indiceDe(raiz, itens, cfg, ler) {
       encaminhamentos: tabela(lerSecao(t, "Encaminhamentos").join("\n"), "O quê").filter((l) => !semValor(l["O quê"])).map((l) => ({ oque: l["O quê"], quem: texto1(l.Quem), ate: ehData(l["Até"]) ? l["Até"] : null })),
       arquivo: `${ARQUIVOS.atas}/${f}` };
   }).sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id, "en", { numeric: true }));
-  // o glossário é opcional: a chave `glossario` do agentes.json (null = o projeto não usa); só vale dentro do projeto
-  const arq = cfg && "glossario" in cfg ? cfg.glossario : ARQUIVOS.glossario, dentro = typeof arq === "string" && !path.isAbsolute(arq) && !path.normalize(arq).startsWith(".."), texto = dentro ? ler(arq) : null;
+  // o glossário é opcional: a chave `glossario` do agentes.json (null = o projeto não usa; "doors" = o GL do DOORS, sem
+  // arquivo aqui); só vale dentro do projeto
+  const arq = cfg && "glossario" in cfg ? cfg.glossario : ARQUIVOS.glossario, dentro = typeof arq === "string" && arq !== "doors" && !path.isAbsolute(arq) && !path.normalize(arq).startsWith(".."), texto = dentro ? ler(arq) : null;
   const glossario = texto == null ? null : { arquivo: arq, termos: tabela(texto, "Termo").filter((l) => !semValor(l.Termo)).map((l) => ({ termo: l.Termo, definicao: l["Definição"] ?? "", evitar: semValor(l.Evitar) ? null : l.Evitar, fonte: semValor(l.Fonte) ? null : l.Fonte })) };
   return itens.length || atas.length || glossario ? { itens: itens.map(doItem), atas, glossario } : null;
 }

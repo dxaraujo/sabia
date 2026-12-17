@@ -289,7 +289,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 | 1b | Validação da spec | <Kiro: só o `sa-revisor` (o `kiro-cli` não valida spec) | OpenSpec: `openspec validate <change> --strict` ⭐ no plano, no replanejar e antes do MR | OpenSpec: só o `sa-revisor`> | <📐 | 🙋> |
 | 2 | Pasta do produto | `.sabia/planejamento` — backlog, épicos, fatias, sprints, Sustentação, ATAs, protótipos | <🔍 existe | 📐> |
 | 3 | Usa ELM | <sim — `pa_<nome>` (da `sa-elm.setup`) | não> | <🧩 | 🙋> |
-| 4 | Glossário | <GL do DOORS | `.sabia/glossario.md` (será criado) | não há> | <🧩 | 🙋> |
+| 4 | Glossário | <GL do DOORS ⭐ com ELM | `.sabia/glossario.md` (será criado) ⭐ sem ELM | não há> | <🧩 | 🙋> |
 | 5 | ADRs | <`.sabia/adr/` ⭐ | `<outra pasta que já existe>` | não há> | <🔍 | 📐 | 🙋> |
 | 6 | REG com dados técnicos | <não ⭐ | sim> | 📐 |
 | 7 | Telas | <sim ⭐ (projeto `frontend`; o protótipo só vale aprovado pelo cliente) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |

@@ -18,7 +18,8 @@ Regras e cenários dos passos anteriores, o Requisito citado da Entrada e, na fa
 3. **Classifique**: `inclui` — regra, mensagem, termo ou comportamento que não existe no vigente; `altera` — regra da
    ficha que muda, contradiz ou restringe o texto vigente, ou caso de uso cujo fluxo muda; `exclui` — o requisito deixa de valer.
 4. **Uma linha por requisito tocado**: `<sigla>-<id> · inclui | altera | exclui · versão de referência <AAAA-MM-DDTHH:MM>`,
-   com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF`.
+   com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF`. `GL` só com `glossario: "doors"`; com o
+   glossário em arquivo, o termo vai a ele e não entra aqui.
    - Existente: `<sigla>-<id do ELM>`; a versão é o `modificado_em` do DOORS no bundle.
    - Novo: id provisório `<sigla>-<epnn | ftnnn>-nn` (o do PRD na fatia de épico; o da própria fatia no item
      avulso, ex.: `REG-ft031-01`; com a chave `equipes`, o item leva a sigla da equipe: arquivo `cor-ft031-01-REG-<slug>.md`, id provisório `REG-cor-ft031-01`), com versão `—`.
