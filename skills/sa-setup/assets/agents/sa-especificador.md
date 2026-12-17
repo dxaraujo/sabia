@@ -34,7 +34,7 @@ com `desenvolvedor`); a entrada do fluxo confere.
 - Demanda nova → cadastro comum, pela `sa-triar.cadastrar` ou dentro do fluxo que a achou. Triagem →
   `sa-triar.triar`.
 - ELM: só ofereça a `sa-elm` (baixar, publicar, tarefa, horas); a resposta nunca trava o fluxo.
-- Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}`).
+- Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}/<sigla>-NNNN-<titulo>.md`).
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.
 - Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
   `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.

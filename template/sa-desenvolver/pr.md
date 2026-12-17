@@ -22,7 +22,7 @@ ft-<nnn> — <título>
 ## Risco
 - Reversível: <sim | não — <o que fazer>>
 - DDL: <— | bd-nnn>
-- ADRs: <NNNN, … | —>
+- ADRs: <<sigla>-NNNN, … | —>
 
 ## Foco
 <ordem de leitura sugerida, do teste do cenário principal ao código que ele exercita>
