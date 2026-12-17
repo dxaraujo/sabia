@@ -527,7 +527,7 @@ function tiposMd(m, ctx) {
     "template do tipo (`tipos` no `toolkit.json`) escreve esse artefato; nos outros passos de Cria, o tipo é sempre do Sabiá. O corpo é o do",
     "template do tipo. Tipo **pendente** está declarado, mas ainda não tem template nem fluxo: não é criado nem publicado.",
     "Em `elm/` (dentro da pasta da spec da fatia) vai um arquivo inteiro por artefato: `<id>` é o id do ELM no existente; no novo, o id provisório",
-    "`<EPnn | FTnnn>-nn`, renomeado para o id do ELM pela publicação, com o título igual. Sem ELM, o id provisório é o definitivo. `<slug>`: o",
+    "`<EPnn | FTnnn>-nn` (com a chave `equipes`, com a sigla da equipe na frente: `COR-FT031-01`), renomeado para o id do ELM pela publicação, com o título igual. Sem ELM, o id provisório é o definitivo. `<slug>`: o",
     "título em kebab-case, sem acento, até 5 palavras.", "",
     "| Sigla | Nome | Arquivo | Cria | Template | ELM | Requisito | Desviável | Publica depois de | Embute |",
     "|---|---|---|---|---|---|---|---|---|---|"];

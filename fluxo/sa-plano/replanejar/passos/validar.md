@@ -8,7 +8,7 @@ O plano atualizado e revisado e o `formato_spec` e o `validar_spec` do `agentes.
 ## Faça
 
 1. Kiro, ou `validar_spec` diferente de `true` → nada a fazer; siga.
-2. Rode `openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive` e mostre o comando e a saída.
+2. Rode `openspec validate <id>-<slug> --type change --strict --no-interactive` e mostre o comando e a saída.
 3. `ERROR` ou `WARNING` → corrija no passo `atualizar`, sem mudar o texto aprovado. `INFO` de merge → Em aberto do
    `status.md`.
 

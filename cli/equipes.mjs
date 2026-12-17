@@ -31,6 +31,37 @@ const ID_NO_NOME = new RegExp(`^(${ID_FONTE})-`, "i");
  *  maiúsculas; nulo fora do padrão. */
 export const idDoNome = (nome) => String(nome ?? "").match(ID_NO_NOME)?.[1]?.toUpperCase() ?? null;
 
+const min = (x) => String(x ?? "").toLowerCase();
+/** O nome (ficha, registro, pasta da spec, protótipo, worktree) é do id: começa por `<id>-`, sem contar maiúscula.
+ *  `COR-FT-031` não acha `pag-ft-031-x` nem `ft-031-x`, e `FT-031` não acha `cor-ft-031-x`. */
+export const nomeDoId = (nome, id) => min(nome).startsWith(min(id) + "-");
+/** A pasta arquivada do OpenSpec (`<AAAA-MM-DD>-<id>-<slug>`) é do id. */
+export const arquivadaDoId = (nome, id) => { const m = min(nome).match(/^\d{4}-\d{2}-\d{2}-(.+)$/); return Boolean(m) && nomeDoId(m[1], id); };
+/** A branch (a do MR) é a do id: `<id>` ou `<prefixo>/<id>` (`feature/COR-FT-031`), nunca a de outra sigla. */
+export const branchDoId = (branch, id) => { const b = min(branch), i = min(id); return Boolean(i) && (b === i || b.endsWith("/" + i)); };
+/** O nome da ata: `<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no projeto do Sabiá 2) → [nome, id, data, assunto]. */
+export const ATA_NO_NOME = /^((?:[A-Z]{3,5}-)?ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i;
+
+/** A sigla com que o id novo nasce, do agentes.json já lido: a da única equipe (nula no Sabiá 2, sem `equipes`, e com
+ *  várias equipes, até o CLI ler a equipe ativa). → { sigla, ids_com_sigla }. */
+export function siglaDoCfg(cfg) {
+  const eqs = ehObjeto(cfg) && Array.isArray(cfg.equipes) ? cfg.equipes : null;
+  return { sigla: eqs?.length === 1 && SIGLA.test(eqs[0]?.sigla ?? "") ? eqs[0].sigla : null, ids_com_sigla: cfg?.ids_com_sigla === true };
+}
+/** O mesmo, lendo o agentes.json da raiz (sem ele, ou ilegível, sem sigla). */
+export function siglaDe(raiz) {
+  try { return siglaDoCfg(JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, ""))); } catch { return { sigla: null, ids_com_sigla: false }; }
+}
+
+/** O próximo id da série entre os `ids` (contando os cancelados): `<SIGLA>-<série>-<n>`. Com `ids_com_sigla` false (o
+ *  projeto que ainda migra), a numeração continua a dos ids antigos sem sigla (`FT-031` → `PAB-FT-032`); com true, conta
+ *  só os da sigla. Sem sigla (Sabiá 2), o id sem sigla, como antes. O épico tem 2 dígitos; o resto, 3. */
+export function proximoId(ids, serie, { sigla = null, ids_com_sigla = false } = {}) {
+  const conta = (p) => p?.serie === serie && (sigla ? p.sigla === sigla || (!ids_com_sigla && !p.sigla) : !p.sigla);
+  const n = Math.max(0, ...ids.map(partesDoId).filter(conta).map((p) => p.numero)) + 1;
+  return `${sigla ? sigla + "-" : ""}${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
+}
+
 /** As partes do id: → { sigla (nula no id antigo), serie, numero } ou nulo fora do formato. */
 export function partesDoId(id) {
   const m = String(id ?? "").match(ID_ITEM);

@@ -21,7 +21,7 @@ Regras e cenários dos passos anteriores, o Requisito citado da Entrada e, na fa
    com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF`.
    - Existente: `<sigla>-<id do ELM>`; a versão é o `modificado_em` do DOORS no bundle.
    - Novo: id provisório `<sigla>-<EPnn | FTnnn>-nn` (o do PRD na fatia de épico; o da própria fatia no item
-     avulso, ex.: `REG-FT031-01`), com versão `—`.
+     avulso, ex.: `REG-FT031-01`; com a chave `equipes`, o item leva a sigla da equipe: arquivo `COR-FT031-01-REG-<slug>.md`, id provisório `REG-COR-FT031-01`), com versão `—`.
    - Sem ELM: o `<sigla>-<EP | FT>-nn` é o id definitivo e a versão é `—`.
 5. **Mostre e pergunte uma vez só.** Diga os termos pesquisados e:
    - **Achou:** a tabela Requisito · Por que apareceu · Proposta, e pergunte "Existe outro artefato que possa ser afetado por

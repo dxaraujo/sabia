@@ -10,7 +10,7 @@ liga ao CT-nn da ficha e da spec, que é o id marcado no teste automatizado. Ser
 
 ## Arquivo
 
-- `<pasta da spec>/CT.csv` (`.kiro/specs/ft-<nnn>-<slug>/` ou `openspec/changes/ft-<nnn>-<slug>/`).
+- `<pasta da spec>/CT.csv` (`.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`).
 - UTF-8 **com BOM**, quebras de linha **LF**, separador `;`. Grave já assim: o conteúdo começa pelo caractere BOM
   (U+FEFF) e usa só `\n`, inclusive dentro da Descrição.
 - Linha 1 = o cabeçalho `Tipo;Resumo;Responsável;Descrição`; depois, uma linha por cenário aceito, na ordem do CT-nn.
@@ -21,7 +21,7 @@ liga ao CT-nn da ficha e da spec, que é o id marcado no teste automatizado. Ser
 | # | Coluna | Valor |
 |---|---|---|
 | 1 | Tipo | `Caso de Teste` |
-| 2 | Resumo | `<FT-nnn> CT-nn - <título do cenário>` |
+| 2 | Resumo | `<id> CT-nn - <título do cenário>` |
 | 3 | Responsável | o `usuario` do `equipe.json` de quem verificou (no autopilot, quem desenvolve) |
 | 4 | Descrição | o bloco abaixo, entre aspas duplas, com quebras de linha reais |
 

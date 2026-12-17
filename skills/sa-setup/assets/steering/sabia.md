@@ -44,8 +44,8 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 
 | Item | Valor |
 |---|---|
-| Formato da spec | `<kiro — .kiro/specs/ft-<nnn>-<slug>/ | openspec — openspec/changes/ft-<nnn>-<slug>/>` |
-| Validação da spec | `<openspec validate ft-<nnn>-<slug> --strict --no-interactive | só o sa-revisor>` |
+| Formato da spec | `<kiro — .kiro/specs/<id>-<slug>/ | openspec — openspec/changes/<id>-<slug>/>` |
+| Validação da spec | `<openspec validate <id>-<slug> --strict --no-interactive | só o sa-revisor>` |
 | REG com dados técnicos | `<não | sim>` |
 | Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |

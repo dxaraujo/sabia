@@ -50,6 +50,13 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   `FT-nnn`; sustentação → `<categoria>-nnn` (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`). Fatia e bug têm `pai` `EP-nn`
   ou vazio. O próximo id é o maior da série no `backlog.md` + 1, lido depois do pull, e nunca muda: "vira épico" cria
   a linha `EP-nn` com a obs `veio de FT-nnn`, e a FT fica `cancelada · virou EP-nn`.
+- **Sigla no id.** Com a chave `equipes` do `agentes.json`, todo id nasce com a sigla da equipe na frente:
+  `<SIGLA>-<série>-<n>` (`COR-FT-031`, `COR-EP-04`, `COR-AT-012`). Nos fluxos, `FT-nnn`, `EP-nn` e `<id>` são sempre o
+  id completo. Com `ids_com_sigla: false` (o projeto que veio do Sabiá 2 e ainda migra), a numeração continua a dos
+  ids antigos (`FT-031` → `PAB-FT-032`); com `true`, conta só os da sigla. Tudo o que nasce do id leva o id completo:
+  ficha e registro `<id>-<slug>.md`, branch `<prefixo><id>`, pasta da spec `<id>-<slug>` em minúsculas, worktree
+  `.sabia/local/wt/<id>`, commit e MR, a marca `<id> CT-nn` no teste, os títulos no EWM, as atas
+  `<SIGLA>-ATA-<nn>` e a `origem <id>`. Sem a chave `equipes` (Sabiá 2), o id é sem sigla, como antes.
 - **Status.** O `backlog.md` é o dono único. Fatia e bug: `nova` → `aceita` → `elegivel` → `em-andamento` →
   `concluida`; `em-revisao` não se grava, vem do MR aberto. Épico: `a-moldar` → `em-especificacao` (investir) → `fatiado` →
   `concluido`; fecha no merge da última fatia aberta (`sa-desenvolver.encerrar`). Sustentação: `nova` →
@@ -63,7 +70,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   vazio segue a ordem das linhas. `tamanho` ∈ {`P`, `M`, `G`}: P = horas, M ≈ 1 dia, G = 2 a 3 dias. Maior que G é
   épico, e só o épico vai ao pitch e à decisão de investimento.
 - **Trilhas.** Quem desenvolve escolhe pelo código: `trivial` (sem arquivo de spec, tudo no MR), `rapida` ou `completo`. A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`.
-  O formato da spec vem do `formato_spec` do `agentes.json` (Kiro ou OpenSpec). A pasta da spec é `ft-<nnn>-<slug>`.
+  O formato da spec vem do `formato_spec` do `agentes.json` (Kiro ou OpenSpec). A pasta da spec é `<id>-<slug>`, em minúsculas (`cor-ft-031-exportar-extrato`).
   No OpenSpec com `validar_spec`, o `openspec validate` reprova o plano antes da aprovação; o Kiro não tem validador.
 - **Sustentação.** A categoria é confirmada antes de gravar a triagem e não se recategoriza depois. Quem atende puxa
   dentro da reserva de capacidade reservada. A IA auxilia, e a pessoa declara o item resolvido (`sa-atender.atender`).
@@ -157,7 +164,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
 | `.kiro/agents/` · `.opencode/agents/` | os 6 agentes gerados (e os de toolkit) |
 | `.sabia/planejamento/` | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/FT-nnn-<slug>.md`, `epicos/EP-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<pasta>/` |
-| spec da fatia | `.kiro/specs/ft-<nnn>-<slug>/` ou `openspec/changes/ft-<nnn>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-ft-<nnn>-<slug>/` |
+| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | glossário · ADRs · bundle | GL no DOORS, onde há ELM; o `.sabia/glossario.md` é opcional. ADRs em `docs/adr/`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
 | `.sabia/creditos/` | `<usuario>.csv` com os créditos do Kiro por sessão |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
@@ -168,7 +175,8 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 O catálogo é fechado ([references/tipos.md](references/tipos.md)): HF · UC · REG · MSG · EL · GL · RF · RNF · ET · CT · ATA. O
 padrão de cada tipo é `requisitos/template-<tipo>.md`; a cópia do projeto em `.sabia/template/requisitos/` vale sobre ele. Artefato
 existente: `<sigla>-<id do ELM>`. Novo: `<sigla>-<EP|FT>-nn`, provisório até a publicação; sem ELM, esse é o id
-definitivo.
+definitivo. Com a chave `equipes`, o item no id provisório leva a sigla da equipe (`HF-COR-FT031-01`, arquivo
+`COR-FT031-01-HF-<slug>.md`).
 
 | Tipo | Onde nasce |
 |---|---|

@@ -93,8 +93,6 @@ F02): manter, reduzir a aviso ou tirar.
 
 ## Pendente
 
-- O `sa-especificador` ainda lança a si mesmo como subagente na autonomia IA autopilot da Especificação
-  (`sa-especificar.elm`): o mesmo problema, fora do escopo desta fatia.
 - Conferir num Kiro e num opencode reais os 3 requisitos (README, "A conferir").
 
 ## Registro de execução

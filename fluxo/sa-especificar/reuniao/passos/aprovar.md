@@ -18,8 +18,9 @@ Participantes: <n> · Decisões: D-<nn>…D-<nn> · Em aberto: <n>
 Aprovar? (sim | ajuste: <o quê>)
 ```
 
-- **Sim.** `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}` no frontmatter, `<nn>` = a maior ATA de `.sabia/planejamento/atas/`
-  + 1 (provisório: o passo `gravar` o confere depois do pull e renumera se outro commit o usou), o `ATA-nn` nas Fontes, e o arquivo vai para `.sabia/planejamento/atas/ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`
+- **Sim.** `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}` no frontmatter, `<nn>` = a maior ATA da sigla em `.sabia/planejamento/atas/`
+  + 1 (com `ids_com_sigla: false`, contando também as antigas sem sigla; provisório: o passo `gravar` o confere depois do pull e renumera se outro commit o usou), o `<SIGLA>-ATA-nn` nas Fontes, e o arquivo vai para `.sabia/planejamento/atas/<SIGLA>-ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`
+  (sem a chave `equipes`, sem a sigla: `ATA-<nn>-…`)
   (`<assunto>` em kebab-case, sem acento, até 5 palavras).
 - **Ajuste** → passo `escrever`, com o pedido.
 

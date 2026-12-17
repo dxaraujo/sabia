@@ -1,5 +1,5 @@
 ---
-{"resumo": "OpenSpec: openspec archive ft-<nnn>-<slug> --yes (sem ELM) ou --skip-specs --yes (com ELM), na branch base atualizada; Kiro: nada se move."}
+{"resumo": "OpenSpec: openspec archive <id>-<slug> --yes (sem ELM) ou --skip-specs --yes (com ELM), na branch base atualizada; Kiro: nada se move."}
 ---
 ## Entrada
 
@@ -9,11 +9,11 @@ A fatia ou o bug `concluida`, o `formato_spec` e a chave `elm` do `agentes.json`
 
 1. **Nada a arquivar.** Sem pasta da spec (trilha trivial) ou sem delta → passo `devolver`.
 2. **Já feito.** Spec já em `openspec/changes/archive/`, ou com a linha Publicação no `status.md` → passo `publicar`.
-3. **Kiro.** A pasta fica em `.kiro/specs/ft-<nnn>-<slug>/`, que é o vigente; nada se move → passo `publicar`.
+3. **Kiro.** A pasta fica em `.kiro/specs/<id>-<slug>/`, que é o vigente; nada se move → passo `publicar`.
 4. **OpenSpec.** Pelo commit direto na branch base (passo `gravar`), com o comando no lugar do Escrever dela, depois do
    pull:
-   - sem ELM: `openspec archive ft-<nnn>-<slug> --yes`, que funde o delta na especificação vigente (`openspec/specs/`);
-   - com ELM: `openspec archive ft-<nnn>-<slug> --skip-specs --yes`, porque a especificação vigente é o DOORS.
+   - sem ELM: `openspec archive <id>-<slug> --yes`, que funde o delta na especificação vigente (`openspec/specs/`);
+   - com ELM: `openspec archive <id>-<slug> --skip-specs --yes`, porque a especificação vigente é o DOORS.
 
    Commit `FT-nnn archive`.
 

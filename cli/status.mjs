@@ -3,7 +3,7 @@
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
-import { branchBaseDe, idDoNome } from "./equipes.mjs";
+import { arquivadaDoId, branchBaseDe, branchDoId, idDoNome, nomeDoId } from "./equipes.mjs";
 import os from "node:os";
 import path from "node:path";
 
@@ -162,9 +162,9 @@ function lerStatusMd(texto) {
 }
 
 /** O status.md do item: a worktree `.sabia/local/wt/<id>` (a branch pode não estar publicada), a branch
- *  `origin/<id>` ou a pasta da spec na branch base (o projeto pode manter as specs nela até o merge). */
+ *  `origin/<id>` (ou `origin/<prefixo>/<id>`) ou a pasta da spec na branch base (o projeto pode manter as specs nela até o merge). */
 function statusDaBranch(raiz, exec, id) {
-  const pref = id.toLowerCase(), nomes = [...new Set([id, id.toLowerCase()])];
+  const nomes = [...new Set([id, id.toLowerCase()])];
   for (const nome of nomes) {
     const wt = path.join(raiz, ".sabia/local/wt", nome);
     if (!fs.existsSync(wt)) continue;
@@ -172,16 +172,19 @@ function statusDaBranch(raiz, exec, id) {
       const dir = path.join(wt, ...raizSpec.split("/"));
       if (!fs.existsSync(dir)) continue;
       for (const d of fs.readdirSync(dir)) {
-        if (!d.toLowerCase().startsWith(pref)) continue;
+        if (!nomeDoId(d, id)) continue;
         const f = path.join(dir, d, "status.md");
         if (fs.existsSync(f)) return { ...lerStatusMd(lerTexto(f)), origem: "worktree" };
       }
     }
   }
-  for (const nome of nomes) {
+  // a branch do item no remoto: `<id>` ou `<prefixo>/<id>` (feature/COR-FT-031), nunca a de outra sigla
+  const refs = exec("git", ["-C", raiz, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"]);
+  const comPrefixo = refs.status === 0 ? String(refs.stdout ?? "").split("\n").map((r) => r.trim().replace(/^origin\//, "")).filter((r) => r && !nomes.includes(r) && branchDoId(r, id)) : [];
+  for (const nome of [...nomes, ...comPrefixo]) {
     const arq = exec("git", ["-C", raiz, "ls-tree", "-r", "--name-only", `origin/${nome}`]);
     if (arq.status !== 0) continue;
-    const f = (arq.stdout ?? "").trim().split("\n").find((l) => l.endsWith("/status.md") && l.split("/").at(-2)?.toLowerCase().startsWith(pref));
+    const f = (arq.stdout ?? "").trim().split("\n").find((l) => l.endsWith("/status.md") && nomeDoId(l.split("/").at(-2), id));
     if (!f) continue;
     const s = exec("git", ["-C", raiz, "show", `origin/${nome}:${f}`]);
     if (s.status === 0) return { ...lerStatusMd(s.stdout), origem: "branch", ref: `origin/${nome}` };
@@ -193,7 +196,7 @@ function statusDaBranch(raiz, exec, id) {
   for (const cabeca of cabecas) {
     const arq = exec("git", ["-C", raiz, "ls-tree", "-r", "--name-only", cabeca]);
     if (arq.status !== 0) continue;
-    const f = (arq.stdout ?? "").trim().split("\n").find((l) => l.endsWith("/status.md") && l.split("/").at(-2)?.toLowerCase().startsWith(pref));
+    const f = (arq.stdout ?? "").trim().split("\n").find((l) => l.endsWith("/status.md") && nomeDoId(l.split("/").at(-2), id));
     if (!f) continue;
     const s = exec("git", ["-C", raiz, "show", `${cabeca}:${f}`]);
     if (s.status === 0) return { ...lerStatusMd(s.stdout), origem: "base" };
@@ -207,20 +210,20 @@ function statusDaBranch(raiz, exec, id) {
  *  pode passar a sua, com memória). → [{ pasta, origem: "worktree" | "projeto" | "arquivada" }], a pasta com `/`. */
 export const RAIZES_SPEC = [".kiro/specs", "openspec/changes"];
 export function pastasDaSpec(raiz, id, dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } }) {
-  const pre = id.toLowerCase() + "-", acha = (d, origem, serve = (f) => f.toLowerCase().startsWith(pre)) => dirs(d).filter(serve).sort().map((f) => ({ pasta: `${d}/${f}`, origem }));
+  const acha = (d, origem, serve = (f) => nomeDoId(f, id)) => dirs(d).filter(serve).sort().map((f) => ({ pasta: `${d}/${f}`, origem }));
   return [...[...new Set([id, id.toLowerCase()])].flatMap((n) => RAIZES_SPEC.flatMap((d) => acha(`.sabia/local/wt/${n}/${d}`, "worktree"))),
-    ...RAIZES_SPEC.flatMap((d) => acha(d, "projeto")), ...acha("openspec/changes/archive", "arquivada", (f) => f.toLowerCase().includes("-" + pre))];
+    ...RAIZES_SPEC.flatMap((d) => acha(d, "projeto")), ...acha("openspec/changes/archive", "arquivada", (f) => arquivadaDoId(f, id))];
 }
 
 /** O que falta fechar num item concluído, pelos arquivos da branch base: a spec do OpenSpec fora de `archive/`, a
  *  linha `Publicação: pendente` do status.md (com ELM) e a worktree do autopilot que ficou. */
 function fechamentoDe(raiz, id) {
-  const pref = id.toLowerCase() + "-", falta = [], ler = (f) => { try { return lerStatusMd(lerTexto(f)); } catch { return null; } };
+  const falta = [], ler = (f) => { try { return lerStatusMd(lerTexto(f)); } catch { return null; } };
   const dirs = (d) => (fs.existsSync(d) ? fs.readdirSync(d) : []);
   const os = path.join(raiz, "openspec/changes");
-  if (dirs(os).some((d) => d.toLowerCase().startsWith(pref))) falta.push("arquivar a spec (sa-desenvolver.encerrar)");
-  const status = [...dirs(path.join(os, "archive")).filter((d) => d.toLowerCase().includes(pref)).map((d) => path.join(os, "archive", d)),
-    ...dirs(path.join(raiz, ".kiro/specs")).filter((d) => d.toLowerCase().startsWith(pref)).map((d) => path.join(raiz, ".kiro/specs", d))].map((d) => ler(path.join(d, "status.md")));
+  if (dirs(os).some((d) => nomeDoId(d, id))) falta.push("arquivar a spec (sa-desenvolver.encerrar)");
+  const status = [...dirs(path.join(os, "archive")).filter((d) => arquivadaDoId(d, id)).map((d) => path.join(os, "archive", d)),
+    ...dirs(path.join(raiz, ".kiro/specs")).filter((d) => nomeDoId(d, id)).map((d) => path.join(raiz, ".kiro/specs", d))].map((d) => ler(path.join(d, "status.md")));
   if (status.some((m) => m?.publicacao?.startsWith("pendente"))) falta.push("publicar no ELM (sa-elm.publicar)");
   if ([id, id.toLowerCase()].some((n) => fs.existsSync(path.join(raiz, ".sabia/local/wt", n)))) falta.push("remover a worktree (sa-desenvolver.encerrar)");
   return falta;
@@ -300,7 +303,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const { abertos: mrs, mesclados } = mrsDoGitlab(raiz, exec), acordos = acordosDe(raiz), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
-  const mrGitlabDe = (id) => mrs.disponivel ? (mrs.itens.find((x) => (x.branch ?? "").toLowerCase() === id.toLowerCase() && !x.rascunho) ?? null) : null;
+  const mrGitlabDe = (id) => mrs.disponivel ? (mrs.itens.find((x) => branchDoId(x.branch, id) && !x.rascunho) ?? null) : null;
   // a coluna do item: o status do backlog; no em-andamento, a Fase do status.md da branch (ela manda), e sem
   // Fase o MR aberto no GitLab (pr-aberto) ou `iniciada`
   // o MR do item já entrou na branch base e a sa-desenvolver.encerrar não rodou: pelo GitLab (MR merged) ou, sem
@@ -313,7 +316,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     return (baseRef = [nome && `origin/${nome}`, "origin/HEAD"].filter(Boolean).find((r) => exec("git", ["-C", raiz, "rev-parse", "--verify", "--quiet", r]).status === 0) ?? null);
   };
   const mescladoDe = (l) => {
-    const g = mesclados.find((x) => (x.branch ?? "").toLowerCase() === l.id.toLowerCase());
+    const g = mesclados.find((x) => branchDoId(x.branch, l.id));
     if (g) return { iid: g.iid, url: g.url, em: g.mesclado_em?.slice(0, 10) ?? null, origem: "gitlab" };
     const md = mdDe(l.id);
     if (md?.fase !== "pr-aberto" || mrGitlabDe(l.id)) return null;

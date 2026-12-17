@@ -3,7 +3,7 @@
 ---
 # Spec da fatia — modelos por formato
 
-A pasta da spec é `.kiro/specs/ft-<nnn>-<slug>/` (Kiro) ou `openspec/changes/ft-<nnn>-<slug>/` (OpenSpec), pelo
+A pasta da spec é `.kiro/specs/<id>-<slug>/` (Kiro) ou `openspec/changes/<id>-<slug>/` (OpenSpec), pelo
 `formato_spec` do `agentes.json`. O texto é no idioma do projeto; os títulos que a ferramenta valida ficam
 exatamente como abaixo (em inglês, no Kiro e no OpenSpec). Seção fixa sem conteúdo leva `Não se aplica.`, nunca
 conteúdo inventado. Plano curto: quem aprova lê tudo numa sentada. Não existe arquivo `plano.md`: o plano é a spec da
@@ -42,7 +42,7 @@ created: <AAAA-MM-DD>
 ```
 
 Com `validar_spec` no `agentes.json`, o plano só é aprovado com
-`openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive` sem erro nem aviso: os títulos em inglês
+`openspec validate <id>-<slug> --type change --strict --no-interactive` sem erro nem aviso: os títulos em inglês
 abaixo, todo requisito com `#### Scenario:` e toda tarefa com checkbox.
 
 ## `proposal.md` (OpenSpec)

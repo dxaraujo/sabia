@@ -13,11 +13,11 @@ publicado: manual <AAAA-MM-DD>   # só na especificação manual
 <o corpo inteiro do artefato, pelo template do tipo; no exclui, o original>
 ```
 
-- **Caminho:** `<pasta da spec>/elm/`, com a pasta da spec `.kiro/specs/ft-<nnn>-<slug>/` ou
-  `openspec/changes/ft-<nnn>-<slug>/`. Só com ELM e só os artefatos afetados da ficha.
+- **Caminho:** `<pasta da spec>/elm/`, com a pasta da spec `.kiro/specs/<id>-<slug>/` ou
+  `openspec/changes/<id>-<slug>/`. Só com ELM e só os artefatos afetados da ficha.
 - **Nome e id:** o id mora no nome do arquivo. Existente, `<id do ELM>-<TIPO>-<slug>.md` (ex.:
   `2101-REG-limite-saque.md`, id `REG-2101`); novo, `<EP|FT><nn>-<nn>-<TIPO>-<slug>.md` (ex.:
-  `EP03-01-REG-limite-saque.md`, id provisório `REG-EP03-01`; na fatia de épico, o mesmo id do `prd.md`), renomeado
+  `EP03-01-REG-limite-saque.md`, id provisório `REG-EP03-01`; na fatia de épico, o mesmo id do `prd.md`; com a chave `equipes`, o item leva a sigla da equipe: arquivo `COR-FT031-01-HF-<slug>.md`, id provisório `HF-COR-FT031-01`), renomeado
   para `<id do ELM>-<TIPO>-<slug>.md` na publicação. `<slug>`: o título em kebab-case, sem acento, até 5 palavras; no
   GL, o termo.
 - **type:** o tipo do DOORS da sigla, na configuração do ELM do projeto (`rm.artefatos`).

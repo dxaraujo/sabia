@@ -9,9 +9,9 @@ O item concluído na branch base e a pasta da spec (`formato_spec` do `agentes.j
 
 1. Trivial (sem pasta da spec) → nada a arquivar; siga.
 2. Rápida e completo: chame a `sa-especificar.archive` na branch base; ela volta para cá. Ela faz:
-   - sem ELM: no OpenSpec, `openspec archive ft-<nnn>-<slug> --yes` funde o delta na especificação vigente; no Kiro, as specs
+   - sem ELM: no OpenSpec, `openspec archive <id>-<slug> --yes` funde o delta na especificação vigente; no Kiro, as specs
      em `.kiro/specs/` continuam sendo o vigente;
-   - com ELM: no OpenSpec, `openspec archive ft-<nnn>-<slug> --skip-specs --yes`, e a publicação no DOORS.
+   - com ELM: no OpenSpec, `openspec archive <id>-<slug> --skip-specs --yes`, e a publicação no DOORS.
      Quem encerra (com `desenvolvedor` ou `especificador`) roda a `sa-elm.publicar` com os arquivos já aprovados: é só
      levar ao DOORS o que o especificador aprovou. Sem o "sim" da escrita, grava `Publicação: pendente` no `status.md`
      arquivado.
