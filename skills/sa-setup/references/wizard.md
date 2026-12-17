@@ -290,7 +290,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 | 2 | Pasta do produto | `.sabia/planejamento` — backlog, épicos, fatias, sprints, Sustentação, ATAs, protótipos | <🔍 existe | 📐> |
 | 3 | Usa ELM | <sim — `pa_<nome>` (da `sa-elm.setup`) | não> | <🧩 | 🙋> |
 | 4 | Glossário | <GL do DOORS | `.sabia/glossario.md` (será criado) | não há> | <🧩 | 🙋> |
-| 5 | ADRs | <`docs/adr/` | não há> | <🔍 | 🙋> |
+| 5 | ADRs | <`.sabia/adr/` ⭐ | `<outra pasta que já existe>` | não há> | <🔍 | 📐 | 🙋> |
 | 6 | REG com dados técnicos | <não ⭐ | sim> | 📐 |
 | 7 | Telas | <sim ⭐ (projeto `frontend`; o protótipo só vale aprovado pelo cliente) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |
 | 8 | Casos de uso | <não ⭐ | sim (o que o projeto já descreve em UC; o novo, em HF)> | 📐 |

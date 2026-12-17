@@ -50,7 +50,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 | Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |
 | Documentação do legado | `<_reversa_sdd/ (Reversa) | não há>` — com a pasta: os agentes a leem como fonte do sistema de hoje, pelas regras do `reversa.md` da skill `sabia` |
-| Glossário · ADRs | `<GL do DOORS | .sabia/glossario.md | não há>` · `<docs/adr/ | não há>` |
+| Glossário · ADRs | `<GL do DOORS | .sabia/glossario.md | não há>` · `<.sabia/adr/ | <outra pasta> | não há>` |
 
 ## Comandos
 

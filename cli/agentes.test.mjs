@@ -166,6 +166,9 @@ describe("Agentes", () => {
         assert.ok(!tudo.includes(x), `${a.name} ${x}`);
     }
     assert.ok(gerar()["sa-especificador"].prompt.includes("glossário (`docs/glossario.md`)"));
+    // ADR: a chave do projeto, o padrão .sabia/adr sem ela, e nada com null (F04)
+    const adr = (x) => gerar(x)["sa-especificador"].prompt.match(/ADR \(`([^`]*)`\)/)?.[1] ?? null;
+    assert.deepEqual([adr({}), adr({ adr: undefined }), adr({ adr: null })], ["docs/adr/<sigla>-NNNN-<titulo>.md", ".sabia/adr/<sigla>-NNNN-<titulo>.md", null]);
     assert.ok(g.gerar(projeto, { ...cfg, ...toolkit() }, REPO).agentes["batch-job"].prompt.startsWith("x a branch base da equipe ativa (sabia.md)\n"));
   });
 
