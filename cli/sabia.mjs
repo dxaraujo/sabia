@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto } from "./agentes.mjs";
+import { descreverEquipe, equipeAtiva } from "./equipes.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
@@ -1789,6 +1790,22 @@ export function rotaMapa(opcoes = {}) {
     "", "```mermaid", ...out, "```"].join("\n");
 }
 
+// ---------- equipe ativa ----------
+
+/** `sabia equipe`: a equipe ativa pela ordem do equipes.mjs; sem resolver, o código 2 e as candidatas (pergunte). */
+function equipeDoProjeto(o) {
+  const raiz = path.resolve(o.projeto || process.cwd());
+  const cfg = lerJson(path.join(raiz, ".sabia", "config", "agentes.json"), null);
+  if (!cfg) throw new Error(".sabia/config/agentes.json não existe ou não é JSON: configure o projeto pela sa-setup");
+  const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg);
+  if (o.json) ctx.log(JSON.stringify(d, null, 2));
+  else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: pergunte qual — ${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
+  else ctx.log(colunas([["equipe", d.sigla ?? "— (projeto sem a chave equipes)", d.nome ?? ""], ["planejamento", d.planejamento],
+    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : r]), ["id", d.padrao_id, d.implicita ? "projeto do Sabiá 2, sem a chave equipes: ids sem sigla" : d.ids_com_sigla ? "" : "ids antigos sem sigla aceitos (migração pendente)"],
+    ["por", d.por]].map((l) => l.filter((x, i) => i < 2 || x))));
+  return d.sigla || d.por !== "pergunte" ? 0 : 2;
+}
+
 // ---------- linha de comando ----------
 
 const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
@@ -1803,6 +1820,8 @@ const USO = [
   ["sabia toolkits atualizar", "leva os toolkits do projeto à última versão", "[<nome> …] [-y] [--indice <url-git|pasta>]   (sem nome: todos os do projeto)"],
   ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); o público, com as receitas do ECC, vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
   ["sabia toolkits remover", "tira do projeto; a versão sai da máquina se ninguém mais usar", "[<nome>[@versao] …] [-y]   (apelido rm; fora de um projeto: apaga da máquina)"],
+  ["sabia equipe", "a equipe ativa (sigla, pasta de planejamento, branch base, padrão do id) e por onde ela foi resolvida (só lê)", "[--equipe <sigla>] [--id <id>] [--json] [--projeto <pasta>]\n" +
+    "      a ordem: --equipe, a sigla do --id, a da branch de trabalho, a branch base de uma equipe, o usuário do git num equipe.json só, a única equipe; senão, pergunte (código 2, com as candidatas)"],
   ["sabia status", "o estado do fluxo em JSON, para bots e scripts (só lê)", "[--projeto <pasta>]"],
   ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
@@ -1868,7 +1887,7 @@ function ajudaDe(prefixo) {
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md"];
-const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint"];
+const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id"];
 
 export function lerArgs(argv) {
   const posicionais = [];
@@ -1908,6 +1927,7 @@ const COMANDOS = {
   "toolkits atualizar": atualizarToolkits,
   "toolkits remover": removerToolkits,
   "toolkits indice": (args) => configurarIndice(args),
+  equipe: (_, o) => equipeDoProjeto(o),
   status: (_, o) => { ctx.log(JSON.stringify(statusDoProjeto({ projeto: o.projeto, exec: ctx.exec }), null, 2)); },
   metricas: (_, o) => { const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   painel: async (_, o) => {
@@ -1945,8 +1965,8 @@ export async function main(argv = process.argv.slice(2)) {
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
   const linha = ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => (/^[\w@%+=:,./~#-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
   try {
-    await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return 0;
+    const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
+    return cmd === "equipe" ? r : 0;  // só o sabia equipe tem código próprio (2 = pergunte)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

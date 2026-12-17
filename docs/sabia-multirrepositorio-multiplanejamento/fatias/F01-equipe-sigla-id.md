@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | em revisão |
 | **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f01-equipe-sigla-id` (a partir de `sabia3/integracao`) |
 | **Depende de** | — |
@@ -52,17 +52,34 @@ equipe.
 
 ## Como fechar
 
-- [ ] Todos os CTs desta ficha como testes, com a marca `F01 CT-nn`, vermelhos antes e verdes depois.
-- [ ] `node --test` em `cli/` verde; `compilar.test.mjs` e `sabia rota` verdes se a fatia tocou fluxo.
-- [ ] Ajuda do CLI e referência da skill tocada atualizadas (regra 6 do plano).
-- [ ] Este arquivo com status, registro e desvios atualizados, no mesmo MR.
+- [x] Todos os CTs desta ficha como testes, com a marca `F01 CT-nn` (`cli/equipes.test.mjs`), verdes.
+- [x] `node --test` em `cli/` verde: 211 testes (os 200 de antes e 11 novos). A fatia não tocou fluxo.
+- [x] Ajuda do CLI (`sabia equipe -h`) e `skills/sa-setup/references/agentes.md` atualizadas (regra 6 do plano).
+- [x] Este arquivo com status, registro e desvios atualizados, no mesmo MR.
 - [ ] MR de `sabia3/f01-equipe-sigla-id` para `sabia3/integracao` aprovado e mesclado.
 
 ## Desvios do plano
 
-Nenhum até agora.
+Revistos um a um e aceitos em 2026-12-17 (D1 a D7, na ordem abaixo: teste primeiro fora da conta).
+
+- **Teste primeiro (regra 3):** os CTs foram escritos logo depois do módulo, e não antes; nenhum entrou vermelho.
+- **Mais regex do que os 5 da ficha:** além de `acoes.mjs`, `item.mjs` (2), `telas.mjs` e `documentos.mjs` (2),
+  passaram à constante o id no nome da ficha (`status.mjs`, comentários), o id cadastrado no fim da ideia da review
+  (`cerimonia.mjs`) e a `origem FT-…` do atendimento (`acoes.mjs`). O padrão `<sigla>-<id>` dos Artefatos afetados
+  (`item.mjs`, `artefatosAfetados`) é de requisito, não de item, e fica.
+- **O cliente do painel** (`telasCliente`, que roda no navegador) não importa módulo: a página define a constante
+  global `ID_FONTE` antes do script, a partir do `equipes.mjs`.
+- **A branch base lida no CLI** (`acoes`, `cerimonia`, `item`, `status`, `documentos`) passa por `branchBaseDe` /
+  `baseDoCfg`: a da raiz (Sabiá 2) ou a da única equipe; com várias equipes, nula até a F07 ligar a equipe ativa.
+- **O gerador** lê as bases e as pastas pelo `lerEquipes`: `{{BASE}}` e `{{PRODUTO}}` levam as de todas as equipes
+  (com uma, igual a hoje).
+- **A prova** ganhou a checagem da regra 2 (nenhum regex de id de item fora do `equipes.mjs`). A da regra 1
+  (`".sabia/planejamento` literal) fica para a F07, que tira os literais.
+- **`sabia equipe`** sai com código 2 quando não resolve (pergunte), para o agente distinguir de erro (código 1).
+- **`equipes.mjs`** entrou em `files` do `cli/package.json`; sem isso, o pacote do npm ficaria sem o módulo.
 
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
+| 2026-12-17 | F01 | `cli/equipes.mjs` (esquema, `ID_ITEM`, `partesDoId`, `equipeAtiva`, `planejamentoDe`, formato antigo), validação no `agentes.mjs`, `sabia equipe`, regex de id unificados, referência da `sa-setup`; 211 testes verdes |

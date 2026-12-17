@@ -218,3 +218,12 @@ test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvo
   assert.doesNotMatch(prd, /^tipo ⇢/m);
   assert.doesNotMatch(prd, /⇢ tipo HF/);
 });
+
+test("prova F01: um regex de id de item só, o do equipes.mjs (regra 2 do plano do Sabiá 3)", () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  // o padrão de id de item que cada módulo escrevia à mão; o de artefato de requisito (`<sigla>-<id>` da ficha) fica
+  const ID_A_MAO = /\[A-Z(?:a-z)?\]\{2,3\}\)?-\(?\\d/;
+  const fora = fs.readdirSync(dir).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs") && f !== "equipes.mjs")
+    .flatMap((f) => fs.readFileSync(path.join(dir, f), "utf8").split("\n").map((l, i) => [f, i + 1, l]).filter(([, , l]) => ID_A_MAO.test(l)).map(([f, n]) => `${f}:${n}`));
+  assert.deepEqual(fora, []);
+});

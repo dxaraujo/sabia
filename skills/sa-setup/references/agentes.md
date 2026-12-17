@@ -38,8 +38,11 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `sabia` | `"<versão>"` | a versão do Sabiá com que o projeto foi configurado; diferente da instalada → aviso |
 | `formato_spec` | `"kiro"` \| `"openspec"` | o formato da spec (`.kiro/specs/` ou `openspec/changes/`) |
 | `validar_spec` | `true` \| `false` (padrão `false`) | só no OpenSpec: o `openspec validate <change> --strict` roda no plano, no replanejar e antes do MR; `true` com o Kiro faz o gerador parar |
-| `produto` | `".sabia/planejamento"` | a pasta do produto |
-| `branch_base` | `"<branch>"` | a branch base, sem `origin/` |
+| `equipes` | `[{"sigla": "COR", "nome": "Core", "planejamento": ".sabia/planejamento", "branch_base": "<branch>", "branches_base": {"<repositório>": "<branch>"}, "elm": {"time", "categoria", "linha_do_tempo", "backlog"}}]` | as equipes do projeto, uma ou mais (Sabiá 3). `sigla`: de 3 a 5 letras maiúsculas, única no projeto, fora das séries do Sabiá (`EP`, `FT`, `AT`, `ATA`, `ADR`, `DEV`…), e para sempre: entra no id (`COR-FT-031`), na branch, no commit e no EWM. Com uma equipe, `planejamento` é `.sabia/planejamento`; com várias, uma subpasta por equipe, nenhuma dentro da outra. `branch_base` sem `origin/`; `branches_base` e `elm` são opcionais. A equipe ativa sai de `npx sabia equipe` |
+| `ids_com_sigla` | `true` \| `false` | obrigatória com `equipes`. `true` no projeto novo: todo id leva a sigla. `false` só no projeto que veio do Sabiá 2, com uma equipe, até a migração dos ids terminar: o id antigo (`FT-031`) é lido como da equipe, e o novo já nasce com a sigla |
+| `integracao` | `"<branch>"` | a branch de integração; só com duas equipes ou mais |
+| `produto` | `".sabia/planejamento"` | Sabiá 2, sem `equipes`: a pasta do produto. Com `equipes`, sai da raiz |
+| `branch_base` | `"<branch>"` | Sabiá 2, sem `equipes`: a branch base, sem `origin/`. Com `equipes`, sai da raiz (`equipes[].branch_base`) |
 | `prefixo_branch` | `{"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}` | o prefixo da branch de trabalho, por tipo do item (ex.: `feature/`, `bugfix/` e, para o bug de prioridade `crítica`, `hotfix/`; `""` = sem prefixo). É sempre o que o projeto escolheu na `sa-setup`: nenhum fluxo traz prefixo fixo |
 | `glossario` | `".sabia/glossario.md"` \| `null` | o glossário opcional (só sem GL do DOORS) |
 | `adr` | `"docs/adr"` \| `null` | os ADRs opcionais |

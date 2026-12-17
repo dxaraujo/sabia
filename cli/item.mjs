@@ -7,13 +7,14 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
+import { ID_FONTE, ID_ITEM, baseDoCfg } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
 const PLAN = ".sabia/planejamento";
-export const ID_ITEM = /^[A-Za-z]{2,3}-\d{1,5}$/;
+export { ID_ITEM };
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dataBr = (d) => (ehData(d) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d ?? "—");
 const dias = (a, b) => Math.floor((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -24,7 +25,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 /** Texto de uma linha: escapa e desenha `código`, **forte** e os ids de item (com o link para a página deles). */
 export function emLinha(texto, ids = null) {
   let h = esc(texto).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
-  if (ids) h = h.replace(/\b([A-Z]{2,3}-\d{1,5})\b(?![^<]*<\/code>)/g, (m) => (ids.has(m) ? `<a href="/item/${m}">${m}</a>` : m));
+  if (ids) h = h.replace(new RegExp(`\\b${ID_FONTE}\\b(?![^<]*<\\/code>)`, "g"), (m) => (ids.has(m) ? `<a href="/item/${m}">${m}</a>` : m));
   return h;
 }
 
@@ -382,7 +383,7 @@ function reviewDe(texto) {
   const i = texto.indexOf("\n## Review");
   if (i < 0) return [];
   const fim = texto.indexOf("\n## ", i + 4);
-  return texto.slice(i, fim < 0 ? undefined : fim).split("\n").map((l) => l.match(/^-\s+([A-Z]{2,3}-\d+)\s+·\s+(.*)$/)).filter((m) => m && !/^sem feedback/i.test(m[2])).map((m) => ({ id: m[1], texto: m[2].trim() }));
+  return texto.slice(i, fim < 0 ? undefined : fim).split("\n").map((l) => l.match(new RegExp(`^-\\s+(${ID_FONTE})\\s+·\\s+(.*)$`))).filter((m) => m && !/^sem feedback/i.test(m[2])).map((m) => ({ id: m[1], texto: m[2].trim() }));
 }
 
 // ---------- os dados da página ----------
@@ -407,7 +408,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;
-  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = cfg.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
+  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = baseDoCfg(cfg); comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   const pasta = { branch, base, na_base: !base || !branch || branch === base };
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };

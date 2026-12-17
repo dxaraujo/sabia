@@ -8,6 +8,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
+import { ID_FONTE } from "./equipes.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 
 // As portas são fixas para o navegador guardar o tema e o rascunho (o localStorage é por origem). A da rede (--rede) é
@@ -928,6 +929,7 @@ export function paginaHtml(status, token = "") {
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
 <script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
+<script>const ID_FONTE = ${JSON.stringify(ID_FONTE)};</script>
 <script>(${telasCliente})()</script>
 </body>
 </html>`;

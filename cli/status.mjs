@@ -3,6 +3,7 @@
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
+import { branchBaseDe, idDoNome } from "./equipes.mjs";
 import os from "node:os";
 import path from "node:path";
 
@@ -272,7 +273,7 @@ export function comentariosPorItem(raiz) {
   for (const [dir, arquivo] of [["fatias", null], ["sustentacao", null], ["epicos", "pitch.md"]]) {
     let nomes = []; try { nomes = fs.readdirSync(path.join(plan, dir)).sort(); } catch { continue; }
     for (const f of nomes) {
-      const id = f.match(/^([A-Za-z]{2,3}-\d+)-/)?.[1]?.toUpperCase();
+      const id = idDoNome(f);
       if (id && !(id in out) && (arquivo || f.endsWith(".md"))) conta(id, arquivo ? path.join(plan, dir, f, arquivo) : path.join(plan, dir, f));
     }
   }
@@ -308,8 +309,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   let baseRef;
   const refBase = () => {
     if (baseRef !== undefined) return baseRef;
-    let nome = null;
-    try { nome = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale o origin/HEAD */ }
+    const nome = branchBaseDe(raiz);  // sem agentes.json, vale o origin/HEAD
     return (baseRef = [nome && `origin/${nome}`, "origin/HEAD"].filter(Boolean).find((r) => exec("git", ["-C", raiz, "rev-parse", "--verify", "--quiet", r]).status === 0) ?? null);
   };
   const mescladoDe = (l) => {
