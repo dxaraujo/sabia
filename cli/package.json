@@ -23,6 +23,7 @@
     "documentos.mjs",
     "telas.mjs",
     "framework.mjs",
+    "equipes.mjs",
     "framework"
   ],
   "engines": {

@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE, realocarLinks } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
+import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
 const EFEITOS = ["allow", "ask", "deny"];  // nesta ordem no opencode (a última regra que casa vence): deny vence ask, ask vence allow
@@ -16,7 +17,7 @@ const CATEGORIAS = ["ler", "editar", "comandos", "mcp"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
 // a regra da sa-elm.setup (passo dados): nos subagentes só a leitura do ELM, sem o sync e sem reindexar o bundle
 const ELM_SO_PRIMARIOS = ["elm/elm_sync", "elm/elm_indexar_local"];
-const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
+const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "ids_com_sigla", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
 const LEITURA_OC = ["glob", "grep", "list", "lsp", "todoread", "todowrite"];
 const PH = /\{\{([A-Z_]+)\}\}/g;
@@ -414,8 +415,7 @@ export function validarCfg(cfg, perfis) {
   const erros = [];
   const fora = Object.keys(cfg).filter((k) => !CHAVES.has(k)).sort();
   if (fora.length) erros.push(`chave fora do esquema ${pyLista(fora)}`);
-  const falta = ["produto", "branch_base"].filter((k) => typeof cfg[k] !== "string" || !cfg[k]);
-  if (falta.length) erros.push(`falta ${pyLista(falta)}`);
+  erros.push(...errosDeEquipes(cfg));
   if (!["kiro", "openspec"].includes(cfg.formato_spec ?? "kiro")) erros.push(`formato_spec '${cfg.formato_spec}': use kiro ou openspec`);
   if (cfg.pasta_skills !== undefined && cfg.pasta_skills !== "por-alvo") erros.push(`pasta_skills '${cfg.pasta_skills}': use "por-alvo" ou tire a chave (.agents/skills)`);
   const pb = cfg.prefixo_branch;
@@ -455,7 +455,8 @@ export function verificacao(projeto) {
 function valoresDo(projeto, cfg) {
   const [executar, urls] = verificacao(projeto);
   const um = (v) => (v !== null && v !== undefined ? [v] : null);
-  return { BASE: [cfg.branch_base], PREFIXO_BRANCH: unicos([cfg.prefixo_branch?.fatia ?? "", cfg.prefixo_branch?.bug ?? "", cfg.prefixo_branch?.urgente ?? ""]), PRODUTO: [cfg.produto], GLOSSARIO: um(cfg.glossario), ADR: um(cfg.adr),
+  const eqs = lerEquipes(cfg).equipes;
+  return { BASE: unicos(eqs.flatMap((e) => [e.branch_base, ...Object.values(e.branches_base)])), PREFIXO_BRANCH: unicos([cfg.prefixo_branch?.fatia ?? "", cfg.prefixo_branch?.bug ?? "", cfg.prefixo_branch?.urgente ?? ""]), PRODUTO: unicos(eqs.map((e) => e.planejamento)), GLOSSARIO: um(cfg.glossario), ADR: um(cfg.adr),
     BUNDLE: um((vazio(cfg.elm) ? {} : cfg.elm).bundle), EXECUTAR: executar, URL_TESTE: urls };
 }
 

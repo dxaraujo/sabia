@@ -195,6 +195,7 @@ export const CSS_TELAS = `
 
 /** O cliente das telas: desenha as abas e, a cada troca (o `#<tela>` do endereço), a tela pedida. O quadro é a tela
  *  inicial e segue com o cliente dele. */
+/** Roda no navegador: o padrão do id chega pela constante global ID_FONTE, que a página define antes. */
 export function telasCliente() {
   const D = JSON.parse(document.getElementById("dados").textContent), Q = D.quadro, DOC = D.documentos, raiz = document.documentElement;
   const $ = (s) => document.querySelector(s);
@@ -204,7 +205,7 @@ export function telasCliente() {
   const CARD = new Map(Q.itens.map((c) => [c.id, c])), paraItem = (id) => "/item/" + encodeURIComponent(id);
   const elo = (id, cls, texto) => (CARD.has(id) ? "<a" + (cls ? ' class="' + cls + '"' : "") + ' href="' + paraItem(id) + '">' + esc(texto || id) + "</a>" : esc(texto || id));
   // o texto do .md numa linha: escapado, com o **negrito**, o `código` e os ids de item
-  const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\b[A-Z]{2,3}-\d{1,5}\b(?![^<]*<\/code>)/g, (m) => elo(m, "item"));
+  const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(new RegExp("\\b" + ID_FONTE + "\\b(?![^<]*<\\/code>)", "g"), (m) => elo(m, "item"));
   const dataBr = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4), dia = (d) => dataBr(d).slice(0, 5);
   const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), mais = (d, q) => new Date(Date.parse(d) + q * 864e5).toISOString().slice(0, 10);
   const n = (x) => (x == null ? "—" : String(x).replace(".", ","));

@@ -11,6 +11,7 @@
 // O seletor Sprint do topo abre as sprints passadas só para leitura (`?sprint=<chave>`): o que a seção delas guarda.
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
+import { ID_FONTE, branchBaseDe } from "./equipes.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
@@ -131,8 +132,7 @@ export function podePublicar(raiz, exec, usuario) {
   if (!usuario) return { ok: false, motivo: "seu usuário do git não está no equipe.json" };
   const atual = exec("git", ["-C", raiz, "rev-parse", "--abbrev-ref", "HEAD"]);
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
-  let base = null;
-  try { base = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
+  const base = branchBaseDe(raiz);  // sem agentes.json, vale a branch atual
   if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; a cerimônia publica só na ${base}` };
   return { ok: true, motivo: null };
 }
@@ -291,7 +291,7 @@ export function importarSecao(dados, texto) {
       if (!dados.grupos.some((g) => g.id === grupo) || m[2].trim() === "sem feedback") continue;
       for (let parte of grupo === IDEIA ? [m[2]] : m[2].split("; ")) {
         // o id que o cadastro pôs no fim da linha não é parte do nome de quem levantou
-        const id = grupo === IDEIA ? parte.match(/ \(([A-Za-zÀ-ú]+-\d+)\)\s*$/) : null;
+        const id = grupo === IDEIA ? parte.match(new RegExp(` \\((${ID_FONTE})\\)\\s*$`)) : null;
         if (id) parte = parte.slice(0, id.index);
         const por = parte.match(/ — por (.+)$/);
         novo(grupo, (por ? parte.slice(0, por.index) : parte).trim(), { ...(por ? { autor: por[1].trim() } : {}), ...(id ? { cadastrado: id[1] } : {}) });

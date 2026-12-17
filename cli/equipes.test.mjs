@@ -1,0 +1,150 @@
+// node --test   (nesta pasta) — equipes, siglas e o formato do id (F01 do Sabiá 3).
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { ID_ITEM, ID_NO_TEXTO, RESERVADAS, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, partesDoId, branchBaseDe } from "./equipes.mjs";
+import { validarCfg } from "./agentes.mjs";
+import * as s from "./sabia.mjs";
+
+const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "equipes-"));
+after(() => fs.rmSync(raiz, { recursive: true, force: true }));
+
+const COR = { sigla: "COR", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor", branches_base: { frontend: "dev-cor" } };
+const PAG = { sigla: "PAG", nome: "Pagamentos", planejamento: ".sabia/planejamento/pag", branch_base: "develop-pag" };
+const UMA = { equipes: [{ sigla: "PAB", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true };
+const DUAS = { equipes: [COR, PAG], integracao: "develop", ids_com_sigla: true };
+const erros = (cfg) => errosDeEquipes(cfg).join("\n");
+
+function projeto(nome, cfg, arquivos = {}) {
+  const p = path.join(raiz, nome);
+  for (const [f, c] of Object.entries({ ".sabia/config/agentes.json": cfg, ...arquivos })) {
+    fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true });
+    fs.writeFileSync(path.join(p, f), typeof c === "string" ? c : JSON.stringify(c));
+  }
+  return p;
+}
+/** O git de mentira: a branch atual e o usuário. */
+const git = ({ branch = "main", email = "", nome = "" } = {}) => (cmd, a) => {
+  const k = a.slice(2).join(" ");
+  if (k === "rev-parse --abbrev-ref HEAD") return { status: 0, stdout: branch + "\n" };
+  if (k === "config user.email") return { status: email ? 0 : 1, stdout: email + "\n" };
+  if (k === "config user.name") return { status: nome ? 0 : 1, stdout: nome + "\n" };
+  return { status: 1, stdout: "" };
+};
+const equipeJson = (...usuarios) => ({ membros: usuarios.map((u) => ({ nome: u, usuario: u, ativo: true })) });
+
+test("F01 CT-01 sigla de 3 a 5 letras maiúsculas, única e fora das séries do Sabiá", () => {
+  const com = (sigla, outra = PAG) => ({ ...DUAS, equipes: [{ ...COR, sigla }, outra] });
+  assert.equal(erros(com("CADAS")), "");
+  for (const ruim of ["CO", "CADAST", "cor", "Cor", "CÓR", "C0R"]) assert.match(erros(com(ruim)), /de 3 a 5 letras maiúsculas/, ruim);
+  assert.match(erros(com("PAG")), /sigla 'PAG' repetida/);
+  for (const r of RESERVADAS.filter((x) => x.length >= 3)) assert.match(erros(com(r)), new RegExp(`sigla '${r}' é uma série do Sabiá`), r);
+  assert.ok(["EP", "FT", "AT", "ATA", "ADR", "RNF", "DEV", "ESP", "ATD", "REV"].every((x) => RESERVADAS.includes(x)));
+});
+
+test("F01 CT-02 integracao só com duas equipes ou mais", () => {
+  assert.match(erros({ ...UMA, integracao: "develop" }), /integracao: só com duas equipes ou mais/);
+  assert.equal(erros(DUAS), "");
+  assert.equal(erros({ ...DUAS, integracao: undefined }), "");
+  assert.match(erros({ produto: ".sabia/planejamento", branch_base: "main", integracao: "develop" }), /integracao/);
+});
+
+test("F01 CT-03 cada equipe tem a sua pasta de planejamento, uma fora da outra", () => {
+  assert.match(erros({ ...DUAS, equipes: [COR, { ...PAG, planejamento: ".sabia/planejamento/cor/" }] }), /a mesma pasta de planejamento/);
+  assert.match(erros({ ...DUAS, equipes: [COR, { ...PAG, planejamento: ".sabia/planejamento/cor/pag" }] }), /pasta de planejamento dentro da outra/);
+  assert.match(erros({ ...DUAS, equipes: [COR, { ...PAG, planejamento: ".sabia/planejamento" }] }), /pasta de planejamento dentro da outra/);
+  assert.match(erros({ ...DUAS, equipes: [COR, { ...PAG, planejamento: "docs/pag" }] }), /fica em \.sabia\/planejamento\//);
+  assert.match(erros({ ...UMA, equipes: [{ ...UMA.equipes[0], planejamento: ".sabia/planejamento/pab" }] }), /com uma equipe só, o planejamento é \.sabia\/planejamento/);
+});
+
+test("F01 CT-04 um regex de id só: com a sigla, e sem ela só na leitura do id antigo", () => {
+  for (const ok of ["COR-FT-031", "CADAS-EP-04", "FT-031", "PAG-AT-012", "COR-ATA-07"]) assert.ok(ID_ITEM.test(ok), ok);
+  for (const ruim of ["CO-FT-031", "COR-FT-", "cor-ft-031", "CADAST-FT-031", "COR-FT-123456", "COR FT-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
+  assert.deepEqual(partesDoId("COR-FT-031"), { sigla: "COR", serie: "FT", numero: 31 });
+  assert.deepEqual(partesDoId("EP-04"), { sigla: null, serie: "EP", numero: 4 });
+  assert.equal(partesDoId("cor-ft-031"), null);
+  assert.deepEqual(["COR-FT-031-exportar.md", "ft-031-exportar.md", "cor-ep-04-cadastro", "EP-04-cadastro", "notas.md"].map(idDoNome), ["COR-FT-031", "FT-031", "COR-EP-04", "EP-04", null]);
+  assert.deepEqual("a COR-FT-031 depende da FT-030 e da CADAS-EP-04".match(new RegExp(ID_NO_TEXTO.source, "g")), ["COR-FT-031", "FT-030", "CADAS-EP-04"]);
+});
+
+test("F01 CT-05 a equipe ativa pela ordem, sempre dizendo por onde", () => {
+  const p = projeto("ct05", DUAS, { ".sabia/planejamento/cor/equipe.json": equipeJson("ana", "bia"), ".sabia/planejamento/pag/equipe.json": equipeJson("bia", "caio") });
+  const ativa = (o, g = {}) => { const r = equipeAtiva({ raiz: p, exec: git(g), ...o }); return [r.equipe?.sigla ?? null, r.por]; };
+  assert.deepEqual(ativa({ equipe: "pag", id: "COR-FT-031" }, { branch: "develop-cor" }), ["PAG", "opcao"]);
+  assert.deepEqual(ativa({ id: "PAG-FT-002" }, { branch: "feature/COR-FT-031" }), ["PAG", "id"]);
+  assert.deepEqual(ativa({}, { branch: "feature/COR-FT-031", email: "caio@x" }), ["COR", "branch"]);
+  assert.deepEqual(ativa({}, { branch: "COR-FT-031" }), ["COR", "branch"]);
+  assert.deepEqual(ativa({}, { branch: "develop-pag", email: "ana@x" }), ["PAG", "branch_base"]);
+  assert.deepEqual(ativa({}, { branch: "dev-cor" }), ["COR", "branch_base"]);
+  assert.deepEqual(ativa({}, { branch: "main", email: "Ana@empresa" }), ["COR", "usuario"]);
+  assert.deepEqual(ativa({}, { branch: "main", email: "x@y", nome: "Caio" }), ["PAG", "usuario"]);
+  const duvida = equipeAtiva({ raiz: p, exec: git({ branch: "main", email: "bia@x" }) });
+  assert.deepEqual([duvida.equipe, duvida.por, duvida.candidatas], [null, "pergunte", ["COR", "PAG"]]);
+  assert.deepEqual(equipeAtiva({ raiz: p, exec: git({ branch: "main" }) }).candidatas, ["COR", "PAG"]);
+  assert.throws(() => ativa({ equipe: "XYZ" }), /--equipe XYZ: não é equipe do projeto \(COR, PAG\)/);
+  assert.throws(() => ativa({ id: "XYZ-FT-001" }), /a sigla XYZ não é de nenhuma equipe/);
+  const u = projeto("ct05-uma", UMA);
+  assert.deepEqual([equipeAtiva({ raiz: u, exec: git() }).equipe.sigla, equipeAtiva({ raiz: u, exec: git() }).por], ["PAB", "unica"]);
+});
+
+test("F01 CT-05 sabia equipe --json e o código 2 quando é para perguntar", async () => {
+  const p = projeto("ct05-cli", DUAS);
+  const logs = [], log = s.ctx.log, exec = s.ctx.exec;
+  s.ctx.log = (x) => logs.push(String(x));
+  s.ctx.exec = git({ branch: "develop-cor" });
+  try {
+    assert.equal(await s.main(["equipe", "--json", "--projeto", p]), 0);
+    assert.deepEqual(JSON.parse(logs.pop()), { sigla: "COR", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
+      bases: { ".": "develop-cor", frontend: "dev-cor" }, padrao_id: "COR-<série>-<n>", ids_com_sigla: true, por: "branch_base" });
+    s.ctx.exec = git({ branch: "main" });
+    assert.equal(await s.main(["equipe", "--projeto", p]), 2);
+    assert.match(logs.pop(), /pergunte qual — COR, PAG/);
+    assert.equal(await s.main(["equipe", "--id", "PAG-FT-001", "--projeto", p]), 0);
+    assert.match(logs.pop(), /^equipe\s+PAG\s+Pagamentos[\s\S]*por\s+id/);
+  } finally { s.ctx.log = log; s.ctx.exec = exec; }
+});
+
+test("F01 CT-06 ids_com_sigla: obrigatória com equipes; false aceita o id antigo, true o recusa", () => {
+  assert.match(erros({ equipes: UMA.equipes }), /ids_com_sigla: true \(projeto novo\) ou false/);
+  assert.match(erros({ ...UMA, ids_com_sigla: "sim" }), /ids_com_sigla/);
+  const legado = lerEquipes({ ...UMA, ids_com_sigla: false }), novo = lerEquipes(UMA);
+  assert.equal(equipeDoId("FT-031", legado).sigla, "PAB");
+  assert.equal(equipeDoId("PAB-FT-031", legado).sigla, "PAB");
+  assert.equal(equipeDoId("PAB-FT-031", novo).sigla, "PAB");
+  assert.throws(() => equipeDoId("FT-031", novo), /id 'FT-031' sem a sigla da equipe: use PAB-FT-031/);
+  const p = projeto("ct06", { ...UMA, ids_com_sigla: false });
+  assert.deepEqual([equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).equipe.sigla, equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).por], ["PAB", "id"]);
+});
+
+test("F01 CT-08 ids_com_sigla false só com uma equipe", () => {
+  assert.match(erros({ ...DUAS, ids_com_sigla: false }), /ids_com_sigla: false só com uma equipe/);
+  assert.equal(erros({ ...UMA, ids_com_sigla: false }), "");
+});
+
+test("F01 CT-07 projeto do Sabiá 2 (sem equipes): uma equipe implícita, como antes", () => {
+  const cfg = { produto: ".sabia/planejamento", branch_base: "develop" };
+  assert.equal(erros(cfg), "");
+  assert.match(erros({ branch_base: "develop" }), /falta \['produto'\]/);
+  assert.match(erros({ ...cfg, ids_com_sigla: true }), /ids_com_sigla: só com a chave equipes/);
+  assert.match(erros({ ...UMA, branch_base: "develop" }), /branch_base: com equipes, sai da raiz/);
+  const eqs = lerEquipes(cfg);
+  assert.deepEqual(eqs, { equipes: [{ sigla: null, nome: null, planejamento: ".sabia/planejamento", branch_base: "develop", branches_base: {}, elm: null }], implicita: true, ids_com_sigla: false, integracao: null });
+  assert.equal(equipeDoId("FT-031", eqs).planejamento, ".sabia/planejamento");
+  const p = projeto("ct07", cfg);
+  const r = equipeAtiva({ raiz: p, exec: git({ branch: "feature/FT-031" }) });
+  assert.deepEqual([r.equipe.sigla, r.equipe.planejamento, r.por], [null, ".sabia/planejamento", "unica"]);
+  assert.equal(branchBaseDe(p), "develop");
+  assert.equal(branchBaseDe(projeto("ct07-uma", UMA)), "develop");
+  assert.equal(branchBaseDe(projeto("ct07-duas", DUAS)), null);
+});
+
+test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a parte de equipes recusa", () => {
+  const perfis = { agentes: {} };
+  assert.doesNotThrow(() => validarCfg(DUAS, perfis));
+  assert.doesNotThrow(() => validarCfg(UMA, perfis));
+  assert.doesNotThrow(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis));
+  assert.throws(() => validarCfg({ ...DUAS, ids_com_sigla: false }, perfis), /agentes\.json: .*ids_com_sigla: false só com uma equipe/);
+  assert.throws(() => validarCfg({ ...UMA, equipes: [{ ...UMA.equipes[0], cor: "azul" }] }, perfis), /equipes\[0\] \(PAB\): chave fora do esquema \['cor'\]/);
+});
