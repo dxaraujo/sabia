@@ -24,6 +24,7 @@
     "telas.mjs",
     "framework.mjs",
     "equipes.mjs",
+    "migracao.mjs",
     "framework"
   ],
   "engines": {

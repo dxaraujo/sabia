@@ -51,7 +51,7 @@ test("F01 CT-02 integracao só com duas equipes ou mais", () => {
   assert.match(erros({ ...UMA, integracao: "develop" }), /integracao: só com duas equipes ou mais/);
   assert.equal(erros(DUAS), "");
   assert.equal(erros({ ...DUAS, integracao: undefined }), "");
-  assert.match(erros({ produto: ".sabia/planejamento", branch_base: "main", integracao: "develop" }), /integracao/);
+  assert.match(erros({ produto: ".sabia/planejamento", branch_base: "main", integracao: "develop" }), /Sabiá 2/);
 });
 
 test("F01 CT-03 cada equipe tem a sua pasta de planejamento, uma fora da outra", () => {
@@ -126,19 +126,13 @@ test("F01 CT-08 ids_com_sigla false só com uma equipe", () => {
   assert.equal(erros({ ...UMA, ids_com_sigla: false }), "");
 });
 
-test("F01 CT-07 projeto do Sabiá 2 (sem equipes): uma equipe implícita, como antes", () => {
+test("F06 D1 projeto do Sabiá 2 (sem equipes): recusado, com o comando da migração", () => {
   const cfg = { produto: ".sabia/planejamento", branch_base: "develop" };
-  assert.equal(erros(cfg), "");
-  assert.match(erros({ branch_base: "develop" }), /falta \['produto'\]/);
-  assert.match(erros({ ...cfg, ids_com_sigla: true }), /ids_com_sigla: só com a chave equipes/);
-  assert.match(erros({ ...UMA, branch_base: "develop" }), /branch_base: com equipes, sai da raiz/);
-  const eqs = lerEquipes(cfg);
-  assert.deepEqual(eqs, { equipes: [{ sigla: null, nome: null, planejamento: ".sabia/planejamento", branch_base: "develop", branches_base: {}, elm: null }], implicita: true, ids_com_sigla: false, integracao: null });
-  assert.equal(equipeDoId("FT-031", eqs).planejamento, ".sabia/planejamento");
+  assert.match(erros(cfg), /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/);
+  assert.throws(() => lerEquipes(cfg), /Sabiá 2/);
   const p = projeto("ct07", cfg);
-  const r = equipeAtiva({ raiz: p, exec: git({ branch: "feature/FT-031" }) });
-  assert.deepEqual([r.equipe.sigla, r.equipe.planejamento, r.por], [null, ".sabia/planejamento", "unica"]);
-  assert.equal(branchBaseDe(p), "develop");
+  assert.throws(() => equipeAtiva({ raiz: p, exec: git({ branch: "feature/FT-031" }) }), /Sabiá 2/);
+  assert.equal(branchBaseDe(p), null);
   assert.equal(branchBaseDe(projeto("ct07-uma", UMA)), "develop");
   assert.equal(branchBaseDe(projeto("ct07-duas", DUAS)), null);
 });
@@ -147,7 +141,7 @@ test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a part
   const perfis = { agentes: {} };
   assert.doesNotThrow(() => validarCfg(DUAS, perfis));
   assert.doesNotThrow(() => validarCfg(UMA, perfis));
-  assert.doesNotThrow(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis));
+  assert.throws(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis), /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/);
   assert.throws(() => validarCfg({ ...DUAS, ids_com_sigla: false }, perfis), /agentes\.json: .*ids_com_sigla: false só com uma equipe/);
   assert.throws(() => validarCfg({ ...UMA, equipes: [{ ...UMA.equipes[0], cor: "azul" }] }, perfis), /equipes\[0\] \(PAB\): chave fora do esquema \['cor'\]/);
 });

@@ -73,7 +73,7 @@ test("markdown para HTML: escapa tudo, desenha lista, caixa de marcar, tabela, c
 const CAB = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
 const FICHA = modelo("sa-refinar/ficha.md").replace("2026-10-15\n**Tipo", "2026-11-18\n**Tipo");
 const ARQUIVOS = {
-  ".sabia/config/agentes.json": { branch_base: "develop", alvos: ["kiro"] },
+  ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro"] },
   ".sabia/planejamento/equipe.json": { membros: [{ nome: "Ana Souza", usuario: "ana.souza", produto: true }, { nome: "Bia Lima", usuario: "bia.lima", especificador: true }, { nome: "Caio Reis", usuario: "caio.reis", desenvolvedor: true }] },
   ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB
     + "| EP-03 | Desconto <b>de</b> pontualidade | épico | fatiado | | | | | ana.souza | | | | 2026-10-20 | |\n"
@@ -299,7 +299,7 @@ const CT_CSV = "﻿Tipo;Resumo;Responsável;Descrição\nCaso de Teste;FT-031 CT
 const KIRO = ".kiro/specs/ft-031-limitar", WT = `.sabia/local/wt/FT-031/${KIRO}`;
 const COM_SPEC = {
   ...ARQUIVOS,
-  ".sabia/config/agentes.json": { branch_base: "develop", alvos: ["kiro"], elm: { pa: "cobranca" } },
+  ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro"], elm: { pa: "cobranca" } },
   ".sabia/planejamento/fatias/FT-031-limitar-desconto-pontualidade.md": FICHA_ELM,
   [`${KIRO}/elm/2101-REG-limite-saque.md`]: ELM("type: Regra\ntitle: Limite de saque <diário>\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01}\nsources: [{id: D-01}, {id: REG-2101}]", "**Regra:** O teto é de 10% \\\nda parcela.\n\n**1. Perfis**\n\n| Perfil | Teto |\n|---|---|\n| Padrão | 10% |\n\n1. primeiro\n2. segundo <script>alert(1)</script>"),
   [`${KIRO}/elm/FT031-01-GL-teto.md`]: ELM("type: Termo\ntitle: Teto\nstatus: draft\nsources: [{id: D-02}]", "**Termo:** teto"),
@@ -362,7 +362,7 @@ test("dados das abas ELM e Spec: os estados, o sem arquivo, o arquivo fora da fi
   const semElm = dadosDe(escrever(path.join(raiz, "esp-sem-elm"), ARQUIVOS), "FT-031");
   assert.deepEqual([semElm.elm, semElm.spec.arquivos.map((a) => a.arquivo)], [null, ["status.md"]]);
   // com ELM e ainda sem a pasta: todos os artefatos afetados sem arquivo
-  const soFicha = dadosDe(escrever(path.join(raiz, "esp-so-ficha"), { ...ARQUIVOS, ".sabia/config/agentes.json": { branch_base: "develop", elm: {} } }), "FT-031").elm;
+  const soFicha = dadosDe(escrever(path.join(raiz, "esp-so-ficha"), { ...ARQUIVOS, ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, elm: {} } }), "FT-031").elm;
   assert.deepEqual([soFicha.resumo, soFicha.pastas, soFicha.arquivos.map((a) => a.estado)], [{ arquivos: 0, aprovados: 0, vigentes: 0, rascunho: 0, sem_arquivo: 2 }, [], ["sem-arquivo", "sem-arquivo"]]);
 });
 

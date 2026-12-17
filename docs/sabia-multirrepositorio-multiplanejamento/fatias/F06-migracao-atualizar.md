@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | concluída |
 | **Marco** | M1 — Base · publicação na **3.0.0** |
 | **Branch** | `sabia3/f06-migracao-atualizar` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F01](F01-equipe-sigla-id.md), [F03](F03-nomes-com-sigla.md), [F04](F04-adr-no-sabia.md) |
@@ -45,9 +45,22 @@ reescreve histórico e não faz push: a equipe decide quando e como (demanda, se
 
 - **D1 — Sem a chave `equipes`, o CLI recusa** (decidido com a pessoa em 17/12): todo comando que lê o projeto para com
   "o projeto é do Sabiá 2: rode `npx sabia atualizar`", e o `atualizar` grava a chave. Sai o caminho "sem sigla" do
-  `equipes.mjs` (a equipe implícita do Sabiá 2) e dos testes. A transição do PAB é feita com a pessoa.
+  `equipes.mjs` (a equipe implícita do Sabiá 2) e dos testes. A transição do PAB é feita com a pessoa. Os comandos
+  do projeto (`equipe`, `status`, `metricas`, `painel`, `agentes`, `skills`, `rota`, `toolkits instalar/atualizar/
+  remover`) recusam; `instalar`, `atualizar` e `desinstalar` rodam. A `sa-setup` para no passo `inicio` e manda rodar
+  o `atualizar`.
+- **D2 — Ids novos em minúsculas** (F03, D6): a tabela da orientação é `FT-031 → pab-ft-031`, `ATA-07 → pab-ata-07`,
+  e o ADR `0007-x.md → pab-0007-x.md`.
+- **D3 — As Regras aprendidas não mudam de lugar aqui:** o arquivo `regras-aprendidas.md` por equipe e a leitura
+  dele pelas skills são da F09 (Q5, Q12).
+- **D4 — Os agentes não são regerados pelo `atualizar`:** o fim do comando continua pedindo "atualizar os agentes do
+  Sabiá" na sessão, como hoje.
+- **D5 — A setup pede a sigla** (F10, D1, adiantado aqui): sem isso, o projeto novo sairia sem `equipes` e o CLI o
+  recusaria. O passo `pasta-produto` pergunta a sigla na configuração inicial, e o passo `agentes` grava `equipes` e
+  `ids_com_sigla: true`.
 
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
+| 17/12 | (este MR) | `cli/migracao.mjs` (`cfgComEquipe`, `levantamento`, `orientacao`, `moverAdrs`); `sabia atualizar` com `--sigla`, a pergunta, a gravação e o refazer da orientação; a guarda do Sabiá 2 nos comandos; o aviso no painel; `equipes.mjs` sem a equipe implícita; fixtures dos testes com `equipes`; `migracao.test.mjs` e o cenário M1 na `prova.test.mjs`; `sa-setup` (`inicio`, `pasta-produto`, `agentes`, wizard) e README. 219 testes passam. |

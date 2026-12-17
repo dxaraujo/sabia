@@ -1,7 +1,7 @@
 // As equipes do projeto (a chave `equipes` do .sabia/config/agentes.json), a sigla de cada uma e o formato do id do
 // item: `<sigla>-<série>-<n>`, em minúsculas (cor-ft-031). É o único lugar que conhece o formato do id e a pasta de planejamento de
-// cada equipe; quem lê ou grava planejamento pergunta aqui. O projeto do Sabiá 2 (sem `equipes`) é lido como uma
-// equipe implícita, sem sigla, com o planejamento em .sabia/planejamento e a branch_base da raiz.
+// cada equipe; quem lê ou grava planejamento pergunta aqui. O projeto do Sabiá 2 (sem `equipes`) é recusado: o
+// `sabia atualizar` cadastra a equipe (migracao.mjs).
 import fs from "node:fs";
 import path from "node:path";
 
@@ -73,17 +73,17 @@ export function partesDoId(id) {
   return m ? { sigla: m[1]?.toLowerCase() ?? null, serie: m[2].toLowerCase(), numero: Number(m[3]) } : null;
 }
 
-/** Os erros da parte de equipes do agentes.json (vazio = ok). Sem `equipes`, o formato do Sabiá 2: `produto` e
- *  `branch_base` na raiz, e nenhuma das chaves novas. */
+/** O agentes.json sem `equipes` é do Sabiá 2: o CLI recusa e manda migrar. */
+export const SABIA2 = "o projeto é do Sabiá 2 (sem a chave equipes): rode npx sabia atualizar, que cadastra a equipe e a sigla";
+/** O agentes.json existe e é do Sabiá 2? (sem ele, o projeto ainda não foi configurado) */
+export function ehSabia2(raiz) {
+  try { return JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, "")).equipes === undefined; } catch { return false; }
+}
+
+/** Os erros da parte de equipes do agentes.json (vazio = ok). Sem `equipes`, o do Sabiá 2. */
 export function errosDeEquipes(cfg) {
   const erros = [];
-  if (cfg.equipes === undefined) {
-    const falta = ["produto", "branch_base"].filter((k) => !texto(cfg[k]));
-    if (falta.length) erros.push(`falta [${falta.map((k) => `'${k}'`).join(", ")}]`);
-    if (cfg.integracao !== undefined) erros.push("integracao: só com duas equipes ou mais na chave equipes");
-    if (cfg.ids_com_sigla !== undefined) erros.push("ids_com_sigla: só com a chave equipes");
-    return erros;
-  }
+  if (cfg.equipes === undefined) return [SABIA2];
   const eqs = cfg.equipes;
   if (!Array.isArray(eqs) || !eqs.length) return ["equipes: uma lista com uma equipe ou mais"];
   for (const k of ["produto", "branch_base"]) if (cfg[k] !== undefined) erros.push(`${k}: com equipes, sai da raiz (a pasta é equipes[].planejamento e a base, equipes[].branch_base)`);
@@ -119,22 +119,20 @@ export function errosDeEquipes(cfg) {
   return erros;
 }
 
-/** As equipes do agentes.json já validado: → { equipes, implicita, ids_com_sigla, integracao }. Cada equipe:
- *  { sigla, nome, planejamento, branch_base, branches_base, elm }. No formato do Sabiá 2, uma equipe implícita
+/** As equipes do agentes.json já validado: → { equipes, ids_com_sigla, integracao }. Cada equipe:
+ *  { sigla, nome, planejamento, branch_base, branches_base, elm }. Sem `equipes` (Sabiá 2), lança.
  *  (sigla nula) e ids sem sigla. */
 export function lerEquipes(cfg) {
   const erros = errosDeEquipes(cfg ?? {});
   if (erros.length) throw new Error(`agentes.json: ${erros.join("; ")}`);
-  if (cfg.equipes === undefined)
-    return { equipes: [{ sigla: null, nome: null, planejamento: PLANEJAMENTO, branch_base: cfg.branch_base, branches_base: {}, elm: null }], implicita: true, ids_com_sigla: false, integracao: null };
   return { equipes: cfg.equipes.map((e) => ({ sigla: e.sigla.toLowerCase(), nome: e.nome, planejamento: semBarra(e.planejamento), branch_base: e.branch_base, branches_base: e.branches_base ?? {}, elm: e.elm ?? null })),
-    implicita: false, ids_com_sigla: cfg.ids_com_sigla, integracao: cfg.integracao ?? null };
+    ids_com_sigla: cfg.ids_com_sigla, integracao: cfg.integracao ?? null };
 }
 
 /** A pasta de planejamento da equipe, relativa à raiz do projeto. */
 export const planejamentoDe = (equipe) => equipe.planejamento;
 
-/** A branch base do projeto enquanto o CLI não lê a equipe ativa: a da raiz (Sabiá 2) ou a da única equipe; com
+/** A branch base do projeto enquanto o CLI não lê a equipe ativa: a da única equipe; com
  *  várias equipes, nula (quem grava pergunta à equipe ativa). Sem agentes.json legível, nula. */
 export function branchBaseDe(raiz) {
   try { return baseDoCfg(JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, ""))); } catch { return null; }
@@ -142,7 +140,6 @@ export function branchBaseDe(raiz) {
 /** O mesmo, do agentes.json já lido. */
 export function baseDoCfg(cfg) {
   if (!ehObjeto(cfg)) return null;
-  if (cfg.equipes === undefined) return texto(cfg.branch_base) ? cfg.branch_base : null;
   return Array.isArray(cfg.equipes) && cfg.equipes.length === 1 && texto(cfg.equipes[0]?.branch_base) ? cfg.equipes[0].branch_base : null;
 }
 
@@ -156,7 +153,7 @@ export function equipeDoId(id, eqs) {
     return eqs.equipes[0];
   }
   const e = eqs.equipes.find((x) => x.sigla === p.sigla);
-  if (!e) throw new Error(`id '${id}': a sigla ${p.sigla} não é de nenhuma equipe do projeto (${eqs.implicita ? "o projeto ainda não tem a chave equipes" : lista(eqs.equipes.map((x) => x.sigla))})`);
+  if (!e) throw new Error(`id '${id}': a sigla ${p.sigla} não é de nenhuma equipe do projeto (${lista(eqs.equipes.map((x) => x.sigla))})`);
   return e;
 }
 const exemplo = (eqs) => `${eqs.equipes[0]?.sigla ?? "cor"}-ft-031`;
@@ -187,7 +184,6 @@ export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = 
   const eqs = lerEquipes(cfg), siglas = eqs.equipes.map((e) => e.sigla);
   const ok = (e, por) => ({ equipe: e, por, candidatas: siglas.filter(Boolean) });
   if (equipe) {
-    if (eqs.implicita) throw new Error(`--equipe ${equipe}: o projeto ainda não tem equipes (Sabiá 2, sem a chave equipes)`);
     const e = eqs.equipes.find((x) => x.sigla === min(equipe));
     if (!e) throw new Error(`--equipe ${equipe}: não é equipe do projeto (${lista(siglas)})`);
     return ok(e, "opcao");
@@ -197,7 +193,7 @@ export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = 
     if (partesDoId(id).sigla || eqs.equipes.length === 1) return ok(e, "id");
   }
   const git = (...a) => { try { const r = exec?.("git", ["-C", raiz, ...a]); return r?.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
-  const branch = eqs.equipes.length > 1 || !eqs.implicita ? git("rev-parse", "--abbrev-ref", "HEAD") : null;
+  const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   if (branch && branch !== "HEAD") {
     const daBranch = eqs.equipes.filter((e) => e.sigla && new RegExp(`(?:^|[/_-])${e.sigla}-[A-Z]{2,3}-\\d{1,5}(?:$|[^\\d])`, "i").test(branch));
     if (daBranch.length === 1) return ok(daBranch[0], "branch");
@@ -215,5 +211,5 @@ export function descreverEquipe(r, cfg) {
   if (!r.equipe) return { sigla: null, por: r.por, candidatas: r.candidatas };
   const e = r.equipe, eqs = lerEquipes(cfg);
   return { sigla: e.sigla, nome: e.nome, planejamento: e.planejamento, branch_base: e.branch_base, bases: { ".": e.branch_base, ...e.branches_base },
-    padrao_id: e.sigla ? `${e.sigla}-<série>-<n>` : "<série>-<n>", ids_com_sigla: eqs.ids_com_sigla, por: r.por, ...(eqs.implicita ? { implicita: true } : {}) };
+    padrao_id: `${e.sigla}-<série>-<n>`, ids_com_sigla: eqs.ids_com_sigla, por: r.por };
 }
