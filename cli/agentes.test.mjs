@@ -655,7 +655,7 @@ describe("Main", () => {
     // o módulo copiado para fora do repositório só enxerga o framework passado: fluxo/, template/ e os assets da setup
     const copia = path.join(tmp, "instalado/cli");
     fs.mkdirSync(copia, { recursive: true });
-    for (const f of ["agentes.mjs", "compilar.mjs", "framework.mjs", "package.json"]) fs.copyFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), path.join(copia, f));
+    for (const f of ["agentes.mjs", "compilar.mjs", "equipes.mjs", "framework.mjs", "package.json"]) fs.copyFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), path.join(copia, f));
     const fw = path.join(tmp, "fw");
     for (const d of ["fluxo", "template", "skills/sa-setup/assets"]) fs.cpSync(path.join(REPO, d), path.join(fw, d), { recursive: true });
     fs.copyFileSync(path.join(REPO, "plugin.json"), path.join(fw, "plugin.json"));

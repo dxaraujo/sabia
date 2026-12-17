@@ -96,7 +96,7 @@ o registro de execução. A ficha é a fonte do andamento; esta tabela só apont
 
 | Fatia | Tamanho | Branch | Depende de | Status |
 |---|---|---|---|---|
-| [F01 — Equipe, sigla e id](fatias/F01-equipe-sigla-id.md) | M | `sabia3/f01-equipe-sigla-id` | — | não iniciada |
+| [F01 — Equipe, sigla e id](fatias/F01-equipe-sigla-id.md) | M | `sabia3/f01-equipe-sigla-id` | — | em revisão |
 | [F02 — Agentes em Markdown + capacidade](fatias/F02-agentes-markdown.md) | G → 2a, 2b, 2c | `sabia3/f02-agentes-markdown` | — | não iniciada |
 | [F03 — Nomes com a sigla](fatias/F03-nomes-com-sigla.md) | G → 3a, 3b, 3c | `sabia3/f03-nomes-com-sigla` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
 | [F04 — ADRs em `.sabia/adr/`](fatias/F04-adr-no-sabia.md) | P | `sabia3/f04-adr-no-sabia` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |

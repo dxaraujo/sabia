@@ -10,6 +10,7 @@
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
+import { ID_FONTE, branchBaseDe, partesDoId } from "./equipes.mjs";
 import path from "node:path";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
@@ -145,8 +146,7 @@ export function podeGravar(raiz, exec, usuario) {
   const git = (...a) => exec("git", ["-C", raiz, ...a]);
   const atual = git("rev-parse", "--abbrev-ref", "HEAD");
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
-  let base = null;
-  try { base = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
+  const base = branchBaseDe(raiz);  // sem agentes.json, vale a branch atual
   if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; o quadro grava só na ${base}` };
   if (git("status", "--porcelain").stdout.trim()) return { ok: false, motivo: "há alteração pendente no projeto: faça o commit ou desfaça antes" };
   return { ok: true, motivo: null };
@@ -225,7 +225,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (urgente && !porque) throw new Error("diga por que é urgente");
     const marca = !urgente ? "" : usuario.produto ? `urgente: ${porque}` : `pedido como urgente por ${usuario.usuario}: ${porque}`;
     // o próximo id da série, contando os cancelados
-    const n = Math.max(0, ...itens.map((l) => l.id.match(/^([A-Z]{2,3})-(\d+)$/)).filter((m) => m?.[1] === serie).map((m) => Number(m[2]))) + 1;
+    const n = Math.max(0, ...itens.map((l) => partesDoId(l.id)).filter((p) => p?.serie === serie).map((p) => p.numero)) + 1;
     const id = `${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
     const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
@@ -496,7 +496,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       gravaDoc("registro", comSecao(doc("registro"), "Resposta", resposta));
       naLinha((l) => { l.status = "concluida"; l.concluida_em = hoje; });
       naTarefa("atendimento", (l) => { l.concluida_em = hoje; }, false);
-      const origem = item.obs?.match(/origem (FT-\d+)/)?.[1];
+      const origem = [item.obs?.match(new RegExp(`origem (${ID_FONTE})`))?.[1]].find((x) => partesDoId(x)?.serie === "FT");
       if (origem) out.avisos.push(`a ${origem} pode seguir: quem desenvolve tira o ${item.id} do Em aberto do status.md dela`);
       out.avisos.push("com ELM, finalize a tarefa pela sa-elm.finalizar");
     } else if (fb) {
