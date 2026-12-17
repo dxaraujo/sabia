@@ -13,7 +13,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto } from "./agentes.mjs";
-import { descreverEquipe, equipeAtiva } from "./equipes.mjs";
+import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva } from "./equipes.mjs";
+import { ORIENTACAO, cfgComEquipe, cfgDe, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
@@ -664,23 +665,65 @@ export async function instalar(opcoes = {}) {
     "   → toolkits da stack do projeto: sabia toolkits");
 }
 
+/** A migração do Sabiá 2: a sigla é obrigatória (com -y, pelo --sigla); sem ela, nada muda no disco. → o agentes.json
+ *  novo, ou nulo quando o projeto já tem `equipes` (ou ainda não tem agentes.json). Pergunta antes de gravar qualquer coisa. */
+async function siglaDaMigracao(raiz, opcoes) {
+  const cfg = cfgDe(raiz);
+  if (!cfg || cfg.equipes !== undefined) return null;
+  ctx.tela.passo("O projeto é do Sabiá 2: a versão 3 cadastra a equipe e a sigla, que entra em todo id (pab-ft-031) e não muda depois");
+  let sigla = opcoes.sigla;
+  if (!sigla) {
+    if (opcoes.sim || !ctx.interativo) throw new Error("a sigla da equipe é obrigatória na migração para o Sabiá 3 — use: sabia atualizar --sigla <sigla> -y (3 a 5 letras, ex.: pab)");
+    sigla = await ctx.perguntar("Sigla da equipe (3 a 5 letras; entra em todo id e não muda depois)", "pab");
+    if (!sigla) throw new Error("sem a sigla, a migração não segue — nada foi alterado");
+  }
+  return cfgComEquipe(cfg, sigla);
+}
+
+/** Grava a migração: o agentes.json com a equipe, os ADRs em .sabia/adr/ e a orientação. Com a migração já feita
+ *  (`ids_com_sigla` false), só refaz a orientação. → as linhas para o resumo final. */
+function aplicarMigracao(raiz, cfgNovo) {
+  const f = path.join(raiz, ".sabia", "config", "agentes.json"), out = [];
+  let cfg = cfgNovo ?? cfgDe(raiz);
+  if (!cfg || cfg.ids_com_sigla !== false) return out;
+  if (cfgNovo) {
+    const m = moverAdrs(raiz, cfg, ctx.exec);
+    cfg = m.cfg;
+    const antes = fs.readFileSync(f, "utf8");
+    fs.writeFileSync(f, comFimDeLinha(JSON.stringify(cfg, null, 2) + "\n", antes));
+    out.push(`.sabia/config/agentes.json: equipe ${cfg.equipes[0].sigla}, ids_com_sigla false`);
+    if (m.movidos.length) out.push(`${m.movidos.length} ADR${m.movidos.length === 1 ? "" : "s"} em .sabia/adr/ (git mv)`);
+  }
+  const lev = levantamento(raiz, { sigla: cfg.equipes[0].sigla, exec: ctx.exec, adr: typeof cfg.adr === "string" ? cfg.adr : ".sabia/adr" });
+  fs.writeFileSync(path.join(raiz, ORIENTACAO), orientacao(lev, { base: baseDoCfg(cfg) }));
+  out.push(`${ORIENTACAO}: ${lev.ids.length} ids, ${lev.arquivos.length} arquivos, ${lev.renomear.length} a renomear, ${lev.commits.length} commits, ${lev.branches.length} branches — nada foi trocado`);
+  return out;
+}
+
 export async function atualizar(opcoes = {}) {
   ctx.tela.abrir("sabia atualizar");
   const raiz = raizDoProjeto(opcoes), inst = lerInstalacao(raiz);
   if (!inst) throw new Error("o Sabiá não está neste projeto — na raiz, use: npx sabia instalar");
+  const cfgNovo = await siglaDaMigracao(raiz, opcoes);
   avisarGlobal();
   // instalado de uma pasta ou de um repositório git (desenvolvimento do Sabiá): atualiza de lá
   const fonte = !opcoes.versao && inst.fonte && inst.fonte !== "npm" && inst.fonte !== REPO ? { fonte: inst.fonte } : {};
   const novo = obterFramework({ ...fonte, ...opcoes });
   const p = planejar(raiz, inst, novo, inst.alvos, opcoes);
-  if (inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p))
+  if (!cfgNovo && inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p)) {
+    const mig = aplicarMigracao(raiz, null);
+    for (const l of mig) ctx.tela.passo(l);
     return ctx.tela.fechar(`já na última versão (${novo.versao})${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}`);
+  }
+  if (cfgNovo) ctx.tela.nota(colunas([["equipe", `${cfgNovo.equipes[0].sigla} (ids_com_sigla false: os ids antigos continuam, os novos nascem com a sigla)`], ["ADRs", "para .sabia/adr/"], ["orientação", `${ORIENTACAO}, sem trocar nada`]]), "Migração para o Sabiá 3");
   ctx.tela.nota(colunas(resumoDoPlano(p, inst, novo, inst.alvos, opcoes)), "Resumo");
   await confirmar(opcoes, "Atualizar?", true, "sabia atualizar");
   const mantidos = aplicar(raiz, inst, novo, p, inst.alvos, opcoes);
   for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/`, mantidos });
-  ctx.tela.fechar(`Pronto.\n${COMMIT}\n   → no Kiro ou no opencode, peça "atualizar os agentes do Sabiá"`);
+  const mig = aplicarMigracao(raiz, cfgNovo);
+  for (const l of mig) ctx.tela.passo(l);
+  ctx.tela.fechar(`Pronto.\n${COMMIT}${mig.length ? `, do .sabia/config/agentes.json, de .sabia/adr/ e do ${ORIENTACAO}` : ""}\n   → no Kiro ou no opencode, peça "atualizar os agentes do Sabiá"${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}`);
 }
 
 export async function desinstalar(opcoes = {}) {
@@ -1800,8 +1843,8 @@ function equipeDoProjeto(o) {
   const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg);
   if (o.json) ctx.log(JSON.stringify(d, null, 2));
   else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: pergunte qual — ${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
-  else ctx.log(colunas([["equipe", d.sigla ?? "— (projeto sem a chave equipes)", d.nome ?? ""], ["planejamento", d.planejamento],
-    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : r]), ["id", d.padrao_id, d.implicita ? "projeto do Sabiá 2, sem a chave equipes: ids sem sigla" : d.ids_com_sigla ? "" : "ids antigos sem sigla aceitos (migração pendente)"],
+  else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento],
+    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : r]), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
     ["por", d.por]].map((l) => l.filter((x, i) => i < 2 || x))));
   return d.sigla || d.por !== "pergunte" ? 0 : 2;
 }
@@ -1813,7 +1856,7 @@ const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
 // [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
 const USO = [
   ["sabia instalar", "na raiz do projeto: as skills compiladas em .agents/skills/ e os MCPs do Kiro e do opencode; de novo, com -a, acrescenta a ferramenta (as de antes ficam; os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
-  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills e versões dos MCPs", `[-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills e versões dos MCPs; no projeto do Sabiá 2, cadastra a equipe com a sigla, move os ADRs para .sabia/adr/ e gera a orientação .sabia/migracao-v3.md (não troca id, não reescreve histórico)", `[-y] [--sigla <sigla>] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
   ["sabia desinstalar", "tira o Sabiá do projeto (com -a, só os MCPs daquela ferramenta); --global, a instalação antiga na pasta do usuário", "[-a kiro,opencode] [-y] [--projeto <pasta>] [--forcar] [--global]"],
   ["sabia toolkits", "no terminal, o menu dos toolkits (listar, instalar, atualizar, remover, índice); em pipe, a lista", "[listar|ls] [--json] [--indice <url-git|pasta>]   (listar, ls ou --json: só a lista)"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
@@ -1887,7 +1930,7 @@ function ajudaDe(prefixo) {
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md"];
-const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id"];
+const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla"];
 
 export function lerArgs(argv) {
   const posicionais = [];
@@ -1917,6 +1960,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
+const EXIGE_EQUIPES = new Set(["equipe", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -1965,6 +2009,8 @@ export async function main(argv = process.argv.slice(2)) {
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
   const linha = ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => (/^[\w@%+=:,./~#-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
   try {
+    // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
+    if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
     return cmd === "equipe" ? r : 0;  // só o sabia equipe tem código próprio (2 = pergunte)
   } catch (e) {

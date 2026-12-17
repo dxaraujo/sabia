@@ -118,7 +118,7 @@ const BACKLOG = "# Backlog\n\n| id | título | tipo | status | prioridade | tama
   + "| FT-038 | Exportar em PDF | fatia | nova | | | | | bia | | | | 2026-11-30 | |\n"
   + "| FT-030 | Calcular | fatia | concluida | | M | caio | | bia | | | | 2026-10-28 | 2026-11-18 |\n";
 const EQUIPE = { membros: [{ nome: "Bia Lima", usuario: "bia", especificador: true }, { nome: "Caio Reis", usuario: "caio", desenvolvedor: true }] };
-const projeto = (nome) => escrever(path.join(raiz, nome), { ".sabia/planejamento/backlog.md": BACKLOG, ".sabia/planejamento/equipe.json": EQUIPE, ".sabia/config/agentes.json": { branch_base: "develop", alvos: ["kiro", "opencode"] } });
+const projeto = (nome) => escrever(path.join(raiz, nome), { ".sabia/planejamento/backlog.md": BACKLOG, ".sabia/planejamento/equipe.json": EQUIPE, ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro", "opencode"] } });
 const execDe = (email) => (cmd, args) => {
   if (cmd !== "git") return { status: 1, stdout: "" };
   const a = args.slice(2);
