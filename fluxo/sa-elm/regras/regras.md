@@ -5,7 +5,6 @@
  "passos": [
    {"id": "inicio"},
    {"id": "pre-condicao"},
-   {"id": "autopilot"},
    {"id": "escrita"},
    {"id": "leitura"},
    {"id": "identidade"},
@@ -17,6 +16,6 @@
 ---
 # Regras — o que vale em todo fluxo da sa-elm
 
-Pré-condição, autopilot, escrita com prévia, leitura livre, identidade, onde os ids moram, títulos e erros
+Pré-condição, escrita com prévia, leitura livre, identidade, onde os ids moram, títulos e erros
 do MCP. O passo `inicio` de cada fluxo da `sa-elm` inclui estas regras e segue com o resultado. Nenhuma falha
 aqui trava a skill que ofereceu o ELM: ela segue com qualquer resposta. Tools, retornos e erros do MCP `elm`: [mcp.md](~/.sabia/framework/skills/sa-elm/references/mcp.md).

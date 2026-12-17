@@ -3,7 +3,7 @@
  "quando": ["só a pedido, uso raro", "lint do ELM", "o glossário contradiz os ADRs?"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm", "decisao-da-pessoa"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
    {"id": "comparar"},
    {"id": "achados", "saidas": {"nenhum a registrar": "gravar"}},
    {"id": "cadastro", "de": "cadastro"},

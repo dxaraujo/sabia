@@ -11,13 +11,10 @@ O MR aberto e o `status.md`.
    revisão de outro desenvolvedor é recomendada, mas não trava o merge". Ofereça as duas saídas, pedir a revisão ou
    seguir para o merge com o CI verde (`sa-desenvolver.encerrar`), em todo item e em qualquer trilha.
 2. Risco alto → sugira a revisão humana (`sa-verificar.revisao-humana`).
-3. Fora do autopilot, com ELM, numa tabela só: "o MR !<n> da <id> foi aberto. Deseja comentar o link na DEV <n> e
+3. Com ELM, numa tabela só: "o MR !<n> da <id> foi aberto. Deseja comentar o link na DEV <n> e
    passá-la para em revisão?" (`sa-elm.item`, comentar e transição) e "deseja lançar horas na DEV <n> do <id>?"
    (`sa-elm.horas`).
-4. Fora do autopilot: MR já aprovado com CI verde → ofereça "seguir para o merge?"; senão, o fluxo termina esperando
-   a revisão.
-5. Autopilot: devolva à pessoa o link do MR, os Desvios e os Em aberto (inclusive os `cadastrar: …` para ela gravar);
-   as perguntas do ELM ficam para o encerrar.
+4. MR já aprovado com CI verde → ofereça "seguir para o merge?"; senão, o fluxo termina esperando a revisão.
 
 ## Saída
 

@@ -20,4 +20,4 @@ Plano atualizado → passo `revisar`.
 
 ## Pare se
 
-- Mudança arquitetural ou irreversível sem a decisão da pessoa; no autopilot, devolve.
+- Mudança arquitetural ou irreversível sem a decisão da pessoa.

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A branch `<id>` (no autopilot, a worktree) e a pasta da spec com o `status.md`.
+A branch `<id>` e a pasta da spec com o `status.md`.
 
 ## Faça
 

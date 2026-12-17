@@ -11,3 +11,11 @@ usa pode liberar no próprio `opencode.json` (nunca no agente gerado):
 
 Não libere: `git push*`, `git merge*`, `git rebase*`, `curl*`, `wget*`, `gitlabpr_gitlab_mesclar_mr` nem as tools de
 escrita do ELM. A proteção forte é a da branch base no GitLab.
+
+## Autopilot
+
+O `sa-autopilot` precisa de três coisas da ferramenta: lançar outro agente com um pedido em texto, o agente lançado
+chamar o revisor e o verificador, e o `sa-desenvolvedor` rodar na sessão e lançado por outro. No opencode, o
+`sa-desenvolvedor` sai com `mode: all` (sessão e subagente) e o `sa-autopilot` com o `task` liberado só para ele. O
+subagente roda em segundo plano, e o padrão de profundidade (2) deixa o `sa-desenvolvedor` lançado chamar o
+`sa-revisor` e o `sa-verificador`; um projeto com `subagent_depth` abaixo de 2 não roda o autopilot.

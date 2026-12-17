@@ -7,9 +7,9 @@ A ficha, os artefatos afetados, o `elm/` e a trilha.
 
 ## Faça
 
-1. Fora do autopilot, antes pergunte à pessoa se tem pistas de onde olhar (módulo, classe, tela, tabela,
+1. Antes, pergunte à pessoa se tem pistas de onde olhar (módulo, classe, tela, tabela,
    requisito ou caso de uso relacionado), sem repetir o que a ficha já responde.
-2. Chame a `sa-pesquisar.pesquisar` no subagente `sa-pesquisador`; sem a ferramenta de subagente (como no autopilot), rode a
+2. Chame a `sa-pesquisar.pesquisar` no subagente `sa-pesquisador`; sem a ferramenta de subagente, rode a
    `sa-pesquisar.pesquisar` você mesmo, só em leitura, e registre em Desvios. Leve o escopo (ficha, artefatos afetados, `elm/`), as pistas e
    3 a 7 perguntas: pesquisa curta na rápida, factual na completo.
    Com a extração do Reversa, peça também o que a `traceability/spec-impact-matrix.md` liga ao trecho tocado e os
@@ -25,5 +25,4 @@ A ficha, os artefatos afetados, o `elm/` e a trilha.
 
 ## Pare se
 
-- A pesquisa não achou o ponto de entrada do comportamento → mostre o Não encontrado e pergunte à pessoa; no
-  autopilot, devolve.
+- A pesquisa não achou o ponto de entrada do comportamento → mostre o Não encontrado e pergunte à pessoa.

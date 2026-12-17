@@ -4,8 +4,8 @@ Os agentes são **gerados**, nunca editados à mão. O comando `sabia agentes ge
 
 | Fonte | Onde | O quê |
 |---|---|---|
-| `perfis.json` | [../assets/agents/perfis.json](../assets/agents/perfis.json) | os 5 agentes: descrição, `mode`, `capacidade`, skills e subagentes |
-| `sa-<nome>.md` | [../assets/agents/](../assets/agents/) | o prompt de cada um dos 5 agentes |
+| `perfis.json` | [../assets/agents/perfis.json](../assets/agents/perfis.json) | os 6 agentes: descrição, `mode`, `capacidade`, skills e subagentes |
+| `sa-<nome>.md` | [../assets/agents/](../assets/agents/) | o prompt de cada um dos 6 agentes |
 | `agentes.json` | `.sabia/config/agentes.json` (projeto, versionado) | as escolhas do projeto |
 | definições dos fluxos e `tipos.json` | o que vem no pacote do `npx sabia` da versão do `.sabia/instalacao.json` (nada dele fica no projeto; `--framework` troca) | o dono de cada fluxo, os passos com desvio e o passo que cria cada tipo |
 | override | `.sabia/fluxo/` e `.sabia/template/` (projeto, esparso; harness) | o delta no prompt do agente que roda a skill do passo |
@@ -60,11 +60,12 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 
 ## `perfis.json`
 
-Fica em `assets/agents/perfis.json`: os 5 agentes, cada um com `descricao`, `mode` (`primary` | `subagent`),
+Fica em `assets/agents/perfis.json`: os 6 agentes, cada um com `descricao`, `mode` (`primary` | `subagent` | `all`),
 `capacidade`, as skills que roda e os subagentes que chama. Não há regras de permissão: os limites finos (harness,
 segredos, git destrutivo, rede, autopilot) são travas em texto no `sa-<nome>.md`.
 
-- **escrita** (`sa-desenvolvedor`, `sa-especificador`): edita; o resto fica no padrão do harness (pede confirmação).
+- **escrita** (`sa-desenvolvedor`, `sa-especificador`, `sa-autopilot`): edita; o resto fica no padrão do harness. O
+  `sa-autopilot` só grava o `.sabia/local/loop-<id>.md` e a worktree (regra do prompt).
 - **leitura** (`sa-pesquisador`, `sa-revisor`, `sa-verificador`): não edita; o `sa-verificador` grava só o `CT.csv`
   da spec. Os três têm shell, limitado pelo prompt.
 
@@ -103,6 +104,6 @@ do `sa-<nome>.md`:
 
 ## Testes
 
-Os testes do gerador, no repositório do Sabiá, cobrem os 5 agentes × 2 formatos, a capacidade, o agente sem branch
+Os testes do gerador, no repositório do Sabiá, cobrem os 6 agentes × 2 formatos, a capacidade, o agente sem branch
 nem URL do projeto, as chaves descontinuadas, as travas em texto, o mapeamento 1:1 de papéis e o agente de toolkit com
 a capacidade do dono. Os projetos pegam a mudança com "regenerar os agentes".

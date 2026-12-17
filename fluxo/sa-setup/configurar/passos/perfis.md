@@ -1,5 +1,5 @@
 ---
-{"resumo": "Mostra o cartão dos 5 agentes fixos; a pessoa só marca os extras por agente."}
+{"resumo": "Mostra o cartão dos 6 agentes fixos; a pessoa só marca os extras por agente."}
 ---
 ## Entrada
 
@@ -11,7 +11,8 @@ Um cartão por agente (W6), nesta ordem, com o que vem do `perfis.json`:
 
 | Agente | Modo | Capacidade | Skills |
 |---|---|---|---|
-| `sa-desenvolvedor` | principal | escrita | `sa-desenvolver`, `sa-plano`, `sa-revisar.mr`, `sa-verificar.revisao-humana`, `sa-atender` e a `sa-especificar.archive` que a `sa-desenvolver.encerrar` chama |
+| `sa-desenvolvedor` | principal e subagente do `sa-autopilot` | escrita | `sa-desenvolver`, `sa-plano`, `sa-revisar.mr`, `sa-verificar.revisao-humana`, `sa-atender` e a `sa-especificar.archive` que a `sa-desenvolver.encerrar` chama |
+| `sa-autopilot` | principal | escrita | `sa-desenvolver.autopilot`: coordena o autopilot e lança o `sa-desenvolvedor` como subagente |
 | `sa-especificador` | principal | escrita | `sa-refinar`, `sa-prd`, `sa-especificar`, `sa-entrevistar`, `sa-planejamento` (inclui as funções de produto) |
 | `sa-pesquisador` | subagente | leitura | `sa-pesquisar` |
 | `sa-revisor` | subagente | leitura | `sa-revisar.revisar`, com os critérios de revisão do toolkit |
@@ -24,7 +25,7 @@ quiser.
 
 ## Saída
 
-Os 5 cartões com o "ok" → passo `regras-perfis`.
+Os 6 cartões com o "ok" → passo `regras-perfis`.
 
 ## Pare se
 

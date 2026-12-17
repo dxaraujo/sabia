@@ -27,8 +27,8 @@ cético: "feito" é uma afirmação, o que vale é a evidência.
 Leia antes a seção Verificação de aceite do `.sabia/sabia.md` (Executar e URL de teste, uma coluna por módulo).
 Sem essa seção, ofereça a `sa-setup.configurar` e pare.
 
-Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha. No autopilot, a branch
-está na worktree `.sabia/local/wt/<id>`.
+Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha, na raiz ou na pasta de
+trabalho que quem chamou indicou (uma worktree).
 
 ## Entrada: desvios do fluxo
 

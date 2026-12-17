@@ -1,5 +1,5 @@
 ---
-{"resumo": "Mostra o resumo do início e encaminha pela autonomia: plano, codificação, autopilot ou a espera do manual."}
+{"resumo": "Mostra o resumo do início e encaminha pela autonomia: plano, codificação, o coordenador do autopilot ou a espera do manual."}
 ---
 ## Entrada
 
@@ -15,7 +15,8 @@ O item assumido: título, tamanho, trilha, autonomia, branch, pasta e, com ELM, 
    - **Manual**: na rápida e no completo, ofereça a `sa-plano.plano` como na IA supervisionada; ela encerra a sessão
      depois do plano aprovado. No trivial, diga "codificação manual; avise quando terminar" e encerre a sessão. Na
      volta ("terminei", nesta ou em outra sessão), a `sa-desenvolver.codificar` segue do validar.
-   - **IA autopilot**: vá ao passo `autopilot`.
+   - **IA autopilot**: diga que o autopilot é do agente `sa-autopilot` (outra sessão, ou a troca de agente nesta) e
+     ofereça a frase "autopilot <id>"; a pessoa fica livre na branch base.
 
 ## Saída
 

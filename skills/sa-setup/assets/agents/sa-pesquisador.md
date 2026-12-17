@@ -15,8 +15,8 @@ procurou e não achou vai para Não encontrado.
 - Banco: só consultas pelo MCP declarado; guarde a consulta e a contagem, nunca dado real.
 - Antes de ler código de uma stack, carregue a skill do toolkit dela, se você a tiver.
 - Leia e procure com as ferramentas de leitura e busca do agente.
-- Worktree recebida: `cd .sabia/local/wt/<id> && <comando git>`.
-- Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
+- Pasta de trabalho recebida de quem chamou (ex.: uma worktree): `cd <pasta> && <comando git>`.
+- Não edite o harness nem a configuração do Sabiá, nem na cópia de uma worktree: `.kiro/agents/`, `.kiro/settings/`,
   `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
 - Não leia nem edite segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.
 - Shell só para git em leitura (`git status`, `diff`, `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`,

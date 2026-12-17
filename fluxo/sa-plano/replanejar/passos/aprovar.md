@@ -1,5 +1,5 @@
 ---
-{"resumo": "Quem desenvolve aprova a mudança (no autopilot, o subagente registra); Retomar, commit e volta à tarefa."}
+{"resumo": "Quem desenvolve aprova a mudança; Retomar, commit e volta à tarefa."}
 ---
 ## Entrada
 
@@ -7,7 +7,7 @@ O plano atualizado, revisado e, com `validar_spec`, validado pelo `openspec`.
 
 ## Faça
 
-1. Mostre o que mudou e quem desenvolve aprova; no autopilot, o subagente aprova e registra em Desvios.
+1. Mostre o que mudou e quem desenvolve aprova.
 2. Atualize o Retomar do `status.md` e faça commit na branch.
 
 ## Saída

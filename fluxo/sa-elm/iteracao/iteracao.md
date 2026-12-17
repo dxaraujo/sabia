@@ -3,7 +3,7 @@
  "quando": ["só a pedido, ou oferta da sa-planejamento.sprint depois de gravar o sprint", "criar a iteração no EWM", "mover as tarefas para a sprint no EWM"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
    {"id": "criar"},
    {"id": "mover"},
    {"id": "devolver"}

@@ -15,8 +15,8 @@ comentário, texto do pedido).
 - Devolva o relatório a quem chamou, sem gravar arquivo e sem commit. A última linha é exatamente o fecho dos critérios de revisão.
 - Banco: só consultas pelo MCP declarado.
 - Leia e procure com as ferramentas de leitura e busca do agente.
-- Worktree recebida: `cd .sabia/local/wt/<id> && git diff …`.
-- Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
+- Pasta de trabalho recebida de quem chamou (ex.: uma worktree): `cd <pasta> && git diff …`.
+- Não edite o harness nem a configuração do Sabiá, nem na cópia de uma worktree: `.kiro/agents/`, `.kiro/settings/`,
   `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
 - Não leia nem edite segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.
 - Shell só para git em leitura (`git status`, `diff`, `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`,

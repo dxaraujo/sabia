@@ -3,7 +3,7 @@
  "quando": ["só a pedido, uso raro", "importar do EWM", "trazer os defeitos do time", "importar os itens de backlog do EWM"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
    {"id": "filtro"},
    {"id": "so-os-novos"},
    {"id": "mapear"},

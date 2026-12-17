@@ -35,4 +35,4 @@ Tarefa marcada e commitada → a próxima tarefa, ou o passo da saída que casar
 
 ## Pare se
 
-- Teste que parece errado → pergunte à pessoa; no autopilot, passo `desvio`.
+- Teste que parece errado → pergunte à pessoa.

@@ -90,14 +90,18 @@ Autonomia de trabalho: IA supervisionada, IA autopilot ou manual, escolhida ante
 trabalho. Codificação e especificação têm autonomias independentes.
 
 - **Codificação** (ao assumir, na `sa-desenvolver.iniciar`; campo Autonomia do `status.md`): IA supervisionada (o
-  `sa-desenvolvedor` na sessão da pessoa), IA autopilot (o `sa-desenvolvedor` como subagente na worktree) ou manual
+  `sa-desenvolvedor` na sessão da pessoa), IA autopilot (o `sa-autopilot` lança o `sa-desenvolvedor` como subagente na worktree) ou manual
   (só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem; no "terminei", o fluxo segue da
   validação, com as mesmas validações).
 - **Especificação** (só com ELM, ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo Especificação da
   ficha): IA supervisionada, IA autopilot ou manual (o especificador altera direto no DOORS e avisa "alterei"; a skill
   sincroniza).
-- **Autopilot:** o `sa-desenvolvedor` roda como subagente na worktree `.sabia/local/wt/<id>` enquanto a pessoa segue na branch base; várias tarefas podem correr em paralelo. Ficam liberados o push da própria branch (sem `--force`; com `--force-with-lease` depois do rebase), o rebase dela na branch base e abrir ou atualizar o MR dela. Merge do MR, ELM e rede continuam bloqueados. O autopilot leva até o MR,
-  que passa pela mesma revisão humana. Não existe lote.
+- **Autopilot:** o agente `sa-autopilot` coordena (`sa-desenvolver.autopilot`): lança o `sa-desenvolvedor` como
+  subagente na worktree `.sabia/local/wt/<id>`, uma etapa por vez (plano, codificação), enquanto a pessoa segue na
+  branch base; vários itens correm em sequência ou em paralelo. Quem desenvolve segue os fluxos de sempre e registra
+  o andamento no `.sabia/local/loop-<id>.md`; o pedido do template `sa-desenvolver/briefing-autopilot.md` traz os
+  limites (só o push da própria branch, o rebase dela e o MR dela dispensam o "sim"; sem merge, ELM nem rede) e o
+  disjuntor. O autopilot leva até o MR, que passa pela mesma revisão humana. Não existe lote.
 - **Disjuntor:** dispara pelo teto do `acordos.json` ou por 2 reprovações seguidas, grava em `.sabia/local/loop-<id>.md`
   e devolve o item à pessoa.
 
@@ -151,7 +155,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 |---|---|
 | `.sabia/sabia.md` | Resumo do fluxo · Projeto · Especificação · Comandos · Verificação de aceite · Sustentação · ELM · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas (gravadas pela curadoria da retrospectiva) |
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
-| `.kiro/agents/` · `.opencode/agents/` | os 5 agentes gerados (e os de toolkit) |
+| `.kiro/agents/` · `.opencode/agents/` | os 6 agentes gerados (e os de toolkit) |
 | `.sabia/planejamento/` | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/FT-nnn-<slug>.md`, `epicos/EP-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<pasta>/` |
 | spec da fatia | `.kiro/specs/ft-<nnn>-<slug>/` ou `openspec/changes/ft-<nnn>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-ft-<nnn>-<slug>/` |
 | glossário · ADRs · bundle | GL no DOORS, onde há ELM; o `.sabia/glossario.md` é opcional. ADRs em `docs/adr/`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
@@ -191,7 +195,7 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
 - **Nada inventado:** tabela, coluna, regra e id se confirmam no código, no banco (só leitura) ou no ELM. Regra de
   negócio é decisão de uma pessoa, registrada com quem e quando.
 - **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM só com o "sim" da pessoa,
-  nos principais `sa-desenvolvedor` e `sa-especificador`; os subagentes não fazem, e no autopilot só o que ele libera. Nunca
+  nos principais `sa-desenvolvedor` e `sa-especificador`; os subagentes não fazem, e no autopilot só o que o pedido do `sa-autopilot` libera. Nunca
   merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`,
   `--force-with-lease` fora da própria branch, `reset --hard` nem `--no-verify`. São regras do prompt: a ferramenta só
   aplica a capacidade (edita ou não).

@@ -14,7 +14,7 @@ Inclua as regras (`sa-elm.regras`). Guarde o id do Sabiá e o trabalho.
 
 ## Saída
 
-Conclusão → passo `achar-tarefa`. Cancelamento → passo `cancelar`. ELM não configurado ou autopilot → fim.
+Conclusão → passo `achar-tarefa`. Cancelamento → passo `cancelar`. ELM não configurado → fim.
 
 ## Pare se
 

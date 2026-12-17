@@ -1,6 +1,6 @@
 ---
 {"fluxo": "configurar", "dono": "sa-especificador",
- "quando": ["instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, \"usa ELM?\", pasta do produto e os 5 agentes", "configurar o Sabiá", "atualizar a configuração do Sabiá", "regenerar os agentes", "ligar o toolkit", "aplicar os dados da sa-elm.setup"],
+ "quando": ["instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, \"usa ELM?\", pasta do produto e os 6 agentes", "configurar o Sabiá", "atualizar a configuração do Sabiá", "regenerar os agentes", "ligar o toolkit", "aplicar os dados da sa-elm.setup"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*, ou sem git e sem o sim para o git init": "fim"}},
@@ -44,8 +44,8 @@ está gravado e só pergunta o que muda. Pergunta "usa ELM?" e, com sim, chama a
 ela devolve. Decide o `formato_spec` (Kiro ou OpenSpec) e, no OpenSpec, se o CLI `openspec` valida a spec
 (`validar_spec`), grava o `.sabia/sabia.md` com seções fechadas (Projeto e Comandos por mescla), cria os arquivos de orientação do
 agente que faltam (`product.md`, `tech.md` e `structure.md` no Kiro, `AGENTS.md` no opencode) e gera os
-5 agentes (principais `sa-desenvolvedor` e `sa-especificador`; subagentes `sa-pesquisador`, `sa-revisor` e
-`sa-verificador`) nos formatos do opencode e do Kiro.
+6 agentes (principais `sa-desenvolvedor`, `sa-autopilot` e `sa-especificador`; subagentes `sa-pesquisador`,
+`sa-revisor` e `sa-verificador`; o `sa-desenvolvedor` também é o subagente do `sa-autopilot`) nos formatos do opencode e do Kiro.
 
 Os passos de `projeto` a `autonomia` só montam a configuração e mostram; nada que a ferramenta carrega é gravado
 antes do passo `sabia-md`. Os cartões: [wizard.md](~/.sabia/framework/skills/sa-setup/references/wizard.md). O

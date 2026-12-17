@@ -3,7 +3,7 @@
  "quando": ["gera a visualização do bundle", "quero explorar o bundle", "o sim a indexar agora? na sa-elm.baixar"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
    {"id": "gerar", "saidas": {"gerado": "saida"}},
    {"id": "sem-indice", "saidas": {"indexado": "gerar", "sem bundle, com o sim a baixar": "→ sa-elm.baixar"}},
    {"id": "saida"}
