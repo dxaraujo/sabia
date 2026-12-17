@@ -47,7 +47,7 @@ No `toolkit.json`, `passo.passo` é o id do passo no formato `skill.fluxo.passo`
   3. O dono confere o contrato e segue o fluxo. Fora do contrato → devolve uma vez com o que falta; de novo fora →
      registra em Desvios do `status.md`.
 
-O agente do toolkit vira subagente do agente dono do passo, com as permissões dele, nunca mais que isso, e recebe as
+O agente do toolkit vira subagente do agente dono do passo, com a capacidade dele, nunca mais que isso, e recebe as
 skills e os MCPs ligados ao dono (não os subagentes dele).
 
 ## Tipos com skill de toolkit

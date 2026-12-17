@@ -13,22 +13,14 @@
 
 **Na demanda (seção 10):** **Painel com N MRs** por item
 
-## Escopo e critérios de aceite
+## Escopo
 
-- O card e a página do item mostram um MR por repositório, com o estado de cada um; "mesclado" só com todos.
-- CT-01 Card de item com dois MRs, um mesclado → o card mostra 1/2.
+- O card e a página do item mostram um MR por repositório, com o estado de cada um; "mesclado" só com todos; o card
+  mostra o avanço (ex.: 1/2).
 
-## Como fechar
+## Mudanças em relação ao plano
 
-- [ ] Todos os CTs desta ficha como testes, com a marca `F18 CT-nn`, vermelhos antes e verdes depois.
-- [ ] `node --test` em `cli/` verde; `compilar.test.mjs` e `sabia rota` verdes se a fatia tocou fluxo.
-- [ ] Ajuda do CLI e referência da skill tocada atualizadas (regra 6 do plano).
-- [ ] Este arquivo com status, registro e desvios atualizados, no mesmo MR.
-- [ ] MR de `sabia3/f18-painel-n-mrs` para `sabia3/integracao` aprovado e mesclado.
-
-## Desvios do plano
-
-Nenhum até agora.
+Nenhuma até agora.
 
 ## Registro de execução
 

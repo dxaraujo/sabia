@@ -19,7 +19,7 @@ ferramenta", use o nome da que está nos alvos.
 | Status | ✅ ok · ⚠️ atenção · ❌ falhou · ⏸️ não testado (sempre com o motivo) · ➖ não se aplica |
 | De onde veio o valor | 🔍 detectado · 📐 padrão do Sabiá · 🙋 você · 🧩 ELM |
 | Seleção (primeira coluna da tabela) | `[✅]` marcado · `[ ]` desmarcado |
-| Permissão do agente | 🟢 livre · 🟡 pergunta antes · 🔴 negado |
+| Regra do agente | 🟢 livre · 🟡 pede o "sim" da pessoa · 🔴 não faz |
 | Modo | ✨ configuração inicial · 🌱 projeto do zero (pasta vazia) · 🔄 atualização |
 
 "✅" só com resposta real (comando que rodou, MCP que respondeu); falhou por rede ou credencial → ⏸️ com o motivo,
@@ -84,7 +84,7 @@ quando você confere tudo numa tela só.
 | 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário, Sustentação |
 | 5 | Skills | o que o projeto já sabe fazer (toolkits) |
 | 6 | Agentes | os extras de cada um dos 5 agentes |
-| 7 | Regras e autonomia | permissões, verificação de aceite e backpressure |
+| 7 | Regras e autonomia | capacidade e regras dos agentes, verificação de aceite e backpressure |
 | 8 | Gravação | tudo numa tela; só então grava |
 | 9 | Conferência | confere e diz o próximo passo |
 
@@ -379,7 +379,7 @@ Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Pa
 ## 🧭 Etapa 6 de 9 · Agentes — <n> de 5 · `sa-<nome>`
 `●●●●●◉○○○` <o agente em uma frase: ex. "leva a fatia de elegível ao merge">
 
-**Já vem do perfil:** <as skills do agente no `perfis.json`> · <principal | subagente>
+**Já vem do perfil:** <as skills do agente no `perfis.json`> · <principal | subagente> · <escrita | leitura>
 
 | | # | Skill extra | Para quê · origem |
 |---|---|---|---|
@@ -417,14 +417,14 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 
 ```
 ## 🧭 Etapa 7 de 9 · Regras e autonomia
-`●●●●●●◉○○` O que cada agente pode fazer sozinho e o que sempre passa por uma pessoa.
+`●●●●●●◉○○` O que cada agente pode fazer sozinho e o que sempre passa por uma pessoa. A ferramenta só aplica a capacidade (edita ou não); o resto são regras no prompt de cada agente.
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | build (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch · 🔴 merge da branch base, rebase interativo, `--force`, `reset --hard`, `--no-verify` · GitLab 🟢 leitura 🟡 escrita | 📐 fixo |
-| 2 | só leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos e MCP só de leitura | 📐 fixo |
-| 3 | `sa-verificador` | só leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
-| 4 | ELM | <🟢 leitura · 🟡 escrita nos principais · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
+| 1 | escrita (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch, escrita no GitLab · 🔴 merge da branch base, rebase interativo, `--force`, `reset --hard`, `--no-verify` | 📐 fixo |
+| 2 | leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos só de leitura | 📐 fixo |
+| 3 | `sa-verificador` | leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
+| 4 | ELM | <🟢 leitura · 🟡 escrita nos principais, com a prévia · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
 | 5 | Autopilot | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
 | 6 | Executar · URL de teste | <por módulo: `<módulo>` `<comando>` · `<url>` (uma linha por módulo que sobe, ex.: 6 back-end, 6b front-end) | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
@@ -492,7 +492,7 @@ por engano, diga `regravar <arquivo>`.
 |---|---|---|
 | 1 | Agentes gerados = os combinados (tabela do gerador) | <✅ | ❌ <diferença>> |
 | 2 | `kiro-cli agent validate` e `agent list`: os 5 e os de toolkit (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
-| 3 | Agente de toolkit com as permissões do dono do passo (Kiro) | <✅ | ❌ <agente> | ➖ sem toolkit> |
+| 3 | Agente de toolkit com a capacidade do dono do passo (Kiro) | <✅ | ❌ <agente> | ➖ sem toolkit> |
 | 4 | `opencode debug agents` lista os `sa-*` (opencode) | <✅ | ❌ <agente que falta>> |
 | 5 | Comandos do `.sabia/sabia.md`, um a um | <✅ <comando> <tempo> · … | ❌ <primeiro que falhou: erro em uma linha> | ⏸️ não rodado> |
 | 6 | GitLab responde (`gitlab_listar_mrs`) | <✅ | ⏸️ <motivo> | ➖> |

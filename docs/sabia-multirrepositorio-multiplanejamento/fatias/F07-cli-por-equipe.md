@@ -13,30 +13,19 @@
 
 **Na demanda (seção 10):** **CLI pela pasta da equipe:** `status`, `metricas`, `cerimonia`, `item`, `documentos`, `acoes`; `--equipe` e `--todas`
 
-## Escopo e critérios de aceite
+## Escopo
 
 **7a — Leitura (M).** `cli/status.mjs`, `metricas.mjs`, `cerimonia.mjs`, `item.mjs`, `documentos.mjs` leem
-`planejamentoDe(equipeAtiva)`; `sabia status` e `sabia metricas` com `--equipe` e `--todas`.
-- CT-01 Fixture com COR e PAG: `sabia status --equipe PAG` só traz itens `PAG-*`; `--todas` traz as duas, separadas.
-- CT-02 `sabia metricas --todas` não soma a vazão das duas equipes num número só.
-- CT-03 A prova não acha `".sabia/planejamento` literal fora de `equipes.mjs`.
+`planejamentoDe(equipeAtiva)`; `sabia status` e `sabia metricas` com `--equipe` e `--todas` (separadas por equipe; a vazão não é somada). A prova
+passa a recusar `".sabia/planejamento` literal fora de `equipes.mjs`.
 
 **7b — Escrita (M).** `cli/acoes.mjs`: `podeGravar` compara com a base da equipe ativa; identidade pelo `equipe.json`
-da equipe; todas as ações gravam na pasta dela.
-- CT-04 Na `develop-pag`, gravar um item da COR → recusa com "o quadro da COR grava na develop-cor".
-- CT-05 Pessoa em duas equipes com papéis diferentes: o papel que vale é o do `equipe.json` da equipe ativa.
+da equipe; todas as ações gravam na pasta dela. Gravar item da COR na `develop-pag` é recusado e diz a base certa; o papel que
+vale é o do `equipe.json` da equipe ativa.
 
-## Como fechar
+## Mudanças em relação ao plano
 
-- [ ] Todos os CTs desta ficha como testes, com a marca `F07 CT-nn`, vermelhos antes e verdes depois.
-- [ ] `node --test` em `cli/` verde; `compilar.test.mjs` e `sabia rota` verdes se a fatia tocou fluxo.
-- [ ] Ajuda do CLI e referência da skill tocada atualizadas (regra 6 do plano).
-- [ ] Este arquivo com status, registro e desvios atualizados, no mesmo MR.
-- [ ] MR de `sabia3/f07-cli-por-equipe` para `sabia3/integracao` aprovado e mesclado.
-
-## Desvios do plano
-
-Nenhum até agora.
+Nenhuma até agora.
 
 ## Registro de execução
 
