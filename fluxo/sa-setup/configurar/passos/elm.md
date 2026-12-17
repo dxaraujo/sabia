@@ -9,8 +9,7 @@ O modo (inicial ou atualização) e, se vieram, os dados de uma `sa-elm.setup` d
 
 1. Dados já trazidos pela `sa-elm.setup` (passo `inicio`) → use-os, sem perguntar de novo.
 2. Senão, pergunte "usa ELM?". Com sim, chame a `sa-elm.setup`. Ela grava o `pa` e devolve: a chave `elm` do
-   `agentes.json` (`{pa, bundle, regras {allow, ask, deny}}`), o texto da seção ELM do `sabia.md` e as regras ELM dos
-   agentes.
+   `agentes.json` (`{pa, bundle}`) e o texto da seção ELM do `sabia.md`.
 3. Com não, ou se a `sa-elm.setup` voltar sem ELM → `elm: false`. O fluxo funciona igual; só não há a seção ELM.
 4. Guarde os dados: os passos `sabia-md` e `agentes` os aplicam.
 

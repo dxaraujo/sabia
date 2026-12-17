@@ -3,7 +3,7 @@
 ---
 # Regras comuns da `sa-setup`
 
-Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*`): grava o harness que os agentes negam
+Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*`): grava o harness que os agentes não editam
 (`.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`,
 `.sabia/fluxo`, `.sabia/template`). Dentro de um agente `sa-*` → diga para abrir a sessão sem agente e pare.
 

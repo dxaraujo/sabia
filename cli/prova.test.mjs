@@ -200,9 +200,9 @@ test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvo
   const saida = gerar(proj);
   const d = agenteOpencode(proj, "sa-desenvolvedor");
   assert.ok(d.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → delegue ao subagente `batch-job`"));
-  // o agente do toolkit: o prompt dele, com os limites do dono do passo (no Kiro, os limites valem pelo prompt)
+  // o agente do toolkit: o prompt dele, com a capacidade do dono do passo; o marcador de branch vira texto que aponta para o sabia.md
   const job = agenteKiro(proj, "batch-job");
-  assert.ok(job.prompt.startsWith("Codifique o job da tarefa na base develop.\n"), job.prompt);
+  assert.ok(job.prompt.startsWith("Codifique o job da tarefa na base a branch base da equipe ativa (sabia.md).\n"), job.prompt);
   assert.deepEqual(job.tools, agenteKiro(proj, "sa-desenvolvedor").tools.filter((t) => t !== "subagent"));
   assert.ok(fs.existsSync(path.join(proj, ".opencode/agents/batch-job.md")));
   assert.ok(!agenteKiro(proj, "sa-especificador").prompt.includes("Tipos com skill de toolkit"));

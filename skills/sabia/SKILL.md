@@ -190,9 +190,11 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
   pare a fase.
 - **Nada inventado:** tabela, coluna, regra e id se confirmam no código, no banco (só leitura) ou no ELM. Regra de
   negócio é decisão de uma pessoa, registrada com quem e quando.
-- **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM passam pelo ask dos principais
-  `sa-desenvolvedor` e `sa-especificador`; nos subagentes e no autopilot, o que não é liberado é deny. Merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase
-  interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard` e `--no-verify` ficam em deny.
+- **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM só com o "sim" da pessoa,
+  nos principais `sa-desenvolvedor` e `sa-especificador`; os subagentes não fazem, e no autopilot só o que ele libera. Nunca
+  merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`,
+  `--force-with-lease` fora da própria branch, `reset --hard` nem `--no-verify`. São regras do prompt: a ferramenta só
+  aplica a capacidade (edita ou não).
 - **Gravar na branch base:** estado e documentos de planejamento vão pelo commit direto na branch base. O código vai por MR, na
   branch `<id>`, reconciliada com a base por rebase. A branch base nunca ganha commit de merge: commit local sem
   publicar com o remoto à frente vai para cima dele por rebase, no commit direto na branch base.

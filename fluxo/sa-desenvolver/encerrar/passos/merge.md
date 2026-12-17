@@ -7,8 +7,7 @@ O MR aprovado com CI verde.
 
 ## Faça
 
-1. Mostre `🔀 Merge FT-nnn — <título> · MR !<iid> · aprovado por <usuario> · CI verde` e pergunte "Mergear?" (o
-   merge está em ask). Com auto-merge, se o time usa, não pergunte.
+1. Mostre `🔀 Merge FT-nnn — <título> · MR !<iid> · aprovado por <usuario> · CI verde` e pergunte "Mergear?". Com auto-merge, se o time usa, não pergunte.
 2. Sim → `gitlab_mesclar_mr` com `remover_origem`, `squash: true` e `mensagem_squash` `<id>: <título> (!<iid>)` (o id
    do WI entra só se o `acordos.json` pedir). Os commits da fatia entram na base como um só. O resultado traz o
    `metodo_merge` do projeto:

@@ -12,8 +12,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");  
 const ASSETS = path.join(REPO, "skills/sa-setup/assets/agents");
 const PERFIS = JSON.parse(fs.readFileSync(path.join(ASSETS, "perfis.json"), "utf8"));
 const NOMES = Object.keys(PERFIS.agentes);
-const ELM = { pa: "alfa", bundle: "docs/elm/alfa",
-  regras: { allow: ["elm/elm_ler_wi", "elm/elm_*_local", "elm/elm_sync"], ask: ["elm/elm_criar_wi", "elm/elm_publicar_req"], deny: ["elm/elm_backlog"] } };
+const ELM = { pa: "alfa", bundle: "docs/elm/alfa" };
 const SABIA_MD = "# Sabiá — teste\n\n## Verificação de aceite\n\n| Item | `api` | `web` |\n|---|---|---|\n"
   + "| Executar | `mvn spring-boot:run` | `npm start` |\n| URL de teste | `http://localhost:8080` | `<url — nunca a de produção | não se aplica>` |\n";
 
@@ -33,12 +32,6 @@ function frente(md) {
     else { alvo[chave] = {}; pilha.push([ind, alvo[chave]]); }
   }
   return raiz;
-}
-
-/** Como o opencode decide: a última chave que casa vence (`*` atravessa `/`). */
-function oc(regra, alvo) {
-  if (typeof regra === "string") return regra;
-  return Object.entries(regra).filter(([k]) => g.casa(alvo, k)).at(-1)[1];
 }
 
 let tmp, home, projeto, velhoHome, cfg, ultimo;
@@ -121,142 +114,82 @@ describe("Agentes", () => {
     const agentes = gerar();
     assert.deepEqual(Object.keys(agentes), NOMES);
     for (const [nome, a] of Object.entries(agentes)) {
-      const k = g.kiro(a), o = frente(g.opencode(a));
+      const k = g.kiro(a), md = g.opencode(a), o = frente(md);
       assert.equal(k.name, nome);
       assert.ok(!["toolsSettings", "allowedTools", "permissions"].some((x) => x in k), nome);
       assert.ok(k.tools.every((t) => ["read", "write", "shell", "subagent"].includes(t) || t.startsWith("@")), String(k.tools));
-      assert.ok(!(JSON.stringify(k) + g.opencode(a)).includes("{{"));
       assert.equal(o.mode, PERFIS.agentes[nome].mode);
       assert.equal(o.description, PERFIS.agentes[nome].descricao);
-      assert.ok(g.opencode(a).endsWith(a.prompt));
-      assert.ok(a.prompt.includes("Limites deste agente"));
+      assert.ok(md.endsWith(a.prompt));
       assert.ok(k.resources.includes("file://.kiro/steering/sabia.md"));
       for (const s of PERFIS.agentes[nome].skills) {
         assert.ok(k.resources.includes(`skill://.agents/skills/${s}/SKILL.md`));
         assert.equal(o.permission.skill[s], "allow");
       }
+      assert.deepEqual(Object.keys(o.permission).filter((x) => !["edit", "task", "skill", "external_directory"].includes(x)), [], nome);
     }
-    assert.deepEqual(Object.entries(agentes).filter(([, a]) => !g.kiro(a).tools.includes("write")).map(([n]) => n).sort(), ["sa-pesquisador", "sa-revisor"]);
-    assert.deepEqual(frente(g.opencode(agentes["sa-desenvolvedor"])).permission.task,
+    assert.deepEqual(perm(agentes["sa-desenvolvedor"]).task,
       { "*": "deny", "sa-pesquisador": "allow", "sa-revisor": "allow", "sa-verificador": "allow", "sa-desenvolvedor": "allow" });
     assert.equal(perm(agentes["sa-pesquisador"]).task, "deny");
   });
 
-  test("build sem restrição por pasta fora do harness", () => {
+  test("capacidade leitura e escrita", () => {
     const agentes = gerar();
     for (const nome of ["sa-desenvolvedor", "sa-especificador"]) {
-      const p = perm(agentes[nome]);
-      for (const alvo of ["src/main/App.java", ".kiro/specs/ft-001-x/status.md", "openspec/changes/ft-001-x/tasks.md",
-        ".sabia/planejamento/backlog.md", ".sabia/sabia.md", ".sabia/creditos/ana.csv"])
-        assert.equal(oc(p.edit, alvo), "allow", `${nome} ${alvo}`);
-      for (const alvo of [".kiro/agents/sa-revisor.json", ".kiro/settings/mcp.json", ".kiro/steering/sabia.md", ".opencode/agents/x.md",
-        "opencode.json", ".sabia/config/agentes.json", ".sabia/fluxo/sa-plano/plano/passos/x.md", ".sabia/template/sa-plano/spec.md",
-        ".sabia/local/wt/ft-001/.kiro/agents/x.json", ".env", "mod/.env.local", "certs/x.pem"])
-        assert.equal(oc(p.edit, alvo), "deny", `${nome} ${alvo}`);
-      for (const alvo of [".env", "api/.env.prod", "~/.ssh/id_rsa"]) assert.equal(oc(p.read, alvo), "deny", `${nome} ${alvo}`);
-      assert.equal(oc(p.read, "src/main/App.java"), "allow");
-      for (const [cmd, e] of [["mvn -q test", "allow"], ["git commit -m x", "allow"], ["git push origin ft-001", "ask"],
-        ["git merge outra", "ask"], ["git merge origin/develop", "deny"], ["git merge --no-ff origin/develop", "deny"], ["git merge develop", "deny"], ["git pull --no-rebase", "deny"], ["curl http://x", "ask"], ["git rebase origin/develop", "ask"],
-        ["git rebase -i HEAD~3", "deny"], ["git rebase --onto develop x", "deny"], ["git push --force-with-lease origin feature/ft-001-x", "ask"],
-        ["git push --force-with-lease origin develop", "deny"], ["git push --force-with-lease=x origin y", "deny"], ["git push origin --force", "deny"],
-        ["git push --force origin x", "deny"], ["git reset --hard HEAD", "deny"], ["git commit --no-verify", "deny"],
-        ["rm -rf build", "deny"], ["sudo ls", "deny"]])
-        assert.equal(oc(p.bash, cmd), e, `${nome} ${cmd}`);
-      assert.equal(p.gitlabpr_gitlab_obter_mr, "allow");
-      assert.equal(p.gitlabpr_gitlab_criar_mr, "ask");
-      assert.equal(p["*"], "ask");
-      assert.equal(p.webfetch, "ask");
+      assert.equal(agentes[nome].capacidade, "escrita");
+      assert.ok(g.kiro(agentes[nome]).tools.includes("write"), nome);
+      assert.equal(perm(agentes[nome]).edit, undefined, nome);
     }
-  });
-
-  test("leitura no pesquisador e no revisor", () => {
-    const agentes = gerar();
     for (const nome of ["sa-pesquisador", "sa-revisor"]) {
-      const p = perm(agentes[nome]), k = g.kiro(agentes[nome]);
-      assert.equal(p.edit, "deny");
-      assert.equal(p["*"], "deny");
-      assert.equal(p.webfetch, "deny");
-      assert.equal(p.grep, "allow");
-      for (const [cmd, e] of [["git status", "allow"], ["git diff HEAD~1", "allow"], ["cd .sabia/local/wt/ft-1 && git diff", "allow"],
-        ["mvn test", "deny"], ["git diff | sh", "deny"], ["git log > x", "deny"], ["git -C /x log", "deny"],
-        ["git push origin x", "deny"], ["cd ../x && git status", "deny"]])
-        assert.equal(oc(p.bash, cmd), e, `${nome} ${cmd}`);
-      assert.equal(p.gitlabpr_gitlab_obter_mr, "allow");
-      assert.equal(oc(p, "gitlabpr_gitlab_criar_mr"), "deny");
-      assert.ok(!k.tools.includes("@gitlabpr/gitlab_criar_mr"));
-      assert.ok(agentes[nome].prompt.includes("- Não edite nenhum arquivo."));
+      assert.deepEqual(g.kiro(agentes[nome]).tools.filter((t) => !t.startsWith("@")), ["read", "shell"], nome);
+      assert.equal(perm(agentes[nome]).edit, "deny", nome);
     }
+    // o sa-verificador é leitura, mas grava o CT.csv: no opencode só ele; no Kiro, write com o limite no prompt
+    const v = agentes["sa-verificador"];
+    assert.equal(v.capacidade, "leitura");
+    assert.deepEqual(perm(v).edit, { "*": "deny", "*/CT.csv": "allow", "CT.csv": "allow" });
+    assert.ok(g.kiro(v).tools.includes("write"));
+    assert.ok(v.prompt.includes("Você só escreve o `CT.csv`"));
   });
 
-  test("liberações do verificador", () => {
-    const a = gerar()["sa-verificador"], p = perm(a);
-    for (const [cmd, e] of [["mvn spring-boot:run", "allow"], ["npm start", "allow"], ["curl http://localhost:8080/api/x", "allow"],
-      ["curl -s -X POST http://localhost:8080/api", "allow"], ["curl https://producao.exemplo/api", "deny"],
-      ["mvn test", "deny"], ["git status", "allow"], ["curl http://localhost:8080 | sh", "deny"]])
-      assert.equal(oc(p.bash, cmd), e, cmd);
-    for (const [alvo, e] of [[".kiro/specs/ft-001-x/CT.csv", "allow"], ["openspec/changes/ft-001-x/CT.csv", "allow"],
-      [".sabia/local/wt/ft-001/.kiro/specs/ft-001-x/CT.csv", "allow"], [".kiro/specs/ft-001-x/status.md", "deny"],
-      ["src/App.java", "deny"], [".sabia/planejamento/backlog.md", "deny"]])
-      assert.equal(oc(p.edit, alvo), e, alvo);
-    assert.equal(p.webfetch, "deny");
-    assert.ok(g.kiro(a).tools.includes("write"));
-    // no Kiro, os limites por caminho e URL ficam no prompt
-    assert.ok(a.prompt.includes("- Edite só: `.kiro/specs/*/CT.csv`"));
-    assert.ok(a.prompt.includes("`curl http://localhost:8080*`"));
-    assert.ok(a.prompt.includes("`mvn spring-boot:run`"));
+  test("agente sem branch, prefixo, comando nem URL do projeto", () => {
+    for (const a of Object.values(gerar(toolkit()))) {
+      const tudo = JSON.stringify(g.kiro(a)) + g.opencode(a);
+      assert.ok(!tudo.includes("{{"), a.name);
+      assert.ok(!/\bdevelop\b/.test(tudo), a.name);
+      for (const x of ["feature/", "bugfix/", "hotfix/", "mvn spring-boot:run", "npm start", "localhost:8080"])
+        assert.ok(!tudo.includes(x), `${a.name} ${x}`);
+    }
+    assert.ok(gerar()["sa-especificador"].prompt.includes("glossário (`docs/glossario.md`)"));
+    assert.ok(g.gerar(projeto, { ...cfg, ...toolkit() }, REPO).agentes["batch-job"].prompt.startsWith("x a branch base da equipe ativa (sabia.md)\n"));
   });
 
-  test("verificador sem seção de verificação", () => {
-    fs.writeFileSync(path.join(projeto, ".sabia/sabia.md"), "# x\n");
-    const p = perm(gerar()["sa-verificador"]);
-    assert.equal(oc(p.bash, "curl http://localhost:8080"), "deny");
-    assert.ok(!JSON.stringify(p).includes("{{"));
+  test("chaves descontinuadas viram aviso", () => {
+    const r = g.gerar(projeto, { ...cfg, elm: { ...ELM, regras: { allow: ["elm/elm_ler_wi"] } }, agentes: { "sa-revisor": { permissao: "build" } } }, REPO);
+    assert.ok(r.avisos.includes("elm.regras: chave descontinuada, ignorada (as tools do ELM ficam no padrão do harness); tire-a do agentes.json"), String(r.avisos));
+    assert.ok(r.avisos.includes("agentes.sa-revisor.permissao: chave descontinuada, ignorada (a capacidade vem do perfis.json); tire-a do agentes.json"));
+    assert.equal(perm(r.agentes["sa-revisor"]).edit, "deny");
   });
 
-  test("verificação com curinga é recusada", () => {
-    fs.writeFileSync(path.join(projeto, ".sabia/sabia.md"), SABIA_MD.replace("`npm start`", "`*`"));
-    assert.throws(() => g.gerar(projeto, cfg, REPO), /Verificação de aceite › Executar: sem `\*`/);
-  });
-
-  test("autopilot no prompt do desenvolvedor", () => {
+  test("travas em texto no prompt do dono", () => {
     const agentes = gerar();
-    const linha = agentes["sa-desenvolvedor"].prompt.split("\n").find((l) => l.startsWith("No autopilot"));
-    assert.ok(linha);
-    const [liberados, negados] = linha.split("; negados");
-    for (const x of ["`cd .sabia/local/wt/*`", "`git push origin feature/*`", "`git push -u origin feature/*`", "`git push origin bugfix/*`", "`git push -u origin bugfix/*`", "`git push origin hotfix/*`", "`git push -u origin hotfix/*`", "`git rebase origin/develop`", "`git push --force-with-lease origin feature/*`", "`gitlabpr/gitlab_criar_mr`"])
-      assert.ok(liberados.includes(x), x);
-    for (const x of ["`git push * develop`", "`git push *:develop*`", "`git merge *--squash*`", "`curl *`", "`gitlabpr/gitlab_mesclar_mr`", "`elm/*`"])
-      assert.ok(negados.includes(x), x);
-    assert.ok(linha.includes('todo o resto que pediria o "sim" fica negado'));
-    for (const n of NOMES.slice(1)) assert.ok(!agentes[n].prompt.includes("No autopilot ("), n);
-    // o arquivo do agente fica com as regras do supervisionado
-    assert.equal(oc(perm(agentes["sa-desenvolvedor"]).bash, "git push origin feature/x"), "ask");
+    const travas = [
+      ["harness", NOMES, "Não edite o harness nem a configuração do Sabiá"],
+      ["segredos", NOMES, "Não leia nem edite segredos: `.env`"],
+      ["git destrutivo", ["sa-desenvolvedor", "sa-especificador"], "No shell, nunca: `--force`"],
+      ["push e rede com sim", ["sa-desenvolvedor", "sa-especificador"], "Push, merge, rebase e rede (`curl`, `wget`) só com o \"sim\" da pessoa."],
+      ["shell de leitura", ["sa-pesquisador", "sa-revisor"], "Shell só para git em leitura"],
+      ["curl só nas URLs de teste", ["sa-verificador"], "`curl` ou `wget`\n  nas URLs de teste"],
+      ["autopilot", ["sa-desenvolvedor"], "No autopilot, nunca push na branch base"],
+    ];
+    for (const [trava, donos, frase] of travas) for (const n of donos) assert.ok(agentes[n].prompt.includes(frase), `${trava}: ${n}`);
   });
 
-  test("com elm", () => {
-    const agentes = gerar();
-    for (const nome of ["sa-desenvolvedor", "sa-especificador"]) {
-      const p = perm(agentes[nome]), k = g.kiro(agentes[nome]);
-      assert.deepEqual([p.elm_elm_ler_wi, p.elm_elm_criar_wi, p.elm_elm_backlog], ["allow", "ask", "deny"]);
-      assert.ok(k.tools.includes("@elm/elm_criar_wi"));
-    }
-    for (const nome of ["sa-pesquisador", "sa-revisor", "sa-verificador"]) {
-      const p = perm(agentes[nome]), k = g.kiro(agentes[nome]);
-      assert.equal(oc(p, "elm_elm_ler_wi"), "allow", nome);
-      assert.equal(oc(p, "elm_elm_buscar_local"), "allow", nome);
-      for (const t of ["elm_elm_criar_wi", "elm_elm_publicar_req", "elm_elm_sync", "elm_elm_indexar_local", "elm_elm_backlog"])
-        assert.equal(oc(p, t), "deny", `${nome} ${t}`);
-      assert.ok(k.tools.includes("@elm/elm_ler_wi"));
-      assert.ok(!["@elm/elm_criar_wi", "@elm/elm_sync"].some((t) => k.tools.includes(t)), nome);
-    }
-  });
-
-  test("sem elm", () => {
-    for (const [nome, a] of Object.entries(gerar({ elm: false }))) {
-      const p = perm(a);
-      assert.equal(p["elm_*"], "deny", nome);
-      assert.equal(oc(p, "elm_elm_ler_wi"), "deny", nome);
-      assert.deepEqual(g.kiro(a).tools.filter((t) => t.startsWith("@elm")), [], nome);
+  test("MCP: gitlabpr sempre, elm só com ELM, e os do projeto", () => {
+    assert.ok(g.kiro(gerar()["sa-revisor"]).tools.includes("@elm"));
+    for (const a of Object.values(gerar({ elm: false }))) {
+      assert.ok(g.kiro(a).tools.includes("@gitlabpr"), a.name);
+      assert.ok(!g.kiro(a).tools.includes("@elm"), a.name);
     }
   });
 
@@ -264,7 +197,7 @@ describe("Agentes", () => {
     for (const [mudar, erro] of [[{ bundle: null }, /chave fora do esquema \['bundle'\]/],
       [{ agentes: { desenvolvedor: {} } }, /agente desconhecido desenvolvedor/],
       [{ agentes: { "sa-revisor": { ler: [] } } }, /agentes.sa-revisor: chave fora do esquema \['ler'\]/],
-      [{ elm: true }, /elm: false ou/], [{ elm: { pa: "x", regras: { pergunta: [] } } }, /elm: false ou/],
+      [{ elm: true }, /elm: false ou/], [{ elm: { pa: "x", outra: 1 } }, /elm: false ou/],
       [{ formato_spec: "markdown" }, /formato_spec/], [{ branch_base: "" }, /falta \['branch_base'\]/],
       [{ validar_spec: "sim" }, /validar_spec 'sim': use true ou false/],
       [{ formato_spec: "kiro", validar_spec: true }, /validar_spec: só com formato_spec openspec/]])
@@ -281,7 +214,6 @@ describe("Agentes", () => {
     const k = g.kiro(e), o = frente(g.opencode(e));
     assert.equal(k.includeMcpJson, true);
     assert.ok(k.tools.includes("@banco/consultar"));
-    assert.equal(o.permission.banco_consultar, "allow");
     assert.equal(o.permission.task.dba, "allow");
     assert.equal(o.permission.skill.java, "allow");
     assert.ok(e.prompt.includes("Skills do projeto ligadas a você: `java`"));
@@ -292,7 +224,6 @@ describe("Agentes", () => {
   test("sem glossário", () => {
     const e = gerar({ glossario: null })["sa-especificador"].prompt;
     assert.ok(!e.includes("glossário (`"));
-    assert.ok(gerar()["sa-especificador"].prompt.includes("glossário (`docs/glossario.md`)"));
   });
 
   test("caminho ruim é apontado", () => {
@@ -303,15 +234,15 @@ describe("Agentes", () => {
 
   test("resumo", () => {
     const linhas = Object.fromEntries(g.resumo(gerar(toolkit())).split("\n").slice(2).filter(Boolean).map((l) => [l.split("|")[1].trim(), l]));
-    assert.ok(linhas["**sa-desenvolvedor**"].includes("| primary | build |"));
+    assert.ok(linhas["**sa-desenvolvedor**"].includes("| primary | escrita |"));
     assert.ok(linhas["**sa-revisor**"].includes("| subagent | leitura |"));
-    assert.ok(linhas["**batch-job**"].includes("build (do sa-desenvolvedor)"));
+    assert.ok(linhas["**batch-job**"].includes("escrita (do sa-desenvolvedor)"));
     assert.ok(linhas["**sa-desenvolvedor**"].includes("`batch-job`"));
   });
 });
 
 describe("Toolkits", () => {
-  test("passo com agente tem as permissões do dono", () => {
+  test("passo com agente tem a capacidade do dono", () => {
     const agentes = gerar(toolkit());
     const { "sa-desenvolvedor": d, "batch-job": job, "batch-step": step } = agentes;
     assert.ok(g.kiro(d).resources.includes("skill://~/.sabia/toolkits/batch-alfa/skills/batch/SKILL.md"));
@@ -319,16 +250,12 @@ describe("Toolkits", () => {
     assert.ok(d.prompt.includes("Desvios de toolkit no passo `sa-desenvolver.codificar.tarefa`"));
     assert.ok(d.prompt.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → delegue ao subagente `batch-job`"));
     assert.ok(!agentes["sa-especificador"].prompt.includes("Desvios de toolkit"));
-    for (const a of [job, step]) {  // as regras do dono, nunca mais que isso
-      assert.deepEqual(a.perm, d.perm);
-      const sem = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => !["task", "skill"].includes(k)));
-      assert.deepEqual(sem(perm(a)), sem(perm(d)));
+    for (const a of [job, step]) {
+      assert.equal(a.capacidade, d.capacidade);
+      assert.deepEqual(a.mcp, d.mcp);
       assert.equal(frente(g.opencode(a)).mode, "subagent");
       assert.ok(subconjunto(g.kiro(a).tools.filter((t) => t !== "subagent"), new Set(g.kiro(d).tools)));
-      assert.ok(a.prompt.includes("Limites deste agente"));
-      assert.ok(!a.prompt.includes("No autopilot ("));
     }
-    assert.ok(job.prompt.startsWith("x develop\n"));
     assert.deepEqual(job.subagentes, ["batch-step"]);
     assert.deepEqual(step.subagentes, []);
     assert.deepEqual(g.kiro(job).resources.filter((r) => r.includes("/sa-")), []);
