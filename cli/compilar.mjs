@@ -32,7 +32,7 @@ const ancoras = (texto) => new Set([...texto.matchAll(/^#+ (.+)$/gm)].map((m) =>
 /** A pasta da equipe ativa, como as fontes a citam: as skills são compiladas uma vez por repositório, então o marcador se
  *  resolve no uso, e todo arquivo compilado que o cita ganha a linha que diz como. */
 export const MARCADOR = "<planejamento>";
-export const LINHA_MARCADOR = `_\`${MARCADOR}\` é a pasta de planejamento da equipe ativa: rode \`npx sabia equipe\` (com \`--id <id>\`, se há item) e use a que ele devolve. Sem resposta, pergunte qual equipe._`;
+export const LINHA_MARCADOR = `_\`${MARCADOR}\` é a pasta de planejamento da equipe ativa: rode \`npx sabia equipe\` (com \`--id <id>\`, se há item) e use a que ele devolve. Se ele disser que esta máquina não tem o \`.sabia/local/perfil.json\`, rode antes a \`sa-status.perfil\`._`;
 /** Os únicos arquivos da fonte com o caminho literal: os da setup, que criam e configuram a pasta da primeira equipe. */
 const CRIAM_A_PASTA = new Set(["fluxo/sa-setup/configurar/passos/agentes.md", "fluxo/sa-setup/configurar/passos/pasta-produto.md",
   "fluxo/sa-setup/regras.md", "skills/sa-setup/references/agentes.md", "skills/sa-setup/references/wizard.md"]);

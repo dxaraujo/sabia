@@ -24,13 +24,14 @@ const linha = (id, titulo, tipo, status, pai = "") => `| ${id} | ${titulo} | ${t
 const sprint = (n, inicio, fim, id) => `# 2026/Sprint ${n} · ${inicio} → ${fim}\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| ${id} | desenvolvimento | ana | | ${inicio} | |\n`;
 const roadmap = (...ls) => `# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n${ls.map((l) => `| ${l.join(" | ")} |\n`).join("")}`;
 const equipe = (usuario) => ({ membros: [{ nome: usuario, usuario, ativo: true, produto: true, desenvolvedor: true }] });
+const PERFIL = ".sabia/local/perfil.json", PERFIL_ANA = { usuario: "ana", equipes: ["cor", "pag"], ativa: "cor", autonomia: "IA supervisionada" };
 const CFG = { equipes: [["cor", "Core"], ["pag", "Pagamentos"]].map(([s, nome]) => ({ sigla: s, nome, planejamento: `${PLAN}/${s}`, branch_base: `develop-${s}` })), ids_com_sigla: true };
 
 before(() => {
   fs.mkdirSync(p);
   spawnSync("git", ["init", "-q", "--bare", "-b", "develop-cor", origem]);
   git("init", "-q", "-b", "develop-cor"); git("config", "user.email", "ana@x"); git("config", "user.name", "ana"); git("remote", "add", "origin", origem);
-  grava({ ".sabia/config/agentes.json": CFG,
+  grava({ ".sabia/config/agentes.json": CFG, ".gitignore": ".sabia/local/\n",
     [`${PLAN}/cor/backlog.md`]: CAB + linha("cor-ep-01", "Extrato", "épico", "fatiado") + linha("cor-ft-001", "Da COR", "fatia", "concluida", "cor-ep-01") + linha("cor-ft-002", "Outra", "fatia", "nova", "cor-ep-01"),
     [`${PLAN}/cor/equipe.json`]: equipe("ana"), [`${PLAN}/cor/roadmap.md`]: roadmap(["R1", "extrato", "cor-ep-01", "2026/Sprint 25"], ["R2", "futuro", "a moldar (sa-refinar.moldar)", ""]),
     [`${PLAN}/cor/sprints/2026/sprint-23.md`]: sprint(23, "2026-11-23", "2026-12-04", "cor-ft-001"), [`${PLAN}/cor/sprints/2026/sprint-24.md`]: sprint(24, "2026-12-07", "2026-12-18", "cor-ft-002"),
@@ -40,6 +41,7 @@ before(() => {
   git("switch", "-qc", "develop-pag");
   grava({ [`${PLAN}/pag/roadmap.md`]: roadmap(["P1", "pix", "pag-ep-01", "2027-03-31"]), [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ep-01", "Pix", "épico", "concluido") + linha("pag-ft-007", "Da PAG", "fatia", "nova") });
   git("push", "-q", "-u", "origin", "develop-pag"); git("switch", "-q", "develop-cor");
+  escrever(p, { [PERFIL]: PERFIL_ANA });
 });
 after(() => { for (const q of abertos) q.fechar(); fs.rmSync(raiz, { recursive: true, force: true }); });
 
@@ -89,8 +91,8 @@ test("F11 a review e a retrospectiva são de cada equipe, com as abas dela, e a 
   assert.match(await (await pega(q, "/pag/review/")).text(), /role="alert"/);  // a PAG não tem sprint: diz o que falta
 });
 
-test("F11 sem equipe ativa, a página inicial pergunta; a sigla igual a uma rota ganha outro prefixo", async () => {
-  git("switch", "-qc", "solta"); git("config", "user.email", "rui@x"); git("config", "user.name", "rui");
+test("F11 sem perfil, a página inicial pergunta; a sigla igual a uma rota ganha outro prefixo", async () => {
+  git("switch", "-qc", "solta"); fs.rmSync(path.join(p, PERFIL));
   const cfg = path.join(p, ".sabia/config/agentes.json"), antes = fs.readFileSync(cfg, "utf8");
   try {
     const q = await abrir();
@@ -101,7 +103,7 @@ test("F11 sem equipe ativa, a página inicial pergunta; a sigla igual a uma rota
     const i = await abrir({ equipe: "item" });
     assert.equal((await pega(i, "/")).headers.get("location"), "/equipe-item/");
     assert.equal((await pega(i, "/equipe-item/")).status, 200);
-  } finally { fs.writeFileSync(cfg, antes); git("config", "user.email", "ana@x"); git("config", "user.name", "ana"); git("switch", "-q", "develop-cor"); git("branch", "-qD", "solta"); }
+  } finally { fs.writeFileSync(cfg, antes); escrever(p, { [PERFIL]: PERFIL_ANA }); git("switch", "-q", "develop-cor"); git("branch", "-qD", "solta"); }
 });
 
 test("F11 o roadmap de todas sai da base de cada equipe no remoto, com um fetch por minuto", async () => {

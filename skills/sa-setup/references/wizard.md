@@ -475,7 +475,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | `openspec/` (`openspec init --tools none`, OpenSpec) | <criar | ➖ já existe> |
 | `.gitlab/merge_request_templates/Default.md` | <criar | ➖ já existe> |
 | `<glossário>` | <criar | manter | ➖ não há> |
-| `.gitignore` · `.gitattributes` | <acrescentar `.sabia/local/` · <`/<caminho>/` de cada repositório> · `.sabia/creditos/*.csv merge=union` | manter> |
+| `.gitignore` | <acrescentar `.sabia/local/` · <`/<caminho>/` de cada repositório> | manter> |
 | `CODEOWNERS` | <➖ existe | sugestão abaixo — o time grava> |
 
 (se a sessão é do Kiro) O Kiro pede confirmação para cada arquivo em `.kiro/agents` — se recusar um

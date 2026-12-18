@@ -2,7 +2,7 @@
 {"resumo": "Arquivo de retorno do autopilot em .sabia/local/loop-<id>.md: uma linha por etapa, de quem desenvolve, e a linha Devolvido, do coordenador."}
 ---
 ```markdown
-# Autopilot ft-<nnn> — teto: tentativas <n> · tempo <n> h · custo <n> créditos
+# Autopilot ft-<nnn> — teto: tentativas <n> · tempo <n> h
 
 | Quando | Etapa | Situação | Detalhe |
 |---|---|---|---|

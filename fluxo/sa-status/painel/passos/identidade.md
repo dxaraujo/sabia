@@ -1,5 +1,5 @@
 ---
-{"resumo": "Regra única de identidade: o usuário do GitLab da sessão no equipe.json; 'minhas' = responsável ou branch da pessoa."}
+{"resumo": "Regra única de identidade: o usuario do perfil desta máquina no equipe.json; 'minhas' = responsável ou branch da pessoa."}
 ---
 ## Entrada
 
@@ -7,9 +7,9 @@ O `equipe.json`.
 
 ## Faça
 
-A pessoa é o membro ativo do `equipe.json` cujo `usuario` é o usuário do GitLab da sessão (MCP `gitlabpr`). Sem o
-MCP, a parte antes do `@` do `git config user.email`, ou o `git config user.name`. Sem correspondência, pergunte o
-`usuario` uma vez. "Minhas" = Responsável no `backlog.md` ou na linha da sprint igual ao `usuario`, ou branch `<id>`
+A pessoa é o membro ativo do `equipe.json` cujo `usuario` é o do `.sabia/local/perfil.json` (`npx sabia perfil
+--json`). Sem o arquivo, rode antes a `sa-status.perfil`. O `usuario` do perfil fora do `equipe.json` → diga isso e
+siga só com o que não pede papel. "Minhas" = Responsável no `backlog.md` ou na linha da sprint igual ao `usuario`, ou branch `<id>`
 da pessoa. As outras skills citam esta regra.
 
 ## Saída

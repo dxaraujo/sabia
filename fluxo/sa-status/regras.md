@@ -5,8 +5,8 @@
 
 Valem em todos os fluxos da skill.
 
-- **Só leitura**: nenhum fluxo grava arquivo, branch nem ELM, salvo a `sa-status.fechar-sessao` (Retomar, `tasks.md`
-  e o CSV de créditos, com o "ok"), a `sa-status.situacao` (a linha do item no `backlog.md`, com o "sim") e a
+- **Só leitura**: nenhum fluxo grava arquivo, branch nem ELM, salvo a `sa-status.fechar-sessao` (Retomar e `tasks.md`,
+  com o "ok"), a `sa-status.perfil` (o `.sabia/local/perfil.json`, fora do git), a `sa-status.situacao` (a linha do item no `backlog.md`, com o "sim") e a
   `sa-status.comentar` (a seção Comentários do documento do item, com o "sim"). O EWM é da `sa-elm`.
 - **Coleta única**: todos os fluxos leem pela coleta da `sa-status.painel` (do `sa-status.painel.backlog-e-sprint` ao
   `sa-status.painel.trava-de-artefato`), sempre da branch base remota depois do `git fetch --quiet`. Sem rede, a branch base local,

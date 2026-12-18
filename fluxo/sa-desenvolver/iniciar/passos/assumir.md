@@ -28,7 +28,8 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
    **Trilha e tamanho andam juntos**: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. Recomende a
    trilha pelo tamanho (`P` → `trivial` ou `rapida`; `M` e `G` → `completo`). A pessoa escolheu um par que não fecha
    → mostre a regra e peça para corrigir o tamanho ou a trilha antes de seguir.
-3. **Autonomia** (quem codifica), gravada com o mesmo nome:
+3. **Autonomia** (quem codifica), gravada com o mesmo nome. A recomendada é a `autonomia` do
+   `.sabia/local/perfil.json` (`npx sabia perfil --json`); quem pega confirma ou troca:
    - `IA supervisionada` — o `sa-desenvolvedor` na sessão da pessoa;
    - `IA autopilot` — o `sa-autopilot` lança o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
    - `manual` — só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem como sempre.

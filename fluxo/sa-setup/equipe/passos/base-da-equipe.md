@@ -12,7 +12,9 @@ O commit publicado na branch base, ou local, sem o "sim" do push.
    - não existe → pergunte "crio a `<branch>` no remoto a partir deste commit?"; com o "sim", `git push origin
      <hash do commit>:refs/heads/<branch>`;
    - já existe → o commit precisa chegar a ela, e às bases das outras equipes; quem leva é a pessoa, pela integração.
-3. Ofereça montar a equipe e os acordos dela (`sa-planejamento.inicial`, no agente `sa-especificador`, com a branch base
+3. Diga que quem é da equipe nova a acrescenta ao próprio perfil dizendo "trabalhar na equipe `<sigla>`"
+   (`sa-status.perfil`), que também a deixa como a ativa.
+4. Ofereça montar a equipe e os acordos dela (`sa-planejamento.inicial`, no agente `sa-especificador`, com a branch base
    nova).
 
 ## Saída

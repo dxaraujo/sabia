@@ -20,8 +20,10 @@ A sigla tem de 3 a 5 letras e não muda depois.
 
 ## De qual equipe é a conversa
 
-O Sabiá descobre a equipe nesta ordem: o que a pessoa disse, a sigla do id, a da branch de trabalho, a branch base em que a pasta está, o usuário
-do git que só está no `equipe.json` de uma delas. Sem resposta, pergunta. O `npx sabia equipe` mostra qual é e por quê, e o `npx sabia equipes`
+A equipe é, nesta ordem: a que a pessoa disse, a da sigla do id do item e a `ativa` do perfil desta máquina
+(`.sabia/local/perfil.json`, fora do git). Quem trabalha em mais de uma equipe põe todas no perfil e escolhe a ativa;
+para trocar, diga **"trabalhar na equipe pag"**. Sem o perfil, a skill começa pela `sa-status.perfil`, que o preenche.
+O `npx sabia equipe` mostra qual é a equipe e por quê, o `npx sabia perfil` mostra o perfil e o `npx sabia equipes`
 lista todas.
 
 Cada equipe só grava na pasta e na branch base dela.

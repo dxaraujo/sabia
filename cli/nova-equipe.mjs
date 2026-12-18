@@ -64,7 +64,7 @@ export function planoDaEquipe(raiz, cfg, { sigla, nome, base, integracao = null,
 
   const branch = git("rev-parse", "--abbrev-ref", "HEAD").texto.trim(), bases = cfg.equipes.map((e) => e.branch_base);
   if (!bases.includes(branch)) avisos.push(`você está em ${branch}: este commit é da branch base (${[...new Set(bases)].join(" ou ")})`);
-  if (bases.includes(base)) avisos.push(`a branch base ${base} já é de outra equipe: sem id nem branch de item, a equipe ativa sai do equipe.json de cada pessoa`);
+  if (bases.includes(base)) avisos.push(`a branch base ${base} já é de outra equipe: o planejamento das duas vai para a mesma branch`);
   if (mover) {
     const r = citamOLugarAntigo(raiz, git);
     if (r.caminho.length) avisos.push(`citam ${PLANEJAMENTO}/ e não são trocados (revise): ${r.caminho.join(", ")}`);

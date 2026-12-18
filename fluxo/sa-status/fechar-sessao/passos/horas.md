@@ -11,7 +11,7 @@ Pergunte "deseja lançar horas na <DEV|ESP|ATD|REV> <n> do <id>?". Com o sim, ch
 
 ## Saída
 
-→ passo `creditos`.
+→ passo `commit`.
 
 ## Pare se
 

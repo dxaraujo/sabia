@@ -25,7 +25,7 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
   planejamento converte em itens sobre a vazão de desenvolvimento e especificação (`sa-planejamento.sprint`, passo
   `capacidade`).
 - **`tamanhos`**: P = horas · M ≈ 1 dia · G = 2–3 dias; maior que G é épico.
-- **`disjuntor`**: teto do autopilot por item, `tentativas` · `horas` · `creditos`; 2 reprovações seguidas disparam
+- **`disjuntor`**: teto do autopilot por item, `tentativas` · `horas`; 2 reprovações seguidas disparam
   sempre. `paralelo` (opcional, padrão 1): quantos itens o `sa-autopilot` roda ao mesmo tempo.
 - **`id_no_commit`**: `true` ou `false` (o id da tarefa do EWM na mensagem do commit).
 - **`ct_no_teste`**: `true` ou `false` (a marca `<id> CT-nn` do cenário no teste automatizado).

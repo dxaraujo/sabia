@@ -12,9 +12,10 @@
 import fs from "node:fs";
 import { ID_FONTE, equipeDoCli, equipesDe, integracaoDe, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
+import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
-import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
+import { celulas, semValor, lerMotivo, tabela, sprintsDe, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
 // as seis categorias da Sustentação (a série do id)
 const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
@@ -109,41 +110,28 @@ export function editarTabela(texto, coluna, fn) {
   return [...ls.slice(0, i + 2), ...escrita, ...ls.slice(j)].join("\n");
 }
 
-/** Quem está no quadro: o usuário do GitLab (pelo token) ou, sem ele, o do git da máquina (a parte do e-mail antes
- *  do @, ou o nome, sem contar acento nem maiúscula), procurado no `equipe.json`. Nulo se não é da equipe: o quadro
- *  fica só leitura. */
-export function usuarioDaMaquina(raiz, exec, equipe = null) { return identidade(raiz, exec, equipe).usuario; }
+/** Quem está no quadro: o `usuario` do perfil desta máquina (`.sabia/local/perfil.json`), procurado no `equipe.json`.
+ *  Nulo sem o perfil ou fora da equipe: o quadro fica só leitura. */
+export function usuarioDaMaquina(raiz, exec, equipe = null) { return identidade(raiz, equipe).usuario; }
 
-const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 /** A busca de quem está no quadro, com o que ela leu: → { usuario, motivo }. O `motivo` diz por que ninguém foi
- *  achado (o equipe.json ilegível, o git que não respondeu, ou o e-mail e o nome que o git deu), para a pessoa
- *  corrigir sem adivinhar. */
-function identidade(raiz, exec, equipe = null) {
-  const base = "seu usuário do git não está no equipe.json", f = path.join(raiz, planDe(raiz, { equipe }), "equipe.json");
+ *  achado (sem o perfil, o perfil inválido, o equipe.json ilegível ou sem o usuário), para a pessoa corrigir. */
+function identidade(raiz, equipe = null) {
+  let perfil;
+  try { perfil = lerPerfil(raiz); } catch (e) { return { usuario: null, motivo: e.message }; }
+  if (!perfil) return { usuario: null, motivo: SEM_PERFIL };
+  const f = path.join(raiz, planDe(raiz, { equipe }), "equipe.json");
   let todos = [];
-  try { todos = JSON.parse(lerTexto(f).replace(/^﻿/, "")).membros; if (!Array.isArray(todos)) throw new Error("sem a lista membros"); }
-  catch (e) { return { usuario: null, motivo: fs.existsSync(f) ? `${base}: o arquivo não pôde ser lido (${e.message})` : base }; }
-  const membros = todos.filter((m) => m.ativo !== false);
-  const acha = (pred, em = membros) => { const m = em.find(pred); return m ? { usuario: m.usuario, nome: m.nome, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true } : null; };
-  const g = gitlab(raiz, exec);
-  let doGitlab = null;
-  if (!g.motivo) try { doGitlab = g.ler("/user").username ?? null; const m = doGitlab && acha((x) => x.usuario === doGitlab); if (m) return { usuario: m, motivo: null }; } catch { /* sem o GitLab, vale o git */ }
-  let falha = null;
-  const cfg = (k) => { const r = exec("git", ["-C", raiz, "config", k]); if (r.error) falha = r.error.message; return r.status === 0 ? String(r.stdout ?? "").trim() : ""; };
-  const email = cfg("user.email"), nome = cfg("user.name"), antes = semAcento(email.split("@")[0]);
-  const pred = (x) => (antes && semAcento(x.usuario) === antes) || (nome && semAcento(x.nome) === semAcento(nome));
-  const m = (antes && acha((x) => semAcento(x.usuario) === antes)) || (nome && acha((x) => semAcento(x.nome) === semAcento(nome))) || null;
-  if (m) return { usuario: m, motivo: null };
-  if (falha) return { usuario: null, motivo: `${base}: o git não respondeu (${falha})` };
-  const inativo = acha(pred, todos.filter((x) => x.ativo === false));
-  if (inativo) return { usuario: null, motivo: `${base}: ${inativo.usuario} está nele com ativo: false` };
-  const lido = [doGitlab && `o GitLab diz ${doGitlab}`, `o git diz user.email "${email}" e user.name "${nome}"`].filter(Boolean).join("; ");
-  return { usuario: null, motivo: `${base}: ${lido}; o painel procura "${antes}" em usuario ou o nome em nome` };
+  try { todos = JSON.parse(lerTexto(f).replace(/^\uFEFF/, "")).membros; if (!Array.isArray(todos)) throw new Error("sem a lista membros"); }
+  catch (e) { return { usuario: null, motivo: fs.existsSync(f) ? `${FORA_DA_EQUIPE}: o arquivo não pôde ser lido (${e.message})` : FORA_DA_EQUIPE }; }
+  const m = todos.find((x) => x.usuario === perfil.usuario);
+  if (m && m.ativo !== false) return { usuario: { usuario: m.usuario, nome: m.nome, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true }, motivo: null };
+  return { usuario: null, motivo: `${FORA_DA_EQUIPE}: ${perfil.usuario} ${m ? "está nele com ativo: false" : "não está nele"}` };
 }
 
 /** O quadro só grava na branch base da equipe (`equipes[].branch_base` do agentes.json), com a árvore limpa. */
 export function podeGravar(raiz, exec, usuario, equipe = null) {
-  if (!usuario) return { ok: false, motivo: identidade(raiz, exec, equipe).motivo ?? "seu usuário do git não está no equipe.json" };
+  if (!usuario) return { ok: false, motivo: identidade(raiz, equipe).motivo ?? FORA_DA_EQUIPE };
   const git = (...a) => exec("git", ["-C", raiz, ...a]);
   const atual = git("rev-parse", "--abbrev-ref", "HEAD");
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
@@ -189,7 +177,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   const sonda = acao.sonda === true, SONDA = { sonda: true };
   // reordenar: os itens citados trocam de lugar entre as posições que já ocupam; o que não foi citado fica onde está
   if (acao.tipo === "reordenar") {
-    if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
     if (!usuario.produto) throw new Error("isso é de quem tem produto");
     const ids = (Array.isArray(acao.ids) ? acao.ids : []).map((id) => itens.find((l) => mesmoId(l.id, id))?.id ?? id), fora = ids.find((id) => !itens.some((l) => l.id === id));
     if (fora) throw new Error(`${fora} não está no backlog`);
@@ -201,7 +189,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   // criar: o cadastro comum (fluxo/cadastro.md) sem agente — o próximo id da série, a linha no fim do backlog e o corpo
   // mínimo (a ficha curta da fatia e do bug, o registro da sustentação; o épico é só a linha). Quem é da equipe cria
   if (acao.tipo === "criar") {
-    if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
     const tipo = acao.item, titulo = limpo(acao.titulo, 120), pedido = limpo(acao.pedido, 600);
     if (!["fatia", "bug", "épico", "sustentação"].includes(tipo)) throw new Error("escolha o tipo: fatia, bug, épico ou sustentação");
     if (!titulo) throw new Error("dê um título ao item");
@@ -265,11 +253,11 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   // quem pode: produto, ou o responsável da tarefa em curso (sem tarefa em curso, o do item)
   const emCurso = linhas.find((x) => ehData(x.iniciada_em) && !ehData(x.concluida_em) && !semValor(x["Responsável"]))?.["Responsável"] ?? (semValor(item["responsável"]) ? null : item["responsável"]);
   const exige = (soProduto) => {
-    if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
     if (usuario.produto || (!soProduto && emCurso === usuario.usuario)) return;
     throw new Error(soProduto ? "isso é de quem tem produto" : `isso é de quem tem produto${emCurso ? ` ou de ${emCurso}` : ""}`);
   };
-  const daEquipe = () => { if (!usuario) throw new Error("seu usuário do git não está no equipe.json"); };
+  const daEquipe = () => { if (!usuario) throw new Error(FORA_DA_EQUIPE); };
   const soCom = (papel, nome = papel) => { daEquipe(); if (usuario[papel] !== true && !(papel === "especificador" && usuario.produto === true)) throw new Error(`isso é de quem ${nome}`); };
   // a triagem (o item ainda `nova`) é de qualquer pessoa da equipe, como na sa-triar
   const triagem = item.status === "nova";

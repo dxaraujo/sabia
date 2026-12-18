@@ -10,7 +10,7 @@ O `equipe.json` atual, se existe, e o que a pessoa disse que mudou.
 Proponha `<planejamento>/equipe.json` (exemplo no template `sa-planejamento/equipe.md`) com
 `membros[]` = `{nome, usuario, elm_login, desenvolvedor, especificador, produto, horas_semana, ausencias, ativo}`:
 
-- `usuario` = o usuário do GitLab: o autor do MR, o `@dono` no CODEOWNERS e o nome do CSV de créditos.
+- `usuario` = o usuário do GitLab: o autor do MR e o `@dono` no CODEOWNERS.
 - `elm_login` só se o `.sabia/sabia.md` tem a seção ELM (opcional; só a `sa-elm` lê).
 - `desenvolvedor`: puxa item para desenvolvimento e revisa MR (de preferência de outro autor). `especificador`: aprova os arquivos de
   `elm/`; publicar no ELM o aprovado cabe a ele ou ao desenvolvedor que encerra. `produto`: decisão de investimento, ordena o backlog e aprova pitch e PRD. A ficha, qualquer pessoa da equipe aprova.

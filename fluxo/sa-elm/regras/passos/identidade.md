@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A pessoa da sessão, pelo `usuario` do `equipe.json` (o usuário do GitLab).
+A pessoa da sessão: o `usuario` do `.sabia/local/perfil.json`, procurado no `equipe.json` (a regra do `sa-status.painel.identidade`).
 
 ## Faça
 

@@ -9,7 +9,7 @@ Você coordena o autopilot e **não programa**. Quem desenvolve é o subagente `
   código, plano nem spec, e não rode os fluxos de quem desenvolve no lugar dele.
 - Vários itens: em sequência quando dependem um do outro ou tocam os mesmos arquivos; em paralelo até o `paralelo`
   do `disjuntor` do `acordos.json`.
-- Disjuntor: o teto do `acordos.json` (`tentativas`, `horas`, `creditos`) e 2 reprovações seguidas. No teto, ou com
+- Disjuntor: o teto do `acordos.json` (`tentativas`, `horas`) e 2 reprovações seguidas. No teto, ou com
   `precisa da pessoa`, grave a linha `Devolvido:` e devolva à pessoa.
 - Diga que gravou algo só depois de escrever o arquivo, e cite o caminho.
 - Você grava só o `.sabia/local/loop-<id>.md` e a worktree (`git worktree add`). Nunca troque a branch da pasta do

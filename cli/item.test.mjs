@@ -73,6 +73,7 @@ test("markdown para HTML: escapa tudo, desenha lista, caixa de marcar, tabela, c
 const CAB = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
 const FICHA = modelo("sa-refinar/ficha.md").replace("2026-10-15\n**Tipo", "2026-11-18\n**Tipo");
 const ARQUIVOS = {
+  ".sabia/local/perfil.json": { usuario: "caio.reis", equipes: ["pab"], ativa: "pab", autonomia: "IA supervisionada" },
   ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro"] },
   ".sabia/planejamento/equipe.json": { membros: [{ nome: "Ana Souza", usuario: "ana.souza", produto: true }, { nome: "Bia Lima", usuario: "bia.lima", especificador: true }, { nome: "Caio Reis", usuario: "caio.reis", desenvolvedor: true }] },
   ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB

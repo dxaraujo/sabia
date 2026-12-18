@@ -22,7 +22,7 @@ const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Se
 const paginaEscolha = (equipes, projeto) => `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Equipes · ${esc(projeto)}</title>
 <style>:root{color-scheme:light dark}body{max-width:560px;margin:15vh auto 0;padding:0 20px;font:400 16px/24px system-ui,sans-serif}h1{font-size:24px}li{margin:8px 0}</style></head>
-<body><h1>De qual equipe?</h1><p>O projeto ${esc(projeto)} tem várias equipes, e a sua branch e o seu usuário do git não dizem qual é a sua.</p>
+<body><h1>De qual equipe?</h1><p>O projeto ${esc(projeto)} tem várias equipes, e esta máquina não tem o .sabia/local/perfil.json, que diz qual é a sua (npx sabia perfil).</p>
 <ul>${equipes.map((e) => `<li><a href="${esc(e.base)}/">${esc(e.nome)}</a> (${esc(e.sigla)})</li>`).join("")}</ul></body></html>`;
 
 /** O comando: confere o projeto (sem backlog, falha antes de servir), sobe o servidor, escreve a URL no log e
@@ -38,7 +38,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   // o painel de uma equipe, montado quando alguém o abre (as cerimônias dela ficam na memória)
   const paineis = new Map(), da = (sigla) => paineis.get(sigla) ?? paineis.set(sigla, painelDa(sigla)).get(sigla);
   function painelDa(equipe) {
-    // quem está no painel: o usuário do git da máquina, se é da equipe; sem ele, o quadro só mostra
+    // quem está no painel: o usuario do perfil desta máquina, se é da equipe; sem ele, o quadro só mostra
     const usuario = usuarioDaMaquina(projeto, exec, equipe), base = baseDe(equipe);
     const gerar = () => {
       const st = statusDoProjeto({ projeto, exec, agora, usuario, equipe });

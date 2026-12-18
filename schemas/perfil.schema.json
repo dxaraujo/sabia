@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/perfil.schema.json",
+  "title": "Perfil do Sabiá nesta máquina",
+  "description": "perfil.json, em .sabia/local/ (fora do git): quem é a pessoa nesta máquina, as equipes em que trabalha, a ativa e a autonomia que prefere. Gravado pelo `npx sabia perfil` (a skill sa-status.perfil pergunta). Quando o pedido não diz a equipe (nem a sigla do id), vale a `ativa`.",
+  "type": "object",
+  "required": ["usuario", "equipes", "ativa", "autonomia"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "usuario": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$", "description": "O usuário do GitLab, o mesmo do `usuario` no equipe.json."},
+    "equipes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z]{3,5}$"},
+      "description": "As siglas das equipes em que a pessoa trabalha, cada uma da chave `equipes` do agentes.json."
+    },
+    "ativa": {"type": "string", "pattern": "^[a-z]{3,5}$", "description": "A equipe da conversa quando o pedido não diz qual; uma das `equipes`."},
+    "autonomia": {
+      "enum": ["IA supervisionada", "IA autopilot", "manual"],
+      "description": "A autonomia que a pessoa prefere na codificação: vem como a recomendada ao assumir uma tarefa, e ela confirma."
+    }
+  }
+}

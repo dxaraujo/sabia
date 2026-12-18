@@ -17,7 +17,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 - Agentes principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`
   (refinamento, PRD, especificação, entrevista e planejamento). Subagentes: `sa-pesquisador`, `sa-revisor` e
   `sa-verificador`. A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
-- Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab.
+- Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab, o `usuario` do `.sabia/local/perfil.json`.
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
@@ -30,9 +30,14 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 
 ## Equipes
 
+Antes do primeiro fluxo da sessão, rode `npx sabia perfil --json`. Com `"existe": false`, rode a `sa-status.perfil` e
+só depois siga com o pedido. O perfil (`.sabia/local/perfil.json`, fora do git) diz quem está na sessão (`usuario`), as
+equipes da pessoa, a `ativa` e a `autonomia` recomendada ao assumir uma tarefa. "Trabalhar na equipe `<sigla>`" troca a
+ativa pela mesma skill.
+
 Antes de ler ou gravar planejamento, rode `npx sabia equipe` (com `--id <id>`, se há item) e use a pasta que ele devolve
-como `<planejamento>`. Não grave na pasta de outra equipe. Sem resposta do comando, pergunte qual equipe. A tabela é a
-que o gerador imprime, do `agentes.json`.
+como `<planejamento>`. A equipe é a do pedido, a da sigla do id, a única do projeto ou a `ativa` do perfil. Não grave na
+pasta de outra equipe. A tabela é a que o gerador imprime, do `agentes.json`.
 
 | Sigla | Equipe | Pasta (`<planejamento>`) | Branch base | Id |
 |---|---|---|---|---|

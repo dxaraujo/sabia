@@ -11,6 +11,7 @@ import { statusDoProjeto } from "./status.mjs";
 import { paginaHtml } from "./kanban.mjs";
 import { abrirPainel as abrirQuadro } from "./painel.mjs";
 import { editarTabela, preparar, executar, usuarioDaMaquina, podeGravar, trabalhoNaSprint } from "./acoes.mjs";
+import { SEM_PERFIL } from "./perfil.mjs";
 
 let raiz, home, chamadas, respostas, saida, escolhas, logs;
 
@@ -1098,7 +1099,7 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
     // os outros caminhos: o JSON cru, o 404 e o método
     const dados = await (await fetch(q.url + "dados.json")).json();
     // fora o que é do quadro (quem está nele e se pode gravar), é o mesmo JSON da `sabia status`
-    assert.deepEqual(dados.quadro.gravacao, { usuario: null, ok: false, motivo: "seu usuário do git não está no equipe.json" });
+    assert.deepEqual(dados.quadro.gravacao, { usuario: null, ok: false, motivo: SEM_PERFIL });
     delete dados.quadro.gravacao;
     // e as telas de documentação: só as dos arquivos que o projeto tem (aqui, os acordos); a sprint é filtro do quadro, na barra dele
     assert.deepEqual([dados.documentos.equipe, dados.documentos.entregas, dados.documentos.regras, dados.documentos.acordos.valores.timebox_semanas, dados.documentos.sprint.chave], [null, null, null, 2, "2026/Sprint 02"]);
@@ -1111,8 +1112,8 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
     assert.equal((await fetch(q.url + "acao", { method: "POST", body: "{}" })).status, 403);
     assert.equal((await fetch(q.url + "acao", { method: "POST", headers: { "x-sabia-token": q.token, origin: "http://outro.exemplo" }, body: "{}" })).status, 403);
     const recusa = await fetch(q.url + "acao", { method: "POST", headers: { "x-sabia-token": q.token }, body: JSON.stringify({ tipo: "impedir", id: "FT-001", motivo: "x" }) });
-    assert.equal(recusa.status, 400);  // com o token, a regra responde: quem está no quadro não é da equipe
-    assert.match((await recusa.json()).erro, /não está no equipe\.json/);
+    assert.equal(recusa.status, 400);  // com o token, a regra responde: sem o perfil, ninguém está no quadro
+    assert.match((await recusa.json()).erro, /não tem o \.sabia\/local\/perfil\.json/);
     assert.equal((await fetch(q.url + "outro")).status, 404);
     assert.equal((await fetch(q.url, { method: "POST" })).status, 405);
     // cada carga lê o projeto de novo: o kanban.json gravado depois de o servidor subir já vale
@@ -1225,17 +1226,17 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { usuario: bia, agora }))), ["FT-003", "FT-001", "FT-002"]);
   assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "FT-001", depois: "FT-002" }, { usuario: bia, agora }))), ["FT-002", "FT-001", "FT-003"]);
   assert.throws(() => preparar(proj, { tipo: "ordenar", id: "FT-001", antes: "FT-001" }, { usuario: bia, agora }), /não serve de referência/);
-  // quem está no quadro: o e-mail do git (antes do @) ou o nome, entre os ativos do equipe.json
-  const cfg = (valores) => (cmd, args) => (cmd === "git" && args[2] === "config" ? { status: 0, stdout: (valores[args[3]] ?? "") + "\n" } : { status: 1, stdout: "" });
-  delete process.env.GITLAB_API_URL;
-  assert.deepEqual(usuarioDaMaquina(proj, cfg({ "user.email": "Bia.Lima@empresa.gov.br" })), bia);
-  assert.deepEqual(usuarioDaMaquina(proj, cfg({ "user.email": "x@y", "user.name": "bia lima" })), bia);
-  assert.equal(usuarioDaMaquina(proj, cfg({ "user.email": "saiu@y" })), null);  // inativo não entra
-  assert.deepEqual(usuarioDaMaquina(proj, cfg({ "user.email": "x@y", "user.name": "Bía Lima" })), bia);  // o nome, sem contar acento
-  // fora da equipe, o motivo diz o que o git deu: quem é inativo, o e-mail e o nome lidos, ou o git que não respondeu
-  assert.equal(podeGravar(proj, cfg({ "user.email": "saiu@y" }), null).motivo, "seu usuário do git não está no equipe.json: saiu está nele com ativo: false");
-  assert.equal(podeGravar(proj, cfg({ "user.email": "outra@y", "user.name": "Outra" }), null).motivo, 'seu usuário do git não está no equipe.json: o git diz user.email "outra@y" e user.name "Outra"; o painel procura "outra" em usuario ou o nome em nome');
-  assert.equal(podeGravar(proj, () => ({ status: null, stdout: "", error: new Error("spawnSync git ENOENT") }), null).motivo, "seu usuário do git não está no equipe.json: o git não respondeu (spawnSync git ENOENT)");
+  // quem está no quadro: o usuario do perfil desta máquina, entre os ativos do equipe.json; sem o perfil, ninguém
+  const cfg = () => () => ({ status: 1, stdout: "" }), perfil = (usuario) => escrever(proj, { ".sabia/local/perfil.json": JSON.stringify({ usuario, equipes: ["pab"], ativa: "pab", autonomia: "manual" }) });
+  assert.equal(usuarioDaMaquina(proj, cfg()), null);
+  assert.equal(podeGravar(proj, cfg(), null).motivo, SEM_PERFIL);
+  perfil("saiu");
+  assert.equal(usuarioDaMaquina(proj, cfg()), null);  // inativo não entra
+  assert.equal(podeGravar(proj, cfg(), null).motivo, "o usuario do .sabia/local/perfil.json não está no equipe.json: saiu está nele com ativo: false");
+  perfil("outra");
+  assert.equal(podeGravar(proj, cfg(), null).motivo, "o usuario do .sabia/local/perfil.json não está no equipe.json: outra não está nele");
+  perfil("bia.lima");
+  assert.deepEqual(usuarioDaMaquina(proj, cfg()), bia);
   // só grava na branch base, com a árvore limpa
   const git = (respostas, vistos = []) => (cmd, args) => { const a = args.slice(2); vistos.push(a.join(" ")); const r = respostas[a[0]]; return typeof r === "function" ? r(a) : r ?? { status: 0, stdout: "" }; };
   assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro da equipe pab grava só na develop" });
@@ -1640,7 +1641,7 @@ test("mcp.json: cada MCP numa versão fixa, nunca @latest", () => {
 test("schemas: cada um mora em schemas/, com o $id apontando para o próprio arquivo no repositório", () => {
   for (const nome of ["toolkit", "index", "equipe", "acordos"])
     assert.equal(JSON.parse(fs.readFileSync(path.join(REPO, "schemas", `${nome}.schema.json`), "utf8")).$id, `https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/${nome}.schema.json`, nome);
-  assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "equipe.schema.json", "index.schema.json", "toolkit.schema.json"]);
+  assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "equipe.schema.json", "index.schema.json", "perfil.schema.json", "toolkit.schema.json"]);
 });
 
 test("instalar de novo: as ferramentas já instaladas vêm marcadas e o aviso aponta o sabia atualizar; nada de toolkits", async () => {

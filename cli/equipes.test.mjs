@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { atualizarBase } from "./acoes.mjs";
 import { validarCfg } from "./agentes.mjs";
 import * as s from "./sabia.mjs";
+import { errosDoPerfil, gravarPerfil, lerPerfil } from "./perfil.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "equipes-"));
 after(() => fs.rmSync(raiz, { recursive: true, force: true }));
@@ -74,40 +75,66 @@ test("F01 CT-04 um regex de id só: com a sigla, e sem ela só na leitura do id 
   assert.deepEqual("a cor-ft-031 depende da FT-030 e da cadas-ep-04".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cor-ft-031", "FT-030", "cadas-ep-04"]);
 });
 
-test("F01 CT-05 a equipe ativa pela ordem, sempre dizendo por onde", () => {
-  const p = projeto("ct05", DUAS, { ".sabia/planejamento/cor/equipe.json": equipeJson("ana", "bia"), ".sabia/planejamento/pag/equipe.json": equipeJson("bia", "caio") });
-  const ativa = (o, g = {}) => { const r = equipeAtiva({ raiz: p, exec: git(g), ...o }); return [r.equipe?.sigla ?? null, r.por]; };
-  assert.deepEqual(ativa({ equipe: "pag", id: "COR-FT-031" }, { branch: "develop-cor" }), ["pag", "opcao"]);
-  assert.deepEqual(ativa({ id: "PAG-FT-002" }, { branch: "feature/COR-FT-031" }), ["pag", "id"]);
-  assert.deepEqual(ativa({}, { branch: "feature/COR-FT-031", email: "caio@x" }), ["cor", "branch"]);
-  assert.deepEqual(ativa({}, { branch: "cor-ft-031-exportar" }), ["cor", "branch"]);
-  assert.deepEqual(ativa({}, { branch: "develop-pag", email: "ana@x" }), ["pag", "branch_base"]);
-  assert.deepEqual(ativa({}, { branch: "dev-cor" }), ["cor", "branch_base"]);
-  assert.deepEqual(ativa({}, { branch: "main", email: "Ana@empresa" }), ["cor", "usuario"]);
-  assert.deepEqual(ativa({}, { branch: "main", email: "x@y", nome: "Caio" }), ["pag", "usuario"]);
-  const duvida = equipeAtiva({ raiz: p, exec: git({ branch: "main", email: "bia@x" }) });
-  assert.deepEqual([duvida.equipe, duvida.por, duvida.candidatas], [null, "pergunte", ["cor", "pag"]]);
-  assert.deepEqual(equipeAtiva({ raiz: p, exec: git({ branch: "main" }) }).candidatas, ["cor", "pag"]);
+const PERFIL = ".sabia/local/perfil.json";
+const perfil = (ativa, equipes = ["cor", "pag"], extra = {}) => ({ [PERFIL]: { usuario: "ana", equipes, ativa, autonomia: "IA supervisionada", ...extra } });
+
+test("F01 CT-05 a equipe ativa pela ordem (opção, sigla do id, única, perfil), sempre dizendo por onde", () => {
+  const p = projeto("ct05", DUAS, perfil("pag"));
+  const ativa = (o, raiz = p) => { const r = equipeAtiva({ raiz, ...o }); return [r.equipe?.sigla ?? null, r.por]; };
+  assert.deepEqual(ativa({ equipe: "cor", id: "PAG-FT-031" }), ["cor", "opcao"]);
+  assert.deepEqual(ativa({ id: "COR-FT-002" }), ["cor", "id"]);
+  assert.deepEqual(ativa({}), ["pag", "perfil"]);
+  // dentro da worktree do autopilot, vale o perfil da raiz do projeto
+  assert.deepEqual(ativa({ cfg: DUAS }, path.join(p, ".sabia/local/wt/pag-ft-001/frontend")), ["pag", "perfil"]);
+  const sem = equipeAtiva({ raiz: projeto("ct05-sem", DUAS) });
+  assert.deepEqual([sem.equipe, sem.por, sem.candidatas, sem.perfil], [null, "pergunte", ["cor", "pag"], false]);
   assert.throws(() => ativa({ equipe: "XYZ" }), /--equipe XYZ: não é equipe do projeto \(cor, pag\)/);
   assert.throws(() => ativa({ id: "XYZ-FT-001" }), /a sigla xyz não é de nenhuma equipe/);
+  assert.throws(() => ativa({}, projeto("ct05-ruim", DUAS, perfil("xyz", ["cor", "xyz"]))), /perfil\.json: equipes: xyz não é equipe do projeto \(cor, pag\)/);
   const u = projeto("ct05-uma", UMA);
-  assert.deepEqual([equipeAtiva({ raiz: u, exec: git() }).equipe.sigla, equipeAtiva({ raiz: u, exec: git() }).por], ["pab", "unica"]);
+  assert.deepEqual(ativa({}, u), ["pab", "unica"]);
 });
 
-test("F01 CT-05 sabia equipe --json e o código 2 quando é para perguntar", async () => {
-  const p = projeto("ct05-cli", DUAS);
+test("F01 CT-05 o perfil: valida, grava juntando ao que existe e a --ativa entra nas equipes", () => {
+  const p = projeto("ct05-perfil", DUAS), siglas = ["cor", "pag"];
+  assert.equal(lerPerfil(p, siglas), null);
+  assert.throws(() => gravarPerfil(p, { usuario: "ana", equipes: ["cor", "pag"], autonomia: "manual" }, siglas), /ativa: uma das suas equipes \(cor, pag\)/);
+  assert.deepEqual(gravarPerfil(p, { usuario: "ana", equipes: ["COR"], autonomia: "manual" }, siglas), { usuario: "ana", equipes: ["cor"], ativa: "cor", autonomia: "manual" });
+  assert.deepEqual(gravarPerfil(p, { ativa: "pag" }, siglas), { usuario: "ana", equipes: ["cor", "pag"], ativa: "pag", autonomia: "manual" });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(p, PERFIL), "utf8")).$schema, "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/perfil.schema.json");
+  assert.throws(() => gravarPerfil(p, { autonomia: "autopilot" }, siglas), /autonomia: "IA supervisionada", "IA autopilot", "manual"/);
+  assert.throws(() => gravarPerfil(p, { usuario: "ana souza" }, siglas), /usuario: o seu usuário do GitLab/);
+  assert.deepEqual(gravarPerfil(projeto("ct05-uma-perfil", UMA), { usuario: "bia", autonomia: "IA autopilot" }, ["pab"]), { usuario: "bia", equipes: ["pab"], ativa: "pab", autonomia: "IA autopilot" });
+  assert.deepEqual(errosDoPerfil({ usuario: "ana", equipes: ["cor"], ativa: "cor", autonomia: "manual", tema: "x" }), ["chave desconhecida: tema"]);
+});
+
+test("F01 CT-05 sabia equipe e sabia perfil: --json, e o código 2 sem o perfil", async () => {
+  const p = projeto("ct05-cli", DUAS, { ".sabia/planejamento/cor/equipe.json": equipeJson("bia"), ".sabia/planejamento/pag/equipe.json": equipeJson("ana", "bia") });
   const logs = [], log = s.ctx.log, exec = s.ctx.exec;
   s.ctx.log = (x) => logs.push(String(x));
-  s.ctx.exec = git({ branch: "develop-cor" });
+  s.ctx.exec = () => ({ status: 0, stdout: "" });
   try {
+    assert.equal(await s.main(["equipe", "--projeto", p]), 2);
+    assert.match(logs.pop(), /esta máquina não tem o \.sabia\/local\/perfil\.json: preencha com npx sabia perfil[^\n]*— cor, pag/);
+    assert.equal(await s.main(["perfil", "--json", "--projeto", p]), 2);
+    assert.deepEqual(JSON.parse(logs.pop()), { arquivo: PERFIL, existe: false, equipes_do_projeto: ["cor", "pag"], sugestao: { usuario: null, equipes: [], de: "o git não tem user.email nem user.name" } });
+    // a sugestão sai do e-mail do git, procurado nos equipe.json
+    s.ctx.exec = (cmd, a) => (a.at(-1) === "user.email" ? { status: 0, stdout: "Ana@empresa.gov.br\n" } : { status: 1, stdout: "" });
+    assert.equal(await s.main(["perfil", "--json", "--projeto", p]), 2);
+    assert.deepEqual(JSON.parse(logs.pop()).sugestao, { usuario: "ana", equipes: ["pag"], de: "user.email Ana@empresa.gov.br" });
+    s.ctx.exec = () => ({ status: 0, stdout: "" });
+    assert.equal(await s.main(["perfil", "--usuario", "ana", "--equipes", "cor,pag", "--ativa", "cor", "--autonomia", "IA supervisionada", "--projeto", p]), 0);
+    assert.match(logs.pop(), /^usuário\s+ana\nequipes\s+cor, pag\nativa\s+cor\nautonomia\s+IA supervisionada\narquivo\s+\.sabia\/local\/perfil\.json\s+gravado/);
     assert.equal(await s.main(["equipe", "--json", "--projeto", p]), 0);
     assert.deepEqual(JSON.parse(logs.pop()), { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
-      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "branch_base" });
-    s.ctx.exec = git({ branch: "main" });
-    assert.equal(await s.main(["equipe", "--projeto", p]), 2);
-    assert.match(logs.pop(), /pergunte qual — cor, pag/);
+      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "perfil" });
     assert.equal(await s.main(["equipe", "--id", "PAG-FT-001", "--projeto", p]), 0);
     assert.match(logs.pop(), /^equipe\s+pag\s+Pagamentos[\s\S]*por\s+id/);
+    s.ctx.exec = () => ({ status: 1, stdout: "" });  // o .sabia/local/ fora do .gitignore
+    assert.equal(await s.main(["perfil", "--ativa", "pag", "--json", "--projeto", p]), 0);
+    const r = JSON.parse(logs.pop());
+    assert.deepEqual([r.ativa, r.aviso], ["pag", "o .sabia/local/ não está no .gitignore: acrescente-o, senão o perfil vai para o git"]);
+    assert.equal(await s.main(["perfil", "--ativa", "xyz", "--projeto", p]), 1);
   } finally { s.ctx.log = log; s.ctx.exec = exec; }
 });
 
@@ -201,13 +228,15 @@ test("F07 duas equipes: o CLI lê e grava na pasta da equipe, com a base e o equ
     ".sabia/planejamento/pag/backlog.md": CAB + "| pag-ft-007 | Da PAG | fatia | nova | | | | | caio | | | | 2026-12-01 | |\n",
     ".sabia/planejamento/cor/equipe.json": equipeJson("ana"), ".sabia/planejamento/pag/equipe.json": equipeJson("caio"),
     ".sabia/planejamento/cor/sprints/2026/sprint-01.md": sprint("cor-ft-001"), ".sabia/planejamento/pag/sprints/2026/sprint-01.md": sprint("pag-ft-007"),
+    ...perfil("pag", ["cor", "pag"], { usuario: "caio" }),
   });
   const agora = new Date("2026-12-10T12:00:00Z"), ex = git({ branch: "develop-pag" });
-  // a leitura: a pedida, ou a ativa pela branch
+  // a leitura: a pedida, ou a ativa do perfil
   assert.deepEqual(statusDoProjeto({ projeto: p, exec: ex, agora, equipe: "cor" }).quadro.itens.map((c) => c.id), ["cor-ft-001"]);
   const st = statusDoProjeto({ projeto: p, exec: ex, agora });
   assert.deepEqual([st.equipe.sigla, st.quadro.itens.map((c) => c.id), st.quadro.ativos], ["pag", ["pag-ft-007"], ["caio"]]);
-  assert.throws(() => statusDoProjeto({ projeto: p, exec: git({ branch: "main" }), agora }), /várias equipes \(cor, pag\): diga qual com --equipe/);
+  fs.rmSync(path.join(p, PERFIL));
+  assert.throws(() => statusDoProjeto({ projeto: p, exec: git({ branch: "main" }), agora }), /várias equipes \(cor, pag\) e esta máquina não tem o \.sabia\/local\/perfil\.json[^]*; ou diga qual com --equipe/);
   // as métricas: por equipe, lado a lado, sem somar
   assert.deepEqual(metricasDoProjeto({ projeto: p, agora, todas: true }).equipes.map((m) => [m.sigla, m.equipe, m.sprint.arquivo]), [["cor", "cor", ".sabia/planejamento/cor/sprints/2026/sprint-01.md"], ["pag", "pag", ".sabia/planejamento/pag/sprints/2026/sprint-01.md"]]);
   // a escrita: o item novo nasce na pasta e com a sigla da equipe; a base é a dela

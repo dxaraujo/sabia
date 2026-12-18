@@ -16,6 +16,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
 import { usuarioDaMaquina, prepararLote, atualizarBase } from "./acoes.mjs";
+import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { numerosDaSprint, resumoDaSprint } from "./metricas.mjs";
 import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc } from "./kanban.mjs";
 import { CSS_TELAS } from "./telas.mjs";
@@ -130,7 +131,7 @@ export function juntarLicoes(estado, licoes) {
 
 /** Se a máquina pode publicar (commit e push): quem está nela é da equipe e o projeto está na branch base. */
 export function podePublicar(raiz, exec, usuario, equipe = null) {
-  if (!usuario) return { ok: false, motivo: "seu usuário do git não está no equipe.json" };
+  if (!usuario) return { ok: false, motivo: FORA_DA_EQUIPE };
   const atual = exec("git", ["-C", raiz, "rev-parse", "--abbrev-ref", "HEAD"]);
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
   const base = equipeDoCli(raiz, { equipe })?.branch_base ?? null;  // sem agentes.json, vale a branch atual

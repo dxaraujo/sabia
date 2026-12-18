@@ -39,6 +39,7 @@ beforeEach(() => {
   front = publicado("frontend", "main", "dev-cor", "develop-pag"); mobile = publicado("mobile", "main", "develop-pag");
   escrever(".sabia/config/agentes.json", base(REPOS(front.bare, mobile.bare)));
   escrever(".gitignore", ".sabia/local/\n/repos/frontend/\n");
+  escrever(".sabia/local/perfil.json", { usuario: "ana", equipes: ["cor", "pag"], ativa: "cor", autonomia: "IA supervisionada" });
   const g = em(p); g("init", "-q", "-b", "develop-cor"); autor(g); g("add", "-A"); g("commit", "-qm", "x");
 });
 afterEach(() => { console.error = erroAntes; Object.assign(s.ctx, antes); fs.rmSync(raiz, { recursive: true, force: true }); });
@@ -85,7 +86,7 @@ test("F14 clonar traz cada um na base da equipe ativa, avisa o que falta e, de n
 });
 
 test("F14 sem saber a equipe, o clone fica na branch padrão e diz", async () => {
-  em(p)("switch", "-qc", "solta");
+  fs.rmSync(path.join(p, ".sabia/local/perfil.json"));
   assert.equal(await sabia("repos", "clonar", "frontend"), 0, erros.join());
   assert.equal(em(path.join(p, "repos/frontend"))("branch", "--show-current"), "main");
   assert.match(saida.join("\n"), /não deu para saber a sua equipe/);

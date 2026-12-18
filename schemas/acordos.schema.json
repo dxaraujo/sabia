@@ -57,9 +57,9 @@
     "disjuntor": {
       "type": "object",
       "description": "Teto do autopilot por item; 2 reprovações seguidas disparam sempre.",
-      "required": ["tentativas", "horas", "creditos"],
+      "required": ["tentativas", "horas"],
       "additionalProperties": false,
-      "properties": {"tentativas": {"type": "integer", "minimum": 1}, "horas": {"type": "number", "exclusiveMinimum": 0}, "creditos": {"type": "number", "exclusiveMinimum": 0}, "paralelo": {"type": "integer", "minimum": 1, "description": "Itens que o sa-autopilot roda ao mesmo tempo; ausente = 1."}}
+      "properties": {"tentativas": {"type": "integer", "minimum": 1}, "horas": {"type": "number", "exclusiveMinimum": 0}, "paralelo": {"type": "integer", "minimum": 1, "description": "Itens que o sa-autopilot roda ao mesmo tempo; ausente = 1."}}
     },
     "id_no_commit": {"type": "boolean", "description": "true = o id da tarefa do EWM entra na mensagem do commit."},
     "ct_no_teste": {"type": "boolean", "description": "true = o teste automatizado do cenário traz a marca `<FT-nnn> CT-nn`."}

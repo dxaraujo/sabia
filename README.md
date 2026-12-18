@@ -67,7 +67,7 @@ Fontes no fim deste arquivo.
 |---|---|---|
 | `sabia` | — | guia e roteador: disciplinas, papéis, aprovações, autonomia e qual skill usar |
 | `sa-setup` | `configurar` · `equipe` · `customizar` | configura o projeto na sessão sem agente: alvos, comandos, branch_base, formato da spec, "usa ELM?", toolkits e os 6 agentes; acrescenta outra equipe; customiza um passo ou template |
-| `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `situacao` · `comentar` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a próxima tarefa e os créditos da sessão |
+| `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
 | `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn` e artefatos afetados, e `elm/` com ELM); fatiamento do PRD; ajuste do item pronto |
 | `sa-prd` | `prd` · `mudanca` | PRD do épico depois da decisão de investir, aprovado pelo produto no próprio documento |
@@ -137,7 +137,7 @@ Os dois são opcionais e se combinam. Com uma equipe e um repositório, nada mud
 
 | | O que muda | Como começar |
 |---|---|---|
-| **Várias equipes** no mesmo repositório | cada uma tem sigla, pasta de planejamento e branch base; a configuração, os ADRs e o código são comuns | "adicionar a equipe …" (ou `npx sabia equipes adicionar`) · [guia](skills/sabia/references/varias-equipes.md) |
+| **Várias equipes** no mesmo repositório | cada uma tem sigla, pasta de planejamento e branch base; a configuração, os ADRs e o código são comuns. A equipe da conversa é a do pedido, a da sigla do id ou a `ativa` do perfil de cada pessoa (`.sabia/local/perfil.json`) | "adicionar a equipe …" (ou `npx sabia equipes adicionar`) · [guia](skills/sabia/references/varias-equipes.md) |
 | **Vários repositórios** no mesmo produto | um é o principal, com o `.sabia/` e as specs; o item tem uma branch e um MR em cada repositório que toca, e só conclui com todos mesclados | a setup pergunta; depois, `npx sabia repos clonar` · [guia](skills/sabia/references/varios-repositorios.md) |
 
 ## Spec da fatia
@@ -195,8 +195,7 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
 | `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md`, `regras-aprendidas.md` (as da equipe), `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `.sabia/adr/` · `.sabia/glossario.md` | os ADRs, `<sigla>-NNNN-<titulo>.md`, e o glossário, quando ele é o arquivo e não o DOORS |
-| `.sabia/creditos/<usuario>.csv` | créditos do Kiro por sessão, gravados pela `sa-status.fechar-sessao` |
-| `.sabia/local/` (fora do git) | worktrees do autopilot, `loop-<id>.md`, o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
+| `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), worktrees do autopilot, `loop-<id>.md`, o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
 
 ## Toolkits
 
@@ -307,7 +306,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    **pasta vazia**, ela oferece o `git init` (só com o seu sim), pede a URL do projeto vazio no GitLab, pergunta o
    produto e a stack, e deixa escrita a demanda do esqueleto do código, que entra no backlog pela triagem depois da
    equipe criada e segue o fluxo normal; depois do merge dele, "atualizar a configuração do Sabiá" roda os Comandos.
-3. Abra a sessão no `sa-especificador` ou no `sa-desenvolvedor` e comece: **"nova demanda: …"** (a `sa-triar`
+3. Abra a sessão no `sa-especificador` ou no `sa-desenvolvedor`. Na primeira vez em cada máquina, o Sabiá pede o seu
+   perfil (`sa-status.perfil`): o usuário do GitLab, as suas equipes, a ativa e a autonomia que você prefere, gravados em
+   `.sabia/local/perfil.json`, fora do git. Depois, comece: **"nova demanda: …"** (a `sa-triar`
    registra e tria), **"minha próxima tarefa"** ou **"onde está a ft-031?"** (a `sa-status` mostra o estado e oferece
    seguir), **"puxar a ft-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.
 4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
@@ -357,7 +358,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
    - **Várias equipes**: o seletor do topo troca de equipe; cada uma tem o endereço dela (`/<sigla>/`), com o quadro, as telas e
-     as cerimônias, e o painel abre na equipe ativa (ou na `--equipe`; sem saber qual é, pergunta). O quadro grava só na
+     as cerimônias, e o painel abre na `ativa` do perfil (ou na `--equipe`; sem perfil, pergunta). O quadro grava só na
      branch base da equipe exibida. A aba **Roadmap das equipes**, só leitura, põe as releases de todas numa linha do
      tempo por mês, lidas do `roadmap.md` na branch base de cada uma no remoto; sem acesso a ele, a equipe aparece
      "não atualizada", com o que a máquina tem.

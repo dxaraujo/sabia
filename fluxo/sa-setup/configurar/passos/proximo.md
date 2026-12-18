@@ -17,7 +17,10 @@ O commit feito ou recusado.
    `.sabia/sabia.md` rodam e a estrutura planejada do steering é confirmada"**. A `sa-triar` a cadastra pelo caminho
    de sempre (num backlog vazio, `ft-001`), e o esqueleto segue como fatia, com plano, TDD e MR. Depois do merge dele, peça "atualizar a configuração do
    Sabiá" para rodar os Comandos e trocar a estrutura planejada pela real.
-4. Com a equipe → mostre a tabela "Quero… / Diga" do cartão final: "nova demanda: …" (`sa-triar`), "minha próxima"
+4. Diga que cada pessoa, na primeira sessão num agente desta máquina, preenche o perfil (`sa-status.perfil`: o
+   usuário do GitLab, as equipes, a ativa e a autonomia preferida, em `.sabia/local/perfil.json`, fora do git); toda
+   skill que não o acha começa por ele.
+5. Com a equipe → mostre a tabela "Quero… / Diga" do cartão final: "nova demanda: …" (`sa-triar`), "minha próxima"
    (`sa-status`), "onde parei?" (`sa-status`).
 
 Com ELM e bundle com mais de 7 dias: "o bundle do ELM é de <n> dias atrás. Deseja atualizá-lo agora?" (`sa-elm.baixar`).

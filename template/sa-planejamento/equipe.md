@@ -13,7 +13,7 @@
 }
 ```
 
-- `usuario` = usuário do GitLab: autor do MR, `@dono` no CODEOWNERS, `<usuario>` do CSV de créditos, e o valor de
+- `usuario` = usuário do GitLab: autor do MR, `@dono` no CODEOWNERS e o valor de
   responsável, relator e `Aprovado:`.
 - `elm_login` é opcional e só a `sa-elm` lê.
 - Booleanas: `desenvolvedor` (puxa para desenvolvimento, revisa MR, de preferência de outro autor) · `especificador` (aprova `elm/`,

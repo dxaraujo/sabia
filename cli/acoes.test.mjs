@@ -258,7 +258,7 @@ test("transições sem agente: triagem, aprovações, assumir e concluir gravam 
   assert.deepEqual(de("FT-005", caio, { "FT-005": { em: null } }), ["concluir", "para-backlog", "impedir", "cancelar"]);
   assert.deepEqual(de("AT-002", caio), ["concluir", "para-backlog", "impedir", "cancelar"]);
   assert.deepEqual(de("EP-03", ana), ["impedir", "cancelar"]);  // com fatias abertas, o cancelar do épico recusa ao gravar
-  assert.deepEqual(de("FT-001", null), ["aceitar ✗ seu usuário do git não está no equipe.json", "pedir-informacao ✗ seu usuário do git não está no equipe.json"]);
+  assert.deepEqual(de("FT-001", null), ["aceitar ✗ o usuario do .sabia/local/perfil.json não está no equipe.json", "pedir-informacao ✗ o usuario do .sabia/local/perfil.json não está no equipe.json"]);
   assert.equal(transicoesDe(p, { id: "FT-001", tipo: "fatia", status: "cancelada" }, { usuario: ana, agora }).length, 0);
 });
 

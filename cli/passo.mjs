@@ -2,6 +2,8 @@
 // fluxo dono, o agente, a frase que o chama e a quem cabe. É a `sa-status.item` (fluxo/sa-status/item/passos) em
 // tabela; o `passo.test.mjs` confere uma contra a outra. Só lê: quem dispara é o `terminal.mjs`.
 
+import { FORA_DA_EQUIPE } from "./perfil.mjs";
+
 const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"];
 const CODIFICANDO = ["iniciada", "implementando", "revisando", "verificando", "retrabalho"];
 const ESP = "sa-especificador", DEV = "sa-desenvolvedor";
@@ -81,7 +83,7 @@ export function quemPode(passo, item, ctx) {
       : `Cabe a um desenvolvedor; o recomendado é quem não é o autor do MR${autor ? ` (${nome(autor)})` : ""}.`, ok: Boolean(u) && temPapel };
   } else r = { regra: "equipe", usuarios: null, texto: "Cabe a qualquer pessoa da equipe.", ok: Boolean(u) };
   if (!r.ok && !r.motivo) {
-    r.motivo = !u ? "Seu usuário do git não está no equipe.json." : !temPapel && !(r.usuarios ?? []).includes(u.usuario) ? `Você não é ${PAPEL[papel]}.`
+    r.motivo = !u ? `${FORA_DA_EQUIPE.charAt(0).toUpperCase() + FORA_DA_EQUIPE.slice(1)}.` : !temPapel && !(r.usuarios ?? []).includes(u.usuario) ? `Você não é ${PAPEL[papel]}.`
       : r.usuarios?.length ? `Cabe a ${lista(r.usuarios.map(nome))}.` : !temPapel ? `Você não é ${PAPEL[papel]}.` : "Não cabe a você.";
   }
   return { ...r, motivo: r.ok ? null : r.motivo };
@@ -89,7 +91,7 @@ export function quemPode(passo, item, ctx) {
 
 const TEXTO = {
   rede: "Pela rede, a página só mostra: o agente abre só para quem rodou o sabia painel, na própria máquina.",
-  "fora-da-equipe": "Seu usuário do git não está no equipe.json.",
+  "fora-da-equipe": `${FORA_DA_EQUIPE.charAt(0).toUpperCase() + FORA_DA_EQUIPE.slice(1)}.`,
   "sem-cli": "Nenhuma CLI de agente pronta neste projeto.",
   "sem-terminal": "O terminal desta página não está disponível.",
   autopilot: "O item está no autopilot: o agente devolve quando precisar de você.",

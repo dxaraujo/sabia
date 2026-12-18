@@ -141,6 +141,7 @@ const CLIS = [{ id: "kiro", nome: "Kiro", binario: "kiro-cli", comando: "kiro-cl
 const portaLivre = () => new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => r(port)); }); });
 async function quadro(nome, { email = "caio@x", relogio } = {}) {
   const pty = ptyFalso(), proj = projeto(nome), porta = await portaLivre();
+  escrever(proj, { ".sabia/local/perfil.json": { usuario: email.split("@")[0], equipes: ["pab"], ativa: "pab", autonomia: "IA supervisionada" } });
   const q = await abrirQuadro({ projeto: proj, exec: execDe(email), log: () => {}, porta, agora: new Date("2026-12-02T12:00:00Z"), terminal: { detectar: pty.detectar, clis: CLIS, ...(relogio ? { agora: relogio } : {}) } });
   const post = async (rota, corpo, cab = { "x-sabia-token": q.token, origin: q.url.slice(0, -1) }) => { const r = await fetch(q.url.slice(0, -1) + rota, { method: "POST", headers: { "content-type": "application/json", ...cab }, body: JSON.stringify(corpo) }); return [r.status, await r.json()]; };
   return { q, pty, proj, post, origem: q.url.slice(0, -1) };

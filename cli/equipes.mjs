@@ -2,9 +2,9 @@
 // item: `<sigla>-<série>-<n>`, em minúsculas (cor-ft-031). É o único lugar que conhece o formato do id e a pasta de planejamento de
 // cada equipe; quem lê ou grava planejamento pergunta aqui. O projeto do Sabiá 2 (sem `equipes`) é recusado: o
 // `sabia atualizar` cadastra a equipe (migracao.mjs).
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 
 export const PLANEJAMENTO = ".sabia/planejamento";
 export const AGENTES_JSON = ".sabia/config/agentes.json";
@@ -162,23 +162,10 @@ export function equipeDoId(id, eqs) {
 }
 const exemplo = (eqs) => `${eqs.equipes[0]?.sigla ?? "cor"}-ft-031`;
 
-const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-/** As equipes cujo equipe.json tem o usuário do git da máquina (a parte do e-mail antes do @, ou o nome), ativo. */
-function equipesDoUsuario(raiz, eqs, git) {
-  const email = git("config", "user.email") ?? "", nome = semAcento(git("config", "user.name")), antes = semAcento(email.split("@")[0]);
-  if (!antes && !nome) return [];
-  return eqs.equipes.filter((e) => {
-    try {
-      const membros = JSON.parse(fs.readFileSync(path.join(raiz, e.planejamento, "equipe.json"), "utf8").replace(/^\uFEFF/, "")).membros;
-      return Array.isArray(membros) && membros.some((m) => m.ativo !== false && ((antes && semAcento(m.usuario) === antes) || (nome && semAcento(m.nome) === nome)));
-    } catch { return false; }
-  });
-}
-
-/** A equipe ativa, sem adivinhar, nesta ordem: a opção `equipe` (sigla) > a sigla do `id` > a sigla na branch de
- *  trabalho atual > a branch atual igual à base de uma equipe > o usuário do git num equipe.json só > a única equipe
- *  > pergunte. → { equipe, por, candidatas } (`equipe` nula com `por: "pergunte"`); `por` diz por onde resolveu. */
-export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = null } = {}) {
+/** A equipe ativa, sem adivinhar, nesta ordem: a opção `equipe` (sigla) > a sigla do `id` > a única equipe > a `ativa`
+ *  do perfil desta máquina (`.sabia/local/perfil.json`) > pergunte. → { equipe, por, candidatas } (`equipe` nula com
+ *  `por: "pergunte"` e `perfil: false`, para quem chama mandar preencher o perfil); `por` diz por onde resolveu. */
+export function equipeAtiva({ raiz = ".", equipe = null, id = null, cfg = null } = {}) {
   raiz = path.resolve(raiz);
   if (!cfg) {
     const f = path.join(raiz, AGENTES_JSON);
@@ -196,41 +183,51 @@ export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = 
     const e = equipeDoId(id, eqs);
     if (partesDoId(id).sigla || eqs.equipes.length === 1) return ok(e, "id");
   }
-  const git = (...a) => { try { const r = exec?.("git", ["-C", raiz, ...a]); return r?.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
-  const branch = git("rev-parse", "--abbrev-ref", "HEAD");
-  if (branch && branch !== "HEAD") {
-    const daBranch = eqs.equipes.filter((e) => e.sigla && new RegExp(`(?:^|[/_-])${e.sigla}-[A-Z]{2,3}-\\d{1,5}(?:$|[^\\d])`, "i").test(branch));
-    if (daBranch.length === 1) return ok(daBranch[0], "branch");
-    const daBase = eqs.equipes.filter((e) => e.branch_base === branch || Object.values(e.branches_base).includes(branch));
-    if (daBase.length === 1) return ok(daBase[0], "branch_base");
-  }
   if (eqs.equipes.length === 1) return ok(eqs.equipes[0], "unica");
-  const doUsuario = equipesDoUsuario(raiz, eqs, git);
-  if (doUsuario.length === 1) return ok(doUsuario[0], "usuario");
-  return { equipe: null, por: "pergunte", candidatas: (doUsuario.length ? doUsuario : eqs.equipes).map((e) => e.sigla) };
+  const perfil = lerPerfil(raiz, siglas);
+  if (!perfil) return { equipe: null, por: "pergunte", candidatas: siglas, perfil: false };
+  return ok(eqs.equipes.find((e) => e.sigla === perfil.ativa), "perfil");
 }
+/** O que dizer quando não há como saber a equipe: preencher o perfil desta máquina. */
+export { SEM_PERFIL };
 
+const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+/** A sugestão para preencher o perfil: o git desta máquina (a parte do `user.email` antes do @, ou o `user.name`, sem
+ *  contar acento nem maiúscula) procurado entre os membros ativos do equipe.json de cada equipe. → { usuario, equipes,
+ *  de } (`usuario` nulo sem nada no git; `equipes` vazia se ninguém casou). Só sugere: quem grava é a pessoa. */
+export function sugerirPerfil(raiz, cfg, exec) {
+  const git = (k) => { try { const r = exec?.("git", ["-C", raiz, "config", k]); return r?.status === 0 ? String(r.stdout ?? "").trim() : ""; } catch { return ""; } };
+  const email = git("user.email"), nome = git("user.name"), antes = semAcento(email.split("@")[0]);
+  const achados = lerEquipes(cfg).equipes.map((e) => {
+    try {
+      const membros = JSON.parse(fs.readFileSync(path.join(raiz, e.planejamento, "equipe.json"), "utf8").replace(/^\uFEFF/, "")).membros ?? [];
+      const m = membros.find((x) => x.ativo !== false && antes && semAcento(x.usuario) === antes) ?? membros.find((x) => x.ativo !== false && nome && semAcento(x.nome) === semAcento(nome));
+      return m ? { sigla: e.sigla, usuario: m.usuario } : null;
+    } catch { return null; }
+  }).filter(Boolean);
+  const de = [email && `user.email ${email}`, nome && `user.name ${nome}`].filter(Boolean).join(" · ") || "o git não tem user.email nem user.name";
+  return { usuario: achados[0]?.usuario ?? (email.split("@")[0] || null), equipes: achados.map((x) => x.sigla), de };
+}
 /** O que `sabia equipe` imprime: a sigla, a pasta, a base em cada repositório, a branch de integração (se há) e o padrão do id. `repos`:
  *  os outros repositórios do projeto, [{ nome, caminho, pasta, branch_base }]. */
 export function descreverEquipe(r, cfg, repos = () => []) {
-  if (!r.equipe) return { sigla: null, por: r.por, candidatas: r.candidatas };
+  if (!r.equipe) return { sigla: null, por: r.por, candidatas: r.candidatas, ...(r.perfil === false ? { perfil: false } : {}) };
   const e = r.equipe, eqs = lerEquipes(cfg), outros = repos(e);
   return { sigla: e.sigla, nome: e.nome, planejamento: e.planejamento, branch_base: e.branch_base, bases: { ".": e.branch_base, ...e.branches_base, ...Object.fromEntries(outros.map((x) => [x.nome, x.branch_base])) },
     ...(outros.length ? { repositorios: outros } : {}),
     ...(eqs.integracao ? { integracao: eqs.integracao } : {}), padrao_id: `${e.sigla}-<série>-<n>`, ids_com_sigla: eqs.ids_com_sigla, por: r.por };
 }
 
-const gitPadrao = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8" });
 /** A equipe com que o CLI lê e grava: a pedida (`--equipe`), a única, ou a ativa pela ordem do `equipeAtiva` (a
- *  sigla do `id`, a branch, a base, o usuário). Sem agentes.json, nula: o projeto ainda não configurado lê `.sabia/planejamento`.
- *  Várias equipes sem como decidir → lança, pedindo o `--equipe`. */
-export function equipeDoCli(raiz, { equipe = null, id = null, exec = gitPadrao } = {}) {
+ *  sigla do `id`, o perfil). Sem agentes.json, nula: o projeto ainda não configurado lê `.sabia/planejamento`.
+ *  Várias equipes sem perfil → lança, pedindo o perfil ou o `--equipe`. */
+export function equipeDoCli(raiz, { equipe = null, id = null } = {}) {
   let cfg;
   try { cfg = JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, "")); } catch { return null; }
   const eqs = lerEquipes(cfg);
   if (!equipe && eqs.equipes.length === 1) return eqs.equipes[0];
-  const r = equipeAtiva({ raiz, exec, equipe, id: id && partesDoId(id)?.sigla ? id : null, cfg });
-  if (!r.equipe) throw new Error(`o projeto tem várias equipes (${r.candidatas.join(", ")}): diga qual com --equipe <sigla>`);
+  const r = equipeAtiva({ raiz, equipe, id: id && partesDoId(id)?.sigla ? id : null, cfg });
+  if (!r.equipe) throw new Error(`o projeto tem várias equipes (${r.candidatas.join(", ")}) e ${SEM_PERFIL}; ou diga qual com --equipe <sigla>`);
   return r.equipe;
 }
 /** A pasta de planejamento (relativa à raiz) da equipe do CLI; sem agentes.json, `.sabia/planejamento`. */

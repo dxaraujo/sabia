@@ -9,6 +9,7 @@ import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSp
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
+import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
@@ -425,7 +426,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   // os comentários do item (a seção Comentários do documento dele) e se quem abriu a página pode comentar agora
   const docCom = documentos.find((x) => x.tipo === DOC_DOS_COMENTARIOS[card.tipo]);
   const comentarios = docCom ? lerComentarios(lerTexto(path.join(raiz, docCom.arquivo))) : [];
-  let comenta = { ok: false, motivo: local ? "seu usuário do git não está no equipe.json" : "pela rede, a página só mostra" };
+  let comenta = { ok: false, motivo: local ? FORA_DA_EQUIPE : "pela rede, a página só mostra" };
   if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora, equipe: eq?.sigla ?? null }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
   // o comando de cada CLI e modo, para a página mostrar antes de abrir e para copiar sem o terminal
   for (const p of [passo, ...passo.alternativas]) {
@@ -955,7 +956,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   <div class="term-cab">${TERM}<span class="ponto parado" id="term-ponto"></span><b id="term-cli"></b><span id="term-info">Terminal · nenhuma sessão deste item. O botão do próximo passo abre uma.</span><span class="esp">roda na sua máquina · o Sabiá não registra a sessão</span><button type="button" id="term-expandir" hidden>Expandir</button><button type="button" id="term-recolher" hidden>Recolher</button><button type="button" id="term-encerrar" hidden>Encerrar</button></div>
   <div class="term-tela" id="term-tela"></div>
 </section>`;
-  const eu = d.usuario ? `No quadro como ${esc(d.usuario.nome ?? d.usuario.usuario)}${["produto", "especificador", "desenvolvedor"].filter((k) => d.usuario[k]).length ? ` (${["produto", "especificador", "desenvolvedor"].filter((k) => d.usuario[k]).join(", ")})` : ""}` : "Seu usuário do git não está no equipe.json";
+  const eu = d.usuario ? `No quadro como ${esc(d.usuario.nome ?? d.usuario.usuario)}${["produto", "especificador", "desenvolvedor"].filter((k) => d.usuario[k]).length ? ` (${["produto", "especificador", "desenvolvedor"].filter((k) => d.usuario[k]).join(", ")})` : ""}` : esc(FORA_DA_EQUIPE.charAt(0).toUpperCase() + FORA_DA_EQUIPE.slice(1));
   const gerado = new Date(d.gerado_em);
   return `<!doctype html>
 <html lang="pt-BR" data-sobria="sobria-sabia">

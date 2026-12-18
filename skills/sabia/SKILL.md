@@ -40,6 +40,13 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   pitch e PRD. Cadastro, triagem, aprovação da ficha e revisão humana ficam abertos a qualquer pessoa da equipe.
 - **Identidade** é o usuário do GitLab: o `usuario` do `equipe.json` é o autor do MR e o `@dono` no CODEOWNERS. O
   `elm_login` é opcional e só a `sa-elm` o lê.
+- **Perfil desta máquina.** O `.sabia/local/perfil.json`, fora do git, diz quem está na sessão e de qual equipe é a
+  conversa. Cada pessoa preenche o seu na primeira sessão, pela `sa-status.perfil` ("meu perfil"), e toda skill que não
+  o acha começa por ela. Os campos, todos obrigatórios: `usuario` (o usuário do GitLab, o mesmo do `equipe.json`),
+  `equipes` (as siglas das equipes da pessoa), `ativa` (a da conversa quando o pedido não diz qual) e `autonomia`
+  (`IA supervisionada`, `IA autopilot` ou `manual`, a recomendada ao assumir uma tarefa). "Trabalhar na equipe
+  `<sigla>`" troca a ativa. Sem agente: `npx sabia perfil --usuario <usuário> --equipes <sigla>,<sigla> --ativa
+  <sigla> --autonomia "IA supervisionada"`.
 - **Agentes.** A pessoa abre a sessão num dos dois principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana,
   Sustentação e archive) ou `sa-especificador` (refinamento, PRD, especificação, entrevista e planejamento; inclui as
   funções de produto). Triagem, status, este guia e as ofertas da `sa-elm` rodam nos dois. Pesquisa, revisão do agente e
@@ -143,7 +150,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | Quero… | Skill |
 |---|---|
 | instalar ou atualizar o Sabiá no projeto, os agentes, o formato da spec, "usa ELM?" · acrescentar outra equipe · customizar ou descustomizar um passo ou template | `sa-setup` (`sa-setup.configurar` · `sa-setup.equipe` · `sa-setup.customizar`) |
-| onde parei · minha próxima · o estado de `<id>` · pendências (publicação pendente, travas de artefato) · lições aprendidas para a retrospectiva · fechar a sessão · impedir, liberar, cancelar em andamento ou devolver um item ao backlog · comentar um item | `sa-status` (`sa-status.painel` · `sa-status.item` · `sa-status.minha-proxima` · `sa-status.pendencias` · `sa-status.licoes-aprendidas` · `sa-status.fechar-sessao` · `sa-status.situacao` · `sa-status.comentar`) |
+| onde parei · minha próxima · o estado de `<id>` · pendências (publicação pendente, travas de artefato) · lições aprendidas para a retrospectiva · fechar a sessão · impedir, liberar, cancelar em andamento ou devolver um item ao backlog · comentar um item · meu perfil nesta máquina, trocar de equipe | `sa-status` (`sa-status.painel` · `sa-status.item` · `sa-status.minha-proxima` · `sa-status.pendencias` · `sa-status.licoes-aprendidas` · `sa-status.fechar-sessao` · `sa-status.situacao` · `sa-status.comentar` · `sa-status.perfil`) |
 | registrar uma demanda sem triar · triar a fila das linhas `nova` | `sa-triar` (`sa-triar.cadastrar` · `sa-triar.triar`) |
 | ideia nova, pitch, decisão de investimento · refinamento conjunto, ficha, artefatos afetados e `elm/` da fatia · fatiar o épico · editar, dividir ou cancelar um item pronto | `sa-refinar` (`sa-refinar.moldar` · `sa-refinar.detalhar` · `sa-refinar.fatiar` · `sa-refinar.ajustar`) |
 | escrever o PRD do épico depois da decisão de investir, ou mudar o PRD | `sa-prd` (`sa-prd.prd`) |
@@ -169,9 +176,8 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<pasta>/` |
 | spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com ELM), o `.sabia/glossario.md` (com ou sem ELM; sem GL em `elm/`) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
-| `.sabia/creditos/` | `<usuario>.csv` com os créditos do Kiro por sessão |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
-| `.sabia/local/` (fora do git) | worktrees do autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.md`, `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |
+| `.sabia/local/` (fora do git) | `perfil.json` (quem está nesta máquina, as equipes, a ativa e a autonomia preferida), worktrees do autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.md`, `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |
 
 ## Tipos de artefato
 

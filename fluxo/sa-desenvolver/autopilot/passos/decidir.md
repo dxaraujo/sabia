@@ -10,7 +10,7 @@ A situação de cada item, o `.sabia/local/loop-<id>.md` e a chave `disjuntor` d
 1. `terminou` no plano → a codificação do mesmo item (passo `lancar`). `terminou` na codificação → o item está com o
    MR aberto: pronto para a devolução.
 2. `parou` → conte as tentativas (as linhas `parou` do arquivo) e o tempo (da primeira linha até agora). Abaixo do
-   teto de `tentativas` e de `horas` (e de `creditos`, quando a ferramenta mostra o custo) → relance a mesma etapa:
+   teto de `tentativas` e de `horas` → relance a mesma etapa:
    o subagente novo começa com contexto limpo e segue do Retomar.
 3. `precisa da pessoa`, ou o teto atingido → grave a linha `Devolvido: <motivo> · AAAA-MM-DD HH:MM` e o item vai à
    devolução.

@@ -14,7 +14,8 @@ import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
-import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes } from "./equipes.mjs";
+import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes, sugerirPerfil } from "./equipes.mjs";
+import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
 import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from "./nova-equipe.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
@@ -1878,7 +1879,7 @@ function equipeDoProjeto(o) {
   const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg,
     (e) => lerRepositorios(cfg, raiz).filter((r) => !r.principal).map((r) => ({ nome: r.nome, caminho: r.caminho, pasta: r.pasta, remoto: r.remoto, branch_base: baseEm(e, r) })));
   if (o.json) ctx.log(JSON.stringify(d, null, 2));
-  else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: pergunte qual — ${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
+  else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: ${d.perfil === false ? `${SEM_PERFIL} — ` : "pergunte qual — "}${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
   else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento],
     ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : [r, d.repositorios?.find((x) => x.nome === r)?.pasta].filter(Boolean).join(" · ")]), ...(d.integracao ? [["integração", d.integracao]] : []), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
     ["por", d.por]].map((l) => l.filter((x, i) => i < 2 || x))));
@@ -1890,6 +1891,46 @@ function listarEquipes(o) {
   const raiz = path.resolve(o.projeto || process.cwd()), cfg = cfgDaEquipe(raiz), { equipes, integracao } = lerEquipes(cfg);
   if (o.json) return ctx.log(JSON.stringify({ equipes: equipes.map(({ sigla, nome, planejamento, branch_base }) => ({ sigla, nome, planejamento, branch_base })), integracao }, null, 2));
   ctx.log(colunas([["SIGLA", "EQUIPE", "PASTA", "BRANCH BASE"], ...equipes.map((e) => [e.sigla, e.nome, e.planejamento, e.branch_base])]) + (integracao ? `\nintegração: ${integracao}` : ""));
+}
+
+// ---------- perfil ----------
+
+/** Sem o perfil desta máquina: no terminal, pergunta e grava (o mesmo da sa-status.perfil); sem terminal, lança com
+ *  o comando que o preenche. → o perfil. */
+async function garantirPerfil(raiz) {
+  const cfg = cfgDaEquipe(raiz), siglas = lerEquipes(cfg).equipes.map((e) => e.sigla), atual = lerPerfil(raiz, siglas);
+  if (atual) return atual;
+  if (!ctx.interativo) throw new Error(SEM_PERFIL);
+  ctx.tela.abrir(`Seu perfil nesta máquina (${PERFIL}, fora do git)`);
+  const sug = sugerirPerfil(raiz, cfg, ctx.exec);
+  ctx.tela.passo(`sugestão pelo git (${sug.de})${sug.equipes.length ? `: ${sug.usuario} no equipe.json de ${sug.equipes.join(", ")}` : ": ninguém casou no equipe.json"}`);
+  const usuario = (await ctx.perguntar(`Seu usuário do GitLab (o mesmo do equipe.json; enter aceita ${sug.usuario ?? "—"})`, sug.usuario ?? "ana.souza")) || sug.usuario;
+  const equipes = siglas.length === 1 ? siglas : await ctx.escolher({ mensagem: "Suas equipes", opcoes: siglas.map((s) => ({ valor: s, rotulo: s, marcado: sug.equipes.includes(s) })), minimo: 1 });
+  const ativa = equipes.length === 1 ? equipes[0] : await ctx.escolherUm({ mensagem: "A equipe ativa (a da conversa quando o pedido não diz qual)", opcoes: equipes.map((s) => ({ valor: s, rotulo: s })) });
+  const autonomia = await ctx.escolherUm({ mensagem: "A autonomia que você prefere (ao assumir cada tarefa, você confirma)", opcoes: [
+    { valor: "IA supervisionada", rotulo: "IA supervisionada", dica: "o sa-desenvolvedor codifica na sua sessão" },
+    { valor: "IA autopilot", rotulo: "IA autopilot", dica: "o sa-autopilot coordena a codificação numa worktree" },
+    { valor: "manual", rotulo: "manual", dica: "você escreve o código; o resto do fluxo segue igual" }] });
+  const p = gravarPerfil(raiz, { usuario, equipes, ativa, autonomia }, siglas);
+  ctx.tela.fechar(`gravado em ${PERFIL}`);
+  return p;
+}
+
+/** `sabia perfil`: o perfil desta máquina; com --usuario, --equipes, --ativa ou --autonomia, grava (junta ao que já há).
+ *  Sem o arquivo: no terminal, pergunta e grava; sem terminal, o código 2. */
+async function perfilDoProjeto(o) {
+  const raiz = path.resolve(o.projeto || process.cwd()), siglas = lerEquipes(cfgDaEquipe(raiz)).equipes.map((e) => e.sigla);
+  const pedido = Object.fromEntries(["usuario", "ativa", "autonomia"].filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+  if (o.equipes !== undefined) pedido.equipes = o.equipes.split(",").map((s) => s.trim()).filter(Boolean);
+  const gravar = Object.keys(pedido).length > 0;
+  const p = gravar ? gravarPerfil(raiz, pedido, siglas) : lerPerfil(raiz, siglas) ?? (ctx.interativo && !o.json ? await garantirPerfil(raiz) : null);
+  const r = ctx.exec("git", ["-C", raizDoPerfil(raiz), "check-ignore", "-q", PERFIL]);
+  const aviso = p && r?.status === 1 ? "o .sabia/local/ não está no .gitignore: acrescente-o, senão o perfil vai para o git" : null;
+  const sugestao = p ? null : sugerirPerfil(raiz, cfgDaEquipe(raiz), ctx.exec);
+  if (o.json) ctx.log(JSON.stringify({ arquivo: PERFIL, existe: Boolean(p), ...(p ?? {}), equipes_do_projeto: siglas, ...(sugestao ? { sugestao } : {}), ...(aviso ? { aviso } : {}) }, null, 2));
+  else if (!p) ctx.log(`${SEM_PERFIL}\nequipes do projeto: ${siglas.join(", ")} · autonomias: ${AUTONOMIAS.map((a) => `"${a}"`).join(", ")}\nsugestão pelo git (${sugestao.de}): usuario ${sugestao.usuario ?? "—"}${sugestao.equipes.length ? `, no equipe.json de ${sugestao.equipes.join(", ")}` : ", em nenhum equipe.json"}`);
+  else ctx.log(colunas([["usuário", p.usuario], ["equipes", p.equipes.join(", ")], ["ativa", p.ativa], ["autonomia", p.autonomia], ["arquivo", PERFIL, gravar ? "gravado" : ""]].map((l) => l.filter(Boolean))) + (aviso ? `\naviso: ${aviso}` : ""));
+  return p ? 0 : 2;
 }
 
 // ---------- repositórios ----------
@@ -2023,7 +2064,9 @@ const USO = [
   ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); o público, com as receitas do ECC, vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
   ["sabia toolkits remover", "tira do projeto; a versão sai da máquina se ninguém mais usar", "[<nome>[@versao] …] [-y]   (apelido rm; fora de um projeto: apaga da máquina)"],
   ["sabia equipe", "a equipe ativa (sigla, pasta de planejamento, branch base, padrão do id) e por onde ela foi resolvida (só lê)", "[--equipe <sigla>] [--id <id>] [--json] [--projeto <pasta>]\n" +
-    "      a ordem: --equipe, a sigla do --id, a da branch de trabalho, a branch base de uma equipe, o usuário do git num equipe.json só, a única equipe; senão, pergunte (código 2, com as candidatas)"],
+    "      a ordem: --equipe, a sigla do --id, a única equipe, a ativa do perfil desta máquina (sabia perfil); sem o perfil, o código 2, com as candidatas"],
+  ["sabia perfil", "o perfil desta máquina (.sabia/local/perfil.json, fora do git): o seu usuário do GitLab, as suas equipes, a ativa e a autonomia que você prefere; com uma opção, grava", "[--usuario <usuário do GitLab>] [--equipes <sigla>,<sigla>] [--ativa <sigla>] [--autonomia \"IA supervisionada\"|\"IA autopilot\"|manual] [--json] [--projeto <pasta>]\n" +
+    "      sem opção, mostra (código 2 sem o arquivo); grava juntando ao que já há; --ativa troca a equipe da conversa e a acrescenta às suas, se faltar"],
   ["sabia equipes", "as equipes do projeto: sigla, pasta de planejamento e branch base (só lê)", "[listar|ls] [--json] [--projeto <pasta>]"],
   ["sabia equipes adicionar", "cadastra outra equipe: cria a pasta de planejamento dela e, na segunda, move o da primeira para a subpasta com a sigla (git mv); deixa tudo no índice, sem commit", "<sigla> [--nome <nome>] [--base <branch>] [--integracao <branch>] [-y] [--projeto <pasta>]\n" +
     "      no terminal, pergunta o que falta; com -y, a --base é obrigatória. Recusa com a migração do Sabiá 2 pendente, com alteração sem commit no que ele muda ou com arquivos soltos entre as pastas das equipes"],
@@ -2045,7 +2088,7 @@ const USO = [
     "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
     "      aprovações do pitch, do PRD e da ficha, assumir e concluir) com commit e push na branch base,\n" +
-    "      para quem é do equipe.json pelo git da máquina; fora da branch base ou com alteração pendente, só mostra\n" +
+    "      para quem é do equipe.json pelo .sabia/local/perfil.json (sem ele, no terminal, o painel pergunta antes de abrir); fora da branch base ou com alteração pendente, só mostra\n" +
     "      o clique no card abre a página do item (ficha, na fatia e no bug as abas ELM, Spec e Protótipos, com os arquivos do elm/, os\n" +
     "      documentos da pasta da spec e as versões do protótipo com as capturas das telas num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
@@ -2102,7 +2145,7 @@ function ajudaDe(prefixo) {
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas"];
-const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao"];
+const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia"];
 
 export function lerArgs(argv) {
   const posicionais = [];
@@ -2132,7 +2175,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -2144,6 +2187,7 @@ const COMANDOS = {
   "toolkits remover": removerToolkits,
   "toolkits indice": (args) => configurarIndice(args),
   equipe: (_, o) => equipeDoProjeto(o),
+  perfil: (_, o) => perfilDoProjeto(o),
   "equipes listar": (_, o) => listarEquipes(o),
   "equipes adicionar": adicionarEquipe,
   "migracao verificar": (_, o) => verificarAMigracao(o),
@@ -2160,6 +2204,8 @@ const COMANDOS = {
     if (o.todas && o.md) throw new Error("--todas sai em JSON: tire o --md");
     const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   painel: async (_, o) => {
+    const raiz = path.resolve(o.projeto || process.cwd());
+    if (cfgDe(raiz)) await garantirPerfil(raiz);
     const q = await abrirPainel({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede, equipe: o.equipe });
     q.item.aquecer();  // o node-pty do terminal do item é detectado já na subida, sem segurar o painel
     return ateFechar(q);
@@ -2197,7 +2243,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "migracao verificar"].includes(cmd) ? r : 0;  // os que têm código próprio: equipe (2 = pergunte) e a verificação (1 = falta algo)
+    return ["equipe", "perfil", "migracao verificar"].includes(cmd) ? r : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte) e a verificação (1 = falta algo)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

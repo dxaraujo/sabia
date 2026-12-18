@@ -8,7 +8,7 @@
 ## Faça
 
 Arquivo em `<planejamento>/sustentacao/**` além do `<ID>-<slug>.md`, ou `*.csv` / `*.xlsx` fora do `CT.csv`
-da spec e do `.sabia/creditos/<usuario>.csv` → quem versionou tira do git (o dado vai para
+da spec → quem versionou tira do git (o dado vai para
 `.sabia/local/sustentacao/<ID>/`).
 
 ## Saída

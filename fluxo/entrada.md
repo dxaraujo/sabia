@@ -44,8 +44,8 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    `<estado>`: entre pela `<skill.fluxo>`" (com o agente dela, quando é outro) e pare; linha terminada em ■: diga a
    frase da linha, como está, e pare. Uma linha dos desvios do fluxo vence o caso terminal; o caso impedida vem antes dos desvios e vale para todo fluxo. Estado aceito por
    este fluxo: siga. Nem deste fluxo nem dos desvios → "não é deste fluxo: veja `sa-status.item`" e pare.
-5. **Papel.** O usuário da sessão é o usuário do GitLab (o MCP `gitlabpr` informa; sem o MCP, pergunte uma vez na
-   sessão), procurado no campo `usuario` do `equipe.json`. Papel `nenhuma`: siga mesmo fora do `equipe.json`, e o
+5. **Papel.** O usuário da sessão é o `usuario` do `.sabia/local/perfil.json` (`npx sabia perfil --json`; sem o
+   arquivo, rode antes a `sa-status.perfil`), procurado no campo `usuario` do `equipe.json`. Papel `nenhuma`: siga mesmo fora do `equipe.json`, e o
    relator vira `externo: <nome>`. Outro papel: fora do `equipe.json` → "peça a inclusão na equipe
    (`sa-planejamento.inicial`)" e pare; sem a booleana → "isso é de quem tem `<booleana>`: `<nomes>`" e pare.
    Quem tem `produto` é o dono da documentação e da especificação (pitch, PRD, `elm/`): passa também onde o

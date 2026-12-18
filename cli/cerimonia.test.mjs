@@ -29,6 +29,7 @@ function projeto(nome) {
     ".sabia/planejamento/backlog.md": "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
       + "| FT-001 | Extrato | fatia | concluida |  | M | ana |  |  |  |  | 2026-11-09 | 2026-11-12 |\n| FT-002 | Filtro | fatia | em-andamento |  | M | bia |  |  |  |  | 2026-11-09 |  |\n| AT-001 | Contas | sustentação | concluida |  |  | bia |  |  |  |  | 2026-11-09 | 2026-11-24 |\n",
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana", produto: true }, { nome: "Bia Lima", usuario: "bia" }] }),
+    ".sabia/local/perfil.json": JSON.stringify({ usuario: "ana", equipes: ["pab"], ativa: "pab", autonomia: "IA supervisionada" }),
     [SPRINT]: "# 2026/Sprint 02 · 2026-11-09 → 2026-11-20\n**Meta:** Entregar o extrato\n## Itens\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n"
       + "| FT-001 | especificação | bia | | 2026-11-09 | 2026-11-10 |\n| FT-001 | desenvolvimento | ana | | 2026-11-10 | 2026-11-12 |\n| FT-002 | desenvolvimento | bia | | 2026-11-12 | |\n| AT-001 | atendimento | bia | | 2026-11-10 | 2026-11-24 |\n## Review\n## Retro\n",
   };
@@ -352,7 +353,7 @@ test("cerimônia: o servidor leva a página no tema do quadro, dá a cada pessoa
     assert.equal((await faz({ tipo: "avancar", nome: "Ana Souza", de: "acoes" })).estado.etapa, "licoes");
     assert.equal(ler(p).endsWith("## Retro\n"), true);  // nada disso mexe no sprint-<nn>.md: só o Publicar
     assert.equal((await (await fetch(q.url + "dados.json")).json()).estado.nao_publicado, true);
-    assert.equal(fs.existsSync(path.join(p, ".sabia/local")), false);  // e nada fora dele
+    assert.deepEqual(fs.readdirSync(path.join(p, ".sabia/local")), ["perfil.json"]);  // e nada fora dele
     assert.match(html, /<input type="text" id="mensagem" maxlength="300" value="2026\/Sprint 02: retrospectiva"/);  // o popup já traz a mensagem
     const pub = await faz({ tipo: "publicar", mensagem: "Task 42 - retro da Sprint 02" });
     assert.deepEqual([pub.ok, pub.commit, pub.estado.nao_publicado], [true, "Task 42 - retro da Sprint 02", false]);
