@@ -409,7 +409,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const emCurso = tarefas.find((t) => t.iniciada_em && !t.concluida_em && t.responsavel) ?? null;
   const documentos = documentosDe(raiz, card, PLAN);
   const prd = documentos.find((d) => d.tipo === "prd");
-  const mrAberto = st.mrs_aguardando.itens.find((m) => branchDoId(m.branch, id));
+  const mrAberto = card?.mrs?.find((m) => m.estado === "aberto" && m.autor) ?? st.mrs_aguardando.itens.find((m) => branchDoId(m.branch, id));
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;
@@ -931,6 +931,11 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const datasDe = (t) => (t.iniciada_em ? `${dataBr(t.iniciada_em).slice(0, 5)} → ${t.concluida_em ? `${dataBr(t.concluida_em).slice(0, 5)} · ${plural(t.lead_time_dias ?? 0, "dia", "dias")}` : "em curso"}` : "planejada, sem início");
   const ficha = d.documentos.find((x) => x.tipo === "ficha");
   const mr = c.mr ? (/^https?:/.test(c.mr.url ?? "") ? `<a href="${esc(c.mr.url)}" target="_blank" rel="noopener">${c.mr.iid ? `!${c.mr.iid}` : "aberto"}</a>` : esc(c.mr.iid ? `!${c.mr.iid}` : c.mr.url)) : null;
+  // um MR por repositório: uma linha para cada, com o estado dele
+  const mrs = (c.mrs?.length ?? 0) < 2 ? null : c.mrs.map((x) => {
+    const t = x.iid ? `!${x.iid}` : null, estado = x.estado === "mesclado" ? `mesclado${x.em ? ` em ${dataBr(x.em).slice(0, 5)}` : ""}` : x.estado === "aberto" && x.rascunho ? "rascunho" : x.estado ?? (t ? "não conferido" : "sem MR");
+    return [`MR ${esc(x.repositorio)}`, [t && (/^https?:/.test(x.url ?? "") ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${t}</a>` : t), esc(estado)].filter(Boolean).join(" · ")];
+  });
   // quem cadastrou, quem triou e quem refinou, com a data
   const rastro = rastroDe(c.obs), feito = (x) => (x ? `${esc(nome(x.quem))} · ${dataBr(x.data)}` : null);
   const barra = `<aside class="item-barra" aria-label="Informações do item">
@@ -939,7 +944,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   ${bloco("Item", [["Prioridade", esc(c.prioridade ?? "—")], ["Tamanho", esc(c.tamanho ?? "—")], ["Pai", d.pai ? `<a href="/item/${esc(d.pai.id)}">${esc(d.pai.id)}</a>` : "—"], ["Relator", esc(c.relator ? nome(c.relator) : "—")], ["IB", c.ib ? esc(c.ib) : null],
     ["Entrou em", dataBr(c.entrou_em)], ["Idade", c.idade_dias != null ? plural(c.idade_dias, "dia", "dias") : null], ["Concluído em", c.concluida_em ? dataBr(c.concluida_em) : null], ["Lead time", c.lead_time_dias != null ? plural(c.lead_time_dias, "dia", "dias") : null]])}
   ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
-  ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ["MR", mr ?? "—"]]) : ""}
+  ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ...(mrs ? [["MRs", `${c.mrs.filter((x) => x.estado === "mesclado").length} de ${mrs.length} mesclados`], ...mrs] : [[c.mrs?.length ? `MR ${esc(c.mrs[0].repositorio)}` : "MR", mr ?? "—"]])]) : ""}
   ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["DoR", ficha.dor.length ? `${ficha.dor.filter((x) => x.ok).length} de ${ficha.dor.length}` : null], ["Cenários", String(ficha.cenarios.length)],
     ["Em aberto que bloqueia", String(ficha.em_aberto.filter((x) => !semValor(x.Bloqueia) && x.Bloqueia !== "nada").length)]]) : ""}
   ${c.tipo === "épico" ? bloco("Documentos", ["pitch", "prd"].map((t) => { const x = d.documentos.find((y) => y.tipo === t); return [t === "prd" ? "PRD" : "Pitch", !x ? "não existe" : x.aprovado ? `aprovado · ${dataBr(x.aprovado.data).slice(0, 5)}` : "sem aprovação"]; })) : ""}
