@@ -26,6 +26,7 @@
     "equipes.mjs",
     "migracao.mjs",
     "nova-equipe.mjs",
+    "remoto.mjs",
     "framework"
   ],
   "engines": {

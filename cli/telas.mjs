@@ -151,6 +151,19 @@ export const CSS_TELAS = `
 .tela .release .rola{margin:0}
 .tela td.prog{width:200px}
 .tela td.prog .med{display:inline-block;width:110px;margin:0 8px 0 0;vertical-align:middle}
+/* roadmap das equipes: uma linha por equipe, uma coluna por mês */
+.tela .linha-t{border-collapse:separate;border-spacing:4px}
+.tela .linha-t :is(td,tbody th){vertical-align:top;text-align:left;border-radius:var(--r-sm);background:var(--raia);padding:8px}
+.tela .linha-t td{min-width:190px}
+.tela .linha-t tbody th{min-width:130px;font:600 14px/20px var(--display);color:var(--title)}
+.tela .linha-t th small{display:block;font:400 12px/18px var(--body);color:var(--muted)}
+.tela .linha-t th .velha{display:flex;align-items:center;gap:6px}
+.tela .marco{padding:8px 10px;border-radius:var(--r-sm);background:var(--card);box-shadow:var(--sombra);font-size:13px;color:var(--title)}
+.tela .marco+.marco{margin-top:6px}
+.tela .marco small{display:block;margin-top:4px;color:var(--muted)}
+.tela .marco .med{margin:6px 0 0}
+.tela .velhas{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
+.tela .velhas li{display:flex;align-items:center;gap:6px}
 /* entregas: as notas de cada sprint */
 .tela .notas{padding:6px 16px 14px;font-size:13px;color:var(--title)}
 .tela .notas h3{margin-top:10px}
@@ -198,7 +211,7 @@ export const CSS_TELAS = `
 /** Roda no navegador: o padrão do id chega pela constante global ID_FONTE, que a página define antes. */
 export function telasCliente() {
   const D = JSON.parse(document.getElementById("dados").textContent), Q = D.quadro, DOC = D.documentos, raiz = document.documentElement;
-  const $ = (s) => document.querySelector(s);
+  const $ = (s) => document.querySelector(s), BASE = D.painel?.base ?? "", EQUIPES = D.painel?.equipes ?? [];
   if (!DOC) return;
   const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   // o item que o backlog conhece ganha o link para a página dele
@@ -232,6 +245,8 @@ export function telasCliente() {
   // a chave da sprint sem o ano, quando todas são do mesmo
   const umAno = new Set((M ? M.sprints : []).map((s) => s.chave.slice(0, 4))).size <= 1, curta = (c) => (umAno ? c.replace(/^\d{4}\//, "") : c);
   // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e a ata aberta e a subaba da tela Backlog
+  let TODAS = null;
+  const buscarTodas = () => fetch(BASE + "/roadmap.json").then((r) => (r.ok ? r.json() : r.text().then((t) => { throw new Error(t); }))).catch((e) => ({ erro: e.message })).then((x) => { TODAS = x; if (atual === "roadmaps") ir(); });
   let sprintM = null, docAberto = null, subBacklog = "itens";
 
   // a grade de 12 colunas da tela: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham
@@ -336,7 +351,7 @@ export function telasCliente() {
       return cab("<b>" + pl(S.length, "sprint", "sprints") + "</b> no histórico · a mais nova, " + esc(u.chave) + (u.resultado ? ": meta <b>" + esc(u.resultado) + "</b>" : ""), ...de)
         + S.map((s, k) => bloco(s.chave, s.inicio ? dia(s.inicio) + " → " + dia(s.fim) : "", s.meta ? "Meta: " + md(s.meta) + (s.resultado ? ' — <b class="' + (s.resultado === "atingida" ? "ok" : "nok") + '">' + s.resultado + "</b>" : "") : "",
           '<div class="notas">' + (s.grupos.map(grupo).join("") || '<p class="geral">Nenhuma entrega registrada nesta sprint.</p>')
-          + '<p class="elos"><a href="/review/?sprint=' + encodeURIComponent(s.chave) + '">Review desta sprint</a> · <a href="/retrospectiva/?sprint=' + encodeURIComponent(s.chave) + '">Retrospectiva desta sprint</a>'
+          + '<p class="elos"><a href="' + BASE + '/review/?sprint=' + encodeURIComponent(s.chave) + '">Review desta sprint</a> · <a href="' + BASE + '/retrospectiva/?sprint=' + encodeURIComponent(s.chave) + '">Retrospectiva desta sprint</a>'
           + (M && M.sprints.some((x) => x.chave === s.chave) ? ' · <a href="#metricas" data-sprint="' + esc(s.chave) + '">Métricas</a>' : "") + "</p></div>", k === 0)).join("");
     },
     roadmap() {
@@ -355,6 +370,26 @@ export function telasCliente() {
       return cab(resumo, ...de) + R.map((r) => '<section class="release"><header><span class="selo">' + esc(r.release) + "</span><h2>" + md(r.objetivo || "sem objetivo") + '</h2><span class="prev">' + (r.previsao ? "previsão: " + esc(r.previsao) : "sem previsão") + "</span></header>"
         + '<div class="rel-med">' + med(pct(r.concluidas, r.fatias)) + "<span>" + (r.fatias ? r.concluidas + " de " + pl(r.fatias, "fatia", "fatias") : "sem fatias ainda") + "</span></div>"
         + '<div class="rola">' + (r.epicos.length || r.outros.length ? "<table><tbody>" + r.epicos.map(epico).join("") + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="3">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum épico nesta release.")) + "</div></section>").join("") + fora;
+    },
+    // o roadmap de todas as equipes: lido do remoto quando a aba abre (o fetch não segura o quadro)
+    roadmaps() {
+      const T = TODAS, MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+      const de = ["o <code>roadmap.md</code> de cada equipe, na branch base dela, no remoto", "cada equipe, no roadmap dela", "o mês é o do fim da previsão; sem a sprint planejada, a data é a conta a partir da última sprint da equipe (≈)"];
+      if (!T) { buscarTodas(); return cab("Lendo o remoto das equipes…", ...de); }
+      if (T.erro) return cab("<b>Não deu para ler</b>", ...de) + nada(esc(T.erro));
+      const rs = T.equipes.flatMap((e) => e.releases || []), mes = (r) => (r.quando ? r.quando.data.slice(0, 7) : null);
+      // os meses seguidos, do primeiro ao último com release; no fim, o que não tem data
+      const com = rs.map(mes).filter(Boolean).sort(), meses = [];
+      for (let m = com[0]; m && m <= com.at(-1); ) { meses.push(m); const a = +m.slice(0, 4), k = +m.slice(5); m = k === 12 ? a + 1 + "-01" : a + "-" + String(k + 1).padStart(2, "0"); }
+      if (rs.some((r) => !r.quando)) meses.push(null);
+      const card = (r) => '<div class="marco"><b class="selo">' + esc(r.release) + "</b> " + md(r.objetivo || "sem objetivo") + "<small>" + (r.previsao ? esc(r.previsao) + (r.quando && r.quando.estimada ? " ≈ " + dia(r.quando.data) : "") : "sem previsão")
+        + " · " + (r.fatias ? r.concluidas + " de " + pl(r.fatias, "fatia", "fatias") : "sem fatias ainda") + "</small>" + (r.fatias ? med(Math.round(100 * r.concluidas / r.fatias)) : "") + "</div>";
+      const linha = (e) => '<tr><th scope="row">' + esc(e.nome) + "<small>" + esc(e.sigla) + "</small>" + (e.atualizada ? "" : '<small class="velha" title="' + esc(e.motivo) + '">' + ponto("atencao") + "não atualizada</small>") + "</th>"
+        + (e.releases && e.releases.length ? meses.map((m) => "<td>" + e.releases.filter((r) => mes(r) === m).map(card).join("") + "</td>").join("") : '<td class="geral" colspan="' + Math.max(1, meses.length) + '">' + (e.releases ? "o roadmap ainda não tem release" : "sem <code>roadmap.md</code>") + "</td>") + "</tr>";
+      const velhas = T.equipes.filter((e) => !e.atualizada);
+      return cab("<b>" + pl(rs.length, "release", "releases") + "</b> de " + pl(T.equipes.length, "equipe", "equipes"), ...de)
+        + (velhas.length ? '<ul class="velhas">' + velhas.map((e) => "<li>" + ponto("atencao") + "<span><b>" + esc(e.nome) + "</b>: " + esc(e.motivo) + "</span></li>").join("") + "</ul>" : "")
+        + '<div class="rola"><table class="linha-t"><thead><tr><th>Equipe</th>' + (meses.length ? meses : [""]).map((m) => "<th>" + (m ? MES[+m.slice(5) - 1] + " " + m.slice(0, 4) : m === null ? "Sem data" : "") + "</th>").join("") + "</tr></thead><tbody>" + T.equipes.map(linha).join("") + "</tbody></table></div>";
     },
     metricas() {
       const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
@@ -481,8 +516,8 @@ export function telasCliente() {
     },
   };
   // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta
-  const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], null,
-    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]]);
+  const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["roadmaps", "Roadmap das equipes"], null,
+    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || (a[0] === "roadmaps" ? EQUIPES.length : DOC[a[3] || a[0]]));
   const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
   // a review e a retrospectiva são páginas próprias do painel: abrem pelo ⋯ da sprint, no quadro
@@ -532,5 +567,5 @@ export function telasCliente() {
 
 /** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas que o cliente monta, para as páginas da
  *  review e da retrospectiva mostrarem as abas do painel. */
-export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "indice"], ["projeto", "Projeto"]]
-  .filter(([id, , chave]) => doc?.[chave || id]).map(([id, nome]) => [id, nome]);
+export const telasDe = (doc, { varias = false } = {}) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["roadmaps", "Roadmap das equipes"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "indice"], ["projeto", "Projeto"]]
+  .filter(([id, , chave]) => (id === "roadmaps" ? varias : doc?.[chave || id])).map(([id, nome]) => [id, nome]);

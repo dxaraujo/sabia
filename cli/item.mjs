@@ -819,7 +819,7 @@ export function paginaItem(d, token = "") {
   const impedimento = m ? `<p class="impedimento">${ponto("critico")}<span><b>Impedido${c.impedida_dias != null ? ` há ${plural(c.impedida_dias, "dia", "dias")}` : ""}:</b> ${esc(m.texto ?? "sem motivo registrado")}${m.por ? ` · por ${esc(m.por)}` : ""}${m.desde ? ` · desde ${dataBr(m.desde)}` : ""}${m.ate ? ` · previsão ${dataBr(m.ate)}` : ""}</span></p>` : "";
   const cab = `<section class="item-cab" data-tipo="${esc(c.tipo)}" aria-label="Item ${esc(c.id)}">
   <div class="item-o-que">
-    <nav class="migalha" aria-label="Voltar"><a href="/">${VOLTA}Quadro</a></nav>
+    <nav class="migalha" aria-label="Voltar"><a href="${esc(d.base ?? "")}/">${VOLTA}Quadro</a></nav>
     <div class="ident"><span class="selo tipo"><i></i>${esc(c.tipo ?? "sem tipo")}</span><span class="id">${esc(c.id)}</span><span class="selo situ-g${m ? " imp" : ""}">${esc(situacao)}</span>${c.prioridade === "crítica" ? '<span class="selo">prioridade crítica</span>' : ""}</div>
     <h1>${c.titulo ? esc(c.titulo) : "sem título"}</h1>
     ${impedimento}
@@ -968,7 +968,7 @@ ${comTerminal ? '<link rel="stylesheet" href="/vendor/xterm.css">' : ""}
 <header class="top">
   <span class="brand">${AVE}<span>Sabiá</span></span>
   <span class="ver">${esc(d.sabia)}</span>
-  <span class="onde"><a href="/">Quadro Kanban</a><span>${esc(d.projeto)}</span></span>
+  <span class="onde"><a href="${esc(d.base ?? "")}/">Quadro Kanban</a><span>${esc(d.projeto)}${d.base ? ` · ${esc(d.equipe.nome)}` : ""}</span></span>
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>
     <button type="button" class="tema-btn" popovertarget="temas" aria-label="Paleta" title="Paleta">${PALETA}</button>
@@ -998,7 +998,7 @@ ${terminal}
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 ${leitor}
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
-<script id="dados" type="application/json">${JSON.stringify({ id: c.id, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
+<script id="dados" type="application/json">${JSON.stringify({ id: c.id, base: d.base ?? "", titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
   item: { id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, motivo: c.motivo, pai: c.pai, relator: c.relator, responsavel: c.responsavel, mesclado: c.mesclado }, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
 ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script>' : ""}
 <script>(${clienteTransicoes})()</script>
@@ -1075,7 +1075,7 @@ function clienteItem() {
     const f = e.target, b = f.querySelector('button[type="submit"]'), erro = f.querySelector(".erro"), texto = f.elements.texto.value.trim();
     if (!texto) return;
     b.disabled = true; erro.hidden = true;
-    try { await post("/acao", { tipo: "comentar", id: D.id, texto }); location.reload(); }
+    try { await post(D.base + "/acao", { tipo: "comentar", id: D.id, texto }); location.reload(); }
     catch (err) { erro.textContent = err.message; erro.hidden = false; b.disabled = false; }
   });
 
@@ -1087,7 +1087,7 @@ function clienteItem() {
     modal.showModal();
     $("#gravar").addEventListener("click", async (e) => {
       e.target.disabled = true;
-      try { await post("/acao", { tipo: "liberar", id: D.id }); location.reload(); }
+      try { await post(D.base + "/acao", { tipo: "liberar", id: D.id }); location.reload(); }
       catch (err) { const p = modal.querySelector(".erro"); p.textContent = err.message; p.hidden = false; e.target.disabled = false; }
     });
   }
@@ -1166,7 +1166,7 @@ function clienteItem() {
   // as ações sem agente: o mesmo diálogo do quadro
   document.querySelectorAll("[data-transicao]").forEach((b) => b.addEventListener("click", () => {
     const t = D.transicoes.find((x) => x.tipo === b.dataset.transicao);
-    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, hoje: D.hoje, rotulo: t.rotulo, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
+    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, base: D.base, hoje: D.hoje, rotulo: t.rotulo, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
       nomeDe: (s) => (s === "em-andamento" ? D.grupo : D.colunas[s] ?? s) });
   }));
   $("#habilitar")?.addEventListener("click", abrirHabilitar);
@@ -1258,14 +1258,17 @@ const erro = (codigo, mensagem) => Object.assign(new Error(mensagem), { codigo }
 /** As rotas do item no servidor do quadro: GET /item/<id> (a página), /item/<id>/dados.json (com `?verificar=1` a
  *  detecção do node-pty é refeita), /vendor/* (o xterm.js), POST /terminal/abrir e /terminal/encerrar, e o Upgrade de
  *  /terminal/ws. Pela rede a página só mostra: sem terminal, e o POST é recusado por quem serve. `terminal` leva as
- *  opções do `ligarTerminal`. */
-export function ligarItem({ projeto = ".", exec, agora, usuario = null, terminal = {} } = {}) {
+ *  opções do `ligarTerminal`. Com várias equipes, `usuarioDe(sigla)` e `baseDe(sigla)` dão quem está na equipe do item e o
+ *  prefixo dos endereços dela. */
+export function ligarItem({ projeto = ".", exec, agora, usuario = null, usuarioDe = () => usuario, baseDe = () => "", terminal = {} } = {}) {
   const term = ligarTerminal({ projeto, exec, ...terminal });
   const dados = async (id, { local = true, forcar = false } = {}) => {
     if (!ID_ITEM.test(id ?? "")) return null;
     const pty = local ? await term.detectar(forcar) : null;
-    return itemDoProjeto({ projeto, id, exec, agora: agora ?? new Date(), usuario, local, terminal: pty && { ...pty }, clis: local ? term.clis() : [], sessao: local ? term.sessaoDe(id) : null,
-      gravacao: { usuario, ...podeGravar(projeto, exec, usuario, equipeDoCli(path.resolve(projeto), { id, ...(exec ? { exec } : {}) })?.sigla ?? null) } });
+    const sigla = equipeDoCli(path.resolve(projeto), { id, ...(exec ? { exec } : {}) })?.sigla ?? null, quem = usuarioDe(sigla);
+    const d = itemDoProjeto({ projeto, id, exec, agora: agora ?? new Date(), usuario: quem, local, terminal: pty && { ...pty }, clis: local ? term.clis() : [], sessao: local ? term.sessaoDe(id) : null,
+      gravacao: { usuario: quem, ...podeGravar(projeto, exec, quem, sigla) } });
+    return d && { ...d, base: baseDe(sigla) };
   };
   return {
     terminal: term, dados,
