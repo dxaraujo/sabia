@@ -20,7 +20,6 @@ export const ID_ITEM = new RegExp(`^${FONTE_ID}$`);
 export const ID_FONTE = "(?:[A-Za-z]{3,5}-)?[A-Za-z]{2,3}-\\d{1,5}";
 /** O mesmo id dentro de um texto (sem grupos: serve ao replace, ao split e ao match). */
 export const ID_NO_TEXTO = new RegExp(`\\b${ID_FONTE}\\b`);
-const ELM_EQUIPE = ["time", "categoria", "linha_do_tempo", "backlog"];
 
 const ehObjeto = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const texto = (x) => typeof x === "string" && x.trim() !== "";
@@ -92,7 +91,7 @@ export function errosDeEquipes(cfg) {
   eqs.forEach((e, i) => {
     const onde = `equipes[${i}]${ehObjeto(e) && texto(e.sigla) ? ` (${e.sigla})` : ""}`;
     if (!ehObjeto(e)) { erros.push(`${onde}: um objeto {"sigla", "nome", "planejamento", "branch_base"}`); return; }
-    const fora = Object.keys(e).filter((k) => !["sigla", "nome", "planejamento", "branch_base", "branches_base", "elm"].includes(k)).sort();
+    const fora = Object.keys(e).filter((k) => !["sigla", "nome", "planejamento", "branch_base", "branches_base"].includes(k) && k !== "elm").sort();
     if (fora.length) erros.push(`${onde}: chave fora do esquema [${fora.map((k) => `'${k}'`).join(", ")}]`);
     if (!SIGLA.test(e.sigla ?? "")) erros.push(`${onde}: sigla '${e.sigla ?? ""}': de 3 a 5 letras, sem acento (ex.: cor, cadas)`);
     else if (RESERVADAS.includes(e.sigla.toUpperCase())) erros.push(`${onde}: sigla '${e.sigla}' é uma série do Sabiá; use outra (reservadas: ${lista(RESERVADAS.map(min))})`);
@@ -101,8 +100,7 @@ export function errosDeEquipes(cfg) {
     for (const k of ["nome", "planejamento", "branch_base"]) if (!texto(e[k])) erros.push(`${onde}: falta '${k}'`);
     if (e.branches_base !== undefined && !(ehObjeto(e.branches_base) && Object.values(e.branches_base).every(texto)))
       erros.push(`${onde}: branches_base: {"<repositório>": "<branch>"}`);
-    if (e.elm !== undefined && !(ehObjeto(e.elm) && Object.keys(e.elm).every((k) => ELM_EQUIPE.includes(k)) && Object.values(e.elm).every((v) => typeof v === "string")))
-      erros.push(`${onde}: elm: {${ELM_EQUIPE.map((k) => `"${k}"`).join(", ")}}`);
+    if (e.elm !== undefined) erros.push(`${onde}: elm: o time, a categoria e o backlog da equipe ficam no pa do ELM, em ccm.equipes.${min(e.sigla ?? "<sigla>")} (sa-elm.setup)`);
   });
   const pastas = eqs.filter((e) => ehObjeto(e) && texto(e.planejamento)).map((e) => ({ sigla: e.sigla, p: semBarra(e.planejamento) }));
   for (const { sigla, p } of pastas)
@@ -121,12 +119,12 @@ export function errosDeEquipes(cfg) {
 }
 
 /** As equipes do agentes.json já validado: → { equipes, ids_com_sigla, integracao }. Cada equipe:
- *  { sigla, nome, planejamento, branch_base, branches_base, elm }. Sem `equipes` (Sabiá 2), lança.
+ *  { sigla, nome, planejamento, branch_base, branches_base }. Sem `equipes` (Sabiá 2), lança.
  *  (sigla nula) e ids sem sigla. */
 export function lerEquipes(cfg) {
   const erros = errosDeEquipes(cfg ?? {});
   if (erros.length) throw new Error(`agentes.json: ${erros.join("; ")}`);
-  return { equipes: cfg.equipes.map((e) => ({ sigla: e.sigla.toLowerCase(), nome: e.nome, planejamento: semBarra(e.planejamento), branch_base: e.branch_base, branches_base: e.branches_base ?? {}, elm: e.elm ?? null })),
+  return { equipes: cfg.equipes.map((e) => ({ sigla: e.sigla.toLowerCase(), nome: e.nome, planejamento: semBarra(e.planejamento), branch_base: e.branch_base, branches_base: e.branches_base ?? {} })),
     ids_com_sigla: cfg.ids_com_sigla, integracao: cfg.integracao ?? null };
 }
 

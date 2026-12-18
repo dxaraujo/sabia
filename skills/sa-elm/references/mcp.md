@@ -3,7 +3,9 @@
 Quem fala com o ELM é o MCP `elm`. Ele lê o `pa` do projeto: `.sabia/config/elm/pa_<nome>.json`, com tipos,
 campos, padrões, pastas e ids. A skill passa só `projeto` (o caminho absoluto da raiz do repositório), `pa` (quando o
 projeto tem mais de um) e os ids e o conteúdo. Nunca repasse
-campos, URLs ou ids internos do `pa`: o MCP resolve. Os parâmetros de cada tool estão no schema dela.
+campos, URLs ou ids internos do `pa`: o MCP resolve. O `pa` é um só para todas as equipes; o time, a categoria, o backlog
+e as iterações de cada uma ficam em `ccm.equipes.<sigla>`, e as tools que dependem deles recebem `equipe` = a sigla (as
+marcadas com ◆ abaixo). Com várias equipes, sem `equipe` o MCP recusa. Os parâmetros de cada tool estão no schema dela.
 
 Toda tool devolve `{"ok": true, "dados": {…}}` ou `{"ok": false, "erro": {"codigo", "detalhe", "campo"}}`.
 `elm_ler_wi` e `elm_ler_req` devolvem Markdown.
@@ -14,17 +16,17 @@ Toda tool devolve `{"ok": true, "dados": {…}}` ou `{"ok": false, "erro": {"cod
 |---|---|---|
 | conferir a conexão e o `pa` | `elm_status` | leitura |
 | descobrir a PA para montar o `pa` | `elm_setup_descobrir` | só na sessão sem agente |
-| backlog do produto (`ccm.backlog`) | `elm_backlog` | só na sessão sem agente |
-| ler · listar work items | `elm_ler_wi(id)` · `elm_listar_wi(iteracao, dono, tipo, pai, titulo_prefixo, estado)` | leitura |
-| criar · atualizar (pai, iteração, campos) | `elm_criar_wi` · `elm_atualizar_wi` | escrita |
+| backlog do produto da equipe (`ccm.equipes.<sigla>.backlog`) | `elm_backlog` ◆ | só na sessão sem agente |
+| ler · listar work items | `elm_ler_wi(id)` · `elm_listar_wi(iteracao, dono, tipo, pai, titulo_prefixo, estado)` ◆ | leitura |
+| criar · atualizar (pai, iteração, campos) | `elm_criar_wi` ◆ · `elm_atualizar_wi` ◆ | escrita |
 | assumir · concluir · reabrir · cancelar | `elm_transicao(id, alvo)` | escrita |
 | comentar · anexar | `elm_comentar` · `elm_anexo` | escrita |
-| horas lançadas · relatório da iteração | `elm_horas(id)` · `elm_horas(iteracao)` | leitura |
+| horas lançadas · relatório da iteração | `elm_horas(id)` · `elm_horas(iteracao)` ◆ | leitura |
 | lançar · remover horas | `elm_lancar_horas` · `elm_remover_horas(id, data)` | escrita |
 | ligar WI e requisito (`implementa`, `rastreia`, `relacionado`) | `elm_ligar` | escrita |
 | buscar · ler requisito | `elm_buscar_req` · `elm_ler_req` | leitura |
 | criar (sem `id`) · atualizar (com `id` e `modificado_em`) requisito | `elm_publicar_req(sigla, titulo, texto_md, id?, modificado_em?, embutir?)` | escrita |
-| iteração da sprint | `elm_iteracao` | escrita |
+| iteração da sprint | `elm_iteracao` ◆ | escrita |
 | baixar o bundle (plano · baixar) | `elm_sync(direcao)` | só baixa |
 | bundle local: buscar · ler · listar · indexar | `elm_buscar_req_local` · `elm_ler_req_local` · `elm_listar_req_local` · `elm_indexar_local` | leitura |
 | visualização offline do bundle | `elm_explorar_local` | leitura |
@@ -33,7 +35,7 @@ Toda tool devolve `{"ok": true, "dados": {…}}` ou `{"ok": false, "erro": {"cod
 
 | Código | O que fazer |
 |---|---|
-| `entrada` | o parâmetro (`campo`) está errado: corrija pelo schema e tente mais uma vez; persistindo, mostre o `detalhe` e devolva |
+| `entrada` | o parâmetro (`campo`) está errado: corrija pelo schema e tente mais uma vez; persistindo, mostre o `detalhe` e devolva. Com `campo: "equipe"`: faltou a sigla, ou ela não está no `pa` |
 | `nao_encontrado` | mostre o id e pergunte; nunca troque de id por conta própria. Com `campo: "bundle"`: não há bundle → busque no ELM ao vivo e ofereça a `sa-elm.baixar` |
 | `credencial` | peça que a pessoa confira as variáveis `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` do MCP (o agente não as lê) |
 | `indisponivel` | tente mais uma vez; falhou de novo → diga e devolva |

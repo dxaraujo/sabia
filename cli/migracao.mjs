@@ -1,11 +1,13 @@
 // A migração do Sabiá 2 para o 3 no `sabia atualizar`: a chave `equipes` com a sigla, os ADRs em .sabia/adr/ e a
-// orientação .sabia/migracao-v3.md, com o levantamento de tudo que precisa ganhar a sigla. Não troca id, não renomeia
+// orientação .sabia/migracao-v3.md, com o levantamento de tudo que precisa ganhar a sigla. No pa do ELM, o time, o
+// backlog e as iterações passam para ccm.equipes.<sigla>, sem mudar valor. Não troca id, não renomeia
 // arquivo de item, não reescreve histórico e não faz push: a equipe decide quando e como (demanda, seção 7).
 import fs from "node:fs";
 import path from "node:path";
 import { AGENTES_JSON, PLANEJAMENTO, branchDoId, errosDeEquipes, partesDoId } from "./equipes.mjs";
 
 export const ORIENTACAO = ".sabia/migracao-v3.md";
+const PASTA_PA = ".sabia/config/elm", DA_EQUIPE = ["time", "backlog", "iteracoes"];
 const ADR = ".sabia/adr";
 const lerJson = (f) => JSON.parse(fs.readFileSync(f, "utf8").replace(/^\uFEFF/, ""));
 const min = (x) => String(x).toLowerCase();
@@ -23,6 +25,60 @@ export function cfgComEquipe(cfg, sigla) {
   const erros = errosDeEquipes(novo);
   if (erros.length) throw new Error(erros.join("; "));
   return novo;
+}
+
+const ehObjeto = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
+
+/** Os pa_<nome>.json do projeto: [{ arquivo, texto, pa, erro }] (`pa` nulo no JSON inválido, com o motivo). */
+function lerPas(raiz) {
+  let nomes = [];
+  try { nomes = fs.readdirSync(path.join(raiz, PASTA_PA)).filter((n) => /^pa_.+\.json$/.test(n)).sort(); } catch { /* sem ELM */ }
+  return nomes.map((n) => {
+    const arquivo = `${PASTA_PA}/${n}`, texto = fs.readFileSync(path.join(raiz, arquivo), "utf8");
+    try {
+      const pa = JSON.parse(texto.replace(/^\uFEFF/, ""));
+      return ehObjeto(pa?.ccm) ? { arquivo, texto, pa, erro: null } : { arquivo, texto, pa: null, erro: "sem a seção ccm" };
+    } catch (e) { return { arquivo, texto, pa: null, erro: `JSON inválido (${e.message})` }; }
+  });
+}
+const formatoAntigo = (pa) => pa.ccm.equipes === undefined && DA_EQUIPE.some((k) => pa.ccm[k] !== undefined);
+
+/** Leva o time, o backlog e as iterações de cada pa do formato anterior para ccm.equipes.<sigla>, no lugar do `time`, sem
+ *  mudar valor. Só com uma equipe: com várias, não há como saber de qual são. `gravar: false` só diz o que mudaria.
+ *  → os arquivos convertidos. */
+export function converterPas(raiz, cfg, { gravar = true } = {}) {
+  if (cfg?.equipes?.length !== 1) return [];
+  const sigla = min(cfg.equipes[0].sigla), feitos = [];
+  for (const { arquivo, texto, pa } of lerPas(raiz)) {
+    if (!pa || !formatoAntigo(pa)) continue;
+    const dela = Object.fromEntries(DA_EQUIPE.filter((k) => pa.ccm[k] !== undefined).map((k) => [k, pa.ccm[k]]));
+    const lugar = Object.keys(dela)[0], ccm = {};
+    for (const [k, v] of Object.entries(pa.ccm)) { if (k === lugar || (k === "time" && !ccm.equipes)) ccm.equipes = { [sigla]: dela }; if (!DA_EQUIPE.includes(k)) ccm[k] = v; }
+    const novo = JSON.stringify({ ...pa, ccm }, null, 2) + "\n";
+    if (gravar) fs.writeFileSync(path.join(raiz, arquivo), texto.includes("\r\n") ? novo.replace(/\n/g, "\r\n") : novo);
+    feitos.push(arquivo);
+  }
+  return feitos;
+}
+
+/** O que falta no pa do ELM para o Sabiá 3, uma frase por problema; vazio = certo (ou projeto sem ELM). Só lê. */
+export function conferirPas(raiz, cfg) {
+  const pas = lerPas(raiz), siglas = (cfg?.equipes ?? []).map((e) => min(e.sigla)), out = [];
+  const padrao = ehObjeto(cfg?.elm) && cfg.elm.pa ? `${PASTA_PA}/pa_${cfg.elm.pa}.json` : null;
+  if (padrao && !pas.some((x) => x.arquivo === padrao)) out.push(`${padrao} não existe, e é o pa da chave elm do agentes.json`);
+  for (const { arquivo, pa, erro } of pas) {
+    if (erro) { out.push(`${arquivo}: ${erro}`); continue; }
+    if (formatoAntigo(pa)) { out.push(`${arquivo}: formato anterior, com ${DA_EQUIPE.filter((k) => pa.ccm[k] !== undefined).join(", ")} em ccm; passe para ccm.equipes.<sigla>`); continue; }
+    const eqs = ehObjeto(pa.ccm.equipes) ? pa.ccm.equipes : {};
+    for (const k of DA_EQUIPE) if (pa.ccm[k] !== undefined) out.push(`${arquivo}: ccm.${k} sobrou fora de ccm.equipes`);
+    for (const [s, e] of Object.entries(eqs)) {
+      if (!siglas.includes(s)) { out.push(`${arquivo}: a equipe ${s} não está no agentes.json`); continue; }
+      for (const [campo, v] of [["time", e?.time?.id], ["time.categoria", e?.time?.categoria?.id], ["backlog", e?.backlog?.id]]) if (!v) out.push(`${arquivo}: falta ccm.equipes.${s}.${campo}`);
+    }
+    // com mais de um pa, a equipe pode estar só num deles: a cobrança é no padrão
+    if (pas.length === 1 || arquivo === padrao) for (const s of siglas) if (!eqs[s]) out.push(`${arquivo}: falta a equipe ${s} em ccm.equipes`);
+  }
+  return out;
 }
 
 /** Os ids antigos (sem sigla) do backlog e das atas, com o novo: `FT-031` → `pab-ft-031`, `ATA-07` → `pab-ata-07`. */
@@ -83,7 +139,8 @@ export function levantamento(raiz, { sigla, exec, adr = ADR }) {
       if (id && kIb > 0 && /^\d+$/.test(c[kIb] ?? "")) ewm.push({ ...id, ib: c[kIb] });
     }
   } catch { /* sem backlog */ }
-  return { sigla, ids, arquivos, renomear, commits, branches, ewm, marcas };
+  const cfg = cfgDe(raiz);
+  return { sigla, ids, arquivos, renomear, commits, branches, ewm, marcas, pa: { arquivos: lerPas(raiz).map((x) => x.arquivo), problemas: conferirPas(raiz, cfg) } };
 }
 
 const tabelaMd = (cab, linhas) => (linhas.length ? [`| ${cab.join(" | ")} |`, `|${cab.map(() => "---").join("|")}|`, ...linhas.map((l) => `| ${l.join(" | ")} |`)].join("\n") : "Nada.");
@@ -114,7 +171,9 @@ Gerado pelo \`sabia atualizar\`. É a orientação para o agente: nada aqui foi 
    \`.sabia/local/wt/\`.
 10. Troque os títulos no EWM pela \`sa-elm\` (tabela "EWM"): \`[FT-031] …\` → \`[${s}-ft-031] …\`, e as tarefas
     \`[DEV] FT-031 …\` → \`[DEV] ${s}-ft-031 …\`.
-11. Por último, vire \`ids_com_sigla\` para \`true\` no \`agentes.json\`.
+11. Com ELM, resolva o que a seção "Configuração do ELM" aponta e rode a \`sa-elm.setup\` para validar o \`pa\` no servidor.
+    O \`pa\` com \`ccm.equipes\` pede o \`mcp-elm\` 4.2.0 ou mais novo.
+12. Por último, vire \`ids_com_sigla\` para \`true\` no \`agentes.json\`.
 
 ## Ids (${lev.ids.length})
 
@@ -139,6 +198,10 @@ ${tabelaMd(["Branch"], lev.branches.map((x) => [`\`${x}\``]))}
 ## EWM (${lev.ewm.length})
 
 ${tabelaMd(["Item", "IB", "Título novo"], lev.ewm.map((x) => [x.antigo, x.ib, `[${x.novo}] …`]))}
+
+## Configuração do ELM (${lev.pa.problemas.length})
+
+${!lev.pa.arquivos.length && !lev.pa.problemas.length ? "O projeto não tem \`pa\`." : lev.pa.problemas.length ? lev.pa.problemas.map((x) => `- ${x}`).join("\n") : `Certo: em ${lev.pa.arquivos.map((x) => `\`${x}\``).join(", ")}, o time, o backlog e as iterações estão em \`ccm.equipes.${s}\`.`}
 
 ## Marcas nos testes (${lev.marcas.length})
 

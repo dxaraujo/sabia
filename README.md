@@ -225,7 +225,8 @@ Sem ELM configurado, nenhuma oferta aparece.
 Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `REG` regra de negócio, `EL` especificação de layout
 (só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nn` na
 ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sigla>-<ep|ft>-nn` até a publicação. O MCP
-`mcp-elm` lê o `pa` em `.sabia/config/elm/`; tools, retornos e erros em
+`mcp-elm` lê o `pa` em `.sabia/config/elm/`, um só para todas as equipes, com o time, a categoria, o backlog e as iterações
+de cada uma em `ccm.equipes.<sigla>` (o `npx sabia atualizar` converte o do Sabiá 2); tools, retornos e erros em
 [`skills/sa-elm/references/mcp.md`](skills/sa-elm/references/mcp.md).
 
 ## Documentação do legado (Reversa)
@@ -247,7 +248,7 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
   MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
   que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
   `GITLAB_API_TOKEN` (e `GITLAB_CA_BUNDLE`, opcional); sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
-  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.1.0 ou mais novo: o `pa` com `transicoes` não abre nas versões anteriores), que também consulta o bundle local. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
+  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.2.0 ou mais novo: o `pa` com `ccm.equipes` não abre nas versões anteriores), que também consulta o bundle local. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na
   ferramenta com o nome `elk`, defina `ELK_USER`, `ELK_PASSWORD` e `ELK_URL_PROD` (opcionais: `ELK_URL_HOMOL`,
   `ELK_URL_DEV`, `ES_URL_<AMBIENTE>` e `ELK_CA_BUNDLE`), grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende

@@ -128,12 +128,9 @@ Os dados ficam no `.sabia/config/agentes.json`, igual em todas as bases e reposi
 {
   "equipes": [
     { "sigla": "COR", "nome": "Core", "planejamento": ".sabia/planejamento/cor",
-      "branch_base": "develop-cor", "branches_base": { "frontend": "dev-cor" },
-      "elm": { "time": "<time no EWM>", "categoria": "<filedAgainst>",
-               "linha_do_tempo": "<da equipe>", "backlog": "<iteração de backlog da equipe>" } },
+      "branch_base": "develop-cor", "branches_base": { "frontend": "dev-cor" } },
     { "sigla": "PAG", "nome": "Pagamentos", "planejamento": ".sabia/planejamento/pag",
-      "branch_base": "develop-pag",
-      "elm": { "time": "…", "categoria": "…", "linha_do_tempo": "…", "backlog": "…" } }
+      "branch_base": "develop-pag" }
   ],
   "integracao": "develop",
   "repositorios": [
@@ -409,7 +406,7 @@ Consequência para o multiplanejamento e o multirrepositório: os agentes não l
 | Ponto | Como fica |
 |---|---|
 | PA | `pa_<nome>.json` continua um só (P3) |
-| Por equipe | Time, categoria (`filedAgainst`), linha do tempo e iteração de backlog vêm da equipe ativa (`equipes[].elm`), preenchidos pela `sa-elm.setup` uma vez por equipe (Q7) |
+| Por equipe | Time, categoria (`filedAgainst`), backlog e iterações ficam no `pa`, em `ccm.equipes.<sigla>`, com uma ou com várias equipes; a linha do tempo é a do backlog (decidido na F12). São preenchidos pela `sa-elm.setup` uma vez por equipe (Q7) |
 | IB e tarefa | Título com o id completo: `[COR-FT-031] …` · `[DEV] COR-FT-031 …` |
 | Iteração | `Sprint <nn>` na linha do tempo da equipe, sem sigla no nome (Q7) |
 | IB novo | Na iteração de backlog da equipe |
@@ -434,7 +431,8 @@ Sabiá). Não existe legado com várias equipes: o projeto que vem do Sabiá 2 t
 1. **A sigla é obrigatória.** O comando pede a sigla da equipe (3 a 5 letras) e não segue sem ela; com `-y`, exige
    `--sigla <SIGLA>`. Cria a chave `equipes` com ela e `"ids_com_sigla": false`; o planejamento continua em
    `.sabia/planejamento/`. Move os ADRs para `.sabia/adr/` e as Regras aprendidas da retrospectiva para
-   `regras-aprendidas.md`; regera os agentes (6.8) e o `sabia.md`.
+   `regras-aprendidas.md`; passa o time, o backlog e as iterações do `pa` do ELM para `ccm.equipes.<sigla>`, sem mudar
+   valor; regera os agentes (6.8) e o `sabia.md`.
 2. **Gera a orientação da migração** em `.sabia/migracao-v3.md`: um texto para o agente, com o levantamento de tudo
    que precisa ganhar a sigla, nada trocado ainda:
    - ids nos artefatos: backlog, fichas, épicos, registros, sprints, atas, `status.md`, pastas e arquivos das specs
@@ -443,7 +441,8 @@ Sabiá). Não existe legado com várias equipes: o projeto que vem do Sabiá 2 t
    - o histórico do git: as mensagens de commit com ids antigos, para reescrever;
    - as branches remotas abertas;
    - os textos no ELM: títulos de IB e de tarefa no EWM (`sa-elm`);
-   - as marcas `CT-nn` nos testes.
+   - as marcas `CT-nn` nos testes;
+   - o que falta no `pa` do ELM (formato, equipe, time, categoria e backlog).
 3. **A equipe decide quando e como fazer.** O Sabiá não troca os ids, não reescreve o histórico e não faz push.
    Enquanto a chave é `false`, o Sabiá funciona normalmente, os ids novos já nascem com a sigla, e o painel avisa que
    a migração está pendente.
@@ -600,7 +599,7 @@ duas trilhas podem andar em paralelo.
 | Referências | `skills/sa-setup/references/agentes.md`, `wizard.md`; `skills/sa-triar/references/backlog.md` (`por` em lista); `skills/sabia/SKILL.md` |
 | Schemas | validação do `agentes.json` (`equipes`, `integracao`, `repositorios`, `glossario`, `ids_com_sigla`) |
 | Testes | casos de duas equipes e dois repositórios em `acoes`, `status`, `item`, `metricas`, `cerimonia`; `agentes.test` reescrito para o tradutor; `prova.test` (nenhum `.sabia/planejamento` fixo) |
-| MCP | `mcp-gitlabpr`: o projeto em cada chamada |
+| MCP | `mcp-gitlabpr`: o projeto em cada chamada · `mcp-elm` 4.2.0: `ccm.equipes` no `pa` e a equipe em cada chamada |
 | Docs | README, ajuda do CLI |
 
 ---

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { cfgComEquipe, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
+import { cfgComEquipe, conferirPas, converterPas, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
 import { statusDoProjeto } from "./status.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "migracao-"));
@@ -70,4 +70,41 @@ test("F06 o painel avisa enquanto ids_com_sigla é false", () => {
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify(cfgComEquipe(SABIA2, "pab")));
   const st = statusDoProjeto({ projeto: p, exec: () => ({ status: 1, stdout: "" }) });
   assert.ok(st.quadro.alertas.some((a) => a.tipo === "migracao" && a.mensagem.includes(".sabia/migracao-v3.md")));
+});
+
+const CCM = { nome: "Alfa", id: "_PA", time: { nome: "T", id: "_T", categoria: { nome: "C", id: "_C" } }, tipos: { ib: {} }, iteracoes: { "2026/Sprint 01": { id: "_I", planos: {} } }, backlog: { nome: "Backlog", id: "_B", plano: { nome: "Backlog", id: "_P" } }, horas: { "time-code": "x" } };
+const comPa = (nome, pa) => { const p = path.join(raiz, nome), f = path.join(p, ".sabia/config/elm/pa_alfa.json"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof pa === "string" ? pa : JSON.stringify(pa)); return { p, ler: () => JSON.parse(fs.readFileSync(f, "utf8")), texto: () => fs.readFileSync(f, "utf8") }; };
+const eq = (...s) => ({ equipes: s.map((sigla) => ({ sigla })), elm: { pa: "alfa" } });
+
+test("F12 o pa do Sabiá 2 vira ccm.equipes.<sigla>, sem mudar valor; de novo, nada; com várias equipes, só avisa", () => {
+  const { p, ler, texto } = comPa("pa-conv", { ccm: CCM, rm: { nome: "R" } }), antes = texto();
+  assert.match(conferirPas(p, eq("pab")).join(), /formato anterior, com time, backlog, iteracoes em ccm/);
+  assert.deepEqual(converterPas(p, eq("pab"), { gravar: false }), [".sabia/config/elm/pa_alfa.json"]);
+  assert.deepEqual(converterPas(p, eq("cor", "pag")), []);
+  assert.equal(texto(), antes);
+  converterPas(p, eq("PAB"));
+  const { time, backlog, iteracoes, ...comum } = CCM;
+  assert.deepEqual(ler(), { ccm: { ...comum, equipes: { pab: { time, backlog, iteracoes } } }, rm: { nome: "R" } });
+  assert.deepEqual(Object.keys(ler().ccm), ["nome", "id", "equipes", "tipos", "horas"]);
+  assert.deepEqual([converterPas(p, eq("pab")), conferirPas(p, eq("pab"))], [[], []]);
+  // a ordem das chaves não importa, e o fim de linha do Windows fica
+  const w = comPa("pa-crlf", JSON.stringify({ ccm: { backlog: CCM.backlog, nome: "Alfa", time: CCM.time } }, null, 2).replace(/\n/g, "\r\n"));
+  converterPas(w.p, eq("pab"));
+  assert.deepEqual([w.ler().ccm, /[^\r]\n/.test(w.texto())], [{ equipes: { pab: { time: CCM.time, backlog: CCM.backlog } }, nome: "Alfa" }, false]);
+});
+
+test("F12 a conferência do pa: a equipe que falta, a que sobra, o campo vazio, o arquivo ausente e o JSON inválido", () => {
+  const { time, backlog, iteracoes: _i, ...comum } = CCM;
+  const { p } = comPa("pa-conf", { ccm: { ...comum, equipes: { cor: { time }, xyz: { time, backlog } } } });
+  assert.deepEqual(conferirPas(p, eq("cor", "pag")).map((x) => x.replace(/^\S+: /, "")), ["falta ccm.equipes.cor.backlog", "a equipe xyz não está no agentes.json", "falta a equipe pag em ccm.equipes"]);
+  assert.match(conferirPas(comPa("pa-ruim", "{").p, eq("cor")).join(), /JSON inválido/);
+  assert.deepEqual(conferirPas(path.join(raiz, "sem-pa"), { equipes: [{ sigla: "cor" }], elm: false }), []);
+  assert.match(conferirPas(path.join(raiz, "sem-pa"), eq("cor")).join(), /pa_alfa\.json não existe/);
+});
+
+test("F12 a orientação da migração traz o que falta no pa", () => {
+  const p = projeto("pa-ori");
+  assert.match(orientacao(levantamento(p, { sigla: "pab", exec }), { base: "develop" }), /## Configuração do ELM \(0\)\n\nO projeto não tem `pa`\./);
+  fs.mkdirSync(path.join(p, ".sabia/config/elm")); fs.writeFileSync(path.join(p, ".sabia/config/elm/pa_alfa.json"), JSON.stringify({ ccm: CCM }));
+  assert.match(orientacao(levantamento(p, { sigla: "pab", exec }), { base: "develop" }), /## Configuração do ELM \([12]\)\n\n- `?\.sabia\/config\/elm\/pa_alfa\.json: formato anterior/);
 });

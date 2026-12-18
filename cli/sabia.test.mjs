@@ -1706,7 +1706,8 @@ test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a aç
 test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a equipe, os ADRs em .sabia/adr/ e a orientação; de novo, só a orientação", async () => {
   const cfg2 = { produto: ".sabia/planejamento", branch_base: "develop", adr: "docs/adr", alvos: ["kiro"] };
   const proj = projeto({ ".sabia/config/agentes.json": cfg2, ".sabia/planejamento/backlog.md": "# B\n| id | título | tipo | status |\n|---|---|---|---|\n| FT-031 | x | fatia | nova |\n",
-    "docs/adr/0007-filas.md": "# 0007\n" });
+    "docs/adr/0007-filas.md": "# 0007\n", ".sabia/config/elm/pa_alfa.json": { ccm: { nome: "Alfa", time: { id: "_T", categoria: { id: "_C" } }, backlog: { id: "_B" } } } });
+  const pa = () => JSON.parse(fs.readFileSync(path.join(proj, ".sabia/config/elm/pa_alfa.json"), "utf8")).ccm;
   await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true, semMcp: true });
   const cfgDisco = () => JSON.parse(fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8"));
   // sem a sigla: -y recusa; no terminal, a resposta vazia também; nada muda
@@ -1714,6 +1715,7 @@ test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a 
   respostas = [""];
   await assert.rejects(s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), semMcp: true }), /sem a sigla, a migração não segue — nada foi alterado/);
   assert.deepEqual([cfgDisco().equipes, fs.existsSync(path.join(proj, ".sabia/migracao-v3.md")), lerInstalacao(proj).versao], [undefined, false, "1.1.0"]);
+  assert.ok(pa().time && !pa().equipes);  // sem a sigla, o pa também não muda
   await assert.rejects(s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), sim: true, sigla: "ft", semMcp: true }), /sigla 'ft'/);
   // com a sigla
   saida = [];
@@ -1721,7 +1723,8 @@ test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a 
   assert.deepEqual([cfgDisco().equipes, cfgDisco().ids_com_sigla, cfgDisco().adr, cfgDisco().produto], [[{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], false, ".sabia/adr", undefined]);
   assert.ok(fs.existsSync(path.join(proj, ".sabia/adr/0007-filas.md")) && !fs.existsSync(path.join(proj, "docs/adr/0007-filas.md")));
   assert.match(fs.readFileSync(path.join(proj, ".sabia/migracao-v3.md"), "utf8"), /\| FT-031 \| pab-ft-031 \|/);
-  assert.ok(saida.some((x) => x.startsWith("[Migração para o Sabiá 3]")));
+  assert.ok(saida.some((x) => x.startsWith("[Migração para o Sabiá 3]") && x.includes("ccm.equipes.pab")));
+  assert.deepEqual(pa(), { nome: "Alfa", equipes: { pab: { time: { id: "_T", categoria: { id: "_C" } }, backlog: { id: "_B" } } } });  // F12
   assert.ok(!chamadas.some((c) => /push|filter-repo|filter-branch|rebase/.test(c)), chamadas.join("\n"));
   // de novo, sem pergunta: refaz só a orientação
   fs.rmSync(path.join(proj, ".sabia/migracao-v3.md"));

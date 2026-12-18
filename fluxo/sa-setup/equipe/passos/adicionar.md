@@ -18,7 +18,7 @@ A sigla, o nome, a branch base e a de integração, se há.
 
 ## Saída
 
-Tudo no índice, com a mensagem de commit que o CLI mostrou → passo `commit-na-branch-base`.
+Tudo no índice, com a mensagem de commit que o CLI mostrou → passo `elm`.
 
 ## Pare se
 
