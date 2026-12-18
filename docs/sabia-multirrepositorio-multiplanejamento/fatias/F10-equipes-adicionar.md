@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | concluída |
 | **Marco** | M2 — Multiplanejamento · publicação na **3.0.0** |
 | **Branch** | `sabia3/f10-equipes-adicionar` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F07](F07-cli-por-equipe.md), [F08](F08-fluxos-planejamento.md) |
@@ -35,7 +35,20 @@ Decididas com a pessoa em 17/12:
 - **D3 — Na sessão, o agente chama o mesmo CLI** e, depois, pede o "sim" para o commit na branch base (pelo commit
   direto na branch base, com push). Pelo terminal, quem rodou o CLI faz o commit.
 
+Na execução (18/12):
+
+- **D4 — Um fluxo próprio na sessão, `sa-setup.equipe`** (sem agente), em vez de um passo da `sa-setup.configurar`:
+  pergunta sigla, nome e branches, chama o CLI, passa pelo `commit-na-branch-base` e, com o "sim", cria no remoto a branch
+  base da equipe nova a partir do commit. A `sa-planejamento.inicial` aponta para ele quando a equipe não existe.
+- **D5 — A trava da pasta (F08, D4) tem uma exceção:** o commit da equipe nova, que mexe na pasta de duas equipes.
+- **D6 — O CLI recusa, sem mudar nada,** também com alteração sem commit no que ele toca, com mudança no índice do git e
+  quando o gerador de agentes não aceita o `agentes.json` novo (ele roda antes, sem gravar). Falha no meio se desfaz.
+- **D7 — O que aponta para o lugar antigo é avisado, não trocado:** arquivos que citam `.sabia/planejamento/` e
+  links relativos do planejamento que saem dele.
+- **D8 — As subpastas vazias não vão para o git:** da pasta nova, o commit leva só o `backlog.md`, como na setup.
+
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
+| 18/12 | (este MR) | `cli/nova-equipe.mjs`, `sabia equipes` e `sabia equipes adicionar`, fluxo `sa-setup.equipe` e testes com git de verdade; conferido à mão com o CLI e o gerador reais, do `instalar` à segunda equipe. 232 testes passam. |

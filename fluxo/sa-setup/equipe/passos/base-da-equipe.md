@@ -1,0 +1,24 @@
+---
+{"resumo": "Com o sim, cria no remoto a branch base da equipe nova a partir do commit e oferece montar o planejamento dela."}
+---
+## Entrada
+
+O commit publicado na branch base, ou local, sem o "sim" do push.
+
+## Faça
+
+1. Sem o push → diga que a branch base da equipe nova sai desse commit e espere a publicação.
+2. Confira a branch base da equipe nova no remoto (`git ls-remote --heads origin <branch>`):
+   - não existe → pergunte "crio a `<branch>` no remoto a partir deste commit?"; com o "sim", `git push origin
+     <hash do commit>:refs/heads/<branch>`;
+   - já existe → o commit precisa chegar a ela, e às bases das outras equipes; quem leva é a pessoa, pela integração.
+3. Ofereça montar a equipe e os acordos dela (`sa-planejamento.inicial`, no agente `sa-especificador`, com a branch base
+   nova).
+
+## Saída
+
+Sim → passa a `sa-planejamento.inicial`. Não → fim.
+
+## Pare se
+
+- Nunca use `--force` nem grave numa branch base que já existe.
