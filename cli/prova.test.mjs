@@ -282,3 +282,13 @@ test("prova F08: nas skills instaladas, quem cita <planejamento> diz uma vez com
   const commit = fs.readFileSync(path.join(dir, "sa-refinar/references/detalhar/commit-na-branch-base.md"), "utf8");
   for (const x of ["npx sabia equipe", "git diff --cached --name-only", "planejamento de outra equipe", "git merge-base --is-ancestor", "origin/<integracao>"]) assert.ok(commit.replace(/\s+/g, " ").includes(x), x);
 });
+
+test("prova F09: quem lê as Regras aprendidas lê as da equipe e as do repositório, e a retrospectiva grava só as da equipe", () => {
+  assert.ifError(falhaInstalar);
+  const ler = (f) => fs.readFileSync(path.join(base(), ".agents/skills", f), "utf8").replace(/\s+/g, " ");
+  for (const f of ["sa-plano/references/plano/ler.md", "sa-revisar/references/revisar/escopo.md", "sa-desenvolver/references/codificar/ler.md", "sa-status/references/licoes-aprendidas/cruzar.md"])
+    for (const x of ["<planejamento>/regras-aprendidas.md", "do repositório", "sabia.md"]) assert.ok(ler(f).includes(x), `${f}: ${x}`);
+  assert.match(ler("sa-planejamento/references/retrospectiva/gravar.md"), /`<planejamento>\/regras-aprendidas\.md` \(o `\.sabia\/sabia\.md` não muda\)/);
+  const r = gerarProjeto({ projeto: escrever(path.join(raiz, "f09"), { ".sabia/config/agentes.json": { alvos: ["opencode"], formato_spec: "kiro", elm: false, equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true } }), framework: REPO });
+  assert.match(r.texto, /Equipes \(seção do sabia\.md\):\n\| Sigla [^\n]*\n[^\n]*\n\| `pab` \| PAB \|/);
+});

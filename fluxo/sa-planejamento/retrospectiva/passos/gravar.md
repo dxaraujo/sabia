@@ -1,5 +1,5 @@
 ---
-{"resumo": "Com o ok, grava a Retro do sprint-<nn>.md, as Regras aprendidas do sabia.md e o acordos.json, se mudou, num commit só."}
+{"resumo": "Com o ok, grava a Retro do sprint-<nn>.md, o regras-aprendidas.md da equipe e o acordos.json, se mudou, num commit só."}
 ---
 ## Entrada
 
@@ -7,11 +7,11 @@ A Retro, as regras escolhidas (passo `regras-aprendidas`), a `## Métricas` conf
 
 ## Faça
 
-Mostre a `## Retro` (os pontos como a página os gravou), a `## Métricas` se mudou, as linhas novas da seção Regras aprendidas do
-`.sabia/sabia.md` (só essa seção muda) e a mudança do `acordos.json`, se houve. Com o
+Mostre a `## Retro` (os pontos como a página os gravou), a `## Métricas` se mudou, as linhas novas do
+`<planejamento>/regras-aprendidas.md` (o `.sabia/sabia.md` não muda) e a mudança do `acordos.json`, se houve. Com o
 "ok", grave pelo passo `commit-na-branch-base`, commit `<AAAA>/Sprint <nn>: retrospectiva`. O botão Publicar da página já fez
 o commit do `sprint-<nn>.md` com os pontos: o commit daqui leva o que falta (a
-`## Métricas`, as Regras aprendidas e o `acordos.json`).
+`## Métricas`, o `regras-aprendidas.md` e o `acordos.json`).
 
 ## Saída
 

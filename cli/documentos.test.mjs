@@ -33,8 +33,11 @@ test("documentos: o histórico de entregas em sprints, com a meta, o resultado e
 });
 
 test("documentos: as regras aprendidas com a origem e a data; a linha sem elas ainda é regra", () => {
-  assert.deepEqual(regrasAprendidas("# P\n\n## Regras aprendidas\n\n- Filtrar antes de paginar · origem FT-031 · 2026-11-20\n- Regra solta\n\n## Outra\n- não é regra\n"),
-    [{ regra: "Filtrar antes de paginar", origem: "FT-031", desde: "2026-11-20" }, { regra: "Regra solta", origem: null, desde: null }]);
+  assert.deepEqual(regrasAprendidas("# P\n\n## Regras aprendidas\n\n- Filtrar antes de paginar · origem FT-031 · 2026-11-20\n- Regra solta\n\n## Outra\n- não é regra\n", { repositorio: true }),
+    [{ regra: "Filtrar antes de paginar", origem: "FT-031", desde: "2026-11-20", repositorio: true }, { regra: "Regra solta", origem: null, desde: null, repositorio: true }]);
+  // o arquivo da equipe é só de regras
+  assert.deepEqual(regrasAprendidas("# Regras aprendidas\n\n- Da equipe · origem cor-ft-002 · 2026-12-01\n"), [{ regra: "Da equipe", origem: "cor-ft-002", desde: "2026-12-01", repositorio: false }]);
+  assert.deepEqual(regrasAprendidas(null), []);
 });
 
 test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos com o medido na sprint atual e as lições à espera", () => {
@@ -48,6 +51,7 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
     ".sabia/planejamento/sprints/2026/sprint-02.md": "# 2026/Sprint 02 · 2026-11-09 → 2026-11-20\n## Itens\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | desenvolvimento | ana | | 2026-11-10 | 2026-11-12 |\n",
     ".sabia/planejamento/historico-de-entregas.md": "# Histórico de entregas\n",
     ".sabia/sabia.md": "# P\n## Regras aprendidas\n- Já é regra · origem FT-000 · 2026-11-06\n",
+    ".sabia/planejamento/regras-aprendidas.md": "# Regras aprendidas\n\n- Da equipe · origem FT-009 · 2026-11-07\n",
     ".kiro/specs/ft-001-extrato/status.md": "# FT-001\n## Lições aprendidas\n| Lição | Regra proposta |\n|---|---|\n| O filtro vinha depois | Filtrar antes de paginar |\n| Repetida | Já é regra |\n",
   });
   const d = documentosDoProjeto(p, [{ id: "FT-001", status: "concluida" }], { agora });
@@ -64,7 +68,7 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   assert.deepEqual([d.metricas.vazao_media.desenvolvimento, d.metricas.sprints[0].resumo.sle.pct, d.metricas.sprints[0].resumo.lead_medio.desenvolvimento], [1, 100, 2]);
   assert.deepEqual(d.metricas.sprints.map((s) => [s.chave, s.aberta, s.vazao.desenvolvimento, s.resumo.concluidas, s.entregas.map((e) => `${e.id} ${e.tamanho} ${e.lead_time}`).join()]), [["2026/Sprint 02", false, 1, 1, "FT-001 M 2"]]);
   // a lição que já é regra não espera retrospectiva
-  assert.deepEqual(d.regras, { regras: [{ regra: "Já é regra", origem: "FT-000", desde: "2026-11-06" }], licoes: [{ origem: "FT-001", texto: "Filtrar antes de paginar", detalhe: "O filtro vinha depois" }] });
+  assert.deepEqual(d.regras, { regras: [{ regra: "Da equipe", origem: "FT-009", desde: "2026-11-07", repositorio: false }, { regra: "Já é regra", origem: "FT-000", desde: "2026-11-06", repositorio: true }], licoes: [{ origem: "FT-001", texto: "Filtrar antes de paginar", detalhe: "O filtro vinha depois" }] });
   // a página leva os documentos no JSON e o cliente das telas; a sprint fica na barra do quadro
   const html = paginaHtml({ sabia: "0", projeto: "cheio", quadro: { config: { arquivo: "k.json" } }, documentos: d });
   assert.match(html, /<html lang="pt-BR" data-sobria="sobria-sabia" data-tela="quadro">/);

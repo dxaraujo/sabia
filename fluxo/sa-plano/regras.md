@@ -3,7 +3,7 @@
 ---
 # Regras comuns da `sa-plano`
 
-Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Regras aprendidas) e o `.sabia/config/agentes.json`
+Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Regras aprendidas do repositório), as da equipe (`<planejamento>/regras-aprendidas.md`) e o `.sabia/config/agentes.json`
 (`formato_spec`, `validar_spec`, `elm`). Sem o `.sabia/sabia.md` → ofereça a `sa-setup.configurar` e pare.
 
 - **Validação da spec:** só no OpenSpec com `validar_spec: true`, pelo CLI:

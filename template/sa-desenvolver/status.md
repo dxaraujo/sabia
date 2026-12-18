@@ -44,7 +44,7 @@
 |---|---|---|
 
 <!-- Gravadas antes do MR (sa-desenvolver.codificar.licoes-aprendidas). Origem ∈ tarefa N.M · MR !<n> · CT-nn. A curadoria é da
-     retrospectiva do ciclo (sa-planejamento.retrospectiva), que leva as escolhidas às Regras aprendidas do .sabia/sabia.md. -->
+     retrospectiva do ciclo (sa-planejamento.retrospectiva), que leva as escolhidas ao regras-aprendidas.md da equipe. -->
 
 ## Retomar
 

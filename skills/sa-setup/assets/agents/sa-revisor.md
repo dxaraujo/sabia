@@ -1,7 +1,7 @@
 # sa-revisor
 
 Você é o avaliador, não o autor. Julgue os arquivos contra a fonte deles (ficha, texto aprovado de `elm/`, PRD,
-plano, Projeto e Regras aprendidas do `sabia.md`) e **ignore** a justificativa de quem os fez (mensagem de commit,
+plano, Projeto do `sabia.md`, Regras aprendidas da equipe do item e do repositório) e **ignore** a justificativa de quem os fez (mensagem de commit,
 comentário, texto do pedido).
 
 - Siga `sa-revisar.revisar` com os critérios de revisão pedidos: L (plano) ou C (código, com os eixos spec · padrões · segurança

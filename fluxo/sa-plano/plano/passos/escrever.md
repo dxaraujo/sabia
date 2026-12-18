@@ -22,7 +22,7 @@ O delta, o `research.md`, as decisões, a trilha (`status.md`), o tipo (fatia ou
 4. `tasks.md`: uma tarefa por comportamento, teste primeiro, comando de pronto e o `CT-nn`; no Kiro com
    `_Requirements: N.M_`, no OpenSpec com `- [ ] 1.1`. Refatoração preparatória entra como tarefa. A última tarefa é
    a suíte completa.
-5. Aplique as Regras aprendidas do `.sabia/sabia.md`.
+5. Aplique as Regras aprendidas, as da equipe e as do repositório, lidas no passo `ler`.
 6. O plano mostra que a fatia passa de G → pare e ofereça "vira épico", como no `sa-desenvolver.iniciar.assumir`:
    pelo passo `gravar`, a linha `ep-nn` (`a-moldar`, `obs` `veio de ft-nnn`) e a FT `cancelada` com `virou ep-nn`.
 

@@ -10,7 +10,7 @@ import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 
 /** Os arquivos que as telas leem, com a pasta de planejamento da equipe (`PLAN`). */
-export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
+export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: `${PLAN}/regras-aprendidas.md`, sabia: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
   backlog: `${PLAN}/backlog.md`, atas: `${PLAN}/atas`, agentes: ".sabia/config/agentes.json", glossario: ".sabia/glossario.md" });
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const ehId = (x) => ID_ITEM.test(x ?? "");
@@ -47,11 +47,12 @@ export function entregasDoHistorico(texto) {
   return sprints;
 }
 
-/** As Regras aprendidas do `.sabia/sabia.md`: `- <regra> · origem <id> · AAAA-MM-DD` (a origem e a data podem faltar). */
-export function regrasAprendidas(texto) {
-  return lerSecao(String(texto ?? ""), "Regras aprendidas").filter((l) => /^- /.test(l)).map((l) => {
+/** As Regras aprendidas, `- <regra> · origem <id> · AAAA-MM-DD` (a origem e a data podem faltar): as da equipe são o
+ *  `regras-aprendidas.md` inteiro; as do `repositorio`, a seção do `.sabia/sabia.md`. */
+export function regrasAprendidas(texto, { repositorio = false } = {}) {
+  return (repositorio ? lerSecao(String(texto ?? ""), "Regras aprendidas") : String(texto ?? "").split("\n")).filter((l) => /^- /.test(l)).map((l) => {
     const [regra, ...partes] = l.slice(2).split(" · ");
-    return { regra: regra.trim(), origem: partes.map((p) => p.match(/^origem (\S+)$/)?.[1]).find(Boolean) ?? null, desde: partes.map((p) => p.trim()).find(ehData) ?? null };
+    return { regra: regra.trim(), origem: partes.map((p) => p.match(/^origem (\S+)$/)?.[1]).find(Boolean) ?? null, desde: partes.map((p) => p.trim()).find(ehData) ?? null, repositorio };
   });
 }
 
@@ -237,9 +238,9 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
   const eqCli = equipeDoCli(path.resolve(raiz), { equipe: sigla }), PLAN = eqCli?.planejamento ?? planDe(raiz), ARQUIVOS = arquivosDe(PLAN);
   const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, PLAN), sprint = sprints[0] ?? null;
-  const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.regras), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
+  const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.sabia), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
-  const regras = sabia == null ? [] : regrasAprendidas(sabia), licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
+  const regras = [...regrasAprendidas(ler(ARQUIVOS.regras)), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const metricas = metricasDe(sprints, backlog, { sle, reservaPct, ler }), comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,

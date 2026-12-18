@@ -11,7 +11,7 @@ Valem em todos os fluxos da skill.
   - `roadmap.md` (opcional): o template `sa-planejamento/roadmap.md`;
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;
   - `historico-de-entregas.md` (o que cada sprint entregou, escrito pela review): o template `sa-planejamento/historico-de-entregas.md`;
-  - Regras aprendidas, no `.sabia/sabia.md`: o template `sa-planejamento/regras-aprendidas.md`.
+  - `regras-aprendidas.md` (as Regras aprendidas da equipe, escritas pela retrospectiva): o template `sa-planejamento/regras-aprendidas.md`.
 - **Sprint aberta** = o `sprint-<nn>.md` de maior chave (`<AAAA>/Sprint <nn>`). A sprint não tem campo de situação:
   deixa de ser a aberta quando a próxima é gravada. O andamento de cada linha vem do status do `backlog.md`.
 - **Regra de ouro**: cada fluxo mostra a proposta na tela e só grava com o "ok". Ajuste → a proposta de novo.

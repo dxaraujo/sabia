@@ -632,6 +632,15 @@ describe("Main", () => {
 });
 
 describe("SabiaMd", () => {
+  test("F09 a tabela da seção Equipes sai do agentes.json, uma linha por equipe, e o gerador a imprime", () => {
+    const eq = (sigla, nome, sub) => ({ sigla, nome, planejamento: `.sabia/planejamento${sub}`, branch_base: `develop-${sigla}` });
+    assert.deepEqual(g.tabelaDeEquipes({ equipes: [eq("cor", "Core | base", "/cor"), eq("pag", "Pagamentos", "/pag")], ids_com_sigla: true }), [
+      "| Sigla | Equipe | Pasta (`<planejamento>`) | Branch base | Id |", "|---|---|---|---|---|",
+      "| `cor` | Core \\| base | `.sabia/planejamento/cor` | `develop-cor` | `cor-ft-nnn` |",
+      "| `pag` | Pagamentos | `.sabia/planejamento/pag` | `develop-pag` | `pag-ft-nnn` |"]);
+    const modelo = fs.readFileSync(path.join(ASSETS, "../steering/sabia.md"), "utf8");  // o modelo tem o mesmo cabeçalho
+    assert.ok(modelo.includes(g.tabelaDeEquipes({ equipes: [eq("cor", "Core", "")], ids_com_sigla: true })[0]));
+  });
   test("sabia.md montado do arquivo antigo é apontado", () => {
     const modelo = fs.readFileSync(path.join(ASSETS, "../steering/sabia.md"), "utf8");
     const p = fs.mkdtempSync(path.join(tmp, "sm-"));

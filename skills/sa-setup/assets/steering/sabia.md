@@ -17,8 +17,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 - Agentes principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`
   (refinamento, PRD, especificação, entrevista e planejamento). Subagentes: `sa-pesquisador`, `sa-revisor` e
   `sa-verificador`. A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
-- Papéis são booleanas no `equipe.json` (`desenvolvedor` · `especificador` · `produto`), na pasta de planejamento da
-  equipe (`npx sabia equipe` diz qual é). A identidade é o usuário do GitLab.
+- Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab.
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
@@ -28,6 +27,16 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
   se confere no código, 🔴 vai à pessoa; o código e o `elm/` aprovado vencem a extração.
 - Nada inventado: sem fonte e sem a decisão de uma pessoa, fica em aberto. Nunca apague nem afrouxe teste.
 - Dado de cliente nunca vai para o git: fica em `.sabia/local/`.
+
+## Equipes
+
+Antes de ler ou gravar planejamento, rode `npx sabia equipe` (com `--id <id>`, se há item) e use a pasta que ele devolve
+como `<planejamento>`. Não grave na pasta de outra equipe. Sem resposta do comando, pergunte qual equipe. A tabela é a
+que o gerador imprime, do `agentes.json`.
+
+| Sigla | Equipe | Pasta (`<planejamento>`) | Branch base | Id |
+|---|---|---|---|---|
+| `<sigla>` | <nome> | `<pasta>` | `<branch>` | `<sigla>-ft-nnn` |
 
 ## Projeto
 
@@ -132,8 +141,10 @@ imprime.
 
 ## Regras aprendidas
 
-Gravadas pela curadoria da `sa-planejamento.retrospectiva`; a `sa-setup` as preserva ao regravar este arquivo. O revisor as
-cobra como itens dos critérios de revisão; o plano as respeita. Uma por linha:
+As do repositório: valem para todas as equipes, e só mudam a pedido de uma pessoa, com o "sim". As de cada equipe ficam
+no `<planejamento>/regras-aprendidas.md` dela, gravadas pela curadoria da `sa-planejamento.retrospectiva`. O plano
+respeita as duas, e o revisor as cobra como itens dos critérios de revisão; as de outra equipe não valem. A `sa-setup`
+preserva esta seção ao regravar o arquivo. Uma por linha:
 `- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD`.
 
 <!-- Nenhuma regra ainda. -->

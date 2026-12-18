@@ -3,7 +3,8 @@
 ---
 ## Entrada
 
-As lições aprendidas e a seção Regras aprendidas do `.sabia/sabia.md`.
+As lições aprendidas, as Regras aprendidas da equipe (`<planejamento>/regras-aprendidas.md`, se existe) e as do
+repositório (seção do `.sabia/sabia.md`).
 
 ## Faça
 
