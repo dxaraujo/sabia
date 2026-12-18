@@ -32,7 +32,9 @@
   nele; a F20 usa a mesma conferência (`conferirPas`).
 - **D6 — Equipe nova:** a `sa-setup.equipe` oferece a `sa-elm.setup` antes do commit, e só o time, a categoria e o backlog
   dela são perguntados.
-- **Falta conferir no ELM real:** os testes do `mcp-elm` usam o servidor simulado do repositório.
+- **Conferido no ELM real, só com leitura:** um `pa` de projeto convertido dá os mesmos valores e as mesmas listas do
+  backlog e das sprints que o original, também com as regras de várias equipes ligadas. Falta a escrita (criar item e
+  sprint), coberta só pelo servidor simulado do `mcp-elm`.
 
 ## Registro de execução
 
