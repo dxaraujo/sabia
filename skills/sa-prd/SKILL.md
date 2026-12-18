@@ -4,7 +4,7 @@ description: "PRD of an epic (épico) in the Sabiá flow. Use when the user says
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.2"
+  version: "3.0.3"
 ---
 
 # sa-prd — o quê e por quê do épico

@@ -4,7 +4,7 @@ description: "Acceptance against the spec in the Sabiá flow. Use when the user 
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.2"
+  version: "3.0.3"
 ---
 
 # sa-verificar — O comportamento existe de verdade?
