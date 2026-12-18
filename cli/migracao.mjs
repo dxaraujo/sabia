@@ -81,17 +81,18 @@ export function conferirPas(raiz, cfg) {
   return out;
 }
 
-/** Os ids antigos (sem sigla) do backlog e das atas, com o novo: `FT-031` → `pab-ft-031`, `ATA-07` → `pab-ata-07`. */
-function idsAntigos(raiz, sigla) {
-  const ids = new Set();
+/** Os ids antigos (sem sigla) do backlog e das atas, com o novo: `FT-031` → `pab-ft-031`, `ATA-07` → `pab-ata-07`. Com
+ *  `feitos`, também os dos que já ganharam a sigla: o antigo de `pab-ft-031` ainda pode estar num commit ou num teste. */
+function idsAntigos(raiz, sigla, feitos = false) {
+  const ids = new Set(), semSigla = (x) => (feitos && min(x).startsWith(`${sigla}-`) ? x.slice(sigla.length + 1).toUpperCase() : null);
   try {
     for (const l of fs.readFileSync(path.join(raiz, PLANEJAMENTO, "backlog.md"), "utf8").split("\n")) {
       const c = l.split("|").map((x) => x.trim())[1];
       const p = partesDoId(c);
-      if (p && !p.sigla) ids.add(c);
+      if (p && !p.sigla) ids.add(c); else if (p && semSigla(c)) ids.add(semSigla(c));
     }
   } catch { /* sem backlog */ }
-  try { for (const f of fs.readdirSync(path.join(raiz, PLANEJAMENTO, "atas"))) { const m = f.match(/^(ATA-\d+)-/i); if (m) ids.add(m[1].toUpperCase()); } } catch { /* sem atas */ }
+  try { for (const f of fs.readdirSync(path.join(raiz, PLANEJAMENTO, "atas"))) { const m = (semSigla(f) ?? f).match(/^(ATA-\d+)-/i); if (m) ids.add(m[1].toUpperCase()); } } catch { /* sem atas */ }
   return [...ids].sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((antigo) => ({ antigo, novo: `${sigla}-${min(antigo)}` }));
 }
 
@@ -102,18 +103,22 @@ function renomeado(nome, ids) {
   return id ? `${data ? data[1] : ""}${id.novo}${resto.slice(id.antigo.length)}` : null;
 }
 
+const reDosIds = (ids) => (ids.length ? new RegExp(`(?<![\\w-])(?:${ids.map((x) => esc(x.antigo)).join("|")})(?![\\w])`, "gi") : null);
+// o que o próprio Sabiá grava no projeto: os exemplos dos textos dele (ft-031) não são itens da equipe
+const DO_SABIA = /^(?:\.(?:agents|kiro|opencode|claude)\/skills\/(?:sa-[a-z-]+|sabia)\/|\.(?:kiro|opencode)\/agents\/sa-|\.kiro\/steering\/sabia\.md$|\.sabia\/(?:toolkits|fluxo|template)\/|\.sabia\/instalacao\.json$)/;
+
 /** O levantamento, sem mudar nada: os ids, os arquivos que os citam, o que renomear, os commits, as branches, os
- *  itens com IB no EWM e as marcas `CT-nn` nos testes. `exec` roda o git. */
-export function levantamento(raiz, { sigla, exec, adr = ADR }) {
-  const ids = idsAntigos(raiz, sigla);
+ *  itens com IB no EWM e as marcas `CT-nn` nos testes. `exec` roda o git; `ref`, de onde ler os commits; `feitos`, ver idsAntigos. */
+export function levantamento(raiz, { sigla, exec, adr = ADR, feitos = false, ref = "HEAD" }) {
+  const ids = idsAntigos(raiz, sigla, feitos);
   const git = (...a) => { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "") : null; };
-  const re = ids.length ? new RegExp(`(?<![\\w-])(?:${ids.map((x) => esc(x.antigo)).join("|")})(?![\\w])`, "gi") : null;
+  const re = reDosIds(ids);
   const conta = (t) => (re ? (t.match(re) ?? []).length : 0);
   const rastreados = (git("ls-files") ?? "").split("\n").filter(Boolean);
   const arquivos = [], marcas = [], renomear = [];
   const ct = ids.length ? new RegExp(`(?<![\\w-])(?:${ids.map((x) => esc(x.antigo)).join("|")})\\s+CT-\\d+`, "gi") : null;
   for (const f of rastreados) {
-    if (f === ORIENTACAO) continue;
+    if (f === ORIENTACAO || DO_SABIA.test(f)) continue;
     let t;
     try { const b = fs.readFileSync(path.join(raiz, f)); if (b.length > 1_000_000 || b.includes(0)) continue; t = b.toString("utf8"); } catch { continue; }
     const n = conta(t);
@@ -128,7 +133,7 @@ export function levantamento(raiz, { sigla, exec, adr = ADR }) {
     for (const n of nomes.sort()) { const novo = renomeado(n, ids); if (novo) renomear.push({ de: `${d}/${n}`, para: `${d}/${novo}` }); }
   }
   try { for (const n of fs.readdirSync(path.join(raiz, adr)).sort()) if (/^\d{4}-.+\.md$/.test(n)) renomear.push({ de: `${adr}/${n}`, para: `${adr}/${sigla}-${n}` }); } catch { /* sem ADRs */ }
-  const commits = re ? (git("log", "--format=%h%x09%s") ?? "").split("\n").filter(Boolean).map((l) => { const [hash, ...s] = l.split("\t"); return { hash, assunto: s.join("\t") }; }).filter((c) => conta(c.assunto)) : [];
+  const commits = re ? (git("log", "--format=%h%x09%s", ref, "--") ?? "").split("\n").filter(Boolean).map((l) => { const [hash, ...s] = l.split("\t"); return { hash, assunto: s.join("\t") }; }).filter((c) => conta(c.assunto)) : [];
   const branches = (git("for-each-ref", "--format=%(refname:short)", "refs/remotes") ?? "").split("\n").map((x) => x.trim()).filter((b) => b && ids.some((x) => branchDoId(b, x.antigo)));
   const ewm = [];
   try {
@@ -173,7 +178,9 @@ Gerado pelo \`sabia atualizar\`. É a orientação para o agente: nada aqui foi 
     \`[DEV] FT-031 …\` → \`[DEV] ${s}-ft-031 …\`.
 11. Com ELM, resolva o que a seção "Configuração do ELM" aponta e rode a \`sa-elm.setup\` para validar o \`pa\` no servidor.
     O \`pa\` com \`ccm.equipes\` pede o \`mcp-elm\` 4.2.0 ou mais novo.
-12. Por último, vire \`ids_com_sigla\` para \`true\` no \`agentes.json\`.
+12. Por último, com tudo publicado, rode \`npx sabia migracao verificar\`: ele diz o que ainda está sem a sigla, com cada lugar. Os títulos do EWM
+    são lidos pela \`sa-elm\` ("confere os títulos da migração no EWM"). Com tudo certo, \`npx sabia migracao verificar --gravar\` vira
+    \`ids_com_sigla\` para \`true\`: faça o commit e apague este arquivo.
 
 ## Ids (${lev.ids.length})
 
@@ -233,4 +240,64 @@ export function moverAdrs(raiz, cfg, exec) {
 export function cfgDe(raiz) {
   const f = path.join(raiz, AGENTES_JSON);
   return fs.existsSync(f) ? lerJson(f) : null;
+}
+
+/** Os títulos lidos do EWM pela sa-elm.conferir, para o `sabia migracao verificar`: {"titulos": {"<número>": "<título>"}}. */
+export const TITULOS_EWM = ".sabia/local/migracao-ewm.json";
+
+/** Os work items cujo título leva o id: o IB de cada item e as tarefas das sprints. → [{ numero, tipo, id }] */
+function workItems(raiz) {
+  const out = new Map(), linhas = (f) => { try { return fs.readFileSync(f, "utf8").split(/\r?\n/).filter((l) => l.trim().startsWith("|")).map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim())); } catch { return []; } };
+  const de = (ls, colId, col, fn) => { const i = ls[0]?.indexOf(colId) ?? -1, k = ls[0]?.indexOf(col) ?? -1; if (i >= 0 && k >= 0) for (const c of ls.slice(2)) fn(c[i], c[k] ?? ""); };
+  de(linhas(path.join(raiz, PLANEJAMENTO, "backlog.md")), "id", "ib", (id, ib) => { if (/^\d+$/.test(ib)) out.set(ib, { numero: ib, tipo: "IB", id }); });
+  const dir = path.join(raiz, PLANEJAMENTO, "sprints");
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map(String).filter((x) => /sprint-\d+\.md$/.test(x)).sort() : [])
+    de(linhas(path.join(dir, f)), "Item", "Tarefas", (id, t) => { for (const m of t.matchAll(/\b([A-Z]{2,4})\s+(\d+)\b/g)) if (!out.has(m[2])) out.set(m[2], { numero: m[2], tipo: m[1], id }); });
+  return [...out.values()];
+}
+
+/** Confere se tudo ganhou a sigla: o repositório (na branch base, publicado), as mensagens de commit, as branches do
+ *  remoto, o pa do ELM e, pelos títulos que a sa-elm leu (TITULOS_EWM), o EWM. Os ids procurados são os da equipe, um a
+ *  um, nunca "o que parece id". Busca do remoto (git fetch) e não muda nada. → { certo, problemas, ewm, … } */
+export function verificar(raiz, { exec }) {
+  const cfg = cfgDe(raiz);
+  if (!cfg?.equipes?.length) throw new Error("o projeto não tem a chave equipes: rode sabia atualizar");
+  const { sigla: s, branch_base: base } = cfg.equipes[0], sigla = min(s);
+  if (cfg.ids_com_sigla === true) return { sigla, ids_com_sigla: true, certo: true, problemas: [], ewm: null };
+  const problemas = [], falta = (parte, mensagem, itens = []) => problemas.push({ parte, mensagem, itens });
+  const git = (...a) => { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; };
+  // tudo se confere contra o que está publicado: com a pasta noutro ponto, o certo daqui não valeria para a equipe
+  const remoto = git("config", "--get", "remote.origin.url");
+  if (remoto && git("fetch", "--quiet", "--prune", "origin") === null) falta("repositório", "não deu para buscar do remoto (git fetch): sem ele, as branches e os commits publicados ficam sem conferir");
+  const atual = git("rev-parse", "--abbrev-ref", "HEAD"), ref = remoto && git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${base}`) ? `origin/${base}` : null;
+  if (atual !== base) falta("repositório", `rode na branch base (${base}); a pasta está em ${atual ?? "nenhuma branch"}`);
+  else if (remoto && !ref) falta("repositório", `a ${base} não existe no remoto: publique-a`);
+  else if (ref && git("rev-parse", "HEAD") !== git("rev-parse", ref)) falta("repositório", `a ${base} daqui e a do remoto estão diferentes: publique ou atualize antes`);
+  if (git("status", "--porcelain", "--untracked-files=no")) falta("repositório", "há alteração sem commit");
+  const lev = levantamento(raiz, { sigla, exec, adr: typeof cfg.adr === "string" ? cfg.adr : ADR, feitos: true, ref: ref ?? "HEAD" });
+  const restam = idsAntigos(raiz, sigla);
+  if (restam.length) falta("ids", `${restam.length} id(s) sem a sigla no backlog ou nas atas`, restam.map((x) => `${x.antigo} → ${x.novo}`));
+  if (lev.arquivos.length) falta("arquivos", `${lev.arquivos.length} arquivo(s) citam id sem a sigla`, lev.arquivos.map((x) => `${x.arquivo} (${x.n})`));
+  if (lev.renomear.length) falta("nomes", `${lev.renomear.length} arquivo(s) ou pasta(s) por renomear`, lev.renomear.map((x) => `${x.de} → ${x.para}`));
+  if (lev.commits.length) falta("commits", `${lev.commits.length} mensagem(ns) de commit com id sem a sigla`, lev.commits.map((x) => `${x.hash} ${x.assunto}`));
+  if (lev.branches.length) falta("branches", `${lev.branches.length} branch(es) no remoto com id sem a sigla`, lev.branches);
+  if (lev.pa.problemas.length) falta("pa do ELM", "a configuração do ELM está incompleta", lev.pa.problemas);
+  let ewm = null;
+  if (ehObjeto(cfg.elm)) {
+    const todos = workItems(raiz);
+    let titulos = {};
+    try { titulos = lerJson(path.join(raiz, TITULOS_EWM)).titulos ?? {}; } catch { /* ainda não lidos, ou ilegível: faltam todos */ }
+    const conferir = todos.filter((x) => typeof titulos[x.numero] !== "string"), re = reDosIds(lev.ids), errados = todos.filter((x) => typeof titulos[x.numero] === "string" && re && titulos[x.numero].search(re) >= 0);
+    ewm = { arquivo: TITULOS_EWM, total: todos.length, conferir };
+    if (conferir.length) falta("EWM", `${conferir.length} título(s) do EWM sem conferir: peça "confere os títulos da migração no EWM" (sa-elm.conferir)`, conferir.map((x) => `${x.tipo} ${x.numero} (${x.id})`));
+    if (errados.length) falta("EWM", `${errados.length} título(s) do EWM com id sem a sigla`, errados.map((x) => `${x.tipo} ${x.numero}: ${titulos[x.numero]}`));
+  }
+  return { sigla, ids_com_sigla: false, certo: !problemas.length, problemas, ewm };
+}
+
+/** Vira a chave `ids_com_sigla` para true, sem mexer no resto do arquivo. */
+export function virarChave(raiz) {
+  const f = path.join(raiz, AGENTES_JSON), antes = fs.readFileSync(f, "utf8"), novo = antes.replace(/("ids_com_sigla"\s*:\s*)false/, "$1true");
+  if (JSON.parse(novo.replace(/^\uFEFF/, "")).ids_com_sigla !== true) throw new Error(`não achei "ids_com_sigla": false em ${AGENTES_JSON}`);
+  fs.writeFileSync(f, novo);
 }
