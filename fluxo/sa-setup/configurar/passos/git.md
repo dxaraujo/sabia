@@ -26,11 +26,9 @@ O repositório.
 5. **Padrão de commit:** o que aparece no `git log`; sem histórico, pergunte (sugestão: Conventional Commits). O id
    do item entra completo, com a sigla da equipe (`feat(cor-ft-031): …`). O id do WI só entra no commit se o
    `acordos.json` pedir (`id_no_commit: true`).
-6. **Repositórios:** o produto está só neste repositório? Com outros (backend e frontend separados, por exemplo), pergunte
-   de cada um o nome curto, a url do git (a mesma que o time usa, sem usuário nem senha) e o caminho a partir desta raiz
-   (sugira `repos/<nome>`). Este é o principal, o que guarda o `.sabia/` e as specs, a não ser que a pessoa diga outro: nesse caso, pare
-   e configure o Sabiá naquele. Pergunte também a branch base em cada um; igual à daqui, não se grava nada, e diferente vai em
-   `branches_base`. Um repositório só → a chave `repositorios` não entra.
+6. **Com mais de um repositório** (passo `projeto`): pergunte a branch base da equipe em cada um dos outros. Igual à daqui, não se
+   grava nada; diferente vai em `branches_base`. O prefixo e o padrão de commit são os mesmos em todos. Confira o push na base de cada um, como
+   no item 3.
 
 ## Saída
 
@@ -39,5 +37,4 @@ Base, prefixo e padrão com o "ok" → passo `gitlab`.
 ## Pare se
 
 - Projeto do zero sem o projeto no GitLab: diga como criar (vazio, sem README) e pare, sem gravar.
-- O principal é outro repositório → o Sabiá se configura nele.
 - A branch base não aceita push e a pessoa não indica outra.

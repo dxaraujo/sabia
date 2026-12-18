@@ -183,7 +183,8 @@ No lugar da tabela de etapas do W0 (a pré-checagem continua):
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | Tipos | <tipos detectados — tabela de toolkits.md> | 🔍 <sinal e arquivo onde apareceu> |
+| 0 | Repositórios | <só este | `<nome>` (principal) · `<nome>` em `<caminho>` · …> | 🙋 |
+| 1 | Tipos | <tipos detectados — tabela de toolkits.md; com mais de um repositório, `<repositório>: <tipo>`> | 🔍 <sinal e arquivo onde apareceu> |
 | 2 | Stack | <linguagem e versão · frameworks · banco> | 🔍 <arquivo de build> |
 | 3 | Módulos | <único | lista dos módulos> | 🔍 <arquivo de build> |
 | 4 | Testes e cobertura | <framework de teste · ferramenta de cobertura e gate | sem cobertura> | 🔍 <arquivo de build> |
@@ -241,7 +242,7 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 | 6 | Cobertura e gate | <módulo> | `<…>` · <gate> | <…> | <…> |
 
 Com mais de um módulo, uma linha por ação e módulo, numeradas em sequência (`2a` e `2b` não: `<n>` aponta uma linha
-só); a tabela `## Comandos` grava uma coluna por módulo.
+só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um repositório, o módulo é `<repositório>` ou `<repositório>/<módulo>`.
 
 > ❓ **Rodo os comandos uma vez para confirmar?** (recomendado — backpressure que não roda não é backpressure)
 > `ok` roda · `pular` segue sem rodar · `<n>: <novo comando>` troca um
@@ -262,7 +263,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 | 5 | MR | <MCP `gitlabpr` | entregar título e descrição> | <✅ respondeu | ⏸️ sem rede — testo de novo na etapa 9 | ❌ sem credencial> | 🔍 |
 | 5b | Merge do MR | sempre com squash · recomendado no projeto do GitLab: *Fast-forward merge* (1 commit por item) e squash *Allow* ou *Encourage*, em Settings → Merge requests — quem administra o projeto liga; sem o Fast-forward, entra o squash mais o commit de merge | ➖ | 📐 |
 | 6 | Banco (só consulta) | <`<servidor>/<tool>` | não há> | <✅ | ⏸️ …> | 🔍 <arquivo de MCP onde está> |
-| 7 | Repositórios | <só este | `<nome>` (principal) · `<nome>` em `<caminho>`, base `<branch>` · …> | ✅ | 🙋 |
+| 7 | Branch base nos outros repositórios | <➖ um só | a mesma em todos | `<nome>`: `<branch>` · …> | <✅ | ➖> | 🙋 |
 
 > ❓ **Está certo?**
 > `ok` aceita tudo · `<n>: <novo valor>` muda a linha <n> · `5: entregar título e descrição` segue sem o MCP

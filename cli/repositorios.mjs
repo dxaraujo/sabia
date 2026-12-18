@@ -156,3 +156,35 @@ export function atualizar(r, { exec, bases = [] }) {
   if (!m.ok) throw new Error(`git merge --ff-only: ${m.erro || "falhou"}`);
   return { texto: `${e.branch} avançou ${novos} commit(s)`, avisos: [] };
 }
+
+/** O arquivo (absoluto) visto da raiz do repositório dele, que não é o principal; fora dos outros repositórios, nulo. */
+export function noRepositorio(repos, arquivo) {
+  for (const r of repos) {
+    const rel = r.principal ? ".." : path.relative(r.pasta, arquivo);
+    if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) return { repositorio: r, caminho: rel.split(path.sep).join("/") };
+  }
+  return null;
+}
+
+/** As colunas de Comandos e de Verificação de aceite do sabia.md contra os repositórios: cada uma é `<repositório>` ou
+ *  `<repositório>/<módulo>`, e o comando leva o caminho dele. Com um repositório só, nada a conferir. → avisos. */
+export function conferirComandos(md, cfg) {
+  if (cfg?.repositorios === undefined || cfg.repositorios.length < 2) return [];
+  const repos = lerRepositorios(cfg), avisos = [], onde = ".sabia/sabia.md";
+  for (const [secao, primeira] of [["Comandos", "Ação"], ["Verificação de aceite", "Item"]]) {
+    const ls = (md.split(/\r?\n/).join("\n").split(`\n## ${secao}\n`)[1]?.split("\n## ")[0] ?? "").split("\n").filter((l) => l.startsWith("|"))
+      .map((l) => l.replace(/^\||\|\s*$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/^`(.*)`$/, "$1")));
+    if (ls[0]?.[0] !== primeira) continue;
+    const colunas = ls[0].slice(1), dono = colunas.map((c) => repos.find((r) => c === r.nome || c.startsWith(`${r.nome}/`)) ?? null);
+    const soltas = colunas.filter((_, i) => !dono[i]);
+    if (soltas.length) avisos.push(`${onde}, ${secao}: a coluna ${soltas.join(", ")} não diz o repositório: use <repositório> ou <repositório>/<módulo> (${repos.map((r) => r.nome).join(", ")})`);
+    // o principal pode ser só de produto, sem código; os outros têm comandos
+    const sem = secao === "Comandos" ? repos.filter((r) => !r.principal && !dono.includes(r)) : [];
+    if (sem.length) avisos.push(`${onde}, ${secao}: sem a coluna de ${sem.map((r) => r.nome).join(", ")}`);
+    for (const l of ls.slice(2)) l.slice(1).forEach((c, i) => {
+      const r = dono[i];
+      if (r && !r.principal && c && c !== "—" && !/^(?:https?:|<|⏸️|não se aplica)/.test(c) && l[0] !== "URL de teste" && !c.includes(r.caminho)) avisos.push(`${onde}, ${secao}: ${l[0]} de ${colunas[i]} não leva o caminho ${r.caminho}: todo comando roda da raiz do principal`);
+    });
+  }
+  return avisos;
+}

@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
-import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
+import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes } from "./equipes.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
 import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from "./nova-equipe.mjs";
@@ -1287,12 +1287,22 @@ function tirarCopiasDoOpencode(sai = []) {
 
 // na raiz ou num módulo até dois níveis abaixo (backend/pom.xml, apps/web/package.json), fora das pastas de dependência e de build
 const PULAR_NA_DETECCAO = new Set(["node_modules", "target", "build", "dist", "vendor", "venv", ".venv"]);
-const pastasDeModulo = (raiz, nivel = 2) => [raiz, ...(nivel ? (() => { try { return fs.readdirSync(raiz, { withFileTypes: true }); } catch { return []; } })()
-  .filter((d) => d.isDirectory() && !d.name.startsWith(".") && !PULAR_NA_DETECCAO.has(d.name)).flatMap((d) => pastasDeModulo(path.join(raiz, d.name), nivel - 1)) : [])];
-const detectado = ({ arquivos = [], contem = [] } = {}) => !arquivos.length || pastasDeModulo(process.cwd()).some((p) => arquivos.some((a) => {
+const pastasDeModulo = (raiz, fora = [], nivel = 2) => [raiz, ...(nivel ? (() => { try { return fs.readdirSync(raiz, { withFileTypes: true }); } catch { return []; } })()
+  .filter((d) => d.isDirectory() && !d.name.startsWith(".") && !PULAR_NA_DETECCAO.has(d.name)).filter((d) => !fora.includes(path.join(raiz, d.name))).flatMap((d) => pastasDeModulo(path.join(raiz, d.name), fora, nivel - 1)) : [])];
+const detectadoNa = (raiz, { arquivos = [], contem = [] } = {}, fora = []) => !arquivos.length || pastasDeModulo(raiz, fora).some((p) => arquivos.some((a) => {
   const f = path.join(p, a);
   try { return fs.statSync(f).isFile() && (!contem.length || contem.some((c) => fs.readFileSync(f, "utf8").includes(c))); } catch { return false; }
 }));
+
+/** Os repositórios do projeto em que a detecção do toolkit casa; com um repositório só, `["."]`. A busca do principal
+ *  não entra nos outros: cada um responde por si. */
+function detectadoEm(deteccao) {
+  let repos = [];
+  try { repos = lerRepositorios(cfgDe(process.cwd()) ?? {}, process.cwd()); } catch { /* o agentes.json com erro: quem valida é o gerador */ }
+  if (!repos.length) return detectadoNa(process.cwd(), deteccao) ? ["."] : [];
+  const outros = repos.filter((r) => !r.principal).map((r) => r.pasta);
+  return repos.filter((r) => fs.existsSync(r.pasta) && detectadoNa(r.pasta, deteccao, r.principal ? outros : [])).map((r) => r.nome);
+}
 
 /** Troca o corpo gerado de uma seção do sabia.md (depois da introdução); a seção que não existe fica de fora. */
 const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n[\\s\\S]*?\\n\\n)[\\s\\S]*?(?=\\n## |$)`), (_, cab) => `${cab}${texto}\n`);
@@ -1407,7 +1417,7 @@ export async function instalarToolkits(nomes = [], opcoes = {}) {
     const noLugar = t && !foraDoLugar(x.nome, t, cfg);
     if (noLugar && t.versao === x.versao) { ctx.tela.ok(`${x.nome} ${x.versao} já está neste projeto`); continue; }
     if (noLugar && !x.fixada) { ctx.tela.aviso(`${x.nome} já está neste projeto na ${t.versao}: use sabia toolkits atualizar ${x.nome}`); continue; }
-    if (!detectado(x.m.deteccao)) ctx.tela.aviso(`${x.nome}: a detecção do toolkit não casou com este projeto`);
+    if (!detectadoEm(x.m.deteccao).length) ctx.tela.aviso(`${x.nome}: a detecção do toolkit não casou com este projeto`);
     trocas.push({ ...x, de: t?.versao });
     linhas.push(t ? `${x.nome} ${t.versao} → ${x.versao}` : `${x.nome} ${x.versao}`);
   }
@@ -1583,11 +1593,12 @@ export function listarToolkits(opcoes = {}) {
       // para o agente propor sem baixar nada: os tipos de projeto e se a detecção casa com o projeto aberto (do índice
       // ou, sem ela no índice, do toolkit baixado); null quando não há como saber ou fora de um projeto
       const m = manifesto(nome), e = doIndice[nome] ?? {}, det = e.deteccao ?? m.deteccao;
+      const onde = noProjeto() && det?.arquivos?.length ? detectadoEm(det) : null;
       // as duas versões que importam: a mais recente nos índices e a do projeto; as baixadas são cache do CLI
       return { nome, autor: v(autor), mais_recente: v(indice), projeto: v(projeto), descricao: v(descricao),
         customiza: (m.customiza ?? e.customiza)?.toolkit ?? null,
         tipos_de_projeto: e["tipos-de-projeto"] ?? m["tipos-de-projeto"] ?? null,
-        detectado: noProjeto() && det?.arquivos?.length ? detectado(det) : null };
+        detectado: onde && onde.length > 0, ...(onde?.length && onde[0] !== "." ? { detectado_em: onde } : {}) };
     }), null, 2));
     return linhas;
   }
@@ -1762,6 +1773,10 @@ export function rota(arquivo, opcoes = {}) {
   // a tarefa cita os arquivos como no repositório: relativos à raiz do projeto
   const alvos = tarefa ? tarefa.arquivos.map((a) => relativo(a, c.projeto)) : [relativo(arquivo, process.cwd())];
   const ganchos = Object.entries(c.m.fluxos).flatMap(([q, fl]) => fl.passos.filter((x) => x.desvio).map((x) => `${q}.${x.id}`));
+  // o arquivo de outro repositório casa também visto da raiz dele: o glob do toolkit é escrito para ela
+  let repos = [];
+  try { repos = lerRepositorios(cfgDe(c.projeto) ?? {}, c.projeto); } catch { /* sem repositórios legíveis, vale o caminho do projeto */ }
+  alvos.push(...alvos.flatMap((a) => noRepositorio(repos, path.resolve(c.projeto, a))?.caminho ?? []));
   let casou = null;
   achar: for (const d of c.desvios) for (const a of alvos) { const g = d.arquivos.find((x) => casaGlob(x, a)); if (g) { casou = { d, g, a }; break achar; } }
   // sem casar: o passo dos desvios por arquivo do projeto (o de código), senão o primeiro gancho do framework

@@ -87,6 +87,10 @@ Uma coluna por módulo (os do `## Projeto`; um só módulo, uma coluna). Todo co
 módulo no próprio comando (`mvn -f backend/pom.xml …`, `npm --prefix frontend …`), sem `cd`. Baseline e suíte completa
 rodam todas as colunas; o teste do trecho roda a coluna do módulo do arquivo alterado.
 
+Com mais de um repositório, a coluna é `<repositório>` ou `<repositório>/<módulo>`, e o comando leva o caminho dele (`npm --prefix repos/frontend …`).
+Baseline e suíte completa rodam as colunas dos repositórios que o item toca. Se o repositório está noutra pasta (a desta máquina, que o
+`npx sabia equipe` mostra, ou a worktree do autopilot), troque o caminho no comando por ela.
+
 | Ação | `<módulo>` |
 |---|---|
 | Dependências | `<comando que instala as dependências na pasta (ex.: npm --prefix frontend ci) | —>` |

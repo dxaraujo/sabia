@@ -14,7 +14,7 @@ A primeira tarefa não marcada do `tasks.md`; no trivial, a mudança pedida é a
 3. **Verde**: a menor mudança de produção, imitando o análogo do `design.md`.
 4. **Arrumar** só o que acabou de escrever, com os testes verdes.
 5. **Backpressure**: compile e rode os testes do trecho tocado (Comandos do `.sabia/sabia.md`, na coluna do módulo de
-   cada arquivo alterado; a tarefa que toca dois módulos roda as duas). Lint e cobertura não rodam
+   cada arquivo alterado; a tarefa que toca dois módulos, ou dois repositórios, roda as duas). Lint e cobertura não rodam
    por tarefa. Vermelho → corrija antes de seguir.
 6. Marque `- [x]` no `tasks.md`, atualize o Retomar do `status.md` e faça um commit pequeno (padrão de commit do
    `sabia.md`; o id da tarefa do EWM só com `id_no_commit: true` no `acordos.json`).

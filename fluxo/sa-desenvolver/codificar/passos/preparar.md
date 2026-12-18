@@ -12,6 +12,7 @@ A branch `<id>`.
    pelo MCP do CI; sem CI, a suíte local rodada antes de mexer (Comandos do `.sabia/sabia.md`): antes, a linha
    Dependências de cada módulo que a tem (uma pasta nova, como uma worktree, não traz `node_modules`); depois, os Testes de todas as
    colunas. Dependência que não instala é ambiente, não teste vermelho: avise e pare.
+   Com mais de um repositório, o baseline é só dos que o item toca, cada um contra a branch base da equipe nele.
    Projeto do zero (o `## Projeto` com a Situação `do zero`, ainda sem código): o baseline é vazio, sem rodar, e a
    primeira tarefa do esqueleto faz os Comandos rodarem.
    Teste vermelho herdado entra no baseline e não bloqueia. A regra é que nenhum teste verde fique vermelho.
