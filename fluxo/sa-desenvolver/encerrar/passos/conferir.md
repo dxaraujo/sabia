@@ -19,5 +19,5 @@ Mergeado → passo `concluir`.
 
 ## Pare se
 
-- Com mais de um repositório, algum ainda aberto → `falta o MR do <repositório>: !<iid> (<estado>)` e pare: nem `concluida` nem archive.
+- Falta o MR de outro repositório (algum ainda aberto) → `falta o MR do <repositório>: !<iid> (<estado>)` e pare: nem `concluida` nem archive.
 - Não mergeado → mostre o estado e pare.

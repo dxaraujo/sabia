@@ -13,8 +13,8 @@ Os tipos do projeto e os comandos do passo `comandos`.
    mesmo repositório, ou em dois, são duas colunas, com os nomes das de Comandos, cada uma com a sua URL). Procure antes no repositório: `.env.example`,
    `application.yml` e `application-*.yml` (`server.port`), `angular.json` (`serve.options.port`),
    `proxy.conf.json`, os scripts `start` e `dev` do `package.json`, `vite.config.*` e o README.
-3. Vão na seção Verificação de aceite do `sabia.md`. O `sa-verificador` exercita a aplicação direto, por curl ou
-   navegador, e o prompt dele limita o curl a essa URL.
+3. Vão na seção Verificação de aceite do `sabia.md`. A verificação (`sa-verificar.verificar`) exercita a aplicação
+   direto, por curl ou navegador, e limita o curl a essa URL.
 4. Projeto `batch`, `dados` ou `biblioteca` → só o Executar (job e parâmetros), sem URL.
 
 ## Saída

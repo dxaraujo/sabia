@@ -1,14 +1,16 @@
 ---
-{"resumo": "Escreve, antes de executar, o roteiro de cada cenário CT-nn da ficha e da spec, conforme a trilha e o formato: pré-condição · passos · esperado · CT-nn, com a repetição e o erro em um item."}
+{"resumo": "Lê a seção Verificação de aceite do sabia.md e escreve, antes de executar, o roteiro de cada cenário CT-nn da ficha e da spec, conforme a trilha e o formato: pré-condição · passos · esperado · CT-nn, com a repetição e o erro em um item."}
 ---
 ## Entrada
 
-A branch `<id>`, a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` e a pasta da spec pelo `formato_spec` do
-`agentes.json`. Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pessoa.
+A branch `<id>`, a ficha `<planejamento>/fatias/ft-nnn-<slug>.md`, a pasta da spec pelo `formato_spec` do
+`agentes.json` e a seção Verificação de aceite do `.sabia/sabia.md` (Executar e URL de teste, uma coluna por módulo).
+Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pessoa.
 
 ## Faça
 
-1. Os cenários vêm da ficha e da spec, conforme a trilha (no `status.md`; sem ele, trivial) e o formato:
+1. Leia a seção Verificação de aceite do `.sabia/sabia.md`.
+2. Os cenários vêm da ficha e da spec, conforme a trilha (no `status.md`; sem ele, trivial) e o formato:
 
 | Trilha | Kiro | OpenSpec |
 |---|---|---|
@@ -17,10 +19,10 @@ A branch `<id>`, a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` e a pasta da s
 | rápida bug | `bugfix.md` | o delta MODIFIED |
 | completo | `requirements.md` e `design.md` | o delta e o `design.md` |
 
-2. O delta já traz o texto aprovado dos requisitos: não leia o ELM.
-3. Para cada cenário: pré-condição · passos · esperado (o "Então", com valores) · CT-nn. Não afrouxe o "Então".
+3. O delta já traz o texto aprovado dos requisitos: não leia o ELM.
+4. Para cada cenário: pré-condição · passos · esperado (o "Então", com valores) · CT-nn. Não afrouxe o "Então".
    Entram também a repetição (rodar duas vezes) e o erro em um item, quando se aplicam.
-4. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
+5. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
 
 ## Saída
 
@@ -28,4 +30,6 @@ O roteiro de todos os cenários → passo `ambiente`.
 
 ## Pare se
 
+- Sem a seção Verificação de aceite no `.sabia/sabia.md` → devolva "falta a seção Verificação de aceite do
+  `.sabia/sabia.md`: `sa-setup.configurar`" e pare; quem chamou oferece a configuração.
 - Sem cenário na ficha nem na spec → devolva "sem cenários: a ficha é da `sa-refinar.detalhar`" e pare.

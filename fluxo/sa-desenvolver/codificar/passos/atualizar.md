@@ -15,7 +15,7 @@ Todas as tarefas marcadas.
    rebase interativo, nunca merge da base na branch.
 4. **Conflito:** resolva commit a commit, `git add` dos arquivos resolvidos e `git rebase --continue`; no fim, rode o
    backpressure do trecho tocado. O mesmo conflito volta em vários commits ou não fecha → `git rebase --abort`, avise
-   e devolva à pessoa.
+   e pare: é da pessoa.
 5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <id>`, só a própria branch, com o
    "sim". Recusado (alguém publicou nela no meio-tempo) → pare e avise: nunca `--force`.
 
@@ -27,4 +27,6 @@ Branch em dia com a branch base → passo `validar`.
 
 ## Pare se
 
-- Merge recusado pela pessoa → siga avisando que o MR pode ter conflito.
+- Rebase sem o "sim": segue com o aviso → siga avisando que o MR pode ter conflito.
+- Conflito que não fecha → `git rebase --abort` e pare.
+- Push recusado (alguém publicou na branch) → avise e pare: nunca `--force`.

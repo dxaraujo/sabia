@@ -66,7 +66,7 @@ Fontes no fim deste arquivo.
 | Skill | Fluxos | Função |
 |---|---|---|
 | `sabia` | — | guia e roteador: disciplinas, papéis, aprovações, autonomia e qual skill usar |
-| `sa-setup` | `configurar` · `equipe` · `customizar` | configura o projeto na sessão sem agente: alvos, comandos, branch_base, formato da spec, "usa ELM?", toolkits e os 6 agentes; acrescenta outra equipe; customiza um passo ou template |
+| `sa-setup` | `configurar` · `equipe` · `customizar` | configura o projeto na sessão sem agente: alvos, comandos, branch_base, formato da spec, "usa ELM?", toolkits e os 2 agentes; acrescenta outra equipe; customiza um passo ou template |
 | `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
 | `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn` e artefatos afetados, e `elm/` com ELM); fatiamento do PRD; ajuste do item pronto |
@@ -76,7 +76,7 @@ Fontes no fim deste arquivo.
 | `sa-planejamento` | `inicial` · `sprint` · `review` · `retrospectiva` | equipe, acordos e roadmap; a sprint pela vazão, com a capacidade prevista gravada; a review (feedback de cada entrega, novas ideias e necessidades, repriorização do backlog, Histórico de Entregas e Métricas da sprint); a retrospectiva (pontos, agrupamento, votação, ações e lições aprendidas que viram Regras aprendidas) |
 | `sa-desenvolver` | `iniciar` · `codificar` · `encerrar` | assume a tarefa num passo (tamanho, trilha e autonomia), codifica com TDD e backpressure até o MR, faz o merge e fecha |
 | `sa-plano` | `plano` · `replanejar` | `research.md`, design e tasks; copia o texto aprovado para o delta sem reescrever |
-| `sa-pesquisar` | `pesquisar` | pesquisa neutra e só leitura no `sa-pesquisador`; devolve fatos com arquivo:linha |
+| `sa-pesquisar` | `pesquisar` | pesquisa neutra e só leitura, num subagente de contexto novo; devolve fatos com arquivo:linha |
 | `sa-revisar` | `revisar` · `mr` | revisão do agente, independente (critérios de revisão L do plano, C do código) e revisão do MR de outro autor |
 | `sa-verificar` | `verificar` · `revisao-humana` | aceite de ponta a ponta com a evidência no MR e o `CT.csv`; revisão humana por risco |
 | `sa-atender` | `atender` | Sustentação: um fluxo para as seis categorias |
@@ -88,48 +88,60 @@ mecanismo de cadastro, que grava o tipo), `commit-na-branch-base.md` (commit peq
 
 ## Agentes
 
-Seis agentes por função, gerados pela `sa-setup` a partir do
-[`perfis.json`](skills/sa-setup/assets/agents/perfis.json) e do `.sabia/config/agentes.json` do projeto, em
+Dois agentes por função, gerados pela `sa-setup` a partir do
+[`catalogo.json`](skills/sa-setup/assets/agents/catalogo.json) e do `.sabia/config/agentes.json` do projeto, em
 `.kiro/agents/sa-<nome>.json` e `.opencode/agents/sa-<nome>.md`. Nunca se editam à mão.
 
 ```
-principais (a pessoa escolhe ao abrir a sessão; a pré-condição de cada skill confere a booleana do equipe.json)
-├─ sa-desenvolvedor   build · sa-desenvolver · sa-plano · sa-revisar.mr · sa-verificar.revisao-humana · sa-atender · sa-especificar.archive
-│    chama sa-pesquisador · sa-revisor · sa-verificador; também roda como subagente do sa-autopilot
-├─ sa-autopilot       sa-desenvolver.autopilot: coordena o autopilot, lança o sa-desenvolvedor na worktree e lê o retorno
-├─ sa-especificador   build · sa-refinar · sa-prd · sa-especificar · sa-entrevistar · sa-planejamento (inclui o produto)
-│    chama sa-pesquisador
+a pessoa escolhe ao abrir a sessão; a pré-condição de cada skill confere a booleana do equipe.json
+├─ sa-desenvolvedor   escrita · sa-desenvolver · sa-plano · sa-pesquisar · sa-revisar · sa-verificar · sa-atender · sa-especificar.archive
+│    subagente: cópia de si mesmo ── pesquisa · revisão · verificação · tarefa de código
+├─ sa-especificador   escrita · sa-refinar · sa-prd · sa-especificar · sa-entrevistar · sa-pesquisar · sa-planejamento (inclui o produto)
+│    subagente: cópia de si mesmo ── pesquisa · edição de elm/ na IA autopilot da especificação
 └─ nos dois: sa-triar · sa-status · sabia · ofertas da sa-elm
-subagentes (contexto isolado)
-├─ sa-pesquisador     só leitura ── sa-pesquisar
-├─ sa-revisor         só leitura ── sa-revisar.revisar + critérios de revisão do toolkit + Regras aprendidas
-└─ sa-verificador     só leitura + Executar do sabia.md, curl/wget só à URL de teste e o CT.csv ── sa-verificar.verificar
 sessão sem agente: sa-setup e sa-elm.setup (as únicas que gravam o harness)
 ```
 
-| Modelo | Ler | Editar | Comandos | MCP |
-|---|---|---|---|---|
-| `build` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `git rebase`, `curl`, `wget`; deny: merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
-| `leitura` | tudo, menos segredos | deny | só leitura (`git status/diff/log/show`, `grep`, `ls`) | só leitura |
+Os dois têm `mode: all`: rodam na sessão e como subagente de si mesmos. A pesquisa (`sa-pesquisar.pesquisar`), a
+revisão do agente (`sa-revisar.revisar`), a verificação (`sa-verificar.verificar`) e a tarefa de código
+(`sa-desenvolver.codificar.tarefa`) rodam num subagente de contexto novo, cópia do agente da sessão com a skill do
+papel. Só a sessão principal lança subagente (trava `um-nivel-de-subagente`); o subagente roda só o papel, sem merge,
+ELM nem gravação na branch base, e quem o lançou confere o `git status` antes e depois: na pesquisa e na revisão nada
+muda; na verificação, só o `CT.csv` (curl e wget só à URL de teste); na tarefa, só os arquivos dela.
 
-No Kiro, os agentes levam só os nomes de capability; os limites por caminho e URL vão no prompt. Detalhes em
-[`skills/sa-setup/references/agentes.md`](skills/sa-setup/references/agentes.md).
+| Capacidade | Ler | Editar | Comandos | MCP |
+|---|---|---|---|---|
+| `escrita` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `git rebase`, `curl`, `wget`; deny: merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
+
+No Kiro, os agentes levam só os nomes de capability; os limites por caminho e URL vão no prompt e nas skills. Detalhes
+em [`skills/sa-setup/references/agentes.md`](skills/sa-setup/references/agentes.md). Projetos da 3.0.1: o gerador
+apaga os agentes que saíram (`sa-autopilot`, `sa-pesquisador`, `sa-revisor`, `sa-verificador`) e soma ao
+`sa-desenvolvedor` o que o `agentes.json` dava a eles.
 
 ## Autonomia de trabalho
 
 IA supervisionada · IA autopilot · manual, escolhido antes de começar e fixo até o fim daquele trabalho.
-Especificação e codificação têm autonomias independentes.
+Especificação e codificação têm autonomias independentes, cada uma no seu agente, com os seus fluxos e as suas regras.
 
 | | IA supervisionada | IA autopilot | manual |
 |---|---|---|---|
-| **Codificação** (`sa-desenvolver.iniciar`; campo Autonomia do `status.md`) | o `sa-desenvolvedor` na sessão da pessoa | o `sa-autopilot` lança o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`, uma etapa por vez; a pessoa segue na branch base e pode puxar outro item | só a geração do código-fonte é da pessoa; no "terminei", o fluxo segue da validação com as mesmas checagens |
-| **Especificação** (só com ELM; `sa-refinar.detalhar`; campo Especificação da ficha) | o `sa-especificador` edita o arquivo inteiro de `elm/` com o especificador | o `sa-especificador` como subagente edita sem perguntas; o que não tem fonte vai ao Em aberto, e o especificador aprova | o especificador altera direto no DOORS e avisa "alterei"; a skill sincroniza `elm/`, os artefatos afetados e o delta |
+| **Codificação** (`sa-desenvolver.iniciar`; campo Autonomia do `status.md`, e na trivial o loop do item) | o `sa-desenvolvedor` na branch da pessoa; a pessoa decide | o mesmo fluxo na worktree `.sabia/local/wt/<id>`: onde o passo perguntaria, o agente segue a recomendação e registra em Desvios; a pessoa segue na branch base | só a geração do código-fonte é da pessoa; no "terminei", o fluxo segue da validação com as mesmas checagens |
+| **Especificação** (só com ELM; `sa-refinar.detalhar`; campo Especificação da ficha) | o `sa-especificador` edita o arquivo inteiro de `elm/` com o especificador | a edição de `elm/` vai a um subagente (`sa-especificar.elm.editar`) sem perguntas; o que não tem fonte vai ao Em aberto, e o especificador aprova | o especificador altera direto no DOORS e avisa "alterei"; a skill sincroniza `elm/`, os artefatos afetados e o delta |
 
-No autopilot, quem desenvolve segue os fluxos de sempre; o pedido do `sa-autopilot` diz a pasta de trabalho, o arquivo
-de retorno `.sabia/local/loop-<id>.md` e os limites: só o push da própria branch (sem `--force`; com
-`--force-with-lease` depois do rebase), o rebase dela na branch base e abrir ou atualizar o MR dela dispensam o "sim";
-merge do MR, ELM e rede seguem bloqueados. O `sa-autopilot` lê o retorno, conta o disjuntor (teto do `acordos.json` ou
-2 reprovações seguidas), relança ou devolve o item à pessoa. O MR passa pela mesma revisão humana.
+Na IA autopilot da codificação, os fluxos são os da IA supervisionada (`iniciar`, `plano`, `replanejar`, `codificar`,
+`encerrar`), também na trilha trivial. Só o push da própria branch (sem `--force`; com `--force-with-lease` depois do
+rebase), o rebase dela na branch base e abrir ou atualizar o MR dela dispensam o "sim"; merge do MR, ELM (as ofertas
+viram "ELM a fazer" no Em aberto), gravar na branch base e rede seguem bloqueados. Numa parada, a sessão grava o
+Retomar, faz commit e push da branch e para com "precisa da pessoa"; a pessoa resolve na worktree e manda
+"autopilot `<id>`". O MR passa pela mesma revisão humana. Cada item é uma sessão: vários itens são várias sessões, ao
+mesmo tempo até o `disjuntor.paralelo` do `acordos.json`.
+
+Em toda autonomia, a sessão registra cada passo em `.sabia/local/loop-<id>.json`, só pelo CLI (`npx sabia loop
+iniciar`, `fechar`, `mostrar`, `resumo`, `apagar`), com o vocabulário do fluxo: o status do `backlog.md`, a Fase, os
+ids de fluxo e passo, as chaves das saídas e o fecho da revisão e da verificação. O disjuntor (`tentativas`, `horas`,
+`reprovacoes`, `paralelo`) vale só na IA autopilot: passou de um, o item para. No encerrar, o resumo vai para a linha
+Execução do `status.md` (ou para a mensagem do squash, na trivial), e o loop é apagado. O painel mostra o passo de cada
+item e os parados (`parado em <fluxo>.<passo>: <saída ou teto>`).
 
 ## Várias equipes e vários repositórios
 
@@ -137,7 +149,7 @@ Os dois são opcionais e se combinam. Com uma equipe e um repositório, nada mud
 
 | | O que muda | Como começar |
 |---|---|---|
-| **Várias equipes** no mesmo repositório | cada uma tem sigla, pasta de planejamento e branch base; a configuração, os ADRs e o código são comuns. A equipe da conversa é a do pedido, a da sigla do id ou a `ativa` do perfil de cada pessoa (`.sabia/local/perfil.json`) | "adicionar a equipe …" (ou `npx sabia equipes adicionar`) · [guia](skills/sabia/references/varias-equipes.md) |
+| **Várias equipes** no mesmo repositório | cada uma tem sigla, pasta de planejamento e branch base; a configuração, os ADRs e o código são comuns. A equipe da conversa é a do pedido, a da sigla do id, a única do projeto ou a `ativa` do perfil de cada pessoa (`.sabia/local/perfil.json`) | "adicionar a equipe …" (ou `npx sabia equipes adicionar`) · [guia](skills/sabia/references/varias-equipes.md) |
 | **Vários repositórios** no mesmo produto | um é o principal, com o `.sabia/` e as specs; o item tem uma branch e um MR em cada repositório que toca, e só conclui com todos mesclados | a setup pergunta; depois, `npx sabia repos clonar` · [guia](skills/sabia/references/varios-repositorios.md) |
 
 ## Spec da fatia
@@ -152,7 +164,7 @@ ou `brew install openspec`) na máquina de quem planeja e arquiva: a setup cria 
 `openspec archive`. A setup pergunta também se o CLI valida a spec (`validar_spec` no `agentes.json`): com sim,
 `openspec validate <id>-<slug> --strict` reprova o plano antes da aprovação, na volta do replanejar e antes do
 MR. O Kiro não tem validador de spec em linha de comando (o `kiro-cli` só valida os agentes): a conferência da spec é
-a do `sa-revisor`, pelos critérios de revisão L, nos dois formatos.
+a da revisão do agente (`sa-revisar.revisar`), pelos critérios de revisão L, nos dois formatos.
 
 | Trilha | Kiro | OpenSpec |
 |---|---|---|
@@ -191,11 +203,11 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Equipes, Repositórios (com mais de um), Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas (as do repositório) |
 | `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, as equipes com a sigla, a pasta de planejamento e a branch base de cada uma, os repositórios, o prefixo da branch por tipo do item, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
-| `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 6 agentes (e os de toolkit), gerados pelo `sabia agentes gerar` |
+| `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
 | `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md`, `regras-aprendidas.md` (as da equipe), `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `.sabia/adr/` · `.sabia/glossario.md` | os ADRs, `<sigla>-NNNN-<titulo>.md`, e o glossário, quando ele é o arquivo e não o DOORS |
-| `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), worktrees do autopilot, `loop-<id>.md`, o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
+| `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), as worktrees da IA autopilot (`wt/<id>`), o `loop-<id>.json` de cada item (gravado só pelo `npx sabia loop`), o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
 
 ## Toolkits
 
@@ -206,12 +218,12 @@ detecta o tipo do projeto e **propõe, agente por agente**, as skills a ligar.
 
 | Campo do `toolkit.json` | Vai para |
 |---|---|
-| `skills[].papeis` · `steering[].papeis` | 1:1: `desenvolvedor` → `sa-desenvolvedor` · `especificador` e `produto` → `sa-especificador` · `pesquisador` → `sa-pesquisador` · `revisor` → `sa-revisor` · `verificador` → `sa-verificador` |
-| `skills[].passo` | desvio de um passo do Sabiá pelo id; hoje a tarefa da codificação, `sa-desenvolver.codificar.tarefa`, no prompt do agente dono |
-| `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-verificador` |
-| `criterios_revisao` | itens que se somam à revisão do `sa-revisor` |
-| `verificacao` | texto de apoio ao `sa-verificador` |
-| `agentes[]` | subagente do dono do passo, com as permissões dele |
+| `skills[].papeis` · `steering[].papeis` | `desenvolvedor` → `sa-desenvolvedor` · `especificador` e `produto` → `sa-especificador` · `pesquisador` → os dois · `revisor` e `verificador` → `sa-desenvolvedor` |
+| `skills[].passo` | desvio de um passo do Sabiá pelo id; hoje a tarefa da codificação, `sa-desenvolver.codificar.tarefa`, no prompt do `sa-desenvolvedor` e no subagente da tarefa |
+| `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-desenvolvedor`, na verificação |
+| `criterios_revisao` | itens que se somam à revisão, no prompt do `sa-desenvolvedor` ("na revisão (`sa-revisar.revisar`)") |
+| `verificacao` | texto de apoio à verificação, no prompt do `sa-desenvolvedor` ("na verificação (`sa-verificar.verificar`)") |
+| `agentes[]` · `passo.agente` | descontinuados: aviso, e são ignorados; a skill do passo vai ao subagente da tarefa |
 | `requer` | versão mínima do Sabiá (`{"sabia": ">=2.1"}`) |
 
 Fluxo com passos é só do framework: o Sabiá não compila conteúdo de toolkit, e o toolkit não troca template do núcleo.
@@ -251,7 +263,7 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
 
 - Uma das ferramentas: Kiro IDE 1.x ou Kiro CLI 2.32+ no motor V3 (`--agent-engine v3`, obrigatório; na V2 o agente
   dá "Mode not found") ou opencode; repositório git no GitLab, com a branch base aceitando push (ex.: `develop`); e `uv`
-  para os scripts da setup e da `sa-status`. No opencode, a proteção por agente é menor que no Kiro: o gerador lista
+  para o script de transcrição da `sa-especificar` (o gerador dos agentes é o Node do `npx sabia`). No opencode, a proteção por agente é menor que no Kiro: o gerador lista
   o que não tem tradução.
 - MCPs do Sabiá (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
   MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
@@ -268,8 +280,8 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
   consulta ao banco (somente leitura).
 - Desejável com front-end (opcional): o MCP do Playwright (`@playwright/mcp`, pelo `npx`, com o Chrome da máquina), ligado
   no projeto pela `sa-setup` com o sim — o `sa-especificador` gera o protótipo em HTML, confere a navegação e captura as
-  telas (as capturas ficam com a versão, em `prototipos/` da pasta da spec da fatia), e o `sa-verificador` exercita as
-  telas nos cenários CT-nn. Sem ele, o protótipo é feito fora e a verificação do front-end segue o que a pessoa indicar.
+  telas (as capturas ficam com a versão, em `prototipos/` da pasta da spec da fatia), e o `sa-desenvolvedor`, na
+  verificação, exercita as telas nos cenários CT-nn. Sem ele, o protótipo é feito fora e a verificação do front-end segue o que a pessoa indicar.
 - Com o formato OpenSpec: o CLI `openspec` (Node 22.20+ pelo npm, ou Homebrew).
 - Toolkits da stack do projeto (opcional — sem eles os agentes dependem do steering e do código vizinho).
 
@@ -290,7 +302,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    orientação para o agente trocar os ids, sem trocar nada; com `-y`, `--sigla <sigla>`), `npx sabia migracao verificar` (no fim da
    migração: diz cada lugar ainda sem a sigla e, com `--gravar` e tudo certo, vira a chave `ids_com_sigla`), `sabia desinstalar` (com
    `-a`, só os MCPs de uma ferramenta; `--global` tira a instalação antiga da pasta do usuário: o power do Kiro e
-   `~/.config/opencode/skills`) e `sabia toolkits` — no
+   `~/.config/opencode/skills`), `npx sabia loop` (o loop do item em `.sabia/local/loop-<id>.json`: `iniciar`,
+   `fechar`, `mostrar [--json]`, `resumo` e `apagar`; só a sessão do agente o grava, e o `mostrar` é para quem quer ver
+   onde o item está) e `sabia toolkits` — no
    terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
    script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice de toolkits não vem no Sabiá: configure o da sua casa com
    `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra todos; o que
@@ -400,12 +414,12 @@ as permissões usam comandos simples.
 **Prova do núcleo**, só com fixtures sintéticas (`node --test` em `cli/`): o framework deste repositório validado, compilado e instalado num projeto para o Kiro e o opencode (as skills em `.agents/skills/` e os MCPs dos dois), com
 o grafo de cada fluxo igual ao da definição do fluxo e todo link da saída resolvido; um projeto front+back com um toolkit de
 especificação (HF ⇢ a skill dele, com o fluxo e o template do tipo) e um passo do Sabiá trocado no projeto; e um
-projeto batch com o desvio da tarefa de job ao agente do toolkit. Nos dois, os 6 agentes são gerados pelo
+projeto batch com o desvio da tarefa de job à skill do toolkit. Nos dois, os 2 agentes são gerados pelo
 `sabia agentes gerar` sobre a instalação, e a `sabia rota` mostra o desvio e a origem de cada passo.
 
-**A conferir num Kiro e num opencode reais:** o `.config.kiro` da pasta da spec em cada trilha; se os subagentes
-`sa-pesquisador`, `sa-revisor` e `sa-verificador` exigem declaração própria; se o `sa-desenvolvedor` (`mode: all`) roda como
-subagente do `sa-autopilot` e chama o revisor e o verificador de lá; e EARS em português no Analyze Requirements.
+**A conferir num Kiro e num opencode reais:** o `.config.kiro` da pasta da spec em cada trilha; se o `sa-desenvolvedor` e o
+`sa-especificador` (`mode: all`) rodam como subagente de si mesmos e se a cópia respeita o um nível só; e EARS em
+português no Analyze Requirements.
 
 ## Limitações conhecidas e próxima versão
 

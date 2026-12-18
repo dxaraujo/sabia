@@ -11,7 +11,8 @@ O `origin` da raiz.
    ⏸️ (testado de novo no passo `conferir`).
 2. Erro de credencial → mostre as variáveis `GITLAB_API_URL` e `GITLAB_API_TOKEN` (token pessoal com
    escopo `api`): a pessoa as define no `env` do MCP; o agente não lê nem grava credencial.
-3. A identidade é o usuário do GitLab (o `usuario` do `equipe.json`).
+3. A identidade é o `usuario` do perfil da pessoa (`.sabia/local/perfil.json`, pela `sa-status.perfil`): o usuário do
+   GitLab dela, que está no `equipe.json`.
 4. `origin` fora do GitLab, ou sem credencial → o MR sai como título e descrição. Nunca `gh` nem `glab`.
 5. **Como o MR volta à base.** O Sabiá mergeia sempre com squash: os commits da fatia entram como um só. Mostre, sem
    perguntar, a orientação para quem administra o projeto no GitLab, em *Settings → Merge requests*: **Merge method:

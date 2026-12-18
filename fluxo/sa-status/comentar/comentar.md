@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa"],
  "passos": [
    {"id": "identificar", "saidas": {"não registrado, sem documento ou fora da equipe": "fim", "só ler os comentários": "fim", "comentar": "escrever"}},
-   {"id": "escrever"},
+   {"id": "escrever", "saidas": {"sem o texto ou sem o sim": "fim"}},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"}
  ]}
 ---

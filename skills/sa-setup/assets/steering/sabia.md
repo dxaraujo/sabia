@@ -14,9 +14,10 @@ pequenas, teste primeiro com backpressure, revisão e verificação do agente, e
 desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por uma pessoa antes do merge.
 
 - Como funciona e qual skill usar: `sabia`. Demanda nova: `sa-triar`. Onde parei ou minha próxima: `sa-status`.
-- Agentes principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`
-  (refinamento, PRD, especificação, entrevista e planejamento). Subagentes: `sa-pesquisador`, `sa-revisor` e
-  `sa-verificador`. A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
+- Agentes: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`
+  (refinamento, PRD, especificação, entrevista e planejamento). A pesquisa, a revisão, a verificação e a tarefa de
+  código rodam num subagente, cópia do agente da sessão com a skill do papel; só a sessão principal lança subagente.
+  A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
 - Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab, o `usuario` do `.sabia/local/perfil.json`.
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
@@ -71,7 +72,7 @@ gerador imprime, do `agentes.json`.
 | Item | Valor |
 |---|---|
 | Formato da spec | `<kiro — .kiro/specs/<id>-<slug>/ | openspec — openspec/changes/<id>-<slug>/>` |
-| Validação da spec | `<openspec validate <id>-<slug> --strict --no-interactive | só o sa-revisor>` |
+| Validação da spec | `<openspec validate <id>-<slug> --strict --no-interactive | só a revisão (sa-revisar.revisar)>` |
 | REG com dados técnicos | `<não | sim>` |
 | Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |
@@ -94,7 +95,7 @@ rodam todas as colunas; o teste do trecho roda a coluna do módulo do arquivo al
 
 Com mais de um repositório, a coluna é `<repositório>` ou `<repositório>/<módulo>`, e o comando leva o caminho dele (`npm --prefix repos/frontend …`).
 Baseline e suíte completa rodam as colunas dos repositórios que o item toca. Se o repositório está noutra pasta (a desta máquina, que o
-`npx sabia equipe` mostra, ou a worktree do autopilot), troque o caminho no comando por ela.
+`npx sabia equipe` mostra, ou a worktree da IA autopilot em `.sabia/local/wt/<id>`), troque o caminho no comando por ela.
 
 | Ação | `<módulo>` |
 |---|---|
@@ -112,9 +113,9 @@ Baseline e suíte completa rodam as colunas dos repositórios que o item toca. S
 | Executar | `<comando, da raiz e sem cd | job + parâmetros>` |
 | URL de teste | `<url — nunca a de produção | não se aplica>` |
 
-O `sa-verificador` exercita a aplicação direto, por curl ou navegador; o curl dele vale só para as URLs de teste. Com mais
-de um módulo, quem chama o verificador sobe cada Executar em segundo plano, na ordem das colunas, e espera cada URL
-responder.
+A verificação (`sa-verificar.verificar`) exercita a aplicação direto, por curl ou navegador; o curl dela vale só para as
+URLs de teste. Com mais de um módulo, quem chama a verificação sobe cada Executar em segundo plano, na ordem das
+colunas, e espera cada URL responder.
 
 ## Sustentação
 
@@ -137,11 +138,12 @@ Manual no DOORS Next. Sem ELM, a seção sai inteira.>
 ## Desvios de toolkit
 
 Num passo que aceita desvio, a skill de um toolkit assume o trabalho; o Sabiá continua dono da revisão, do
-backpressure e do commit. O agente dono já tem o desvio no prompt; esta tabela vale na sessão sem agente.
+backpressure e do commit. O agente que roda o passo já tem o desvio no prompt, e a skill vai ao subagente do passo;
+esta tabela vale na sessão sem agente.
 
-| Passo | Toolkit | Para | Skill | Agente |
-|---|---|---|---|---|
-| `<id do passo>` | `<nome>` <versão> | <quando usar> | `<skill>` | <`<agente>` | —> |
+| Passo | Toolkit | Para | Skill |
+|---|---|---|---|
+| `<id do passo>` | `<nome>` <versão> | <quando usar> | `<skill>` |
 <nenhum — sem skill de toolkit com `passo`, ou nenhuma ligada>
 
 ## Tipos com skill de toolkit

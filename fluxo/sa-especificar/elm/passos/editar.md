@@ -1,5 +1,5 @@
 ---
-{"resumo": "Edita o arquivo inteiro pela autonomia da ficha: IA supervisionada com o especificador, IA autopilot num subagente sem perguntas, ou manual direto no DOORS (diz e encerra); o existente fora do modelo é avisado e adequado ao template do tipo antes da mudança."}
+{"resumo": "Edita o arquivo inteiro pela autonomia da ficha: IA supervisionada com o especificador, IA autopilot num subagente de contexto novo, sem perguntas, que só edita os arquivos de elm/ do item e devolve, ou manual direto no DOORS (diz e encerra); o existente fora do modelo é avisado e adequado ao template do tipo antes da mudança."}
 ---
 ## Entrada
 
@@ -11,14 +11,17 @@ Especificação da ficha.
 Tipo com skill de toolkit no seu prompt (sem agente: a seção Tipos com skill de toolkit do `.sabia/sabia.md`) → o
 arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, confira o arquivo pelo template
 `sa-elm/elm-arquivo.md`. Os outros tipos seguem o template do tipo (`requisitos/template-hf.md`, `requisitos/template-uc.md`, `requisitos/template-reg.md`,
-`requisitos/template-msg.md`, `requisitos/template-el.md`, `requisitos/template-gl.md`).
+`requisitos/template-msg.md`, `requisitos/template-el.md`, `requisitos/template-gl.md`, `requisitos/template-rf.md`,
+`requisitos/template-rnf.md`).
 
 - **Status.** O arquivo editado passa a `status: draft`; o diff contra o commit de referência fica só com isso e o conteúdo.
 - **IA supervisionada.** O especificador edita, com o Dev, o arquivo inteiro no estado depois da mudança. Regra sem
   fonte vai à `sa-entrevistar.entrevistar`, nunca ao texto.
-- **IA autopilot.** O `sa-especificador` como subagente edita sem perguntas: o que não tem fonte vai ao Em aberto da
-  ficha com a recomendação. O subagente não fala com o ELM e não grava na branch base: devolve os arquivos, e a sessão da
-  pessoa grava.
+- **IA autopilot.** Este passo roda num subagente de contexto novo, cópia deste agente, com a skill `sa-especificar`,
+  pelas regras da IA autopilot da especificação (regras deste fluxo). O subagente edita sem perguntas só os arquivos de
+  `elm/` do item; o que não tem fonte volta como Em aberto, com a recomendação. Ele não fala com o ELM nem com a
+  pessoa, não grava a ficha, não faz commit e não grava na branch base: devolve os arquivos editados, o que foi só forma,
+  o resultado da Validação formal e o Em aberto. A sessão principal confere, grava e segue.
 - **Manual.** Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei ft-nnn`" e encerre. Original fora do modelo →
   diga também quais; a adequação, no manual, é do especificador, no DOORS.
 - **Exclui.** O texto fica como veio; a linha Ação diz exclui.
@@ -30,7 +33,7 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   o corpo inteiro no template, sem mudar regra, valor nem ator. O que o template pede e o original não tem não é
   inventado, e o trecho que não cabe no template ou que a ficha contradiz não some calado: os dois vão ao Em aberto da
   ficha, com a recomendação. Só depois vem a mudança da ficha, em outro commit. No IA autopilot, o subagente devolve a
-  adequação e a mudança e diz o que foi só forma.
+  adequação e a mudança e diz o que foi só forma; a sessão principal faz os dois commits.
 - **Manter o formato do ELM** só por decisão explícita de quem tem `especificador`, dita para aquele artefato e nunca
   presumida: silêncio, "ok" ao aviso ou pressa não são essa decisão. Ela vira uma linha de Decisões da ficha
   (`D-nn | manter o formato do DOORS em <id> | por quê | quem | quando`) antes da edição. Com a decisão, mude só o
@@ -39,12 +42,13 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
 - **Antes de gravar.** Confira cada arquivo editado pelo Checklist do template do tipo e pelo `sa-elm/elm-arquivo.md` (o
   frontmatter lê como YAML, `draft` sem `verified`, sem resto de conversão); achado de forma, corrija já.
 - **Validação formal.** HF, UC e REG têm a seção Validação formal no template do tipo: rode-a item por item em cada
-  arquivo editado, com as tabelas que ela pede, e mostre o resultado na sessão antes de gravar. Vale também para o
-  artefato mantido no formato do ELM, pelos ids e referências que ele usa. O que pede conteúdo vai ao Em aberto da
-  ficha; nunca crie fluxo, gatilho ou referência para fechar a conta.
+  arquivo editado, com as tabelas que ela pede, e mostre o resultado na sessão antes de gravar (no IA autopilot, o
+  subagente o devolve e a sessão principal o mostra). Vale também para o artefato mantido no formato do ELM, pelos ids
+  e referências que ele usa. O que pede conteúdo vai ao Em aberto da ficha; nunca crie fluxo, gatilho ou referência
+  para fechar a conta.
 
 Cada sessão grava pelo commit direto na branch base (passo `gravar`, commit `ft-nnn elm: edita <ids>`) e volta aqui; a
-edição pode levar várias sessões.
+edição pode levar várias sessões. No IA autopilot, quem grava é a sessão principal, depois de conferir o `git status`.
 
 Com ELM e tarefa `ESP` na linha da sprint, ao fim de cada sessão de edição: "deseja lançar horas na ESP <n> do <id>?"
 (`sa-elm.horas`). No manual, junto da frase, mostre o link de cada artefato a alterar no DOORS.
@@ -56,4 +60,3 @@ IA supervisionada ou IA autopilot, edição gravada → passo `conferir`. Manual
 ## Pare se
 
 - Manual → a frase acima e pare.
-- Subagente do IA autopilot → devolva os arquivos editados e o Em aberto à sessão e pare.

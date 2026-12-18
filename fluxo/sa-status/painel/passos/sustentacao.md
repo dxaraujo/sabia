@@ -12,7 +12,7 @@ Prazo do cabeçalho do registro. Prazo `—` fica fora do "vencendo".
 
 ## Saída
 
-Sustentação por categoria → passo `autopilot`.
+Sustentação por categoria → passo `execucao`.
 
 ## Pare se
 

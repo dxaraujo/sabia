@@ -4,8 +4,8 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "artefato-exclusivo", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
-   {"id": "rascunho", "chama": "sa-pesquisar.pesquisar"},
-   {"id": "perguntar", "saidas": {"ajuste pedido: repita até o ok": "perguntar", "conceito do PRD que muda": "→ sa-prd.mudanca", "sem quem tem produto na sessão": "fim"}},
+   {"id": "rascunho", "chama": "sa-pesquisar.pesquisar", "travas": ["um-nivel-de-subagente"]},
+   {"id": "perguntar", "saidas": {"ajuste pedido: repita até o ok": "perguntar", "conceito do PRD que muda": "→ sa-prd.mudanca", "sem quem tem produto na sessão": "fim", "prd.md sem a linha Aprovado (em mudança)": "fim"}},
    {"id": "gravar"},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "proximos", "saidas": {"detalhar a primeira": "→ sa-refinar.detalhar", "não": "fim"}}

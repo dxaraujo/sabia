@@ -5,21 +5,22 @@
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
    {"id": "branch", "saidas": {"árvore suja": "fim"}},
-   {"id": "cenarios", "chama": "sa-verificar.verificar"},
+   {"id": "cenarios", "chama": "sa-verificar.verificar", "travas": ["um-nivel-de-subagente"]},
    {"id": "decisao", "saidas": {"nenhum ❌ adiado": "entrega"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "entrega"}
  ]}
 ---
-# revisão humana — o usuário aceita?
+# Revisão humana — o usuário aceita?
 
-revisão humana, feito só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa, sobre a branch
-do MR aberto. A pessoa escolhe os cenários e a `sa-verificar.verificar` os roda com ela. Os achados são triados no
-MR, e só o `corrige` segura o merge.
+A revisão humana, feita só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa, sobre a branch
+do MR aberto. A pessoa escolhe os cenários, a `sa-verificar.verificar` os roda num subagente e a pessoa confirma cada
+resultado. Os achados são triados no MR, e só o `corrige` segura o merge.
 
 Quem chama: a pessoa ("revisão humana da ft-nnn") ou a oferta da `sa-revisar.mr` (agente `sa-desenvolvedor`). Não há sprint nem
-booleana: quem a pessoa é sai do `equipe.json` pelo `usuario`.
+booleana: a pessoa é o `usuario` do `.sabia/local/perfil.json`, procurado no `equipe.json` pela regra da
+`sa-status.painel.identidade`.
 
 Aceita: fatia ou bug com MR aberto da branch `<id>`.
 
@@ -32,4 +33,4 @@ Aceita: fatia ou bug com MR aberto da branch `<id>`.
 
 - A revisão humana não grava arquivo na branch do autor: o `CT.csv` e o `status.md` são dele.
 - O ELM aparece só como oferta das horas.
-- Não há contagem de rodadas; o disjuntor é do `sa-autopilot`.
+- Não há contagem de rodadas: o disjuntor é só da IA autopilot do desenvolvimento.

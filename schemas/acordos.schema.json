@@ -56,10 +56,15 @@
     },
     "disjuntor": {
       "type": "object",
-      "description": "Teto do autopilot por item; 2 reprovações seguidas disparam sempre.",
+      "description": "Teto da IA autopilot por item, contado pelo CLI no .sabia/local/loop-<id>.json desde a última retomada da pessoa (npx sabia loop iniciar|fechar): no teto, o item para com \"precisa da pessoa\". Nos outros modos, o loop registra e não para.",
       "required": ["tentativas", "horas"],
       "additionalProperties": false,
-      "properties": {"tentativas": {"type": "integer", "minimum": 1}, "horas": {"type": "number", "exclusiveMinimum": 0}, "paralelo": {"type": "integer", "minimum": 1, "description": "Itens que o sa-autopilot roda ao mesmo tempo; ausente = 1."}}
+      "properties": {
+        "tentativas": {"type": "integer", "minimum": 1, "description": "Tentativas de um fluxo (cada sessão que recomeça o fluxo)."},
+        "horas": {"type": "number", "exclusiveMinimum": 0, "description": "Soma das durações dos passos fechados (a espera do MR, da DDL ou da pessoa não conta)."},
+        "reprovacoes": {"type": "integer", "minimum": 1, "default": 2, "description": "Reprovações seguidas no fluxo (ANALISE: AJUSTAR, VEREDITO: REVISAR, VERIFICACAO: REJEITADO; zeradas por OK, APROVADO ou ACEITO) que param o item; ausente = 2."},
+        "paralelo": {"type": "integer", "minimum": 1, "default": 1, "description": "Itens da IA autopilot ao mesmo tempo nesta máquina; ausente = 1."}
+      }
     },
     "id_no_commit": {"type": "boolean", "description": "true = o id da tarefa do EWM entra na mensagem do commit."},
     "ct_no_teste": {"type": "boolean", "description": "true = o teste automatizado do cenário traz a marca `<FT-nnn> CT-nn`."}

@@ -12,8 +12,10 @@ A pessoa faz o trabalho; a IA ajuda quando ela pede.
 1. **Regras vigentes**, em leitura local: specs arquivadas → especificação vigente → bundle do ELM. Com ELM, sem bundle ou com
    bundle desatualizado (critério da `sa-elm.regras`; mostre a data) → ofereça a `sa-elm.baixar`.
    Sem ELM, não ofereça.
-2. **Código:** pela `sa-pesquisar.pesquisar` (subagente `sa-pesquisador`), com o pedido e um escopo fechado (termos
-   ou arquivos e um limite de leitura). Ela devolve fatos com `arquivo:linha`; o resumo vai na Atividade.
+2. **Código:** pela `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia deste agente, com a skill
+   `sa-pesquisar`, com o pedido e um escopo fechado (termos ou arquivos e um limite de leitura). Ela devolve fatos com
+   `arquivo:linha`; o resumo vai na Atividade. Confira o `git status` antes e depois: a pesquisa não muda nada. Sem a
+   ferramenta de subagente, rode a `sa-pesquisar.pesquisar` você mesmo, só em leitura.
 3. **Banco** só pelo MCP de consulta, em leitura. Sem o MCP, escreva a SQL e a pessoa roda.
 4. **Logs** pelo MCP `elk`, se configurado.
 5. **Resposta:** rascunho só se a pessoa pedir. Quem envia é a pessoa.

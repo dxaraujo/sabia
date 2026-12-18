@@ -9,7 +9,8 @@ O MR aprovado com CI verde.
 
 1. Mostre `🔀 Merge ft-nnn — <título> · MR !<iid> · aprovado por <usuario> · CI verde` e pergunte "Mergear?". Com auto-merge, se o time usa, não pergunte.
 2. Sim → `gitlab_mesclar_mr` com `remover_origem`, `squash: true` e `mensagem_squash` `<id>: <título> (!<iid>)` (o id
-   do WI entra só se o `acordos.json` pedir). Os commits da fatia entram na base como um só. O resultado traz o
+   do WI entra só se o `acordos.json` pedir). Na trivial, que não tem `status.md`, a mensagem leva no corpo a linha
+   `Execução: …` de `npx sabia loop resumo <id>` (sem o loop nesta máquina, nenhuma). Os commits da fatia entram na base como um só. O resultado traz o
    `metodo_merge` do projeto:
    - `ff` (fast-forward) → 1 commit por item na base, sem commit de merge;
    - `merge` ou `rebase_merge` → o commit do squash mais o commit de merge. Diga uma vez, sem travar: "para entrar só

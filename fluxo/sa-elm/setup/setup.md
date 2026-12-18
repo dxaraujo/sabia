@@ -5,14 +5,14 @@
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"dentro de um agente sa-*": "fim", "incluir uma equipe num pa que já existe": "equipe"}},
    {"id": "mcp", "saidas": {"falta o MCP ou a credencial": "devolver"}},
-   {"id": "montar-pa"},
+   {"id": "montar-pa", "saidas": {"a pessoa não sabe um valor obrigatório": "devolver"}},
    {"id": "et"},
    {"id": "gl"},
-   {"id": "gravar-pa"},
+   {"id": "gravar-pa", "saidas": {"sem o sim": "montar-pa"}},
    {"id": "validar", "saidas": {"erro no elm_status": "montar-pa"}},
    {"id": "dados"},
    {"id": "bundle", "chama": "sa-elm.baixar", "saidas": {"seguir": "devolver"}},
-   {"id": "equipe", "saidas": {"falta o MCP ou a credencial": "devolver"}},
+   {"id": "equipe", "saidas": {"falta o MCP ou a credencial": "devolver", "o time ou o backlog já é de outra equipe do pa": "equipe", "sem o sim": "devolver"}},
    {"id": "devolver", "saidas": {"chamada direta, com o sim a seguir para a sa-setup": "→ sa-setup.configurar"}}
  ]}
 ---

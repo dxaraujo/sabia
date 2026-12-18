@@ -15,7 +15,7 @@ A raiz do repositório.
    | git | `git --version` | sim |
    | Node.js | `node --version` | sim, 18 ou mais novo |
    | npm | `npm --version` | sim |
-   | uv | `uv --version` | sim: gera os agentes e roda os scripts |
+   | uv | `uv --version` | sim: roda o script de transcrição da `sa-especificar` |
    | uvx | `uvx --version` | sim: sobe os MCPs `gitlabpr` e `elm` |
    | Kiro CLI (Kiro) | `kiro-cli --version` | com o Kiro nos alvos, se a sessão não é da IDE; valida os agentes no passo `conferir` |
    | opencode (opencode) | `opencode --version` | com o opencode nos alvos |
@@ -51,5 +51,5 @@ não está no projeto (sem `.sabia/instalacao.json`) → diga como instalar e fi
 
 ## Pare se
 
-- Falta git, Node 18+ com npm, uv ou uvx, e a pessoa não instala: sem eles, o gerador e os MCPs não rodam.
+- Falta git, Node 18+ com npm, uv ou uvx, e a pessoa não instala: sem eles, o gerador, os MCPs e a transcrição não rodam.
 - Um comando de instalação falhou: mostre o erro, a página oficial da ferramenta, e não tente outro caminho sozinho.

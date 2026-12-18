@@ -4,7 +4,7 @@ description: "Sabiá intake and triage, open to anyone, on the base branch. Use 
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "2.1.37"
+  version: "3.0.2"
 ---
 
 # sa-triar — Cadastro e triagem

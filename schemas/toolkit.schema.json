@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/toolkit.schema.json",
   "title": "Toolkit do Sabiá",
-  "description": "Manifesto de um toolkit: skills (e opcionalmente steering, comandos, agentes, tipos e critérios de revisão) para um tipo de projeto ou stack, mantido fora do fluxo Sabiá e descoberto pela skill sa-setup. Três perguntas por skill: quem (papeis), onde (stack e deteccao) e em que passo (passo).",
+  "description": "Manifesto de um toolkit: skills (e opcionalmente steering, comandos, tipos e critérios de revisão) para um tipo de projeto ou stack, mantido fora do fluxo Sabiá e descoberto pela skill sa-setup. Três perguntas por skill: quem (papeis), onde (stack e deteccao) e em que passo (passo).",
   "type": "object",
   "required": [
     "nome",
@@ -171,12 +171,12 @@
               "para"
             ],
             "additionalProperties": false,
-            "description": "Opcional: a skill assume um passo de um agente do Sabiá (sem isso, é de apoio). O Sabiá continua dono da revisão, do backpressure e do commit (skills/sabia/references/passos.md).",
+            "description": "Opcional: a skill assume um passo de um agente do Sabiá (sem isso, é de apoio); no passo que roda num subagente (a tarefa de código), a skill vai ao subagente. O Sabiá continua dono da revisão, do backpressure e do commit (skills/sabia/references/passos.md).",
             "properties": {
               "passo": {
                 "type": "string",
                 "pattern": "^sa-[a-z]+\\.[a-z][a-z-]*\\.[a-z][a-z-]*$",
-                "description": "O id do passo do Sabiá que aceita desvio (\"desvio\": true na definição do fluxo), ex.: sa-desenvolver.codificar.tarefa. O dono do fluxo é o agente que recebe o desvio. Um tipo do catálogo (HF, REG…) vai por tipos, não por aqui."
+                "description": "O id do passo do Sabiá que aceita desvio (\"desvio\": true na definição do fluxo), ex.: sa-desenvolver.codificar.tarefa. O agente que roda o fluxo recebe o desvio. Um tipo do catálogo (HF, REG…) vai por tipos, não por aqui."
               },
               "para": {
                 "type": "string",
@@ -185,7 +185,8 @@
               },
               "agente": {
                 "$ref": "#/$defs/nome-agente",
-                "description": "Opcional: agente de agentes[] a quem o dono delega."
+                "deprecated": true,
+                "description": "Descontinuado na 3.0.2: aceito e ignorado, com aviso (agentes de toolkit saíram; a skill do passo vai ao subagente da tarefa)."
               },
               "arquivos": {
                 "type": "array",
@@ -246,7 +247,7 @@
     },
     "verificacao": {
       "type": "string",
-      "description": "Como executar os cenários de aceite neste tipo de projeto (usado pela sa-verificar)."
+      "description": "Como executar os cenários de aceite neste tipo de projeto: vai no prompt do sa-desenvolvedor, dito como \"na verificação (sa-verificar.verificar)\"."
     },
     "tipos": {
       "type": "object",
@@ -278,7 +279,7 @@
     },
     "criterios_revisao": {
       "type": "array",
-      "description": "Opcional: itens de critério de revisão que o toolkit acrescenta à revisão (vão no prompt do revisor); não troca nenhum item do Sabiá, e o id não pode repetir um dos critérios de revisão do Sabiá nem de outro toolkit do projeto.",
+      "description": "Opcional: itens de critério de revisão que o toolkit acrescenta à revisão (vão no prompt do sa-desenvolvedor, ditos como \"na revisão (sa-revisar.revisar)\"); não troca nenhum item do Sabiá, e o id não pode repetir um dos critérios de revisão do Sabiá nem de outro toolkit do projeto.",
       "items": {
         "type": "object",
         "required": [
@@ -325,7 +326,8 @@
     },
     "agentes": {
       "type": "array",
-      "description": "Agentes neutros do toolkit. O gerador cria cada um em cada alvo com as permissões do papel dono do passo que o usa e as skills e os MCPs ligados ao dono (o subagente herda o papel de quem o chama); não há campo de permissão.",
+      "deprecated": true,
+      "description": "Descontinuado na 3.0.2: aceito e ignorado, com aviso. Agentes de toolkit saíram: a skill do passo vai ao subagente da tarefa (o roteiro do antigo agente vai nas references da skill).",
       "items": {
         "type": "object",
         "required": [
@@ -367,6 +369,7 @@
   "$defs": {
     "papeis": {
       "type": "array",
+      "description": "Os agentes que recebem a skill: desenvolvedor → sa-desenvolvedor; especificador e produto → sa-especificador; pesquisador → os dois; revisor e verificador → sa-desenvolvedor (a revisão e a verificação rodam numa cópia dele, de contexto novo, com a skill do papel).",
       "minItems": 1,
       "uniqueItems": true,
       "items": {

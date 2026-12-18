@@ -24,3 +24,4 @@ Branch pronta e baseline anotado → passo `retrabalho`.
 ## Pare se
 
 - Árvore suja ou `pull --ff-only` falhou → avise e pare (nunca `stash` nem `reset`).
+- Dependência que não instala → é ambiente: avise e pare.

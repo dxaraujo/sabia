@@ -22,9 +22,9 @@ Nesta ordem:
    ELM); por fim, o ELM ao vivo, em leitura. Sem bundle, registre em Não encontrado e siga.
 8. **Extração do Reversa** (só com a linha Documentação do legado no `.sabia/sabia.md`): comece por ela para achar onde
    olhar, pela `traceability/code-spec-matrix.md` e pela pasta da unit que ela aponta (`requirements.md`, `design.md`), e depois confirme no código. Só o 🟢
-   conferido entra como fato; diga a data da extração. Regras e arquivos: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).
+   conferido entra como fato; o 🟡 e o 🔴 vão para Não encontrado, ditos como vieram. Diga a data da extração. Regras e arquivos: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).
 
-Antes de ler código de uma stack, carregue a skill do toolkit dela.
+Antes de ler código de uma stack, carregue a skill do toolkit dela, se o agente a tem.
 
 ## Saída
 

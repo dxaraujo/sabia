@@ -4,9 +4,9 @@
  "travas_gerais": ["revisao-independente", "pr-lido-por-pessoa", "sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao"},
-   {"id": "revisor", "saidas": {"a pessoa não tem a booleana desenvolvedor, ou é o autor e prefere pedir a outro": "fim"}},
-   {"id": "ler"},
-   {"id": "criterios-revisao", "chama": "sa-revisar.revisar"},
+   {"id": "revisor", "saidas": {"a pessoa não tem a booleana desenvolvedor": "fim", "a pessoa é o autor e prefere pedir a revisão a outro desenvolvedor": "fim"}},
+   {"id": "ler", "saidas": {"MR em Draft sem o \"sim\"": "fim"}},
+   {"id": "criterios-revisao", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"]},
    {"id": "veredito", "saidas": {"nenhum achado com destino adia": "entrega"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},

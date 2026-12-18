@@ -16,8 +16,9 @@ export const AGENTES = {
 
 const fb = (i) => i.tipo === "fatia" || i.tipo === "bug";
 const faltaSo = (i, re) => (i.falta ?? []).length > 0 && i.falta.every((f) => re.test(f));
-const devolvido = (i) => (i.avisos ?? []).some((a) => a.tipo === "devolvido");
 const autopilot = (i) => /autopilot/i.test(i.autonomia ?? "");
+/** A IA autopilot está com um passo aberto agora (o loop-<id>.json, pela `sabia status`). */
+const rodando = (i) => i.loop?.rodando === true;
 
 /** Os casos, na ordem em que valem: o primeiro `quando` que casa decide. `prompt` é uma frase do `quando` do fluxo,
  *  com `{id}` no lugar do id. `papel` é a booleana do `equipe.json` que a entrada do fluxo exige; `quem`, a regra de
@@ -30,7 +31,9 @@ export const PASSOS = [
   { caso: "triar", quando: (i) => fb(i) && i.status === "nova", fluxo: "sa-triar.triar", rotulo: "Triar", prompt: "triar a {id}", papel: null, quem: "equipe" },
   { caso: "refinar", quando: (i) => fb(i) && i.status === "aceita", fluxo: "sa-refinar.detalhar", rotulo: "Refinar a ficha", prompt: "refinar a {id}", papel: null, quem: "especificacao" },
   { caso: "puxar", quando: (i) => fb(i) && i.status === "elegivel", fluxo: "sa-desenvolver.iniciar", rotulo: "Puxar para desenvolvimento", prompt: "pegar a {id}", papel: "desenvolvedor", quem: "desenvolvimento", troca_branch: true },
-  { caso: "autopilot", quando: (i) => fb(i) && i.status === "em-andamento" && CODIFICANDO.includes(i.coluna) && autopilot(i) && !devolvido(i), fluxo: "sa-desenvolver.codificar", rotulo: "No autopilot: espere a devolução", prompt: "retoma a {id}", papel: "desenvolvedor", quem: "em-curso", espera: true },
+  { caso: "autopilot", quando: (i) => fb(i) && i.status === "em-andamento" && CODIFICANDO.includes(i.coluna) && autopilot(i) && rodando(i), fluxo: "sa-desenvolver.codificar", rotulo: "Na IA autopilot: o agente está num passo", prompt: "autopilot {id}", papel: "desenvolvedor", quem: "em-curso", espera: true },
+  // parada (ou sem passo aberto), a IA autopilot só volta pelo pedido da pessoa, na worktree: a autonomia não troca
+  { caso: "retomar-autopilot", quando: (i) => fb(i) && i.status === "em-andamento" && CODIFICANDO.includes(i.coluna) && autopilot(i), fluxo: "sa-desenvolver.codificar", rotulo: "Retomar na IA autopilot", prompt: "autopilot {id}", papel: "desenvolvedor", quem: "em-curso" },
   { caso: "codificar", quando: (i) => fb(i) && i.status === "em-andamento" && CODIFICANDO.includes(i.coluna), fluxo: "sa-desenvolver.codificar", rotulo: "Retomar a codificação", prompt: "retoma a {id}", papel: "desenvolvedor", quem: "em-curso", troca_branch: true },
   { caso: "revisar-mr", quando: (i) => fb(i) && i.status === "em-andamento" && i.coluna === "pr-aberto", fluxo: "sa-revisar.mr", rotulo: "Revisar o MR", prompt: "revisa o MR da {id}", papel: "desenvolvedor", quem: "nao-autor" },
   { caso: "moldar", quando: (i) => i.tipo === "épico" && i.status === "a-moldar", fluxo: "sa-refinar.moldar", rotulo: "Moldar o épico", prompt: "moldar o {id}", papel: null, quem: "especificacao" },
@@ -94,7 +97,7 @@ const TEXTO = {
   "fora-da-equipe": `${FORA_DA_EQUIPE.charAt(0).toUpperCase() + FORA_DA_EQUIPE.slice(1)}.`,
   "sem-cli": "Nenhuma CLI de agente pronta neste projeto.",
   "sem-terminal": "O terminal desta página não está disponível.",
-  autopilot: "O item está no autopilot: o agente devolve quando precisar de você.",
+  autopilot: "O item está na IA autopilot, num passo agora: o agente para com \"precisa da pessoa\" quando precisar de você.",
   gravacao: "O quadro não grava agora.",
 };
 

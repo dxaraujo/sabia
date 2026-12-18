@@ -22,7 +22,7 @@ liga ao CT-nn da ficha e da spec, que é o id marcado no teste automatizado. Ser
 |---|---|---|
 | 1 | Tipo | `Caso de Teste` |
 | 2 | Resumo | `<id> CT-nn - <título do cenário>` |
-| 3 | Responsável | o `usuario` do `equipe.json` de quem verificou (no autopilot, quem desenvolve) |
+| 3 | Responsável | o `usuario` do `.sabia/local/perfil.json` da sessão que lançou a verificação (quem desenvolve o item) |
 | 4 | Descrição | o bloco abaixo, entre aspas duplas, com quebras de linha reais |
 
 ## Descrição

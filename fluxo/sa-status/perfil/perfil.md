@@ -3,7 +3,7 @@
  "quando": ["preencher ou mudar o perfil desta máquina (.sabia/local/perfil.json, fora do git): o usuário do GitLab, as equipes da pessoa, a equipe ativa e a autonomia que ela prefere; também quando outra skill não acha o arquivo", "meu perfil", "configurar meu perfil", "trabalhar na equipe pag", "trocar de equipe", "minha autonomia padrão é manual"],
  "travas_gerais": ["decisao-da-pessoa"],
  "passos": [
-   {"id": "ler", "saidas": {"perfil gravado e o pedido muda só a ativa ou a autonomia": "gravar"}},
+   {"id": "ler", "saidas": {"perfil gravado e o pedido muda só a ativa ou a autonomia": "gravar", "o CLI respondeu com erro": "fim"}},
    {"id": "perguntar", "saidas": {"sem resposta": "fim"}},
    {"id": "gravar", "saidas": {"o CLI recusou": "perguntar"}}
  ]}

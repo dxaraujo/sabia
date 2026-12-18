@@ -23,4 +23,4 @@ passo `conferir`, só para o artefato que a publicação pulou.
 
 ## Pare se
 
-- `formato_spec` ausente no `agentes.json` → "configure o formato da spec pela `sa-setup.configurar`" e pare.
+- Sem `formato_spec` no `agentes.json` → "configure o formato da spec pela `sa-setup.configurar`" e pare.

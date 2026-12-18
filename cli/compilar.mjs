@@ -40,9 +40,20 @@ const CRIAM_A_PASTA = new Set(["fluxo/sa-setup/configurar/passos/agentes.md", "f
 export const DESVIOS = "## Entrada: desvios do fluxo";
 export const PAPEL = ["desenvolvedor", "especificador", "produto", "nenhuma"];
 export const BRANCH = ["fatia", "nao"];
-/** Papéis do toolkit.json (skills[].papeis) que cada agente dono de passo aceita. */
-export const PAPEIS_DO_AGENTE = { "sa-desenvolvedor": ["desenvolvedor"], "sa-especificador": ["especificador", "produto"],
-  "sa-pesquisador": ["pesquisador"], "sa-revisor": ["revisor"], "sa-verificador": ["verificador"] };
+/** O dono dos fluxos de papel (pesquisar, revisar, verificar): rodam num subagente de contexto novo, a cópia do agente
+ *  de quem chama, que tem a skill. */
+export const SUBAGENTE = "subagente";
+/** Papéis do toolkit.json (skills[].papeis) que cada agente aceita: a skill de um papel vai aos agentes dele. */
+export const PAPEIS_DO_AGENTE = { "sa-desenvolvedor": ["desenvolvedor", "pesquisador", "revisor", "verificador"],
+  "sa-especificador": ["especificador", "produto", "pesquisador"] };
+/** O papel do toolkit de cada skill de fluxo de papel (dono "subagente"): o passo de desvio dela aceita só esse. */
+export const PAPEL_DA_SKILL = { "sa-pesquisar": ["pesquisador"], "sa-revisar": ["revisor"], "sa-verificar": ["verificador"] };
+/** Os agentes que têm cada papel do toolkit. */
+export const AGENTES_DO_PAPEL = Object.entries(PAPEIS_DO_AGENTE).reduce((o, [a, ps]) => { for (const p of ps) (o[p] ||= []).push(a); return o; }, {});
+/** Os papéis que escrevem nos passos dos fluxos de que o agente é dono (pesquisa, revisão e verificação são dos fluxos de papel). */
+const PAPEIS_DO_DONO = { "sa-desenvolvedor": ["desenvolvedor"], "sa-especificador": ["especificador", "produto"] };
+/** Os papéis aceitos no passo de desvio de um fluxo: os do agente dono ou, no fluxo de papel, o da skill. */
+export const papeisDoFluxo = (fl) => (fl?.d.dono === SUBAGENTE ? PAPEL_DA_SKILL[fl.skill] : PAPEIS_DO_DONO[fl?.d.dono]);
 /** Id antigo de passo com desvio → o id que vale (o toolkit pode ainda trazer o antigo). */
 export const ALIAS_PASSO = { "sa-codificar.codificar.tarefa": "sa-desenvolver.codificar.tarefa" };
 
@@ -59,15 +70,18 @@ function desvios(corpo, pulo) {
   return out;
 }
 
-/** Lê a fonte inteira: fluxos, passos, regras, templates, travas, tipos e agentes (perfis.json). */
+/** O catálogo dos agentes do Sabiá, na fonte. */
+export const CATALOGO = "skills/sa-setup/assets/agents/catalogo.json";
+
+/** Lê a fonte inteira: fluxos, passos, regras, templates, travas, tipos e agentes (catalogo.json). */
 export function carregar(fw) {
   const m = { fw, fluxos: {}, regras: {}, padroes: {}, travas: {}, tipos: {}, subag: {}, skillsAgente: {} };
   const dirFluxo = path.join(fw, "fluxo");
   if (fs.existsSync(path.join(dirFluxo, "travas.json"))) m.travas = json(path.join(dirFluxo, "travas.json")).travas;
   if (fs.existsSync(path.join(dirFluxo, "tipos.json"))) m.tipos = json(path.join(dirFluxo, "tipos.json")).tipos || {};
-  const perfis = path.join(fw, "skills/sa-setup/assets/agents/perfis.json");
-  if (fs.existsSync(perfis))
-    for (const [k, v] of Object.entries(json(perfis).agentes || {})) {
+  const catalogo = path.join(fw, CATALOGO);
+  if (fs.existsSync(catalogo))
+    for (const [k, v] of Object.entries(json(catalogo).agentes || {})) {
       m.subag[k] = new Set(v.subagentes || []);
       m.skillsAgente[k] = new Set(v.skills || []);
     }
@@ -128,7 +142,7 @@ export function validarToolkitFonte(fw, tk) {
     if (!sk) erros.push(`tipo ${sg}: a skill ${q.skill} não está em skills`);
     // o gerador liga a skill ao dono de cada passo de desvio: sem o papel em "papeis", o toolkit não declara esse uso
     else if (t?.desviavel) for (const c of t.desviavel) {
-      const aceitos = PAPEIS_DO_AGENTE[resolverId(m, c)?.fl.d.dono];
+      const aceitos = papeisDoFluxo(resolverId(m, c)?.fl);
       if (aceitos && !aceitos.some((p) => (sk.papeis || []).includes(p))) erros.push(`tipo ${sg}: a skill ${q.skill} não traz o papel ${aceitos.join(" ou ")} em papeis (dono do passo de desvio ${c})`);
     }
     for (const k of ["fluxo", "template"].filter((k) => k in q))
@@ -173,10 +187,11 @@ function resolverId(m, q) {
   return passo ? { fl, passo } : null;
 }
 
-/** Como o agente roda um fluxo chamado: "em linha" (mesmo dono ou skill do agente), "subagente", ou null (não pode). */
-function modoChamada(m, dono, alvo) {
-  if (alvo.d.dono === dono) return "em linha";
-  // o fluxo de um subagente (sa-revisor, sa-verificador…) roda nele, mesmo que o agente tenha a skill
+/** Como o agente roda um fluxo chamado: "em linha" (mesmo dono ou skill do agente), "subagente" (o fluxo de papel, na
+ *  cópia do agente que tem a skill), ou null (não pode). O subagente nunca lança outro. */
+export function modoChamada(m, dono, alvo) {
+  if (alvo.d.dono === SUBAGENTE) return dono !== SUBAGENTE && m.skillsAgente[dono]?.has(alvo.skill) ? "subagente" : null;
+  if (alvo.d.dono === dono || dono === SUBAGENTE) return "em linha";
   if (m.subag[dono]?.has(alvo.d.dono)) return "subagente";
   if (m.skillsAgente[dono]?.has(alvo.skill)) return "em linha";
   return null;
@@ -195,7 +210,7 @@ export function validar(m) {
   for (const [q, fl] of Object.entries(m.fluxos)) {
     const { d } = fl;
     if (!d.passos?.length || d.fluxo !== fl.fluxo || !d.dono) e(fl.arq, 2, "definição sem fluxo/dono/passos (ou fluxo ≠ nome da pasta)");
-    else if (Object.keys(m.subag).length && !m.subag[d.dono]) e(fl.arq, 2, `dono ${d.dono} não é agente do perfis.json (${Object.keys(m.subag).join(", ")})`);
+    else if (d.dono !== SUBAGENTE && Object.keys(m.subag).length && !m.subag[d.dono]) e(fl.arq, 2, `dono ${d.dono} não é agente do catalogo.json (${Object.keys(m.subag).join(", ")}) nem "${SUBAGENTE}"`);
     if (porSkill[fl.skill].length > 1 && !(Array.isArray(d.quando) ? d.quando.length : String(d.quando || "").trim()))
       e(fl.arq, 2, `falta "quando" (a skill ${fl.skill} tem ${porSkill[fl.skill].length} fluxos)`);
     const ids = fl.passos.map((x) => x.id);
@@ -212,7 +227,8 @@ export function validar(m) {
         const r = resolverId(m, q2);
         if (!r) continue;  // o id inexistente já sai na varredura do texto
         if (r.fl === fl) e(fl.arq, v.n, `desvio → ${q2}: é deste fluxo → declare como saída do passo entrada ("saidas" na definição do fluxo)`);
-        else if (!m.subag[r.fl.d.dono]) e(fl.arq, v.n, `desvio → ${q2}: o dono ${r.fl.d.dono} não é agente do perfis.json`);
+        else if (r.fl.d.dono === SUBAGENTE) continue;  // o fluxo de papel roda na cópia de quem chama: não há outro agente a citar
+        else if (!m.subag[r.fl.d.dono]) e(fl.arq, v.n, `desvio → ${q2}: o dono ${r.fl.d.dono} não é agente do catalogo.json`);
         else if (r.passo && r.fl.d.dono !== d.dono) e(fl.arq, v.n, `desvio → ${q2}: passo de outro agente (${r.fl.d.dono}) → use o fluxo (${r.fl.skill}.${r.fl.fluxo})`);
         else if (r.fl.d.dono !== d.dono && !(v.estado + " → " + v.destino).includes("agente `" + r.fl.d.dono + "`")) e(fl.arq, v.n, `desvio → ${q2}: dono ${r.fl.d.dono} é outro agente → acrescente "(agente \`${r.fl.d.dono}\`)" na linha`);
       }
@@ -233,14 +249,18 @@ export function validar(m) {
       if (!x.dados.resumo) e(x.arq, 2, "passo sem resumo");
       for (const sec of ["## Entrada", "## Faça", "## Saída", "## Pare se"]) if (!x.corpo.includes(sec)) e(x.arq, 1, `falta ${sec}`);
       for (const t of x.travas || []) if (!m.travas[t]) e(fl.arq, 2, `passo ${x.id}: trava ${t} fora do catálogo`);
+      if ("subagente" in x && x.subagente !== true) e(fl.arq, 2, `passo ${x.id}: "subagente" só vale true (o passo roda num subagente de contexto novo)`);
+      else if (x.subagente && d.dono === SUBAGENTE) e(fl.arq, 2, `passo ${x.id}: "subagente": true num fluxo de papel (o subagente nunca lança outro)`);
       for (const c of [].concat(x.chama || [])) {
         const r = resolverId(m, c);
         if (!r) e(fl.arq, 2, `passo ${x.id}: chama ${c} inexistente`);
-        else if (!modoChamada(m, d.dono, r.fl)) e(fl.arq, 2, `passo ${x.id}: chama ${c} (dono ${r.fl.d.dono}), mas ${d.dono} não tem a skill nem esse subagente → use passagem (→)`);
+        else if (!modoChamada(m, d.dono, r.fl)) e(fl.arq, 2, d.dono === SUBAGENTE && r.fl.d.dono === SUBAGENTE
+          ? `passo ${x.id}: chama ${c}, outro fluxo de papel, de dentro de um fluxo de papel (o subagente nunca lança outro)`
+          : `passo ${x.id}: chama ${c} (dono ${r.fl.d.dono}), mas ${d.dono} não tem a skill nem esse subagente → use passagem (→)`);
       }
       for (const [cond, dest] of Object.entries(x.saidas || {})) {
         const r = dest.startsWith("→ ") ? resolverId(m, dest.slice(2).trim()) : null;
-        if (r?.passo && r.fl.d.dono !== d.dono)
+        if (r?.passo && r.fl.d.dono !== d.dono && r.fl.d.dono !== SUBAGENTE)
           e(fl.arq, 2, `passo ${x.id}: saída "${cond}" passa ao passo ${dest.slice(2).trim()}, de outro agente (${r.fl.d.dono}) → use o fluxo (→ ${r.fl.skill}.${r.fl.fluxo})`);
         if (dest === "fim" || ids.includes(dest) || r) continue;
         e(fl.arq, 2, `passo ${x.id}: saída "${cond}" → "${dest}" (use id do fluxo, fim ou "→ skill.fluxo[.passo]" existente)`);
@@ -420,7 +440,7 @@ const destinoId = (base, r) => (r.passo ? `${base}/${r.fl.skill}/references/${r.
 const cel = (t) => String(t).replace(/\|/g, "\\|").replace(/\n/g, " ");
 const italico = (resumo) => (resumo ? `_${resumo}_\n\n` : "");
 
-export const LEGENDA = "↓ segue · ↑ volta · ↺ repete · ⇄ chama · ⇒ passa a (o fluxo termina) · ↪ desvios do fluxo na entrada (diga a dona, ou a frase da linha ■, e pare) · ■ fim · 🔒 trava · ⇢ passo com desvio de toolkit (pelo para e arquivos, ou pelo tipo que o passo cria)";
+export const LEGENDA = "↓ segue · ↑ volta · ↺ repete · ⇄ chama · ⇒ passa a (o fluxo termina) · ↪ desvios do fluxo na entrada (diga a dona, ou a frase da linha ■, e pare) · ■ fim · 🔒 trava · ⇢ passo com desvio de toolkit (pelo para e arquivos, ou pelo tipo que o passo cria) · ↳ subagente (o passo roda numa cópia do agente, de contexto novo)";
 
 /** O passo aceita desvio de toolkit: pelo para e arquivos ("desvio": true) ou pelo tipo do catálogo que ele cria. */
 export const temDesvio = (x) => !!(x.desvio || x.tipos?.length);
@@ -442,6 +462,7 @@ export function grafoAscii(fl, passos = fl.passos, { notas = () => [] } = {}) {
     const viz = x.de === "entrada" ? (fl.desvios || []).filter((v) => v.destino).map((v) => [...v.destino.matchAll(ID)][0]?.[1] || `■ ${cond(v.estado.replace(/`/g, ""))}`) : [];
     if (viz.length) lado.push(`↪ desvios do fluxo (diga e pare): ${[...new Set(viz)].join(" · ")}`);
     if (x.tipos?.length) lado.push(`⇢ por tipo: ${x.tipos.join(", ")}`);
+    if (x.subagente) lado.push("↳ subagente (contexto novo)");
     if (x.chama) lado.push(`⇄ chama ${[].concat(x.chama).join(", ")}`);
     if (x.travas?.length) lado.push(`🔒 ${x.travas.join(", ")}`);
     for (const [c, dest] of Object.entries(x.saidas || {})) {
@@ -490,7 +511,10 @@ function skillMd(m, s, fmYaml, h1, ctx) {
     const { titulo, resto } = semH1(fl.corpo);
     out.push(`## Fluxo ${fl.fluxo}`, "");
     if (titulo) out.push(`**${titulo}**`, "");
-    out.push(`Agente: \`${fl.d.dono}\`. Sem ele, sugira à pessoa usá-lo; seguindo aqui, os passos inseridos e removidos pelo`,
+    if (fl.d.dono === SUBAGENTE) out.push("Agente: (subagente). Roda num subagente de contexto novo, a cópia do agente de quem chama, com esta skill:",
+      "só a sessão principal o lança, e ele roda só este fluxo, não lança outro e devolve o resultado a quem o lançou. Sem a",
+      "ferramenta de subagente, vale o Pare se do passo que chama.", "");
+    else out.push(`Agente: \`${fl.d.dono}\`. Sem ele, sugira à pessoa usá-lo; seguindo aqui, os passos inseridos e removidos pelo`,
       "projeto não entram, e os desvios de toolkit (⇢) valem pelas seções **Desvios de toolkit** (desvio por passo) e",
       "**Tipos com skill de toolkit** (desvio por tipo) do `.sabia/sabia.md`.", "");
     if (resto.trim()) out.push(rebaixar(reescrever(resto, fl.arq, ctx), 1).trimEnd(), "");
@@ -503,7 +527,7 @@ function skillMd(m, s, fmYaml, h1, ctx) {
         const r = resolverId(m, c);
         const modo = modoChamada(m, fl.d.dono, r.fl);
         const alvo = destinoId(base, r);
-        return `[\`${c}\`](${alvo}) (${modo === "subagente" ? `${r.fl.d.dono}, subagente` : "em linha"})`;
+        return `[\`${c}\`](${alvo}) (${modo === "subagente" ? (r.fl.d.dono === SUBAGENTE ? "subagente" : `${r.fl.d.dono}, subagente`) : "em linha"})`;
       }).join("<br>") || "—";
       const saidas = Object.entries(x.saidas || {}).map(([cond, dest]) => {
         if (dest === "fim") return `${cond} → fim`;
@@ -513,7 +537,7 @@ function skillMd(m, s, fmYaml, h1, ctx) {
         const alvo = destinoId(base, r);
         return `${cond} → passa a [\`${q}\`](${alvo})`;
       }).join("<br>") || "—";
-      out.push(`| ${i + 1} | \`${x.id}\`${temDesvio(x) ? ` ⇢${x.tipos?.length ? ` (${x.tipos.join(", ")})` : ""}` : ""} | [${x.id}.md](${arq}) | ${cel(chama)} | ${cel((x.travas || []).join(", ") || "—")} | ${cel(saidas)} |`);
+      out.push(`| ${i + 1} | \`${x.id}\`${temDesvio(x) ? ` ⇢${x.tipos?.length ? ` (${x.tipos.join(", ")})` : ""}` : ""}${x.subagente ? " ↳ subagente" : ""} | [${x.id}.md](${arq}) | ${cel(chama)} | ${cel((x.travas || []).join(", ") || "—")} | ${cel(saidas)} |`);
     });
     out.push("", `Grafo: [grafo.md](${base}/${s}/references/${fl.fluxo}/grafo.md)`);
     out.push("", "Ao começar um passo, leia o arquivo dele (não os dos outros passos) e o que ele mandar ler. Nenhuma Saída casou (ou o passo não tem Saídas) → o",

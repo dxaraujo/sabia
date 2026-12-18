@@ -4,14 +4,14 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "pedido de IB em lote": "ib-em-lote", "ler um WI": "ler-wi", "comentar ou anexar": "comentar"}},
-   {"id": "ib"},
+   {"id": "ib", "saidas": {"sem o sim": "devolver"}},
    {"id": "linha-no-sprint", "saidas": {"sem sprint aberta": "gravar-ids"}},
-   {"id": "tarefa"},
-   {"id": "gravar-ids", "saidas": {"ids prontos": "gravar"}},
-   {"id": "ib-em-lote"},
+   {"id": "tarefa", "saidas": {"recusa precondicao de novo": "devolver"}},
+   {"id": "gravar-ids", "saidas": {"ids prontos": "gravar", "nada a gravar": "devolver"}},
+   {"id": "ib-em-lote", "saidas": {"falha no meio": "gravar"}},
    {"id": "gravar", "de": "commit-na-branch-base", "saidas": {"gravado": "devolver"}},
-   {"id": "ler-wi", "saidas": {"lido": "devolver"}},
-   {"id": "comentar"},
+   {"id": "ler-wi", "saidas": {"lido": "devolver", "nao_encontrado": "ler-wi"}},
+   {"id": "comentar", "saidas": {"tarefa de outra pessoa": "fim"}},
    {"id": "devolver"}
  ]}
 ---

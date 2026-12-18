@@ -4,7 +4,7 @@
  "travas_gerais": ["decisao-da-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
-   {"id": "arvore", "chama": "sa-pesquisar.pesquisar"},
+   {"id": "arvore", "chama": "sa-pesquisar.pesquisar", "travas": ["um-nivel-de-subagente"]},
    {"id": "rodadas", "saidas": {"resposta abriu ramos, ou a fronteira não está vazia": "rodadas"}},
    {"id": "registrar"},
    {"id": "linguagem", "saidas": {"chamada por outra skill (ela grava junto com o documento dela)": "devolver"}},
@@ -28,6 +28,6 @@ Entrada: o item e o documento, de quem chama. Na chamada direta, o documento sai
 
 ## Regras
 
-- Sem pessoa presente (autopilot): não pergunte. Tudo sem fonte vai ao Em aberto com a recomendação, e quem chamou não
-  trata recomendação como decisão.
+- Na IA autopilot, sem a pessoa na sessão: não pergunte. Tudo sem fonte vai ao Em aberto com a recomendação, e quem
+  chamou não trata recomendação como decisão.
 - Decisão técnica entre alternativas equivalentes é do Dev e vai ao `design.md`, não aqui.

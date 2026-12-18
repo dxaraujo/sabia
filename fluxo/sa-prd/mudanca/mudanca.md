@@ -6,7 +6,7 @@
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
    {"id": "versao"},
    {"id": "editar"},
-   {"id": "aprovar", "travas": ["aprovacao-no-documento"], "saidas": {"ajuste pedido": "editar"}},
+   {"id": "aprovar", "travas": ["aprovacao-no-documento"], "saidas": {"ajuste pedido": "editar", "sem a booleana produto": "fim"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "fatias", "saidas": {"nenhuma fatia concluida atingida": "devolver"}},
    {"id": "cadastrar", "de": "cadastro"},
@@ -27,7 +27,6 @@ Entrada: o `prd.md` aprovado e o épico `em-especificacao` ou `fatiado`.
 - épico `em-especificacao` sem o `prd.md` aprovado → `sa-prd.prd`
 - fatia ou bug → `sa-refinar.ajustar`
 - sustentação → "PRD é só do épico" ■
-- sem pessoa presente (subagente) → "mudar o PRD é decisão de pessoa" ■
 
 ## Regras
 

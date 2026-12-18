@@ -1,0 +1,46 @@
+{
+  "$comment": "Fonte única dos 2 agentes do Sabiá. O gerador da sa-setup junta isto com o .sabia/config/agentes.json do projeto e grava .kiro/agents/sa-<nome>.json e .opencode/agents/sa-<nome>.md, com o prompt de assets/agents/sa-<nome>.md. Os dois têm capacidade escrita e mode all: rodam na sessão principal e como subagente de si mesmos. Pesquisa, revisão, verificação e a tarefa de código rodam num subagente de contexto novo, uma cópia do agente da sessão com a skill do papel (sa-pesquisar.pesquisar, sa-revisar.revisar, sa-verificar.verificar, sa-desenvolver.codificar.tarefa); só a sessão principal lança subagente, e o subagente nunca lança outro. Kiro: tools read, write, shell e subagent; opencode: mode e permission.task só para a própria cópia. Os limites finos (harness, segredos, git, rede, autopilot) são travas em texto no prompt.",
+  "agentes": {
+    "sa-desenvolvedor": {
+      "descricao": "Sabiá developer — takes a slice (fatia) or bug from elegível to merge: assumes it in one step (size, track trivial · rápida · completo, and autonomy: supervised AI, AI autopilot or manual), writes the plan when the track has one, codes it with TDD and backpressure (each coding task in a fresh-context subagent copy of itself), gets the agent review and the agent verification from fresh-context subagent copies of itself with the review (sa-revisar.revisar) and verification (sa-verificar.verificar) skills, and opens the MR with the evidence. In AI autopilot it works in the worktree .sabia/local/wt/<id>, follows the recommendation where a step would ask, and stops with \"precisa da pessoa\"; it never merges. Also reviews other people's MRs (sa-revisar.mr), runs the revisão humana (sa-verificar.revisao-humana), handles Sustentação (sa-atender) and archives the spec after the merge. Research runs in a fresh-context copy with the sa-pesquisar skill.",
+      "mode": "all",
+      "capacidade": "escrita",
+      "skills": [
+        "sa-desenvolver",
+        "sa-plano",
+        "sa-pesquisar",
+        "sa-revisar",
+        "sa-verificar",
+        "sa-atender",
+        "sa-especificar",
+        "sa-triar",
+        "sa-status",
+        "sabia",
+        "sa-elm"
+      ],
+      "subagentes": [
+        "sa-desenvolvedor"
+      ]
+    },
+    "sa-especificador": {
+      "descricao": "Sabiá specifier and product owner — shapes epics (pitch, decisão de investimento), writes and approves the PRD, slices epics into vertical slices (fatias), details a slice into its card (rules, CT-nn scenarios, affected artifacts) with the elm/ files when the project uses ELM, keeps the backlog ordered, runs the alignment interview, prototypes and meeting minutes, and the sprint rituals (planning, review, retrospective). Facts come from a fresh-context subagent copy of itself with the research skill (sa-pesquisar.pesquisar); in the AI autopilot of the specification, the elm/ edit runs in a subagent copy (sa-especificar.elm.editar) and a person approves. Decisions come from people. Never writes code.",
+      "mode": "all",
+      "capacidade": "escrita",
+      "skills": [
+        "sa-refinar",
+        "sa-prd",
+        "sa-especificar",
+        "sa-entrevistar",
+        "sa-pesquisar",
+        "sa-planejamento",
+        "sa-triar",
+        "sa-status",
+        "sabia",
+        "sa-elm"
+      ],
+      "subagentes": [
+        "sa-especificador"
+      ]
+    }
+  }
+}

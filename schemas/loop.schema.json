@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/loop.schema.json",
+  "title": "Loop de um item do Sabiá",
+  "description": "<raiz>/.sabia/local/loop-<id>.json (a raiz do projeto também dentro da worktree; fora do git): os passos dos fluxos do item (desenvolvimento e especificação), um por vez, em toda autonomia. Só o CLI grava (npx sabia loop iniciar|fechar), contra o framework da versão instalada e os overrides do projeto; o agente nunca edita o arquivo. Durações e contagens são calculadas (npx sabia loop mostrar|resumo). O disjuntor vale só nos fluxos do desenvolvimento (sa-desenvolver.*, sa-plano.*) com a autonomia IA autopilot.",
+  "type": "object",
+  "required": ["id", "pasta", "branch", "status", "fase", "disjuntor", "fluxos"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^(?:[A-Za-z]{3,5}-)?[A-Za-z]{2,3}-\\d{1,5}$", "description": "O id do item, como no backlog.md."},
+    "pasta": {"type": "string", "minLength": 1, "description": "Onde se trabalha, relativa à raiz do projeto: . (a branch atual) ou .sabia/local/wt/<id> (a worktree). No item em mais de um repositório, a do principal."},
+    "branch": {"type": ["string", "null"], "description": "A branch da pasta, pelo git."},
+    "status": {"type": "string", "minLength": 1, "description": "O status do item no backlog.md."},
+    "fase": {"$ref": "#/$defs/fase", "description": "A Fase do status.md da pasta da spec (trivial, sem status.md: —)."},
+    "disjuntor": {
+      "type": "object",
+      "description": "O disjuntor do acordos.json da equipe, copiado a cada loop iniciar.",
+      "required": ["tentativas", "horas", "reprovacoes", "paralelo"],
+      "additionalProperties": false,
+      "properties": {
+        "tentativas": {"type": ["integer", "null"], "minimum": 1, "description": "Tentativas de um fluxo desde a última retomada; null = sem teto."},
+        "horas": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Soma de fim − inicio dos passos fechados desde a última retomada; null = sem teto."},
+        "reprovacoes": {"type": "integer", "minimum": 1, "description": "Fechos ANALISE: AJUSTAR, VEREDITO: REVISAR ou VERIFICACAO: REJEITADO seguidos no fluxo (zerados por OK, APROVADO ou ACEITO) que param o item; padrão 2."},
+        "paralelo": {"type": "integer", "minimum": 1, "description": "Itens da IA autopilot com passo aberto ao mesmo tempo nesta máquina; padrão 1."}
+      }
+    },
+    "fluxos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fluxo", "autonomia", "tentativas"],
+        "additionalProperties": false,
+        "properties": {
+          "fluxo": {"type": "string", "pattern": "^sa-[a-z]+\\.[a-z][a-z-]*$", "description": "O id do fluxo (skill.fluxo)."},
+          "autonomia": {"enum": ["IA supervisionada", "IA autopilot", "manual"], "description": "A autonomia do fluxo, gravada na primeira vez que ele aparece: o --autonomia (a especificação sempre o passa, a da linha Especificação da ficha) ou, no desenvolvimento, a do status.md. Não troca."},
+          "tentativas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["n", "retomada", "teto", "passos"],
+              "additionalProperties": false,
+              "properties": {
+                "n": {"type": "integer", "minimum": 1},
+                "retomada": {"type": "boolean", "description": "true = aberta pelo novo pedido da pessoa (--retomar): o disjuntor conta daqui."},
+                "teto": {"enum": [null, "tentativas", "horas", "reprovacoes"], "description": "O teto do disjuntor que parou a tentativa."},
+                "passos": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": ["passo", "tarefa", "fase", "subagente", "inicio", "fim", "saida", "fecho"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "passo": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+                      "tarefa": {"type": ["string", "null"], "pattern": "^(?:\\d+(?:\\.\\d+)?|R\\d+)$", "description": "N.M, R<n> ou null."},
+                      "fase": {"$ref": "#/$defs/fase"},
+                      "subagente": {"type": ["string", "null"], "pattern": "^sa-[a-z]+\\.[a-z][a-z-]*(?:\\.[a-z][a-z0-9-]*)?$", "description": "O fluxo de papel que o passo chama, ou o próprio passo com \"subagente\": true (skill.fluxo.passo)."},
+                      "inicio": {"type": "string", "format": "date-time"},
+                      "fim": {"type": ["string", "null"], "format": "date-time", "description": "null = aberto (ou interrompido, se a sessão caiu)."},
+                      "saida": {"type": ["string", "null"], "description": "A chave exata de saidas do passo."},
+                      "fecho": {"enum": [null, "ANALISE: OK", "ANALISE: AJUSTAR", "VEREDITO: APROVADO", "VEREDITO: REVISAR", "VEREDITO: AMBIENTE", "VERIFICACAO: ACEITO", "VERIFICACAO: REJEITADO", "VERIFICACAO: AMBIENTE"], "description": "A última linha do revisor (sa-revisar.revisar) ou do verificador (sa-verificar.verificar)."}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fase": {"enum": ["—", "implementando", "revisando", "verificando", "pr-aberto", "retrabalho"]}
+  }
+}

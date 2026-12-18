@@ -4,9 +4,9 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "sem a booleana desenvolvedor nem especificador": "fim"}},
-   {"id": "fonte", "travas": ["aprovacao-no-documento"]},
+   {"id": "fonte", "travas": ["aprovacao-no-documento"], "saidas": {"pasta elm/ vazia e sem ET": "devolver"}},
    {"id": "conferir-versao"},
-   {"id": "publicar"},
+   {"id": "publicar", "saidas": {"sem o sim": "devolver"}},
    {"id": "trocar-ids"},
    {"id": "ligar"},
    {"id": "ata"},

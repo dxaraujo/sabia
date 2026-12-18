@@ -4,7 +4,7 @@ description: "Sustentação in the Sabiá flow, one flow for the six categories:
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "2.1.37"
+  version: "3.0.2"
 ---
 
 # sa-atender — Sustentação sem perder o rastro

@@ -6,10 +6,10 @@
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "cancelamento": "cancelar"}},
    {"id": "achar-tarefa", "saidas": {"sem tarefa": "devolver"}},
    {"id": "horas-antes", "chama": "sa-elm.horas"},
-   {"id": "concluir"},
+   {"id": "concluir", "saidas": {"recusa que persiste": "devolver"}},
    {"id": "ligar-artefatos"},
    {"id": "ib", "saidas": {"feito": "devolver"}},
-   {"id": "cancelar", "saidas": {"vira épico: copiar o ib para a linha ep-nn": "gravar", "demais casos": "devolver"}},
+   {"id": "cancelar", "saidas": {"vira épico: copiar o ib para a linha ep-nn": "gravar", "demais casos": "devolver", "workflow sem cancelamento (precondicao)": "devolver"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "devolver"}
  ]}

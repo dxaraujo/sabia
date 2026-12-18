@@ -19,7 +19,7 @@ Documentação do legado com a pasta e a data do último commit dela, mostrada n
 leitura: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).
 
 Vão na seção Especificação do `sabia.md`, com o `formato_spec` e o `validar_spec` (linha Validação da spec:
-`openspec validate <change> --strict` ou `só o sa-revisor`).
+`openspec validate <change> --strict` ou `só a revisão (sa-revisar.revisar)`).
 
 ## Saída
 

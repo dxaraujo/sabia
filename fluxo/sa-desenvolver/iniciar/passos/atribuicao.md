@@ -7,6 +7,9 @@ As escolhas do passo `assumir` e o `usuario` da sessão no `equipe.json`.
 
 ## Faça
 
+O loop do item começa neste passo: o `npx sabia loop iniciar` dele leva `--autonomia "<autonomia>"` (regra Loop do item
+da skill). Na volta da virada, o loop já existe e ganha uma tentativa nova.
+
 1. Pelo passo `gravar`, com a mensagem `<FT> iniciar`, escreva:
    - no `backlog.md`: status `em-andamento`, responsável = `usuario` e o tamanho, se foi corrigido;
    - no `sprint-<nn>.md` aberto: na linha Item · `desenvolvimento`, o Responsável e `iniciada_em` = hoje (AAAA-MM-DD;

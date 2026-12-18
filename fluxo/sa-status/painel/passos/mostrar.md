@@ -9,7 +9,8 @@ A coleta, as métricas, as seções e a sugestão.
 
 Chame a `sa-status.pendencias` para a contagem. Mostre, nesta ordem, só as seções com conteúdo:
 cabeçalho (projeto · `<AAAA>/Sprint <nn>` · dias restantes · meta) · métricas · urgente · em andamento (Item ·
-Título · Fase · Autonomia · Tarefas · MR · Idade · Retomar) · esperando pessoa · retrabalho · topo puxável ·
+Título · Fase · Autonomia · Passo · Tarefas · MR · Idade · Retomar; Passo é o `<fluxo>.<passo>` do loop ou o
+`parado em …`) · esperando pessoa · retrabalho · topo puxável ·
 refinamento e produto · Sustentação e reserva de capacidade · fila de triagem · publicação pendente · trava de artefato · pendências
 (a contagem) · fim do ciclo · sugestão. Termine com "seguir com a sugestão?".
 

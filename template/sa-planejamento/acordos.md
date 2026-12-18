@@ -12,7 +12,7 @@
   "tamanhos": {"P": "horas", "M": "≈ 1 dia", "G": "2–3 dias"},
   "dod": ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
   "classes_de_servico": {"urgente": "prioridade crítica", "urgente_passa_wip": true},
-  "disjuntor": {"tentativas": 3, "horas": 4},
+  "disjuntor": {"tentativas": 3, "horas": 4, "reprovacoes": 2, "paralelo": 1},
   "id_no_commit": false,
   "ct_no_teste": true
 }
@@ -28,7 +28,7 @@
 | `tamanhos` | o que vale `P` · `M` · `G` (maior que G é épico) | `sa-triar.triar`, `sa-desenvolver.iniciar` |
 | `dod` | o checklist, um item por elemento | `sa-desenvolver.codificar`, `sa-revisar.mr` |
 | `classes_de_servico` | `urgente` = o que torna o item urgente (vai ao topo, puxado sem aprovação) · `urgente_passa_wip`: `true` = pode passar o WIP em 1 | `sa-triar.triar`, `sa-desenvolver.iniciar` |
-| `disjuntor` | teto do autopilot por item: `tentativas` · `horas`; 2 reprovações seguidas disparam sempre | `sa-desenvolver.codificar` (autopilot) |
+| `disjuntor` | teto da IA autopilot por item: `tentativas` (padrão 3) · `horas` (padrão 4; soma das durações dos passos, sem a espera) · `reprovacoes` (padrão 2; `ANALISE: AJUSTAR`, `VEREDITO: REVISAR` ou `VERIFICACAO: REJEITADO` seguidos) · `paralelo` (padrão 1; itens na IA autopilot ao mesmo tempo nesta máquina) | `sa-desenvolver` (IA autopilot), o CLI `npx sabia loop` |
 | `id_no_commit` | `true` · `false` (o id da tarefa do EWM na mensagem do commit) | commit direto na branch base, `sa-status.pendencias` |
 | `ct_no_teste` | `true` · `false` (a marca `<id> CT-nn` no teste automatizado) | `sa-desenvolver.codificar`, `sa-status.pendencias` |
 

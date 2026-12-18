@@ -20,7 +20,7 @@ A sigla tem de 3 a 5 letras e não muda depois.
 
 ## De qual equipe é a conversa
 
-A equipe é, nesta ordem: a que a pessoa disse, a da sigla do id do item e a `ativa` do perfil desta máquina
+A equipe é, nesta ordem: a que a pessoa disse, a da sigla do id do item, a única do projeto e a `ativa` do perfil desta máquina
 (`.sabia/local/perfil.json`, fora do git). Quem trabalha em mais de uma equipe põe todas no perfil e escolhe a ativa;
 para trocar, diga **"trabalhar na equipe pag"**. Sem o perfil, a skill começa pela `sa-status.perfil`, que o preenche.
 O `npx sabia equipe` mostra qual é a equipe e por quê, o `npx sabia perfil` mostra o perfil e o `npx sabia equipes`

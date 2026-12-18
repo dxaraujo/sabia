@@ -4,7 +4,7 @@ description: "Sabiá guide and router for the agent workflow (Kiro and opencode)
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "2.1.37"
+  version: "3.0.2"
 ---
 
 # Sabiá — guia e roteador do fluxo
@@ -49,8 +49,10 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   <sigla> --autonomia "IA supervisionada"`.
 - **Agentes.** A pessoa abre a sessão num dos dois principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana,
   Sustentação e archive) ou `sa-especificador` (refinamento, PRD, especificação, entrevista e planejamento; inclui as
-  funções de produto). Triagem, status, este guia e as ofertas da `sa-elm` rodam nos dois. Pesquisa, revisão do agente e
-  verificação rodam nos subagentes `sa-pesquisador`, `sa-revisor` e `sa-verificador`, de contexto isolado. A
+  funções de produto). Triagem, status, este guia e as ofertas da `sa-elm` rodam nos dois. A pesquisa
+  (`sa-pesquisar.pesquisar`), a revisão do agente (`sa-revisar.revisar`), a verificação (`sa-verificar.verificar`) e a
+  tarefa de código (`sa-desenvolver.codificar.tarefa`) rodam num subagente de contexto novo, cópia do agente da sessão
+  com a skill do papel. Só a sessão principal lança subagente; o subagente roda só o papel e não lança outro. A
   `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente. A booleana do `equipe.json` continua conferida na
   pré-condição de cada skill.
 - **Tipos e ids.** `tipo` ∈ {`épico`, `fatia`, `bug`, `sustentação`}. Séries: épico → `ep-nn`; fatia e bug →
@@ -104,23 +106,34 @@ rebase e se publica com `--force-with-lease`; base que só mudou `<planejamento>
 ## Autonomia
 
 Autonomia de trabalho: IA supervisionada, IA autopilot ou manual, escolhida antes de começar e fixa até o fim daquele
-trabalho. Codificação e especificação têm autonomias independentes.
+trabalho. Codificação e especificação têm autonomias independentes, cada uma no seu agente.
 
-- **Codificação** (ao assumir, na `sa-desenvolver.iniciar`; campo Autonomia do `status.md`): IA supervisionada (o
-  `sa-desenvolvedor` na sessão da pessoa), IA autopilot (o `sa-autopilot` lança o `sa-desenvolvedor` como subagente na worktree) ou manual
-  (só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem; no "terminei", o fluxo segue da
-  validação, com as mesmas validações).
-- **Especificação** (só com ELM, ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo Especificação da
-  ficha): IA supervisionada, IA autopilot ou manual (o especificador altera direto no DOORS e avisa "alterei"; a skill
-  sincroniza).
-- **Autopilot:** o agente `sa-autopilot` coordena (`sa-desenvolver.autopilot`): lança o `sa-desenvolvedor` como
-  subagente na worktree `.sabia/local/wt/<id>`, uma etapa por vez (plano, codificação), enquanto a pessoa segue na
-  branch base; vários itens correm em sequência ou em paralelo. Quem desenvolve segue os fluxos de sempre e registra
-  o andamento no `.sabia/local/loop-<id>.md`; o pedido do template `sa-desenvolver/briefing-autopilot.md` traz os
-  limites (só o push da própria branch, o rebase dela e o MR dela dispensam o "sim"; sem merge, ELM nem rede) e o
-  disjuntor. O autopilot leva até o MR, que passa pela mesma revisão humana. Não existe lote.
-- **Disjuntor:** dispara pelo teto do `acordos.json` ou por 2 reprovações seguidas, grava em `.sabia/local/loop-<id>.md`
-  e devolve o item à pessoa.
+- **Codificação** (ao assumir, na `sa-desenvolver.iniciar`; campo Autonomia do `status.md`, e na trivial o loop do
+  item): os três modos seguem os mesmos fluxos (`sa-desenvolver.iniciar`, `sa-plano.plano`, `sa-plano.replanejar`,
+  `sa-desenvolver.codificar`, `sa-desenvolver.encerrar`) no `sa-desenvolvedor`. Muda só onde se trabalha e quem decide.
+  IA supervisionada: na branch da pessoa, e a pessoa decide. Manual: só a geração do código-fonte é da pessoa; no
+  "terminei", o fluxo segue da validação, com as mesmas validações.
+- **IA autopilot da codificação:** a mesma sessão trabalha na worktree `.sabia/local/wt/<id>`, enquanto a pessoa segue
+  na branch base. Onde o passo perguntaria, segue a recomendação e registra em Desvios; numa parada, grava o Retomar,
+  faz commit e push da branch e para com "precisa da pessoa". Só o push da própria branch, o rebase dela e o MR dela
+  dispensam o "sim"; sem merge, sem ELM (as ofertas ficam como "ELM a fazer") e sem gravar na branch base. Vale também
+  na trilha trivial. Leva até o MR, que passa pela mesma revisão humana. A pessoa retoma um item parado com
+  "autopilot `<id>`". As regras ficam em `sa-desenvolver` (seção IA autopilot).
+- **Um item por sessão.** Cada item é uma sessão própria: mais de um item na IA autopilot são mais de uma sessão, ao
+  mesmo tempo, até o `paralelo` do disjuntor.
+- **Especificação** (só com ELM, ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo
+  Especificação da ficha): IA supervisionada, IA autopilot ou manual (o especificador altera direto no DOORS e avisa
+  "alterei"; a skill sincroniza). É outro autopilot, do `sa-especificador`, com as regras da `sa-especificar`: na IA
+  autopilot, a edição de `elm/` vai a um subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
+- **Loop do item:** em toda autonomia, a sessão registra cada passo no `.sabia/local/loop-<id>.json` só pelo CLI
+  (`npx sabia loop iniciar`, `fechar`, `mostrar`), com o vocabulário que já existe: o status do `backlog.md`, a Fase do
+  `status.md`, os ids de fluxo e de passo, as chaves das saídas e o fecho da revisão e da verificação. No
+  `sa-desenvolver.encerrar`, o resumo vai para a linha Execução do `status.md` (ou para a mensagem do squash, na
+  trivial), e o loop é apagado.
+- **Disjuntor** (chave `disjuntor` do `acordos.json`), só na IA autopilot: `tentativas`, `horas` (soma das durações
+  dos passos), `reprovacoes` (reprovações seguidas da revisão ou da verificação, padrão 2) e `paralelo` (itens na IA
+  autopilot ao mesmo tempo nesta máquina, padrão 1). Passou de um → o item para com "precisa da pessoa"; nos outros
+  modos, o loop só registra.
 
 ## Princípios
 
@@ -130,8 +143,9 @@ trabalho. Codificação e especificação têm autonomias independentes.
 3. **Fatias verticais** — cada fatia prova algo demonstrável e mantém os artefatos afetados.
 4. **Verificação acima de geração** — backpressure em camadas: o trecho tocado a cada alteração e a suíte completa uma
    vez antes do MR, contra o baseline (do CI, se o projeto declara um; senão, da suíte local). A asserção que dura são os testes automatizados, marcados com o `CT-nn`.
-5. **Gerador ≠ avaliador** — a revisão do agente pelo `sa-revisor` tem três eixos: spec · padrões · segurança. O aceite é
-   do `sa-verificador`, de contexto isolado.
+5. **Gerador ≠ avaliador** — a revisão do agente (`sa-revisar.revisar`) tem três eixos: spec · padrões · segurança. O
+   aceite é da verificação (`sa-verificar.verificar`). As duas rodam num subagente de contexto novo, nunca na sessão
+   que escreveu o código.
 6. **Estado em disco** — o estado vive no `status.md`, no `research.md` e no plano. Na mesma tarefa, segue na mesma
    sessão; para outra tarefa, sugere sessão nova.
 7. **Autonomia gradual** — por item, escolhida por quem desenvolve, com disjuntor.
@@ -172,12 +186,12 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 |---|---|
 | `.sabia/sabia.md` | Resumo do fluxo · Equipes · Repositórios (com mais de um) · Projeto · Especificação · Comandos · Verificação de aceite · Sustentação · ELM · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas (as do repositório) |
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
-| `.kiro/agents/` · `.opencode/agents/` | os 6 agentes gerados (e os de toolkit) |
+| `.kiro/agents/` · `.opencode/agents/` | os 2 agentes gerados (`sa-desenvolvedor` e `sa-especificador`) |
 | `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<pasta>/` |
 | spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com ELM), o `.sabia/glossario.md` (com ou sem ELM; sem GL em `elm/`) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
-| `.sabia/local/` (fora do git) | `perfil.json` (quem está nesta máquina, as equipes, a ativa e a autonomia preferida), worktrees do autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.md`, `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |
+| `.sabia/local/` (fora do git) | `perfil.json` (quem está nesta máquina, as equipes, a ativa e a autonomia preferida), worktrees da IA autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.json` (o loop do item, gravado só pelo `npx sabia loop`), `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |
 
 ## Tipos de artefato
 
@@ -202,8 +216,8 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
 - Toda skill termina oferecendo "seguir para a próxima?" na mesma sessão, quando é a mesma tarefa. Para outra tarefa,
   sugere sessão nova.
 - Nunca compactar no meio de uma fase.
-- Mandar um item para o autopilot é decisão de quem desenvolve, ao assumir a tarefa (`sa-desenvolver.iniciar`), e vale
-  até o fim dela.
+- Mandar um item para a IA autopilot é decisão de quem desenvolve, ao assumir a tarefa (`sa-desenvolver.iniciar`), e
+  vale até o fim dela.
 
 ## Regras de ouro
 
@@ -212,7 +226,7 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
 - **Nada inventado:** tabela, coluna, regra e id se confirmam no código, no banco (só leitura) ou no ELM. Regra de
   negócio é decisão de uma pessoa, registrada com quem e quando.
 - **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM só com o "sim" da pessoa,
-  nos principais `sa-desenvolvedor` e `sa-especificador`; os subagentes não fazem, e no autopilot só o que o pedido do `sa-autopilot` libera. Nunca
+  na sessão principal do `sa-desenvolvedor` e do `sa-especificador`; os subagentes não fazem, e na IA autopilot só o push, o rebase e o MR da própria branch dispensam o "sim". Nunca
   merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`,
   `--force-with-lease` fora da própria branch, `reset --hard` nem `--no-verify`. São regras do prompt: a ferramenta só
   aplica a capacidade (edita ou não).
@@ -228,5 +242,5 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
 
 ## Desvios de toolkit
 
-Toolkit de apoio, de passo e de tipo, lidos do `agentes.json` e aplicados pelo gerador no prompt do agente dono do
-passo: [references/passos.md](references/passos.md).
+Toolkit de apoio, de passo e de tipo, lidos do `agentes.json` e aplicados pelo gerador no prompt do agente que roda o
+passo; a skill do passo vai também ao subagente dele: [references/passos.md](references/passos.md).

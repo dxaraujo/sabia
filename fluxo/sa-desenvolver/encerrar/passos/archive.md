@@ -1,5 +1,5 @@
 ---
-{"resumo": "Rápida e completo: sa-especificar.archive na branch base (archive e oferta de publicação); trivial não tem spec."}
+{"resumo": "Rápida e completo: sa-especificar.archive na branch base (archive e oferta de publicação), com a linha Execução do loop no status.md; trivial não tem spec."}
 ---
 ## Entrada
 
@@ -16,7 +16,9 @@ O item concluído na branch base e a pasta da spec (`formato_spec` do `agentes.j
      levar ao DOORS o que o especificador aprovou. Sem o "sim" da escrita, grava `Publicação: pendente` no `status.md`
      arquivado.
 
-3. Com mais de um repositório, o Estado de cada linha da tabela do `status.md` vira `mesclado AAAA-MM-DD`, no mesmo commit do archive.
+3. No mesmo commit do archive, no `status.md`: a linha `| Execução | … |`, com o que `npx sabia loop resumo <id>`
+   devolve (sem o loop nesta máquina, a linha fica fora) e, com mais de um repositório, o Estado `mesclado AAAA-MM-DD`
+   de cada linha da tabela.
 
 ## Saída
 

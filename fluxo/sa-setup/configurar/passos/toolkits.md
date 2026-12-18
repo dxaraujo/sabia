@@ -22,21 +22,22 @@ avulsas (exceto `sabia` e `sa-*`) e mostre o cartão W5 com nome, para quê, ori
    `por-alvo` (uma cópia em `.kiro/skills/` e outra em `.opencode/skills/`, conforme os alvos). Só pergunte se a pessoa
    quiser mudar; o padrão não grava a chave.
 
-1. `skills[].papeis` e `steering[].papeis` mapeiam 1:1 para os agentes: desenvolvedor → `sa-desenvolvedor`,
-   especificador e produto → `sa-especificador`, pesquisador → `sa-pesquisador`, revisor → `sa-revisor`, verificador
-   → `sa-verificador`.
-2. Tipos HF, UC, REG, MSG, EL, RF e RNF vão ao `sa-especificador`; a ET as-built, ao `sa-desenvolvedor`; os critérios de revisão, ao
-   `sa-revisor`; o texto `verificacao`, ao `sa-verificador`.
+1. `skills[].papeis` e `steering[].papeis` mapeiam para os agentes: desenvolvedor → `sa-desenvolvedor`,
+   especificador e produto → `sa-especificador`, pesquisador → os dois, revisor e verificador → `sa-desenvolvedor`.
+2. Tipos HF, UC, REG, MSG, EL, RF e RNF vão ao `sa-especificador`; a ET as-built, ao `sa-desenvolvedor`; os critérios
+   de revisão e o texto `verificacao`, ao prompt do `sa-desenvolvedor`, como "na revisão (`sa-revisar.revisar`)" e
+   "na verificação (`sa-verificar.verificar`)".
 3. Os desvios usam ids de passo (ex.: `sa-desenvolver.codificar.tarefa`) e vão ao prompt do agente que roda a skill
-   do passo. `passo` num passo sem desvio → ❌, e a skill não é ligada.
-4. Liste também os agentes do projeto (fora os `sa-*`) com o "para quê": são oferecidos no passo `perfis`.
+   do passo; a skill vai também ao subagente que roda o passo. `passo` num passo sem desvio → ❌, e a skill não é
+   ligada. Agente de toolkit (`agentes` do `toolkit.json`, `passo.agente`) → aviso, e é ignorado.
+4. Liste também os agentes do projeto (fora os `sa-*`) com o "para quê": são oferecidos no passo `agentes-papeis`.
 5. **Projeto do zero:** a `deteccao` por arquivo não acha nada; pré-marque o toolkit e as skills cuja `stack` casa
    com a Stack do `## Projeto` (a da entrevista), com a fonte 🙋.
 6. Mostre o bloco Fluxos (W5-F): o que o projeto customizou em `.sabia/fluxo/` e `.sabia/template/`.
 
 ## Saída
 
-→ passo `perfis`.
+→ passo `agentes-papeis`.
 
 ## Pare se
 

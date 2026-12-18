@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"fatia ou bug concluida, com o MR do item mergeado": "arquivar"}},
-   {"id": "arquivar", "saidas": {"sem pasta da spec (trilha trivial) ou sem delta": "devolver", "spec já arquivada (OpenSpec), ou com a linha Publicação no status.md": "publicar"}},
+   {"id": "arquivar", "saidas": {"sem pasta da spec (trilha trivial) ou sem delta": "devolver", "spec já arquivada (OpenSpec), ou com a linha Publicação no status.md": "publicar", "Kiro: nada se move": "publicar", "o comando openspec archive falhou": "fim", "OpenSpec sem o CLI openspec": "fim"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "publicar", "chama": "sa-elm.publicar"},
    {"id": "devolver"}

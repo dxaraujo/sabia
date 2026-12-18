@@ -4,9 +4,9 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
-   {"id": "filtro"},
-   {"id": "so-os-novos"},
-   {"id": "mapear"},
+   {"id": "filtro", "saidas": {"nada listado": "fim"}},
+   {"id": "so-os-novos", "saidas": {"nenhum novo": "fim"}},
+   {"id": "mapear", "saidas": {"sem o sim": "fim"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "seguir", "saidas": {"sim: seguir para a triagem": "→ sa-triar.triar"}}

@@ -3,14 +3,14 @@
  "quando": ["incluído pelo passo inicio de cada um dos outros fluxos da sa-elm; nunca roda sozinho"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio"},
+   {"id": "inicio", "saidas": {"pedido direto de regras do ELM, sem fluxo": "fim"}},
    {"id": "pre-condicao"},
-   {"id": "escrita"},
+   {"id": "escrita", "saidas": {"sem o sim": "fim"}},
    {"id": "leitura"},
-   {"id": "identidade"},
+   {"id": "identidade", "saidas": {"pessoa fora do equipe.json": "fim"}},
    {"id": "ids"},
    {"id": "titulos"},
-   {"id": "erros"},
+   {"id": "erros", "saidas": {"erro que persiste": "fim"}},
    {"id": "volta"}
  ]}
 ---

@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm", "decisao-da-pessoa"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
-   {"id": "comparar"},
+   {"id": "comparar", "saidas": {"nenhum achado": "fim"}},
    {"id": "achados", "saidas": {"nenhum a registrar": "gravar"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"},

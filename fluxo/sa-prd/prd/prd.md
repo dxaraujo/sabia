@@ -4,14 +4,14 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"pedido de aprovação ('aprovar o PRD do ep-nn')": "aprovar"}},
-   {"id": "assumir", "chama": "sa-elm.item"},
-   {"id": "abrir"},
-   {"id": "entender", "chama": "sa-pesquisar.pesquisar"},
+   {"id": "assumir", "chama": "sa-elm.item", "saidas": {"linha de outra pessoa sem o \"sim\"": "fim"}},
+   {"id": "abrir", "saidas": {"pitch.md sem Decisão: investir": "fim"}},
+   {"id": "entender", "chama": "sa-pesquisar.pesquisar", "travas": ["um-nivel-de-subagente"]},
    {"id": "esclarecer", "chama": ["sa-entrevistar.entrevistar", "sa-especificar.reuniao"]},
    {"id": "similares"},
    {"id": "escrever", "chama": "sa-especificar.prototipo"},
    {"id": "validar", "saidas": {"achado que é decisão de negócio": "esclarecer"}},
-   {"id": "aprovar", "travas": ["aprovacao-no-documento"], "saidas": {"ajuste pedido": "escrever"}},
+   {"id": "aprovar", "travas": ["aprovacao-no-documento"], "saidas": {"ajuste pedido": "escrever", "sem a booleana produto": "fim"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "concluir", "chama": "sa-elm.finalizar", "saidas": {"seguir para o fatiamento": "→ sa-refinar.fatiar"}}
  ]}
@@ -31,7 +31,6 @@ Kanban (`sabia painel`), com as mesmas regras dos passos `assumir` e `aprovar`.
 - épico `a-moldar` (sem decisão de investir) → `sa-refinar.moldar`
 - épico `fatiado`, ou `em-especificacao` com o `prd.md` aprovado → `sa-prd.mudanca` ou `sa-refinar.fatiar` (pergunte qual)
 - sustentação → "PRD é só do épico" ■
-- sem pessoa presente (subagente) → "PRD é decisão de pessoa" ■
 
 ## Regras
 

@@ -37,6 +37,6 @@ Arquivos gerados na pasta → passo `registrar`.
 
 ## Pare se
 
-- O documento do item não diz o que a tela resolve: pergunte, nunca invente a tela.
+- O documento do item não diz o que a tela resolve → pergunte e pare até a resposta; nunca invente a tela.
 - Dado que parece real (nome, documento, conta ou valor de cliente) no documento de origem: não o copie para o
   protótipo.

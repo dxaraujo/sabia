@@ -4,9 +4,9 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "pedido completo": "direto", "relatório": "relatorio"}},
-   {"id": "direto", "saidas": {"completo": "lancar"}},
-   {"id": "perguntar"},
-   {"id": "lancar", "saidas": {"lançado": "devolver"}},
+   {"id": "direto", "saidas": {"completo": "lancar", "falta um dos três": "perguntar"}},
+   {"id": "perguntar", "saidas": {"não ou depois": "devolver"}},
+   {"id": "lancar", "saidas": {"lançado": "devolver", "recusa da PA por campo": "devolver"}},
    {"id": "relatorio"},
    {"id": "devolver"}
  ]}

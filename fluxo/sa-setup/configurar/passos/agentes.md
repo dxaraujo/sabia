@@ -1,5 +1,5 @@
 ---
-{"resumo": "Grava o agentes.json e roda o gerador, que escreve os 6 agentes e os de toolkit nos alvos."}
+{"resumo": "Grava o agentes.json e roda o gerador, que escreve os 2 agentes nos alvos."}
 ---
 ## Entrada
 
@@ -18,7 +18,9 @@ Tudo o que os passos montaram e os dados do passo `elm`.
 3. `npx sabia agentes gerar --projeto <raiz>` sem `--gravar` imprime
    a tabela dos agentes (é a do cartão W8). Diferente do combinado → corrija o `agentes.json` e rode de novo.
 4. Com o "ok" do cartão W8, o mesmo comando com `--gravar`: `.kiro/agents/sa-<nome>.json` e `.opencode/agents/sa-<nome>.md`
-   conforme os alvos e os agentes de toolkit. Mostre os avisos (chave descontinuada no `agentes.json` → tire-a).
+   conforme os alvos. Mostre os avisos (chave descontinuada no `agentes.json` → tire-a; `agentes.sa-pesquisador`,
+   `sa-revisor` e `sa-verificador` passam ao `sa-desenvolvedor`) e os agentes antigos que o gerador removeu
+   (`sa-autopilot`, `sa-pesquisador`, `sa-revisor`, `sa-verificador`).
    O Kiro pede confirmação para cada arquivo em `.kiro/agents/`: avise antes.
 
 ## Saída

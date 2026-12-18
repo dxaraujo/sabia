@@ -29,7 +29,7 @@ Rodada 2 · ramo: exceções · faltam ~5 decisões depois desta
 - Resposta por número: só os números citados estão respondidos; os outros continuam abertos e voltam na próxima rodada.
 - Resposta que abre ramos → nova rodada.
 - Fronteira vazia → resuma e peça a confirmação do entendimento. "Chega" → o resto vai ao Em aberto.
-- Sem pessoa presente → não pergunte: tudo sem fonte vai ao Em aberto com a recomendação.
+- Na IA autopilot, sem a pessoa na sessão → não pergunte: tudo sem fonte vai ao Em aberto com a recomendação.
 
 ## Saída
 

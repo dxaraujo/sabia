@@ -4,10 +4,10 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"sem <planejamento>/backlog.md na branch base: diga 'rode a sa-setup'": "fim", "pedido em texto, número do EWM ou nada informado (não é o caso 'não registrado' da entrada comum)": "ler"}},
-   {"id": "ler", "chama": "sa-elm.item"},
+   {"id": "ler", "chama": "sa-elm.item", "saidas": {"nada informado e fila vazia": "fim"}},
    {"id": "duplicado", "saidas": {"o mesmo de um item aberto, e a entrada é pedido em texto ou EWM": "encaminhar"}},
    {"id": "decidir", "saidas": {"duplicado, recusa, falta informação ou agora não": "registrar"}},
-   {"id": "classificar"},
+   {"id": "classificar", "saidas": {"categoria da sustentação sem a confirmação da pessoa": "classificar"}},
    {"id": "registrar", "saidas": {"item novo (pedido em texto ou EWM) ou troca de série": "cadastro"}},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "encaminhar", "saidas": {"mais um item": "ler", "não": "fim"}},

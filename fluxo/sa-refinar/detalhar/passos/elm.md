@@ -11,9 +11,10 @@ Sem ELM (sem a chave `elm` no `agentes.json`), ou artefatos afetados sem `inclui
 pergunta e sem a linha Especificação na ficha).
 
 1. **Escolhas da especificação**, num bloco só e antes de chamar a skill; cada uma fica aberta até a resposta da pessoa:
-   - **Autonomia**, fixa até o fim da especificação e independente da autonomia da codificação; mostre a recomendada e as
-     outras: `IA supervisionada` (o agente edita e o especificador aprova cada arquivo) · `IA autopilot` (o subagente edita
-     sem perguntas) · `manual` (o especificador altera direto no DOORS).
+   - **Autonomia**, fixa até o fim da especificação e independente da autonomia da codificação; mostre a recomendada
+     (a `autonomia` do `.sabia/local/perfil.json`) e as outras: `IA supervisionada` (o agente edita e o especificador
+     aprova cada arquivo) · `IA autopilot` (só a edição vai a um subagente, sem perguntas, e o especificador aprova cada
+     arquivo) · `manual` (o especificador altera direto no DOORS).
    - **Sprint**: com sprint aberta sem a linha da especificação, "acrescento a linha de especificação na sprint?".
    - **ELM**: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
    Grave `Especificação: <autonomia>` no cabeçalho da ficha só com a resposta explícita.

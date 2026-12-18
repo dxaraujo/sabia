@@ -4,14 +4,14 @@
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"sem .sabia/sabia.md": "fim"}},
-   {"id": "backlog-e-sprint"},
+   {"id": "backlog-e-sprint", "saidas": {"sem backlog.md na branch base": "fim"}},
    {"id": "branches-e-status"},
    {"id": "mr"},
    {"id": "tasks"},
    {"id": "acordos-e-equipe"},
    {"id": "identidade"},
    {"id": "sustentacao"},
-   {"id": "autopilot"},
+   {"id": "execucao"},
    {"id": "publicacao-pendente"},
    {"id": "elm-a-fazer"},
    {"id": "trava-de-artefato"},
@@ -32,5 +32,5 @@
 # Painel do fluxo
 
 Para bots e scripts, `npx sabia status` devolve o mesmo estado em JSON estável, sem modelo. Coleta (backlog e sprint da branch base, branches `<id>`, `status.md`, MR, `tasks.md`, acordos, equipe, Sustentação,
-autopilot, publicação, trava) → métricas → seções → sugestão → "seguir com a sugestão?". Não grava nada. Os passos
+loop, publicação, trava) → métricas → seções → sugestão → "seguir com a sugestão?". Não grava nada. Os passos
 de coleta valem também para os outros fluxos da skill.

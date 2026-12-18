@@ -4,17 +4,17 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pelo-especificador"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
-   {"id": "atualizar"},
-   {"id": "revisar", "chama": "sa-revisar.revisar", "saidas": {"achado corrige: ajusta de novo": "atualizar"}},
+   {"id": "atualizar", "saidas": {"arquitetural ou irreversível sem a decisão da pessoa": "fim"}},
+   {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"achado corrige: ajusta de novo": "atualizar", "sem a ferramenta de subagente": "fim"}},
    {"id": "validar", "saidas": {"openspec validate reprovou": "atualizar", "validar_spec sem o CLI openspec": "fim"}},
-   {"id": "aprovar", "saidas": {"aprovado: volta à tarefa": "→ sa-desenvolver.codificar.tarefa"}}
+   {"id": "aprovar", "saidas": {"aprovado: volta à tarefa": "→ sa-desenvolver.codificar.tarefa", "quem desenvolve não aprova": "atualizar"}}
  ]}
 ---
 # Replanejar — o plano não serve
 
 Chamada pela `sa-desenvolver.codificar` com o plano já aprovado, quando há divergência arquitetural, achado
 `volta-plano` ou texto novo aprovado pelo especificador. Muda só o que mudou, sem desmarcar o que foi feito, e
-devolve à codificação.
+devolve à codificação. Na IA autopilot, roda na worktree, e quem aprova é a recomendação, registrada em Desvios.
 
 Deste fluxo: trilha rápida ou completo, Fase diferente de `—`, e o motivo de quem chamou (esperado × encontrado, o
 achado ou o texto novo).

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Verificação do agente: sa-verificar.verificar no subagente sa-verificador, bloco 🔎 por CT-nn e CT.csv na rápida e no completo."}
+{"resumo": "Verificação do agente: sa-verificar.verificar num subagente com a skill do papel, bloco 🔎 por CT-nn e CT.csv na rápida e no completo."}
 ---
 ## Entrada
 
@@ -10,15 +10,16 @@ A branch revisada, sem BLOQUEANTE aberto.
 1. Grave Fase `verificando`.
 2. **Ambiente.** Com mais de um módulo na Verificação de aceite (ex.: API e front-end), suba você, antes de chamar:
    a linha Dependências de cada módulo, se a pasta não tem as dependências, e cada Executar em segundo plano, na ordem
-   das colunas, com a saída em `.sabia/local/logs/<módulo>.log`; espere cada URL de teste responder. Com um módulo só,
-   o verificador sobe.
-3. Chame a `sa-verificar.verificar` no subagente `sa-verificador`, dizendo o que já está no ar: ele exercita os
+   das colunas, com a saída em `.sabia/local/logs/<id>/<módulo>.log`; espere cada URL de teste responder. Porta
+   ocupada (outra sessão verificando) → ⚠️ ambiente. Com um módulo só, o verificador sobe.
+3. Lance a `sa-verificar.verificar` num subagente, com a pasta de trabalho e o que já está no ar: ele exercita os
    cenários pelas URLs de teste e devolve o bloco 🔎. No fim, derrube o que subiu.
-4. Por cenário: ✅ aceito · ❌ rejeitado · ⚠️ ambiente · 🔁 possível alteração. Fecho: `ACEITO`, `REJEITADO` ou
-   `AMBIENTE`. Rápida e completo: o verificador grava o `CT.csv`; trivial: só a evidência, que vai ao MR.
+4. Por cenário: ✅ aceito · ❌ rejeitado · ⚠️ ambiente · 🔁 possível alteração. Fecho: `VERIFICACAO: ACEITO`,
+   `VERIFICACAO: REJEITADO` ou `VERIFICACAO: AMBIENTE`. Rápida e completo: o verificador grava o `CT.csv`; trivial: só
+   a evidência, que vai ao MR.
 5. ❌ → tarefa. 🔁 → decida antes do MR: código errado vira ❌; a spec muda → Em aberto ao especificador.
    "Fora dos cenários" do 🔎 → passo `cadastro` (`obs` `origem ft-nnn`).
-6. `AMBIENTE`: a pessoa decide.
+6. `AMBIENTE`: a pessoa decide (na IA autopilot, `precisa da pessoa: ambiente`).
 7. Commit do `CT.csv` na branch.
 
 ## Saída
@@ -28,3 +29,4 @@ A branch revisada, sem BLOQUEANTE aberto.
 ## Pare se
 
 - `AMBIENTE` sem o "sim" de seguir.
+- Sem a ferramenta de subagente → `precisa da pessoa: sem subagente para verificar` (trava `aceite-independente`).

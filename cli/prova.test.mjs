@@ -40,7 +40,8 @@ const casa = () => escrever(path.join(raiz, "fontes/casa"), {
   "template/template-hf.md": "# Padrão HF\n",
 });
 
-/** O toolkit sintético "batch-alfa": a tarefa de job vai ao agente batch-job no passo sa-desenvolver.codificar.tarefa. */
+/** O toolkit sintético "batch-alfa": a tarefa de job no passo sa-desenvolver.codificar.tarefa, ainda com o agente
+ *  batch-job (descontinuado na 3.0.2: o gerador avisa, ignora e liga a skill ao dono, para o subagente da tarefa). */
 const batchAlfa = () => escrever(path.join(raiz, "fontes/batch-alfa"), {
   "toolkit.json": { nome: "batch-alfa", versao: "1.0.0", descricao: "toolkit fictício de jobs", autor: { nome: "Beto Exemplo", area: "Equipe Beta" },
     "tipos-de-projeto": ["batch"], skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"],
@@ -63,10 +64,10 @@ function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = 
   });
 }
 
-/** O gerador de verdade, sobre o framework que vem com o CLI; devolve a saída (o resumo e as tabelas). */
-function gerar(proj) {
+/** O gerador de verdade, sobre o framework que vem com o CLI; devolve a saída (o resumo e as tabelas). `avisos`: os que se espera. */
+function gerar(proj, avisos = []) {
   const { texto } = gerarProjeto({ projeto: proj, gravar: true });
-  assert.doesNotMatch(texto, /^aviso:/m);
+  assert.deepEqual(texto.split("\n").filter((l) => l.startsWith("aviso:")), avisos.map((a) => `aviso: ${a}`));
   return texto;
 }
 
@@ -152,7 +153,8 @@ test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do pro
   assert.ok(agenteKiro(proj, "sa-especificador").prompt.includes(`${tk}/fluxo/fluxo-hf.md`));
   assert.ok(!fs.existsSync(path.join(home, ".sabia/compilado-toolkits")));
   assert.equal(fs.readFileSync(path.join(home, ".sabia/toolkits/casa/1.0.0/skills/casa/SKILL.md"), "utf8"), fs.readFileSync(path.join(raiz, "fontes/casa/skills/casa/SKILL.md"), "utf8"));
-  assert.ok(agenteKiro(proj, "sa-revisor").prompt.includes("`EX1` (HF) IMPORTANTE — Toda HF cita a tela de origem (toolkit `casa`)"));
+  assert.ok(agenteKiro(proj, "sa-desenvolvedor").prompt.includes("Na revisão (`sa-revisar.revisar`), os itens de critério de revisão dos toolkits"));
+  assert.ok(agenteKiro(proj, "sa-desenvolvedor").prompt.includes("`EX1` (HF) IMPORTANTE — Toda HF cita a tela de origem (toolkit `casa`)"));
   // a rota: o passo do projeto (com a base do Sabiá) e o desvio por tipo no sa-prd.prd e em elm/
   const o = { projeto: proj };
   const prd = s.rotaFluxo("sa-prd.prd", o);
@@ -192,25 +194,26 @@ test("prova customizar: o sabia skills copiar grava passo e templates com a base
   assert.equal(dono.length, 1, "o agente dono do sa-elm.item lê a cópia");
 });
 
-test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvos, sem tipo de toolkit", () => {
+test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvos, sem tipo de toolkit; o agente do toolkit é aviso de descontinuado", () => {
   assert.ifError(falhaInstalar);
   const proj = projeto("lote", { tipos: "batch",
     toolkits: { "batch-alfa": { pasta: "~/.sabia/toolkits/batch-alfa/1.0.0", versao: "1.0.0" } },
     passos: [{ passo: "sa-desenvolver.codificar.tarefa", toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: "batch-job" }] });
-  const saida = gerar(proj);
+  escrever(proj, { ".opencode/agents/batch-job.md": "gerado por um Sabiá anterior" });
+  const saida = gerar(proj, ["toolkit batch-alfa: `agentes` e `passo.agente` descontinuados na 3.0.2, ignorados: a skill do passo vai ao subagente da tarefa"]);
   const d = agenteOpencode(proj, "sa-desenvolvedor");
-  assert.ok(d.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → delegue ao subagente `batch-job`"));
-  // o agente do toolkit: o prompt dele, com a capacidade do dono do passo; o marcador de branch vira texto que aponta para o sabia.md
-  const job = agenteKiro(proj, "batch-job");
-  assert.ok(job.prompt.startsWith("Codifique o job da tarefa na base a branch base da equipe ativa (sabia.md).\n"), job.prompt);
-  assert.deepEqual(job.tools, agenteKiro(proj, "sa-desenvolvedor").tools.filter((t) => t !== "subagent"));
-  assert.ok(fs.existsSync(path.join(proj, ".opencode/agents/batch-job.md")));
+  assert.ok(d.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → carregue a skill `batch` e faça o passo por ela"));
+  assert.ok(agenteKiro(proj, "sa-desenvolvedor").resources.includes("skill://~/.sabia/toolkits/batch-alfa/1.0.0/skills/batch/SKILL.md"));
+  // o agente do toolkit não é gerado, e o arquivo de antes sai
+  assert.ok(!fs.existsSync(path.join(proj, ".opencode/agents/batch-job.md")) && !fs.existsSync(path.join(proj, ".kiro/agents/batch-job.json")));
+  assert.match(saida, /^removido .*\.opencode\/agents\/batch-job\.md \(agente de toolkit: saiu na 3\.0\.2\)$/m);
+  assert.deepEqual(fs.readdirSync(path.join(proj, ".kiro/agents")).sort(), ["sa-desenvolvedor.json", "sa-especificador.json"]);
   assert.ok(!agenteKiro(proj, "sa-especificador").prompt.includes("Tipos com skill de toolkit"));
   assert.doesNotMatch(saida, /Tipos com skill de toolkit/);
   // a rota de um arquivo de job: o desvio, o dono com os agentes gerados e o motivo
   const r = s.rota(path.join(proj, "src/main/java/x/ImportarPedidosJobConfig.java"), { projeto: proj });
   assert.match(r, /^dono +sa-desenvolvedor +\.opencode\/agents\/sa-desenvolvedor\.md, \.kiro\/agents\/sa-desenvolvedor\.json$/m);
-  assert.match(r, /^desvio +batch-job +toolkit batch-alfa 1\.0\.0$/m);
+  assert.match(r, /^desvio +skill batch +toolkit batch-alfa 1\.0\.0$/m);
   assert.match(r, /^motivo +casou \*\*\/\*JobConfig\.java$/m);
   assert.match(s.rota(path.join(proj, "src/main/java/x/PedidoDto.java"), { projeto: proj }), /^desvio +— fluxo padrão/m);
   // sem toolkit de tipo, o sa-prd.prd fica todo do Sabiá (o ⇢ é só o gancho)

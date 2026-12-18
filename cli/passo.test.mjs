@@ -80,13 +80,17 @@ test("passos: o caso de cada estado, com o fluxo, o agente e a frase", () => {
   assert.deepEqual(proximoPasso(item({ status: "concluida", coluna: "concluida" }), ctx("caio")).alternativas, []);
 });
 
-test("passos: só iniciar e codificar trocam a branch da pasta; o autopilot sem devolução espera", () => {
+test("passos: só iniciar e codificar trocam a branch da pasta; a IA autopilot espera só com passo aberto, e parada volta por \"autopilot <id>\"", () => {
   assert.deepEqual(PASSOS.filter((p) => p.troca_branch).map((p) => p.fluxo), ["sa-desenvolver.iniciar", "sa-desenvolver.codificar"]);
   const auto = item({ status: "em-andamento", coluna: "implementando", autonomia: "IA autopilot", responsavel: "caio" });
-  const p = proximoPasso(auto, ctx("caio"));
+  const p = proximoPasso({ ...auto, loop: { rodando: true, parado: false } }, ctx("caio"));
   assert.deepEqual([p.caso, p.dispara.ok, p.dispara.motivo], ["autopilot", false, "autopilot"]);
-  const devolvido = proximoPasso({ ...auto, avisos: [{ tipo: "devolvido" }] }, ctx("caio"));
-  assert.deepEqual([devolvido.caso, devolvido.dispara.ok, devolvido.troca_branch], ["codificar", true, true]);
+  // parada (precisa da pessoa, teto) ou sem passo aberto: a pessoa retoma na IA autopilot, na worktree (a pasta não troca de branch)
+  for (const i of [{ ...auto, loop: { rodando: false, parado: true }, avisos: [{ tipo: "parado" }] }, auto]) {
+    const r = proximoPasso(i, ctx("caio"));
+    assert.deepEqual([r.caso, r.fluxo, r.agente, r.prompt, r.dispara.ok, r.troca_branch], ["retomar-autopilot", "sa-desenvolver.codificar", "sa-desenvolvedor", "autopilot FT-031", true, false]);
+  }
+  assert.equal(proximoPasso({ ...auto, autonomia: "IA supervisionada" }, ctx("caio")).caso, "codificar");
 });
 
 test("passos: a quem cabe — o responsável da tarefa, o papel, o autor do MR e quem tem produto", () => {

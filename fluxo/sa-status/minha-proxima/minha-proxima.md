@@ -3,7 +3,7 @@
  "quando": ["o trabalho da pessoa, na ordem de prioridade (atribuição, revisão, responsável na sprint, aprovações pelas booleanas); a escolha segue como o item", "minha próxima", "o que eu pego agora?", "minhas tarefas"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio"},
+   {"id": "inicio", "saidas": {"sem .sabia/sabia.md": "fim"}},
    {"id": "coletar"},
    {"id": "mostrar", "saidas": {"nada para a pessoa": "nada"}},
    {"id": "escolher", "saidas": {"escolheu": "→ sa-status.item.estado"}},

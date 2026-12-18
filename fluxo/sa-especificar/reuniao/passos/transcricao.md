@@ -25,6 +25,6 @@ O `.transcricao.md` com o papel de cada falante → passo `escrever`.
 
 ## Pare se
 
-- Código 1 (nenhuma fala reconhecida) → mostre o formato aceito (o cabeçalho do script) e pare.
-- Código 2 (arquivo, codificação ou `--papel` inválido) → mostre a mensagem e pare; `--papel` errado, corrija e rode
+- Código 1 do `transcricao.py` (nenhuma fala reconhecida) → mostre o formato aceito (o cabeçalho do script) e pare.
+- Código 2 do `transcricao.py` (arquivo, codificação ou `--papel` inválido) → mostre a mensagem e pare; `--papel` errado, corrija e rode
   de novo.

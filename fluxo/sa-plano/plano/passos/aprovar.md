@@ -13,6 +13,8 @@ O plano escrito, revisado e, com `validar_spec`, validado pelo `openspec` (passo
    equipe, com push (com o "sim"), e acrescente a linha. Sobra um sem commit, que não é o principal → com o "sim", tire a linha e apague a branch dele.
 2. Mostre o resumo `🧭 ft-nnn — <trilha> · <arquivos> · <n> tarefas · decisões · Em aberto` e
    quem desenvolve aprova (ou pede ajuste). A aprovação é uma pergunta própria, sem juntar com a revisão ou com o seguir.
+   Na IA autopilot, o plano completo, revisado e válido se aprova pela recomendação: registre em Desvios (Tipo
+   `recomendação`), com o resumo 🧭.
 3. No `status.md`: Fase `implementando` e o Retomar `Próximo: sa-desenvolver.codificar`.
 4. Commit dos arquivos do plano na branch e push (com o "sim").
 
@@ -22,4 +24,5 @@ Plano aprovado → passo `seguir`.
 
 ## Pare se
 
-- Quem desenvolve pede ajuste (volta ao passo `escrever`).
+- Ajuste pedido por quem desenvolve (volta ao passo `escrever`).
+- Falta arquivo da matriz, ou sobra um fora dela (volta ao passo `escrever`).

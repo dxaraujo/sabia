@@ -79,7 +79,7 @@ para a aprovação.
 | Aprovado | `<usuario> · AAAA-MM-DD` de qualquer pessoa do `equipe.json` (a da sessão, que disse o sim) · `—`; logo abaixo do título. Mudança em Objetivo, Regras, Cenários, Não muda, Decisões ou artefato afetado novo volta a `—`; DoR, Especificação, versão de referência e Em aberto resolvido sem mudar regra não tiram | `sa-refinar.detalhar` · `sa-refinar.fatiar` · Quadro Kanban (aprovar e tirar a aprovação) |
 | Tipo | `fatia` · `bug` | o cadastro |
 | Pai | `ep-nn` · `—` | `sa-refinar.fatiar` · `sa-triar.triar` · Quadro Kanban (aceitar na triagem) |
-| Especificação | `IA supervisionada` · `IA autopilot` · `manual`; a linha só existe com ELM e artefatos afetados com `inclui`, `altera` ou `exclui`. Fixa até o fim da especificação e independente da autonomia da codificação | `sa-refinar.detalhar` |
+| Especificação | `IA supervisionada` · `IA autopilot` · `manual`; a recomendada é a `autonomia` do `.sabia/local/perfil.json` de quem conduz. A linha só existe com ELM e artefatos afetados com `inclui`, `altera` ou `exclui`. Fixa até o fim da especificação e independente da autonomia da codificação. No `IA autopilot`, só a edição de `elm/` vai a um subagente, sem perguntas (`sa-especificar.elm.editar`); a sessão principal grava e a pessoa aprova cada arquivo | `sa-refinar.detalhar` |
 | Entrada | fatia: Pedido · Quem pediu · Requisito citado (opcional). bug: Passos · Atual · Esperado · Reproduzido (`sim` · `não` · `detalhe insuficiente`) · Requisito citado (opcional) | o cadastro · `sa-triar.triar` |
 | Objetivo | para que serve a fatia do épico (opcional) | `sa-refinar.fatiar` |
 | Regras | `R<n> · <texto> · fonte: <D-nn \| <sigla>-<id>>` | `sa-refinar.detalhar` |

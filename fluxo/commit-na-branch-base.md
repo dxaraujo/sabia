@@ -16,9 +16,9 @@ qual equipe; nunca escolha.
 
 ## Faça
 
-1. **Sem a pessoa.** Quem roda como subagente numa pasta de trabalho (uma worktree) não grava na branch base: anote em
-   Em aberto do `status.md` `cadastrar: <tipo> · <título> · origem <id>` (ou a linha que gravaria) e volte; quem
-   lançou devolve isso à pessoa. Ela grava pela skill que pediu ou pela `sa-triar.cadastrar`.
+1. **Sem a pessoa.** A sessão na IA autopilot (numa worktree) e o subagente não gravam na branch base: anote em
+   Em aberto do `status.md` `cadastrar: <tipo> · <título> · origem <id>` (ou a linha que gravaria) e volte; o resumo
+   da IA autopilot devolve isso à pessoa. Ela grava pela skill que pediu ou pela `sa-triar.cadastrar`.
 2. **Base.** Fora da branch base → pergunte "troco para `<branch_base>`?". Antes de trocar, `git status --porcelain`:
    alteração que não é deste fluxo → avise e pare. Os arquivos que este fluxo já escreveu (a ATA, o protótipo, a linha
    do documento) vão junto na troca: o `git switch` os leva. A troca recusada ("would be overwritten": o arquivo

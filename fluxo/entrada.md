@@ -52,10 +52,12 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    papel é `especificador`. O papel `desenvolvedor` (puxar, codificar, revisar MR, encerrar) continua só de quem o tem.
 6. **Dono.** Item com responsável diferente do usuário da sessão, num fluxo que grava o responsável → mostre de
    quem é e só siga com o "sim". O fluxo grava o novo responsável na linha.
-7. **Branch.** Branch `nao`: pule. Branch `fatia`, com a branch `<id>` do item diferente da atual → pergunte "troco
-   para `<id>`?" (nunca ofereça descartar, `stash` nem `reset`). Sem o "sim": pare. Árvore suja: avise e pare. Branch
-   aberta numa worktree do autopilot (`git worktree list` mostra `.sabia/local/wt/<id>`) → "`<id>` está no
-   autopilot: espere a devolução do `sa-autopilot`" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
+7. **Branch.** Branch `nao`: pule. Branch `<id>` aberta numa worktree (`git worktree list` mostra
+   `.sabia/local/wt/<id>`): a sessão está dentro dela → siga, sem trocar nada; está fora → "`<id>` está na IA autopilot
+   em `.sabia/local/wt/<id>`" e pare. A exceção é a pessoa que retoma depois de um "precisa da pessoa" ("autopilot
+   `<id>`"): a sessão passa a trabalhar na worktree e segue. Branch `fatia`, com a branch `<id>` do item diferente da
+   atual → pergunte "troco para `<id>`?" (nunca ofereça descartar, `stash` nem `reset`). Sem o "sim": pare. Árvore
+   suja: avise e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
    Com a tabela Repositórios no `status.md` do item, confira e troque a branch em cada um (`git -C <pasta> …`), com uma pergunta só.
 
 ## Saída
@@ -68,4 +70,4 @@ passo `entrada` na definição do fluxo indica para aquele estado.
 - Não registrado sem o "sim" ao cadastro, terminal, impedida sem o "sim", desvio do fluxo ou fora deste fluxo → a frase do caso,
   com a `skill.fluxo` seguinte quando há uma, e pare.
 - Fora do `equipe.json` ou sem a booleana do papel → a frase do caso e pare.
-- Branch `fatia`: sem o "sim" à troca, árvore suja ou branch no autopilot → avise e pare.
+- Branch `fatia`: sem o "sim" à troca, árvore suja ou branch na IA autopilot, com a sessão fora da worktree → avise e pare.

@@ -282,8 +282,13 @@ test("valida o toolkit: nome, caminhos presos à pasta e referências", () => {
   assert.match(erros({ nome: "sa-batch" }), /nome inválido/);
   assert.match(erros({ skills: [{ caminho: "../fora/SKILL.md", papeis: ["desenvolvedor"] }] }), /fora da pasta/);
   assert.match(erros({ skills: [{ caminho: "skills/nao/SKILL.md", papeis: ["desenvolvedor"] }] }), /não existe/);
-  assert.match(erros({ agentes: [{ nome: "sa-job", descricao: "x", prompt: "/etc/x.md" }] }), /nome inválido[\s\S]*fora da pasta/);
-  assert.match(erros({ agentes: [] }), /agente batch-job não está em agentes/);
+  // agentes e passo.agente saíram na 3.0.2: aviso de descontinuado, nunca erro (o toolkit antigo ainda instala)
+  const avisos = (mudar) => { const a = []; assert.deepEqual(s.validarToolkit(toolkit(path.join(raiz, Math.random().toString(36).slice(2)), mudar), null, null, a), []); return a; };
+  assert.deepEqual(avisos({ agentes: [{ nome: "sa-job", descricao: "x", prompt: "/etc/x.md" }] }), [
+    "passo de skills/batch/SKILL.md: passo.agente (batch-job) descontinuado na 3.0.2, ignorado: a skill vai ao subagente da tarefa",
+    "agentes: descontinuados na 3.0.2, ignorados (a skill do passo vai ao subagente da tarefa); tire-os do toolkit.json"]);
+  assert.deepEqual(avisos({ agentes: [] }), ["passo de skills/batch/SKILL.md: passo.agente (batch-job) descontinuado na 3.0.2, ignorado: a skill vai ao subagente da tarefa"]);
+  assert.deepEqual(avisos({ agentes: undefined, skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } }] }), []);
   assert.match(erros({ customiza: { toolkit: "batch-alfa" } }), /customiza/);
   assert.equal(erros({ customiza: { toolkit: "spring-alfa", versao: "1.0.0" } }), "");
   assert.match(erros({ autor: undefined }), /falta o campo autor/);
@@ -316,7 +321,7 @@ test("customização: cópia modificada da base, listada abaixo dela e recusada 
 });
 
 test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, liga e regenera; atualizar troca a versão sem desfazer escolhas; remover limpa", async () => {
-  const dois = { skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor", "revisor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job", agente: "batch-job" } }] };
+  const dois = { skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor", "especificador"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } }], agentes: undefined };
   const fonte = toolkit(path.join(raiz, "fonte/batch-alfa"), dois);
   const indice = escrever(path.join(raiz, "indice"), { "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "../fonte/batch-alfa".replace("../fonte/", "./") } }] } });
   fs.cpSync(fonte, path.join(indice, "batch-alfa"), { recursive: true });
@@ -332,7 +337,7 @@ test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, lig
     assert.ok(noProj(".agents/skills/batch/SKILL.md") && !noProj(".sabia/toolkits/batch-alfa/skills"));
     let c = cfgDe(proj);
     assert.equal(c.toolkits["batch-alfa"].pasta, ".sabia/toolkits/batch-alfa");
-    assert.deepEqual(c.passos, [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }]);
+    assert.deepEqual(c.passos, [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md" }]);
     assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [id("1.0.0")]);
     assert.match(chamadas.at(-1), /"gravar":true/);
     assert.deepEqual(s.listarToolkits({ indice }).map((l) => [l[0], l[2], l[3], l[4]]), [["batch-alfa", "1.0.0", "1.0.0", "1.0.0"]]);
@@ -346,19 +351,18 @@ test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, lig
     assert.ok(saida.includes("batch-alfa já na última versão (1.0.0)") && !saida.some((x) => x.startsWith("?")));
     await assert.rejects(s.atualizarToolkits(["outro"], { indice }), /outro não está neste projeto — use: sabia toolkits instalar outro/);
 
-    // a pessoa tirou a skill do revisor; a versão nova traz outra skill e não pode devolver a que saiu
-    c.agentes["sa-revisor"].skills = [];
+    // a pessoa tirou a skill do especificador; a versão nova traz outra skill (do pesquisador: os dois) e não pode devolver a que saiu
+    c.agentes["sa-especificador"].skills = [];
     fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify(c));
-    toolkit(path.join(indice, "batch-alfa"), { versao: "1.1.0", skills: [...dois.skills, { caminho: "skills/nova/SKILL.md", papeis: ["verificador"] }] });
+    toolkit(path.join(indice, "batch-alfa"), { versao: "1.1.0", agentes: undefined, skills: [...dois.skills, { caminho: "skills/nova/SKILL.md", papeis: ["pesquisador"] }] });
     escrever(path.join(indice, "batch-alfa"), { "skills/nova/SKILL.md": "nova" });
     fs.writeFileSync(path.join(indice, "index.json"), JSON.stringify({ nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.1.0", fonte: { caminho: "./batch-alfa" } }] }));
     await s.atualizarToolkits([], { indice });  // uma tabela e um confirm (padrão S)
     assert.match(saida.find((x) => x.startsWith("[Atualizar]")), /batch-alfa {2}1\.0\.0 → 1\.1\.0/);
     c = cfgDe(proj);
     assert.equal(c.toolkits["batch-alfa"].versao, "1.1.0");
-    assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [id("1.1.0")]);
-    assert.deepEqual(c.agentes["sa-revisor"].skills, []);
-    assert.deepEqual(c.agentes["sa-verificador"].skills, [id("1.1.0", "skills/nova/SKILL.md")]);
+    assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [id("1.1.0"), id("1.1.0", "skills/nova/SKILL.md")]);
+    assert.deepEqual(c.agentes["sa-especificador"].skills, [id("1.1.0", "skills/nova/SKILL.md")]);
     assert.ok(fs.existsSync(path.join(v2, "toolkit.json")) && !fs.existsSync(v1));  // ninguém mais usa a 1.0.0
     assert.ok(fs.existsSync(path.join(proj, ".agents/skills/nova/SKILL.md")));
     assert.equal(JSON.parse(fs.readFileSync(path.join(proj, ".sabia/toolkits/batch-alfa/toolkit.json"), "utf8")).versao, "1.1.0");
@@ -380,7 +384,7 @@ test("toolkits que trazem a mesma skill dividem a cópia em .agents/skills/; a s
     { nome: "ecc-c", versao: "1.0.0", fonte: { caminho: "./c" } }]);
   const comum = { caminho: "skills/comum/SKILL.md", papeis: ["desenvolvedor"] };
   for (const [n, p, so] of [["ecc-a", "a", "sa"], ["ecc-b", "b", "sb"], ["ecc-c", "c", "minha"]]) {
-    toolkit(path.join(indice, p), { nome: n, skills: [comum, { caminho: `skills/${so}/SKILL.md`, papeis: ["revisor"] }], agentes: [] });
+    toolkit(path.join(indice, p), { nome: n, skills: [comum, { caminho: `skills/${so}/SKILL.md`, papeis: ["especificador"] }], agentes: undefined });
     escrever(path.join(indice, p), { "skills/comum/SKILL.md": "comum", [`skills/${so}/SKILL.md`]: so });
   }
   await emProjeto(async (proj) => {
@@ -794,11 +798,15 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     assert.equal(c.toolkits.alfa.fonte.indice, true);
     assert.equal(c.toolkits.alfa.fonte.url, path.join(indice, "alfa"));
     assert.ok(!JSON.stringify(c.toolkits).includes(`"${indice}"`));
-    assert.deepEqual(c.passos, [{ toolkit: "alfa", skill: "skills/job/SKILL.md", agente: true }]);
-    assert.deepEqual(c.agentes["sa-verificador"].skills, ["skill://.agents/skills/teste/SKILL.md"]);
-    assert.deepEqual(c.agentes["sa-revisor"].skills, ["skill://.agents/skills/job/SKILL.md"]);
+    // o agente do passo saiu na 3.0.2: o passo liga só a skill; desenvolvedor, revisor e verificador vão ao sa-desenvolvedor
+    assert.deepEqual(c.passos, [{ toolkit: "alfa", skill: "skills/job/SKILL.md" }]);
+    assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, ["skill://.agents/skills/job/SKILL.md", "skill://.agents/skills/teste/SKILL.md"]);
+    assert.deepEqual(Object.keys(c.agentes), ["sa-desenvolvedor"]);
+    assert.ok(saida.some((x) => /alfa: passo de skills\/job\/SKILL\.md: passo\.agente \(alfa-job\) descontinuado na 3\.0\.2/.test(x)), String(saida));
     const md = fs.readFileSync(path.join(proj, ".sabia/sabia.md"), "utf8");
-    assert.match(md, /Intro\.\n\n\| Passo \| Toolkit[^]*`alfa` 1\.2\.0 \| criar job \| `job` \| `alfa-job` \|\n\n## Tipos/);
+    // a tabela Desvios de toolkit sem a coluna Agente, e nunca "undefined" numa célula
+    assert.match(md, /Intro\.\n\n\| Passo \| Toolkit \| Para \| Skill \|\n\|---\|---\|---\|---\|\n\| `sa-desenvolver\.codificar\.tarefa` \| `alfa` 1\.2\.0 \| criar job \| `job` \|\n\n## Tipos/);
+    assert.ok(!md.includes("undefined"));
     assert.match(md, /^## Equipes\n\nIntro\.\n\n\| Sigla [^]*\| `pab` \| PAB \| `\.sabia\/planejamento` \| `main` \| `pab-ft-nnn` \|\n\n## Desvios/);
     assert.match(md, /\| `REG` \|\n\n## Regras aprendidas\n\n- r/);
     assert.ok(saida.includes("olhe isto"));
@@ -931,7 +939,10 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
     ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n**Meta:** Entregar\n\n**Reserva de capacidade:** 0 itens (0%)\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | desenvolvimento | ana | — | 2026-10-20 | |\n| AT-001 | atendimento | — | — | | |\n| EP-01 | especificação | bia | — | 2026-10-01 | 2026-10-11 |\n",
     // a worktree do item, com o status.md da spec: a Fase dá a coluna e o Em aberto que bloqueia vira aviso
     ".sabia/local/wt/ft-001/.kiro/specs/ft-001-um/status.md": "# Status\n\n| Campo | Valor |\n|---|---|\n| Fase | retrabalho |\n| MR | !12 https://gl.exemplo/time/app/-/merge_requests/12 |\n| Trilha | completo |\n| Autonomia | IA supervisionada |\n\n## Em aberto\n\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n| Qual o limite? | P.O. | MR |\n| E a cor? | P.O. | nada |\n",
-    ".sabia/local/loop-ft-002.md": "# Loop\n\nDevolvido: teto de tentativas\n",
+    // o loop da FT-002 na IA autopilot, parado pelo teto de reprovações; o da AT-001 (fora da IA autopilot) não avisa
+    ".sabia/local/loop-ft-002.json": JSON.stringify({ id: "FT-002", pasta: ".sabia/local/wt/ft-002", branch: "ft-002", status: "em-andamento", fase: "revisando",
+      disjuntor: { tentativas: 3, horas: 4, reprovacoes: 2, paralelo: 1 }, fluxos: [{ fluxo: "sa-desenvolver.codificar", autonomia: "IA autopilot", tentativas: [{ n: 1, retomada: false, teto: "reprovacoes", passos: [
+        { passo: "revisar", tarefa: null, fase: "revisando", subagente: "sa-revisar.revisar", inicio: "2026-11-09T08:00:00-03:00", fim: "2026-11-09T08:30:00-03:00", saida: null, fecho: "VEREDITO: REVISAR" }] }] }] }),
   });
   delete process.env.GITLAB_API_URL;
   const agora = new Date("2026-11-09T12:00:00Z");
@@ -958,8 +969,11 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
     { tipo: "sle", nivel: "critico", mensagem: "idade 20 dias, acima do SLE de 5 dias" },
     { tipo: "bloqueio", nivel: "critico", mensagem: "em aberto bloqueia MR: Qual o limite? (para P.O.)" },
     { tipo: "retrabalho", nivel: "atencao", mensagem: "retrabalho: o dono retoma no mesmo MR" }]);
-  // urgente (prioridade crítica), devolvido pelo autopilot e em andamento fora da sprint
-  assert.deepEqual(tipos("FT-002"), ["critico:urgente", "critico:devolvido", "atencao:fora-da-sprint"]);
+  // urgente (prioridade crítica), parado na IA autopilot (o loop) e em andamento fora da sprint
+  assert.deepEqual(tipos("FT-002"), ["critico:urgente", "critico:parado", "atencao:fora-da-sprint"]);
+  assert.equal(de("FT-002").avisos[1].mensagem, "parado em sa-desenvolver.codificar.revisar: teto de reprovações");
+  assert.deepEqual([de("FT-002").autonomia, de("FT-002").loop], ["IA autopilot", { rodando: false, parado: true }]);
+  assert.equal(de("FT-001").loop, undefined);
   assert.equal(de("FT-002").na_sprint, false);
   // impedida: a coluna motivo dá o que impede, quem, desde quando, até quando e o status anterior; acima do limite dos
   // acordos (7 dias, o padrão) o aviso é crítico, e a data "até" vencida avisa que pode liberar
@@ -1319,8 +1333,8 @@ function cenarioRota() {
       { id: "revisar", chama: "sa-revisar.revisar", travas: ["revisao-independente"], saidas: { REVISAR: "tarefa" } },
       { id: "rito", removivel: true },
       { id: "pr", saidas: { "PR aberto": "→ sa-revisar.hitl", "sem GATE": "fim" } }] }),
-    "fluxo/sa-revisar/revisar/revisar.md": mestre({ fluxo: "revisar", dono: "sa-revisor", passos: [{ id: "ler" }] }),
-    "fluxo/sa-revisar/hitl/hitl.md": mestre({ fluxo: "hitl", dono: "sa-revisor", passos: [{ id: "aprovar-pr", saidas: { pronto: "→ sa-desenvolver.codificar.pr" } }] }),
+    "fluxo/sa-revisar/revisar/revisar.md": mestre({ fluxo: "revisar", dono: "subagente", passos: [{ id: "ler" }] }),
+    "fluxo/sa-revisar/hitl/hitl.md": mestre({ fluxo: "hitl", dono: "sa-desenvolvedor", passos: [{ id: "aprovar-pr", saidas: { pronto: "→ sa-desenvolver.codificar.pr" } }] }),
   });
   escrever(path.join(home, ".sabia/toolkits/batch-alfa"), {
     "toolkit.json": { nome: "batch-alfa", versao: "1.0.0",
@@ -1355,13 +1369,14 @@ test("rota de um arquivo: o desvio que casa, o dono, o motivo e as travas; sem c
   const com = s.rota(path.join(o.projeto, "src/main/java/x/ImportarPedidosJobConfig.java"), o);
   assert.match(com, /^passo +sa-desenvolver\.codificar\.tarefa +\.sabia\/fluxo\/sa-desenvolver\/codificar\/passos\/tarefa\.md \(projeto\)$/m);
   assert.match(com, /^dono +sa-desenvolvedor +\.opencode\/agents\/sa-desenvolvedor\.md$/m);
-  assert.match(com, /^desvio +batch-job +toolkit batch-alfa 1\.0\.0$/m);
+  // o agente de toolkit saiu na 3.0.2: o desvio é a skill, mesmo com o passo.agente no toolkit.json
+  assert.match(com, /^desvio +skill batch +toolkit batch-alfa 1\.0\.0$/m);
   assert.match(com, /^motivo +casou \*\*\/\*JobConfig\.java$/m);
-  assert.match(com, /^skills +sa-desenvolver, batch, java$/m);
+  assert.match(com, /^skills +sa-desenvolver, batch$/m);
   assert.match(com, /^travas +sim-da-pessoa, toolkit-sem-commit$/m);
   const sem = s.rota("src/main/java/x/PedidoDto.java", o);
   assert.match(sem, /^desvio +— fluxo padrão +nenhum padrão casou$/m);
-  assert.match(sem, /^pelo texto +"tarefa de job" → batch-job/m);
+  assert.match(sem, /^pelo texto +"tarefa de job" → skill batch/m);
   // desvio em passo sem gancho: o gerador recusa, a rota não o mostra
   assert.match(s.rota("db/x.sql", o), /^desvio +— fluxo padrão/m);
   // sem o projeto: o passo do Sabiá, sem agente gerado
@@ -1395,12 +1410,12 @@ test("rota de uma tarefa do tasks.md: casa pelos arquivos que ela cita; sem casa
     "- [x] 2. DTO do pedido", "  - [ ] 2.1 Criar `src/main/java/x/PedidoDto.java`", ""].join("\n") }), "tasks.md");
   const com = s.rota(`${tasks}#1`, o);
   assert.match(com, /^tarefa +1 +1\. Job de importação · 1\.1 Teste em/m);
-  assert.match(com, /^desvio +batch-job +toolkit batch-alfa 1\.0\.0$/m);
+  assert.match(com, /^desvio +skill batch +toolkit batch-alfa 1\.0\.0$/m);
   assert.match(com, /^motivo +casou \*\*\/\*JobConfig\.java em src\/main\/java\/x\/ImportarPedidosJobConfig\.java$/m);
   const sem = s.rota(`${tasks}#T-2`, o);
   assert.match(sem, /^tarefa +2 +2\. DTO do pedido · 2\.1 Criar `src\/main\/java\/x\/PedidoDto\.java`$/m);
   assert.match(sem, /^desvio +— fluxo padrão +nenhum padrão casou$/m);
-  assert.match(sem, /^pelo texto +"tarefa de job" → batch-job/m);
+  assert.match(sem, /^pelo texto +"tarefa de job" → skill batch/m);
   assert.deepEqual(s.lerTarefa(tasks, "1.2").arquivos, ["src/main/java/x/ImportarPedidosJobConfig.java"]);
   assert.throws(() => s.rota(`${tasks}#9`, o), /não há a tarefa 9/);
   // em andamento no Kiro ([-]), linha em branco entre subtarefas e caminho ./ ou absoluto no projeto
@@ -1419,14 +1434,14 @@ test("rota --fluxo: a ordem com o que o projeto mudou, o grafo ASCII e o diagram
   const ordem = linhas.filter((l) => /^(\d+|-) {2}/.test(l)).map((l) => l.split(/\s+/).slice(0, 2).join(" "));
   assert.deepEqual(ordem, ["1 tarefa", "2 revisar", "3 metricas", "4 fim2", "- rito", "5 pr"]);
   assert.match(t, /^fluxo +sa-desenvolver\.codificar +dono sa-desenvolvedor +Sabiá 2\.0\.0$/m);
-  assert.match(t, /^desvio ⇢ +tarefa: src\/\*\.java, \*\*\/\*JobConfig\.java +→ batch-job +toolkit batch-alfa 1\.0\.0$/m);
+  assert.match(t, /^desvio ⇢ +tarefa: src\/\*\.java, \*\*\/\*JobConfig\.java +→ skill batch +toolkit batch-alfa 1\.0\.0$/m);
   assert.match(t, /tarefa ⇢ +projeto \(base 3f9a1c0b7e21\)/);
   assert.match(t, /metricas +projeto, inserido depois de revisar/);
   assert.match(t, /rito +removido no projeto/);
   // o grafo ASCII resolvido: inserido com a origem, removido fora, desvio ligado com o toolkit
   const g = t.slice(t.indexOf("sa-desenvolver.codificar   dono"), t.indexOf("```mermaid"));
   assert.deepEqual([...g.matchAll(/│ (\d+ [a-z0-9-]+)/g)].map((x) => x[1]), ["1 tarefa", "2 revisar", "3 metricas", "4 fim2", "5 pr"]);
-  assert.match(g, /│ 1 tarefa ⇢ +│──▶ origem: projeto \(base 3f9a1c0b7e21\)\n.*┘ {4}⇢ desvio → batch-job \(toolkit batch-alfa 1\.0\.0\)\n {32}🔒 toolkit-sem-commit\n {32}↺ tarefa/);
+  assert.match(g, /│ 1 tarefa ⇢ +│──▶ origem: projeto \(base 3f9a1c0b7e21\)\n.*┘ {4}⇢ desvio → skill batch \(toolkit batch-alfa 1\.0\.0\)\n {32}🔒 toolkit-sem-commit\n {32}↺ tarefa/);
   assert.match(g, /│ 3 metricas +│──▶ origem: projeto, inserido depois de revisar/);
   assert.match(g, /↑ volta a tarefa  \(REVISAR\)/);
   assert.match(g, /⇒ passa a sa-revisar\.hitl  \(PR aberto\)/);
@@ -1434,7 +1449,7 @@ test("rota --fluxo: a ordem com o que o projeto mudou, o grafo ASCII e o diagram
   const mm = t.slice(t.indexOf("```mermaid"));
   for (const l of ["stateDiagram-v2", "[*] --> tarefa", "tarefa --> tarefa: ainda há tarefa, não marcada", "revisar --> metricas: projeto (inserido)",
     "metricas --> fim2: projeto (inserido)", "fim2 --> pr", 'state "sa-revisar.hitl" as x_sa_revisar_hitl', "pr --> x_sa_revisar_hitl: PR aberto (passagem)",
-    "pr --> [*]: sem GATE", "pr --> [*]", "note right of tarefa: corpo do projeto (base 3f9a1c0b7e21) · desvio ⇢ batch-job", "note right of revisar: chama sa-revisar.revisar"])
+    "pr --> [*]: sem GATE", "pr --> [*]", "note right of tarefa: corpo do projeto (base 3f9a1c0b7e21) · desvio ⇢ batch", "note right of revisar: chama sa-revisar.revisar"])
     assert.ok(mm.includes(`\n  ${l}\n`) || mm.includes(`${l}\n`), l);
   assert.ok(!/rito/.test(mm));
   assert.throws(() => s.rotaFluxo("sa-x.nada", o), /fluxo sa-x\.nada não existe/);
@@ -1639,9 +1654,9 @@ test("mcp.json: cada MCP numa versão fixa, nunca @latest", () => {
 });
 
 test("schemas: cada um mora em schemas/, com o $id apontando para o próprio arquivo no repositório", () => {
-  for (const nome of ["toolkit", "index", "equipe", "acordos"])
+  for (const nome of ["toolkit", "index", "equipe", "acordos", "loop", "perfil"])
     assert.equal(JSON.parse(fs.readFileSync(path.join(REPO, "schemas", `${nome}.schema.json`), "utf8")).$id, `https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/${nome}.schema.json`, nome);
-  assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "equipe.schema.json", "index.schema.json", "perfil.schema.json", "toolkit.schema.json"]);
+  assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "equipe.schema.json", "index.schema.json", "loop.schema.json", "perfil.schema.json", "toolkit.schema.json"]);
 });
 
 test("instalar de novo: as ferramentas já instaladas vêm marcadas e o aviso aponta o sabia atualizar; nada de toolkits", async () => {

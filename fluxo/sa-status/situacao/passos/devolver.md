@@ -14,7 +14,7 @@ O item com linha na sprint aberta, sem `concluida_em`.
    - a `obs` ganha `saiu da <AAAA>/Sprint <nn> em <hoje> (<trabalho> · iniciada em <data> · <tarefas>)`, com o que as
      tarefas abertas guardavam.
 2. As tarefas abertas do item (linhas sem `concluida_em`) saem da sprint; as concluídas ficam. A branch, a ficha e a
-   pasta ficam.
+   pasta ficam. Item com passo aberto no loop (`sa-status.painel.execucao`) → peça para parar essa sessão antes.
 3. Peça o "sim".
 
 ## Saída

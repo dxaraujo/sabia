@@ -16,9 +16,9 @@ A aplicação no ar e os dados prontos (passo `ambiente`).
 |---|---|
 | backend | chamada HTTP com `curl` na URL de teste e o estado no banco, em leitura |
 | batch | o job, o status da execução e as contagens |
-| frontend | navegador pelo MCP `playwright`, se o projeto o ligou na setup (abrir a URL de teste, agir como o usuário, conferir o resultado e capturar a tela do cenário); sem ele, o que a pessoa indicar, com ⏸️ no que não deu para exercitar |
+| frontend | navegador pelo MCP `playwright`, se o projeto o ligou na setup (abrir a URL de teste, agir como o usuário, conferir o resultado e capturar a tela do cenário); sem ele, o roteiro que quem chamou passou, com ⚠️ ambiente no que não deu para exercitar |
 | dados | a carga e as consultas |
-| mobile | emulador, ou roteiro com a pessoa |
+| mobile | emulador; sem ele, ⚠️ ambiente, para a pessoa exercitar na revisão humana |
 | biblioteca | testes de contrato públicos |
 | infra | `plan`, `lint` ou `dry-run`, nunca `apply` |
 

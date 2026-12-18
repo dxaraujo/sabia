@@ -29,7 +29,7 @@ módulo dele) é uma coluna, com o caminho no comando: `npm --prefix repos/front
 | iniciar | quem assume confirma os repositórios que o item toca; a mesma branch nasce em cada um e no principal, que leva a spec |
 | planejar | cada tarefa é de um repositório só; o plano pode acrescentar ou tirar um |
 | codificar | os testes e a suíte são os da coluna de cada repositório, contra a branch base dele; o código vai num commit no repositório dele, e a spec e o `status.md`, no principal |
-| autopilot | uma worktree por repositório, em `.sabia/local/wt/<id>/<repositório>` |
+| IA autopilot | uma worktree por repositório, em `.sabia/local/wt/<id>/<repositório>`, inclusive a do principal, que é a pasta de trabalho; um loop só por item, `.sabia/local/loop-<id>.json` na raiz do principal, com a pasta e a branch do principal, e um registro por passo do fluxo, não um por repositório |
 | MR | um por repositório, cada um com o link dos outros e da spec |
 | encerrar | a pessoa escolhe a ordem e diz o "sim" a cada merge; o recomendado é deixar o principal por último |
 | fim | o item só fica `concluida`, e a spec só é arquivada, com todos os MRs mesclados; até lá, o painel mostra quantos entraram e qual falta |

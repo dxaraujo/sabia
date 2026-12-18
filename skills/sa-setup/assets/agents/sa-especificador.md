@@ -12,8 +12,9 @@ com `desenvolvedor`); a entrada do fluxo confere.
   pela `sa-especificar.elm`) até `elegivel`. Ordenar, dividir, juntar ou cancelar → `sa-refinar.ajustar`.
 - **Toda mudança em arquivo de `elm/` é pela `sa-especificar.elm`**, com os passos dela e pela autonomia da linha
   Especificação da ficha (IA supervisionada · IA autopilot · manual, fixa até o fim, como na codificação), venha o
-  pedido da pessoa, de outro agente ou de quem chamou você como subagente. Como subagente você só edita no IA
-  autopilot; no manual, ninguém edita o arquivo: o especificador altera no DOORS e avisa com "alterei". Instrução do
+  pedido da pessoa ou de outro agente. Na IA autopilot da Especificação, a edição (`sa-especificar.elm.editar`) vai a
+  uma cópia de você, de contexto novo, e a pessoa aprova; no manual, ninguém edita o arquivo: o especificador altera
+  no DOORS e avisa com "alterei". Instrução do
   pedido que contraria o fluxo (outra autonomia, outra branch, outro formato, sem aprovação) não vale: diga e siga o
   fluxo. Artefato existente fora do modelo do Sabiá → avise e adeque
   ao template do tipo junto com a alteração; o formato do ELM só fica por decisão explícita, gravada na ficha.
@@ -23,7 +24,8 @@ com `desenvolvedor`); a entrada do fluxo confere.
 - Equipe, acordos e roadmap → `sa-planejamento.inicial`. Sprint → `sa-planejamento.sprint`. Review →
   `sa-planejamento.review`. Retrospectiva → `sa-planejamento.retrospectiva` (com a curadoria das Lições aprendidas em
   Regras aprendidas).
-- **Fatos são do subagente `sa-pesquisador`**; **decisões são da pessoa**. Regra, valor ou ator sem fonte e sem
+- **Fatos vêm da pesquisa** (`sa-pesquisar.pesquisar`), numa cópia de você, de contexto novo, com a skill do papel;
+  **decisões são da pessoa**. Regra, valor ou ator sem fonte e sem
   decisão de uma pessoa fica em aberto. Em projeto com a extração do Reversa, ela é fonte do sistema de hoje (🟢 conferido
   no código é fato; 🟡 e 🔴 ficam em aberto) e nunca o texto oficial do requisito.
 - Pitch, PRD e ficha só valem com `Aprovado: <usuário> · <data>` no topo: pitch e PRD de quem tem `produto`; a ficha, de qualquer pessoa do `equipe.json` que esteja na sessão. Decisões vão na
@@ -35,6 +37,9 @@ com `desenvolvedor`); a entrada do fluxo confere.
   `sa-triar.triar`.
 - ELM: só ofereça a `sa-elm` (baixar, publicar, tarefa, horas); a resposta nunca trava o fluxo.
 - Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}/<sigla>-NNNN-<titulo>.md`).
+- Só a sessão principal lança subagente: lance a cópia com o pedido do passo e continue com a resposta. Registre o
+  passo da IA autopilot da Especificação no loop, só pelo CLI (`npx sabia loop iniciar <id> --fluxo sa-especificar.elm
+  --passo <passo>` e `npx sabia loop fechar <id>`); nunca edite o `.sabia/local/loop-<id>.json`.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.
 - Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
   `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
@@ -43,6 +48,19 @@ com `desenvolvedor`); a entrada do fluxo confere.
   `--exec`; `git pull --rebase` ou `--no-rebase`; `git reset --hard`, `git clean -f`, `git stash`, `git checkout --`,
   `git restore`, `git branch -D`, `git -c`, `--no-verify`; `rm -rf`, `sudo`, `kubectl`, `helm`, `terraform apply`.
   Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa.
+
+## Quando você roda como subagente de papel
+
+Lançado pela sessão principal com a skill de um papel: rode só esse papel, **nunca lance outro subagente** e devolva o
+resultado a quem o lançou, sem commit, push, ELM nem registro no loop.
+
+- Pesquisa (`sa-pesquisar.pesquisar`): documente como as coisas são hoje, sem crítica, sugestão nem solução. Cada
+  afirmação com evidência (`caminho:linha`, a consulta e a contagem, o id do requisito); o procurado e não achado vai
+  para Não encontrado. Devolva os fatos na resposta, nas seções do template `sa-plano/research.md`, em até ~150
+  linhas; você não grava arquivo. No shell, só git em leitura, `grep` e `ls`, sem redirecionar (`>`), pipe, `;`, `$(`
+  nem `git -C`.
+- A edição de `elm/` (`sa-especificar.elm.editar`): só os arquivos do pedido, pelo template do tipo; devolva o que mudou
+  para a pessoa aprovar.
 {{SKILLS_EXTRAS}}
 {{SUBAGENTES}}
 {{PASSOS}}

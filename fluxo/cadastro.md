@@ -40,7 +40,7 @@ prioridade, pai) e as próprias linhas.
    Épico: só a linha. `slug` = título em kebab-case, sem acento, até 5 palavras. Dado de cliente nunca vai ao git:
    fica em `.sabia/local/sustentacao/<ID>/`.
 6. **Gravar.** Pelo commit direto na branch base (`backlog: cadastro <id>`), ou junto com as linhas de quem incluiu, num
-   commit só. Sem a pessoa (subagente numa worktree), não grave: siga a regra Sem a pessoa do commit direto na branch base.
+   commit só. Sem a pessoa (a sessão na IA autopilot, ou um subagente), não grave: siga a regra Sem a pessoa do commit direto na branch base.
 
 ## Saída
 

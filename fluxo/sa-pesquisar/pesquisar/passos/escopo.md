@@ -18,4 +18,4 @@ Escopo anotado → passo `perguntas`.
 
 ## Pare se
 
-- Sem escopo → devolva "falta o escopo: ficha, PRD, pedido ou defeito" a quem chamou.
+- Sem escopo → devolva "falta o escopo: ficha, PRD, pedido ou defeito" a quem chamou e pare.

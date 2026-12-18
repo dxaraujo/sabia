@@ -10,11 +10,11 @@ resto. Para perguntar menos, quem usa pode liberar na própria configuração (n
 Não libere: push, merge, rebase, `curl`/`wget`, `gitlab_mesclar_mr` nem as tools de escrita do ELM. A proteção forte é
 a da branch base no GitLab.
 
-## Autopilot
+## Autopilot e subagentes
 
-O `sa-autopilot` precisa de três coisas da ferramenta: lançar outro agente com um pedido em texto, o agente lançado
-chamar o revisor e o verificador, e o `sa-desenvolvedor` rodar na sessão e lançado por outro. No Kiro, qualquer agente
-pode ser subagente (a ferramenta `subagent` no `sa-autopilot`). Na CLI, a sessão do `sa-autopilot` espera os
-subagentes terminarem: abra o `sa-autopilot` numa sessão própria e siga trabalhando em outra. As tools que o
-subagente chama passam pela política da sessão que o lançou: sem regra para elas, o Kiro pergunta na sessão do
-`sa-autopilot`.
+Basta um nível de subagente. A sessão principal (`sa-desenvolvedor` ou `sa-especificador`) lança uma cópia de si mesma
+para a pesquisa, a revisão, a verificação e a tarefa de código (a ferramenta `subagent`, que os dois têm), e a cópia
+não lança outra (trava `um-nivel-de-subagente`, em texto: o Kiro não limita a profundidade). A IA autopilot é a mesma
+sessão, numa worktree `.sabia/local/wt/<id>`, e não um coordenador: abra uma sessão por item e siga trabalhando em
+outra. As tools que o subagente chama passam pela política da sessão que o lançou: sem regra para elas, o Kiro
+pergunta na sessão principal.

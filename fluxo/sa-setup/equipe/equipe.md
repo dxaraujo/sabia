@@ -5,7 +5,7 @@
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*, migração do Sabiá 2 pendente ou a equipe já existe": "fim", "sem .sabia/config/agentes.json": "→ sa-setup.configurar"}},
    {"id": "dados"},
-   {"id": "adicionar", "saidas": {"o CLI recusou": "dados"}},
+   {"id": "adicionar", "saidas": {"o CLI recusou": "dados", "alteração sem commit ou arquivos soltos": "fim"}},
    {"id": "elm", "chama": "sa-elm.setup"},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "base-da-equipe", "saidas": {"sim, montar o planejamento da equipe nova": "→ sa-planejamento.inicial"}}

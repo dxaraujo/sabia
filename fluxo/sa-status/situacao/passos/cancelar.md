@@ -17,7 +17,8 @@ A fatia, o bug ou a sustentação `em-andamento` (ou impedida que veio de `em-an
    - sustentação: a Resposta do registro diz "cancelado: <motivo>".
 3. A linha da sprint fica, sem `concluida_em`: é o registro do trabalho que parou.
 4. Diga o que a pessoa desfaz, porque o fluxo não fecha nada sozinho: fechar o MR aberto, apagar a branch remota
-   `<id>` (sem `--force`) e remover a worktree. Com autopilot rodando, peça para parar antes.
+   `<id>` (sem `--force`), remover a worktree e apagar o loop (`npx sabia loop apagar <id>`). Item com passo aberto
+   no loop (`sa-status.painel.execucao`) → peça para parar essa sessão antes.
 5. Peça o "sim".
 
 ## Saída

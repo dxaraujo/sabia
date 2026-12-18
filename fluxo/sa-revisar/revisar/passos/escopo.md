@@ -30,5 +30,5 @@ Os critérios de revisão e a entrada dela lidas → passo `ci`.
 
 ## Pare se
 
-- A pasta da spec não existe numa trilha rápida ou completo (critérios de revisão L) → devolva "nada a revisar: o plano é da
+- Sem a pasta da spec na trilha rápida ou completo (critérios de revisão L) → devolva "nada a revisar: o plano é da
   `sa-plano.plano`" e pare.

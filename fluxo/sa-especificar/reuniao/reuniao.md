@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"ATA em rascunho para a mesma transcrição": "aprovar", "pedido sem id (\"tenho a transcrição da reunião\")": "transcricao"}},
-   {"id": "transcricao"},
+   {"id": "transcricao", "saidas": {"código 1 do transcricao.py: nenhuma fala reconhecida": "fim", "código 2 do transcricao.py: arquivo, codificação ou --papel inválido": "fim"}},
    {"id": "escrever"},
    {"id": "aprovar", "saidas": {"ajuste pedido": "escrever", "sem o \"sim\" (o rascunho fica em .sabia/local/reunioes/)": "devolver"}},
    {"id": "decisoes"},

@@ -29,7 +29,7 @@ function fixture(extra = {}) {
     "plugin.json": { name: "sabia", version: "2.0.0" },
     "mcp.json": { mcpServers: {} },
     "README.md": "# Sabiá\n",
-    "skills/sa-setup/assets/agents/perfis.json": { agentes: {
+    "skills/sa-setup/assets/agents/catalogo.json": { agentes: {
       "sa-um": { skills: ["sa-a"], subagentes: ["sa-dois"] }, "sa-dois": { skills: ["sa-b"] } } },
     "skills/sa-setup/SKILL.md": "---\nname: sa-setup\n---\n# sa-setup\n",
     "skills/sa-a/SKILL.md": skill("sa-a"),
@@ -177,9 +177,31 @@ test("chama: em linha (mesmo dono ou skill do agente), subagente, e recusa quand
   assert.match(validar(carregar(ruim)).join("\n"), /chama sa-a\.a \(dono sa-um\), mas sa-dois não tem a skill nem esse subagente/);
 });
 
-test("dono: só agente do perfis.json", () => {
+test("fluxo de papel (dono \"subagente\"): roda na cópia de quem tem a skill; \"subagente\": true no passo; o subagente não lança outro", () => {
+  const papel = { "fluxo/sa-b/x/x.md": mestre({ fluxo: "x", dono: "subagente", quando: ["revisar algo"], passos: [{ id: "olhar" }] }),
+    "fluxo/sa-a/a/a.md": mestre({ fluxo: "a", dono: "sa-um", passos: [{ id: "ini", subagente: true }, { id: "rev", chama: "sa-b.x" }] }) };
+  const fw = fixture({ ...papel, "skills/sa-setup/assets/agents/catalogo.json": { agentes: { "sa-um": { skills: ["sa-a", "sa-b"], subagentes: ["sa-um"] }, "sa-dois": { skills: ["sa-b"] } } } });
+  assert.deepEqual(validar(carregar(fw)), []);
+  const st = compilar(fw, path.join(raiz, "st"), { base: BASE });
+  const s = out(st, "sa-a/SKILL.md");
+  assert.match(s, /\[`sa-b\.x`\]\([^)]+\) \(subagente\)/);
+  assert.match(s, /\| 1 \| `ini` ↳ subagente \|/);
+  assert.match(out(st, "sa-b/SKILL.md"), /Agente: \(subagente\)\. Roda num subagente de contexto novo/);
+  assert.match(out(st, "sa-a/references/a/grafo.md"), /│ 1 ini +│──▶ ↳ subagente \(contexto novo\)/);
+  fs.rmSync(raiz, { recursive: true, force: true }); fs.mkdirSync(raiz);
+  // quem chama sem a skill do papel não pode; subagente: true no fluxo de papel e valor que não é true são recusados
+  const ruim = fixture({ ...papel, "fluxo/sa-b/y/y.md": mestre({ fluxo: "y", dono: "subagente", quando: ["fechar"], passos: [{ id: "fim", subagente: true, chama: "sa-b.x" }] }),
+    "fluxo/sa-a/a/a.md": mestre({ fluxo: "a", dono: "sa-um", passos: [{ id: "ini", subagente: "sim" }, { id: "rev", chama: "sa-b.x" }] }) });
+  const e = validar(carregar(ruim)).join("\n");
+  assert.match(e, /chama sa-b\.x \(dono subagente\), mas sa-um não tem a skill/);
+  assert.match(e, /passo ini: "subagente" só vale true/);
+  assert.match(e, /passo fim: "subagente": true num fluxo de papel/);
+  assert.match(e, /passo fim: chama sa-b\.x, outro fluxo de papel, de dentro de um fluxo de papel/);
+});
+
+test("dono: só agente do catalogo.json ou \"subagente\"", () => {
   const ruim = fixture({ "fluxo/sa-b/x/x.md": mestre({ fluxo: "x", dono: "sa-outro", quando: ["q"], passos: [{ id: "olhar" }] }) });
-  assert.match(validar(carregar(ruim)).join("\n"), /x\.md:2: dono sa-outro não é agente do perfis\.json \(sa-um, sa-dois\)/);
+  assert.match(validar(carregar(ruim)).join("\n"), /x\.md:2: dono sa-outro não é agente do catalogo\.json \(sa-um, sa-dois\) nem "subagente"/);
 });
 
 const ENTRADA = { id: "entrada", de: "entrada", papel: "desenvolvedor", branch: "fatia" };
@@ -233,7 +255,7 @@ test("desvios do fluxo: formato, id que resolve, dono que é agente e passo só 
     ["- `pronta` vai para a outra skill", /a\.md:8: desvio fora do formato/],
     ["- `pronta` → a outra skill", /a\.md:8: desvio fora do formato/],
     ["- `pronta` → `sa-b.zz`", /a\.md:8: id inexistente `sa-b\.zz`/],
-    ["- `pronta` → `sa-c.z`", /a\.md:8: desvio → sa-c\.z: o dono sa-tres não é agente do perfis\.json/],
+    ["- `pronta` → `sa-c.z`", /a\.md:8: desvio → sa-c\.z: o dono sa-tres não é agente do catalogo\.json/],
     ["- `pronta` → `sa-b.y.fim`", /a\.md:8: desvio → sa-b\.y\.fim: passo de outro agente \(sa-dois\) → use o fluxo \(sa-b\.y\)/],
     ["- `pronta` → `sa-a.a.rev`", /a\.md:8: desvio → sa-a\.a\.rev: é deste fluxo → declare como saída do passo entrada/],
     ["- `pronta` → `sa-b.x`", /a\.md:8: desvio → sa-b\.x: dono sa-dois é outro agente → acrescente "\(agente `sa-dois`\)" na linha/],
@@ -280,8 +302,10 @@ test("o repo real compila nos dois alvos e todo link da saída resolve", () => {
     const st = compilar(REPO, path.join(raiz, alvo), { base, raiz: alvo === "kiro", versao: "2.1.0" });
     const s = fs.readFileSync(path.join(st, "skills/sa-desenvolver/SKILL.md"), "utf8");
     assert.ok(s.includes("## Fluxo codificar") && s.includes(`${base}/sa-desenvolver/references/codificar/tarefa.md`));
-    // o sa-desenvolvedor tem a skill sa-revisar, mas o fluxo revisar é do subagente sa-revisor
-    assert.ok(s.includes("(sa-revisor, subagente)") && s.includes("(sa-verificador, subagente)"));
+    // o fluxo revisar e o verificar são de papel: rodam numa cópia do sa-desenvolvedor, que tem as skills
+    assert.ok(s.includes("[`sa-revisar.revisar`]") && /\[`sa-verificar\.verificar`\]\([^)]+\) \(subagente\)/.test(s));
+    assert.match(fs.readFileSync(path.join(st, "skills/sa-revisar/SKILL.md"), "utf8"), /Agente: \(subagente\)/);
+    assert.match(s, /\| `tarefa` ⇢ ↳ subagente \|/);
   }
 });
 
@@ -321,7 +345,7 @@ function fwToolkit() {
   const tipo = (cria, desviavel = cria) => ({ nome: "x", cria, elm: "DOORS", requisito: true, desviavel });
   return escrever(path.join(raiz, "fw-tk"), {
     "plugin.json": { name: "sabia", version: "2.1.0" },
-    "skills/sa-setup/assets/agents/perfis.json": { agentes: { "sa-especificador": { skills: ["sa-prd"] }, "sa-desenvolvedor": { skills: ["sa-desenvolver"] } } },
+    "skills/sa-setup/assets/agents/catalogo.json": { agentes: { "sa-especificador": { skills: ["sa-prd"] }, "sa-desenvolvedor": { skills: ["sa-desenvolver"] } } },
     "fluxo/sa-prd/prd/prd.md": mestre({ fluxo: "prd", dono: "sa-especificador", passos: [{ id: "escrever" }] }),
     "fluxo/sa-prd/prd/passos/escrever.md": passo("Escreve."),
     "fluxo/sa-desenvolver/codificar/codificar.md": mestre({ fluxo: "codificar", dono: "sa-desenvolvedor", passos: [{ id: "as-built" }] }),

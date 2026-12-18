@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "modo artefatos": "artefatos", "modo migração": "titulos"}},
-   {"id": "tarefas", "saidas": {"divergências listadas": "corrigir"}},
+   {"id": "tarefas", "saidas": {"divergências listadas": "corrigir", "nada diverge": "devolver"}},
    {"id": "artefatos", "saidas": {"o especificador quer baixar de novo e mesclar (pedido direto)": "→ sa-especificar.elm", "seguir": "devolver"}},
    {"id": "titulos", "saidas": {"conferidos": "devolver"}},
    {"id": "corrigir", "chama": "sa-elm.finalizar", "saidas": {"corrigir o id na linha": "gravar", "nada a gravar": "devolver"}},

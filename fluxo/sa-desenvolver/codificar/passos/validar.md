@@ -21,7 +21,7 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
 5. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`; no manual, vai a
    quem codificou, que avisa de novo.
 6. Falha de ambiente (não do código) → registre `⚠️ ambiente: <o que faltou>` no Retomar; a pessoa decide se
-   segue.
+   segue (na IA autopilot, `precisa da pessoa: ambiente`).
 
 ## Saída
 

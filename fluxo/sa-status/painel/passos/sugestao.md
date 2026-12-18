@@ -11,7 +11,7 @@ A primeira que existir, nesta ordem:
 1. urgente;
 2. MR esperando revisão, MR aprovado esperando merge ou WIP estourado;
 3. Sustentação com prazo vencido ou vencendo até o próximo dia útil;
-4. autopilot devolvido;
+4. item parado na IA autopilot (`parado em <fluxo>.<passo>`);
 5. terminar o que é da pessoa;
 6. puxar o topo;
 7. refinar (aceita, épicos);

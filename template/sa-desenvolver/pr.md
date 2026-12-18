@@ -12,8 +12,8 @@ ft-<nnn> — <título>
 
 ## Evidência
 - CI: <pipeline do último commit: verde | vermelho | sem CI: suíte local verde> (baseline: último pipeline da branch base)
-- Revisão do agente (sa-revisor, critérios de revisão C): <VEREDITO> · achados aceitos: <[R1], … | nenhum> · descartados: <motivo | nenhum>
-- Verificação (sa-verificador):
+- Revisão do agente (sa-revisar.revisar, critérios de revisão C): <VEREDITO> · achados aceitos: <[R1], … | nenhum> · descartados: <motivo | nenhum>
+- Verificação do agente (sa-verificar.verificar):
   | CT-nn | Resultado | Esperado × obtido | Evidência |
   |---|---|---|---|
   <a ✅ · r ❌ · e ⚠️ · p 🔁> · VERIFICACAO: <ACEITO | REJEITADO | AMBIENTE>
@@ -37,6 +37,10 @@ ft-<nnn> — <título>
 
 ## Lições aprendidas
 <só na trilha trivial: lição · regra proposta | —>
+
+## Desvios e Em aberto
+<só na trilha trivial da IA autopilot, que não tem status.md: Desvios (data · tipo · o quê · decisão) e Em aberto
+(pergunta · para quem · bloqueia), com os cadastrar: … e os ELM a fazer: …; senão, tire a seção>
 ```
 
 A primeira linha é o título do MR; o resto é a descrição. O MR é para uma pessoa ler o código: pequeno, com a

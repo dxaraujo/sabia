@@ -9,6 +9,9 @@ import path from "node:path";
 import { avisosDoImpedimento, conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
 import { lerRepositorios } from "./repositorios.mjs";
+import { doDesenvolvimento, lerLoop, paradaDoLoop, rodandoNoAutopilot } from "./loop.mjs";
+import { carregar } from "./compilar.mjs";
+import { frameworkDoProjeto } from "./framework.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -380,10 +383,14 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     const fase = mdDe(l.id)?.fase;
     return FASES.includes(fase) ? fase : mrGitlabDe(l.id) ? "pr-aberto" : "iniciada";
   };
-  const devolvido = (id) => [id, id.toLowerCase()].some((n) => {
-    const a = path.join(raiz, ".sabia/local", `loop-${n}.md`);
-    return fs.existsSync(a) && /^Devolvido:/m.test(lerTexto(a));
-  });
+  // o loop do item (.sabia/local/loop-<id>.json): onde a IA autopilot parou, e se ela está rodando agora. O destino da
+  // saída vem do framework instalado; sem ele, toda saída do último passo conta como parada
+  let fluxosFw;
+  const destino = (q, passo, saida) => {
+    if (fluxosFw === undefined) try { fluxosFw = carregar(frameworkDoProjeto(raiz)).fluxos; } catch { fluxosFw = null; }
+    return fluxosFw ? fluxosFw[q]?.passos.find((x) => x.id === passo)?.saidas?.[saida] : "fim";
+  };
+  const loopDe = (id) => { try { return lerLoop(raiz, id); } catch { return null; } };
 
   // os cards: o backlog inteiro, mais as linhas da sprint que não estão nele; `na_sprint` separa a sprint
   const linhas = sprint?.itens ?? [];
@@ -401,7 +408,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     if (semStatus) aviso("sem-status", "atencao", "sem status no backlog: vale como nova");
     if (l.prioridade === "crítica" && !terminal) aviso("urgente", "critico", "urgente: prioridade crítica, vai ao topo");
     if (acordos.sle && andando && idade > acordos.sle.dias) aviso("sle", "critico", `idade ${idade} dias, acima do SLE de ${acordos.sle.dias} dias`);
-    if (andando && devolvido(l.id)) aviso("devolvido", "critico", "devolvido pelo autopilot: o dono resolve e relança");
+    const loop = andando ? loopDe(l.id) : null, parada = paradaDoLoop(loop, destino);
+    if (parada) aviso("parado", "critico", `parado em ${parada.fluxo}.${parada.passo}: ${parada.motivo}`);
     for (const b of md?.bloqueios ?? []) aviso("bloqueio", "critico", `em aberto bloqueia ${b.bloqueia}: ${b.pergunta}${b.para ? ` (para ${b.para})` : ""}`);
     const mrsDoItem = andando ? mrsDe(l.id) : [], nomeDoMr = (x) => `${x.repositorio}${x.iid ? ` !${x.iid}` : ""}`;
     for (const x of repos.length ? mrsDoItem.filter((y) => !y.rascunho) : [mrG]) if (x?.atualizado_em) {
@@ -455,7 +463,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       idade_dias: idade,
       lead_time_dias: inicio && data(l.concluida_em) ? dias(inicio, l.concluida_em) : null,
       trilha: md?.trilha ?? null,
-      autonomia: md?.autonomia ?? null,
+      autonomia: md?.autonomia ?? loop?.fluxos.find((f) => doDesenvolvimento(f.fluxo))?.autonomia ?? null,
       mr: mrG ? { iid: mrG.iid, url: mrG.url } : (md?.mr ?? null),
       ...(mrsDoItem.length ? { mrs: mrsDoItem } : {}),
       motivo,
@@ -466,6 +474,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       ...(impedidaPor.length ? { impedida_por: impedidaPor } : {}),
       ...(citada.length ? { impede: citada } : {}),
       impedida_dias: st === "impedida" && desde ? dias(desde) : null,
+      ...(loop ? { loop: { rodando: rodandoNoAutopilot(loop), parado: Boolean(parada) } } : {}),
       avisos,
     };
   });

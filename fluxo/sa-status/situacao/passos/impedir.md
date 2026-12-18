@@ -16,7 +16,8 @@ O item e o pedido de impedir.
    - `motivo`: `<motivo> · por <quem> · desde <hoje> · até <AAAA-MM-DD> · de <status de agora>` (sem o `até`, a parte
      não entra).
 3. Item `em-andamento`: nada é desfeito. Branch, worktree, MR, tarefa do EWM, responsável e a linha da sprint ficam
-   como estão, e o WIP segue contando o item. Com autopilot rodando (`.sabia/local/wt/<id>`), peça para parar antes.
+   como estão, e o WIP segue contando o item. Item com passo aberto no loop (`sa-status.painel.execucao`) → peça
+   para parar essa sessão antes.
    Peça ao responsável a nota no Retomar do `status.md` (`impedida: <motivo>`); na sustentação, uma linha na
    Atividade do registro.
 4. Peça o "sim".

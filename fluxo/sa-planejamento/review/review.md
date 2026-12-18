@@ -3,13 +3,13 @@
  "quando": ["fim do ciclo, com os stakeholders quando disponíveis: o entregue com a evidência do MR, o feedback de cada entrega, as novas ideias e necessidades pelo cadastro, a repriorização do backlog, o Histórico de Entregas e as Métricas da sprint", "review da sprint"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio"},
+   {"id": "inicio", "saidas": {"nenhum sprint-<nn>.md": "fim"}},
    {"id": "rito", "saidas": {"sem ideia nem necessidade nova": "backlog"}},
    {"id": "cadastro", "de": "cadastro", "saidas": {"mais uma ideia ou necessidade": "cadastro"}},
    {"id": "backlog", "chama": "sa-elm.finalizar"},
    {"id": "historico"},
    {"id": "metricas"},
-   {"id": "gravar"},
+   {"id": "gravar", "saidas": {"sem o ok": "fim"}},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "seguir", "saidas": {"sim": "→ sa-planejamento.retrospectiva"}}
  ]}

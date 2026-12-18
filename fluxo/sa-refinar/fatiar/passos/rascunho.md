@@ -7,8 +7,10 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
 
 ## Faça
 
-1. **Fatos.** Peça à `sa-pesquisar.pesquisar` (subagente `sa-pesquisador`), com o `prd.md` e a lista provisória, duas
-   respostas: onde entra o gatilho do PRD e que módulos cada fatia toca. Os fatos voltam na resposta; nada é gravado.
+1. **Fatos.** Peça à `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia deste agente, com a skill
+   `sa-pesquisar`, com o `prd.md` e a lista provisória, duas respostas: onde entra o gatilho do PRD e que módulos cada
+   fatia toca. Os fatos voltam na resposta; nada é gravado. Confira o `git status` antes e depois: a pesquisa não muda
+   nada. Sem a ferramenta de subagente, rode a `sa-pesquisar.pesquisar` você mesmo, só em leitura.
 2. **Tabela**, com ids provisórios:
 
    ```

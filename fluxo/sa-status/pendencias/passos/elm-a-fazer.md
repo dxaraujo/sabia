@@ -16,7 +16,9 @@ Monte a seção `ELM a fazer`, só pela leitura dos arquivos (nenhuma chamada ao
   <tarefa> <n> do <id>?";
 - arquivo de `elm/` em `draft` de fatia com MR aberto → "`elm/` da <id> em rascunho: o merge espera a aprovação";
 - arquivo de `elm/` que existe na branch da fatia e não na branch base → "`elm/` da <id> fora da branch base";
-- bundle com mais de 7 dias → "deseja atualizar o bundle do ELM?".
+- bundle com mais de 7 dias → "deseja atualizar o bundle do ELM?";
+- linha `ELM a fazer: <a oferta>` no Em aberto do `status.md` (a IA autopilot não oferece: anota) → a oferta, para o
+  responsável.
 
 Ofereça uma vez: "deseja conferir as tarefas da Sprint <nn> com o EWM?" (`sa-elm.conferir`), que é quem lê o ELM (tarefa
 fora da iteração, horas não lançadas). Nada aqui trava: as duas linhas de `elm/` são o aviso da trava

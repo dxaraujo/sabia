@@ -26,4 +26,4 @@ Delta com o texto aprovado → passo `escrever`.
 
 ## Pare se
 
-- Artefatos afetados com requisito sem texto aprovado (volta ao passo `texto-aprovado`).
+- Requisito sem texto aprovado nos artefatos afetados → volta ao passo `texto-aprovado`.

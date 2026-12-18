@@ -1,5 +1,5 @@
 ---
-{"resumo": "MR aberto com thread não resolvida, CI vermelho, conflito ou atrás da base num projeto fast-forward: Fase retrabalho, achados 'corrige' viram tarefas [R<n>] e a branch se reconcilia por rebase na branch base."}
+{"resumo": "MR aberto com thread não resolvida, CI vermelho, conflito ou atrás da base num projeto fast-forward: Fase retrabalho, conversas e achados 'corrige' viram tarefas [R<n>] e a branch se reconcilia por rebase na branch base."}
 ---
 ## Entrada
 
@@ -9,16 +9,18 @@ MCP, a pessoa diz o estado.
 ## Faça
 
 Com mais de um repositório, leia o MR de cada linha da tabela: o retrabalho é só nos que têm achado, e a tarefa diz em qual. O que já foi
-mesclado não reabre: mudança nele pede uma branch `<id>` nova pela base e outro MR (troque o MR da linha e registre em Desvios).
+mesclado não reabre: mudança nele pede uma branch `<id>` nova pela base e outro MR (troque o MR da linha e registre em Desvios, Tipo `repositório`).
 
 Sem MR aberto, ou MR sem thread aberta, CI verde, sem conflito e em dia com a base (quando o projeto é fast-forward
 ou semi-linear) → nada a fazer; siga.
 
-1. Grave Fase `retrabalho` no `status.md`.
+1. Grave Fase `retrabalho` no `status.md`. Ela fica até o passo `mr` gravar `pr-aberto`; o passo `tarefa` não a troca.
 2. Leia as conversas abertas do MR (`gitlab_comentarios_mr(so_abertas=true)`): cada uma vem com o arquivo, a linha
    e o texto do revisor. Sem o MCP, a pessoa cola os comentários.
-   Cada achado triado como `corrige` na `sa-revisar.mr`, e cada conversa aberta do revisor, vira uma tarefa `[R<n>]` no `tasks.md`; no trivial, corrija
-   direto. Os outros destinos já saíram na triagem do revisor.
+   Cada achado triado como `corrige` na `sa-revisar.mr`, e cada conversa aberta do revisor que pede mudança, vira uma
+   tarefa `[R<n>]` no `tasks.md`; no trivial, corrija direto. Os outros destinos já saíram na triagem do revisor.
+   **IA autopilot**: a conversa que pergunta ou discute, sem pedir mudança, vai ao Em aberto (`MR !<iid>: <a conversa>`
+   · Para quem: o revisor · Bloqueia: MR). Responder e resolver as conversas é da pessoa.
 3. Validação vermelha (o pipeline, se há CI declarado; senão, a suíte local): a falha vira tarefa.
 4. Conflito, ou a branch atrás da base num projeto fast-forward ou semi-linear (o `gitlab_mesclar_mr` recusou): o
    rebase do passo `atualizar` (com o "sim"), resolva e rode o backpressure do trecho, e publique

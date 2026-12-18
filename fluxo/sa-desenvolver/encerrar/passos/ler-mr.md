@@ -21,6 +21,7 @@ MR aberto e limpo → passo `aprovacao`.
 
 ## Pare se
 
+- Conflito com a branch base → o retrabalho (a saída passa à `sa-desenvolver.codificar`).
 - Com mais de um repositório, uma linha da tabela sem MR → diga qual e volte à `sa-desenvolver.codificar`.
 - Fechado sem merge → avise e pare.
-- Draft → "o autor ainda não pediu revisão" e pare.
+- Draft: o autor ainda não pediu revisão → diga isso e pare.

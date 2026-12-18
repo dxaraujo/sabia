@@ -83,7 +83,7 @@ quando você confere tudo numa tela só.
 | 3 | Git, GitLab e banco | branch base, MR, consulta ao banco |
 | 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário, Sustentação |
 | 5 | Skills | o que o projeto já sabe fazer (toolkits) |
-| 6 | Agentes | os extras de cada um dos 6 agentes |
+| 6 | Agentes | os extras de cada um dos 2 agentes |
 | 7 | Regras e autonomia | capacidade e regras dos agentes, verificação de aceite e backpressure |
 | 8 | Gravação | tudo numa tela; só então grava |
 | 9 | Conferência | confere e diz o próximo passo |
@@ -288,7 +288,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um reposi
 | # | Item | Valor | Fonte |
 |---|---|---|---|
 | 1 | Formato da spec | <Kiro ⭐ (`.kiro/specs/`, padrão da empresa) | OpenSpec (`openspec/changes/`; exige o CLI `openspec`)> | <📐 | 🙋> |
-| 1b | Validação da spec | <Kiro: só o `sa-revisor` (o `kiro-cli` não valida spec) | OpenSpec: `openspec validate <change> --strict` ⭐ no plano, no replanejar e antes do MR | OpenSpec: só o `sa-revisor`> | <📐 | 🙋> |
+| 1b | Validação da spec | <Kiro: só a revisão (`sa-revisar.revisar`; o `kiro-cli` não valida spec) | OpenSpec: `openspec validate <change> --strict` ⭐ no plano, no replanejar e antes do MR | OpenSpec: só a revisão (`sa-revisar.revisar`)> | <📐 | 🙋> |
 | 2 | Equipe | <`<sigla>` — <nome> (todo id nasce `<sigla>-ft-…`; não muda depois) | as do `agentes.json`> | <🙋 | 🔍> |
 | 2b | Pasta do produto | `.sabia/planejamento` — backlog, épicos, fatias, sprints, Sustentação, ATAs, protótipos | <🔍 existe | 📐> |
 | 3 | Usa ELM | <sim — `pa_<nome>` (da `sa-elm.setup`) | não> | <🧩 | 🙋> |
@@ -297,7 +297,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um reposi
 | 6 | REG com dados técnicos | <não ⭐ | sim> | 📐 |
 | 7 | Telas | <sim ⭐ (projeto `frontend`; o protótipo só vale aprovado pelo cliente) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |
 | 8 | Casos de uso | <não ⭐ | sim (o que o projeto já descreve em UC; o novo, em HF)> | 📐 |
-| 9 | Playwright (opcional) | <sim ⭐ — o `sa-especificador` gera e confere o protótipo, o `sa-verificador` exercita as telas | não — protótipo feito fora | ➖ sem front-end nem telas> | <🙋 | ➖> |
+| 9 | Playwright (opcional) | <sim ⭐ — o `sa-especificador` gera e confere o protótipo, o `sa-desenvolvedor` exercita as telas na verificação | não — protótipo feito fora | ➖ sem front-end nem telas> | <🙋 | ➖> |
 
 ### Sustentação
 | # | Categoria | Descrição | Exemplo |
@@ -334,9 +334,11 @@ Pasta das skills dos toolkits: <`.agents/skills/` 📐 padrão | `.kiro/skills/`
 
 (só se alguma skill traz `passo`) Desvios de toolkit — a skill assume um passo do Sabiá que aceita desvio; ligados na próxima etapa:
 
-| # | Toolkit | Passo | Para | Skill | Agente |
-|---|---|---|---|---|---|
-| 1 | `<toolkit>` <versão> | <`sa-desenvolver.codificar.tarefa` | ❌ `<id>` não aceita desvio> | <quando usar> | `<skill>` | <`<agente>` | —> |
+| # | Toolkit | Passo | Para | Skill |
+|---|---|---|---|---|
+| 1 | `<toolkit>` <versão> | <`sa-desenvolver.codificar.tarefa` | ❌ `<id>` não aceita desvio> | <quando usar> | `<skill>` |
+
+(se o toolkit traz `agentes` ou `passo.agente`) `⚠️ <toolkit>: agente de toolkit descontinuado — a skill vai ao subagente que roda o passo`
 
 (só se algum toolkit traz `tipos`) Tipos com skill de toolkit — a skill do toolkit, com o fluxo e o template do tipo,
 escreve o tipo no passo de desvio dele (coluna Desviável do catálogo):
@@ -376,13 +378,14 @@ Na mesma mensagem do W5, antes da pergunta; também no C4 ("o que este projeto m
 Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Para mudar: "customizar …", "descustomizar …".
 ```
 
-## W6 · Um agente (passo `perfis`) — seis cartões, um por mensagem
+## W6 · Um agente (passo `agentes-papeis`) — dois cartões, um por mensagem
 
 ```
-## 🧭 Etapa 6 de 9 · Agentes — <n> de 6 · `sa-<nome>`
+## 🧭 Etapa 6 de 9 · Agentes — <n> de 2 · `sa-<nome>`
 `●●●●●◉○○○` <o agente em uma frase: ex. "leva a fatia de elegível ao merge">
 
-**Já vem do perfil:** <as skills do agente no `perfis.json`> · <principal | subagente> · <escrita | leitura>
+**Já vem do catálogo:** <as skills do agente no `catalogo.json`> · principal e subagente de si mesmo · escrita
+**Papéis em subagente:** <`sa-desenvolvedor`: pesquisa, revisão, verificação e a tarefa de código | `sa-especificador`: pesquisa e, na IA autopilot da especificação, a edição de `elm/`> — numa cópia de contexto novo, com a skill do papel; o subagente não lança outro
 
 | | # | Skill extra | Para quê · origem |
 |---|---|---|---|
@@ -391,18 +394,18 @@ Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Pa
 | | # | MCP | Acesso |
 |---|---|---|---|
 | <[✅] | [ ]> | <n> | `<servidor>/<tool>` | 🟢 só consulta |
-| <[✅] | [ ]> | <n> | `playwright` | 🟢 servidor inteiro (só `sa-especificador` e `sa-verificador`, com o sim da etapa 4) |
+| <[✅] | [ ]> | <n> | `playwright` | 🟢 servidor inteiro (só `sa-especificador` e `sa-desenvolvedor`, com o sim da etapa 4) |
 
-(só nos principais) subagentes: os do perfil, `[✅]` fixos, e os agentes do projeto, desmarcados
+Subagentes: a cópia do próprio agente, `[✅]` fixa, e os agentes do projeto, desmarcados
 | | # | Subagente | Para quê |
 |---|---|---|---|
-| [✅] | <n> | `sa-revisor` | revisão do agente e revisão do plano |
+| [✅] | <n> | `sa-<nome>` | os papéis acima, cada um num contexto novo |
 | [ ] | <n> | `<agente do projeto>` | <início da description> |
 
-(só no dono de um passo com desvio de toolkit da etapa 5)
-| | # | Desvio de toolkit | Para | Agente |
-|---|---|---|---|---|
-| <[✅] | [ ]> | <n> | `<skill>` · toolkit `<nome>` | <quando usar> | <[ ] `<agente>` — delegar a ele | — sem agente> |
+(só no agente que roda um passo com desvio de toolkit da etapa 5)
+| | # | Desvio de toolkit | Para |
+|---|---|---|---|
+| <[✅] | [ ]> | <n> | `<skill>` · toolkit `<nome>` | <quando usar> |
 
 | Item | Valor |
 |---|---|
@@ -413,10 +416,9 @@ Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Pa
 ```
 
 Linhas numeradas em sequência pelas tabelas, para "tirar 3,5" valer em qualquer uma. No desvio, `pôr <n>` liga a
-skill e `agente <n>` marca também o agente (só com a skill ligada). Toda opção aparece, marcada ou não: marcadas
-primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do agente.
+skill, que vai também ao subagente que roda o passo. Toda opção aparece, marcada ou não: marcadas primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do agente.
 
-## W7 · Regras e autonomia (passos `regras-perfis`, `verificacao` e `autonomia`)
+## W7 · Regras e autonomia (passos `agentes-regras`, `verificacao` e `autonomia`)
 
 ```
 ## 🧭 Etapa 7 de 9 · Regras e autonomia
@@ -425,13 +427,13 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | # | Item | Valor | Fonte |
 |---|---|---|---|
 | 1 | escrita (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch, escrita no GitLab · 🔴 merge da branch base, rebase interativo, `--force`, `reset --hard`, `--no-verify` | 📐 fixo |
-| 2 | leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos só de leitura | 📐 fixo |
-| 3 | `sa-verificador` | leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
-| 4 | ELM | <🟢 leitura · 🟡 escrita nos principais, com a prévia · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
-| 5 | Autopilot (`sa-autopilot` → `sa-desenvolvedor`) | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
+| 2 | Subagente de papel (cópia do agente) | 🟢 só o papel recebido · 🔴 lançar outro subagente, merge, ELM, branch base · pesquisa e revisão: nada muda no `git status` · verificação: 🟢 Executar, curl na URL de teste e só o `CT.csv` · tarefa: só os arquivos dela | 📐 fixo |
+| 3 | IA autopilot do desenvolvimento (`sa-desenvolvedor`, na worktree `.sabia/local/wt/<id>`) | o mesmo fluxo · 🟢 a recomendação no lugar da pergunta, registrada em Desvios · 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM, branch base e rede · parada → "precisa da pessoa" | 📐 fixo |
+| 4 | ELM | <🟢 leitura · 🟡 escrita na sessão principal, com a prévia · 🔴 nos subagentes e na IA autopilot (vira `ELM a fazer`) | ➖ sem ELM> | <🧩 | ➖> |
+| 5 | IA autopilot da especificação (`sa-especificador`) | a edição de `elm/` vai ao subagente · 🟡 a pessoa aprova | 📐 fixo |
 | 6 | Executar · URL de teste | <por módulo: `<módulo>` `<comando>` · `<url>` (uma linha por módulo que sobe, ex.: 6 back-end, 6b front-end) | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
-| 8 | Disjuntor do autopilot | no `acordos.json` (`sa-planejamento.inicial`) | 📐 |
+| 8 | Disjuntor da IA autopilot | `tentativas` · `horas` · `reprovacoes` (padrão 2) · `paralelo` (padrão 1: itens ao mesmo tempo nesta máquina, uma sessão cada) — no `acordos.json` (`sa-planejamento.inicial`) | 📐 |
 
 (se o projeto é `backend` ou `frontend` e a URL de algum módulo não está no repositório)
 > ❓ **Qual é a URL do ambiente de teste de <módulo>?** (nunca a de produção; uma pergunta por módulo que falta)
@@ -464,11 +466,11 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 |---|---|
 | `.sabia/sabia.md` | <criar | alterar — diff abaixo (Regras aprendidas preservadas) | manter> |
 | `.sabia/config/agentes.json` | <criar | alterar> · `"sabia": "<versão instalada>"` |
-| `.kiro/agents/sa-*.json`, os 6 e os dos toolkits (Kiro) | <criar | alterar — diff abaixo> |
+| `.kiro/agents/sa-*.json`, os 2 (Kiro) | <criar | alterar — diff abaixo> <· apagar os antigos: `<sa-autopilot · sa-pesquisador · sa-revisor · sa-verificador>`> |
 | `.kiro/steering/sabia.md`, ponteiro do `sabia.md` (Kiro) | <criar | manter> |
 | `.kiro/steering/product.md` · `tech.md` · `structure.md` (Kiro) | <criar — conteúdo abaixo | ➖ já existe | ➖ o `AGENTS.md` vale como steering> |
 | `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
-| `.opencode/agents/sa-*.md`, os 6 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
+| `.opencode/agents/sa-*.md`, os 2 (opencode) | <criar | alterar — diff abaixo> <· apagar os antigos: `<sa-autopilot · sa-pesquisador · sa-revisor · sa-verificador>`> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
 | `playwright` em `.kiro/settings/mcp.json` (Kiro) · na chave `mcp` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
@@ -494,16 +496,15 @@ por engano, diga `regravar <arquivo>`.
 | # | Verificação | Status |
 |---|---|---|
 | 1 | Agentes gerados = os combinados (tabela do gerador) | <✅ | ❌ <diferença>> |
-| 2 | `kiro-cli agent validate` e `agent list`: os 6 e os de toolkit (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
-| 3 | Agente de toolkit com a capacidade do dono do passo (Kiro) | <✅ | ❌ <agente> | ➖ sem toolkit> |
-| 4 | `opencode debug agents` lista os `sa-*` (opencode) | <✅ | ❌ <agente que falta>> |
-| 5 | Comandos do `.sabia/sabia.md`, um a um | <✅ <comando> <tempo> · … | ❌ <primeiro que falhou: erro em uma linha> | ⏸️ não rodado> |
-| 6 | GitLab responde (`gitlab_listar_mrs`) | <✅ | ⏸️ <motivo> | ➖> |
-| 7 | `pa` do ELM válido (`elm_status`) | <✅ | ❌ <faltando> | ➖ sem ELM> |
-| 8 | Caminhos citados no `sabia.md` e no `agentes.json` existem | <✅ | ❌ <caminho>> |
-| 9 | Ferramentas que varrem a raiz ignoram `.sabia/local/` | <✅ | ⚠️ <ferramenta>> |
-| 10 | Workspace confiável (Kiro) | <✅ | ⚠️ confie no workspace para carregar agentes e skills> |
-| 11 | `openspec list` acha `openspec/`; com validação, `openspec validate --all` (OpenSpec) | <✅ | ⚠️ <spec antiga reprovada> | ❌ <erro> | ➖ Kiro> |
+| 2 | `kiro-cli agent validate` e `agent list`: os 2, sem os antigos (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
+| 3 | `opencode debug agents` lista os `sa-*` (opencode) | <✅ | ❌ <agente que falta>> |
+| 4 | Comandos do `.sabia/sabia.md`, um a um | <✅ <comando> <tempo> · … | ❌ <primeiro que falhou: erro em uma linha> | ⏸️ não rodado> |
+| 5 | GitLab responde (`gitlab_listar_mrs`) | <✅ | ⏸️ <motivo> | ➖> |
+| 6 | `pa` do ELM válido (`elm_status`) | <✅ | ❌ <faltando> | ➖ sem ELM> |
+| 7 | Caminhos citados no `sabia.md` e no `agentes.json` existem | <✅ | ❌ <caminho>> |
+| 8 | Ferramentas que varrem a raiz ignoram `.sabia/local/` | <✅ | ⚠️ <ferramenta>> |
+| 9 | Workspace confiável (Kiro) | <✅ | ⚠️ confie no workspace para carregar agentes e skills> |
+| 10 | `openspec list` acha `openspec/`; com validação, `openspec validate --all` (OpenSpec) | <✅ | ⚠️ <spec antiga reprovada> | ❌ <erro> | ➖ Kiro> |
 ```
 
 Depois, numa mensagem só:
@@ -521,6 +522,8 @@ Depois, numa mensagem só:
 
 ### Próximo passo
 <1. **Monte o planejamento** (`sa-planejamento.inicial`): equipe e acordos. | 1. **Nova demanda: …** (`sa-triar`).>
+
+Na primeira sessão num agente desta máquina, cada pessoa preenche o perfil (`sa-status.perfil`: o usuário do GitLab, as equipes, a ativa e a autonomia preferida, em `.sabia/local/perfil.json`, fora do git); a skill que não o acha começa por ele.
 
 ### Commit
 `<git add … && git commit -m "<padrão de commit, com a descrição configurar o Sabiá>">`

@@ -29,5 +29,6 @@ Item puxável → passo `assumir`.
 ## Pare se
 
 - Fora da sprint sem prioridade `crítica`.
-- `aceita` sem o "sim" de quem puxa (a saída leva ao refinamento).
-- Trava de artefato, ou registro só local sem o push.
+- `aceita` sem o "sim" de quem puxa: refinar antes (a saída leva ao refinamento).
+- Trava de artefato.
+- Registro só local sem o push.

@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
-   {"id": "criar"},
+   {"id": "criar", "saidas": {"precondicao em ccm.equipes.<sigla>.backlog": "devolver", "sem o sim": "devolver"}},
    {"id": "mover"},
    {"id": "devolver"}
  ]}

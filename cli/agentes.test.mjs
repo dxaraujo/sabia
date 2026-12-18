@@ -10,7 +10,7 @@ import * as g from "./agentes.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");  // a fonte do framework (fluxo/, template/, plugin.json)
 const ASSETS = path.join(REPO, "skills/sa-setup/assets/agents");
-const PERFIS = JSON.parse(fs.readFileSync(path.join(ASSETS, "perfis.json"), "utf8"));
+const PERFIS = JSON.parse(fs.readFileSync(path.join(ASSETS, "catalogo.json"), "utf8"));
 const NOMES = Object.keys(PERFIS.agentes);
 const ELM = { pa: "alfa", bundle: "docs/elm/alfa" };
 const SABIA_MD = "# Sabiá — teste\n\n## Verificação de aceite\n\n| Item | `api` | `web` |\n|---|---|---|\n"
@@ -75,7 +75,8 @@ function escrever(arquivos) {
   }
 }
 
-/** Toolkit fictício em ~/.sabia/toolkits/batch-alfa: passo do desenvolvedor com o agente job, que chama o step. */
+/** Toolkit fictício em ~/.sabia/toolkits/batch-alfa: passo do desenvolvedor, ainda com o agente job (que chama o step),
+ *  descontinuado na 3.0.2: o gerador avisa e ignora. */
 function toolkit({ passo = "sa-desenvolver.codificar.tarefa", papeis = ["desenvolvedor"], ...mudar } = {}) {
   const pasta = path.join(home, ".sabia/toolkits/batch-alfa");
   for (const f of ["skills/batch/SKILL.md", "skills/teste/SKILL.md", "agentes/job.md", "agentes/step.md"]) {
@@ -110,9 +111,10 @@ function casaTk(nome = "casa", { rubricas, papeis = ["especificador"], extra, ti
 }
 
 describe("Agentes", () => {
-  test("seis agentes nos dois formatos", () => {
+  test("os 2 agentes nos dois formatos, mode all, cada um lança só a própria cópia", () => {
     const agentes = gerar();
-    assert.deepEqual(Object.keys(agentes), NOMES);
+    assert.deepEqual(Object.keys(agentes), ["sa-desenvolvedor", "sa-especificador"]);
+    assert.deepEqual(NOMES, ["sa-desenvolvedor", "sa-especificador"]);
     for (const [nome, a] of Object.entries(agentes)) {
       const k = g.kiro(a), md = g.opencode(a), o = frente(md);
       assert.equal(k.name, nome);
@@ -126,35 +128,35 @@ describe("Agentes", () => {
         assert.ok(k.resources.includes(`skill://.agents/skills/${s}/SKILL.md`));
         assert.equal(o.permission.skill[s], "allow");
       }
-      assert.deepEqual(Object.keys(o.permission).filter((x) => !["edit", "task", "skill", "external_directory"].includes(x)), [], nome);
+      assert.deepEqual(Object.keys(o.permission).filter((x) => !["task", "skill", "external_directory"].includes(x)), [], nome);
+      // os dois escrevem, rodam na sessão e como subagente de si mesmos (pesquisa, revisão, verificação, a tarefa)
+      assert.equal(a.capacidade, "escrita");
+      assert.equal(o.mode, "all");
+      assert.deepEqual(g.kiro(a).tools.filter((t) => !t.startsWith("@")), ["read", "write", "shell", "subagent"], nome);
+      assert.deepEqual(o.permission.task, { "*": "deny", [nome]: "allow" }, nome);
+      assert.equal(o.permission.edit, undefined, nome);
     }
-    assert.deepEqual(perm(agentes["sa-desenvolvedor"]).task,
-      { "*": "deny", "sa-pesquisador": "allow", "sa-revisor": "allow", "sa-verificador": "allow" });
-    assert.equal(perm(agentes["sa-pesquisador"]).task, "deny");
-    // o autopilot: o sa-autopilot (sessão) lança o sa-desenvolvedor, que roda na sessão e como subagente
-    assert.equal(frente(g.opencode(agentes["sa-desenvolvedor"])).mode, "all");
-    assert.deepEqual(perm(agentes["sa-autopilot"]).task, { "*": "deny", "sa-desenvolvedor": "allow" });
-    assert.equal(frente(g.opencode(agentes["sa-autopilot"])).mode, "primary");
-    assert.ok(g.kiro(agentes["sa-autopilot"]).tools.includes("subagent"));
+    // as skills de papel nos dois (a pesquisa) e no desenvolvedor (a revisão e a verificação)
+    for (const s of ["sa-pesquisar", "sa-revisar", "sa-verificar"]) assert.ok(agentes["sa-desenvolvedor"].skills.includes(s), s);
+    assert.ok(agentes["sa-especificador"].skills.includes("sa-pesquisar"));
   });
 
-  test("capacidade leitura e escrita", () => {
-    const agentes = gerar();
-    for (const nome of ["sa-desenvolvedor", "sa-especificador"]) {
-      assert.equal(agentes[nome].capacidade, "escrita");
-      assert.ok(g.kiro(agentes[nome]).tools.includes("write"), nome);
-      assert.equal(perm(agentes[nome]).edit, undefined, nome);
-    }
-    for (const nome of ["sa-pesquisador", "sa-revisor"]) {
-      assert.deepEqual(g.kiro(agentes[nome]).tools.filter((t) => !t.startsWith("@")), ["read", "shell"], nome);
-      assert.equal(perm(agentes[nome]).edit, "deny", nome);
-    }
-    // o sa-verificador é leitura, mas grava o CT.csv: no opencode só ele; no Kiro, write com o limite no prompt
-    const v = agentes["sa-verificador"];
-    assert.equal(v.capacidade, "leitura");
-    assert.deepEqual(perm(v).edit, { "*": "deny", "*/CT.csv": "allow", "CT.csv": "allow" });
-    assert.ok(g.kiro(v).tools.includes("write"));
-    assert.ok(v.prompt.includes("Você só escreve o `CT.csv`"));
+  test("os agentes que saíram na 3.0.2: a chave no agentes.json vira aviso, o que tinham passa ao sa-desenvolvedor, o sa-autopilot é ignorado", () => {
+    fs.mkdirSync(path.join(projeto, ".kiro/skills/java"), { recursive: true });
+    fs.writeFileSync(path.join(projeto, ".kiro/skills/java/SKILL.md"), "x");
+    const r = g.gerar(projeto, { ...cfg, agentes: { "sa-revisor": { mcp: ["sqlcl/sql_run"], skills: ["skill://.kiro/skills/java/SKILL.md"] },
+      "sa-verificador": { mcp: ["playwright"] }, "sa-pesquisador": { mcp: ["sqlcl/sql_run"] }, "sa-autopilot": { mcp: ["outro"] },
+      "sa-desenvolvedor": { mcp: ["banco"] } } }, REPO);
+    assert.deepEqual(Object.keys(r.agentes), ["sa-desenvolvedor", "sa-especificador"]);
+    for (const n of ["sa-revisor", "sa-verificador", "sa-pesquisador"])
+      assert.ok(r.avisos.includes(`agentes.${n}: descontinuada: o que ela tinha passou ao sa-desenvolvedor; mova para agentes.sa-desenvolvedor no agentes.json`), n);
+    assert.ok(r.avisos.includes("agentes.sa-autopilot: descontinuada, ignorada (o agente saiu na 3.0.2); tire-a do agentes.json"));
+    const d = r.agentes["sa-desenvolvedor"];
+    assert.deepEqual(d.mcp, ["gitlabpr", "elm", "banco", "sqlcl/sql_run", "playwright"]);
+    assert.deepEqual(d.skills_projeto, ["skill://.kiro/skills/java/SKILL.md"]);
+    assert.ok(!r.agentes["sa-especificador"].mcp.includes("outro"));
+    // a chave fora do esquema de um agente que saiu continua recusada
+    assert.throws(() => g.gerar(projeto, { ...cfg, agentes: { "sa-revisor": { ler: [] } } }, REPO), /agentes\.sa-revisor: chave fora do esquema \['ler'\]/);
   });
 
   test("agente sem branch, prefixo, comando nem URL do projeto", () => {
@@ -169,14 +171,14 @@ describe("Agentes", () => {
     // ADR: a chave do projeto, o padrão .sabia/adr sem ela, e nada com null (F04)
     const adr = (x) => gerar(x)["sa-especificador"].prompt.match(/ADR \(`([^`]*)`\)/)?.[1] ?? null;
     assert.deepEqual([adr({}), adr({ adr: undefined }), adr({ adr: null })], ["docs/adr/<sigla>-NNNN-<titulo>.md", ".sabia/adr/<sigla>-NNNN-<titulo>.md", null]);
-    assert.ok(g.gerar(projeto, { ...cfg, ...toolkit() }, REPO).agentes["batch-job"].prompt.startsWith("x a branch base da equipe ativa (sabia.md)\n"));
+    assert.ok(!("batch-job" in g.gerar(projeto, { ...cfg, ...toolkit() }, REPO).agentes));
   });
 
   test("chaves descontinuadas viram aviso", () => {
-    const r = g.gerar(projeto, { ...cfg, elm: { ...ELM, regras: { allow: ["elm/elm_ler_wi"] } }, agentes: { "sa-revisor": { permissao: "build" } } }, REPO);
+    const r = g.gerar(projeto, { ...cfg, elm: { ...ELM, regras: { allow: ["elm/elm_ler_wi"] } }, agentes: { "sa-especificador": { permissao: "build" } } }, REPO);
     assert.ok(r.avisos.includes("elm.regras: chave descontinuada, ignorada (as tools do ELM ficam no padrão do harness); tire-a do agentes.json"), String(r.avisos));
-    assert.ok(r.avisos.includes("agentes.sa-revisor.permissao: chave descontinuada, ignorada (a capacidade vem do perfis.json); tire-a do agentes.json"));
-    assert.equal(perm(r.agentes["sa-revisor"]).edit, "deny");
+    assert.ok(r.avisos.includes("agentes.sa-especificador.permissao: chave descontinuada, ignorada (a capacidade vem do catalogo.json); tire-a do agentes.json"));
+    assert.equal(perm(r.agentes["sa-especificador"]).edit, undefined);
   });
 
   test("travas em texto no prompt do dono", () => {
@@ -184,19 +186,26 @@ describe("Agentes", () => {
     const travas = [
       ["harness", NOMES, "Não edite o harness nem a configuração do Sabiá"],
       ["segredos", NOMES, "Não leia nem edite segredos: `.env`"],
-      ["git destrutivo", ["sa-desenvolvedor", "sa-especificador"], "No shell, nunca: `--force`"],
-      ["git do coordenador", ["sa-autopilot"], "No shell, só git"],
-      ["push e rede com sim", ["sa-desenvolvedor", "sa-especificador"], "Push, merge, rebase e rede (`curl`, `wget`) só com o \"sim\" da pessoa."],
-      ["shell de leitura", ["sa-pesquisador", "sa-revisor"], "Shell só para git em leitura"],
-      ["curl só nas URLs de teste", ["sa-verificador"], "`curl` ou `wget`\n  nas URLs de teste"],
-      ["autopilot", ["sa-autopilot"], "nunca faça merge (`gitlab_mesclar_mr`) nem use o ELM"],
-      ["pedido do coordenador", ["sa-desenvolvedor"], "Lançado pelo `sa-autopilot` com uma pasta de trabalho e um arquivo de retorno"],
+      ["git destrutivo", NOMES, "No shell, nunca: `--force`"],
+      ["push e rede com sim", NOMES, "Push, merge, rebase e rede (`curl`, `wget`) só com o \"sim\" da pessoa."],
+      ["só a sessão principal lança", NOMES, "Só a sessão principal lança subagente"],
+      ["o subagente não lança outro", NOMES, "**nunca lance outro subagente**"],
+      ["o loop pelo CLI", NOMES, "`.sabia/local/loop-<id>.json`"],
+      ["o loop pelo CLI", NOMES, "npx sabia loop iniciar <id> --fluxo"],
+      ["IA autopilot nas regras da skill", ["sa-desenvolvedor"], "as regras da IA autopilot de `sa-desenvolver`"],
+      ["o revisor ignora a justificativa", ["sa-desenvolvedor"], "**ignore**\n  a justificativa de quem os fez"],
+      ["o verificador só escreve o CT.csv", ["sa-desenvolvedor"], "Você só escreve o `CT.csv` da pasta da spec"],
+      ["o fecho do verificador", ["sa-desenvolvedor"], "a última linha é `VERIFICACAO: ACEITO | REJEITADO | AMBIENTE`"],
+      ["a pesquisa devolve e não grava", NOMES, "nas seções do template `sa-plano/research.md`"],
+      ["shell de leitura do papel", NOMES, "só git em leitura"],
+      ["curl só nas URLs de teste", ["sa-desenvolvedor"], "`curl` ou `wget`\n  nas URLs de teste"],
     ];
+    for (const a of Object.values(agentes)) for (const x of ["sa-autopilot", "sa-revisor", "sa-verificador", "sa-pesquisador", "briefing-autopilot"]) assert.ok(!a.prompt.includes(x), `${a.name}: ${x}`);
     for (const [trava, donos, frase] of travas) for (const n of donos) assert.ok(agentes[n].prompt.includes(frase), `${trava}: ${n}`);
   });
 
   test("MCP: gitlabpr sempre, elm só com ELM, e os do projeto", () => {
-    assert.ok(g.kiro(gerar()["sa-revisor"]).tools.includes("@elm"));
+    assert.ok(g.kiro(gerar()["sa-desenvolvedor"]).tools.includes("@elm"));
     for (const a of Object.values(gerar({ elm: false }))) {
       assert.ok(g.kiro(a).tools.includes("@gitlabpr"), a.name);
       assert.ok(!g.kiro(a).tools.includes("@elm"), a.name);
@@ -206,7 +215,7 @@ describe("Agentes", () => {
   test("esquema fechado do agentes.json", () => {
     for (const [mudar, erro] of [[{ bundle: null }, /chave fora do esquema \['bundle'\]/],
       [{ agentes: { desenvolvedor: {} } }, /agente desconhecido desenvolvedor/],
-      [{ agentes: { "sa-revisor": { ler: [] } } }, /agentes.sa-revisor: chave fora do esquema \['ler'\]/],
+      [{ agentes: { "sa-desenvolvedor": { ler: [] } } }, /agentes.sa-desenvolvedor: chave fora do esquema \['ler'\]/],
       [{ elm: true }, /elm: false ou/], [{ elm: { pa: "x", outra: 1 } }, /elm: false ou/],
       [{ formato_spec: "markdown" }, /formato_spec/], [{ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "" }] }, /falta 'branch_base'/],
       [{ validar_spec: "sim" }, /validar_spec 'sim': use true ou false/],
@@ -224,7 +233,7 @@ describe("Agentes", () => {
     const k = g.kiro(e), o = frente(g.opencode(e));
     assert.equal(k.includeMcpJson, true);
     assert.ok(k.tools.includes("@banco/consultar"));
-    assert.equal(o.permission.task.dba, "allow");
+    assert.deepEqual(o.permission.task, { "*": "deny", "sa-especificador": "allow", dba: "allow" });
     assert.equal(o.permission.skill.java, "allow");
     assert.ok(e.prompt.includes("Skills do projeto ligadas a você: `java`"));
     assert.ok(e.prompt.includes("`dba` (consultas)"));
@@ -245,39 +254,38 @@ describe("Agentes", () => {
   });
 
   test("caminho ruim é apontado", () => {
-    const { agentes: a } = g.gerar(projeto, { ...cfg, agentes: { "sa-revisor": { skills: ["skill://.kiro/skills/nao/SKILL.md", "skill:///abs/SKILL.md"] } } }, REPO);
-    assert.equal(g.problemas(a["sa-revisor"], projeto).length, 2);
-    assert.deepEqual(g.problemas(a["sa-revisor"], projeto, false), []);
+    const { agentes: a } = g.gerar(projeto, { ...cfg, agentes: { "sa-desenvolvedor": { skills: ["skill://.kiro/skills/nao/SKILL.md", "skill:///abs/SKILL.md"] } } }, REPO);
+    assert.equal(g.problemas(a["sa-desenvolvedor"], projeto).length, 2);
+    assert.deepEqual(g.problemas(a["sa-desenvolvedor"], projeto, false), []);
   });
 
   test("resumo", () => {
     const linhas = Object.fromEntries(g.resumo(gerar(toolkit())).split("\n").slice(2).filter(Boolean).map((l) => [l.split("|")[1].trim(), l]));
+    assert.deepEqual(Object.keys(linhas), ["**sa-desenvolvedor**", "**sa-especificador**"]);
     assert.ok(linhas["**sa-desenvolvedor**"].includes("| all | escrita |"));
-    assert.ok(linhas["**sa-autopilot**"].includes("| primary | escrita |"));
-    assert.ok(linhas["**sa-revisor**"].includes("| subagent | leitura |"));
-    assert.ok(linhas["**batch-job**"].includes("escrita (do sa-desenvolvedor)"));
-    assert.ok(linhas["**sa-desenvolvedor**"].includes("`batch-job`"));
+    assert.ok(linhas["**sa-desenvolvedor**"].endsWith("| `sa-desenvolvedor` |"));
+    assert.ok(linhas["**sa-desenvolvedor**"].includes("`batch`"));
   });
 });
 
 describe("Toolkits", () => {
-  test("passo com agente tem a capacidade do dono", () => {
+  test("agente de toolkit (descontinuado na 3.0.2): o aviso, e a skill do passo vai ao dono, para o subagente da tarefa", () => {
     const agentes = gerar(toolkit());
-    const { "sa-desenvolvedor": d, "batch-job": job, "batch-step": step } = agentes;
+    assert.deepEqual(Object.keys(agentes), NOMES);
+    assert.ok(ultimo.avisos.includes("toolkit batch-alfa: `agentes` e `passo.agente` descontinuados na 3.0.2, ignorados: a skill do passo vai ao subagente da tarefa"), String(ultimo.avisos));
+    const d = agentes["sa-desenvolvedor"];
     assert.ok(g.kiro(d).resources.includes("skill://~/.sabia/toolkits/batch-alfa/skills/batch/SKILL.md"));
-    assert.ok(d.subagentes.includes("batch-job"));
+    assert.deepEqual(d.subagentes, ["sa-desenvolvedor"]);
     assert.ok(d.prompt.includes("Desvios de toolkit no passo `sa-desenvolver.codificar.tarefa`"));
-    assert.ok(d.prompt.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → delegue ao subagente `batch-job`"));
+    assert.ok(d.prompt.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → carregue a skill `batch` e faça o passo por ela"));
+    assert.ok(!d.prompt.includes("batch-job"));
     assert.ok(!agentes["sa-especificador"].prompt.includes("Desvios de toolkit"));
-    for (const a of [job, step]) {
-      assert.equal(a.capacidade, d.capacidade);
-      assert.deepEqual(a.mcp, d.mcp);
-      assert.equal(frente(g.opencode(a)).mode, "subagent");
-      assert.ok(subconjunto(g.kiro(a).tools.filter((t) => t !== "subagent"), new Set(g.kiro(d).tools)));
-    }
-    assert.deepEqual(job.subagentes, ["batch-step"]);
-    assert.deepEqual(step.subagentes, []);
-    assert.deepEqual(g.kiro(job).resources.filter((r) => r.includes("/sa-")), []);
+    // sem `agentes` nem `passo.agente` (o spring-batch 1.4.0), sem aviso
+    const { toolkits } = toolkit(), pasta = path.join(home, ".sabia/toolkits/batch-alfa"), man = JSON.parse(fs.readFileSync(path.join(pasta, "toolkit.json"), "utf8"));
+    delete man.agentes; delete man.skills[0].passo.agente;
+    fs.writeFileSync(path.join(pasta, "toolkit.json"), JSON.stringify(man));
+    gerar({ toolkits, passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md" }] });
+    assert.deepEqual(ultimo.avisos.filter((a) => a.includes("descontinuados")), []);
   });
 
   test("desvio aceita o id antigo", () => {
@@ -290,31 +298,18 @@ describe("Toolkits", () => {
       { message: /não traz o papel desenvolvedor em papeis/ });
   });
 
-  test("agente do toolkit herda skills e mcps do dono", () => {
+  test("passo de toolkit com as skills e os mcps do projeto no dono", () => {
     const c = { ...toolkit(), agentes: { "sa-desenvolvedor": { skills: ["skill://~/.sabia/toolkits/batch-alfa/skills/teste/SKILL.md"],
       mcp: ["sqlcl/sql_run"], subagentes: [{ nome: "outro", para: "x" }] } } };
-    const agentes = gerar(c);
-    const { "batch-job": job, "sa-desenvolvedor": d } = agentes;
-    assert.deepEqual(job.skills_projeto, ["skill://~/.sabia/toolkits/batch-alfa/skills/batch/SKILL.md", "skill://~/.sabia/toolkits/batch-alfa/skills/teste/SKILL.md"]);
-    assert.ok(g.kiro(job).tools.includes("@sqlcl/sql_run"));
-    assert.ok(!job.subagentes.includes("outro"));
-    assert.ok(d.subagentes.includes("outro"));
-  });
-
-  test("passo sem agente", () => {
-    const c = toolkit();
-    c.passos[0].agente = false;
-    const agentes = gerar(c);
-    assert.ok(!("batch-job" in agentes));
-    assert.ok(!agentes["sa-desenvolvedor"].subagentes.includes("batch-job"));
-    assert.ok(agentes["sa-desenvolvedor"].prompt.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → carregue a skill `batch` e faça o passo por ela"));
+    const d = gerar(c)["sa-desenvolvedor"];
+    assert.deepEqual(d.skills_projeto, ["skill://~/.sabia/toolkits/batch-alfa/skills/teste/SKILL.md", "skill://~/.sabia/toolkits/batch-alfa/skills/batch/SKILL.md"]);
+    assert.ok(g.kiro(d).tools.includes("@sqlcl/sql_run"));
+    assert.deepEqual(d.subagentes, ["sa-desenvolvedor", "outro"]);
   });
 
   test("toolkit inválido é recusado", () => {
     const skill = (caminho, passo = {}) => ({ caminho, papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "p", ...passo } });
-    const ruins = [{ agentes: [{ nome: "sa-job", descricao: "j", prompt: "agentes/job.md" }], skills: [skill("skills/batch/SKILL.md", { agente: "sa-job" })] },
-      { skills: [skill("../fora/SKILL.md")] },
-      { skills: [skill("skills/batch/SKILL.md", { agente: "batch-job" })], agentes: [{ nome: "batch-job", descricao: "j", prompt: "/etc/passwd" }] },
+    const ruins = [{ skills: [skill("../fora/SKILL.md")] },
       { skills: [skill("skills/batch/SKILL.md", { passo: "sa-desenvolver.codificar.nada" })] },
       { skills: [skill("skills/batch/SKILL.md", { passo: "sa-desenvolver.codificar.validar" })] },  // sem desvio
       { skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { para: "p" } }] },  // sem id
@@ -360,7 +355,8 @@ describe("Toolkits", () => {
     assert.deepEqual(g.kiro(e).resources.filter((r) => r.includes("casa")), [`skill://${pasta}/skills/casa/SKILL.md`]);
     assert.ok(g.opencode(e).includes(`${pasta}/fluxo/fluxo-hf.md`));
     assert.ok(!agentes["sa-desenvolvedor"].prompt.includes("Tipos com skill de toolkit"));
-    assert.ok(agentes["sa-revisor"].prompt.includes("`EX1` (HF) IMPORTANTE — Toda HF cita o campo de origem (toolkit `casa`)"));
+    assert.ok(agentes["sa-desenvolvedor"].prompt.includes("Na revisão (`sa-revisar.revisar`), os itens de critério de revisão dos toolkits (acrescentam aos dos critérios de revisão do artefato; nenhum troca um item do Sabiá): `EX1` (HF) IMPORTANTE — Toda HF cita o campo de origem (toolkit `casa`)."));
+    assert.ok(!agentes["sa-especificador"].prompt.includes("`EX1`"));
     assert.deepEqual(ultimo.tabelaTipos, [
       "| Tipo | Skill | Fluxo e template | Toolkit | Passo de desvio |", "|---|---|---|---|---|",
       `| \`HF\` | \`${pasta}/skills/casa/SKILL.md\` | \`${pasta}/fluxo/fluxo-hf.md\` com o template \`${pasta}/template/template-hf.md\` | \`casa\` 1.0.0 | \`sa-prd.prd.escrever\`, \`sa-especificar.elm.editar\` |`,
@@ -376,18 +372,25 @@ describe("Toolkits", () => {
     assert.deepEqual(g.kiro(e2).resources.filter((x) => x.endsWith("/casa/SKILL.md")), [fonte]);
   });
 
-  test("papéis mapeiam um para um", () => {
+  test("papéis: desenvolvedor, revisor e verificador → sa-desenvolvedor; especificador e produto → sa-especificador; pesquisador → os dois", () => {
     // produto → sa-especificador
     assert.ok(gerar({ toolkits: casaTk("casa", { papeis: ["produto"] }) })["sa-especificador"].prompt.includes("HF → carregue a skill `casa`"));
     assert.throws(() => g.gerar(projeto, { ...cfg, toolkits: casaTk("casa", { papeis: ["desenvolvedor", "orquestrador"] }) }, REPO),
       { message: /não traz o papel especificador ou produto em papeis/ });
-    // steering pelos papeis; verificacao ao sa-verificador
+    // steering pelos papeis; a verificacao vai ao sa-desenvolvedor, dita como a da verificação
     const agentes = gerar({ toolkits: casaTk("casa", { extra: { verificacao: "Suba com docker compose e chame a API.",
       steering: [{ caminho: "steering/java.md", papeis: ["revisor", "produto", "orquestrador"] }] } }) });
     const linha = "Steering do toolkit `casa`: leia `~/.sabia/toolkits/casa/steering/java.md` antes de começar.";
-    assert.deepEqual(Object.entries(agentes).filter(([, a]) => a.prompt.includes(linha)).map(([n]) => n).sort(), ["sa-especificador", "sa-revisor"]);
-    assert.ok(agentes["sa-verificador"].prompt.includes("Verificação de aceite do toolkit `casa`: Suba com docker compose e chame a API."));
-    assert.ok(!agentes["sa-revisor"].prompt.includes("Verificação de aceite do toolkit"));
+    assert.deepEqual(Object.entries(agentes).filter(([, a]) => a.prompt.includes(linha)).map(([n]) => n).sort(), ["sa-desenvolvedor", "sa-especificador"]);
+    assert.ok(agentes["sa-desenvolvedor"].prompt.includes("Na verificação (`sa-verificar.verificar`), a verificação de aceite do toolkit `casa`: Suba com docker compose e chame a API."));
+    assert.ok(!agentes["sa-especificador"].prompt.includes("verificação de aceite do toolkit"));
+    // o pesquisador vai aos dois
+    const p = gerar({ toolkits: casaTk("casa", { tipos: {}, rubricas: [], extra: { steering: [{ caminho: "steering/java.md", papeis: ["pesquisador"] }] } }) });
+    assert.deepEqual(Object.entries(p).filter(([, a]) => a.prompt.includes(linha)).map(([n]) => n).sort(), ["sa-desenvolvedor", "sa-especificador"]);
+    // a skill do tipo CT (o passo de desvio é do fluxo de papel sa-verificar.verificar) vai a quem tem a skill sa-verificar
+    const ct = gerar({ toolkits: casaTk("casa", { papeis: ["verificador"], rubricas: [], tipos: { CT: { skill: "skills/casa/SKILL.md" } } }) });
+    assert.ok(ct["sa-desenvolvedor"].prompt.includes("no passo `sa-verificar.verificar.casos`, CT → carregue a skill `casa`"));
+    assert.ok(!ct["sa-especificador"].prompt.includes("sa-verificar.verificar.casos"));
   });
 
   test("toolkits em colisão ou tipo que não desvia são recusados", () => {
@@ -421,21 +424,19 @@ describe("Toolkits", () => {
   test("toolkit copiado para o projeto: manifesto em .sabia/toolkits/<nome>/ e skills em .agents/skills/, sem nada na pasta do usuário", () => {
     const tk = path.join(projeto, ".sabia/toolkits/batch-alfa");
     escrever({ ".sabia/toolkits/batch-alfa/toolkit.json": { nome: "batch-alfa", versao: "1.0.0",
-      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job", agente: "batch-job" } },
+      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } },
         { caminho: "skills/hf/SKILL.md", papeis: ["especificador"] }],
-      agentes: [{ nome: "batch-job", descricao: "job", prompt: "skills/batch/agents/job.md", skills: ["skills/batch/SKILL.md"] }],
       tipos: { HF: { skill: "skills/hf/SKILL.md", fluxo: "skills/hf/references/fluxo-hf.md", template: "skills/hf/assets/template-hf.md" } },
       steering: [{ caminho: "skills/hf/references/regras.md", papeis: ["especificador"] }] },
       ".agents/skills/batch/SKILL.md": "x", ".agents/skills/batch/agents/job.md": "o job {{BASE}}",
       ".agents/skills/hf/SKILL.md": "x", ".agents/skills/hf/references/fluxo-hf.md": "x", ".agents/skills/hf/assets/template-hf.md": "x", ".agents/skills/hf/references/regras.md": "x" });
     assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits")) && fs.existsSync(tk));
     const c = { toolkits: { "batch-alfa": { pasta: ".sabia/toolkits/batch-alfa", versao: "1.0.0", sha: "abc", fonte: { indice: true, url: "https://x/y" } } },
-      passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }],
+      passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md" }],
       agentes: { "sa-desenvolvedor": { skills: ["skill://.agents/skills/batch/SKILL.md"] } } };
     const agentes = gerar(c);  // gerar confere que todo caminho existe
     assert.ok(g.kiro(agentes["sa-desenvolvedor"]).resources.includes("skill://.agents/skills/batch/SKILL.md"));
-    assert.ok(agentes["batch-job"].prompt.includes("o job"));
-    assert.deepEqual(agentes["batch-job"].skills_projeto, ["skill://.agents/skills/batch/SKILL.md"]);
+    assert.deepEqual(agentes["sa-desenvolvedor"].skills_projeto, ["skill://.agents/skills/batch/SKILL.md"]);
     const e = agentes["sa-especificador"];
     assert.ok(g.kiro(e).resources.includes("skill://.agents/skills/hf/SKILL.md"));
     assert.ok(e.prompt.includes("siga `.agents/skills/hf/references/fluxo-hf.md` com o template `.agents/skills/hf/assets/template-hf.md`"));
@@ -447,7 +448,7 @@ describe("Toolkits", () => {
   test("receita: os agentes das skills de outro repositório ignoram as citações do framework de origem", () => {
     const tk = casaTk("rec", { papeis: ["desenvolvedor", "revisor"], tipos: {}, rubricas: [], extra: { skills_de: { url: "https://x/y", ref: "v1", sha: "abcdef1" } } });
     const { porAgente } = g.fonteToolkits(projeto, { toolkits: tk }, REPO, g.carregarFluxos ? g.carregarFluxos(REPO) : {});
-    for (const ag of ["sa-desenvolvedor", "sa-revisor"]) assert.equal(porAgente[ag].linhas.filter((l) => l.startsWith("Skills de receita")).length, 1, ag);
+    assert.equal(porAgente["sa-desenvolvedor"].linhas.filter((l) => l.startsWith("Skills de receita")).length, 1);
     assert.ok(!porAgente["sa-especificador"]);
   });
 
@@ -570,21 +571,36 @@ describe("Main", () => {
     assert.ok(seco.tocados.length && seco.tocados.every((l) => l.startsWith("novo ")), String(seco.tocados));
     assert.ok(!fs.existsSync(path.join(projeto, ".kiro/agents")));
     const r = main({ gravar: true });
-    assert.ok(!r.texto.includes("aviso:"));
+    assert.deepEqual(r.texto.split("\n").filter((l) => l.startsWith("aviso:")), ["aviso: toolkit batch-alfa: `agentes` e `passo.agente` descontinuados na 3.0.2, ignorados: a skill do passo vai ao subagente da tarefa"]);
     const kiro = new Set(lista(path.join(projeto, ".kiro/agents"), ".json"));
     assert.deepEqual(kiro, new Set(lista(path.join(projeto, ".opencode/agents"), ".md")));
-    assert.deepEqual(kiro, new Set([...NOMES, "batch-job", "batch-step"]));
+    assert.deepEqual(kiro, new Set(NOMES));
     assert.ok(r.texto.includes("| **sa-desenvolvedor** |"));
     assert.deepEqual(main().tocados, []);  // nada a mudar
-    fs.appendFileSync(path.join(projeto, ".opencode/agents/sa-revisor.md"), "x");
+    fs.appendFileSync(path.join(projeto, ".opencode/agents/sa-especificador.md"), "x");
     assert.deepEqual(main().tocados.map((l) => l.split(" ")[0]), ["alterado"]);
+  });
+
+  test("os arquivos gerados dos agentes que saíram (os 4 da 3.0.2 e os de toolkit) saem nos dois alvos", () => {
+    config({ ...toolkit(), alvos: ["opencode"] });
+    const velhos = [".kiro/agents/sa-revisor.json", ".kiro/agents/sa-autopilot.json", ".opencode/agents/sa-verificador.md", ".opencode/agents/sa-pesquisador.md",
+      ".opencode/agents/batch-job.md", ".kiro/agents/batch-step.json"];
+    escrever(Object.fromEntries([...velhos, ".opencode/agents/meu-agente.md"].map((f) => [f, "velho"])));
+    const seco = main();
+    for (const f of velhos) assert.ok(seco.tocados.some((l) => l.startsWith(`sai ${path.join(projeto, f)} (`)), f);
+    assert.ok(fs.existsSync(path.join(projeto, velhos[0])));
+    const r = main({ gravar: true });
+    assert.ok(r.tocados.includes(`removido ${path.join(projeto, ".kiro/agents/sa-revisor.json")} (o agente saiu na 3.0.2)`), String(r.tocados));
+    assert.ok(r.tocados.includes(`removido ${path.join(projeto, ".opencode/agents/batch-job.md")} (agente de toolkit: saiu na 3.0.2)`));
+    for (const f of velhos) assert.ok(!fs.existsSync(path.join(projeto, f)), f);
+    assert.ok(fs.existsSync(path.join(projeto, ".opencode/agents/meu-agente.md")));  // o do projeto fica
   });
 
   test("só opencode sem kiro instalado", () => {
     fs.rmSync(path.join(home, ".kiro"), { recursive: true, force: true });
     config({ alvos: ["opencode"] });
     main({ gravar: true });
-    assert.equal(lista(path.join(projeto, ".opencode/agents"), ".md").filter((f) => f.startsWith("sa-")).length, 6);
+    assert.equal(lista(path.join(projeto, ".opencode/agents"), ".md").filter((f) => f.startsWith("sa-")).length, 2);
     assert.ok(!fs.existsSync(path.join(projeto, ".kiro/agents")));
     assert.throws(() => main({ alvo: "cursor" }), { message: /alvo desconhecido \['cursor'\]/ });
   });

@@ -17,9 +17,9 @@ gravado, o recomendado é o que está nele.
 | 3 | `ativa` | a que o pedido disse; com uma equipe só, ela | o pedido |
 | 4 | `autonomia` | `IA supervisionada` | padrão |
 
-Na autonomia, mostre as três opções com o que muda: `IA supervisionada` (o `sa-desenvolvedor` codifica na sua sessão),
-`IA autopilot` (o `sa-autopilot` codifica numa worktree, sem perguntas) e `manual` (você escreve o código; o resto do
-fluxo segue igual). Diga que ela é só a recomendada: ao assumir cada tarefa, você confirma ou troca.
+Na autonomia, mostre as três opções com o que muda: `IA supervisionada` (o `sa-desenvolvedor` codifica na sua sessão
+e pergunta a você), `IA autopilot` (o mesmo fluxo, numa worktree `.sabia/local/wt/<id>`: onde perguntaria, o agente
+decide pela recomendação e registra em Desvios) e `manual` (você escreve o código; o resto do fluxo segue igual). Diga que ela é só a recomendada: ao assumir cada tarefa, você confirma ou troca.
 
 Com várias equipes e sem pista no pedido, a `ativa` não tem recomendada: pergunte qual. A pessoa responde `ok` ou
 `<n>: <valor>`. O `usuario` fora de todo `equipe.json` → avise que as skills que pedem um papel vão recusar até a

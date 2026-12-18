@@ -27,5 +27,5 @@ Pasta e `status.md` prontos na branch → passo `push`.
 
 ## Pare se
 
-- A pasta existe na branch base com o `status.md` de outra branch → mostre e pare.
+- A pasta tem o `status.md` de outra branch (já existe na branch base com ele) → mostre e pare.
 - OpenSpec sem a pasta `openspec/` na raiz.

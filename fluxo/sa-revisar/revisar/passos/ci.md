@@ -13,7 +13,7 @@ Os critérios de revisão C e a branch `<id>` (passo `escopo`). Nos critérios d
    Com mais de um repositório, o pipeline e o baseline de cada um: o C3 passa com todos.
 2. Sem CI declarado, ou com o MCP fora do ar: vale a saída do validar que quem chamou passou
    (`sa-desenvolver.codificar`): a suíte completa local e o baseline rodado antes de mexer.
-3. Você não roda a suíte (o `sa-revisor` é só leitura) e não aceita "os testes passaram" sem a saída.
+3. Você não roda a suíte (a revisão é só leitura) e não aceita "os testes passaram" sem a saída.
 4. Validação que falhou por ambiente (serviço fora do ar, credencial, dependência externa) → C3 = AMBIENTE; diga o
    que falhou.
 

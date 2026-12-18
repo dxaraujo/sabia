@@ -39,7 +39,8 @@ Item que pede mais de `13 pts` não é fatia: é candidato a épico (`sa-refinar
 
 - A sugestão vai na prévia da criação do IB, com a origem: `Pontos de História: 5 pts (tamanho M; subiu por artefato afetado)`. O "sim" da prévia
   vale para ela; `pontos <valor>` troca antes de gravar. No lote, uma coluna Pontos na prévia e uma confirmação só.
-- O valor é sempre o que a pessoa confirmou. No autopilot, vale a sugestão da tabela.
+- O valor é sempre o que a pessoa confirmou. Na IA autopilot, a oferta não é feita: vai ao Em aberto do `status.md`
+  como `ELM a fazer: <a oferta>`, com a sugestão da tabela, para a pessoa (`sa-desenvolver.encerrar`).
 - **Quando o tamanho muda ou a ficha passa a atender uma regra de subida** (confirmado no `sa-desenvolver.iniciar`, corrigido na `sa-refinar.ajustar`, número de fatias do épico depois de
   fatiar, fatia dividida ou juntada) e o item tem IB: ofereça "deseja atualizar os Pontos de História do IB <n> de <x> para
   <y>?" (`elm_atualizar_wi`). A resposta nunca trava o fluxo.

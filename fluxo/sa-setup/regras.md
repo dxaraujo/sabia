@@ -23,7 +23,7 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
 - **Onde escreve:** `.sabia/sabia.md`, `.sabia/config/agentes.json`, `.sabia/fluxo/`,
   `.sabia/template/`, `.sabia/planejamento/` (as pastas e o `backlog.md`), `.kiro/steering/sabia.md`, `.kiro/steering/projeto.md` (o ponteiro dos arquivos de entrada do projeto), `.kiro/agents/`,
   `.opencode/agents/`, as `instructions` do `opencode.json`, `.gitlab/merge_request_templates/Default.md` (só se não
-  existir), `.gitignore`, `.gitattributes` e, só os que faltam, `.kiro/steering/product.md`, `tech.md`, `structure.md`
+  existir), `.gitignore` e, só os que faltam, `.kiro/steering/product.md`, `tech.md`, `structure.md`
   e o `AGENTS.md` da raiz (passo `steering`). Numa pasta sem git, o `git init` e o `git remote add origin`, com o sim. Com o sim do passo `navegador`, o servidor
   `playwright` em `.kiro/settings/mcp.json` e na chave `mcp` do `opencode.json`, por mescla.
 - **Onde não escreve:** `.sabia/config/elm/` (é da `sa-elm.setup`), `.sabia/local/`, `CODEOWNERS` (só sugere),

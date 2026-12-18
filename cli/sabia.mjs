@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
-import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
+import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes, sugerirPerfil } from "./equipes.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
@@ -21,6 +21,7 @@ import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from ".
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
+import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
 
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
@@ -827,7 +828,7 @@ async function desinstalarGlobal(opcoes) {
 // ---------- toolkits ----------
 
 /** Erros do toolkit.json: campos, nome, caminhos presos à pasta e arquivos que existem (o schema completo é o da setup). */
-export function validarToolkit(pasta, nomeEsperado = null, fw = null) {
+export function validarToolkit(pasta, nomeEsperado = null, fw = null, avisos = []) {
   const f = path.join(pasta, "toolkit.json");
   if (!fs.existsSync(f)) return ["falta o toolkit.json"];
   let m;
@@ -846,7 +847,6 @@ export function validarToolkit(pasta, nomeEsperado = null, fw = null) {
   const existe = (c, de) => {
     try { if (!fs.existsSync(path.join(pasta, dentro(c, de)))) erros.push(`${de}: não existe ${c}`); } catch (e) { erros.push(e.message); }
   };
-  const agentes = new Set((m.agentes || []).map((a) => a.nome));
   // sem o framework (toolkit baixado antes do Sabiá), o gancho é conferido na setup
   const ganchos = fw && fs.existsSync(path.join(fw, "fluxo")) ? carregar(fw) : null;
   for (const s of m.skills || []) {
@@ -854,7 +854,8 @@ export function validarToolkit(pasta, nomeEsperado = null, fw = null) {
     // a skill do toolkit não ocupa um nome do Sabiá: a cópia dela trocaria a do Sabiá sem aviso
     const sk = path.basename(path.dirname(String(s.caminho)));
     if (sk.startsWith("sa-") || sk === "sabia") erros.push(`skill ${s.caminho}: nome do Sabiá (sa-* ou sabia); use outro nome de pasta`);
-    if (s.passo?.agente && !agentes.has(s.passo.agente)) erros.push(`passo de ${s.caminho}: agente ${s.passo.agente} não está em agentes`);
+    // agentes de toolkit saíram na 3.0.2: o passo.agente é ignorado (a skill do passo vai ao subagente da tarefa)
+    if (s.passo?.agente) avisos.push(`passo de ${s.caminho}: passo.agente (${s.passo.agente}) descontinuado na 3.0.2, ignorado: a skill vai ao subagente da tarefa`);
     if (s.passo && !s.passo.passo) erros.push(`passo de ${s.caminho}: use o id do passo (passo.passo)`);
     else if (s.passo && ganchos) {
       const g = ganchoDe(ganchos, s.passo);
@@ -866,12 +867,7 @@ export function validarToolkit(pasta, nomeEsperado = null, fw = null) {
     try { erros.push(...validarToolkitFonte(fw, pasta)); } catch (e) { erros.push(e.message); }
   }
   for (const s of m.steering || []) existe(s.caminho, "steering");
-  for (const a of m.agentes || []) {
-    if (!nomeOk(a.nome)) erros.push(`agente com nome inválido (kebab-case, sem sa-): ${a.nome}`);
-    existe(a.prompt, `agente ${a.nome}`);
-    for (const s of a.skills || []) existe(s, `agente ${a.nome}`);
-    for (const s of a.subagentes || []) if (!agentes.has(s)) erros.push(`agente ${a.nome}: subagente ${s} não está em agentes`);
-  }
+  if ((m.agentes || []).length) avisos.push("agentes: descontinuados na 3.0.2, ignorados (a skill do passo vai ao subagente da tarefa); tire-os do toolkit.json");
   return erros;
 }
 
@@ -1023,8 +1019,9 @@ function fwParaValidar() {
 function buscarEntrada(e) {
   const { pasta, sha } = baixar(e.url, e);
   trazerSkills(pasta);
-  const erros = validarToolkit(pasta, e.nome, fwParaValidar());
+  const avisos = [], erros = validarToolkit(pasta, e.nome, fwParaValidar(), avisos);
   if (erros.length) throw new Error(`toolkit recusado:\n- ${erros.join("\n- ")}`);
+  for (const a of avisos) ctx.tela.aviso(`${e.nome ?? "toolkit"}: ${a}`);
   const m = JSON.parse(fs.readFileSync(path.join(pasta, "toolkit.json"), "utf8"));
   const destino = pastaTk(m.nome, m.versao);
   const dif = diferencas(destino, pasta);
@@ -1233,10 +1230,10 @@ function tirarDoProjeto(cfgAntes, nome) {
   fs.rmSync(path.join(raiz, t.pasta), { recursive: true, force: true });
 }
 
-/** Liga a skill: `passo` vai a `passos`, e a skill vai aos agentes dos seus papéis. */
+/** Liga a skill: `passo` vai a `passos`, e a skill vai aos agentes dos seus papéis (o `agente` do passo saiu na 3.0.2). */
 function ligarSkill(cfg, nome, s, ligadas) {
-  if (s.passo && !(cfg.passos ||= []).some((p) => p.toolkit === nome && p.skill === s.caminho)) cfg.passos.push({ toolkit: nome, skill: s.caminho, agente: Boolean(s.passo.agente) });
-  for (const ag of new Set((s.papeis || []).map((p) => AGENTE_DO_PAPEL[p]).filter(Boolean))) {
+  if (s.passo && !(cfg.passos ||= []).some((p) => p.toolkit === nome && p.skill === s.caminho)) cfg.passos.push({ toolkit: nome, skill: s.caminho });
+  for (const ag of new Set((s.papeis || []).flatMap((p) => AGENTES_DO_PAPEL[p] ?? []))) {
     const a = ((cfg.agentes ||= {})[ag] ||= {}), id = idDaSkill(cfg, nome, s.caminho);
     if (!(a.skills ||= []).includes(id)) a.skills.push(id);
     ligadas.push(`${nomeDaSkill(s.caminho)} → ${ag}`);
@@ -1274,7 +1271,7 @@ function moverNoCfg(cfg, nome, m0, m1) {
   const ligadas = [];
   for (const s of agora.values()) {
     if (!antes.has(s.caminho)) ligarSkill(cfg, nome, s, ligadas);
-    else if (s.passo && !antes.get(s.caminho).passo) cfg.passos.push({ toolkit: nome, skill: s.caminho, agente: Boolean(s.passo.agente) });
+    else if (s.passo && !antes.get(s.caminho).passo) cfg.passos.push({ toolkit: nome, skill: s.caminho });
   }
   return { ligadas, saiu: [...antes.keys()].filter((c) => !agora.has(c)).map(nomeDaSkill) };
 }
@@ -1317,13 +1314,14 @@ function atualizarSabiaMd(cfg, tabelaTipos) {
   if (!fs.existsSync(f)) return;
   const desvios = (cfg.passos || []).flatMap((p) => {
     const m = manifestoDoCfg(cfg, p.toolkit), s = (m.skills || []).find((x) => x.caminho === p.skill);
-    return s?.passo ? [`| \`${s.passo.passo}\` | \`${p.toolkit}\` ${m.versao} | ${s.passo.para} | \`${nomeDaSkill(p.skill)}\` | ${p.agente ? `\`${s.passo.agente}\`` : "—"} |`] : [];
+    const cel = (x) => String(x ?? "—").replace(/\|/g, "\\|");  // nunca "undefined" numa célula
+    return s?.passo ? [`| \`${cel(s.passo.passo)}\` | \`${cel(p.toolkit)}\` ${cel(m.versao)} | ${cel(s.passo.para)} | \`${cel(nomeDaSkill(p.skill))}\` |`] : [];
   });
   const tipos = tabelaTipos.join("\n");
   const cru = fs.readFileSync(f, "utf8");
   let md = lerTexto(f);
   md = comEquipesERepos(md, cfg);
-  md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill | Agente |", "|---|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
+  md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill |", "|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
   fs.writeFileSync(f, comFimDeLinha(corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."), cru));
 }
 
@@ -1341,17 +1339,16 @@ function aplicarNoProjeto(cfg, antes, sai = [], agentesAntes = agentesDosToolkit
   }
   atualizarSabiaMd(cfg, r.tabelaTipos);
   tirarCopiasDoOpencode(sai);
-  tirarAgentesQueSairam(agentesAntes, cfg);
+  tirarAgentesQueSairam(new Set([...agentesAntes, ...agentesDosToolkits(cfg)]));
   for (const a of r.avisos) ctx.tela.aviso(a);
 }
 
-/** O agente de um toolkit que saiu do projeto (ou que a versão nova não traz mais) sai dos alvos: o gerador só
- * escreve os que existem, e o arquivo velho ficaria. Só os nomes do `agentes` dos manifestos; os do projeto ficam. */
+/** O agente de um toolkit sai dos alvos: desde a 3.0.2 o gerador não escreve nenhum (a skill do passo vai ao subagente
+ * da tarefa), e o arquivo velho ficaria. Só os nomes do `agentes` dos manifestos; os do projeto ficam. */
 const agentesDosToolkits = (c) => new Set(Object.keys(c.toolkits || {}).flatMap((n) => (manifestoDoCfgSeHouver(c, n)?.agentes || []).map((a) => a.nome)));
-function tirarAgentesQueSairam(antes, cfg) {
-  const ficam = agentesDosToolkits(cfg);
+function tirarAgentesQueSairam(antes) {
   for (const n of antes) {
-    if (ficam.has(n) || n.startsWith("sa-")) continue;
+    if (n.startsWith("sa-")) continue;
     for (const f of [path.join(".kiro", "agents", `${n}.json`), path.join(".opencode", "agents", `${n}.md`)]) {
       if (!fs.existsSync(path.join(process.cwd(), f))) continue;
       fs.rmSync(path.join(process.cwd(), f));
@@ -1699,38 +1696,18 @@ function contextoRota(opcoes) {
       ctx.log(`aviso: toolkit ${e.toolkit}: o passo ${ext.passo} não aceita desvio de toolkit (o gerador recusa) — ignorado`);
       return [];
     }
-    const agente = e.agente && ext.agente ? ext.agente : null;
-    const skills = agente ? (man.agentes || []).find((a) => a.nome === agente)?.skills || [] : [e.skill];
+    // o agente de toolkit saiu na 3.0.2: o desvio é sempre a skill, que vai ao subagente da tarefa
     return [{ toolkit: e.toolkit, versao: man.versao, passo, para: ext.para, arquivos: ext.arquivos || [],
-      agente, skill: path.basename(path.dirname(e.skill)), skills: skills.map((x) => path.basename(path.dirname(x))) }];
+      agente: null, skill: path.basename(path.dirname(e.skill)), skills: [path.basename(path.dirname(e.skill))] }];
   });
   return { fw, projeto, m, versao: lerJson(path.join(fw, "plugin.json"), {}).version || "?", desvios, tipos };
 }
 
 /** Os passos do fluxo `q` na ordem, com o que o projeto mudou: origem sabia | projeto (corpo trocado) | inserido | removido. */
 function resolverFluxo(c, q) {
-  const fl = c.m.fluxos[q.replace("/", ".")];
-  if (!fl) throw new Error(`fluxo ${q} não existe em ${curto(c.fw)} (use skill.fluxo, ex.: sa-desenvolver.codificar)`);
-  const dir = path.join(c.projeto, ".sabia", "fluxo", fl.skill, fl.fluxo);
-  const ops = lerFm(path.join(dir, `${fl.fluxo}.md`)) || {};
-  const doProjeto = (id) => path.join(dir, "passos", `${id}.md`);
-  const passos = fl.passos.map((x) => {
-    const base = lerFm(doProjeto(x.id));
-    const origem = (ops.remover || []).includes(x.id) ? "removido" : base ? "projeto" : "sabia";
-    return { ...x, origem, base: base?.base, arq: base ? doProjeto(x.id) : x.arq };
-  });
-  let falta = [...(ops.inserir || [])];
-  while (falta.length) {  // em qualquer ordem, inclusive depois de outro inserido
-    const prontos = falta.filter((o) => passos.some((x) => x.id === o.depois));
-    if (!prontos.length) { ctx.log(`aviso: ${q}: inserir ${falta.map((o) => `${o.id} depois de ${o.depois}`).join(", ")}: o 'depois' não existe`); break; }
-    for (const o of prontos) {
-      let i = passos.findIndex((x) => x.id === o.depois);
-      while (passos[i + 1]?.depois === o.depois) i++;
-      passos.splice(i + 1, 0, { id: o.id, depois: o.depois, origem: "inserido", arq: doProjeto(o.id) });
-    }
-    falta = falta.filter((o) => !prontos.includes(o));
-  }
-  return { fl, q: `${fl.skill}.${fl.fluxo}`, passos };
+  const r = passosDoFluxo(c.m, c.projeto, q, (a) => ctx.log(`aviso: ${a}`));
+  if (!r) throw new Error(`fluxo ${q} não existe em ${curto(c.fw)} (use skill.fluxo, ex.: sa-desenvolver.codificar)`);
+  return r;
 }
 
 const travasDe = (fl, x) => [...new Set([...(fl.d.travas_gerais || []), ...(x?.travas || [])])].join(", ") || "—";
@@ -1909,7 +1886,7 @@ async function garantirPerfil(raiz) {
   const ativa = equipes.length === 1 ? equipes[0] : await ctx.escolherUm({ mensagem: "A equipe ativa (a da conversa quando o pedido não diz qual)", opcoes: equipes.map((s) => ({ valor: s, rotulo: s })) });
   const autonomia = await ctx.escolherUm({ mensagem: "A autonomia que você prefere (ao assumir cada tarefa, você confirma)", opcoes: [
     { valor: "IA supervisionada", rotulo: "IA supervisionada", dica: "o sa-desenvolvedor codifica na sua sessão" },
-    { valor: "IA autopilot", rotulo: "IA autopilot", dica: "o sa-autopilot coordena a codificação numa worktree" },
+    { valor: "IA autopilot", rotulo: "IA autopilot", dica: "o sa-desenvolvedor segue sozinho numa worktree e para quando precisa de você" },
     { valor: "manual", rotulo: "manual", dica: "você escreve o código; o resto do fluxo segue igual" }] });
   const p = gravarPerfil(raiz, { usuario, equipes, ativa, autonomia }, siglas);
   ctx.tela.fechar(`gravado em ${PERFIL}`);
@@ -2105,6 +2082,13 @@ const USO = [
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +
     "      as sprints passadas abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas"],
+  ["sabia loop iniciar", "abre o passo de um fluxo do item no .sabia/local/loop-<id>.json (só a sessão principal; o agente nunca edita o arquivo): tentativa nova na primeira vez, depois de uma tentativa encerrada, com o passo anterior interrompido ou com --retomar", "<id> --fluxo <skill.fluxo> --passo <passo> [--tarefa N.M|R<n>] [--subagente <skill.fluxo[.passo]>] [--autonomia \"IA supervisionada\"|\"IA autopilot\"|manual] [--retomar] [--projeto <pasta>]\n" +
+    "      a autonomia é do fluxo, gravada na primeira vez: --autonomia vale sobre o status.md (a especificação sempre a passa); a Fase vem do status.md, a branch do git, o status do backlog.md e o disjuntor do acordos.json\n" +
+    "      na IA autopilot do desenvolvimento, sai com 3 quando o disjuntor parou o item (teto de tentativas, ou o paralelo da máquina)"],
+  ["sabia loop fechar", "fecha o passo aberto do item; na IA autopilot do desenvolvimento, confere o disjuntor (reprovações seguidas e horas)", "<id> [--saida \"<chave exata das saídas do passo>\"] [--fecho \"<última linha do revisor ou do verificador>\"] [--projeto <pasta>]   (sai com 3 quando grava o teto)"],
+  ["sabia loop mostrar", "o loop do item: as tentativas de cada fluxo, as durações, as contas do disjuntor e o passo interrompido (só lê)", "<id> [--json] [--projeto <pasta>]"],
+  ["sabia loop resumo", "a linha Execução do status.md (ou da mensagem do squash) no encerrar", "<id> [--projeto <pasta>]"],
+  ["sabia loop apagar", "apaga o .sabia/local/loop-<id>.json, no encerrar, depois do resumo", "<id> [--projeto <pasta>]"],
   ["sabia agentes gerar", "gera os agentes do projeto; sem --gravar, só mostra o que muda", "[--gravar] [-a kiro,opencode] [--projeto <pasta>] [--config <arquivo>] [--framework <pasta>]"],
   ["sabia skills copiar <id>", "a cópia para customizar, em .sabia/fluxo/ ou .sabia/template/: a base e o corpo compilado, com os links relativos à pasta da cópia", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
   ["sabia skills base <id>", "a base de uma cópia (o sha do passo ou do template original), para gravar na cópia ao fundir", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
@@ -2144,8 +2128,9 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas"];
-const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar"];
+const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
+  "passo", "tarefa", "subagente", "saida", "fecho"];
 
 export function lerArgs(argv) {
   const posicionais = [];
@@ -2175,7 +2160,8 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+  ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -2219,6 +2205,11 @@ const COMANDOS = {
     else if (sub === "base" && id) ctx.log(baseDaCopia(id, o.framework, o.projeto));
     else throw new Error("use: sabia skills copiar <id> ou sabia skills base <id> — veja: sabia skills -h");
   },
+  ...Object.fromEntries(Object.entries(COMANDOS_LOOP).map(([c, fn]) => [`loop ${c}`, ([id], o) => {
+    const r = fn(id, o, { exec: ctx.exec, agora: ctx.agora?.() ?? new Date() });
+    ctx.log(r.texto);
+    return r.codigo;
+  }])),
   rota: ([arquivo], o) => {
     if (!arquivo && !o.fluxo && !o.mapa) throw new Error("diga o arquivo, o --fluxo ou o --mapa — veja: sabia rota -h");
     ctx.log(o.mapa ? rotaMapa(o) : o.fluxo ? rotaFluxo(o.fluxo, o) : rota(arquivo, o));
@@ -2231,10 +2222,10 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
-  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : "listar")}` : primeiro;
+  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `${grupo} ${sub}` : cmd}" — veja sabia -h`); return 1; }
   if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && grupo !== "migracao" ? grupo : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
@@ -2243,7 +2234,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar"].includes(cmd) ? r : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte) e a verificação (1 = falta algo)
+    return ["equipe", "perfil", "migracao verificar"].includes(cmd) || cmd.startsWith("loop ") ? r : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

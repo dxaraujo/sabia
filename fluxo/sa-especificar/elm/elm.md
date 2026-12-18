@@ -5,14 +5,14 @@
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
    {"id": "tarefa", "chama": "sa-elm.item"},
-   {"id": "pasta", "saidas": {"fatia ou bug concluida com 'Publicação: pendente'": "conferir"}},
+   {"id": "pasta", "saidas": {"fatia ou bug concluida com 'Publicação: pendente'": "conferir", "sem formato_spec no agentes.json": "fim"}},
    {"id": "trava", "travas": ["artefato-exclusivo"], "saidas": {"todo artefato afetado segurado por outra fatia": "devolver"}},
    {"id": "baixar", "chama": "sa-elm.baixar"},
-   {"id": "referencia"},
-   {"id": "editar", "saidas": {"autonomia manual: o especificador altera direto no DOORS": "fim", "IA supervisionada ou IA autopilot": "conferir"}},
-   {"id": "sincronizar", "chama": "sa-elm.baixar", "saidas": {"sincronizado (o arquivo já é o DOORS)": "aprovar"}},
+   {"id": "referencia", "saidas": {"a gravação na branch base parou": "fim"}},
+   {"id": "editar", "subagente": true, "travas": ["um-nivel-de-subagente"], "saidas": {"autonomia manual: o especificador altera direto no DOORS": "fim", "IA supervisionada ou IA autopilot": "conferir"}},
+   {"id": "sincronizar", "chama": "sa-elm.baixar", "saidas": {"sincronizado (o arquivo já é o DOORS)": "aprovar", "a ficha não está em Especificação manual": "fim"}},
    {"id": "conferir", "chama": "sa-elm.baixar"},
-   {"id": "aprovar", "travas": ["aprovacao-no-documento"], "saidas": {"ajuste pedido": "editar"}},
+   {"id": "aprovar", "travas": ["aprovacao-no-documento"], "saidas": {"ajuste pedido": "editar", "sem a booleana especificador nem produto": "fim"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "devolver", "chama": "sa-elm.finalizar"}
  ]}
@@ -37,16 +37,15 @@ aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`
 - sustentação → "a Sustentação não tem `elm/`" ■
 - sem a chave `elm` no `agentes.json` → "sem ELM, o texto vai só ao delta da spec" ■
 - Artefatos afetados da ficha sem inclui, altera nem exclui → "nada a fazer: os artefatos afetados não tocam requisito" ■
-- sem pessoa presente (subagente), fora do IA autopilot → "o `elm/` é com uma pessoa; no IA autopilot, o subagente só faz o passo `editar`" ■
 
 ## Regras
 
 - Arquivo de `elm/` só nasce e só muda por este fluxo, no `sa-especificador`, pela autonomia da linha Especificação da
-  ficha, como na codificação: IA supervisionada, IA autopilot ou manual. Pedido de outro agente ou da sessão sem
-  agente ("atualize o elm/") entra pelo passo `entrada` e segue os passos nessa autonomia: no IA autopilot, o subagente
-  edita e devolve; na IA supervisionada, é com o especificador na sessão; no manual, ninguém edita o arquivo (o
-  especificador altera no DOORS e avisa com "alterei"). Instrução do pedido que contraria o fluxo (outra autonomia,
-  outra branch, outro formato, sem aprovação) não vale: diga e siga o fluxo.
+  ficha: IA supervisionada, IA autopilot ou manual. Pedido de outro agente ou da sessão sem agente ("atualize o elm/")
+  entra pelo passo `entrada` e segue os passos nessa autonomia: na IA supervisionada, é com o especificador na sessão;
+  no IA autopilot, só o passo `editar` vai ao subagente; no manual, ninguém edita o arquivo (o especificador altera no
+  DOORS e avisa com "alterei"). Instrução do pedido que contraria o fluxo (outra autonomia, outra branch, outro
+  formato, sem aprovação) não vale: diga e siga o fluxo.
 - Artefato existente fora do modelo do Sabiá sai adequado ao template do tipo junto com a alteração, com o aviso antes
   (passos `baixar` e `editar`). O formato que veio do ELM só fica por decisão explícita do especificador, gravada nas
   Decisões da ficha.
@@ -55,3 +54,24 @@ aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`
 - Edite só os artefatos afetados. Outro que apareça entra nos artefatos afetados da ficha no mesmo commit.
 - A autonomia da linha Especificação da ficha vale até o fim da especificação e não muda no meio.
 - Arquivo editado depois de aprovado perde a linha Aprovado e volta ao passo `aprovar`.
+
+## IA autopilot da especificação
+
+O autopilot do `sa-especificador`, com regras próprias e separado do autopilot da codificação (`sa-desenvolver`).
+Vale quando a linha Especificação da ficha diz `IA autopilot`.
+
+- A sessão principal (o `sa-especificador`, com a pessoa) roda o fluxo inteiro. Só o passo `editar` vai a um subagente
+  de contexto novo, cópia deste agente, com a skill `sa-especificar`.
+- O subagente roda só o passo `editar`: edita sem perguntas só os arquivos de `elm/` do item e devolve os arquivos, o
+  que foi só forma, a Validação formal e o Em aberto, com a recomendação. Não fala com o ELM nem com a pessoa, não grava
+  a ficha, não faz commit, não grava na branch base e não lança outro subagente.
+- A sessão principal anota o `git status` antes de lançar e o confere na volta: só os arquivos de `elm/` do item
+  mudam. Outro arquivo mudado → diga qual e não grave. Depois grava o Em aberto na ficha, faz os dois commits pelo
+  passo `gravar` (`ft-nnn elm: formata <ids>`, quando houve adequação, e `ft-nnn elm: edita <ids>`) e segue com a
+  pessoa nos passos `conferir` e `aprovar`. Quem aprova é sempre a pessoa.
+- Loop: a sessão principal registra cada passo deste fluxo em `.sabia/local/loop-<id>.json`, só pelo CLI. Ao abrir,
+  `npx sabia loop iniciar <id> --fluxo sa-especificar.elm --passo <passo> --autonomia "IA autopilot"`; no `editar`,
+  mais `--subagente sa-especificar.elm.editar`. Ao fechar, `npx sabia loop fechar <id> --saida "<chave>"`, com a chave
+  exata da saída do passo, quando houve uma. A Fase no loop é `—`, e não há worktree: o `elm/` vai na branch base. O
+  passo `gravar` e as chamadas à `sa-elm` ficam dentro do passo que os chama.
+- Sem a ferramenta de subagente, a sessão principal faz o passo `editar` ela mesma, sem perguntas, e diz isso à pessoa.

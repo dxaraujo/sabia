@@ -31,7 +31,7 @@ Aprovado e verde → passo `merge`.
 
 ## Pare se
 
-- Falta o CI verde.
-- Sem aprovação de outro desenvolvedor, a Evidência do MR não traz a revisão e a verificação do agente.
-- A pessoa preferiu pedir a revisão antes do merge.
+- Falta a validação verde (o CI verde).
+- Sem outro revisor, e a Evidência do MR sem a revisão e a verificação do agente.
+- A pessoa pede a revisão antes do merge.
 - Com ELM, arquivo de `elm/` da fatia sem aprovação ou fora da branch base.

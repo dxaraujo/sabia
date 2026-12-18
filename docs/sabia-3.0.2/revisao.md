@@ -129,14 +129,137 @@ escolha de quem mantém o Sabiá. As decisões tomadas estão na seção 7 e val
 
 | Ponto | Decisão |
 |---|---|
-| A2 — impedir o subagente de lançar outro | Em aberto: falta decidir se entra uma trava no `fluxo/travas.json`. |
+| A2 — impedir o subagente de lançar outro | Trava nova `um-nivel-de-subagente` no `fluxo/travas.json`, mais a conferência do `git status` pela sessão principal. Correção da seção 2: no opencode, o padrão de `experimental.subagent_depth` é 2 (um subagente pode lançar outro), não 1. Decisão: a setup não grava o `subagent_depth`; vale só a trava, sem depender de opção experimental. |
 | A8 — agentes de toolkit | Saem. Só o `spring-batch` e o `spring-batch-pab` têm um (`spring-batch-job`, sem subagentes); os 21 `ecc-*`, o `java` e o `iara` não têm. A skill do toolkit passa a ir para o subagente da tarefa. |
 | L1 — paradas no loop | Sim: cada Pare se ganha a sua chave na definição do fluxo. |
 | F6 — trilha trivial | A IA autopilot vale também na trivial. Sem `status.md`, a autonomia e a Fase da trivial ficam no `loop-<id>.json`. |
-| F5 — retrabalho na IA autopilot | Em aberto. |
-| L9 — o loop depois do encerrar | Em aberto. |
+| F5 — retrabalho na IA autopilot | Sim: a IA autopilot lê as conversas do MR pelo `gitlabpr` e as transforma em tarefas `[R<n>]`; pergunta e discussão vão ao Em aberto; responder e resolver as conversas é da pessoa. |
+| L9 — o loop depois do encerrar | O resumo vai para onde a tarefa grava o estado: a linha Execução do `status.md` (rápida e completo) ou a mensagem do squash (trivial). Depois, o `loop-<id>.json` é apagado. |
 | L11 — especificação | Dois autopilots diferentes, cada um do seu agente, com os seus fluxos e as suas regras: o do `sa-desenvolvedor` (desenvolvimento) e o do `sa-especificador` (especificação). |
 | D18 — "perfil" com dois sentidos | Renomear os passos da `sa-setup.configurar` (`perfis`, `regras-perfis`). |
 | F16 — tarefa no subagente na IA supervisionada | Sim, nos dois modos. |
 | Itens por vez | Mais de um: o `paralelo` fica no `disjuntor`, e a pessoa pode começar dois itens ao mesmo tempo. Item 2 da seção 1 e o achado sobre o `paralelo` ficam revogados. |
 | Versão | A 3.0.1 fecha com o perfil e a saída dos créditos. O desenho deste documento vai na 3.0.2. |
+
+## 8. Contrato da implementação
+
+Vale sobre as seções anteriores. Todo nome abaixo é exato.
+
+### 8.1 Agentes
+
+- O catálogo passa de `skills/sa-setup/assets/agents/perfis.json` para `skills/sa-setup/assets/agents/catalogo.json`.
+- `sa-desenvolvedor`: `mode: all`, `capacidade: escrita`, skills `sa-desenvolver`, `sa-plano`, `sa-pesquisar`,
+  `sa-revisar`, `sa-verificar`, `sa-atender`, `sa-especificar`, `sa-triar`, `sa-status`, `sabia`, `sa-elm`; subagentes
+  `["sa-desenvolvedor"]`. Recebe o Playwright quando o projeto o liga.
+- `sa-especificador`: `mode: all`, `capacidade: escrita`, skills `sa-refinar`, `sa-prd`, `sa-especificar`,
+  `sa-entrevistar`, `sa-pesquisar`, `sa-planejamento`, `sa-triar`, `sa-status`, `sabia`, `sa-elm`; subagentes
+  `["sa-especificador"]`.
+- Saem `sa-autopilot`, `sa-pesquisador`, `sa-revisor` e `sa-verificador` (catálogo, prompts, testes). O gerador apaga
+  `.kiro/agents/<nome>.json` e `.opencode/agents/<nome>.md` desses quatro nomes quando existem, e diz o que removeu.
+- No `agentes.json`, as chaves `agentes.sa-pesquisador`, `agentes.sa-revisor` e `agentes.sa-verificador` viram aviso
+  ("descontinuada: o que ela tinha passou ao sa-desenvolvedor"), e as skills e os MCPs delas se somam aos do
+  `sa-desenvolvedor`. `agentes.sa-autopilot` é aviso e é ignorada.
+- Agentes de toolkit saem: `agentes` do `toolkit.json` e `passo.agente` viram aviso e são ignorados; a skill do passo
+  vai ao subagente da tarefa. Os papéis de toolkit continuam com os mesmos nomes: `desenvolvedor` → `sa-desenvolvedor`;
+  `especificador` e `produto` → `sa-especificador`; `pesquisador` → os dois; `revisor` e `verificador` →
+  `sa-desenvolvedor`. Os critérios de revisão e a `verificacao` do toolkit vão no prompt do `sa-desenvolvedor`, ditos
+  como "na revisão (`sa-revisar.revisar`)" e "na verificação (`sa-verificar.verificar`)".
+
+### 8.2 Fluxos de papel e subagentes
+
+- `sa-pesquisar.pesquisar`, `sa-revisar.revisar` e `sa-verificar.verificar` têm `"dono": "subagente"`: rodam num
+  subagente de contexto novo, cópia do agente de quem chama, que tem a skill. O compilador mostra "(subagente)".
+- Passo cuja execução vai a um subagente sem ser um fluxo de papel leva `"subagente": true` na definição:
+  `sa-desenvolver.codificar.tarefa` (em toda autonomia) e `sa-especificar.elm.editar` (só na IA autopilot da
+  especificação).
+- Trava nova `um-nivel-de-subagente`: "só a sessão principal lança subagente; o subagente roda só o papel recebido
+  (pesquisar, revisar, verificar, a tarefa ou a edição), não lança outro e devolve o resultado a quem o lançou; quem
+  lançou confere o `git status` antes e depois (pesquisar e revisar: nada muda; verificar: só o `CT.csv`; a tarefa e a
+  edição: só os arquivos dela) e registra o passo no loop". Entra nos `travas_gerais` dos três fluxos de papel e nos
+  passos que lançam subagente.
+- Sem a ferramenta de subagente: pesquisa e tarefa rodam na própria sessão, registradas em Desvios; revisão e
+  verificação param com "precisa da pessoa".
+
+### 8.3 Autonomia
+
+- Desenvolvimento (`sa-desenvolvedor`): IA supervisionada, IA autopilot e manual seguem os mesmos fluxos (`iniciar`,
+  `plano`, `replanejar`, `codificar`, `encerrar`). IA autopilot: a sessão trabalha na worktree `.sabia/local/wt/<id>`
+  e, onde o passo perguntaria, segue a recomendação e registra em Desvios; nos casos de parada, grava o Retomar, faz
+  commit e push da branch e para com "precisa da pessoa". Sem merge, sem ELM (as ofertas ficam como "ELM a fazer"),
+  sem gravar na branch base. Vale também na trilha trivial. As regras ficam em `fluxo/sa-desenvolver/regras.md` (sai o
+  `template/sa-desenvolver/briefing-autopilot.md`). O `iniciar` continua com a pessoa; a frase "autopilot `<id>`"
+  retoma um item da IA autopilot (`npx sabia loop iniciar … --retomar`).
+- Especificação (`sa-especificador`): autopilot próprio, nas regras da `sa-especificar`: na IA autopilot da linha
+  Especificação da ficha, a edição de `elm/` vai ao subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
+- Sai o fluxo `sa-desenvolver.autopilot` e o `template/sa-desenvolver/loop.md`.
+
+### 8.4 `loop-<id>.json`
+
+`<raiz>/.sabia/local/loop-<id>.json` (a raiz do projeto também dentro da worktree), validado por
+`schemas/loop.schema.json`:
+
+```json
+{"$schema": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/loop.schema.json",
+ "id": "pab-ft-031", "pasta": ".sabia/local/wt/pab-ft-031", "branch": "feature/pab-ft-031-x",
+ "status": "em-andamento", "fase": "revisando", "disjuntor": {"tentativas": 3, "horas": 4, "reprovacoes": 2, "paralelo": 1},
+ "fluxos": [{"fluxo": "sa-desenvolver.codificar", "autonomia": "IA autopilot", "tentativas": [{"n": 1, "retomada": false, "teto": null, "passos": [
+   {"passo": "revisar", "tarefa": null, "fase": "revisando", "subagente": "sa-revisar.revisar",
+    "inicio": "2026-12-18T16:10:00-03:00", "fim": null, "saida": null, "fecho": null}]}]}]}
+```
+
+- `fluxos[].autonomia`: `IA supervisionada` · `IA autopilot` · `manual`, por fluxo: o mesmo loop guarda os fluxos do
+  desenvolvimento (a autonomia da codificação, do `status.md`) e os da especificação (`sa-especificar.elm`, a da linha
+  Especificação da ficha). `status`: o do `backlog.md`. `fase`: `—` ·
+  `implementando` · `revisando` · `verificando` · `pr-aberto` · `retrabalho` (trivial: `—`). `teto`: `null` ·
+  `tentativas` · `horas` · `reprovacoes`. `tarefa`: `N.M`, `R<n>` ou `null`. `fecho`: `ANALISE: OK`,
+  `ANALISE: AJUSTAR`, `VEREDITO: APROVADO`, `VEREDITO: REVISAR`, `VEREDITO: AMBIENTE`, `VERIFICACAO: ACEITO`,
+  `VERIFICACAO: REJEITADO`, `VERIFICACAO: AMBIENTE` ou `null`.
+- Comandos (só a sessão principal; o agente nunca edita o arquivo):
+  - `npx sabia loop iniciar <id> --fluxo <skill.fluxo> --passo <passo> [--tarefa …] [--subagente …] [--autonomia "…"] [--retomar]`
+    abre o passo. Grava a autonomia do fluxo na primeira vez que ele aparece: `--autonomia` vale sobre o `status.md` (a
+    especificação sempre o passa); sem ele, no desenvolvimento, a do `status.md` da pasta da spec (ou a de outro fluxo do
+    desenvolvimento do item). Depois, a autonomia do fluxo não troca. Lê a Fase do `status.md`, a branch pelo git e o
+    status pelo `backlog.md`; copia o `disjuntor` do `acordos.json`.
+  - `npx sabia loop fechar <id> [--saida "<chave exata>"] [--fecho "<linha exata>"]` fecha o passo aberto.
+  - `npx sabia loop mostrar <id> [--json]`, `npx sabia loop resumo <id>` (a linha Execução) e
+    `npx sabia loop apagar <id>` (no `encerrar`).
+  - Código de saída: 0 ok; 1 erro; 3 o disjuntor parou (teto, ou o `paralelo`).
+- Validação contra o framework da versão instalada, com os overrides do projeto: o fluxo existe; o passo é dele; a
+  `saida` é uma chave das `saidas` do passo; o `subagente` é um fluxo de papel que o passo chama, ou
+  `<skill>.<fluxo>.<passo>` do próprio passo com `"subagente": true`; o `fecho` só com o subagente `sa-revisar.revisar`
+  ou `sa-verificar.verificar`.
+- Tentativa nova do fluxo: na primeira vez; depois de uma tentativa encerrada (o último passo fechou numa saída com
+  destino `fim`, ou com `teto`); com um passo ainda aberto (a sessão anterior caiu); ou com `--retomar`
+  (`retomada: true`). A passagem a outro fluxo e a volta não abrem tentativa nova.
+- Disjuntor, só nos fluxos do desenvolvimento (`sa-desenvolver.*`, `sa-plano.*`) com a autonomia do fluxo `IA autopilot`,
+  contado desde a última `retomada`: `tentativas` do fluxo; `horas` = soma de
+  `fim − inicio` dos passos fechados; `reprovacoes` = fechos `ANALISE: AJUSTAR`, `VEREDITO: REVISAR` ou
+  `VERIFICACAO: REJEITADO` seguidos no fluxo, zerados por `OK`, `APROVADO` ou `ACEITO`. Passou do limite no `fechar` →
+  grava o `teto` e sai com 3. Tentativa com `teto` só reabre com `--retomar`. `paralelo`: o `iniciar` na IA autopilot
+  do desenvolvimento recusa (3) quando já há esse número de outros itens com passo aberto num fluxo do desenvolvimento
+  na IA autopilot.
+- No `encerrar`: `npx sabia loop resumo <id>` dá a linha, que vai para `| Execução | <n> tentativas · <h>h<mm> ·
+  <r> reprovações · teto: <—|chave> |` do `status.md` (rápida e completo) ou para a mensagem do squash (trivial); depois,
+  `npx sabia loop apagar <id>`.
+
+### 8.5 Outros
+
+- `acordos.json`: `disjuntor` com `tentativas`, `horas`, `reprovacoes` (padrão 2) e `paralelo` (padrão 1).
+- `sa-setup.configurar`: os passos `perfis` e `regras-perfis` passam a `agentes-papeis` e `agentes-regras`.
+- Toda parada (Pare se) de passo vira uma chave em `saidas` (destino `fim` ou o passo de volta), com o texto da
+  condição. "Sem condição própria", "Nada" e "—" ficam sem chave.
+- Versão 3.0.2 em `plugin.json`, `cli/package.json` e `cli/package-lock.json`.
+
+## 9. Integração (18/12/2026)
+
+- Os agentes `spring-batch-job` dos toolkits saíram: `spring-batch` 1.4.0 e `spring-batch-pab` 1.5.0 levam o roteiro
+  dele em `skills/spring-batch/references/tarefa.md`. A parte genérica (o pedido, o que é da tarefa e o que é de quem
+  lançou, esperado × encontrado × por que importa, fora do escopo, não falar com a pessoa) está no passo
+  `sa-desenvolver.codificar.tarefa`.
+- A autonomia é de cada fluxo do loop (`fluxos[].autonomia`): desenvolvimento e especificação podem ter autonomias
+  diferentes no mesmo item. O disjuntor, o `paralelo` e a linha Execução contam só os fluxos do desenvolvimento.
+- Não entram no loop os passos compartilhados (`entrada`, `cadastro`, `commit-na-branch-base`, `gravar`) nem a
+  `sa-revisar.mr` e a `sa-verificar.revisao-humana`. O registro do desenvolvimento começa no passo `atribuicao`.
+- O passo `autopilot` do painel passou a `execucao`; o aviso do item parado é `parado` ("parado em `<fluxo>.<passo>`").
+- A linha Execução usa singular e plural ("1 tentativa", "2 reprovações").
+- O dono da branch no painel é o `responsável` da linha do `backlog.md` (D16). As skills levam `version: "3.0.2"` (D11).
