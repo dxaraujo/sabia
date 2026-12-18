@@ -405,6 +405,26 @@ export function validarCfg(cfg, catalogo) {
   return avisos;
 }
 
+/** O agentes.json no formato desta versão, sem perguntar: as chaves dos agentes que saíram passam ao sa-desenvolvedor
+ *  (a do sa-autopilot sai), as chaves descontinuadas saem, o passos[].agente sai e `sabia` vai à versão. → {cfg, linhas},
+ *  com uma linha por mudança (vazia: nada muda). */
+export function migrarCfg(cfg, versao) {
+  const novo = structuredClone(cfg), linhas = [];
+  if (novo.agentes && REMOVIDOS.some((n) => tem(novo.agentes, n))) {
+    const saem = REMOVIDOS.filter((n) => tem(novo.agentes, n));
+    novo.agentes = semRemovidos(novo.agentes);
+    linhas.push(`agentes.${saem.join(", agentes.")}: ${saem.some((n) => n !== "sa-autopilot") ? `as skills e os MCPs passam ao agentes.${HERDA}` : "sai"} (o agente saiu na 3.0.2)`);
+  }
+  for (const [n, a] of Object.entries(novo.agentes ?? {}))
+    for (const k of Object.keys(a ?? {}).filter((x) => DESCONTINUADAS_AGENTE.has(x))) { delete a[k]; linhas.push(`agentes.${n}.${k}: sai (descontinuada)`); }
+  if (novo.elm && typeof novo.elm === "object" && tem(novo.elm, "regras")) { delete novo.elm.regras; linhas.push("elm.regras: sai (descontinuada)"); }
+  const comAgente = (novo.passos ?? []).filter((p) => tem(p, "agente"));
+  for (const p of comAgente) delete p.agente;
+  if (comAgente.length) linhas.push(`passos: sai o agente de ${comAgente.map((p) => p.toolkit).join(", ")} (agente de toolkit saiu na 3.0.2)`);
+  if (versao && novo.sabia !== undefined && novo.sabia !== versao) { linhas.push(`sabia: ${novo.sabia} → ${versao}`); novo.sabia = versao; }
+  return { cfg: novo, linhas };
+}
+
 /** As skills e os MCPs das chaves dos agentes que saíram (sa-pesquisador, sa-revisor, sa-verificador) somam-se aos do
  *  sa-desenvolvedor; a do sa-autopilot é ignorada. */
 function semRemovidos(agentes = {}) {

@@ -32,7 +32,7 @@ A raiz do repositório.
    falta só ganha a sugestão na linha, sem perguntar.
 3. **Alvos** (`alvos` do `agentes.json`: `kiro` · `opencode`): os do `.sabia/instalacao.json`, que o
    `npx sabia instalar` gravou com as skills em `.agents/skills/` e os MCPs de cada um (`.kiro/settings/mcp.json`,
-   `opencode.json`). A ferramenta desta sessão fora deles → o comando `npx sabia instalar -a <esta>` (acrescenta; as de antes ficam)
+   `opencode.json`). A ferramenta desta sessão fora deles → o comando `npx sabia atualizar -a <esta>` (acrescenta; as de antes ficam)
    na raiz. Sem o `.sabia/instalacao.json`, o Sabiá não está no projeto: o comando `npx sabia instalar` e pare.
    O Kiro vale só no motor v3 (a IDE ou `kiro-cli chat --agent-engine v3`).
 4. **Versão:** a instalada é o `versao` do `.sabia/instalacao.json`. Projeto configurado com outra (o `sabia` do

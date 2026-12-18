@@ -110,7 +110,7 @@ Nada desta tabela é gravado. As linhas da ferramenta fora dos alvos saem, como 
 | 1 | Repositório git | <✅ `<raiz>` | ❌ sem git — o fluxo depende de branch e MR> |
 | 2 | Shell | <✅ bash/zsh | ✅ fish — comandos compostos vão em `bash -c '…'`> |
 | 3 | Credenciais dos MCPs | ⏸️ o agente não lê as variáveis; o `gitlabpr` é testado na etapa 3 |
-| 4 | Ferramentas do time | <só as dos alvos, separadas por ` · `: <ferramenta> ✅ 🔍 <onde detectou> | <ferramenta> ❌ fora do `.sabia/instalacao.json` — `npx sabia instalar -a <ferramenta>`> (Kiro: só no motor v3 — a IDE ou `kiro-cli chat --agent-engine v3`) |
+| 4 | Ferramentas do time | <só as dos alvos, separadas por ` · `: <ferramenta> ✅ 🔍 <onde detectou> | <ferramenta> ❌ fora do `.sabia/instalacao.json` — `npx sabia atualizar -a <ferramenta>`> (Kiro: só no motor v3 — a IDE ou `kiro-cli chat --agent-engine v3`) |
 | 5 | Sabiá no projeto | <✅ <versão do instalacao.json> | ⚠️ os agentes foram gerados com o Sabiá <versão do agentes.json> e o projeto está no <versão> — regenerar os agentes> |
 
 Na linha 4, as ferramentas fora dos alvos não aparecem; a pessoa acrescenta uma com `4: + <ferramenta>`.

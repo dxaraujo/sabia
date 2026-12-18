@@ -295,8 +295,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    as diz), **compila** as skills (fluxos, templates e skills do framework) em `.agents/skills/` — o Kiro e o opencode
    leem a mesma cópia — e grava os MCPs de cada ferramenta (`.kiro/settings/mcp.json`, `opencode.json`), registrando
    tudo em `.sabia/instalacao.json`. Faça o commit das skills, dos MCPs e do registro: quem clona já tem tudo. O
-   instalar não pergunta toolkits; já instalado, ele marca as ferramentas de antes e lembra o `sabia atualizar`, que
-   não pergunta nada além do sim. Acrescentar uma ferramenta: `npx sabia instalar -a opencode` (as de antes ficam; tirar uma: `sabia desinstalar -a <ferramenta>`). Depois:
+   instalar não pergunta toolkits e é só a instalação do zero: no projeto que já tem o Sabiá, ele não grava nada, mostra a
+   versão instalada e a mais recente e manda ao `sabia atualizar`, que não pergunta nada além do sim. Acrescentar uma
+   ferramenta: `npx sabia atualizar -a opencode` (as de antes ficam; tirar uma: `sabia desinstalar -a <ferramenta>`). Depois:
    `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs; no projeto do Sabiá 2, pede a
    sigla da equipe, cadastra a chave `equipes`, move os ADRs para `.sabia/adr/` e gera a `.sabia/migracao-v3.md`, a
    orientação para o agente trocar os ids, sem trocar nada; com `-y`, `--sigla <sigla>`), `npx sabia migracao verificar` (no fim da
@@ -395,10 +396,12 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint.
 
-Depois do `npx sabia atualizar` ou de atualizar um toolkit, peça "atualizar os agentes do Sabiá".
+O `npx sabia atualizar` faz tudo o que dá sem perguntar: as skills, os MCPs, o `agentes.json` no formato da versão
+nova (as chaves dos agentes que saíram passam ao `sa-desenvolvedor`), os agentes e as seções geradas do `sabia.md`. No
+fim, ele lista em "Fica com você" só o que não conseguiu resolver. Atualizar um toolkit também regenera os agentes.
 
-Não use o `/upgrade-agent` (nem `kiro-cli agent upgrade`) nos agentes `sa-*`: quem os gera é o script da setup
-("atualizar os agentes do Sabiá").
+Não use o `/upgrade-agent` (nem `kiro-cli agent upgrade`) nos agentes `sa-*`: quem os gera é o `npx sabia
+atualizar` (ou a setup).
 
 ## Como foi verificado
 

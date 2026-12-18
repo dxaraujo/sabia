@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
-import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
+import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, migrarCfg, tabelaDeEquipes } from "./agentes.mjs";
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes, sugerirPerfil } from "./equipes.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
@@ -618,7 +618,7 @@ function alvosNoAgentesJson(raiz, alvos) {
   const antes = fs.readFileSync(f, "utf8"), cfg = JSON.parse(lerTexto(f));
   if (JSON.stringify(cfg.alvos) === JSON.stringify(alvos)) return;
   fs.writeFileSync(f, comFimDeLinha(JSON.stringify({ ...cfg, alvos }, null, 2) + "\n", antes));
-  ctx.tela.passo(`.sabia/config/agentes.json: alvos ${alvos.join(", ")} — peça "atualizar os agentes do Sabiá"`);
+  ctx.tela.passo(`.sabia/config/agentes.json: alvos ${alvos.join(", ")}`);
 }
 
 /** Grava o plano: as skills (a alterada à mão fica), os MCPs e o registro. Devolve as mantidas. */
@@ -646,17 +646,31 @@ const porSkill = (copias) => Object.fromEntries(Object.entries(copias).map(([k, 
 
 const COMMIT = "   → faça o commit de .agents/skills/, .sabia/instalacao.json e dos MCPs";
 
+/** A versão mais recente do Sabiá no npm; sem resposta (sem rede, sem npm), nula. */
+function ultimaVersao() {
+  const r = ctx.exec("npm", ["view", "sabia", "version"], { timeout: 15000 });
+  const v = r.status === 0 ? r.stdout?.trim() : "";
+  return /^\d+\.\d+\.\d+/.test(v ?? "") ? v : null;
+}
+
 export async function instalar(opcoes = {}) {
   if (process.stdout.isTTY) ctx.log(BANNER + "\n");
   ctx.tela.abrir("sabia instalar");
   // os toolkits têm comando próprio: o instalar só cuida do Sabiá no projeto
   if (opcoes.toolkits) throw new Error("o instalar não instala toolkits — use: sabia toolkits instalar <nome> (ou o menu: sabia toolkits)");
   const raiz = raizDoProjeto(opcoes), inst = lerInstalacao(raiz);
-  if (inst && !opcoes.alvo && !opcoes.forcar) ctx.tela.passo(`O Sabiá ${inst.versao} já está neste projeto: para só atualizar, use sabia atualizar`);
+  // o instalar é só a instalação do zero: no projeto que já tem o Sabiá, o caminho completo é o do atualizar
+  if (inst) {
+    const ultima = ultimaVersao();
+    const linhas = [["instalada", `${inst.versao} (${(inst.alvos ?? []).join(", ")})`], ["mais recente", ultima ?? `${VERSAO} (este sabia; o npm não respondeu)`]];
+    ctx.tela.nota(colunas(linhas), "O Sabiá já está neste projeto");
+    const v = ultima ?? VERSAO, nova = versaoMenor(inst.versao, v);
+    return ctx.tela.fechar(`Nada instalado.\n   → ${nova ? `para levar à ${v}` : "para refazer as skills, os MCPs, os agentes e o sabia.md"}: npx sabia${nova ? "@latest" : ""} atualizar` +
+      "\n   → para acrescentar uma ferramenta: npx sabia atualizar -a <kiro|opencode>");
+  }
   avisarGlobal();
   // todas as perguntas e o resumo antes de gravar: cancelar não deixa nada pela metade
-  // instalar só acrescenta ferramentas: a que já está fica (quem a tira é o sabia desinstalar -a)
-  const alvos = [...new Set([...(inst?.alvos ?? []), ...await escolherAlvos(opcoes, "sabia instalar", inst?.alvos ?? [], raiz)])];
+  const alvos = await escolherAlvos(opcoes, "sabia instalar", [], raiz);
   const novo = obterFramework(opcoes);
   const p = planejar(raiz, inst, novo, alvos, opcoes);
   ctx.tela.nota(colunas(resumoDoPlano(p, inst, novo, alvos, opcoes)), "Resumo");
@@ -665,7 +679,7 @@ export async function instalar(opcoes = {}) {
   for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   ctx.tela.fechar(`Pronto.${opcoes.semMcp ? " (MCPs não mexidos: --sem-mcp)" : ""}\n${COMMIT}\n` +
-    '   → no Kiro ou no opencode, na raiz do projeto, peça "configurar o Sabiá" (já configurado: "atualizar os agentes do Sabiá")\n' +
+    '   → no Kiro ou no opencode, na raiz do projeto, peça "configurar o Sabiá"\n' +
     "   → toolkits da stack do projeto: sabia toolkits");
 }
 
@@ -716,31 +730,74 @@ function aplicarMigracao(raiz, cfgNovo) {
   return out;
 }
 
+/** O agentes.json no formato da versão nova (sem perguntar) e os agentes e o sabia.md regenerados com o framework novo.
+ *  O gerador que recusa devolve o agentes.json como estava: vira pendência da pessoa, sem desfazer o resto.
+ *  → {linhas, pendencias, tocados}. */
+function regenerarProjeto(raiz, fw, versao, { previa = false } = {}) {
+  const f = path.join(raiz, ".sabia", "config", "agentes.json");
+  if (!fs.existsSync(f)) return { linhas: [], pendencias: ['o projeto ainda não foi configurado: no Kiro ou no opencode, peça "configurar o Sabiá"'], tocados: [] };
+  const antes = fs.readFileSync(f, "utf8");
+  let cfg;
+  try { cfg = JSON.parse(lerTexto(f)); } catch (e) { return { linhas: [], pendencias: [`.sabia/config/agentes.json não é JSON válido (${e.message}): corrija-o e rode de novo o sabia atualizar`], tocados: [] }; }
+  const m = migrarCfg(cfg, versao);
+  if (previa) return { linhas: m.linhas, pendencias: [], tocados: [] };
+  if (m.linhas.length) fs.writeFileSync(f, comFimDeLinha(JSON.stringify(m.cfg, null, 2) + "\n", antes));
+  const cwd = process.cwd();
+  try {
+    process.chdir(raiz);  // as pastas dos toolkits no agentes.json são relativas à raiz
+    const r = ctx.gerarAgentes({ projeto: raiz, framework: fw, gravar: true });
+    const md = path.join(raiz, ".sabia", "sabia.md"), mdAntes = fs.existsSync(md) ? fs.readFileSync(md, "utf8") : null;
+    atualizarSabiaMd(m.cfg, r.tabelaTipos ?? []);
+    const mdMudou = mdAntes !== null && fs.readFileSync(md, "utf8") !== mdAntes;
+    const tocados = [...(r.tocados ?? []).map((l) => l.replace(raiz + path.sep, "")), ...(mdMudou ? [".sabia/sabia.md: as seções geradas (Equipes, Repositórios, Desvios de toolkit, Tipos)"] : [])];
+    return { linhas: [...m.linhas.map((l) => `.sabia/config/agentes.json: ${l}`), ...tocados], pendencias: r.avisos ?? [], tocados };
+  } catch (e) {
+    fs.writeFileSync(f, antes);
+    return { linhas: [], pendencias: [`o gerador dos agentes recusou (agentes.json restaurado, as skills e os MCPs ficaram atualizados): ${e.message.split("\n")[0]} — corrija e rode de novo o sabia atualizar`], tocados: [] };
+  } finally { process.chdir(cwd); }
+}
+
 export async function atualizar(opcoes = {}) {
   ctx.tela.abrir("sabia atualizar");
   const raiz = raizDoProjeto(opcoes), inst = lerInstalacao(raiz);
   if (!inst) throw new Error("o Sabiá não está neste projeto — na raiz, use: npx sabia instalar");
   const cfgNovo = await siglaDaMigracao(raiz, opcoes);
   avisarGlobal();
+  // -a acrescenta ferramentas: as de antes ficam (quem tira é o sabia desinstalar -a)
+  const alvos = opcoes.alvo ? [...new Set([...inst.alvos, ...await escolherAlvos(opcoes, "sabia atualizar")])] : inst.alvos;
+  const novosAlvos = alvos.filter((a) => !inst.alvos.includes(a));
   // instalado de uma pasta ou de um repositório git (desenvolvimento do Sabiá): atualiza de lá
   const fonte = !opcoes.versao && inst.fonte && inst.fonte !== "npm" && inst.fonte !== REPO ? { fonte: inst.fonte } : {};
   const novo = obterFramework({ ...fonte, ...opcoes });
-  const p = planejar(raiz, inst, novo, inst.alvos, opcoes);
-  if (!cfgNovo && inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p)) {
+  const p = planejar(raiz, inst, novo, alvos, opcoes);
+  const cfgMuda = regenerarProjeto(raiz, novo.pasta, novo.versao, { previa: true }).linhas;
+  if (!cfgNovo && !novosAlvos.length && inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p) && !cfgMuda.length) {
     const mig = aplicarMigracao(raiz, null);
     for (const l of mig) ctx.tela.passo(l);
-    return ctx.tela.fechar(`já na última versão (${novo.versao})${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}`);
+    // as skills em dia, mas os agentes e o sabia.md podem ter ficado para trás (gerados por outra versão, editados à mão)
+    const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
+    for (const l of g.linhas) ctx.tela.passo(l);
+    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias(g.pendencias)}`);
   }
   if (cfgNovo) ctx.tela.nota(colunas([["equipe", `${cfgNovo.equipes[0].sigla} (ids_com_sigla false: os ids antigos continuam, os novos nascem com a sigla)`], ["ADRs", "para .sabia/adr/"], ...converterPas(raiz, cfgNovo, { gravar: false }).map((a) => ["ELM", `${a}: time, backlog e iterações em ccm.equipes.${cfgNovo.equipes[0].sigla}`]), ["orientação", `${ORIENTACAO}, sem trocar nada`]]), "Migração para o Sabiá 3");
-  ctx.tela.nota(colunas(resumoDoPlano(p, inst, novo, inst.alvos, opcoes)), "Resumo");
-  await confirmar(opcoes, "Atualizar?", true, "sabia atualizar");
-  const mantidos = aplicar(raiz, inst, novo, p, inst.alvos, opcoes);
+  const temCfg = fs.existsSync(path.join(raiz, ".sabia", "config", "agentes.json"));
+  ctx.tela.nota(colunas([...resumoDoPlano(p, inst, novo, alvos, opcoes),
+    ...(novosAlvos.length ? [["ferramentas", `${inst.alvos.join(", ")} + ${novosAlvos.join(", ")}`]] : []),
+    ...cfgMuda.map((l, i) => [i ? "" : "agentes.json", l]),
+    ...(temCfg ? [["agentes", `regenerados para ${alvos.join(" e ")}, com o .sabia/sabia.md`]] : [])]), "Resumo");
+  await confirmar(opcoes, "Atualizar?", true, `sabia atualizar${novosAlvos.length ? ` -a ${novosAlvos.join(",")}` : ""}`);
+  const mantidos = aplicar(raiz, inst, novo, p, alvos, opcoes);
   for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
-  mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/`, mantidos });
+  mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   const linhas = aplicarMigracao(raiz, cfgNovo), mig = linhas.filter((l) => l.startsWith(ORIENTACAO)), comPa = linhas.some((l) => l.startsWith(".sabia/config/elm/"));
   for (const l of linhas) ctx.tela.passo(l);
-  ctx.tela.fechar(`Pronto.\n${COMMIT}${mig.length ? `, do .sabia/config/agentes.json, de .sabia/adr/ e do ${ORIENTACAO}` : ""}${comPa ? ", de .sabia/config/elm/" : ""}\n   → no Kiro ou no opencode, peça "atualizar os agentes do Sabiá"${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}`);
+  const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
+  for (const l of g.linhas) ctx.tela.passo(l);
+  ctx.tela.fechar(`Pronto.\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
 }
+
+/** O que o atualizar não resolve sozinho: só isso fica para a pessoa. */
+const pendencias = (xs) => (xs.length ? `\n   Fica com você:${xs.map((x) => `\n   · ${x}`).join("")}` : "");
 
 export async function desinstalar(opcoes = {}) {
   if (opcoes.global) return desinstalarGlobal(opcoes);
@@ -771,7 +828,7 @@ export async function desinstalar(opcoes = {}) {
   if (!todos) {
     gravarInstalacao(raiz, { ...inst, alvos: ficam, mcp });
     alvosNoAgentesJson(raiz, ficam);
-    return ctx.tela.fechar(`Pronto: o Sabiá fica para ${ficam.join(", ")}.\n   → peça "atualizar os agentes do Sabiá" (os agentes de ${tirar.join(", ")} ficam até lá)`);
+    return ctx.tela.fechar(`Pronto: o Sabiá fica para ${ficam.join(", ")}.\n   → npx sabia atualizar regenera os agentes (os de ${tirar.join(", ")} ficam até lá)`);
   }
   const copias = { ...(inst.skills ?? {}) }, mantidos = apagar(copias, { forcar: opcoes.forcar, raiz });
   // com cópia alterada à mão, o registro fica para o --forcar achá-la
@@ -1309,7 +1366,7 @@ const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n[
 const comEquipesERepos = (md, cfg) => { const repos = tabelaDeRepositorios(cfg); md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n")); return repos.length ? corpo(md, "Repositórios", repos.join("\n")) : md; };
 
 /** As seções geradas do sabia.md: as tabelas de equipes, de repositórios e de desvios vêm do agentes.json e a de tipos, do gerador. */
-function atualizarSabiaMd(cfg, tabelaTipos) {
+function atualizarSabiaMd(cfg, tabelaTipos = []) {
   const f = path.join(process.cwd(), ".sabia", "sabia.md");
   if (!fs.existsSync(f)) return;
   const desvios = (cfg.passos || []).flatMap((p) => {
@@ -2032,8 +2089,8 @@ const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
 const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
 // [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
 const USO = [
-  ["sabia instalar", "na raiz do projeto: as skills compiladas em .agents/skills/ e os MCPs do Kiro e do opencode; de novo, com -a, acrescenta a ferramenta (as de antes ficam; os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
-  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills e versões dos MCPs; no projeto do Sabiá 2, cadastra a equipe com a sigla, move os ADRs para .sabia/adr/, passa o pa do ELM para ccm.equipes.<sigla> e gera a orientação .sabia/migracao-v3.md (não troca id, não reescreve histórico)", `[-y] [--sigla <sigla>] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia instalar", "na raiz do projeto: as skills compiladas em .agents/skills/ e os MCPs do Kiro e do opencode, só no projeto sem o Sabiá (já instalado: diz a versão e a mais recente e manda ao sabia atualizar; os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills, versões dos MCPs, o agentes.json no formato novo, os agentes e as seções geradas do sabia.md, sem perguntar (só o que não resolve fica para a pessoa); com -a, acrescenta a ferramenta; no projeto do Sabiá 2, cadastra a equipe com a sigla, move os ADRs para .sabia/adr/, passa o pa do ELM para ccm.equipes.<sigla> e gera a orientação .sabia/migracao-v3.md (não troca id, não reescreve histórico)", `[-a kiro,opencode] [-y] [--sigla <sigla>] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
   ["sabia desinstalar", "tira o Sabiá do projeto (com -a, só os MCPs daquela ferramenta); --global, a instalação antiga na pasta do usuário", "[-a kiro,opencode] [-y] [--projeto <pasta>] [--forcar] [--global]"],
   ["sabia toolkits", "no terminal, o menu dos toolkits (listar, instalar, atualizar, remover, índice); em pipe, a lista", "[listar|ls] [--json] [--indice <url-git|pasta>]   (listar, ls ou --json: só a lista)"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
