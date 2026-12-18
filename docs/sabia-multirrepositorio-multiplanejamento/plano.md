@@ -1,7 +1,7 @@
 # Sabiá multirrepositório e multiplanejamento — plano de entrega
 
 > Plano final da demanda descrita em [demanda.md](demanda.md)
-> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 a F18 e F21 concluídas (M1, M2 e M3 completos); a próxima é a F20.
+> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 a F18, F20 e F21 concluídas (M1 a M4 completos); a próxima é a F19.
 > Base: Sabiá 2.4.2, 200 testes (`node --test` em `cli/`, 199 passam, 1 pulado).
 
 ## Sumário
@@ -131,7 +131,7 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 
 | Fatia | Tamanho | Branch | Depende de | Status |
 |---|---|---|---|---|
-| [F20 — Verificação da migração](fatias/F20-verificacao-migracao.md) | M | `sabia3/f20-verificacao-migracao` | [F06](fatias/F06-migracao-atualizar.md) | não iniciada |
+| [F20 — Verificação da migração](fatias/F20-verificacao-migracao.md) | M | `sabia3/f20-verificacao-migracao` | [F06](fatias/F06-migracao-atualizar.md) | concluída |
 
 ### 4.6 Publicação 3.0.0
 

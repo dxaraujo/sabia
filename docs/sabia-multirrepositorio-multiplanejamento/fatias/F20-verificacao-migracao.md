@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | não iniciada |
+| **Status** | concluída |
 | **Marco** | M4 — Verificação da migração · publicação na **3.0.0** |
 | **Branch** | `sabia3/f20-verificacao-migracao` (a partir de `sabia3/integracao`) |
 | **Depende de** | [F06](F06-migracao-atualizar.md) |
@@ -35,9 +35,17 @@ orientação, não de uma busca solta.
 
 ## Mudanças em relação ao plano
 
-Nenhuma até agora.
+- **D1 — Os ids procurados saem do backlog e das atas, e não só da orientação.** Depois da troca, o antigo de `pab-ft-031` ainda é procurado nos
+  commits, nos testes e nas branches, mesmo com a orientação apagada ou refeita.
+- **D2 — Os textos do próprio Sabiá não contam** (as skills, os agentes, os toolkits e as cópias de fluxo e template): os exemplos `ft-031` deles
+  davam falso positivo, também no levantamento do `sabia atualizar`.
+- **D3 — Confere contra o que está publicado:** pede a branch base, sem alteração sem commit e igual à do remoto, e faz `git fetch`.
+- **D4 — A `sa-elm` só lê os títulos; quem julga é o comando.** O passo `titulos` da `sa-elm.conferir` grava `.sabia/local/migracao-ewm.json`, e o
+  comando diz os que faltam e os que ainda têm o id antigo.
+- **D5 — A equipe que decidir não reescrever o histórico** ainda vira a chave à mão: o comando não tem exceção.
 
 ## Registro de execução
 
 | Data | Commit | O que foi feito |
 |---|---|---|
+| 18/12 | (este MR) | `sabia migracao verificar [--gravar] [--json]`, o passo `titulos` da `sa-elm.conferir` e o fim da orientação citando o comando. 265 testes passam. |

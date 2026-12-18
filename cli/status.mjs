@@ -484,7 +484,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   let toolkits = {}, migrando = false;
   try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); toolkits = c.toolkits ?? {}; migrando = c.ids_com_sigla === false; } catch { /* sem agentes.json, sem toolkit */ }
   // a migração do Sabiá 2 pendente: os ids antigos ainda sem a sigla (F06)
-  if (migrando) alertas.push({ tipo: "migracao", nivel: "atencao", mensagem: "migração para o Sabiá 3 pendente: os ids antigos ainda estão sem a sigla — siga a .sabia/migracao-v3.md e vire ids_com_sigla para true" });
+  if (migrando) alertas.push({ tipo: "migracao", nivel: "atencao", mensagem: "migração para o Sabiá 3 pendente: os ids antigos ainda estão sem a sigla — siga a .sabia/migracao-v3.md e, no fim, rode sabia migracao verificar --gravar" });
   const faltam = Object.entries(toolkits).filter(([n, t]) => {
     const p = (t?.pasta ?? `~/.sabia/toolkits/${n}/${t?.versao}`).replace(/\/+$/, "");
     return !fs.existsSync(path.join(p.startsWith("~/") ? path.join(os.homedir(), p.slice(2)) : path.join(raiz, p), "toolkit.json"));

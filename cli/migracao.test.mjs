@@ -5,7 +5,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { cfgComEquipe, conferirPas, converterPas, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
+import { cfgComEquipe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, TITULOS_EWM, verificar } from "./migracao.mjs";
+import * as s from "./sabia.mjs";
 import { statusDoProjeto } from "./status.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "migracao-"));
@@ -53,7 +54,7 @@ test("F06 o levantamento: ids, arquivos, o que renomear, commits, EWM e marcas, 
   assert.deepEqual(lev.marcas, [{ arquivo: "src/test/BloqueioTest.java", n: 1 }]);
   assert.equal(git(p, "status", "--porcelain"), antes);  // nada mudou
   const md = orientacao(lev, { base: "develop" });
-  for (const x of ["# Migração para o Sabiá 3 — a sigla `pab`", "| FT-031 | pab-ft-031 |", "`git push --force-with-lease`", "vire `ids_com_sigla` para `true`", "| `docs/adr/0007-banco-de-filas.md` | `docs/adr/pab-0007-banco-de-filas.md` |"])
+  for (const x of ["# Migração para o Sabiá 3 — a sigla `pab`", "| FT-031 | pab-ft-031 |", "`git push --force-with-lease`", "`npx sabia migracao verificar --gravar`", "| `docs/adr/0007-banco-de-filas.md` | `docs/adr/pab-0007-banco-de-filas.md` |"])
     assert.ok(md.includes(x), x);
 });
 
@@ -107,4 +108,57 @@ test("F12 a orientação da migração traz o que falta no pa", () => {
   assert.match(orientacao(levantamento(p, { sigla: "pab", exec }), { base: "develop" }), /## Configuração do ELM \(0\)\n\nO projeto não tem `pa`\./);
   fs.mkdirSync(path.join(p, ".sabia/config/elm")); fs.writeFileSync(path.join(p, ".sabia/config/elm/pa_alfa.json"), JSON.stringify({ ccm: CCM }));
   assert.match(orientacao(levantamento(p, { sigla: "pab", exec }), { base: "develop" }), /## Configuração do ELM \([12]\)\n\n- `?\.sabia\/config\/elm\/pa_alfa\.json: formato anterior/);
+});
+
+test("F20 a verificação: diz cada lugar sem a sigla, não vira a chave com algo faltando e vira com tudo certo", async () => {
+  const p = projeto("ver"), bare = path.join(raiz, "ver.git"), G = (...a) => git(p, "-c", "user.email=a@x", "-c", "user.name=A", ...a);
+  spawnSync("git", ["init", "-q", "--bare", bare]);
+  const w = (f, c) => { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), typeof c === "string" ? c : JSON.stringify(c, null, 2) + "\n"); };
+  w(".sabia/config/agentes.json", { ...cfgComEquipe(SABIA2, "pab"), adr: ".sabia/adr", elm: { pa: "alfa" } });
+  w(".sabia/config/elm/pa_alfa.json", { ccm: { equipes: { pab: { time: { id: "t", categoria: { id: "c" } }, backlog: { id: "b" } } } } });
+  w(".sabia/planejamento/sprints/2026/sprint-01.md", "# 2026/Sprint 01 · 2026-12-01 → 2026-12-12\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-031 | desenvolvimento | caio | DEV 4600 | | |\n");
+  w(".agents/skills/sa-status/SKILL.md", "ex.: FT-031\n");  // o exemplo nos textos do Sabiá não conta
+  G("rm", "-rqf", "docs"); w(".sabia/adr/0007-banco-de-filas.md", "# 0007\n");
+  G("add", "-A"); G("commit", "-qm", "chore: sabiá 3"); G("remote", "add", "origin", bare); G("push", "-q", "origin", "develop", "develop:feature/FT-031-bloquear");
+  const partes = (v) => Object.fromEntries(v.problemas.map((x) => [x.parte, x.itens])), ver = () => verificar(p, { exec });
+  let v = ver();
+  assert.deepEqual(Object.keys(partes(v)), ["ids", "arquivos", "nomes", "commits", "branches", "EWM"]);
+  assert.ok(!partes(v).arquivos.some((x) => x.startsWith(".agents/")));
+  assert.deepEqual([partes(v).branches, partes(v).EWM], [["origin/feature/FT-031-bloquear"], ["IB 612010 (EP-03)", "IB 4512 (FT-031)", "DEV 4600 (FT-031)"]]);
+  assert.match(partes(v).commits.join(), /feat\(FT-031\): bloquear a conta/);
+
+  // a equipe troca tudo no repositório, menos a marca do teste; o backlog já não tem o id antigo, e ela ainda aparece
+  const troca = (t) => t.replace(/(?<![\w-])(FT-0310|FT-031|EP-03|AT-004|ATA-07)(?!\w)/gi, (x) => `pab-${x.toLowerCase()}`);
+  for (const f of git(p, "ls-files").trim().split("\n")) {
+    const c = fs.readFileSync(path.join(p, f), "utf8"), novo = f.replace(/(^|\/)(FT-031|EP-03|ATA-07)-/gi, (_, a, x) => `${a}pab-${x.toLowerCase()}-`).replace("adr/0007", "adr/pab-0007");
+    if (!f.endsWith(".java") && !f.startsWith(".agents")) fs.writeFileSync(path.join(p, f), troca(c));
+    if (novo !== f) { fs.mkdirSync(path.dirname(path.join(p, novo)), { recursive: true }); fs.renameSync(path.join(p, f), path.join(p, novo)); }
+  }
+  for (const d of [".kiro/specs/ft-031-bloquear-conta", ".sabia/planejamento/epicos/EP-03-bloqueio"]) fs.rmSync(path.join(p, d), { recursive: true });
+  assert.ok(ver().problemas.some((x) => x.mensagem === "há alteração sem commit"));
+  G("add", "-A"); G("commit", "-qm", "chore: ids com a sigla pab");
+  assert.ok(ver().problemas.some((x) => /daqui e a do remoto estão diferentes/.test(x.mensagem)));
+  // a reescrita do histórico (aqui, um commit só) e a limpeza das branches
+  const arvore = G("commit-tree", "HEAD^{tree}", "-m", "feat(pab-ft-031): bloquear a conta").trim();
+  G("update-ref", "refs/heads/develop", arvore); G("push", "-qf", "origin", "develop"); G("push", "-q", "origin", ":feature/FT-031-bloquear");
+  v = ver();
+  assert.deepEqual([Object.keys(partes(v)), partes(v).arquivos], [["arquivos", "EWM"], ["src/test/BloqueioTest.java (1)"]]);
+  w("src/test/BloqueioTest.java", '@DisplayName("pab-ft-031 CT-01 bloqueia") class T {}\n'); G("commit", "-qam", "test: marcas"); G("push", "-q", "origin", "develop");
+
+  // sem a resposta da sa-elm a chave não vira; com um título antigo, também não
+  const antes = { ...s.ctx }, saida = [], rodar = async (...a) => { saida.length = 0; return s.main(["migracao", "verificar", ...a, "--projeto", p]); }, cfg = () => JSON.parse(fs.readFileSync(path.join(p, ".sabia/config/agentes.json"), "utf8"));
+  Object.assign(s.ctx, { exec: (c, a, o = {}) => spawnSync(c, a, { encoding: "utf8", ...o }), log: (x) => saida.push(x) });
+  try {
+    assert.deepEqual([await rodar("--gravar"), cfg().ids_com_sigla], [1, false]);
+    assert.match(saida.join("\n"), /✗ EWM: 3 título\(s\) do EWM sem conferir[\s\S]*DEV 4600 \(pab-ft-031\)[\s\S]*a chave ids_com_sigla continua false/);
+    const t = { 612010: "[pab-ep-03] Bloqueio", 4512: "[FT-031] Bloquear", 4600: "[DEV] pab-ft-031 Bloquear" };
+    w(TITULOS_EWM, { titulos: t });
+    assert.deepEqual([await rodar("--json"), JSON.parse(saida[0]).problemas], [1, [{ parte: "EWM", mensagem: "1 título(s) do EWM com id sem a sigla", itens: ["IB 4512: [FT-031] Bloquear"] }]]);
+    w(TITULOS_EWM, { titulos: { ...t, 4512: "[pab-ft-031] Bloquear" } });
+    assert.deepEqual([await rodar(), cfg().ids_com_sigla], [0, false]);  // sem --gravar, só relata
+    assert.match(saida.join("\n"), /tudo com a sigla pab[\s\S]*--gravar/);
+    const resto = { ...cfg(), ids_com_sigla: true };
+    assert.deepEqual([await rodar("--gravar"), cfg()], [0, resto]);
+    assert.deepEqual([await rodar("--gravar"), saida.join()], [0, "a migração já terminou: ids_com_sigla é true"]);
+  } finally { Object.assign(s.ctx, antes); }
 });

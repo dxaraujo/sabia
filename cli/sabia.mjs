@@ -15,7 +15,7 @@ import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, le
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes } from "./equipes.mjs";
-import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
+import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
 import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from "./nova-equipe.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
@@ -1990,6 +1990,24 @@ async function adicionarEquipe([pedida], o) {
     + `\n   → a equipe e os acordos da ${sigla}: peça "monta o planejamento" na ${base}`);
 }
 
+/** `sabia migracao verificar`: o que ainda está sem a sigla, com cada lugar; com --gravar e tudo certo, vira a chave.
+ *  → 0 certo, 1 com algo faltando. */
+function verificarAMigracao(o) {
+  const raiz = path.resolve(o.projeto || process.cwd()), v = verificarMigracao(raiz, { exec: ctx.exec }), gravar = v.certo && !v.ids_com_sigla && Boolean(o.gravar);
+  if (gravar) virarChave(raiz);
+  if (o.json) { ctx.log(JSON.stringify({ ...v, ids_com_sigla: v.ids_com_sigla || gravar, gravado: gravar }, null, 2)); return v.certo ? 0 : 1; }
+  if (v.ids_com_sigla) { ctx.log("a migração já terminou: ids_com_sigla é true"); return 0; }
+  if (v.certo) {
+    ctx.log(`✓ tudo com a sigla ${v.sigla}: ids, arquivos, nomes, commits, branches${v.ewm ? ", pa do ELM e títulos do EWM" : ""}\n` + (gravar ? `ids_com_sigla agora é true no .sabia/config/agentes.json\n   → regenere os agentes (sabia agentes gerar --gravar), apague a ${ORIENTACAO} e faça o commit`
+      : "   → para virar a chave: sabia migracao verificar --gravar"));
+    return 0;
+  }
+  const MAX = 20;
+  ctx.log([...v.problemas.flatMap((x) => [`✗ ${x.parte}: ${x.mensagem}`, ...x.itens.slice(0, MAX).map((i) => `    ${i}`), ...(x.itens.length > MAX ? [`    … e mais ${x.itens.length - MAX} (todos com --json)`] : [])]),
+    "a chave ids_com_sigla continua false"].join("\n"));
+  return 1;
+}
+
 // ---------- linha de comando ----------
 
 const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
@@ -2009,6 +2027,9 @@ const USO = [
   ["sabia equipes", "as equipes do projeto: sigla, pasta de planejamento e branch base (só lê)", "[listar|ls] [--json] [--projeto <pasta>]"],
   ["sabia equipes adicionar", "cadastra outra equipe: cria a pasta de planejamento dela e, na segunda, move o da primeira para a subpasta com a sigla (git mv); deixa tudo no índice, sem commit", "<sigla> [--nome <nome>] [--base <branch>] [--integracao <branch>] [-y] [--projeto <pasta>]\n" +
     "      no terminal, pergunta o que falta; com -y, a --base é obrigatória. Recusa com a migração do Sabiá 2 pendente, com alteração sem commit no que ele muda ou com arquivos soltos entre as pastas das equipes"],
+  ["sabia migracao verificar", "a migração do Sabiá 2: confere se todo id ganhou a sigla (arquivos, nomes, commits, branches do remoto, pa do ELM e títulos do EWM) e diz cada lugar que falta", "[--gravar] [--json] [--projeto <pasta>]\n" +
+    "      --gravar, com tudo certo, vira ids_com_sigla para true no agentes.json (sem commit). Nunca troca id nem publica; sai com 1 se falta algo.\n" +
+    "      os títulos do EWM são lidos pela skill sa-elm: peça \"confere os títulos da migração no EWM\""],
   ["sabia repos", "os repositórios do projeto: a pasta nesta máquina, a branch base e a situação (só lê)", "[listar|ls] [--json] [--projeto <pasta>]"],
   ["sabia repos clonar", "traz os repositórios que faltam, no caminho do agentes.json e na branch base da equipe ativa", "[<nome> …] [--equipe <sigla>] [--projeto <pasta>]   (sem nome: todos)\n" +
     "      quem já tem o repositório noutra pasta diz qual em .sabia/local/repositorios.json: {\"frontend\": \"~/codigo/frontend\"}"],
@@ -2111,7 +2132,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["equipe", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -2125,6 +2146,7 @@ const COMANDOS = {
   equipe: (_, o) => equipeDoProjeto(o),
   "equipes listar": (_, o) => listarEquipes(o),
   "equipes adicionar": adicionarEquipe,
+  "migracao verificar": (_, o) => verificarAMigracao(o),
   "repos listar": (_, o) => listarRepos(o),
   "repos clonar": clonarRepos,
   "repos atualizar": atualizarRepos,
@@ -2163,19 +2185,19 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
-  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : "listar")}` : primeiro;
+  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `${grupo} ${sub}` : cmd}" — veja sabia -h`); return 1; }
-  if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) ? grupo : cmd}`)); return 0; }
+  if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && grupo !== "migracao" ? grupo : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
   const linha = ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => (/^[\w@%+=:,./~#-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
   try {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return cmd === "equipe" ? r : 0;  // só o sabia equipe tem código próprio (2 = pergunte)
+    return ["equipe", "migracao verificar"].includes(cmd) ? r : 0;  // os que têm código próprio: equipe (2 = pergunte) e a verificação (1 = falta algo)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");
