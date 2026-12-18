@@ -426,7 +426,12 @@ function cliente() {
     else if (mv?.desde) d.push("desde " + dataBr(mv.desde));
     if (mv?.ate) d.push("até " + dataBr(mv.ate));
     if (mv?.de) d.push("antes: " + esc(mv.de === "em-andamento" ? cfg.grupo : col(mv.de)?.nome ?? mv.de));
-    if (c.mr) d.push(/^https?:/.test(c.mr.url) ? '<a href="' + esc(c.mr.url) + '" target="_blank" rel="noopener">MR ' + (c.mr.iid ? "!" + c.mr.iid : "aberto") + "</a>" : "MR " + esc(c.mr.url));
+    // um MR por repositório: quantos já entraram e o link de cada um
+    if (c.mrs?.length > 1) d.push("MRs " + c.mrs.filter((x) => x.estado === "mesclado").length + "/" + c.mrs.length + ": " + c.mrs.map((x) => {
+      const t = esc(x.repositorio) + (x.iid ? " !" + x.iid : " —"), e = esc(x.estado ?? "sem MR");
+      return (/^https?:/.test(x.url ?? "") ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + e + '">' + t + "</a>" : '<span title="' + e + '">' + t + "</span>") + (x.estado === "mesclado" ? ' <span aria-hidden="true">✓</span><span class="sr"> mesclado</span>' : "");
+    }).join(", "));
+    else if (c.mr) d.push(/^https?:/.test(c.mr.url) ? '<a href="' + esc(c.mr.url) + '" target="_blank" rel="noopener">MR ' + (c.mrs?.length ? esc(c.mrs[0].repositorio) + " " : "") + (c.mr.iid ? "!" + c.mr.iid : "aberto") + "</a>" : "MR " + esc(c.mr.url));
     if (c.pai) d.push("pai " + esc(c.pai));
     if (c.ib) d.push("IB " + esc(c.ib));
     if (c.trilha) d.push(esc(c.trilha));

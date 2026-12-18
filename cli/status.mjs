@@ -342,7 +342,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       const lido = aberto || feito || !x.mr?.iid || !g?.abertos.disponivel ? null : g.um(x.mr.iid);
       const m = aberto ?? feito ?? lido, estado = aberto ? "aberto" : feito ? "mesclado" : lido ? ({ opened: "aberto", merged: "mesclado" }[lido.estado] ?? "fechado") : x.estado;
       return { repositorio: x.nome, principal: r?.principal ?? false, iid: m?.iid ?? x.mr?.iid ?? null, url: m?.url ?? x.mr?.url ?? null, estado,
-        em: estado === "mesclado" ? (m?.mesclado_em?.slice(0, 10) ?? x.em) : null, rascunho: m?.rascunho ?? false, atualizado_em: aberto?.atualizado_em ?? null, procurado: x.procurado };
+        em: estado === "mesclado" ? (m?.mesclado_em?.slice(0, 10) ?? x.em) : null, autor: m?.autor ?? null, rascunho: m?.rascunho ?? false, atualizado_em: aberto?.atualizado_em ?? null, procurado: x.procurado };
     }).filter((x) => !x.procurado || x.iid).map(({ procurado, ...x }) => x);
   })());
   const mrGitlabDe = (id) => repos.length ? (mrsDe(id).find((x) => x.estado === "aberto" && x.atualizado_em && !x.rascunho) ?? null) : mrs.disponivel ? (mrs.itens.find((x) => branchDoId(x.branch, id) && !x.rascunho) ?? null) : null;

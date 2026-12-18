@@ -7,6 +7,7 @@ import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import * as s from "./sabia.mjs";
 import { conferirComandos, noRepositorio, tabelaDeRepositorios, errosDeRepositorios, lerRepositorios, mesmoRemoto } from "./repositorios.mjs";
+import { itemDoProjeto, paginaItem } from "./item.mjs";
 import { pastasDaSpec, statusDoProjeto } from "./status.mjs";
 
 const antes = { ...s.ctx }, real = (c, a, o = {}) => spawnSync(c, a, { encoding: "utf8", ...o });
@@ -231,6 +232,11 @@ test("F17 um MR por repositório: o item só conta como mesclado com todos, e o 
     assert.deepEqual([c.mesclado, c.coluna], [null, "pr-aberto"]);
     assert.ok(c.avisos.some((a) => a.tipo === "mr-parcial" && a.mensagem === "1 de 2 MRs mesclados: falta frontend !9 (aberto)"), JSON.stringify(c.avisos));
     assert.ok(c.avisos.some((a) => a.mensagem.startsWith("MR frontend !9 parado: sem atualização há 1 dia")));
+    // F18 a página do item: uma linha por MR com o estado, e o autor é o do MR aberto, em qualquer repositório
+    gl.frontend.abertos[0].author = { username: "bia" };
+    const d = itemDoProjeto({ projeto: p, id: "COR-FT-001", exec, agora: new Date("2026-11-10T12:00:00Z"), usuario: null }), html = paginaItem(d);
+    assert.match(html, /<dt>MRs<\/dt><dd>1 de 2 mesclados<\/dd><dt>MR backend<\/dt><dd><a href="https:\/\/gl\/5"[^>]*>!5<\/a> · mesclado em 08\/11<\/dd><dt>MR frontend<\/dt><dd><a href="https:\/\/gl\/9"[^>]*>!9<\/a> · aberto<\/dd>/);
+    assert.equal(d.item.mrs[1].autor, "bia");
     // o último entrou há tempo, fora da lista dos recentes: lido pelo número; a data é a do último merge
     gl.frontend = { um: { 9: mr(9, "cor-ft-001", feito("2026-11-09")) } };
     c = ver()["COR-FT-001"];
