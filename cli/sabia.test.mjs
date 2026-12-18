@@ -788,7 +788,7 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     { caminho: "skills/teste/SKILL.md", papeis: ["verificador"] }], agentes: [{ nome: "alfa-job", descricao: "codifica um job", prompt: "agentes/job.md", skills: ["skills/job/SKILL.md"] }] });
   escrever(path.join(indice, "alfa"), { "skills/job/SKILL.md": "job", "skills/teste/SKILL.md": "teste" });
   await emProjeto(async (proj) => {
-    escrever(proj, { ".sabia/sabia.md": "## Equipes\n\nIntro.\n\n| velha |\n\n## Desvios de toolkit\n\nIntro.\n\nNenhum.\n\n## Tipos com skill de toolkit\n\nIntro.\n\nNenhum.\n\n## Regras aprendidas\n\n- r\n" });
+    escrever(proj, { ".sabia/sabia.md": "## Equipes\n\nIntro.\n\nSegundo parágrafo.\n\n| velha |\n\n## Desvios de toolkit\n\nIntro.\n\nNenhum.\n\n## Tipos com skill de toolkit\n\nIntro.\n\nNenhum.\n\n## Regras aprendidas\n\n- r\n" });
     s.ctx.gerarAgentes = () => ({ avisos: ["olhe isto"], tabelaTipos: ["| Tipo |", "|---|", "| `REG` |"] });
     await s.instalarToolkits(["alfa"], { indice, sim: true });
     const c = cfgDe(proj);
@@ -806,7 +806,8 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     // a tabela Desvios de toolkit sem a coluna Agente, e nunca "undefined" numa célula
     assert.match(md, /Intro\.\n\n\| Passo \| Toolkit \| Para \| Skill \|\n\|---\|---\|---\|---\|\n\| `sa-desenvolver\.codificar\.tarefa` \| `alfa` 1\.2\.0 \| criar job \| `job` \|\n\n## Tipos/);
     assert.ok(!md.includes("undefined"));
-    assert.match(md, /^## Equipes\n\nIntro\.\n\n\| Sigla [^]*\| `pab` \| PAB \| `\.sabia\/planejamento` \| `main` \| `pab-ft-nnn` \|\n\n## Desvios/);
+    // a introdução de dois parágrafos fica inteira: só a tabela é trocada
+    assert.match(md, /^## Equipes\n\nIntro\.\n\nSegundo parágrafo\.\n\n\| Sigla [^]*\| `pab` \| PAB \| `\.sabia\/planejamento` \| `main` \| `pab-ft-nnn` \|\n\n## Desvios/);
     assert.match(md, /\| `REG` \|\n\n## Regras aprendidas\n\n- r/);
     assert.ok(saida.includes("olhe isto"));
     const antes = fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8");

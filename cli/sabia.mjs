@@ -1359,8 +1359,12 @@ function detectadoEm(deteccao) {
   return repos.filter((r) => fs.existsSync(r.pasta) && detectadoNa(r.pasta, deteccao, r.principal ? outros : [])).map((r) => r.nome);
 }
 
-/** Troca o corpo gerado de uma seção do sabia.md (depois da introdução); a seção que não existe fica de fora. */
-const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n[\\s\\S]*?\\n\\n)[\\s\\S]*?(?=\\n## |$)`), (_, cab) => `${cab}${texto}\n`);
+/** Troca o corpo gerado de uma seção do sabia.md (a tabela ou o "Nenhum."), com a introdução inteira, de um ou mais
+ * parágrafos; sem corpo gerado, a introdução é o primeiro parágrafo. A seção que não existe fica de fora. */
+const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n)([\\s\\S]*?)(?=\\n## |$)`), (sec, cab, resto) => {
+  const g = resto.search(/^(\||Nenhum\.)/m), i = g >= 0 ? g : resto.indexOf("\n\n") + 2;
+  return i >= 2 || g === 0 ? `${cab}${resto.slice(0, i)}${texto}\n` : sec;
+});
 
 /** As tabelas Equipes e Repositórios do sabia.md, do agentes.json. */
 const comEquipesERepos = (md, cfg) => { const repos = tabelaDeRepositorios(cfg); md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n")); return repos.length ? corpo(md, "Repositórios", repos.join("\n")) : md; };

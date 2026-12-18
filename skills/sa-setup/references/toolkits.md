@@ -73,7 +73,7 @@ Formato definido por [toolkit.schema.json](~/.sabia/framework/schemas/toolkit.sc
     "contem": ["spring-batch-core", "org.springframework.batch"]
   },
   "skills": [
-    { "caminho": "skills/spring-batch-job/SKILL.md", "papeis": ["desenvolvedor", "revisor"], "stack": ["spring-batch 5"],
+    { "caminho": "skills/spring-batch/SKILL.md", "papeis": ["desenvolvedor", "revisor"], "stack": ["spring-batch 5"],
       "passo": { "passo": "sa-desenvolver.codificar.tarefa", "para": "tarefa que cria ou altera um job ou step",
                  "arquivos": ["**/*JobConfig.java", "**/batch/**/*Step*.java"] } },
     { "caminho": "skills/spring-batch-teste/SKILL.md", "papeis": ["desenvolvedor", "verificador"] },
@@ -188,7 +188,7 @@ detectado, skill do projeto e skill do usuário aparecem desmarcadas; toolkit su
 `deteccao` não) → skills desmarcadas, com "recomendo `pôr <n>`":
 
 O cartão é o W6 de [wizard.md](wizard.md): skills numeradas com a caixa `[✅]`/`[ ]` na primeira coluna, agrupadas por toolkit e origem na coluna
-"Para quê" (ex.: `spring-batch-job` — steps chunk/tasklet · toolkit spring-batch 🔍 detectado), e a resposta pelos
+"Para quê" (ex.: `spring-batch` — jobs e steps chunk/tasklet · toolkit spring-batch 🔍 detectado), e a resposta pelos
 números (`tirar 3,5`, `pôr 7`, `nenhuma skill`).
 
 A skill confirmada vai ao `agentes.json` pela fonte (`skill://.agents/skills/<skill>/SKILL.md`);
