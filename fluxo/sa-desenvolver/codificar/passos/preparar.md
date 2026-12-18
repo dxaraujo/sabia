@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A branch `<id>`.
+A branch `<id>`, em cada repositório do item.
 
 ## Faça
 

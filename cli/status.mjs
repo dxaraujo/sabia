@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { avisosDoImpedimento, conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
+import { lerRepositorios } from "./repositorios.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -103,10 +104,10 @@ function ativosDe(raiz, plan = planDe(raiz)) {
 
 /** O acesso ao GitLab do projeto, pelas variáveis GITLAB_API_URL e GITLAB_API_TOKEN: `ler(rota)` devolve o JSON da
  *  rota (relativa à API) ou lança. O token vai pela entrada do curl, para não aparecer na lista de processos. */
-export function gitlab(raiz, exec) {
+export function gitlab(raiz, exec, endereco = null) {
   const base = process.env.GITLAB_API_URL?.replace(/\/+$/, ""), token = process.env.GITLAB_API_TOKEN;
   if (!base || !token) return { motivo: "defina GITLAB_API_URL e GITLAB_API_TOKEN" };
-  const remoto = exec("git", ["remote", "get-url", "origin"], { cwd: raiz });
+  const remoto = endereco ? { status: 0, stdout: endereco } : exec("git", ["remote", "get-url", "origin"], { cwd: raiz });
   if (remoto.status !== 0) return { motivo: "o repositório não tem o remoto origin" };
   const caminho = remoto.stdout.trim().replace(/\.git$/, "").replace(/^[a-z+]+:\/\/[^/]+\//, "").replace(/^[^@/]+@[^:]+:/, "");
   const api = /\/api\/v\d+$/.test(base) ? base : `${base}/api/v4`, ca = process.env.GITLAB_CA_BUNDLE;
@@ -120,18 +121,20 @@ export function gitlab(raiz, exec) {
   };
 }
 
-/** Os MRs abertos do projeto e, à parte, os mesclados há pouco (para avisar do item que falta concluir). */
-function mrsDoGitlab(raiz, exec) {
-  const g = gitlab(raiz, exec), mr = (m) => ({ iid: m.iid, titulo: m.title, autor: m.author?.username ?? null, branch: m.source_branch,
+/** Os MRs abertos do projeto e, à parte, os mesclados há pouco (para avisar do item que falta concluir). Com
+ *  `endereco`, os do outro repositório com aquele remoto; `um(iid)` lê um MR só (null se não deu). */
+function mrsDoGitlab(raiz, exec, endereco = null) {
+  const g = gitlab(raiz, exec, endereco), mr = (m) => ({ iid: m.iid, titulo: m.title, autor: m.author?.username ?? null, branch: m.source_branch,
     url: m.web_url, criado_em: m.created_at, atualizado_em: m.updated_at ?? null, rascunho: Boolean(m.draft) });
-  if (g.motivo) return { abertos: { disponivel: false, motivo: g.motivo, itens: [] }, mesclados: [] };
+  if (g.motivo) return { abertos: { disponivel: false, motivo: g.motivo, itens: [] }, mesclados: [], um: () => null };
   let abertos;
   try { abertos = { disponivel: true, motivo: null, itens: g.ler(`${g.projeto}/merge_requests?state=opened&per_page=100`).map(mr) }; }
-  catch (e) { return { abertos: { disponivel: false, motivo: `GitLab: ${e.message}`, itens: [] }, mesclados: [] }; }
+  catch (e) { return { abertos: { disponivel: false, motivo: `GitLab: ${e.message}`, itens: [] }, mesclados: [], um: () => null }; }
   let mesclados = [];
   // shortcut: só os 50 MRs mesclados mais recentes; item mesclado há mais tempo que isso não ganha o aviso
   try { mesclados = g.ler(`${g.projeto}/merge_requests?state=merged&order_by=updated_at&per_page=50`).filter((m) => m.state === "merged").map((m) => ({ ...mr(m), mesclado_em: m.merged_at ?? null })); } catch { /* sem os mesclados, só falta o aviso */ }
-  return { abertos, mesclados };
+  const um = (iid) => { try { const m = g.ler(`${g.projeto}/merge_requests/${iid}`); return { ...mr(m), estado: m.state, mesclado_em: m.merged_at ?? null }; } catch { return null; } };
+  return { abertos, mesclados, um };
 }
 
 /** Os acordos do time (`acordos.json`): WIP por status, SLE e os limites de alerta, com o padrão no que falta.
@@ -159,18 +162,34 @@ function lerStatusMd(texto) {
     const m = l.MR.match(/!(\d+)\s+(\S+)/);
     mr = m ? { iid: +m[1], url: m[2] } : { iid: null, url: l.MR };
   }
+  // o item em mais de um repositório: uma linha por repositório tocado, o principal entre eles
+  const repositorios = tabela(texto, "Repositório").filter((x) => !semValor(x["Repositório"]) && !x["Repositório"].startsWith("<")).map((x) => {
+    const m = x.MR?.match(/!(\d+)(?:\s+(\S+))?/), e = x.Estado?.match(/^(aberto|mesclado|fechado)(?:\s+(\d{4}-\d{2}-\d{2}))?/);
+    return { nome: x["Repositório"].replace(/`/g, "").replace(/\s*\(principal\)$/, "").trim(), mr: m ? { iid: +m[1], url: m[2] ?? null } : null, estado: e?.[1] ?? null, em: e?.[2] ?? null };
+  });
   const bloqueios = tabela(texto, "Pergunta").filter((x) => !semValor(x.Pergunta) && !semValor(x.Bloqueia) && x.Bloqueia !== "nada")
     .map((x) => ({ pergunta: x.Pergunta, para: x["Para quem"] || null, bloqueia: x.Bloqueia }));
-  return { fase: v("Fase"), trilha: v("Trilha"), autonomia: v("Autonomia"), publicacao: v("Publicação"), mr, bloqueios };
+  return { fase: v("Fase"), trilha: v("Trilha"), autonomia: v("Autonomia"), publicacao: v("Publicação"), mr, bloqueios, ...(repositorios.length ? { repositorios } : {}) };
 }
+
+/** As worktrees do item no autopilot, relativas à raiz: `.sabia/local/wt/<id>` e, no item em mais de um repositório, uma
+ *  pasta por repositório dentro dela (a de fora não é um git). */
+function worktreesDe(id, dirs) {
+  // pelo nome que está no disco: no macOS e no Windows, FT-001 e ft-001 abrem a mesma pasta
+  const nomes = dirs(".sabia/local/wt").filter((n) => n === id || n === id.toLowerCase());
+  return nomes.flatMap((n) => {
+    const wt = `.sabia/local/wt/${n}`, dentro = dirs(wt);
+    return [wt, ...(dentro.includes(".git") ? [] : dentro.filter((d) => !d.startsWith(".")).map((d) => `${wt}/${d}`))];
+  });
+}
+const listar = (raiz) => (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } };
 
 /** O status.md do item: a worktree `.sabia/local/wt/<id>` (a branch pode não estar publicada), a branch
  *  `origin/<id>` (ou `origin/<prefixo>/<id>`) ou a pasta da spec na branch base (o projeto pode manter as specs nela até o merge). */
 function statusDaBranch(raiz, exec, id) {
   const nomes = [...new Set([id, id.toLowerCase()])];
-  for (const nome of nomes) {
-    const wt = path.join(raiz, ".sabia/local/wt", nome);
-    if (!fs.existsSync(wt)) continue;
+  for (const rel of worktreesDe(id, listar(raiz))) {
+    const wt = path.join(raiz, rel);
     for (const raizSpec of [".kiro/specs", "openspec/changes"]) {
       const dir = path.join(wt, ...raizSpec.split("/"));
       if (!fs.existsSync(dir)) continue;
@@ -212,9 +231,9 @@ function statusDaBranch(raiz, exec, id) {
  *  índice dos documentos e das abas ELM e Spec da página do item. `dirs` lista uma pasta relativa à raiz (quem chama
  *  pode passar a sua, com memória). → [{ pasta, origem: "worktree" | "projeto" | "arquivada" }], a pasta com `/`. */
 export const RAIZES_SPEC = [".kiro/specs", "openspec/changes"];
-export function pastasDaSpec(raiz, id, dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } }) {
+export function pastasDaSpec(raiz, id, dirs = listar(raiz)) {
   const acha = (d, origem, serve = (f) => nomeDoId(f, id)) => dirs(d).filter(serve).sort().map((f) => ({ pasta: `${d}/${f}`, origem }));
-  return [...[...new Set([id, id.toLowerCase()])].flatMap((n) => RAIZES_SPEC.flatMap((d) => acha(`.sabia/local/wt/${n}/${d}`, "worktree"))),
+  return [...worktreesDe(id, dirs).flatMap((wt) => RAIZES_SPEC.flatMap((d) => acha(`${wt}/${d}`, "worktree"))),
     ...RAIZES_SPEC.flatMap((d) => acha(d, "projeto")), ...acha("openspec/changes/archive", "arquivada", (f) => arquivadaDoId(f, id))];
 }
 
@@ -305,10 +324,28 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const itens = sprint?.aberta ? sprint.itens.map((x) => ({ ...x, linha: porId[x.Item] })).filter((x) => x.linha && !TERMINAIS.includes(x.linha.status)) : [];
 
   // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.md dos itens em andamento
-  const { abertos: mrs, mesclados } = mrsDoGitlab(raiz, exec), acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
+  const doPrincipal = mrsDoGitlab(raiz, exec), { abertos: mrs, mesclados } = doPrincipal, acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
-  const mrGitlabDe = (id) => mrs.disponivel ? (mrs.itens.find((x) => branchDoId(x.branch, id) && !x.rascunho) ?? null) : null;
+  // com mais de um repositório, o item tem um MR em cada um que toca: os do status.md ou, sem ele (trivial), onde houver
+  // MR da branch. O GitLab manda; sem ele, vale o Estado gravado. O GitLab dos outros só é lido se algum item pede
+  let repos = [];
+  try { repos = lerRepositorios(JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))), raiz); } catch { /* sem agentes.json legível: um repositório só */ }
+  if (repos.length < 2) repos = [];
+  const doRepo = {}, gitlabDe = (r) => (doRepo[r.nome] ??= r.principal ? doPrincipal : mrsDoGitlab(raiz, exec, r.remoto));
+  const mrsCache = {};
+  const mrsDe = (id) => (mrsCache[id] ??= (() => {
+    const md = repos.length ? mdDe(id) : null, gravados = md?.repositorios ?? [];
+    return (gravados.length ? gravados : repos.map((r) => ({ nome: r.nome, mr: r.principal ? md?.mr ?? null : null, estado: null, em: null, procurado: true }))).map((x) => {
+      const r = repos.find((y) => y.nome === x.nome), g = r && gitlabDe(r);
+      const aberto = g?.abertos.itens.find((y) => branchDoId(y.branch, id)), feito = aberto ? null : g?.mesclados.find((y) => branchDoId(y.branch, id));
+      const lido = aberto || feito || !x.mr?.iid || !g?.abertos.disponivel ? null : g.um(x.mr.iid);
+      const m = aberto ?? feito ?? lido, estado = aberto ? "aberto" : feito ? "mesclado" : lido ? ({ opened: "aberto", merged: "mesclado" }[lido.estado] ?? "fechado") : x.estado;
+      return { repositorio: x.nome, principal: r?.principal ?? false, iid: m?.iid ?? x.mr?.iid ?? null, url: m?.url ?? x.mr?.url ?? null, estado,
+        em: estado === "mesclado" ? (m?.mesclado_em?.slice(0, 10) ?? x.em) : null, rascunho: m?.rascunho ?? false, atualizado_em: aberto?.atualizado_em ?? null, procurado: x.procurado };
+    }).filter((x) => !x.procurado || x.iid).map(({ procurado, ...x }) => x);
+  })());
+  const mrGitlabDe = (id) => repos.length ? (mrsDe(id).find((x) => x.estado === "aberto" && x.atualizado_em && !x.rascunho) ?? null) : mrs.disponivel ? (mrs.itens.find((x) => branchDoId(x.branch, id) && !x.rascunho) ?? null) : null;
   // a coluna do item: o status do backlog; no em-andamento, a Fase do status.md da branch (ela manda), e sem
   // Fase o MR aberto no GitLab (pr-aberto) ou `iniciada`
   // o MR do item já entrou na branch base e a sa-desenvolver.encerrar não rodou: pelo GitLab (MR merged) ou, sem
@@ -321,6 +358,12 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     return (baseRef = [nome && `origin/${nome}`, "origin/HEAD"].filter(Boolean).find((r) => exec("git", ["-C", raiz, "rev-parse", "--verify", "--quiet", r]).status === 0) ?? null);
   };
   const mescladoDe = (l) => {
+    const todos = mrsDe(l.id);
+    if (repos.length) {  // só com todos: o item é um, e o que falta diz qual
+      if (!todos.length || todos.some((x) => x.estado !== "mesclado")) return null;
+      const p = todos.find((x) => x.principal) ?? todos[0];
+      return { iid: p.iid, url: p.url, em: todos.map((x) => x.em).filter(Boolean).sort().at(-1) ?? null, origem: gitlabDe(repos[0]).abertos.disponivel ? "gitlab" : "status" };
+    }
     const g = mesclados.find((x) => branchDoId(x.branch, l.id));
     if (g) return { iid: g.iid, url: g.url, em: g.mesclado_em?.slice(0, 10) ?? null, origem: "gitlab" };
     const md = mdDe(l.id);
@@ -360,14 +403,16 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     if (acordos.sle && andando && idade > acordos.sle.dias) aviso("sle", "critico", `idade ${idade} dias, acima do SLE de ${acordos.sle.dias} dias`);
     if (andando && devolvido(l.id)) aviso("devolvido", "critico", "devolvido pelo autopilot: o dono resolve e relança");
     for (const b of md?.bloqueios ?? []) aviso("bloqueio", "critico", `em aberto bloqueia ${b.bloqueia}: ${b.pergunta}${b.para ? ` (para ${b.para})` : ""}`);
-    if (mrG?.atualizado_em) {
-      const d = Math.floor((agora - new Date(mrG.atualizado_em)) / 86400000);
-      if (d >= acordos.alertas.mr_parado_dias) aviso("mr-parado", "atencao", `MR !${mrG.iid} parado: sem atualização há ${plural(d, "dia", "dias")}`);
+    const mrsDoItem = andando ? mrsDe(l.id) : [], nomeDoMr = (x) => `${x.repositorio}${x.iid ? ` !${x.iid}` : ""}`;
+    for (const x of repos.length ? mrsDoItem.filter((y) => !y.rascunho) : [mrG]) if (x?.atualizado_em) {
+      const d = Math.floor((agora - new Date(x.atualizado_em)) / 86400000);
+      if (d >= acordos.alertas.mr_parado_dias) aviso("mr-parado", "atencao", `MR ${x.repositorio ? `${x.repositorio} ` : ""}!${x.iid} parado: sem atualização há ${plural(d, "dia", "dias")}`);
     }
-    const mesclado = andando ? mescladoDe(l) : null;
+    const mesclado = andando ? mescladoDe(l) : null, entraram = mrsDoItem.filter((x) => x.estado === "mesclado");
+    if (entraram.length && !mesclado) aviso("mr-parcial", "atencao", `${entraram.length} de ${mrsDoItem.length} MRs mesclados: falta ${mrsDoItem.filter((x) => x.estado !== "mesclado").map((x) => `${nomeDoMr(x)} (${x.estado ?? "sem MR"})`).join(", ")}`);
     // o que falta para encerrar, dito no card: concluir (o MR já foi mesclado) ou, já concluído, o que sobrou do fechamento
     const fechamento = st === "concluida" && (l.tipo === "fatia" || l.tipo === "bug") ? fechamentoDe(raiz, l.id) : [];
-    const faltaEncerrar = mesclado ? [`concluir o item: ${mesclado.iid ? `MR !${mesclado.iid}` : "MR"} mesclado (sa-desenvolver.encerrar)`] : fechamento;
+    const faltaEncerrar = mesclado ? [`concluir o item: ${mrsDoItem.length > 1 ? `${mrsDoItem.length} MRs mesclados` : `${mesclado.iid ? `MR !${mesclado.iid}` : "MR"} mesclado`} (sa-desenvolver.encerrar)`] : fechamento;
     for (const f of faltaEncerrar) aviso("encerramento", "atencao", `falta ${f}`);
     // a publicação devida: o DOORS diz uma regra e o sistema faz outra enquanto ela não sai
     const publicacaoHa = fechamento.some((f) => f.startsWith("publicar no ELM")) && data(l.concluida_em) ? dias(data(l.concluida_em)) : null;
@@ -412,6 +457,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       trilha: md?.trilha ?? null,
       autonomia: md?.autonomia ?? null,
       mr: mrG ? { iid: mrG.iid, url: mrG.url } : (md?.mr ?? null),
+      ...(mrsDoItem.length ? { mrs: mrsDoItem } : {}),
       motivo,
       mesclado,
       comentarios: comentarios[l.id.toLowerCase()] ?? 0,

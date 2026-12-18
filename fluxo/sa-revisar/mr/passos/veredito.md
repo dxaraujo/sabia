@@ -19,6 +19,7 @@ Os achados (passo `criterios-revisao`).
 
 2. BLOQUEANTE só sai por `corrige` ou por `descarta` com o motivo.
 3. Risco do MR pede revisão humana → ofereça a `sa-verificar.revisao-humana` antes de aprovar.
+   Com mais de um repositório, a thread e a aprovação são no MR do repositório do achado; aprove cada um.
 4. Sem BLOQUEANTE aberto → aprove no MR (com o "sim"). Com BLOQUEANTE aberto → peça mudanças no MR.
 
 ## Saída

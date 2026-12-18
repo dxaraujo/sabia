@@ -14,6 +14,7 @@ A ficha, os artefatos afetados, o `elm/` e a trilha.
    3 a 7 perguntas: pesquisa curta na rápida, factual na completo.
    Com a extração do Reversa, peça também o que a `traceability/spec-impact-matrix.md` liga ao trecho tocado e os
    `adrs/` da área ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).
+   Com a seção Repositórios no `sabia.md`, diga os do item e a pasta de cada um, e peça que aponte qual outro o comportamento toca.
 3. Grave os fatos no `research.md` pelo template `sa-plano/research.md`, como vieram, e faça commit.
 4. Divergência entre documento e código: fora dos artefatos afetados → passo `cadastro` (`obs` `origem ft-nnn`); dentro dos artefatos afetados →
    Em aberto ao especificador, porque o texto aprovado pode precisar mudar. Requisito ou caso de uso afetado que não

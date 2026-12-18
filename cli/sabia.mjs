@@ -1876,7 +1876,7 @@ function equipeDoProjeto(o) {
   const cfg = lerJson(path.join(raiz, ".sabia", "config", "agentes.json"), null);
   if (!cfg) throw new Error(".sabia/config/agentes.json não existe ou não é JSON: configure o projeto pela sa-setup");
   const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg,
-    (e) => lerRepositorios(cfg, raiz).filter((r) => !r.principal).map((r) => ({ nome: r.nome, caminho: r.caminho, pasta: r.pasta, branch_base: baseEm(e, r) })));
+    (e) => lerRepositorios(cfg, raiz).filter((r) => !r.principal).map((r) => ({ nome: r.nome, caminho: r.caminho, pasta: r.pasta, remoto: r.remoto, branch_base: baseEm(e, r) })));
   if (o.json) ctx.log(JSON.stringify(d, null, 2));
   else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: pergunte qual — ${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
   else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento],

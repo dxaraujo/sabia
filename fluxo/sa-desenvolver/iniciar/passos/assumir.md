@@ -38,6 +38,8 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
    `urgente` (ex.: `feature/cor-ft-031-…`, `bugfix/cor-ft-032-…` e `hotfix/cor-ft-033-…`). A branch da correção
    urgente também sai da branch base. Quem pega pode trocar o slug; o prefixo e o id são os do projeto.
 5. **ELM** (só com a chave `elm`): a pergunta é do passo `elm`, depois da branch criada.
+6. **Repositórios** (só com a seção Repositórios no `sabia.md`): os que o item toca, propostos pela ficha (Regras, Cenários, artefatos afetados)
+   e pelo código lido. Mais de um → a trilha não é `trivial`. O plano ainda pode acrescentar ou tirar um.
 
 ## Saída
 

@@ -20,6 +20,11 @@ O MR aprovado com CI verde.
 4. Sem o MCP ou sem permissão, a pessoa faz o merge na UI, com a caixa **Squash commits** marcada (e o botão
    **Rebase** do GitLab, se o projeto pedir), e diz "mergeado".
 
+5. **Com mais de um repositório:** mostre os MRs abertos e pergunte a ordem. Recomende o principal por último, porque a branch dele tem o
+   `status.md` com a lista, ou a que o risco pede (a API antes da tela que a usa). Um "Mergear?" por MR, e a cada merge diga o que falta.
+   Não faça commit na branch do principal entre um merge e outro: derrubaria a aprovação e o CI dele. "Para por aqui" → diga qual MR falta;
+   o item segue `em-andamento`.
+
 ## Saída
 
 Merge pedido → passo `conferir`.
