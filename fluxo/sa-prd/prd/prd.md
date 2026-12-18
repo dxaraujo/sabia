@@ -3,7 +3,7 @@
  "quando": ["o PRD do épico depois da decisão de investir no pitch.md: prd.md na pasta do épico, direto na branch base, proporcional ao tamanho, com a aprovação do P.O. gravada no topo; chamado pela sa-refinar.moldar ao investir ou direto", "escrever o PRD do ep-03", "aprovar o PRD do ep-03", "retomar o PRD do ep-03"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"pedido de aprovação ('aprovar o PRD do ep-nn')": "aprovar"}},
+   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"pedido de aprovação ('aprovar o PRD do ep-nn') do PRD nunca aprovado (só a v1 em Mudanças)": "aprovar"}},
    {"id": "assumir", "chama": "sa-elm.item", "saidas": {"linha de outra pessoa sem o \"sim\"": "fim"}},
    {"id": "abrir", "saidas": {"pitch.md sem Decisão: investir": "fim"}},
    {"id": "entender", "chama": "sa-pesquisar.pesquisar", "travas": ["um-nivel-de-subagente"]},
@@ -30,6 +30,7 @@ Kanban (`sabia painel`), com as mesmas regras dos passos `assumir` e `aprovar`.
 - fatia ou bug → `sa-refinar.detalhar` ("PRD é só do épico")
 - épico `a-moldar` (sem decisão de investir) → `sa-refinar.moldar`
 - épico `fatiado`, ou `em-especificacao` com o `prd.md` aprovado → `sa-prd.mudanca` ou `sa-refinar.fatiar` (pergunte qual)
+- `prd.md` em mudança (Aprovado `—` e v2 ou maior em Mudanças), também no "aprovar o PRD do ep-nn" → `sa-prd.mudanca`
 - sustentação → "PRD é só do épico" ■
 
 ## Regras

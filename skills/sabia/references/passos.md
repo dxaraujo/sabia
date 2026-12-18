@@ -52,7 +52,7 @@ sessão, registrado em Desvios). Com o desvio:
 
 O catálogo ([tipos.md](tipos.md)) é fechado: o toolkit não cria tipo. A coluna Desviável diz os passos de Cria que são
 o ponto de desvio do tipo (⇢ na tabela do fluxo); nos outros passos de Cria, o tipo é sempre do Sabiá. Nesse passo, o
-toolkit que declara `tipos` (`{"HF": {"skill": "skills/<skill>/SKILL.md", "fluxo": "<arquivo>", "padrao":
+toolkit que declara `tipos` (`{"HF": {"skill": "skills/<skill>/SKILL.md", "fluxo": "<arquivo>", "template":
 "<arquivo>"}}`, fluxo e template opcionais) escreve o artefato pela skill dele, que o dono carrega e que segue o fluxo
 com o template do tipo, lidos pelo caminho na pasta do toolkit, ou, sem eles, as references dela; depois, volta ao passo.
 

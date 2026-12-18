@@ -43,7 +43,7 @@
 
 - Medida em: 2026-11-20 · meta atingida
 - Conclusão: 4 de 6 linhas (67%) · no prazo 3 · depois 1 · em aberto 2
-- Vazão: 5 (prevista 4) · desenvolvimento 3 · especificação 2 · atendimento 1 (fora da vazão)
+- Vazão: 3 (prevista 4) · desenvolvimento 2 · especificação 1 · atendimento 1 (fora da vazão)
 - Lead time médio: desenvolvimento 4,5 dias (do primeiro início à conclusão do item) · atendimento 1 dia
 - SLE: 75% em até 5 dias (alvo 85%)
 - Reserva de capacidade: 1 de 1 item
@@ -60,7 +60,7 @@
 - Itens: uma linha por item e trabalho. O mesmo item pode ter uma linha de especificação e outra de desenvolvimento.
   - Trabalho ∈ `especificação` · `desenvolvimento` · `atendimento`.
   - Responsável = `usuario` do `equipe.json` ou `—`.
-  - Tarefas = ids do EWM com o prefixo do trabalho, numa coluna só: `DEV <id>` · `ESP <id>` · `ATD <id>`; vazio sem
+  - Tarefas = ids do EWM com o prefixo do trabalho, numa coluna só: `DEV <id>` · `ESP <id>` · `ATD <id>` · `REV <id> (<usuario>)` (a de quem revisa); vazio sem
     ELM. Preenche a `sa-elm.item`.
   - `iniciada_em` e `concluida_em` (AAAA-MM-DD) são da tarefa, não do item: o dia em que aquele trabalho começou e
     o dia em que terminou. Sem `iniciada_em`, a tarefa está planejada; com ela, em andamento; com `concluida_em`,

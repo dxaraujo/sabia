@@ -250,8 +250,7 @@ Kiro:
 ## Tasks
 
 - [ ] 1. <comportamento> (CT-01)
-  - [ ] 1.1 Teste em `<Teste>`: <cenário> (vermelho)
-  - [ ] 1.2 Implementar `<unidade>` imitando `<análogo>` (verde)
+  - [ ] 1.1 Teste em `<Teste>`: <cenário> (vermelho) e implementar `<unidade>` imitando `<análogo>` (verde)
   - Pronto quando: `<comando de teste único>` verde
   - _Requirements: 1.1_
 - [ ]* 2. <tarefa opcional>
@@ -262,7 +261,7 @@ Kiro:
 ## Task Dependency Graph
 
 ```json
-{"waves": [{"id": 0, "tasks": ["1.1"]}, {"id": 1, "tasks": ["1.2", "2"]}]}
+{"waves": [{"id": 0, "tasks": ["1.1"]}, {"id": 1, "tasks": ["2"]}]}
 ```
 
 ## Notes
@@ -273,14 +272,14 @@ OpenSpec:
 
 ```markdown
 ## 1. <grupo>
-- [ ] 1.1 Teste: <cenário> (CT-01) — pronto: `<comando>`
-- [ ] 1.2 <implementação> — pronto: `<comando>`
+- [ ] 1.1 Teste: <cenário> (CT-01), vermelho, e <implementação>, verde — pronto: `<comando>`
 
 ## 2. Validação
 - [ ] 2.1 Suíte completa (compilar, testes, lint, cobertura)
 ```
 
-- Uma tarefa = um comportamento, começando pelo teste que falha (no bug, o teste que reproduz o defeito).
+- Uma tarefa = um comportamento: o teste que falha (no bug, o que reproduz o defeito) e a implementação que o faz
+  passar, na mesma `N.M`.
 - Toda tarefa diz o comando que prova que terminou e o `CT-nn` que ela cobre.
 - Refatoração preparatória no trecho tocado entra como tarefa própria, antes da mudança, em commit separado.
 - A última tarefa é a suíte completa.

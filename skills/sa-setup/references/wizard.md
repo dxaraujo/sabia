@@ -324,13 +324,13 @@ cartões dela e devolve os dados; a linha 3 mostra o `pa` que ela gravou.
 
 | # | Skill | Para quê | Origem | Toolkit | Papéis | Autor | Stack |
 |---|---|---|---|---|---|---|---|
-| 1 | `<nome da skill>` | <início da description> | <projeto | usuário | power `<nome>`> | <`<nome>` 🔍 detectado | `<nome>` · tipo `<tipo>` (sugerido) | `<nome>` ↳ customiza `<branch_base>` <versão> | —> | <`<skills[].papeis>` | —> | <`<autor.nome>` (<autor.area>) | —> | <`<stack>` 🔍 casa | `<stack>` | —> |
+| 1 | `<nome da skill>` | <início da description> | <projeto | usuário | power `<nome>`> | <`<nome>` 🔍 detectado | `<nome>` · tipo `<tipo>` (sugerido) | `<nome>` ↳ customiza `<base>` <versão> | —> | <`<skills[].papeis>` | —> | <`<autor.nome>` (<autor.area>) | —> | <`<stack>` 🔍 casa | `<stack>` | —> |
 
 Pasta das skills dos toolkits: <`.agents/skills/` 📐 padrão | `.kiro/skills/` e `.opencode/skills/` (por alvo) 🙋> — o
 `sabia toolkits` copia para ela as skills dos toolkits; vai para o git com o projeto.
 
-(se há toolkit com `customiza`) Logo abaixo da tabela, uma linha por cópia: `↳ <cópia> customiza <branch_base> <versão>, por <autor.nome> (<autor.area>): <mudanças>`
-— com a branch base também presente, `<branch_base>` fica fora (substituído pela cópia); base mais nova que a versão da cópia → ⚠️.
+(se há toolkit com `customiza`) Logo abaixo da tabela, uma linha por cópia: `↳ <cópia> customiza <base> <versão>, por <autor.nome> (<autor.area>): <mudanças>`
+— com a base também presente, `<base>` fica fora (substituída pela cópia); base mais nova que a versão da cópia → ⚠️.
 
 (só se alguma skill traz `passo`) Desvios de toolkit — a skill assume um passo do Sabiá que aceita desvio; ligados na próxima etapa:
 
@@ -373,7 +373,7 @@ Na mesma mensagem do W5, antes da pergunta; também no C4 ("o que este projeto m
 ### 🔀 Fluxos — o que este projeto customizou
 | # | Ponto | Mudança | Arquivo | Base |
 |---|---|---|---|---|
-| 1 | `<skill>.<fluxo>.<passo> | <skill>/<nome>.md>` | <trocado | inserido depois de `<passo>` | removido | template trocado> | `<.sabia/fluxo/… | .sabia/template/…>` | <✅ igual à do Sabiá instalado | ⚠️ a base mudou desde a cópia — compare e funda à mão | ➖ inserido ou removido | ❌ <sem `branch_base` | não é passo nem template do Sabiá> — o gerador recusa> |
+| 1 | `<skill>.<fluxo>.<passo> | <skill>/<nome>.md>` | <trocado | inserido depois de `<passo>` | removido | template trocado> | `<.sabia/fluxo/… | .sabia/template/…>` | <✅ igual à do Sabiá instalado | ⚠️ a base mudou desde a cópia — compare e funda à mão | ➖ inserido ou removido | ❌ <sem `base` | não é passo nem template do Sabiá> — o gerador recusa> |
 
 Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Para mudar: "customizar …", "descustomizar …".
 ```
@@ -558,10 +558,10 @@ Achei o ponto assim — confira.
 
 | # | Forma | O que acontece |
 |---|---|---|
-| 1 | trocar o passo | cópia inteira em `.sabia/fluxo/<skill>/<fluxo>/passos/<passo>.md`, com a `branch_base`, para você editar |
+| 1 | trocar o passo | cópia inteira em `.sabia/fluxo/<skill>/<fluxo>/passos/<passo>.md`, com a `base`, para você editar |
 | 2 | inserir um passo depois deste | `.sabia/fluxo/<skill>/<fluxo>/passos/<novo>.md` com as quatro seções + `inserir` no `<fluxo>.md` do projeto |
 | 3 | remover o passo | <`remover` no `<fluxo>.md` do projeto | ➖ não removível — trava `<id>`> |
-| 4 | trocar o template `<skill>/<nome>.md` | <cópia em `.sabia/template/<skill>/<nome>.md`, com a `branch_base` | ➖ o passo não usa padrão> |
+| 4 | trocar o template `<skill>/<nome>.md` | <cópia em `.sabia/template/<skill>/<nome>.md`, com a `base` | ➖ o passo não usa padrão> |
 
 As travas do fluxo continuam valendo em qualquer forma.
 

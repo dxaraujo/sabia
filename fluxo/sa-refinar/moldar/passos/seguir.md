@@ -15,7 +15,7 @@ O resultado do passo `decisao`, já gravado.
 | sem decisão | "o pitch está na branch base; a decisão de investimento é de <nomes com `produto`>" |
 
 Com ELM, com a decisão de investir: "<ep-nn> foi aprovado para investimento. Deseja criar o épico no ELM?"
-(`sa-elm.item`, o IB do épico). A tarefa `ESP` do épico é uma só, da elaboração inteira (moldar e PRD): quem começa a
+(`sa-elm.item`, só o IB: o do épico). A tarefa `ESP` do épico é uma só, da elaboração inteira (moldar e PRD): quem começa a
 moldar recebe "deseja incluir <ep-nn> no ELM na Sprint <nn>, com a tarefa ESP (moldar e PRD) no seu nome?", e a
 `sa-prd.prd` reaproveita essa tarefa.
 

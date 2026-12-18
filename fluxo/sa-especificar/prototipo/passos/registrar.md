@@ -13,8 +13,9 @@ A pasta do protótipo (a regra do fluxo) e o documento do item.
    fictício.
 3. **Registrar.** Com o "sim": mova os arquivos, o HTML e as capturas juntos, para `<pasta do protótipo>/v<N>/`. No Em
    aberto do documento, a linha `ajuste da v<N-1>: … · aguardando a v<N>`, se há, vira
-   `aprovação do cliente da v<N> | cliente | <ids das EL> (ou investir, no pitch; ou nada)`; sem ela, a linha nasce. O commit dos
-   arquivos e do documento é o do passo `gravar` (`<id> protótipo v<N>`).
+   `aprovação do cliente da v<N> | cliente | <ids das EL> (ou investir, no pitch; ou nada)`; sem ela, a linha nasce. Grave
+   os arquivos e o documento já aqui, pelo commit direto na branch base (passo `gravar`, commit `<id> protótipo v<N>`), e
+   volte aqui: a resposta do cliente costuma vir em outra sessão.
 4. **Sem arquivo novo.** Uma versão com `aprovação do cliente da v<N>` no Em aberto → passo `aprovacao`. Nenhuma →
    diga "ponha os arquivos da versão em `<pasta do protótipo>/`", com o caminho resolvido, e devolva.
 

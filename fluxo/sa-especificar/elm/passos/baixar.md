@@ -3,9 +3,12 @@
 ---
 ## Entrada
 
-As linhas livres dos artefatos afetados (passo `trava`) que ainda não têm arquivo em `elm/`, e o template `sa-elm/elm-arquivo.md`.
+As linhas livres dos artefatos afetados (passo `trava`) que ainda não têm arquivo em `elm/` ou commit de referência, e o template `sa-elm/elm-arquivo.md`.
 
 ## Faça
+
+Arquivo de altera ou exclui já no disco, sem commit de referência (a gravação anterior parou) → não baixe de novo: vai
+direto ao passo `referencia`.
 
 1. **Altera e exclui.** Peça à `sa-elm.baixar` (modo artefato) o texto inteiro, o título e o `modificado_em` pelo id.
    Grave `elm/<id do ELM>-<TIPO>-<slug>.md` pelo template `sa-elm/elm-arquivo.md`: o frontmatter (`type`, `title`

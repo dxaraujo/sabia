@@ -3,7 +3,7 @@
  "quando": ["Sustentação das seis categorias (AT · IM · BD · IN · OP · EX): registrar o pedido, puxar, atender com a IA como auxílio e concluir", "atender o at-012", "registra um pedido de sustentação", "aplicar o bd-004", "conclui o im-007"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"id de Sustentação já registrado, nova ou em-andamento": "puxar"}},
+   {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"id de Sustentação já registrado, nova ou em-andamento": "puxar", "pedido em texto, ou id que não existe": "registrar"}},
    {"id": "registrar", "saidas": {"só registrar, sem atender agora": "fim", "pedido que muda o código: cadastrado como bug ou fatia": "fim", "a gravação na branch base parou": "fim"}},
    {"id": "puxar", "saidas": {"reserva de capacidade estourada sem quem tem produto na sessão": "fim", "a decisão é esperar": "fim"}},
    {"id": "assumir", "chama": "sa-elm.item", "saidas": {"fora do equipe.json, ou responsável de outra pessoa sem o \"sim\"": "fim", "a gravação na branch base parou": "fim"}},

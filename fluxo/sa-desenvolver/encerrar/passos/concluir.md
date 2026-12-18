@@ -1,5 +1,5 @@
 ---
-{"resumo": "concluida e concluida_em no backlog e na linha da sprint; na última fatia aberta do épico fatiado, o épico concluido no mesmo commit."}
+{"resumo": "concluida e concluida_em no backlog e na linha da sprint; na última fatia aberta do épico fatiado, o épico concluido; na rápida e no completo, a linha Execução do loop no status.md; tudo no mesmo commit."}
 ---
 ## Entrada
 
@@ -12,6 +12,10 @@ A data do merge e a linha do item no `backlog.md` da branch base.
 2. Fatia ou bug com `pai` `ep-nn`: se o épico está `fatiado` e não resta nenhuma outra fatia ou bug dele aberto
    (`nova`, `aceita`, `elegivel`, `em-andamento` ou `impedida`), grave também `concluido` e `concluida_em` na linha do épico, no
    mesmo commit.
+3. Rápida e completo, no mesmo commit `<FT> concluir`, no `status.md` da pasta da spec (já na branch base, pelo merge):
+   a linha `| Execução | … |`, com o que `npx sabia loop resumo <id>` devolve (sem o loop nesta máquina, a linha fica
+   fora) e, com mais de um repositório, o Estado `mesclado AAAA-MM-DD` de cada linha da tabela. Fica antes do archive,
+   que a leva junto.
 
 ## Saída
 

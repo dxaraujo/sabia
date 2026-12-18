@@ -12,8 +12,7 @@ especificador decide: baixar de novo e mesclar (na `sa-especificar.elm`) ou segu
 
 ## Saída
 
-Chamado pela `sa-especificar.elm` → devolva a lista a ela. Pedido direto → passa à `sa-especificar.elm` para
-mesclar, ou passo `devolver`.
+Mesclar → passa à `sa-especificar.elm`. Seguir → passo `devolver`.
 
 ## Pare se
 

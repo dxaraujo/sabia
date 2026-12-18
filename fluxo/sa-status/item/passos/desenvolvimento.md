@@ -7,6 +7,8 @@ O estado.
 
 ## Faça
 
+Só fatia ou bug; épico e sustentação não casam aqui.
+
 - `elegivel` sem branch, ou `elegivel` com branch (voltou na virada: a atribuição volta e a branch é reaproveitada) →
   `sa-desenvolver.iniciar`.
 - Item da IA autopilot com passo aberto no loop → está rodando em `.sabia/local/wt/<id>`: mostre o

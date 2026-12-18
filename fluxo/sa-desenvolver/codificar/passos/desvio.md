@@ -15,11 +15,14 @@ A divergência achada na tarefa: esperado (o plano) × encontrado (o código, `a
 | regra sem decisão | Em aberto ao P.O. com `Bloqueia: tarefa N.M`; ofereça a `sa-entrevistar.entrevistar` (agente `sa-especificador`) | só essa tarefa |
 | texto do requisito aprovado precisa mudar | Em aberto ao especificador; a tarefa espera o texto novo, que a `sa-plano.replanejar` copia | só essa tarefa |
 | mudança arquitetural ou irreversível | pare e pergunte; decidido, `sa-plano.replanejar` | sim |
+| trilha trivial e o caso pede plano | troque a trilha para a rápida: a pasta e o `status.md` como no `sa-desenvolver.iniciar.pasta`, com o Desvio Tipo `trilha`, e siga pela `sa-plano.plano` | sim |
 
 ## Saída
 
-Tratado → a próxima tarefa livre; o caso arquitetural → a saída da definição do fluxo.
+Tratado → a próxima tarefa livre; o caso arquitetural ou a troca de trilha → a saída da definição do fluxo.
 
 ## Pare se
 
 - Mudança arquitetural ou irreversível sem a decisão da pessoa.
+- Só restam tarefas bloqueadas pelo Em aberto → grave o Retomar e pare (na IA autopilot, com
+  `precisa da pessoa: Em aberto`).

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Só no manual, na volta do 'alterei': baixa do DOORS os artefatos afetados para elm/, atualiza a versão de referência, grava o delta completo e marca Publicado: manual."}
+{"resumo": "Só no manual, na volta do 'alterei': baixa do DOORS os artefatos afetados para elm/, atualiza a versão de referência, grava o delta completo e marca publicado: manual no frontmatter."}
 ---
 ## Entrada
 

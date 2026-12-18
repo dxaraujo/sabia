@@ -11,7 +11,7 @@ Mostre as fatias (`ft-nnn · título · tamanho · depende de`), na ordem do P.O
 chegar a `elegivel`. Ofereça "detalhar a primeira?" (`sa-refinar.detalhar`).
 
 Com ELM: "as <n> fatias do <ep-nn> foram aprovadas. Deseja criar os itens de backlog delas no ELM, ligados ao
-épico?" (`sa-elm.item`, IB em lote).
+épico?" (`sa-elm.item`, IB em lote, com a lista dos ids dessas fatias).
 
 ## Saída
 

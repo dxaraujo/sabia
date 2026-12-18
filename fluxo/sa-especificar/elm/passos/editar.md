@@ -24,7 +24,7 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   o resultado da Validação formal e o Em aberto. A sessão principal confere, grava e segue.
 - **Manual.** Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei ft-nnn`" e encerre. Original fora do modelo →
   diga também quais; a adequação, no manual, é do especificador, no DOORS.
-- **Exclui.** O texto fica como veio; a linha Ação diz exclui.
+- **Exclui.** O texto fica como veio; a ação exclui fica na linha dos artefatos afetados da ficha.
 - **Altera em requisito existente: adequação ao modelo.** Antes da mudança, em toda sessão de edição e não só na
   primeira, confira o arquivo pelo template do tipo (rótulos, ordem e Checklist) e pelo `sa-elm/elm-arquivo.md`. Fora do
   modelo (rótulos de outro padrão, fluxo sem FA e FE citados no passo, `\*\*` e `\` soltos da conversão do DOORS) → avise
@@ -32,8 +32,10 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   template do tipo". Faça a adequação primeiro, num commit só dela (passo `gravar`, commit `ft-nnn elm: formata <ids>`):
   o corpo inteiro no template, sem mudar regra, valor nem ator. O que o template pede e o original não tem não é
   inventado, e o trecho que não cabe no template ou que a ficha contradiz não some calado: os dois vão ao Em aberto da
-  ficha, com a recomendação. Só depois vem a mudança da ficha, em outro commit. No IA autopilot, o subagente devolve a
-  adequação e a mudança e diz o que foi só forma; a sessão principal faz os dois commits.
+  ficha, com a recomendação. Só depois vem a mudança da ficha, em outro commit. No IA autopilot, o passo vai a dois
+  subagentes, um depois do outro: o primeiro só adequa ao modelo e diz o que foi só forma; a sessão principal confere o
+  `git status` e grava o commit `formata`; só então o segundo faz a mudança da ficha, e a sessão principal grava o
+  commit `edita`.
 - **Manter o formato do ELM** só por decisão explícita de quem tem `especificador`, dita para aquele artefato e nunca
   presumida: silêncio, "ok" ao aviso ou pressa não são essa decisão. Ela vira uma linha de Decisões da ficha
   (`D-nn | manter o formato do DOORS em <id> | por quê | quem | quando`) antes da edição. Com a decisão, mude só o
@@ -60,3 +62,4 @@ IA supervisionada ou IA autopilot, edição gravada → passo `conferir`. Manual
 ## Pare se
 
 - Manual → a frase acima e pare.
+- IA autopilot: o subagente mudou arquivo fora do `elm/` do item → diga qual, não grave e pare.

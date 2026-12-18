@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Os arquivos altera e exclui de `elm/`, menos os que têm `**Publicado:** manual`. Na fatia `concluida` com
+Os arquivos altera e exclui de `elm/`, menos os que têm `publicado: manual` no frontmatter. Na fatia `concluida` com
 `Publicação: pendente`, só o artefato que a publicação pulou.
 
 ## Faça
@@ -19,7 +19,7 @@ Os arquivos altera e exclui de `elm/`, menos os que têm `**Publicado:** manual`
 
 ## Saída
 
-Tudo conferido → passo `aprovar`. Na fatia `concluida`, mesclado e aprovado, o passo `devolver` oferece a
+Tudo conferido → passo `aprovar`. Na fatia `concluida`, mesclada e já aprovada → passo `devolver`, que oferece a
 `sa-elm.publicar`.
 
 ## Pare se

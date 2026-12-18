@@ -53,4 +53,6 @@ Tarefa marcada e commitada → a próxima tarefa, ou o passo da saída que casar
 
 ## Pare se
 
-- Teste que parece errado: a pessoa decide → pergunte e volte à tarefa com a resposta.
+- Teste que parece errado: a pessoa decide → pergunte e volte à tarefa com a resposta. Na IA autopilot → grave o
+  Retomar e pare com `precisa da pessoa: teste que parece errado`.
+- No manual → o fluxo espera o "terminei".

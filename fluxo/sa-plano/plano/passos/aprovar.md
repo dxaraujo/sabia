@@ -20,9 +20,8 @@ O plano escrito, revisado e, com `validar_spec`, validado pelo `openspec` (passo
 
 ## Saída
 
-Plano aprovado → passo `seguir`.
+Plano aprovado → passo `seguir`. Falta arquivo da matriz, ou sobra um fora dela → passo `escrever`.
 
 ## Pare se
 
 - Ajuste pedido por quem desenvolve (volta ao passo `escrever`).
-- Falta arquivo da matriz, ou sobra um fora dela (volta ao passo `escrever`).

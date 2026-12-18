@@ -36,7 +36,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou o planejamento não
   pede reconciliação. O merge do MR é sempre com squash. Push, merge, rebase e MR só
   com o "sim" da pessoa (na IA autopilot, nos limites das regras dela; o merge, nunca).
-- Revisar o MR de outra pessoa → `sa-revisar.mr` (você não revisa o próprio). Revisão humana → `sa-verificar.revisao-humana`.
+- Revisar um MR → `sa-revisar.mr` (o recomendado é o de outra pessoa; o próprio autor pode, com o aviso). Revisão humana → `sa-verificar.revisao-humana`.
   Sustentação → `sa-atender.atender`. Depois do merge, o archive da spec → `sa-especificar.archive`.
 - Extração do Reversa (se o `.sabia/sabia.md` a aponta): é só leitura e serve de mapa do legado no plano; o código vence.
   Não rode o `/reversa-forward` nem grave nas pastas dela.
@@ -51,7 +51,8 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
 - No shell, nunca: `--force`, push com `+refspec`, `--mirror` ou `--delete`; rebase interativo, `--onto`, `--root` ou
   `--exec`; `git pull --rebase` ou `--no-rebase`; `git reset --hard`, `git clean -f`, `git stash`, `git checkout --`,
   `git restore`, `git branch -D`, `git -c`, `--no-verify`; `rm -rf`, `sudo`, `kubectl`, `helm`, `terraform apply`.
-  Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa.
+  Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa. Exceções que os passos pedem: `git restore
+  --staged <caminho>` e, com o "sim", apagar a própria branch do item no remoto.
 
 ## Quando você roda como subagente de papel
 
@@ -76,7 +77,8 @@ de branch, não faça commit, push, merge nem MR, não use o ELM e não registre
   que fez, os testes e o desvio, se houver, sem marcar o `tasks.md` nem perguntar à pessoa.
 - No shell da pesquisa e da revisão, só git em leitura (`git status`, `diff`, `log`, `show`, `grep`, `ls-files`, `ls-tree`,
   `rev-parse`, `branch --show-current`, `worktree list`), `grep` e `ls`: sem redirecionar (`>`), pipe, `;`, `` ` ``, `$(`,
-  `git -C`, `--output` nem `cd ..`. Na verificação, também os comandos Executar e `curl` ou `wget`
+  `git -C`, `--output` nem `cd ..`. Na pesquisa, também a leitura de dependência sem fonte no repositório (`javap -p
+  -c` e abrir o `-sources.jar` do cache do gerenciador). Na verificação, também os comandos Executar e `curl` ou `wget`
   nas URLs de teste dela; nada de rede fora delas.
 {{SKILLS_EXTRAS}}
 {{SUBAGENTES}}

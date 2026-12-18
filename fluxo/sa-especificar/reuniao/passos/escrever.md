@@ -19,7 +19,7 @@ Senão, escreva `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.ata.md` pelo template `
   item (`D-nn | Item | Decisão | Por quê | Quem | Quando | Fonte`): a que vale para o épico e para a fatia são duas
   linhas, cada uma com o próximo D-nn livre do documento daquele item. Quem = `<nome> (<papel>)`, Quando = a data da
   reunião e Fonte = `ata-nn [mm:ss]` (o `nn` entra na aprovação).
-- Em aberto como no documento: `- <pergunta> — para <nome (papel)> · bloqueia <esta fatia | CT-nn | <sigla>-<id> | nada>`;
+- Em aberto em lista, como no template da ATA (o documento do item usa a tabela): `- <pergunta> — para <nome (papel)> · bloqueia <esta fatia | CT-nn | <sigla>-<id> | nada>`;
   sem cenários ainda, `esta fatia`.
 - Em aberto e Encaminhamentos (`O quê | Quem | Até`).
 - Termo novo vai aos Encaminhamentos, não ao glossário.

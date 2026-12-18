@@ -16,7 +16,8 @@ Os arquivos de `elm/` editados ou sincronizados e o `equipe.json`.
    a decisão de manter o formato do ELM nas Decisões da ficha é conferido pelo trecho novo. O texto que fica
    não pode contradizer o trecho novo: contradição é achado de negócio.
 3. **Mostrar.** Para cada arquivo, `git diff <commit de referência> -- <arquivo>` (o novo, inteiro) e pergunte "aprova
-   `<arquivo>`? (sim | ajuste: <o quê>)". Arquivo com commit de adequação (`ft-nnn elm: formata <ids>`) → dois diffs: o
+   `<arquivo>`? (sim | ajuste: <o quê>)". Arquivo com commit de adequação (`ft-nnn elm: formata <ids>`, na IA autopilot
+   o do primeiro subagente) → dois diffs: o
    da adequação (`git diff <commit de referência> <commit da adequação> -- <arquivo>`), dito como só forma e com o que
    foi ao Em aberto, e o da mudança (`git diff <commit da adequação> -- <arquivo>`).
 4. **Sim.** No frontmatter, `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}`. Quando todos os da sessão

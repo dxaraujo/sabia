@@ -8,7 +8,7 @@
    {"id": "ordenar", "saidas": {"ordem pronta": "gravar"}},
    {"id": "dividir", "saidas": {"partes novas": "cadastro"}},
    {"id": "juntar", "saidas": {"a soma passa de G": "previa", "junção pronta": "gravar"}},
-   {"id": "editar", "saidas": {"cenário novo em fatia já entregue": "cadastro", "edição pronta": "gravar"}},
+   {"id": "editar", "saidas": {"cenário novo que vira item (fatia nova do épico)": "cadastro", "edição pronta": "gravar"}},
    {"id": "cancelar-fatia", "saidas": {"cancelamento pronto": "gravar"}},
    {"id": "cancelar-epico", "saidas": {"fatia em-andamento": "seguir", "cancelamento pronto": "gravar"}},
    {"id": "gravar"},

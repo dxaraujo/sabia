@@ -27,7 +27,7 @@ Aguardando encerramento até fecharem).
 
 Deste fluxo: MR da branch `<id>` aberto, com aprovação vigente e CI verde; MR já mergeado (auto-merge ou UI) com o
 item ainda não `concluida`; item `concluida` com a spec por arquivar. O merge é do autor do MR: outra pessoa segue a
-regra de dono da entrada comum. Em toda autonomia, o fluxo é da pessoa: na IA autopilot, ele roda na raiz do projeto,
+regra de dono da entrada comum. Em toda autonomia, o fluxo é da pessoa (fora do disjuntor do loop): na IA autopilot, ele roda na raiz do projeto,
 na branch base, nunca na worktree, e as linhas `ELM a fazer: …` do Em aberto viram as ofertas do ELM daqui.
 
 **Com mais de um repositório**, o item tem um MR em cada um. Os passos `ler-mr`, `aprovacao` e `merge` valem para cada MR aberto, e a pessoa

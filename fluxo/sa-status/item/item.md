@@ -4,7 +4,7 @@
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"sem .sabia/sabia.md": "fim"}},
-   {"id": "identificar", "saidas": {"não registrado ou fora do Sabiá": "fora-do-sabia"}},
+   {"id": "identificar", "saidas": {"texto sem id ou id não registrado": "fim", "número do EWM que não está no Sabiá": "fora-do-sabia"}},
    {"id": "estado"},
    {"id": "terminal", "saidas": {"terminal": "fim"}},
    {"id": "impedida", "saidas": {"impedido": "mostrar-e-seguir"}},

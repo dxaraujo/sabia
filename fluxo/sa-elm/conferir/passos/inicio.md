@@ -4,8 +4,7 @@
 ## Entrada
 
 Pedido direto: "confere com o EWM" (modo tarefas) ou "o DOORS mudou?" (modo artefatos); na migração do
-Sabiá 2, "confere os títulos da migração no EWM" (modo migração). A
-`sa-especificar.elm` também chama o modo artefatos, com a fatia.
+Sabiá 2, "confere os títulos da migração no EWM" (modo migração).
 
 ## Faça
 

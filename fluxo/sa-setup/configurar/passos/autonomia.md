@@ -17,7 +17,7 @@ Mostre, sem perguntas (cartão W7):
 
 ## Saída
 
-→ passo `sabia-md`.
+→ passo `steering`.
 
 ## Pare se
 

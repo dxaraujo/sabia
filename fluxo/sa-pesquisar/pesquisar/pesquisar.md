@@ -30,7 +30,8 @@ Desvios do `status.md`, quando o item tem um.
 - Cada afirmação tem evidência (`arquivo:linha`, a consulta e a contagem, o id do requisito). O que procurou e não
   achou vai para Não encontrado.
 - Leia e procure com as ferramentas de leitura e busca do agente. Shell só para git em leitura (`git status`, `diff`,
-  `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `branch --show-current`, `worktree list`), `grep` e `ls`:
+  `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `branch --show-current`, `worktree list`), `grep`, `ls` e, para
+  ler dependência sem fonte no repositório, `javap -p -c` e `unzip -l` ou `unzip -p` de um `-sources.jar` do cache do gerenciador:
   sem redirecionar (`>`), pipe, `;`, `` ` ``, `$(`, `git -C`, `--output` nem `cd ..`. Com a pasta de trabalho recebida
   de quem chamou (uma worktree): `cd <pasta> && <comando git>`.
 - Não crie nem altere arquivo e não faça commit. Não leia segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`,

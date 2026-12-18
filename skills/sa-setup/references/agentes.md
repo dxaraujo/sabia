@@ -50,10 +50,10 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `elm` | `false` \| `{"pa": "<nome>", "bundle": "<caminho>"}` | os dados da `sa-elm.setup`; com `elm` diferente de `false`, os agentes recebem o MCP `elm`. `elm.regras` (Sabiá 2) é descontinuada: gera aviso e é ignorada |
 | `toolkits` | `{"<nome>": {"pasta": ".sabia/toolkits/<nome>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`: a cópia no projeto (o manifesto na `pasta`, as skills na pasta de `pasta_skills`); `fonte` é de onde veio, para o `atualizar` |
 | `pasta_skills` | ausente (= `.agents/skills`) \| `"por-alvo"` | para onde o `sabia toolkits` copia as skills dos toolkits: `.agents/skills/` (padrão; o Kiro IDE e o opencode leem sozinhos, o Kiro CLI pelo `skill://` de cada agente) ou uma cópia na pasta de cada alvo (`.kiro/skills/`, `.opencode/skills/`). Decidido na `sa-setup`; trocar e rodar `sabia toolkits instalar` refaz a cópia |
-| `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>"}]` | as skills de toolkit com `passo`; vão ao agente que roda o passo e ao subagente dele. `agente` (agente de toolkit) é descontinuado: gera aviso e é ignorado |
+| `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>"}]` | as skills de toolkit com `passo`; vão ao agente que roda o passo e ao subagente dele. `agente` (agente de toolkit) é descontinuado: é ignorado, e o `sabia atualizar` o tira |
 | `agentes.<agente>.modelo` | `"<modelo>"` | o modelo, se não for o padrão |
 | `agentes.<agente>.mcp` | `["<servidor>/<tool>" \| "<servidor>"]` | MCPs do projeto (banco: só a tool de consulta) |
-| `agentes.<agente>.skills` | `["skill://~/.sabia/toolkits/<toolkit>/<versão>/skills/<skill>/SKILL.md"]` (com o prefixo `skill://`) | skills extras (de toolkit) |
+| `agentes.<agente>.skills` | `["skill://.agents/skills/<skill>/SKILL.md"]` (com o prefixo `skill://`) | skills extras (de toolkit) |
 | `agentes.<agente>.subagentes` | `[{"nome": "<agente>", "para": "<quando usar>"}]` | agentes do projeto como subagentes |
 
 `<agente>` ∈ `sa-desenvolvedor` · `sa-especificador`.
@@ -99,10 +99,10 @@ do `sa-<nome>.md`:
 
 - **Delta do override**, no agente que roda a skill do passo: passo trocado (leia o `.sabia/fluxo/…` no lugar do da
   skill), passo inserido (o arquivo e depois de qual) e passo removido. Template trocado vai a todos os agentes.
-- **Recusa** (código 1): arquivo que não é passo nem template do Sabiá; cópia sem `branch_base`; operação que não é `inserir`
+- **Recusa** (código 1): arquivo que não é passo nem template do Sabiá; cópia sem `base`; operação que não é `inserir`
   nem `remover`; `remover` de passo com trava; `inserir` com id inválido, repetido, `depois` inexistente ou sem o
   arquivo.
-- **Aviso:** a `branch_base` da cópia difere do original atual → compare e funda à mão.
+- **Aviso:** a `base` da cópia difere do original atual → compare e funda à mão.
 - **Toolkit:** `skills[].papeis` e `steering[].papeis` mapeiam para os agentes: desenvolvedor → `sa-desenvolvedor`;
   especificador e produto → `sa-especificador`; pesquisador → os dois; revisor e verificador → `sa-desenvolvedor`.
   Tipos HF, UC, REG, MSG, EL, RF e RNF → `sa-especificador`; ET as-built → `sa-desenvolvedor`. Os critérios de

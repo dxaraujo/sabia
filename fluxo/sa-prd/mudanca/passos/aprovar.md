@@ -3,7 +3,8 @@
 ---
 ## Entrada
 
-O `prd.md` mudado e o `equipe.json`.
+O `prd.md` mudado e o `equipe.json`. Na retomada (o P.O. não estava na sessão), este passo é a entrada: pergunte se a
+edição terminou; não → passo `editar`.
 
 ## Faça
 
@@ -16,7 +17,7 @@ aberta, siga.
 
 ## Saída
 
-Aprovado → passo `gravar`. Ajuste → passo `editar`.
+Aprovado → passo `gravar`. Ajuste, ou a edição da retomada ainda por terminar → passo `editar`.
 
 ## Pare se
 

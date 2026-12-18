@@ -21,8 +21,8 @@ Valide contra o [equipe.schema.json](~/.sabia/framework/schemas/equipe.schema.js
 nenhum membro ativo tem `produto` (ninguém aprovaria a decisão de investimento e o PRD) ou se só um tem `desenvolvedor` (a revisão do MR
 por outro desenvolvedor, a recomendada, não terá quem faça). O aviso não trava.
 
-Com ELM e membro novo ou `elm_login` alterado: "deseja conferir no ELM o usuário de <nomes>?" (`sa-elm.conferir`), para
-a atribuição das tarefas não falhar depois. A resposta não muda o fluxo.
+Com ELM e membro novo ou `elm_login` alterado: mostre o `elm_login` de <nomes> e peça que a pessoa confira que é o
+usuário do ELM, para a atribuição das tarefas não falhar depois. A resposta não muda o fluxo.
 
 ## Saída
 

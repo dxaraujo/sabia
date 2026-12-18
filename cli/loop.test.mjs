@@ -34,6 +34,9 @@ function framework() {
       { id: "verificar", chama: "sa-verificar.verificar", saidas: { "REJEITADO: o ❌ vira tarefa": "tarefa" } },
       { id: "rito", removivel: true },
       { id: "mr", saidas: { "esperando a revisão": "fim" } }] }),
+    "fluxo/sa-plano/replanejar/replanejar.md": mestre({ fluxo: "replanejar", dono: "sa-desenvolvedor", passos: [{ id: "atualizar" }, { id: "revisar", chama: "sa-revisar.revisar", saidas: { "achado corrige: ajusta de novo": "atualizar" } }] }),
+    "fluxo/sa-desenvolver/iniciar/iniciar.md": mestre({ fluxo: "iniciar", dono: "sa-desenvolvedor", passos: [{ id: "atribuicao" }, { id: "pasta" }] }),
+    "fluxo/sa-desenvolver/encerrar/encerrar.md": mestre({ fluxo: "encerrar", dono: "sa-desenvolvedor", passos: [{ id: "merge", saidas: { "sem o sim ao merge": "fim" } }, { id: "conferir" }, { id: "worktree" }] }),
     "fluxo/sa-revisar/revisar/revisar.md": mestre({ fluxo: "revisar", dono: "subagente", passos: [{ id: "ler" }] }),
     "fluxo/sa-verificar/verificar/verificar.md": mestre({ fluxo: "verificar", dono: "subagente", passos: [{ id: "casos" }] }),
     "fluxo/sa-especificar/elm/elm.md": mestre({ fluxo: "elm", dono: "sa-especificador", passos: [{ id: "editar", subagente: true }, { id: "aprovar", saidas: { "aprovado": "fim" } }] }),
@@ -125,6 +128,13 @@ test("loop: tentativa nova depois da saída com destino fim e depois do passo qu
   // o fechar sem passo aberto da sessão atual fecha o mais recente aberto
   fec("pab-ft-031", {}, hora(15, 40));
   assert.equal(ler("pab-ft-031").fluxos[0].tentativas[2].passos[1].fim, iso(hora(15, 40)));
+  // com --fluxo, fecha o passo aberto desse fluxo, não o mais recente de outro
+  ini("pab-ft-031", { ...c, passo: "ler" }, hora(16));
+  ini("pab-ft-031", { fluxo: "sa-especificar.elm", passo: "editar", subagente: "sa-especificar.elm.editar", autonomia: "IA supervisionada" }, hora(16, 10));
+  assert.match(fec("pab-ft-031", { fluxo: "sa-desenvolver.codificar" }, hora(16, 20)).texto, /sa-desenvolver\.codificar\.ler fechado \(0h20\)/);
+  assert.match(fec("pab-ft-031", { fluxo: "sa-desenvolver.codificar" }, hora(16, 30)).texto, /codificar\.tarefa fechado/);  // o interrompido
+  assert.throws(() => fec("pab-ft-031", { fluxo: "sa-desenvolver.codificar" }, hora(16, 40)), /não tem passo aberto em sa-desenvolver\.codificar/);
+  assert.equal(ler("pab-ft-031").fluxos.find((f) => f.fluxo === "sa-especificar.elm").tentativas[0].passos[0].fim, null);
 });
 
 test("loop: a validação contra o framework e os overrides do projeto (fluxo, passo, saída, fecho, subagente, tarefa, autonomia)", () => {
@@ -232,6 +242,54 @@ test("loop: o paralelo conta os outros itens com passo aberto na IA autopilot do
   fec("pab-ft-032", { saida: "precisa da pessoa" }, hora(10));
   assert.equal(iniciar("pab-ft-033", { framework: fw, projeto: proj, fluxo: "sa-especificar.elm", passo: "editar", subagente: "sa-especificar.elm.editar", autonomia: "IA autopilot" }, { exec, agora: hora(10, 1) }).codigo, 0);
   assert.equal(ini("pab-ft-031", t, hora(10, 2)).codigo, 0);
+});
+
+test("loop: o sa-desenvolver.encerrar é da pessoa — fora do paralelo e do disjuntor; as horas do iniciar e do encerrar não contam", () => {
+  proj = projeto({ disjuntor: { tentativas: 1, horas: 4, reprovacoes: 1 }, wt: { "pab-ft-031": ["pr-aberto", "IA autopilot"], "pab-ft-032": ["implementando", "IA autopilot"] } });
+  const cod = { fluxo: "sa-desenvolver.codificar", passo: "tarefa" }, enc = { fluxo: "sa-desenvolver.encerrar" };
+  // o iniciar (5h, com a pessoa) não soma no teto de horas
+  ini("pab-ft-031", { fluxo: "sa-desenvolver.iniciar", passo: "atribuicao" }, hora(1));
+  assert.equal(fec("pab-ft-031", {}, hora(6)).codigo, 0);
+  ini("pab-ft-031", cod, hora(6));
+  assert.equal(fec("pab-ft-031", { saida: "ainda há tarefa" }, hora(9, 50)).codigo, 0);  // 3h50 na codificação
+  // a ft-032 roda na IA autopilot: o paralelo (1) não barra o encerrar da ft-031
+  assert.equal(ini("pab-ft-032", cod, hora(10)).codigo, 0);
+  assert.equal(ini("pab-ft-031", { ...enc, passo: "merge" }, hora(10, 1)).codigo, 0);
+  // com 3h50 usadas, o merge de 30 min não dá teto de horas, e o conferir abre depois
+  const m = fec("pab-ft-031", {}, hora(10, 31));
+  assert.equal(m.codigo, 0, m.texto);
+  assert.equal(ini("pab-ft-031", { ...enc, passo: "conferir" }, hora(10, 32)).codigo, 0);
+  assert.equal(fec("pab-ft-031", {}, hora(11)).codigo, 0);
+  // o encerrar aberto não conta no paralelo dos outros, nem as tentativas dele no teto de tentativas (1)
+  ini("pab-ft-031", { ...enc, passo: "merge" }, hora(11, 1));
+  fec("pab-ft-031", { saida: "sem o sim ao merge" }, hora(11, 2));
+  assert.equal(ini("pab-ft-031", { ...enc, passo: "worktree" }, hora(11, 3)).codigo, 0);
+  fec("pab-ft-032", { saida: "precisa da pessoa" }, hora(11, 4));
+  assert.equal(ini("pab-ft-032", { ...cod, retomar: true }, hora(11, 5)).codigo, 0);
+  const l = ler("pab-ft-031");
+  assert.ok(!rodandoNoAutopilot(l) && !l.fluxos.some((f) => f.tentativas.some((t) => t.teto)));
+  assert.deepEqual(paradaDoLoop(l, () => "tarefa"), null);  // o "sem o sim ao merge" do encerrar não é parada da IA autopilot
+  const j = JSON.parse(mostrar("pab-ft-031", { framework: fw, projeto: proj, json: true }, { exec }).texto);
+  assert.deepEqual([j.calculado.fluxo, j.calculado.horas], ["sa-desenvolver.codificar", 3.83]);
+});
+
+test("loop: o teto antigo de outro fluxo não prende a retomada (o replanejar depois do --retomar no codificar)", () => {
+  proj = projeto({ disjuntor: { reprovacoes: 1 }, wt: { "pab-ft-031": ["implementando", "IA autopilot"] } });
+  const rep = { fluxo: "sa-plano.replanejar", passo: "revisar", subagente: "sa-revisar.revisar" };
+  ini("pab-ft-031", rep, hora(8));
+  assert.equal(fec("pab-ft-031", { fecho: "ANALISE: AJUSTAR" }, hora(8, 10)).codigo, 3);  // teto no replanejar
+  assert.equal(ini("pab-ft-031", { fluxo: "sa-desenvolver.codificar", passo: "tarefa" }, hora(9)).codigo, 3);
+  // a pessoa retoma pelo codificar; a volta ao replanejar abre, numa tentativa nova
+  assert.equal(ini("pab-ft-031", { fluxo: "sa-desenvolver.codificar", passo: "tarefa", retomar: true }, hora(10)).codigo, 0);
+  fec("pab-ft-031", {}, hora(10, 30));
+  const r = ini("pab-ft-031", { fluxo: "sa-plano.replanejar", passo: "atualizar" }, hora(11));
+  assert.equal(r.codigo, 0, r.texto);
+  assert.deepEqual(ler("pab-ft-031").fluxos.find((f) => f.fluxo === "sa-plano.replanejar").tentativas.map((t) => [t.n, t.retomada, t.teto]), [[1, false, "reprovacoes"], [2, false, null]]);
+  // um teto novo, depois da retomada, para de novo
+  fec("pab-ft-031", {}, hora(11, 10));
+  ini("pab-ft-031", rep, hora(11, 20));
+  assert.equal(fec("pab-ft-031", { fecho: "ANALISE: AJUSTAR" }, hora(11, 30)).codigo, 3);
+  assert.equal(ini("pab-ft-031", { fluxo: "sa-desenvolver.codificar", passo: "tarefa" }, hora(12)).codigo, 3);
 });
 
 test("loop: a autonomia é de cada fluxo — a especificação passa --autonomia, que vale sobre o status.md, e fica fora do disjuntor", () => {

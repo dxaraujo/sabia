@@ -8,7 +8,7 @@ O MR lido (passo `ler`).
 ## Faça
 
 1. Anote o `git status`. Lance a `sa-revisar.revisar` num subagente de contexto novo, cópia deste agente, com a skill
-   `sa-revisar`, com os critérios de revisão C, o item `ft-nnn`, o diff `git diff origin/<branch_base>...origin/<id>`,
+   `sa-revisar`, com os critérios de revisão C, o item `ft-nnn`, o diff `git diff origin/<branch_base>...origin/<branch>`,
    o link do MR e o resultado do CI lido. Com mais de um repositório, um diff por repositório, com a pasta e a branch
    base de cada um.
 2. Na volta, confira o `git status`: a revisão não muda nada. Arquivo mudado → diga qual e não use o relatório.

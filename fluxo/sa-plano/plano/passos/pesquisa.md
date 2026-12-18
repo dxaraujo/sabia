@@ -28,3 +28,4 @@ A ficha, os artefatos afetados, o `elm/` e a trilha.
 
 - Não achou o ponto de entrada do comportamento: pistas da pessoa → mostre o Não encontrado, pergunte e pesquise de
   novo com elas.
+- Não achou o ponto de entrada, na IA autopilot → `precisa da pessoa (IA autopilot): pistas de onde olhar`.

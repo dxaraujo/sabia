@@ -14,7 +14,7 @@ Na raiz do projeto, nunca de dentro da worktree.
    (`git -C <pasta> worktree remove <raiz>/.sabia/local/wt/<id>/<repositório>`) e, no fim, a pasta vazia
    (`rmdir .sabia/local/wt/<id>`). A worktree tem arquivos alterados → mostre quais; a pessoa decide.
 3. Em toda autonomia, feche este passo (`npx sabia loop fechar <id>`) e apague o loop: `npx sabia loop apagar <id>`.
-   O resumo dele já está na linha Execução do `status.md` (passo `archive`) ou na mensagem do squash (passo `merge`);
+   O resumo dele já está na linha Execução do `status.md` (passo `concluir`) ou na mensagem do squash (passo `merge`);
    na trivial com o merge feito por fora, guarde antes o `npx sabia loop resumo <id>` para o passo `seguir`.
    Daqui em diante, nada se registra no loop.
 

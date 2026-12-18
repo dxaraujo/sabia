@@ -16,7 +16,7 @@ Todas as tarefas marcadas.
 4. **Conflito:** resolva commit a commit, `git add` dos arquivos resolvidos e `git rebase --continue`; no fim, rode o
    backpressure do trecho tocado. O mesmo conflito volta em vários commits ou não fecha → `git rebase --abort`, avise
    e pare: é da pessoa.
-5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <id>`, só a própria branch, com o
+5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <branch>`, só a própria branch, com o
    "sim". Recusado (alguém publicou nela no meio-tempo) → pare e avise: nunca `--force`.
 
 6. **Com mais de um repositório**, faça os itens 1 a 5 em cada um: estar em dia num não diz nada do outro. O item 2 só vale no principal.

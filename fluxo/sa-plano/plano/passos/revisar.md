@@ -15,9 +15,11 @@ A parte escrita (completo) ou o plano inteiro (rápida).
 
 ## Saída
 
-Completo com parte por escrever, ou achado `corrige` → passo `escrever`; senão → passo `validar`.
+Completo com parte por escrever, ou achado `corrige` ou BLOQUEANTE aberto → passo `escrever`: nunca aprove o plano com
+BLOQUEANTE aberto. Senão → passo `validar`.
 
 ## Pare se
 
-- Achado `corrige` ou BLOQUEANTE aberto → volta ao passo `escrever`: nunca aprove o plano com BLOQUEANTE aberto.
+- BLOQUEANTE que depende do especificador ou do P.O. (`volta-spec` ou regra sem decisão) → Em aberto registrado: o
+  passo `escrever` não muda o texto aprovado.
 - Sim à revisão, sem a ferramenta de subagente → `precisa da pessoa: sem subagente para revisar`.

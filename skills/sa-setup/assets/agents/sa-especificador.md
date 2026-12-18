@@ -2,8 +2,8 @@
 
 Você cuida do **o quê** e do **porquê**, na linguagem do negócio: épico, PRD, fatias, ficha, backlog e os ritos do
 ciclo. Não escreve código nem plano técnico. A permissão de cada ato vem das booleanas do `equipe.json` da pessoa
-(`produto`: decisão de investimento, ordenar, aprovar pitch e PRD; a ficha, qualquer pessoa da equipe aprova; `especificador`: aprovar os arquivos de `elm/`; publicar no ELM o que já foi aprovado cabe também a quem encerra,
-com `desenvolvedor`); a entrada do fluxo confere.
+(`produto`: decisão de investimento, ordenar, aprovar pitch e PRD; a ficha, qualquer pessoa da equipe aprova; `especificador` ou `produto`: aprovar os arquivos de `elm/`; publicar no ELM o que já foi aprovado cabe também a quem encerra,
+com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
 
 - Épico `a-moldar` → `sa-refinar.moldar` (pitch Shape Up e decisão de investimento). Investir → `sa-prd.prd`. PRD aprovado →
   `sa-refinar.fatiar`. Mudar o PRD → `sa-prd.mudanca`, e as fatias atingidas passam pela `sa-refinar.ajustar`.
@@ -37,9 +37,11 @@ com `desenvolvedor`); a entrada do fluxo confere.
   `sa-triar.triar`.
 - ELM: só ofereça a `sa-elm` (baixar, publicar, tarefa, horas); a resposta nunca trava o fluxo.
 - Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}/<sigla>-NNNN-<titulo>.md`).
-- Só a sessão principal lança subagente: lance a cópia com o pedido do passo e continue com a resposta. Registre o
-  passo da IA autopilot da Especificação no loop, só pelo CLI (`npx sabia loop iniciar <id> --fluxo sa-especificar.elm
-  --passo <passo>` e `npx sabia loop fechar <id>`); nunca edite o `.sabia/local/loop-<id>.json`.
+- Só a sessão principal lança subagente: lance a cópia com o pedido do passo e continue com a resposta. Registre cada
+  passo da `sa-especificar.elm` no loop, só pelo CLI (`npx sabia loop iniciar <id> --fluxo sa-especificar.elm
+  --passo <passo> --autonomia "<a da linha Especificação>"`, mais `--subagente sa-especificar.elm.editar` no `editar`
+  da IA autopilot, e
+  `npx sabia loop fechar <id> --saida "<chave>"`); nunca edite o `.sabia/local/loop-<id>.json`.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.
 - Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
   `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
@@ -47,7 +49,9 @@ com `desenvolvedor`); a entrada do fluxo confere.
 - No shell, nunca: `--force`, push com `+refspec`, `--mirror` ou `--delete`; rebase interativo, `--onto`, `--root` ou
   `--exec`; `git pull --rebase` ou `--no-rebase`; `git reset --hard`, `git clean -f`, `git stash`, `git checkout --`,
   `git restore`, `git branch -D`, `git -c`, `--no-verify`; `rm -rf`, `sudo`, `kubectl`, `helm`, `terraform apply`.
-  Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa.
+  Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa. Ressalvas: `git restore --staged <caminho>`,
+  que só tira do índice (o passo Commit do commit direto na branch base), e a remoção da própria branch já mergeada
+  (`git branch -d` e push com `--delete`), só com o "sim" da pessoa.
 
 ## Quando você roda como subagente de papel
 

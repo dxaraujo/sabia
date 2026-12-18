@@ -20,7 +20,7 @@ pitch ou do `prd.md`; sem nenhum → pergunte uma frase), com a origem (`Descri�
 
 ## Saída
 
-O número do IB → passo `linha-no-sprint`.
+O número do IB → passo `linha-no-sprint`. Só o IB → passo `gravar-ids` (só a coluna `ib`).
 
 ## Pare se
 

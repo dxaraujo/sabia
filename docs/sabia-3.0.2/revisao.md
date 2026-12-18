@@ -220,7 +220,8 @@ Vale sobre as seções anteriores. Todo nome abaixo é exato.
     especificação sempre o passa); sem ele, no desenvolvimento, a do `status.md` da pasta da spec (ou a de outro fluxo do
     desenvolvimento do item). Depois, a autonomia do fluxo não troca. Lê a Fase do `status.md`, a branch pelo git e o
     status pelo `backlog.md`; copia o `disjuntor` do `acordos.json`.
-  - `npx sabia loop fechar <id> [--saida "<chave exata>"] [--fecho "<linha exata>"]` fecha o passo aberto.
+  - `npx sabia loop fechar <id> [--fluxo <skill.fluxo>] [--saida "<chave exata>"] [--fecho "<linha exata>"]` fecha o
+    passo aberto mais recente; com `--fluxo`, o desse fluxo.
   - `npx sabia loop mostrar <id> [--json]`, `npx sabia loop resumo <id>` (a linha Execução) e
     `npx sabia loop apagar <id>` (no `encerrar`).
   - Código de saída: 0 ok; 1 erro; 3 o disjuntor parou (teto, ou o `paralelo`).
@@ -232,12 +233,14 @@ Vale sobre as seções anteriores. Todo nome abaixo é exato.
   destino `fim`, ou com `teto`); com um passo ainda aberto (a sessão anterior caiu); ou com `--retomar`
   (`retomada: true`). A passagem a outro fluxo e a volta não abrem tentativa nova.
 - Disjuntor, só nos fluxos do desenvolvimento (`sa-desenvolver.*`, `sa-plano.*`) com a autonomia do fluxo `IA autopilot`,
-  contado desde a última `retomada`: `tentativas` do fluxo; `horas` = soma de
-  `fim − inicio` dos passos fechados; `reprovacoes` = fechos `ANALISE: AJUSTAR`, `VEREDITO: REVISAR` ou
-  `VERIFICACAO: REJEITADO` seguidos no fluxo, zerados por `OK`, `APROVADO` ou `ACEITO`. Passou do limite no `fechar` →
-  grava o `teto` e sai com 3. Tentativa com `teto` só reabre com `--retomar`. `paralelo`: o `iniciar` na IA autopilot
-  do desenvolvimento recusa (3) quando já há esse número de outros itens com passo aberto num fluxo do desenvolvimento
-  na IA autopilot.
+  menos o `sa-desenvolver.encerrar`, que é da pessoa em toda autonomia (não para nem conta no `paralelo`). Contado desde
+  a última `retomada`: `tentativas` do fluxo; `horas` = soma de `fim − inicio` dos passos fechados, sem os do
+  `sa-desenvolver.iniciar` e do `sa-desenvolver.encerrar` (feitos com a pessoa); `reprovacoes` = fechos
+  `ANALISE: AJUSTAR`, `VEREDITO: REVISAR` ou `VERIFICACAO: REJEITADO` seguidos no fluxo, zerados por `OK`, `APROVADO`
+  ou `ACEITO`. Passou do limite no `fechar` → grava o `teto` e sai com 3. Tentativa com `teto` só reabre com
+  `--retomar`; o `teto` de antes da última retomada (feita em outro fluxo) não prende mais. `paralelo`: o `iniciar` na
+  IA autopilot do desenvolvimento recusa (3) quando já há esse número de outros itens com passo aberto num fluxo do
+  desenvolvimento na IA autopilot.
 - No `encerrar`: `npx sabia loop resumo <id>` dá a linha, que vai para `| Execução | <n> tentativas · <h>h<mm> ·
   <r> reprovações · teto: <—|chave> |` do `status.md` (rápida e completo) ou para a mensagem do squash (trivial); depois,
   `npx sabia loop apagar <id>`.

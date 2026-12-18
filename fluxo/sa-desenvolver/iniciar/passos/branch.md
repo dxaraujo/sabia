@@ -17,6 +17,8 @@ ela (removida no encerrar, ou noutra máquina) → `git worktree add .sabia/loca
 3. IA autopilot: `git worktree add -b <branch> .sabia/local/wt/<id> origin/<branch_base>`; a pessoa continua na branch
    base, e a pasta do projeto nunca troca de branch.
 4. Sem remoto, a branch sai da branch base local.
+   Branch `<branch>` já existe só local (a sessão parou antes do push) → reaproveite, sem `-c` nem `-b`: `git switch
+   <branch>` ou `git worktree add .sabia/local/wt/<id> <branch>`, como na volta da virada.
 5. **Com mais de um repositório**, crie a mesma branch em cada um dos confirmados no passo `assumir`, e sempre no principal:
    - supervisionada e manual: `git -C <pasta> fetch` e `git -C <pasta> switch -c <branch> origin/<base da equipe nele>`, com a árvore limpa;
    - IA autopilot: `git -C <pasta> worktree add -b <branch> <raiz>/.sabia/local/wt/<id>/<repositório> origin/<base da equipe nele>`, com `<raiz>` absoluta.

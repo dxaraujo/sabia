@@ -12,8 +12,8 @@ O link do MR no `status.md` (no trivial, a branch `<id>`).
    Com mais de um repositório, o de cada linha da tabela Repositórios do `status.md`, e mostre a lista: `<repositório> · !<iid> · aberto |
    mesclado | fechado`. Quem diz se entrou é o GitLab, não o Estado gravado.
 2. Precisa estar aberto, sem Draft e sem conflito.
-3. Conflito → grave `conflito com a branch base` no Retomar do `status.md` e passe à `sa-desenvolver.codificar`
-   (retrabalho).
+3. Conflito → passe à `sa-desenvolver.codificar` (retrabalho), que lê o conflito no MR. Não grave o `status.md`: ele
+   está na branch `<id>`, e este fluxo roda na branch base.
 
 ## Saída
 

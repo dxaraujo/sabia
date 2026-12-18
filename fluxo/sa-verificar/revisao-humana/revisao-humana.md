@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
-   {"id": "branch", "saidas": {"árvore suja": "fim"}},
+   {"id": "branch", "saidas": {"árvore suja": "fim", "commit local à frente do remoto": "fim"}},
    {"id": "cenarios", "chama": "sa-verificar.verificar", "travas": ["um-nivel-de-subagente"]},
    {"id": "decisao", "saidas": {"nenhum ❌ adiado": "entrega"}},
    {"id": "cadastro", "de": "cadastro"},

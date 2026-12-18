@@ -3,7 +3,7 @@
 // resumo|apagar), contra o framework da versão instalada e os overrides do projeto; as durações e as contagens são
 // calculadas. Cada fluxo guarda a sua autonomia (a da codificação vem do status.md; a da especificação, da linha
 // Especificação da ficha, pelo --autonomia). Na IA autopilot dos fluxos do desenvolvimento, o disjuntor do acordos.json
-// da equipe para o item (código 3).
+// da equipe para o item (código 3); o sa-desenvolver.encerrar, que é da pessoa, fica fora dele.
 import fs from "node:fs";
 import path from "node:path";
 import { carregar, partes, SUBAGENTE } from "./compilar.mjs";
@@ -26,8 +26,11 @@ export const PAROU = 3;
 const AUTOPILOT = "IA autopilot";
 /** Os fluxos do desenvolvimento: só neles a IA autopilot conta para o disjuntor e o paralelo. */
 export const doDesenvolvimento = (fluxo) => /^sa-(?:desenvolver|plano)\./.test(fluxo);
+/** Os fluxos do desenvolvimento feitos com a pessoa em toda autonomia: o encerrar fica fora do disjuntor e do paralelo;
+ *  as horas deles (e as do iniciar) não contam no teto de horas. */
+const DA_PESSOA = ["sa-desenvolver.encerrar"], SEM_HORAS = ["sa-desenvolver.iniciar", ...DA_PESSOA];
 /** O fluxo está na IA autopilot do desenvolvimento (o disjuntor vale). */
-const noDisjuntor = (f) => f?.autonomia === AUTOPILOT && doDesenvolvimento(f.fluxo);
+const noDisjuntor = (f) => f?.autonomia === AUTOPILOT && doDesenvolvimento(f.fluxo) && !DA_PESSOA.includes(f.fluxo);
 const TAREFA = /^(?:\d+(?:\.\d+)?|R\d+)$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const ID_FLUXO = /^sa-[a-z]+\.[a-z][a-z-]*$/, ID_PASSO = /^[a-z][a-z0-9-]*$/, ID_SUB = /^sa-[a-z]+\.[a-z][a-z-]*(?:\.[a-z][a-z0-9-]*)?$/;
@@ -136,6 +139,8 @@ function gravarLoop(raiz, l) {
 /** Os passos do loop em ordem de início, com o fluxo e a tentativa de cada um. */
 const cronologia = (l) => l.fluxos.flatMap((f) => f.tentativas.flatMap((t) => t.passos.map((p) => ({ f, t, p })))).sort((a, b) => ms(a.p.inicio) - ms(b.p.inicio));
 const inicioDe = (t) => ms(t.passos[0].inicio);
+/** Quando a tentativa parou: o fim do último passo (o teto é gravado nele). */
+const quando = (t) => { const p = t.passos.at(-1); return ms(p.fim ?? p.inicio); };
 const duracao = (p) => (p.fim ? Math.max(0, ms(p.fim) - ms(p.inicio)) : 0);
 /** O passo mais recente do loop (null sem passo). */
 export const ultimoPasso = (l) => cronologia(l).at(-1) ?? null;
@@ -155,12 +160,12 @@ function janela(l) {
 }
 
 /** As contas do disjuntor desde a última retomada: as tentativas do fluxo, as horas dos passos fechados (de todos os
- *  fluxos do desenvolvimento) e as reprovações seguidas no fluxo. */
+ *  fluxos do desenvolvimento, menos os feitos com a pessoa: o iniciar e o encerrar) e as reprovações seguidas no fluxo. */
 export function contas(l, fluxo) {
   const desde = janela(l), f = l.fluxos.find((x) => x.fluxo === fluxo);
   const tentativas = f ? f.tentativas.filter((t) => inicioDe(t) >= desde).length : 0;
   const passos = cronologia(l).filter(({ f: g, p }) => ms(p.inicio) >= desde && (doDesenvolvimento(g.fluxo) || g.fluxo === fluxo));
-  const horas = passos.reduce((s, { p }) => s + duracao(p), 0) / 3600000;
+  const horas = passos.filter(({ f: g }) => !SEM_HORAS.includes(g.fluxo)).reduce((s, { p }) => s + duracao(p), 0) / 3600000;
   let reprovacoes = 0;
   for (const { f: g, p } of passos) if (g.fluxo === fluxo) { if (REPROVA.includes(p.fecho)) reprovacoes++; else if (ZERA.includes(p.fecho)) reprovacoes = 0; }
   return { tentativas, horas, reprovacoes };
@@ -338,7 +343,8 @@ export function iniciar(id, o = {}, { exec, agora = new Date() } = {}) {
   const nova = !ultima || o.retomar || caiu || encerrada(r.q, ultima, c.destino);
   const auto = noDisjuntor({ fluxo: r.q, autonomia });
   if (auto && !o.retomar) {
-    const teto = [ultima, u?.t].find((t) => t?.teto);
+    // o teto gravado antes da última retomada (a pessoa retomou por outro fluxo) não prende mais
+    const desde = janela(l), teto = [ultima, u?.t].find((t) => t?.teto && quando(t) >= desde);
     if (teto) return parou(`o disjuntor parou ${id} (teto: ${teto.teto}): só a pessoa retoma ("autopilot ${id}", com npx sabia loop iniciar … --retomar)`);
     if (nova && ultima) {
       const n = contas(l, r.q).tentativas;
@@ -371,13 +377,14 @@ export function iniciar(id, o = {}, { exec, agora = new Date() } = {}) {
   return { codigo: 0, texto: `${rel(id)}: ${r.q}.${x.id} aberto (tentativa ${t.n}${t.retomada && t.passos.length === 1 ? ", retomada" : ""}${caiu ? "; o passo anterior ficou interrompido" : ""})` };
 }
 
-/** `sabia loop fechar <id> [--saida "<chave>"] [--fecho "<linha>"]`: fecha o passo aberto e, na IA autopilot, confere o
- *  disjuntor (as reprovações seguidas e as horas). */
+/** `sabia loop fechar <id> [--fluxo <skill.fluxo>] [--saida "<chave>"] [--fecho "<linha>"]`: fecha o passo aberto (com
+ *  --fluxo, o desse fluxo) e, na IA autopilot, confere o disjuntor (as reprovações seguidas e as horas). */
 export function fechar(id, o = {}, { exec, agora = new Date() } = {}) {
   const c = contexto(id, o, exec), l = c.loop;
   if (!l) throw new Error(`${id} não tem loop: abra o passo com npx sabia loop iniciar ${id} --fluxo <skill.fluxo> --passo <passo>`);
-  const aberto = cronologia(l).filter(({ p }) => p.fim === null).at(-1);
-  if (!aberto) throw new Error(`${id} não tem passo aberto: abra com npx sabia loop iniciar`);
+  const q = o.fluxo ? c.resolver(o.fluxo)?.q ?? String(o.fluxo) : null;
+  const aberto = cronologia(l).filter(({ f, p }) => p.fim === null && (!q || f.fluxo === q)).at(-1);
+  if (!aberto) throw new Error(`${id} não tem passo aberto${q ? ` em ${q}` : ""}: abra com npx sabia loop iniciar`);
   const { f, t, p } = aberto, x = c.resolver(f.fluxo)?.passos.find((y) => y.id === p.passo);
   const saida = o.saida ?? null, fecho = o.fecho ?? null;
   if (saida !== null) {
@@ -411,7 +418,7 @@ export function fechar(id, o = {}, { exec, agora = new Date() } = {}) {
 export function mostrar(id, o = {}, { exec } = {}) {
   const c = contexto(id, o, exec), l = c.loop;
   if (!l) throw new Error(`${id} não tem loop (${rel(id)})`);
-  const u = ultimoPasso(l), uDev = cronologia(l).filter(({ f }) => doDesenvolvimento(f.fluxo)).at(-1) ?? null;
+  const u = ultimoPasso(l), uDev = cronologia(l).filter(({ f }) => doDesenvolvimento(f.fluxo) && !DA_PESSOA.includes(f.fluxo)).at(-1) ?? null;
   const fluxoAtual = uDev?.f.fluxo ?? null, k = fluxoAtual ? contas(l, fluxoAtual) : { tentativas: 0, horas: 0, reprovacoes: 0 };
   const interrompidos = cronologia(l).filter((y) => y.p.fim === null && y.p !== u?.p).map(({ f, p }) => `${f.fluxo}.${p.passo}`);
   const parada = paradaDoLoop(l, c.destino);

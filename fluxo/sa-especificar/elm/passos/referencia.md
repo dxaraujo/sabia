@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Os arquivos de altera e exclui que o passo `baixar` gravou agora.
+Os arquivos de altera e exclui que o passo `baixar` gravou agora ou que estão sem commit de referência.
 
 ## Faça
 

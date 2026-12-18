@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa"],
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*": "fim", "sem .sabia/config/agentes.json": "→ sa-setup.configurar", "trazer os toolkits para o projeto": "aplicar"}},
-   {"id": "indice", "saidas": {"o índice não abre": "fim"}},
+   {"id": "indice", "saidas": {"o índice não abre": "fim", "só cadastrar o índice": "fim"}},
    {"id": "listar", "saidas": {"nada a fazer": "fim"}},
    {"id": "aplicar", "saidas": {"o CLI recusou": "listar"}},
    {"id": "resultado"}

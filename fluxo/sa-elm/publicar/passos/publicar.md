@@ -27,4 +27,4 @@ Os ids novos e o que foi feito, pulado ou deixado → passo `trocar-ids`.
 
 ## Pare se
 
-- Sem o "sim" → nada publicado; `Publicação` continua `pendente`; devolva.
+- Sem o "sim" → nada publicado; a linha Publicação fica como está (vindo do archive, ele grava `pendente` na volta); devolva.

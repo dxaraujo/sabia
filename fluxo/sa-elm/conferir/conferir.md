@@ -1,6 +1,6 @@
 ---
 {"fluxo": "conferir", "dono": "sa-especificador",
- "quando": ["confere com o EWM", "o DOORS mudou?", "a sa-especificar.elm confere os artefatos da fatia", "as tarefas do sprint batem com o EWM?", "confere os títulos da migração no EWM"],
+ "quando": ["confere com o EWM", "o DOORS mudou?", "as tarefas do sprint batem com o EWM?", "confere os títulos da migração no EWM"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "modo artefatos": "artefatos", "modo migração": "titulos"}},

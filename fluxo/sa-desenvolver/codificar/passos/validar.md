@@ -10,7 +10,8 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
 1. **Volta do manual**: árvore suja → mostre o `git status` e proponha o commit do que a pessoa fez (com o "sim").
    Compile, rode os testes do trecho tocado e confira um teste com o `CT-nn` para cada cenário da ficha e da spec.
    Cobrir testes e cenários é de quem codificou: aponte o que falta e não trave.
-2. **Suíte completa**, uma vez, em toda autonomia, comparada com o baseline do passo `preparar`. Com CI declarado no
+2. **Suíte completa**, uma vez, em toda autonomia, comparada com o baseline do passo `preparar`. Sem baseline anotado
+   (a volta do manual pula o `preparar`), meça-o antes em `origin/<branch_base>`, pela regra do `preparar`. Com CI declarado no
    `.sabia/sabia.md`: push da branch e o pipeline dela, lido pelo MCP do CI. Sem CI, ou com o MCP fora do ar: a suíte
    roda local, pelos Comandos, em todas as colunas (com mais de um repositório, as dos que o item toca). Cobertura pelo gate dos Comandos.
    Com mais de um repositório, a suíte e o pipeline são de cada um, contra o baseline dele; um vermelho segura todos.
@@ -30,3 +31,4 @@ Suíte verde contra o baseline → passo `revisar`.
 ## Pare se
 
 - Falha de ambiente sem o "sim" de seguir.
+- No manual, vermelho novo → vai a quem codificou; o fluxo espera o "terminei".

@@ -50,7 +50,7 @@ a `sa-elm.setup`.
 
 ## Publicação de requisitos
 
-- **Ordem**: a de publicação do catálogo de tipos (cada um nasce com os ids que cita: MSG → GL → REG → UC → EL → HF → ET). A
+- **Ordem**: a de publicação do catálogo de tipos (cada um nasce com os ids que cita: MSG → GL → REG → UC → EL → HF → RF → RNF → ET). A
   referência só aponta para baixo, então nada é republicado para ganhar um id novo.
 - **Texto**: o corpo do arquivo de `elm/`, sem o frontmatter. Requisito já publicado citado com link para o arquivo
   (`[REG-2087 <título>](2087-REG-<slug>.md)`) → `[REG-2087 <título>](2087)`; requisito novo citado → o id provisório

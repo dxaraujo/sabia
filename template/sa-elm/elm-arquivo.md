@@ -23,7 +23,7 @@ publicado: manual <AAAA-MM-DD>   # só na especificação manual
 - **type:** o tipo do DOORS da sigla, na configuração do ELM do projeto (`rm.artefatos`).
 - **title:** igual ao título do DOORS.
 - **status:** `stable` no commit de referência, sem `verified`: é o texto vigente, que ninguém aprovou neste fluxo. `draft` na
-  edição e no artefato novo. Na aprovação, por quem tem `especificador`, `stable` com o `verified`. Editado depois de
+  edição e no artefato novo. Na aprovação, por quem tem `especificador` ou `produto`, `stable` com o `verified`. Editado depois de
   aprovado, volta a `draft` e perde o `verified`. Aprovação pendente é `draft` sem `verified`: o `verified` é sempre o
   mapa `{by, at}`, nunca texto livre; aprovado sem a conferência com o DOORS, `{by, at, doors: nao-conferido}`.
 - **Validação formal:** HF, UC e REG têm a seção Validação formal no template do tipo (fluxos, numeração e

@@ -7,7 +7,8 @@ Os arquivos que o fluxo grava e a mensagem do commit. Grava direto na branch bas
 `sprint-<nn>.md`), o `equipe.json`, o `acordos.json`, o `roadmap.md`, o `historico-de-entregas.md`, o `regras-aprendidas.md` (e, a pedido, as do repositório, no `.sabia/sabia.md`), os
 documentos de planejamento (`pitch.md`, `prd.md`, ficha, registro de Sustentação, ATA, protótipos), os arquivos de
 `elm/` e de `prototipos/` da pasta da spec da fatia ou do bug, o `status.md` arquivado (Publicação), e o bundle do ELM (`sa-elm.baixar`). Código e o resto da spec (delta, design, tasks,
-`research.md`, `status.md`, `CT.csv`) vão na branch `<id>`, com MR.
+`research.md`, `status.md`, `CT.csv`) vão na branch `<id>`, com MR. A exceção é o delta da especificação manual: a
+`sa-especificar.elm.sincronizar` o grava na branch base, junto com o `elm/`, e a branch `<id>` o recebe no rebase.
 
 A equipe, a pasta e a branch saem do `npx sabia equipe` (com `--id <id>`, se há item), rodado antes de trocar de branch:
 `<planejamento>` é a pasta de planejamento dela, `<branch_base>` é a branch base dela, que precisa aceitar push (ex.:
@@ -57,12 +58,15 @@ qual equipe; nunca escolha.
    base dela, por um pedido próprio. A exceção é o commit da equipe nova (`sa-setup.equipe`), com os caminhos que o
    `npx sabia equipes adicionar` pôs no índice. Nenhum → um commit pequeno com a mensagem do fluxo (ex.: `backlog: triagem
    ft-031`, `backlog: refinamento ft-031`, `ep-04 investir`). O id da tarefa do EWM entra na mensagem só se o `acordos.json`
-   pedir (chave `id no commit`).
+   pedir (chave `id_no_commit`).
 6. **Push.** Mostre `git show --stat` e pergunte "publico na `<branch_base>`?". Sim: `git push` (nunca `--force`). Push
    recusado porque a branch base andou: `git fetch` e o Reconciliar do Atualizar (o commit fica, nada sai do disco;
    nunca merge), e pergunte de novo; na segunda recusa, avise e pare. Sem o "sim": o commit fica
    local, e a próxima gravação na branch base oferece o push primeiro.
-7. **Voltar.** Volte à branch anterior (`git switch -`) sempre que trocou, inclusive depois de uma parada.
+7. **Voltar.** Volte à branch anterior (`git switch -`) sempre que trocou, inclusive depois de uma parada. A exceção é a
+   `sa-especificar.elm`: ela troca para a base na `sa-especificar.elm.pasta` e só volta na `sa-especificar.elm.devolver`
+   (ou numa parada), para o
+   `elm/` não sair da árvore entre as gravações.
 
 ## Saída
 

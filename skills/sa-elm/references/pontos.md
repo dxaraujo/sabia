@@ -33,7 +33,7 @@ do `backlog.md` ou do pitch; sem a regra atendida, não suba. Diga na prévia a 
 A trilha e o tamanho andam juntos (`sa-desenvolver.iniciar`): `trivial` e `rapida` são sempre `P`; `completo` é `M` ou
 `G`. Todo IB tem pontos, por regra da empresa: o Sabiá nunca sugere `0 pt` nem deixa o campo vazio. Ficha ainda sem os
 dados da regra (item só triado) → fica no menor valor da faixa, e os pontos são revistos quando o tamanho é confirmado.
-Item que pede mais de `13 pts` não é fatia: é candidato a épico (`sa-refinar.ajustar`).
+Item que pede mais de `13 pts` não é fatia: é candidato a épico (`sa-refinar.detalhar.duvidas`).
 
 ## Como preencher
 

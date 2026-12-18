@@ -1,5 +1,5 @@
 ---
-{"resumo": "Monta, sem gravar, os dados que a sa-setup aplica: chave elm, bundle, seção ELM e regras."}
+{"resumo": "Monta, sem gravar, os dados que a sa-setup aplica: chave elm, bundle e seção ELM."}
 ---
 ## Entrada
 

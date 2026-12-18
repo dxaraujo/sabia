@@ -168,7 +168,7 @@ export function lerArquivoElm(texto) {
   const t = String(texto ?? ""), m = t.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/), fm = {};
   for (const l of (m?.[1] ?? "").split("\n")) { const c = l.match(/^([A-Za-z_]+):\s*(.*?)\s*$/); if (c) fm[c[1]] = c[2].replace(/\s+#\s.*$/, "").trim(); }
   const valor = (x) => { const v = (x ?? "").replace(/^(["'])(.*)\1$/, "$2").trim(); return v || null; };
-  const v = (fm.verified ?? "").match(/\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/), status = valor(fm.status);
+  const v = (fm.verified ?? "").match(/\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*(?:,[^}]*)?\}/), status = valor(fm.status);
   return { tipo: valor(fm.type), titulo: valor(fm.title), status, aprovado: status === "stable" && v ? { por: v[1], em: v[2] } : null,
     estado: status === "stable" ? (v ? "aprovado" : "vigente") : status === "draft" ? "rascunho" : "sem-status",
     fontes: [...(fm.sources ?? "").matchAll(/\{\s*id:\s*([^}]*?)\s*\}/g)].map((x) => x[1]).filter(Boolean), publicado: valor(fm.publicado), corpo: m ? t.slice(m[0].length) : t };

@@ -11,7 +11,7 @@ Chame a `sa-status.pendencias` para a contagem. Mostre, nesta ordem, só as seç
 cabeçalho (projeto · `<AAAA>/Sprint <nn>` · dias restantes · meta) · métricas · urgente · em andamento (Item ·
 Título · Fase · Autonomia · Passo · Tarefas · MR · Idade · Retomar; Passo é o `<fluxo>.<passo>` do loop ou o
 `parado em …`) · esperando pessoa · retrabalho · topo puxável ·
-refinamento e produto · Sustentação e reserva de capacidade · fila de triagem · publicação pendente · trava de artefato · pendências
+refinamento e produto · Sustentação e reserva de capacidade · fila de triagem · publicação pendente · ELM a fazer · trava de artefato · pendências
 (a contagem) · fim do ciclo · sugestão. Termine com "seguir com a sugestão?".
 
 ## Saída

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Só com ELM: status.md arquivado com 'Publicação: pendente' → especificador."}
+{"resumo": "Só com ELM: status.md arquivado com 'Publicação: pendente' → quem tem desenvolvedor ou especificador."}
 ---
 ## Entrada
 

@@ -7,7 +7,9 @@ O `prd.md` com a versão nova em Mudanças.
 
 ## Faça
 
-Siga os passos `sa-prd.prd.similares`, `sa-prd.prd.escrever` e `sa-prd.prd.validar` só sobre o que muda:
+Siga os passos `sa-prd.prd.similares`, `sa-prd.prd.escrever` e `sa-prd.prd.validar` só sobre o que muda. O achado de
+negócio do validar, que lá vai ao `esclarecer`, aqui vai à `sa-entrevistar.entrevistar` ou à `sa-especificar.reuniao`;
+o protótipo, à `sa-especificar.prototipo`.
 
 - Os ids ficam estáveis; requisito novo ganha o próximo id provisório do `prd.md`.
 - Requisito que sai fica com `**Ação:** exclui`, e o id nunca é reaproveitado.

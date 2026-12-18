@@ -28,7 +28,7 @@ de cada agente e nas skills:
    atualizar o MR dela dispensam o "sim"; merge do MR, ELM (vira `ELM a fazer`), gravar na branch base e rede além do
    git da branch, das URLs de teste e das leituras do `gitlabpr` e do CI continuam bloqueados. O disjuntor do
    `acordos.json` limita cada item.
-5. **IA autopilot da especificação** (`sa-especificador`, regras da `sa-especificar`): outro autopilot, com as regras
+5. **IA autopilot da especificação** (`sa-especificador`, regras do fluxo `sa-especificar.elm`): outro autopilot, com as regras
    dele: a edição de `elm/` vai ao subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
 
 ## Saída

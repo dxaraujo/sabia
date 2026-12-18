@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/loop.schema.json",
   "title": "Loop de um item do Sabiá",
-  "description": "<raiz>/.sabia/local/loop-<id>.json (a raiz do projeto também dentro da worktree; fora do git): os passos dos fluxos do item (desenvolvimento e especificação), um por vez, em toda autonomia. Só o CLI grava (npx sabia loop iniciar|fechar), contra o framework da versão instalada e os overrides do projeto; o agente nunca edita o arquivo. Durações e contagens são calculadas (npx sabia loop mostrar|resumo). O disjuntor vale só nos fluxos do desenvolvimento (sa-desenvolver.*, sa-plano.*) com a autonomia IA autopilot.",
+  "description": "<raiz>/.sabia/local/loop-<id>.json (a raiz do projeto também dentro da worktree; fora do git): os passos dos fluxos do item (desenvolvimento e especificação), um por vez, em toda autonomia. Só o CLI grava (npx sabia loop iniciar|fechar), contra o framework da versão instalada e os overrides do projeto; o agente nunca edita o arquivo. Durações e contagens são calculadas (npx sabia loop mostrar|resumo). O disjuntor vale só nos fluxos do desenvolvimento (sa-desenvolver.*, sa-plano.*) com a autonomia IA autopilot, menos o sa-desenvolver.encerrar, que é da pessoa; as horas do sa-desenvolver.iniciar e do encerrar não contam.",
   "type": "object",
   "required": ["id", "pasta", "branch", "status", "fase", "disjuntor", "fluxos"],
   "additionalProperties": false,
@@ -20,7 +20,7 @@
       "additionalProperties": false,
       "properties": {
         "tentativas": {"type": ["integer", "null"], "minimum": 1, "description": "Tentativas de um fluxo desde a última retomada; null = sem teto."},
-        "horas": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Soma de fim − inicio dos passos fechados desde a última retomada; null = sem teto."},
+        "horas": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Soma de fim − inicio dos passos fechados desde a última retomada, sem os do sa-desenvolver.iniciar e do sa-desenvolver.encerrar; null = sem teto."},
         "reprovacoes": {"type": "integer", "minimum": 1, "description": "Fechos ANALISE: AJUSTAR, VEREDITO: REVISAR ou VERIFICACAO: REJEITADO seguidos no fluxo (zerados por OK, APROVADO ou ACEITO) que param o item; padrão 2."},
         "paralelo": {"type": "integer", "minimum": 1, "description": "Itens da IA autopilot com passo aberto ao mesmo tempo nesta máquina; padrão 1."}
       }

@@ -7,8 +7,11 @@ Os artefatos afetados do passo `artefatos`; na volta da especificação manual (
 
 ## Faça
 
-Sem ELM (sem a chave `elm` no `agentes.json`), ou artefatos afetados sem `inclui`, `altera` ou `exclui` → pule este passo (sem
+Sem ELM (sem a chave `elm` no `agentes.json`, ou com `elm: false`), ou artefatos afetados sem `inclui`, `altera` ou `exclui` → pule este passo (sem
 pergunta e sem a linha Especificação na ficha).
+
+Na volta do "alterei" (a ficha já tem `Especificação: manual`) → pule as escolhas e chame a `sa-especificar.elm` a
+partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
 
 1. **Escolhas da especificação**, num bloco só e antes de chamar a skill; cada uma fica aberta até a resposta da pessoa:
    - **Autonomia**, fixa até o fim da especificação e independente da autonomia da codificação; mostre a recomendada

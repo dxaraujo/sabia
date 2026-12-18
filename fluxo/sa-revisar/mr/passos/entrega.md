@@ -7,7 +7,7 @@ O MR aprovado ou com mudanças pedidas (passo `veredito`) e os cadastros gravado
 
 ## Faça
 
-1. Entregue o texto das threads e da aprovação para a pessoa colar no MR: o MCP `gitlabpr` só lê.
+1. Entregue o texto das threads e da aprovação para a pessoa colar no MR: o MCP `gitlabpr` não comenta nem aprova.
    Aprovou → peça ao revisor que registre a aprovação no MR: o botão Aprovar, onde o GitLab tem; onde não tem (CE
    10.x), o 👍 no MR. É esse registro que a `sa-desenvolver.encerrar` confere antes do merge.
 2. Diga o próximo passo do autor: com aprovação e CI verde, o merge pela `sa-desenvolver.encerrar`; com mudanças

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Comenta no MR o 🔎 da revisão humana e abre as threads da decisão, com o sim; sem commit na branch; volta à branch anterior, oferece as horas com ELM e a próxima."}
+{"resumo": "Entrega o texto do 🔎 da revisão humana e das threads da decisão para colar no MR; sem commit na branch; volta à branch anterior, oferece as horas com ELM e a próxima."}
 ---
 ## Entrada
 
@@ -7,8 +7,8 @@ As decisões (passo `decisao`) e os cadastros gravados, se houve.
 
 ## Faça
 
-1. Comente no MR o bloco 🔎 da revisão humana (cenários, resultado e evidência sem dado real) e abra as threads da decisão, com
-   o "sim". Sem o MCP `gitlabpr`, entregue o texto para a pessoa colar.
+1. Entregue o bloco 🔎 da revisão humana (cenários, resultado e evidência sem dado real) e o texto das threads da
+   decisão para a pessoa colar no MR: o MCP `gitlabpr` não comenta nem aprova.
 2. Não há commit na branch: o `CT.csv` volta a ser escrito quando a `sa-desenvolver.codificar` reverifica depois da
    correção.
 3. Volte à branch anterior (a anotada no passo `branch`).

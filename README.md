@@ -66,7 +66,7 @@ Fontes no fim deste arquivo.
 | Skill | Fluxos | Função |
 |---|---|---|
 | `sabia` | — | guia e roteador: disciplinas, papéis, aprovações, autonomia e qual skill usar |
-| `sa-setup` | `configurar` · `equipe` · `customizar` | configura o projeto na sessão sem agente: alvos, comandos, branch_base, formato da spec, "usa ELM?", toolkits e os 2 agentes; acrescenta outra equipe; customiza um passo ou template |
+| `sa-setup` | `configurar` · `equipe` · `customizar` · `toolkits` | configura o projeto na sessão sem agente: alvos, comandos, branch base, formato da spec, "usa ELM?", toolkits e os 2 agentes; acrescenta outra equipe; customiza um passo ou template; instala, atualiza e remove toolkit |
 | `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
 | `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn` e artefatos afetados, e `elm/` com ELM); fatiamento do PRD; ajuste do item pronto |
@@ -109,9 +109,12 @@ papel. Só a sessão principal lança subagente (trava `um-nivel-de-subagente`);
 ELM nem gravação na branch base, e quem o lançou confere o `git status` antes e depois: na pesquisa e na revisão nada
 muda; na verificação, só o `CT.csv` (curl e wget só à URL de teste); na tarefa, só os arquivos dela.
 
+Os limites abaixo são travas em texto, no prompt e nas skills; o gerador não escreve regra de permissão por comando, arquivo
+ou MCP.
+
 | Capacidade | Ler | Editar | Comandos | MCP |
 |---|---|---|---|---|
-| `escrita` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | allow; ask: `git push`, `git merge`, `git rebase`, `curl`, `wget`; deny: merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura allow, abrir e mesclar MR ask; ELM pelas regras da `sa-elm.setup` |
+| `escrita` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | livres; com o "sim": `git push`, `git merge`, `git rebase`, `curl`, `wget`; nunca: merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura livre, abrir e mesclar MR com o "sim"; ELM: escrita só com a prévia e o "sim" (`sa-elm.regras`) |
 
 No Kiro, os agentes levam só os nomes de capability; os limites por caminho e URL vão no prompt e nas skills. Detalhes
 em [`skills/sa-setup/references/agentes.md`](skills/sa-setup/references/agentes.md). Projetos da 3.0.1: o gerador
@@ -220,11 +223,11 @@ detecta o tipo do projeto e **propõe, agente por agente**, as skills a ligar.
 |---|---|
 | `skills[].papeis` · `steering[].papeis` | `desenvolvedor` → `sa-desenvolvedor` · `especificador` e `produto` → `sa-especificador` · `pesquisador` → os dois · `revisor` e `verificador` → `sa-desenvolvedor` |
 | `skills[].passo` | desvio de um passo do Sabiá pelo id; hoje a tarefa da codificação, `sa-desenvolver.codificar.tarefa`, no prompt do `sa-desenvolvedor` e no subagente da tarefa |
-| `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-desenvolvedor`, na verificação |
+| `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL`, `RF`, `RNF` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-desenvolvedor`, na verificação |
 | `criterios_revisao` | itens que se somam à revisão, no prompt do `sa-desenvolvedor` ("na revisão (`sa-revisar.revisar`)") |
 | `verificacao` | texto de apoio à verificação, no prompt do `sa-desenvolvedor` ("na verificação (`sa-verificar.verificar`)") |
 | `agentes[]` · `passo.agente` | descontinuados: aviso, e são ignorados; a skill do passo vai ao subagente da tarefa |
-| `requer` | versão mínima do Sabiá (`{"sabia": ">=2.1"}`) |
+| `requer` | versão mínima do Sabiá (`{"sabia": "2.1.0"}`) |
 
 Fluxo com passos é só do framework: o Sabiá não compila conteúdo de toolkit, e o toolkit não troca template do núcleo.
 Contrato em [`skills/sa-setup/references/toolkits.md`](skills/sa-setup/references/toolkits.md) e schema em
@@ -237,13 +240,13 @@ Sem ELM configurado, nenhuma oferta aparece.
 
 | Momento | Fluxo | O quê |
 |---|---|---|
-| setup | `sa-elm.setup` | produz o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json`, a seção ELM do `sabia.md` e as regras dos agentes; a `sa-setup` aplica |
+| setup | `sa-elm.setup` | produz o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`; a `sa-setup` aplica |
 | assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Entrada e Objetivo da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido |
 | refinamento | `sa-elm.baixar` | o original do DOORS em `elm/` da fatia, com o commit de referência (original + versão de referência) |
 | depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
 
-Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `REG` regra de negócio, `EL` especificação de layout
+Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `UC` caso de uso, `RF` e `RNF` requisito funcional e não funcional, `REG` regra de negócio, `MSG` mensagem, `EL` especificação de layout
 (só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nn` na
 ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sigla>-<ep|ft>-nn` até a publicação. O MCP
 `mcp-elm` lê o `pa` em `.sabia/config/elm/`, um só para todas as equipes, com o time, a categoria, o backlog e as iterações
@@ -263,8 +266,8 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
 
 - Uma das ferramentas: Kiro IDE 1.x ou Kiro CLI 2.32+ no motor V3 (`--agent-engine v3`, obrigatório; na V2 o agente
   dá "Mode not found") ou opencode; repositório git no GitLab, com a branch base aceitando push (ex.: `develop`); e `uv`
-  para o script de transcrição da `sa-especificar` (o gerador dos agentes é o Node do `npx sabia`). No opencode, a proteção por agente é menor que no Kiro: o gerador lista
-  o que não tem tradução.
+  para o script de transcrição da `sa-especificar` (o gerador dos agentes é o Node do `npx sabia`). No opencode, shell e MCP ficam no padrão da ferramenta:
+  ver [`harness-opencode.md`](skills/sa-setup/references/harness-opencode.md).
 - MCPs do Sabiá (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
   MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
   (2.3.0 ou mais novo, para o MR de outro repositório) que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
@@ -307,7 +310,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    `fechar`, `mostrar [--json]`, `resumo` e `apagar`; só a sessão do agente o grava, e o `mostrar` é para quem quer ver
    onde o item está) e `sabia toolkits` — no
    terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
-   script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice de toolkits não vem no Sabiá: configure o da sua casa com
+   script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice público, com as receitas do ECC, vem no Sabiá; o da sua casa, configure com
    `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra todos; o que
    falta na linha de comando vira pergunta no terminal, e `-y` responde sem perguntas, em script ou CI). As skills do
    repositório são a fonte, e o que roda é a compilação: não copie `skills/` deste repositório para o projeto. Para ver por onde um arquivo passa (o passo com desvio, o dono, o toolkit e as
@@ -411,8 +414,7 @@ migração), mais o schema do `plugin.json` (Agent Plugins) e a especificação 
 
 Com o **Kiro CLI**: as skills do projeto entram nos agentes como `skill://.agents/skills/<skill>/SKILL.md`, e os MCPs
 pelo `.kiro/settings/mcp.json` (`includeMcpJson`); o formato `.md` de agente não é carregado pela engine V2, por isso os agentes
-do Kiro são JSON; padrões de comando encadeado (`cd … && …`) são descartados pelo `kiro-cli agent upgrade`, por isso
-as permissões usam comandos simples.
+do Kiro são JSON.
 
 **Prova do núcleo**, só com fixtures sintéticas (`node --test` em `cli/`): o framework deste repositório validado, compilado e instalado num projeto para o Kiro e o opencode (as skills em `.agents/skills/` e os MCPs dos dois), com
 o grafo de cada fluxo igual ao da definição do fluxo e todo link da saída resolvido; um projeto front+back com um toolkit de

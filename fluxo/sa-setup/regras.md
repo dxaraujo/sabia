@@ -28,7 +28,7 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
   `playwright` em `.kiro/settings/mcp.json` e na chave `mcp` do `opencode.json`, por mescla.
 - **Onde não escreve:** `.sabia/config/elm/` (é da `sa-elm.setup`), `.sabia/local/`, `CODEOWNERS` (só sugere),
   `equipe.json` e `acordos.json` (são da `sa-planejamento.inicial`). Nunca copie skills à mão: as do Sabiá são
-  compiladas na pasta do usuário pelo `sabia instalar`; as dos toolkits, o `sabia toolkits` copia para
+  compiladas em `.agents/skills/` pelo `sabia instalar` e pelo `sabia atualizar`; as dos toolkits, o `sabia toolkits` copia para
   `.agents/skills/`.
 - Nada que a ferramenta carrega é gravado sem o "ok" do cartão que o mostra. Em atualização, mostre o diff de cada
   arquivo que muda. Recusa de uma confirmação da ferramenta → diga o que ficou de fora e ofereça regravar.

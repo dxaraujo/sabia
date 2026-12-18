@@ -280,6 +280,9 @@ test("elm/: o id pelos dois formatos de nome, o frontmatter com os três estados
   assert.deepEqual(ap, { tipo: "Regra", titulo: "Limite de saque diário", status: "stable", aprovado: { por: "bia.lima", em: "2026-12-01" }, estado: "aprovado", fontes: ["D-03", "ATA-02 [12:40]", "REG-2101"], publicado: "manual 2026-12-02", corpo: "**Regra:** texto\n" });
   assert.deepEqual([lerArquivoElm("---\nstatus: stable\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").aprovado, lerArquivoElm("sem frontmatter").estado, lerArquivoElm("sem frontmatter").corpo],
     ["vigente", "rascunho", null, "sem-status", "sem frontmatter"]);
+  // aprovado sem conferir o DOORS (conferir.md): o verified leva doors: nao-conferido e continua aprovado
+  assert.deepEqual([lerArquivoElm("---\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01, doors: nao-conferido}\n---\nx").estado, lerArquivoElm("---\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01, doors: nao-conferido}\n---\nx").aprovado],
+    ["aprovado", { por: "bia.lima", em: "2026-12-01" }]);
   assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md"))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-ft031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- nenhum requisito\n- HF-12 · exclui\n- REG-9 · consulta · versão de referência —\n")), [{ id: "HF-12", acao: "exclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- HF-COR-FT031-01 · inclui · versão de referência —\n")), [{ id: "HF-COR-FT031-01", acao: "inclui", versao: null }]);
