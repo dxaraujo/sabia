@@ -3,16 +3,17 @@
 // dele (a capacidade da sprint atual e as métricas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o fluxo dele. O arquivo que falta
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
+import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 
-const PLAN = ".sabia/planejamento";
-export const ARQUIVOS = { equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
-  backlog: `${PLAN}/backlog.md`, atas: `${PLAN}/atas`, agentes: ".sabia/config/agentes.json", glossario: ".sabia/glossario.md" };
+/** Os arquivos que as telas leem, com a pasta de planejamento da equipe (`PLAN`). */
+export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: `${PLAN}/regras-aprendidas.md`, sabia: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
+  backlog: `${PLAN}/backlog.md`, atas: `${PLAN}/atas`, agentes: ".sabia/config/agentes.json", glossario: ".sabia/glossario.md" });
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
-const ehId = (x) => /^[A-Z]{2,3}-\d{1,5}$/.test(x ?? "");
+const ehId = (x) => ID_ITEM.test(x ?? "");
 const TERMINAIS = ["concluida", "cancelada"];
 
 /** Uma linha do histórico. Novidade e correção: `**<título>** — <frase> · <id> · <épico pai> · MR !<n>` (a frase e as
@@ -46,11 +47,12 @@ export function entregasDoHistorico(texto) {
   return sprints;
 }
 
-/** As Regras aprendidas do `.sabia/sabia.md`: `- <regra> · origem <id> · AAAA-MM-DD` (a origem e a data podem faltar). */
-export function regrasAprendidas(texto) {
-  return lerSecao(String(texto ?? ""), "Regras aprendidas").filter((l) => /^- /.test(l)).map((l) => {
+/** As Regras aprendidas, `- <regra> · origem <id> · AAAA-MM-DD` (a origem e a data podem faltar): as da equipe são o
+ *  `regras-aprendidas.md` inteiro; as do `repositorio`, a seção do `.sabia/sabia.md`. */
+export function regrasAprendidas(texto, { repositorio = false } = {}) {
+  return (repositorio ? lerSecao(String(texto ?? ""), "Regras aprendidas") : String(texto ?? "").split("\n")).filter((l) => /^- /.test(l)).map((l) => {
     const [regra, ...partes] = l.slice(2).split(" · ");
-    return { regra: regra.trim(), origem: partes.map((p) => p.match(/^origem (\S+)$/)?.[1]).find(Boolean) ?? null, desde: partes.map((p) => p.trim()).find(ehData) ?? null };
+    return { regra: regra.trim(), origem: partes.map((p) => p.match(/^origem (\S+)$/)?.[1]).find(Boolean) ?? null, desde: partes.map((p) => p.trim()).find(ehData) ?? null, repositorio };
   });
 }
 
@@ -146,14 +148,15 @@ export function capacidadeDe(membros, sprint) {
 /** O índice dos documentos: de cada item, quais existem na pasta do projeto (o conteúdo é da página do item) e qual
  *  falta para a etapa dele; as atas e o glossário. O plano e o `status.md` vivem na branch do item até o merge: aqui
  *  só aparecem quando estão na pasta (ou na worktree do item), e a falta deles não é apontada. */
-function indiceDe(raiz, itens, cfg, ler) {
+function indiceDe(raiz, itens, cfg, ler, PLAN) {
+  const ARQUIVOS = arquivosDe(PLAN);
   const dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } }, tem = (...p) => fs.existsSync(path.join(raiz, ...p));
   const epicos = dirs(`${PLAN}/epicos`), fatias = dirs(`${PLAN}/fatias`), sust = dirs(`${PLAN}/sustentacao`);
   // as pastas da spec de cada item saem do `pastasDaSpec`; cada pasta é listada uma vez só
   const listadas = new Map(), dirsUmaVez = (d) => { if (!listadas.has(d)) listadas.set(d, dirs(d)); return listadas.get(d); };
   const PLANO = ["tasks.md", "design.md", "proposal.md", "requirements.md", "bugfix.md"];
   const doItem = (c) => {
-    const pre = c.id.toLowerCase() + "-", acha = (l) => l.find((f) => f.toLowerCase().startsWith(pre)), docs = [], falta = [], aberto = !TERMINAIS.includes(c.status);
+    const acha = (l) => l.find((f) => nomeDoId(f, c.id)), docs = [], falta = [], aberto = !TERMINAIS.includes(c.status);
     const doc = (nome, existe, cobra = aberto) => { if (existe) docs.push(nome); else if (cobra) falta.push(nome); };
     if (c.tipo === "épico") {
       const d = acha(epicos), prd = d ? ler(`${PLAN}/epicos/${d}/prd.md`) : null, [quem, quando] = (prd?.match(/^\*\*Aprovado:\*\*\s*(.*)$/m)?.[1] ?? "").split(" · ").map((x) => x.trim());
@@ -173,21 +176,22 @@ function indiceDe(raiz, itens, cfg, ler) {
     }
     return { id: c.id, docs, falta, fatias: null, prd_aprovado: null, decisao: null };
   };
-  // a ata aprovada: `ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`, com o título e a aprovação de quem conduziu no frontmatter
+  // a ata aprovada: `<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no Sabiá 2), com o título e a aprovação de quem conduziu no frontmatter
   // (`status: stable` e `verified`), o item, os participantes (só o nome), as Decisões (a decisão é copiada, com o
   // mesmo D-nn, para o documento do item) e os Encaminhamentos
   const texto1 = (x) => (semValor(x) ? null : x);
-  const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(/^(ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i)]).filter(([, m]) => m).map(([f, m]) => {
+  const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(ATA_NO_NOME)]).filter(([, m]) => m).map(([f, m]) => {
     const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
-    return { id: m[1].toUpperCase(), data: m[2], titulo: t.match(/^title:\s*(?:ATA\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/m)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(/\b([A-Z]{2,3}-\d{1,5})\b/g)].map((x) => x[1]); return { item: its[0] ?? null, itens: its }; })(),
+    return { id: m[1].toLowerCase(), data: m[2], titulo: t.match(/^title:\s*(?:(?:[A-Za-z]{3,5}-)?ata\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/im)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
       aprovada: v && /^status:\s*stable\s*$/m.test(fm) ? { por: v[1], em: v[2] } : null,
       participantes: tabela(lerSecao(t, "Participantes").join("\n"), "Nome").map((l) => texto1(l.Nome)).filter(Boolean),
       decisoes: tabela(lerSecao(t, "Decisões").join("\n"), "D-nn").filter((l) => /^D-\d+$/.test(l["D-nn"] ?? "")).map((l) => ({ id: l["D-nn"], item: texto1(l.Item), decisao: l["Decisão"] ?? "", quem: texto1(l.Quem) })),
       encaminhamentos: tabela(lerSecao(t, "Encaminhamentos").join("\n"), "O quê").filter((l) => !semValor(l["O quê"])).map((l) => ({ oque: l["O quê"], quem: texto1(l.Quem), ate: ehData(l["Até"]) ? l["Até"] : null })),
       arquivo: `${ARQUIVOS.atas}/${f}` };
   }).sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id, "en", { numeric: true }));
-  // o glossário é opcional: a chave `glossario` do agentes.json (null = o projeto não usa); só vale dentro do projeto
-  const arq = cfg && "glossario" in cfg ? cfg.glossario : ARQUIVOS.glossario, dentro = typeof arq === "string" && !path.isAbsolute(arq) && !path.normalize(arq).startsWith(".."), texto = dentro ? ler(arq) : null;
+  // o glossário é opcional: a chave `glossario` do agentes.json (null = o projeto não usa; "doors" = o GL do DOORS, sem
+  // arquivo aqui); só vale dentro do projeto
+  const arq = cfg && "glossario" in cfg ? cfg.glossario : ARQUIVOS.glossario, dentro = typeof arq === "string" && arq !== "doors" && !path.isAbsolute(arq) && !path.normalize(arq).startsWith(".."), texto = dentro ? ler(arq) : null;
   const glossario = texto == null ? null : { arquivo: arq, termos: tabela(texto, "Termo").filter((l) => !semValor(l.Termo)).map((l) => ({ termo: l.Termo, definicao: l["Definição"] ?? "", evitar: semValor(l.Evitar) ? null : l.Evitar, fonte: semValor(l.Fonte) ? null : l.Fonte })) };
   return itens.length || atas.length || glossario ? { itens: itens.map(doItem), atas, glossario } : null;
 }
@@ -204,7 +208,7 @@ function linhasDeComando(texto, coluna) {
  *  ELM e as tools de MCP que os agentes têm — a de banco, só de consulta, é a que a `sa-setup` põe ali) e o que o
  *  projeto mudou no fluxo (as cópias em `.sabia/fluxo/` e `.sabia/template/`: a cópia com `base` troca o original, a
  *  sem ela é passo novo, e o `<fluxo>.md` do projeto diz o que insere e o que remove). Nenhum segredo sai daqui. */
-function projetoDe(raiz, sabia, cfg, ler) {
+function projetoDe(raiz, sabia, cfg, ler, base = null) {
   if (sabia == null && !cfg) return null;
   const sec = (t) => lerSecao(sabia ?? "", t).join("\n"), cabecalho = (t, coluna) => tabela(t, coluna).length ? Object.keys(tabela(t, coluna)[0]).slice(1).map((x) => x.replace(/^`(.*)`$/, "$1")) : [];
   const PRIMEIRO = [/^testes?$/i, /^teste do trecho/i, /^executar$/i, /^url de teste$/i], ordem = (l) => { const k = PRIMEIRO.findIndex((r) => r.test(l.acao)); return k < 0 ? PRIMEIRO.length : k; };
@@ -212,7 +216,7 @@ function projetoDe(raiz, sabia, cfg, ler) {
   const linhas = [...linhasDeComando(com, "Ação"), ...linhasDeComando(ver, "Item")].map((l, k) => ({ ...l, k })).sort((a, b) => ordem(a) - ordem(b) || a.k - b.k).map(({ k, ...l }) => l);
   const ci = com.match(/^\*\*CI:\*\*\s*(.+?)\s*$/m)?.[1]?.replace(/^`(.*)`$/, "$1") ?? null;
   const texto = (x) => (typeof x === "string" && x.trim() ? x.trim() : null), openspec = cfg?.formato_spec === "openspec";
-  const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: texto(cfg.branch_base), prefixo_branch: cfg.prefixo_branch && typeof cfg.prefixo_branch === "object" ? { fatia: texto(cfg.prefixo_branch.fatia), bug: texto(cfg.prefixo_branch.bug), urgente: texto(cfg.prefixo_branch.urgente) } : null,
+  const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: base, prefixo_branch: cfg.prefixo_branch && typeof cfg.prefixo_branch === "object" ? { fatia: texto(cfg.prefixo_branch.fatia), bug: texto(cfg.prefixo_branch.bug), urgente: texto(cfg.prefixo_branch.urgente) } : null,
     alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null };
   const arquivos = (d) => { try { return fs.readdirSync(path.join(raiz, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).sort().map((f) => f.split(path.sep)); } catch { return []; } };
   const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
@@ -229,13 +233,14 @@ function projetoDe(raiz, sabia, cfg, ler) {
 /** O que as telas desenham. `itens` são os cards do quadro (`statusDoProjeto().quadro.itens`): as lições que esperam a
  *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva; o roadmap e o índice
  *  dos documentos tiram deles o título e o status de cada item. */
-export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {}) {
+export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equipe: sigla = null } = {}) {
   const ler = (f) => { try { return lerTexto(path.join(raiz, f)); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje), sprint = sprints[0] ?? null;
-  const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.regras), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
+  const eqCli = equipeDoCli(path.resolve(raiz), { equipe: sigla }), PLAN = eqCli?.planejamento ?? planDe(raiz), ARQUIVOS = arquivosDe(PLAN);
+  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, PLAN), sprint = sprints[0] ?? null;
+  const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.sabia), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
-  const regras = sabia == null ? [] : regrasAprendidas(sabia), licoes = sprint ? licoesDoCiclo(raiz, sprint, itens).filter((l) => !l.ja_esta) : [];
+  const regras = [...regrasAprendidas(ler(ARQUIVOS.regras)), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const metricas = metricasDe(sprints, backlog, { sle, reservaPct, ler }), comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
@@ -256,7 +261,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date() } = {
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
     retro: sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,
     sabia: sabia == null ? null : projetoDoSabia(sabia),
-    indice: indiceDe(raiz, itens, cfg, ler),
-    projeto: projetoDe(raiz, sabia, cfg, ler),
+    indice: indiceDe(raiz, itens, cfg, ler, PLAN),
+    projeto: projetoDe(raiz, sabia, cfg, ler, eqCli?.branch_base ?? null),
   };
 }

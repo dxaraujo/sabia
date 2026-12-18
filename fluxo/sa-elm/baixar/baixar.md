@@ -3,7 +3,7 @@
  "quando": ["baixar o bundle", "atualiza o bundle", "baixa os requisitos", "o bundle está desatualizado", "a sa-especificar.elm pede o original de um requisito (modo artefato)"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado ou autopilot (sa-elm.regras)": "fim"}},
+   {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
    {"id": "pre-condicao", "saidas": {"modo artefato": "artefato", "sem ELM ou pa incompleto": "fim"}},
    {"id": "plano"},
    {"id": "baixar-bundle", "saidas": {"bundle no .gitignore": "indexar"}},

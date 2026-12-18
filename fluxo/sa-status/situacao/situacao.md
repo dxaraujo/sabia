@@ -1,6 +1,6 @@
 ---
 {"fluxo": "situacao", "dono": "sa-desenvolvedor",
- "quando": ["mudar a situação de um item, por quem tem produto ou é o responsável da tarefa em curso: impedir (algo de fora impede o item; pode ter data), liberar o impedido, cancelar um item em andamento ou devolver ao backlog no meio da sprint", "a FT-031 está impedida: ambiente fora do ar", "adiar a FT-040 até 20/11", "liberar a FT-031", "cancelar a FT-034, que está em andamento", "devolver a FT-036 ao backlog"],
+ "quando": ["mudar a situação de um item, por quem tem produto ou é o responsável da tarefa em curso: impedir (algo de fora impede o item; pode ter data), liberar o impedido, cancelar um item em andamento ou devolver ao backlog no meio da sprint", "a ft-031 está impedida: ambiente fora do ar", "adiar a ft-040 até 20/11", "liberar a ft-031", "cancelar a ft-034, que está em andamento", "devolver a ft-036 ao backlog"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "identificar", "saidas": {"não registrado, terminal ou sem permissão": "fim", "cancelar um item que ainda não começou: é do fluxo dono do status": "fim", "impedir": "impedir", "liberar": "liberar", "cancelar em andamento": "cancelar", "devolver ao backlog": "devolver"}},

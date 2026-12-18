@@ -23,8 +23,12 @@ O repositório.
    achou. Sem padrão no repositório, sugira `feature/` para fatia, `bugfix/` para bug e `hotfix/` para a correção
    urgente (o bug de prioridade `crítica`); a pessoa confirma ou troca (`""` = sem prefixo). A branch de trabalho é
    `<prefixo do tipo><id>-<slug>`. O prefixo nunca é fixo no Sabiá: vale o que ficou gravado aqui.
-5. **Padrão de commit:** o que aparece no `git log`; sem histórico, pergunte (sugestão: Conventional Commits). O id do WI só entra no commit se o `acordos.json` pedir
-   (`id_no_commit: true`).
+5. **Padrão de commit:** o que aparece no `git log`; sem histórico, pergunte (sugestão: Conventional Commits). O id
+   do item entra completo, com a sigla da equipe (`feat(cor-ft-031): …`). O id do WI só entra no commit se o
+   `acordos.json` pedir (`id_no_commit: true`).
+6. **Com mais de um repositório** (passo `projeto`): pergunte a branch base da equipe em cada um dos outros. Igual à daqui, não se
+   grava nada; diferente vai em `branches_base`. O prefixo e o padrão de commit são os mesmos em todos. Confira o push na base de cada um, como
+   no item 3.
 
 ## Saída
 
@@ -33,5 +37,4 @@ Base, prefixo e padrão com o "ok" → passo `gitlab`.
 ## Pare se
 
 - Projeto do zero sem o projeto no GitLab: diga como criar (vazio, sem README) e pare, sem gravar.
-
 - A branch base não aceita push e a pessoa não indica outra.

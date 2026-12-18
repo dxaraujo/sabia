@@ -3,11 +3,11 @@
 ---
 ## Entrada
 
-O backlog e as fichas em `.sabia/planejamento/fatias/`.
+O backlog e as fichas em `<planejamento>/fatias/`.
 
 ## Faça
 
-Fatia ou bug `elegivel` ou `em-andamento` sem ficha (`fatias/FT-nnn-<slug>.md`), ou bug sem passos · atual ·
+Fatia ou bug `elegivel` ou `em-andamento` sem ficha (`fatias/ft-nnn-<slug>.md`), ou bug sem passos · atual ·
 esperado → `sa-refinar.detalhar`.
 
 ## Saída

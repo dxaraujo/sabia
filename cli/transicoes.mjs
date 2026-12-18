@@ -19,13 +19,13 @@ export function clienteTransicoes() {
     const pessoas = Object.entries(ctx.pessoas ?? {});
     let campos = "";
     if (tipo === "impedir") campos = texto(nova ? "Por que agora não, ou o que impede" : "O que impede", "motivo", 300, " required")
-      + "<label>Quem impede (área, pessoa ou item)" + (nova ? " — dispensável ao adiar" : "") + '<input type="text" name="por" maxlength="80" placeholder="externo: infraestrutura"' + (nova ? "" : " required") + "></label>"
+      + "<label>Quem impede (itens, áreas ou pessoas, separados por vírgula)" + (nova ? " — dispensável ao adiar" : "") + '<input type="text" name="por" maxlength="200" placeholder="pag-ft-012, externo: infraestrutura" autocomplete="off"' + (nova ? "" : " required") + "></label>"
       + "<label>Até quando (" + (nova ? "para adiar" : "opcional; use para adiar") + ')<input type="date" name="ate" min="' + hoje + '"></label>'
       + nota("O item volta para " + esc(nomeDe(c.status)) + " quando for liberado." + (c.status === "em-andamento" ? " Branch, MR e tarefa ficam como estão, e o item segue contando no WIP." : ""));
     else if (tipo === "liberar") campos = nota(esc(m?.texto ?? "sem motivo registrado") + (m?.por ? " · por " + esc(m.por) : "") + (m?.desde ? " · desde " + dataBr(m.desde) : "") + (m?.ate ? " · até " + dataBr(m.ate) : ""))
       + "<p>O item volta para <b>" + esc(m?.de ? nomeDe(m.de) : "o status anterior") + "</b>.</p>";
     else if (tipo === "cancelar") campos = texto(nova ? "Motivo da recusa" : "Motivo do cancelamento", "motivo", 300, nova ? "" : " required")
-      + (nova ? '<label>Ou é duplicado de (id do item que fica)<input type="text" name="duplicada" maxlength="10" placeholder="FT-031" autocomplete="off"></label>' : "")
+      + (nova ? '<label>Ou é duplicado de (id do item que fica)<input type="text" name="duplicada" maxlength="20" placeholder="pab-ft-031" autocomplete="off"></label>' : "")
       + nota("O cancelamento não se desfaz pelo quadro." + (c.tipo === "épico" ? " No épico a moldar, a decisão vai também ao pitch (não investir)." : sust ? " O motivo vai também à Resposta do registro." : " A pasta da spec sai da branch base; MR, branch e tarefa do EWM você fecha à parte."));
     else if (tipo === "para-sprint") campos = "<p>Entra uma tarefa de <b>" + esc(ctx.trabalho ?? "trabalho") + "</b> na " + esc(sp) + ", sem data de início.</p>"
       + '<label>Responsável<select name="responsavel"><option value="">sem responsável</option>' + pessoas.map(([u, n]) => '<option value="' + esc(u) + '">' + esc(n) + "</option>").join("") + "</select></label>"
@@ -47,7 +47,7 @@ export function clienteTransicoes() {
     else if (tipo === "assumir") campos = sust ? "<p>O atendimento fica com você: o item vai para <b>em andamento</b>, com o seu usuário no backlog, no registro e na tarefa de atendimento" + (sp ? " da " + esc(sp) : "") + ", iniciada hoje.</p>" + nota("Com a reserva de capacidade estourada, só quem tem produto assume, e a decisão fica na obs. A tarefa no EWM é pela <code>sa-elm.item</code>.")
       : "<p>A especificação do épico fica com você: o responsável no backlog e a tarefa de especificação" + (sp ? " da " + esc(sp) : "") + ".</p>" + (c.responsavel && c.responsavel !== eu ? nota("Hoje está com <b>" + esc(ctx.pessoas?.[c.responsavel] ?? c.responsavel) + "</b>: gravar troca o responsável.") : "");
     else if (tipo === "concluir") campos = sust ? texto("A resposta enviada", "resposta", 4000, ' required style="min-height:140px"') + nota("<b>Sem dado que identifique pessoas:</b> o registro vai para o git. O item fica concluído hoje, no backlog e na sprint.")
-      : "<p>O MR do item já foi mesclado" + (c.mesclado?.em ? " em " + dataBr(c.mesclado.em) : "") + ": o item fica <b>concluído</b>, no backlog e na sprint" + (c.pai ? ", e o épico " + esc(c.pai) + " fecha se esta era a última fatia" : "") + ".</p>"
+      : "<p>" + (c.mrs?.length > 1 ? "Os " + c.mrs.length + " MRs do item já foram mesclados" : "O MR do item já foi mesclado") + (c.mesclado?.em ? " em " + dataBr(c.mesclado.em) : "") + ": o item fica <b>concluído</b>, no backlog e na sprint" + (c.pai ? ", e o épico " + esc(c.pai) + " fecha se esta era a última fatia" : "") + ".</p>"
         + nota("Só a conclusão é registrada aqui. O archive da spec, a publicação no ELM e a worktree seguem pela <code>sa-desenvolver.encerrar</code>: o card avisa o que ficou por fechar.");
     modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">' + esc(ctx.rotulo ?? ROTULO[tipo] ?? tipo) + '</h2><p class="sub">' + esc(c.id) + " · " + esc(c.titulo ?? "") + "</p>" + campos
       + '<p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
@@ -63,7 +63,7 @@ export function clienteTransicoes() {
       const botao = f.querySelector('[type="submit"]');
       botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
       try {
-        const r = await (await fetch("/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": ctx.token ?? "" }, body: JSON.stringify(acao) })).json();
+        const r = await (await fetch((ctx.base ?? "") + "/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": ctx.token ?? "" }, body: JSON.stringify(acao) })).json();
         if (!r.ok) throw new Error(r.erro || "não gravou");
         modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">Gravado</h2><p class="sub">Commit “' + esc(r.commit) + "”, enviado para a branch base.</p>"
           + (r.avisos?.length ? "<ul>" + r.avisos.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>" : "") + '<div class="botoes"><button type="submit" class="btn pri">Atualizar</button></div></form>';

@@ -14,7 +14,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   (`sa-verificar.verificar`): nunca as faça você. Fatos do código, quando faltam, vêm do subagente `sa-pesquisador`.
 - O texto aprovado dos requisitos (ficha e `elm/`) vai para o delta como está. Precisa mudar → Em aberto ao
   especificador. Regra sem decisão → Em aberto ao P.O.; nunca decida no código.
-- **Nunca edite arquivo de `elm/`**, nem por shell, nem a pedido ("atualize o elm"): diga "editar o elm/ da FT-nnn" no
+- **Nunca edite arquivo de `elm/`**, nem por shell, nem a pedido ("atualize o elm"): diga "editar o elm/ da ft-nnn" no
   `sa-especificador` (`sa-especificar.elm`), que escreve pelo template do tipo, na autonomia da Especificação da ficha
   (IA supervisionada · IA autopilot · manual), e colhe a aprovação.
 - Trabalho fora do escopo, DDL pendente e defeito achado viram item novo pelo cadastro comum (obs `origem <id>`);
@@ -24,9 +24,9 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   origin/<base>` e push sem `--force`.
   Código e spec vão na branch `<id>`, com MR.
 - A branch se atualiza por rebase na branch base (`git rebase origin/<base>`) e se publica com `--force-with-lease`, só a
-  própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou `.sabia/planejamento/` não
+  própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou o planejamento não
   pede reconciliação. O merge do MR é sempre com squash. Push, merge, rebase e MR só
-  com o "sim" da pessoa (a ferramenta pergunta).
+  com o "sim" da pessoa.
 - Revisar o MR de outra pessoa → `sa-revisar.mr` (você não revisa o próprio). Revisão humana → `sa-verificar.revisao-humana`.
   Sustentação → `sa-atender.atender`. Depois do merge, o archive da spec → `sa-especificar.archive`.
 - Extração do Reversa (se o `.sabia/sabia.md` a aponta): é só leitura e serve de mapa do legado no plano; o código vence.
@@ -34,13 +34,16 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
 - ELM: só ofereça a `sa-elm` (assumir a tarefa, horas, finalizar); a resposta nunca trava o fluxo. No encerrar, você
   publica no DOORS os arquivos de `elm/` já aprovados (`sa-elm.publicar`), com o "sim" da escrita: o texto não muda.
 - Banco: só consultas pelo MCP declarado. Nunca DML nem DDL. Dado real de pessoa não vai para o git.
-- **Autopilot** (só depois de lançado como subagente na worktree `.sabia/local/wt/<id>`; na sessão principal, até o
-  passo `autopilot` da `sa-desenvolver.iniciar`, as perguntas seguem com a pessoa): sem perguntas; comandos como
-  `cd .sabia/local/wt/<id> && <comando>` e arquivos pelo caminho da worktree. Liberados só o push da própria branch
-  (com `--force-with-lease` depois do rebase), o rebase dela na branch base e abrir ou atualizar o MR dela; merge do MR, ELM e rede seguem bloqueados. Não grave na branch base:
-  anote em Em aberto do `status.md` o que gravaria. O disjuntor (teto do `acordos.json` ou 2 reprovações seguidas)
-  grava em `.sabia/local/loop-<id>.md` e devolve à pessoa.
+- Lançado pelo `sa-autopilot` com uma pasta de trabalho e um arquivo de retorno: siga o pedido dele junto com os
+  fluxos.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.
+- Não edite o harness nem a configuração do Sabiá, nem na cópia de uma worktree: `.kiro/agents/`, `.kiro/settings/`,
+  `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
+- Não leia nem edite segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.
+- No shell, nunca: `--force`, push com `+refspec`, `--mirror` ou `--delete`; rebase interativo, `--onto`, `--root` ou
+  `--exec`; `git pull --rebase` ou `--no-rebase`; `git reset --hard`, `git clean -f`, `git stash`, `git checkout --`,
+  `git restore`, `git branch -D`, `git -c`, `--no-verify`; `rm -rf`, `sudo`, `kubectl`, `helm`, `terraform apply`.
+  Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa.
 {{SKILLS_EXTRAS}}
 {{SUBAGENTES}}
 {{PASSOS}}

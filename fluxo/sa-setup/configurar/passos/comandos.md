@@ -12,6 +12,9 @@ Os tipos e módulos do passo `projeto`.
    roda da raiz e leva o módulo nele mesmo, sem `cd` (`mvn -f backend/pom.xml -q test`, `npm --prefix frontend test`);
    o comando do toolkit, escrito para a raiz do módulo, ganha esse ajuste ao entrar na coluna. Dependências é o que
    prepara uma pasta recém-clonada ou uma worktree nova (`npm ci`; `—` quando o build já baixa, como no Maven).
+   **Com mais de um repositório**, as colunas são `<repositório>` ou `<repositório>/<módulo>`, e o comando continua a rodar da raiz do principal,
+   com o caminho do repositório nele (`npm --prefix repos/frontend test`, `mvn -f repos/backend/pom.xml -q test`). O principal sem código não
+   tem coluna.
 2. **Projeto do zero** (🌱): proponha os comandos padrão da stack escolhida (ou os `comandos` do toolkit dela) e
    não rode: Status `⏸️ sem código — confirmados na primeira atualização depois do esqueleto`. O teste do trecho
    tocado fica com o `{alvo}` no formato da ferramenta de teste.
@@ -25,7 +28,8 @@ Os tipos e módulos do passo `projeto`.
    chame-a uma vez para o último pipeline da branch base. Grave logo abaixo da tabela a linha
    `**CI:** MCP <nome> — <tool> · como usar: <...>`. Não, ou não sabe: `**CI:** não há`. Os passos que precisam do
    pipeline (baseline, validar, revisão do MR e merge) usam esse MCP do jeito gravado; sem CI declarado, o fluxo vale
-   igual, com a suíte completa local.
+   igual, com a suíte completa local. Com mais de um repositório, o pipeline é de cada um: diga na mesma linha como passar o projeto
+   ao MCP, e qual repositório não tem CI.
 
 ## Saída
 

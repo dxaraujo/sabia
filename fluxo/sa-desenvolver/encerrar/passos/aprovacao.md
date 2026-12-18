@@ -22,6 +22,7 @@ O MR lido e o `equipe.json`.
 3. Com ELM: todo arquivo de `elm/` da fatia com `status: stable` e `verified`, na branch base, e o delta igual a ele.
    Arquivo em rascunho, desatualizado por decisão nova ou só na branch da fatia → não há merge: diga os ids e quem
    aprova (os especificadores do `equipe.json`).
+   Com mais de um repositório, os itens 1 e 2 são de cada MR, e o item 3 vale antes do merge de qualquer um.
 4. Falta algo → diga o que falta (quem pode revisar: o dono no `CODEOWNERS` e os desenvolvedores do `equipe.json`).
 
 ## Saída

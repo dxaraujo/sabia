@@ -12,13 +12,14 @@ Os achados (passo `criterios-revisao`).
 | Destino | O que acontece |
 |---|---|
 | corrige | thread no MR; ajuste pequeno vai como suggested change, que o autor aplica |
-| adia | cadastro de um bug ou fatia com `origem FT-nnn` na `obs` (passo `cadastro`) |
+| adia | cadastro de um bug ou fatia com `origem ft-nnn` na `obs` (passo `cadastro`) |
 | volta-plano | thread para o autor, que segue pela `sa-plano.replanejar` |
 | volta-spec | thread; o autor registra em Em aberto do `status.md` a pergunta ao especificador, que decide (com ELM, ajusta o `elm/` pela `sa-especificar.elm`; sem ELM, a decisão entra nas Decisões da ficha) e a `sa-plano.replanejar` recopia o texto para o delta |
 | descarta | o motivo vai na thread |
 
 2. BLOQUEANTE só sai por `corrige` ou por `descarta` com o motivo.
 3. Risco do MR pede revisão humana → ofereça a `sa-verificar.revisao-humana` antes de aprovar.
+   Com mais de um repositório, a thread e a aprovação são no MR do repositório do achado; aprove cada um.
 4. Sem BLOQUEANTE aberto → aprove no MR (com o "sim"). Com BLOQUEANTE aberto → peça mudanças no MR.
 
 ## Saída

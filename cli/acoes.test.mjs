@@ -55,18 +55,18 @@ test("criar: o cadastro pelo quadro — o próximo id da série, a linha no fim 
   const p = projeto("criar");
   // fatia: FT é a série da fatia e do bug; o id conta os terminais; o texto da pessoa não quebra a tabela
   const f = preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar o extrato | em CSV", pedido: "Baixar o extrato\nem CSV", quem: "externo: financeiro" }, { usuario: bia, agora });
-  assert.equal(f.arquivos[BACKLOG].trimEnd().split("\n").at(-1), "| FT-006 | Exportar o extrato em CSV | fatia | nova |  |  |  |  | externo: financeiro |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |");  // quem pediu é o relator
-  assert.equal(f.arquivos[".sabia/planejamento/fatias/FT-006-exportar-o-extrato-em-csv.md"], "# FT-006 · Exportar o extrato em CSV\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** Baixar o extrato em CSV · **Quem pediu:** externo: financeiro\n");
-  assert.deepEqual([f.id, f.commit, f.avisos], ["FT-006", "backlog: cadastro FT-006", ["FT-006 entra como nova: a triagem é da sa-triar"]]);
+  assert.equal(f.arquivos[BACKLOG].trimEnd().split("\n").at(-1), "| ft-006 | Exportar o extrato em CSV | fatia | nova |  |  |  |  | externo: financeiro |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |");  // quem pediu é o relator
+  assert.equal(f.arquivos[".sabia/planejamento/fatias/ft-006-exportar-o-extrato-em-csv.md"], "# ft-006 · Exportar o extrato em CSV\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** Baixar o extrato em CSV · **Quem pediu:** externo: financeiro\n");
+  assert.deepEqual([f.id, f.commit, f.avisos], ["ft-006", "backlog: cadastro ft-006", ["ft-006 entra como nova: a triagem é da sa-triar"]]);
   assert.equal(fs.existsSync(path.join(p, ".sabia/planejamento/fatias")), false);  // preparar não grava
   const b = preparar(p, { tipo: "criar", item: "bug", titulo: "Erro no login", pedido: "Erro 500 com senha vazia" }, { usuario: bia, agora });
-  assert.match(b.arquivos[".sabia/planejamento/fatias/FT-006-erro-no-login.md"], /\*\*Tipo:\*\* bug\n\n## Entrada\n\*\*Passos:\*\* — · \*\*Atual:\*\* Erro 500 com senha vazia · \*\*Esperado:\*\* — · \*\*Reproduzido:\*\* detalhe insuficiente · \*\*Quem pediu:\*\* bia\n$/);
+  assert.match(b.arquivos[".sabia/planejamento/fatias/ft-006-erro-no-login.md"], /\*\*Tipo:\*\* bug\n\n## Entrada\n\*\*Passos:\*\* — · \*\*Atual:\*\* Erro 500 com senha vazia · \*\*Esperado:\*\* — · \*\*Reproduzido:\*\* detalhe insuficiente · \*\*Quem pediu:\*\* bia\n$/);
   // épico: só a linha, a moldar; sustentação: a série da categoria e o registro
   const e = preparar(p, { tipo: "criar", item: "épico", titulo: "Cobrança automática" }, { usuario: bia, agora });
-  assert.deepEqual([Object.keys(e.arquivos), e.arquivos[BACKLOG].trimEnd().split("\n").at(-1)], [[BACKLOG], "| EP-02 | Cobrança automática | épico | a-moldar |  |  |  |  | bia |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |"]);
+  assert.deepEqual([Object.keys(e.arquivos), e.arquivos[BACKLOG].trimEnd().split("\n").at(-1)], [[BACKLOG], "| ep-02 | Cobrança automática | épico | a-moldar |  |  |  |  | bia |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |"]);
   const s = preparar(p, { tipo: "criar", item: "sustentação", categoria: "AT", titulo: "Listar boletos vencidos", pedido: "Planilha de novembro" }, { usuario: bia, agora });
-  assert.match(s.arquivos[".sabia/planejamento/sustentacao/AT-001-listar-boletos-vencidos.md"], /^# AT-001 · Listar boletos vencidos\n\n\*\*Categoria:\*\* AT · \*\*Origem:\*\* — · \*\*Pedido por:\*\* bia · \*\*Prazo:\*\* — · \*\*Responsável:\*\* —\n\n## Pedido\nPlanilha de novembro\n/);
-  assert.match(s.arquivos[BACKLOG], /\| AT-001 \| Listar boletos vencidos \| sustentação \| nova \|/);
+  assert.match(s.arquivos[".sabia/planejamento/sustentacao/at-001-listar-boletos-vencidos.md"], /^# at-001 · Listar boletos vencidos\n\n\*\*Categoria:\*\* AT · \*\*Origem:\*\* — · \*\*Pedido por:\*\* bia · \*\*Prazo:\*\* — · \*\*Responsável:\*\* —\n\n## Pedido\nPlanilha de novembro\n/);
+  assert.match(s.arquivos[BACKLOG], /\| at-001 \| Listar boletos vencidos \| sustentação \| nova \|/);
   // o que a regra recusa
   const cria = (a, u = bia) => () => preparar(p, { tipo: "criar", ...a }, { usuario: u, agora });
   assert.throws(cria({ item: "fatia", titulo: "x", pedido: "y" }, null), /equipe\.json/);
@@ -76,12 +76,12 @@ test("criar: o cadastro pelo quadro — o próximo id da série, a linha no fim 
   assert.throws(cria({ item: "sustentação", categoria: "ZZ", titulo: "x", pedido: "y" }), /a categoria da sustentação é uma de AT, IM, BD, IN, OP, EX/);
   // executar: grava a linha e cria o arquivo; se o commit falha, o backlog volta e o arquivo novo some
   const git = (falha = {}) => (cmd, args) => ({ status: 0, stdout: args.includes("rev-parse") ? "main\n" : "", stderr: "", ...(falha[args[2]] ?? {}) });
-  const antes = fs.readFileSync(path.join(p, BACKLOG), "utf8"), ficha = path.join(p, ".sabia/planejamento/fatias/FT-006-exportar.md");
+  const antes = fs.readFileSync(path.join(p, BACKLOG), "utf8"), ficha = path.join(p, ".sabia/planejamento/fatias/ft-006-exportar.md");
   assert.throws(() => executar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { exec: git({ commit: { status: 1, stderr: "hook recusou" } }), usuario: bia, agora }), /git commit: hook recusou/);
   assert.deepEqual([fs.readFileSync(path.join(p, BACKLOG), "utf8") === antes, fs.existsSync(ficha)], [true, false]);
-  assert.deepEqual(executar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { exec: git(), usuario: bia, agora }), { commit: "backlog: cadastro FT-006", avisos: ["FT-006 entra como nova: a triagem é da sa-triar"], id: "FT-006" });
+  assert.deepEqual(executar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { exec: git(), usuario: bia, agora }), { commit: "backlog: cadastro ft-006", avisos: ["ft-006 entra como nova: a triagem é da sa-triar"], id: "ft-006" });
   assert.equal(fs.existsSync(ficha), true);
-  assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Outra", pedido: "y" }, { usuario: bia, agora }).id, "FT-007");  // o próximo, depois do gravado
+  assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Outra", pedido: "y" }, { usuario: bia, agora }).id, "ft-007");  // o próximo, depois do gravado
 });
 
 test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do bug, prazo e origem da sustentação — e o que o servidor recusa", () => {
@@ -92,17 +92,17 @@ test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do b
   // quem tem produto grava a prioridade crítica, com o porquê na obs; o épico pai vai na linha e na ficha
   const a = cria({ urgente: true, porque: "cliente parado | desde 01/12", pai: "EP-01", ib: "600123", origem: "FT-001", quem: "bia" }, ana);
   assert.deepEqual([ult(a).prioridade, ult(a).pai, ult(a).ib, ult(a).relator, ult(a).obs], ["crítica", "EP-01", "600123", "bia", "origem FT-001 · urgente: cliente parado desde 01/12 · cadastro por ana em 2026-11-21"]);
-  assert.match(a.arquivos[`${PL}/fatias/FT-006-exportar.md`], /\*\*Tipo:\*\* fatia · \*\*Pai:\*\* EP-01\n/);
-  assert.deepEqual(a.avisos, ["FT-006 entra como nova: a triagem é da sa-triar", "FT-006 entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP"]);
+  assert.match(a.arquivos[`${PL}/fatias/ft-006-exportar.md`], /\*\*Tipo:\*\* fatia · \*\*Pai:\*\* EP-01\n/);
+  assert.deepEqual(a.avisos, ["ft-006 entra como nova: a triagem é da sa-triar", "ft-006 entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP"]);
   // quem não tem produto: a prioridade fica vazia e o pedido de urgência fica marcado para a triagem
   const b = cria({ urgente: true, porque: "prazo legal" });
   assert.deepEqual([ult(b).prioridade, ult(b).relator, ult(b).obs], ["", "bia", "pedido como urgente por bia: prazo legal · cadastro por bia em 2026-11-21"]);
-  assert.equal(b.avisos[1], "FT-006 entra pedido como urgente: quem tem produto confirma na triagem");
+  assert.equal(b.avisos[1], "ft-006 entra pedido como urgente: quem tem produto confirma na triagem");
   // bug: esperado e passos na ficha; sustentação: prazo e origem do pedido no registro, com o externo de relator
   const g = cria({ item: "bug", esperado: "Cancelar só o duplicado", passos: "1. rodar 2. ver" });
-  assert.match(g.arquivos[`${PL}/fatias/FT-006-exportar.md`], /\*\*Passos:\*\* 1\. rodar 2\. ver · \*\*Atual:\*\* CSV · \*\*Esperado:\*\* Cancelar só o duplicado ·/);
+  assert.match(g.arquivos[`${PL}/fatias/ft-006-exportar.md`], /\*\*Passos:\*\* 1\. rodar 2\. ver · \*\*Atual:\*\* CSV · \*\*Esperado:\*\* Cancelar só o duplicado ·/);
   const s = cria({ item: "sustentação", categoria: "OP", prazo: "2026-12-10", origem_pedido: "chamado ESC0153517", quem: "externo:  INSS" });
-  assert.match(s.arquivos[`${PL}/sustentacao/OP-001-exportar.md`], /\*\*Origem:\*\* chamado ESC0153517 · \*\*Pedido por:\*\* externo: INSS · \*\*Prazo:\*\* 2026-12-10 ·/);
+  assert.match(s.arquivos[`${PL}/sustentacao/op-001-exportar.md`], /\*\*Origem:\*\* chamado ESC0153517 · \*\*Pedido por:\*\* externo: INSS · \*\*Prazo:\*\* 2026-12-10 ·/);
   assert.equal(ult(s).relator, "externo: INSS");
   // o que o servidor recusa, mesmo que o diálogo não deixe mandar
   const erro = (a, re, u) => assert.throws(() => cria(a, u), re);
@@ -299,4 +299,17 @@ test("comentar: o comentário é do item e vai para o fim da seção Comentário
   assert.throws(() => preparar(p, { tipo: "comentar", id: "FT-002", texto: "x" }, { usuario: bia, agora }), /FT-002 não tem ficha/);
   assert.throws(() => preparar(p, { tipo: "comentar", id: "EP-01", texto: "x" }, { usuario: ana, agora }), /ainda não tem pitch/);
   assert.deepEqual(lerComentarios("# x\n\n## Entrada\nnada\n"), []);
+});
+
+test("criar com a sigla (F03): o id nasce <sigla>-<série>-<n>, em minúsculas; com ids_com_sigla false a numeração continua a dos ids antigos, com true conta só os da sigla", () => {
+  const p = projeto("criar-sigla"), cfg = (ids) => fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "PAB", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: ids }));
+  fs.mkdirSync(path.join(p, ".sabia/config"), { recursive: true });
+  cfg(false);
+  const f = preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar o extrato", pedido: "CSV" }, { usuario: bia, agora });
+  assert.deepEqual([f.id, f.commit], ["pab-ft-006", "backlog: cadastro pab-ft-006"]);  // continua FT-005
+  assert.equal(f.arquivos[".sabia/planejamento/fatias/pab-ft-006-exportar-o-extrato.md"].split("\n")[0], "# pab-ft-006 · Exportar o extrato");
+  assert.equal(preparar(p, { tipo: "criar", item: "épico", titulo: "Cobrança" }, { usuario: bia, agora }).id, "pab-ep-02");
+  cfg(true);
+  assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { usuario: bia, agora }).id, "pab-ft-001");  // os antigos não contam
+  assert.equal(preparar(p, { tipo: "criar", item: "sustentação", categoria: "AT", titulo: "Boletos", pedido: "x" }, { usuario: bia, agora }).id, "pab-at-001");
 });

@@ -10,7 +10,7 @@ liga ao CT-nn da ficha e da spec, que é o id marcado no teste automatizado. Ser
 
 ## Arquivo
 
-- `<pasta da spec>/CT.csv` (`.kiro/specs/ft-<nnn>-<slug>/` ou `openspec/changes/ft-<nnn>-<slug>/`).
+- `<pasta da spec>/CT.csv` (`.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`).
 - UTF-8 **com BOM**, quebras de linha **LF**, separador `;`. Grave já assim: o conteúdo começa pelo caractere BOM
   (U+FEFF) e usa só `\n`, inclusive dentro da Descrição.
 - Linha 1 = o cabeçalho `Tipo;Resumo;Responsável;Descrição`; depois, uma linha por cenário aceito, na ordem do CT-nn.
@@ -21,7 +21,7 @@ liga ao CT-nn da ficha e da spec, que é o id marcado no teste automatizado. Ser
 | # | Coluna | Valor |
 |---|---|---|
 | 1 | Tipo | `Caso de Teste` |
-| 2 | Resumo | `<FT-nnn> CT-nn - <título do cenário>` |
+| 2 | Resumo | `<id> CT-nn - <título do cenário>` |
 | 3 | Responsável | o `usuario` do `equipe.json` de quem verificou (no autopilot, quem desenvolve) |
 | 4 | Descrição | o bloco abaixo, entre aspas duplas, com quebras de linha reais |
 
@@ -44,7 +44,7 @@ RESULTADO ESPERADO:
 MASSA DE TESTE:
 - <dados fictícios usados: perfil, identificadores, datas, valores>
 
-EVIDÊNCIA (FT-<nnn>, <AAAA-MM-DD>):
+EVIDÊNCIA (ft-<nnn>, <AAAA-MM-DD>):
 - <resumo do obtido, sem dado real>
 - MR: <link do MR | —>"
 ```
@@ -69,7 +69,7 @@ EVIDÊNCIA (FT-<nnn>, <AAAA-MM-DD>):
 
 ```
 Tipo;Resumo;Responsável;Descrição
-Caso de Teste;FT-031 CT-01 - Bloquear após a terceira tentativa;joao.lima;"OBJETIVO:
+Caso de Teste;ft-031 CT-01 - Bloquear após a terceira tentativa;joao.lima;"OBJETIVO:
 Bloquear a conta na terceira senha errada. Conforme cenário 1.3 da HF-117 · REG-118 (CT-01)
 
 PRÉ-CONDIÇÕES:
@@ -85,7 +85,7 @@ RESULTADO ESPERADO:
 MASSA DE TESTE:
 - conta fictícia 000123, senha errada 'x'
 
-EVIDÊNCIA (FT-031, 2026-11-07):
+EVIDÊNCIA (ft-031, 2026-11-07):
 - 3ª tentativa devolveu 423 e situacao = BLOQUEADA
 - MR: —"
 ```

@@ -3,11 +3,11 @@
 ---
 ## Entrada
 
-A pasta `.sabia/planejamento/epicos/EP-nn-<slug>/` com o `pitch.md` aprovado (Decisão: investir).
+A pasta `<planejamento>/epicos/ep-nn-<slug>/` com o `pitch.md` aprovado (Decisão: investir).
 
 ## Faça
 
-`prd.md` já existe → siga (retomada). Senão, crie `prd.md` pelo template `sa-prd/prd.md`: `# PRD — EP-nn <título>`,
+`prd.md` já existe → siga (retomada). Senão, crie `prd.md` pelo template `sa-prd/prd.md`: `# PRD — ep-nn <título>`,
 `**Aprovado:** —` logo abaixo, e as seções Problema · Objetivos e métricas · Atores · Requisitos · Fora do escopo ·
 Decisões · Em aberto · Mudanças (com a linha `v1`). Problema, limite de investimento e fora do escopo partem do `pitch.md`. As decisões
 de antes da decisão de investir ficam no `pitch.md`, e o PRD as cita; os D-nn do `prd.md` continuam a numeração do pitch.

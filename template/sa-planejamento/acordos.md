@@ -1,5 +1,5 @@
 ---
-{"resumo": "Exemplo do .sabia/planejamento/acordos.json, validado pelo acordos.schema.json da sa-planejamento."}
+{"resumo": "Exemplo do <planejamento>/acordos.json, validado pelo acordos.schema.json da sa-planejamento."}
 ---
 ```json
 {
@@ -30,7 +30,7 @@
 | `classes_de_servico` | `urgente` = o que torna o item urgente (vai ao topo, puxado sem aprovação) · `urgente_passa_wip`: `true` = pode passar o WIP em 1 | `sa-triar.triar`, `sa-desenvolver.iniciar` |
 | `disjuntor` | teto do autopilot por item: `tentativas` · `horas` · `creditos`; 2 reprovações seguidas disparam sempre | `sa-desenvolver.codificar` (autopilot) |
 | `id_no_commit` | `true` · `false` (o id da tarefa do EWM na mensagem do commit) | commit direto na branch base, `sa-status.pendencias` |
-| `ct_no_teste` | `true` · `false` (a marca `<FT-nnn> CT-nn` no teste automatizado) | `sa-desenvolver.codificar`, `sa-status.pendencias` |
+| `ct_no_teste` | `true` · `false` (a marca `<id> CT-nn` no teste automatizado) | `sa-desenvolver.codificar`, `sa-status.pendencias` |
 
 Cria: `sa-planejamento.inicial`. Ajusta: `sa-planejamento.retrospectiva` (com o "ok" de quem tem `produto`). Para
 mostrar os acordos à pessoa, use uma tabela `Chave | Acordo`; o arquivo é sempre o JSON.

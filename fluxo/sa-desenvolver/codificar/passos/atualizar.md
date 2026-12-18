@@ -9,15 +9,17 @@ Todas as tarefas marcadas.
 
 1. `git fetch`. A branch está em dia com `origin/<branch_base>` → siga.
 2. **Só planejamento:** `git diff --name-only <merge-base>..origin/<branch_base>` mostra só arquivos de
-   `.sabia/planejamento/` → não reconcilie: esses commits não tocam o código da fatia, e o MR compara contra o ponto
+   `<planejamento>/` → não reconcilie: esses commits não tocam o código da fatia, e o MR compara contra o ponto
    de partida. Siga.
-3. **Rebase:** `git rebase origin/<branch_base>`; fora do autopilot, com o "sim"; no autopilot, liberado. Nunca
+3. **Rebase:** `git rebase origin/<branch_base>`, com o "sim". Nunca
    rebase interativo, nunca merge da base na branch.
 4. **Conflito:** resolva commit a commit, `git add` dos arquivos resolvidos e `git rebase --continue`; no fim, rode o
    backpressure do trecho tocado. O mesmo conflito volta em vários commits ou não fecha → `git rebase --abort`, avise
-   e devolva à pessoa (no autopilot, ao resumo).
-5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <id>`, só a própria branch; fora do
-   autopilot, com o "sim". Recusado (alguém publicou nela no meio-tempo) → pare e avise: nunca `--force`.
+   e devolva à pessoa.
+5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <id>`, só a própria branch, com o
+   "sim". Recusado (alguém publicou nela no meio-tempo) → pare e avise: nunca `--force`.
+
+6. **Com mais de um repositório**, faça os itens 1 a 5 em cada um: estar em dia num não diz nada do outro. O item 2 só vale no principal.
 
 ## Saída
 

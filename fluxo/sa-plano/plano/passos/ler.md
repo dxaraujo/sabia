@@ -1,20 +1,22 @@
 ---
-{"resumo": "Lê status.md, ficha, elm/, prd.md do épico pai, Projeto e Regras aprendidas do sabia.md e o steering de tecnologia e estrutura."}
+{"resumo": "Lê status.md, ficha, elm/, prd.md do épico pai, Projeto do sabia.md, Regras aprendidas da equipe e do repositório e o steering de tecnologia e estrutura."}
 ---
 ## Entrada
 
-A branch `<id>` (no autopilot, a worktree) e a pasta da spec com o `status.md`.
+A branch `<id>` e a pasta da spec com o `status.md`.
 
 ## Faça
 
 Leia:
 
 1. o `status.md` (Trilha, Autonomia);
-2. a ficha `.sabia/planejamento/fatias/FT-nnn-<slug>.md` da branch base (`git show origin/<branch_base>:<caminho>`): Regras,
+2. a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` da branch base (`git show origin/<branch_base>:<caminho>`): Regras,
    Cenários `CT-nn`, artefatos afetados com a versão de referência, linha Aprovado, Não muda, Decisões;
 3. com ELM, os arquivos de `elm/` da pasta da spec;
 4. o `prd.md` do épico pai, na fatia de épico;
-5. o Projeto e as Regras aprendidas do `.sabia/sabia.md` e o steering de tecnologia e estrutura.
+5. as Regras aprendidas da equipe do item, da branch base (`git show origin/<branch_base>:<planejamento>/regras-aprendidas.md`;
+   sem o arquivo, não há), nunca as de outra equipe;
+6. o Projeto e as Regras aprendidas do repositório, no `.sabia/sabia.md`, e o steering de tecnologia e estrutura.
 
 ## Saída
 

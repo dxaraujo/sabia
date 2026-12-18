@@ -1,13 +1,13 @@
 ---
-{"resumo": "Registro do item de Sustentação (AT · IM · BD · IN · OP · EX) em .sabia/planejamento/sustentacao/<ID>-<slug>.md: cabeçalho, Pedido, Critério de pronto, Atividade, Resposta, Horas e Lições aprendidas, sem status e sem dado de cliente."}
+{"resumo": "Registro do item de Sustentação (AT · IM · BD · IN · OP · EX) em <planejamento>/sustentacao/<ID>-<slug>.md: cabeçalho, Pedido, Critério de pronto, Atividade, Resposta, Horas e Lições aprendidas, sem status e sem dado de cliente."}
 ---
 # Registro de Sustentação
 
-`.sabia/planejamento/sustentacao/<ID>-<slug>.md`, o mesmo formato para as seis categorias. Gravado por commit direto na branch base. Não tem status: a situação está no `backlog.md`. Dado de cliente nunca entra: fica em
+`<planejamento>/sustentacao/<ID>-<slug>.md`, o mesmo formato para as seis categorias. Gravado por commit direto na branch base. Não tem status: a situação está no `backlog.md`. Dado de cliente nunca entra: fica em
 `.sabia/local/sustentacao/<ID>/`, fora do git.
 
 ```markdown
-# AT-012 · Extração de contas bloqueadas em setembro
+# at-012 · Extração de contas bloqueadas em setembro
 
 **Categoria:** AT (Atendimento) · **Origem:** chamado 4521 · **Pedido por:** área de segurança · **Prazo:** 2026-10-16 · **Responsável:** joao.lima
 
@@ -18,7 +18,7 @@
 Planilha com as contas bloqueadas por tentativas, por dia.
 
 ## Atividade
-- 2026-10-14 · `select count(*) from conta where situacao = 'B' and dt_bloqueio between …` → 1.284 contas; arquivo em `.sabia/local/sustentacao/AT-012/` · próximo: rascunho da resposta
+- 2026-10-14 · `select count(*) from conta where situacao = 'B' and dt_bloqueio between …` → 1.284 contas; arquivo em `.sabia/local/sustentacao/at-012/` · próximo: rascunho da resposta
 - 2026-10-14 · `BloqueioService.java:88` bloqueia na 3ª tentativa e grava `dt_bloqueio` · próximo: —
 
 ## Resposta

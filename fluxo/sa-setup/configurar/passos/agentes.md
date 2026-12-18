@@ -1,5 +1,5 @@
 ---
-{"resumo": "Grava o agentes.json e roda o gerador, que escreve os 5 agentes e os de toolkit nos alvos."}
+{"resumo": "Grava o agentes.json e roda o gerador, que escreve os 6 agentes e os de toolkit nos alvos."}
 ---
 ## Entrada
 
@@ -9,14 +9,16 @@ Tudo o que os passos montaram e os dados do passo `elm`.
 
 1. Grave o `.sabia/config/agentes.json` no esquema do
    [agentes.md](~/.sabia/framework/skills/sa-setup/references/agentes.md): `alvos` (os do `.sabia/instalacao.json`), `sabia` (o `versao` dele),
-   `formato_spec`, `validar_spec`, `produto`, `pasta_skills` (só se `por-alvo`), `branch_base`, `prefixo_branch`, `glossario`, `adr`, `elm` (`false` ou `{pa, bundle, regras}`),
+   `formato_spec`, `validar_spec`, `equipes` (`[{sigla, nome, planejamento: ".sabia/planejamento", branch_base}]`, a equipe do passo
+   `pasta-produto` com a base do passo `git`, e `branches_base` só do repositório em que a base tem outro nome), `repositorios` (só com mais
+   de um), `ids_com_sigla` (`true` no projeto novo; o que estiver, na atualização), `pasta_skills` (só se `por-alvo`), `prefixo_branch`, `glossario`, `adr`, `elm` (`false` ou `{pa, bundle}`),
    `agentes.<agente>.{modelo, mcp, skills, subagentes}`, sem `toolkits` nem `passos`: quem os preenche é o CLI, no item 2.
 2. Para cada toolkit confirmado, `npx sabia toolkits instalar <nome> -y` na raiz (baixa do índice, se ainda não está na máquina): liga cada skill aos agentes
    pelos papéis e preenche `toolkits` e `passos`. A skill que a pessoa desmarcou sai de `agentes.<agente>.skills`.
 3. `npx sabia agentes gerar --projeto <raiz>` sem `--gravar` imprime
    a tabela dos agentes (é a do cartão W8). Diferente do combinado → corrija o `agentes.json` e rode de novo.
 4. Com o "ok" do cartão W8, o mesmo comando com `--gravar`: `.kiro/agents/sa-<nome>.json` e `.opencode/agents/sa-<nome>.md`
-   conforme os alvos, os agentes de toolkit e as regras ELM quando `elm` não é `false`. Mostre os avisos.
+   conforme os alvos e os agentes de toolkit. Mostre os avisos (chave descontinuada no `agentes.json` → tire-a).
    O Kiro pede confirmação para cada arquivo em `.kiro/agents/`: avise antes.
 
 ## Saída

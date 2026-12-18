@@ -19,7 +19,7 @@ ferramenta", use o nome da que está nos alvos.
 | Status | ✅ ok · ⚠️ atenção · ❌ falhou · ⏸️ não testado (sempre com o motivo) · ➖ não se aplica |
 | De onde veio o valor | 🔍 detectado · 📐 padrão do Sabiá · 🙋 você · 🧩 ELM |
 | Seleção (primeira coluna da tabela) | `[✅]` marcado · `[ ]` desmarcado |
-| Permissão do agente | 🟢 livre · 🟡 pergunta antes · 🔴 negado |
+| Regra do agente | 🟢 livre · 🟡 pede o "sim" da pessoa · 🔴 não faz |
 | Modo | ✨ configuração inicial · 🌱 projeto do zero (pasta vazia) · 🔄 atualização |
 
 "✅" só com resposta real (comando que rodou, MCP que respondeu); falhou por rede ou credencial → ⏸️ com o motivo,
@@ -83,8 +83,8 @@ quando você confere tudo numa tela só.
 | 3 | Git, GitLab e banco | branch base, MR, consulta ao banco |
 | 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário, Sustentação |
 | 5 | Skills | o que o projeto já sabe fazer (toolkits) |
-| 6 | Agentes | os extras de cada um dos 5 agentes |
-| 7 | Regras e autonomia | permissões, verificação de aceite e backpressure |
+| 6 | Agentes | os extras de cada um dos 6 agentes |
+| 7 | Regras e autonomia | capacidade e regras dos agentes, verificação de aceite e backpressure |
 | 8 | Gravação | tudo numa tela; só então grava |
 | 9 | Conferência | confere e diz o próximo passo |
 
@@ -183,7 +183,8 @@ No lugar da tabela de etapas do W0 (a pré-checagem continua):
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | Tipos | <tipos detectados — tabela de toolkits.md> | 🔍 <sinal e arquivo onde apareceu> |
+| 0 | Repositórios | <só este | `<nome>` (principal) · `<nome>` em `<caminho>` · …> | 🙋 |
+| 1 | Tipos | <tipos detectados — tabela de toolkits.md; com mais de um repositório, `<repositório>: <tipo>`> | 🔍 <sinal e arquivo onde apareceu> |
 | 2 | Stack | <linguagem e versão · frameworks · banco> | 🔍 <arquivo de build> |
 | 3 | Módulos | <único | lista dos módulos> | 🔍 <arquivo de build> |
 | 4 | Testes e cobertura | <framework de teste · ferramenta de cobertura e gate | sem cobertura> | 🔍 <arquivo de build> |
@@ -241,7 +242,7 @@ Duas mensagens: a proposta (Status `⏸️ ainda não rodado`) e, depois do `ok`
 | 6 | Cobertura e gate | <módulo> | `<…>` · <gate> | <…> | <…> |
 
 Com mais de um módulo, uma linha por ação e módulo, numeradas em sequência (`2a` e `2b` não: `<n>` aponta uma linha
-só); a tabela `## Comandos` grava uma coluna por módulo.
+só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um repositório, o módulo é `<repositório>` ou `<repositório>/<módulo>`.
 
 > ❓ **Rodo os comandos uma vez para confirmar?** (recomendado — backpressure que não roda não é backpressure)
 > `ok` roda · `pular` segue sem rodar · `<n>: <novo comando>` troca um
@@ -258,10 +259,11 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 | 1 | Branch base | `<branch>` | ✅ | 🔍 <sinal: origin/HEAD · destino dos merges · única remota> |
 | 2 | Push na branch base | o estado e os documentos de planejamento vão direto nela | <✅ aceita | ⚠️ protegida — diga outra branch base> | 🔍 |
 | 3 | Prefixo das branches | fatia `<prefixo>` · bug `<prefixo>` · urgente `<prefixo>` | ✅ | 🔍 <branches remotas> · ⭐ `feature/`, `bugfix/` e `hotfix/` sem padrão no repositório |
-| 4 | Padrão de commit | `<padrão>` (o id do WI só com `id_no_commit: true` no `acordos.json`) | ✅ | 🔍 <git log> |
+| 4 | Padrão de commit | `<padrão>`, com o id completo (`feat(cor-ft-031): …`; o id do WI só com `id_no_commit: true` no `acordos.json`) | ✅ | 🔍 <git log> |
 | 5 | MR | <MCP `gitlabpr` | entregar título e descrição> | <✅ respondeu | ⏸️ sem rede — testo de novo na etapa 9 | ❌ sem credencial> | 🔍 |
 | 5b | Merge do MR | sempre com squash · recomendado no projeto do GitLab: *Fast-forward merge* (1 commit por item) e squash *Allow* ou *Encourage*, em Settings → Merge requests — quem administra o projeto liga; sem o Fast-forward, entra o squash mais o commit de merge | ➖ | 📐 |
 | 6 | Banco (só consulta) | <`<servidor>/<tool>` | não há> | <✅ | ⏸️ …> | 🔍 <arquivo de MCP onde está> |
+| 7 | Branch base nos outros repositórios | <➖ um só | a mesma em todos | `<nome>`: `<branch>` · …> | <✅ | ➖> | 🙋 |
 
 > ❓ **Está certo?**
 > `ok` aceita tudo · `<n>: <novo valor>` muda a linha <n> · `5: entregar título e descrição` segue sem o MCP
@@ -287,10 +289,11 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 |---|---|---|---|
 | 1 | Formato da spec | <Kiro ⭐ (`.kiro/specs/`, padrão da empresa) | OpenSpec (`openspec/changes/`; exige o CLI `openspec`)> | <📐 | 🙋> |
 | 1b | Validação da spec | <Kiro: só o `sa-revisor` (o `kiro-cli` não valida spec) | OpenSpec: `openspec validate <change> --strict` ⭐ no plano, no replanejar e antes do MR | OpenSpec: só o `sa-revisor`> | <📐 | 🙋> |
-| 2 | Pasta do produto | `.sabia/planejamento` — backlog, épicos, fatias, sprints, Sustentação, ATAs, protótipos | <🔍 existe | 📐> |
+| 2 | Equipe | <`<sigla>` — <nome> (todo id nasce `<sigla>-ft-…`; não muda depois) | as do `agentes.json`> | <🙋 | 🔍> |
+| 2b | Pasta do produto | `.sabia/planejamento` — backlog, épicos, fatias, sprints, Sustentação, ATAs, protótipos | <🔍 existe | 📐> |
 | 3 | Usa ELM | <sim — `pa_<nome>` (da `sa-elm.setup`) | não> | <🧩 | 🙋> |
-| 4 | Glossário | <GL do DOORS | `.sabia/glossario.md` (será criado) | não há> | <🧩 | 🙋> |
-| 5 | ADRs | <`docs/adr/` | não há> | <🔍 | 🙋> |
+| 4 | Glossário | <GL do DOORS ⭐ com ELM | `.sabia/glossario.md` (será criado) ⭐ sem ELM | não há> | <🧩 | 🙋> |
+| 5 | ADRs | <`.sabia/adr/` ⭐ | `<outra pasta que já existe>` | não há> | <🔍 | 📐 | 🙋> |
 | 6 | REG com dados técnicos | <não ⭐ | sim> | 📐 |
 | 7 | Telas | <sim ⭐ (projeto `frontend`; o protótipo só vale aprovado pelo cliente) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |
 | 8 | Casos de uso | <não ⭐ | sim (o que o projeto já descreve em UC; o novo, em HF)> | 📐 |
@@ -373,13 +376,13 @@ Na mesma mensagem do W5, antes da pergunta; também no C4 ("o que este projeto m
 Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Para mudar: "customizar …", "descustomizar …".
 ```
 
-## W6 · Um agente (passo `perfis`) — cinco cartões, um por mensagem
+## W6 · Um agente (passo `perfis`) — seis cartões, um por mensagem
 
 ```
-## 🧭 Etapa 6 de 9 · Agentes — <n> de 5 · `sa-<nome>`
+## 🧭 Etapa 6 de 9 · Agentes — <n> de 6 · `sa-<nome>`
 `●●●●●◉○○○` <o agente em uma frase: ex. "leva a fatia de elegível ao merge">
 
-**Já vem do perfil:** <as skills do agente no `perfis.json`> · <principal | subagente>
+**Já vem do perfil:** <as skills do agente no `perfis.json`> · <principal | subagente> · <escrita | leitura>
 
 | | # | Skill extra | Para quê · origem |
 |---|---|---|---|
@@ -417,15 +420,15 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 
 ```
 ## 🧭 Etapa 7 de 9 · Regras e autonomia
-`●●●●●●◉○○` O que cada agente pode fazer sozinho e o que sempre passa por uma pessoa.
+`●●●●●●◉○○` O que cada agente pode fazer sozinho e o que sempre passa por uma pessoa. A ferramenta só aplica a capacidade (edita ou não); o resto são regras no prompt de cada agente.
 
 | # | Item | Valor | Fonte |
 |---|---|---|---|
-| 1 | build (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch · 🔴 merge da branch base, rebase interativo, `--force`, `reset --hard`, `--no-verify` · GitLab 🟢 leitura 🟡 escrita | 📐 fixo |
-| 2 | só leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos e MCP só de leitura | 📐 fixo |
-| 3 | `sa-verificador` | só leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
-| 4 | ELM | <🟢 leitura · 🟡 escrita nos principais · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
-| 5 | Autopilot | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
+| 1 | escrita (`sa-desenvolvedor`, `sa-especificador`) | 🟢 ler e editar · 🔴 harness e segredos · 🟡 push, merge, rebase, curl, wget, `--force-with-lease` da própria branch, escrita no GitLab · 🔴 merge da branch base, rebase interativo, `--force`, `reset --hard`, `--no-verify` | 📐 fixo |
+| 2 | leitura (`sa-pesquisador`, `sa-revisor`) | 🟢 ler · 🔴 editar · comandos só de leitura | 📐 fixo |
+| 3 | `sa-verificador` | leitura + 🟢 Executar, curl na URL de teste e o `CT.csv` | 📐 fixo |
+| 4 | ELM | <🟢 leitura · 🟡 escrita nos principais, com a prévia · 🔴 nos subagentes e no autopilot | ➖ sem ELM> | <🧩 | ➖> |
+| 5 | Autopilot (`sa-autopilot` → `sa-desenvolvedor`) | 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM e rede | 📐 fixo |
 | 6 | Executar · URL de teste | <por módulo: `<módulo>` `<comando>` · `<url>` (uma linha por módulo que sobe, ex.: 6 back-end, 6b front-end) | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
 | 8 | Disjuntor do autopilot | no `acordos.json` (`sa-planejamento.inicial`) | 📐 |
@@ -461,18 +464,18 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 |---|---|
 | `.sabia/sabia.md` | <criar | alterar — diff abaixo (Regras aprendidas preservadas) | manter> |
 | `.sabia/config/agentes.json` | <criar | alterar> · `"sabia": "<versão instalada>"` |
-| `.kiro/agents/sa-*.json`, os 5 e os dos toolkits (Kiro) | <criar | alterar — diff abaixo> |
+| `.kiro/agents/sa-*.json`, os 6 e os dos toolkits (Kiro) | <criar | alterar — diff abaixo> |
 | `.kiro/steering/sabia.md`, ponteiro do `sabia.md` (Kiro) | <criar | manter> |
 | `.kiro/steering/product.md` · `tech.md` · `structure.md` (Kiro) | <criar — conteúdo abaixo | ➖ já existe | ➖ o `AGENTS.md` vale como steering> |
 | `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
-| `.opencode/agents/sa-*.md`, os 5 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
+| `.opencode/agents/sa-*.md`, os 6 e os dos toolkits (opencode) | <criar | alterar — diff abaixo> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
 | `playwright` em `.kiro/settings/mcp.json` (Kiro) · na chave `mcp` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
 | `openspec/` (`openspec init --tools none`, OpenSpec) | <criar | ➖ já existe> |
 | `.gitlab/merge_request_templates/Default.md` | <criar | ➖ já existe> |
 | `<glossário>` | <criar | manter | ➖ não há> |
-| `.gitignore` · `.gitattributes` | <acrescentar `.sabia/local/` · `.sabia/creditos/*.csv merge=union` | manter> |
+| `.gitignore` · `.gitattributes` | <acrescentar `.sabia/local/` · <`/<caminho>/` de cada repositório> · `.sabia/creditos/*.csv merge=union` | manter> |
 | `CODEOWNERS` | <➖ existe | sugestão abaixo — o time grava> |
 
 (se a sessão é do Kiro) O Kiro pede confirmação para cada arquivo em `.kiro/agents` — se recusar um
@@ -491,8 +494,8 @@ por engano, diga `regravar <arquivo>`.
 | # | Verificação | Status |
 |---|---|---|
 | 1 | Agentes gerados = os combinados (tabela do gerador) | <✅ | ❌ <diferença>> |
-| 2 | `kiro-cli agent validate` e `agent list`: os 5 e os de toolkit (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
-| 3 | Agente de toolkit com as permissões do dono do passo (Kiro) | <✅ | ❌ <agente> | ➖ sem toolkit> |
+| 2 | `kiro-cli agent validate` e `agent list`: os 6 e os de toolkit (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
+| 3 | Agente de toolkit com a capacidade do dono do passo (Kiro) | <✅ | ❌ <agente> | ➖ sem toolkit> |
 | 4 | `opencode debug agents` lista os `sa-*` (opencode) | <✅ | ❌ <agente que falta>> |
 | 5 | Comandos do `.sabia/sabia.md`, um a um | <✅ <comando> <tempo> · … | ❌ <primeiro que falhou: erro em uma linha> | ⏸️ não rodado> |
 | 6 | GitLab responde (`gitlab_listar_mrs`) | <✅ | ⏸️ <motivo> | ➖> |

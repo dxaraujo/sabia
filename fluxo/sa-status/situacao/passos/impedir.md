@@ -8,6 +8,8 @@ O item e o pedido de impedir.
 ## Faça
 
 1. Pergunte o que falta: o motivo numa linha e quem impede (`externo: <área ou nome>`, um id do Sabiá ou um `usuario`).
+   Pode ser mais de um, separados por vírgula, e o id pode ser de outra equipe. Confira cada id (regras comuns, Itens
+   que impedem): não achado, concluído ou cancelado → diga e peça de novo; sem acesso ao remoto → avise e siga.
    A data "até" é opcional: use-a quando há previsão ou quando o pedido é adiar.
 2. Prévia da linha do `backlog.md`:
    - status `impedida` (épico: `impedido`);

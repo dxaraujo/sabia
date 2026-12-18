@@ -8,7 +8,7 @@ O item lido no passo `ler`.
 ## Faça
 
 Procure o mesmo pedido no `backlog.md` da branch base (título parecido, `ib` igual, `obs`; inclusive as canceladas), nas
-fichas (`.sabia/planejamento/fatias/`) e nos registros (`.sabia/planejamento/sustentacao/`). Achou → mostre a linha
+fichas (`<planejamento>/fatias/`) e nos registros (`<planejamento>/sustentacao/`). Achou → mostre a linha
 e pergunte "é o mesmo?".
 
 | Resposta | O existente está | O que acontece |

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/acordos.schema.json",
   "title": "Acordos do time do Sabiá",
-  "description": ".sabia/planejamento/acordos.json: as políticas do time que os fluxos e o `sabia status` leem. Chaves em snake_case; o que é opcional pode faltar.",
+  "description": "acordos.json, na pasta de planejamento da equipe: as políticas do time que os fluxos e o `sabia status` leem. Chaves em snake_case; o que é opcional pode faltar.",
   "type": "object",
   "required": ["timebox_semanas", "wip", "reserva_capacidade_pct", "tamanhos", "dod", "classes_de_servico", "disjuntor", "id_no_commit", "ct_no_teste"],
   "additionalProperties": false,
@@ -59,7 +59,7 @@
       "description": "Teto do autopilot por item; 2 reprovações seguidas disparam sempre.",
       "required": ["tentativas", "horas", "creditos"],
       "additionalProperties": false,
-      "properties": {"tentativas": {"type": "integer", "minimum": 1}, "horas": {"type": "number", "exclusiveMinimum": 0}, "creditos": {"type": "number", "exclusiveMinimum": 0}}
+      "properties": {"tentativas": {"type": "integer", "minimum": 1}, "horas": {"type": "number", "exclusiveMinimum": 0}, "creditos": {"type": "number", "exclusiveMinimum": 0}, "paralelo": {"type": "integer", "minimum": 1, "description": "Itens que o sa-autopilot roda ao mesmo tempo; ausente = 1."}}
     },
     "id_no_commit": {"type": "boolean", "description": "true = o id da tarefa do EWM entra na mensagem do commit."},
     "ct_no_teste": {"type": "boolean", "description": "true = o teste automatizado do cenário traz a marca `<FT-nnn> CT-nn`."}

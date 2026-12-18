@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { acoesDoBacklog, aplicar, cerimoniaDoProjeto, cerimoniaPassada, importarSecao, juntarLicoes, linhasDaSecao, paginaCerimonia, publicar, trocarSecao, visaoDe } from "./cerimonia.mjs";
+import { acoesDoBacklog, aplicar, cerimoniaDoProjeto, cerimoniaPassada, importarSecao, juntarLicoes, licoesDoCiclo, linhasDaSecao, paginaCerimonia, publicar, trocarSecao, visaoDe } from "./cerimonia.mjs";
 import { numerosDaSprint } from "./metricas.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-cerimonia-"));
@@ -210,6 +210,7 @@ test("retrospectiva: as etapas — pontos ocultos, agrupamento, votação oculta
   // o id que o cadastro pôs no fim da linha não vira nome de quem levantou, e volta ao republicar
   const cadastrada = importarSecao(rv, "## Review\n- AT-001 · sem feedback\n- FT-001 · bom — por Rui\n- ideia ou necessidade · Filtro — por Rui Prado (FT-040)\n");
   assert.deepEqual(cadastrada.map((i) => [i.grupo, i.texto, i.autor, i.cadastrado ?? null]), [["FT-001", "bom", "Rui", null], ["ideia", "Filtro", "Rui Prado", "FT-040"]]);
+  assert.deepEqual(importarSecao(rv, "## Review\n- ideia ou necessidade · Filtro — por Rui Prado (PAB-FT-041)\n").map((i) => [i.autor, i.cadastrado]), [["Rui Prado", "PAB-FT-041"]]);  // F01: o id com a sigla
   assert.deepEqual(linhasDaSecao(rv, { itens: cadastrada }), ["- AT-001 · sem feedback", "- FT-001 · bom — por Rui", "- ideia ou necessidade · Filtro — por Rui Prado (FT-040)"]);
 });
 
@@ -229,6 +230,11 @@ test("retrospectiva: as lições do ciclo aparecem na última etapa; quem aprese
     { origem: "FT-001", texto: "L-2 - JaCoCo não rodou", detalhe: null, ja_esta: false },
     { origem: "AT-001", texto: "Quebrar a extração grande em lotes", detalhe: "extração grande trava a sprint", ja_esta: true },
   ]);
+  // a regra da equipe também conta, e a de outra equipe não
+  const regras = path.join(p, ".sabia/planejamento/regras-aprendidas.md"), jaEsta = (plan) => licoesDoCiclo(p, { itens: [{ Item: "FT-001" }] }, [{ id: "FT-001", status: "concluida" }], plan).map((l) => l.ja_esta);
+  fs.writeFileSync(regras, "# Regras aprendidas\n\n- Conferir as colunas no banco antes do DDL de teste · origem FT-001 · 2026-11-21\n");
+  assert.deepEqual([jaEsta(".sabia/planejamento"), jaEsta(".sabia/planejamento/pag")], [[true, false], [false, false]]);
+  fs.rmSync(regras);
   const estado = juntarLicoes({ etapa: "acoes", itens: [] }, dados.licoes), [a, b, c] = estado.itens;
   // antes da etapa delas, as lições não saem do servidor para quem não apresenta, e ninguém responde
   assert.deepEqual([visaoDe(estado, { chave: "bia" }).itens.length, visaoDe(estado, { apresentador: true }).itens.length], [0, 3]);

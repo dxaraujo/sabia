@@ -1,6 +1,6 @@
 ---
 {"fluxo": "iniciar", "dono": "sa-desenvolvedor",
- "quando": ["assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha e autonomia num passo só, atribuição na branch base, branch <id> e pasta da spec", "vamos trabalhar na FT-031", "pegar a FT-031", "próxima", "corrigir o defeito 4567", "puxar o topo da sprint"],
+ "quando": ["assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha e autonomia num passo só, atribuição na branch base, branch <id> e pasta da spec", "vamos trabalhar na ft-031", "pegar a ft-031", "próxima", "corrigir o defeito 4567", "puxar o topo da sprint"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"pedido em texto ou defeito sem id": "cadastro"}},
@@ -11,15 +11,14 @@
    {"id": "pasta"},
    {"id": "push"},
    {"id": "elm", "chama": "sa-elm.item"},
-   {"id": "seguir", "saidas": {"IA supervisionada ou manual, trilha rápida ou completo": "→ sa-plano.plano", "IA supervisionada, trilha trivial": "→ sa-desenvolver.codificar", "manual, trilha trivial: sessão encerrada até o 'terminei'": "fim", "IA autopilot": "autopilot"}},
-   {"id": "autopilot", "saidas": {"subagente lançado: a devolução vem no fim do codificar ou no disjuntor": "fim"}},
+   {"id": "seguir", "saidas": {"IA supervisionada ou manual, trilha rápida ou completo": "→ sa-plano.plano", "IA supervisionada, trilha trivial": "→ sa-desenvolver.codificar", "manual, trilha trivial: sessão encerrada até o 'terminei'": "fim", "IA autopilot": "→ sa-desenvolver.autopilot"}},
    {"id": "cadastro", "de": "cadastro", "saidas": {"cadastrado: a triagem vem antes do desenvolvimento": "→ sa-triar.triar"}},
    {"id": "gravar", "de": "commit-na-branch-base"}
  ]}
 ---
 # Iniciar — assumir a tarefa
 
-Quem tem a booleana `desenvolvedor` pega uma fatia ou um bug (`FT-nnn`) e assume: confirma o tamanho, escolhe a trilha
+Quem tem a booleana `desenvolvedor` pega uma fatia ou um bug (`ft-nnn`) e assume: confirma o tamanho, escolhe a trilha
 e a autonomia, grava a atribuição na branch base e cria a branch `<id>` e a pasta da spec. A atribuição é o push da branch.
 
 Deste fluxo: fatia ou bug `elegivel` (ou `aceita`, com o sim de quem puxa) sem branch `<id>` publicada; ou

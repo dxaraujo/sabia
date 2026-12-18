@@ -7,7 +7,7 @@ O `acordos.json` atual, se existe, e a equipe proposta (passo `equipe`).
 
 ## Faça
 
-Proponha `.sabia/planejamento/acordos.json` pelo template `sa-planejamento/acordos.md`, com o `$schema` e estes
+Proponha `<planejamento>/acordos.json` pelo template `sa-planejamento/acordos.md`, com o `$schema` e estes
 padrões quando o time não diz outro valor. Mostre a proposta à pessoa como tabela `Chave | Acordo`.
 
 - **`timebox_semanas`**: padrão 2.
@@ -26,9 +26,9 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
   `capacidade`).
 - **`tamanhos`**: P = horas · M ≈ 1 dia · G = 2–3 dias; maior que G é épico.
 - **`disjuntor`**: teto do autopilot por item, `tentativas` · `horas` · `creditos`; 2 reprovações seguidas disparam
-  sempre.
+  sempre. `paralelo` (opcional, padrão 1): quantos itens o `sa-autopilot` roda ao mesmo tempo.
 - **`id_no_commit`**: `true` ou `false` (o id da tarefa do EWM na mensagem do commit).
-- **`ct_no_teste`**: `true` ou `false` (a marca `<FT-nnn> CT-nn` do cenário no teste automatizado).
+- **`ct_no_teste`**: `true` ou `false` (a marca `<id> CT-nn` do cenário no teste automatizado).
 
 Valide contra o [acordos.schema.json](~/.sabia/framework/schemas/acordos.schema.json); o que
 não passa volta à pessoa antes de gravar.

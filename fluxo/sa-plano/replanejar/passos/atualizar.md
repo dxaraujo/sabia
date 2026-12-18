@@ -12,6 +12,7 @@ O plano aprovado e o motivo de quem chamou.
 2. Texto aprovado novo → copie de novo para o delta, sem reescrever.
 3. Acrescente tarefas; nunca desmarque as feitas.
 4. Registre o motivo em Desvios do `status.md` (Tipo `plano`).
+   Repositório a mais ou a menos muda também a tabela Repositórios, como na `sa-plano.plano.aprovar`.
 5. Regra sem decisão → Em aberto ao P.O. e para só o que depende dela.
 
 ## Saída
@@ -20,4 +21,4 @@ Plano atualizado → passo `revisar`.
 
 ## Pare se
 
-- Mudança arquitetural ou irreversível sem a decisão da pessoa; no autopilot, devolve.
+- Mudança arquitetural ou irreversível sem a decisão da pessoa.

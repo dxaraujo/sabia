@@ -17,17 +17,38 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 - Agentes principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`
   (refinamento, PRD, especificação, entrevista e planejamento). Subagentes: `sa-pesquisador`, `sa-revisor` e
   `sa-verificador`. A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
-- Papéis são booleanas no `.sabia/planejamento/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A
-  identidade é o usuário do GitLab.
+- Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab.
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
-  nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da FT-nnn" lá.
+  nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da ft-nnn" lá.
   A especificação tem autonomia própria na ficha, como a codificação: IA supervisionada, IA autopilot ou manual.
 - Com a extração do Reversa (linha Documentação do legado): ela diz como o sistema é hoje e é só leitura. 🟢 é fato, 🟡
   se confere no código, 🔴 vai à pessoa; o código e o `elm/` aprovado vencem a extração.
 - Nada inventado: sem fonte e sem a decisão de uma pessoa, fica em aberto. Nunca apague nem afrouxe teste.
 - Dado de cliente nunca vai para o git: fica em `.sabia/local/`.
+
+## Equipes
+
+Antes de ler ou gravar planejamento, rode `npx sabia equipe` (com `--id <id>`, se há item) e use a pasta que ele devolve
+como `<planejamento>`. Não grave na pasta de outra equipe. Sem resposta do comando, pergunte qual equipe. A tabela é a
+que o gerador imprime, do `agentes.json`.
+
+| Sigla | Equipe | Pasta (`<planejamento>`) | Branch base | Id |
+|---|---|---|---|---|
+| `<sigla>` | <nome> | `<pasta>` | `<branch>` | `<sigla>-ft-nnn` |
+
+## Repositórios
+
+O `.sabia/`, o planejamento e as specs ficam no principal, que é esta pasta. Os outros ficam no caminho da tabela, a partir da raiz
+dele; quem os tem noutra pasta diz em `.sabia/local/repositorios.json`, e o `npx sabia equipe` mostra a desta máquina. Sem a pasta, rode
+`npx sabia repos clonar`. Todo comando de git de um repositório leva o caminho dele (`git -C <caminho> …`). A tabela é a que o
+gerador imprime, do `agentes.json`.
+
+| Repositório | Caminho | Remoto | Branch base |
+|---|---|---|---|
+| <nome> (principal) | `.` | `<url-git>` | `<branch>` |
+| <nome> | `<caminho>` | `<url-git>` | `<branch>` |
 
 ## Projeto
 
@@ -44,13 +65,13 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 
 | Item | Valor |
 |---|---|
-| Formato da spec | `<kiro — .kiro/specs/ft-<nnn>-<slug>/ | openspec — openspec/changes/ft-<nnn>-<slug>/>` |
-| Validação da spec | `<openspec validate ft-<nnn>-<slug> --strict --no-interactive | só o sa-revisor>` |
+| Formato da spec | `<kiro — .kiro/specs/<id>-<slug>/ | openspec — openspec/changes/<id>-<slug>/>` |
+| Validação da spec | `<openspec validate <id>-<slug> --strict --no-interactive | só o sa-revisor>` |
 | REG com dados técnicos | `<não | sim>` |
 | Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |
 | Documentação do legado | `<_reversa_sdd/ (Reversa) | não há>` — com a pasta: os agentes a leem como fonte do sistema de hoje, pelas regras do `reversa.md` da skill `sabia` |
-| Glossário · ADRs | `<GL do DOORS | .sabia/glossario.md | não há>` · `<docs/adr/ | não há>` |
+| Glossário · ADRs | `<GL do DOORS | .sabia/glossario.md | não há>` · `<.sabia/adr/ | <outra pasta> | não há>` |
 
 ## Comandos
 
@@ -65,6 +86,10 @@ do jeito descrito aqui.
 Uma coluna por módulo (os do `## Projeto`; um só módulo, uma coluna). Todo comando roda da raiz do repositório e leva o
 módulo no próprio comando (`mvn -f backend/pom.xml …`, `npm --prefix frontend …`), sem `cd`. Baseline e suíte completa
 rodam todas as colunas; o teste do trecho roda a coluna do módulo do arquivo alterado.
+
+Com mais de um repositório, a coluna é `<repositório>` ou `<repositório>/<módulo>`, e o comando leva o caminho dele (`npm --prefix repos/frontend …`).
+Baseline e suíte completa rodam as colunas dos repositórios que o item toca. Se o repositório está noutra pasta (a desta máquina, que o
+`npx sabia equipe` mostra, ou a worktree do autopilot), troque o caminho no comando por ela.
 
 | Ação | `<módulo>` |
 |---|---|
@@ -132,8 +157,10 @@ imprime.
 
 ## Regras aprendidas
 
-Gravadas pela curadoria da `sa-planejamento.retrospectiva`; a `sa-setup` as preserva ao regravar este arquivo. O revisor as
-cobra como itens dos critérios de revisão; o plano as respeita. Uma por linha:
-`- <regra> · origem <FT-nnn | AT-nnn…> · AAAA-MM-DD`.
+As do repositório: valem para todas as equipes, e só mudam a pedido de uma pessoa, com o "sim". As de cada equipe ficam
+no `<planejamento>/regras-aprendidas.md` dela, gravadas pela curadoria da `sa-planejamento.retrospectiva`. O plano
+respeita as duas, e o revisor as cobra como itens dos critérios de revisão; as de outra equipe não valem. A `sa-setup`
+preserva esta seção ao regravar o arquivo. Uma por linha:
+`- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD`.
 
 <!-- Nenhuma regra ainda. -->

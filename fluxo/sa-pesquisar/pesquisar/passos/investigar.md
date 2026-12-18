@@ -9,7 +9,8 @@ As perguntas e o escopo.
 
 Nesta ordem:
 
-1. **Estrutura**: o steering e o glob dos módulos.
+1. **Estrutura**: o steering e o glob dos módulos. Com a seção Repositórios no `sabia.md`, investigue também os outros (a pasta
+   vem no pedido; sem ela, o Caminho da tabela) e cite os arquivos com o nome do repositório na frente.
 2. **Fluxo atual**: do ponto de entrada até o dado, lendo os arquivos.
 3. **Análogos**: 1 ou 2, lidos de ponta a ponta com os testes.
 4. **Reaproveitamento**: o que já existe e serve. Dependência sem fonte no repositório: antes de Não encontrado, tente o

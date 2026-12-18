@@ -1,5 +1,5 @@
 ---
-{"resumo": "IA supervisionada: oferece seguir para a codificação; manual: Retomar e sessão encerrada; autopilot: segue direto."}
+{"resumo": "IA supervisionada: oferece seguir para a codificação; manual: Retomar e sessão encerrada."}
 ---
 ## Entrada
 
@@ -12,7 +12,6 @@ O plano aprovado e a autonomia (`status.md`).
 2. Manual: grave no Retomar `codificação manual; avise quando terminar`, faça commit e push da branch (com o "sim") e
    encerre a sessão. Na volta ("terminei", nesta ou em outra sessão), a `sa-desenvolver.codificar` segue do que vem
    depois da codificação (validar).
-3. IA autopilot: siga direto.
 
 Com ELM e tarefa `DEV` na linha da sprint, com o plano aprovado: "o plano da <id> foi aprovado. Deseja comentar o resumo
 dele na DEV <n>?" (`sa-elm.item`, comentar) e "deseja lançar horas na DEV <n> do <id>?" (`sa-elm.horas`): o plano é hora
@@ -24,4 +23,4 @@ A saída da definição do fluxo pela autonomia.
 
 ## Pare se
 
-- Sem o "sim" para seguir → termine com a frase de retomada ("retoma a FT-nnn").
+- Sem o "sim" para seguir → termine com a frase de retomada ("retoma a ft-nnn").

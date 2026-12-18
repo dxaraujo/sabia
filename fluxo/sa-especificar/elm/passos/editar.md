@@ -19,14 +19,14 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
 - **IA autopilot.** O `sa-especificador` como subagente edita sem perguntas: o que não tem fonte vai ao Em aberto da
   ficha com a recomendação. O subagente não fala com o ELM e não grava na branch base: devolve os arquivos, e a sessão da
   pessoa grava.
-- **Manual.** Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei FT-nnn`" e encerre. Original fora do modelo →
+- **Manual.** Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei ft-nnn`" e encerre. Original fora do modelo →
   diga também quais; a adequação, no manual, é do especificador, no DOORS.
 - **Exclui.** O texto fica como veio; a linha Ação diz exclui.
 - **Altera em requisito existente: adequação ao modelo.** Antes da mudança, em toda sessão de edição e não só na
   primeira, confira o arquivo pelo template do tipo (rótulos, ordem e Checklist) e pelo `sa-elm/elm-arquivo.md`. Fora do
   modelo (rótulos de outro padrão, fluxo sem FA e FE citados no passo, `\*\*` e `\` soltos da conversão do DOORS) → avise
   antes de editar, sem perguntar: "`<id>` está fora do modelo do Sabiá: junto com a alteração, o arquivo sai inteiro no
-  template do tipo". Faça a adequação primeiro, num commit só dela (passo `gravar`, commit `FT-nnn elm: formata <ids>`):
+  template do tipo". Faça a adequação primeiro, num commit só dela (passo `gravar`, commit `ft-nnn elm: formata <ids>`):
   o corpo inteiro no template, sem mudar regra, valor nem ator. O que o template pede e o original não tem não é
   inventado, e o trecho que não cabe no template ou que a ficha contradiz não some calado: os dois vão ao Em aberto da
   ficha, com a recomendação. Só depois vem a mudança da ficha, em outro commit. No IA autopilot, o subagente devolve a
@@ -43,7 +43,7 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   artefato mantido no formato do ELM, pelos ids e referências que ele usa. O que pede conteúdo vai ao Em aberto da
   ficha; nunca crie fluxo, gatilho ou referência para fechar a conta.
 
-Cada sessão grava pelo commit direto na branch base (passo `gravar`, commit `FT-nnn elm: edita <ids>`) e volta aqui; a
+Cada sessão grava pelo commit direto na branch base (passo `gravar`, commit `ft-nnn elm: edita <ids>`) e volta aqui; a
 edição pode levar várias sessões.
 
 Com ELM e tarefa `ESP` na linha da sprint, ao fim de cada sessão de edição: "deseja lançar horas na ESP <n> do <id>?"

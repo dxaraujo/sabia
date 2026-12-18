@@ -8,6 +8,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
+import { ID_FONTE } from "./equipes.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 
 // As portas são fixas para o navegador guardar o tema e o rascunho (o localStorage é por origem). A da rede (--rede) é
@@ -396,6 +397,7 @@ function cliente() {
   const raia = (c) => (!SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
 
   // o que o quadro grava: só na sprint aberta, e só o que a pessoa pode (produto, ou o responsável da tarefa em curso)
+  const BASE = D.painel?.base ?? "";  // com várias equipes, o prefixo dos endereços desta
   const G = Q.gravacao, grava = Boolean(G?.ok), produto = Boolean(G?.usuario?.produto), TOKEN = $('meta[name="sabia-token"]')?.content ?? "";
   const abertasDe = (c) => (SP[0]?.itens ?? []).filter((l) => l.id === c.id && !l.concluida_em);
   // o que entra na sprint, e com que trabalho: a regra da sa-planejamento.sprint (a mesma do servidor)
@@ -424,7 +426,12 @@ function cliente() {
     else if (mv?.desde) d.push("desde " + dataBr(mv.desde));
     if (mv?.ate) d.push("até " + dataBr(mv.ate));
     if (mv?.de) d.push("antes: " + esc(mv.de === "em-andamento" ? cfg.grupo : col(mv.de)?.nome ?? mv.de));
-    if (c.mr) d.push(/^https?:/.test(c.mr.url) ? '<a href="' + esc(c.mr.url) + '" target="_blank" rel="noopener">MR ' + (c.mr.iid ? "!" + c.mr.iid : "aberto") + "</a>" : "MR " + esc(c.mr.url));
+    // um MR por repositório: quantos já entraram e o link de cada um
+    if (c.mrs?.length > 1) d.push("MRs " + c.mrs.filter((x) => x.estado === "mesclado").length + "/" + c.mrs.length + ": " + c.mrs.map((x) => {
+      const t = esc(x.repositorio) + (x.iid ? " !" + x.iid : " —"), e = esc(x.estado ?? "sem MR");
+      return (/^https?:/.test(x.url ?? "") ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + e + '">' + t + "</a>" : '<span title="' + e + '">' + t + "</span>") + (x.estado === "mesclado" ? ' <span aria-hidden="true">✓</span><span class="sr"> mesclado</span>' : "");
+    }).join(", "));
+    else if (c.mr) d.push(/^https?:/.test(c.mr.url) ? '<a href="' + esc(c.mr.url) + '" target="_blank" rel="noopener">MR ' + (c.mrs?.length ? esc(c.mrs[0].repositorio) + " " : "") + (c.mr.iid ? "!" + c.mr.iid : "aberto") + "</a>" : "MR " + esc(c.mr.url));
     if (c.pai) d.push("pai " + esc(c.pai));
     if (c.ib) d.push("IB " + esc(c.ib));
     if (c.trilha) d.push(esc(c.trilha));
@@ -570,7 +577,7 @@ function cliente() {
   const EPICOS = Q.itens.filter((c) => c.tipo === "épico" && !TERMINAL.has(c.status)).map((c) => ({ id: c.id, titulo: c.titulo }));
   const nomeDe = (s) => (s === "em-andamento" ? cfg.grupo : col(s)?.nome ?? s);
   function abrir(tipo, c, extra = {}) {
-    window.sabiaTransicao(tipo, c, { token: TOKEN, hoje: D.gerado_em.slice(0, 10), rotulo: transDe(c).find((t) => t.tipo === tipo)?.rotulo ?? ROTULO[tipo], pessoas: Q.pessoas, epicos: EPICOS,
+    window.sabiaTransicao(tipo, c, { token: TOKEN, base: BASE, hoje: D.gerado_em.slice(0, 10), rotulo: transDe(c).find((t) => t.tipo === tipo)?.rotulo ?? ROTULO[tipo], pessoas: Q.pessoas, epicos: EPICOS,
       sprint: SP[0]?.chave, trabalho: entra(c), nomeDe, usuario: G?.usuario, extra });
   }
 
@@ -599,7 +606,7 @@ function cliente() {
       + '<label>Nº no EWM (IB)<input type="text" name="ib" inputmode="numeric" pattern="\\d*" maxlength="12" placeholder="só o número"></label>'
       + (EPICOS.length ? '<label data-so="fatia bug">Épico pai<select name="pai"><option value="">— nenhum —</option>' + EPICOS.map((x) => '<option value="' + esc(x.id) + '">' + esc(x.id) + " · " + esc(x.titulo ?? "") + "</option>").join("") + "</select></label>" : "")
       + '<label data-so="sustentação">Prazo<input type="date" name="prazo"></label>'
-      + '<label>Nasceu de outro item (origem)<input type="text" name="origem" maxlength="10" list="ids-novo" placeholder="FT-011" autocomplete="off"></label>'
+      + '<label>Nasceu de outro item (origem)<input type="text" name="origem" maxlength="20" list="ids-novo" placeholder="pab-ft-011" autocomplete="off"></label>'
       + '</div><label data-so="sustentação">Origem do pedido<textarea name="origem_pedido" rows="3" maxlength="120" placeholder="chamado ESC…, EWM DM.…"></textarea></label><datalist id="ids-novo">' + Q.itens.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.titulo ?? "") + "</option>").join("") + "</datalist></details>"
       + '<p class="nota" data-nota></p><p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
     const f = modal.querySelector("form"), erro = f.querySelector(".erro"), el = f.elements;
@@ -639,13 +646,13 @@ function cliente() {
       e.preventDefault();
       // só vai o que vale para o tipo; o servidor confere tudo de novo
       const v = (n) => (el[n] ? el[n].value.trim() : ""), fb = tp === "fatia" || tp === "bug", sust = tp === "sustentação", ep = tp === "épico";
-      const acao = { tipo: "criar", item: tp, titulo: el.titulo.value, pedido: ep ? "" : el.pedido.value, quem: ep ? "" : relator(), ib: v("ib"), origem: v("origem").toUpperCase(),
+      const acao = { tipo: "criar", item: tp, titulo: el.titulo.value, pedido: ep ? "" : el.pedido.value, quem: ep ? "" : relator(), ib: v("ib"), origem: v("origem"),
         ...(sust ? { categoria: el.categoria.value, prazo: v("prazo"), origem_pedido: v("origem_pedido") } : {}), ...(fb ? { pai: v("pai") } : {}),
         ...(tp === "bug" ? { esperado: v("esperado"), passos: v("passos") } : {}), ...(!ep && el.urgente.checked ? { urgente: true, porque: v("porque") } : {}) };
       const botao = f.querySelector('[type="submit"]');
       botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
       try {
-        const r = await (await fetch("/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify(acao) })).json();
+        const r = await (await fetch(BASE + "/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify(acao) })).json();
         if (!r.ok) throw new Error(r.erro || "não gravou");
         modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">' + esc(r.id) + ' criado</h2><p class="sub">Commit “' + esc(r.commit) + "”, enviado para a branch base.</p>"
           + (r.avisos?.length ? "<ul>" + r.avisos.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>" : "") + '<div class="botoes"><button type="submit" class="btn pri">Atualizar o quadro</button></div></form>';
@@ -793,6 +800,9 @@ function cliente() {
   quadro.addEventListener("drop", (e) => { if (cardArr) return; const a = alvoDe(e); if (a) { e.preventDefault(); mover(arrastando, a.id, a.depois); } });
   quadro.addEventListener("dragend", () => { cardArr = null; limparAlvo(); arrastando = null; limpar(); quadro.querySelector(".indo")?.classList.remove("indo"); });
 
+  // o seletor de equipe (só com várias): cada uma tem o quadro e as telas dela; a aba aberta continua na troca
+  const eqSel = $("#equipe-sel");
+  if (eqSel) eqSel.addEventListener("change", () => { location.href = eqSel.value + "/" + location.hash; });
   // o topo e a barra: sprint, vista, tipos, só com aviso, busca e a configuração das colunas
   const sel = $("#sprint");
   sel.innerHTML = SP.map((sp, i) => '<option value="' + i + '">' + esc(sp.chave) + (i === 0 && sp.aberta ? " (atual)" : "") + "</option>").join("");
@@ -804,7 +814,7 @@ function cliente() {
   menuSp.addEventListener("beforetoggle", (e) => {
     if (e.newState !== "open") return;
     const sp = SP[si], q = si === 0 && sp.aberta ? "" : "?sprint=" + encodeURIComponent(sp.chave), r = maisSp.getBoundingClientRect();
-    menuSp.innerHTML = [["review", "Review"], ["retrospectiva", "Retrospectiva"]].map(([c, n]) => '<a role="menuitem" href="/' + c + "/" + q + '">' + n + " da " + esc(sp.chave) + "</a>").join("");
+    menuSp.innerHTML = [["review", "Review"], ["retrospectiva", "Retrospectiva"]].map(([c, n]) => '<a role="menuitem" href="' + BASE + "/" + c + "/" + q + '">' + n + " da " + esc(sp.chave) + "</a>").join("");
     menuSp.style.top = r.bottom + 4 + "px"; menuSp.style.left = r.left + "px";
   });
   const tipos = [...new Set(["fatia", "bug", "épico", "sustentação", ...Q.itens.map((c) => c.tipo)])].filter((t) => Q.itens.some((c) => c.tipo === t));
@@ -891,6 +901,7 @@ export function paginaHtml(status, token = "") {
   <span class="brand">${AVE}<span>Sabiá</span></span>
   <span class="ver">${esc(status.sabia)}</span>
   <span class="onde" id="onde">Quadro Kanban<span>${esc(status.projeto)}</span></span>
+  ${status.painel?.equipes.length ? `<label class="campo">Equipe <select id="equipe-sel" autocomplete="off">${status.painel.equipes.map((e) => `<option value="${esc(e.base)}"${e.base === status.painel.base ? " selected" : ""}>${esc(e.nome)} (${esc(e.sigla)})</option>`).join("")}</select></label>` : ""}
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>
     <button type="button" class="tema-btn" popovertarget="temas" aria-label="Paleta" title="Paleta">${PALETA}</button>
@@ -928,6 +939,7 @@ export function paginaHtml(status, token = "") {
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
 <script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
+<script>const ID_FONTE = ${JSON.stringify(ID_FONTE)};</script>
 <script>(${telasCliente})()</script>
 </body>
 </html>`;
@@ -936,22 +948,28 @@ export function paginaHtml(status, token = "") {
 /** Servidor local: GET / (a página), /dados.json (o JSON cru), /vivo (o sinal de que o servidor segue de pé) e
  *  POST /acao (uma mudança do quadro, com o token que só a página conhece). `gerar` roda a cada carga, para a página
  *  mostrar o projeto de agora. Sem porta pedida, usa a PORTA (na rede, a PORTA_REDE) e, com ela ocupada, uma livre. `fechou` resolve quando o
- *  servidor fecha de fato (conexões incluídas). */
-export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, livre = false } = {}) {
+ *  servidor fecha de fato (conexões incluídas). Com várias equipes, `porEquipe(req)` diz de quem é o endereço: → { url (sem o
+ *  prefixo da equipe), gerar, acao, rotas }, { ir } (para onde mandar) ou { corpo } (a página pronta). */
+export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, porEquipe, livre = false } = {}) {
   const token = randomUUID();
   const server = http.createServer((req, res) => {
     const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8", cabecalhos = {}) => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store", ...cabecalhos }); res.end(corpo); };
     const json = (codigo, o) => fim(codigo, JSON.stringify(o), "application/json; charset=utf-8");
+    const alvo = porEquipe?.(req);
+    if (alvo?.ir) return fim(302, "", undefined, { location: alvo.ir });
+    if (alvo?.corpo) return fim(200, alvo.corpo, "text/html; charset=utf-8");
+    if (alvo) req.url = alvo.url;
+    const { gerar: ler, acao: agir, rotas: outras } = alvo ?? { gerar, acao, rotas };
     // pela rede (--rede) o quadro só mostra: quem grava é quem o abriu, na máquina dela
     const local = LOCAIS.includes(req.socket.remoteAddress);
-    const doPedido = () => { const st = gerar(); if (!local && st.quadro?.gravacao) st.quadro.gravacao = { ...st.quadro.gravacao, ok: false, motivo: "pela rede, o quadro só mostra" }; return st; };
+    const doPedido = () => { const st = ler(); if (!local && st.quadro?.gravacao) st.quadro.gravacao = { ...st.quadro.gravacao, ok: false, motivo: "pela rede, o quadro só mostra" }; return st; };
     // as outras páginas do painel (a review e a retrospectiva): quem atende devolve true
-    if (rotas?.(req, res, { local, token })) return;
+    if (outras?.(req, res, { local, token })) return;
     const doTerminal = req.method === "POST" && req.url.startsWith("/terminal/");
     if (req.method === "POST" && (req.url === "/acao" || doTerminal)) {
       // só a página deste servidor grava e abre terminal: o token está nela, e o pedido vem da própria origem e da própria máquina
       const origem = req.headers.origin;
-      if (!(doTerminal ? item : acao) || !local || req.headers["x-sabia-token"] !== token || (origem && origem !== `http://${req.headers.host}`)) return json(403, { erro: "pedido recusado" });
+      if (!(doTerminal ? item : agir) || !local || req.headers["x-sabia-token"] !== token || (origem && origem !== `http://${req.headers.host}`)) return json(403, { erro: "pedido recusado" });
       // abrir um processo pede mais: a Origem é obrigatória, e o Host tem de ser o deste servidor (contra DNS rebinding)
       const porta = server.address().port;
       if (doTerminal && (!origem || ![`127.0.0.1:${porta}`, `localhost:${porta}`, `[::1]:${porta}`].includes(req.headers.host))) return json(403, { erro: "pedido recusado" });
@@ -959,7 +977,7 @@ export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rot
       req.on("data", (d) => { corpo += d; if (corpo.length > 65536) req.destroy(); });
       req.on("end", () => {
         if (doTerminal) return Promise.resolve().then(() => item.post(req.url, JSON.parse(corpo))).then((r) => json(200, { ok: true, ...r }), (e) => json(e.codigo ?? 400, { erro: e.message }));
-        try { json(200, { ok: true, ...acao(JSON.parse(corpo)) }); } catch (e) { json(400, { erro: e.message }); }
+        try { json(200, { ok: true, ...agir(JSON.parse(corpo)) }); } catch (e) { json(400, { erro: e.message }); }
       });
       return;
     }

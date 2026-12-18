@@ -12,7 +12,7 @@ a ação recomendada:
 
 | Vigente | Ação | Id |
 |---|---|---|
-| nenhum | inclui | provisório `<sigla>-EP<nn>-<nn>` (ex.: `REG-EP03-01`), sequencial no `prd.md` |
+| nenhum | inclui | provisório `<sigla>-ep<nn>-<nn>` (ex.: `REG-ep03-01`), sequencial no `prd.md` |
 | o mesmo, e muda | altera | `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente) |
 | deixa de valer | exclui | `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente) |
 | o mesmo, sem mudar | — (só citado) | `<sigla>-<id do ELM>` |

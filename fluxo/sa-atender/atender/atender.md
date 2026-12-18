@@ -1,6 +1,6 @@
 ---
 {"fluxo": "atender", "dono": "sa-desenvolvedor",
- "quando": ["Sustentação das seis categorias (AT · IM · BD · IN · OP · EX): registrar o pedido, puxar, atender com a IA como auxílio e concluir", "atender o AT-012", "registra um pedido de sustentação", "aplicar o BD-004", "conclui o IM-007"],
+ "quando": ["Sustentação das seis categorias (AT · IM · BD · IN · OP · EX): registrar o pedido, puxar, atender com a IA como auxílio e concluir", "atender o at-012", "registra um pedido de sustentação", "aplicar o bd-004", "conclui o im-007"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"id de Sustentação já registrado, nova ou em-andamento": "puxar"}},
@@ -23,7 +23,7 @@ pedido aqui; quem atende puxa dentro da reserva de capacidade, faz o trabalho co
 concluir com a Resposta também se fazem pelo Quadro Kanban (`sabia painel`), com as mesmas regras dos passos `puxar`,
 `assumir` e `finalizar`.
 
-Entra um id (`AT-`, `IM-`, `BD-`, `IN-`, `OP-` ou `EX-nnn`) ou um pedido em texto. Pedido em texto, ou id que não
+Entra um id (`AT-`, `IM-`, `BD-`, `IN-`, `OP-` ou `ex-nnn`) ou um pedido em texto. Pedido em texto, ou id que não
 existe, vai para o passo `registrar`. O estado vai por commit direto na branch base (passo `commit-na-branch-base`).
 
 Leia antes o `.sabia/sabia.md` (seção Sustentação: Categoria · Descrição · Exemplo). Sem ele, ofereça a
@@ -33,11 +33,11 @@ Aceita: item de Sustentação `nova` ou `em-andamento`.
 
 ## Entrada: desvios do fluxo
 
-- `EP-nn` ou `FT-nnn` → não é Sustentação: veja `sa-status <id>` ■
+- `ep-nn` ou `ft-nnn` → não é Sustentação: veja `sa-status <id>` ■
 
 ## Arquivos
 
-- `.sabia/planejamento/sustentacao/<ID>-<slug>.md` — o registro, no template `sa-atender/registro.md`. Gravado direto
+- `<planejamento>/sustentacao/<ID>-<slug>.md` — o registro, no template `sa-atender/registro.md`. Gravado direto
   na branch base.
 - A linha do item no `backlog.md` e a linha `atendimento` no `sprint-<nn>.md` aberto.
 - `.sabia/local/sustentacao/<ID>/` — extrações, telas e respostas com dado real. Fora do git.

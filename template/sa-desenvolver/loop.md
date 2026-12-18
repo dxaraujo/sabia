@@ -1,17 +1,18 @@
 ---
-{"resumo": "Log do disjuntor do autopilot em .sabia/local/loop-<id>.md: uma linha por etapa e a linha Devolvido."}
+{"resumo": "Arquivo de retorno do autopilot em .sabia/local/loop-<id>.md: uma linha por etapa, de quem desenvolve, e a linha Devolvido, do coordenador."}
 ---
 ```markdown
-# Autopilot FT-<nnn> — teto: tentativas <n> · tempo <n> h · custo <n> créditos
+# Autopilot ft-<nnn> — teto: tentativas <n> · tempo <n> h · custo <n> créditos
 
-| Quando | Etapa | Tentativa | Resultado | Tempo | Custo |
-|---|---|---|---|---|---|
-| AAAA-MM-DD HH:MM | <tarefa \| revisar \| verificar> | <n> | <ok \| falhou \| reprovado> | <min acumulados> | <créditos acumulados \| —> |
+| Quando | Etapa | Situação | Detalhe |
+|---|---|---|---|
+| AAAA-MM-DD HH:MM | <plano \| codificar> | <andando \| reprovado \| terminou \| parou \| precisa da pessoa> | <o que aconteceu, com o motivo> |
 
 Devolvido: <motivo> · AAAA-MM-DD HH:MM
 ```
 
-Uma linha por etapa, só acréscimo. O teto vem da chave `disjuntor` do `acordos.json`. Dispara no teto (tentativas, tempo
-ou custo) ou em 2 linhas `reprovado` seguidas na mesma etapa (revisar ou verificar). A linha Devolvido só aparece
-quando dispara. O relançamento pela pessoa zera as reprovações seguidas e mantém as tentativas. Fica fora do git
-(`.sabia/local/`) e é apagado pela `sa-desenvolver.encerrar.worktree`.
+Só acréscimo. Quem desenvolve grava uma linha ao fim de cada tarefa (`andando`), a cada reprovação do revisor ou do
+verificador (`reprovado`) e ao encerrar a etapa (`terminou`, `parou` ou `precisa da pessoa`). O coordenador
+(`sa-desenvolver.autopilot`) lê o arquivo, conta o disjuntor e grava a linha `Devolvido` quando devolve à pessoa. O
+teto vem da chave `disjuntor` do `acordos.json`. Fica fora do git (`.sabia/local/`) e é apagado pela
+`sa-desenvolver.encerrar.worktree`.

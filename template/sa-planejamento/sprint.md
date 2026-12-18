@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do .sabia/planejamento/sprints/<AAAA>/sprint-<nn>.md: cabeçalho, meta, reserva de capacidade, capacidade prevista, Itens (uma linha por tarefa, com início e fim), Review, Retro e Métricas."}
+{"resumo": "Formato do <planejamento>/sprints/<AAAA>/sprint-<nn>.md: cabeçalho, meta, reserva de capacidade, capacidade prevista, Itens (uma linha por tarefa, com início e fim), Review, Retro e Métricas."}
 ---
 ```markdown
 # 2026/Sprint 03 · 2026-11-09 → 2026-11-20
@@ -14,18 +14,18 @@
 
 | Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |
 |---|---|---|---|---|---|
-| FT-031 | especificação | bia.lima | ESP 4520 | 2026-11-09 | 2026-11-10 |
-| FT-031 | desenvolvimento | ana.souza | DEV 4512 | 2026-11-10 | |
-| FT-034 | desenvolvimento | — | | | |
-| EP-04 | especificação | bia.lima | ESP 4521 | 2026-11-09 | |
-| AT-012 | atendimento | — | | | |
+| ft-031 | especificação | bia.lima | ESP 4520 | 2026-11-09 | 2026-11-10 |
+| ft-031 | desenvolvimento | ana.souza | DEV 4512 | 2026-11-10 | |
+| ft-034 | desenvolvimento | — | | | |
+| ep-04 | especificação | bia.lima | ESP 4521 | 2026-11-09 | |
+| at-012 | atendimento | — | | | |
 
 ## Review
 
-- FT-031 · cliente aprovou o extrato — por Rui Prado; faltou o total no rodapé — por Ana Souza
-- FT-034 · sem feedback
-- ideia ou necessidade · filtro por data no extrato — por Rui Prado (FT-040)
-- Backlog: ordem FT-052, FT-040, FT-047 · cancelada FT-049 (fora do escopo do contrato) — por bia.lima
+- ft-031 · cliente aprovou o extrato — por Rui Prado; faltou o total no rodapé — por Ana Souza
+- ft-034 · sem feedback
+- ideia ou necessidade · filtro por data no extrato — por Rui Prado (ft-040)
+- Backlog: ordem ft-052, ft-040, ft-047 · cancelada ft-049 (fora do escopo do contrato) — por bia.lima
 
 ## Retro
 
@@ -35,7 +35,7 @@
   - revisão demorou · por Caio Reis
 - Negativo: … · por Bia Lima
 - Melhoria: … · por Caio Reis · 1 voto (Ana Souza)
-- Lição: … · origem FT-031
+- Lição: … · origem ft-031
 - Ação: … · sobre Negativo: revisão de MR lenta · por Ana Souza · dono ana.souza
 - Ação: … · por Bia Lima
 
@@ -50,11 +50,11 @@
 
 | Entrega | Tipo | Tam. | Especificação (d) | Desenvolvimento (d) | Atendimento (d) | Lead time (d) | No prazo |
 |---|---|---|---|---|---|---|---|
-| FT-031 | fatia | M | 1 | 4 |  | 5 | sim |
-| AT-012 | sustentação |  |  |  | 1 | 1 | sim |
+| ft-031 | fatia | M | 1 | 4 |  | 5 | sim |
+| at-012 | sustentação |  |  |  | 1 | 1 | sim |
 ```
 
-- Caminho: `.sabia/planejamento/sprints/<AAAA>/sprint-<nn>.md`; `<AAAA>` = ano do início, `<nn>` com 2 dígitos
+- Caminho: `<planejamento>/sprints/<AAAA>/sprint-<nn>.md`; `<AAAA>` = ano do início, `<nn>` com 2 dígitos
   (ano novo → `01`). Chave: `<AAAA>/Sprint <nn>`. A sprint aberta é a de maior chave.
 - Datas: início = dia seguinte ao fim da anterior (a primeira: a data que o time informa); fim = início + `timebox_semanas` do `acordos.json` − 1.
 - Itens: uma linha por item e trabalho. O mesmo item pode ter uma linha de especificação e outra de desenvolvimento.

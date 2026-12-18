@@ -50,7 +50,7 @@ Relacionamentos: <TB_INSCRICAO> → <TB_TURMA> · N:1 · <ID_TURMA>
 | <Vagas> | <QT_VAGAS> | <livres = QT_VAGAS − inscritos> |
 
 ## Decisões técnicas
-- <decisão> — <motivo>; <consequência> (<ADR NNNN | local>)
+- <decisão> — <motivo>; <consequência> (<ADR <sigla>-NNNN | local>)
 ````
 
 - **Atende:** o link normal para cada HF e UC dos artefatos afetados da fatia (a HF não cita a ET). Na fatia, a HF nova ainda tem

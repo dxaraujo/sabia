@@ -7,7 +7,7 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 
 ## Faça
 
-1. **Ficha** `.sabia/planejamento/fatias/FT-nnn-<slug>.md`, pelo template `sa-refinar/ficha.md`: título, a linha
+1. **Ficha** `<planejamento>/fatias/ft-nnn-<slug>.md`, pelo template `sa-refinar/ficha.md`: título, a linha
    Aprovado, o cabeçalho (Tipo · Pai · Especificação) e as seções Entrada · Objetivo · Regras · Cenários · Não
    muda · Artefatos afetados · Em aberto · Decisões · DoR. Seção vazia fica só com o título.
 2. **DoR** (avisa, não trava): marque cada item do checklist do template. Requisito que Regras, Decisões ou Não muda
@@ -24,7 +24,7 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 5. **Tarefa de especificação**, pela regra do template `sa-planejamento/sprint.md`: na linha `<id> · especificação` da
    sprint aberta, `iniciada_em` = hoje, só se está vazia (a linha nasce se falta); ao gravar `elegivel`,
    `concluida_em` = hoje. Sem sprint aberta, siga.
-6. Ficha, linha do backlog e linha da sprint vão num commit: `backlog: refinamento FT-nnn`.
+6. Ficha, linha do backlog e linha da sprint vão num commit: `backlog: refinamento ft-nnn`.
 
 ## Saída
 

@@ -9,7 +9,7 @@ O estado.
 
 - `a-moldar` → `sa-refinar.moldar`.
 - `em-especificacao` sem `prd.md` aprovado → `sa-prd.prd`; com `prd.md` aprovado → `sa-refinar.fatiar`.
-- `fatiado` → liste as fatias (`pai` = `EP-nn`) com o próximo passo de cada uma; ajuste de fatias ou do épico →
+- `fatiado` → liste as fatias (`pai` = `ep-nn`) com o próximo passo de cada uma; ajuste de fatias ou do épico →
   `sa-refinar.ajustar`.
 
 ## Saída

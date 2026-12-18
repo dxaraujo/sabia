@@ -1,6 +1,6 @@
 ---
 {"fluxo": "verificar", "dono": "sa-verificador",
- "quando": ["aceite contra a spec: como subagente da sa-desenvolver.codificar antes do MR, da sa-verificar.revisao-humana ou a pedido direto", "verifica a FT-031", "testa a fatia", "executa os cenários", "teste de aceitação"],
+ "quando": ["aceite contra a spec: como subagente da sa-desenvolver.codificar antes do MR, da sa-verificar.revisao-humana ou a pedido direto", "verifica a ft-031", "testa a fatia", "executa os cenários", "teste de aceitação"],
  "travas_gerais": ["aceite-independente", "decisao-da-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "fatia"},
@@ -20,15 +20,15 @@ grava o `CT.csv`, do qual é o único escritor. A asserção durável são os te
 MR, sem arquivo de requisições nem de massa.
 
 Quem chama: `sa-desenvolver.codificar` (verificação do agente antes do MR, em qualquer autonomia), `sa-verificar.revisao-humana` (os
-cenários da revisão humana, com a pessoa acompanhando) ou a pessoa ("verifica a FT-nnn"; a sessão dela troca para a branch
+cenários da revisão humana, com a pessoa acompanhando) ou a pessoa ("verifica a ft-nnn"; a sessão dela troca para a branch
 `<id>` antes de chamar o subagente). Roda no subagente `sa-verificador`, sem o contexto de quem implementou. Seja
 cético: "feito" é uma afirmação, o que vale é a evidência.
 
 Leia antes a seção Verificação de aceite do `.sabia/sabia.md` (Executar e URL de teste, uma coluna por módulo).
 Sem essa seção, ofereça a `sa-setup.configurar` e pare.
 
-Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha. No autopilot, a branch
-está na worktree `.sabia/local/wt/<id>`.
+Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha, na raiz ou na pasta de
+trabalho que quem chamou indicou (uma worktree).
 
 ## Entrada: desvios do fluxo
 

@@ -13,7 +13,7 @@ Inclua as regras (`sa-elm.regras`). Sem o trabalho no pedido direto, pergunte qu
 
 ## Saída
 
-Configurado → passo `ib` (ou o modo pedido). ELM não configurado ou autopilot → fim, e quem ofereceu segue.
+Configurado → passo `ib` (ou o modo pedido). ELM não configurado → fim, e quem ofereceu segue.
 
 ## Pare se
 

@@ -7,7 +7,7 @@ A chave `elm` do `agentes.json`, o item com a branch já criada e a sprint abert
 
 ## Faça
 
-Este passo roda na sessão da pessoa, mesmo com a autonomia IA autopilot: o subagente ainda não foi lançado e não usa o ELM.
+Este passo roda na sessão da pessoa, mesmo com a autonomia IA autopilot: o autopilot não usa o ELM.
 
 1. Sem ELM (`elm` = `false`) → não pergunte; siga.
 2. Com ELM, depois da branch criada: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa DEV no seu nome e em

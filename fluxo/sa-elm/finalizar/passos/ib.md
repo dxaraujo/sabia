@@ -7,7 +7,7 @@ O IB do item (coluna `ib`).
 
 ## Faça
 
-`elm_listar_wi(pai = IB)`: era a última tarefa aberta → ofereça concluir o IB. O item tem pai `EP-nn` e o épico
+`elm_listar_wi(pai = IB)`: era a última tarefa aberta → ofereça concluir o IB. O item tem pai `ep-nn` e o épico
 está `concluido` no `backlog.md` (gravado pela `sa-desenvolver.encerrar`) → ofereça concluir o IB do épico.
 
 Antes de concluir, `elm_ler_wi(IB)`: sem Descrição → a prévia traz a montada do documento do item (como no

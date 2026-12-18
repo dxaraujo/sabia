@@ -10,7 +10,7 @@ errada.
 
 1. **Muda o código ou o comportamento:** cadastre um bug ou uma fatia pelo cadastro comum (passo `cadastro`), com
    `origem <ID>` na `obs`. A triagem segue pela `sa-triar.triar`. O item de Sustentação
-   pode seguir (ex.: responder ao cliente que virou `FT-nnn`).
+   pode seguir (ex.: responder ao cliente que virou `ft-nnn`).
 2. **Categoria errada:** não se recategoriza. O item certo nasce pelo cadastro comum, com `origem <ID>` na `obs`, e
    este fica `cancelada` com `virou <novo id>` na `obs`, na mesma gravação.
 3. Nos dois casos, o que já foi feito fica na Atividade.

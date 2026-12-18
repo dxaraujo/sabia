@@ -9,7 +9,7 @@ status: draft | stable
 verified: {by: human:<usuario>, at: <AAAA-MM-DD>}   # só com status: stable
 sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 ---
-**Reunião:** <AAAA-MM-DD> · duração <h>h<mm> · <assunto> · **Item:** <EP-<nn> | FT-<nnn>, o principal primeiro; vários separados por ` · `>
+**Reunião:** <AAAA-MM-DD> · duração <h>h<mm> · <assunto> · **Item:** <ep-<nn> | ft-<nnn>, o principal primeiro; vários separados por ` · `>
 **Tipo:** Refinamento | Alinhamento com o cliente | Técnica | Kickoff · **Funcionalidades:** <…>
 
 ## Participantes
@@ -51,7 +51,7 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 
 | D-nn | Item | Decisão | Por quê | Quem | Quando | Fonte |
 |---|---|---|---|---|---|---|
-| D-07 | FT-031 | <a decisão, como foi dita> | <por quê, numa frase \| —> | Ana Souza (P.O.) | <data da reunião> | ATA-<nn> [18:05] |
+| D-07 | ft-031 | <a decisão, como foi dita> | <por quê, numa frase \| —> | Ana Souza (P.O.) | <data da reunião> | ata-<nn> [18:05] |
 
 ## Em aberto
 
@@ -65,7 +65,8 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 ```
 
 - **Arquivo:** rascunho em `.sabia/local/reunioes/`, ao lado da transcrição, com `<nn>` = `—`; aprovada, vai para
-  `.sabia/planejamento/atas/ATA-<nn>-<AAAA-MM-DD>-<assunto>.md`, com `<nn>` = a maior da pasta + 1 e `<assunto>` em
+  `<planejamento>/atas/<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a chave `equipes`, sem a sigla), com
+  `<nn>` = a maior da sigla na pasta + 1 (com `ids_com_sigla: false`, contando as antigas sem sigla) e `<assunto>` em
   kebab-case, sem acento, até 5 palavras.
 - **status:** `draft` na escrita; `stable` com o `verified` de quem conduziu a reunião (não é a aprovação de
   produto). Aprovada, a ATA não muda. Ao DOORS sobe só o corpo.

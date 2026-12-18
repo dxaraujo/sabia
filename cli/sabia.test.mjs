@@ -265,7 +265,7 @@ function toolkit(base, mudar = {}) {
 
 /** Roda `fn` dentro de um projeto novo, com o gerador trocado por um que só registra a chamada. */
 async function emProjeto(fn, cfg = {}, nome = "projeto") {
-  const proj = escrever(path.join(raiz, nome), { ".sabia/config/agentes.json": { produto: "p", branch_base: "main", ...cfg } });
+  const proj = escrever(path.join(raiz, nome), { ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: false, ...cfg } });
   const cwd = process.cwd(), gerar = s.ctx.gerarAgentes;
   s.ctx.gerarAgentes = (o) => { chamadas.push(JSON.stringify(o)); return { avisos: [], tabelaTipos: [] }; };
   process.chdir(proj);
@@ -784,7 +784,7 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     { caminho: "skills/teste/SKILL.md", papeis: ["verificador"] }], agentes: [{ nome: "alfa-job", descricao: "codifica um job", prompt: "agentes/job.md", skills: ["skills/job/SKILL.md"] }] });
   escrever(path.join(indice, "alfa"), { "skills/job/SKILL.md": "job", "skills/teste/SKILL.md": "teste" });
   await emProjeto(async (proj) => {
-    escrever(proj, { ".sabia/sabia.md": "## Desvios de toolkit\n\nIntro.\n\nNenhum.\n\n## Tipos com skill de toolkit\n\nIntro.\n\nNenhum.\n\n## Regras aprendidas\n\n- r\n" });
+    escrever(proj, { ".sabia/sabia.md": "## Equipes\n\nIntro.\n\n| velha |\n\n## Desvios de toolkit\n\nIntro.\n\nNenhum.\n\n## Tipos com skill de toolkit\n\nIntro.\n\nNenhum.\n\n## Regras aprendidas\n\n- r\n" });
     s.ctx.gerarAgentes = () => ({ avisos: ["olhe isto"], tabelaTipos: ["| Tipo |", "|---|", "| `REG` |"] });
     await s.instalarToolkits(["alfa"], { indice, sim: true });
     const c = cfgDe(proj);
@@ -798,6 +798,7 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     assert.deepEqual(c.agentes["sa-revisor"].skills, ["skill://.agents/skills/job/SKILL.md"]);
     const md = fs.readFileSync(path.join(proj, ".sabia/sabia.md"), "utf8");
     assert.match(md, /Intro\.\n\n\| Passo \| Toolkit[^]*`alfa` 1\.2\.0 \| criar job \| `job` \| `alfa-job` \|\n\n## Tipos/);
+    assert.match(md, /^## Equipes\n\nIntro\.\n\n\| Sigla [^]*\| `pab` \| PAB \| `\.sabia\/planejamento` \| `main` \| `pab-ft-nnn` \|\n\n## Desvios/);
     assert.match(md, /\| `REG` \|\n\n## Regras aprendidas\n\n- r/);
     assert.ok(saida.includes("olhe isto"));
     const antes = fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8");
@@ -879,7 +880,7 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   assert.deepEqual(r.quadro.alertas, []);
   // toolkit do agentes.json que não está nesta máquina vira alerta crítico
   fs.mkdirSync(path.join(proj, ".sabia/config"), { recursive: true });
-  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
+  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: true, toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.alertas,
     [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente \"trazer os toolkits para o projeto\" (ou rode sabia toolkits instalar no projeto)" }]);
   fs.rmSync(path.join(proj, ".sabia/config/agentes.json"));
@@ -1216,7 +1217,7 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   const proj = escrever(path.join(raiz, "kb-git"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB + "| FT-001 | Um | fatia | aceita | | | | | a | | | | | |\n| FT-002 | Dois | fatia | aceita | | | | | a | | | | | |\n| FT-003 | Três | fatia | aceita | | | | | a | | | | | |\n",
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Bia Lima", usuario: "bia.lima", produto: true, ativo: true }, { nome: "Saiu", usuario: "saiu", produto: true, ativo: false }] }),
-    ".sabia/config/agentes.json": JSON.stringify({ branch_base: "develop" }),
+    ".sabia/config/agentes.json": JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false }),
   });
   const agora = new Date("2026-11-09T12:00:00Z"), bia = { usuario: "bia.lima", nome: "Bia Lima", produto: true, desenvolvedor: false, especificador: false };
   const ids = (t) => t.split("\n").filter((l) => /^\| FT-/.test(l)).map((l) => l.slice(2, 8));
@@ -1237,7 +1238,7 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   assert.equal(podeGravar(proj, () => ({ status: null, stdout: "", error: new Error("spawnSync git ENOENT") }), null).motivo, "seu usuário do git não está no equipe.json: o git não respondeu (spawnSync git ENOENT)");
   // só grava na branch base, com a árvore limpa
   const git = (respostas, vistos = []) => (cmd, args) => { const a = args.slice(2); vistos.push(a.join(" ")); const r = respostas[a[0]]; return typeof r === "function" ? r(a) : r ?? { status: 0, stdout: "" }; };
-  assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro grava só na develop" });
+  assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro da equipe pab grava só na develop" });
   assert.equal(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "develop\n" }, status: { status: 0, stdout: " M x\n" } }), bia).ok, false);
   assert.equal(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "develop\n" } }), null).ok, false);
   // executar: pull, grava, add só dos arquivos da mudança, commit e push
@@ -1259,7 +1260,7 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
 
 test("painel: a linha de comando — ajuda sem executar, o erro quando não há backlog, e os comandos antigos não existem mais", async () => {
   assert.equal((await rodar(["painel", "-h"])).codigo, 0);
-  assert.match(logs.at(-1), /^uso:\n {2}sabia painel — as páginas do time num endereço só[\s\S]*\n    \[--projeto <pasta>\] \[--porta <n>\]/);
+  assert.match(logs.at(-1), /^uso:\n {2}sabia painel — as páginas do time num endereço só[\s\S]*\n    \[--projeto <pasta>\] \[--equipe <sigla>\] \[--porta <n>\]/);
   assert.equal((await rodar([])).codigo, 0);
   assert.match(logs.at(-1), /sabia painel/);
   assert.doesNotMatch(logs.at(-1), /sabia (kanban|review|retrospective)/);
@@ -1700,4 +1701,42 @@ test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a aç
   logs = [];
   assert.equal(await s.main(["toolkits", "listar", "--indice", indice]), 0);
   assert.ok(logs.some((x) => x.includes("DESCRIÇÃO")));
+});
+
+test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a equipe, os ADRs em .sabia/adr/ e a orientação; de novo, só a orientação", async () => {
+  const cfg2 = { produto: ".sabia/planejamento", branch_base: "develop", adr: "docs/adr", alvos: ["kiro"] };
+  const proj = projeto({ ".sabia/config/agentes.json": cfg2, ".sabia/planejamento/backlog.md": "# B\n| id | título | tipo | status |\n|---|---|---|---|\n| FT-031 | x | fatia | nova |\n",
+    "docs/adr/0007-filas.md": "# 0007\n", ".sabia/config/elm/pa_alfa.json": { ccm: { nome: "Alfa", time: { id: "_T", categoria: { id: "_C" } }, backlog: { id: "_B" } } } });
+  const pa = () => JSON.parse(fs.readFileSync(path.join(proj, ".sabia/config/elm/pa_alfa.json"), "utf8")).ccm;
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true, semMcp: true });
+  const cfgDisco = () => JSON.parse(fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8"));
+  // sem a sigla: -y recusa; no terminal, a resposta vazia também; nada muda
+  await assert.rejects(s.atualizar({ projeto: proj, fonte: framework("fw2", "1.2.0"), sim: true, semMcp: true }), /a sigla da equipe é obrigatória .*--sigla <sigla> -y/);
+  respostas = [""];
+  await assert.rejects(s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), semMcp: true }), /sem a sigla, a migração não segue — nada foi alterado/);
+  assert.deepEqual([cfgDisco().equipes, fs.existsSync(path.join(proj, ".sabia/migracao-v3.md")), lerInstalacao(proj).versao], [undefined, false, "1.1.0"]);
+  assert.ok(pa().time && !pa().equipes);  // sem a sigla, o pa também não muda
+  await assert.rejects(s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), sim: true, sigla: "ft", semMcp: true }), /sigla 'ft'/);
+  // com a sigla
+  saida = [];
+  await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), sim: true, sigla: "PAB", semMcp: true });
+  assert.deepEqual([cfgDisco().equipes, cfgDisco().ids_com_sigla, cfgDisco().adr, cfgDisco().produto], [[{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], false, ".sabia/adr", undefined]);
+  assert.ok(fs.existsSync(path.join(proj, ".sabia/adr/0007-filas.md")) && !fs.existsSync(path.join(proj, "docs/adr/0007-filas.md")));
+  assert.match(fs.readFileSync(path.join(proj, ".sabia/migracao-v3.md"), "utf8"), /\| FT-031 \| pab-ft-031 \|/);
+  assert.ok(saida.some((x) => x.startsWith("[Migração para o Sabiá 3]") && x.includes("ccm.equipes.pab")));
+  assert.deepEqual(pa(), { nome: "Alfa", equipes: { pab: { time: { id: "_T", categoria: { id: "_C" } }, backlog: { id: "_B" } } } });  // F12
+  assert.ok(!chamadas.some((c) => /push|filter-repo|filter-branch|rebase/.test(c)), chamadas.join("\n"));
+  // de novo, sem pergunta: refaz só a orientação
+  fs.rmSync(path.join(proj, ".sabia/migracao-v3.md"));
+  saida = [];
+  await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), semMcp: true });
+  assert.ok(fs.existsSync(path.join(proj, ".sabia/migracao-v3.md")) && !saida.some((x) => x.startsWith("? Sigla")));
+});
+
+test("F06 D1: sem a chave equipes, os comandos do projeto recusam e mandam rodar o sabia atualizar", async () => {
+  const proj = projeto({ ".sabia/config/agentes.json": { produto: ".sabia/planejamento", branch_base: "develop" } });
+  for (const argv of [["status"], ["equipe"], ["agentes", "gerar"], ["metricas"]]) {
+    const r = await rodar([...argv, "--projeto", proj]);
+    assert.deepEqual([r.codigo, /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/.test(r.erro)], [1, true], argv.join(" "));
+  }
 });

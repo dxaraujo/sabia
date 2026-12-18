@@ -27,9 +27,9 @@ const modelo = (rel) => fs.readFileSync(path.join(REPO, "template", rel), "utf8"
 
 test("ficha: o modelo do framework é lido inteiro — Aprovado, campos, regras, cenários, Em aberto, Decisões e DoR", () => {
   const f = lerFicha(modelo("sa-refinar/ficha.md"));
-  assert.equal(f.titulo, "FT-031 · Limitar o desconto de pontualidade");
+  assert.equal(f.titulo, "ft-031 · Limitar o desconto de pontualidade");
   assert.deepEqual(f.aprovado, { usuario: "ana.souza", data: "2026-10-15", anuencia: null });
-  assert.deepEqual(f.campos, { Tipo: "fatia", Pai: "EP-03", "Especificação": "IA supervisionada" });
+  assert.deepEqual(f.campos, { Tipo: "fatia", Pai: "ep-03", "Especificação": "IA supervisionada" });
   assert.deepEqual(f.secoes.map((s) => s.titulo), ["Entrada", "Objetivo", "Regras", "Cenários", "Não muda", "Artefatos afetados", "Em aberto", "Decisões", "DoR"]);
   assert.deepEqual(f.regras, [{ n: "R1", texto: "O desconto de pontualidade nunca passa de 10% do valor da parcela", fonte: "D-01" }, { n: "R2", texto: "O teto vale por parcela, não por contrato", fonte: "D-02" }]);
   assert.deepEqual(f.cenarios.map((c) => ({ ...c })), [
@@ -42,7 +42,7 @@ test("ficha: o modelo do framework é lido inteiro — Aprovado, campos, regras,
 
 test("documentos: o pitch, o PRD e o registro dos modelos; o Aprovado vazio, com anuência e ausente", () => {
   const pitch = lerDocumento(modelo("sa-refinar/pitch.md"));
-  assert.deepEqual([pitch.titulo, pitch.aprovado, pitch.secoes.length], ["EP-04 · Renegociação de dívidas pelo app", null, 8]);
+  assert.deepEqual([pitch.titulo, pitch.aprovado, pitch.secoes.length], ["ep-04 · Renegociação de dívidas pelo app", null, 8]);
   const prd = lerFicha(modelo("sa-prd/prd.md").replace("**Aprovado:** <usuario> · <AAAA-MM-DD> | —", "**Aprovado:** bia.lima · 2026-11-03 · anuência de ana.souza"));
   assert.deepEqual(prd.aprovado, { usuario: "bia.lima", data: "2026-11-03", anuencia: "ana.souza" });
   assert.ok(prd.secoes.some((s) => s.titulo === "Requisitos") && prd.decisoes.length === 1);
@@ -73,7 +73,7 @@ test("markdown para HTML: escapa tudo, desenha lista, caixa de marcar, tabela, c
 const CAB = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
 const FICHA = modelo("sa-refinar/ficha.md").replace("2026-10-15\n**Tipo", "2026-11-18\n**Tipo");
 const ARQUIVOS = {
-  ".sabia/config/agentes.json": { branch_base: "develop", alvos: ["kiro"] },
+  ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro"] },
   ".sabia/planejamento/equipe.json": { membros: [{ nome: "Ana Souza", usuario: "ana.souza", produto: true }, { nome: "Bia Lima", usuario: "bia.lima", especificador: true }, { nome: "Caio Reis", usuario: "caio.reis", desenvolvedor: true }] },
   ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB
     + "| EP-03 | Desconto <b>de</b> pontualidade | épico | fatiado | | | | | ana.souza | | | | 2026-10-20 | |\n"
@@ -129,7 +129,8 @@ test("dados do item: o card, as tarefas, o documento, o passo com os comandos e 
   assert.deepEqual([ep4.passo.caso, ep4.passo.dispara.ok, ep4.passo.dispara.motivo, ep4.passo.cabe.usuarios], ["prd", false, "papel", ["bia.lima", "ana.souza"]]);
   assert.deepEqual([dadosDe(proj, "AT-011").documentos[0].tipo, dadosDe(proj, "FT-036").documentos], ["registro", []]);
   // o que não é item do backlog não tem página
-  for (const id of ["FT-999", "ft-031", "../x", "", "FT-031/..", "FT-0310", null]) assert.equal(dadosDe(proj, id), null, String(id));
+  for (const id of ["FT-999", "../x", "", "FT-031/..", "FT-0310", null]) assert.equal(dadosDe(proj, id), null, String(id));
+  assert.equal(dadosDe(proj, "ft-031").item.id, "FT-031");  // o id vale sem contar maiúscula
 });
 
 test("timeline: só datas, do dia mais novo para o mais antigo, com a fonte de cada fato", () => {
@@ -232,7 +233,7 @@ test("rotas do item: a página, o JSON, o xterm.js servido daqui, o 404 e o link
     assert.equal(verificou, 0);
     await pega("item/FT-031/dados.json?verificar=1");
     assert.equal(verificou, 1);
-    for (const rota of ["item/FT-999", "item/ft-031", "item/..%2Fbacklog", "item/FT-031/outra", "item/FT-031/dados.json/x", "item/", "vendor/outro.js", "vendor/..%2Fpackage.json"]) assert.equal((await pega(rota))[0], 404, rota);
+    for (const rota of ["item/FT-999", "item/..%2Fbacklog", "item/FT-031/outra", "item/FT-031/dados.json/x", "item/", "vendor/outro.js", "vendor/..%2Fpackage.json"]) assert.equal((await pega(rota))[0], 404, rota);
     assert.equal((await fetch(q.url + "item/FT-031", { method: "POST" })).status, 405);
     // o xterm.js vem do próprio pacote, sem CDN
     const js = await pega("vendor/xterm.js"), css = await pega("vendor/xterm.css"), fit = await pega("vendor/addon-fit.js");
@@ -272,14 +273,15 @@ test("markdown do leitor: títulos de todos os níveis, lista numerada, fio, a q
 });
 
 test("elm/: o id pelos dois formatos de nome, o frontmatter com os três estados e os Artefatos afetados da ficha", () => {
-  assert.deepEqual([idDoArquivoElm("2101-REG-limite-saque.md"), idDoArquivoElm("EP03-01-REG-limite-saque.md"), idDoArquivoElm("FT031-02-gl-teto.md"), idDoArquivoElm("notas.md"), idDoArquivoElm("../2101-REG-x.md")],
-    [{ id: "REG-2101", slug: "limite-saque" }, { id: "REG-EP03-01", slug: "limite-saque" }, { id: "GL-FT031-02", slug: "teto" }, null, null]);
+  assert.deepEqual([idDoArquivoElm("2101-REG-limite-saque.md"), idDoArquivoElm("EP03-01-REG-limite-saque.md"), idDoArquivoElm("FT031-02-gl-teto.md"), idDoArquivoElm("notas.md"), idDoArquivoElm("../2101-REG-x.md"), idDoArquivoElm("COR-FT031-01-HF-bloquear.md")],
+    [{ id: "REG-2101", slug: "limite-saque" }, { id: "REG-ep03-01", slug: "limite-saque" }, { id: "GL-ft031-02", slug: "teto" }, null, null, { id: "HF-cor-ft031-01", slug: "bloquear" }]);
   const ap = lerArquivoElm("---\ntype: Regra\ntitle: Limite de saque diário\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01}\nsources: [{id: D-03}, {id: ATA-02 [12:40]}, {id: REG-2101}]\npublicado: manual 2026-12-02   # só na especificação manual\n---\n**Regra:** texto\n");
   assert.deepEqual(ap, { tipo: "Regra", titulo: "Limite de saque diário", status: "stable", aprovado: { por: "bia.lima", em: "2026-12-01" }, estado: "aprovado", fontes: ["D-03", "ATA-02 [12:40]", "REG-2101"], publicado: "manual 2026-12-02", corpo: "**Regra:** texto\n" });
   assert.deepEqual([lerArquivoElm("---\nstatus: stable\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").estado, lerArquivoElm("---\nstatus: draft\nverified: {by: human:a, at: 2026-12-01}\n---\nx").aprovado, lerArquivoElm("sem frontmatter").estado, lerArquivoElm("sem frontmatter").corpo],
     ["vigente", "rascunho", null, "sem-status", "sem frontmatter"]);
-  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md"))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-FT031-01", acao: "inclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md"))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-ft031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- nenhum requisito\n- HF-12 · exclui\n- REG-9 · consulta · versão de referência —\n")), [{ id: "HF-12", acao: "exclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- HF-COR-FT031-01 · inclui · versão de referência —\n")), [{ id: "HF-COR-FT031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(undefined), []);
 });
 
@@ -290,14 +292,14 @@ test("CT.csv: o separador ;, o campo entre aspas com quebra de linha e aspas dob
 });
 
 const ELM = (campos, corpo) => `---\n${campos}\n---\n${corpo}\n`;
-const FICHA_ELM = FICHA.replace("- GL-FT031-01 · inclui · versão de referência —", "- GL-FT031-01 · inclui · versão de referência —\n- HF-1880 · altera · versão de referência 2026-10-30T09:15\n- EL-0977 · exclui · versão de referência 2026-09-01T08:00");
+const FICHA_ELM = FICHA.replace("- GL-ft031-01 · inclui · versão de referência —", "- GL-ft031-01 · inclui · versão de referência —\n- HF-1880 · altera · versão de referência 2026-10-30T09:15\n- EL-0977 · exclui · versão de referência 2026-09-01T08:00");
 const CT_CSV = "﻿Tipo;Resumo;Responsável;Descrição\nCaso de Teste;FT-031 CT-01 - Limita;caio.reis;\"OBJETIVO:\nLimitar <b>o</b> desconto\"\nCaso de Teste;FT-031 CT-02 - Não muda;caio.reis;\"x\"\n";
 // o elm/ na pasta do projeto (a branch base) e o plano na worktree do item, num projeto Kiro com ELM; as specs do
 // OpenSpec da FT-036 (aberta) e da FT-030 (arquivada)
 const KIRO = ".kiro/specs/ft-031-limitar", WT = `.sabia/local/wt/FT-031/${KIRO}`;
 const COM_SPEC = {
   ...ARQUIVOS,
-  ".sabia/config/agentes.json": { branch_base: "develop", alvos: ["kiro"], elm: { pa: "cobranca" } },
+  ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro"], elm: { pa: "cobranca" } },
   ".sabia/planejamento/fatias/FT-031-limitar-desconto-pontualidade.md": FICHA_ELM,
   [`${KIRO}/elm/2101-REG-limite-saque.md`]: ELM("type: Regra\ntitle: Limite de saque <diário>\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01}\nsources: [{id: D-01}, {id: REG-2101}]", "**Regra:** O teto é de 10% \\\nda parcela.\n\n**1. Perfis**\n\n| Perfil | Teto |\n|---|---|\n| Padrão | 10% |\n\n1. primeiro\n2. segundo <script>alert(1)</script>"),
   [`${KIRO}/elm/FT031-01-GL-teto.md`]: ELM("type: Termo\ntitle: Teto\nstatus: draft\nsources: [{id: D-02}]", "**Termo:** teto"),
@@ -332,9 +334,9 @@ test("dados das abas ELM e Spec: os estados, o sem arquivo, o arquivo fora da fi
   const d = dadosDe(proj, "FT-031"), e = d.elm, s = d.spec;
   // o elm/: na ordem dos Artefatos afetados, depois os arquivos que a ficha não cita; vale o da pasta do projeto
   assert.deepEqual(e.arquivos.map((a) => [a.id, a.arquivo, a.acao, a.versao, a.estado]), [
-    ["REG-2101", "2101-REG-limite-saque.md", "altera", "2026-10-12T14:03", "aprovado"], ["GL-FT031-01", "FT031-01-GL-teto.md", "inclui", null, "rascunho"],
+    ["REG-2101", "2101-REG-limite-saque.md", "altera", "2026-10-12T14:03", "aprovado"], ["GL-ft031-01", "FT031-01-GL-teto.md", "inclui", null, "rascunho"],
     ["HF-1880", "1880-HF-sacar-em-caixa.md", "altera", "2026-10-30T09:15", "vigente"], ["EL-0977", null, "exclui", "2026-09-01T08:00", "sem-arquivo"],
-    ["MSG-EP03-02", "EP03-02-MSG-limite-atingido.md", null, null, "rascunho"], [null, "notas.md", null, null, "sem-status"]]);
+    ["MSG-ep03-02", "EP03-02-MSG-limite-atingido.md", null, null, "rascunho"], [null, "notas.md", null, null, "sem-status"]]);
   const reg = e.arquivos[0];
   assert.deepEqual([reg.titulo, reg.aprovado, reg.tipo, reg.fontes, reg.publicado, reg.caminho, reg.origem, reg.grande], ["Limite de saque <diário>", { por: "bia.lima", em: "2026-12-01" }, "Regra", ["D-01", "REG-2101"], null, `${KIRO}/elm/2101-REG-limite-saque.md`, "projeto", false]);
   assert.ok(reg.texto.startsWith("**Regra:**") && !reg.texto.includes("sources"), "o frontmatter não entra no corpo");
@@ -360,7 +362,7 @@ test("dados das abas ELM e Spec: os estados, o sem arquivo, o arquivo fora da fi
   const semElm = dadosDe(escrever(path.join(raiz, "esp-sem-elm"), ARQUIVOS), "FT-031");
   assert.deepEqual([semElm.elm, semElm.spec.arquivos.map((a) => a.arquivo)], [null, ["status.md"]]);
   // com ELM e ainda sem a pasta: todos os artefatos afetados sem arquivo
-  const soFicha = dadosDe(escrever(path.join(raiz, "esp-so-ficha"), { ...ARQUIVOS, ".sabia/config/agentes.json": { branch_base: "develop", elm: {} } }), "FT-031").elm;
+  const soFicha = dadosDe(escrever(path.join(raiz, "esp-so-ficha"), { ...ARQUIVOS, ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, elm: {} } }), "FT-031").elm;
   assert.deepEqual([soFicha.resumo, soFicha.pastas, soFicha.arquivos.map((a) => a.estado)], [{ arquivos: 0, aprovados: 0, vigentes: 0, rascunho: 0, sem_arquivo: 2 }, [], ["sem-arquivo", "sem-arquivo"]]);
 });
 
@@ -375,7 +377,7 @@ test("página do item: as abas ELM e Spec com a contagem, as linhas, o conteúdo
     '<span class="arq-id">REG-2101</span><span class="arq-tit"><b>Limite de saque &#60;diário&#62;</b><small>2101-REG-limite-saque.md</small></span><span class="arq-acao altera">altera</span>', "Aprovado<small>Bia Lima · 01/12/2026</small>",
     '<span class="arq-acao inclui">inclui</span>', "Rascunho<small>falta a aprovação do especificador</small>", "Vigente<small>o original do commit de referência</small>",
     '<div class="arq-l falta"><span class="arq-id">EL-0977</span><span class="arq-tit"><b>Está nos Artefatos afetados da ficha, sem arquivo em elm/</b>', '<span class="arq-acao exclui">exclui</span>', "Sem arquivo</span>",
-    '<span class="arq-id">MSG-EP03-02</span>', '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>', 'data-titulo="REG-2101 · Limite de saque &#60;diário&#62;" data-arquivo=".kiro/specs/ft-031-limitar/elm/2101-REG-limite-saque.md"',
+    '<span class="arq-id">MSG-ep03-02</span>', '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>', 'data-titulo="REG-2101 · Limite de saque &#60;diário&#62;" data-arquivo=".kiro/specs/ft-031-limitar/elm/2101-REG-limite-saque.md"',
     // o leitor do elm/: a linha de metadados no lugar do frontmatter e o corpo formatado
     '<template><p class="l-meta"><span>Tipo <b>Regra</b></span><span>Ação <b>altera</b></span><span>Versão de referência <b>12/10/2026 14:03</b></span><span>Fontes <b>D-01 · REG-2101</b></span></p><p><b>Regra:</b> O teto é de 10%<br>da parcela.</p>',
     "<table><thead><tr><th>Perfil</th><th>Teto</th></tr></thead>", "<ol><li>primeiro</li><li>segundo &#60;script&#62;alert(1)&#60;/script&#62;</li></ol></template>",

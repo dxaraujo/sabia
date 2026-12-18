@@ -10,10 +10,12 @@
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
+import { ID_FONTE, equipeDoCli, equipesDe, integracaoDe, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
+import { conferente, porDe } from "./impedimentos.mjs";
+import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
-const PLAN = ".sabia/planejamento", BACKLOG = `${PLAN}/backlog.md`;
 // as seis categorias da Sustentação (a série do id)
 const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
 const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"], IMPEDIDOS = ["impedida", "impedido"];
@@ -26,13 +28,13 @@ const junta = (...partes) => partes.filter(Boolean).join(" · ");
 
 // ---------- os documentos do item (ficha, pitch, PRD, registro): o pouco que as transições leem e gravam neles ----------
 
-const achaDoc = (raiz, dir, id) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith(id.toLowerCase() + "-")).sort()[0] ?? null : null; };
+const achaDoc = (raiz, dir, id, PLAN) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, id)).sort()[0] ?? null : null; };
 /** Os caminhos dos documentos do item, pelo id: { ficha } (fatia e bug), { pitch, prd } (épico) ou { registro }
  *  (sustentação). O arquivo pode ainda não existir (o PRD, antes de investir). */
-export function arquivosDoItem(raiz, item) {
-  if (item.tipo === "épico") { const d = achaDoc(raiz, "epicos", item.id); return d ? { pitch: `${PLAN}/epicos/${d}/pitch.md`, prd: `${PLAN}/epicos/${d}/prd.md` } : {}; }
-  if (item.tipo === "sustentação") { const f = achaDoc(raiz, "sustentacao", item.id); return f ? { registro: `${PLAN}/sustentacao/${f}` } : {}; }
-  const f = achaDoc(raiz, "fatias", item.id);
+export function arquivosDoItem(raiz, item, PLAN = planDe(raiz)) {
+  if (item.tipo === "épico") { const d = achaDoc(raiz, "epicos", item.id, PLAN); return d ? { pitch: `${PLAN}/epicos/${d}/pitch.md`, prd: `${PLAN}/epicos/${d}/prd.md` } : {}; }
+  if (item.tipo === "sustentação") { const f = achaDoc(raiz, "sustentacao", item.id, PLAN); return f ? { registro: `${PLAN}/sustentacao/${f}` } : {}; }
+  const f = achaDoc(raiz, "fatias", item.id, PLAN);
   return f ? { ficha: `${PLAN}/fatias/${f}` } : {};
 }
 const aprovadoDe = (t) => { const v = t.match(/^\*\*Aprovado:\*\*[ \t]*(.*)$/m)?.[1].trim(); return v && !semValor(v) ? v : null; };
@@ -73,7 +75,7 @@ const marcarDor = (t, re, ok) => t.split("\n").map((l) => { const m = l.match(/^
 // o item da DoR que é a própria aprovação, e os que só valem com ELM
 const DOR_APROVACAO = /^ficha aprovada/i, DOR_ELM = /^com ELM/i;
 const usaElm = (raiz) => { const d = path.join(raiz, ".sabia/config/elm"); return fs.existsSync(d) && fs.readdirSync(d).some((f) => /^pa_.*\.json$/.test(f)); };
-// o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** EP-03`)
+// o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** pab-ep-03`)
 const comPai = (t, pai) => t.replace(/^\*\*Tipo:\*\*.*$/m, (l) => (/\*\*Pai:\*\*/.test(l) ? l.replace(/(\*\*Pai:\*\*\s*)[^·]*?(\s*·|$)/, (_, a, b) => `${a}${pai || "—"}${b}`)
   : pai ? l.replace(/^(\*\*Tipo:\*\*\s*[^·]*?)(\s*·.*)?$/, (_, a, b) => `${a} · **Pai:** ${pai}${b ?? ""}`) : l));
 // quem fez cada etapa do item e quando, na `obs`: `cadastro | triagem | refinamento por <usuario> em AAAA-MM-DD`. A
@@ -110,14 +112,14 @@ export function editarTabela(texto, coluna, fn) {
 /** Quem está no quadro: o usuário do GitLab (pelo token) ou, sem ele, o do git da máquina (a parte do e-mail antes
  *  do @, ou o nome, sem contar acento nem maiúscula), procurado no `equipe.json`. Nulo se não é da equipe: o quadro
  *  fica só leitura. */
-export function usuarioDaMaquina(raiz, exec) { return identidade(raiz, exec).usuario; }
+export function usuarioDaMaquina(raiz, exec, equipe = null) { return identidade(raiz, exec, equipe).usuario; }
 
 const semAcento = (x) => String(x ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 /** A busca de quem está no quadro, com o que ela leu: → { usuario, motivo }. O `motivo` diz por que ninguém foi
  *  achado (o equipe.json ilegível, o git que não respondeu, ou o e-mail e o nome que o git deu), para a pessoa
  *  corrigir sem adivinhar. */
-function identidade(raiz, exec) {
-  const base = "seu usuário do git não está no equipe.json", f = path.join(raiz, ".sabia/planejamento/equipe.json");
+function identidade(raiz, exec, equipe = null) {
+  const base = "seu usuário do git não está no equipe.json", f = path.join(raiz, planDe(raiz, { equipe }), "equipe.json");
   let todos = [];
   try { todos = JSON.parse(lerTexto(f).replace(/^﻿/, "")).membros; if (!Array.isArray(todos)) throw new Error("sem a lista membros"); }
   catch (e) { return { usuario: null, motivo: fs.existsSync(f) ? `${base}: o arquivo não pôde ser lido (${e.message})` : base }; }
@@ -139,23 +141,32 @@ function identidade(raiz, exec) {
   return { usuario: null, motivo: `${base}: ${lido}; o painel procura "${antes}" em usuario ou o nome em nome` };
 }
 
-/** O quadro só grava na branch base (`branch_base` do agentes.json), com a árvore limpa. */
-export function podeGravar(raiz, exec, usuario) {
-  if (!usuario) return { ok: false, motivo: identidade(raiz, exec).motivo ?? "seu usuário do git não está no equipe.json" };
+/** O quadro só grava na branch base da equipe (`equipes[].branch_base` do agentes.json), com a árvore limpa. */
+export function podeGravar(raiz, exec, usuario, equipe = null) {
+  if (!usuario) return { ok: false, motivo: identidade(raiz, exec, equipe).motivo ?? "seu usuário do git não está no equipe.json" };
   const git = (...a) => exec("git", ["-C", raiz, ...a]);
   const atual = git("rev-parse", "--abbrev-ref", "HEAD");
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
-  let base = null;
-  try { base = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))).branch_base ?? null; } catch { /* sem agentes.json, vale a branch atual */ }
-  if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; o quadro grava só na ${base}` };
+  const eq = equipeDoCli(raiz, { equipe }), base = eq?.branch_base ?? null;  // sem agentes.json, vale a branch atual
+  if (base && atual.stdout.trim() !== base) return { ok: false, motivo: `o projeto está na branch ${atual.stdout.trim()}; o quadro ${eq.sigla ? `da equipe ${eq.sigla} ` : ""}grava só na ${base}` };
   if (git("status", "--porcelain").stdout.trim()) return { ok: false, motivo: "há alteração pendente no projeto: faça o commit ou desfaça antes" };
   return { ok: true, motivo: null };
 }
 
 /** Traz a branch base do remoto antes de gravar, como o Atualizar do `fluxo/commit-na-branch-base.md`: `git pull
  *  --rebase` avança a base e põe em cima do remoto o commit local que ficou sem publicar, sem commit de merge. O que
- *  não fecha sozinho (conflito) é desfeito com `git rebase --abort`, e a branch base fica como estava. */
-export function atualizarBase(git, falha) {
+ *  não fecha sozinho (conflito) é desfeito com `git rebase --abort`, e a branch base fica como estava. Com a branch de
+ *  `integracao`, o merge dela que ainda não foi publicado nunca passa pelo rebase, que o desfaria com cópias dos commits
+ *  das outras equipes: sem nada novo no remoto, a base fica como está; com o remoto à frente, recusa. */
+export function atualizarBase(git, falha, integracao = null) {
+  if (integracao) {
+    const fetch = git("fetch", "--quiet");
+    if (fetch.status !== 0) throw new Error(`git fetch: ${falha(fetch)}`);
+    if (git("rev-list", "--merges", "@{upstream}..HEAD").stdout.trim()) {
+      if (git("rev-list", "--count", "HEAD..@{upstream}").stdout.trim() === "0") return;
+      throw new Error(`há um merge ainda não publicado na branch base, e o remoto andou: refaça o merge da ${integracao} sobre o remoto e publique antes de gravar`);
+    }
+  }
   const pull = git("pull", "--rebase");
   if (pull.status === 0) return;
   git("rebase", "--abort");
@@ -165,7 +176,9 @@ export function atualizarBase(git, falha) {
 /** Prepara a mudança: lê o projeto, confere a regra e devolve { arquivos: {caminho: texto}, remover: [pastas],
  *  commit, avisos }. Não grava nada. `agora` é parâmetro para o teste. `textos` (caminho → texto) vale no lugar do
  *  arquivo do disco: é como o lote encadeia as ações, cada uma sobre o que a anterior deixou. */
-export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {}, mesclados = null, memo = null }) {
+export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {}, mesclados = null, memo = null, equipe = null, exec }) {
+  // a pasta da equipe: tudo o que a ação lê e grava fica nela
+  const PLAN = memo ? (memo["#plan"] ??= planDe(raiz, { equipe })) : planDe(raiz, { equipe }), BACKLOG = `${PLAN}/backlog.md`;
   // `memo` guarda o que já foi lido, para a sonda de muitos itens seguidos (`transicoesDe`) não reler o projeto
   const hoje = agora.toISOString().slice(0, 10), doDisco = (rel) => (memo ? (memo[rel] ??= lerTexto(path.join(raiz, rel))) : lerTexto(path.join(raiz, rel)));
   const ler = (rel) => textos[rel] ?? doDisco(rel);
@@ -178,7 +191,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   if (acao.tipo === "reordenar") {
     if (!usuario) throw new Error("seu usuário do git não está no equipe.json");
     if (!usuario.produto) throw new Error("isso é de quem tem produto");
-    const ids = Array.isArray(acao.ids) ? acao.ids : [], fora = ids.find((id) => !itens.some((l) => l.id === id));
+    const ids = (Array.isArray(acao.ids) ? acao.ids : []).map((id) => itens.find((l) => mesmoId(l.id, id))?.id ?? id), fora = ids.find((id) => !itens.some((l) => l.id === id));
     if (fora) throw new Error(`${fora} não está no backlog`);
     if (new Set(ids).size !== ids.length) throw new Error("a nova ordem repete item");
     const nova = editarTabela(backlog, "id", (ls) => { const out = [...ls], pos = ls.flatMap((l, k) => (ids.includes(l.id) ? [k] : [])); pos.forEach((k, n) => { out[k] = ls.find((l) => l.id === ids[n]); }); return out; });
@@ -201,12 +214,14 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (ext) { if (!ext[1].trim()) throw new Error("diga de onde vem o pedido externo: externo: <área ou nome>"); relator = `externo: ${ext[1].trim()}`; }
     else if (quem && quem !== usuario.usuario) {
       let membros = [];
-      try { membros = JSON.parse(lerTexto(path.join(raiz, ".sabia/planejamento/equipe.json"))).membros.filter((m) => m.ativo !== false).map((m) => m.usuario); } catch { /* sem equipe.json, ninguém mais é da equipe */ }
+      try { membros = JSON.parse(lerTexto(path.join(raiz, PLAN, "equipe.json"))).membros.filter((m) => m.ativo !== false).map((m) => m.usuario); } catch { /* sem equipe.json, ninguém mais é da equipe */ }
       if (!membros.includes(quem)) throw new Error(`${quem} não é da equipe: quem pediu é um usuario do equipe.json ou externo: <área ou nome>`);
       relator = quem;
     }
     // os campos opcionais: o nº no EWM, o épico pai (fatia e bug, só épico aberto), o item de origem, o prazo da sustentação
-    const ib = limpo(acao.ib, 20), pai = limpo(acao.pai, 10), origem = limpo(acao.origem, 10), prazo = limpo(acao.prazo, 10);
+    // o id digitado vale sem contar maiúscula: vira o id como está no backlog
+    const doBacklog = (x) => (x ? itens.find((l) => mesmoId(l.id, x))?.id ?? x : x);
+    const ib = limpo(acao.ib, 20), pai = doBacklog(limpo(acao.pai, 20)), origem = doBacklog(limpo(acao.origem, 20)), prazo = limpo(acao.prazo, 10);
     if (ib && !/^\d{1,12}$/.test(ib)) throw new Error("o nº no EWM (IB) é só o número");
     const mesmoIb = ib && itens.find((l) => l.ib === ib && !TERMINAIS.includes(l.status));
     if (mesmoIb) throw new Error(`o IB ${ib} já está no ${mesmoIb.id}, aberto: é o mesmo item?`);
@@ -224,9 +239,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (urgente && tipo === "épico") throw new Error("o épico não é urgente: a urgência é de fatia, bug ou sustentação");
     if (urgente && !porque) throw new Error("diga por que é urgente");
     const marca = !urgente ? "" : usuario.produto ? `urgente: ${porque}` : `pedido como urgente por ${usuario.usuario}: ${porque}`;
-    // o próximo id da série, contando os cancelados
-    const n = Math.max(0, ...itens.map((l) => l.id.match(/^([A-Z]{2,3})-(\d+)$/)).filter((m) => m?.[1] === serie).map((m) => Number(m[2]))) + 1;
-    const id = `${serie}-${String(n).padStart(serie === "EP" ? 2 : 3, "0")}`;
+    // o próximo id da série, contando os cancelados, com a sigla da equipe
+    const eqId = equipeDoCli(raiz, { equipe });
+    const id = proximoId(itens.map((l) => l.id), serie, eqId ? { sigla: eqId.sigla, ids_com_sigla: siglaDe(raiz).ids_com_sigla } : siglaDe(raiz));
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
     const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
     const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, obs, entrou_em: hoje }]);
@@ -242,9 +257,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
     return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [aviso, ...avisoUrg], id };
   }
-  const item = itens.find((l) => l.id === acao.id);
+  const item = itens.find((l) => mesmoId(l.id, acao.id));
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
-  const sprint = (memo ? (memo["#sprints"] ??= sprintsDe(raiz, hoje)) : sprintsDe(raiz, hoje))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
+  const sprint = (memo ? (memo["#sprints"] ??= sprintsDe(raiz, hoje, PLAN)) : sprintsDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
   const terminal = TERMINAIS.includes(item.status), impedido = IMPEDIDOS.includes(item.status), epico = item.tipo === "épico";
   const fb = item.tipo === "fatia" || item.tipo === "bug", sustentacao = item.tipo === "sustentação";
   // quem pode: produto, ou o responsável da tarefa em curso (sem tarefa em curso, o do item)
@@ -272,7 +287,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     out.avisos.push(`o épico ${pai.id} ficou ${pai.status}`);
   };
   // os documentos do item: o texto (nulo se o arquivo não existe) e a gravação
-  const docs = arquivosDoItem(raiz, item);
+  const docs = arquivosDoItem(raiz, item, PLAN);
   const doc = (k) => (docs[k] && (textos[docs[k]] !== undefined || fs.existsSync(path.join(raiz, docs[k]))) ? ler(docs[k]) : null);
   const gravaDoc = (k, texto) => { out.arquivos[docs[k]] = texto; };
   // a tarefa do item na sprint aberta, pela regra do template sa-planejamento/sprint.md: a linha aberta do trabalho
@@ -301,9 +316,23 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (triagem) daEquipe(); else exige(false);
     if (terminal || impedido) throw new Error(`${item.id} está ${item.status}`);
     if (sonda) return SONDA;
-    const motivo = limpo(acao.motivo), por = limpo(acao.por, 80), ate = acao.ate || null;
+    const motivo = limpo(acao.motivo), partes = porDe(limpo(acao.por, 1000)), ate = acao.ate || null;
     if (!motivo) throw new Error("diga o motivo do impedimento");
     if (ate && (!ehData(ate) || ate < hoje)) throw new Error("a data \"até\" precisa ser de hoje em diante");
+    // o item que impede existe, na equipe da sigla dele (a outra equipe, no remoto): o id entra como está no backlog
+    if (partes.some((x) => x.id)) {
+      const equipes = equipesDe(raiz), c = conferente({ backlog: itens, equipe: equipeDoCli(raiz, { equipe, ...(exec ? { exec } : {}) }), equipes, remoto: equipes.length > 1 ? remotoDoProjeto(raiz, exec) : null });
+      for (const x of partes.filter((y) => y.id)) {
+        const r = c.situacao(x.id);
+        if (mesmoId(r.id, item.id)) throw new Error(`${item.id} não impede a si mesmo`);
+        if (r.situacao === "nao-achado") throw new Error(`${r.id}: ${r.motivo}`);
+        if (r.situacao === "resolvido" || r.situacao === "cancelado") throw new Error(`${r.id} está ${r.status}: não impede mais`);
+        if (r.situacao === "sem-conferir") out.avisos.push(`não deu para conferir ${r.id} (${r.motivo.split(":")[0]}): confira com a equipe ${r.equipe}`);
+        x.texto = r.id;
+      }
+    }
+    const por = [...new Set(partes.map((x) => x.texto))].join(", ");
+    if (por.length > 200) throw new Error("quem impede passa de 200 caracteres: deixe só os itens e as áreas");
     // quem impede é obrigatório, como na sa-status.situacao; só o "agora não" da triagem (o adiamento, com a data) o dispensa
     if (!por && !(triagem && ate)) throw new Error(triagem ? "diga quem impede ou, para adiar, até quando" : "diga quem impede (área, pessoa ou item)");
     naLinha((l) => { l.motivo = junta(motivo, por && `por ${por}`, `desde ${hoje}`, ate && `até ${ate}`, `de ${l.status}`); l.status = epico ? "impedido" : "impedida"; if (triagem && !por) l.obs = comRastro(l.obs, "triagem", usuario.usuario, hoje); });
@@ -322,7 +351,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (terminal) throw new Error(`${item.id} está ${item.status}`);
     if (sonda) return SONDA;
     // na triagem, o duplicado diz de quem (`duplicada de <id>`)
-    const dup = String(acao.duplicada ?? "").trim().toUpperCase();
+    const dup0 = String(acao.duplicada ?? "").trim(), dup = itens.find((l) => mesmoId(l.id, dup0))?.id ?? dup0;
     if (dup && (dup === item.id || !itens.some((l) => l.id === dup))) throw new Error(`${dup} não serve de original: não está no backlog`);
     const motivo = dup ? `duplicada de ${dup}` : limpo(acao.motivo);
     if (!motivo) throw new Error("diga o motivo do cancelamento");
@@ -337,7 +366,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     // a pasta da spec sai da branch base, para não valer como vigente nem prender artefato
     for (const base of [".kiro/specs", "openspec/changes"]) {
       const dir = path.join(raiz, base);
-      if (!epico && fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (d.toLowerCase().startsWith(item.id.toLowerCase() + "-")) out.remover.push(path.join(base, d));
+      if (!epico && fs.existsSync(dir)) for (const d of fs.readdirSync(dir)) if (nomeDoId(d, item.id)) out.remover.push(path.join(base, d));
     }
     out.commit = triagem ? `backlog: triagem ${item.id}` : `${item.id} cancelar`;
     if (item.status === "em-andamento" || lerMotivo(item.motivo)?.de === "em-andamento") out.avisos.push("feche o MR, apague a branch remota e remova a worktree; com ELM, cancele a tarefa pela sa-elm.finalizar");
@@ -382,7 +411,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     daEquipe();
     if (!fb || !triagem) throw new Error(`${item.id} não está na triagem: aceita-se a fatia ou o bug que está nova`);
     if (sonda) return SONDA;
-    const tamanho = String(acao.tamanho ?? "").trim().toUpperCase(), pai = String(acao.pai ?? "").trim().toUpperCase();
+    const tamanho = String(acao.tamanho ?? "").trim().toUpperCase(), pai0 = String(acao.pai ?? "").trim(), pai = itens.find((l) => mesmoId(l.id, pai0))?.id ?? pai0;
     if (!["P", "M", "G"].includes(tamanho)) throw new Error("escolha o tamanho: P, M ou G (maior que G é épico)");
     if (pai && !itens.some((l) => l.id === pai && l.tipo === "épico" && !TERMINAIS.includes(l.status))) throw new Error(`${pai} não é um épico aberto`);
     naLinha((l) => { l.status = "aceita"; l.tamanho = tamanho; l.prioridade = acao.prioridade === "crítica" ? "crítica" : ""; l.pai = pai; l.obs = comRastro(semFalta(l.obs), "triagem", usuario.usuario, hoje); });
@@ -488,7 +517,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       daEquipe();
       const dono = semValor(item["responsável"]) ? emCurso : item["responsável"];
       if (dono !== usuario.usuario) throw new Error(dono ? `o atendimento é de ${dono}: conclui quem atende` : "o atendimento está sem responsável");
-      if (doc("registro") === null) throw new Error("o item não tem registro em .sabia/planejamento/sustentacao/");
+      if (doc("registro") === null) throw new Error(`o item não tem registro em ${PLAN}/sustentacao/`);
       if (sonda) return SONDA;
       // a resposta vai para o corpo do registro: sem título de seção no meio
       const resposta = String(acao.resposta ?? "").replace(/\r/g, "").replace(/^#+[ \t]*/gm, "").trim().slice(0, 4000);
@@ -496,7 +525,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       gravaDoc("registro", comSecao(doc("registro"), "Resposta", resposta));
       naLinha((l) => { l.status = "concluida"; l.concluida_em = hoje; });
       naTarefa("atendimento", (l) => { l.concluida_em = hoje; }, false);
-      const origem = item.obs?.match(/origem (FT-\d+)/)?.[1];
+      const origem = [item.obs?.match(new RegExp(`origem (${ID_FONTE})`))?.[1]].find((x) => partesDoId(x)?.serie === "ft");
       if (origem) out.avisos.push(`a ${origem} pode seguir: quem desenvolve tira o ${item.id} do Em aberto do status.md dela`);
       out.avisos.push("com ELM, finalize a tarefa pela sa-elm.finalizar");
     } else if (fb) {
@@ -541,7 +570,7 @@ const SO_SE_VALE = ["para-sprint", "para-backlog", "impedir", "liberar", "cancel
 /** As ações sem agente que o item aceita agora, para o card e a página do item: [{ tipo, rotulo, ok, motivo }], na
  *  ordem em que aparecem. Cada uma é sondada pelo `preparar`, a mesma regra de quem grava. `item` é a linha ou o card
  *  ({ id, tipo, status }); `mesclados` (id → { em }) são os itens com o MR já mesclado. */
-export function transicoesDe(raiz, item, { usuario, agora = new Date(), mesclados = {}, memo = {} } = {}) {
+export function transicoesDe(raiz, item, { usuario, agora = new Date(), mesclados = {}, memo = {}, equipe = null } = {}) {
   const st = item.status, fb = item.tipo === "fatia" || item.tipo === "bug", sust = item.tipo === "sustentação", epico = item.tipo === "épico";
   if (TERMINAIS.includes(st)) return [];
   const tipos = [];
@@ -560,7 +589,7 @@ export function transicoesDe(raiz, item, { usuario, agora = new Date(), mesclado
   const out = [];
   for (const tipo of tipos) {
     let motivo = null;
-    try { preparar(raiz, { tipo, id: item.id, sonda: true }, { usuario, agora, mesclados, memo }); } catch (e) { motivo = e.message; }
+    try { preparar(raiz, { tipo, id: item.id, sonda: true }, { usuario, agora, mesclados, memo, equipe }); } catch (e) { motivo = e.message; }
     if (motivo && SO_SE_VALE.includes(tipo)) continue;
     out.push({ tipo, rotulo: rotulo(tipo), ok: !motivo, motivo });
   }
@@ -586,14 +615,14 @@ export function prepararLote(raiz, acoes, ctx) {
 
 /** Faz a mudança: confere a branch e a árvore, `git pull --rebase` (`atualizarBase`), grava, commit e push. Se o commit falha, os
  *  arquivos voltam ao que eram; se só o push falha, o commit fica local e o erro diz isso. */
-export function executar(raiz, acao, { exec, usuario, agora }) {
-  const pode = podeGravar(raiz, exec, usuario);
+export function executar(raiz, acao, { exec, usuario, agora, equipe = null }) {
+  const pode = podeGravar(raiz, exec, usuario, equipe);
   if (!pode.ok) throw new Error(pode.motivo);
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
-  atualizarBase(git, falha);
+  atualizarBase(git, falha, integracaoDe(raiz));
   // concluir a fatia ou o bug depende do MR mesclado: é o quadro (o GitLab ou, sem ele, o git) quem diz
-  const mesclados = acao.tipo === "concluir" ? Object.fromEntries(statusDoProjeto({ projeto: raiz, exec, agora, usuario }).quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])) : null;
-  const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados }), caminhos = Object.keys(m.arquivos);
+  const mesclados = acao.tipo === "concluir" ? Object.fromEntries(statusDoProjeto({ projeto: raiz, exec, agora, usuario, equipe }).quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])) : null;
+  const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados, equipe, exec }), caminhos = Object.keys(m.arquivos);
   // o arquivo que a ação cria (a ficha ou o registro do item novo) não existia: desfazer é apagá-lo
   const antes = Object.fromEntries(caminhos.map((c) => [c, fs.existsSync(path.join(raiz, c)) ? fs.readFileSync(path.join(raiz, c), "utf8") : null]));
   const desfaz = () => { for (const c of caminhos) if (antes[c] == null) fs.rmSync(path.join(raiz, c), { force: true }); else fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };

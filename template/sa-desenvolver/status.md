@@ -1,7 +1,7 @@
 ---
-{"resumo": "Formato do status.md da fatia (rápida e completo): Trilha, Autonomia, Fase, MR, Publicação e as seções Desvios, Em aberto, Lições aprendidas e Retomar."}
+{"resumo": "Formato do status.md da fatia (rápida e completo): Trilha, Autonomia, Fase, MR, Publicação e as seções Repositórios (no item em mais de um), Desvios, Em aberto, Lições aprendidas e Retomar."}
 ---
-# FT-<nnn> — <título>
+# ft-<nnn> — <título>
 
 | Campo | Valor |
 |---|---|
@@ -21,6 +21,17 @@
      | Publicação | <pendente | publicada AAAA-MM-DD> | — a sa-especificar.archive grava pendente e a
      sa-elm.publicar grava publicada. Linha ausente = nada a publicar ou ainda antes do merge. -->
 
+## Repositórios
+
+| Repositório | Branch | MR | Estado |
+|---|---|---|---|
+| <nome do principal> (principal) | <branch> | <— \| !<iid> <url>> | <— \| aberto> |
+| <nome> | <branch> | <— \| !<iid> <url>> | <— \| aberto> |
+
+<!-- Só com a seção Repositórios no sabia.md; senão, tire a seção. Uma linha por repositório que o item toca, e sempre a do principal (a spec). O
+     campo MR de cima é o do principal. Enquanto há MR aberto, quem diz o que entrou é o GitLab; a sa-desenvolver.encerrar grava
+     `mesclado AAAA-MM-DD` no archive, com todos mesclados. -->
+
 ## Desvios
 
 | Data | Tipo | O quê | Decisão |
@@ -34,9 +45,9 @@
 | Pergunta | Para quem | Bloqueia |
 |---|---|---|
 
-<!-- Pergunta ao especificador ou ao P.O., ou dependência (ex.: BD-nnn da DDL). Para quem ∈ especificador · P.O. ·
+<!-- Pergunta ao especificador ou ao P.O., ou dependência (ex.: bd-nnn da DDL). Para quem ∈ especificador · P.O. ·
      <usuario>. Bloqueia ∈ tarefa N.M · MR · nada. No autopilot, o que gravaria na branch base entra aqui como
-     "cadastrar: <tipo> · <título> · origem FT-<nnn>" e volta à pessoa no resumo. -->
+     "cadastrar: <tipo> · <título> · origem ft-<nnn>" e volta à pessoa no resumo. -->
 
 ## Lições aprendidas
 
@@ -44,7 +55,7 @@
 |---|---|---|
 
 <!-- Gravadas antes do MR (sa-desenvolver.codificar.licoes-aprendidas). Origem ∈ tarefa N.M · MR !<n> · CT-nn. A curadoria é da
-     retrospectiva do ciclo (sa-planejamento.retrospectiva), que leva as escolhidas às Regras aprendidas do .sabia/sabia.md. -->
+     retrospectiva do ciclo (sa-planejamento.retrospectiva), que leva as escolhidas ao regras-aprendidas.md da equipe. -->
 
 ## Retomar
 

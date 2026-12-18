@@ -7,13 +7,13 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
+import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
-const PLAN = ".sabia/planejamento";
-export const ID_ITEM = /^[A-Za-z]{2,3}-\d{1,5}$/;
+export { ID_ITEM };
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dataBr = (d) => (ehData(d) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d ?? "—");
 const dias = (a, b) => Math.floor((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -24,7 +24,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 /** Texto de uma linha: escapa e desenha `código`, **forte** e os ids de item (com o link para a página deles). */
 export function emLinha(texto, ids = null) {
   let h = esc(texto).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
-  if (ids) h = h.replace(/\b([A-Z]{2,3}-\d{1,5})\b(?![^<]*<\/code>)/g, (m) => (ids.has(m) ? `<a href="/item/${m}">${m}</a>` : m));
+  if (ids) h = h.replace(new RegExp(`\\b${ID_FONTE}\\b(?![^<]*<\\/code>)`, "g"), (m) => (ids.has(m) ? `<a href="/item/${m}">${m}</a>` : m));
   return h;
 }
 
@@ -127,8 +127,8 @@ const tabelaDe = (texto, coluna) => tabela(texto, coluna).filter((l) => !semValo
 
 /** Os documentos do item, lidos da pasta do projeto: a ficha (fatia e bug), o pitch e o PRD (épico) ou o registro
  *  (sustentação). → [{ tipo, nome, arquivo, ...lerFicha }]. */
-export function documentosDe(raiz, card) {
-  const pref = card.id.toLowerCase() + "-", acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.toLowerCase().startsWith(pref)).sort()[0] ?? null : null; };
+export function documentosDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
+  const acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, card.id)).sort()[0] ?? null : null; };
   const ler = (tipo, nome, rel) => { const f = path.join(raiz, PLAN, rel); return fs.existsSync(f) ? [{ tipo, nome, arquivo: `${PLAN}/${rel}`, ...lerFicha(lerTexto(f)) }] : []; };
   if (card.tipo === "épico") { const d = acha("epicos"); return d ? [...ler("pitch", "Pitch", `epicos/${d}/pitch.md`), ...ler("prd", "PRD", `epicos/${d}/prd.md`)] : []; }
   if (card.tipo === "sustentação") { const f = acha("sustentacao"); return f ? ler("registro", "Registro", `sustentacao/${f}`) : []; }
@@ -145,17 +145,19 @@ export const LIMITE_ARQUIVO = 200 * 1024;
  *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
 export function artefatosAfetados(ficha) {
   const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
-  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
+  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Za-z]{3,5}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
     const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
     return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
   });
 }
 
 /** O id que mora no nome do arquivo do `elm/`: `2101-REG-limite-saque.md` → `REG-2101`; o provisório
- *  `EP03-01-REG-limite-saque.md` → `REG-EP03-01`. Nulo no nome fora do padrão. → { id, slug }. */
+ *  `ep03-01-REG-limite-saque.md` → `REG-ep03-01` (o tipo em maiúsculas; o item, em minúsculas), e com a sigla da equipe
+ *  `cor-ft031-01-HF-x.md` → `HF-cor-ft031-01`.
+ *  Nulo no nome fora do padrão. → { id, slug }. */
 export function idDoArquivoElm(nome) {
-  const m = String(nome ?? "").match(/^(\d+|(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
-  return m ? { id: `${m[2]}-${m[1]}`.toUpperCase(), slug: m[3] } : null;
+  const m = String(nome ?? "").match(/^(\d+|(?:[A-Z]{3,5}-)?(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
+  return m ? { id: `${m[2].toUpperCase()}-${m[1].toLowerCase()}`, slug: m[3] } : null;
 }
 
 /** Um arquivo do `elm/` (template `sa-elm/elm-arquivo.md`): o frontmatter (`type`, `title`, `status`, `verified`,
@@ -256,13 +258,13 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
     if (doElm.has(f)) continue;
     const a = ler(`${p.pasta}/elm/${f}`);
     if (!a) continue;
-    const { corpo, ...fm } = lerArquivoElm(a.texto ?? a.comeco), nome = idDoArquivoElm(f), af = nome && afetados.find((x) => x.id.toUpperCase() === nome.id);
+    const { corpo, ...fm } = lerArquivoElm(a.texto ?? a.comeco), nome = idDoArquivoElm(f), af = nome && afetados.find((x) => mesmoId(x.id, nome.id));
     doElm.set(f, { id: nome?.id ?? null, titulo: fm.titulo ?? nome?.slug.replace(/-/g, " ") ?? f, arquivo: f, caminho: `${p.pasta}/elm/${f}`, origem: p.origem, acao: af?.acao ?? null, versao: af?.versao ?? null,
       estado: fm.estado, status: fm.status, aprovado: fm.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: fm.publicado, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : corpo });
   }
   // na ordem da ficha, com o "sem arquivo" no lugar dele; depois, os arquivos que a ficha não cita
   const soltos = [...doElm.values()], tem = soltos.length > 0;
-  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => x.id === af.id.toUpperCase()); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, origem: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
+  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => mesmoId(x.id, af.id)); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, origem: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
   const linhas = [...daFicha, ...soltos], conta = (e) => linhas.filter((x) => x.estado === e).length;
   // a Publicação é a do status.md da spec (`pendente` até a sa-elm.publicar, depois do merge)
   const publicacao = tabela(daSpec.get("status.md")?.texto ?? "", "Campo").find((x) => x.Campo === "Publicação")?.Valor;
@@ -278,16 +280,16 @@ export const TIPO_PROTOTIPO = { png: "image/png", jpg: "image/jpeg", jpeg: "imag
 const EH_IMAGEM = /\.(png|jpe?g|gif|webp)$/i;
 
 /** As versões do protótipo de um item, só do que está em arquivo dentro do projeto: na fatia e no bug, `prototipos/` da
- *  pasta da spec (as do `pastasDaSpec`, a primeira que tem cada arquivo); no épico, `.sabia/planejamento/prototipos/<id>-*`.
+ *  pasta da spec (as do `pastasDaSpec`, a primeira que tem cada arquivo); no épico, `prototipos/<id>-*` da pasta de
+ *  planejamento da equipe.
  *  Os arquivos soltos (fora de `v<N>/`) são a versão em preparo. → { pastas, versoes: [{ versao, arquivos }] } ou nulo. */
-export function prototiposDe(raiz, card) {
+export function prototiposDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
   let real = raiz;
   try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
   const dentro = (rel) => { try { const f = fs.realpathSync(path.join(real, rel)); return f.startsWith(real + path.sep) ? f : null; } catch { return null; } };
   const listar = (rel) => { const d = dentro(rel); try { return d && fs.statSync(d).isDirectory() ? fs.readdirSync(d, { recursive: true }).map((x) => String(x).split(path.sep).join("/")).sort() : []; } catch { return []; } };
-  const pre = card.id.toLowerCase() + "-";
   const pastas = card.tipo === "fatia" || card.tipo === "bug" ? pastasDaSpec(raiz, card.id, (d) => { const x = dentro(d); try { return x ? fs.readdirSync(x) : []; } catch { return []; } }).map((p) => ({ caminho: `${p.pasta}/prototipos`, origem: p.origem }))
-    : card.tipo === "épico" ? listar(`${PLAN}/prototipos`).filter((x) => !x.includes("/") && x.toLowerCase().startsWith(pre)).map((x) => ({ caminho: `${PLAN}/prototipos/${x}`, origem: "projeto" })) : [];
+    : card.tipo === "épico" ? listar(`${PLAN}/prototipos`).filter((x) => !x.includes("/") && nomeDoId(x, card.id)).map((x) => ({ caminho: `${PLAN}/prototipos/${x}`, origem: "projeto" })) : [];
   const vistos = new Map();
   for (const p of pastas) for (const rel of listar(p.caminho)) {
     const ext = rel.split(".").pop().toLowerCase(), f = dentro(`${p.caminho}/${rel}`);
@@ -382,32 +384,36 @@ function reviewDe(texto) {
   const i = texto.indexOf("\n## Review");
   if (i < 0) return [];
   const fim = texto.indexOf("\n## ", i + 4);
-  return texto.slice(i, fim < 0 ? undefined : fim).split("\n").map((l) => l.match(/^-\s+([A-Z]{2,3}-\d+)\s+·\s+(.*)$/)).filter((m) => m && !/^sem feedback/i.test(m[2])).map((m) => ({ id: m[1], texto: m[2].trim() }));
+  return texto.slice(i, fim < 0 ? undefined : fim).split("\n").map((l) => l.match(new RegExp(`^-\\s+(${ID_FONTE})\\s+·\\s+(.*)$`))).filter((m) => m && !/^sem feedback/i.test(m[2])).map((m) => ({ id: m[1], texto: m[2].trim() }));
 }
 
 // ---------- os dados da página ----------
 
 /** Os dados da página do item. Nulo se o id não é de um item do backlog. `terminal` é o resultado do `detectarPty`,
  *  `clis` o do `clisDoProjeto`, `sessao` a sessão de terminal que o item já tem. */
-export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usuario = null, local = true, terminal = null, clis = [], sessao = null, gravacao = null }) {
+export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usuario = null, local = true, terminal = null, clis = [], sessao = null, gravacao = null, equipe = null }) {
   if (!ID_ITEM.test(id ?? "")) return null;
-  const raiz = path.resolve(projeto), st = statusDoProjeto({ projeto: raiz, exec, agora, usuario });
-  const card = st.quadro.itens.find((c) => c.id === id);
-  const linha = tabela(lerTexto(path.join(raiz, PLAN, "backlog.md")), "id").find((l) => l.id === id);
+  const raiz = path.resolve(projeto);
+  // a equipe do item: a pedida, a da sigla do id, ou a do CLI
+  const eq = equipeDoCli(raiz, { equipe, id, ...(exec ? { exec } : {}) }), PLAN = eq?.planejamento ?? planDe(raiz);
+  const st = statusDoProjeto({ projeto: raiz, exec, agora, usuario, equipe: eq?.sigla ?? null });
+  const card = st.quadro.itens.find((c) => mesmoId(c.id, id));
+  const linha = card && tabela(lerTexto(path.join(raiz, PLAN, "backlog.md")), "id").find((l) => l.id === card.id);
   if (!card || !linha) return null;
+  id = card.id;  // o id como está no backlog
   const hoje = agora.toISOString().slice(0, 10);
   let membros = [];
   try { membros = JSON.parse(lerTexto(path.join(raiz, PLAN, "equipe.json"))).membros.filter((m) => m.ativo !== false && m.usuario).map((m) => ({ usuario: m.usuario, nome: m.nome ?? m.usuario, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true })); } catch { /* sem equipe */ }
-  const sprints = sprintsDe(raiz, hoje).map((sp) => ({ ...sp, review: reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
+  const sprints = sprintsDe(raiz, hoje, PLAN).map((sp) => ({ ...sp, review: reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
   const tarefas = st.quadro.sprints.flatMap((sp) => sp.itens.filter((x) => x.id === id).map((x) => ({ ...x, sprint: sp.chave, aberta: sp.aberta })));
   const emCurso = tarefas.find((t) => t.iniciada_em && !t.concluida_em && t.responsavel) ?? null;
-  const documentos = documentosDe(raiz, card);
+  const documentos = documentosDe(raiz, card, PLAN);
   const prd = documentos.find((d) => d.tipo === "prd");
-  const mrAberto = st.mrs_aguardando.itens.find((m) => (m.branch ?? "").toLowerCase() === id.toLowerCase());
+  const mrAberto = card?.mrs?.find((m) => m.estado === "aberto" && m.autor) ?? st.mrs_aguardando.itens.find((m) => branchDoId(m.branch, id));
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;
-  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = cfg.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
+  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = eq?.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   const pasta = { branch, base, na_base: !base || !branch || branch === base };
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };
@@ -415,25 +421,25 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const passo = proximoPasso(card, ctx);
   // as ações sem agente que o item aceita agora (as do quadro), com o motivo das que estão desligadas
   const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado]));
-  const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados }) : [];
+  const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados, equipe: eq?.sigla ?? null }) : [];
   // os comentários do item (a seção Comentários do documento dele) e se quem abriu a página pode comentar agora
   const docCom = documentos.find((x) => x.tipo === DOC_DOS_COMENTARIOS[card.tipo]);
   const comentarios = docCom ? lerComentarios(lerTexto(path.join(raiz, docCom.arquivo))) : [];
   let comenta = { ok: false, motivo: local ? "seu usuário do git não está no equipe.json" : "pela rede, a página só mostra" };
-  if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
+  if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora, equipe: eq?.sigla ?? null }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
   // o comando de cada CLI e modo, para a página mostrar antes de abrir e para copiar sem o terminal
   for (const p of [passo, ...passo.alternativas]) {
     p.comandos = {};
     if (p.fluxo) for (const c of clis) if (c.comando && c.agentes.includes(p.agente)) p.comandos[c.id] = Object.fromEntries(MODOS.map((m) => [m, comandoDe({ cli: c.id, modo: m, agente: p.agente, prompt: p.prompt }).mostra]));
   }
   return {
-    versao: 1, sabia: st.sabia, projeto: st.projeto, gerado_em: st.gerado_em, usuario, local,
+    versao: 1, sabia: st.sabia, projeto: st.projeto, equipe: st.equipe, planejamento: PLAN, gerado_em: st.gerado_em, usuario, local,
     item: { ...card, relator: semValor(linha.relator) ? null : linha.relator, obs: semValor(linha.obs) ? null : linha.obs },
     sprint: st.sprint, tarefas, em_curso: emCurso, pasta,
     filhas: st.quadro.itens.filter((c) => c.pai === id).map((c) => ({ id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, coluna: c.coluna, responsavel: c.responsavel })),
     pai: card.pai ? (({ id: i, titulo }) => ({ id: i, titulo }))(st.quadro.itens.find((c) => c.id === card.pai) ?? { id: card.pai, titulo: null }) : null,
     colunas: { ...Object.fromEntries(st.quadro.colunas.map((c) => [c.id, c.nome])), ...SITUACOES }, grupo: st.quadro.grupo,
-    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card), comentarios, comenta, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
+    documentos, ...especificacaoDe(raiz, card, documentos, { comElm }), prototipos: prototiposDe(raiz, card, PLAN), comentarios, comenta, timeline: timelineDe({ linha, card, sprints, documentos }), passo, transicoes,
     epicos: st.quadro.itens.filter((c) => c.tipo === "épico" && !["concluido", "cancelado"].includes(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })),
     trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
@@ -810,10 +816,10 @@ export function paginaItem(d, token = "") {
   const trs = d.transicoes.filter((t) => !(p.acao === "liberar" && t.tipo === "liberar")), grava = d.gravacao?.ok === true;
   const semAgente = !trs.length ? "" : `<div class="sem-agente"><span class="rot">Sem agente, pelo quadro</span><div class="linha">${trs.map((t) => `<button type="button" class="btn" data-transicao="${esc(t.tipo)}"${grava && t.ok ? "" : " disabled"}>${esc(t.rotulo)}</button>`).join("")}</div>${
     !grava ? `<p class="passo">O quadro não grava agora: ${esc(d.gravacao?.motivo ?? "sem permissão")}.</p>` : trs.filter((t) => !t.ok).map((t) => `<p class="passo"><b>${esc(t.rotulo)}:</b> ${esc(t.motivo)}.</p>`).join("")}</div>`;
-  const impedimento = m ? `<p class="impedimento">${ponto("critico")}<span><b>Impedido${c.impedida_dias != null ? ` há ${plural(c.impedida_dias, "dia", "dias")}` : ""}:</b> ${esc(m.texto ?? "sem motivo registrado")}${m.por ? ` · por ${esc(m.por)}` : ""}${m.desde ? ` · desde ${dataBr(m.desde)}` : ""}${m.ate ? ` · previsão ${dataBr(m.ate)}` : ""}</span></p>` : "";
+  const impedimento = m ? `<p class="impedimento">${ponto("critico")}<span><b>Impedido${c.impedida_dias != null ? ` há ${plural(c.impedida_dias, "dia", "dias")}` : ""}:</b> ${esc(m.texto ?? "sem motivo registrado")}${m.por ? ` · por ${esc(m.por)}` : ""}${m.desde ? ` · desde ${dataBr(m.desde)}` : ""}${m.ate ? ` · previsão ${dataBr(m.ate)}` : ""}</span></p>${(c.impedida_por ?? []).length ? `<ul class="item-avisos" aria-label="Itens que impedem">${c.impedida_por.map((r) => `<li>${esc(r.id)}${r.titulo ? ` · ${esc(r.titulo)}` : ""}: ${esc(r.status === "em-andamento" ? d.grupo : d.colunas[r.status] ?? r.status ?? "não achado")}${r.situacao === "sem-conferir" ? " (sem conferir)" : ""}</li>`).join("")}</ul>` : ""}` : "";
   const cab = `<section class="item-cab" data-tipo="${esc(c.tipo)}" aria-label="Item ${esc(c.id)}">
   <div class="item-o-que">
-    <nav class="migalha" aria-label="Voltar"><a href="/">${VOLTA}Quadro</a></nav>
+    <nav class="migalha" aria-label="Voltar"><a href="${esc(d.base ?? "")}/">${VOLTA}Quadro</a></nav>
     <div class="ident"><span class="selo tipo"><i></i>${esc(c.tipo ?? "sem tipo")}</span><span class="id">${esc(c.id)}</span><span class="selo situ-g${m ? " imp" : ""}">${esc(situacao)}</span>${c.prioridade === "crítica" ? '<span class="selo">prioridade crítica</span>' : ""}</div>
     <h1>${c.titulo ? esc(c.titulo) : "sem título"}</h1>
     ${impedimento}
@@ -841,14 +847,14 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   };
   const documento = (doc) => {
     const ap = doc.aprovado, campos = Object.entries(doc.campos);
-    const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${PLAN}/`, ""))}</span>`;
+    const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${d.planejamento}/`, ""))}</span>`;
     const feitas = doc.secoes.filter((s) => s.titulo !== "Comentários").map((s) => [s, secao(doc, s)]), vazias = feitas.filter(([, h]) => !h).map(([s]) => s.titulo);
     return `<article class="doc"><header class="doc-topo">${topo}</header>${feitas.filter(([, h]) => h).map(([, h]) => h).join("\n")}${vazias.length ? `<p class="doc-vazias">Sem conteúdo: ${esc(vazias.join(", "))}.</p>` : ""}</article>`;
   };
   const NOME_SITU = (f) => (f.status === "em-andamento" ? d.colunas[f.coluna] ?? f.coluna : d.colunas[f.status] ?? f.status);
   const fatias = c.tipo === "épico" ? `<h2>Fatias</h2><section class="doc">${d.filhas.length ? `<ul class="filhas">${d.filhas.map((f) => `<li><a href="/item/${esc(f.id)}">${esc(f.id)}</a>${esc(f.titulo ?? "sem título")}<span>${esc(NOME_SITU(f))}${f.responsavel ? ` · ${esc(nome(f.responsavel))}` : ""}</span></li>`).join("")}</ul>` : '<p class="vazio">Ainda sem fatias: nascem ao fatiar o épico.</p>'}</section>` : "";
   const abaDoc = c.tipo === "épico" ? "Documentos" : c.tipo === "sustentação" ? "Registro" : "Ficha";
-  const semDoc = `<p class="vazio">${c.tipo === "épico" ? "O épico ainda não tem pitch nem PRD em .sabia/planejamento/epicos/." : c.tipo === "sustentação" ? "O item ainda não tem registro em .sabia/planejamento/sustentacao/." : "O item ainda não tem ficha em .sabia/planejamento/fatias/."}</p>`;
+  const semDoc = `<p class="vazio">${c.tipo === "épico" ? `O épico ainda não tem pitch nem PRD em ${esc(d.planejamento)}/epicos/.` : c.tipo === "sustentação" ? `O item ainda não tem registro em ${esc(d.planejamento)}/sustentacao/.` : `O item ainda não tem ficha em ${esc(d.planejamento)}/fatias/.`}</p>`;
   // o épico que já tem fatias abre por elas: é nelas que o trabalho segue
   const docs = `<div class="painel" data-painel="doc">${d.filhas.length ? fatias : ""}${d.documentos.length ? d.documentos.map((doc) => (d.documentos.length > 1 ? `<h2>${esc(doc.nome)}</h2>` : "") + documento(doc)).join("\n") : `<section class="doc">${semDoc}</section>`}${d.filhas.length ? "" : fatias}</div>`;
 
@@ -925,6 +931,11 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const datasDe = (t) => (t.iniciada_em ? `${dataBr(t.iniciada_em).slice(0, 5)} → ${t.concluida_em ? `${dataBr(t.concluida_em).slice(0, 5)} · ${plural(t.lead_time_dias ?? 0, "dia", "dias")}` : "em curso"}` : "planejada, sem início");
   const ficha = d.documentos.find((x) => x.tipo === "ficha");
   const mr = c.mr ? (/^https?:/.test(c.mr.url ?? "") ? `<a href="${esc(c.mr.url)}" target="_blank" rel="noopener">${c.mr.iid ? `!${c.mr.iid}` : "aberto"}</a>` : esc(c.mr.iid ? `!${c.mr.iid}` : c.mr.url)) : null;
+  // um MR por repositório: uma linha para cada, com o estado dele
+  const mrs = (c.mrs?.length ?? 0) < 2 ? null : c.mrs.map((x) => {
+    const t = x.iid ? `!${x.iid}` : null, estado = x.estado === "mesclado" ? `mesclado${x.em ? ` em ${dataBr(x.em).slice(0, 5)}` : ""}` : x.estado === "aberto" && x.rascunho ? "rascunho" : x.estado ?? (t ? "não conferido" : "sem MR");
+    return [`MR ${esc(x.repositorio)}`, [t && (/^https?:/.test(x.url ?? "") ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${t}</a>` : t), esc(estado)].filter(Boolean).join(" · ")];
+  });
   // quem cadastrou, quem triou e quem refinou, com a data
   const rastro = rastroDe(c.obs), feito = (x) => (x ? `${esc(nome(x.quem))} · ${dataBr(x.data)}` : null);
   const barra = `<aside class="item-barra" aria-label="Informações do item">
@@ -933,7 +944,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   ${bloco("Item", [["Prioridade", esc(c.prioridade ?? "—")], ["Tamanho", esc(c.tamanho ?? "—")], ["Pai", d.pai ? `<a href="/item/${esc(d.pai.id)}">${esc(d.pai.id)}</a>` : "—"], ["Relator", esc(c.relator ? nome(c.relator) : "—")], ["IB", c.ib ? esc(c.ib) : null],
     ["Entrou em", dataBr(c.entrou_em)], ["Idade", c.idade_dias != null ? plural(c.idade_dias, "dia", "dias") : null], ["Concluído em", c.concluida_em ? dataBr(c.concluida_em) : null], ["Lead time", c.lead_time_dias != null ? plural(c.lead_time_dias, "dia", "dias") : null]])}
   ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
-  ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ["MR", mr ?? "—"]]) : ""}
+  ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ...(mrs ? [["MRs", `${c.mrs.filter((x) => x.estado === "mesclado").length} de ${mrs.length} mesclados`], ...mrs] : [[c.mrs?.length ? `MR ${esc(c.mrs[0].repositorio)}` : "MR", mr ?? "—"]])]) : ""}
   ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["DoR", ficha.dor.length ? `${ficha.dor.filter((x) => x.ok).length} de ${ficha.dor.length}` : null], ["Cenários", String(ficha.cenarios.length)],
     ["Em aberto que bloqueia", String(ficha.em_aberto.filter((x) => !semValor(x.Bloqueia) && x.Bloqueia !== "nada").length)]]) : ""}
   ${c.tipo === "épico" ? bloco("Documentos", ["pitch", "prd"].map((t) => { const x = d.documentos.find((y) => y.tipo === t); return [t === "prd" ? "PRD" : "Pitch", !x ? "não existe" : x.aprovado ? `aprovado · ${dataBr(x.aprovado.data).slice(0, 5)}` : "sem aprovação"]; })) : ""}
@@ -962,7 +973,7 @@ ${comTerminal ? '<link rel="stylesheet" href="/vendor/xterm.css">' : ""}
 <header class="top">
   <span class="brand">${AVE}<span>Sabiá</span></span>
   <span class="ver">${esc(d.sabia)}</span>
-  <span class="onde"><a href="/">Quadro Kanban</a><span>${esc(d.projeto)}</span></span>
+  <span class="onde"><a href="${esc(d.base ?? "")}/">Quadro Kanban</a><span>${esc(d.projeto)}${d.base ? ` · ${esc(d.equipe.nome)}` : ""}</span></span>
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>
     <button type="button" class="tema-btn" popovertarget="temas" aria-label="Paleta" title="Paleta">${PALETA}</button>
@@ -992,7 +1003,7 @@ ${terminal}
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 ${leitor}
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
-<script id="dados" type="application/json">${JSON.stringify({ id: c.id, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
+<script id="dados" type="application/json">${JSON.stringify({ id: c.id, base: d.base ?? "", titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
   item: { id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, motivo: c.motivo, pai: c.pai, relator: c.relator, responsavel: c.responsavel, mesclado: c.mesclado }, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
 ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script>' : ""}
 <script>(${clienteTransicoes})()</script>
@@ -1069,7 +1080,7 @@ function clienteItem() {
     const f = e.target, b = f.querySelector('button[type="submit"]'), erro = f.querySelector(".erro"), texto = f.elements.texto.value.trim();
     if (!texto) return;
     b.disabled = true; erro.hidden = true;
-    try { await post("/acao", { tipo: "comentar", id: D.id, texto }); location.reload(); }
+    try { await post(D.base + "/acao", { tipo: "comentar", id: D.id, texto }); location.reload(); }
     catch (err) { erro.textContent = err.message; erro.hidden = false; b.disabled = false; }
   });
 
@@ -1081,7 +1092,7 @@ function clienteItem() {
     modal.showModal();
     $("#gravar").addEventListener("click", async (e) => {
       e.target.disabled = true;
-      try { await post("/acao", { tipo: "liberar", id: D.id }); location.reload(); }
+      try { await post(D.base + "/acao", { tipo: "liberar", id: D.id }); location.reload(); }
       catch (err) { const p = modal.querySelector(".erro"); p.textContent = err.message; p.hidden = false; e.target.disabled = false; }
     });
   }
@@ -1160,7 +1171,7 @@ function clienteItem() {
   // as ações sem agente: o mesmo diálogo do quadro
   document.querySelectorAll("[data-transicao]").forEach((b) => b.addEventListener("click", () => {
     const t = D.transicoes.find((x) => x.tipo === b.dataset.transicao);
-    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, hoje: D.hoje, rotulo: t.rotulo, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
+    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, base: D.base, hoje: D.hoje, rotulo: t.rotulo, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
       nomeDe: (s) => (s === "em-andamento" ? D.grupo : D.colunas[s] ?? s) });
   }));
   $("#habilitar")?.addEventListener("click", abrirHabilitar);
@@ -1252,14 +1263,17 @@ const erro = (codigo, mensagem) => Object.assign(new Error(mensagem), { codigo }
 /** As rotas do item no servidor do quadro: GET /item/<id> (a página), /item/<id>/dados.json (com `?verificar=1` a
  *  detecção do node-pty é refeita), /vendor/* (o xterm.js), POST /terminal/abrir e /terminal/encerrar, e o Upgrade de
  *  /terminal/ws. Pela rede a página só mostra: sem terminal, e o POST é recusado por quem serve. `terminal` leva as
- *  opções do `ligarTerminal`. */
-export function ligarItem({ projeto = ".", exec, agora, usuario = null, terminal = {} } = {}) {
+ *  opções do `ligarTerminal`. Com várias equipes, `usuarioDe(sigla)` e `baseDe(sigla)` dão quem está na equipe do item e o
+ *  prefixo dos endereços dela. */
+export function ligarItem({ projeto = ".", exec, agora, usuario = null, usuarioDe = () => usuario, baseDe = () => "", terminal = {} } = {}) {
   const term = ligarTerminal({ projeto, exec, ...terminal });
   const dados = async (id, { local = true, forcar = false } = {}) => {
     if (!ID_ITEM.test(id ?? "")) return null;
     const pty = local ? await term.detectar(forcar) : null;
-    return itemDoProjeto({ projeto, id, exec, agora: agora ?? new Date(), usuario, local, terminal: pty && { ...pty }, clis: local ? term.clis() : [], sessao: local ? term.sessaoDe(id) : null,
-      gravacao: { usuario, ...podeGravar(projeto, exec, usuario) } });
+    const sigla = equipeDoCli(path.resolve(projeto), { id, ...(exec ? { exec } : {}) })?.sigla ?? null, quem = usuarioDe(sigla);
+    const d = itemDoProjeto({ projeto, id, exec, agora: agora ?? new Date(), usuario: quem, local, terminal: pty && { ...pty }, clis: local ? term.clis() : [], sessao: local ? term.sessaoDe(id) : null,
+      gravacao: { usuario: quem, ...podeGravar(projeto, exec, quem, sigla) } });
+    return d && { ...d, base: baseDe(sigla) };
   };
   return {
     terminal: term, dados,

@@ -1,7 +1,7 @@
 ---
 {"resumo": "Pitch do épico (Shape Up), uma página: Aprovado no topo, problema, limite de investimento, esboço da solução, riscos, fora do escopo, Decisões, Em aberto e a decisão de investimento."}
 ---
-# Pitch — `.sabia/planejamento/epicos/EP-nn-<slug>/pitch.md`
+# Pitch — `<planejamento>/epicos/ep-nn-<slug>/pitch.md`
 
 Uma página, escrita na moldagem do épico, direto na branch base. A pasta do épico nasce com ele, e o `prd.md` nasce ao investir.
 Ao cancelar, a pasta fica.
@@ -9,7 +9,7 @@ Ao cancelar, a pasta fica.
 ## Formato
 
 ```markdown
-# EP-04 · Renegociação de dívidas pelo app
+# ep-04 · Renegociação de dívidas pelo app
 
 **Aprovado:** —
 
@@ -57,6 +57,6 @@ para a aprovação.
 | Esboço da solução | lista dos elementos da solução, sem detalhe | `sa-refinar.moldar` |
 | Riscos | lista dos buracos de coelho conhecidos | `sa-refinar.moldar` |
 | Fora do escopo | lista do que fica fora | `sa-refinar.moldar` |
-| Decisões | tabela `D-nn \| Decisão \| Por quê \| Quem \| Quando \| Fonte`; `D-nn` sequencial (continua no `prd.md`); Quem = `<nome> (<papel>)` ou `suposição`; Quando = AAAA-MM-DD; Fonte ∈ `conversa` · `ATA-nn` · `e-mail` · `protótipo v<N>` | `sa-refinar.moldar` · `sa-entrevistar.entrevistar` · `sa-especificar.reuniao` · `sa-especificar.prototipo` |
+| Decisões | tabela `D-nn \| Decisão \| Por quê \| Quem \| Quando \| Fonte`; `D-nn` sequencial (continua no `prd.md`); Quem = `<nome> (<papel>)` ou `suposição`; Quando = AAAA-MM-DD; Fonte ∈ `conversa` · `ata-nn` · `e-mail` · `protótipo v<N>` | `sa-refinar.moldar` · `sa-entrevistar.entrevistar` · `sa-especificar.reuniao` · `sa-especificar.prototipo` |
 | Em aberto | tabela `Pergunta \| Para quem \| Bloqueia`, com Bloqueia ∈ `investir` · `<sigla>-<id>` · `nada` (inclui `aprovação do cliente da v<N>`) | `sa-refinar.moldar` · `sa-especificar.prototipo` |
 | Decisão | `Decisão: investir` · `Decisão: cancelar · <motivo>`; vazia até a decisão de investimento | `sa-refinar.moldar` · Quadro Kanban |

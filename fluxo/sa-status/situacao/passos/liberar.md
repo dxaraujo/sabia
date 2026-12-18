@@ -7,7 +7,7 @@ O item `impedida` ou `impedido` e a coluna `motivo`.
 
 ## Faça
 
-1. Mostre o `motivo` e pergunte "o que impedia foi resolvido?".
+1. Mostre o `motivo`, com a situação de cada item que impede (regras comuns), e pergunte "o que impedia foi resolvido?".
 2. Prévia da linha do `backlog.md`:
    - status = o `de <status>` do `motivo` (sem o `de`, pergunte qual);
    - `motivo` vazia;

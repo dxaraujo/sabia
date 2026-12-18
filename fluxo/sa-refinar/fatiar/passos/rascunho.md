@@ -14,11 +14,11 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
    ```
    | F | Título (comportamento) | Artefatos afetados | Tam. | Depende de |
    |---|---|---|---|---|
-   | F1 | Bloquear a conta após 3 tentativas inválidas | HF-EP03-01 · inclui · REG-2101 · altera | M | — |
-   | F2 | Desbloquear sozinho após 30 minutos | REG-EP03-02 · inclui | P | F1 |
+   | F1 | Bloquear a conta após 3 tentativas inválidas | HF-ep03-01 · inclui · REG-2101 · altera | M | — |
+   | F2 | Desbloquear sozinho após 30 minutos | REG-ep03-02 · inclui | P | F1 |
    ```
 
-   Artefatos afetados: os requisitos do PRD que a fatia toca (`<sigla>-EPnn-nn` no novo, `<sigla>-<id do ELM>` no existente), com
+   Artefatos afetados: os requisitos do PRD que a fatia toca (`<sigla>-epnn-nn` no novo, `<sigla>-<id do ELM>` no existente), com
    `inclui` · `altera` · `exclui`.
 3. **Boa fatia.**
    - Vertical: atravessa entrada → regra → dado → saída. A primeira é a mais fina que prova o caminho inteiro, do

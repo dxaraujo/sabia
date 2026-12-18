@@ -8,6 +8,9 @@ MCP, a pessoa diz o estado.
 
 ## Faça
 
+Com mais de um repositório, leia o MR de cada linha da tabela: o retrabalho é só nos que têm achado, e a tarefa diz em qual. O que já foi
+mesclado não reabre: mudança nele pede uma branch `<id>` nova pela base e outro MR (troque o MR da linha e registre em Desvios).
+
 Sem MR aberto, ou MR sem thread aberta, CI verde, sem conflito e em dia com a base (quando o projeto é fast-forward
 ou semi-linear) → nada a fazer; siga.
 
@@ -18,7 +21,7 @@ ou semi-linear) → nada a fazer; siga.
    direto. Os outros destinos já saíram na triagem do revisor.
 3. Validação vermelha (o pipeline, se há CI declarado; senão, a suíte local): a falha vira tarefa.
 4. Conflito, ou a branch atrás da base num projeto fast-forward ou semi-linear (o `gitlab_mesclar_mr` recusou): o
-   rebase do passo `atualizar` (fora do autopilot com o "sim"), resolva e rode o backpressure do trecho, e publique
+   rebase do passo `atualizar` (com o "sim"), resolva e rode o backpressure do trecho, e publique
    com `--force-with-lease`. O rebase muda os commits: o GitLab pode zerar a aprovação, conforme o projeto.
 5. No fim, o mesmo MR é atualizado (passo `mr`).
 

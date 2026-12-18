@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Os artefatos afetados do passo `artefatos`; na volta da especificação manual (`alterei FT-nnn`), a ficha com `Especificação: manual`.
+Os artefatos afetados do passo `artefatos`; na volta da especificação manual (`alterei ft-nnn`), a ficha com `Especificação: manual`.
 
 ## Faça
 
@@ -18,7 +18,7 @@ pergunta e sem a linha Especificação na ficha).
    - **ELM**: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
    Grave `Especificação: <autonomia>` no cabeçalho da ficha só com a resposta explícita.
 2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e as respostas de sprint e ELM. Ela monta a pasta `elm/` dentro da pasta da
-   spec (`.kiro/specs/ft-<nnn>-<slug>/elm/` ou `openspec/changes/ft-<nnn>-<slug>/elm/`, pelo `formato_spec`), aplica
+   spec (`.kiro/specs/<id>-<slug>/elm/` ou `openspec/changes/<id>-<slug>/elm/`, pelo `formato_spec`), aplica
    a trava de artefato, baixa os originais e grava o commit de referência, direto na branch base.
    - IA supervisionada ou IA autopilot: edita, e o especificador aprova cada arquivo inteiro (HF, UC, REG, MSG, EL, GL, RF, RNF).
    - Manual: o especificador altera direto no DOORS, e a skill encerra a especificação nesta sessão; na volta

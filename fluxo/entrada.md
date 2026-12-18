@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Um id do Sabiá (`EP-nn`, `FT-nnn`, `AT-nnn`, `IM-nnn`, `BD-nnn`, `IN-nnn`, `OP-nnn`, `EX-nnn`), um número do EWM, uma
+Um id do Sabiá (`ep-nn`, `ft-nnn`, `at-nnn`, `im-nnn`, `bd-nnn`, `in-nnn`, `op-nnn`, `ex-nnn`), um número do EWM, uma
 tarefa do EWM (`DEV`, `ESP` ou `ATD` com o número) ou um pedido em texto. O que muda de um fluxo para outro vem de
 Papel e de Branch deste fluxo (acima) e da seção Entrada: desvios do fluxo:
 
@@ -15,7 +15,7 @@ A sprint nunca é pré-condição. Cada fluxo grava o próprio responsável, e o
 
 ## Faça
 
-**Chamado por outro fluxo** (em linha, como subagente ou pelo autopilot) → pule este passo inteiro: quem chamou já
+**Chamado por outro fluxo** (em linha ou como subagente) → pule este passo inteiro: quem chamou já
 entrou. A passagem (a saída `→ skill.fluxo` de outro fluxo, que a pessoa aceita) não é chamada: a entrada roda. Uma
 saída do passo `entrada` na definição do fluxo que casa com o estado vence a frase do caso.
 
@@ -33,7 +33,8 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    `virou <id>` na `obs`, diga "o item seguiu como `<id>`". Pedido novo sobre item terminal não reabre nada: é item
    novo pelo cadastro comum, com `origem <id>` na `obs`.
 3. **Impedida?** Status `impedida` ou `impedido` (todo tipo) → mostre a coluna `motivo`: o que impede, quem, desde
-   quando e até quando. Com o `até` vencido, libere sem perguntar. Senão, pergunte "o que impedia foi resolvido?
+   quando e até quando; com id no `por`, também o status dele (Itens que impedem, no `backlog.md` da `sa-triar`).
+   Com o `até` vencido, libere sem perguntar. Senão, pergunte "o que impedia foi resolvido?
    libero?"; só libera quem tem `produto` ou é o responsável da tarefa em curso (regra da `sa-status.situacao`). Sem o
    "sim", ou sem poder: pare. Liberar: o status volta ao `de <status>` do `motivo`, a coluna `motivo` fica vazia e a
    `obs` ganha `impedida <desde> a <hoje>: <motivo>`. A correção grava pelo commit direto na branch base junto com a
@@ -54,7 +55,8 @@ Senão, nesta ordem; o primeiro caso que casar decide:
 7. **Branch.** Branch `nao`: pule. Branch `fatia`, com a branch `<id>` do item diferente da atual → pergunte "troco
    para `<id>`?" (nunca ofereça descartar, `stash` nem `reset`). Sem o "sim": pare. Árvore suja: avise e pare. Branch
    aberta numa worktree do autopilot (`git worktree list` mostra `.sabia/local/wt/<id>`) → "`<id>` está no
-   autopilot: espere a devolução" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
+   autopilot: espere a devolução do `sa-autopilot`" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
+   Com a tabela Repositórios no `status.md` do item, confira e troque a branch em cada um (`git -C <pasta> …`), com uma pergunta só.
 
 ## Saída
 

@@ -12,13 +12,13 @@ O item conferido, a ficha (Regras, Cenários `CT-nn`, artefatos afetados), o có
 `status.md`; no trivial, sem `status.md`, confirme só a autonomia): mostre e siga.
 
 Senão, leia o código do trecho tocado e mostre, de uma vez, as escolhas abaixo com a recomendação; quem pega confirma ou
-corrige. Vale para qualquer autonomia: a IA autopilot só começa no passo `autopilot`, e até lá as perguntas seguem com a pessoa.
+corrige. Vale para qualquer autonomia: a IA autopilot só começa no `sa-desenvolver.autopilot`, e até lá as perguntas seguem com a pessoa.
 Em cada escolha, mostre a recomendada e as outras opções, com o que muda em cada uma:
 
 1. **Tamanho**: o triado (`P` = horas · `M` ≈ 1 dia · `G` = 2–3 dias, chave `tamanhos` do `acordos.json`). O corrigido
    vai à linha do `backlog.md` no commit da atribuição.
-   - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nasce a linha `EP-nn` (tipo `épico`, status
-     `a-moldar`, `obs` `veio de FT-nnn`) e a FT fica `cancelada` com `obs` `virou EP-nn`, num commit só. Com ELM,
+   - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nasce a linha `ep-nn` (tipo `épico`, status
+     `a-moldar`, `obs` `veio de ft-nnn`) e a FT fica `cancelada` com `obs` `virou ep-nn`, num commit só. Com ELM,
      ofereça cancelar a tarefa (`sa-elm.finalizar`). Ofereça "seguir para o pitch?" e termine.
 2. **Trilha**:
    - `trivial` — mudança pequena sem artefatos afetados: nenhum arquivo de spec, tudo no MR;
@@ -30,14 +30,16 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
    → mostre a regra e peça para corrigir o tamanho ou a trilha antes de seguir.
 3. **Autonomia** (quem codifica), gravada com o mesmo nome:
    - `IA supervisionada` — o `sa-desenvolvedor` na sessão da pessoa;
-   - `IA autopilot` — o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
+   - `IA autopilot` — o `sa-autopilot` lança o `sa-desenvolvedor` como subagente na worktree `.sabia/local/wt/<id>`;
    - `manual` — só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem como sempre.
    A autonomia vale até o fim da tarefa: não troca no meio.
-4. **Branch**: o nome sugerido, `<prefixo>ft-<nnn>-<slug>`, com o prefixo do tipo do item no `prefixo_branch` do
-   `agentes.json`: `fatia`, `bug` ou, no bug de prioridade `crítica`, `urgente` (ex.: `feature/ft-031-…`,
-   `bugfix/ft-032-…` e `hotfix/ft-033-…`). A branch da correção urgente também sai da branch base. Quem pega pode trocar o slug; o prefixo é
-   o do projeto.
+4. **Branch**: o nome sugerido, `<prefixo><id>-<slug>`, com o id completo (com a sigla) em minúsculas e o prefixo
+   do tipo do item no `prefixo_branch` do `agentes.json`: `fatia`, `bug` ou, no bug de prioridade `crítica`,
+   `urgente` (ex.: `feature/cor-ft-031-…`, `bugfix/cor-ft-032-…` e `hotfix/cor-ft-033-…`). A branch da correção
+   urgente também sai da branch base. Quem pega pode trocar o slug; o prefixo e o id são os do projeto.
 5. **ELM** (só com a chave `elm`): a pergunta é do passo `elm`, depois da branch criada.
+6. **Repositórios** (só com a seção Repositórios no `sabia.md`): os que o item toca, propostos pela ficha (Regras, Cenários, artefatos afetados)
+   e pelo código lido. Mais de um → a trilha não é `trivial`. O plano ainda pode acrescentar ou tirar um.
 
 ## Saída
 

@@ -8,7 +8,7 @@ Os arquivos de altera e exclui que o passo `baixar` gravou agora.
 ## Faça
 
 Grave só esses arquivos e a versão de referência nos artefatos afetados da ficha, sem nenhuma edição, pelo commit direto na branch base (passo
-`gravar`, commit `FT-nnn elm: original <ids>`), e volte aqui. O arquivo novo (inclui) não tem commit de referência. Daqui em
+`gravar`, commit `ft-nnn elm: original <ids>`), e volte aqui. O arquivo novo (inclui) não tem commit de referência. Daqui em
 diante, `git diff <commit de referência> -- <arquivo>` mostra a edição, e a versão de referência dos artefatos afetados é a que o passo `conferir`
 compara.
 

@@ -1,4 +1,4 @@
-# Backlog — `.sabia/planejamento/backlog.md`
+# Backlog — `<planejamento>/backlog.md`
 
 Uma tabela única, uma linha por item, com o título `# Backlog`. A ordem das linhas é a prioridade: o topo é o
 próximo a puxar. O cadastro acrescenta no fim, quem tem a booleana `produto` reordena (`sa-refinar.ajustar`), e a
@@ -15,25 +15,25 @@ desse início até o `concluida_em` do backlog.
 
 | id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| EP-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | ana.souza | 612010 | | | 2026-10-02 | |
-| FT-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | EP-03 | ana.souza | | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
-| FT-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | externo: suporte | 4567 | | | 2026-10-20 | |
-| FT-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | EP-03 | ana.souza | | | | 2026-10-12 | 2026-11-06 |
-| AT-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | externo: financeiro | | | | 2026-11-03 | |
+| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | ana.souza | 612010 | | | 2026-10-02 | |
+| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | ana.souza | | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
+| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | externo: suporte | 4567 | | | 2026-10-20 | |
+| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | ana.souza | | | | 2026-10-12 | 2026-11-06 |
+| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | externo: financeiro | | | | 2026-11-03 | |
 ```
 
 ## Colunas
 
 | Campo | Valores | Quem preenche |
 |---|---|---|
-| `id` | `EP-nn` (épico) · `FT-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série + 1, contando as canceladas, lido depois do pull |
+| `id` | `ep-nn` (épico) · `ft-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`); com a chave `equipes`, com a sigla da equipe na frente (`cor-ft-031`, `cor-ep-04`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série (da sigla; com `ids_com_sigla: false`, também os antigos sem sigla) + 1, contando as canceladas, lido depois do pull |
 | `título` | o comportamento ou pedido em linguagem do negócio, numa linha; o `<slug>` dos arquivos sai daqui (até 5 palavras, kebab-case, minúsculas, sem acento) | quem cadastro; a `sa-triar.triar` e a `sa-refinar` ajustam |
 | `tipo` | `épico` · `fatia` · `bug` · `sustentação` | o cadastro; a `sa-triar.triar` confirma; do EWM, Defeito → bug e Item de Backlog → fatia |
 | `status` | abaixo, por tipo | cada fluxo, na sua transição |
 | `prioridade` | `crítica` · vazio | o cadastro, só quando quem cadastra tem `produto` e marca urgente · `sa-triar.triar` · `sa-atender.atender` |
 | `tamanho` | `P` (horas) · `M` (≈ 1 dia) · `G` (2–3 dias) · vazio (épico e sustentação); maior que G é épico | `sa-triar.triar` · `sa-refinar.fatiar` · `sa-refinar.detalhar` |
 | `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação) · `sa-prd.prd` (quem assume a especificação do épico) |
-| `pai` | `EP-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
+| `pai` | `ep-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
 | `relator` | `usuario` do `equipe.json` · `externo: <área ou nome>` | o cadastro · `sa-elm.importar-backlog` |
 | `ib` | só o número do IB no EWM · vazio | `sa-elm.item` · `sa-elm.importar-backlog` |
 | `motivo` | só com o status `impedida`, `impedido`, `cancelada` ou `cancelado`; formato abaixo | quem impede ou cancela; fica vazia quando o item é liberado |
@@ -68,16 +68,38 @@ A elegível que perde um item da DoR volta a `aceita`. O item que sai da sprint 
 ## Coluna `motivo`
 
 ```
-impedida    <motivo> · por <externo: área ou nome | id | usuario> · desde AAAA-MM-DD · até AAAA-MM-DD · de <status anterior>
+impedida    <motivo> · por <quem>[, <quem>…] · desde AAAA-MM-DD · até AAAA-MM-DD · de <status anterior>
 cancelada   <motivo> · desde AAAA-MM-DD
 ```
 
-- `por`: quem ou o que impede; fica de fora no "agora não" da triagem.
+- `por`: quem ou o que impede, um ou vários, separados por vírgula. Cada um é `externo: <área ou nome>`, um id ou um
+  `usuario`: `por pag-ft-012, pag-ep-03, externo: infra`. Fica de fora no "agora não" da triagem.
 - `até`: opcional. Vencida a data, a entrada comum libera o item sem perguntar.
 - `de`: o status para o qual o item volta ao ser liberado.
 - Ao liberar, a coluna fica vazia e a `obs` ganha `impedida <desde> a <fim>: <motivo>`.
 - Cancelamentos com texto próprio: `duplicada de <id>`, `não investir: <motivo>`, `virou <id>`, `fatias canceladas`,
   `épico cancelado`.
+
+### Itens que impedem
+
+O id no `por` pode ser de outra equipe do projeto: a sigla diz qual. O status dele é conferido, sem gravar nada no
+planejamento dela:
+
+- id da própria equipe → o `backlog.md` dela;
+- id de outra equipe → o `backlog.md` da branch base dela **no remoto**, porque a cópia local pode estar velha:
+  `git fetch --quiet origin` e `git show origin/<branch_base>:<planejamento>/backlog.md`, com a `branch_base` e o
+  `planejamento` da equipe em `equipes` do `agentes.json`.
+
+| Situação | O que dizer |
+|---|---|
+| todos `concluida` ou `concluido`, e nada além de itens no `por` | impedimento resolvido: pode liberar |
+| só uma parte concluída | o que está concluído e o que falta |
+| `cancelada` ou `cancelado` | reveja o impedimento |
+| o id não está no backlog, ou a sigla não é de uma equipe | confira o impedimento |
+| sem acesso ao remoto | não deu para conferir; o resto segue |
+
+O Sabiá só avisa: o item continua impedido até a pessoa liberar. Na equipe que impede, o item citado mostra
+"`<id>` foi citado como impedimento de `<id>`", lido do mesmo jeito no backlog da equipe impedida.
 
 ## Convenções da `obs`
 

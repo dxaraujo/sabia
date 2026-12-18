@@ -3,7 +3,7 @@
 ---
 # Spec da fatia — modelos por formato
 
-A pasta da spec é `.kiro/specs/ft-<nnn>-<slug>/` (Kiro) ou `openspec/changes/ft-<nnn>-<slug>/` (OpenSpec), pelo
+A pasta da spec é `.kiro/specs/<id>-<slug>/` (Kiro) ou `openspec/changes/<id>-<slug>/` (OpenSpec), pelo
 `formato_spec` do `agentes.json`. O texto é no idioma do projeto; os títulos que a ferramenta valida ficam
 exatamente como abaixo (em inglês, no Kiro e no OpenSpec). Seção fixa sem conteúdo leva `Não se aplica.`, nunca
 conteúdo inventado. Plano curto: quem aprova lê tudo numa sentada. Não existe arquivo `plano.md`: o plano é a spec da
@@ -42,13 +42,13 @@ created: <AAAA-MM-DD>
 ```
 
 Com `validar_spec` no `agentes.json`, o plano só é aprovado com
-`openspec validate ft-<nnn>-<slug> --type change --strict --no-interactive` sem erro nem aviso: os títulos em inglês
+`openspec validate <id>-<slug> --type change --strict --no-interactive` sem erro nem aviso: os títulos em inglês
 abaixo, todo requisito com `#### Scenario:` e toda tarefa com checkbox.
 
 ## `proposal.md` (OpenSpec)
 
 ```markdown
-**Fatia:** [FT-<nnn>](<caminho da ficha>) · **Trilha:** <rapida | completo>
+**Fatia:** [ft-<nnn>](<caminho da ficha>) · **Trilha:** <rapida | completo>
 
 ## Why
 <motivo, a partir da Entrada e do Objetivo da ficha>
@@ -96,7 +96,7 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 
 - Operação pela ação dos artefatos afetados: `ADDED` = inclui · `MODIFIED` = altera · `REMOVED` = exclui. `RENAMED` não se usa:
   renomear é altera.
-- `<sigla>` ∈ HF · UC · REG · MSG · EL · GL · RF · RNF; `<id>` = id do ELM, ou o provisório `<EP|FT>nn-nn` no requisito novo (sem ELM, o
+- `<sigla>` ∈ HF · UC · REG · MSG · EL · GL · RF · RNF; `<id>` = id do ELM, ou o provisório `<ep|ft>nn-nn` no requisito novo (sem ELM, o
   provisório é o definitivo).
 - `<cap>` em kebab-case; um requisito vive numa só. Requisito existente na especificação vigente mantém a `<cap>` de lá; o novo
   usa o slug do épico pai, ou o da fatia sem pai.
@@ -109,7 +109,7 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 # Requirements Document
 
 ## Introduction
-FT-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> Ficha: `<caminho da ficha>`.
+ft-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> Ficha: `<caminho da ficha>`.
 
 ## Glossary
 - **<Sistema_X>**: <o componente que responde pelos critérios>
@@ -137,7 +137,7 @@ numerados `N.M`, cada um com o `CT-nn` que o evidência; o `tasks.md` cita `N.M`
 # Bugfix Requirements Document
 
 ## Introduction
-FT-<nnn> — <título>. Ficha: `<caminho da ficha>`. Fonte do comportamento correto: <sigla>-<id> | D-nn | regra óbvia.
+ft-<nnn> — <título>. Ficha: `<caminho da ficha>`. Fonte do comportamento correto: <sigla>-<id> | D-nn | regra óbvia.
 
 ## Bug Analysis
 
@@ -176,7 +176,7 @@ requisito. As primeiras tarefas do bug são sempre o teste que reproduz o defeit
 Kiro (completo e Quick Spec):
 
 ```markdown
-# Design Document: FT-<nnn> <título>
+# Design Document: ft-<nnn> <título>
 
 ## Overview
 <abordagem em 3–6 linhas; no bug, a causa raiz com arquivo:linha do research.md>
@@ -207,7 +207,7 @@ Kiro (completo e Quick Spec):
 | CT-01 <título> | <chamada, tela ou job> | <o "Então" do cenário, com os mesmos valores visíveis> | <resposta · banco · log> |
 
 ## Decisões técnicas
-- <decisão> — <motivo>; <consequência: o que fica mais fácil ou mais difícil> (<ADR NNNN | local>)
+- <decisão> — <motivo>; <consequência: o que fica mais fácil ou mais difícil> (<ADR <sigla>-NNNN | local>)
 
 ## Riscos
 <concorrência, volume, dependências, DDL pendente>
@@ -223,7 +223,7 @@ OpenSpec (só completo):
 **Goals:** <…> · **Non-Goals:** <…>
 
 ## Decisions
-- <decisão> — <motivo>; <consequência> (<ADR NNNN | local>)
+- <decisão> — <motivo>; <consequência> (<ADR <sigla>-NNNN | local>)
 <!-- contratos e dados; os critérios de pronto (Cenário CT-nn · Como executar · Esperado · Onde verificar) também aqui -->
 
 ## Risks / Trade-offs
@@ -242,7 +242,7 @@ Onde o projeto mantém ET, a forma dessas seções é o template `requisitos/tem
 Kiro:
 
 ````markdown
-# Implementation Plan: FT-<nnn> <título>
+# Implementation Plan: ft-<nnn> <título>
 
 ## Overview
 <1–2 linhas: ordem e estratégia (teste primeiro, do núcleo para a borda)>

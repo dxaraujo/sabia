@@ -15,7 +15,7 @@ O item aceito no passo `decidir`.
    linhas. A `obs` com `pedido como urgente por <usuario>: <porquê>` (o cadastro de quem não tem `produto`) é decidida
    aqui e só com o sim de quem tem `produto`: confirmado, a prioridade fica `crítica` e a marca vira
    `urgente: <porquê>`; recusado, a prioridade fica vazia e a marca sai.
-4. **Pai** = `EP-nn` aberto ou vazio, só em fatia e bug.
+4. **Pai** = `ep-nn` aberto ou vazio, só em fatia e bug.
 5. **Campos mínimos do corpo**, perguntados numa rodada, cada um com a recomendação:
 
    | Tipo | Campos |

@@ -1,9 +1,9 @@
 ---
 {"fluxo": "elm", "dono": "sa-especificador",
- "quando": ["só com ELM: o texto oficial que a fatia ou o bug muda, um arquivo inteiro por artefato afetado (HF, UC, REG, MSG, EL, GL, RF, RNF) em elm/ da pasta da spec, com o original do DOORS num commit de referência, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar o elm/ da FT-031", "alterei FT-031", "refazer a mescla da FT-031"],
+ "quando": ["só com ELM: o texto oficial que a fatia ou o bug muda, um arquivo inteiro por artefato afetado (HF, UC, REG, MSG, EL, GL, RF, RNF) em elm/ da pasta da spec, com o original do DOORS num commit de referência, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar o elm/ da ft-031", "alterei ft-031", "refazer a mescla da ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
-   {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei FT-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
+   {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
    {"id": "tarefa", "chama": "sa-elm.item"},
    {"id": "pasta", "saidas": {"fatia ou bug concluida com 'Publicação: pendente'": "conferir"}},
    {"id": "trava", "travas": ["artefato-exclusivo"], "saidas": {"todo artefato afetado segurado por outra fatia": "devolver"}},
@@ -19,14 +19,15 @@
 ---
 # Elm — o texto oficial que a fatia muda
 
-Só com ELM. Para cada artefato afetado da ficha (HF, UC, REG, MSG, EL, GL, RF, RNF), o original do DOORS vem pela `sa-elm.baixar` para
+Só com ELM. O GL só entra com `glossario: "doors"`; com o glossário em arquivo, o termo vai a ele, e não há GL em
+`elm/`. Para cada artefato afetado da ficha (HF, UC, REG, MSG, EL, GL, RF, RNF), o original do DOORS vem pela `sa-elm.baixar` para
 `<pasta da spec>/elm/`, num commit de referência (original + versão de referência), antes de qualquer edição. Depois, pela autonomia da
 linha Especificação da ficha, o arquivo inteiro é editado (IA supervisionada ou IA autopilot) ou, no manual, o
 especificador altera direto no DOORS e a skill sincroniza na volta ("alterei"). O especificador aprova cada arquivo,
 e o git mostra a diferença contra o commit de referência. O `elm/` é a fonte da publicação (`sa-elm.publicar`, depois do
 merge) e o texto que a `sa-plano.plano` copia para o delta. Tudo vai direto na branch base, sem MR.
 
-Leia antes: a ficha da fatia (`.sabia/planejamento/fatias/FT-nnn-<slug>.md`: Especificação, artefatos afetados, Decisões, Em
+Leia antes: a ficha da fatia (`<planejamento>/fatias/ft-nnn-<slug>.md`: Especificação, artefatos afetados, Decisões, Em
 aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`.
 
 ## Entrada: desvios do fluxo

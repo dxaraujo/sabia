@@ -16,6 +16,7 @@
    {"id": "item-sem-ficha"},
    {"id": "atribuicao-e-status"},
    {"id": "impedida-sem-motivo"},
+   {"id": "impedimento-a-rever"},
    {"id": "fora-da-sprint"},
    {"id": "idade-acima-do-sle"},
    {"id": "epico-sem-fechar"},

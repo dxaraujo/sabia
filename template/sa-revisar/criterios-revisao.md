@@ -7,7 +7,7 @@ Cada item tem severidade. Só o **BLOQUEANTE** reprova. **IMPORTANTE** e **SUGES
 cada um. Todo achado tem **evidência** (`arquivo:linha`, comando com a saída ou "procurado em X, não encontrado"), a
 **correção** esperada e o **destino** sugerido. Achado sem evidência não é achado.
 
-As Regras aprendidas do `.sabia/sabia.md` valem como itens extras dos critérios de revisão a que se referem. Os itens de critério de revisão de
+As Regras aprendidas, as da equipe do item (`<planejamento>/regras-aprendidas.md`) e as do repositório (no `.sabia/sabia.md`), valem como itens extras dos critérios de revisão a que se referem. Os itens de critério de revisão de
 um toolkit (no prompt do revisor e na seção Tipos com skill de toolkit do `sabia.md`) também só se somam: nenhum
 troca, afrouxa ou dispensa um item daqui.
 
@@ -36,7 +36,7 @@ arquivos aprovados de `elm/`.
 | L3 | Todo critério tem ao menos uma tarefa no `tasks.md`; o bug começa pelo teste que reproduz o defeito e pelos testes do Não muda | BLOQUEANTE |
 | L4 | Os caminhos, classes e análogos citados existem, ou estão marcados "a criar" | BLOQUEANTE |
 | L5 | Nenhuma regra de negócio sem fonte (Regras e Decisões da ficha, `prd.md`, `elm/` aprovado). Expectativa de teste existente que muda está listada no plano com a decisão de uma pessoa | BLOQUEANTE |
-| L6 | O design segue o Projeto e as Regras aprendidas do `sabia.md` e o steering de tecnologia e estrutura | BLOQUEANTE |
+| L6 | O design segue o Projeto do `sabia.md`, as Regras aprendidas (da equipe e do repositório) e o steering de tecnologia e estrutura | BLOQUEANTE |
 | L7 | Reexecução segura, transação e concorrência tratadas quando há escrita | BLOQUEANTE |
 | L8 | TDD: cada comportamento começa por um teste que falha, ligado ao CT-nn do cenário | IMPORTANTE |
 | L9 | Tarefas pequenas, na ordem de dependência, cada uma com o comando que prova que terminou | IMPORTANTE |
@@ -59,7 +59,7 @@ avaliados em separado e relatados em tabelas próprias: um não compensa nem esc
 | # | Verificação | Severidade |
 |---|---|---|
 | C1 | Cada critério da spec (na trivial, cada cenário da ficha) tem implementação (`critério → arquivo:linha`) | BLOQUEANTE |
-| C2 | Cada cenário CT-nn tem teste automatizado que o exercita, com o esperado igual ao "Então"; com `ct_no_teste: true` no `acordos.json`, o teste traz a marca `<FT-nnn> CT-nn` | BLOQUEANTE |
+| C2 | Cada cenário CT-nn tem teste automatizado que o exercita, com o esperado igual ao "Então"; com `ct_no_teste: true` no `acordos.json`, o teste traz a marca `<id> CT-nn` | BLOQUEANTE |
 | C3 | Validação verde no último commit da branch, sem teste verde no baseline que ficou vermelho. Com CI declarado no `.sabia/sabia.md`: o pipeline, lido pelo MCP do CI, contra o último pipeline da branch base. Sem CI: a saída da suíte completa do validar de quem chamou, contra a suíte rodada antes de mexer. Nunca "os testes passaram" sem a saída | BLOQUEANTE |
 | C4 | Oráculo protegido: nenhum teste removido, desabilitado, ignorado, com assert vazio, enfraquecido ou tautológico; nenhuma exceção engolida. Expectativa de teste existente alterada só com a decisão registrada no plano | BLOQUEANTE |
 | C5 | Reexecução segura: rodar de novo não duplica nem corrompe (chave, situação gravada, transação) | BLOQUEANTE |
@@ -72,7 +72,7 @@ avaliados em separado e relatados em tabelas próprias: um não compensa nem esc
 
 | # | Verificação | Severidade |
 |---|---|---|
-| C9 | Projeto e Regras aprendidas do `sabia.md` e steering de tecnologia e estrutura | BLOQUEANTE |
+| C9 | Projeto do `sabia.md`, Regras aprendidas (da equipe e do repositório) e steering de tecnologia e estrutura | BLOQUEANTE |
 | C10 | Modelo e entidade batem com o schema real (MCP de banco, em leitura; sem o MCP, `N/A`). DDL nova tem o item BD citado no Risco do MR | BLOQUEANTE |
 | C11 | Segue o análogo e a forma do design; nada de padrão novo sem decisão registrada. Decisão que atravessa fatias (banco, framework, padrão de integração) tem ADR no MR | IMPORTANTE |
 | C12 | Nomes do domínio = termos do glossário (GL ou `glossario.md`); nomes técnicos no template dos vizinhos | IMPORTANTE |
@@ -103,7 +103,7 @@ ambiente, sem BLOQUEANTE).
 ## Formato do relatório
 
 ```markdown
-# Revisão <L | C> — FT-<nnn>
+# Revisão <L | C> — ft-<nnn>
 
 ## Resumo
 <1–2 frases: o que foi revisado e a impressão geral>

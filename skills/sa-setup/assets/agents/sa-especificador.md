@@ -34,8 +34,15 @@ com `desenvolvedor`); a entrada do fluxo confere.
 - Demanda nova → cadastro comum, pela `sa-triar.cadastrar` ou dentro do fluxo que a achou. Triagem →
   `sa-triar.triar`.
 - ELM: só ofereça a `sa-elm` (baixar, publicar, tarefa, horas); a resposta nunca trava o fluxo.
-- Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}`).
+- Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}/<sigla>-NNNN-<titulo>.md`).
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.
+- Não edite o harness nem a configuração do Sabiá, nem na cópia da worktree: `.kiro/agents/`, `.kiro/settings/`,
+  `.kiro/steering/sabia.md`, `.opencode/`, `opencode.json`, `.sabia/config/`, `.sabia/fluxo/`, `.sabia/template/`.
+- Não leia nem edite segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.
+- No shell, nunca: `--force`, push com `+refspec`, `--mirror` ou `--delete`; rebase interativo, `--onto`, `--root` ou
+  `--exec`; `git pull --rebase` ou `--no-rebase`; `git reset --hard`, `git clean -f`, `git stash`, `git checkout --`,
+  `git restore`, `git branch -D`, `git -c`, `--no-verify`; `rm -rf`, `sudo`, `kubectl`, `helm`, `terraform apply`.
+  Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa.
 {{SKILLS_EXTRAS}}
 {{SUBAGENTES}}
 {{PASSOS}}
