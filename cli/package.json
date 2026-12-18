@@ -26,7 +26,7 @@
     "equipes.mjs",
     "migracao.mjs",
     "nova-equipe.mjs",
-    "remoto.mjs", "impedimentos.mjs",
+    "remoto.mjs", "impedimentos.mjs", "repositorios.mjs",
     "framework"
   ],
   "engines": {

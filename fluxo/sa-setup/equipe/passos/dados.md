@@ -15,6 +15,7 @@ Uma pergunta por mensagem, só do que falta:
 3. **Branch base:** onde a equipe grava o planejamento e para onde vão os MRs dela. Proponha `develop-<sigla>`.
 4. **Branch de integração**, se o projeto ainda não tem: a que junta o trabalho das equipes. É opcional; a ida para ela
    e a volta para a base ficam fora do fluxo do Sabiá.
+5. **Com `repositorios`:** o nome da branch base dela em cada um dos outros, se não for o mesmo.
 
 ## Saída
 

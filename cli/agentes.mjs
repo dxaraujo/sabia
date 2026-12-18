@@ -10,10 +10,11 @@ import path from "node:path";
 import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE, realocarLinks } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
+import { errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
-const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "ids_com_sigla", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
+const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "repositorios", "ids_com_sigla", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
 const DESCONTINUADAS_AGENTE = new Set(["permissao"]);
 const PH = /\{\{([A-Z_]+)\}\}/g;
@@ -364,7 +365,7 @@ export function validarCfg(cfg, perfis) {
   const erros = [], avisos = [];
   const fora = Object.keys(cfg).filter((k) => !CHAVES.has(k)).sort();
   if (fora.length) erros.push(`chave fora do esquema ${pyLista(fora)}`);
-  erros.push(...errosDeEquipes(cfg));
+  erros.push(...errosDeEquipes(cfg), ...errosDeRepositorios(cfg));
   if (!["kiro", "openspec"].includes(cfg.formato_spec ?? "kiro")) erros.push(`formato_spec '${cfg.formato_spec}': use kiro ou openspec`);
   if (cfg.pasta_skills !== undefined && cfg.pasta_skills !== "por-alvo") erros.push(`pasta_skills '${cfg.pasta_skills}': use "por-alvo" ou tire a chave (.agents/skills)`);
   const pb = cfg.prefixo_branch;
@@ -499,7 +500,7 @@ export function tabelaDeEquipes(cfg) {
 export function conferirSabiaMd(projeto, fw) {
   const f = path.join(projeto, ".sabia", "sabia.md");
   if (!existe(f) || !ler(f).startsWith("---\ninclusion: always")) return [];  // sem o front-matter do modelo: não foi montado pela setup
-  const livres = new Set(["Equipes", "ELM", "Desvios de toolkit", "Tipos com skill de toolkit", "Regras aprendidas"]);
+  const livres = new Set(["Equipes", "Repositórios", "ELM", "Desvios de toolkit", "Tipos com skill de toolkit", "Regras aprendidas"]);
   const rotulos = (texto) => {
     let sec = null;
     const out = new Set();
@@ -510,8 +511,9 @@ export function conferirSabiaMd(projeto, fw) {
     }
     return out;
   };
-  // a Situação só existe no projeto do zero, até o esqueleto chegar, e a Toolkits só com um tipo sem toolkit: a falta delas não é desvio do modelo
-  const opcionais = new Set(["Projeto › Situação", "Projeto › Toolkits"]);
+  // a Situação só existe no projeto do zero, até o esqueleto chegar, a Toolkits só com um tipo sem toolkit e a Repositórios
+  // só com mais de um: a falta delas não é desvio do modelo
+  const opcionais = new Set(["Projeto › Situação", "Projeto › Toolkits", "## Repositórios"]);
   const modelo = new Set([...rotulos(ler(path.join(assets(fw), "steering", "sabia.md")))].filter((x) => !opcionais.has(x))), atual = rotulos(ler(f));
   for (const x of opcionais) atual.delete(x);
   const dif = (a, b) => [...a].filter((x) => !b.has(x)).sort();
@@ -687,8 +689,11 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
     }
   }
   if (gravar) r.avisos.push(...conferirSabiaMd(raiz, framework ?? padraoFw(raiz)));  // o sabia.md já foi gravado: a conferência é contra o do disco
+  const repos = tabelaDeRepositorios(cfg), md = path.join(raiz, ".sabia", "sabia.md");
+  if (gravar && existe(md) && (repos.length > 0) !== /^## Repositórios\s*$/m.test(ler(md))) r.avisos.push(repos.length ? ".sabia/sabia.md sem a seção Repositórios: monte-a pelo modelo, com a tabela abaixo" : ".sabia/sabia.md com a seção Repositórios, e o projeto tem um repositório só: tire-a");
   const texto = [...linhas, "", resumo(r.agentes).trimEnd(),
     "", "Equipes (seção do sabia.md):", ...tabelaDeEquipes(cfg),
+    ...(repos.length ? ["", "Repositórios (seção do sabia.md):", ...repos] : []),
     ...(r.tabelaTipos.length ? ["", "Tipos com skill de toolkit (seção do sabia.md):", ...r.tabelaTipos] : []),
     ...r.avisos.map((a) => `aviso: ${a}`)].join("\n");
   return { ...r, texto, tocados: linhas };

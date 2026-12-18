@@ -210,11 +210,13 @@ export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = 
   return { equipe: null, por: "pergunte", candidatas: (doUsuario.length ? doUsuario : eqs.equipes).map((e) => e.sigla) };
 }
 
-/** O que `sabia equipe` imprime: a sigla, a pasta, a base em cada repositório, a branch de integração (se há) e o padrão do id. */
-export function descreverEquipe(r, cfg) {
+/** O que `sabia equipe` imprime: a sigla, a pasta, a base em cada repositório, a branch de integração (se há) e o padrão do id. `repos`:
+ *  os outros repositórios do projeto, [{ nome, caminho, pasta, branch_base }]. */
+export function descreverEquipe(r, cfg, repos = () => []) {
   if (!r.equipe) return { sigla: null, por: r.por, candidatas: r.candidatas };
-  const e = r.equipe, eqs = lerEquipes(cfg);
-  return { sigla: e.sigla, nome: e.nome, planejamento: e.planejamento, branch_base: e.branch_base, bases: { ".": e.branch_base, ...e.branches_base },
+  const e = r.equipe, eqs = lerEquipes(cfg), outros = repos(e);
+  return { sigla: e.sigla, nome: e.nome, planejamento: e.planejamento, branch_base: e.branch_base, bases: { ".": e.branch_base, ...e.branches_base, ...Object.fromEntries(outros.map((x) => [x.nome, x.branch_base])) },
+    ...(outros.length ? { repositorios: outros } : {}),
     ...(eqs.integracao ? { integracao: eqs.integracao } : {}), padrao_id: `${e.sigla}-<série>-<n>`, ids_com_sigla: eqs.ids_com_sigla, por: r.por };
 }
 
