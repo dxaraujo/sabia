@@ -305,7 +305,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**: o tipo, quem pediu como
      relator, urgente com o porquê — quem tem `produto` grava a prioridade `crítica`, quem não tem deixa o pedido para
      a triagem —, o nº no EWM, o épico pai aberto, o item de origem, o esperado e os passos do bug, o prazo e a origem
-     da sustentação, tudo conferido pelo servidor), impede, libera,
+     da sustentação, tudo conferido pelo servidor), impede (por um ou mais itens, áreas ou pessoas; o item pode ser de
+     outra equipe, e o quadro avisa quando ele é concluído ou cancelado), libera,
      cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
      de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
      aprovações (de quem tem `produto`: investir ou não no épico e o PRD; de qualquer pessoa da equipe: a ficha com o

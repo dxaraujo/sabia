@@ -33,7 +33,8 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    `virou <id>` na `obs`, diga "o item seguiu como `<id>`". Pedido novo sobre item terminal não reabre nada: é item
    novo pelo cadastro comum, com `origem <id>` na `obs`.
 3. **Impedida?** Status `impedida` ou `impedido` (todo tipo) → mostre a coluna `motivo`: o que impede, quem, desde
-   quando e até quando. Com o `até` vencido, libere sem perguntar. Senão, pergunte "o que impedia foi resolvido?
+   quando e até quando; com id no `por`, também o status dele (Itens que impedem, no `backlog.md` da `sa-triar`).
+   Com o `até` vencido, libere sem perguntar. Senão, pergunte "o que impedia foi resolvido?
    libero?"; só libera quem tem `produto` ou é o responsável da tarefa em curso (regra da `sa-status.situacao`). Sem o
    "sim", ou sem poder: pare. Liberar: o status volta ao `de <status>` do `motivo`, a coluna `motivo` fica vazia e a
    `obs` ganha `impedida <desde> a <hoje>: <motivo>`. A correção grava pelo commit direto na branch base junto com a

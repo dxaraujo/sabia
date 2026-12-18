@@ -105,8 +105,9 @@ test("F11 sem equipe ativa, a página inicial pergunta; a sigla igual a uma rota
 });
 
 test("F11 o roadmap de todas sai da base de cada equipe no remoto, com um fetch por minuto", async () => {
-  const q = await abrir();
+  // outro exec, sem o que os testes de antes buscaram; o quadro, ao abrir, já faz o fetch que o roadmap aproveita
   chamadas.length = 0;
+  const q = await abrir({ exec: (...a) => exec(...a) });
   const { equipes: [cor, pag] } = await dados(q, "/cor/roadmap.json");
   await dados(q, "/pag/roadmap.json");
   assert.equal(chamadas.filter((c) => c.startsWith("fetch")).length, 1);

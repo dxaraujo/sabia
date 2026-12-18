@@ -3,9 +3,11 @@
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
-import { arquivadaDoId, branchDoId, equipeDoCli, idDoNome, nomeDoId, planDe } from "./equipes.mjs";
+import { arquivadaDoId, branchDoId, equipeDoCli, equipesDe, idDoNome, nomeDoId, planDe } from "./equipes.mjs";
 import os from "node:os";
 import path from "node:path";
+import { avisosDoImpedimento, conferente, porDe } from "./impedimentos.mjs";
+import { remotoDoProjeto } from "./remoto.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -342,6 +344,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
 
   // os cards: o backlog inteiro, mais as linhas da sprint que não estão nele; `na_sprint` separa a sprint
   const linhas = sprint?.itens ?? [];
+  // o que impede cada item, conferido no backlog da equipe dele; com várias equipes, o das outras vem do remoto
+  const equipes = equipesDe(raiz), impedimentos = conferente({ backlog, equipe: eq, equipes, remoto: equipes.length > 1 ? remotoDoProjeto(raiz, exec) : null });
   const cards = [...backlog, ...[...new Set(linhas.map((x) => x.Item))].filter((id) => !porId[id]).map((id) => ({ id, status: "sem-dados" }))].map((l) => {
     const daSprint = linhas.filter((x) => x.Item === l.id);
     const semStatus = l.id in porId && semValor(l.status);
@@ -377,6 +381,10 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       else if (desde && dias(desde) > acordos.alertas.impedimento_dias && !(data(motivo.ate) && motivo.ate >= hoje)) aviso("impedimento", "critico", `impedida há ${dias(desde)} dias${motivo.texto ? `: ${motivo.texto}` : ""}`);
       if (data(motivo?.ate) && motivo.ate < hoje) aviso("impedimento-vencido", "atencao", `impedimento com a data vencida em ${motivo.ate}: pode ser liberado`);
     }
+    const por = st === "impedida" ? porDe(motivo?.por) : [], impedidaPor = por.filter((x) => x.id).map((x) => impedimentos.situacao(x.id));
+    for (const a of avisosDoImpedimento(impedidaPor, por.filter((x) => !x.id).map((x) => x.texto))) aviso(a.tipo, "atencao", a.mensagem);
+    const citada = terminal ? [] : impedimentos.citada(l.id);
+    if (citada.length) aviso("citada-como-impedimento", "atencao", `${l.id} foi citado como impedimento de ${citada.map((x) => `${x.id} (${x.equipe})`).join(", ")}`);
     const falta = st === "nova" ? l.obs?.match(/falta: ([^·]+)/)?.[1].trim() : null;
     if (falta) aviso("falta-informacao", "atencao", `falta: ${falta}`);
     if (sprint?.aberta && !terminal) {
@@ -409,6 +417,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       comentarios: comentarios[l.id.toLowerCase()] ?? 0,
       falta: faltaEncerrar,
       pode: Boolean(usuario && (usuario.produto || (emCurso && emCurso === usuario.usuario))),
+      ...(impedidaPor.length ? { impedida_por: impedidaPor } : {}),
+      ...(citada.length ? { impede: citada } : {}),
       impedida_dias: st === "impedida" && desde ? dias(desde) : null,
       avisos,
     };

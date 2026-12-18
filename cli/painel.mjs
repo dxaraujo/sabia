@@ -13,7 +13,7 @@ import { ligarItem } from "./item.mjs";
 import { esc, linksDaRede, servirQuadro } from "./kanban.mjs";
 import { statusDoProjeto } from "./status.mjs";
 import { equipeAtiva, equipesDe } from "./equipes.mjs";
-import { remotoDe, roadmapDeTodas } from "./remoto.mjs";
+import { remotoDoProjeto, roadmapDeTodas } from "./remoto.mjs";
 
 /** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`) ganha outro prefixo. */
 const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao"]);
@@ -34,7 +34,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   const ativa = varias ? equipeAtiva({ raiz: projeto, exec, equipe }).equipe?.sigla ?? null : equipe;
   const baseDe = (sigla) => (varias && sigla ? `/${ROTAS.has(sigla) ? `equipe-${sigla}` : sigla}` : "");
   const seletor = varias ? equipes.map((e) => ({ sigla: e.sigla, nome: e.nome, base: baseDe(e.sigla) })) : [];
-  const remoto = varias ? remotoDe(projeto, exec) : null;
+  const remoto = varias ? remotoDoProjeto(projeto, exec) : null;
   // o painel de uma equipe, montado quando alguém o abre (as cerimônias dela ficam na memória)
   const paineis = new Map(), da = (sigla) => paineis.get(sigla) ?? paineis.set(sigla, painelDa(sigla)).get(sigla);
   function painelDa(equipe) {

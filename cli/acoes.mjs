@@ -10,8 +10,10 @@
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
-import { ID_FONTE, equipeDoCli, integracaoDe, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
+import { ID_FONTE, equipeDoCli, equipesDe, integracaoDe, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
+import { conferente, porDe } from "./impedimentos.mjs";
+import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
 // as seis categorias da Sustentação (a série do id)
@@ -174,7 +176,7 @@ export function atualizarBase(git, falha, integracao = null) {
 /** Prepara a mudança: lê o projeto, confere a regra e devolve { arquivos: {caminho: texto}, remover: [pastas],
  *  commit, avisos }. Não grava nada. `agora` é parâmetro para o teste. `textos` (caminho → texto) vale no lugar do
  *  arquivo do disco: é como o lote encadeia as ações, cada uma sobre o que a anterior deixou. */
-export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {}, mesclados = null, memo = null, equipe = null }) {
+export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {}, mesclados = null, memo = null, equipe = null, exec }) {
   // a pasta da equipe: tudo o que a ação lê e grava fica nela
   const PLAN = memo ? (memo["#plan"] ??= planDe(raiz, { equipe })) : planDe(raiz, { equipe }), BACKLOG = `${PLAN}/backlog.md`;
   // `memo` guarda o que já foi lido, para a sonda de muitos itens seguidos (`transicoesDe`) não reler o projeto
@@ -314,9 +316,23 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (triagem) daEquipe(); else exige(false);
     if (terminal || impedido) throw new Error(`${item.id} está ${item.status}`);
     if (sonda) return SONDA;
-    const motivo = limpo(acao.motivo), por = limpo(acao.por, 80), ate = acao.ate || null;
+    const motivo = limpo(acao.motivo), partes = porDe(limpo(acao.por, 1000)), ate = acao.ate || null;
     if (!motivo) throw new Error("diga o motivo do impedimento");
     if (ate && (!ehData(ate) || ate < hoje)) throw new Error("a data \"até\" precisa ser de hoje em diante");
+    // o item que impede existe, na equipe da sigla dele (a outra equipe, no remoto): o id entra como está no backlog
+    if (partes.some((x) => x.id)) {
+      const equipes = equipesDe(raiz), c = conferente({ backlog: itens, equipe: equipeDoCli(raiz, { equipe, ...(exec ? { exec } : {}) }), equipes, remoto: equipes.length > 1 ? remotoDoProjeto(raiz, exec) : null });
+      for (const x of partes.filter((y) => y.id)) {
+        const r = c.situacao(x.id);
+        if (mesmoId(r.id, item.id)) throw new Error(`${item.id} não impede a si mesmo`);
+        if (r.situacao === "nao-achado") throw new Error(`${r.id}: ${r.motivo}`);
+        if (r.situacao === "resolvido" || r.situacao === "cancelado") throw new Error(`${r.id} está ${r.status}: não impede mais`);
+        if (r.situacao === "sem-conferir") out.avisos.push(`não deu para conferir ${r.id} (${r.motivo.split(":")[0]}): confira com a equipe ${r.equipe}`);
+        x.texto = r.id;
+      }
+    }
+    const por = [...new Set(partes.map((x) => x.texto))].join(", ");
+    if (por.length > 200) throw new Error("quem impede passa de 200 caracteres: deixe só os itens e as áreas");
     // quem impede é obrigatório, como na sa-status.situacao; só o "agora não" da triagem (o adiamento, com a data) o dispensa
     if (!por && !(triagem && ate)) throw new Error(triagem ? "diga quem impede ou, para adiar, até quando" : "diga quem impede (área, pessoa ou item)");
     naLinha((l) => { l.motivo = junta(motivo, por && `por ${por}`, `desde ${hoje}`, ate && `até ${ate}`, `de ${l.status}`); l.status = epico ? "impedido" : "impedida"; if (triagem && !por) l.obs = comRastro(l.obs, "triagem", usuario.usuario, hoje); });
@@ -606,7 +622,7 @@ export function executar(raiz, acao, { exec, usuario, agora, equipe = null }) {
   atualizarBase(git, falha, integracaoDe(raiz));
   // concluir a fatia ou o bug depende do MR mesclado: é o quadro (o GitLab ou, sem ele, o git) quem diz
   const mesclados = acao.tipo === "concluir" ? Object.fromEntries(statusDoProjeto({ projeto: raiz, exec, agora, usuario, equipe }).quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])) : null;
-  const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados, equipe }), caminhos = Object.keys(m.arquivos);
+  const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados, equipe, exec }), caminhos = Object.keys(m.arquivos);
   // o arquivo que a ação cria (a ficha ou o registro do item novo) não existia: desfazer é apagá-lo
   const antes = Object.fromEntries(caminhos.map((c) => [c, fs.existsSync(path.join(raiz, c)) ? fs.readFileSync(path.join(raiz, c), "utf8") : null]));
   const desfaz = () => { for (const c of caminhos) if (antes[c] == null) fs.rmSync(path.join(raiz, c), { force: true }); else fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };
