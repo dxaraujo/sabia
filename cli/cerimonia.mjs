@@ -11,7 +11,7 @@
 // O seletor Sprint do topo abre as sprints passadas só para leitura (`?sprint=<chave>`): o que a seção delas guarda.
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
-import { ID_FONTE, arquivadaDoId, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
+import { ID_FONTE, arquivadaDoId, equipeDoCli, integracaoDe, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
@@ -492,7 +492,7 @@ export function publicar(raiz, dados, estado, { exec, usuario, mensagem, acoes =
   if (!pode.ok) throw new Error(pode.motivo);
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
   const arquivo = dados.sprint.arquivo, texto = String(mensagem ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 300) || mensagemPadrao(dados);
-  atualizarBase(git, falha);
+  atualizarBase(git, falha, integracaoDe(raiz));
   const lote = acoes.length ? prepararLote(raiz, acoes, { usuario, equipe: dados.equipe ?? null }) : { arquivos: {}, remover: [], avisos: [] };
   // cru: o arquivo como está no disco, para desfazer byte a byte e manter o fim de linha dele; a regra trabalha com LF
   const cru = {}, ler = (c) => (cru[c] ??= fs.readFileSync(path.join(raiz, c), "utf8")).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"), antes = { [arquivo]: ler(arquivo) }, depois = { ...lote.arquivos, [arquivo]: comASecao(dados, estado, lote.arquivos[arquivo] ?? antes[arquivo]) };

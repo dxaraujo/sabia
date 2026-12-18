@@ -27,7 +27,7 @@ especificador altera direto no DOORS e a skill sincroniza na volta ("alterei"). 
 e o git mostra a diferença contra o commit de referência. O `elm/` é a fonte da publicação (`sa-elm.publicar`, depois do
 merge) e o texto que a `sa-plano.plano` copia para o delta. Tudo vai direto na branch base, sem MR.
 
-Leia antes: a ficha da fatia (`.sabia/planejamento/fatias/ft-nnn-<slug>.md`: Especificação, artefatos afetados, Decisões, Em
+Leia antes: a ficha da fatia (`<planejamento>/fatias/ft-nnn-<slug>.md`: Especificação, artefatos afetados, Decisões, Em
 aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`.
 
 ## Entrada: desvios do fluxo

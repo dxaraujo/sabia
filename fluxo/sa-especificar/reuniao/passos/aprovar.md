@@ -1,5 +1,5 @@
 ---
-{"resumo": "Quem conduziu a reunião aprova a ATA; com o sim, ela ganha o número e vai para .sabia/planejamento/atas/."}
+{"resumo": "Quem conduziu a reunião aprova a ATA; com o sim, ela ganha o número e vai para <planejamento>/atas/."}
 ---
 ## Entrada
 
@@ -18,15 +18,15 @@ Participantes: <n> · Decisões: D-<nn>…D-<nn> · Em aberto: <n>
 Aprovar? (sim | ajuste: <o quê>)
 ```
 
-- **Sim.** `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}` no frontmatter, `<nn>` = a maior ATA da sigla em `.sabia/planejamento/atas/`
-  + 1 (com `ids_com_sigla: false`, contando também as antigas sem sigla; provisório: o passo `gravar` o confere depois do pull e renumera se outro commit o usou), o `<sigla>-ata-nn` nas Fontes, e o arquivo vai para `.sabia/planejamento/atas/<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md`
+- **Sim.** `status: stable` e `verified: {by: human:<usuario>, at: <AAAA-MM-DD>}` no frontmatter, `<nn>` = a maior ATA da sigla em `<planejamento>/atas/`
+  + 1 (com `ids_com_sigla: false`, contando também as antigas sem sigla; provisório: o passo `gravar` o confere depois do pull e renumera se outro commit o usou), o `<sigla>-ata-nn` nas Fontes, e o arquivo vai para `<planejamento>/atas/<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md`
   (sem a chave `equipes`, sem a sigla: `ata-<nn>-…`)
   (`<assunto>` em kebab-case, sem acento, até 5 palavras).
 - **Ajuste** → passo `escrever`, com o pedido.
 
 ## Saída
 
-ATA aprovada em `.sabia/planejamento/atas/` → passo `decisoes`. Ajuste → passo `escrever`. Sem o "sim" → passo
+ATA aprovada em `<planejamento>/atas/` → passo `decisoes`. Ajuste → passo `escrever`. Sem o "sim" → passo
 `devolver`, com o rascunho em `.sabia/local/reunioes/`.
 
 ## Pare se

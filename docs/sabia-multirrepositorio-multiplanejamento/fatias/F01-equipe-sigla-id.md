@@ -64,4 +64,4 @@ Revistos um a um e aceitos em 2026-12-17 (D1 a D7, na ordem abaixo: teste primei
 | Data | Commit | O que foi feito |
 |---|---|---|
 | 2026-12-17 | F01 | `cli/equipes.mjs` (esquema, `ID_ITEM`, `partesDoId`, `equipeAtiva`, `planejamentoDe`, formato antigo), validação no `agentes.mjs`, `sabia equipe`, regex de id unificados, referência da `sa-setup`; 211 testes verdes |
-| 2026-12-17 | `dae1912` | Mesclada em `sabia3/integracao` (F01: equipe, sigla e id (#1)) |
+| 2026-12-17 | `11b6686` | Mesclada em `sabia3/integracao` (F01: equipe, sigla e id (#1)) |

@@ -7,7 +7,7 @@ O `acordos.json` atual, se existe, e a equipe proposta (passo `equipe`).
 
 ## Faça
 
-Proponha `.sabia/planejamento/acordos.json` pelo template `sa-planejamento/acordos.md`, com o `$schema` e estes
+Proponha `<planejamento>/acordos.json` pelo template `sa-planejamento/acordos.md`, com o `$schema` e estes
 padrões quando o time não diz outro valor. Mostre a proposta à pessoa como tabela `Chave | Acordo`.
 
 - **`timebox_semanas`**: padrão 2.

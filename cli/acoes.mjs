@@ -10,7 +10,7 @@
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
-import { ID_FONTE, equipeDoCli, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
+import { ID_FONTE, equipeDoCli, integracaoDe, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, gitlab, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 
@@ -153,8 +153,18 @@ export function podeGravar(raiz, exec, usuario, equipe = null) {
 
 /** Traz a branch base do remoto antes de gravar, como o Atualizar do `fluxo/commit-na-branch-base.md`: `git pull
  *  --rebase` avança a base e põe em cima do remoto o commit local que ficou sem publicar, sem commit de merge. O que
- *  não fecha sozinho (conflito) é desfeito com `git rebase --abort`, e a branch base fica como estava. */
-export function atualizarBase(git, falha) {
+ *  não fecha sozinho (conflito) é desfeito com `git rebase --abort`, e a branch base fica como estava. Com a branch de
+ *  `integracao`, o merge dela que ainda não foi publicado nunca passa pelo rebase, que o desfaria com cópias dos commits
+ *  das outras equipes: sem nada novo no remoto, a base fica como está; com o remoto à frente, recusa. */
+export function atualizarBase(git, falha, integracao = null) {
+  if (integracao) {
+    const fetch = git("fetch", "--quiet");
+    if (fetch.status !== 0) throw new Error(`git fetch: ${falha(fetch)}`);
+    if (git("rev-list", "--merges", "@{upstream}..HEAD").stdout.trim()) {
+      if (git("rev-list", "--count", "HEAD..@{upstream}").stdout.trim() === "0") return;
+      throw new Error(`há um merge ainda não publicado na branch base, e o remoto andou: refaça o merge da ${integracao} sobre o remoto e publique antes de gravar`);
+    }
+  }
   const pull = git("pull", "--rebase");
   if (pull.status === 0) return;
   git("rebase", "--abort");
@@ -593,7 +603,7 @@ export function executar(raiz, acao, { exec, usuario, agora, equipe = null }) {
   const pode = podeGravar(raiz, exec, usuario, equipe);
   if (!pode.ok) throw new Error(pode.motivo);
   const git = (...a) => exec("git", ["-C", raiz, ...a]), falha = (r) => (r.stderr || r.stdout || r.error?.message || "falhou").trim().split("\n").at(-1);
-  atualizarBase(git, falha);
+  atualizarBase(git, falha, integracaoDe(raiz));
   // concluir a fatia ou o bug depende do MR mesclado: é o quadro (o GitLab ou, sem ele, o git) quem diz
   const mesclados = acao.tipo === "concluir" ? Object.fromEntries(statusDoProjeto({ projeto: raiz, exec, agora, usuario, equipe }).quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])) : null;
   const m = preparar(raiz, { ...acao, sonda: false }, { usuario, agora, mesclados, equipe }), caminhos = Object.keys(m.arquivos);

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/equipe.schema.json",
   "title": "Equipe do Sabiá",
-  "description": ".sabia/planejamento/equipe.json: os membros do time, com o usuário do GitLab, as booleanas de permissão, as horas e as ausências. Chaves em snake_case; valores derivados (capacidade da sprint) não são gravados.",
+  "description": "equipe.json, na pasta de planejamento da equipe: os membros do time, com o usuário do GitLab, as booleanas de permissão, as horas e as ausências. Chaves em snake_case; valores derivados (capacidade da sprint) não são gravados.",
   "type": "object",
   "required": ["membros"],
   "additionalProperties": false,

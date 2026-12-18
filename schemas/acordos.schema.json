@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/acordos.schema.json",
   "title": "Acordos do time do Sabiá",
-  "description": ".sabia/planejamento/acordos.json: as políticas do time que os fluxos e o `sabia status` leem. Chaves em snake_case; o que é opcional pode faltar.",
+  "description": "acordos.json, na pasta de planejamento da equipe: as políticas do time que os fluxos e o `sabia status` leem. Chaves em snake_case; o que é opcional pode faltar.",
   "type": "object",
   "required": ["timebox_semanas", "wip", "reserva_capacidade_pct", "tamanhos", "dod", "classes_de_servico", "disjuntor", "id_no_commit", "ct_no_teste"],
   "additionalProperties": false,

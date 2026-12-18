@@ -67,6 +67,6 @@
 
 | Data | Commit | O que foi feito |
 |---|---|---|
-| 17/12 | `c898005` | `equipes.mjs`: `proximoId`, `siglaDoCfg`/`siglaDe`, `nomeDoId`, `arquivadaDoId`, `branchDoId`, `ATA_NO_NOME`. `acoes.mjs` (cadastro com a sigla), `status.mjs`, `item.mjs`, `documentos.mjs` e `cerimonia.mjs` pelas funções; `idDoArquivoElm` e `artefatosAfetados` com a sigla. Textos: `cadastro.md`, `sabia/SKILL.md` (Sigla no id), `backlog.md`, pasta da spec, branch (`assumir`), commit (`git.md`, wizard), marca `<id> CT-nn`, atas (`reuniao.aprovar`, `template-ata`, `tipos.json`), `elm/` provisório, README. 212 testes passam. |
-| 17/12 | `e024241` | Correção: a branch volta a ter o slug, só com a sigla (D2). |
+| 17/12 | `a76394e` | `equipes.mjs`: `proximoId`, `siglaDoCfg`/`siglaDe`, `nomeDoId`, `arquivadaDoId`, `branchDoId`, `ATA_NO_NOME`. `acoes.mjs` (cadastro com a sigla), `status.mjs`, `item.mjs`, `documentos.mjs` e `cerimonia.mjs` pelas funções; `idDoArquivoElm` e `artefatosAfetados` com a sigla. Textos: `cadastro.md`, `sabia/SKILL.md` (Sigla no id), `backlog.md`, pasta da spec, branch (`assumir`), commit (`git.md`, wizard), marca `<id> CT-nn`, atas (`reuniao.aprovar`, `template-ata`, `tipos.json`), `elm/` provisório, README. 212 testes passam. |
+| 17/12 | `b7b0240` | Correção: a branch volta a ter o slug, só com a sigla (D2). |
 | 17/12 | (este MR) | Ids em minúsculas (D6): `equipes.mjs` (regex nas duas caixas, `partesDoId`, `proximoId`, `idDoNome`, sigla e `mesmoId`), `acoes.mjs`, `item.mjs`, `documentos.mjs`, `status.mjs`, campos do quadro; textos em 162 arquivos. Fichas da F06 e da F10 com as decisões de 17/12. 212 testes passam. |

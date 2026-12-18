@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do .sabia/planejamento/historico-de-entregas.md: o que cada sprint entregou (release notes), a mais nova no topo, escrito pela sa-planejamento.review."}
+{"resumo": "Formato do <planejamento>/historico-de-entregas.md: o que cada sprint entregou (release notes), a mais nova no topo, escrito pela sa-planejamento.review."}
 ---
 ```markdown
 # Histórico de entregas
@@ -25,7 +25,7 @@
 - ep-03 · Bloqueio de conta por tentativas (ft-030, ft-031)
 ```
 
-- Caminho: `.sabia/planejamento/historico-de-entregas.md`, um arquivo só, cumulativo. Uma seção por sprint, a mais nova
+- Caminho: `<planejamento>/historico-de-entregas.md`, um arquivo só, cumulativo. Uma seção por sprint, a mais nova
   no topo; regerar a mesma sprint troca a seção dela.
 - Cabeçalho da seção: a chave e as datas da sprint. `**Meta:**` é a da sprint, com `— atingida` ou `— não atingida`
   quando quem tem `produto` já respondeu.

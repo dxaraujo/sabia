@@ -24,7 +24,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   origin/<base>` e push sem `--force`.
   Código e spec vão na branch `<id>`, com MR.
 - A branch se atualiza por rebase na branch base (`git rebase origin/<base>`) e se publica com `--force-with-lease`, só a
-  própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou `.sabia/planejamento/` não
+  própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou o planejamento não
   pede reconciliação. O merge do MR é sempre com squash. Push, merge, rebase e MR só
   com o "sim" da pessoa.
 - Revisar o MR de outra pessoa → `sa-revisar.mr` (você não revisa o próprio). Revisão humana → `sa-verificar.revisao-humana`.

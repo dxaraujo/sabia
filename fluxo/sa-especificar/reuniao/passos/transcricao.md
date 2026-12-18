@@ -4,7 +4,7 @@
 ## Entrada
 
 A transcrição `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.<vtt|md|txt>` sem ATA (nenhuma ATA em
-`.sabia/planejamento/atas/` nem rascunho ao lado com o mesmo nome de origem).
+`<planejamento>/atas/` nem rascunho ao lado com o mesmo nome de origem).
 
 ## Faça
 

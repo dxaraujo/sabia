@@ -17,8 +17,8 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 - Agentes principais: `sa-desenvolvedor` (desenvolvimento, plano, MR, revisão humana e Sustentação) e `sa-especificador`
   (refinamento, PRD, especificação, entrevista e planejamento). Subagentes: `sa-pesquisador`, `sa-revisor` e
   `sa-verificador`. A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
-- Papéis são booleanas no `.sabia/planejamento/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A
-  identidade é o usuário do GitLab.
+- Papéis são booleanas no `equipe.json` (`desenvolvedor` · `especificador` · `produto`), na pasta de planejamento da
+  equipe (`npx sabia equipe` diz qual é). A identidade é o usuário do GitLab.
 - O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:

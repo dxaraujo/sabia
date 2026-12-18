@@ -7,7 +7,7 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 
 ## Faça
 
-1. **Ficha** `.sabia/planejamento/fatias/ft-nnn-<slug>.md`, pelo template `sa-refinar/ficha.md`: título, a linha
+1. **Ficha** `<planejamento>/fatias/ft-nnn-<slug>.md`, pelo template `sa-refinar/ficha.md`: título, a linha
    Aprovado, o cabeçalho (Tipo · Pai · Especificação) e as seções Entrada · Objetivo · Regras · Cenários · Não
    muda · Artefatos afetados · Em aberto · Decisões · DoR. Seção vazia fica só com o título.
 2. **DoR** (avisa, não trava): marque cada item do checklist do template. Requisito que Regras, Decisões ou Não muda

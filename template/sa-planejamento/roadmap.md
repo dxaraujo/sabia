@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do .sabia/planejamento/roadmap.md (opcional): Release | Objetivo | Épicos | Previsão."}
+{"resumo": "Formato do <planejamento>/roadmap.md (opcional): Release | Objetivo | Épicos | Previsão."}
 ---
 ```markdown
 # Roadmap

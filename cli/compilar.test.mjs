@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { carregar, compilar, grafoAscii, mapear, reescrever, slug, validar, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
+import { LINHA_MARCADOR, carregar, compilar, grafoAscii, mapear, reescrever, slug, validar, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "~/.config/opencode/skills";
@@ -390,4 +390,21 @@ test("toda description de SKILL.md cabe no limite de 1024 caracteres do formato 
     const d = linha.startsWith('"') ? JSON.parse(linha) : linha;
     assert.ok([...d].length <= 1024, `${s}: ${[...d].length}`);
   }
+});
+
+test("F08 <planejamento>: o caminho literal não compila, e todo arquivo compilado que cita o marcador traz a linha dele", () => {
+  const literal = fixture({ "fluxo/sa-a/a/passos/rev.md": passo("Revisa.", "Leia `.sabia/planejamento/backlog.md`."), "template/sa-a/modelo.md": "---\n{\"resumo\": \"Em .sabia/planejamento/x.md.\"}\n---\n# Modelo\n" });
+  const erros = validar(carregar(literal)).join("\n");
+  assert.match(erros, /rev\.md:10: caminho literal \.sabia\/planejamento → <planejamento>/);
+  assert.match(erros, /modelo\.md:2: caminho literal/);  // o front-matter também
+  fs.rmSync(raiz, { recursive: true, force: true }); fs.mkdirSync(raiz);
+  const fw = fixture({ "fluxo/sa-a/a/passos/rev.md": passo("Revisa.", "Leia `<planejamento>/backlog.md`."), "fluxo/sa-a/regras.md": "---\n{\"resumo\": \"comuns\"}\n---\n# Regras comuns\n\n- Em `<planejamento>/`.\n",
+    "skills/sa-a/references/proc.md": "# Proc\n\nO `<planejamento>/backlog.md`.\n", "skills/sa-a/assets/modelo.md": "# `<planejamento>`\n",
+    "fluxo/sa-setup/configurar/configurar.md": mestre({ fluxo: "configurar", dono: "sa-um", passos: [{ id: "pasta-produto" }] }), "fluxo/sa-setup/configurar/passos/pasta-produto.md": passo("Cria.", "Crie `.sabia/planejamento`.") });
+  assert.deepEqual(validar(carregar(fw)), []);  // a setup, que cria a pasta, cita o caminho
+  const st = compilar(fw, path.join(raiz, "st"), { base: BASE, relativo: true });
+  assert.ok(out(st, "sa-a/references/a/rev.md").startsWith(`_Revisa._\n\n${LINHA_MARCADOR}\n\n## Entrada`));
+  assert.ok(out(st, "sa-a/SKILL.md").includes(`# sa-a — Teste\n\n${LINHA_MARCADOR}\n\n## Regras`));
+  assert.ok(out(st, "sa-a/references/proc.md").startsWith(`# Proc\n\n${LINHA_MARCADOR}\n\n`));
+  for (const f of ["sa-a/references/a/ini.md", "sa-b/SKILL.md", "sa-a/assets/modelo.md"]) assert.ok(!out(st, f).includes(LINHA_MARCADOR), f);
 });

@@ -1,4 +1,4 @@
-# Backlog — `.sabia/planejamento/backlog.md`
+# Backlog — `<planejamento>/backlog.md`
 
 Uma tabela única, uma linha por item, com o título `# Backlog`. A ordem das linhas é a prioridade: o topo é o
 próximo a puxar. O cadastro acrescenta no fim, quem tem a booleana `produto` reordena (`sa-refinar.ajustar`), e a

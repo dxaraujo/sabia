@@ -5,7 +5,7 @@
 
 Valem em todos os fluxos da skill.
 
-- **Arquivos** em `.sabia/planejamento/`, cada um pelo seu template:
+- **Arquivos** em `<planejamento>/`, cada um pelo seu template:
   - `equipe.json`, validado pelo [equipe.schema.json](~/.sabia/framework/schemas/equipe.schema.json): o template `sa-planejamento/equipe.md`;
   - `acordos.json`, validado pelo [acordos.schema.json](~/.sabia/framework/schemas/acordos.schema.json): o template `sa-planejamento/acordos.md`;
   - `roadmap.md` (opcional): o template `sa-planejamento/roadmap.md`;

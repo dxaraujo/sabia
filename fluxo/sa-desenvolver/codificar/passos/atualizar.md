@@ -9,7 +9,7 @@ Todas as tarefas marcadas.
 
 1. `git fetch`. A branch está em dia com `origin/<branch_base>` → siga.
 2. **Só planejamento:** `git diff --name-only <merge-base>..origin/<branch_base>` mostra só arquivos de
-   `.sabia/planejamento/` → não reconcilie: esses commits não tocam o código da fatia, e o MR compara contra o ponto
+   `<planejamento>/` → não reconcilie: esses commits não tocam o código da fatia, e o MR compara contra o ponto
    de partida. Siga.
 3. **Rebase:** `git rebase origin/<branch_base>`, com o "sim". Nunca
    rebase interativo, nunca merge da base na branch.

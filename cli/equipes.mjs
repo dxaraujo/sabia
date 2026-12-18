@@ -144,6 +144,11 @@ export function baseDoCfg(cfg) {
   return Array.isArray(cfg.equipes) && cfg.equipes.length === 1 && texto(cfg.equipes[0]?.branch_base) ? cfg.equipes[0].branch_base : null;
 }
 
+/** A branch de integração do projeto (só com duas equipes ou mais); sem ela, nula. */
+export function integracaoDe(raiz) {
+  try { return JSON.parse(fs.readFileSync(path.join(raiz, AGENTES_JSON), "utf8").replace(/^\uFEFF/, "")).integracao ?? null; } catch { return null; }
+}
+
 /** O id conferido contra as equipes: o id antigo (sem sigla) só com ids_com_sigla false; a sigla, a de uma equipe.
  *  → a equipe do id. Lança com a sigla esperada. */
 export function equipeDoId(id, eqs) {
@@ -207,12 +212,12 @@ export function equipeAtiva({ raiz = ".", exec, equipe = null, id = null, cfg = 
   return { equipe: null, por: "pergunte", candidatas: (doUsuario.length ? doUsuario : eqs.equipes).map((e) => e.sigla) };
 }
 
-/** O que `sabia equipe` imprime: a sigla, a pasta, a base em cada repositório e o padrão do id. */
+/** O que `sabia equipe` imprime: a sigla, a pasta, a base em cada repositório, a branch de integração (se há) e o padrão do id. */
 export function descreverEquipe(r, cfg) {
   if (!r.equipe) return { sigla: null, por: r.por, candidatas: r.candidatas };
   const e = r.equipe, eqs = lerEquipes(cfg);
   return { sigla: e.sigla, nome: e.nome, planejamento: e.planejamento, branch_base: e.branch_base, bases: { ".": e.branch_base, ...e.branches_base },
-    padrao_id: `${e.sigla}-<série>-<n>`, ids_com_sigla: eqs.ids_com_sigla, por: r.por };
+    ...(eqs.integracao ? { integracao: eqs.integracao } : {}), padrao_id: `${e.sigla}-<série>-<n>`, ids_com_sigla: eqs.ids_com_sigla, por: r.por };
 }
 
 const gitPadrao = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8" });

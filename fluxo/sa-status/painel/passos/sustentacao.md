@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O backlog e os registros em `.sabia/planejamento/sustentacao/`.
+O backlog e os registros em `<planejamento>/sustentacao/`.
 
 ## Faça
 

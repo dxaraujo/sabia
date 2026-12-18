@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O `.sabia/planejamento/acordos.json` da branch base.
+O `<planejamento>/acordos.json` da branch base.
 
 ## Faça
 
