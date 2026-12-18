@@ -1943,6 +1943,8 @@ const USO = [
     "      o histórico de entregas por sprint, o roadmap com o avanço de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
+    "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; abre na ativa ou na --equipe), gravando só na base dela; a aba Roadmap das equipes\n" +
+    "      põe as releases de todas numa linha do tempo, lidas da branch base de cada uma no remoto (sem acesso, a equipe aparece não atualizada)\n" +
     "      Review e Retrospectiva (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +

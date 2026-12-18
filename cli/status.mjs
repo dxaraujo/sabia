@@ -46,7 +46,7 @@ const WIP = { "em-andamento": ["Em andamento", ["iniciada", "implementando", "re
 export const celulas = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 export const semValor = (x) => !x || x === "—";
 /** O status no feminino dos três que o épico grava no masculino; o resto fica como está no backlog. */
-const statusColuna = (s) => ({ impedido: "impedida", concluido: "concluida", cancelado: "cancelada" }[s] ?? s);
+export const statusColuna = (s) => ({ impedido: "impedida", concluido: "concluida", cancelado: "cancelada" }[s] ?? s);
 /** A coluna `motivo` do backlog: `<texto> · por <quem> · desde <data> · até <data> · de <status anterior>`. */
 export function lerMotivo(celula) {
   if (semValor(celula)) return null;

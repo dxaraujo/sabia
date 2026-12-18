@@ -1,55 +1,97 @@
 // `sabia painel`: o comando único das páginas do time. Um servidor só, numa porta só: o quadro Kanban (com as telas
 // do projeto — Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto — e a página de cada item) em `/`, a review em `/review/` e a
 // retrospectiva em `/retrospectiva/`. As duas cerimônias nascem paradas: só começam no botão Iniciar, de quem abriu o
-// painel, na máquina dele; as sprints passadas abrem sem isso, só para leitura.
+// painel, na máquina dele; as sprints passadas abrem sem isso, só para leitura. Com várias equipes, tudo isso é de uma
+// equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id, e a aba Roadmap
+// das equipes lê `roadmap.json`, com o de todas.
+import path from "node:path";
 import { usuarioDaMaquina, podeGravar, executar, transicoesDe } from "./acoes.mjs";
 import { ligarCerimonia } from "./cerimonia.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
 import { telasDe } from "./telas.mjs";
 import { ligarItem } from "./item.mjs";
-import { linksDaRede, servirQuadro } from "./kanban.mjs";
+import { esc, linksDaRede, servirQuadro } from "./kanban.mjs";
 import { statusDoProjeto } from "./status.mjs";
+import { equipeAtiva, equipesDe } from "./equipes.mjs";
+import { remotoDe, roadmapDeTodas } from "./remoto.mjs";
+
+/** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`) ganha outro prefixo. */
+const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao"]);
+
+/** Sem equipe ativa, o painel não adivinha: pergunta de qual é o quadro. */
+const paginaEscolha = (equipes, projeto) => `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Equipes · ${esc(projeto)}</title>
+<style>:root{color-scheme:light dark}body{max-width:560px;margin:15vh auto 0;padding:0 20px;font:400 16px/24px system-ui,sans-serif}h1{font-size:24px}li{margin:8px 0}</style></head>
+<body><h1>De qual equipe?</h1><p>O projeto ${esc(projeto)} tem várias equipes, e a sua branch e o seu usuário do git não dizem qual é a sua.</p>
+<ul>${equipes.map((e) => `<li><a href="${esc(e.base)}/">${esc(e.nome)}</a> (${esc(e.sigla)})</li>`).join("")}</ul></body></html>`;
 
 /** O comando: confere o projeto (sem backlog, falha antes de servir), sobe o servidor, escreve a URL no log e
  *  devolve { url, urls, fechar, fechou, token, item, cerimonias }; quem chama decide quando aguardar o fechamento (o
  *  comando espera o sinal). `terminal` são as opções do `ligarTerminal` (para o teste). */
 export async function abrirPainel({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora, terminal, equipe = null } = {}) {
-  // quem está no painel: o usuário do git da máquina, se é da equipe; sem ele, o quadro só mostra
-  const usuario = usuarioDaMaquina(projeto, exec, equipe);
-  const gerar = () => {
-    const st = statusDoProjeto({ projeto, exec, agora, usuario, equipe });
-    st.quadro.gravacao = { usuario, ...podeGravar(projeto, exec, usuario, equipe) };
-    // as ações sem agente de cada item (id → [{ tipo, rotulo, ok, motivo }]), sondadas com a regra de quem grava; só
-    // quando o quadro grava
-    if (st.quadro.gravacao.ok) {
-      const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])), memo = {};
-      st.quadro.transicoes = Object.fromEntries(st.quadro.itens.map((c) => [c.id, transicoesDe(projeto, c, { usuario, agora, mesclados, memo, equipe })]).filter(([, t]) => t.length));
-    }
-    // as telas de documentação (equipe, acordos, entregas, regras): lidas a cada carga, como o quadro
-    st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora, equipe });
-    return st;
+  const equipes = equipesDe(path.resolve(projeto)), varias = equipes.length > 1;
+  // com várias, abre na ativa; sem como saber qual é, a página inicial pergunta
+  const ativa = varias ? equipeAtiva({ raiz: projeto, exec, equipe }).equipe?.sigla ?? null : equipe;
+  const baseDe = (sigla) => (varias && sigla ? `/${ROTAS.has(sigla) ? `equipe-${sigla}` : sigla}` : "");
+  const seletor = varias ? equipes.map((e) => ({ sigla: e.sigla, nome: e.nome, base: baseDe(e.sigla) })) : [];
+  const remoto = varias ? remotoDe(projeto, exec) : null;
+  // o painel de uma equipe, montado quando alguém o abre (as cerimônias dela ficam na memória)
+  const paineis = new Map(), da = (sigla) => paineis.get(sigla) ?? paineis.set(sigla, painelDa(sigla)).get(sigla);
+  function painelDa(equipe) {
+    // quem está no painel: o usuário do git da máquina, se é da equipe; sem ele, o quadro só mostra
+    const usuario = usuarioDaMaquina(projeto, exec, equipe), base = baseDe(equipe);
+    const gerar = () => {
+      const st = statusDoProjeto({ projeto, exec, agora, usuario, equipe });
+      if (varias) st.painel = { base, equipes: seletor };
+      st.quadro.gravacao = { usuario, ...podeGravar(projeto, exec, usuario, equipe) };
+      // as ações sem agente de cada item (id → [{ tipo, rotulo, ok, motivo }]), sondadas com a regra de quem grava; só
+      // quando o quadro grava
+      if (st.quadro.gravacao.ok) {
+        const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado])), memo = {};
+        st.quadro.transicoes = Object.fromEntries(st.quadro.itens.map((c) => [c.id, transicoesDe(projeto, c, { usuario, agora, mesclados, memo, equipe })]).filter(([, t]) => t.length));
+      }
+      // as telas de documentação (equipe, acordos, entregas, regras): lidas a cada carga, como o quadro
+      st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora, equipe });
+      return st;
+    };
+    const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, base, telas: () => telasDe(gerar().documentos, { varias }) }));
+    const rotas = (req, res, quem) => {
+      const url = new URL(req.url, "http://sabia"), c = cerimonias.find((x) => url.pathname === `/${x.caminho}` || url.pathname.startsWith(`/${x.caminho}/`));
+      if (varias && url.pathname === "/roadmap.json" && req.method === "GET") {
+        let codigo = 200, corpo;
+        try { corpo = JSON.stringify(roadmapDeTodas(projeto, remoto)); } catch (e) { codigo = 500; corpo = e.message; }
+        res.writeHead(codigo, { "content-type": codigo === 200 ? "application/json; charset=utf-8" : "text/plain; charset=utf-8", "cache-control": "no-store" });
+        res.end(corpo);
+        return true;
+      }
+      if (!c) return false;
+      // sem a barra no fim, os caminhos relativos da página (acao, vivo) iriam para a raiz
+      if (url.pathname === `/${c.caminho}`) { res.writeHead(302, { location: `${base}/${c.caminho}/${url.search}` }); res.end(); return true; }
+      url.pathname = url.pathname.slice(c.caminho.length + 1);
+      c.tratar(req, res, url, quem);
+      return true;
+    };
+    return { gerar, usuario, cerimonias, rotas, acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }) };
+  }
+  // de que equipe é o endereço: o prefixo dela; sem ele, o que é de todas (o item, o terminal) segue, e o resto vai à ativa
+  const porEquipe = (req) => {
+    const [, primeiro, resto] = req.url.match(/^\/([^/?]*)(.*)$/) ?? [null, "", ""], e = seletor.find((x) => x.base === `/${primeiro.toLowerCase()}`);
+    if (e) return resto.startsWith("/") ? { ...da(e.sigla), url: resto } : { ir: `${e.base}/${resto}` };
+    if (DE_TODAS.has(primeiro) || req.method !== "GET") return { url: req.url };
+    return ativa ? { ir: baseDe(ativa) + (req.url.startsWith("/") ? req.url : "/") } : { corpo: paginaEscolha(seletor, path.basename(path.resolve(projeto))) };
   };
-  gerar();
+  if (ativa || !varias) da(ativa).gerar();
   // a página do item (/item/<id>) e o terminal dela
-  const item = ligarItem({ projeto, exec, agora, usuario, terminal });
-  const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, telas: () => telasDe(gerar().documentos) }));
-  const rotas = (req, res, quem) => {
-    const url = new URL(req.url, "http://sabia"), c = cerimonias.find((x) => url.pathname === `/${x.caminho}` || url.pathname.startsWith(`/${x.caminho}/`));
-    if (!c) return false;
-    // sem a barra no fim, os caminhos relativos da página (acao, vivo) iriam para a raiz
-    if (url.pathname === `/${c.caminho}`) { res.writeHead(302, { location: `/${c.caminho}/${url.search}` }); res.end(); return true; }
-    url.pathname = url.pathname.slice(c.caminho.length + 1);
-    c.tratar(req, res, url, quem);
-    return true;
-  };
-  const q = await servirQuadro(gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }), item, rotas, livre: porta === 0 });
+  const item = ligarItem({ projeto, exec, agora, usuarioDe: (sigla) => da(varias ? sigla : ativa).usuario, baseDe, terminal });
+  const unica = varias ? {} : da(ativa);
+  const q = await servirQuadro(unica.gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: unica.acao, item, rotas: unica.rotas, porEquipe: varias ? porEquipe : undefined, livre: porta === 0 });
   q.item = item;
-  q.cerimonias = Object.fromEntries(cerimonias.map((c) => [c.modo, c]));
+  q.cerimonias = ativa || !varias ? Object.fromEntries(da(ativa).cerimonias.map((c) => [c.modo, c])) : {};
   // a URL sozinha na linha: o terminal a torna clicável; com OSC 8, também onde ele não detecta o link
   const link = (u) => (process.stdout.isTTY ? `\x1b]8;;${u}\x1b\\${u}\x1b]8;;\x1b\\` : u);
   // na rede, o link de cada endereço da máquina, para o time abrir
   const daRede = q.host === "0.0.0.0" ? linksDaRede(q.porta, exec) : { urls: [], dica: null };
   q.urls = daRede.urls;
-  log(`Painel do projeto ${gerar().projeto}: o quadro Kanban, a review e a retrospectiva (Ctrl+C encerra):\n\n  ${link(q.url)}\n${q.urls.map((u) => `  ${link(u)}  (para o time, na rede: o quadro só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
+  log(`Painel do projeto ${path.basename(path.resolve(projeto))}: o quadro Kanban, a review e a retrospectiva (Ctrl+C encerra):\n\n  ${link(q.url)}\n${q.urls.map((u) => `  ${link(u)}  (para o time, na rede: o quadro só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
   return q;
 }

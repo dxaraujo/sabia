@@ -343,6 +343,11 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      apagado), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
+   - **Várias equipes**: o seletor do topo troca de equipe; cada uma tem o endereço dela (`/<sigla>/`), com o quadro, as telas e
+     as cerimônias, e o painel abre na equipe ativa (ou na `--equipe`; sem saber qual é, pergunta). O quadro grava só na
+     branch base da equipe exibida. A aba **Roadmap das equipes**, só leitura, põe as releases de todas numa linha do
+     tempo por mês, lidas do `roadmap.md` na branch base de cada uma no remoto; sem acesso a ele, a equipe aparece
+     "não atualizada", com o que a máquina tem.
    - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
      libera: o feedback de cada entrega, as novas ideias e necessidades e a repriorização do backlog. Só o
      apresentador registra; os demais acompanham.

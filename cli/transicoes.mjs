@@ -63,7 +63,7 @@ export function clienteTransicoes() {
       const botao = f.querySelector('[type="submit"]');
       botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
       try {
-        const r = await (await fetch("/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": ctx.token ?? "" }, body: JSON.stringify(acao) })).json();
+        const r = await (await fetch((ctx.base ?? "") + "/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": ctx.token ?? "" }, body: JSON.stringify(acao) })).json();
         if (!r.ok) throw new Error(r.erro || "não gravou");
         modal.innerHTML = '<form method="dialog"><h2 id="modal-titulo">Gravado</h2><p class="sub">Commit “' + esc(r.commit) + "”, enviado para a branch base.</p>"
           + (r.avisos?.length ? "<ul>" + r.avisos.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>" : "") + '<div class="botoes"><button type="submit" class="btn pri">Atualizar</button></div></form>';
