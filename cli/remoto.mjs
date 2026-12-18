@@ -7,16 +7,17 @@ import { equipesDe } from "./equipes.mjs";
 import { lerTexto, statusColuna, tabela } from "./status.mjs";
 import { releasesDoRoadmap } from "./documentos.mjs";
 
-const VALIDADE = 60000, ESPERA = 15000;
+const VALIDADE = 60000, VALIDADE_DA_FALHA = 300000, ESPERA = 15000;
 
 /** O leitor do remoto do projeto: `da(equipe)` → { ler(arquivo), listar(pasta), atualizada, motivo }, com os caminhos
- *  relativos à pasta de planejamento dela. O fetch é um para todas as equipes e vale por um minuto. */
+ *  relativos à pasta de planejamento dela. O fetch é um para todas as equipes e vale por um minuto; o que
+ *  falhou só se repete depois de cinco, para o quadro não esperar a rede a cada carga. */
 export function remotoDe(raiz, exec, { relogio = Date.now } = {}) {
   raiz = path.resolve(raiz);
   let ultimo = null;
   const git = (args, opcoes) => { try { const r = exec("git", ["-C", raiz, ...args], opcoes); return { ok: r?.status === 0, texto: String(r?.stdout ?? "") }; } catch { return { ok: false, texto: "" }; } };
   const buscar = () => {
-    if (!ultimo || relogio() - ultimo.em >= VALIDADE) ultimo = { ok: git(["fetch", "--quiet", "origin"], { timeout: ESPERA, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }).ok, em: relogio() };
+    if (!ultimo || relogio() - ultimo.em >= (ultimo.ok ? VALIDADE : VALIDADE_DA_FALHA)) ultimo = { ok: git(["fetch", "--quiet", "origin"], { timeout: ESPERA, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }).ok, em: relogio() };
     return ultimo.ok;
   };
   return {
@@ -35,6 +36,15 @@ export function remotoDe(raiz, exec, { relogio = Date.now } = {}) {
       };
     },
   };
+}
+
+/** O leitor de um projeto, o mesmo para o quadro, a página do item e o roadmap: assim o fetch é um só. */
+const leitores = new WeakMap();
+export function remotoDoProjeto(raiz, exec) {
+  raiz = path.resolve(raiz);
+  if (typeof exec !== "function") return remotoDe(raiz, exec);
+  const dele = leitores.get(exec) ?? leitores.set(exec, new Map()).get(exec);
+  return dele.get(raiz) ?? dele.set(raiz, remotoDe(raiz, exec)).get(raiz);
 }
 
 const DIA = 864e5, maisDias = (d, n) => new Date(Date.parse(d) + n * DIA).toISOString().slice(0, 10);

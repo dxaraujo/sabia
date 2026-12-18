@@ -68,16 +68,38 @@ A elegível que perde um item da DoR volta a `aceita`. O item que sai da sprint 
 ## Coluna `motivo`
 
 ```
-impedida    <motivo> · por <externo: área ou nome | id | usuario> · desde AAAA-MM-DD · até AAAA-MM-DD · de <status anterior>
+impedida    <motivo> · por <quem>[, <quem>…] · desde AAAA-MM-DD · até AAAA-MM-DD · de <status anterior>
 cancelada   <motivo> · desde AAAA-MM-DD
 ```
 
-- `por`: quem ou o que impede; fica de fora no "agora não" da triagem.
+- `por`: quem ou o que impede, um ou vários, separados por vírgula. Cada um é `externo: <área ou nome>`, um id ou um
+  `usuario`: `por pag-ft-012, pag-ep-03, externo: infra`. Fica de fora no "agora não" da triagem.
 - `até`: opcional. Vencida a data, a entrada comum libera o item sem perguntar.
 - `de`: o status para o qual o item volta ao ser liberado.
 - Ao liberar, a coluna fica vazia e a `obs` ganha `impedida <desde> a <fim>: <motivo>`.
 - Cancelamentos com texto próprio: `duplicada de <id>`, `não investir: <motivo>`, `virou <id>`, `fatias canceladas`,
   `épico cancelado`.
+
+### Itens que impedem
+
+O id no `por` pode ser de outra equipe do projeto: a sigla diz qual. O status dele é conferido, sem gravar nada no
+planejamento dela:
+
+- id da própria equipe → o `backlog.md` dela;
+- id de outra equipe → o `backlog.md` da branch base dela **no remoto**, porque a cópia local pode estar velha:
+  `git fetch --quiet origin` e `git show origin/<branch_base>:<planejamento>/backlog.md`, com a `branch_base` e o
+  `planejamento` da equipe em `equipes` do `agentes.json`.
+
+| Situação | O que dizer |
+|---|---|
+| todos `concluida` ou `concluido`, e nada além de itens no `por` | impedimento resolvido: pode liberar |
+| só uma parte concluída | o que está concluído e o que falta |
+| `cancelada` ou `cancelado` | reveja o impedimento |
+| o id não está no backlog, ou a sigla não é de uma equipe | confira o impedimento |
+| sem acesso ao remoto | não deu para conferir; o resto segue |
+
+O Sabiá só avisa: o item continua impedido até a pessoa liberar. Na equipe que impede, o item citado mostra
+"`<id>` foi citado como impedimento de `<id>`", lido do mesmo jeito no backlog da equipe impedida.
 
 ## Convenções da `obs`
 

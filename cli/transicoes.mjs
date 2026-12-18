@@ -19,7 +19,7 @@ export function clienteTransicoes() {
     const pessoas = Object.entries(ctx.pessoas ?? {});
     let campos = "";
     if (tipo === "impedir") campos = texto(nova ? "Por que agora não, ou o que impede" : "O que impede", "motivo", 300, " required")
-      + "<label>Quem impede (área, pessoa ou item)" + (nova ? " — dispensável ao adiar" : "") + '<input type="text" name="por" maxlength="80" placeholder="externo: infraestrutura"' + (nova ? "" : " required") + "></label>"
+      + "<label>Quem impede (itens, áreas ou pessoas, separados por vírgula)" + (nova ? " — dispensável ao adiar" : "") + '<input type="text" name="por" maxlength="200" placeholder="pag-ft-012, externo: infraestrutura" autocomplete="off"' + (nova ? "" : " required") + "></label>"
       + "<label>Até quando (" + (nova ? "para adiar" : "opcional; use para adiar") + ')<input type="date" name="ate" min="' + hoje + '"></label>'
       + nota("O item volta para " + esc(nomeDe(c.status)) + " quando for liberado." + (c.status === "em-andamento" ? " Branch, MR e tarefa ficam como estão, e o item segue contando no WIP." : ""));
     else if (tipo === "liberar") campos = nota(esc(m?.texto ?? "sem motivo registrado") + (m?.por ? " · por " + esc(m.por) : "") + (m?.desde ? " · desde " + dataBr(m.desde) : "") + (m?.ate ? " · até " + dataBr(m.ate) : ""))
