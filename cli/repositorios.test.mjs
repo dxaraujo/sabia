@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import * as s from "./sabia.mjs";
-import { tabelaDeRepositorios, errosDeRepositorios, lerRepositorios, mesmoRemoto } from "./repositorios.mjs";
+import { conferirComandos, noRepositorio, tabelaDeRepositorios, errosDeRepositorios, lerRepositorios, mesmoRemoto } from "./repositorios.mjs";
 
 const antes = { ...s.ctx }, real = (c, a, o = {}) => spawnSync(c, a, { encoding: "utf8", ...o });
 let raiz, p, saida, erros, erroAntes;
@@ -163,4 +163,38 @@ test("F14 sem a chave, um repositório só: os comandos dizem, e nada mais muda"
   assert.equal(await sabia("equipe", "--json"), 0);
   assert.ok(!("repositorios" in JSON.parse(saida[0])));
   assert.deepEqual(lerRepositorios({}), []);
+});
+
+test("F16 as colunas de Comandos: cada uma diz o repositório e o comando leva o caminho dele; com um só, nada a conferir", () => {
+  const cfg = base(REPOS("git@x:g/f.git", "git@x:g/m.git"));
+  const md = (cab, ...ls) => `# P\n\n## Comandos\n\nx\n\n| Ação | ${cab} |\n|---|---|---|\n${ls.map((l) => `| ${l} |\n`).join("")}\n## Verificação de aceite\n\n| Item | \`frontend\` |\n|---|---|\n| Executar | \`npm start\` |\n| URL de teste | \`http://localhost:4200\` |\n\n## Sustentação\n`;
+  const ok = md("`backend` | `frontend/web` | `mobile`", "Testes | `mvn test` | `npm --prefix repos/frontend/web test` | `make -C repos/mobile test`", "Lint | — | — | —");
+  assert.deepEqual(conferirComandos(ok, cfg), [".sabia/sabia.md, Verificação de aceite: Executar de frontend não leva o caminho repos/frontend: todo comando roda da raiz do principal"]);
+  const ruim = conferirComandos(md("`api` | `frontend`", "Testes | `mvn test` | `npm test`"), cfg).join("\n");
+  assert.match(ruim, /a coluna api não diz o repositório: use <repositório> ou <repositório>\/<módulo> \(backend, frontend, mobile\)/);
+  assert.match(ruim, /sem a coluna de mobile/);
+  assert.match(ruim, /Testes de frontend não leva o caminho repos\/frontend/);
+  assert.deepEqual(conferirComandos(ruim, { equipes: EQ }), []);
+});
+
+test("F16 o arquivo visto da raiz do repositório dele; no principal, nada", () => {
+  const repos = lerRepositorios(base(REPOS("git@x:g/f.git", "git@x:g/m.git")), p), de = (a) => noRepositorio(repos, path.resolve(p, a));
+  assert.deepEqual([de("repos/frontend/src/a.ts")?.repositorio.nome, de("repos/frontend/src/a.ts")?.caminho], ["frontend", "src/a.ts"]);
+  assert.deepEqual([de("src/a.java"), de("repos/frontend-x/a"), de("repos")], [null, null, null]);
+});
+
+test("F16 a detecção do toolkit é em cada repositório, e a do principal não entra nos outros", async () => {
+  escrever("package.json", "{}");
+  escrever("repos/frontend/package.json", '{"dependencies":{"react":"19"}}');
+  escrever("repos/mobile/app/pom.xml", "<project/>");
+  const indice = path.join(raiz, "indice"); fs.mkdirSync(indice);
+  const tk = (nome, arquivo, contem) => ({ nome, versao: "1.0.0", descricao: nome, deteccao: { arquivos: [arquivo], ...(contem ? { contem } : {}) }, fonte: { caminho: `./${nome}` } });
+  fs.writeFileSync(path.join(indice, "index.json"), JSON.stringify({ nome: "idx", toolkits: [tk("x-web", "package.json", ["react"]), tk("x-java", "pom.xml"), tk("x-go", "go.mod"), tk("x-node", "package.json")] }));
+  const cwd = process.cwd();
+  try {
+    process.chdir(p); saida = []; erros = [];
+    assert.equal(await s.main(["toolkits", "listar", "--json", "--indice", indice]), 0, erros.join());
+  } finally { process.chdir(cwd); }
+  const r = Object.fromEntries(JSON.parse(saida.at(-1)).map((x) => [x.nome, [x.detectado, x.detectado_em]]));
+  assert.deepEqual([r["x-web"], r["x-java"], r["x-go"], r["x-node"]], [[true, ["frontend"]], [true, ["mobile"]], [false, undefined], [true, ["backend", "frontend"]]]);
 });

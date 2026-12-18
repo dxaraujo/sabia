@@ -10,7 +10,7 @@ import path from "node:path";
 import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE, realocarLinks } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
-import { errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
+import { conferirComandos, errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
@@ -691,6 +691,7 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
   if (gravar) r.avisos.push(...conferirSabiaMd(raiz, framework ?? padraoFw(raiz)));  // o sabia.md já foi gravado: a conferência é contra o do disco
   const repos = tabelaDeRepositorios(cfg), md = path.join(raiz, ".sabia", "sabia.md");
   if (gravar && existe(md) && (repos.length > 0) !== /^## Repositórios\s*$/m.test(ler(md))) r.avisos.push(repos.length ? ".sabia/sabia.md sem a seção Repositórios: monte-a pelo modelo, com a tabela abaixo" : ".sabia/sabia.md com a seção Repositórios, e o projeto tem um repositório só: tire-a");
+  if (gravar && existe(md)) r.avisos.push(...conferirComandos(ler(md), cfg));
   const texto = [...linhas, "", resumo(r.agentes).trimEnd(),
     "", "Equipes (seção do sabia.md):", ...tabelaDeEquipes(cfg),
     ...(repos.length ? ["", "Repositórios (seção do sabia.md):", ...repos] : []),

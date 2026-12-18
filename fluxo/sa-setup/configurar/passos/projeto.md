@@ -7,6 +7,14 @@ O repositório.
 
 ## Faça
 
+**Antes, os repositórios.** O produto está só neste repositório? Com outros (backend e frontend separados, por exemplo), pergunte de cada um o
+nome curto, a url do git (a mesma que o time usa, sem usuário nem senha) e o caminho a partir desta raiz (sugira `repos/<nome>`). Este é o
+principal, o que guarda o `.sabia/` e as specs, e pode não ter código. O que ainda não está nesta máquina: com o "sim", `git clone <url>
+<caminho>`, porque os itens abaixo leem cada um. Um repositório só → a chave `repositorios` não entra.
+
+Com mais de um, faça os itens 1 e 3 em cada repositório: tipos, stack e regras críticas com o nome dele na frente (`frontend: Angular 20`), e os
+módulos como `<repositório>` ou `<repositório>/<módulo>`.
+
 1. Leia o `README*`, o `AGENTS.md` e o steering do projeto (se houver, só como fonte), o `CONTRIBUTING*`, os arquivos de build da raiz e dos módulos (`pom.xml`,
    `build.gradle*`, `package.json`, `pyproject.toml`, `go.mod`, `*.csproj`, `Cargo.toml`, `Makefile`), a árvore de
    pastas (2 a 3 níveis) e `git log --oneline -20`. `AGENTS.md` ou steering próprio (`.kiro/steering/*.md` fora do
@@ -29,4 +37,5 @@ O `## Projeto` montado → passo `comandos`.
 
 ## Pare se
 
+- O principal é outro repositório → o Sabiá se configura nele.
 - Nunca reescreva o que a seção `## Projeto` já tem, nem altere o `AGENTS.md`.
