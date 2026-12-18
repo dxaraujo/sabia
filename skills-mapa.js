@@ -139,7 +139,7 @@
     const cx = $("sk-usos");
     if (!recSel) { cx.replaceChildren(h("p", { class: "de" }, "Nenhum recurso escolhido. Clique numa linha da direita do mapa.")); return; }
     const i = recSel.indexOf("|"), cat = recSel.slice(0, i), canon = recSel.slice(i + 1), r = D.recs.find((x) => x.cat === cat && x.canon === canon);
-    if (!r) { cx.replaceChildren(h("p", {}, cod(canon), ": ligação entre fluxos, declarada na definição do fluxo (chama, saídas ou vizinhos).")); return; }
+    if (!r) { cx.replaceChildren(h("p", {}, cod(canon), ": ligação entre fluxos, declarada na definição do fluxo (chama, saídas ou desvios do fluxo).")); return; }
     const porSkill = new Map(); for (const u of r.usos) (porSkill.get(u[0]) || porSkill.set(u[0], []).get(u[0])).push(u);
     const itens = [];
     for (const [s, us] of [...porSkill].sort((a, b) => (a[0] === sel ? -1 : b[0] === sel ? 1 : a[0].localeCompare(b[0])))) {
