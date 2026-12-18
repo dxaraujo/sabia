@@ -141,7 +141,9 @@ test("F06 D1 projeto do Sabiá 2 (sem equipes): recusado, com o comando da migra
 
 test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a parte de equipes recusa", () => {
   const perfis = { agentes: {} };
-  assert.doesNotThrow(() => validarCfg(DUAS, perfis));
+  const repositorios = [{ nome: "backend", caminho: ".", remoto: "git@x:g/b.git", principal: true }, { nome: "frontend", caminho: "repos/frontend", remoto: "git@x:g/f.git" }];
+  assert.doesNotThrow(() => validarCfg({ ...DUAS, repositorios }, perfis));
+  assert.throws(() => validarCfg(DUAS, perfis), /equipes \(COR\): branches_base cita 'frontend', e o projeto não tem a chave repositorios/);
   assert.doesNotThrow(() => validarCfg(UMA, perfis));
   assert.throws(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis), /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/);
   assert.throws(() => validarCfg({ ...DUAS, ids_com_sigla: false }, perfis), /agentes\.json: .*ids_com_sigla: false só com uma equipe/);

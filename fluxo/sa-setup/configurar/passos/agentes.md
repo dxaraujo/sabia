@@ -10,7 +10,8 @@ Tudo o que os passos montaram e os dados do passo `elm`.
 1. Grave o `.sabia/config/agentes.json` no esquema do
    [agentes.md](~/.sabia/framework/skills/sa-setup/references/agentes.md): `alvos` (os do `.sabia/instalacao.json`), `sabia` (o `versao` dele),
    `formato_spec`, `validar_spec`, `equipes` (`[{sigla, nome, planejamento: ".sabia/planejamento", branch_base}]`, a equipe do passo
-   `pasta-produto` com a base do passo `git`), `ids_com_sigla` (`true` no projeto novo; o que estiver, na atualização), `pasta_skills` (só se `por-alvo`), `prefixo_branch`, `glossario`, `adr`, `elm` (`false` ou `{pa, bundle}`),
+   `pasta-produto` com a base do passo `git`, e `branches_base` só do repositório em que a base tem outro nome), `repositorios` (só com mais
+   de um), `ids_com_sigla` (`true` no projeto novo; o que estiver, na atualização), `pasta_skills` (só se `por-alvo`), `prefixo_branch`, `glossario`, `adr`, `elm` (`false` ou `{pa, bundle}`),
    `agentes.<agente>.{modelo, mcp, skills, subagentes}`, sem `toolkits` nem `passos`: quem os preenche é o CLI, no item 2.
 2. Para cada toolkit confirmado, `npx sabia toolkits instalar <nome> -y` na raiz (baixa do índice, se ainda não está na máquina): liga cada skill aos agentes
    pelos papéis e preenche `toolkits` e `passos`. A skill que a pessoa desmarcou sai de `agentes.<agente>.skills`.

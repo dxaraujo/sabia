@@ -262,6 +262,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo.
 | 5 | MR | <MCP `gitlabpr` | entregar título e descrição> | <✅ respondeu | ⏸️ sem rede — testo de novo na etapa 9 | ❌ sem credencial> | 🔍 |
 | 5b | Merge do MR | sempre com squash · recomendado no projeto do GitLab: *Fast-forward merge* (1 commit por item) e squash *Allow* ou *Encourage*, em Settings → Merge requests — quem administra o projeto liga; sem o Fast-forward, entra o squash mais o commit de merge | ➖ | 📐 |
 | 6 | Banco (só consulta) | <`<servidor>/<tool>` | não há> | <✅ | ⏸️ …> | 🔍 <arquivo de MCP onde está> |
+| 7 | Repositórios | <só este | `<nome>` (principal) · `<nome>` em `<caminho>`, base `<branch>` · …> | ✅ | 🙋 |
 
 > ❓ **Está certo?**
 > `ok` aceita tudo · `<n>: <novo valor>` muda a linha <n> · `5: entregar título e descrição` segue sem o MCP
@@ -473,7 +474,7 @@ primeiro. Depois de um ajuste, mostre o cartão de novo antes de pedir o "ok" do
 | `openspec/` (`openspec init --tools none`, OpenSpec) | <criar | ➖ já existe> |
 | `.gitlab/merge_request_templates/Default.md` | <criar | ➖ já existe> |
 | `<glossário>` | <criar | manter | ➖ não há> |
-| `.gitignore` · `.gitattributes` | <acrescentar `.sabia/local/` · `.sabia/creditos/*.csv merge=union` | manter> |
+| `.gitignore` · `.gitattributes` | <acrescentar `.sabia/local/` · <`/<caminho>/` de cada repositório> · `.sabia/creditos/*.csv merge=union` | manter> |
 | `CODEOWNERS` | <➖ existe | sugestão abaixo — o time grava> |
 
 (se a sessão é do Kiro) O Kiro pede confirmação para cada arquivo em `.kiro/agents` — se recusar um

@@ -38,6 +38,18 @@ que o gerador imprime, do `agentes.json`.
 |---|---|---|---|---|
 | `<sigla>` | <nome> | `<pasta>` | `<branch>` | `<sigla>-ft-nnn` |
 
+## Repositórios
+
+O `.sabia/`, o planejamento e as specs ficam no principal, que é esta pasta. Os outros ficam no caminho da tabela, a partir da raiz
+dele; quem os tem noutra pasta diz em `.sabia/local/repositorios.json`, e o `npx sabia equipe` mostra a desta máquina. Sem a pasta, rode
+`npx sabia repos clonar`. Todo comando de git de um repositório leva o caminho dele (`git -C <caminho> …`). A tabela é a que o
+gerador imprime, do `agentes.json`.
+
+| Repositório | Caminho | Remoto | Branch base |
+|---|---|---|---|
+| <nome> (principal) | `.` | `<url-git>` | `<branch>` |
+| <nome> | `<caminho>` | `<url-git>` | `<branch>` |
+
 ## Projeto
 
 | Item | Valor | Fonte |

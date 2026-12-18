@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
+import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes } from "./equipes.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
 import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from "./nova-equipe.mjs";
@@ -1296,7 +1297,10 @@ const detectado = ({ arquivos = [], contem = [] } = {}) => !arquivos.length || p
 /** Troca o corpo gerado de uma seção do sabia.md (depois da introdução); a seção que não existe fica de fora. */
 const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n[\\s\\S]*?\\n\\n)[\\s\\S]*?(?=\\n## |$)`), (_, cab) => `${cab}${texto}\n`);
 
-/** As seções geradas do sabia.md: as tabelas de equipes e de desvios vêm do agentes.json e a de tipos, do gerador. */
+/** As tabelas Equipes e Repositórios do sabia.md, do agentes.json. */
+const comEquipesERepos = (md, cfg) => { const repos = tabelaDeRepositorios(cfg); md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n")); return repos.length ? corpo(md, "Repositórios", repos.join("\n")) : md; };
+
+/** As seções geradas do sabia.md: as tabelas de equipes, de repositórios e de desvios vêm do agentes.json e a de tipos, do gerador. */
 function atualizarSabiaMd(cfg, tabelaTipos) {
   const f = path.join(process.cwd(), ".sabia", "sabia.md");
   if (!fs.existsSync(f)) return;
@@ -1307,7 +1311,7 @@ function atualizarSabiaMd(cfg, tabelaTipos) {
   const tipos = tabelaTipos.join("\n");
   const cru = fs.readFileSync(f, "utf8");
   let md = lerTexto(f);
-  md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n"));
+  md = comEquipesERepos(md, cfg);
   md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill | Agente |", "|---|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
   fs.writeFileSync(f, comFimDeLinha(corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."), cru));
 }
@@ -1856,11 +1860,12 @@ function equipeDoProjeto(o) {
   const raiz = path.resolve(o.projeto || process.cwd());
   const cfg = lerJson(path.join(raiz, ".sabia", "config", "agentes.json"), null);
   if (!cfg) throw new Error(".sabia/config/agentes.json não existe ou não é JSON: configure o projeto pela sa-setup");
-  const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg);
+  const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg,
+    (e) => lerRepositorios(cfg, raiz).filter((r) => !r.principal).map((r) => ({ nome: r.nome, caminho: r.caminho, pasta: r.pasta, branch_base: baseEm(e, r) })));
   if (o.json) ctx.log(JSON.stringify(d, null, 2));
   else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: pergunte qual — ${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
   else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento],
-    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : r]), ...(d.integracao ? [["integração", d.integracao]] : []), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
+    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : [r, d.repositorios?.find((x) => x.nome === r)?.pasta].filter(Boolean).join(" · ")]), ...(d.integracao ? [["integração", d.integracao]] : []), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
     ["por", d.por]].map((l) => l.filter((x, i) => i < 2 || x))));
   return d.sigla || d.por !== "pergunte" ? 0 : 2;
 }
@@ -1871,6 +1876,60 @@ function listarEquipes(o) {
   if (o.json) return ctx.log(JSON.stringify({ equipes: equipes.map(({ sigla, nome, planejamento, branch_base }) => ({ sigla, nome, planejamento, branch_base })), integracao }, null, 2));
   ctx.log(colunas([["SIGLA", "EQUIPE", "PASTA", "BRANCH BASE"], ...equipes.map((e) => [e.sigla, e.nome, e.planejamento, e.branch_base])]) + (integracao ? `\nintegração: ${integracao}` : ""));
 }
+
+// ---------- repositórios ----------
+
+const SITUACAO_DO_REPO = { "sem-pasta": "não está nesta máquina (sabia repos clonar)", "nao-e-git": "a pasta não é um repositório git", "outro-remoto": "a pasta é de outro repositório" };
+
+/** Os repositórios do projeto e as equipes; os `nomes` pedidos, conferidos. */
+function reposDoProjeto(o, nomes = []) {
+  const raiz = path.resolve(o.projeto || process.cwd()), cfg = cfgDaEquipe(raiz), repos = lerRepositorios(cfg, raiz), { equipes } = lerEquipes(cfg);
+  for (const n of nomes) if (!repos.some((r) => r.nome === n)) throw new Error(repos.length ? `${n}: não é repositório do projeto (${repos.map((r) => r.nome).join(", ")})` : "o projeto tem um repositório só: sem a chave repositorios no agentes.json, não há o que clonar");
+  return { raiz, cfg, repos, equipes };
+}
+
+/** `sabia repos`: os repositórios, onde ficam nesta máquina e como estão (só lê, sem ir à rede). */
+function listarRepos(o) {
+  const { raiz, repos, equipes } = reposDoProjeto(o);
+  const linhas = repos.map((r) => ({ ...r, bases: Object.fromEntries(equipes.map((e) => [e.sigla, baseEm(e, r)])), ...estadoDe(r, ctx.exec) }));
+  if (o.json) return ctx.log(JSON.stringify({ repositorios: linhas }, null, 2));
+  if (!repos.length) return ctx.log("o projeto tem um repositório só, o atual");
+  ctx.log(colunas([["REPOSITÓRIO", "PASTA", "BRANCH BASE", "SITUAÇÃO"], ...linhas.map((r) => [`${r.nome}${r.principal ? " (principal)" : ""}`, r.local ? r.pasta : path.relative(raiz, r.pasta) || ".",
+    [...new Set(Object.values(r.bases))].length === 1 ? Object.values(r.bases)[0] : Object.entries(r.bases).map(([s, b]) => `${s} ${b}`).join(" · "),
+    r.situacao === "ok" ? `${r.branch ?? "sem branch"}${r.sujo ? " · com alteração sem commit" : ""}` : SITUACAO_DO_REPO[r.situacao]])]));
+}
+
+/** Faz em cada repositório pedido (sem nome, todos menos o principal); o que falha não para os outros. */
+function emCadaRepo(nomes, o, verbo, fn) {
+  const { raiz, cfg, repos, equipes } = reposDoProjeto(o, nomes), falhas = [];
+  const alvo = repos.filter((r) => !r.principal && (!nomes.length || nomes.includes(r.nome)));
+  for (const n of nomes) if (repos.find((r) => r.nome === n).principal) throw new Error(`${n} é o principal: é esta pasta, e quem cuida dele é o git dela`);
+  if (!alvo.length) return ctx.log("o projeto tem um repositório só, o atual");
+  ctx.tela.abrir(`sabia repos ${verbo}`);
+  for (const r of alvo) {
+    try {
+      const x = fn(r, { raiz, cfg, equipes });
+      ctx.tela.passo(`${r.nome}: ${x.texto}`);
+      for (const a of x.avisos) ctx.tela.aviso(`${r.nome}: ${a}`);
+    } catch (e) { falhas.push(r.nome); ctx.tela.aviso(`${r.nome}: ${e.message}`); }
+  }
+  if (falhas.length) throw new Error(`não deu em ${falhas.join(", ")}`);
+  ctx.tela.fechar("pronto");
+}
+
+/** `sabia repos clonar`: traz os que faltam, na branch base da equipe ativa (sem saber qual, na padrão do repositório). */
+function clonarRepos(nomes, o) {
+  emCadaRepo(nomes, o, "clonar", (r, { raiz, cfg, equipes }) => {
+    const { equipe } = equipes.length === 1 && !o.equipe ? { equipe: equipes[0] } : equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, cfg });
+    if (estadoDe(r, ctx.exec).situacao === "sem-pasta") ctx.tela.passo(`${r.nome}: clonando ${r.remoto} …`);
+    const x = clonarRepo(r, { exec: ctx.exec, raiz, base: equipe && baseEm(equipe, r) });
+    if (x.feito && !equipe) x.avisos.push("não deu para saber a sua equipe: ficou na branch padrão (com --equipe <sigla>, na base dela)");
+    return x;
+  });
+}
+
+/** `sabia repos atualizar`: busca em todos e avança só o que está parado numa branch base, sem nada por publicar. */
+const atualizarRepos = (nomes, o) => emCadaRepo(nomes, o, "atualizar", (r, { equipes }) => atualizarRepo(r, { exec: ctx.exec, bases: equipes.map((e) => baseEm(e, r)) }));
 
 function cfgDaEquipe(raiz) {
   const cfg = cfgDe(raiz);
@@ -1906,7 +1965,7 @@ async function adicionarEquipe([pedida], o) {
   await confirmar(o, "Adicionar a equipe?", true, `${uso} -y`);
   const r = aplicarEquipe(raiz, plano, { exec: ctx.exec, regerar: () => {
     const f = path.join(raiz, ".sabia", "sabia.md");
-    if (fs.existsSync(f)) fs.writeFileSync(f, comFimDeLinha(corpo(lerTexto(f), "Equipes", tabelaDeEquipes(plano.cfg).join("\n")), fs.readFileSync(f, "utf8")));
+    if (fs.existsSync(f)) fs.writeFileSync(f, comFimDeLinha(comEquipesERepos(lerTexto(f), plano.cfg), fs.readFileSync(f, "utf8")));
     return ctx.gerarAgentes({ projeto: raiz, gravar: true });
   } });
   for (const a of r.avisos) ctx.tela.aviso(a);
@@ -1935,6 +1994,10 @@ const USO = [
   ["sabia equipes", "as equipes do projeto: sigla, pasta de planejamento e branch base (só lê)", "[listar|ls] [--json] [--projeto <pasta>]"],
   ["sabia equipes adicionar", "cadastra outra equipe: cria a pasta de planejamento dela e, na segunda, move o da primeira para a subpasta com a sigla (git mv); deixa tudo no índice, sem commit", "<sigla> [--nome <nome>] [--base <branch>] [--integracao <branch>] [-y] [--projeto <pasta>]\n" +
     "      no terminal, pergunta o que falta; com -y, a --base é obrigatória. Recusa com a migração do Sabiá 2 pendente, com alteração sem commit no que ele muda ou com arquivos soltos entre as pastas das equipes"],
+  ["sabia repos", "os repositórios do projeto: a pasta nesta máquina, a branch base e a situação (só lê)", "[listar|ls] [--json] [--projeto <pasta>]"],
+  ["sabia repos clonar", "traz os repositórios que faltam, no caminho do agentes.json e na branch base da equipe ativa", "[<nome> …] [--equipe <sigla>] [--projeto <pasta>]   (sem nome: todos)\n" +
+    "      quem já tem o repositório noutra pasta diz qual em .sabia/local/repositorios.json: {\"frontend\": \"~/codigo/frontend\"}"],
+  ["sabia repos atualizar", "git fetch em cada um; o que está parado na branch base, sem nada seu, avança até o remoto", "[<nome> …] [--projeto <pasta>]   (nunca junta nem descarta trabalho: noutra branch, só busca)"],
   ["sabia status", "o estado do fluxo da equipe em JSON, para bots e scripts (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (uma entrada por equipe)\n" +
     "      com várias equipes, faz um git fetch: confere no remoto os itens de outra equipe que impedem os desta, e avisa quais desta foram citados por outra"],
   ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
@@ -2033,7 +2096,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["equipe", "equipes listar", "equipes adicionar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
+const EXIGE_EQUIPES = new Set(["equipe", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover"]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -2047,6 +2110,9 @@ const COMANDOS = {
   equipe: (_, o) => equipeDoProjeto(o),
   "equipes listar": (_, o) => listarEquipes(o),
   "equipes adicionar": adicionarEquipe,
+  "repos listar": (_, o) => listarRepos(o),
+  "repos clonar": clonarRepos,
+  "repos atualizar": atualizarRepos,
   status: (_, o) => {
     // --todas: uma entrada por equipe, lado a lado
     const st = o.todas ? { equipes: equipesDe(path.resolve(o.projeto || process.cwd())).map((e) => statusDoProjeto({ projeto: o.projeto, exec: ctx.exec, equipe: e.sigla })) }
@@ -2082,7 +2148,7 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
   const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : "listar")}` : primeiro;

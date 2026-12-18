@@ -21,6 +21,7 @@ Rode e mostre o cartão W9 com o status de cada um:
 6. Com ELM: `elm_status(projeto=<raiz>)` → válido.
 7. OpenSpec → `openspec list` acha a raiz `openspec/`; com `validar_spec`, `openspec validate --all --no-interactive`
    roda (spec antiga reprovada é ⚠️, não ❌: a validação vale para as fatias novas).
+8. Com `repositorios`: `npx sabia repos` mostra cada um nesta máquina, com o remoto certo. O que falta fica ⏸️.
 
 ## Saída
 

@@ -15,6 +15,9 @@ A sigla, o nome, a branch base e a de integração, se há.
    pessoa a quis.
 4. Mostre `git status --short` resumido e os avisos do CLI: os arquivos que citam o caminho antigo e os links que quebram.
    Proponha a correção de cada um; com o "sim", corrija e ponha no índice.
+5. Branch base com outro nome num repositório → grave `branches_base` (`{"<repositório>": "<branch>"}`) na equipe nova do
+   `agentes.json`, rode `npx sabia agentes gerar --gravar`, troque a tabela da seção Repositórios do `sabia.md` pela que ele imprimiu e
+   ponha os dois arquivos no índice.
 
 ## Saída
 
@@ -24,4 +27,4 @@ Tudo no índice, com a mensagem de commit que o CLI mostrou → passo `elm`.
 
 - O CLI recusou → mostre o motivo como veio; sigla ou branch → passo `dados`; alteração sem commit ou arquivos soltos →
   a pessoa resolve antes.
-- Nunca mova a pasta nem edite `equipes` à mão.
+- Nunca mova a pasta nem edite `equipes` à mão, salvo o `branches_base` do item 5.
