@@ -55,7 +55,8 @@ qual equipe; nunca escolha.
 5. **Commit.** `git add` só desses caminhos e confira `git diff --cached --name-only`: nenhum pode estar na pasta de
    planejamento de outra equipe (as outras `equipes[].planejamento` do `agentes.json`). Há algum → tire-o com
    `git restore --staged <caminho>`, não faça o commit, mostre o arquivo e pare: o que é de outra equipe se grava na
-   base dela, por um pedido próprio. Nenhum → um commit pequeno com a mensagem do fluxo (ex.: `backlog: triagem
+   base dela, por um pedido próprio. A exceção é o commit da equipe nova (`sa-setup.equipe`), com os caminhos que o
+   `npx sabia equipes adicionar` pôs no índice. Nenhum → um commit pequeno com a mensagem do fluxo (ex.: `backlog: triagem
    ft-031`, `backlog: refinamento ft-031`, `ep-04 investir`). O id da tarefa do EWM entra na mensagem só se o `acordos.json`
    pedir (chave `id no commit`).
 6. **Push.** Mostre `git show --stat` e pergunte "publico na `<branch_base>`?". Sim: `git push` (nunca `--force`). Push
