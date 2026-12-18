@@ -29,6 +29,9 @@ ft-<nnn> — <título>
 1. `<arquivo de teste>`
 2. `<arquivo de produção>`
 
+## MRs do item
+<só no item em mais de um repositório: uma linha por MR, `<repositório>: <url>` · Spec: <link da pasta na branch do principal>; num só, tire a seção>
+
 ## Artefatos afetados
 <<sigla>-<id> · inclui | altera | exclui, como na ficha | nenhum requisito>
 

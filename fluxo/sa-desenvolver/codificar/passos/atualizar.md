@@ -19,6 +19,8 @@ Todas as tarefas marcadas.
 5. **Publicar:** a branch já estava no remoto → `git push --force-with-lease origin <id>`, só a própria branch, com o
    "sim". Recusado (alguém publicou nela no meio-tempo) → pare e avise: nunca `--force`.
 
+6. **Com mais de um repositório**, faça os itens 1 a 5 em cada um: estar em dia num não diz nada do outro. O item 2 só vale no principal.
+
 ## Saída
 
 Branch em dia com a branch base → passo `validar`.

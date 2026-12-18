@@ -16,6 +16,8 @@ O item concluído na branch base e a pasta da spec (`formato_spec` do `agentes.j
      levar ao DOORS o que o especificador aprovou. Sem o "sim" da escrita, grava `Publicação: pendente` no `status.md`
      arquivado.
 
+3. Com mais de um repositório, o Estado de cada linha da tabela do `status.md` vira `mesclado AAAA-MM-DD`, no mesmo commit do archive.
+
 ## Saída
 
 Spec arquivada (ou nada a arquivar) → passo `worktree`.

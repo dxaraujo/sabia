@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do status.md da fatia (rápida e completo): Trilha, Autonomia, Fase, MR, Publicação e as seções Desvios, Em aberto, Lições aprendidas e Retomar."}
+{"resumo": "Formato do status.md da fatia (rápida e completo): Trilha, Autonomia, Fase, MR, Publicação e as seções Repositórios (no item em mais de um), Desvios, Em aberto, Lições aprendidas e Retomar."}
 ---
 # ft-<nnn> — <título>
 
@@ -20,6 +20,17 @@
      Publicação: só com ELM e arquivos em elm/, depois do merge. Acrescente a linha
      | Publicação | <pendente | publicada AAAA-MM-DD> | — a sa-especificar.archive grava pendente e a
      sa-elm.publicar grava publicada. Linha ausente = nada a publicar ou ainda antes do merge. -->
+
+## Repositórios
+
+| Repositório | Branch | MR | Estado |
+|---|---|---|---|
+| <nome do principal> (principal) | <branch> | <— \| !<iid> <url>> | <— \| aberto> |
+| <nome> | <branch> | <— \| !<iid> <url>> | <— \| aberto> |
+
+<!-- Só com a seção Repositórios no sabia.md; senão, tire a seção. Uma linha por repositório que o item toca, e sempre a do principal (a spec). O
+     campo MR de cima é o do principal. Enquanto há MR aberto, quem diz o que entrou é o GitLab; a sa-desenvolver.encerrar grava
+     `mesclado AAAA-MM-DD` no archive, com todos mesclados. -->
 
 ## Desvios
 

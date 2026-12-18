@@ -6,6 +6,8 @@ Rode a <sa-plano.plano | sa-desenvolver.codificar> da <ft-nnn> e encerre no fim 
 
 - Pasta de trabalho: `<raiz>/.sabia/local/wt/<ft-nnn>`, com a branch `<ft-nnn>`. Rode todo comando a partir dela
   (`cd <pasta> && <comando>`) e leia e grave os arquivos pelo caminho dela. Ao chamar um subagente, passe a pasta.
+- Outros repositórios: `<repositório>` em `<raiz>/.sabia/local/wt/<ft-nnn>/<repositório>`, base `<branch>` · … <!-- só no item em mais de um repositório;
+  aí a pasta de trabalho é `<raiz>/.sabia/local/wt/<ft-nnn>/<principal>`. Nos Comandos, troque o caminho do repositório por `../<repositório>`. -->
 - Arquivo de retorno: `<raiz>/.sabia/local/loop-<ft-nnn>.md`, pelo template `sa-desenvolver/loop.md`. Uma linha ao fim
   de cada tarefa (`andando`), a cada reprovação do revisor ou do verificador (`reprovado`) e ao encerrar
   (`terminou`, `parou` ou `precisa da pessoa`, com o motivo).

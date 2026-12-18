@@ -18,6 +18,7 @@ A primeira tarefa não marcada do `tasks.md`; no trivial, a mudança pedida é a
    por tarefa. Vermelho → corrija antes de seguir.
 6. Marque `- [x]` no `tasks.md`, atualize o Retomar do `status.md` e faça um commit pequeno (padrão de commit do
    `sabia.md`; o id da tarefa do EWM só com `id_no_commit: true` no `acordos.json`).
+   Com mais de um repositório, o código vai num commit no repositório dele, e a marca, num do principal.
 7. Refatoração preparatória só como tarefa do plano, em commit separado. Nunca enfraqueça, desabilite ou apague um
    teste para ficar verde.
 8. **No manual**: este passo é da pessoa; o fluxo espera o "terminei".

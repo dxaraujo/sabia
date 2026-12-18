@@ -9,6 +9,8 @@ O plano escrito, revisado e, com `validar_spec`, validado pelo `openspec` (passo
 
 1. **Confira a pasta:** os arquivos da matriz do template `sa-plano/spec.md` para a trilha, o tipo (fatia ou bug) e o formato,
    e o `research.md`. Faltando um deles, ou com arquivo fora da matriz (como um `plano.md`) → volta ao passo `escrever`.
+   **Com a seção Repositórios no `sabia.md`**, compare os do plano com a tabela do `status.md`. Falta um → crie nele a branch `<id>` pela base da
+   equipe, com push (com o "sim"), e acrescente a linha. Sobra um sem commit, que não é o principal → com o "sim", tire a linha e apague a branch dele.
 2. Mostre o resumo `🧭 ft-nnn — <trilha> · <arquivos> · <n> tarefas · decisões · Em aberto` e
    quem desenvolve aprova (ou pede ajuste). A aprovação é uma pergunta própria, sem juntar com a revisão ou com o seguir.
 3. No `status.md`: Fase `implementando` e o Retomar `Próximo: sa-desenvolver.codificar`.

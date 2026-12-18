@@ -14,6 +14,7 @@ O item com a worktree pronta, o `status.md` dele (Trilha, Fase, Retomar) e a cha
 3. Lance o `sa-desenvolvedor` como subagente com o pedido do template `sa-desenvolver/briefing-autopilot.md`
    preenchido: a etapa, o id, a pasta de trabalho `.sabia/local/wt/<id>` (caminho absoluto), o arquivo de retorno e
    as 2 reprovações seguidas do disjuntor. Itens em paralelo: um subagente por item, até o `paralelo` da fila.
+   Com mais de um repositório, a pasta de trabalho é a worktree do principal, e o pedido lista as dos outros.
 4. Diga à pessoa que ela está livre na branch base e pode puxar outro item.
 
 ## Saída

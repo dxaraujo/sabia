@@ -7,6 +7,7 @@ import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import * as s from "./sabia.mjs";
 import { conferirComandos, noRepositorio, tabelaDeRepositorios, errosDeRepositorios, lerRepositorios, mesmoRemoto } from "./repositorios.mjs";
+import { pastasDaSpec, statusDoProjeto } from "./status.mjs";
 
 const antes = { ...s.ctx }, real = (c, a, o = {}) => spawnSync(c, a, { encoding: "utf8", ...o });
 let raiz, p, saida, erros, erroAntes;
@@ -153,7 +154,7 @@ test("F14 o caminho desta máquina: vale no listar, no clonar e na sabia equipe,
   assert.match(saida[0], /mobile\s+repos\/mobile\s+cor develop-cor · pag develop-pag\s+não está nesta máquina/);
   assert.equal(await sabia("equipe", "--json"), 0);
   const e = JSON.parse(saida[0]);
-  assert.deepEqual([e.bases, e.repositorios[0]], [{ ".": "develop-cor", frontend: "dev-cor", mobile: "develop-cor" }, { nome: "frontend", caminho: "repos/frontend", pasta: meu, branch_base: "dev-cor" }]);
+  assert.deepEqual([e.bases, e.repositorios[0]], [{ ".": "develop-cor", frontend: "dev-cor", mobile: "develop-cor" }, { nome: "frontend", caminho: "repos/frontend", pasta: meu, remoto: front.bare, branch_base: "dev-cor" }]);
   for (const [d, erro] of [[{ xyz: "/x" }, /'xyz' não está em repositorios/], [{ backend: "/x" }, /'backend' é o principal/], ["{", /repositorios\.json/]]) { escrever(".sabia/local/repositorios.json", d); assert.equal(await sabia("repos"), 1); assert.match(erros.join(), erro); }
 });
 
@@ -197,4 +198,56 @@ test("F16 a detecção do toolkit é em cada repositório, e a do principal não
   } finally { process.chdir(cwd); }
   const r = Object.fromEntries(JSON.parse(saida.at(-1)).map((x) => [x.nome, [x.detectado, x.detectado_em]]));
   assert.deepEqual([r["x-web"], r["x-java"], r["x-go"], r["x-node"]], [[true, ["frontend"]], [true, ["mobile"]], [false, undefined], [true, ["backend", "frontend"]]]);
+});
+
+test("F17 um MR por repositório: o item só conta como mesclado com todos, e o aviso diz qual falta", () => {
+  const antes = [process.env.GITLAB_API_URL, process.env.GITLAB_API_TOKEN];
+  const cfg = base([{ nome: "backend", caminho: ".", remoto: "git@gl.exemplo:time/backend.git", principal: true }, { nome: "frontend", caminho: "repos/frontend", remoto: "git@gl.exemplo:time/frontend.git" }, { nome: "mobile", caminho: "repos/mobile", remoto: "git@gl.exemplo:time/mobile.git" }], [{ sigla: "cor", nome: "Cor", planejamento: ".sabia/planejamento", branch_base: "develop-cor" }]);
+  escrever(".sabia/config/agentes.json", cfg);
+  const linha = (id, st = "em-andamento") => `| ${id} | T | fatia | ${st} | — | P | — | — | ana |`;
+  escrever(".sabia/planejamento/backlog.md", ["# B", "", "| id | título | tipo | status | prioridade | tamanho | pai | obs | responsável |", "|---|---|---|---|---|---|---|---|---|", linha("COR-FT-001"), linha("COR-FT-002"), linha("COR-FT-003", "concluida"), ""].join("\n"));
+  // a worktree do principal fica dentro da pasta do item, ao lado da do frontend
+  const md = (estado = "aberto") => ["# cor-ft-001", "", "| Campo | Valor |", "|---|---|", "| Fase | pr-aberto |", "| MR | !5 https://gl/b/5 |", "", "## Repositórios", "", "| Repositório | Branch | MR | Estado |", "|---|---|---|---|",
+    `| \`backend\` (principal) | feature/cor-ft-001-x | !5 https://gl/b/5 | ${estado} |`, `| frontend | feature/cor-ft-001-x | !9 https://gl/f/9 | ${estado} |`, "", "## Desvios", ""].join("\n");
+  escrever(".sabia/local/wt/cor-ft-001/backend/.kiro/specs/cor-ft-001-x/status.md", md());
+  escrever(".sabia/local/wt/cor-ft-001/frontend/a.ts", "");
+  const mr = (iid, id, mais = {}) => ({ iid, title: "T", source_branch: `feature/${id}-x`, web_url: `https://gl/${iid}`, created_at: "2026-11-01T00:00:00Z", updated_at: "2026-11-09T12:00:00Z", ...mais });
+  let gl = {}, pedidos = [];
+  const exec = (c, a, o = {}) => {
+    if (c !== "curl") return real(c, a, o);
+    const rota = decodeURIComponent(a.at(-1)).replace("https://gl.exemplo/api/v4/projects/", ""), [, proj, resto] = rota.match(/^time\/(\w+)\/merge_requests(.*)$/) ?? [];
+    pedidos.push(proj);
+    const d = gl[proj] ?? {}, r = /state=opened/.test(resto) ? d.abertos ?? [] : /state=merged/.test(resto) ? d.mesclados ?? [] : d.um?.[resto.slice(1)];
+    return r ? { status: 0, stdout: JSON.stringify(r) } : { status: 22, stderr: "404" };
+  };
+  em(p)("remote", "add", "origin", "git@gl.exemplo:time/backend.git");
+  const ver = () => { pedidos = []; return Object.fromEntries(statusDoProjeto({ projeto: p, exec, agora: new Date("2026-11-10T12:00:00Z") }).quadro.itens.map((c) => [c.id, c])); };
+  const feito = (dia) => ({ state: "merged", merged_at: `${dia}T10:00:00Z` });
+  try {
+    process.env.GITLAB_API_URL = "https://gl.exemplo"; process.env.GITLAB_API_TOKEN = "t";
+    gl = { backend: { mesclados: [mr(5, "cor-ft-001", feito("2026-11-08"))] }, frontend: { abertos: [mr(9, "cor-ft-001")] }, mobile: {} };
+    let c = ver()["COR-FT-001"];
+    assert.deepEqual(c.mrs.map((x) => [x.repositorio, x.principal, x.iid, x.estado, x.em]), [["backend", true, 5, "mesclado", "2026-11-08"], ["frontend", false, 9, "aberto", null]]);
+    assert.deepEqual([c.mesclado, c.coluna], [null, "pr-aberto"]);
+    assert.ok(c.avisos.some((a) => a.tipo === "mr-parcial" && a.mensagem === "1 de 2 MRs mesclados: falta frontend !9 (aberto)"), JSON.stringify(c.avisos));
+    assert.ok(c.avisos.some((a) => a.mensagem.startsWith("MR frontend !9 parado: sem atualização há 1 dia")));
+    // o último entrou há tempo, fora da lista dos recentes: lido pelo número; a data é a do último merge
+    gl.frontend = { um: { 9: mr(9, "cor-ft-001", feito("2026-11-09")) } };
+    c = ver()["COR-FT-001"];
+    assert.deepEqual([c.mesclado, c.coluna, c.falta], [{ iid: 5, url: "https://gl/5", em: "2026-11-09", origem: "gitlab" }, "encerramento", ["concluir o item: 2 MRs mesclados (sa-desenvolver.encerrar)"]]);
+    // fechado sem merge não conta
+    gl.frontend = { um: { 9: mr(9, "cor-ft-001", { state: "closed" }) } };
+    assert.match(ver()["COR-FT-001"].avisos.map((a) => a.mensagem).join(), /falta frontend !9 \(fechado\)/);
+    // o trivial não tem status.md: o MR da branch em qualquer repositório; o dos outros itens não entra
+    gl.mobile = { mesclados: [mr(3, "cor-ft-002", feito("2026-11-07")), mr(4, "pag-ft-002", feito("2026-11-07"))] };
+    c = ver()["COR-FT-002"];
+    assert.deepEqual([c.mrs.map((x) => [x.repositorio, x.iid]), c.mesclado.em], [[["mobile", 3]], "2026-11-07"]);
+    assert.ok(pedidos.length <= 8, `cada projeto é lido uma vez: ${pedidos}`);
+    // sem o GitLab, vale o Estado gravado
+    delete process.env.GITLAB_API_TOKEN;
+    assert.equal(ver()["COR-FT-001"].mesclado, null);
+    escrever(".sabia/local/wt/cor-ft-001/backend/.kiro/specs/cor-ft-001-x/status.md", md("mesclado 2026-11-09"));
+    assert.deepEqual(ver()["COR-FT-001"].mesclado, { iid: 5, url: "https://gl/b/5", em: "2026-11-09", origem: "status" });
+    assert.deepEqual(pastasDaSpec(p, "COR-FT-001"), [{ pasta: ".sabia/local/wt/cor-ft-001/backend/.kiro/specs/cor-ft-001-x", origem: "worktree" }]);
+  } finally { ["GITLAB_API_URL", "GITLAB_API_TOKEN"].forEach((k, i) => { if (antes[i] === undefined) delete process.env[k]; else process.env[k] = antes[i]; }); }
 });

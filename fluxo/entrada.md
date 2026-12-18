@@ -56,6 +56,7 @@ Senão, nesta ordem; o primeiro caso que casar decide:
    para `<id>`?" (nunca ofereça descartar, `stash` nem `reset`). Sem o "sim": pare. Árvore suja: avise e pare. Branch
    aberta numa worktree do autopilot (`git worktree list` mostra `.sabia/local/wt/<id>`) → "`<id>` está no
    autopilot: espere a devolução do `sa-autopilot`" e pare. Sem branch `<id>`, o fluxo decide pelos desvios do fluxo.
+   Com a tabela Repositórios no `status.md` do item, confira e troque a branch em cada um (`git -C <pasta> …`), com uma pergunta só.
 
 ## Saída
 

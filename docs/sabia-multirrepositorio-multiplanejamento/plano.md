@@ -1,7 +1,7 @@
 # Sabiá multirrepositório e multiplanejamento — plano de entrega
 
 > Plano final da demanda descrita em [demanda.md](demanda.md)
-> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 a F16 e F21 concluídas (M1 e M2 completos); a próxima é a F17.
+> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 a F17 e F21 concluídas (M1 e M2 completos); a próxima é a F18.
 > Base: Sabiá 2.4.2, 200 testes (`node --test` em `cli/`, 199 passam, 1 pulado).
 
 ## Sumário
@@ -124,7 +124,7 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 | [F14 — Repositórios](fatias/F14-repositorios.md) | M | `sabia3/f14-repositorios` | [F01](fatias/F01-equipe-sigla-id.md) | concluída |
 | [F15 — MCP `gitlabpr`](fatias/F15-mcp-gitlabpr.md) | M (fora deste repositório) | `sabia3/f15-mcp-gitlabpr` | — | concluída |
 | [F16 — Comandos por repositório e base por repositório](fatias/F16-comandos-por-repositorio.md) | M | `sabia3/f16-comandos-por-repositorio` | [F14](fatias/F14-repositorios.md) | concluída |
-| [F17 — Item em N repositórios](fatias/F17-item-em-n-repositorios.md) | G → 17a, 17b, 17c | `sabia3/f17-item-em-n-repositorios` | [F14](fatias/F14-repositorios.md), [F15](fatias/F15-mcp-gitlabpr.md), [F16](fatias/F16-comandos-por-repositorio.md) | não iniciada |
+| [F17 — Item em N repositórios](fatias/F17-item-em-n-repositorios.md) | G → 17a, 17b, 17c | `sabia3/f17-item-em-n-repositorios` | [F14](fatias/F14-repositorios.md), [F15](fatias/F15-mcp-gitlabpr.md), [F16](fatias/F16-comandos-por-repositorio.md) | concluída |
 | [F18 — Painel com N MRs](fatias/F18-painel-n-mrs.md) | M | `sabia3/f18-painel-n-mrs` | [F11](fatias/F11-painel-equipes.md), [F17](fatias/F17-item-em-n-repositorios.md) | não iniciada |
 
 ### 4.5 Marco M4 — Verificação da migração
