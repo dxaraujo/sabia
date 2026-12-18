@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
-import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto } from "./agentes.mjs";
+import { AGENTE_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, tabelaDeEquipes } from "./agentes.mjs";
 import { SABIA2, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe } from "./equipes.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, levantamento, moverAdrs, orientacao } from "./migracao.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
@@ -1280,7 +1280,7 @@ const detectado = ({ arquivos = [], contem = [] } = {}) => !arquivos.length || p
   try { return fs.statSync(f).isFile() && (!contem.length || contem.some((c) => fs.readFileSync(f, "utf8").includes(c))); } catch { return false; }
 }));
 
-/** As seções geradas do sabia.md: a tabela de desvios vem do agentes.json e a de tipos, do gerador. */
+/** As seções geradas do sabia.md: as tabelas de equipes e de desvios vêm do agentes.json e a de tipos, do gerador. */
 function atualizarSabiaMd(cfg, tabelaTipos) {
   const f = path.join(process.cwd(), ".sabia", "sabia.md");
   if (!fs.existsSync(f)) return;
@@ -1292,6 +1292,7 @@ function atualizarSabiaMd(cfg, tabelaTipos) {
   const tipos = tabelaTipos.join("\n");
   const cru = fs.readFileSync(f, "utf8");
   let md = lerTexto(f);
+  md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n"));
   md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill | Agente |", "|---|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
   fs.writeFileSync(f, comFimDeLinha(corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."), cru));
 }
@@ -1883,7 +1884,7 @@ const USO = [
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog (itens, atas e glossário) e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
     "      o arquivo dela: a equipe com a capacidade da sprint atual e as ausências, os acordos contra o quadro de agora (WIP, SLE, reserva de capacidade),\n" +
     "      o histórico de entregas por sprint, o roadmap com o avanço de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
-    "      as Regras aprendidas e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
+    "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
     "      Review e Retrospectiva (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +

@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { ALIAS_PASSO, carregar, PAPEIS_DO_AGENTE, realocarLinks } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
-import { errosDeEquipes } from "./equipes.mjs";
+import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
 export const AGENTE_DO_PAPEL = Object.fromEntries(Object.entries(PAPEIS_DO_AGENTE).flatMap(([a, ps]) => ps.map((p) => [p, a])));
@@ -488,11 +488,18 @@ export function resumo(agentes) {
   return `${linhas.join("\n")}\n`;
 }
 
+/** A tabela da seção Equipes do sabia.md, do `equipes` do agentes.json. */
+export function tabelaDeEquipes(cfg) {
+  const linha = (cs) => `| ${cs.map((c) => String(c).replace(/\|/g, "\\|")).join(" | ")} |`;
+  return [linha(["Sigla", "Equipe", "Pasta (`<planejamento>`)", "Branch base", "Id"]), "|---|---|---|---|---|",
+    ...lerEquipes(cfg).equipes.map((e) => linha([`\`${e.sigla}\``, e.nome, `\`${e.planejamento}\``, `\`${e.branch_base}\``, `\`${e.sigla}-ft-nnn\``]))];
+}
+
 /** Seções e linhas de tabela do modelo que faltam (ou sobram) no .sabia/sabia.md do projeto. */
 export function conferirSabiaMd(projeto, fw) {
   const f = path.join(projeto, ".sabia", "sabia.md");
   if (!existe(f) || !ler(f).startsWith("---\ninclusion: always")) return [];  // sem o front-matter do modelo: não foi montado pela setup
-  const livres = new Set(["ELM", "Desvios de toolkit", "Tipos com skill de toolkit", "Regras aprendidas"]);
+  const livres = new Set(["Equipes", "ELM", "Desvios de toolkit", "Tipos com skill de toolkit", "Regras aprendidas"]);
   const rotulos = (texto) => {
     let sec = null;
     const out = new Set();
@@ -681,6 +688,7 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
   }
   if (gravar) r.avisos.push(...conferirSabiaMd(raiz, framework ?? padraoFw(raiz)));  // o sabia.md já foi gravado: a conferência é contra o do disco
   const texto = [...linhas, "", resumo(r.agentes).trimEnd(),
+    "", "Equipes (seção do sabia.md):", ...tabelaDeEquipes(cfg),
     ...(r.tabelaTipos.length ? ["", "Tipos com skill de toolkit (seção do sabia.md):", ...r.tabelaTipos] : []),
     ...r.avisos.map((a) => `aviso: ${a}`)].join("\n");
   return { ...r, texto, tocados: linhas };

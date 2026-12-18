@@ -14,4 +14,4 @@
 # Lint — contradições entre o DOORS e o repositório
 
 Uso raro, só a pedido. Procura contradições entre o GL e os requisitos do DOORS e os artefatos do repositório
-(ADRs, `glossario.md`, Regras aprendidas do `sabia.md`). O DOORS só muda pela `sa-elm.publicar` de uma fatia.
+(ADRs, `glossario.md`, Regras aprendidas da equipe e do repositório). O DOORS só muda pela `sa-elm.publicar` de uma fatia.

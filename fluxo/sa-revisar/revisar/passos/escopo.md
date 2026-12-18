@@ -1,5 +1,5 @@
 ---
-{"resumo": "Escolhe os critérios de revisão (L ou C) no template, lê os critérios de revisão inteiros e depois a entrada dela: a pasta da spec pelo formato, a ficha, o diff e o MR, o sabia.md (Projeto, Comandos e Regras aprendidas)."}
+{"resumo": "Escolhe os critérios de revisão (L ou C) no template, lê os critérios de revisão inteiros e depois a entrada dela: a pasta da spec pelo formato, a ficha, o diff e o MR, o sabia.md (Projeto e Comandos) e as Regras aprendidas da equipe e do repositório."}
 ---
 ## Entrada
 
@@ -8,7 +8,9 @@ O pedido de quem chamou: os critérios de revisão, o item `ft-nnn` e a parte do
 ## Faça
 
 1. Leia inteira os critérios de revisão do pedido, no template `sa-revisar/criterios-revisao.md`, com os itens de critério de revisão do toolkit que o
-   seu prompt traz. As Regras aprendidas do `.sabia/sabia.md` entram como itens dos critérios de revisão.
+   seu prompt traz. As Regras aprendidas entram como itens dos critérios de revisão: as da equipe do item, da
+   branch base (`git show origin/<branch_base>:<planejamento>/regras-aprendidas.md`; sem o arquivo, não há), e as do
+   repositório, no `.sabia/sabia.md`. No achado, diga de qual das duas é a regra. As de outra equipe não valem.
 2. Leia a entrada dos critérios de revisão. A pasta da spec sai do `formato_spec` do `agentes.json`: `.kiro/specs/<id>-<slug>/`
    (Kiro) ou `openspec/changes/<id>-<slug>/` (OpenSpec).
 

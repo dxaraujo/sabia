@@ -5,7 +5,7 @@
 
 Valem em todos os fluxos da skill.
 
-Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação de aceite, ELM, Regras aprendidas) e o
+Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação de aceite, ELM, Regras aprendidas do repositório), as da equipe (`<planejamento>/regras-aprendidas.md`) e o
 `.sabia/config/agentes.json` (`equipes`, `prefixo_branch`, `formato_spec`, `elm`). Sem o `.sabia/sabia.md` →
 ofereça a `sa-setup.configurar` e pare.
 

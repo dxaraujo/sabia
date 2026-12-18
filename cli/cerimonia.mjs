@@ -90,12 +90,13 @@ const norma = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g
 
 /** As Lições aprendidas dos itens concluídos da sprint, candidatas a Regra aprendida: da tabela Lição do `status.md`
  *  da fatia (Kiro `.kiro/specs/<id>-…/`, OpenSpec `openspec/changes/<id>-…/` ou o archive) e do registro de
- *  Sustentação. O texto do ponto é a regra proposta (sem ela, a lição); `ja_esta` marca a que já é Regra aprendida do
- *  `.sabia/sabia.md`. A lição do MR da trilha trivial não é lida aqui. */
+ *  Sustentação. O texto do ponto é a regra proposta (sem ela, a lição); `ja_esta` marca a que já é Regra aprendida da
+ *  equipe (`regras-aprendidas.md`) ou do repositório (`.sabia/sabia.md`). A lição do MR da trilha trivial não é lida aqui. */
 export function licoesDoCiclo(raiz, sprint, itens, plan = planDe(raiz)) {
   const ler = (f) => { try { return lerTexto(f); } catch { return ""; } };
   const dirs = (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } };
-  const sabiaMd = ler(path.join(raiz, ".sabia/sabia.md")), regras = lerSecao(sabiaMd, "Regras aprendidas").filter((l) => /^- /.test(l)).map((l) => norma(l.slice(2).split(" · ")[0]));
+  const regras = [...ler(path.join(raiz, plan, "regras-aprendidas.md")).split("\n"), ...lerSecao(ler(path.join(raiz, ".sabia/sabia.md")), "Regras aprendidas")]
+    .filter((l) => /^- /.test(l)).map((l) => norma(l.slice(2).split(" · ")[0]));
   const out = [];
   for (const id of new Set(sprint.itens.map((x) => x.Item))) {
     const item = itens.find((c) => c.id === id);
