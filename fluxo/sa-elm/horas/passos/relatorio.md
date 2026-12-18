@@ -8,7 +8,7 @@ Pedido de relatório.
 ## Faça
 
 Semana: as tarefas da pessoa no sprint aberto e as horas lançadas em cada uma (`elm_horas(<id>)`). Ciclo: as
-horas por tarefa na iteração da sprint (`elm_horas(iteracao)`). Só leitura.
+horas por tarefa na iteração da sprint da equipe ativa (`elm_horas(iteracao, equipe)`). Diga de que equipe é o relatório. Só leitura.
 
 ## Saída
 

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Confirma pa, iteração, tipos e estado e lista os WIs por tipo."}
+{"resumo": "Confirma pa, equipe, iteração, tipos e estado e lista os WIs por tipo."}
 ---
 ## Entrada
 
@@ -7,8 +7,9 @@ O pedido.
 
 ## Faça
 
-Confirme o `pa`, a iteração (padrão: o backlog do produto, `ccm.backlog`), os tipos Defeito e Item de Backlog
-e o estado inicial. Liste com `elm_listar_wi`, um tipo por vez.
+Confirme o `pa`, a equipe (a ativa), a iteração (padrão: `backlog`, o da equipe), os tipos Defeito e Item de Backlog
+e o estado inicial. Liste com `elm_listar_wi(equipe, iteracao, tipo)`, um
+tipo por vez. Os itens entram no `backlog.md` dessa equipe.
 
 ## Saída
 

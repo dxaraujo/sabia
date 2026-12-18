@@ -252,3 +252,9 @@ test("F08 a gravação não desfaz o merge da integração ainda não publicado:
   atualizarBase(uma.ga, falha);
   assert.equal(uma.ok("rev-list", "--merges", "origin/develop-cor..HEAD"), "");
 });
+
+test("F12 a chave elm não é da equipe no agentes.json: a recusa aponta o pa", () => {
+  const e = { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento", branch_base: "develop" };
+  assert.deepEqual(errosDeEquipes({ equipes: [e], ids_com_sigla: true }), []);
+  assert.match(errosDeEquipes({ equipes: [{ ...e, elm: { time: "x" } }], ids_com_sigla: true }).join(), /elm: o time, a categoria e o backlog da equipe ficam no pa do ELM, em ccm\.equipes\.cor/);
+});

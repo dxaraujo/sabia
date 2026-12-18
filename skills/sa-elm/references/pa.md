@@ -32,6 +32,24 @@ transição ou o lançamento de horas. Por isso aqui não vale "padrão sem perg
 - **Modo atualização** (já existe `.sabia/config/elm/pa_<nome>.json`): mostre o `pa` atual bloco a bloco e pergunte só
   o que muda.
 
+## Onde fica cada dado
+
+Só o que é da equipe vai em `ccm.equipes.<sigla>` (a sigla do `npx sabia equipe`, em minúsculas), no mesmo formato com uma
+ou com várias equipes. O resto vale para todas:
+
+```json
+{ "ccm": { "nome": "<PA>", "id": "_…",
+    "equipes": {
+      "cor": { "time": { "nome": "<time>", "id": "_…", "categoria": { "nome": "<categoria>", "id": "_…" } },
+               "backlog": { "nome": "Backlog", "id": "_…", "plano": { "nome": "Backlog", "id": "_…" } },
+               "iteracoes": {} } },
+    "tipos": {}, "links": {}, "horas": {} },
+  "rm": {} }
+```
+
+`backlog` e `iteracoes` são gravados pelo MCP (`elm_backlog` e `elm_iteracao`), com `equipe = <sigla>`. Equipe nova num `pa`
+que já existe: só os blocos 1 e 8 (passo `equipe` da `sa-elm.setup`).
+
 ## 0. Credencial e project areas
 
 `elm_status(projeto)` (sem `pa`, `faltando` vem preenchido: normal). Erro `credencial` → peça as
@@ -42,7 +60,7 @@ bloco do ETM: os casos de teste ficam no `CT.csv`.
 ## 1. Time e categoria
 
 Liste os times (`ccm.times`) com as categorias de cada um; recomende o de quem configura. A categoria
-(`filedAgainst`) é a do time escolhido.
+(`filedAgainst`) é a do time escolhido. Vão em `ccm.equipes.<sigla>.time`.
 
 ## 2. Tipos
 
@@ -110,15 +128,15 @@ pergunte.
 
 ## 8. Backlog do produto
 
-`elm_backlog()` → `atual` (o `ccm.backlog` do `pa`) e `candidatos`. Já há `atual` → mostre e confirme. Senão, pergunte
-a linha de base do projeto (a iteração da timeline onde ficam o backlog e os pais das sprints) e se ela já tem a
+`elm_backlog(equipe)` → `atual` (o `ccm.equipes.<sigla>.backlog` do `pa`) e `candidatos`. Já há `atual` → mostre e confirme. Senão, pergunte
+a linha de base da equipe (a iteração da timeline onde ficam o backlog e os pais das sprints) e se ela já tem a
 iteração `Backlog` com o plano: tem → a pessoa escolhe o candidato ou cola o link do plano; não tem → com "sim",
-`elm_backlog(nome = "Backlog", pai = <linha de base>)`. `permissao` → peça a quem administra a PA. É a iteração que a
+`elm_backlog(nome = "Backlog", pai = <linha de base>, equipe = <sigla>)`. `permissao` → peça a quem administra a PA. É a iteração que a
 `sa-elm.importar-backlog` usa e onde nasce o IB fora de sprint.
 
 ## 9. Conferência
 
-Mostre o `pa` inteiro numa tabela legível (PA, time e categoria, cada tipo com campos, obrigatórios, padrões,
+Mostre o `pa` inteiro numa tabela legível (PA, time e categoria de cada equipe, cada tipo com campos, obrigatórios, padrões,
 `por-prefixo` e `transicoes`, horas, RM com cada sigla, bundle e backlog), com a origem de cada valor (descoberta, pessoa ou fixo), e
 depois o JSON que será gravado, byte a byte, conferido contra o schema. Outra project area → repita tudo num outro
 `pa_<nome>.json` e diga na seção ELM qual é o padrão.

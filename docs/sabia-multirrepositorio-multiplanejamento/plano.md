@@ -1,7 +1,7 @@
 # Sabiá multirrepositório e multiplanejamento — plano de entrega
 
 > Plano final da demanda descrita em [demanda.md](demanda.md)
-> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 a F11 e F21 concluídas (M1 completo); a próxima é a F12.
+> (a "demanda"). Lá estão o porquê e as decisões; aqui, o como e em que ordem. F01 a F12 e F21 concluídas (M1 completo); a próxima é a F13.
 > Base: Sabiá 2.4.2, 200 testes (`node --test` em `cli/`, 199 passam, 1 pulado).
 
 ## Sumário
@@ -87,6 +87,8 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 - **Ficha na branch:** ao começar, a ficha passa a `em andamento`; o que foi feito vai no "Registro de execução" e o
   que mudou em "Mudanças em relação ao plano". O MR leva a ficha `concluída`.
 - **Status possíveis:** não iniciada · em andamento · concluída.
+- **Fatia 12:** a branch `pa-por-equipe` no repositório do `mcp-elm` (versão 4.2.0) e a da fatia neste. O `mcp-elm` é
+  publicado antes da 3.0.0, porque o `mcp.json` o fixa.
 - **Fatia 15:** a mesma branch `sabia3/f15-mcp-gitlabpr` no repositório do `mcp-gitlabpr` e neste (só o `mcp.json`).
 - **Commits:** a mensagem cita a fatia (`F07: …`); sem dados do produto de quem usa o Sabiá.
 
@@ -111,7 +113,7 @@ fatia atende do plano e da demanda (escopo e arquivos), o que já foi feito e o 
 | [F09 — Steering](fatias/F09-steering-equipes.md) | M | `sabia3/f09-steering-equipes` | [F01](fatias/F01-equipe-sigla-id.md), [F08](fatias/F08-fluxos-planejamento.md) | concluída |
 | [F10 — `sabia equipes adicionar`](fatias/F10-equipes-adicionar.md) | M | `sabia3/f10-equipes-adicionar` | [F07](fatias/F07-cli-por-equipe.md), [F08](fatias/F08-fluxos-planejamento.md) | concluída |
 | [F11 — Painel](fatias/F11-painel-equipes.md) | G → 11a, 11b | `sabia3/f11-painel-equipes` | [F07](fatias/F07-cli-por-equipe.md) | concluída |
-| [F12 — ELM por equipe](fatias/F12-elm-por-equipe.md) | M | `sabia3/f12-elm-por-equipe` | [F01](fatias/F01-equipe-sigla-id.md) | não iniciada |
+| [F12 — ELM por equipe](fatias/F12-elm-por-equipe.md) | M | `sabia3/f12-elm-por-equipe` | [F01](fatias/F01-equipe-sigla-id.md) | concluída |
 | [F13 — Impedimento entre equipes](fatias/F13-impedimento-entre-equipes.md) | M | `sabia3/f13-impedimento-entre-equipes` | [F07](fatias/F07-cli-por-equipe.md), [F11](fatias/F11-painel-equipes.md) | não iniciada |
 
 ### 4.4 Marco M3 — Multirrepositório

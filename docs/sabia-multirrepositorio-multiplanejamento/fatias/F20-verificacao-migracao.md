@@ -20,7 +20,8 @@ ganhou a sigla e só então vira `ids_com_sigla` para `true`. Antes desta fatia,
 
 **Escopo.**
 - `cli/`: comando `sabia migracao verificar [--gravar] [--json]` (nome provisório). Confere, pela lista da
-  orientação: arquivos e pastas sem id sem sigla, mensagens de commit da base, branches remotas. Sem `--gravar`, só
+  orientação: arquivos e pastas sem id sem sigla, mensagens de commit da base, branches remotas, e o `pa` do ELM
+  (`conferirPas` da F12: formato `ccm.equipes`, e o time, a categoria e o backlog da equipe). Sem `--gravar`, só
   relata; com `--gravar` e tudo certo, vira a chave para `true`.
 - `sa-elm`: um passo que confere os títulos de IB e de tarefa no EWM e devolve o resultado para o comando. A chave
   só vira com as duas partes certas.
