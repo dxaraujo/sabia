@@ -14,7 +14,7 @@ aberto.
 1. **O que entra.** Liste as telas e o caminho entre elas, tirados do documento, e mostre antes de gerar: tela ·
    o que mostra · de onde veio (regra, EL, cenário). Tela sem fonte no documento fica fora, ou vira pergunta.
 2. **Gerar.** Escreva na pasta do protótipo (a regra do fluxo: na fatia e no bug, `prototipos/` da pasta da spec; no
-   épico, `.sabia/planejamento/prototipos/<id>-<slug>/`), soltos, fora de `v<N>/`: um `index.html` por protótipo, uma
+   épico, `<planejamento>/prototipos/<id>-<slug>/`), soltos, fora de `v<N>/`: um `index.html` por protótipo, uma
    seção ou arquivo por tela, links entre as telas e CSS no próprio arquivo, com `<link rel="icon" href="data:,">` no
    `<head>` (sem ele, o navegador pede o `favicon.ico` e o console acusa um 404 que não é do protótipo); nada de
    framework, build nem recurso de rede. Só dado fictício, visivelmente de exemplo (nomes como "Cliente Exemplo", documentos com o

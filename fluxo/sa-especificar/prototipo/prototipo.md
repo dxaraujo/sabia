@@ -32,7 +32,7 @@ depende dele.
   `prototipos/`, e a `sa-desenvolver.iniciar` a reaproveita, como no `elm/`. As versões e as capturas do Playwright ficam
   ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. O `<slug>` é o da ficha (o mesmo da
   `sa-desenvolver.iniciar`), nunca um tirado do título: dois slugs fariam duas pastas da spec. Épico (pitch ou PRD), que ainda não tem
-  spec: `.sabia/planejamento/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele, sem copiar.
+  spec: `<planejamento>/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele, sem copiar.
 
 - Só dado fictício. Nome, documento, conta ou valor de cliente real → não registra.
 - Só arquivo (PDF, imagens, HTML, as capturas do Playwright), nunca link: o link muda depois da aprovação.

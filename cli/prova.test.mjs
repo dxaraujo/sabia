@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { AVISO_LINKS, carregar, grafoAscii } from "./compilar.mjs";
+import { AVISO_LINKS, LINHA_MARCADOR, MARCADOR, carregar, grafoAscii } from "./compilar.mjs";
 import { copiaDe, gerarProjeto } from "./agentes.mjs";
 import * as s from "./sabia.mjs";
 
@@ -271,4 +271,14 @@ test("prova F07: nenhum `.sabia/planejamento` literal fora do equipes.mjs (regra
   const fora = fs.readdirSync(dir).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs") && f !== "equipes.mjs")
     .flatMap((f) => fs.readFileSync(path.join(dir, f), "utf8").split("\n").map((l, i) => [f, i + 1, l]).filter(([, , l]) => l.includes(".sabia/planejamento")).map(([f, n]) => `${f}:${n}`));
   assert.deepEqual(fora, []);
+});
+
+test("prova F08: nas skills instaladas, quem cita <planejamento> diz uma vez como achar a pasta, e o passo do commit confere a equipe", () => {
+  assert.ifError(falhaInstalar);
+  const dir = path.join(base(), ".agents/skills");
+  const citam = fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".md") && !f.split(path.sep).includes("assets")).map((f) => [f, fs.readFileSync(path.join(dir, f), "utf8")]).filter(([, t]) => t.includes(MARCADOR));
+  assert.ok(citam.length > 50, String(citam.length));
+  for (const [f, t] of citam) assert.equal(t.split(LINHA_MARCADOR).length, 2, f);
+  const commit = fs.readFileSync(path.join(dir, "sa-refinar/references/detalhar/commit-na-branch-base.md"), "utf8");
+  for (const x of ["npx sabia equipe", "git diff --cached --name-only", "planejamento de outra equipe", "git merge-base --is-ancestor", "origin/<integracao>"]) assert.ok(commit.replace(/\s+/g, " ").includes(x), x);
 });

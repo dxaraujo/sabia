@@ -89,7 +89,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 
 O autor faz o merge com a aprovação e o CI verde, sempre com squash: os commits da fatia entram na base como um só (no
 projeto com Fast-forward merge, sem commit de merge). Durante o desenvolvimento, a branch se reconcilia com a base por
-rebase e se publica com `--force-with-lease`; base que só mudou `.sabia/planejamento/` não pede reconciliação.
+rebase e se publica com `--force-with-lease`; base que só mudou `<planejamento>/` não pede reconciliação.
 
 ## Autonomia
 
@@ -163,7 +163,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.sabia/sabia.md` | Resumo do fluxo · Projeto · Especificação · Comandos · Verificação de aceite · Sustentação · ELM · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas (gravadas pela curadoria da retrospectiva) |
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
 | `.kiro/agents/` · `.opencode/agents/` | os 6 agentes gerados (e os de toolkit) |
-| `.sabia/planejamento/` | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<pasta>/` |
+| `<planejamento>/` | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<pasta>/` |
 | spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com ELM), o `.sabia/glossario.md` (com ou sem ELM; sem GL em `elm/`) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
 | `.sabia/creditos/` | `<usuario>.csv` com os créditos do Kiro por sessão |
@@ -209,7 +209,9 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
   aplica a capacidade (edita ou não).
 - **Gravar na branch base:** estado e documentos de planejamento vão pelo commit direto na branch base. O código vai por MR, na
   branch `<id>`, reconciliada com a base por rebase. A branch base nunca ganha commit de merge: commit local sem
-  publicar com o remoto à frente vai para cima dele por rebase, no commit direto na branch base.
+  publicar com o remoto à frente vai para cima dele por rebase, no commit direto na branch base. Com várias equipes, cada
+  uma grava só na sua branch base e na sua pasta de planejamento, e o único merge aceito na base é o que vem da branch
+  de integração.
 - **MCPs:** o MR só pelo `gitlabpr`, nunca pelo `gh` nem pelo `glab`. O ELM só pelo MCP `elm`, e toda escrita no ELM
   passa pela `sa-elm`. Busca do vigente: specs arquivadas → bundle → ELM ao vivo.
 - **Dado de cliente** nunca vai para o git: fica em `.sabia/local/`. O agente não executa em ambiente de cliente nem

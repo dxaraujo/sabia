@@ -7,7 +7,7 @@ A proposta com o "ok".
 
 ## Faça
 
-1. **`sprint-<nn>.md`** em `.sabia/planejamento/sprints/<AAAA>/`, pelo template `sa-planejamento/sprint.md`: cabeçalho
+1. **`sprint-<nn>.md`** em `<planejamento>/sprints/<AAAA>/`, pelo template `sa-planejamento/sprint.md`: cabeçalho
    `# <AAAA>/Sprint <nn> · AAAA-MM-DD → AAAA-MM-DD`, `**Meta:**`, `**Reserva de capacidade:** <n> itens (<p>%)` (com ` · migrados <n>` quando há atendimento migrado), `**Capacidade:** vazão prevista <n> · migrados <n> · sobra <n>`
    (os números da proposta: é o previsto que as métricas comparam com o realizado), a tabela `## Itens`
    (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em, com as datas vazias) e as seções vazias `## Review`, `## Retro` e `## Métricas`. No reabastecimento, só

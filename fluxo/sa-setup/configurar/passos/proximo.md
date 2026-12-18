@@ -8,7 +8,7 @@ O commit feito ou recusado.
 ## Faça
 
 1. Veio só para aplicar os dados de uma `sa-elm.setup` → diga o que mudou e encerre.
-2. Sem `.sabia/planejamento/equipe.json` → ofereça seguir para a `sa-planejamento.inicial` (no agente
+2. Sem `<planejamento>/equipe.json` → ofereça seguir para a `sa-planejamento.inicial` (no agente
    `sa-especificador`), que cria o `equipe.json` (`usuario`, as booleanas `desenvolvedor` · `especificador` ·
    `produto` e o `elm_login` opcional) e o `acordos.json`.
 3. **Projeto do zero:** o próximo é a `sa-planejamento.inicial`, que cria a equipe, e depois a demanda do esqueleto,

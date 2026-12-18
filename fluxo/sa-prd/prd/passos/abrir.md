@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A pasta `.sabia/planejamento/epicos/ep-nn-<slug>/` com o `pitch.md` aprovado (Decisão: investir).
+A pasta `<planejamento>/epicos/ep-nn-<slug>/` com o `pitch.md` aprovado (Decisão: investir).
 
 ## Faça
 

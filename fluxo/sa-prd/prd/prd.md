@@ -18,7 +18,7 @@
 ---
 # PRD — o quê e por quê do épico
 
-Depois da decisão de investir no `pitch.md`, o `prd.md` nasce em `.sabia/planejamento/epicos/ep-nn-<slug>/`, ao lado do pitch, direto
+Depois da decisão de investir no `pitch.md`, o `prd.md` nasce em `<planejamento>/epicos/ep-nn-<slug>/`, ao lado do pitch, direto
 na branch base. Entender (fatos pela `sa-pesquisar.pesquisar`) → esclarecer (`sa-entrevistar.entrevistar`) → similares →
 escrever → validar (o checklist) → aprovação do P.O. gravada no topo do `prd.md` → "seguir para o fatiamento?"
 (`sa-refinar.fatiar`). Sem MR e sem publicar: os requisitos sobem ao DOORS pelas fatias (`sa-especificar.elm` e

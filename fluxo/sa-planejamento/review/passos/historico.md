@@ -16,7 +16,7 @@ A sprint, o `backlog.md` da branch base e as entregas da review.
    **Correções** (bugs), **Atendimentos** (só id e título: dado de cliente não vai ao git) e **Épicos concluídos**
    (com as fatias). Subseção sem item não entra. A meta vem da `**Meta:**` da sprint; "atingida" ou "não atingida" só
    se quem tem `produto` já respondeu.
-4. Mostre a seção e ajuste com a pessoa. Ela entra no topo do `.sabia/planejamento/historico-de-entregas.md` (o arquivo
+4. Mostre a seção e ajuste com a pessoa. Ela entra no topo do `<planejamento>/historico-de-entregas.md` (o arquivo
    nasce aqui, com o título do template); a seção da mesma sprint que já existe é trocada, não duplicada.
 5. O feedback da review e o que ficou em aberto não entram no histórico.
 

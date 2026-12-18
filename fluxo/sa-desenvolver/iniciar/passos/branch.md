@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A autonomia escolhida, o nome de branch confirmado no passo `assumir` e a `branch_base` do `agentes.json`.
+A autonomia escolhida, o nome de branch confirmado no passo `assumir` e a `branch_base` da equipe (`npx sabia equipe --id <id>`).
 
 ## Faça
 

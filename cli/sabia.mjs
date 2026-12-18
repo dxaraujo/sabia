@@ -1844,7 +1844,7 @@ function equipeDoProjeto(o) {
   if (o.json) ctx.log(JSON.stringify(d, null, 2));
   else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: pergunte qual — ${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
   else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento],
-    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : r]), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
+    ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : r]), ...(d.integracao ? [["integração", d.integracao]] : []), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
     ["por", d.por]].map((l) => l.filter((x, i) => i < 2 || x))));
   return d.sigla || d.por !== "pergunte" ? 0 : 2;
 }

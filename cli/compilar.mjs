@@ -2,6 +2,7 @@
 // references/) numa pasta de staging, uma por alvo.
 import fs from "node:fs";
 import path from "node:path";
+import { PLANEJAMENTO } from "./equipes.mjs";
 
 const FM = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 // como as fontes citam o próprio framework; na saída vira a base das skills ou a cópia do framework no projeto
@@ -21,9 +22,20 @@ export function partes(texto) {
   return m ? { dados: JSON.parse(m[1]), corpo: texto.slice(m[0].length), pulo: m[0].split("\n").length - 1 } : { dados: null, corpo: texto, pulo: 0 };
 }
 
+/** Os .md de uma pasta e das subpastas. */
+const mdsDaArvore = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? mdsDaArvore(path.join(dir, d.name)) : d.name.endsWith(".md") ? [path.join(dir, d.name)] : [])) : []);
+
 /** Slug de âncora no estilo do GitHub: minúsculas, letras e números Unicode mantidos, espaço vira "-". */
 export const slug = (titulo) => titulo.trim().toLowerCase().replace(/`/g, "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/ /g, "-");
 const ancoras = (texto) => new Set([...texto.matchAll(/^#+ (.+)$/gm)].map((m) => slug(m[1])));
+
+/** A pasta da equipe ativa, como as fontes a citam: as skills são compiladas uma vez por repositório, então o marcador se
+ *  resolve no uso, e todo arquivo compilado que o cita ganha a linha que diz como. */
+export const MARCADOR = "<planejamento>";
+export const LINHA_MARCADOR = `_\`${MARCADOR}\` é a pasta de planejamento da equipe ativa: rode \`npx sabia equipe\` (com \`--id <id>\`, se há item) e use a que ele devolve. Sem resposta, pergunte qual equipe._`;
+/** Os únicos arquivos da fonte com o caminho literal: os da setup, que criam e configuram a pasta da primeira equipe. */
+const CRIAM_A_PASTA = new Set(["fluxo/sa-setup/configurar/passos/agentes.md", "fluxo/sa-setup/configurar/passos/pasta-produto.md",
+  "fluxo/sa-setup/regras.md", "skills/sa-setup/references/agentes.md", "skills/sa-setup/references/wizard.md"]);
 
 export const DESVIOS = "## Entrada: desvios do fluxo";
 export const PAPEL = ["desenvolvedor", "especificador", "produto", "nenhuma"];
@@ -285,6 +297,11 @@ export function validar(m) {
       }
       textos.push({ arq: f, corpo, pulo, skill: s });
     }
+  }
+
+  for (const f of ["fluxo", "template", "skills"].flatMap((d) => mdsDaArvore(path.join(m.fw, d)))) {
+    if (CRIAM_A_PASTA.has(rel(f).split(path.sep).join("/"))) continue;
+    ler(f).split("\n").forEach((l, i) => { if (l.includes(PLANEJAMENTO)) e(f, i + 1, `caminho literal ${PLANEJAMENTO} → ${MARCADOR} (a pasta é a da equipe ativa)`); });
   }
 
   const passoRx = /\bpassos? ((?:`[a-z][a-z-]*`(?:, | e | ou )?)+)/g;
@@ -554,6 +571,20 @@ function copiarArvore(origem, destino, transformar) {
   }
 }
 
+/** Põe a LINHA_MARCADOR em todo arquivo compilado que cita o marcador: depois do resumo em itálico ou, sem ele, do H1. Os
+ *  assets/ ficam de fora: são modelos que vão para o projeto. */
+function explicarMarcador(staging) {
+  const raiz = path.join(staging, "skills");
+  for (const f of mdsDaArvore(raiz)) {
+    if (path.relative(raiz, f).split(path.sep)[1] === "assets") continue;
+    const t = ler(f);
+    if (!t.includes(MARCADOR)) continue;
+    const topo = t.match(/^_[^\n]*_\n\n/) ?? t.match(/^(?:---\n[\s\S]*?\n---\n)?\s*# [^\n]*\n+/);
+    const n = topo?.[0].length ?? 0;
+    fs.writeFileSync(f, `${t.slice(0, n)}${LINHA_MARCADOR}\n\n${t.slice(n)}`);
+  }
+}
+
 /** Confere a saída: todo link para `base` resolve num arquivo do staging (e a âncora existe); nada do layout da fonte sobra. */
 function conferirSaida(staging, base) {
   const erros = [];
@@ -626,6 +657,7 @@ export function compilar(fw, staging, { base, raiz = false, versao = null, relat
   if (raiz) for (const f of ["plugin.json", "mcp.json", "README.md", "LICENSE"]) if (fs.existsSync(path.join(fw, f))) fs.copyFileSync(path.join(fw, f), path.join(staging, f));
   const ruins = conferirSaida(staging, base);
   if (ruins.length) throw new Error(`a skill compilada tem ${ruins.length} erro(s):\n${ruins.slice(0, 40).join("\n")}`);
+  explicarMarcador(staging);
   if (relativo) relativizar(staging, base);
   return staging;
 }

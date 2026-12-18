@@ -28,6 +28,7 @@ REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (de preferê
 
 estado (backlog.md · sprint-<nn>.md) e documentos (pitch · prd · ficha · elm/): commit pequeno direto na branch base
 branch base: nunca ganha commit de merge; commit local sem publicar com o remoto à frente → git rebase origin/<base>, push sem --force
+             (com várias equipes: a base da equipe, só com o planejamento dela; o merge que vem da integração é aceito)
 MR: só para código, com o delta da spec, o design e as tasks
 ELM (borda, só com ELM configurado): sa-elm — a skill do trabalho oferece e nunca trava
 ```

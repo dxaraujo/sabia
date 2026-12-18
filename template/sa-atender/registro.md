@@ -1,9 +1,9 @@
 ---
-{"resumo": "Registro do item de Sustentação (AT · IM · BD · IN · OP · EX) em .sabia/planejamento/sustentacao/<ID>-<slug>.md: cabeçalho, Pedido, Critério de pronto, Atividade, Resposta, Horas e Lições aprendidas, sem status e sem dado de cliente."}
+{"resumo": "Registro do item de Sustentação (AT · IM · BD · IN · OP · EX) em <planejamento>/sustentacao/<ID>-<slug>.md: cabeçalho, Pedido, Critério de pronto, Atividade, Resposta, Horas e Lições aprendidas, sem status e sem dado de cliente."}
 ---
 # Registro de Sustentação
 
-`.sabia/planejamento/sustentacao/<ID>-<slug>.md`, o mesmo formato para as seis categorias. Gravado por commit direto na branch base. Não tem status: a situação está no `backlog.md`. Dado de cliente nunca entra: fica em
+`<planejamento>/sustentacao/<ID>-<slug>.md`, o mesmo formato para as seis categorias. Gravado por commit direto na branch base. Não tem status: a situação está no `backlog.md`. Dado de cliente nunca entra: fica em
 `.sabia/local/sustentacao/<ID>/`, fora do git.
 
 ```markdown

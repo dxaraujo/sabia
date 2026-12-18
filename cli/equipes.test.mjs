@@ -5,6 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDoCfg, branchBaseDe } from "./equipes.mjs";
+import { spawnSync } from "node:child_process";
+import { atualizarBase } from "./acoes.mjs";
 import { validarCfg } from "./agentes.mjs";
 import * as s from "./sabia.mjs";
 
@@ -100,7 +102,7 @@ test("F01 CT-05 sabia equipe --json e o código 2 quando é para perguntar", asy
   try {
     assert.equal(await s.main(["equipe", "--json", "--projeto", p]), 0);
     assert.deepEqual(JSON.parse(logs.pop()), { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
-      bases: { ".": "develop-cor", frontend: "dev-cor" }, padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "branch_base" });
+      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "branch_base" });
     s.ctx.exec = git({ branch: "main" });
     assert.equal(await s.main(["equipe", "--projeto", p]), 2);
     assert.match(logs.pop(), /pergunte qual — cor, pag/);
@@ -212,4 +214,41 @@ test("F07 duas equipes: o CLI lê e grava na pasta da equipe, com a base e o equ
   const gitStatus = (branch) => (cmd, a) => (a.includes("rev-parse") ? { status: 0, stdout: branch + "\n" } : { status: 0, stdout: "" });
   assert.deepEqual(podeGravar(p, gitStatus("develop-pag"), { usuario: "ana" }, "cor"), { ok: false, motivo: "o projeto está na branch develop-pag; o quadro da equipe cor grava só na develop-cor" });
   assert.equal(podeGravar(p, gitStatus("develop-cor"), { usuario: "ana" }, "cor").ok, true);
+});
+
+test("F08 a gravação não desfaz o merge da integração ainda não publicado: segue sem nada novo no remoto e recusa com ele à frente", () => {
+  const monta = (nome, { remoto = true, merge = true } = {}) => {
+    const dir = path.join(raiz, nome), g = (p) => (...a) => {
+      return spawnSync("git", ["-C", p, "-c", "user.name=Ana", "-c", "user.email=ana@x", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
+    };
+    const ok = (git, ...a) => { const r = git(...a); assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`); return r.stdout.trim(); };
+    const grava = (p, git, f) => { fs.writeFileSync(path.join(p, f), f); ok(git, "add", f); ok(git, "commit", "-qm", f); };
+    fs.mkdirSync(dir, { recursive: true });
+    const origem = path.join(dir, "origem.git"), a = path.join(dir, "a"), b = path.join(dir, "b"), ga = g(a), gb = g(b);
+    ok(g(dir), "init", "-q", "--bare", "-b", "develop", origem);
+    ok(g(dir), "clone", "-q", origem, a);
+    ok(ga, "checkout", "-qB", "develop"); grava(a, ga, "inicio"); ok(ga, "push", "-q", "-u", "origin", "develop");
+    ok(ga, "checkout", "-qb", "develop-cor"); ok(ga, "push", "-q", "-u", "origin", "develop-cor");
+    ok(g(dir), "clone", "-q", origem, b);
+    // a integração recebe o trabalho da outra equipe; a base da cor anda no remoto
+    ok(gb, "checkout", "-q", "develop"); grava(b, gb, "da-pag"); ok(gb, "push", "-q");
+    ok(gb, "checkout", "-q", "develop-cor"); if (remoto) { grava(b, gb, "remoto-cor"); ok(gb, "push", "-q"); }
+    // na máquina: o merge da integração e um commit de planejamento, ainda sem publicar
+    ok(ga, "fetch", "-q"); grava(a, ga, "local-cor"); if (merge) ok(ga, "merge", "-q", "--no-edit", "origin/develop"); grava(a, ga, "triagem");
+    return { ga, ok: (...x) => ok(ga, ...x) };
+  };
+  const falha = (r) => r.stderr;
+  const parado = monta("f08-parado", { remoto: false }), antes = parado.ok("rev-parse", "HEAD");
+  atualizarBase(parado.ga, falha, "develop");
+  assert.equal(parado.ok("rev-parse", "HEAD"), antes);
+  parado.ok("push", "-q");  // o merge da integração vai para a base sem --force
+  const andou = monta("f08-andou"), local = andou.ok("rev-parse", "HEAD");
+  assert.throws(() => atualizarBase(andou.ga, falha, "develop"), /merge ainda não publicado.*refaça o merge da develop/);
+  assert.equal(andou.ok("rev-parse", "HEAD"), local);
+  const comum = monta("f08-comum", { merge: false });  // sem merge local, o rebase de sempre, com ou sem integração
+  atualizarBase(comum.ga, falha, "develop");
+  assert.equal(comum.ok("log", "--format=%s", "-3"), "triagem\nlocal-cor\nremoto-cor");
+  const uma = monta("f08-uma");  // uma equipe, sem integração: a regra de antes
+  atualizarBase(uma.ga, falha);
+  assert.equal(uma.ok("rev-list", "--merges", "origin/develop-cor..HEAD"), "");
 });

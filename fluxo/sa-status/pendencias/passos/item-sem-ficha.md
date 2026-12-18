@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O backlog e as fichas em `.sabia/planejamento/fatias/`.
+O backlog e as fichas em `<planejamento>/fatias/`.
 
 ## Faça
 

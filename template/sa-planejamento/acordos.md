@@ -1,5 +1,5 @@
 ---
-{"resumo": "Exemplo do .sabia/planejamento/acordos.json, validado pelo acordos.schema.json da sa-planejamento."}
+{"resumo": "Exemplo do <planejamento>/acordos.json, validado pelo acordos.schema.json da sa-planejamento."}
 ---
 ```json
 {
