@@ -53,7 +53,8 @@ Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o plano (crité
 - O resultado dos testes vem do pipeline ou da saída do validar de quem chamou; sem isso, o item fica AMBIENTE, nunca
   "os testes passaram".
 - Leia e procure com as ferramentas de leitura e busca do agente. Shell só para git em leitura (`git status`, `diff`,
-  `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `branch --show-current`, `worktree list`), `grep` e `ls`:
+  `log`, `show`, `grep`, `ls-files`, `ls-tree`, `rev-parse`, `branch --show-current`, `worktree list`), `grep`, `ls` e, para
+  ler dependência sem fonte no repositório, `javap -p -c` e `unzip -l` ou `unzip -p` de um `-sources.jar` do cache do gerenciador:
   sem redirecionar (`>`), pipe, `;`, `` ` ``, `$(`, `git -C`, `--output` nem `cd ..`. Com a pasta de trabalho recebida
   (uma worktree): `cd <pasta> && git diff …`.
 - Não leia segredos: `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `~/.ssh/`, `~/.aws/`.

@@ -77,7 +77,7 @@ de branch, não faça commit, push, merge nem MR, não use o ELM e não registre
   que fez, os testes e o desvio, se houver, sem marcar o `tasks.md` nem perguntar à pessoa.
 - No shell da pesquisa e da revisão, só git em leitura (`git status`, `diff`, `log`, `show`, `grep`, `ls-files`, `ls-tree`,
   `rev-parse`, `branch --show-current`, `worktree list`), `grep` e `ls`: sem redirecionar (`>`), pipe, `;`, `` ` ``, `$(`,
-  `git -C`, `--output` nem `cd ..`. Na pesquisa, também a leitura de dependência sem fonte no repositório (`javap -p
+  `git -C`, `--output` nem `cd ..`. Na pesquisa e na revisão, também a leitura de dependência sem fonte no repositório (`javap -p
   -c` e abrir o `-sources.jar` do cache do gerenciador). Na verificação, também os comandos Executar e `curl` ou `wget`
   nas URLs de teste dela; nada de rede fora delas.
 {{SKILLS_EXTRAS}}
