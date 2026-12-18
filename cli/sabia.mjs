@@ -1369,11 +1369,16 @@ const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n)
 /** As tabelas Equipes e Repositórios do sabia.md, do agentes.json. */
 const comEquipesERepos = (md, cfg) => { const repos = tabelaDeRepositorios(cfg); md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n")); return repos.length ? corpo(md, "Repositórios", repos.join("\n")) : md; };
 
+/** A linha "Gerado pela `sa-setup` (Sabiá x.y.z) em AAAA-MM-DD" com a versão do agentes.json; a data muda só quando a versão muda. */
+const comVersaoNoCabecalho = (md, versao) => (versao ? md.replace(/^(> Gerado pela `sa-setup` \(Sabiá )([^)]+)(\) em )(\d{4}-\d{2}-\d{2})/m,
+  (l, a, v, b) => (v === versao ? l : `${a}${versao}${b}${new Date().toISOString().slice(0, 10)}`)) : md);
+
 /** As seções geradas do sabia.md: as tabelas de equipes, de repositórios e de desvios vêm do agentes.json e a de tipos, do gerador. */
 function atualizarSabiaMd(cfg, tabelaTipos = []) {
   const f = path.join(process.cwd(), ".sabia", "sabia.md");
   if (!fs.existsSync(f)) return;
-  const desvios = (cfg.passos || []).flatMap((p) => {
+  // um passo de toolkit que não está mais em toolkits (o validar do gerador acusa) não entra na tabela
+  const desvios = (cfg.passos || []).filter((p) => cfg.toolkits?.[p.toolkit]).flatMap((p) => {
     const m = manifestoDoCfg(cfg, p.toolkit), s = (m.skills || []).find((x) => x.caminho === p.skill);
     const cel = (x) => String(x ?? "—").replace(/\|/g, "\\|");  // nunca "undefined" numa célula
     return s?.passo ? [`| \`${cel(s.passo.passo)}\` | \`${cel(p.toolkit)}\` ${cel(m.versao)} | ${cel(s.passo.para)} | \`${cel(nomeDaSkill(p.skill))}\` |`] : [];
@@ -1382,6 +1387,7 @@ function atualizarSabiaMd(cfg, tabelaTipos = []) {
   const cru = fs.readFileSync(f, "utf8");
   let md = lerTexto(f);
   md = comEquipesERepos(md, cfg);
+  md = comVersaoNoCabecalho(md, cfg.sabia);
   md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill |", "|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
   fs.writeFileSync(f, comFimDeLinha(corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."), cru));
 }

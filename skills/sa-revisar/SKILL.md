@@ -4,7 +4,7 @@ description: "Plan and code review in the Sabiá flow. Use when the user says \"
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.5"
+  version: "3.0.6"
 ---
 
 # sa-revisar — Revisão de plano e de código

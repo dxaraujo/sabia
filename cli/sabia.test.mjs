@@ -1694,10 +1694,11 @@ test("atualizar -a acrescenta a ferramenta: as de antes ficam; quem tira é o de
 });
 
 test("atualizar migra o agentes.json sem perguntar, regenera os agentes e o sabia.md com o framework novo e só deixa à pessoa o que não resolve", async () => {
-  const proj = projeto({ ".sabia/config/agentes.json": { alvos: ["opencode"], sabia: "1.1.0", equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }],
+  const proj = projeto({ ".sabia/config/agentes.json": { alvos: ["opencode"], sabia: "1.1.0", equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true,
     agentes: { "sa-desenvolvedor": { skills: ["skill://a"] }, "sa-revisor": { skills: ["skill://b"], mcp: ["x/y"] }, "sa-autopilot": { modelo: "m" } },
     passos: [{ toolkit: "tk", skill: "skills/s/SKILL.md", agente: true }] } });
   await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true, semMcp: true });
+  escrever(proj, { ".sabia/sabia.md": "# P\n\n> Gerado pela `sa-setup` (Sabiá 1.1.0) em 2020-01-02. Para mudar: \"atualizar a configuração do Sabiá\".\n\n## Equipes\n\nIntro.\n\n| velha |\n" });
   const gerados = [];
   s.ctx.gerarAgentes = (o) => { gerados.push(o); return { avisos: ["algo que só a pessoa resolve"], tabelaTipos: [], tocados: [`gravado ${proj}/.opencode/agents/sa-desenvolvedor.md`] }; };
   saida = [];
@@ -1706,6 +1707,10 @@ test("atualizar migra o agentes.json sem perguntar, regenera os agentes e o sabi
   assert.deepEqual(cfg.agentes, { "sa-desenvolvedor": { skills: ["skill://a", "skill://b"], mcp: ["x/y"] } });
   assert.deepEqual(cfg.passos, [{ toolkit: "tk", skill: "skills/s/SKILL.md" }]);
   assert.equal(cfg.sabia, "1.2.0");
+  // o cabeçalho do sabia.md acompanha a versão, com a data da atualização
+  const cab = () => fs.readFileSync(path.join(proj, ".sabia/sabia.md"), "utf8").split("\n")[2];
+  const hoje = new Date().toISOString().slice(0, 10);
+  assert.equal(cab(), `> Gerado pela \`sa-setup\` (Sabiá 1.2.0) em ${hoje}. Para mudar: "atualizar a configuração do Sabiá".`);
   assert.equal(gerados.length, 1);
   assert.equal(lerJ(path.join(gerados[0].framework, "plugin.json")).version, "1.2.0");  // o framework novo, não o instalado antes
   assert.ok(saida.some((x) => x === "gravado .opencode/agents/sa-desenvolvedor.md"), saida.join("\n"));

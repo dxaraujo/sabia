@@ -4,7 +4,7 @@ description: "Dashboard of the Sabiá flow and the lookup for any item. Use when
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.5"
+  version: "3.0.6"
 ---
 
 # sa-status — Onde está o fluxo
