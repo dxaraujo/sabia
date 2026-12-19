@@ -148,7 +148,7 @@ item e os parados (`parado em <fluxo>.<passo>: <saída ou teto>`).
 
 ## Várias equipes e vários repositórios
 
-Os dois são opcionais e se combinam. Com uma equipe e um repositório, nada muda: só o id leva a sigla da equipe (`cor-ft-031`).
+Os dois são opcionais e se combinam. Com uma equipe e um repositório, nada muda: só o id leva a sigla da equipe (`cor-ft-031`). A sigla tem de 3 a 10 letras e números, sempre em minúsculas e sem acento, e não muda depois.
 
 | | O que muda | Como começar |
 |---|---|---|
