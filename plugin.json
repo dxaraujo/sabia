@@ -81,7 +81,7 @@
   "extensions": {
     "io.github.dxaraujo.sabia": {
       "requires": {
-        "pypi:mcp-elm": ">=4.2.0"
+        "pypi:mcp-elm": ">=4.2.1"
       },
       "note": "Projeto com ELM: a sa-elm.setup grava .sabia/config/elm/pa_<nome>.json, que o MCP elm lê."
     }
