@@ -4,7 +4,7 @@ description: "Wizard that installs or updates the Sabiá flow in a project, in t
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.7"
+  version: "3.0.8"
 ---
 
 # sa-setup — Configurar o Sabiá no projeto

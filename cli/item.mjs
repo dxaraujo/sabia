@@ -146,7 +146,7 @@ export const LIMITE_ARQUIVO = 200 * 1024;
  *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
 export function artefatosAfetados(ficha) {
   const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
-  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Za-z]{3,5}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
+  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Za-z0-9]{3,10}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
     const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
     return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
   });
@@ -157,7 +157,7 @@ export function artefatosAfetados(ficha) {
  *  `cor-ft031-01-HF-x.md` → `HF-cor-ft031-01`.
  *  Nulo no nome fora do padrão. → { id, slug }. */
 export function idDoArquivoElm(nome) {
-  const m = String(nome ?? "").match(/^(\d+|(?:[A-Z]{3,5}-)?(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
+  const m = String(nome ?? "").match(/^(\d+|(?:[A-Z0-9]{3,10}-)?(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
   return m ? { id: `${m[2].toUpperCase()}-${m[1].toLowerCase()}`, slug: m[3] } : null;
 }
 

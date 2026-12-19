@@ -17,7 +17,7 @@ test("passos: cada fluxo da tabela existe, e o agente é o dono do fluxo", () =>
 });
 
 test("passos: a frase que a página manda é uma frase do `quando` do fluxo, com o id trocado", () => {
-  const molde = (x) => x.replace(/\b(?:[a-z]{3,5}-)?[A-Za-z]{2,3}-\d+\b/g, "{id}").replace("<id>", "{id}");
+  const molde = (x) => x.replace(/\b(?:[a-z0-9]{3,10}-)?[A-Za-z]{2,3}-\d+\b/g, "{id}").replace("<id>", "{id}");
   for (const p of TODOS) assert.ok(definicao(p.fluxo).quando.map(molde).includes(p.prompt), `${p.caso}: "${p.prompt}" não está no quando de ${p.fluxo}`);
 });
 

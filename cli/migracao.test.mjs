@@ -38,7 +38,7 @@ function projeto(nome) {
 
 test("F06 a equipe no agentes.json: a sigla em minúsculas, ids_com_sigla false, sem produto e branch_base na raiz", () => {
   assert.deepEqual(cfgComEquipe(SABIA2, "PAB"), { adr: "docs/adr", alvos: ["kiro"], equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false });
-  for (const ruim of ["", "pa", "ft", "pabxyz"]) assert.throws(() => cfgComEquipe(SABIA2, ruim), /sigla/, ruim);
+  for (const ruim of ["", "pa", "ft", "pabxyzwklmn"]) assert.throws(() => cfgComEquipe(SABIA2, ruim), /sigla/, ruim);
   assert.throws(() => cfgComEquipe({ ...SABIA2, produto: "docs/produto" }, "pab"), /o Sabiá 3 o quer em \.sabia\/planejamento/);
 });
 

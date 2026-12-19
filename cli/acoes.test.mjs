@@ -302,7 +302,7 @@ test("comentar: o comentário é do item e vai para o fim da seção Comentário
 });
 
 test("criar com a sigla (F03): o id nasce <sigla>-<série>-<n>, em minúsculas; com ids_com_sigla false a numeração continua a dos ids antigos, com true conta só os da sigla", () => {
-  const p = projeto("criar-sigla"), cfg = (ids) => fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "PAB", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: ids }));
+  const p = projeto("criar-sigla"), cfg = (ids) => fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: ids }));
   fs.mkdirSync(path.join(p, ".sabia/config"), { recursive: true });
   cfg(false);
   const f = preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar o extrato", pedido: "CSV" }, { usuario: bia, agora });

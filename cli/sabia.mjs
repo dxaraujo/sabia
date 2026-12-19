@@ -691,8 +691,8 @@ async function siglaDaMigracao(raiz, opcoes) {
   ctx.tela.passo("O projeto é do Sabiá 2: a versão 3 cadastra a equipe e a sigla, que entra em todo id (pab-ft-031) e não muda depois");
   let sigla = opcoes.sigla;
   if (!sigla) {
-    if (opcoes.sim || !ctx.interativo) throw new Error("a sigla da equipe é obrigatória na migração para o Sabiá 3 — use: sabia atualizar --sigla <sigla> -y (3 a 5 letras, ex.: pab)");
-    sigla = await ctx.perguntar("Sigla da equipe (3 a 5 letras; entra em todo id e não muda depois)", "pab");
+    if (opcoes.sim || !ctx.interativo) throw new Error("a sigla da equipe é obrigatória na migração para o Sabiá 3 — use: sabia atualizar --sigla <sigla> -y (3 a 10 letras e números, em minúsculas, ex.: pab)");
+    sigla = await ctx.perguntar("Sigla da equipe (3 a 10 letras e números, em minúsculas; entra em todo id e não muda depois)", "pab");
     if (!sigla) throw new Error("sem a sigla, a migração não segue — nada foi alterado");
   }
   return cfgComEquipe(cfg, sigla);
@@ -703,7 +703,7 @@ async function siglaDaMigracao(raiz, opcoes) {
 function aplicarPas(raiz) {
   const cfg = cfgDe(raiz);
   if (!cfg?.equipes) return [];
-  const out = converterPas(raiz, cfg).map((a) => `${a}: time, backlog e iterações em ccm.equipes.${cfg.equipes[0].sigla.toLowerCase()}, sem mudar valor (pede o mcp-elm 4.2.0 ou mais novo)`);
+  const out = converterPas(raiz, cfg).map((a) => `${a}: time, backlog e iterações em ccm.equipes.${cfg.equipes[0].sigla.toLowerCase()}, sem mudar valor (pede o mcp-elm 4.2.1 ou mais novo)`);
   for (const p of conferirPas(raiz, cfg)) ctx.tela.aviso(`ELM: ${p} — rode a sa-elm.setup`);
   return out;
 }

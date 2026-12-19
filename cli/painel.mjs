@@ -15,8 +15,8 @@ import { statusDoProjeto } from "./status.mjs";
 import { equipeAtiva, equipesDe } from "./equipes.mjs";
 import { remotoDoProjeto, roadmapDeTodas } from "./remoto.mjs";
 
-/** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`) ganha outro prefixo. */
-const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao"]);
+/** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`, `review`) ganha outro prefixo. */
+const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao", "review"]);
 
 /** Sem equipe ativa, o painel não adivinha: pergunta de qual é o quadro. */
 const paginaEscolha = (equipes, projeto) => `<!doctype html>

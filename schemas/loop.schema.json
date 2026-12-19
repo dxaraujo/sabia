@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "$schema": {"type": "string"},
-    "id": {"type": "string", "pattern": "^(?:[A-Za-z]{3,5}-)?[A-Za-z]{2,3}-\\d{1,5}$", "description": "O id do item, como no backlog.md."},
+    "id": {"type": "string", "pattern": "^(?:[A-Za-z0-9]{3,10}-)?[A-Za-z]{2,3}-\\d{1,5}$", "description": "O id do item, como no backlog.md."},
     "pasta": {"type": "string", "minLength": 1, "description": "Onde se trabalha, relativa à raiz do projeto: . (a branch atual) ou .sabia/local/wt/<id> (a worktree). No item em mais de um repositório, a do principal."},
     "branch": {"type": ["string", "null"], "description": "A branch da pasta, pelo git."},
     "status": {"type": "string", "minLength": 1, "description": "O status do item no backlog.md."},

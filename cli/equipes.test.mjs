@@ -7,16 +7,16 @@ import { after, test } from "node:test";
 import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDoCfg, branchBaseDe } from "./equipes.mjs";
 import { spawnSync } from "node:child_process";
 import { atualizarBase } from "./acoes.mjs";
-import { validarCfg } from "./agentes.mjs";
+import { migrarCfg, validarCfg } from "./agentes.mjs";
 import * as s from "./sabia.mjs";
 import { errosDoPerfil, gravarPerfil, lerPerfil } from "./perfil.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "equipes-"));
 after(() => fs.rmSync(raiz, { recursive: true, force: true }));
 
-const COR = { sigla: "COR", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor", branches_base: { frontend: "dev-cor" } };
-const PAG = { sigla: "PAG", nome: "Pagamentos", planejamento: ".sabia/planejamento/pag", branch_base: "develop-pag" };
-const UMA = { equipes: [{ sigla: "PAB", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true };
+const COR = { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor", branches_base: { frontend: "dev-cor" } };
+const PAG = { sigla: "pag", nome: "Pagamentos", planejamento: ".sabia/planejamento/pag", branch_base: "develop-pag" };
+const UMA = { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true };
 const DUAS = { equipes: [COR, PAG], integracao: "develop", ids_com_sigla: true };
 const erros = (cfg) => errosDeEquipes(cfg).join("\n");
 
@@ -38,15 +38,14 @@ const git = ({ branch = "main", email = "", nome = "" } = {}) => (cmd, a) => {
 };
 const equipeJson = (...usuarios) => ({ membros: usuarios.map((u) => ({ nome: u, usuario: u, ativo: true })) });
 
-test("F01 CT-01 sigla de 3 a 5 letras, única, sem contar maiúscula, e fora das séries do Sabiá", () => {
+test("F01 CT-01 sigla de 3 a 10 letras e números, só em minúsculas, única e fora das séries do Sabiá", () => {
   const com = (sigla, outra = PAG) => ({ ...DUAS, equipes: [{ ...COR, sigla }, outra] });
-  assert.equal(erros(com("CADAS")), "");
-  assert.equal(erros(com("cadas")), "");
-  for (const ruim of ["CO", "CADAST", "CÓR", "C0R"]) assert.match(erros(com(ruim)), /de 3 a 5 letras, sem acento/, ruim);
-  assert.match(erros(com("PAG")), /sigla 'PAG' repetida/);
-  assert.match(erros(com("pag")), /sigla 'PAG' repetida/);  // pag e PAG são a mesma
+  for (const boa of ["cad", "cadas", "c0r", "cobranca", "cobranca20", "123"]) assert.equal(erros(com(boa)), "", boa);
+  for (const ruim of ["co", "cobrancas20", "cór", "co-r", "co_r", "cor ", "COR", "Cor"]) assert.match(erros(com(ruim)), /de 3 a 10 letras e números, só em minúsculas/, ruim);
+  assert.match(erros(com("COR")), /use 'cor' \(o npx sabia atualizar troca\)/);
+  assert.match(erros(com("pag")), /sigla 'pag' repetida/);
   assert.match(erros(com("ata")), /sigla 'ata' é uma série do Sabiá/);
-  for (const r of RESERVADAS.filter((x) => x.length >= 3)) assert.match(erros(com(r)), new RegExp(`sigla '${r}' é uma série do Sabiá`), r);
+  for (const r of RESERVADAS.filter((x) => x.length >= 3).map((x) => x.toLowerCase())) assert.match(erros(com(r)), new RegExp(`sigla '${r}' é uma série do Sabiá`), r);
   assert.ok(["EP", "FT", "AT", "ATA", "ADR", "RNF", "DEV", "ESP", "ATD", "REV"].every((x) => RESERVADAS.includes(x)));
 });
 
@@ -66,8 +65,8 @@ test("F01 CT-03 cada equipe tem a sua pasta de planejamento, uma fora da outra",
 });
 
 test("F01 CT-04 um regex de id só: com a sigla, e sem ela só na leitura do id antigo", () => {
-  for (const ok of ["cor-ft-031", "COR-FT-031", "cadas-ep-04", "FT-031", "pag-at-012", "cor-ata-07"]) assert.ok(ID_ITEM.test(ok), ok);
-  for (const ruim of ["co-ft-031", "cor-ft-", "cadast-ft-031", "cor-ft-123456", "cor ft-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
+  for (const ok of ["cor-ft-031", "COR-FT-031", "cadas-ep-04", "FT-031", "pag-at-012", "cor-ata-07", "cobranca20-ft-031", "c0r-ep-04", "123-ft-001"]) assert.ok(ID_ITEM.test(ok), ok);
+  for (const ruim of ["co-ft-031", "cor-ft-", "cobrancas20-ft-031", "cor-ft-123456", "cor ft-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
   assert.deepEqual(partesDoId("cor-ft-031"), { sigla: "cor", serie: "ft", numero: 31 });
   assert.deepEqual(partesDoId("COR-FT-031"), { sigla: "cor", serie: "ft", numero: 31 });  // o Sabiá 2 gravou em maiúsculas
   assert.deepEqual(partesDoId("EP-04"), { sigla: null, serie: "ep", numero: 4 });
@@ -170,11 +169,11 @@ test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a part
   const perfis = { agentes: {} };
   const repositorios = [{ nome: "backend", caminho: ".", remoto: "git@x:g/b.git", principal: true }, { nome: "frontend", caminho: "repos/frontend", remoto: "git@x:g/f.git" }];
   assert.doesNotThrow(() => validarCfg({ ...DUAS, repositorios }, perfis));
-  assert.throws(() => validarCfg(DUAS, perfis), /equipes \(COR\): branches_base cita 'frontend', e o projeto não tem a chave repositorios/);
+  assert.throws(() => validarCfg(DUAS, perfis), /equipes \(cor\): branches_base cita 'frontend', e o projeto não tem a chave repositorios/);
   assert.doesNotThrow(() => validarCfg(UMA, perfis));
   assert.throws(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis), /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/);
   assert.throws(() => validarCfg({ ...DUAS, ids_com_sigla: false }, perfis), /agentes\.json: .*ids_com_sigla: false só com uma equipe/);
-  assert.throws(() => validarCfg({ ...UMA, equipes: [{ ...UMA.equipes[0], cor: "azul" }] }, perfis), /equipes\[0\] \(PAB\): chave fora do esquema \['cor'\]/);
+  assert.throws(() => validarCfg({ ...UMA, equipes: [{ ...UMA.equipes[0], cor: "azul" }] }, perfis), /equipes\[0\] \(pab\): chave fora do esquema \['cor'\]/);
 });
 
 test("nomes derivados do id (F03): a pasta, a arquivada, a branch e a ata casam a sigla", () => {
@@ -288,4 +287,13 @@ test("F12 a chave elm não é da equipe no agentes.json: a recusa aponta o pa", 
   const e = { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento", branch_base: "develop" };
   assert.deepEqual(errosDeEquipes({ equipes: [e], ids_com_sigla: true }), []);
   assert.match(errosDeEquipes({ equipes: [{ ...e, elm: { time: "x" } }], ids_com_sigla: true }).join(), /elm: o time, a categoria e o backlog da equipe ficam no pa do ELM, em ccm\.equipes\.cor/);
+});
+
+test("sigla com número e até 10 caracteres: o id no texto, no nome do arquivo e na ata; o atualizar leva a maiúscula a minúscula", () => {
+  assert.deepEqual("a cobranca20-ft-031 depende da FT-030".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cobranca20-ft-031", "FT-030"]);
+  assert.equal(idDoNome("cobranca20-ft-031-exportar.md"), "cobranca20-ft-031");
+  assert.equal("cobranca20-ata-07-2026-12-01-kickoff.md".match(ATA_NO_NOME)[1], "cobranca20-ata-07");
+  assert.equal(proximoId(["cobranca20-ft-031"], "ft", { sigla: "cobranca20", ids_com_sigla: true }), "cobranca20-ft-032");
+  const m = migrarCfg({ equipes: [{ ...UMA.equipes[0], sigla: "PAB" }], ids_com_sigla: true }, null);
+  assert.deepEqual([m.cfg.equipes[0].sigla, m.linhas], ["pab", ["equipes: sigla PAB → pab (só em minúsculas)"]]);
 });

@@ -177,7 +177,7 @@ Gerado pelo \`sabia atualizar\`. É a orientação para o agente: nada aqui foi 
 10. Troque os títulos no EWM pela \`sa-elm\` (tabela "EWM"): \`[FT-031] …\` → \`[${s}-ft-031] …\`, e as tarefas
     \`[DEV] FT-031 …\` → \`[DEV] ${s}-ft-031 …\`.
 11. Com ELM, resolva o que a seção "Configuração do ELM" aponta e rode a \`sa-elm.setup\` para validar o \`pa\` no servidor.
-    O \`pa\` com \`ccm.equipes\` pede o \`mcp-elm\` 4.2.0 ou mais novo.
+    O \`pa\` com \`ccm.equipes\` pede o \`mcp-elm\` 4.2.1 ou mais novo.
 12. Por último, com tudo publicado, rode \`npx sabia migracao verificar\`: ele diz o que ainda está sem a sigla, com cada lugar. Os títulos do EWM
     são lidos pela \`sa-elm\` ("confere os títulos da migração no EWM"). Com tudo certo, \`npx sabia migracao verificar --gravar\` vira
     \`ids_com_sigla\` para \`true\`: faça o commit e apague este arquivo.

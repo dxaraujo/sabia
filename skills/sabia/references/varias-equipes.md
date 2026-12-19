@@ -16,7 +16,7 @@ Peça **"adicionar a equipe Pagamentos"**, na sessão sem agente e na branch bas
 o nome e a branch base, e roda o `npx sabia equipes adicionar <sigla>`. Na segunda equipe, o planejamento da primeira desce para
 uma subpasta com a sigla dela, com `git mv`: nenhum id muda e o histórico acompanha. Antes disso, quem tem commit local no planejamento publica.
 
-A sigla tem de 3 a 5 letras e não muda depois.
+A sigla tem de 3 a 10 letras e números, sempre em minúsculas e sem acento, e não muda depois.
 
 ## De qual equipe é a conversa
 

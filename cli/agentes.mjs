@@ -406,7 +406,7 @@ export function validarCfg(cfg, catalogo) {
 }
 
 /** O agentes.json no formato desta versão, sem perguntar: as chaves dos agentes que saíram passam ao sa-desenvolvedor
- *  (a do sa-autopilot sai), as chaves descontinuadas saem, o passos[].agente sai e `sabia` vai à versão. → {cfg, linhas},
+ *  (a do sa-autopilot sai), as chaves descontinuadas saem, o passos[].agente sai, a sigla da equipe vai a minúsculas e `sabia` vai à versão. → {cfg, linhas},
  *  com uma linha por mudança (vazia: nada muda). */
 export function migrarCfg(cfg, versao) {
   const novo = structuredClone(cfg), linhas = [];
@@ -421,6 +421,8 @@ export function migrarCfg(cfg, versao) {
   const comAgente = (novo.passos ?? []).filter((p) => tem(p, "agente"));
   for (const p of comAgente) delete p.agente;
   if (comAgente.length) linhas.push(`passos: sai o agente de ${comAgente.map((p) => p.toolkit).join(", ")} (agente de toolkit saiu na 3.0.2)`);
+  for (const e of Array.isArray(novo.equipes) ? novo.equipes : [])
+    if (typeof e?.sigla === "string" && e.sigla !== e.sigla.toLowerCase()) { linhas.push(`equipes: sigla ${e.sigla} → ${e.sigla.toLowerCase()} (só em minúsculas)`); e.sigla = e.sigla.toLowerCase(); }
   if (versao && novo.sabia !== undefined && novo.sabia !== versao) { linhas.push(`sabia: ${novo.sabia} → ${versao}`); novo.sabia = versao; }
   return { cfg: novo, linhas };
 }

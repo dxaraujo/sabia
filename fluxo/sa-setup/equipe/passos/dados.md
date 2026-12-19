@@ -9,7 +9,7 @@ As equipes que já existem, ou o motivo da recusa do CLI.
 
 Uma pergunta por mensagem, só do que falta:
 
-1. **Sigla:** de 3 a 5 letras, em minúsculas (`pag`), fora das séries do Sabiá (`ep`, `ft`, `at`, `ata`, `adr`…). É para
+1. **Sigla:** de 3 a 10 letras e números, sempre em minúsculas e sem acento (`pag`), fora das séries do Sabiá (`ep`, `ft`, `at`, `ata`, `adr`…). É para
    sempre: entra em todo id, na branch e no commit.
 2. **Nome** da equipe.
 3. **Branch base:** onde a equipe grava o planejamento e para onde vão os MRs dela. Proponha `develop-<sigla>`.

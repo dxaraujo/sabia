@@ -9,7 +9,7 @@ A raiz e o `.sabia/config/agentes.json`, se existe.
 
 1. **Equipe.** A configuração começa sempre com uma equipe; as outras entram depois, pela
    `sa-setup.equipe` (o `npx sabia equipes adicionar`).
-   Configuração inicial → pergunte a sigla da equipe: de 3 a 5 letras, em minúsculas (`pab`), fora das séries do
+   Configuração inicial → pergunte a sigla da equipe: de 3 a 10 letras e números, sempre em minúsculas e sem acento (`pab`), fora das séries do
    Sabiá (`ep`, `ft`, `at`, `ata`, `adr`…), e para sempre, porque entra em todo id (`pab-ft-031`), na branch, no
    commit e no EWM. Atualização → mostre a equipe (ou as equipes) do `agentes.json`, sem perguntar.
 2. **Pasta do produto** `.sabia/planejamento`, sem subpasta com uma equipe, com `backlog.md`, `epicos/`, `fatias/`,

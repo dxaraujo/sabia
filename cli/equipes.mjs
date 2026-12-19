@@ -11,13 +11,14 @@ export const AGENTES_JSON = ".sabia/config/agentes.json";
 /** As séries de id e de artefato do Sabiá: nenhuma sigla de equipe pode ser uma delas. */
 export const RESERVADAS = ["EP", "FT", "AT", "IM", "BD", "IN", "OP", "EX", "ATA", "CT", "ADR", "GL", "HF", "UC", "REG", "MSG", "EL",
   "RF", "RNF", "ET", "DEV", "ESP", "ATD", "REV"];
-const SIGLA = /^[A-Za-z]{3,5}$/;
-const FONTE_ID = "(?:([A-Za-z]{3,5})-)?([A-Za-z]{2,3})-(\\d{1,5})";
+/** A sigla da equipe: de 3 a 10 letras e números, sempre em minúsculas. */
+const SIGLA = /^[a-z0-9]{3,10}$/;
+const FONTE_ID = "(?:([A-Za-z0-9]{3,10})-)?([A-Za-z]{2,3})-(\\d{1,5})";
 /** O id do item, com a sigla ou (no projeto que ainda não migrou) sem ela. O id do Sabiá 3 é todo em minúsculas
  *  (`pab-ft-031`); a leitura aceita as maiúsculas do Sabiá 2 (`FT-031`). */
 export const ID_ITEM = new RegExp(`^${FONTE_ID}$`);
 /** O id sem âncoras nem grupos, para compor outro padrão (o cliente do painel o recebe na página). */
-export const ID_FONTE = "(?:[A-Za-z]{3,5}-)?[A-Za-z]{2,3}-\\d{1,5}";
+export const ID_FONTE = "(?:[A-Za-z0-9]{3,10}-)?[A-Za-z]{2,3}-\\d{1,5}";
 /** O mesmo id dentro de um texto (sem grupos: serve ao replace, ao split e ao match). */
 export const ID_NO_TEXTO = new RegExp(`\\b${ID_FONTE}\\b`);
 
@@ -44,7 +45,7 @@ export const arquivadaDoId = (nome, id) => { const m = min(nome).match(/^\d{4}-\
  *  (`feature/cor-ft-031-exportar`), nunca a de outra sigla nem a de outro número. */
 export const branchDoId = (branch, id) => { const s = min(branch).split("/").at(-1), i = min(id); return Boolean(i) && (s === i || s.startsWith(i + "-")); };
 /** O nome da ata: `<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no projeto do Sabiá 2) → [nome, id, data, assunto]. */
-export const ATA_NO_NOME = /^((?:[A-Z]{3,5}-)?ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i;
+export const ATA_NO_NOME = /^((?:[A-Z0-9]{3,10}-)?ATA-\d+)-(\d{4}-\d{2}-\d{2})-(.+)\.md$/i;
 
 /** A sigla com que o id novo nasce, do agentes.json já lido: a da única equipe (nula no Sabiá 2, sem `equipes`, e com
  *  várias equipes, até o CLI ler a equipe ativa). → { sigla, ids_com_sigla }. */
@@ -93,7 +94,7 @@ export function errosDeEquipes(cfg) {
     if (!ehObjeto(e)) { erros.push(`${onde}: um objeto {"sigla", "nome", "planejamento", "branch_base"}`); return; }
     const fora = Object.keys(e).filter((k) => !["sigla", "nome", "planejamento", "branch_base", "branches_base"].includes(k) && k !== "elm").sort();
     if (fora.length) erros.push(`${onde}: chave fora do esquema [${fora.map((k) => `'${k}'`).join(", ")}]`);
-    if (!SIGLA.test(e.sigla ?? "")) erros.push(`${onde}: sigla '${e.sigla ?? ""}': de 3 a 5 letras, sem acento (ex.: cor, cadas)`);
+    if (!SIGLA.test(e.sigla ?? "")) erros.push(`${onde}: sigla '${e.sigla ?? ""}': de 3 a 10 letras e números, só em minúsculas e sem acento (ex.: cor, cobranca2)${SIGLA.test(min(e.sigla)) ? `; use '${min(e.sigla)}' (o npx sabia atualizar troca)` : ""}`);
     else if (RESERVADAS.includes(e.sigla.toUpperCase())) erros.push(`${onde}: sigla '${e.sigla}' é uma série do Sabiá; use outra (reservadas: ${lista(RESERVADAS.map(min))})`);
     else if (vistas.has(min(e.sigla))) erros.push(`${onde}: sigla '${e.sigla}' repetida; cada equipe tem a sua`);
     vistas.add(min(e.sigla));
