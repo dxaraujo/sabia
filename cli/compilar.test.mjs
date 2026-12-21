@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LIMITE_DESCRICAO, LINHA_MARCADOR, carregar, compilar, descricaoDaSkill, errosDaDescricao, grafoAscii, mapear, reescrever, slug, validar, validarSkillsDaPasta, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
+import { LIMITE_DESCRICAO, LINHA_MARCADOR, carregar, compilar, descricaoDaSkill, errosDaDescricao, grafoAscii, mapear, medir, pareSeVazio, reescrever, slug, validar, validarSkillsDaPasta, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "~/.config/opencode/skills";
@@ -453,6 +453,20 @@ test("validarSkillsDaPasta: um erro por SKILL.md acima do limite; a pasta que n�
     assert.deepEqual(erros.map((x) => [path.basename(path.dirname(x.arquivo)), x.caracteres]), [["longa", 1100]]);
     assert.deepEqual(validarSkillsDaPasta(path.join(dir, "nao-existe")), []);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("pareSeVazio: o vazio, o 'Nunca' e o 'Sem condição própria' contam; a condição real e a seção ausente, não", () => {
+  for (const c of ["## Pare se\n\n", "## Pare se\n\n- Nunca.\n", "## Pare se\n\nSem condição própria.\n\n## Outra\nx", "## Pare se\n\n—\n", "## Pare se\n\nNenhum caso próprio deste passo.\n"])
+    assert.equal(pareSeVazio(c), true, c);
+  for (const c of ["## Faça\n\n1. x\n", "## Pare se\n\n- Sem o \"ok\" → nada é gravado.\n", "## Pare se\n\n- Nunca invente: pare e pergunte.\n".replace("Nunca invente", "Falta a tabela")])
+    assert.equal(pareSeVazio(c), false, c);
+});
+
+test("medir: as palavras por fluxo e na trilha, com os chamados uma vez só", () => {
+  const r = medir(REPO);
+  const cod = r.find((x) => x.fluxo === "sa-desenvolver.codificar");
+  assert.ok(cod.palavras > 0 && cod.palavras_trilha >= cod.palavras && cod.trilha > 1);
+  assert.deepEqual(r.map((x) => x.palavras_trilha), [...r.map((x) => x.palavras_trilha)].sort((a, b) => b - a));
 });
 
 test("F08 <planejamento>: o caminho literal não compila, e todo arquivo compilado que cita o marcador traz a linha dele", () => {

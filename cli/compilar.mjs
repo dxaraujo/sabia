@@ -1,6 +1,7 @@
 // Compilador as-built do Sabiá: fluxo/ + template/ + skills/ (a fonte, no framework) → skills comuns (SKILL.md +
 // references/) numa pasta de staging, uma por alvo.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { PLANEJAMENTO } from "./equipes.mjs";
 
@@ -701,6 +702,44 @@ function escreverSkill(m, s, out, ctx, versao = null) {
       fs.mkdirSync(path.join(out, "references", "template", sub), { recursive: true });
       fs.writeFileSync(path.join(out, "references", "template", sub, p.nome), italico(p.dados?.resumo) + reescrever(p.corpo, p.arq, ctx).replace(/^\n+/, ""));
     }
+}
+
+/**
+ * O texto que o agente lê, por fluxo, contado na saída compilada: o SKILL.md da skill dona, os passos do fluxo e, na
+ * trilha, os mesmos dos fluxos chamados (`chama`), cada um uma vez. Também o "Pare se" que não diz nada na fonte. É a
+ * régua da simplificação: só informa, nunca falha.
+ */
+export function medir(fw) {
+  const m = carregar(fw), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-medir-")), base = ".agents/skills";
+  try {
+    compilar(fw, tmp, { base });
+    const palavras = (f) => (fs.existsSync(f) ? (ler(f).match(/\S+/g) || []).length : 0);
+    const skill = {}, proprio = {};
+    for (const [id, fl] of Object.entries(m.fluxos)) {
+      skill[fl.skill] ??= palavras(path.join(tmp, "skills", fl.skill, "SKILL.md"));
+      proprio[id] = fl.passos.reduce((n, x) => n + palavras(path.join(tmp, "skills", fl.skill, "references", fl.fluxo, `${x.id}.md`)), 0);
+    }
+    const chamados = (id, vistos = new Set()) => {
+      if (vistos.has(id) || !m.fluxos[id]) return vistos;
+      vistos.add(id);
+      for (const x of m.fluxos[id].passos) for (const c of [].concat(x.chama || [])) { const r = resolverId(m, c); if (r?.fl) chamados(`${r.fl.skill}.${r.fl.fluxo}`, vistos); }
+      return vistos;
+    };
+    return Object.entries(m.fluxos).map(([id, fl]) => {
+      const trilha = [...chamados(id)];
+      return { fluxo: id, passos: fl.passos.length, palavras: skill[fl.skill] + proprio[id],
+        trilha: trilha.length, palavras_trilha: [...new Set(trilha.map((t) => m.fluxos[t].skill))].reduce((n, s) => n + skill[s], 0) + trilha.reduce((n, t) => n + proprio[t], 0),
+        pare_se_vazio: fl.passos.filter((x) => !x.de && pareSeVazio(x.corpo)).length };
+    }).sort((a, b) => b.palavras_trilha - a.palavras_trilha);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+/** O "Pare se" que não diz nada: ausente não conta; vazio, "Nunca", "Sem condição própria" e afins, sim. */
+export function pareSeVazio(corpo) {
+  const sec = corpo.match(/^## Pare se\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
+  if (!sec) return false;
+  const t = sec[1].replace(/^[-*]\s*/gm, "").trim();
+  return !t || /^(—|-|nada\.?|nunca\b|sem condição própria\b|nenhuma condição própria\b|nenhum caso próprio\b)/i.test(t);
 }
 
 /**

@@ -26,7 +26,7 @@ import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirRoadmapCompleto, dadosDoRoadmapCompleto } from "./roadmap-completo.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
-import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte, errosDaDescricao, validarSkillsDaPasta, LIMITE_DESCRICAO } from "./compilar.mjs";
+import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte, errosDaDescricao, validarSkillsDaPasta, LIMITE_DESCRICAO, medir } from "./compilar.mjs";
 
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 const REPO = "https://github.com/dxaraujo/sabia.git";
@@ -2103,6 +2103,19 @@ function verificarAMigracao(o) {
 
 // ---------- linha de comando ----------
 
+/** As palavras que o agente lê por fluxo, na fonte do framework (o do --framework, o do repositório ou o embutido). */
+function medirFluxos(fluxo, o) {
+  const fw = o.framework ? path.resolve(o.framework) : frameworkEmbutido();
+  let r = medir(fw);
+  if (fluxo) r = r.filter((x) => x.fluxo === fluxo || x.fluxo.startsWith(`${fluxo}.`));
+  if (!r.length) throw new Error(`nenhum fluxo ${fluxo}: use o id sa-x.fluxo ou a skill sa-x`);
+  if (o.json) return ctx.log(JSON.stringify(r, null, 2));
+  const col = (v, n) => String(v).padStart(n);
+  ctx.log([`${"fluxo".padEnd(30)} ${col("passos", 6)} ${col("palavras", 8)} ${col("trilha", 6)} ${col("na trilha", 9)} ${col("Pare se vazio", 13)}`,
+    ...r.map((x) => `${x.fluxo.padEnd(30)} ${col(x.passos, 6)} ${col(x.palavras, 8)} ${col(x.trilha, 6)} ${col(x.palavras_trilha, 9)} ${col(x.pare_se_vazio, 13)}`),
+    `total: ${r.reduce((n, x) => n + x.palavras, 0)} palavras em ${r.length} fluxo(s); ${r.reduce((n, x) => n + x.pare_se_vazio, 0)} "Pare se" vazio`].join("\n"));
+}
+
 /** As pastas de skills que o Kiro e o opencode leem no projeto, mais as dadas na linha; cada SKILL.md com a description
  *  acima do limite é um erro. Sai com 1 se há algum (serve de portão no CI). */
 function validarSkillsDoProjeto(pastas, o) {
@@ -2187,6 +2200,7 @@ const USO = [
   ["sabia loop apagar", "apaga o .sabia/local/loop-<id>.json, no encerrar, depois do resumo", "<id> [--projeto <pasta>]"],
   ["sabia agentes gerar", "gera os agentes do projeto; sem --gravar, só mostra o que muda", "[--gravar] [-a kiro,opencode] [--projeto <pasta>] [--config <arquivo>] [--framework <pasta>]"],
   ["sabia skills validar", `confere a description de cada SKILL.md do projeto contra o limite de ${LIMITE_DESCRICAO} caracteres do formato de skills (acima disso o Kiro e o opencode pulam a skill); sai com 1 se alguma passa (só lê)`, "[<pasta> …] [--json] [--projeto <pasta>]   (sem pasta: .agents/skills, .kiro/skills e .opencode/skills)"],
+  ["sabia skills medir", "as palavras que o agente lê por fluxo (o SKILL.md da skill e os passos) e na trilha (com os fluxos chamados), e os \"Pare se\" que não dizem nada: a régua da simplificação (só lê)", "[<sa-x | sa-x.fluxo>] [--json] [--framework <pasta>]"],
   ["sabia skills copiar <id>", "a cópia para customizar, em .sabia/fluxo/ ou .sabia/template/: a base e o corpo compilado, com os links relativos à pasta da cópia", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
   ["sabia skills base <id>", "a base de uma cópia (o sha do passo ou do template original), para gravar na cópia ao fundir", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
   ["sabia rota <arquivo>", "explica a rota de um arquivo", "o passo com desvio de toolkit, o dono, o toolkit, o motivo e as travas\n" +
@@ -2328,9 +2342,10 @@ const COMANDOS = {
   },
   skills: ([sub, id, ...mais], o) => {
     if (sub === "validar") return validarSkillsDoProjeto([id, ...mais].filter(Boolean), o);
+    if (sub === "medir") return medirFluxos(id, o);
     if (sub === "copiar" && id) ctx.log(copiaDe(id, { projeto: o.projeto, framework: o.framework }));
     else if (sub === "base" && id) ctx.log(baseDaCopia(id, o.framework, o.projeto));
-    else throw new Error("use: sabia skills validar, sabia skills copiar <id> ou sabia skills base <id> — veja: sabia skills -h");
+    else throw new Error("use: sabia skills validar, sabia skills medir, sabia skills copiar <id> ou sabia skills base <id> — veja: sabia skills -h");
   },
   ...Object.fromEntries(Object.entries(COMANDOS_LOOP).map(([c, fn]) => [`loop ${c}`, ([id], o) => {
     const r = fn(id, o, { exec: ctx.exec, agora: ctx.agora?.() ?? new Date() });
