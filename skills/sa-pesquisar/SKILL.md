@@ -4,7 +4,7 @@ description: "Neutral, read-only research of the Sabiá flow, run in a fresh-con
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.8"
+  version: "3.0.9"
 ---
 
 # sa-pesquisar — Fatos antes de decidir
