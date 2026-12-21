@@ -136,3 +136,19 @@ test("Gantt: o script desenha as barras, a previsão, os itens escondidos e as s
   assert.match(w.sabiaGantt.html([{ releases: [], sprints: [] }], { hoje: "2026-12-21" }), /Nenhuma release ainda/);
   assert.match(CSS_GANTT, /\.gantt \.g-barra/);
 });
+
+test("lerRoadmap: a sub-release (Dentro de) e as tags da release; um nível só, logo depois da release, e a release com sub-releases sem itens", () => {
+  const s = (n, extra, its = "") => `## ${n}\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | 2027-01-04 |\n| Fim | 2027-04-30 |\n### Itens\n${its}`;
+  const r = lerRoadmap(s("1", "| Tags | Auto Atendimento, mobile |\n", "- FT-1\n") + s("1.1", "| Dentro de | 1 |\n| Tags | extrato |\n", "- FT-2\n")
+    + s("1.2", "| Dentro de | 1.1 |\n") + s("2", "") + s("2.1", "| Dentro de | x |\n") + s("1.3", "| Dentro de | 1 |\n"));
+  assert.deepEqual(r.releases.map((x) => [x.release, x.dentro_de, x.tags, x.itens]), [
+    ["1", null, ["auto-atendimento", "mobile"], []], ["1.1", "1", ["extrato"], ["FT-2"]], ["1.2", null, [], []], ["2", null, [], []], ["2.1", null, [], []], ["1.3", "1", [], []]]);
+  assert.deepEqual(r.avisos, [
+    "1.2: Dentro de 1.1, mas 1.1 já é uma sub-release (um nível só): lida como release",
+    "2.1: Dentro de x, mas a release x não existe: lida como release",
+    "1.3 fora de ordem: a sub-release fica logo depois da 1",
+    "1 tem sub-releases: os itens dela (FT-1) vão para uma sub-release; até lá, ficam sem release"]);
+  // fora do período da release; o nome do Dentro de sem diferença de maiúsculas
+  const p = lerRoadmap(s("R1", "") + s("R1-a", "| Dentro de | r1 |\n").replace("2027-04-30", "2027-05-10"));
+  assert.deepEqual([p.releases[1].dentro_de, p.avisos], ["R1", ["R1-a: as datas (2027-01-04 a 2027-05-10) saem do período da R1 (2027-01-04 a 2027-04-30)"]]);
+});

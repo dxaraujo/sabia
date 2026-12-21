@@ -6,7 +6,7 @@ import path from "node:path";
 import { ID_ITEM, equipeDoCli, planDe } from "./equipes.mjs";
 import { celulas, lerTexto, semValor, sprintsDe, statusColuna, tabela } from "./status.mjs";
 import { historicoDe } from "./metricas.mjs";
-import { normalizarTags } from "./tags.mjs";
+import { MAX_TAGS, normalizarTags } from "./tags.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "") && !Number.isNaN(Date.parse(x));
 const ehId = (x) => ID_ITEM.test(x ?? "");
@@ -31,16 +31,18 @@ export function prazoDaRelease(r, hoje) {
   return r.previsao?.data && r.previsao.data > r.fim ? "em risco" : null;
 }
 
-/** O texto do `roadmap.md` em releases, sem o que o backlog sabe: → { formato, releases: [{ release, objetivos,
- *  inicio, fim, concluida_em, itens: [id], previsao_escrita }], avisos }. O formato de agora: `## <release>`, a
- *  tabela `Campo | Valor` (Objetivos, Início, Fim, Concluída em) e a lista `### Itens`. O antigo continua lido. */
+/** O texto do `roadmap.md` em releases, sem o que o backlog sabe: → { formato, releases: [{ release, dentro_de,
+ *  objetivos, tags, inicio, fim, concluida_em, itens: [id], previsao_escrita }], avisos }, na ordem do arquivo. O
+ *  formato de agora: `## <release>`, a tabela `Campo | Valor` (Dentro de, Objetivos, Tags, Início, Fim, Concluída em)
+ *  e a lista `### Itens`. A sub-release é a seção com `Dentro de` (o nome da release dela): um nível só, logo depois
+ *  da release; a release com sub-releases não tem itens próprios. O antigo continua lido, sem sub-release e sem tags. */
 export function lerRoadmap(texto) {
   const t = String(texto ?? ""), avisos = [];
   const antiga = tabela(t, "Release");
   if (antiga.length || !/^## /m.test(t)) {
     const releases = antiga.filter((l) => !semValor(l.Release)).map((l) => {
       const partes = (l["Épicos"] ?? "").split(" · ").map((x) => x.trim()).filter(Boolean);
-      return { release: l.Release, objetivos: valor(l.Objetivo) ? [l.Objetivo.trim()] : [], inicio: null, fim: null, concluida_em: null, itens: partes.filter(ehId), outros: partes.filter((x) => !ehId(x)), previsao_escrita: valor(l["Previsão"]) };
+      return { release: l.Release, dentro_de: null, tags: [], objetivos: valor(l.Objetivo) ? [l.Objetivo.trim()] : [], inicio: null, fim: null, concluida_em: null, itens: partes.filter(ehId), outros: partes.filter((x) => !ehId(x)), previsao_escrita: valor(l["Previsão"]) };
     });
     if (releases.length) avisos.push("o roadmap.md está no formato antigo (Release | Objetivo | Épicos | Previsão): a sa-planejamento.inicial converte, com o Início e o Fim de cada release");
     return { formato: releases.length ? "antigo" : "vazio", releases, avisos };
@@ -49,17 +51,40 @@ export function lerRoadmap(texto) {
   let r = null, naLista = false;
   for (const l of t.split("\n")) {
     const h2 = l.match(/^## (.+?)\s*$/), h3 = l.match(/^### (.+?)\s*$/);
-    if (h2) { r = { release: h2[1], objetivos: [], inicio: null, fim: null, concluida_em: null, itens: [], outros: [], previsao_escrita: null }; releases.push(r); naLista = false; continue; }
+    if (h2) { r = { release: h2[1], dentro_de: null, tags: [], objetivos: [], inicio: null, fim: null, concluida_em: null, itens: [], outros: [], previsao_escrita: null }; releases.push(r); naLista = false; continue; }
     if (!r) continue;
     if (h3) { naLista = /^itens$/i.test(h3[1]); continue; }
     if (naLista) { const m = l.match(/^\s*[-*]\s+(.+?)\s*$/); if (m) { const id = m[1].split(/\s/)[0].replace(/[`*]/g, ""); if (ehId(id)) r.itens.push(id); else r.outros.push(m[1]); } continue; }
     if (!l.trim().startsWith("|")) continue;
     const [campo, v] = celulas(l);
     const c = String(campo ?? "").toLowerCase();
-    if (c === "objetivos" || c === "objetivo") r.objetivos = String(v ?? "").split(" · ").map((x) => x.trim()).filter((x) => x && !semValor(x));
+    if (c === "dentro de") r.dentro_de = valor(v);
+    else if (c === "tags") { r.tags = normalizarTags(semValor(v) ? "" : v); if (r.tags.length > MAX_TAGS) { avisos.push(`${r.release}: até ${MAX_TAGS} tags (ficam as ${MAX_TAGS} primeiras)`); r.tags = r.tags.slice(0, MAX_TAGS); } }
+    else if (c === "objetivos" || c === "objetivo") r.objetivos = String(v ?? "").split(" · ").map((x) => x.trim()).filter((x) => x && !semValor(x));
     else if (c === "início" || c === "inicio") r.inicio = ehData(v) ? v : null;
     else if (c === "fim") r.fim = ehData(v) ? v : null;
     else if (c === "concluída em" || c === "concluida em") r.concluida_em = ehData(v) ? v : null;
+  }
+  // a sub-release: o Dentro de aponta para uma release (não para uma sub-release, nem para ela mesma, nem para o que não
+  // existe; aí ela é lida como release). Fica logo depois da release dela, ou das irmãs
+  const nomes = new Map(releases.map((x) => [x.release.toLowerCase(), x]));
+  for (const x of releases) {
+    if (!x.dentro_de) continue;
+    const pai = nomes.get(x.dentro_de.toLowerCase());
+    const erro = !pai ? `a release ${x.dentro_de} não existe` : pai === x ? "ela mesma" : pai.dentro_de ? `${pai.release} já é uma sub-release (um nível só)` : null;
+    if (erro) { avisos.push(`${x.release}: Dentro de ${x.dentro_de}, mas ${erro}: lida como release`); x.dentro_de = null; }
+    else x.dentro_de = pai.release;
+  }
+  releases.forEach((x, k) => {
+    if (!x.dentro_de) return;
+    const antes = releases[k - 1];
+    if (!antes || (antes.release !== x.dentro_de && antes.dentro_de !== x.dentro_de)) avisos.push(`${x.release} fora de ordem: a sub-release fica logo depois da ${x.dentro_de}`);
+  });
+  for (const x of releases) {
+    const subs = releases.filter((s) => s.dentro_de === x.release);
+    if (!subs.length) continue;
+    if (x.itens.length) { avisos.push(`${x.release} tem sub-releases: os itens dela (${x.itens.join(", ")}) vão para uma sub-release; até lá, ficam sem release`); x.itens = []; }
+    for (const s of subs) if (s.inicio && s.fim && x.inicio && x.fim && (s.inicio < x.inicio || s.fim > x.fim)) avisos.push(`${s.release}: as datas (${s.inicio} a ${s.fim}) saem do período da ${x.release} (${x.inicio} a ${x.fim})`);
   }
   for (const x of releases) {
     const falta = [!x.objetivos.length && "Objetivos", !x.inicio && "Início", !x.fim && "Fim"].filter(Boolean);
