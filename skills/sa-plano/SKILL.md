@@ -4,7 +4,7 @@ description: "Plans a Sabiá slice or bug (ft-nnn) on the rápida and completo r
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.10"
+  version: "3.0.11"
 ---
 
 # sa-plano — Decidir o como antes de codar

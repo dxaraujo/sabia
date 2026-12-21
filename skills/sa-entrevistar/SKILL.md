@@ -4,7 +4,7 @@ description: "Clarifying interview of the Sabiá flow (the \"grill me\" techniqu
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.10"
+  version: "3.0.11"
 ---
 
 # sa-entrevistar — alinhar antes de escrever
