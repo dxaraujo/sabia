@@ -217,6 +217,7 @@ select:hover{background:var(--suave-h)}
 #rel-menu{min-width:200px}
 #rel-menu label{display:flex;align-items:center;gap:8px;padding:6px 10px;font:400 14px/20px var(--body)}
 #rel-menu label small{margin-left:auto;color:var(--muted)}
+#rel-menu label.rel-sub{padding-left:28px}
 .tag.ligada{box-shadow:inset 0 0 0 1.5px var(--title)}
 [data-sem-tags] :is(.tags-c,.col-tags){display:none}
 .chk{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;font:500 13px/1 var(--body);color:var(--title);white-space:nowrap;cursor:pointer}
@@ -412,13 +413,15 @@ function cliente() {
   let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", texto = "", soAvisos = false;
   // as tags: o checkbox só mostra ou esconde os chips (guardado no navegador); o filtro e a busca valem sempre
   const comTags = () => local.tags !== false, filtroTags = new Set(), filtroRel = new Set();
+  // a release da sub-release do card: marcar a release no filtro vale os itens de todas as sub-releases dela
+  const PAI_REL = new Map((Q.releases ?? []).filter((x) => x.dentro_de).map((x) => [x.release, x.dentro_de])), paiDe = (r) => (r ? PAI_REL.get(r) ?? null : null);
   const desligados = new Set(), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
   const naAtual = new Set((SP[0]?.itens ?? []).map((l) => l.id));
   const linhasDe = (c, sp = SP[si]) => (sp?.itens ?? []).filter((l) => l.id === c.id);
-  const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x))) && (!filtroRel.size || filtroRel.has(c.release ?? ""))
+  const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x))) && (!filtroRel.size || filtroRel.has(c.release ?? "") || filtroRel.has(paiDe(c.release)))
     && (!texto || [c.id, c.titulo, c.responsavel, nome(c.responsavel), ...(c.tags ?? [])].join(" ").toLowerCase().includes(texto));
   // o selo da release vai junto dos chips das tags (o mesmo checkbox mostra ou esconde)
-  const chipsDe = (c) => { const ts = c.tags ?? [], rel = c.release ? '<span class="rel-c" title="Release ' + esc(c.release) + '">' + esc(c.release) + "</span>" : ""; return ts.length || rel ? '<div class="tags-c">' + rel + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
+  const chipsDe = (c) => { const ts = c.tags ?? [], rel = c.release ? '<span class="rel-c" title="Release ' + esc(c.release) + (paiDe(c.release) ? " · dentro de " + esc(paiDe(c.release)) : "") + '">' + esc(c.release) + "</span>" : ""; return ts.length || rel ? '<div class="tags-c">' + rel + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
     + (ts.length > 3 ? '<span class="tag mais" title="' + esc(ts.slice(3).join(", ")) + '">+' + (ts.length - 3) + "</span>" : "") + "</div>" : ""; };
   // o backlog: o item que não terminou, não começou e não está na sprint aberta
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
@@ -905,7 +908,9 @@ function cliente() {
   menuRel.addEventListener("beforetoggle", (e) => {
     if (e.newState !== "open") return;
     const r = btnRel.getBoundingClientRect();
-    menuRel.innerHTML = [...RELS.map((x) => [x.release, x.release, x.concluida_em ? "concluída" : ""]), ["", "sem release", ""]].map(([v, rot, nota]) => '<label><input type="checkbox" data-rel="' + esc(v) + '"' + (filtroRel.has(v) ? " checked" : "") + ">" + esc(rot) + (nota ? "<small>" + nota + "</small>" : "") + "</label>").join("");
+    // em árvore: a release e, recuadas logo abaixo, as sub-releases dela
+    const arvore = RELS.filter((x) => !x.dentro_de).flatMap((x) => [x, ...RELS.filter((s) => s.dentro_de === x.release)]);
+    menuRel.innerHTML = [...arvore.map((x) => [x.release, x.release, x.concluida_em ? "concluída" : "", x.dentro_de]), ["", "sem release", ""]].map(([v, rot, nota, sub]) => '<label' + (sub ? ' class="rel-sub" title="dentro de ' + esc(sub) + '"' : "") + '><input type="checkbox" data-rel="' + esc(v) + '"' + (filtroRel.has(v) ? " checked" : "") + ">" + esc(rot) + (nota ? "<small>" + nota + "</small>" : "") + "</label>").join("");
     menuRel.style.top = r.bottom + 4 + "px"; menuRel.style.left = Math.min(r.left, innerWidth - 220) + "px";
   });
   menuRel.addEventListener("change", (e) => { const x = e.target.closest("[data-rel]"); if (!x) return; if (x.checked) filtroRel.add(x.dataset.rel); else filtroRel.delete(x.dataset.rel); rotuloRel(); desenhar(); });

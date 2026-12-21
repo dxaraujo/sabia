@@ -154,6 +154,9 @@ export const CSS_TELAS = `
 .tela .rel-med{display:flex;align-items:center;gap:10px;padding:6px 6px 10px;font-size:12px;color:var(--muted)}
 .tela .rel-med .med{flex:1;max-width:420px}
 .tela .release .rola{margin:0}
+.tela .release .release{margin:10px 0 6px 14px;padding:10px 6px 6px;background:var(--card);box-shadow:inset 3px 0 0 var(--mesa)}
+.tela .release .tags-r{display:inline-flex;flex-wrap:wrap;gap:4px}
+[data-sem-tags] .tela .release .tags-r{display:none}
 .tela td.prog{width:200px}
 .tela td.prog .med{display:inline-block;width:110px;margin:0 8px 0 0;vertical-align:middle}
 .tela .velhas{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
@@ -354,7 +357,8 @@ export function telasCliente() {
       const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
       const fora = FORA.length ? bloco("Sem release", FORA.length, "os itens abertos do <code>backlog.md</code> que nenhuma release cita (nem o épico pai)", "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th></tr></thead><tbody>"
         + FORA.map((x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x) + '</td><td class="nw">' + esc(situacao(x)) + "</td></tr>").join("") + "</tbody></table>", false) : "";
-      const conta = R.filter((r) => r.prazo === "atrasada").length, risco = R.filter((r) => r.prazo === "em risco").length;
+      const TODAS = R.flatMap((r) => [r, ...(r.subs || [])]);
+      const conta = TODAS.filter((r) => r.prazo === "atrasada").length, risco = TODAS.filter((r) => r.prazo === "em risco").length;
       const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (conta ? " · " + pl(conta, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "")
         + (RM.vazao ? " · vazão " + (RM.vazao.min === RM.vazao.max ? n(RM.vazao.media) : RM.vazao.min + " a " + RM.vazao.max) + " por sprint" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
       if (!R.length) return cab(resumo, ...de) + avisos + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
@@ -368,12 +372,19 @@ export function telasCliente() {
       const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
       const seg = '<div class="seg vista-r" role="group" aria-label="Vista do roadmap"><button type="button" data-vista-r="gantt" aria-pressed="' + (vistaR === "gantt") + '">Gantt</button><button type="button" data-vista-r="lista" aria-pressed="' + (vistaR === "lista") + '">Lista</button></div>';
       if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R, sprints: RM.sprints }], { hoje: RM.hoje, paraItem }) + fora;
-      return cab(resumo, ...de) + avisos + seg + R.map((r) => '<section class="release" data-estado="' + esc(r.estado || "") + '"><header><span class="selo">' + esc(r.release) + "</span>" + selo(r)
-        + '<span class="prev">' + (r.inicio ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas") + " · " + prev(r) + "</span></header>"
-        + (r.objetivos.length ? '<ul class="objetivos">' + r.objetivos.map((o) => "<li>" + md(o) + "</li>").join("") + "</ul>" : '<p class="objetivos geral">sem objetivos</p>')
-        + '<div class="rel-med">' + med(pct(r.feitos, r.total)) + "<span>" + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + "</span></div>"
-        + '<div class="rola">' + (r.itens.length || r.outros.length ? "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th><th>Avanço</th><th>Responsável</th></tr></thead><tbody>" + r.itens.map(item).join("")
-          + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="6">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum item nesta release.")) + "</div></section>").join("") + fora;
+      // a release com sub-releases: o avanço somado e um sub-bloco por sub-release, cada um com os itens dele
+      const secao = (r) => {
+        const subs = r.subs || [];
+        const marcaSub = r.sub_atrasada ? '<span class="selo-p ' + (r.sub_atrasada === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.sub_atrasada === "atrasada" ? "critico" : "atencao") + "sub-release " + esc(r.sub_atrasada) + "</span>" : "";
+        const tagsR = r.tags && r.tags.length ? '<span class="tags-r">' + r.tags.map((g) => '<span class="chip">' + esc(g) + "</span>").join("") + "</span>" : "";
+        return '<section class="release" data-estado="' + esc(r.estado || "") + '"' + (r.dentro_de ? ' data-dentro-de="' + esc(r.dentro_de) + '"' : "") + '><header><span class="selo">' + esc(r.release) + "</span>" + selo(r) + marcaSub + tagsR
+          + '<span class="prev">' + (r.inicio ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas") + " · " + prev(r) + "</span></header>"
+          + (r.objetivos.length ? '<ul class="objetivos">' + r.objetivos.map((o) => "<li>" + md(o) + "</li>").join("") + "</ul>" : '<p class="objetivos geral">sem objetivos</p>')
+          + '<div class="rel-med">' + med(pct(r.feitos, r.total)) + "<span>" + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + (subs.length ? " · " + pl(subs.length, "sub-release", "sub-releases") : "") + "</span></div>"
+          + (subs.length ? subs.map(secao).join("") : '<div class="rola">' + (r.itens.length || r.outros.length ? "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th><th>Avanço</th><th>Responsável</th></tr></thead><tbody>" + r.itens.map(item).join("")
+            + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="6">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum item nesta release.")) + "</div>") + "</section>";
+      };
+      return cab(resumo, ...de) + avisos + seg + R.map(secao).join("") + fora;
     },
     metricas() {
       const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;

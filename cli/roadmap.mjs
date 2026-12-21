@@ -280,11 +280,22 @@ export const CSS_GANTT = `
 .gantt .g-sprint.g-aberta{background:color-mix(in srgb,var(--brand) 18%,var(--card));color:var(--title)}
 .gantt .g-nota-g{color:var(--muted)}
 .gantt .g-gl.g-grupo .g-rot small{display:inline;margin-left:6px;font:400 12px/20px var(--body);color:var(--muted)}
+.gantt .g-gl.g-resumo .g-barra{top:16px;height:20px;line-height:20px;font-size:12px}
+.gantt .g-gl.g-resumo .g-barra::before{content:"▾";margin-right:6px;font-size:10px}
+.gantt .g-gl.g-resumo .g-barra[aria-expanded="false"]::before{content:"▸"}
+.gantt .g-gl.g-resumo .g-barra[aria-expanded="true"]{outline:0}
+.gantt .g-gl.g-sub .g-rot{padding-left:30px}
+.gantt .g-gl.g-sub .g-rot .g-sel{background:color-mix(in srgb,var(--suave) 60%,var(--card))}
+.gantt .g-gl.g-it.g-de-sub .g-rot{padding-left:46px}
+.gantt .g-tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin:2px 4px 0 0;border-radius:9px;background:var(--suave);font:500 11px/1 var(--body);color:var(--ink);vertical-align:middle}
+.gantt .g-tags{display:block;margin-top:2px}
+[data-sem-tags] .gantt .g-tags{display:none}
 .gantt .g-vazio{position:sticky;left:0;margin:0;padding:16px 14px;color:var(--muted);font-size:14px}
 `;
 
 // O Gantt no navegador: html(grupos, { hoje, paraItem }) desenha; ligar(caixa) rola até hoje e abre e fecha os
 // itens no clique da barra. `grupos`: [{ titulo, releases, sprints }] (um grupo só, sem título, no painel da equipe).
+// A release com sub-releases (`subs`) tem a barra de resumo, e o clique nela abre e fecha as sub-releases.
 function gantt() {
   const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], PXD = 4, ROT = 300;
   const NOME = { andamento: "em andamento", futura: "ainda não começou", passou: "passou do Fim", prazo: "concluída no prazo", antes: "concluída antes", depois: "concluída depois do Fim" };
@@ -300,7 +311,7 @@ function gantt() {
       + '<span><i class="g-prev-l"></i>◆ previsão pela vazão (a faixa: da maior à menor)</span>' + flag("atrasada") + '<span>' + flag("em risco") + "pela vazão</span></p>";
   }
   function html(grupos, { hoje, paraItem = (id) => "/item/" + encodeURIComponent(id), vazio = "Nenhuma release ainda." } = {}) {
-    const todas = grupos.flatMap((g) => g.releases);
+    const todas = grupos.flatMap((g) => g.releases.flatMap((r) => [r, ...(r.subs || [])]));
     // o período: 6 meses para trás e 3 para a frente de hoje, e o que as releases e as previsões pedem além disso
     const datas = [meses(hoje, -6), meses(hoje, 3), ...todas.flatMap((r) => [r.inicio, r.fim, r.concluida_em, r.previsao && (r.previsao.ate || r.previsao.data)])].filter(Boolean).sort();
     const de = datas[0].slice(0, 8) + "01", ate = meses(datas.at(-1).slice(0, 8) + "01", 1);
@@ -310,27 +321,34 @@ function gantt() {
     const linha = (cls, rot, pista, extra) => '<div class="g-gl' + (cls ? " g-" + cls : "") + '" style="grid-template-columns:' + col + '"' + (extra || "") + '><div class="g-rot">' + rot + '</div><div class="g-pista">' + linhas + pista + "</div></div>";
     const cab = '<div class="g-gl g-cab" style="grid-template-columns:' + col + '"><div class="g-rot">Release</div><div class="g-meses" style="grid-template-columns:' + lista.map((m) => dias(m, meses(m, 1)) * PXD + "px").join(" ") + '">'
       + '<span class="g-hoje-m" style="left:' + xh + 'px">hoje</span>' + lista.map((m) => "<div>" + MESES[+m.slice(5, 7) - 1] + "<span>" + m.slice(0, 4) + "</span></div>").join("") + "</div></div>";
-    const barra = (r, k) => {
+    const barra = (r, k, subs) => {
       if (!r.inicio || !r.fim) return "";
       const e = r.estado, esq = x(r.inicio), w = Math.max(8, x(r.fim) - esq), alem = r.concluida_em ? (r.concluida_em > r.fim ? r.concluida_em : null) : hoje > r.fim ? hoje : null;
       const p = r.previsao, tit = [r.release + " · " + (r.objetivos || []).join(" · ") + " — " + (NOME[e] || ""), "início " + br(r.inicio), "fim " + br(r.fim), r.concluida_em ? "concluída em " + br(r.concluida_em) : null,
-        p ? "previsão " + (p.aproximada ? "≈ " : "") + br(p.data) + (p.de !== p.ate ? " (" + br(p.de) + " a " + (p.ate ? br(p.ate) : "sem fim, pela menor vazão") + ")" : "") : null, r.feitos + " de " + r.total + " itens"].filter(Boolean).join(" · ");
-      return '<button type="button" class="g-barra" data-estado="' + esc(e) + '" data-abre="' + k + '" aria-expanded="false" title="' + esc(tit) + '" style="left:' + esq + "px;width:" + w + 'px"><span>' + esc(r.release) + " · " + r.feitos + "/" + r.total + "</span></button>"
+        p ? "previsão " + (p.aproximada ? "≈ " : "") + br(p.data) + (p.de !== p.ate ? " (" + br(p.de) + " a " + (p.ate ? br(p.ate) : "sem fim, pela menor vazão") + ")" : "") : null, r.feitos + " de " + r.total + " itens", subs ? subs + (subs === 1 ? " sub-release" : " sub-releases") : null].filter(Boolean).join(" · ");
+      return '<button type="button" class="g-barra" data-estado="' + esc(e) + (subs ? '" data-subs="' : '" data-abre="') + k + '" aria-expanded="' + !!subs + '" title="' + esc(tit) + '" style="left:' + esq + "px;width:" + w + 'px"><span>' + esc(r.release) + " · " + r.feitos + "/" + r.total + "</span></button>"
         + (alem ? '<span class="g-alem" data-estado="' + esc(e) + '" style="left:' + x(r.fim) + "px;width:" + (x(alem) - x(r.fim)) + 'px"></span><span class="g-alem-f" data-estado="' + esc(e) + '" style="left:' + x(alem) + 'px"></span>' : "")
         + (p ? '<span class="g-prev-f" style="left:' + x(p.de) + "px;width:" + Math.max(4, x(p.ate || p.data) - x(p.de)) + 'px"></span><span class="g-losango" style="left:' + x(p.data) + 'px" title="previsão ' + (p.aproximada ? "≈ " : "") + br(p.data) + '">◆</span>' : "");
     };
     // os itens da release: do início real ao fim real (ou hoje); o que não começou, pontilhado onde a vazão o prevê
-    const item = (it, k) => {
+    const item = (it, k, sub) => {
       const ini = it.iniciada_em, fim = it.concluida_em || (ini ? hoje : null), est = FEITO.includes(it.status) ? "antes" : ini ? "andamento" : "futura";
       const b = ini ? '<span class="g-bi" data-estado="' + est + '" style="left:' + x(ini) + "px;width:" + Math.max(6, x(fim) - x(ini)) + 'px" title="' + esc(br(ini) + " → " + (it.concluida_em ? br(it.concluida_em) : "hoje")) + '"></span>'
         : it.previsto ? '<span class="g-bi g-prevista" style="left:' + x(it.previsto.inicio) + "px;width:" + Math.max(6, x(it.previsto.fim) - x(it.previsto.inicio)) + 'px" title="previsto pela vazão até ' + esc(br(it.previsto.fim)) + '"></span>' : "";
-      return linha("it", (it.fora || !paraItem ? esc(it.id) : '<a href="' + paraItem(it.id) + '">' + esc(it.id) + "</a>") + " " + esc(it.titulo || "") + "<small>" + esc([it.tipo, it.status].filter(Boolean).join(" · ")) + "</small>", b, ' data-de="' + k + '" hidden');
+      return linha("it" + (sub ? " g-de-sub" : ""), (it.fora || !paraItem ? esc(it.id) : '<a href="' + paraItem(it.id) + '">' + esc(it.id) + "</a>") + " " + esc(it.titulo || "") + "<small>" + esc([it.tipo, it.status].filter(Boolean).join(" · ")) + "</small>", b, ' data-de="' + k + '"' + (sub ? ' data-sub-de="' + sub + '"' : "") + " hidden");
     };
+    const porInicio = (xs) => [...xs].sort((a, b) => String(a.inicio || "9").localeCompare(String(b.inicio || "9")));
+    const tags = (r) => (r.tags && r.tags.length ? '<span class="g-tags">' + r.tags.map((t) => '<span class="g-tag">' + esc(t) + "</span>").join("") + "</span>" : "");
+    const rotulo = (r) => '<span class="g-sel">' + esc(r.release) + "</span>" + esc((r.objetivos || []).join(" · ") || "sem objetivos") + " " + flag(r.prazo)
+      + (r.sub_atrasada ? ' <span class="flag ' + (r.sub_atrasada === "atrasada" ? "atrasada" : "risco") + '" title="uma sub-release ' + esc(r.sub_atrasada) + '">sub-release ' + esc(r.sub_atrasada) + "</span>" : "") + tags(r);
     let n = 0;
     const corpo = grupos.map((g) => {
-      const ordem = [...g.releases].sort((a, b) => String(a.inicio || "9").localeCompare(String(b.inicio || "9")));
-      const rs = ordem.map((r) => { const k = g.chave ? g.chave + "-" + n++ : String(n++);
-        return linha("rel", '<span class="g-sel">' + esc(r.release) + "</span>" + esc((r.objetivos || []).join(" · ") || "sem objetivos") + " " + flag(r.prazo), barra(r, k), ' data-release="' + esc(r.release) + '"') + r.itens.map((it) => item(it, k)).join(""); }).join("");
+      const chave = () => (g.chave ? g.chave + "-" + n++ : String(n++));
+      const rs = porInicio(g.releases).map((r) => { const k = chave(), subs = r.subs || [];
+        if (!subs.length) return linha("rel", rotulo(r), barra(r, k), ' data-release="' + esc(r.release) + '"') + r.itens.map((it) => item(it, k)).join("");
+        return linha("rel g-resumo", rotulo(r), barra(r, k, subs.length), ' data-release="' + esc(r.release) + '"')
+          + porInicio(subs).map((s) => { const j = chave();
+            return linha("rel g-sub", rotulo(s), barra(s, j), ' data-release="' + esc(s.release) + '" data-dentro-de="' + esc(r.release) + '" data-sub-de="' + k + '"') + s.itens.map((it) => item(it, j, k)).join(""); }).join(""); }).join("");
       const sps = (g.sprints || []).filter((s) => s.fim >= de && s.inicio < ate);
       const sp = sps.length ? linha("sp", "Sprints", sps.map((s) => '<span class="g-sprint' + (s.aberta ? " g-aberta" : "") + '" style="left:' + x(s.inicio) + "px;width:" + Math.max(8, x(s.fim) - x(s.inicio)) + 'px" title="' + esc(s.chave + (s.meta ? " · " + s.meta : "")) + '">' + esc(s.chave.replace(/^\d{4}\//, "") + (s.meta ? " · " + s.meta : "")) + "</span>").join("")) : "";
       return (g.titulo ? linha("grupo", g.titulo, "") : "") + (rs || (g.titulo ? (g.nota ? linha("it", '<span class="g-nota-g">' + esc(g.nota) + "</span>", "") : "") : '<p class="g-vazio">' + esc(vazio) + "</p>")) + sp;
@@ -347,7 +365,10 @@ function gantt() {
       if (!b) return;
       const aberto = b.getAttribute("aria-expanded") !== "true";
       b.setAttribute("aria-expanded", String(aberto));
-      for (const l of g.querySelectorAll('[data-de="' + b.dataset.abre + '"]')) l.hidden = !aberto;
+      if (b.dataset.subs == null) { for (const l of g.querySelectorAll('[data-de="' + b.dataset.abre + '"]')) l.hidden = !aberto; return; }
+      // a release com sub-releases: mostra ou esconde as linhas delas; ao fechar, fecha também os itens abertos
+      for (const l of g.querySelectorAll('.g-sub[data-sub-de="' + b.dataset.subs + '"]')) { l.hidden = !aberto; if (!aberto) { const s = l.querySelector(".g-barra"); if (s) s.setAttribute("aria-expanded", "false"); } }
+      if (!aberto) for (const l of g.querySelectorAll('.g-it[data-sub-de="' + b.dataset.subs + '"]')) l.hidden = true;
     });
   }
   return { html, ligar, legenda };

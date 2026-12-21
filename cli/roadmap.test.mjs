@@ -174,3 +174,20 @@ test("roadmapDaEquipe: as sub-releases dentro da release, a previsão em sequên
   const fim = (x) => x.replace(/(## 1\.\d\n[\s\S]*?\| Fim \| [\d-]+ \|\n)/g, "$1| Concluída em | 2026-12-20 |\n");
   assert.ok(roadmapDaEquipe(fim(t), { itens, sprints, hoje: "2026-12-21" }).avisos.includes("1: todas as sub-releases concluídas; quem tem produto conclui a 1 pela sa-planejamento.inicial"));
 });
+
+test("o Gantt com sub-releases: a barra de resumo, as subs recuadas logo abaixo, as tags e a marca da sub-release atrasada", () => {
+  const s = (n, extra, ini, fim, its = "") => `## ${n}\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o${n} |\n| Início | ${ini} |\n| Fim | ${fim} |\n### Itens\n${its}`;
+  const t = s("1", "| Tags | auto |\n", "2026-11-02", "2027-03-31") + s("1.1", "| Dentro de | 1 |\n", "2026-11-02", "2026-12-18", "- EP-04\n")
+    + s("1.2", "| Dentro de | 1 |\n| Tags | cobranca |\n", "2027-01-04", "2027-03-31", "- EP-05\n");
+  const r = roadmapDaEquipe(t, { itens, sprints, hoje: "2026-12-21" }), w = {};
+  new Function("window", scriptDoGantt())(w);
+  const h = w.sabiaGantt.html([{ releases: r.releases, sprints: r.sprints }], { hoje: r.hoje });
+  assert.match(h, /class="g-gl g-rel g-resumo"[^>]*data-release="1"/);
+  assert.match(h, /data-subs="0" aria-expanded="true"/);
+  assert.match(h, /class="g-gl g-rel g-sub"[^>]*data-release="1\.1" data-dentro-de="1" data-sub-de="0"/);
+  assert.ok(h.indexOf('data-release="1"') < h.indexOf('data-release="1.1"') && h.indexOf('data-release="1.1"') < h.indexOf('data-release="1.2"'));
+  assert.match(h, /<span class="g-tag">auto<\/span>/);
+  assert.match(h, /<span class="g-tag">cobranca<\/span>/);
+  assert.match(h, /sub-release atrasada/);
+  assert.match(h, /class="g-gl g-it g-de-sub"[^>]*data-de="1" data-sub-de="0" hidden/);
+});
