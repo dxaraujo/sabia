@@ -32,7 +32,8 @@ Cada equipe só grava na pasta e na branch base dela.
 
 - **Impedimento:** um item pode ser impedido por item de outra equipe (`por pag-ft-012`). O Sabiá lê o backlog dela no remoto e avisa quando o item
   é concluído ou cancelado. Quem libera é a pessoa.
-- **Painel:** o seletor do topo troca de equipe, e a aba Roadmap das equipes mostra as releases de todas numa linha do tempo, só leitura.
+- **Painel:** `sabia painel --equipe <sigla>` abre direto na equipe; sem ele, a página inicial pergunta qual. O seletor do topo troca de
+  equipe, e a aba Roadmap das equipes mostra as releases de todas numa linha do tempo, só leitura.
 - **Métricas:** o `npx sabia metricas --todas` põe as equipes lado a lado.
 
 ## Integração

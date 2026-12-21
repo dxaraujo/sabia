@@ -45,8 +45,8 @@ before(() => {
 });
 after(() => { for (const q of abertos) q.fechar(); fs.rmSync(raiz, { recursive: true, force: true }); });
 
-test("F11 cada equipe no seu endereço: abre na ativa, o seletor, o quadro e a base de cada uma; o item acha a equipe pela sigla", async () => {
-  const q = await abrir();
+test("F11 cada equipe no seu endereço: abre na do --equipe, o seletor, o quadro e a base de cada uma; o item acha a equipe pela sigla", async () => {
+  const q = await abrir({ equipe: "COR" });
   const r = await pega(q, "/?x=1");
   assert.deepEqual([r.status, r.headers.get("location")], [302, "/cor/?x=1"]);
   assert.equal((await pega(q, "/pag")).headers.get("location"), "/pag/");
@@ -91,13 +91,29 @@ test("F11 a review e a retrospectiva são de cada equipe, com as abas dela, e a 
   assert.match(await (await pega(q, "/pag/review/")).text(), /role="alert"/);  // a PAG não tem sprint: diz o que falta
 });
 
-test("F11 sem perfil, a página inicial pergunta; a sigla igual a uma rota ganha outro prefixo", async () => {
+test("F11 sem o --equipe, a página inicial pergunta, com a ativa do perfil marcada; a escolha leva à equipe", async () => {
+  const logs = [], q = await abrir({ log: (x) => logs.push(String(x)) });
+  assert.match(logs.at(-1), /^Painel do projeto p \(escolha a equipe na página\):[^\n]*\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);
+  const h = await (await pega(q, "/")).text();
+  assert.match(h, /De qual equipe\?.*<select name="equipe" autofocus><option value="cor" selected>Core \(cor\)<\/option><option value="pag">Pagamentos \(pag\)<\/option><\/select>/s);
+  assert.equal((await pega(q, "/?equipe=PAG")).headers.get("location"), "/pag/");
+  assert.match(await (await pega(q, "/?equipe=xyz")).text(), /De qual equipe\?/);
+  // o endereço da equipe vale direto, e a review sem equipe também pergunta
+  assert.equal((await pega(q, "/pag/")).status, 200);
+  assert.match(await (await pega(q, "/review/")).text(), /De qual equipe\?/);
+  const logsCom = [];
+  await abrir({ equipe: "pag", log: (x) => logsCom.push(String(x)) });
+  assert.match(logsCom.at(-1), /^Painel do projeto p da equipe pag:[^\n]*\n\n {2}http:\/\/127\.0\.0\.1:\d+\/pag\/\n$/);
+  await assert.rejects(abrir({ equipe: "xyz" }), /--equipe xyz: não é equipe do projeto/);
+});
+
+test("F11 sem perfil, a página inicial pergunta sem nada marcado; a sigla igual a uma rota ganha outro prefixo", async () => {
   git("switch", "-qc", "solta"); fs.rmSync(path.join(p, PERFIL));
   const cfg = path.join(p, ".sabia/config/agentes.json"), antes = fs.readFileSync(cfg, "utf8");
   try {
     const q = await abrir();
     const h = await (await pega(q, "/")).text();
-    assert.match(h, /De qual equipe\?.*<a href="\/cor\/">Core<\/a> \(cor\).*<a href="\/pag\/">Pagamentos<\/a>/s);
+    assert.match(h, /De qual equipe\?.*<option value="cor">Core \(cor\)<\/option><option value="pag">Pagamentos \(pag\)<\/option>/s);
     assert.equal((await pega(q, "/pag/")).status, 200);
     fs.writeFileSync(cfg, JSON.stringify({ ...CFG, equipes: [{ ...CFG.equipes[0], sigla: "item" }, CFG.equipes[1]] }));
     const i = await abrir({ equipe: "item" });

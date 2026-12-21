@@ -18,20 +18,25 @@ import { remotoDoProjeto, roadmapDeTodas } from "./remoto.mjs";
 /** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`, `review`) ganha outro prefixo. */
 const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao", "review"]);
 
-/** Sem equipe ativa, o painel não adivinha: pergunta de qual é o quadro. */
-const paginaEscolha = (equipes, projeto) => `<!doctype html>
+/** Sem o --equipe, o painel não escolhe: a página inicial pergunta de qual equipe é o quadro, com a ativa do perfil já
+ *  marcada. O formulário vai a `/?equipe=<sigla>`, que leva ao endereço dela (sem JavaScript). */
+const paginaEscolha = (equipes, projeto, sugerida) => `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Equipes · ${esc(projeto)}</title>
-<style>:root{color-scheme:light dark}body{max-width:560px;margin:15vh auto 0;padding:0 20px;font:400 16px/24px system-ui,sans-serif}h1{font-size:24px}li{margin:8px 0}</style></head>
-<body><h1>De qual equipe?</h1><p>O projeto ${esc(projeto)} tem várias equipes, e esta máquina não tem o .sabia/local/perfil.json, que diz qual é a sua (npx sabia perfil).</p>
-<ul>${equipes.map((e) => `<li><a href="${esc(e.base)}/">${esc(e.nome)}</a> (${esc(e.sigla)})</li>`).join("")}</ul></body></html>`;
+<style>:root{color-scheme:light dark}body{max-width:560px;margin:15vh auto 0;padding:0 20px;font:400 16px/24px system-ui,sans-serif}h1{font-size:24px}
+form{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}label{display:grid;gap:4px;font-weight:500}select,button{height:36px;padding:0 10px;font:inherit;border-radius:6px}select{min-width:260px}button{cursor:pointer}</style></head>
+<body><h1>De qual equipe?</h1><p>O projeto ${esc(projeto)} tem várias equipes: o quadro, as abas e os documentos são de uma por vez. Para abrir direto numa, use <code>sabia painel --equipe &lt;sigla&gt;</code>.</p>
+<form method="get" action="/"><label>Equipe <select name="equipe" autofocus>${equipes.map((e) => `<option value="${esc(e.sigla)}"${e.sigla === sugerida ? " selected" : ""}>${esc(e.nome)} (${esc(e.sigla)})</option>`).join("")}</select></label><button type="submit">Abrir</button></form></body></html>`;
 
 /** O comando: confere o projeto (sem backlog, falha antes de servir), sobe o servidor, escreve a URL no log e
  *  devolve { url, urls, fechar, fechou, token, item, cerimonias }; quem chama decide quando aguardar o fechamento (o
  *  comando espera o sinal). `terminal` são as opções do `ligarTerminal` (para o teste). */
 export async function abrirPainel({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora, terminal, equipe = null } = {}) {
   const equipes = equipesDe(path.resolve(projeto)), varias = equipes.length > 1;
-  // com várias, abre na ativa; sem como saber qual é, a página inicial pergunta
-  const ativa = varias ? equipeAtiva({ raiz: projeto, exec, equipe }).equipe?.sigla ?? null : equipe;
+  // com várias, abre na do --equipe (a sigla errada falha antes de servir); sem ele, a página inicial pergunta, com a
+  // ativa do perfil marcada
+  const ativa = varias && equipe ? equipeAtiva({ raiz: projeto, exec, equipe }).equipe.sigla : varias ? null : equipe;
+  let sugerida = null;
+  if (varias && !ativa) try { sugerida = equipeAtiva({ raiz: projeto, exec }).equipe?.sigla ?? null; } catch { /* perfil ilegível: nada marcado */ }
   const baseDe = (sigla) => (varias && sigla ? `/${ROTAS.has(sigla) ? `equipe-${sigla}` : sigla}` : "");
   const seletor = varias ? equipes.map((e) => ({ sigla: e.sigla, nome: e.nome, base: baseDe(e.sigla) })) : [];
   const remoto = varias ? remotoDoProjeto(projeto, exec) : null;
@@ -78,7 +83,10 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
     const [, primeiro, resto] = req.url.match(/^\/([^/?]*)(.*)$/) ?? [null, "", ""], e = seletor.find((x) => x.base === `/${primeiro.toLowerCase()}`);
     if (e) return resto.startsWith("/") ? { ...da(e.sigla), url: resto } : { ir: `${e.base}/${resto}` };
     if (DE_TODAS.has(primeiro) || req.method !== "GET") return { url: req.url };
-    return ativa ? { ir: baseDe(ativa) + (req.url.startsWith("/") ? req.url : "/") } : { corpo: paginaEscolha(seletor, path.basename(path.resolve(projeto))) };
+    // a escolha da página inicial: `/?equipe=<sigla>` leva ao endereço dela
+    const pedida = new URL(req.url, "http://sabia").searchParams.get("equipe"), escolha = pedida && seletor.find((x) => x.sigla === pedida.toLowerCase());
+    if (!primeiro && escolha) return { ir: `${escolha.base}/` };
+    return ativa ? { ir: baseDe(ativa) + (req.url.startsWith("/") ? req.url : "/") } : { corpo: paginaEscolha(seletor, path.basename(path.resolve(projeto)), sugerida) };
   };
   if (ativa || !varias) da(ativa).gerar();
   // a página do item (/item/<id>) e o terminal dela
@@ -92,6 +100,9 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   // na rede, o link de cada endereço da máquina, para o time abrir
   const daRede = q.host === "0.0.0.0" ? linksDaRede(q.porta, exec) : { urls: [], dica: null };
   q.urls = daRede.urls;
-  log(`Painel do projeto ${path.basename(path.resolve(projeto))}: o quadro Kanban, a review e a retrospectiva (Ctrl+C encerra):\n\n  ${link(q.url)}\n${q.urls.map((u) => `  ${link(u)}  (para o time, na rede: o quadro só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
+  // com o --equipe, o link já é o da equipe; sem ele, o da escolha
+  const naEquipe = (u) => (varias && ativa ? new URL(`${baseDe(ativa)}/`, u).href : u);
+  const qual = varias ? (ativa ? ` da equipe ${ativa}` : " (escolha a equipe na página)") : "";
+  log(`Painel do projeto ${path.basename(path.resolve(projeto))}${qual}: o quadro Kanban, a review e a retrospectiva (Ctrl+C encerra):\n\n  ${link(naEquipe(q.url))}\n${q.urls.map((u) => `  ${link(naEquipe(u))}  (para o time, na rede: o quadro só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
   return q;
 }
