@@ -38,7 +38,7 @@ o Retomar do `status.md` (no trivial, o MR ou o último commit) diz o passo.
 **Manual**: só a geração do código-fonte é da pessoa. No "terminei", o fluxo segue do validar com as mesmas
 validações e, dali em diante, roda como na IA supervisionada (a pessoa decide e dá o sim).
 
-**IA autopilot**: a sessão trabalha na worktree `.sabia/local/wt/<id>`, pelas regras da IA autopilot da skill, e
+**IA autopilot**: a sessão trabalha na worktree `.sabia/local/wt/<id>`, pelas regras do [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md), e
 termina no MR aberto ou num "precisa da pessoa".
 
 Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.

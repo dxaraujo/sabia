@@ -192,7 +192,7 @@ describe("Agentes", () => {
       ["o subagente não lança outro", NOMES, "**nunca lance outro subagente**"],
       ["o loop pelo CLI", NOMES, "`.sabia/local/loop-<id>.json`"],
       ["o loop pelo CLI", NOMES, "npx sabia loop iniciar <id> --fluxo"],
-      ["IA autopilot nas regras da skill", ["sa-desenvolvedor"], "as regras da IA autopilot de `sa-desenvolver`"],
+      ["IA autopilot nas regras da skill", ["sa-desenvolvedor"], "as regras do `references/ia-autopilot.md` da skill `sa-desenvolver`"],
       ["o revisor ignora a justificativa", ["sa-desenvolvedor"], "**ignore**\n  a justificativa de quem os fez"],
       ["o verificador só escreve o CT.csv", ["sa-desenvolvedor"], "Você só escreve o `CT.csv` da pasta da spec"],
       ["o fecho do verificador", ["sa-desenvolvedor"], "a última linha é `VERIFICACAO: ACEITO | REJEITADO | AMBIENTE`"],

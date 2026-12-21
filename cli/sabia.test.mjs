@@ -1359,7 +1359,7 @@ function cenarioRota() {
   const mestre = (d) => `---\n${JSON.stringify(d)}\n---\n# ${d.fluxo}\n`;
   const fw = escrever(path.join(raiz, "fw-rota"), {
     "plugin.json": { name: "sabia", version: "2.0.0" },
-    "fluxo/travas.json": { travas: { "sim-da-pessoa": { texto: "sim" }, "toolkit-sem-commit": { texto: "sem commit" }, "revisao-independente": { texto: "outro revisa" } } },
+    "fluxo/travas.json": { travas: { "sim-da-pessoa": { curto: "sim", texto: "sim" }, "toolkit-sem-commit": { curto: "sem commit", texto: "sem commit" }, "revisao-independente": { curto: "outro revisa", texto: "outro revisa" } } },
     "fluxo/sa-desenvolver/codificar/codificar.md": mestre({ fluxo: "codificar", dono: "sa-desenvolvedor", travas_gerais: ["sim-da-pessoa"], passos: [
       { id: "tarefa", desvio: true, travas: ["toolkit-sem-commit"], saidas: { "ainda há tarefa: não marcada": "tarefa" } },
       { id: "revisar", chama: "sa-revisar.revisar", travas: ["revisao-independente"], saidas: { REVISAR: "tarefa" } },

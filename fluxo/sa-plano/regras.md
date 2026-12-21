@@ -13,7 +13,7 @@ Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Regras aprend
 
 - O texto do requisito é do refinamento: o plano copia o aprovado para o delta e nunca o reescreve. Texto que precisa
   mudar vira Em aberto ao especificador.
-- Nunca invente regra, valor ou ator. Regra sem decisão fica Em aberto ao P.O. e para só o que depende dela.
+- Regra sem decisão fica Em aberto ao P.O. e para só o que depende dela.
 - Plano curto: quem aprova lê tudo numa sentada. Seção fixa sem conteúdo leva `Não se aplica.`.
 - Tudo na branch `<id>`, no MR do código: não há MR de spec separado.
 - **Autonomia, subagentes e loop:** valem as regras da [`sa-desenvolver`](~/.sabia/framework/fluxo/sa-desenvolver/regras.md)

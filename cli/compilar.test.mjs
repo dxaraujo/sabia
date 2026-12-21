@@ -36,7 +36,7 @@ function fixture(extra = {}) {
     "skills/sa-a/references/proc.md": "# Proc\n\nVeja [b](../../sa-b/SKILL.md) e [fim](#proc).\n",
     "skills/sa-b/SKILL.md": skill("sa-b"),
     "skills/sabia/SKILL.md": "---\nname: sabia\nmetadata:\n  version: \"1.0.0\"\n---\n# Sabiá\n\nSem fluxo: [proc](../sa-a/references/proc.md).\n",
-    "fluxo/travas.json": { travas: { "sim-da-pessoa": { texto: "só com sim", liberavel_por: [] } } },
+    "fluxo/travas.json": { travas: { "sim-da-pessoa": { curto: "só com sim", texto: "só com sim, sempre", liberavel_por: [] } } },
     "fluxo/sa-a/a/a.md": mestre({ fluxo: "a", dono: "sa-um", travas_gerais: ["sim-da-pessoa"], passos: [
       { id: "ini", desvio: true }, { id: "rev", chama: "sa-b.x", saidas: { "voltou": "ini", "pronto": "→ sa-b.y" } }] }),
     "fluxo/sa-a/a/passos/ini.md": passo("Começa.", "Use o template `sa-a/modelo.md` e o passo `rev`; veja `sa-b.y.fim` e [proc](~/.sabia/framework/skills/sa-a/references/proc.md)."),
@@ -60,8 +60,10 @@ test("skill de 1 fluxo: SKILL.md com regras, fluxo, tabela, travas, arquivos e o
   const st = compilar(fixture(), path.join(raiz, "st"), { base: BASE, versao: "2.0.0" });
   const s = out(st, "sa-a/SKILL.md");
   assert.match(s, /version: "2\.0\.0"/);
-  for (const t of ["# sa-a — Teste", "## Regras", "- Sempre teste.", "## Fluxo a", "Agente: `sa-um`", "### Regras", "## Travas", "**sim-da-pessoa** — só com sim", "## Arquivos", "## No projeto"])
+  for (const t of ["# sa-a — Teste", "## Regras", "- Sempre teste.", "## Fluxo a", "Agente: `sa-um`", "### Regras", "## Travas", `[**sim-da-pessoa**](${BASE}/sabia/references/travas.md#sim-da-pessoa) — só com sim`, "## Arquivos", "## No projeto"])
     assert.ok(s.includes(t), t);
+  assert.ok(!s.includes("só com sim, sempre"), "o texto completo da trava fica só no travas.md");
+  assert.match(out(st, "sabia/references/travas.md"), /## sim-da-pessoa\n\nSó com sim, sempre\./);
   assert.match(s, /\| 1 \| `ini` ⇢ \| \[ini\.md\]\(~\/\.config\/opencode\/skills\/sa-a\/references\/a\/ini\.md\)/);
   assert.match(s, /\[`sa-b\.x`\]\(~\/\.config\/opencode\/skills\/sa-b\/SKILL\.md#fluxo-x\) \(sa-dois, subagente\)/);
   assert.match(s, /pronto → passa a \[`sa-b\.y`\]/);

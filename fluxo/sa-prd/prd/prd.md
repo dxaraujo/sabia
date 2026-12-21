@@ -35,6 +35,5 @@ Kanban (`sabia painel`), com as mesmas regras dos passos `assumir` e `aprovar`.
 
 ## Regras
 
-- Nunca invente regra, valor ou ator: sem fonte, vai ao Em aberto.
 - O PRD não tem caminho de arquivo, classe nem SQL: o como técnico é do `design.md` da fatia.
 - Escreva no idioma do projeto; nomes de sistemas, tabelas e campos na forma original.

@@ -13,7 +13,7 @@ O item assumido: título, tamanho, trilha, autonomia, branch, pasta e, com ELM, 
    - **IA supervisionada**: ofereça "seguir?" na mesma sessão, para a `sa-plano.plano` (rápida e completo) ou a
      `sa-desenvolver.codificar` (trivial).
    - **IA autopilot**: ofereça "seguir na IA autopilot?", com o mesmo destino. Com o "sim", a sessão passa a trabalhar
-     na worktree `.sabia/local/wt/<id>`, pelas regras da IA autopilot da skill, e vai sozinha até o MR aberto ou até
+     na worktree `.sabia/local/wt/<id>`, pelas regras do [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md), e vai sozinha até o MR aberto ou até
      um "precisa da pessoa". Diga que a pessoa fica livre na branch base, em outra sessão, e que a frase "autopilot
      <id>" retoma o item parado.
    - **Manual**: na rápida e no completo, ofereça a `sa-plano.plano` como na IA supervisionada; ela encerra a sessão

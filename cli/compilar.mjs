@@ -258,6 +258,11 @@ export function validar(m) {
   const e = (f, n, msg) => erros.push(`${rel(f)}:${n}: ${msg}`);
   const porSkill = {};
   for (const fl of Object.values(m.fluxos)) (porSkill[fl.skill] ||= []).push(fl);
+  // o curto vai em todo SKILL.md que usa a trava: uma linha, sem repetir a regra inteira (que fica em travas.md)
+  for (const [t, v] of Object.entries(m.travas)) {
+    if (!v.curto) e(path.join(m.fw, "fluxo/travas.json"), 1, `trava ${t} sem "curto"`);
+    else if (v.curto.length > 160) e(path.join(m.fw, "fluxo/travas.json"), 1, `trava ${t}: o "curto" com ${v.curto.length} caracteres (até 160)`);
+  }
 
   for (const [q, fl] of Object.entries(m.fluxos)) {
     const { d } = fl;
@@ -592,7 +597,10 @@ function skillMd(m, s, fmYaml, h1, ctx) {
       `próximo da lista; depois do último passo, o fluxo termina. Travas do fluxo: ${(fl.d.travas_gerais || []).map((t) => `\`${t}\``).join(", ") || "—"}.`, "");
   }
   const ordem = Object.keys(m.travas).filter((t) => usadas.has(t));
-  if (ordem.length) out.push("## Travas", "", "Valem sobre o corpo de qualquer passo.", "", ...ordem.map((t) => `- **${t}** — ${m.travas[t].texto}`), "");
+  const comArquivo = fs.existsSync(path.join(m.fw, "skills", "sabia"));
+  const linhaTrava = (t) => (comArquivo ? `- [**${t}**](${base}/sabia/references/travas.md#${slug(t)}) — ${m.travas[t].curto ?? m.travas[t].texto}` : `- **${t}** — ${m.travas[t].texto}`);
+  if (ordem.length) out.push("## Travas", "", `Valem sobre o corpo de qualquer passo.${comArquivo ? ` Antes de push, rebase, merge, escrita no ELM ou num arquivo de \`elm/\`, e na dúvida, leia a regra inteira da trava em [travas.md](${base}/sabia/references/travas.md).` : ""}`, "",
+    ...ordem.map(linhaTrava), "");
   const padroes = [...(m.padroes[s] || []).map((p) => [s, p]), ...(s === "sabia" ? (m.padroes[PASTA_REQUISITOS] || []).map((p) => [PASTA_REQUISITOS, p]) : [])];
   const refs = mds(path.join(m.fw, "skills", s, "references"));
   if (padroes.length || refs.length) {
@@ -628,6 +636,13 @@ function tiposMd(m, ctx) {
   out.push("", `**Ordem de publicação dos requisitos** (coluna Requisito, de baixo para cima, para cada um nascer com os ids que cita): ${pub.map((sg) => `\`${sg}\``).join(" → ")}.`,
     "Os tipos de Embute entram em embed (`embutir`) no texto de quem os cita; os demais links ficam hyperlink.", "");
   return reescrever(out.join("\n"), path.join(m.fw, "skills/sabia/references/tipos.md"), ctx);
+}
+
+/** references/travas.md da skill sabia: o texto completo de cada trava do catálogo, uma seção por trava (a âncora é o id). */
+function travasMd(m) {
+  const out = ["# Travas", "", "_O catálogo fechado das travas: valem sobre o corpo de qualquer passo do fluxo que as cita. O SKILL.md mostra a linha curta; aqui, a regra inteira._", ""];
+  for (const [t, v] of Object.entries(m.travas)) out.push(`## ${t}`, "", `${v.texto[0].toUpperCase()}${v.texto.slice(1)}${/[.!?]$/.test(v.texto) ? "" : "."}`, "");
+  return out.join("\n");
 }
 
 const comVersao = (fmYaml, versao) => (versao ? fmYaml.replace(/^(\s+version:\s*)"[^"]*"/m, `$1"${versao}"`) : fmYaml);
@@ -764,6 +779,10 @@ export function compilar(fw, staging, { base, raiz = false, versao = null, relat
   if (Object.keys(m.tipos).length && fs.existsSync(path.join(staging, "skills/sabia"))) {
     fs.mkdirSync(path.join(staging, "skills/sabia/references"), { recursive: true });
     fs.writeFileSync(path.join(staging, "skills/sabia/references/tipos.md"), tiposMd(m, ctx));
+  }
+  if (Object.keys(m.travas).length && fs.existsSync(path.join(staging, "skills/sabia"))) {
+    fs.mkdirSync(path.join(staging, "skills/sabia/references"), { recursive: true });
+    fs.writeFileSync(path.join(staging, "skills/sabia/references/travas.md"), travasMd(m));
   }
   if (raiz) for (const f of ["plugin.json", "mcp.json", "README.md", "LICENSE"]) if (fs.existsSync(path.join(fw, f))) fs.copyFileSync(path.join(fw, f), path.join(staging, f));
   const ruins = conferirSaida(staging, base);

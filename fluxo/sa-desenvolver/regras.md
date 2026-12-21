@@ -31,46 +31,13 @@ ofereça a `sa-setup.configurar` e pare.
 - Fim de cada fluxo: ofereça seguir na mesma sessão quando é a mesma tarefa; pedido sobre outra tarefa → sugira uma
   sessão nova, sem impor.
 
-## IA autopilot
+## IA autopilot e vários repositórios
 
-A sessão do `sa-desenvolvedor` leva o item sozinha, do fim do `sa-desenvolver.iniciar` até o MR aberto. O
-`sa-desenvolver.iniciar` continua com a pessoa.
-
-- **Onde.** Na worktree `.sabia/local/wt/<id>`, criada no `sa-desenvolver.iniciar.branch`, com a branch `<id>`. A pessoa
-  continua na branch base da pasta do projeto: nunca troque a branch dela. Rode todo comando pela worktree
-  (`cd <pasta> && <comando>` ou `git -C <pasta> …`) e leia e grave os arquivos pelo caminho dela. O `npx sabia` acha
-  a raiz do projeto de dentro da worktree.
-- **Quem decide.** Onde o passo pergunta, siga a recomendação (a do passo, a do revisor) e registre em Desvios do
-  `status.md` (Tipo `recomendação`). Pergunta que só pede uma pista, sem recomendação, siga sem ela. Os Pare se que
-  dependem só do "sim" ou da escolha da pessoa num ponto em que o passo pergunta não acontecem: vale a recomendação.
-- **Parada.** Os outros Pare se (decisão arquitetural ou irreversível, falta de aprovação, falha de ambiente, o
-  disjuntor, a falta da ferramenta de subagente na revisão e na verificação): grave o Retomar, faça commit e push da
-  branch e pare com `precisa da pessoa: <motivo>`, mais os Desvios e os Em aberto. Vale também quando a saída do Pare se
-  volta a um passo: a volta é de quem retoma, e o passo fecha no loop com a chave `precisa da pessoa (IA autopilot): …`
-  dele, de destino `fim`.
-- **Limites.** Dispensam o "sim" só o push da própria branch (sem `--force`; `--force-with-lease` depois do rebase), o
-  rebase dela na branch base e abrir ou atualizar o MR dela. Sem merge. Sem ELM: cada oferta vira uma linha
-  `ELM a fazer: <a oferta>` em Em aberto, para o `sa-desenvolver.encerrar`. Sem gravar na branch base: o que se gravaria
-  vai ao Em aberto como `cadastrar: <tipo> · <título> · origem <id>` (ou a linha que se gravaria), e a pessoa grava.
-  Sem rede além do git da própria branch, da linha Dependências dos Comandos, das URLs de teste e das leituras do
-  `gitlabpr` e do MCP do CI.
-- **Disjuntor.** A chave `disjuntor` do `acordos.json` (`tentativas`, `horas`, `reprovacoes`, `paralelo`), contada pelo
-  `npx sabia loop` desde a última retomada. O comando sai com 3 → o teto: pare como na Parada, com
-  `precisa da pessoa: teto <chave>`. No `loop iniciar`, o 3 é o `paralelo` (já há esse número de itens na IA autopilot
-  com passo aberto) ou o teto: siga a mensagem. No `paralelo`, diga isso e pare sem começar; no teto, pare como na
-  Parada. Só vale na IA autopilot; nos outros modos, o loop registra e não para. O `sa-desenvolver.encerrar`, que é da
-  pessoa, fica fora do disjuntor e do `paralelo`, e as horas dele e do `sa-desenvolver.iniciar` não contam no teto.
-- **Fim.** No MR aberto, o `sa-desenvolver.codificar.avisar` mostra o resumo. A revisão do MR e o merge são da pessoa,
-  pelo `sa-revisar.mr` e pelo `sa-desenvolver.encerrar`.
-- **Retomada.** A pessoa resolve na worktree e diz "autopilot `<id>`": a sessão entra na worktree, abre o passo com
-  `npx sabia loop iniciar <id> … --retomar` e segue do Retomar, pela Fase: `—` → `sa-plano.plano`; as outras, e a
-  trivial → `sa-desenvolver.codificar`. A autonomia não troca. Sem esse pedido, um item parado não é retomado.
-- **Trivial.** Sem `status.md`: a autonomia e a Fase ficam no loop (`npx sabia loop mostrar <id> --json`). O Retomar é
-  o último commit (`<FT> registrar progresso`, com o próximo passo), e os Desvios e os Em aberto vão no resumo e na
-  descrição do MR.
-- **Vários repositórios.** Uma worktree por repositório, `.sabia/local/wt/<id>/<repositório>`, inclusive a do principal,
-  que é a pasta de trabalho. Nos Comandos, o caminho do repositório vira o da worktree dele (`repos/frontend` →
-  `../frontend`).
+- **IA autopilot** (a sessão leva o item sozinha, na worktree, até o MR aberto): antes do primeiro passo nessa autonomia,
+  leia [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md): onde trabalhar, quem
+  decide, quando parar, os limites, o disjuntor e a retomada.
+- **Item em mais de um repositório** (a tabela Repositórios do `status.md`): leia
+  [varios-repositorios.md](~/.sabia/framework/skills/sa-desenvolver/references/varios-repositorios.md).
 
 ## Subagentes
 
@@ -101,19 +68,3 @@ pelo CLI; nunca edite o arquivo.
   começa no passo `atribuicao`.
 - Erro (saída 1) → mostre a mensagem e corrija a chamada (o passo, a chave). O loop é apagado no
   `sa-desenvolver.encerrar.worktree`, depois que o resumo dele foi gravado.
-
-## Item em mais de um repositório
-
-Só vale com a seção Repositórios no `.sabia/sabia.md`. O `npx sabia equipe --id <id> --json` dá, de cada um, a pasta nesta máquina, o remoto
-e a branch base da equipe.
-
-- **Os repositórios do item** são os da tabela Repositórios do `status.md`. O principal está sempre nela: guarda a spec, o `status.md` e o
-  `CT.csv`, e, sem código tocado nele, a branch dele leva só isso. A trilha trivial não tem `status.md`: ela serve para o item de um repositório
-  só; se ele não é o principal, a branch do principal é publicada sem commit (é a atribuição) e não tem MR.
-- **Em cada um:** onde um passo diz a branch, a árvore limpa, o `pull`, o rebase, o push, a validação ou o MR, faça em todos os do item, com
-  `git -C <pasta>` e a branch base dele. A branch tem o mesmo nome em todos. Um "sim" pode valer para todos, se a pergunta os lista.
-- **Commit:** o do código vai no repositório do arquivo; `tasks.md`, `status.md` e `CT.csv`, sempre no principal.
-- **`gitlabpr`:** nos outros repositórios, passe `projeto` com o `remoto` dele (no `gitlab_criar_mr`, também a `origem`). O pipeline é o do projeto
-  de cada um.
-- **Loop:** um só por item, com a pasta e a branch do principal; um registro por passo do fluxo, não um por repositório.
-- **Fim:** o item só fica `concluida`, e a spec só é arquivada, com todos os MRs mesclados.

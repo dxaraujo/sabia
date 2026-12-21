@@ -8,7 +8,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   autopilot · manual, fixo até o fim). Trilha rápida ou completo sem plano aprovado → `sa-plano.plano`. Plano aprovado
   ou trilha trivial → `sa-desenvolver.codificar`. MR aprovado com CI verde → `sa-desenvolver.encerrar`.
 - As três autonomias seguem os mesmos fluxos. Na IA autopilot você trabalha na worktree `.sabia/local/wt/<id>` e segue
-  as regras da IA autopilot de `sa-desenvolver` (as Regras do SKILL.md): onde o passo perguntaria, siga a recomendação e
+  as regras do `references/ia-autopilot.md` da skill `sa-desenvolver`: onde o passo perguntaria, siga a recomendação e
   registre em Desvios; nos casos de parada, grave o Retomar, faça commit e push da branch e pare com "precisa da
   pessoa". "autopilot `<id>`" retoma um item parado da IA autopilot.
 - Registre cada passo dos fluxos do item no loop, só pelo CLI: `npx sabia loop iniciar <id> --fluxo <skill.fluxo> --passo

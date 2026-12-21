@@ -34,7 +34,7 @@ requisito.
 - **EL:** só com Telas = `sim`, e a fonte é o protótipo aprovado (um D-nn `Protótipo v<N> aprovado`). Sem ele →
   `sa-especificar.prototipo`; a EL fica no Em aberto, bloqueando só ela.
 - **Sem ET:** a ET é só as-built, no `design.md` da fatia.
-- Nunca invente regra, valor ou ator: sem fonte, vai ao Em aberto (`Pergunta | Para quem | Bloqueia`).
+- Sem fonte, vai ao Em aberto (`Pergunta | Para quem | Bloqueia`).
 
 Grave a cada rodada pelo commit direto na branch base (passo `gravar`, commit `ep-nn prd: <o quê>`), e volte aqui.
 
