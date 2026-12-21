@@ -1807,9 +1807,9 @@ test("tags: lista as do backlog com a contagem e os pares parecidos; --parecidas
       + "| FT-001 | Um | fatia | nova |  |  |  |  | a |  | pagamento, legado |  |  |  |\n| FT-002 | Dois | fatia | nova |  |  |  |  | a |  | pagamento |  |  |  |\n| FT-003 | Três | bug | concluida |  |  |  |  | a |  | pagamneto |  |  |  |\n",
   });
   assert.equal((await rodar(["tags", "--projeto", proj])).codigo, 0);
-  assert.equal(logs.at(-1), `${"pagamento".padEnd(30)} 2\n${"legado".padEnd(30)} 1\n${"pagamneto".padEnd(30)} 1\n\nparecem a mesma (sabia tags --juntar <de> <para>):\n  pagamneto → pagamento`);
+  assert.equal(logs.at(-1), `${"pagamento".padEnd(30)} 2 itens\n${"legado".padEnd(30)} 1 item\n${"pagamneto".padEnd(30)} 1 item\n\nparecem a mesma (sabia tags --juntar <de> <para>):\n  pagamneto → pagamento`);
   assert.equal((await rodar(["tags", "--projeto", proj, "--parecidas", "Pagamentos, legado", "web"])).codigo, 0);
-  assert.equal(logs.at(-1), "pagamentos: nova, parece pagamento (2), pagamneto (1)\nlegado: já existe\nweb: nova, sem parecida");
+  assert.equal(logs.at(-1), "pagamentos: nova, parece pagamento (2 itens), pagamneto (1 item)\nlegado: já existe\nweb: nova, sem parecida");
   assert.equal((await rodar(["tags", "--projeto", proj, "--json"])).codigo, 0);
   assert.deepEqual(JSON.parse(logs.at(-1)).parecidas, [{ de: "pagamneto", para: "pagamento", motivo: "digitacao" }]);
   assert.match((await rodar(["tags", "--projeto", proj, "--juntar", "x"])).erro, /use: sabia tags --juntar <de> <para>/);

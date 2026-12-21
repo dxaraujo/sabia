@@ -11,7 +11,7 @@ import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe }
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
-import { scriptDasTags } from "./tags.mjs";
+import { scriptDasTags, usoDaTag } from "./tags.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
@@ -955,7 +955,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   // as tags: qualquer pessoa da equipe edita (a lista inteira, num commit), com a conferência das parecidas
   const tags = c.tags ?? [], editaTags = grava && !["concluida", "concluido", "cancelada", "cancelado"].includes(c.status);
   const blocoTags = !tags.length && !editaTags ? "" : `<section class="bloco-b" id="tags-b"><h2>Tags</h2><p class="tags-l">${tags.length ? tags.map((x) => `<a class="tag" href="${esc(d.base ?? "")}/#tag=${encodeURIComponent(x)}">${esc(x)}</a>`).join("") : '<span class="sem">sem tags</span>'}${editaTags ? ' <button type="button" class="btn-l" id="tags-editar">Editar</button>' : ""}</p>
-    ${editaTags ? `<form id="tags-f" hidden><input type="text" name="tags" value="${esc(tags.join(", "))}" maxlength="160" list="tags-todas" placeholder="pagamento, legado" autocomplete="off" aria-label="Tags, separadas por vírgula"><datalist id="tags-todas">${d.tags.map((x) => `<option value="${esc(x.tag)}">${x.itens} ${x.itens === 1 ? "item" : "itens"}</option>`).join("")}</datalist><ul class="parece-tag" hidden></ul><p class="erro" role="alert" hidden></p><div class="tags-bt"><button type="button" class="btn" data-cancelar>Cancelar</button><button type="submit" class="btn pri">Gravar</button></div></form>` : ""}</section>`;
+    ${editaTags ? `<form id="tags-f" hidden><input type="text" name="tags" value="${esc(tags.join(", "))}" maxlength="160" list="tags-todas" placeholder="pagamento, legado" autocomplete="off" aria-label="Tags, separadas por vírgula"><datalist id="tags-todas">${d.tags.map((x) => `<option value="${esc(x.tag)}">${usoDaTag(x)}</option>`).join("")}</datalist><ul class="parece-tag" hidden></ul><p class="erro" role="alert" hidden></p><div class="tags-bt"><button type="button" class="btn" data-cancelar>Cancelar</button><button type="submit" class="btn pri">Gravar</button></div></form>` : ""}</section>`;
   const barra = `<aside class="item-barra" aria-label="Informações do item">
   <section class="bloco-b"><h2>${comanda[2]}</h2><div class="comanda">${comanda[0] ? av(comanda[0]) : '<i class="av" aria-hidden="true">–</i>'}<div><strong>${esc(comanda[0] ? nome(comanda[0]) : "sem responsável")}</strong><span>${esc(comanda[1])}</span></div></div></section>
   ${d.tarefas.length ? `<section class="bloco-b"><h2>Tarefas nas sprints</h2>${d.tarefas.map((t) => `<div class="tarefa${t === ec ? " curso" : ""}"><b>${esc(t.trabalho ?? "—")}</b><span>${esc(t.responsavel ? nome(t.responsavel) : "sem responsável")} · ${datasDe(t)}</span><span>${esc(t.sprint)}${t.tarefas ? ` · ${esc(t.tarefas)}` : ""}</span></div>`).join("")}</section>` : ""}

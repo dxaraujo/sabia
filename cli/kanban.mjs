@@ -624,7 +624,7 @@ function cliente() {
       + '<label>Título<input type="text" name="titulo" required maxlength="120" autocomplete="off"></label></div><ul class="parecidos" hidden></ul>'
       + '<label data-menos="épico"><span data-rotulo>O pedido</span><textarea name="pedido" rows="4" maxlength="600"></textarea></label>'
       + '<label>Tags <small>opcional · separadas por vírgula</small><input type="text" name="tags" maxlength="160" list="tags-novo" placeholder="pagamento, legado" autocomplete="off"></label><ul class="parece-tag" hidden></ul>'
-      + '<datalist id="tags-novo">' + (Q.tags ?? []).map((x) => '<option value="' + esc(x.tag) + '">' + x.itens + (x.itens === 1 ? " item" : " itens") + "</option>").join("") + "</datalist>"
+      + '<datalist id="tags-novo">' + (Q.tags ?? []).map((x) => '<option value="' + esc(x.tag) + '">' + window.sabiaTags.usoDaTag(x) + "</option>").join("") + "</datalist>"
       + '<label data-so="bug">Esperado<textarea name="esperado" rows="3" maxlength="300" placeholder="o que deveria acontecer"></textarea></label>'
       + '<label data-so="bug">Passos para reproduzir <small>opcional</small><textarea name="passos" rows="3" maxlength="300" placeholder="1. … 2. …"></textarea></label>'
       + '<div class="dois centro" data-menos="épico"><fieldset class="quem-p"><legend>Quem pediu</legend><div class="seg-q" role="group" aria-label="Quem pediu">'
@@ -872,13 +872,14 @@ function cliente() {
   const aplicarTags = () => { if (comTags()) document.body.removeAttribute("data-sem-tags"); else document.body.setAttribute("data-sem-tags", ""); };
   chkTags.checked = comTags(); aplicarTags();
   chkTags.addEventListener("change", () => { local.tags = chkTags.checked; gravar(); aplicarTags(); });
-  btnTags.hidden = !(Q.tags ?? []).length; chkTags.closest("label").hidden = btnTags.hidden && !(Q.releases ?? []).length;
+  btnTags.hidden = !(Q.tags ?? []).some((x) => x.itens); chkTags.closest("label").hidden = btnTags.hidden && !(Q.releases ?? []).length;
   const rotuloTags = () => { btnTags.textContent = "Tags" + (filtroTags.size ? " (" + filtroTags.size + ")" : "") + " ▾"; };
   function alternarTag(x) { if (filtroTags.has(x)) filtroTags.delete(x); else filtroTags.add(x); rotuloTags(); desenhar(); }
   menuTags.addEventListener("beforetoggle", (e) => {
     if (e.newState !== "open") return;
     const pares = Q.tags_parecidas ?? [], r = btnTags.getBoundingClientRect();
-    menuTags.innerHTML = (Q.tags ?? []).map((x) => '<label><input type="checkbox" data-filtra="' + esc(x.tag) + '"' + (filtroTags.has(x.tag) ? " checked" : "") + ">" + esc(x.tag) + "<b>" + x.itens + "</b></label>").join("")
+    // o filtro é dos cards: só as tags que algum item usa (as só de release ficam no roadmap)
+    menuTags.innerHTML = (Q.tags ?? []).filter((x) => x.itens).map((x) => '<label><input type="checkbox" data-filtra="' + esc(x.tag) + '"' + (filtroTags.has(x.tag) ? " checked" : "") + ">" + esc(x.tag) + "<b>" + x.itens + "</b></label>").join("")
       + (pares.length ? "<h3>Parecem a mesma</h3>" + pares.map((p) => '<div class="par"><span>' + esc(p.de) + " → " + esc(p.para) + "</span>" + (grava ? '<button type="button" data-de="' + esc(p.de) + '" data-para="' + esc(p.para) + '" title="Troca ' + esc(p.de) + " por " + esc(p.para) + ' em todos os itens, num commit">Juntar</button>' : "") + "</div>").join("") : "")
       + (filtroTags.size ? '<button type="button" data-limpar>Limpar o filtro</button>' : "");
     menuTags.style.top = r.bottom + 4 + "px"; menuTags.style.left = Math.min(r.left, innerWidth - 280) + "px";

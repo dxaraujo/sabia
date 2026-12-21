@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do <planejamento>/roadmap.md (opcional): uma seção por release, com Objetivos, Início, Fim, Concluída em e a lista dos itens."}
+{"resumo": "Formato do <planejamento>/roadmap.md (opcional): uma seção por release ou sub-release, com Dentro de, Objetivos, Tags, Início, Fim, Concluída em e a lista dos itens."}
 ---
 ```markdown
 # Roadmap
@@ -23,12 +23,38 @@
 | Campo | Valor |
 |---|---|
 | Objetivos | cobrança automática |
+| Tags | cobranca |
 | Início | 2027-03-01 |
 | Fim | 2027-04-30 |
 | Concluída em | |
 
+## R2.1
+
+| Campo | Valor |
+|---|---|
+| Dentro de | R2 |
+| Objetivos | boleto registrado |
+| Tags | boleto |
+| Início | 2027-03-01 |
+| Fim | 2027-03-31 |
+| Concluída em | |
+
 ### Itens
 - ep-05
+
+## R2.2
+
+| Campo | Valor |
+|---|---|
+| Dentro de | R2 |
+| Objetivos | cobrança por pix |
+| Tags | pix |
+| Início | 2027-04-01 |
+| Fim | 2027-04-30 |
+| Concluída em | |
+
+### Itens
+- ft-060
 ```
 
 - Release (o título da seção), Objetivos, Início e Fim são obrigatórios. Objetivos é um campo só: vários, separados
@@ -38,6 +64,12 @@
   cedo). Um item fica numa release só: a segunda vez é recusada. A fatia de um épico que está em outra release é a
   fatia antecipada e sai da conta do épico.
 - Concluída em: a data em que quem tem `produto` declarou a release concluída; vazio enquanto não.
+- Dentro de (opcional): faz da seção uma sub-release da release com esse nome. O nome é livre (`R2.1`, `1.1`): o
+  Sabiá não deduz a release pelo número. Um nível só, logo depois da release; as datas dentro do período dela. A
+  release com sub-releases não tem `### Itens`: todo item fica numa sub-release. Ela soma o avanço das sub-releases,
+  fica com a previsão da última e só conclui depois de todas.
+- Tags (opcional): até 5, separadas por vírgula, com as regras das tags dos itens (minúsculas, sem acento,
+  kebab-case). A sub-release tem as dela, sem herdar as da release. O `sabia tags --juntar` troca também aqui.
 - Não há a previsão no arquivo: o painel a calcula pela vazão das três últimas sprints fechadas (a faixa, da menor à
   maior), com as releases em sequência; o épico sem fatias pesa a mediana das fatias dos épicos concluídos (≈); a
   sustentação fica fora. **Atrasada**: passou do Fim sem a Concluída em. **Em risco**: a previsão depois do Fim.

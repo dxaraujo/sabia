@@ -16,7 +16,8 @@ import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
-import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
+import { celulaDeTags, conferirTags, juntarNoRoadmap, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
+import { lerRoadmap } from "./roadmap.mjs";
 
 // as seis categorias da Sustentação (a série do id)
 const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
@@ -185,6 +186,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   if (!fs.existsSync(path.join(raiz, BACKLOG))) throw new Error(`${BACKLOG} não existe`);
   let backlog = ler(BACKLOG);
   const itens = memo && textos[BACKLOG] === undefined ? (memo["#itens"] ??= tabela(backlog, "id")) : tabela(backlog, "id");
+  // as tags em uso: as dos itens e as das releases (o roadmap.md, quando há)
+  const ROADMAP = `${PLAN}/roadmap.md`, roadmapTexto = () => (fs.existsSync(path.join(raiz, ROADMAP)) ? ler(ROADMAP) : null);
+  const emUso = () => tagsEmUso(itens, roadmapTexto() == null ? [] : lerRoadmap(roadmapTexto()).releases);
   // a sonda: confere só o que vale antes de a pessoa informar algo (quem pode, o status, os documentos) e não prepara nada
   const sonda = acao.sonda === true, SONDA = { sonda: true };
   // reordenar: os itens citados trocam de lugar entre as posições que já ocupam; o que não foi citado fica onde está
@@ -245,7 +249,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
     const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
     // as tags: a nova parecida com uma já gravada só entra confirmada (tags_novas_confirmadas)
-    const conf = conferirTags(acao.tags, tagsEmUso(itens), acao.tags_novas_confirmadas);
+    const conf = conferirTags(acao.tags, emUso(), acao.tags_novas_confirmadas);
     if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
     const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, tags: celulaDeTags(conf.tags), obs, entrou_em: hoje }], COM_TAGS);
     const arquivos = { [BACKLOG]: nova }, esperado = limpo(acao.esperado, 300), passos = limpo(acao.passos, 300), deOnde = limpo(acao.origem_pedido, 120);
@@ -260,17 +264,20 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
     return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [aviso, ...avisoUrg], id };
   }
-  // juntar tags: a tag `de` vira `para` em todos os itens, num commit só. Qualquer pessoa da equipe
+  // juntar tags: a tag `de` vira `para` em todos os itens e em todas as releases, num commit só. Qualquer pessoa da equipe
   if (acao.tipo === "juntar-tags") {
     if (!usuario) throw new Error(FORA_DA_EQUIPE);
     const de = normalizarTag(acao.de), para = normalizarTag(acao.para);
     if (!de || !para) throw new Error("diga a tag que sai e a que fica");
     if (de === para) throw new Error("as duas tags são a mesma");
-    if (!tagsEmUso(itens).some((x) => x.tag === de)) throw new Error(`nenhum item usa a tag ${de}`);
+    if (!emUso().some((x) => x.tag === de)) throw new Error(`nenhum item nem release usa a tag ${de}`);
     if (sonda) return SONDA;
-    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); }, COM_TAGS);
-    const n = itens.filter((l) => normalizarTags(l.tags).includes(de)).length;
-    return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${de} → ${para}`, avisos: [`${n} ${n === 1 ? "item trocou" : "itens trocaram"} ${de} por ${para}`] };
+    const n = itens.filter((l) => normalizarTags(l.tags).includes(de)).length, arquivos = {};
+    if (n) arquivos[BACKLOG] = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); }, COM_TAGS);
+    const rm = roadmapTexto() == null ? { releases: 0 } : juntarNoRoadmap(roadmapTexto(), de, para);
+    if (rm.releases) arquivos[ROADMAP] = rm.texto;
+    const avisos = [n && `${n} ${n === 1 ? "item trocou" : "itens trocaram"} ${de} por ${para}`, rm.releases && `${rm.releases} ${rm.releases === 1 ? "release trocou" : "releases trocaram"} ${de} por ${para}`].filter(Boolean);
+    return { arquivos, remover: [], commit: `${n ? "backlog" : "roadmap"}: tags ${de} → ${para}`, avisos };
   }
   const item = itens.find((l) => mesmoId(l.id, acao.id));
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
@@ -279,7 +286,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (!usuario) throw new Error(FORA_DA_EQUIPE);
     if (TERMINAIS.includes(item.status)) throw new Error(`${item.id} está ${item.status}`);
     if (sonda) return SONDA;
-    const conf = conferirTags(acao.tags, tagsEmUso(itens), acao.confirmadas);
+    const conf = conferirTags(acao.tags, emUso(), acao.confirmadas);
     if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
     const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id).tags = celulaDeTags(conf.tags); }, COM_TAGS);
     if (nova === backlog || celulaDeTags(conf.tags) === celulaDeTags(item.tags)) throw new Error("nada mudou");

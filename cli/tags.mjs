@@ -19,12 +19,31 @@ export function normalizarTags(x) {
 /** A célula do backlog: as tags separadas por ", ". */
 export const celulaDeTags = (tags) => normalizarTags(tags).join(", ");
 
-/** As tags em uso no backlog (todas as linhas, terminais inclusive), com quantos itens usam cada uma, as mais usadas
- *  primeiro. → [{ tag, itens }] */
-export function tagsEmUso(linhas) {
-  const n = new Map();
+/** As tags em uso no backlog (todas as linhas, terminais inclusive) e, com `releases` (as do `lerRoadmap`), nas
+ *  releases e sub-releases: quantos itens e quantas releases usam cada uma, as mais usadas primeiro.
+ *  → [{ tag, itens, releases }], na ordem do uso somado */
+const uso = (e) => (e.itens ?? 0) + (e.releases ?? 0);
+/** "3 itens", "1 release", "2 itens e 1 release". */
+export const usoDaTag = (e) => [e.itens && `${e.itens} ${e.itens === 1 ? "item" : "itens"}`, e.releases && `${e.releases} ${e.releases === 1 ? "release" : "releases"}`].filter(Boolean).join(" e ") || "0 itens";
+export function tagsEmUso(linhas, releases = []) {
+  const n = new Map(), r = new Map();
   for (const l of linhas ?? []) for (const t of normalizarTags(l?.tags)) n.set(t, (n.get(t) ?? 0) + 1);
-  return [...n].map(([tag, itens]) => ({ tag, itens })).sort((a, b) => b.itens - a.itens || a.tag.localeCompare(b.tag));
+  for (const x of releases ?? []) for (const t of normalizarTags(x?.tags)) r.set(t, (r.get(t) ?? 0) + 1);
+  return [...new Set([...n.keys(), ...r.keys()])].map((tag) => ({ tag, itens: n.get(tag) ?? 0, releases: r.get(tag) ?? 0 }))
+    .sort((a, b) => uso(b) - uso(a) || a.tag.localeCompare(b.tag));
+}
+
+/** Troca a tag `de` por `para` nas linhas `| Tags | … |` do `roadmap.md` (o resto do texto fica como está).
+ *  → { texto, releases } (quantas seções mudaram) */
+export function juntarNoRoadmap(texto, de, para) {
+  let releases = 0;
+  const novo = String(texto ?? "").replace(/^(\|\s*Tags\s*\|)([^|\n]*)(\|.*)$/gim, (l, a, v, b) => {
+    const ts = normalizarTags(v);
+    if (!ts.includes(de)) return l;
+    releases++;
+    return a + " " + trocarTag(ts, de, para).join(", ") + " " + b;
+  });
+  return { texto: novo, releases };
 }
 
 // a distância de Damerau-Levenshtein (a troca de duas letras vizinhas conta 1)
@@ -64,7 +83,7 @@ export function tagsParecidas(nova, existentes, max = 3) {
   const t = normalizarTag(nova);
   if (!t || existentes.some((e) => e.tag === t)) return [];
   return existentes.map((e) => ({ ...e, motivo: motivoDeParecida(t, e.tag) })).filter((e) => e.motivo)
-    .sort((a, b) => ORDEM.indexOf(a.motivo) - ORDEM.indexOf(b.motivo) || b.itens - a.itens).slice(0, max);
+    .sort((a, b) => ORDEM.indexOf(a.motivo) - ORDEM.indexOf(b.motivo) || uso(b) - uso(a)).slice(0, max);
 }
 
 /** Os pares de tags gravadas que parecem a mesma (para juntar): a menos usada aponta para a mais usada.
@@ -73,7 +92,7 @@ export function paresParecidos(existentes) {
   const out = [];
   existentes.forEach((a, i) => existentes.slice(i + 1).forEach((b) => {
     const motivo = motivoDeParecida(a.tag, b.tag);
-    if (motivo) out.push(b.itens > a.itens ? { de: a.tag, para: b.tag, motivo } : { de: b.tag, para: a.tag, motivo });
+    if (motivo) out.push(uso(b) > uso(a) ? { de: a.tag, para: b.tag, motivo } : { de: b.tag, para: a.tag, motivo });
   }));
   return out;
 }
@@ -89,7 +108,7 @@ export function conferirTags(pedidas, existentes, confirmadas = []) {
 }
 
 /** A mensagem da tag nova com parecida, para a recusa do servidor e para o agente. */
-export const textoDasPendentes = (pendentes) => pendentes.map((p) => `"${p.tag}" parece ${p.parecidas.map((x) => `"${x.tag}" (${x.itens} ${x.itens === 1 ? "item" : "itens"})`).join(" ou ")}`).join("; ")
+export const textoDasPendentes = (pendentes) => pendentes.map((p) => `"${p.tag}" parece ${p.parecidas.map((x) => `"${x.tag}" (${usoDaTag(x)})`).join(" ou ")}`).join("; ")
   + ": use a que já existe ou confirme a nova";
 
 /** Troca a tag `de` por `para` na lista (sem repetir). */
@@ -106,7 +125,7 @@ function ligarCampoDeTags(input, caixa, existentes) {
   const desenhar = () => {
     const ps = pendentes();
     caixa.hidden = !ps.length;
-    caixa.innerHTML = ps.map((p) => '<li><b>' + esc(p.tag) + "</b> parece " + p.parecidas.map((x) => '<button type="button" class="tag-usar" data-de="' + esc(p.tag) + '" data-para="' + esc(x.tag) + '">' + esc(x.tag) + " <small>" + x.itens + (x.itens === 1 ? " item" : " itens") + "</small></button>").join(" ")
+    caixa.innerHTML = ps.map((p) => '<li><b>' + esc(p.tag) + "</b> parece " + p.parecidas.map((x) => '<button type="button" class="tag-usar" data-de="' + esc(p.tag) + '" data-para="' + esc(x.tag) + '">' + esc(x.tag) + " <small>" + usoDaTag(x) + "</small></button>").join(" ")
       + ' · <button type="button" class="tag-nova" data-tag="' + esc(p.tag) + '">criar a nova</button></li>').join("");
   };
   caixa.addEventListener("click", (e) => {
@@ -125,6 +144,6 @@ function ligarCampoDeTags(input, caixa, existentes) {
 /** O <script> das tags no navegador: `window.sabiaTags` com a normalização, as parecidas e o campo (a mesma regra que o
  *  servidor confere antes de gravar). */
 export const scriptDasTags = () => `window.sabiaTags = (() => {\nconst MAX_TAG = ${MAX_TAG}, ORDEM = ${JSON.stringify(ORDEM)};\n`
-  + `const singular = ${singular.toString()}, raiz = ${raiz.toString()}, palavras = ${palavras.toString()};\n`
+  + `const singular = ${singular.toString()}, raiz = ${raiz.toString()}, palavras = ${palavras.toString()}, uso = ${uso.toString()}, usoDaTag = ${usoDaTag.toString()};\n`
   + [normalizarTag, normalizarTags, distancia, motivoDeParecida, tagsParecidas, ligarCampoDeTags].map((f) => f.toString()).join("\n")
-  + "\nreturn { normalizarTag, normalizarTags, tagsParecidas, ligarCampoDeTags };\n})();";
+  + "\nreturn { normalizarTag, normalizarTags, tagsParecidas, ligarCampoDeTags, usoDaTag };\n})();";

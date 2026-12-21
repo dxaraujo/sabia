@@ -104,7 +104,16 @@ test("tags: o criar e o etiquetar acrescentam a coluna ao backlog antigo; a nova
   const j = preparar(p, { tipo: "juntar-tags", de: "pagamentos", para: "pagamento" }, { usuario: bia, agora });
   assert.deepEqual([j.commit, j.avisos], ["backlog: tags pagamentos → pagamento", ["1 item trocou pagamentos por pagamento"]]);
   assert.deepEqual(tabela(j.arquivos[BACKLOG], "id").filter((l) => l.tags).map((l) => [l.id, l.tags]), [["FT-002", "pagamento, legado"], ["ep-02", "pagamento, legado"]]);
-  assert.throws(() => preparar(p, { tipo: "juntar-tags", de: "nada", para: "pagamento" }, { usuario: bia, agora }), /nenhum item usa a tag nada/);
+  assert.throws(() => preparar(p, { tipo: "juntar-tags", de: "nada", para: "pagamento" }, { usuario: bia, agora }), /nenhum item nem release usa a tag nada/);
+  // as tags das releases: entram nas parecidas e o juntar troca também no roadmap.md, no mesmo commit
+  const RM = BACKLOG.replace("backlog.md", "roadmap.md");
+  fs.writeFileSync(path.join(p, RM), "# Roadmap\n\n## 1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Tags | extratos, pagamentos |\n| Início | 2027-01-04 |\n| Fim | 2027-02-26 |\n| Concluída em | |\n");
+  assert.throws(() => preparar(p, { tipo: "etiquetar", id: "FT-002", tags: "extrato" }, { usuario: bia, agora }), /"extrato" parece "extratos" \(1 release\)/);
+  const jr = preparar(p, { tipo: "juntar-tags", de: "extratos", para: "extrato" }, { usuario: bia, agora });
+  assert.deepEqual([jr.commit, jr.avisos, Object.keys(jr.arquivos)], ["roadmap: tags extratos → extrato", ["1 release trocou extratos por extrato"], [RM]]);
+  assert.match(jr.arquivos[RM], /\| Tags \| extrato, pagamentos \|/);
+  const ja = preparar(p, { tipo: "juntar-tags", de: "pagamentos", para: "pagamento" }, { usuario: bia, agora });
+  assert.deepEqual([ja.commit, ja.avisos, Object.keys(ja.arquivos).sort()], ["backlog: tags pagamentos → pagamento", ["1 item trocou pagamentos por pagamento", "1 release trocou pagamentos por pagamento"], [BACKLOG, RM].sort()]);
 });
 
 test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do bug, prazo e origem da sustentação — e o que o servidor recusa", () => {

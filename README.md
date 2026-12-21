@@ -406,9 +406,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - Nas duas cerimônias, o `sprint-<nn>.md` só muda no botão Publicar, com commit e push; depois, de volta ao agente,
      a `sa-planejamento.review` grava o Histórico de Entregas e as Métricas, e a `sa-planejamento.retrospectiva` leva
      as lições marcadas às Regras aprendidas da equipe (`<planejamento>/regras-aprendidas.md`).
-   - **`sabia tags`**: as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma;
-     `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e `--juntar <de> <para>` troca uma
-     pela outra em todos os itens, num commit na branch base.
+   - **`sabia tags`**: as tags do backlog e das releases da equipe, com quantos itens e releases usam cada uma e os
+     pares que parecem a mesma; `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e
+     `--juntar <de> <para>` troca uma pela outra em todos os itens e no `roadmap.md`, num commit na branch base.
    - **`sabia roadmap`**: o **roadmap completo**, a página gerencial, só leitura, de todas as equipes (`--rede` e
      `--porta` como no painel; padrão 4791, e 4781 com `--rede`). O Gantt da aba Roadmap, com um grupo por equipe num
      eixo comum, lido do `roadmap.md`, do backlog e das sprints na branch base de cada uma no remoto (sem acesso, a
