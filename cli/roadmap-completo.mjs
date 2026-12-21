@@ -78,7 +78,7 @@ function cliente() {
     $("#avisos").innerHTML = velhas.length || avisos.length ? '<ul class="velhas">' + velhas.map((e) => '<li><span class="ponto atencao"></span><span><b>' + esc(e.nome) + "</b>: " + esc(e.motivo) + "</span></li>").join("")
       + avisos.map(([e, a]) => '<li><span class="ponto atencao"></span><span><b>' + esc(e.nome) + "</b>: " + esc(a) + "</span></li>").join("") + "</ul>" : "";
     const grupos = eqs.map((e) => ({ titulo: esc(e.nome) + (e.sigla ? "<small>" + esc(e.sigla) + (e.atualizada ? "" : " · não atualizada") + "</small>" : ""), chave: e.sigla || "eq",
-      releases: e.roadmap ? e.roadmap.releases.flatMap(filtrar) : [], sprints: e.roadmap ? e.roadmap.sprints : [],
+      releases: e.roadmap ? e.roadmap.releases.flatMap(filtrar) : [],
       nota: !e.roadmap ? "sem roadmap.md" : !e.roadmap.releases.length ? "o roadmap ainda não tem release" : fs || ft ? "nenhuma release com esse filtro" : null }));
     const n = grupos.reduce((s, g) => s + g.releases.length, 0);
     $("#conta").textContent = fs || ft ? pl(n, "release", "releases") + " no filtro" : "";

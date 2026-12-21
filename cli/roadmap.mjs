@@ -227,7 +227,7 @@ export function roadmapDoProjeto({ projeto = ".", agora = new Date(), equipe = n
 
 /* O Gantt das releases, pelo ReleaseGantt do sabia-app: a coluna fixa (o selo, os objetivos e o prazo), um mês por
    coluna com o "hoje", a barra na cor do estado (o filete de 4px), a linha do Fim até hoje, a faixa da previsão com
-   o ◆, a legenda e a linha das sprints. O clique na barra abre os itens da release. */
+   o ◆ e a legenda. O clique na barra abre os itens da release. */
 export const CSS_GANTT = `
 [data-estado]{--estado:var(--muted);--estado-fundo:color-mix(in srgb,var(--estado) 30%,var(--card));--estado-contorno:0 0 0 transparent}
 [data-estado="andamento"]{--estado:var(--brand)}
@@ -274,10 +274,6 @@ export const CSS_GANTT = `
 .gantt .g-bi.g-prevista{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent)}
 .gantt .g-gl.g-grupo .g-rot{padding:10px 14px;background:var(--raia);font:600 14px/20px var(--display)}
 .gantt .g-gl.g-grupo .g-pista{min-height:0;background:var(--raia)}
-.gantt .g-gl.g-sp .g-rot{padding:8px 14px;font-size:12px;color:var(--muted)}
-.gantt .g-gl.g-sp .g-pista{min-height:34px}
-.gantt .g-sprint{position:absolute;top:7px;height:20px;overflow:hidden;padding:0 6px;border-radius:4px;background:var(--suave);font:500 11px/20px var(--body);white-space:nowrap;text-overflow:ellipsis;color:var(--ink)}
-.gantt .g-sprint.g-aberta{background:color-mix(in srgb,var(--brand) 18%,var(--card));color:var(--title)}
 .gantt .g-nota-g{color:var(--muted)}
 .gantt .g-gl.g-grupo .g-rot small{display:inline;margin-left:6px;font:400 12px/20px var(--body);color:var(--muted)}
 .gantt .g-gl.g-resumo .g-barra{top:16px;height:20px;line-height:20px;font-size:12px}
@@ -349,9 +345,7 @@ function gantt() {
         return linha("rel g-resumo", rotulo(r), barra(r, k, subs.length), ' data-release="' + esc(r.release) + '"')
           + porInicio(subs).map((s) => { const j = chave();
             return linha("rel g-sub", rotulo(s), barra(s, j), ' data-release="' + esc(s.release) + '" data-dentro-de="' + esc(r.release) + '" data-sub-de="' + k + '"') + s.itens.map((it) => item(it, j, k)).join(""); }).join(""); }).join("");
-      const sps = (g.sprints || []).filter((s) => s.fim >= de && s.inicio < ate);
-      const sp = sps.length ? linha("sp", "Sprints", sps.map((s) => '<span class="g-sprint' + (s.aberta ? " g-aberta" : "") + '" style="left:' + x(s.inicio) + "px;width:" + Math.max(8, x(s.fim) - x(s.inicio)) + 'px" title="' + esc(s.chave + (s.meta ? " · " + s.meta : "")) + '">' + esc(s.chave.replace(/^\d{4}\//, "") + (s.meta ? " · " + s.meta : "")) + "</span>").join("")) : "";
-      return (g.titulo ? linha("grupo", g.titulo, "") : "") + (rs || (g.titulo ? (g.nota ? linha("it", '<span class="g-nota-g">' + esc(g.nota) + "</span>", "") : "") : '<p class="g-vazio">' + esc(vazio) + "</p>")) + sp;
+      return (g.titulo ? linha("grupo", g.titulo, "") : "") + (rs || (g.titulo ? (g.nota ? linha("it", '<span class="g-nota-g">' + esc(g.nota) + "</span>", "") : "") : '<p class="g-vazio">' + esc(vazio) + "</p>"));
     }).join("");
     return legenda() + '<div class="gantt" role="region" aria-label="Gantt das releases" tabindex="0" data-hoje="' + (xh - 0) + '">' + cab + corpo + "</div>";
   }

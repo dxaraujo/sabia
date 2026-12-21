@@ -121,7 +121,7 @@ test("roadmapDaEquipe: o item que não começou ganha o previsto; a vazão zero 
   assert.ok(z.avisos.includes("a vazão das últimas sprints fechadas foi zero: sem previsão"));
 });
 
-test("Gantt: o script desenha as barras, a previsão, os itens escondidos e as sprints", () => {
+test("Gantt: o script desenha as barras, a previsão e os itens escondidos, sem a faixa das sprints", () => {
   const w = {};
   new Function("window", scriptDoGantt())(w);
   const r = roadmapDaEquipe(NOVO, { itens, sprints, hoje: "2026-12-21" });
@@ -131,7 +131,7 @@ test("Gantt: o script desenha as barras, a previsão, os itens escondidos e as s
   assert.match(h, /class="g-losango"/);
   assert.match(h, /class="g-bi g-prevista"/);
   assert.match(h, /data-de="0" hidden/);
-  assert.match(h, /class="g-sprint g-aberta"/);
+  assert.doesNotMatch(h, /g-sprint/);
   assert.match(h, /flag atrasada/);
   assert.match(w.sabiaGantt.html([{ releases: [], sprints: [] }], { hoje: "2026-12-21" }), /Nenhuma release ainda/);
   assert.match(CSS_GANTT, /\.gantt \.g-barra/);

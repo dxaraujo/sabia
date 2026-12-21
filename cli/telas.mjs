@@ -371,7 +371,7 @@ export function telasCliente() {
       const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : "previsão " + (r.previsao.aproximada ? "≈ " : "") + (r.previsao.de === r.previsao.ate ? dia(r.previsao.data) : dia(r.previsao.de) + " a " + (r.previsao.ate ? dia(r.previsao.ate) : "?")));
       const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
       const seg = '<div class="seg vista-r" role="group" aria-label="Vista do roadmap"><button type="button" data-vista-r="gantt" aria-pressed="' + (vistaR === "gantt") + '">Gantt</button><button type="button" data-vista-r="lista" aria-pressed="' + (vistaR === "lista") + '">Lista</button></div>';
-      if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R, sprints: RM.sprints }], { hoje: RM.hoje, paraItem }) + fora;
+      if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R }], { hoje: RM.hoje, paraItem }) + fora;
       // a release com sub-releases: o avanço somado e um sub-bloco por sub-release, cada um com os itens dele
       const secao = (r) => {
         const subs = r.subs || [];
