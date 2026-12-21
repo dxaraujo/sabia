@@ -4,7 +4,7 @@ description: "Sabiá guide and router for the agent workflow (Kiro and opencode)
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.9"
+  version: "3.0.10"
 ---
 
 # Sabiá — guia e roteador do fluxo

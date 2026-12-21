@@ -4,7 +4,7 @@ description: "Sabiá developer cycle for a slice or bug (ft-nnn), from pulling t
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.9"
+  version: "3.0.10"
 ---
 
 # sa-desenvolver — Do puxar ao merge
