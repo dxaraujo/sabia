@@ -9,7 +9,3 @@ O backlog e a sprint aberta.
 
 Item `em-andamento` sem linha na sprint aberta → quem puxou acrescenta a linha (`sa-planejamento.sprint`,
 reabastecimento).
-
-## Saída
-
-→ o próximo passo da lista.

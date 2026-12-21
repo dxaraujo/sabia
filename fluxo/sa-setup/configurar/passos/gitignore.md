@@ -16,10 +16,6 @@ vai para o git.
 Grave com o "ok" do cartão W8. Com `repositorios`, rode depois `npx sabia repos clonar`, que traz os que faltam nesta máquina, e
 mostre os avisos. Quem já tem um deles noutra pasta diz qual em `.sabia/local/repositorios.json` antes do clone.
 
-## Saída
-
-→ passo `conferir`.
-
 ## Pare se
 
 - O clone de um repositório falhou → mostre o motivo; os outros seguem, e a configuração fica gravada.

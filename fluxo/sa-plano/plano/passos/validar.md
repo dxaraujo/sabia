@@ -18,10 +18,6 @@ O plano escrito e revisado (todos os arquivos da matriz) e o `formato_spec` e o 
 4. `INFO` de merge (por exemplo, o MODIFIED sem o requisito em `openspec/specs/`) não reprova: registre no Em aberto
    do `status.md`, porque o `openspec archive` vai recusar o delta depois do merge.
 
-## Saída
-
-Válido, ou nada a validar → passo `aprovar`. Reprovado → passo `escrever`.
-
 ## Pare se
 
 - `validar_spec` ligado e o CLI `openspec` não achado → mostre como instalar

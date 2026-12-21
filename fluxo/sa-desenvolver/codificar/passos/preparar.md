@@ -20,10 +20,6 @@ A branch `<id>`, em cada repositório do item.
    primeira tarefa do esqueleto faz os Comandos rodarem.
    Teste vermelho herdado entra no baseline e não bloqueia. A regra é que nenhum teste verde fique vermelho.
 
-## Saída
-
-Branch pronta e baseline anotado → passo `retrabalho`.
-
 ## Pare se
 
 - Árvore suja ou `pull --ff-only` falhou → avise e pare (nunca `stash` nem `reset`).

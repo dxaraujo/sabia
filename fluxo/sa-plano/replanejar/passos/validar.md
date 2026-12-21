@@ -12,10 +12,6 @@ O plano atualizado e revisado e o `formato_spec` e o `validar_spec` do `agentes.
 3. `ERROR` ou `WARNING` → corrija no passo `atualizar`, sem mudar o texto aprovado. `INFO` de merge → Em aberto do
    `status.md`.
 
-## Saída
-
-Válido, ou nada a validar → passo `aprovar`. Reprovado → passo `atualizar`.
-
 ## Pare se
 
 - `validar_spec` ligado e o CLI `openspec` não achado → mostre como instalar e pare.

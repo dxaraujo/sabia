@@ -14,7 +14,3 @@ tarefa em curso.
 
 Com várias equipes, em qualquer status não terminal: se o item está no `por` de um impedido de outra equipe, diga
 "`<id>` foi citado como impedimento de `<id>` (<equipe>)".
-
-## Saída
-
-Impedido → passo `mostrar-e-seguir`. Senão → passo `triagem-e-refinamento`.

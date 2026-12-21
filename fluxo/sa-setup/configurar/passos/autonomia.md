@@ -14,7 +14,3 @@ Mostre, sem perguntas (cartão W7):
    `reprovacoes` (reprovações seguidas da revisão ou da verificação, padrão 2) e `paralelo` (itens na IA autopilot ao
    mesmo tempo nesta máquina, cada um na sua sessão, padrão 1). Passou de um deles → o item para com "precisa da
    pessoa"; o `npx sabia loop` conta.
-
-## Saída
-
-→ passo `steering`.

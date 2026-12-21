@@ -11,10 +11,6 @@ Sem `CODEOWNERS` (raiz, `.gitlab/` ou `docs/`) → sugira um, com as pastas do p
 `equipe.json` (quando existir), mas não grave: o time grava. Sem `CODEOWNERS`, o revisor é qualquer desenvolvedor
 diferente do autor.
 
-## Saída
-
-→ passo `gitignore`.
-
 ## Pare se
 
 - Nunca grave o `CODEOWNERS`.

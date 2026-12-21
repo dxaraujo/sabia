@@ -24,10 +24,6 @@ Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pe
    Entram também a repetição (rodar duas vezes) e o erro em um item, quando se aplicam.
 5. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
 
-## Saída
-
-O roteiro de todos os cenários → passo `ambiente`.
-
 ## Pare se
 
 - Sem a seção Verificação de aceite no `.sabia/sabia.md` → devolva "falta a seção Verificação de aceite do

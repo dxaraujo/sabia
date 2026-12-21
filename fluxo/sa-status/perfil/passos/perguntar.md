@@ -25,10 +25,6 @@ Com várias equipes e sem pista no pedido, a `ativa` não tem recomendada: pergu
 `<n>: <valor>`. O `usuario` fora de todo `equipe.json` → avise que as skills que pedem um papel vão recusar até a
 inclusão na equipe (`sa-planejamento.inicial`).
 
-## Saída
-
-Os quatro campos confirmados → passo `gravar`.
-
 ## Pare se
 
 Sem resposta → nada é gravado. Chamado por outra skill → diga que ela não segue sem o perfil.

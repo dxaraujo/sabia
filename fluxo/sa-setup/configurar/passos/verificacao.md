@@ -17,10 +17,6 @@ Os tipos do projeto e os comandos do passo `comandos`.
    direto, por curl ou navegador, e limita o curl a essa URL.
 4. Projeto `batch`, `dados` ou `biblioteca` → só o Executar (job e parâmetros), sem URL.
 
-## Saída
-
-→ passo `autonomia`.
-
 ## Pare se
 
 - Nunca aceite URL de produção.

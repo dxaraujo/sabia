@@ -8,7 +8,3 @@ Pedido direto ("lint do ELM").
 ## Faça
 
 Inclua as regras (`sa-elm.regras`).
-
-## Saída
-
-Configurado → passo `comparar`. ELM não configurado → fim.

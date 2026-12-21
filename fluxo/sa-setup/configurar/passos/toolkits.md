@@ -35,10 +35,6 @@ avulsas (exceto `sabia` e `sa-*`) e mostre o cartão W5 com nome, para quê, ori
    com a Stack do `## Projeto` (a da entrevista), com a fonte 🙋.
 6. Mostre o bloco Fluxos (W5-F): o que o projeto customizou em `.sabia/fluxo/` e `.sabia/template/`.
 
-## Saída
-
-→ passo `agentes-papeis`.
-
 ## Pare se
 
 - Toolkit nunca é ligado sem o "sim" da pessoa.

@@ -9,7 +9,3 @@ O resultado dos passos anteriores.
 
 Mostre `ELM · IB <n> · <DEV|ESP|ATD> <n>` (ou o que foi lido ou comentado) e devolva à skill que chamou, que
 segue do ponto em que parou. No pedido direto, encerre.
-
-## Saída
-
-Fim do fluxo.

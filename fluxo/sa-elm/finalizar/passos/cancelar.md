@@ -16,10 +16,6 @@ O id do item e o caso.
 
 Tudo com prévia e um "sim" (`elm_transicao` cancelar). Já cancelada → `ja_estava`; concluída → diga e pule.
 
-## Saída
-
-Caso 2 → passo `gravar`. Demais → passo `devolver`.
-
 ## Pare se
 
 - Workflow sem cancelamento (`precondicao`) → diga e devolva.

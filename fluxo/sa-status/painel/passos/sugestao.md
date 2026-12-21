@@ -20,7 +20,3 @@ A primeira que existir, nesta ordem:
 10. ELM a fazer.
 
 A sugestão diz a skill dona e quem pode (regras da skill).
-
-## Saída
-
-A sugestão → passo `mostrar`.

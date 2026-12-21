@@ -19,10 +19,6 @@ O fluxo que incluiu as regras.
    `elm_horas`. A sigla não está em `ccm.equipes` → ofereça a `sa-elm.setup`, que a inclui; o resultado é "ELM não
    configurado".
 
-## Saída
-
-Configurado ou não configurado → passo `escrita`.
-
 ## Pare se
 
 - Nunca use o time, o backlog ou a iteração de outra equipe, nem troque a sigla para uma chamada passar.

@@ -17,10 +17,6 @@ A data do merge e a linha do item no `backlog.md` da branch base.
    fora) e, com mais de um repositório, o Estado `mesclado AAAA-MM-DD` de cada linha da tabela. Fica antes do archive,
    que a leva junto.
 
-## Saída
-
-Concluída na branch base → passo `finalizar`.
-
 ## Pare se
 
 - A gravação na branch base parou → mostre o que gravaria; o resto segue na próxima sessão pela entrada (item mergeado).

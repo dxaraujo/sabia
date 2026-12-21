@@ -21,10 +21,6 @@ leitura: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).
 Vão na seção Especificação do `sabia.md`, com o `formato_spec` e o `validar_spec` (linha Validação da spec:
 `openspec validate <change> --strict` ou `só a revisão (sa-revisar.revisar)`).
 
-## Saída
-
-→ passo `navegador`.
-
 ## Pare se
 
 - Nunca deduza a resposta sem mostrar o padrão.

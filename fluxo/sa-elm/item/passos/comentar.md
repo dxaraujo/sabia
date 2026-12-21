@@ -11,10 +11,6 @@ Só na tarefa da própria pessoa (a dona é ela). Mostre a prévia e, com o "sim
 `elm_anexo` (arquivo de dentro do projeto, nunca dado de cliente). A fonte continua no repositório: o
 comentário é aviso, não registro.
 
-## Saída
-
-Segue para o passo `devolver`.
-
 ## Pare se
 
 - Tarefa de outra pessoa → diga e pare.

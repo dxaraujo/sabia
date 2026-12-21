@@ -12,10 +12,6 @@ Mostre a tabela Sustentação (Categoria · Descrição · Exemplo) com as seis 
 descrição e o exemplo. Sustentação é trabalho sem mudança no repositório: o que muda código ou configuração é fatia
 ou bug.
 
-## Saída
-
-→ passo `toolkits`.
-
 ## Pare se
 
 - Nunca acrescente nem tire categoria.

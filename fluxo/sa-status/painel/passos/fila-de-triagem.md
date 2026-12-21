@@ -9,7 +9,3 @@ O backlog.
 
 Fatias e bugs `nova` (com `falta: <pergunta> · para <quem responde>`, quando houver) → `sa-triar.triar`. Entram também
 os impedidos que vieram de `nova` com o `até` vencido (a entrada comum os libera). Sustentação `nova` não entra aqui: fica no passo `sustentacao`.
-
-## Saída
-
-A fila → passo `esperando-pessoa`.

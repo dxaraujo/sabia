@@ -15,7 +15,3 @@ O `backlog.md`, as pastas de spec da branch base, as worktrees e os `.sabia/loca
   remove a worktree (`git worktree remove`, sem `--force`) e apaga o loop (`npx sabia loop apagar <id>`).
 
 A publicação pendente no ELM é do passo `publicacao-pendente`.
-
-## Saída
-
-→ o próximo passo da lista.

@@ -10,7 +10,3 @@ O commit da publicação.
 Mostre `📤 DOORS · publicados <n> · pulados <n> · manuais <n> · Publicação: <publicada | pendente>`. Pergunte
 "baixar o bundle agora?": com "sim", chame a `sa-elm.baixar` no modo bundle. Devolva à
 `sa-especificar.archive`. No pedido direto, encerre.
-
-## Saída
-
-Fim do fluxo.

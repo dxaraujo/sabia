@@ -13,10 +13,6 @@ O MR depois do merge (deste fluxo ou feito por fora).
    atribuição no principal.
 2. Guarde a data do merge (vira o `concluida_em` do item e da tarefa de desenvolvimento).
 
-## Saída
-
-Mergeado → passo `concluir`.
-
 ## Pare se
 
 - Falta o MR de outro repositório (algum ainda aberto) → `falta o MR do <repositório>: !<iid> (<estado>)` e pare: nem `concluida` nem archive.

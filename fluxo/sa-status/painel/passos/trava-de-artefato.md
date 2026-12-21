@@ -13,7 +13,3 @@ As pastas `elm/` das fatias e os artefatos afetados das fichas, na branch base.
 2. O mesmo `<id do ELM>` em duas fatias → a precedência é da fatia cujo arquivo entrou primeiro na branch base
    (`git log --diff-filter=A`). A outra fica `aguarda <FT> (artefato <id>)` até a primeira ficar cancelada ou com
    `Publicação: publicada`. A fatia que só tem o artefato nos artefatos afetados também aguarda.
-
-## Saída
-
-Travas por item → passo `metricas`.

@@ -15,7 +15,3 @@ A coleta e a pessoa.
 - Itens sustentação com ela como responsável.
 - Com `produto`: documentos esperando `Aprovado:` e decisão de investimento.
 - Com `especificador`: `elm/` sem aprovação e `Publicação: pendente`.
-
-## Saída
-
-A lista → passo `mostrar`.

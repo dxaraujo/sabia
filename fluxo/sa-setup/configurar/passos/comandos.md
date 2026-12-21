@@ -31,10 +31,6 @@ Os tipos e módulos do passo `projeto`.
    igual, com a suíte completa local. Com mais de um repositório, o pipeline é de cada um: diga na mesma linha como passar o projeto
    ao MCP, e qual repositório não tem CI.
 
-## Saída
-
-A tabela montada → passo `git`.
-
 ## Pare se
 
 - Nunca feche com "não rodados" depois de um "ok", menos no projeto do zero, em que não há o que rodar.

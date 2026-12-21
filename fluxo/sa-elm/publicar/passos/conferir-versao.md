@@ -10,7 +10,3 @@ A lista de artefatos.
 Para cada `altera` e cada `exclui`, `elm_ler_req(<id>)` e compare o `modificado_em` atual com a versão de referência do
 Artefatos afetados. Diferente → avise (`⚠️ <sigla>-<id> mudou no DOORS depois da leitura`) e tire aquele artefato do lote. O
 resto segue.
-
-## Saída
-
-O lote conferido → passo `publicar`.

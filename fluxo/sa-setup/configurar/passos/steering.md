@@ -30,10 +30,6 @@ respostas da entrevista do passo `projeto`.
 
 Grave com o "ok" do cartão W8, no passo `sabia-md`.
 
-## Saída
-
-→ passo `sabia-md`.
-
 ## Pare se
 
 - Nunca reescreva nem complete um arquivo de steering que já existe, nem o `AGENTS.md` ou o `CLAUDE.md` do projeto:

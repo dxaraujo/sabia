@@ -15,10 +15,6 @@ Para cada divergência, proponha a correção e peça o "sim":
 - Tarefa concluída no EWM com o item aberto aqui → só avise: o status do item no `backlog.md` continua decidido
   no Sabiá, pela skill do trabalho.
 
-## Saída
-
-Com linha a corrigir → passo `gravar`. Senão → passo `devolver`.
-
 ## Pare se
 
 - Nunca mude o status do `backlog.md` por causa do EWM.

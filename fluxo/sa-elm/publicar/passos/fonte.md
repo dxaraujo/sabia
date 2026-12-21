@@ -17,10 +17,6 @@ A fatia (`<id>-<slug>`).
 4. A ação (`inclui` · `altera` · `exclui`) e a versão de referência de cada artefato vêm dos artefatos afetados da ficha
    (`<planejamento>/fatias/ft-nnn-<slug>.md`).
 
-## Saída
-
-A lista de artefatos a publicar → passo `conferir-versao`.
-
 ## Pare se
 
 - Pasta `elm/` vazia e sem ET → nada a publicar: devolva, sem gravar a linha Publicação (linha ausente = nada a

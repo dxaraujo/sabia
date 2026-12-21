@@ -15,10 +15,6 @@ O link do MR no `status.md` (no trivial, a branch `<id>`).
 3. Conflito → passe à `sa-desenvolver.codificar` (retrabalho), que lê o conflito no MR. Não grave o `status.md`: ele
    está na branch `<id>`, e este fluxo roda na branch base.
 
-## Saída
-
-MR aberto e limpo → passo `aprovacao`.
-
 ## Pare se
 
 - Conflito com a branch base → o retrabalho (a saída passa à `sa-desenvolver.codificar`).

@@ -12,10 +12,6 @@ A fatia e o id do requisito (`<sigla>-<id>`).
 2. Livre → `elm_ler_req(<id>)`: o texto inteiro, o título e o `modificado_em`. ELM indisponível ou sem permissão → devolva o
    motivo a quem chamou, sem pedir valor à pessoa.
 
-## Saída
-
-Segue para o passo `saida`.
-
 ## Pare se
 
 - Nunca grave o arquivo em `elm/` aqui: quem grava e faz o commit de referência é a `sa-especificar.elm`.

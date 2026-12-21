@@ -25,10 +25,6 @@ O MR lido e o `equipe.json`.
    Com mais de um repositório, os itens 1 e 2 são de cada MR, e o item 3 vale antes do merge de qualquer um.
 4. Falta algo → diga o que falta (quem pode revisar: o dono no `CODEOWNERS` e os desenvolvedores do `equipe.json`).
 
-## Saída
-
-Aprovado e verde → passo `merge`.
-
 ## Pare se
 
 - Falta a validação verde (o CI verde).

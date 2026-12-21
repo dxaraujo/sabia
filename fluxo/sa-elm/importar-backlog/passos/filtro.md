@@ -11,10 +11,6 @@ Confirme o `pa`, a equipe (a ativa), a iteração (padrão: `backlog`, o da equi
 e o estado inicial. Liste com `elm_listar_wi(equipe, iteracao, tipo)`, um
 tipo por vez. Os itens entram no `backlog.md` dessa equipe.
 
-## Saída
-
-A lista → passo `so-os-novos`.
-
 ## Pare se
 
 - Nada listado → diga e encerre.

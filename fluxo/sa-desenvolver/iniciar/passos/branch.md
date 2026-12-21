@@ -25,10 +25,6 @@ ela (removida no encerrar, ou noutra máquina) → `git worktree add .sabia/loca
    Repositório que não está na máquina → `npx sabia repos clonar <nome>` (com o "sim"). Na volta da virada, a branch
    publicada de cada um, com a worktree conferida ou recriada como acima.
 
-## Saída
-
-Branch criada (ou a worktree) → passo `pasta`.
-
 ## Pare se
 
 - Um repositório com a árvore suja → mostre qual, sem criar a branch nos outros.

@@ -14,7 +14,3 @@ Para cada item `impedida` ou `impedido` com id no `por`, confira os itens que im
 - parte concluída → diga o que falta;
 - cancelado, ou id não achado → rever o `por` do impedimento;
 - sem acesso ao remoto → "não deu para conferir `<id>`"; a lista segue.
-
-## Saída
-
-→ o próximo passo da lista.

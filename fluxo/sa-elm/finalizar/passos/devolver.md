@@ -9,7 +9,3 @@ O resultado dos passos anteriores.
 
 Mostre `ELM · <DEV|ESP|ATD> <n> concluída | cancelada · IB <n> <concluído | mantido> · ligados <n>` e devolva à
 skill que chamou. No pedido direto, encerre.
-
-## Saída
-
-Fim do fluxo.

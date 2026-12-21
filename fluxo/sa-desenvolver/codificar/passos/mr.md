@@ -36,10 +36,6 @@ arquivo ter sido reaprovado depois dela. Falta algo → o MR abre com o aviso no
 `Bloqueia: merge`, e diga "editar o elm/ da <id>" no `sa-especificador`. Reaprovado → a `sa-plano.replanejar` recopia o
 delta.
 
-## Saída
-
-MR aberto ou atualizado → passo `avisar`.
-
 ## Pare se
 
 - Um dos MRs não abriu → grave os que abriram na tabela, diga qual falta e pare: a próxima entrada abre só o que falta.

@@ -25,10 +25,6 @@ o `equipe.json`.
    arquivado; já gravada pela `sa-elm.publicar`, fica), pelo commit direto na branch base (passo `gravar`, commit `ft-nnn publicação pendente`), e mostre quem
    pode publicar.
 
-## Saída
-
-Publicado, pendente ou sem ELM → passo `devolver`.
-
 ## Pare se
 
 Nenhum caso próprio deste passo: a publicação nunca trava o archive.

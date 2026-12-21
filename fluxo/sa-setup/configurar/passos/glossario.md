@@ -19,10 +19,6 @@ O resultado do passo `elm`.
    atravessa fatias. O projeto que já tem ADRs em outra pasta (ex.: `docs/adr/`) → a chave aponta para ela até a
    migração movê-los. Recusou → `adr: null`.
 
-## Saída
-
-→ passo `especificacao`.
-
 ## Pare se
 
 - Sem ELM: nunca ofereça `"doors"`.

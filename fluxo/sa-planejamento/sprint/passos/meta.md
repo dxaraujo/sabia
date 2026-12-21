@@ -9,7 +9,3 @@ As linhas propostas.
 
 Proponha uma frase de resultado de negócio que os itens entregam juntos. É o compromisso do ciclo; a seleção é
 previsão. Quem tem `produto` decide. No reabastecimento, a meta fica a mesma.
-
-## Saída
-
-A meta → passo `proposta`.

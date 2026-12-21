@@ -18,10 +18,6 @@ Leia:
    sem o arquivo, não há), nunca as de outra equipe;
 6. o Projeto e as Regras aprendidas do repositório, no `.sabia/sabia.md`, e o steering de tecnologia e estrutura.
 
-## Saída
-
-Contexto lido → passo `texto-aprovado`.
-
 ## Pare se
 
 - Sem ficha na branch base → "a ficha é do refinamento (`sa-refinar.detalhar`, agente `sa-especificador`)" e pare.

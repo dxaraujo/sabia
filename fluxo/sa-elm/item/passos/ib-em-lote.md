@@ -14,10 +14,6 @@ linha, pela tabela do [pontos.md](~/.sabia/framework/skills/sa-elm/references/po
 um "sim", crie os IBs `[<id>] <título>` (iteração `backlog`, `equipe` = a sigla dela). Prepare a coluna `ib` de cada linha para o passo
 `gravar`, com a mensagem `elm: IB em lote`.
 
-## Saída
-
-Segue para o passo `gravar`.
-
 ## Pare se
 
 - Falha no meio → grave os que nasceram (o próximo lote retoma pelos que ficaram sem `ib`).

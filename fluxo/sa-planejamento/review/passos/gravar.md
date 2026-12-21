@@ -14,10 +14,6 @@ pelo passo `commit-na-branch-base`, commit `<AAAA>/Sprint <nn>: review`. As linh
 passo `cadastro`. O botão Publicar da página da review (`sabia painel`) já fez o commit do `sprint-<nn>.md` com o feedback (e do
 `backlog.md`, se houve repriorização): o commit daqui leva o que falta.
 
-## Saída
-
-Com o "ok" → passo `commit-na-branch-base`.
-
 ## Pare se
 
 Sem o "ok" → nada é gravado; o fluxo termina.

@@ -14,7 +14,3 @@ o protótipo, à `sa-especificar.prototipo`.
 - Os ids ficam estáveis; requisito novo ganha o próximo id provisório do `prd.md`.
 - Requisito que sai fica com `**Ação:** exclui`, e o id nunca é reaproveitado.
 - Grave a cada rodada pelo commit direto na branch base (passo `gravar`, commit `ep-nn prd v<N>: <o quê>`), e volte aqui.
-
-## Saída
-
-O que muda escrito e validado → passo `aprovar`.

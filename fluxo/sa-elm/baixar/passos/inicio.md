@@ -10,7 +10,3 @@ a `sa-especificar.elm`, com a fatia e o id do requisito.
 ## Faça
 
 Inclua as regras (`sa-elm.regras`).
-
-## Saída
-
-Configurado → passo `pre-condicao`. ELM não configurado → fim.

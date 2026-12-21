@@ -30,10 +30,6 @@ direto ao passo `referencia`.
    provisório do bundle de <data>; conferir no DOORS | <especificador> | <sigla>-<id>`. Esperar, ou artefato fora do bundle →
    fica de fora, dito na sessão, e siga com os outros.
 
-## Saída
-
-Os originais gravados, ainda sem commit → passo `referencia`.
-
 ## Pare se
 
 Nenhum caso próprio deste passo: o artefato sem o original do DOORS nem o provisório aceito fica de fora.

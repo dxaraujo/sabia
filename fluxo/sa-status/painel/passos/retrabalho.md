@@ -9,7 +9,3 @@
 
 Fase `retrabalho`, ou MR com threads abertas que pedem mudança → o dono da branch retoma no mesmo MR
 (`sa-desenvolver.codificar`).
-
-## Saída
-
-Retrabalho → passo `topo-puxavel`.

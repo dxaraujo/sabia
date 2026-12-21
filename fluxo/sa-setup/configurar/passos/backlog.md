@@ -14,10 +14,6 @@ as subpastas que faltam do passo `pasta-produto`. Existe → não mexa.
 **Projeto do zero:** o backlog nasce vazio, como em todo projeto. O esqueleto não é escrito aqui: o cadastro é o único
 jeito de registrar item e pede o relator do `equipe.json`, que ainda não existe; ele entra no passo `proximo`.
 
-## Saída
-
-→ passo `openspec`.
-
 ## Pare se
 
 - Nunca reescreva um `backlog.md` que existe.

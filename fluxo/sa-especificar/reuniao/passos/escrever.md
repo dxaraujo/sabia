@@ -23,7 +23,3 @@ Senão, escreva `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.ata.md` pelo template `
   sem cenários ainda, `esta fatia`.
 - Em aberto e Encaminhamentos (`O quê | Quem | Até`).
 - Termo novo vai aos Encaminhamentos, não ao glossário.
-
-## Saída
-
-O rascunho ao lado da transcrição → passo `aprovar`.

@@ -17,10 +17,6 @@ Monte, sem gravar:
    `Tarefas: [DEV] <id> <título> · [ESP] <id> <título> · [ATD] <id> <título>` · `Manual no DOORS Next: <texto |
    nada>` (o roteiro do que o MCP não grava: [mcp.md](~/.sabia/framework/skills/sa-elm/references/mcp.md)).
 
-## Saída
-
-Os dados → passo `bundle`.
-
 ## Pare se
 
 - Nunca grave o `agentes.json` nem o `sabia.md`: quem aplica é a `sa-setup`.

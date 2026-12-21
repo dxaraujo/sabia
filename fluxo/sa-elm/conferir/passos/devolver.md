@@ -9,7 +9,3 @@ A lista e as correções feitas.
 
 Mostre `🔎 ELM · divergências <n> · corrigidas <n>` (ou os artefatos que mudaram) e devolva a quem chamou. No
 pedido direto, encerre.
-
-## Saída
-
-Fim do fluxo.

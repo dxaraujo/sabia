@@ -22,10 +22,6 @@ Os alvos e o `sabia.md` gravado.
 
 Grave com o "ok" do cartão W8.
 
-## Saída
-
-→ passo `agentes`.
-
 ## Pare se
 
 - Nunca reescreva o `opencode.json`.

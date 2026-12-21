@@ -13,10 +13,6 @@ Os servidores MCP do projeto e do usuário.
    `agentes.<agente>.mcp`), sempre em leitura; nunca o servidor inteiro se ele tem tool de escrita. Recomende um
    usuário de banco só leitura.
 
-## Saída
-
-→ passo `formato-spec`.
-
 ## Pare se
 
 - Nunca libere tool de escrita do banco.

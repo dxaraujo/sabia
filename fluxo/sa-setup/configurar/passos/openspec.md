@@ -14,10 +14,6 @@ O `formato_spec` e a raiz do repositório.
    quem escreve, valida e arquiva a spec é o fluxo do Sabiá.
 4. Confira com `openspec list`: sai com código 0 (a raiz `openspec/` foi achada).
 
-## Saída
-
-→ passo `template-mr`.
-
 ## Pare se
 
 - O `openspec init` falhou → mostre a mensagem e pare; nada mais é gravado.

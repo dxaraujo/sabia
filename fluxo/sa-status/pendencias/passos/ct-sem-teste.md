@@ -9,7 +9,3 @@ O `acordos.json`. Só com `ct_no_teste: true`.
 
 Linha do `CT.csv` da fatia aberta cujo `CT-nn` não aparece (`git grep`) nos testes alterados pela branch
 (`git diff --name-only origin/<branch_base>...origin/<id>`) → `sa-desenvolver.codificar`.
-
-## Saída
-
-→ o próximo passo da lista.

@@ -38,10 +38,6 @@ requisito.
 
 Grave a cada rodada pelo commit direto na branch base (passo `gravar`, commit `ep-nn prd: <o quê>`), e volte aqui.
 
-## Saída
-
-Os blocos escritos e gravados → passo `validar`.
-
 ## Pare se
 
 Nenhum caso próprio deste passo: o que falta vai ao Em aberto e bloqueia só o que depende dele.

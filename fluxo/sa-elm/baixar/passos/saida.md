@@ -10,7 +10,3 @@ O resultado do modo.
 Modo bundle: `🔄 ELM · baixados <n> · bundle de <data>` (`<data>` = os 10 primeiros caracteres do
 `generated.at` do `sync.md`). Modo artefato: devolva a quem chamou o texto, o título e a versão de referência (`modificado_em`),
 sem gravar.
-
-## Saída
-
-Fim do fluxo.

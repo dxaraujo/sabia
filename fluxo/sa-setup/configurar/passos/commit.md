@@ -11,10 +11,6 @@ Mostre o `git status` e sugira o commit na branch base, no padrão de commit do 
 Sabiá`: `.sabia/` (sem `local/`), os agentes e ponteiros de cada alvo, `.gitlab/` e `.gitignore`.
 Grave com o "ok" e ofereça o push (sem `--force`).
 
-## Saída
-
-→ passo `proximo`.
-
 ## Pare se
 
 - Commit ou push sem o "sim".

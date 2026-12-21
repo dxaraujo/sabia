@@ -11,10 +11,6 @@ Pergunte as horas, os dias e a tarefa, e sugira as tarefas da pessoa na coluna T
 (a do item da skill que ofereceu primeiro). Horas de revisão e de revisão humana vão para uma tarefa da própria pessoa, sem
 criar tarefa nova.
 
-## Saída
-
-O lançamento montado → passo `lancar`.
-
 ## Pare se
 
 - "não" ou "depois" → passo `devolver`, sem lançar.

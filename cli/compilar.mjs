@@ -304,7 +304,8 @@ export function validar(m) {
       }
       if (!x.dados) { e(x.arq, 1, `passo ${x.id} sem arquivo ou sem front-matter`); continue; }
       if (!x.dados.resumo) e(x.arq, 2, "passo sem resumo");
-      for (const sec of ["## Entrada", "## Faça", "## Saída"]) if (!x.corpo.includes(sec)) e(x.arq, 1, `falta ${sec}`);
+      // sem ## Saída, o compilador a gera do "saidas" e do próximo da lista
+      for (const sec of ["## Entrada", "## Faça"]) if (!x.corpo.includes(sec)) e(x.arq, 1, `falta ${sec}`);
       // o Pare se é opcional: sem condição própria, a seção sai (o agente lê menos); se está, diz quando parar
       if (pareSeVazio(x.corpo)) e(x.arq, 1, "Pare se sem condição própria: apague a seção");
       for (const t of x.travas || []) if (!m.travas[t]) e(fl.arq, 2, `passo ${x.id}: trava ${t} fora do catálogo`);
@@ -533,6 +534,23 @@ export function grafoAscii(fl, passos = fl.passos, { notas = () => [] } = {}) {
   return out.join("\n");
 }
 
+/** O passo sem `## Saída` ganha a seção gerada do "saidas" da definição e do próximo da lista (o mesmo da tabela). */
+export function comSaida(corpo, x, prox, m, base) {
+  if (/^## Saída$/m.test(corpo)) return corpo;
+  const linha = ([cond, dest]) => {
+    if (dest === "fim") return `- ${cond} → fim.`;
+    if (!dest.startsWith("→ ")) return `- ${cond} → passo \`${dest}\`.`;
+    const q = dest.slice(2).trim();
+    return `- ${cond} → passa a [\`${q}\`](${destinoId(base, resolverId(m, q))}).`;
+  };
+  const conds = Object.entries(x.saidas || {}).map(linha);
+  const resto = prox ? `passo \`${prox.id}\`` : "fim";
+  const out = conds.length ? [...conds, `- Senão → ${resto}.`] : [`→ ${resto}.`];
+  const sec = `## Saída\n\n${out.join("\n")}\n`;
+  const pare = corpo.search(/^## Pare se$/m);
+  return pare >= 0 ? `${corpo.slice(0, pare)}${sec}\n${corpo.slice(pare)}` : `${corpo.trimEnd()}\n\n${sec}`;
+}
+
 const grafoMd = (fl) => [`# Grafo de ${fl.skill}.${fl.fluxo}`, "", "```", grafoAscii(fl), "```", "", LEGENDA, ""].join("\n");
 
 const NO_PROJETO = `## No projeto
@@ -708,8 +726,8 @@ function escreverSkill(m, s, out, ctx, versao = null) {
       fs.mkdirSync(path.join(out, "references", fl.fluxo), { recursive: true });
       fs.writeFileSync(path.join(out, "references", fl.fluxo, "grafo.md"), grafoMd(fl));
       const linhaEntrada = (x) => (x.de === "entrada" ? `Papel deste fluxo: \`${x.papel}\`. Branch deste fluxo: \`${x.branch}\`. Desvios do fluxo: a seção Entrada: desvios do fluxo do [Fluxo ${fl.fluxo}](${base}/${s}/SKILL.md#${slug(`Fluxo ${fl.fluxo}`)}).\n\n` : "");
-      for (const x of fl.passos)
-        fs.writeFileSync(path.join(out, "references", fl.fluxo, `${x.id}.md`), italico(x.dados.resumo) + linhaEntrada(x) + reescrever(x.corpo, x.arq, ctx).replace(/^\n+/, ""));
+      for (const [i, x] of fl.passos.entries())
+        fs.writeFileSync(path.join(out, "references", fl.fluxo, `${x.id}.md`), italico(x.dados.resumo) + linhaEntrada(x) + comSaida(reescrever(x.corpo, x.arq, ctx).replace(/^\n+/, ""), x, fl.passos[i + 1], m, base));
     }
   } else if (fmYaml) {
     fs.writeFileSync(path.join(out, "SKILL.md"), comVersao(fmYaml, versao) + reescrever(fonte.slice(fmYaml.length), path.join(dir, "SKILL.md"), ctx));

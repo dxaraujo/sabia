@@ -9,7 +9,3 @@ Pedido direto ("criar a iteração no EWM") ou a oferta da `sa-planejamento.spri
 ## Faça
 
 Inclua as regras (`sa-elm.regras`).
-
-## Saída
-
-Configurado → passo `criar`. ELM não configurado → fim.

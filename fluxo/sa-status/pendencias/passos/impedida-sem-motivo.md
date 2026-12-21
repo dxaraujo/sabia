@@ -11,7 +11,3 @@ O `backlog.md`.
   (`sa-status.situacao`).
 - Coluna `motivo` preenchida num item que não está impedido nem cancelado → quem tem `produto` limpa
   (`sa-status.situacao`, liberar).
-
-## Saída
-
-→ o próximo passo da lista.

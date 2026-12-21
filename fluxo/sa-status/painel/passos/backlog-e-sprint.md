@@ -13,10 +13,6 @@ Rode `git fetch --quiet` e leia de `origin/<branch_base>` (a branch base da equi
 - a sprint aberta: o `<planejamento>/sprints/<AAAA>/sprint-<nn>.md` de maior chave (datas, meta, reserva de capacidade e as
   linhas Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em).
 
-## Saída
-
-Backlog e sprint → passo `branches-e-status`.
-
 ## Pare se
 
 Sem `backlog.md` na branch base → "rode a `sa-setup.configurar`" e pare.

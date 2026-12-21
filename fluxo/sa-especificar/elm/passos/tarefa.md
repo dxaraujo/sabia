@@ -16,10 +16,6 @@ Resposta já dada no bloco da especificação (`sa-refinar.detalhar.elm`) → ex
 2. **ELM.** Pergunte "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". Sim → `sa-elm.item` com a tarefa `ESP`. A resposta não muda o
    fluxo. O ELM fora do ar não dispensa a pergunta: com o sim, avise que ficou pendente e siga.
 
-## Saída
-
-A linha e a tarefa oferecidas → passo `pasta`.
-
 ## Pare se
 
 Nenhum caso próprio deste passo: a sprint e o ELM nunca param o fluxo.

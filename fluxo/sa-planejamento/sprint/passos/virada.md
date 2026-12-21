@@ -24,7 +24,3 @@ A sprint anterior (a de maior chave) e o `backlog.md` da branch base. Sem sprint
    <DEV|ESP|ATD> <n> do <id> no ELM?" (`sa-elm.finalizar`, só a tarefa; o IB fica). Sem o sim, siga.
 
 A sprint anterior não é alterada: os números dela estão na `## Métricas` (review e retrospectiva). Não existe "incompleto no fechamento".
-
-## Saída
-
-Migrados e devolvidos decididos → passo `capacidade`.

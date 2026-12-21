@@ -13,10 +13,6 @@ A saída do CLI.
 2. Ofereça o commit na branch base, com a mensagem `sabia: toolkits <nome> <versão>[, …]`; push só com o "sim".
    A cópia (`.sabia/toolkits/` e `.agents/skills/`) entra no commit: é ela que leva as skills a quem clona.
 
-## Saída
-
-→ fim.
-
 ## Pare se
 
 - Commit e push só com o "sim" da pessoa.

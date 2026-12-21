@@ -9,7 +9,3 @@ Os requisitos publicados.
 
 Se a coluna Tarefas da linha do item no `sprint-<nn>.md` tem uma `DEV`, ligue a ela os requisitos publicados
 (`elm_ligar(wi = <DEV>, req = <id>, tipo implementa)`), no mesmo "sim". Sem `DEV`, siga.
-
-## Saída
-
-Segue para o passo `ata`.

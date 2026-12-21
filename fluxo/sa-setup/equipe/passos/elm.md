@@ -12,10 +12,6 @@ A equipe nova no índice do git.
    (`ccm.equipes.<sigla>`) e ponha o `pa` no índice (`git add .sabia/config/elm`): vai no mesmo commit.
 3. Com "não", ou sem o MCP → diga que os itens dela ficam sem ELM até a `sa-elm.setup` incluí-la.
 
-## Saída
-
-→ passo `commit-na-branch-base`.
-
 ## Pare se
 
 - Nunca copie o time nem o backlog de outra equipe.

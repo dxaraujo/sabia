@@ -15,7 +15,3 @@ Para cada requisito novo:
    que o citam, agora com o link para o arquivo (`[<sigla>-<id> <título>](<id>-<TIPO>-<slug>.md)`).
 
 Tudo vai no mesmo commit do passo `gravar`.
-
-## Saída
-
-Segue para o passo `ligar`.

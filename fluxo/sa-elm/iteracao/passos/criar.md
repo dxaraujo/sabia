@@ -12,10 +12,6 @@ Leia o cabeçalho (`# <AAAA>/Sprint <nn> · <início> → <fim>`). Prévia e "si
 da equipe. O nome não leva a sigla: cada equipe tem a sua linha do tempo. `permissao` → peça a
 quem administra a PA. `entrada` "ambígua" → mostre e peça que a pessoa resolva no EWM; nunca crie outra.
 
-## Saída
-
-A iteração → passo `mover`.
-
 ## Pare se
 
 - `precondicao` em `ccm.equipes.<sigla>.backlog` → a equipe ainda não tem o backlog no `pa`: ofereça a `sa-elm.setup`.

@@ -11,10 +11,6 @@
 Sem `.sabia/sabia.md` → ofereça a `sa-setup.configurar`. Senão, faça a coleta da `sa-status.painel` (passos de
 coleta) para o item pedido.
 
-## Saída
-
-Configurado → passo `identificar`.
-
 ## Pare se
 
 Sem `.sabia/sabia.md` → pare depois da oferta.

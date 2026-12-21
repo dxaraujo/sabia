@@ -10,7 +10,3 @@ A chamada da `sa-status.painel` (contagem) ou da `sa-planejamento.retrospectiva`
 
 Faça a coleta da `sa-status.painel` (passos de coleta), se quem chamou ainda não fez. Cada passo seguinte junta uma
 pendência no formato `<pendência> · <item> → <skill.fluxo> (<quem>)`.
-
-## Saída
-
-A coleta → passo `publicacao-pendente`.

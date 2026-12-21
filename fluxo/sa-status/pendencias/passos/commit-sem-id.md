@@ -10,7 +10,3 @@ O `acordos.json`. Só com `id_no_commit: true`.
 Commit da branch `<id>` (`git log origin/<branch_base>..origin/<id>`) sem o id da tarefa que está na coluna Tarefas da
 sprint → o dono da branch corrige na próxima mensagem (`sa-desenvolver.codificar`). Item sem tarefa na sprint não é
 cobrado.
-
-## Saída
-
-→ o próximo passo da lista.

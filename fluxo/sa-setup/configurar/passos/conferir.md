@@ -23,10 +23,6 @@ Rode e mostre o cartão W9 com o status de cada um:
    roda (spec antiga reprovada é ⚠️, não ❌: a validação vale para as fatias novas).
 8. Com `repositorios`: `npx sabia repos` mostra cada um nesta máquina, com o remoto certo. O que falta fica ⏸️.
 
-## Saída
-
-→ passo `commit`.
-
 ## Pare se
 
 - Nunca diga ✅ sem resposta real.

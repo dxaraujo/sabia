@@ -44,10 +44,6 @@ Em cada escolha, mostre a recomendada e as outras opções, com o que muda em ca
 6. **Repositórios** (só com a seção Repositórios no `sabia.md`): os que o item toca, propostos pela ficha (Regras, Cenários, artefatos afetados)
    e pelo código lido. Mais de um → a trilha não é `trivial`. O plano ainda pode acrescentar ou tirar um.
 
-## Saída
-
-Todas as escolhas confirmadas → passo `atribuicao`.
-
 ## Pare se
 
 - Maior que G: vira épico, sem branch (a saída passa ao pitch).

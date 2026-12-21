@@ -15,10 +15,6 @@ Um erro do MCP `elm` (`{"ok": false, "erro": {"codigo", "detalhe", "campo"}}`).
 - `permissao` ou `precondicao` → mostre o atributo ou o campo e pergunte o valor; nunca chute.
 Os demais códigos: [mcp.md](~/.sabia/framework/skills/sa-elm/references/mcp.md).
 
-## Saída
-
-Segue para o passo `volta`.
-
 ## Pare se
 
 - Erro que persiste → diga o que não foi feito e devolva; quem ofereceu segue.

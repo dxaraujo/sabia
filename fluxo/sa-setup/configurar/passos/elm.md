@@ -13,10 +13,6 @@ O modo (inicial ou atualização) e, se vieram, os dados de uma `sa-elm.setup` d
 3. Com não, ou se a `sa-elm.setup` voltar sem ELM → `elm: false`. O fluxo funciona igual; só não há a seção ELM.
 4. Guarde os dados: os passos `sabia-md` e `agentes` os aplicam.
 
-## Saída
-
-→ passo `glossario`.
-
 ## Pare se
 
 - Nunca escreva em `.sabia/config/elm/`: é da `sa-elm.setup`.

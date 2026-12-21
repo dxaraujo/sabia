@@ -16,7 +16,3 @@ O `design.md` (Decisões técnicas) e o código da branch.
    skill de toolkit no seu prompt (sem agente: a seção Tipos com skill de toolkit do `.sabia/sabia.md`) → a ET sai
    pela skill, com o fluxo e o template do tipo, nessas seções. A publicação é do archive, depois do merge.
 3. Commit na branch.
-
-## Saída
-
-ADRs e as-built no MR → passo `mr`.

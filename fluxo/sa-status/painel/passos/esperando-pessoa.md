@@ -16,7 +16,3 @@ MRs, `status.md`, pitch, PRD, fichas e `elm/`.
   (`sa-prd.prd`) → quem tem `produto`; ficha (`sa-refinar.detalhar`) → qualquer pessoa da equipe, normalmente quem
   conduz o refinamento.
 - Arquivo de `elm/` sem aprovação → quem tem `especificador` (`sa-refinar.detalhar`).
-
-## Saída
-
-Esperando pessoa → passo `retrabalho`.

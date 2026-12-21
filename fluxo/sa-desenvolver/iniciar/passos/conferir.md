@@ -22,10 +22,6 @@ O item da entrada comum (fatia ou bug, sem branch `<id>` publicada ou com a bran
 5. **Registro publicado.** `git fetch` e confira que a linha do item e a ficha estão em `origin/<branch_base>`. Só no local →
    peça antes o push pelo passo `gravar`. Sem remoto, vale a branch base local.
 
-## Saída
-
-Item puxável → passo `assumir`.
-
 ## Pare se
 
 - Fora da sprint sem prioridade `crítica`.

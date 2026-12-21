@@ -35,7 +35,3 @@ só mostra.
 
 Mostre o arquivo e, com o "ok", grave pelo passo `commit-na-branch-base`, commit `planejamento: roadmap` (com a
 conclusão, `planejamento: roadmap <release> concluída`).
-
-## Saída
-
-Roadmap com o "ok" → passo `commit-na-branch-base`. Sem roadmap ou sem o "ok" → passo `seguir`.

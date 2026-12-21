@@ -20,10 +20,6 @@ O `origin` da raiz.
    **Squash commits when merging:** *Allow* ou *Encourage* (nunca *Do not allow*). É configuração do projeto, nunca do
    Sabiá: a setup não a muda, e o fluxo funciona das duas formas.
 
-## Saída
-
-→ passo `banco`.
-
 ## Pare se
 
 - Nunca leia o arquivo de credencial.

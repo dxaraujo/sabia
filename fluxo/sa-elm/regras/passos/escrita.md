@@ -19,10 +19,6 @@ Qualquer escrita no ELM que o fluxo fará.
 - **Nunca apaga.** Tarefa ou IB que deixou de valer é cancelado (`elm_transicao` cancelar). A exclusão de
   requisito vira roteiro manual da `sa-elm.publicar`. A remoção de horas (`elm_remover_horas`) só a pedido.
 
-## Saída
-
-Segue para o passo `leitura`.
-
 ## Pare se
 
 - Sem o "sim" → nada é escrito; diga o que ficou de fora e devolva.

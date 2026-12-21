@@ -20,10 +20,6 @@ O `pitch.md` (com as Decisões), o `prd.md` aberto e o `agentes.json` (`elm.bund
 Bundle como fonte do vigente → diga a idade dele junto dos fatos; com mais de 7 dias, pergunte antes: "o bundle do ELM é
 de <n> dias atrás. Deseja atualizá-lo antes da pesquisa?" (`sa-elm.baixar`).
 
-## Saída
-
-Os fatos com a fonte → passo `esclarecer`.
-
 ## Pare se
 
 Nenhum caso próprio deste passo: sem bundle e sem ELM, o vigente vem das specs e do código.

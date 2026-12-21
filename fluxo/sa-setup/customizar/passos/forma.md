@@ -11,10 +11,6 @@ Pergunte a forma: **trocar** o passo (cópia inteira, para editar) · **inserir*
 **remover** · **trocar o template**. Remover vale só para passo sem trava na definição do fluxo do framework; passo com trava →
 diga qual trava o prende (nenhuma se libera) e ofereça trocar.
 
-## Saída
-
-A forma escolhida → passo `copiar`.
-
 ## Pare se
 
 - Nunca remova passo com trava.

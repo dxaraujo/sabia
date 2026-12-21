@@ -16,10 +16,6 @@ O item com o MR aberto (passo `entrada`) e o `usuario` do `.sabia/local/perfil.j
    menos você>); deseja revisar o seu próprio MR mesmo assim?". Com o "sim", siga e marque a revisão como
    autorrevisão: a entrega diz no MR "revisado pelo próprio autor". Com o "não", diga quem pode e pare.
 
-## Saída
-
-A pessoa pode revisar → passo `ler`.
-
 ## Pare se
 
 - A pessoa não tem a booleana `desenvolvedor` → a frase de quem pode e pare.

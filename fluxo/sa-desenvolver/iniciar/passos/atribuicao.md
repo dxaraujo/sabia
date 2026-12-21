@@ -18,10 +18,6 @@ da skill). Na volta da virada, o loop já existe, e o `loop iniciar` leva també
    porque outra pessoa gravou antes → mostre quem pegou e pare.
 3. Item já `em-andamento` com o próprio usuário como responsável (retomada) → não regrave; siga.
 
-## Saída
-
-Atribuição gravada na branch base → passo `branch`.
-
 ## Pare se
 
 - Outra pessoa pegou o item.

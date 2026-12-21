@@ -26,7 +26,3 @@ A aplicação no ar e os dados prontos (passo `ambiente`).
    faltou) · 🔁 possível alteração (a spec parece errada, não o código). Sempre com esperado × obtido e a evidência
    (comando com a saída, contagem ou captura de tela).
 3. Evidência com dado real fica na máquina; no resultado vai só um resumo, sem identificar pessoas.
-
-## Saída
-
-O resultado de cada cenário → passo `fora-dos-cenarios`.

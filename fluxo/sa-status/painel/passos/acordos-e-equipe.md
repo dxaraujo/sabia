@@ -9,7 +9,3 @@
 
 Do `acordos.json`: `wip`, `sle`, `alertas`, `classes_de_servico`, `reserva_capacidade_pct`, `id_no_commit` e `ct_no_teste`. Do `equipe.json`: os
 membros ativos e as booleanas `desenvolvedor` · `especificador` · `produto`.
-
-## Saída
-
-Políticas e membros → passo `identidade`.

@@ -16,7 +16,3 @@ Criação de IB ou de tarefa.
   só dono lançando horas por tarefa, e a `DEV` é do autor. Nasce a pedido ou pela oferta da `sa-revisar.mr` e da
   `sa-verificar.revisao-humana`, filha do mesmo IB, com os valores da `DEV` no pa e o
   título `[REV]`; na coluna Tarefas, `REV <n> (<usuario>)`.
-
-## Saída
-
-Segue para o passo `erros`.

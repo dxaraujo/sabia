@@ -11,7 +11,3 @@ O estado.
 - `em-especificacao` sem `prd.md` aprovado → `sa-prd.prd`; com `prd.md` aprovado → `sa-refinar.fatiar`.
 - `fatiado` → liste as fatias (`pai` = `ep-nn`) com o próximo passo de cada uma; ajuste de fatias ou do épico →
   `sa-refinar.ajustar`.
-
-## Saída
-
-Casou → passo `mostrar-e-seguir`. Não casou → passo `sustentacao`.

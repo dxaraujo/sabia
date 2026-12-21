@@ -15,10 +15,6 @@ O `research.md` e a ficha.
 4. Decisão arquitetural ou irreversível → pare e pergunte.
 5. Decisão que atravessa fatias vira ADR no MR (`sa-desenvolver.codificar.as-built`).
 
-## Saída
-
-Decisões tomadas → passo `delta`.
-
 ## Pare se
 
 - Arquitetural ou irreversível sem a decisão da pessoa.

@@ -10,7 +10,3 @@ O estado.
 Fatia ou bug:
 - `nova` → `sa-triar.triar`;
 - `aceita` → `sa-refinar.detalhar`, que aguarda se a trava de artefato prende o item.
-
-## Saída
-
-Casou → passo `mostrar-e-seguir`. Não casou → passo `desenvolvimento`.

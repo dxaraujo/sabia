@@ -10,7 +10,3 @@ A iteração e as linhas do `sprint-<nn>.md`.
 Mova para a iteração (`elm_atualizar_wi(ids, iteracao, equipe)`) o IB (coluna `ib`) e as tarefas (coluna Tarefas) de
 cada linha. Na virada, só os itens migrados. Move, nunca recria. A tarefa do item tirado da sprint é cancelada
 pela `sa-elm.finalizar` (passo cancelar).
-
-## Saída
-
-Segue para o passo `devolver`.

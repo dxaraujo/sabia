@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LIMITE_DESCRICAO, LINHA_MARCADOR, carregar, compilar, descricaoDaSkill, errosDaDescricao, grafoAscii, mapear, medir, pareSeVazio, reescrever, slug, validar, validarSkillsDaPasta, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
+import { LIMITE_DESCRICAO, LINHA_MARCADOR, carregar, comSaida, compilar, descricaoDaSkill, errosDaDescricao, grafoAscii, mapear, medir, pareSeVazio, reescrever, slug, validar, validarSkillsDaPasta, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "~/.config/opencode/skills";
@@ -490,4 +490,14 @@ test("F08 <planejamento>: o caminho literal não compila, e todo arquivo compila
   assert.ok(out(st, "sa-a/SKILL.md").includes(`# sa-a — Teste\n\n${LINHA_MARCADOR}\n\n## Regras`));
   assert.ok(out(st, "sa-a/references/proc.md").startsWith(`# Proc\n\n${LINHA_MARCADOR}\n\n`));
   for (const f of ["sa-a/references/a/ini.md", "sa-b/SKILL.md", "sa-a/assets/modelo.md"]) assert.ok(!out(st, f).includes(LINHA_MARCADOR), f);
+});
+
+test("comSaida: sem ## Saída, gerada do saidas e do próximo, antes do Pare se; com a seção, o corpo fica", () => {
+  const m = { fluxos: {} };
+  const x = { id: "a", saidas: { "sem o sim": "fim", "falta dado": "b" } };
+  assert.equal(comSaida("## Faça\n\nx\n", x, { id: "c" }, m, "B"), "## Faça\n\nx\n\n## Saída\n\n- sem o sim → fim.\n- falta dado → passo `b`.\n- Senão → passo `c`.\n");
+  assert.equal(comSaida("## Faça\n\nx\n", { id: "a" }, undefined, m, "B"), "## Faça\n\nx\n\n## Saída\n\n→ fim.\n");
+  assert.equal(comSaida("## Faça\n\nx\n\n## Pare se\n\n- y.\n", { id: "a" }, { id: "c" }, m, "B"), "## Faça\n\nx\n\n## Saída\n\n→ passo `c`.\n\n## Pare se\n\n- y.\n");
+  const com = "## Faça\n\nx\n\n## Saída\n\nDiferente.\n";
+  assert.equal(comSaida(com, x, { id: "c" }, m, "B"), com);
 });

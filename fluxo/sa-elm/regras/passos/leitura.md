@@ -14,7 +14,3 @@ O fluxo que incluiu as regras.
   tarefa que altera código ou requisito, com mais de 7 dias: mostre a data e pergunte se baixa (`sa-elm.baixar`). Só avisa,
   não bloqueia.
 - Escrever no ELM e baixar dele (bundle ou original de um requisito) só pela `sa-elm`.
-
-## Saída
-
-Segue para o passo `identidade`.

@@ -19,7 +19,3 @@ A proposta com o "ok".
    commit, siga para a `sa-planejamento.inicial` (o roadmap); o roadmap não entra neste commit.
 4. Mensagem: `<AAAA>/Sprint <nn>: planejamento` (ou `: reabastecimento`; com a anuência, `: reabastecimento (anuência de <usuario>)`). Grave tudo num commit só, pelo passo
    `commit-na-branch-base`.
-
-## Saída
-
-Os arquivos e a mensagem → passo `commit-na-branch-base`.

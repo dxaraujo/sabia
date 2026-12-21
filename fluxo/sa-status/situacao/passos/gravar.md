@@ -9,7 +9,3 @@ A mudança pronta de um dos passos anteriores.
 
 A mudança vai num commit só, com a linha do `backlog.md` e o que mais o passo mexeu (as linhas do `sprint-<nn>.md`, `git rm` da pasta da spec, a
 linha do épico, o registro da sustentação). A mensagem é a do passo.
-
-## Saída
-
-O commit preparado → passo `commit-na-branch-base`.

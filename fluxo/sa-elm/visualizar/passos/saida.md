@@ -8,7 +8,3 @@ O resultado do passo `gerar`.
 ## Faça
 
 Mostre `🗺️ Bundle · <n> documentos · <n> chunks · <n> galáxias · <n> links · <caminho>` e encerre.
-
-## Saída
-
-Fim do fluxo.

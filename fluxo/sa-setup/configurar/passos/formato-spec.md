@@ -23,10 +23,6 @@ Os alvos do passo `pre-checagem` e a versão do `openspec` que ele achou (ou a f
 4. Vão no `agentes.json` (`formato_spec`, `validar_spec`) e na seção Especificação do `sabia.md` (linhas Formato da
    spec e Validação da spec). As skills compiladas leem as chaves quando rodam.
 
-## Saída
-
-→ passo `pasta-produto`.
-
 ## Pare se
 
 - OpenSpec escolhido sem o CLI instalado: não siga com o OpenSpec.

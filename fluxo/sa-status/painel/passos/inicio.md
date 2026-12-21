@@ -12,10 +12,6 @@ para os números do ciclo.
 2. Sem `equipe.json` ou `acordos.json` → sugira a `sa-planejamento.inicial` e siga sem limites de WIP nem SLE.
 3. Chamado pela retrospectiva: só os passos de coleta e o passo `metricas`; devolva os números a ela.
 
-## Saída
-
-Configurado → passo `backlog-e-sprint`.
-
 ## Pare se
 
 Sem `.sabia/sabia.md` → pare depois da oferta.

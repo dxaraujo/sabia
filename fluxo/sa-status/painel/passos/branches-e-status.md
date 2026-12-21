@@ -13,7 +13,3 @@ O backlog e a sprint.
    `revisando` · `verificando` · `pr-aberto` · `retrabalho`) · MR · Desvios · Em aberto · Lições aprendidas · Retomar.
 3. A trilha trivial não tem `status.md`: a autonomia e a Fase saem do loop (passo `execucao`) e, sem loop, a fase sai
    do MR. Item `concluida` ou `cancelada` no `backlog.md` → o `status.md` da branch não vale.
-
-## Saída
-
-Atribuição e estado por item → passo `mr`.

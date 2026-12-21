@@ -9,7 +9,3 @@ O id do Sabiá e o trabalho.
 
 Leia a coluna Tarefas da linha Item · Trabalho no `sprint-<nn>.md` (o aberto; se o item saiu dele, a linha da
 sprint onde está). Pegue o id com o prefixo do trabalho. Sem id → pergunte qual é ou diga que não há tarefa.
-
-## Saída
-
-Com a tarefa → passo `horas-antes`. Sem tarefa → passo `devolver`.

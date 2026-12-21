@@ -16,10 +16,6 @@ A raiz e o `.sabia/config/agentes.json`, se existe.
    `sprints/`, `sustentacao/`, `atas/` e `prototipos/`. Mostre o que existe e o que será criado (só o que falta). O
    `equipe.json` e o `acordos.json` não: são da `sa-planejamento.inicial`.
 
-## Saída
-
-→ passo `elm`.
-
 ## Pare se
 
 - Nunca recrie o que existe.

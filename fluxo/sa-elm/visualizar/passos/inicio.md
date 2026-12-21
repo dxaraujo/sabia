@@ -8,7 +8,3 @@ Pedido direto, ou o "sim" a "indexar agora?" na `sa-elm.baixar`.
 ## Faça
 
 Inclua as regras (`sa-elm.regras`).
-
-## Saída
-
-Configurado → passo `gerar`. ELM não configurado → fim.

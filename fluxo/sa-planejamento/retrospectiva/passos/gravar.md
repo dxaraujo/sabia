@@ -13,10 +13,6 @@ Mostre a `## Retro` (os pontos como a página os gravou), a `## Métricas` se mu
 o commit do `sprint-<nn>.md` com os pontos: o commit daqui leva o que falta (a
 `## Métricas`, o `regras-aprendidas.md` e o `acordos.json`).
 
-## Saída
-
-Com o "ok" → passo `commit-na-branch-base`.
-
 ## Pare se
 
 Sem o "ok" → nada é gravado; o fluxo termina.

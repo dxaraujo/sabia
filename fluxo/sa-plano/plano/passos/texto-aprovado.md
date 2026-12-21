@@ -13,10 +13,6 @@ A ficha e, com ELM, os arquivos de `elm/` dos artefatos afetados.
 3. Falta aprovação → registre Em aberto no `status.md` (ao especificador, com ELM; na ficha, a quem conduz o refinamento), com
    `Bloqueia: MR`, e pare: o texto é do refinamento (`sa-refinar.detalhar`).
 
-## Saída
-
-Texto aprovado → passo `pesquisa`.
-
 ## Pare se
 
 - Falta a aprovação.

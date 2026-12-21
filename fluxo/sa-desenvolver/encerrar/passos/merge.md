@@ -26,10 +26,6 @@ O MR aprovado com CI verde.
    Não faça commit na branch do principal entre um merge e outro: derrubaria a aprovação e o CI dele. "Para por aqui" → diga qual MR falta;
    o item segue `em-andamento`.
 
-## Saída
-
-Merge pedido → passo `conferir`.
-
 ## Pare se
 
 - Sem o "sim" ao merge.

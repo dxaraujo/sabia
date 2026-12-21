@@ -35,7 +35,3 @@ quem vota é o time.
 
 A ação que muda uma política vai ao `acordos.json` (passo `reserva-capacidade` para a reserva de capacidade; as outras
 chaves, com o "ok" de quem tem `produto`, no mesmo commit).
-
-## Saída
-
-A Retro → passo `regras-aprendidas`.

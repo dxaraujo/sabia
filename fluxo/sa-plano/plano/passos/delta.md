@@ -20,10 +20,6 @@ ELM) ou a especificação vigente com as regras aprovadas da ficha (sem ELM).
 5. Delta já existe (sincronização da especificação manual) → mantenha o texto e só o ponha no arquivo da trilha.
 6. Quem desenvolve acha que o texto precisa mudar → Em aberto ao especificador; não edite.
 
-## Saída
-
-Delta com o texto aprovado → passo `escrever`.
-
 ## Pare se
 
 - Requisito sem texto aprovado nos artefatos afetados → volta ao passo `texto-aprovado`.

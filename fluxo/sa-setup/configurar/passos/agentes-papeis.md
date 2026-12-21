@@ -26,10 +26,6 @@ toolkit que desvia um passo vai ao subagente que roda o passo; o toolkit não tr
 A pessoa só marca os extras por agente: skills de toolkit, a tool de banco e os agentes do projeto (como subagentes),
 que vêm desmarcados e com o "para quê". O modelo é o padrão da ferramenta; a pessoa troca se quiser.
 
-## Saída
-
-Os 2 cartões com o "ok" → passo `agentes-regras`.
-
 ## Pare se
 
 - Nunca tire uma skill fixa do agente: ela é do catálogo, não do projeto.

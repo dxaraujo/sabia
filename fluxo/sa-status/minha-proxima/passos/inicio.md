@@ -9,10 +9,6 @@
 
 Faça a coleta da `sa-status.painel` (passos de coleta). A pessoa vem do `sa-status.painel.identidade`.
 
-## Saída
-
-A coleta e a pessoa → passo `coletar`.
-
 ## Pare se
 
 Sem `.sabia/sabia.md` → ofereça a `sa-setup.configurar` e pare.

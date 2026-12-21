@@ -9,7 +9,3 @@ O backlog e as fichas em `<planejamento>/fatias/`.
 
 Fatia ou bug `elegivel` ou `em-andamento` sem ficha (`fatias/ft-nnn-<slug>.md`), ou bug sem passos · atual ·
 esperado → `sa-refinar.detalhar`.
-
-## Saída
-
-→ o próximo passo da lista.

@@ -13,10 +13,6 @@ O `prd.md` escrito.
    resultado mostrado na sessão.
 2. **Achado.** Forma → corrija no `prd.md`. Decisão de negócio → passo `esclarecer`.
 
-## Saída
-
-Sem achado de negócio → passo `aprovar`. Achado de negócio → passo `esclarecer`.
-
 ## Pare se
 
 Nenhum caso próprio deste passo: o achado de forma se corrige, e o de negócio vai ao passo `esclarecer`.

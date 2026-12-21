@@ -24,10 +24,6 @@ Os tipos do passo `projeto` e a linha Telas do passo `especificacao`.
    `npx -y playwright@latest install chrome` (no Linux e no WSL, com `--with-deps`, que pede `sudo`). O
    `.sabia/local/` já está no `.gitignore`: as capturas de trabalho não vão para o git.
 
-## Saída
-
-→ passo `sustentacao`.
-
 ## Pare se
 
 - Nunca ligue o Playwright sem o sim, nem o dê a outro agente além do `sa-especificador` e do `sa-desenvolvedor`.

@@ -15,10 +15,6 @@ O plano aprovado e o motivo de quem chamou.
    Repositório a mais ou a menos muda também a tabela Repositórios, como na `sa-plano.plano.aprovar`.
 5. Regra sem decisão → Em aberto ao P.O. e para só o que depende dela.
 
-## Saída
-
-Plano atualizado → passo `revisar`.
-
 ## Pare se
 
 - Mudança arquitetural ou irreversível sem a decisão da pessoa.

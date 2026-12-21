@@ -12,7 +12,3 @@ Os itens com `concluida_em` (a do `backlog.md`) nas datas da sprint.
   `openspec/changes/<id>-<slug>/status.md`.
 - Trilha trivial: a seção Lições aprendidas da descrição do MR (`gitlabpr`; sem o MCP, diga que não leu).
 - Sustentação: a seção Lições aprendidas do registro.
-
-## Saída
-
-As lições aprendidas com a origem → passo `cruzar`.

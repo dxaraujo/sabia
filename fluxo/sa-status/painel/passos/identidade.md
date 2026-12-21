@@ -11,7 +11,3 @@ A pessoa é o membro ativo do `equipe.json` cujo `usuario` é o do `.sabia/local
 --json`). Sem o arquivo, rode antes a `sa-status.perfil`. O `usuario` do perfil fora do `equipe.json` → diga isso e
 siga só com o que não pede papel. "Minhas" = Responsável no `backlog.md` ou na linha da sprint igual ao `usuario`, ou branch `<id>`
 da pessoa. As outras skills citam esta regra.
-
-## Saída
-
-A pessoa e as booleanas dela → passo `sustentacao`.

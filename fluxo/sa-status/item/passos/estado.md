@@ -11,7 +11,3 @@ Junte o status e a `obs` do `backlog.md`, a linha da sprint aberta, a branch `<i
 (Fase, Retomar), o MR pelo `gitlabpr`, o loop (`npx sabia loop mostrar <id> --json`, como no
 `sa-status.painel.execucao`), a Publicação e a trava de artefato
 (`sa-status.painel.trava-de-artefato`). Depois, o primeiro passo de caso que casar decide a dona.
-
-## Saída
-
-O estado → passo `terminal`.

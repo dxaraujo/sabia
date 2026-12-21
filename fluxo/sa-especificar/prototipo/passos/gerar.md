@@ -31,10 +31,6 @@ aberto.
 5. Mostre a lista dos arquivos gerados e o resumo da conferência (✅ ou o que ficou, com a tela). O que vai ao cliente é
    o que a pessoa escolher entre o HTML e as capturas; o passo `registrar` faz deles a versão nova.
 
-## Saída
-
-Arquivos gerados na pasta → passo `registrar`.
-
 ## Pare se
 
 - O documento do item não diz o que a tela resolve → pergunte e pare até a resposta; nunca invente a tela.

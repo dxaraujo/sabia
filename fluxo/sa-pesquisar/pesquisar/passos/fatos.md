@@ -14,7 +14,3 @@ Os fatos da investigação.
 3. Divergência entre documento e código é um achado (seção Documentação × código); o que fazer com ela é de quem
    chamou.
 4. Não grave nada: quem chamou guarda.
-
-## Saída
-
-Os fatos devolvidos → o fluxo termina.

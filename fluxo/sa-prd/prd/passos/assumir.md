@@ -17,10 +17,6 @@ aberto, se houver.
    fluxo.
 4. **Gravar.** Tudo pelo commit direto na branch base (passo `gravar`, commit `backlog: especificação ep-nn`), e volte aqui.
 
-## Saída
-
-Responsável gravado → passo `abrir`.
-
 ## Pare se
 
 - Linha de outra pessoa sem o "sim" → pare.

@@ -13,10 +13,6 @@ Qualquer id criado ou lido no ELM.
 - Nenhum id vai no `status.md`, na ficha ou no registro de Sustentação.
 - Toda gravação no repositório vai pelo commit direto na branch base (commit pequeno, push com o "sim").
 
-## Saída
-
-Segue para o passo `titulos`.
-
 ## Pare se
 
 - Um id criado no ELM que não pôde ser gravado no repositório → mostre o id para a pessoa gravar.

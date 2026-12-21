@@ -15,10 +15,6 @@ Para cada achado, dois caminhos, à escolha da pessoa:
 
 O DOORS nunca muda aqui.
 
-## Saída
-
-A registrar → passo `cadastro`. Só correções → passo `gravar`.
-
 ## Pare se
 
 - Nunca decida qual fonte está certa: a decisão é da pessoa.

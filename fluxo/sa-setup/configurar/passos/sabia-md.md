@@ -20,10 +20,6 @@ Tudo o que os passos anteriores montaram.
    cada arquivo). Com o "ok", grave o `sabia.md` (com as seções `## Projeto`
    e `## Comandos`, por mescla) e os arquivos de steering do passo `steering`; os passos seguintes gravam o resto com o mesmo "ok".
 
-## Saída
-
-Gravado → passo `ponteiros`.
-
 ## Pare se
 
 - Nunca apague nem reescreva uma Regra aprendida.

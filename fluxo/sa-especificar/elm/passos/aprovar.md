@@ -24,10 +24,6 @@ Os arquivos de `elm/` editados ou sincronizados e o `equipe.json`.
    responderam, o commit é o do passo `gravar` (`ft-nnn elm: aprova <ids>`).
 5. **Ajuste.** O pedido volta ao passo `editar`.
 
-## Saída
-
-Aprovados → passo `gravar`. Ajuste → passo `editar`.
-
 ## Pare se
 
 - Sem a booleana `especificador` nem `produto` → liste os especificadores do `equipe.json` e pare; os arquivos ficam editados, sem

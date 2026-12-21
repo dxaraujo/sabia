@@ -12,10 +12,6 @@ O override editado, ou o arquivo a apagar (descustomizar).
    Recusa → mostre o arquivo e o motivo.
 3. Com o "ok", o mesmo comando com `--gravar`.
 
-## Saída
-
-Gravado → passo `o-que-mudou`. O gerador recusou → passo `copiar`.
-
 ## Pare se
 
 - Gravar os agentes com o override recusado.

@@ -9,7 +9,3 @@ O resultado.
 
 Mostre `🗓️ EWM · <pai>/Sprint <nn> · movidos <n> IB · <n> tarefas` e devolva à `sa-planejamento.sprint`. No
 pedido direto, encerre.
-
-## Saída
-
-Fim do fluxo.

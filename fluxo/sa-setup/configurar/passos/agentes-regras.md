@@ -31,10 +31,6 @@ de cada agente e nas skills:
 5. **IA autopilot da especificação** (`sa-especificador`, regras do fluxo `sa-especificar.elm`): outro autopilot, com as regras
    dele: a edição de `elm/` vai ao subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
 
-## Saída
-
-→ passo `verificacao`.
-
 ## Pare se
 
 - Nunca afrouxe uma regra por projeto.

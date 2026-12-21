@@ -26,10 +26,6 @@ aviso no topo), e devolve o caminho:
 Cópia que já existe → não sobrescreva: mostre e ofereça editar. A pessoa edita (ou a `sa-setup`, a pedido dela,
 mostrando o diff). As travas continuam valendo.
 
-## Saída
-
-Editado → passo `regenerar`.
-
 ## Pare se
 
 - Nunca monte a cópia à mão nem calcule a `base` de outro jeito: o `npx sabia skills copiar` é quem acerta a base e os links.

@@ -9,7 +9,3 @@ O backlog (fatias por `pai`).
 
 Épico `fatiado` com todas as fatias terminais e pelo menos uma `concluida`, ainda sem `concluido`; ou com todas
 canceladas, sem `cancelado` → `sa-refinar.ajustar`.
-
-## Saída
-
-→ o próximo passo da lista.

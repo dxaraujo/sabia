@@ -13,10 +13,6 @@ O `prd.md` e o `equipe.json`. Pelo pedido "aprovar o PRD do ep-nn", este passo �
 3. **Sim.** `**Aprovado:** <usuario> · <AAAA-MM-DD>` no topo; o commit é o do passo `gravar` (`ep-nn aprovar PRD`).
 4. **Ajuste** → passo `escrever`.
 
-## Saída
-
-Aprovado → passo `gravar`. Ajuste → passo `escrever`.
-
 ## Pare se
 
 - Sem a booleana `produto` → mostre quem tem `produto` no `equipe.json` ("o P.O. aprova com 'aprovar o PRD do

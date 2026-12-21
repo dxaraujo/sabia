@@ -15,7 +15,3 @@ confira os itens que impedem (regras comuns) e mostre o aviso na linha: resolvid
 
 Com várias equipes, mostre também os itens abertos desta que estão no `por` de um impedido de outra: "`<id>` foi
 citado como impedimento de `<id>` (<equipe>)".
-
-## Saída
-
-Impedidos → passo `fila-de-triagem`.

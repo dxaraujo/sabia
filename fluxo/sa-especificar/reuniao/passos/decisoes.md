@@ -23,7 +23,3 @@ A ATA aprovada e o documento do item: `pitch.md` antes da decisão de investir, 
 **Tarefa de especificação.** No commit do passo `gravar`, abra a tarefa pela regra do template `sa-planejamento/sprint.md`: na linha
 `<id> · especificação` da sprint aberta, `iniciada_em` = hoje, só se está vazia. A linha nasce se falta; sem sprint
 aberta, siga.
-
-## Saída
-
-As decisões no documento → passo `gravar`.
