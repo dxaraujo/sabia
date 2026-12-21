@@ -10,6 +10,7 @@ import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
 import { ID_FONTE } from "./equipes.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
+import { scriptDasTags } from "./tags.mjs";
 
 // As portas são fixas para o navegador guardar o tema e o rascunho (o localStorage é por origem). A da rede (--rede) é
 // outra, a 4780: é a que a regra de firewall e o encaminhamento do WSL2 liberam, e o painel só local não a ocupa.
@@ -207,6 +208,24 @@ select:hover{background:var(--suave-h)}
 .quem span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .situ{flex:none;margin-left:auto;padding:1px 7px;border-radius:999px;background:var(--suave);font:500 12px/16px var(--body);color:var(--title);white-space:nowrap}
 .motivo{margin-top:6px;font-size:13px;line-height:18px;color:var(--ink)}
+.tags-c{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:0;border-radius:10px;background:var(--suave);font:500 11px/1 var(--body);color:var(--title);white-space:nowrap;cursor:pointer}
+.tag:hover{background:var(--suave-h)}
+.tag.mais{background:none;color:var(--muted);cursor:default}
+.tag.ligada{box-shadow:inset 0 0 0 1.5px var(--title)}
+[data-sem-tags] :is(.tags-c,.col-tags){display:none}
+.chk{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;font:500 13px/1 var(--body);color:var(--title);white-space:nowrap;cursor:pointer}
+#tags-menu{min-width:260px;max-height:60vh;overflow:auto}
+#tags-menu label{display:flex;align-items:center;gap:8px;padding:6px 10px;font:400 14px/20px var(--body)}
+#tags-menu label b{margin-left:auto;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+#tags-menu h3{padding:8px 10px 4px;font:600 12px/16px var(--body);color:var(--muted)}
+#tags-menu .par{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:13px}
+#tags-menu .par button{width:auto;margin-left:auto;padding:2px 8px;background:var(--suave)}
+#tags-menu .vazio{padding:8px 10px;color:var(--muted);font-size:13px}
+.parece-tag{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--title)}
+.parece-tag li{margin:4px 0}
+.parece-tag button{border:0;border-radius:var(--r-sm);background:var(--suave);padding:2px 8px;font:500 13px/18px var(--body);color:var(--title);cursor:pointer}
+.parece-tag small{color:var(--muted)}
 .dados{margin-top:6px;font-size:12px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
 .avisos{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px}
 .avisos li{display:flex;align-items:baseline;gap:7px;font-size:12px;line-height:17px;color:var(--title)}
@@ -386,10 +405,15 @@ function cliente() {
   const col = (id) => cfg.colunas.find((c) => c.id === id);
 
   let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", texto = "", soAvisos = false;
+  // as tags: o checkbox só mostra ou esconde os chips (guardado no navegador); o filtro e a busca valem sempre
+  const comTags = () => local.tags !== false, filtroTags = new Set();
   const desligados = new Set(), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
   const naAtual = new Set((SP[0]?.itens ?? []).map((l) => l.id));
   const linhasDe = (c, sp = SP[si]) => (sp?.itens ?? []).filter((l) => l.id === c.id);
-  const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!texto || [c.id, c.titulo, c.responsavel, nome(c.responsavel)].join(" ").toLowerCase().includes(texto));
+  const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x)))
+    && (!texto || [c.id, c.titulo, c.responsavel, nome(c.responsavel), ...(c.tags ?? [])].join(" ").toLowerCase().includes(texto));
+  const chipsDe = (c) => { const ts = c.tags ?? []; return ts.length ? '<div class="tags-c">' + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
+    + (ts.length > 3 ? '<span class="tag mais" title="' + esc(ts.slice(3).join(", ")) + '">+' + (ts.length - 3) + "</span>" : "") + "</div>" : ""; };
   // o backlog: o item que não terminou, não começou e não está na sprint aberta
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
   // a raia do card na sprint escolhida: o item dela fica na coluna da situação; o resto do backlog, na raia Backlog.
@@ -444,6 +468,7 @@ function cliente() {
       + (mv?.texto ? '<p class="motivo">' + esc(mv.texto) + "</p>" : "")
       + '<div class="quem' + (r ? "" : " sem") + '"><i aria-hidden="true">' + esc(ini) + "</i><span" + (r ? ' title="' + esc(r) + '"' : "") + ">" + esc(r ? nome(r) : "sem responsável") + "</span>"
       + (situ ? '<span class="situ">' + esc(SITU[c.coluna] ?? col(c.coluna)?.nome ?? c.coluna) + "</span>" : "") + "</div>"
+      + chipsDe(c)
       + (d.length ? '<p class="dados">' + d.join(" · ") + "</p>" : "")
       + (c.avisos.length ? '<ul class="avisos">' + c.avisos.map((a) => "<li>" + ponto(a.nivel) + "<span>" + esc(a.mensagem) + "</span></li>").join("") + "</ul>" : "")
       + "</div></article>";
@@ -476,7 +501,7 @@ function cliente() {
   function tabela(titulo, sub, linhas, sp, aberta) {
     const dt = (d) => (d ? dataBr(d) : ""), avisos = (c) => { const nv = nivelDe(c); return nv ? ponto(nv) + esc(c.avisos.map((a) => a.mensagem).join("; ")) : ""; };
     const comum = (c) => '<td class="id"><a class="id" href="/item/' + encodeURIComponent(c.id) + '">' + esc(c.id) + '</a></td><td class="tit">' + esc(c.titulo ?? "sem título") + '</td><td class="nw" data-tipo="' + esc(c.tipo) + '"><span class="t"></span>' + esc(c.tipo ?? "")
-      + '</td><td class="nw">' + esc(col(c.coluna)?.nome ?? c.coluna) + "</td>";
+      + '</td><td class="nw">' + esc(col(c.coluna)?.nome ?? c.coluna) + '</td><td class="col-tags">' + chipsDe(c) + "</td>";
     const linha = sp
       ? ({ c, l }) => "<tr>" + comum(c) + '<td class="nw">' + esc(l.trabalho ?? "") + '</td><td class="nw">' + esc(l.responsavel ? nome(l.responsavel) : "") + '</td><td class="nw">' + dt(l.iniciada_em)
         + '</td><td class="nw">' + dt(l.concluida_em) + '</td><td class="nw">' + (l.lead_time_dias != null ? l.lead_time_dias + " d" : "") + "</td><td>" + avisos(c) + "</td></tr>"
@@ -484,7 +509,7 @@ function cliente() {
         + esc(c.motivo?.texto ?? "") + "</td><td>" + avisos(c) + "</td></tr>";
     const cab = sp ? "<th>Trabalho</th><th>Responsável</th><th>Início</th><th>Fim</th><th>Lead time</th>" : "<th>Responsável</th><th>Tamanho</th><th>Entrou em</th><th>Motivo</th>";
     return '<details class="bloco"' + (aberta ? " open" : "") + "><summary>" + SETA + "<h2>" + esc(titulo) + "</h2><span>" + esc(sub) + "</span></summary>"
-      + (linhas.length ? '<div class="rola"><table><thead><tr><th>Item</th><th>Título</th><th>Tipo</th><th>Situação</th>' + cab + "<th>Avisos</th></tr></thead><tbody>"
+      + (linhas.length ? '<div class="rola"><table><thead><tr><th>Item</th><th>Título</th><th>Tipo</th><th>Situação</th><th class="col-tags">Tags</th>' + cab + "<th>Avisos</th></tr></thead><tbody>"
         + linhas.map(linha).join("") + "</tbody></table></div>" : '<p class="nada">Nenhum item</p>') + "</details>";
   }
   const itens = (n) => n + (n === 1 ? " item" : " itens");
@@ -592,6 +617,8 @@ function cliente() {
       + '<div class="linha-tit"><label data-so="sustentação">Categoria<select name="categoria">' + CATS.map(([id, n]) => '<option value="' + id + '">' + id + " · " + n + "</option>").join("") + "</select></label>"
       + '<label>Título<input type="text" name="titulo" required maxlength="120" autocomplete="off"></label></div><ul class="parecidos" hidden></ul>'
       + '<label data-menos="épico"><span data-rotulo>O pedido</span><textarea name="pedido" rows="4" maxlength="600"></textarea></label>'
+      + '<label>Tags <small>opcional · separadas por vírgula</small><input type="text" name="tags" maxlength="160" list="tags-novo" placeholder="pagamento, legado" autocomplete="off"></label><ul class="parece-tag" hidden></ul>'
+      + '<datalist id="tags-novo">' + (Q.tags ?? []).map((x) => '<option value="' + esc(x.tag) + '">' + x.itens + (x.itens === 1 ? " item" : " itens") + "</option>").join("") + "</datalist>"
       + '<label data-so="bug">Esperado<textarea name="esperado" rows="3" maxlength="300" placeholder="o que deveria acontecer"></textarea></label>'
       + '<label data-so="bug">Passos para reproduzir <small>opcional</small><textarea name="passos" rows="3" maxlength="300" placeholder="1. … 2. …"></textarea></label>'
       + '<div class="dois centro" data-menos="épico"><fieldset class="quem-p"><legend>Quem pediu</legend><div class="seg-q" role="group" aria-label="Quem pediu">'
@@ -610,6 +637,7 @@ function cliente() {
       + '</div><label data-so="sustentação">Origem do pedido<textarea name="origem_pedido" rows="3" maxlength="120" placeholder="chamado ESC…, EWM DM.…"></textarea></label><datalist id="ids-novo">' + Q.itens.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.titulo ?? "") + "</option>").join("") + "</datalist></details>"
       + '<p class="nota" data-nota></p><p class="erro" role="alert" hidden></p><div class="botoes"><button type="button" class="btn" data-fechar>Voltar</button><button type="submit" class="btn pri">Gravar e enviar</button></div></form>';
     const f = modal.querySelector("form"), erro = f.querySelector(".erro"), el = f.elements;
+    const campoTags = window.sabiaTags.ligarCampoDeTags(el.tags, f.querySelector(".parece-tag"), Q.tags ?? []);
     const NOTA = { fatia: "Entra como <b>nova</b>, com a ficha curta: a triagem é da <code>sa-triar</code>.", bug: "Entra como <b>nova</b>, com a ficha curta do bug: a triagem é da <code>sa-triar</code>.",
       "épico": "Entra <b>a moldar</b>, só com a linha: o pitch é da <code>sa-refinar.moldar</code>.", "sustentação": "Entra como <b>nova</b>, com o registro: já fica na fila da <code>sa-atender</code>. Dado de cliente não vai aqui." };
     let tp = "fatia", q = "eu";
@@ -646,9 +674,11 @@ function cliente() {
       e.preventDefault();
       // só vai o que vale para o tipo; o servidor confere tudo de novo
       const v = (n) => (el[n] ? el[n].value.trim() : ""), fb = tp === "fatia" || tp === "bug", sust = tp === "sustentação", ep = tp === "épico";
+      if (campoTags.pendentes().length) { erro.textContent = "Escolha, para cada tag nova parecida com uma que já existe, a que já existe ou criar a nova."; erro.hidden = false; el.tags.focus(); return; }
       const acao = { tipo: "criar", item: tp, titulo: el.titulo.value, pedido: ep ? "" : el.pedido.value, quem: ep ? "" : relator(), ib: v("ib"), origem: v("origem"),
         ...(sust ? { categoria: el.categoria.value, prazo: v("prazo"), origem_pedido: v("origem_pedido") } : {}), ...(fb ? { pai: v("pai") } : {}),
-        ...(tp === "bug" ? { esperado: v("esperado"), passos: v("passos") } : {}), ...(!ep && el.urgente.checked ? { urgente: true, porque: v("porque") } : {}) };
+        ...(tp === "bug" ? { esperado: v("esperado"), passos: v("passos") } : {}), ...(!ep && el.urgente.checked ? { urgente: true, porque: v("porque") } : {}),
+        ...(campoTags.tags().length ? { tags: campoTags.tags(), tags_novas_confirmadas: campoTags.confirmadas() } : {}) };
       const botao = f.querySelector('[type="submit"]');
       botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
       try {
@@ -681,6 +711,8 @@ function cliente() {
       menu.showPopover(); menu.querySelector("button").focus();
       return;
     }
+    const tg = e.target.closest(".tag[data-tag]");
+    if (tg) return alternarTag(tg.dataset.tag);
     const b = e.target.closest(".menu-btn");
     // o clique no card (fora dos links e dos botões dele) abre a página do item
     const cartaoDoClique = e.target.closest(".cartao[data-card]");
@@ -829,6 +861,40 @@ function cliente() {
     if (b.id === "so-avisos") soAvisos = on; else if (on) desligados.delete(b.dataset.tipo); else desligados.add(b.dataset.tipo);
     desenhar();
   });
+  // as tags: o checkbox dos chips, o filtro (uma ou mais; vale o item com qualquer delas) e o juntar das parecidas
+  const chkTags = $("#ver-tags"), btnTags = $("#tags-btn"), menuTags = $("#tags-menu");
+  const aplicarTags = () => { if (comTags()) document.body.removeAttribute("data-sem-tags"); else document.body.setAttribute("data-sem-tags", ""); };
+  chkTags.checked = comTags(); aplicarTags();
+  chkTags.addEventListener("change", () => { local.tags = chkTags.checked; gravar(); aplicarTags(); });
+  btnTags.hidden = !(Q.tags ?? []).length; chkTags.closest("label").hidden = btnTags.hidden;
+  const rotuloTags = () => { btnTags.textContent = "Tags" + (filtroTags.size ? " (" + filtroTags.size + ")" : "") + " ▾"; };
+  function alternarTag(x) { if (filtroTags.has(x)) filtroTags.delete(x); else filtroTags.add(x); rotuloTags(); desenhar(); }
+  menuTags.addEventListener("beforetoggle", (e) => {
+    if (e.newState !== "open") return;
+    const pares = Q.tags_parecidas ?? [], r = btnTags.getBoundingClientRect();
+    menuTags.innerHTML = (Q.tags ?? []).map((x) => '<label><input type="checkbox" data-filtra="' + esc(x.tag) + '"' + (filtroTags.has(x.tag) ? " checked" : "") + ">" + esc(x.tag) + "<b>" + x.itens + "</b></label>").join("")
+      + (pares.length ? "<h3>Parecem a mesma</h3>" + pares.map((p) => '<div class="par"><span>' + esc(p.de) + " → " + esc(p.para) + "</span>" + (grava ? '<button type="button" data-de="' + esc(p.de) + '" data-para="' + esc(p.para) + '" title="Troca ' + esc(p.de) + " por " + esc(p.para) + ' em todos os itens, num commit">Juntar</button>' : "") + "</div>").join("") : "")
+      + (filtroTags.size ? '<button type="button" data-limpar>Limpar o filtro</button>' : "");
+    menuTags.style.top = r.bottom + 4 + "px"; menuTags.style.left = Math.min(r.left, innerWidth - 280) + "px";
+  });
+  menuTags.addEventListener("change", (e) => { const x = e.target.closest("[data-filtra]"); if (x) alternarTag(x.dataset.filtra); });
+  menuTags.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-limpar]")) { filtroTags.clear(); rotuloTags(); desenhar(); menuTags.hidePopover(); return; }
+    const j = e.target.closest("[data-de]");
+    if (!j) return;
+    if (!confirm("Trocar a tag " + j.dataset.de + " por " + j.dataset.para + " em todos os itens?")) return;
+    j.disabled = true;
+    try {
+      const r = await (await fetch(BASE + "/acao", { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": TOKEN }, body: JSON.stringify({ tipo: "juntar-tags", de: j.dataset.de, para: j.dataset.para }) })).json();
+      if (!r.ok) throw new Error(r.erro || "não gravou");
+      location.reload();
+    } catch (x) { alert(x.message); j.disabled = false; }
+  });
+  $("#lista").addEventListener("click", (e) => { const tg = e.target.closest(".tag[data-tag]"); if (tg) alternarTag(tg.dataset.tag); });
+  // o link da tag na página do item (/#tag=<tag>) abre o quadro já filtrado
+  const daPagina = /^#tag=(.+)$/.exec(location.hash);
+  if (daPagina) filtroTags.add(decodeURIComponent(daPagina[1]));
+  rotuloTags();
   const seg = $("#vista"), marcar = () => seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === vista)));
   seg.addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { vista = local.vista = b.dataset.v; gravar(); marcar(); desenhar(); } });
   $("#busca").addEventListener("input", (e) => { texto = e.target.value.trim().toLowerCase(); desenhar(); });
@@ -919,7 +985,10 @@ export function paginaHtml(status, token = "") {
   <div id="sprint-menu" popover role="menu" aria-label="Cerimônias da sprint"></div>
   <div class="seg" id="vista" role="group" aria-label="Vista"><button type="button" data-v="quadro">Quadro</button><button type="button" data-v="lista">Lista</button></div>
   <div class="chips" id="tipos" role="group" aria-label="Tipos de item"></div>
-  <input class="busca" id="busca" type="search" placeholder="Filtrar por id, título ou responsável" aria-label="Filtrar por id, título ou responsável">
+  <label class="chk" title="Mostrar ou esconder as tags nos cards (o filtro vale do mesmo jeito)"><input type="checkbox" id="ver-tags">Tags</label>
+  <button type="button" class="btn" id="tags-btn" popovertarget="tags-menu" aria-label="Filtrar por tag">Tags ▾</button>
+  <div id="tags-menu" popover aria-label="Filtrar por tag"></div>
+  <input class="busca" id="busca" type="search" placeholder="Filtrar por id, título, responsável ou tag" aria-label="Filtrar por id, título, responsável ou tag">
   <div class="config">
     <p id="gravacao"></p>
     <p id="rascunho" role="status" hidden>Colunas alteradas só neste navegador: grave o JSON em <code>${esc(status.quadro.config.arquivo)}</code></p>
@@ -937,6 +1006,7 @@ export function paginaHtml(status, token = "") {
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
+<script>${scriptDasTags()}</script>
 <script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
 <script>const ID_FONTE = ${JSON.stringify(ID_FONTE)};</script>

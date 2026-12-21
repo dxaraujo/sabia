@@ -67,7 +67,8 @@
       }
     },
     "id_no_commit": {"type": "boolean", "description": "true = o id da tarefa do EWM entra na mensagem do commit."},
-    "ct_no_teste": {"type": "boolean", "description": "true = o teste automatizado do cenário traz a marca `<FT-nnn> CT-nn`."}
+    "ct_no_teste": {"type": "boolean", "description": "true = o teste automatizado do cenário traz a marca `<FT-nnn> CT-nn`."},
+    "tags_no_mr": {"type": "boolean", "default": true, "description": "Opcional: false = as tags do item não vão como labels no MR (nem a linha Tags · Release na descrição); ausente = true."}
   },
   "$defs": {
     "limite": {"type": "integer", "minimum": 1}

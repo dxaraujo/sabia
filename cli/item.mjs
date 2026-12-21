@@ -11,6 +11,7 @@ import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe }
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
+import { scriptDasTags } from "./tags.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
@@ -445,7 +446,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     trabalho: trabalhoNaSprint({ tipo: card.tipo, status: card.status }),
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
     modos: { lista: MODOS, padrao: MODO_PADRAO, escolher: ESCOLHER_MODO },
-    terminal: { ...term, sessao }, gravacao, pessoas: st.quadro.pessoas, ids: st.quadro.itens.map((c) => c.id),
+    terminal: { ...term, sessao }, gravacao, pessoas: st.quadro.pessoas, ids: st.quadro.itens.map((c) => c.id), tags: st.quadro.tags ?? [],
   };
 }
 
@@ -671,6 +672,18 @@ button.arq-l:hover{background:var(--suave)}
 /* a barra: fatos do item, sem caixas; cada grupo é um título e os pares rótulo → valor numa grade só */
 .item-barra{--tipo:var(--muted);padding:22px 0 28px;display:grid;align-content:start}
 .bloco-b{padding:16px 0;border-top:1px solid var(--fio)}
+.tags-l{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tags-l .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:var(--suave);font:500 12px/1 var(--body);color:var(--title);text-decoration:none}
+.tags-l .tag:hover{background:var(--suave-h)}
+.tags-l .sem{color:var(--muted);font-size:13px}
+.btn-l{border:0;background:none;padding:0 4px;font:500 13px/22px var(--body);color:var(--brand);cursor:pointer}
+#tags-f{display:grid;gap:8px;margin-top:8px}
+#tags-f input{height:32px;padding:0 8px;border:1px solid var(--fio);border-radius:var(--r-sm);background:var(--card);color:var(--title);font:inherit}
+.tags-bt{display:flex;justify-content:flex-end;gap:6px}
+.parece-tag{margin:0;padding:0;list-style:none;font-size:13px;color:var(--title)}
+.parece-tag li{margin:4px 0}
+.parece-tag button{border:0;border-radius:var(--r-sm);background:var(--suave);padding:2px 8px;font:500 13px/18px var(--body);color:var(--title);cursor:pointer}
+.parece-tag small{color:var(--muted)}
 .bloco-b:first-child{border-top:0;padding-top:0}
 .bloco-b h2{font:600 12px/16px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .bloco-b dl{margin:0;display:grid;grid-template-columns:132px minmax(0,1fr);gap:6px 12px;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
@@ -939,11 +952,16 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   });
   // quem cadastrou, quem triou e quem refinou, com a data
   const rastro = rastroDe(c.obs), feito = (x) => (x ? `${esc(nome(x.quem))} · ${dataBr(x.data)}` : null);
+  // as tags: qualquer pessoa da equipe edita (a lista inteira, num commit), com a conferência das parecidas
+  const tags = c.tags ?? [], editaTags = grava && !["concluida", "concluido", "cancelada", "cancelado"].includes(c.status);
+  const blocoTags = !tags.length && !editaTags ? "" : `<section class="bloco-b" id="tags-b"><h2>Tags</h2><p class="tags-l">${tags.length ? tags.map((x) => `<a class="tag" href="${esc(d.base ?? "")}/#tag=${encodeURIComponent(x)}">${esc(x)}</a>`).join("") : '<span class="sem">sem tags</span>'}${editaTags ? ' <button type="button" class="btn-l" id="tags-editar">Editar</button>' : ""}</p>
+    ${editaTags ? `<form id="tags-f" hidden><input type="text" name="tags" value="${esc(tags.join(", "))}" maxlength="160" list="tags-todas" placeholder="pagamento, legado" autocomplete="off" aria-label="Tags, separadas por vírgula"><datalist id="tags-todas">${d.tags.map((x) => `<option value="${esc(x.tag)}">${x.itens} ${x.itens === 1 ? "item" : "itens"}</option>`).join("")}</datalist><ul class="parece-tag" hidden></ul><p class="erro" role="alert" hidden></p><div class="tags-bt"><button type="button" class="btn" data-cancelar>Cancelar</button><button type="submit" class="btn pri">Gravar</button></div></form>` : ""}</section>`;
   const barra = `<aside class="item-barra" aria-label="Informações do item">
   <section class="bloco-b"><h2>${comanda[2]}</h2><div class="comanda">${comanda[0] ? av(comanda[0]) : '<i class="av" aria-hidden="true">–</i>'}<div><strong>${esc(comanda[0] ? nome(comanda[0]) : "sem responsável")}</strong><span>${esc(comanda[1])}</span></div></div></section>
   ${d.tarefas.length ? `<section class="bloco-b"><h2>Tarefas nas sprints</h2>${d.tarefas.map((t) => `<div class="tarefa${t === ec ? " curso" : ""}"><b>${esc(t.trabalho ?? "—")}</b><span>${esc(t.responsavel ? nome(t.responsavel) : "sem responsável")} · ${datasDe(t)}</span><span>${esc(t.sprint)}${t.tarefas ? ` · ${esc(t.tarefas)}` : ""}</span></div>`).join("")}</section>` : ""}
   ${bloco("Item", [["Prioridade", esc(c.prioridade ?? "—")], ["Tamanho", esc(c.tamanho ?? "—")], ["Pai", d.pai ? `<a href="/item/${esc(d.pai.id)}">${esc(d.pai.id)}</a>` : "—"], ["Relator", esc(c.relator ? nome(c.relator) : "—")], ["IB", c.ib ? esc(c.ib) : null],
     ["Entrou em", dataBr(c.entrou_em)], ["Idade", c.idade_dias != null ? plural(c.idade_dias, "dia", "dias") : null], ["Concluído em", c.concluida_em ? dataBr(c.concluida_em) : null], ["Lead time", c.lead_time_dias != null ? plural(c.lead_time_dias, "dia", "dias") : null]])}
+  ${blocoTags}
   ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
   ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ...(mrs ? [["MRs", `${c.mrs.filter((x) => x.estado === "mesclado").length} de ${mrs.length} mesclados`], ...mrs] : [[c.mrs?.length ? `MR ${esc(c.mrs[0].repositorio)}` : "MR", mr ?? "—"]])]) : ""}
   ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["DoR", ficha.dor.length ? `${ficha.dor.filter((x) => x.ok).length} de ${ficha.dor.length}` : null], ["Cenários", String(ficha.cenarios.length)],
@@ -1004,9 +1022,10 @@ ${terminal}
 <dialog id="modal" aria-labelledby="modal-titulo"></dialog>
 ${leitor}
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
-<script id="dados" type="application/json">${JSON.stringify({ id: c.id, base: d.base ?? "", titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
+<script id="dados" type="application/json">${JSON.stringify({ id: c.id, base: d.base ?? "", tags: d.tags, titulo: c.titulo, motivo: c.motivo, passo: p, clis: d.clis, modos: d.modos, transicoes: d.transicoes, epicos: d.epicos, trabalho: d.trabalho, pessoas: d.pessoas, colunas: d.colunas, grupo: d.grupo, usuario: d.usuario, hoje: d.gerado_em.slice(0, 10), sprint: d.sprint?.aberta ? d.sprint.chave : null,
   item: { id: c.id, titulo: c.titulo, tipo: c.tipo, status: c.status, motivo: c.motivo, pai: c.pai, relator: c.relator, responsavel: c.responsavel, mesclado: c.mesclado }, terminal: { ...term, sessao }, pasta: d.pasta, local: d.local, motivos_pty: MOTIVO_PTY, plataforma: process.platform }).replace(/</g, "\\u003c")}</script>
 ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script>' : ""}
+<script>${scriptDasTags()}</script>
 <script>(${clienteTransicoes})()</script>
 <script>(${clienteItem})()</script>
 </body>
@@ -1084,6 +1103,22 @@ function clienteItem() {
     try { await post(D.base + "/acao", { tipo: "comentar", id: D.id, texto }); location.reload(); }
     catch (err) { erro.textContent = err.message; erro.hidden = false; b.disabled = false; }
   });
+
+  // as tags: a lista inteira vai pelo /acao (etiquetar); a nova parecida com uma que já existe pede a escolha antes
+  const tf = $("#tags-f");
+  if (tf) {
+    const campo = window.sabiaTags.ligarCampoDeTags(tf.elements.tags, tf.querySelector(".parece-tag"), D.tags ?? []), erroT = tf.querySelector(".erro");
+    $("#tags-editar").addEventListener("click", () => { tf.hidden = false; $("#tags-editar").hidden = true; tf.elements.tags.focus(); });
+    tf.querySelector("[data-cancelar]").addEventListener("click", () => { tf.hidden = true; $("#tags-editar").hidden = false; });
+    tf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (campo.pendentes().length) { erroT.textContent = "Escolha, para cada tag nova parecida com uma que já existe, a que já existe ou criar a nova."; erroT.hidden = false; return; }
+      const b = tf.querySelector('button[type="submit"]');
+      b.disabled = true; erroT.hidden = true;
+      try { await post(D.base + "/acao", { tipo: "etiquetar", id: D.id, tags: campo.tags(), confirmadas: campo.confirmadas() }); location.reload(); }
+      catch (err) { erroT.textContent = err.message; erroT.hidden = false; b.disabled = false; }
+    });
+  }
 
   // liberar o item impedido: a mesma ação do quadro, pelo /acao
   function abrirLiberar() {

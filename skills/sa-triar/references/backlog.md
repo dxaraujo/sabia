@@ -13,13 +13,13 @@ desse início até o `concluida_em` do backlog.
 ```markdown
 # Backlog
 
-| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | ana.souza | 612010 | | | 2026-10-02 | |
-| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | ana.souza | | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
-| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | externo: suporte | 4567 | | | 2026-10-20 | |
-| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | ana.souza | | | | 2026-10-12 | 2026-11-06 |
-| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | externo: financeiro | | | | 2026-11-03 | |
+| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | tags | motivo | obs | entrou_em | concluida_em |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | ana.souza | 612010 | autenticacao | | | 2026-10-02 | |
+| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | ana.souza | | autenticacao | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
+| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | externo: suporte | 4567 | autenticacao, legado | | | 2026-10-20 | |
+| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | ana.souza | | autenticacao | | | 2026-10-12 | 2026-11-06 |
+| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | externo: financeiro | | | | | 2026-11-03 | |
 ```
 
 ## Colunas
@@ -36,6 +36,7 @@ desse início até o `concluida_em` do backlog.
 | `pai` | `ep-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
 | `relator` | `usuario` do `equipe.json` · `externo: <área ou nome>` | o cadastro · `sa-elm.importar-backlog` |
 | `ib` | só o número do IB no EWM · vazio | `sa-elm.item` · `sa-elm.importar-backlog` |
+| `tags` | lista livre separada por `, ` (até 5; minúsculas, sem acento, kebab-case, até 30 caracteres), para todo tipo · vazio. O backlog antigo, sem a coluna, a ganha depois do `ib` na primeira gravação que a usa. Tag nova parecida com uma já gravada (`sabia tags --parecidas <tag…>`): mostre as parecidas e pergunte se usa uma delas ou cria a nova; nunca troque sozinho | o cadastro · qualquer pessoa da equipe (o painel ou o agente) · `sa-refinar.fatiar` sugere as do épico · juntar duas: `sabia tags --juntar <de> <para>` |
 | `motivo` | só com o status `impedida`, `impedido`, `cancelada` ou `cancelado`; formato abaixo | quem impede ou cancela; fica vazia quando o item é liberado |
 | `obs` | convenções abaixo, separadas por ` · `; o resto é texto livre | quem causa a anotação |
 | `entrou_em` | AAAA-MM-DD: o dia em que o item entrou no backlog | o cadastro comum · `sa-elm.importar-backlog` |

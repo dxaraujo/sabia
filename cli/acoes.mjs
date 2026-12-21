@@ -16,6 +16,7 @@ import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, sprintsDe, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
+import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
 
 // as seis categorias da Sustentação (a série do id)
 const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
@@ -97,8 +98,13 @@ export function trabalhoNaSprint(item) {
 }
 
 /** Edita a primeira tabela cujo cabeçalho começa com `coluna`: `fn` recebe as linhas como objetos (pelo nome da
- *  coluna) e pode alterá-las ou devolver outra lista. Só a linha que mudou é reescrita; as outras ficam como estão. */
-export function editarTabela(texto, coluna, fn) {
+ *  coluna) e pode alterá-las ou devolver outra lista. Só a linha que mudou é reescrita; as outras ficam como estão.
+ *  `novas` ({ coluna: depois_de }) acrescenta a coluna que a tabela antiga não tem, só quando alguma linha a preenche:
+ *  aí o cabeçalho, o separador e todas as linhas ganham a célula. */
+// a coluna `tags` entra no backlog antigo, depois do `ib`, na primeira gravação que a usa
+const COM_TAGS = { novas: { tags: "ib" } };
+
+export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {}) {
   const ls = texto.split("\n"), i = ls.findIndex((l) => l.trim().startsWith("|") && celulas(l)[0] === coluna);
   if (i < 0) throw new Error(`tabela ${coluna} não encontrada`);
   const cab = celulas(ls[i]);
@@ -106,6 +112,12 @@ export function editarTabela(texto, coluna, fn) {
   while (j < ls.length && ls[j].trim().startsWith("|")) j++;
   const linhas = ls.slice(i + 2, j).map((l) => { const o = Object.fromEntries(celulas(l).map((v, k) => [cab[k], v])); return Object.defineProperties(o, { _texto: { value: l }, _antes: { value: JSON.stringify(o) } }); });
   const novas = fn(linhas, cab) ?? linhas;
+  const faltam = Object.keys(colunasNovas).filter((c) => !cab.includes(c) && novas.some((o) => o[c]));
+  if (faltam.length) {
+    const nova = [...cab];
+    for (const c of faltam) { const k = nova.indexOf(colunasNovas[c]); nova.splice(k < 0 ? nova.length : k + 1, 0, c); }
+    return [...ls.slice(0, i), `| ${nova.join(" | ")} |`, `|${nova.map(() => "---").join("|")}|`, ...novas.map((o) => `| ${nova.map((c) => o[c] ?? "").join(" | ")} |`), ...ls.slice(j)].join("\n");
+  }
   const escrita = novas.map((o) => (o._texto && JSON.stringify(o) === o._antes ? o._texto : `| ${cab.map((c) => o[c] ?? "").join(" | ")} |`));
   return [...ls.slice(0, i + 2), ...escrita, ...ls.slice(j)].join("\n");
 }
@@ -232,7 +244,10 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const id = proximoId(itens.map((l) => l.id), serie, eqId ? { sigla: eqId.sigla, ids_com_sigla: siglaDe(raiz).ids_com_sigla } : siglaDe(raiz));
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
     const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
-    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, obs, entrou_em: hoje }]);
+    // as tags: a nova parecida com uma já gravada só entra confirmada (tags_novas_confirmadas)
+    const conf = conferirTags(acao.tags, tagsEmUso(itens), acao.tags_novas_confirmadas);
+    if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
+    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, tags: celulaDeTags(conf.tags), obs, entrou_em: hoje }], COM_TAGS);
     const arquivos = { [BACKLOG]: nova }, esperado = limpo(acao.esperado, 300), passos = limpo(acao.passos, 300), deOnde = limpo(acao.origem_pedido, 120);
     if (tipo !== "bug" && (esperado || passos)) throw new Error("esperado e passos são do bug");
     if (tipo !== "sustentação" && deOnde) throw new Error("a origem do pedido é da sustentação");
@@ -245,8 +260,31 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
     return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [aviso, ...avisoUrg], id };
   }
+  // juntar tags: a tag `de` vira `para` em todos os itens, num commit só. Qualquer pessoa da equipe
+  if (acao.tipo === "juntar-tags") {
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
+    const de = normalizarTag(acao.de), para = normalizarTag(acao.para);
+    if (!de || !para) throw new Error("diga a tag que sai e a que fica");
+    if (de === para) throw new Error("as duas tags são a mesma");
+    if (!tagsEmUso(itens).some((x) => x.tag === de)) throw new Error(`nenhum item usa a tag ${de}`);
+    if (sonda) return SONDA;
+    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); }, COM_TAGS);
+    const n = itens.filter((l) => normalizarTags(l.tags).includes(de)).length;
+    return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${de} → ${para}`, avisos: [`${n} ${n === 1 ? "item trocou" : "itens trocaram"} ${de} por ${para}`] };
+  }
   const item = itens.find((l) => mesmoId(l.id, acao.id));
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
+  // etiquetar: as tags do item (a lista inteira, no lugar da que havia). Qualquer pessoa da equipe, item não terminal
+  if (acao.tipo === "etiquetar") {
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
+    if (TERMINAIS.includes(item.status)) throw new Error(`${item.id} está ${item.status}`);
+    if (sonda) return SONDA;
+    const conf = conferirTags(acao.tags, tagsEmUso(itens), acao.confirmadas);
+    if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
+    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id).tags = celulaDeTags(conf.tags); }, COM_TAGS);
+    if (nova === backlog || celulaDeTags(conf.tags) === celulaDeTags(item.tags)) throw new Error("nada mudou");
+    return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${item.id}`, avisos: [] };
+  }
   const sprint = (memo ? (memo["#sprints"] ??= sprintsDe(raiz, hoje, PLAN)) : sprintsDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
   const terminal = TERMINAIS.includes(item.status), impedido = IMPEDIDOS.includes(item.status), epico = item.tipo === "épico";
   const fb = item.tipo === "fatia" || item.tipo === "bug", sustentacao = item.tipo === "sustentação";

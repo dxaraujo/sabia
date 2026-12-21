@@ -21,6 +21,8 @@ import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from ".
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
+import { executar, usuarioDaMaquina } from "./acoes.mjs";
+import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
 
@@ -2127,6 +2129,9 @@ const USO = [
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar"],
+  ["sabia tags", "as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
+    "      --parecidas <tag…>: para cada tag, as já gravadas que parecem ela (até 3, as mais usadas primeiro): o agente pergunta se usa uma delas ou cria a nova\n" +
+    "      --juntar <de> <para>: troca a tag em todos os itens, num commit na branch base, com push (qualquer pessoa da equipe)"],
   ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--equipe <sigla>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
     "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
@@ -2195,7 +2200,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
   "passo", "tarefa", "subagente", "saida", "fecho"];
 
@@ -2216,6 +2221,30 @@ export function lerArgs(argv) {
   return { posicionais, opcoes };
 }
 
+/** `sabia tags`: lista as tags do backlog da equipe; `--parecidas` confere as novas; `--juntar` troca uma pela outra. */
+function tagsDoProjeto(args, o) {
+  const raiz = path.resolve(o.projeto || process.cwd()), equipe = o.equipe ?? null;
+  if (o.parecidas && o.juntar) throw new Error("use --parecidas ou --juntar, não os dois");
+  const q = statusDoProjeto({ projeto: raiz, exec: ctx.exec, equipe }).quadro, em = q.tags ?? tagsEmUso([]);
+  if (o.juntar) {
+    if (args.length !== 2) throw new Error("use: sabia tags --juntar <de> <para>");
+    const usuario = usuarioDaMaquina(raiz, ctx.exec, equipe);
+    const r = executar(raiz, { tipo: "juntar-tags", de: args[0], para: args[1] }, { exec: ctx.exec, usuario, equipe });
+    ctx.log(o.json ? JSON.stringify(r, null, 2) : [`commit "${r.commit}"`, ...r.avisos].join("\n"));
+    return;
+  }
+  if (o.parecidas) {
+    if (!args.length) throw new Error("diga as tags: sabia tags --parecidas <tag…>");
+    const out = args.flatMap((a) => a.split(",")).map(normalizarTag).filter(Boolean).map((tag) => ({ tag, existe: em.some((x) => x.tag === tag), parecidas: tagsParecidas(tag, em) }));
+    ctx.log(o.json ? JSON.stringify(out, null, 2) : out.map((x) => `${x.tag}: ${x.existe ? "já existe" : x.parecidas.length ? `nova, parece ${x.parecidas.map((p) => `${p.tag} (${p.itens})`).join(", ")}` : "nova, sem parecida"}`).join("\n"));
+    return;
+  }
+  if (args.length && args[0] !== "listar") throw new Error("use: sabia tags [--parecidas <tag…>] [--juntar <de> <para>] — veja: sabia tags -h");
+  const pares = paresParecidos(em);
+  if (o.json) { ctx.log(JSON.stringify({ tags: em, parecidas: pares }, null, 2)); return; }
+  ctx.log(em.length ? [...em.map((x) => `${x.tag.padEnd(30)} ${x.itens}`), ...(pares.length ? ["", "parecem a mesma (sabia tags --juntar <de> <para>):", ...pares.map((p) => `  ${p.de} → ${p.para}`)] : [])].join("\n") : "nenhuma tag no backlog");
+}
+
 /** A página local fica de pé até o Ctrl+C (ou o SIGTERM). */
 async function ateFechar(q) {
   const parar = () => q.fechar();
@@ -2227,7 +2256,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2256,6 +2285,7 @@ const COMANDOS = {
   metricas: (_, o) => {
     if (o.todas && o.md) throw new Error("--todas sai em JSON: tire o --md");
     const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
+  tags: (args, o) => tagsDoProjeto(args, o),
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
     if (cfgDe(raiz)) await garantirPerfil(raiz);

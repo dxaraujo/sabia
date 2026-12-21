@@ -4,7 +4,7 @@
 ## Entrada
 
 Incluída por toda skill que registra item; não é chamada de skill: roda dentro do passo que a inclui e volta a ele.
-Recebe de quem inclui: tipo, título, corpo mínimo, relator e, se houver, origem, pai, `ib` e o pedido de urgência
+Recebe de quem inclui: tipo, título, corpo mínimo, relator e, se houver, origem, pai, `ib`, as tags e o pedido de urgência
 (com o porquê). Quem inclui pode gravar na mesma gravação os campos que já decidiu (status `aceita`, tamanho,
 prioridade, pai) e as próprias linhas.
 
@@ -26,7 +26,9 @@ prioridade, pai) e as próprias linhas.
 4. **Linha.** No fim da tabela (a ordem é a prioridade; quem tem `produto` reordena pela `sa-refinar.ajustar`):
    status `nova` (épico: `a-moldar`); tamanho e responsável vazios; prioridade vazia, salvo o urgente (abaixo); `pai` =
    `ep-nn` aberto ou vazio (só fatia e bug); relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`;
-   `ib` = só o número, quando veio do EWM; `obs` `origem <id>` quando nasceu do trabalho em outro item e sempre `cadastro por <usuario> em <hoje>`, com
+   `ib` = só o número, quando veio do EWM; `tags` = as que a pessoa deu, conferidas antes com `npx sabia tags --parecidas
+   <tag…>` (a nova parecida com uma já gravada: mostre as parecidas e pergunte se usa uma delas ou cria a nova; nunca
+   troque sozinho), separadas por `, `; `obs` `origem <id>` quando nasceu do trabalho em outro item e sempre `cadastro por <usuario> em <hoje>`, com
    o `usuario` do `equipe.json` de quem está na sessão (o relator é quem pediu; este é quem cadastrou); `entrou_em` =
    hoje e `concluida_em` vazia.
    **Urgente** (fatia, bug ou sustentação; épico nunca), sempre com o porquê: quem cadastra e tem `produto` grava a

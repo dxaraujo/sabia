@@ -72,6 +72,18 @@ test("F11 cada equipe no seu endereço: abre na do --equipe, o seletor, o quadro
   const feito = await (await acao("/cor/acao", { tipo: "criar", item: "fatia", titulo: "Nova", pedido: "x" })).json();
   assert.equal(feito.ok, true, feito.erro);
   assert.match(git("show", `origin/develop-cor:${PLAN}/cor/backlog.md`), /cor-ft-003/);
+  // as tags: a coluna entra no backlog antigo; a nova parecida só com a confirmação; o quadro e o item as mostram
+  const tag = await (await acao("/cor/acao", { tipo: "etiquetar", id: "cor-ft-002", tags: "Extrato, legado" })).json();
+  assert.deepEqual([tag.ok, tag.commit], [true, "backlog: tags cor-ft-002"]);
+  const parecida = await (await acao("/cor/acao", { tipo: "etiquetar", id: "cor-ft-003", tags: "extratos" })).json();
+  assert.match(parecida.erro, /"extratos" parece "extrato"/);
+  assert.equal((await (await acao("/cor/acao", { tipo: "etiquetar", id: "cor-ft-003", tags: "extratos", confirmadas: ["extratos"] })).json()).ok, true);
+  const { quadro } = await dados(q, "/cor/dados.json");
+  assert.deepEqual([quadro.itens.find((c) => c.id === "cor-ft-002").tags, quadro.tags_parecidas], [["extrato", "legado"], [{ de: "extratos", para: "extrato", motivo: "singular-plural" }]]);
+  assert.match(await (await pega(q, "/item/cor-ft-002")).text(), /<a class="tag" href="\/cor\/#tag=extrato">extrato<\/a>/);
+  const junta = await (await acao("/cor/acao", { tipo: "juntar-tags", de: "extratos", para: "extrato" })).json();
+  assert.deepEqual([junta.ok, junta.commit], [true, "backlog: tags extratos → extrato"]);
+  assert.match(git("show", `origin/develop-cor:${PLAN}/cor/backlog.md`), /\| ib \| tags \| motivo \|[\s\S]*\| cor-ft-003 \|[^\n]*\| extrato \|/);
 });
 
 test("F11 a base certa no motivo, para quem é das duas equipes", async () => {

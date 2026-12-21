@@ -31,6 +31,7 @@
 | `disjuntor` | teto da IA autopilot por item: `tentativas` (padrão 3) · `horas` (padrão 4; soma das durações dos passos, sem a espera) · `reprovacoes` (padrão 2; `ANALISE: AJUSTAR`, `VEREDITO: REVISAR` ou `VERIFICACAO: REJEITADO` seguidos) · `paralelo` (padrão 1; itens na IA autopilot ao mesmo tempo nesta máquina) | `sa-desenvolver` (IA autopilot), o CLI `npx sabia loop` |
 | `id_no_commit` | `true` · `false` (o id da tarefa do EWM na mensagem do commit) | commit direto na branch base, `sa-status.pendencias` |
 | `ct_no_teste` | `true` · `false` (a marca `<id> CT-nn` no teste automatizado) | `sa-desenvolver.codificar`, `sa-status.pendencias` |
+| `tags_no_mr` | opcional, `true` quando falta · `false` = as tags do item não vão como labels no MR, nem a linha Tags · Release na descrição | `sa-desenvolver.codificar` |
 
 Cria: `sa-planejamento.inicial`. Ajusta: `sa-planejamento.retrospectiva` (com o "ok" de quem tem `produto`). Para
 mostrar os acordos à pessoa, use uma tabela `Chave | Acordo`; o arquivo é sempre o JSON.

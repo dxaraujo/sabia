@@ -63,6 +63,7 @@ export const CSS_TELAS = `
 .tela .filtros{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:12px}
 .tela .filtro-d{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--card);box-shadow:var(--sombra);font:500 12px/1 var(--body);color:var(--title)}
 .tela .filtro-d:hover{background:var(--suave)}
+.tela .tag-b{cursor:pointer}
 .tela .filtro-d[aria-pressed="true"]{background:var(--title);color:var(--card)}
 .tela .filtro-d .ponto{width:8px;height:8px}
 .tela tr[data-tipo] td{--tipo:inherit}
@@ -455,17 +456,18 @@ export function telasCliente() {
       // uma linha por item: o documento que existe leva à página dele; o que falta para a etapa aparece apagado
       const linha = (c) => { const x = doItem.get(c.id) || { docs: [], falta: [] }, nomes = [...x.docs, ...x.falta].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b)), fila = naFila(c), urg = c.prioridade === "crítica";
         const chips = nomes.map((d) => (x.docs.includes(d) ? '<a class="chip" href="' + paraItem(c.id) + '">' + esc(d) + "</a>" : '<span class="chip sem-doc" title="ainda não existe">' + esc(d) + "</span>")).join("") + (x.fatias ? '<a class="chip" href="' + paraItem(c.id) + '">Fatias (' + x.fatias + ")</a>" : "");
-        return '<tr data-tipo="' + esc(c.tipo) + '" data-aberto="' + !TERM.includes(c.status) + '" data-urgente="' + urg + '"><td class="id"><span class="t"></span>' + elo(c.id) + '</td><td class="tit">' + esc(c.titulo || "sem título") + "</td><td>" + (urg ? '<span class="selo urg">urgente</span>' : "")
-          + "</td><td>" + (c.tamanho ? esc(c.tamanho) : '<span class="geral">—</span>') + '</td><td class="nw">' + (c.responsavel ? esc(c.responsavel) : '<span class="geral">—</span>') + "</td><td>" + (chips || '<span class="geral">—</span>') + '</td><td class="nw">'
+        const tg = (c.tags || []).map((x) => '<span class="chip tag-b">' + esc(x) + "</span>").join("");
+        return '<tr data-tipo="' + esc(c.tipo) + '" data-tags="' + esc((c.tags || []).join(" ")) + '" data-aberto="' + !TERM.includes(c.status) + '" data-urgente="' + urg + '"><td class="id"><span class="t"></span>' + elo(c.id) + '</td><td class="tit">' + esc(c.titulo || "sem título") + "</td><td>" + (urg ? '<span class="selo urg">urgente</span>' : "")
+          + "</td><td>" + (c.tamanho ? esc(c.tamanho) : '<span class="geral">—</span>') + '</td><td class="nw">' + (c.responsavel ? esc(c.responsavel) : '<span class="geral">—</span>') + "</td><td>" + (chips || '<span class="geral">—</span>') + "</td><td>" + (tg || '<span class="geral">—</span>') + '</td><td class="nw">'
           + [esc(situacao(c)), x.prd_aprovado ? "PRD aprovado" : x.decisao && c.status !== "cancelada" ? "pitch: " + esc(x.decisao) : ""].filter(Boolean).join(" · ") + '</td><td class="nw">' + (fila == null ? "" : '<span class="idade' + (fila > 30 ? " velho" : "") + '">' + pl(fila, "dia", "dias") + "</span>") + "</td></tr>"; };
       const abertos = Q.itens.filter((c) => !TERM.includes(c.status)), urgentes = abertos.filter((c) => c.prioridade === "crítica"), velhos = abertos.filter((c) => (naFila(c) ?? 0) > 30), tipos = [...new Set(Q.itens.map((c) => c.tipo).filter(Boolean))];
       // os filtros: a busca (como a das regras) e os botões de situação e de tipo, que somam
       const fil = (f, rot, extra) => '<button type="button" class="filtro-d" data-f="' + f + '" aria-pressed="false">' + (extra || "") + rot + "</button>";
-      const filtros = Q.itens.length ? '<div class="filtros"><input class="busca" type="search" data-filtra=".indice-t tbody tr" placeholder="Filtrar por id, título ou responsável" aria-label="Filtrar itens">'
+      const filtros = Q.itens.length ? '<div class="filtros"><input class="busca" type="search" data-filtra=".indice-t tbody tr" placeholder="Filtrar por id, título ou responsável · tag:&lt;tag&gt;" aria-label="Filtrar itens">'
         + fil("aberto", "Abertos") + fil("fechado", "Concluídos e cancelados") + (urgentes.length ? fil("urgente", "Urgentes " + urgentes.length, ponto("critico")) : "") + tipos.map((t) => fil("tipo:" + t, esc(t), '<span class="t" data-tipo="' + esc(t) + '"></span>')).join("")
         + '<span class="conta" data-conta></span></div>' : "";
       const indice = bloco("Itens do backlog", pl(Q.itens.length, "item", "itens"), "na ordem do <code>backlog.md</code> (a ordem é a prioridade) · o link abre a página do item", Q.itens.length
-        ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map(linha).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
+        ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Tags</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map(linha).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
       // as atas: a escolhida na árvore (a mais nova, de saída) desenhada ao lado
       const aberto = (I.atas.find((a) => a.id === docAberto) || I.atas[0] || {}).id || null, atual = (id) => (id === aberto ? ' aria-current="true"' : "");
       const arvore = '<nav class="arvore" aria-label="Atas"><h3>Atas</h3>' + I.atas.map((a) => '<button type="button" data-doc="' + esc(a.id) + '"' + atual(a.id) + ">" + dia(a.data) + " · " + esc(a.titulo) + "<small>"
@@ -538,12 +540,15 @@ export function telasCliente() {
   // o filtro de uma tela: esconde as linhas (`data-filtra`) sem o texto e diz quantas ficaram
   // os botões de filtro (tela Backlog) somam à busca: a situação (aberto, fechado, urgente) e o tipo; dois de tipo valem um ou outro
   function filtrar(campo) {
-    const q = campo.value.trim().toLowerCase(), ls = [...telas.querySelectorAll(campo.dataset.filtra)], conta = telas.querySelector("[data-conta]");
+    // `tag:<tag>` na busca filtra pela tag (várias somam: o item com qualquer delas); o resto é o texto
+    const partes = campo.value.trim().toLowerCase().split(/\s+/).filter(Boolean), comTag = partes.filter((p) => p.startsWith("tag:")).map((p) => p.slice(4)).filter(Boolean);
+    const q = partes.filter((p) => !p.startsWith("tag:")).join(" "), ls = [...telas.querySelectorAll(campo.dataset.filtra)], conta = telas.querySelector("[data-conta]");
     const on = [...telas.querySelectorAll('.filtro-d[aria-pressed="true"]')].map((b) => b.dataset.f), tipos = on.filter((f) => f.startsWith("tipo:")).map((f) => f.slice(5));
-    const passa = (l) => (!on.includes("aberto") || l.dataset.aberto === "true") && (!on.includes("fechado") || l.dataset.aberto === "false") && (!on.includes("urgente") || l.dataset.urgente === "true") && (!tipos.length || tipos.includes(l.dataset.tipo));
+    const passa = (l) => (!on.includes("aberto") || l.dataset.aberto === "true") && (!on.includes("fechado") || l.dataset.aberto === "false") && (!on.includes("urgente") || l.dataset.urgente === "true") && (!tipos.length || tipos.includes(l.dataset.tipo))
+      && (!comTag.length || (l.dataset.tags || "").split(" ").some((x) => comTag.includes(x)));
     let vis = 0;
     for (const l of ls) { l.hidden = (Boolean(q) && !l.textContent.toLowerCase().includes(q)) || !passa(l); if (!l.hidden) vis++; }
-    if (conta) conta.textContent = q || on.length ? " · " + vis + " de " + ls.length + " no filtro" : "";
+    if (conta) conta.textContent = q || comTag.length || on.length ? " · " + vis + " de " + ls.length + " no filtro" : "";
   }
   telas.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.filtra) filtrar(e.target); });
   // a sprint das entregas, na tela Métricas: o seletor dela e o atalho da tela Entregas
@@ -557,6 +562,9 @@ export function telasCliente() {
     const sb = e.target.closest && e.target.closest(".sub-abas button[data-sub]");
     if (sb) { subBacklog = sb.dataset.sub; ir(); return; }
     const f = e.target.closest && e.target.closest(".filtro-d"), campo = telas.querySelector(".busca[data-filtra]");
+    // o chip da tag na tabela do backlog filtra por ela
+    const tb = e.target.closest && e.target.closest(".tag-b");
+    if (tb && campo) { campo.value = "tag:" + tb.textContent; filtrar(campo); return; }
     if (f) { f.setAttribute("aria-pressed", String(f.getAttribute("aria-pressed") !== "true")); if (campo) filtrar(campo); }
     // o "De onde vem" fecha ao clicar fora dele
     for (const d of telas.querySelectorAll(".fonte-btn[open]")) if (!d.contains(e.target)) d.open = false;

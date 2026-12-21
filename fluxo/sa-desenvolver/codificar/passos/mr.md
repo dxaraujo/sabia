@@ -18,6 +18,9 @@ A branch verificada, com lições aprendidas e as-built, o resumo da revisão do
    4. MR pelo `gitlabpr`: já existe (retrabalho) → o push o atualizou, atualize a descrição; senão
       `gitlab_criar_mr` (destino `<branch_base>`, `remover_origem: true`: o MR já nasce com "apagar a branch de origem após o
       merge" marcado). Sem o MCP, a pessoa abre o MR com essa opção marcada e passa o link.
+   **Tags.** Com `tags_no_mr` do `acordos.json` ligado (o padrão; `false` desliga), as `tags` do item no `backlog.md` vão
+   como `labels` no `gitlab_criar_mr`, e a descrição ganha, logo abaixo do título, a linha `Tags: <tags> · Release:
+   <release do roadmap.md em que o item está, ou —>`. No retrabalho, a linha se atualiza na descrição.
    **Com mais de um repositório**, um MR em cada um que tem commit, o do principal entre eles (só com a spec, quando ele não tem código).
    Todos com o mesmo título, cada um com a Evidência do repositório dele e a seção MRs do item. Abra primeiro os dos outros e por último o do
    principal; depois, complete a seção em cada descrição, porque o link só existe com o MR aberto (sem como editar pelo MCP, um comentário no MR

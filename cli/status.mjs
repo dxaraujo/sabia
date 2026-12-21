@@ -12,6 +12,7 @@ import { lerRepositorios } from "./repositorios.mjs";
 import { doDesenvolvimento, lerLoop, paradaDoLoop, rodandoNoAutopilot } from "./loop.mjs";
 import { carregar } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
+import { normalizarTags, paresParecidos, tagsEmUso } from "./tags.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -457,6 +458,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       tamanho: l.tamanho || null,
       pai: l.pai || null,
       ib: l.ib || null,
+      tags: normalizarTags(l.tags),
       entrou_em: data(l.entrou_em),
       iniciada_em: inicio,
       concluida_em: data(l.concluida_em),
@@ -524,6 +526,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     mrs_aguardando: mrs,
     quadro: {
       config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
+      // as tags do backlog (todas as linhas), as mais usadas primeiro, e os pares que parecem a mesma, para juntar
+      tags: tagsEmUso(backlog), tags_parecidas: paresParecidos(tagsEmUso(backlog)),
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
       sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,

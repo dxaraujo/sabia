@@ -335,7 +335,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**: o tipo, quem pediu como
      relator, urgente com o porquê — quem tem `produto` grava a prioridade `crítica`, quem não tem deixa o pedido para
      a triagem —, o nº no EWM, o épico pai aberto, o item de origem, o esperado e os passos do bug, o prazo e a origem
-     da sustentação, tudo conferido pelo servidor), impede (por um ou mais itens, áreas ou pessoas; o item pode ser de
+     da sustentação, as tags, tudo conferido pelo servidor), impede (por um ou mais itens, áreas ou pessoas; o item pode ser de
      outra equipe, e o quadro avisa quando ele é concluído ou cancelado), libera,
      cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
      de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
@@ -344,7 +344,13 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      atendimento, com a resposta; a fatia ou o bug com o MR já mesclado, por um desenvolvedor: o archive, a publicação
      e a worktree seguem na `sa-desenvolver.encerrar`). Cada uma grava o que o fluxo dono grava, no mesmo formato; a
      que não vale aparece desligada na página do item, com o motivo. O que produz conteúdo (pitch, PRD, ficha, plano,
-     código) segue no agente. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
+     código) segue no agente. **Tags**: uma lista livre por item (até 5, de qualquer tipo, na coluna `tags` do
+     `backlog.md`); quem é da equipe as dá no cadastro e as edita na página do item. A tag nova parecida com uma que já
+     existe (a digitação, o plural, a ordem das palavras, o começo) mostra as parecidas e pergunta se usa uma delas ou
+     cria a nova, e o servidor confere de novo. O checkbox **Tags** da barra mostra ou esconde os chips nos cards (o
+     filtro **Tags ▾** e a busca valem do mesmo jeito); o clique no chip filtra, e o **Tags ▾** mostra os pares que
+     parecem a mesma, com o **Juntar** (troca em todos os itens, num commit). Com `tags_no_mr` do `acordos.json` (ligado
+     quando falta), as tags vão como labels no MR. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
      fatias; na sustentação, o registro), na fatia e no bug as abas **ELM** (os arquivos do `elm/` da pasta da spec:
      o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, vigente ou em
      rascunho; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
@@ -371,7 +377,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint e a duração por tamanho) e, da
      sprint escolhida, o lead time, o SLE e as entregas. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
-     por situação, urgente e tipo, e os documentos de cada item: o link leva à página dele, o que falta aparece
+     por situação, urgente e tipo, `tag:<tag>` na busca, as tags e os documentos de cada item: o link leva à página dele, o que falta aparece
      apagado), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
@@ -396,6 +402,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - Nas duas cerimônias, o `sprint-<nn>.md` só muda no botão Publicar, com commit e push; depois, de volta ao agente,
      a `sa-planejamento.review` grava o Histórico de Entregas e as Métricas, e a `sa-planejamento.retrospectiva` leva
      as lições marcadas às Regras aprendidas da equipe (`<planejamento>/regras-aprendidas.md`).
+   - **`sabia tags`**: as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma;
+     `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e `--juntar <de> <para>` troca uma
+     pela outra em todos os itens, num commit na branch base.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint.

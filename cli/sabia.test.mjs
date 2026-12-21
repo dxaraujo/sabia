@@ -1793,3 +1793,17 @@ test("F06 D1: sem a chave equipes, os comandos do projeto recusam e mandam rodar
     assert.deepEqual([r.codigo, /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/.test(r.erro)], [1, true], argv.join(" "));
   }
 });
+
+test("tags: lista as do backlog com a contagem e os pares parecidos; --parecidas confere as novas", async () => {
+  const proj = escrever(path.join(raiz, "tags"), {
+    ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | tags | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+      + "| FT-001 | Um | fatia | nova |  |  |  |  | a |  | pagamento, legado |  |  |  |\n| FT-002 | Dois | fatia | nova |  |  |  |  | a |  | pagamento |  |  |  |\n| FT-003 | Três | bug | concluida |  |  |  |  | a |  | pagamneto |  |  |  |\n",
+  });
+  assert.equal((await rodar(["tags", "--projeto", proj])).codigo, 0);
+  assert.equal(logs.at(-1), `${"pagamento".padEnd(30)} 2\n${"legado".padEnd(30)} 1\n${"pagamneto".padEnd(30)} 1\n\nparecem a mesma (sabia tags --juntar <de> <para>):\n  pagamneto → pagamento`);
+  assert.equal((await rodar(["tags", "--projeto", proj, "--parecidas", "Pagamentos, legado", "web"])).codigo, 0);
+  assert.equal(logs.at(-1), "pagamentos: nova, parece pagamento (2), pagamneto (1)\nlegado: já existe\nweb: nova, sem parecida");
+  assert.equal((await rodar(["tags", "--projeto", proj, "--json"])).codigo, 0);
+  assert.deepEqual(JSON.parse(logs.at(-1)).parecidas, [{ de: "pagamneto", para: "pagamento", motivo: "digitacao" }]);
+  assert.match((await rodar(["tags", "--projeto", proj, "--juntar", "x"])).erro, /use: sabia tags --juntar <de> <para>/);
+});

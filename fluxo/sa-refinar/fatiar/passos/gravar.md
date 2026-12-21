@@ -9,7 +9,7 @@ A tabela aprovada e ordenada no passo `perguntar`.
 
 1. **Linhas**, logo abaixo da do épico, na ordem do P.O.: id `ft-nnn` (maior da série + 1, lido depois do pull, na
    ordem da tabela) · tipo `fatia` · status `aceita` · tamanho · pai `ep-nn` · relator do
-   épico · `ib` vazia · `obs` `cadastro por <usuario> em <hoje> · triagem por <usuario> em <hoje>`, com o `usuario` de
+   épico · `ib` vazia · `tags` as do épico, quando a pessoa disse "sim" à sugestão no passo `perguntar` (senão vazia) · `obs` `cadastro por <usuario> em <hoje> · triagem por <usuario> em <hoje>`, com o `usuario` de
    quem conduz o fatiamento (a fatia já nasce triada). Troque os F1, F2… do Depende de pelos ids reais.
 2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: Tipo `fatia`, Pai `ep-nn`, Objetivo, artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (os `CT-nn` se numeram no detalhar) e
    `**Aprovado:** <usuario> · AAAA-MM-DD` de quem deu o ok.

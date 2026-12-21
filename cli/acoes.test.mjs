@@ -84,6 +84,29 @@ test("criar: o cadastro pelo quadro — o próximo id da série, a linha no fim 
   assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Outra", pedido: "y" }, { usuario: bia, agora }).id, "ft-007");  // o próximo, depois do gravado
 });
 
+test("tags: o criar e o etiquetar acrescentam a coluna ao backlog antigo; a nova parecida só com a confirmação; juntar troca em todos", () => {
+  const p = projeto("tags");
+  const c = preparar(p, { tipo: "criar", item: "épico", titulo: "Pix", tags: "Pagamento, Legado" }, { usuario: bia, agora });
+  const ls = c.arquivos[BACKLOG].trimEnd().split("\n");
+  assert.match(ls[1], /\| ib \| tags \| obs \|/);
+  assert.equal(ls[2], "|" + Array(15).fill("---").join("|") + "|");
+  assert.equal(tabela(c.arquivos[BACKLOG], "id").at(-1).tags, "pagamento, legado");
+  assert.equal(tabela(c.arquivos[BACKLOG], "id")[0].tags, "");
+  // sem tag, a tabela antiga fica como está
+  assert.doesNotMatch(preparar(p, { tipo: "criar", item: "épico", titulo: "Outro" }, { usuario: bia, agora }).arquivos[BACKLOG], /\| tags \|/);
+  fs.writeFileSync(path.join(p, BACKLOG), c.arquivos[BACKLOG]);
+  assert.throws(() => preparar(p, { tipo: "etiquetar", id: "FT-002", tags: "pagamentos" }, { usuario: bia, agora }), /"pagamentos" parece "pagamento" \(1 item\): use a que já existe ou confirme a nova/);
+  const e = preparar(p, { tipo: "etiquetar", id: "ft-002", tags: ["pagamentos", "legado"], confirmadas: ["pagamentos"] }, { usuario: bia, agora });
+  assert.deepEqual([e.commit, tabela(e.arquivos[BACKLOG], "id").find((l) => l.id === "FT-002").tags], ["backlog: tags FT-002", "pagamentos, legado"]);
+  assert.throws(() => preparar(p, { tipo: "etiquetar", id: "FT-001", tags: "x" }, { usuario: bia, agora }), /está concluida/);
+  assert.throws(() => preparar(p, { tipo: "etiquetar", id: "FT-002", tags: "x" }, { usuario: null, agora }), /equipe\.json/);
+  fs.writeFileSync(path.join(p, BACKLOG), e.arquivos[BACKLOG]);
+  const j = preparar(p, { tipo: "juntar-tags", de: "pagamentos", para: "pagamento" }, { usuario: bia, agora });
+  assert.deepEqual([j.commit, j.avisos], ["backlog: tags pagamentos → pagamento", ["1 item trocou pagamentos por pagamento"]]);
+  assert.deepEqual(tabela(j.arquivos[BACKLOG], "id").filter((l) => l.tags).map((l) => [l.id, l.tags]), [["FT-002", "pagamento, legado"], ["ep-02", "pagamento, legado"]]);
+  assert.throws(() => preparar(p, { tipo: "juntar-tags", de: "nada", para: "pagamento" }, { usuario: bia, agora }), /nenhum item usa a tag nada/);
+});
+
 test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do bug, prazo e origem da sustentação — e o que o servidor recusa", () => {
   const p = projeto("criar-mais"), PL = ".sabia/planejamento";
   fs.writeFileSync(path.join(p, `${PL}/equipe.json`), JSON.stringify({ membros: [{ usuario: "ana", nome: "Ana" }, { usuario: "bia", nome: "Bia" }, { usuario: "eva", nome: "Eva", ativo: false }] }));
