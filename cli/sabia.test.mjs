@@ -1021,7 +1021,7 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   // a release de cada card e a lista do filtro, pelo roadmap.md
   escrever(proj, { ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n\n### Itens\n- EP-01\n" });
   const comRel = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;
-  assert.deepEqual(comRel.releases, [{ release: "R1", concluida_em: null }]);
+  assert.deepEqual(comRel.releases, [{ release: "R1", dentro_de: null, tags: [], concluida_em: null }]);
   assert.equal(comRel.itens.find((c) => c.id === "EP-01").release, "R1");
   assert.equal(comRel.itens.find((c) => c.id === "FT-002").release ?? null, comRel.itens.find((c) => c.id === "FT-002").pai === "EP-01" ? "R1" : null);
   fs.rmSync(path.join(proj, ".sabia/planejamento/roadmap.md"));

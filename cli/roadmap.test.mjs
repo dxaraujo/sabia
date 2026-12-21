@@ -152,3 +152,25 @@ test("lerRoadmap: a sub-release (Dentro de) e as tags da release; um nível só,
   const p = lerRoadmap(s("R1", "") + s("R1-a", "| Dentro de | r1 |\n").replace("2027-04-30", "2027-05-10"));
   assert.deepEqual([p.releases[1].dentro_de, p.avisos], ["R1", ["R1-a: as datas (2027-01-04 a 2027-05-10) saem do período da R1 (2027-01-04 a 2027-04-30)"]]);
 });
+
+test("roadmapDaEquipe: as sub-releases dentro da release, a previsão em sequência, o avanço somado, o prazo e a conclusão", () => {
+  const s = (n, extra, ini, fim, its = "") => `## ${n}\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | ${ini} |\n| Fim | ${fim} |\n### Itens\n${its}`;
+  const t = s("1", "| Tags | auto |\n", "2026-11-02", "2027-03-31") + s("1.1", "| Dentro de | 1 |\n", "2026-11-02", "2026-12-18", "- EP-04\n- FT-050\n")
+    + s("1.2", "| Dentro de | 1 |\n| Tags | cobranca |\n", "2027-01-04", "2027-03-31", "- EP-05\n") + s("2", "", "2027-04-01", "2027-05-28", "- FT-060\n");
+  const r = roadmapDaEquipe(t, { itens, sprints, hoje: "2026-12-21" });
+  assert.deepEqual(r.releases.map((x) => [x.release, x.subs.map((y) => y.release)]), [["1", ["1.1", "1.2"]], ["2", []]]);
+  const [um, dois] = r.releases, [a, b] = um.subs;
+  assert.deepEqual([a.dentro_de, b.tags, um.tags], ["1", ["cobranca"], ["auto"]]);
+  // 1.1: EP-04 (1 fatia aberta, FT-060 é antecipada) + FT-050 = 2; 1.2: EP-05 pela mediana, 3; a 2: FT-060, 1 — em sequência
+  assert.deepEqual([a.previsao.unidades, b.previsao.unidades, dois.previsao.unidades], [2, 3, 1]);
+  assert.ok(b.previsao.data >= a.previsao.data && dois.previsao.data >= b.previsao.data);
+  // a release: a soma das subs, a previsão da última, o prazo pelas datas dela e a marca da sub-release atrasada
+  assert.deepEqual([um.total, um.feitos, um.previsao.data, um.previsao.unidades, um.prazo, um.sub_atrasada], [a.total + b.total, a.feitos + b.feitos, b.previsao.data, 5, null, "atrasada"]);
+  assert.deepEqual([um.marca, a.marca, b.marca, dois.marca], ["em curso", "em curso", "a seguir", "a seguir"]);
+  assert.equal(releaseDosItens(r, itens).get("ft-041"), "1.1");
+  // concluir: a release só depois das subs
+  const c = roadmapDaEquipe(t.replace("| Fim | 2027-03-31 |\n### Itens\n## 1.1", "| Fim | 2027-03-31 |\n| Concluída em | 2026-12-20 |\n### Itens\n## 1.1"), { itens, sprints, hoje: "2026-12-21" });
+  assert.ok(c.avisos.includes("1 concluída com 1.1, 1.2 abertas: a release conclui depois das sub-releases"));
+  const fim = (x) => x.replace(/(## 1\.\d\n[\s\S]*?\| Fim \| [\d-]+ \|\n)/g, "$1| Concluída em | 2026-12-20 |\n");
+  assert.ok(roadmapDaEquipe(fim(t), { itens, sprints, hoje: "2026-12-21" }).avisos.includes("1: todas as sub-releases concluídas; quem tem produto conclui a 1 pela sa-planejamento.inicial"));
+});

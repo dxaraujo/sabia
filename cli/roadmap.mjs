@@ -165,23 +165,48 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       acumulado += restam; aproximada ||= its.some((x) => x.estimado);
       previsao = { data: fimEm(acumulado, vazao.media, cal, hoje), de: fimEm(acumulado, vazao.max, cal, hoje), ate: fimEm(acumulado, vazao.min, cal, hoje), unidades: restam, aproximada };
     }
-    const x = { release: r.release, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em, previsao_escrita: r.previsao_escrita, outros: r.outros,
+    const x = { release: r.release, dentro_de: r.dentro_de, tags: r.tags, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em, previsao_escrita: r.previsao_escrita, outros: r.outros,
       itens: its, total: validos.length, feitos, previsao };
     if (!r.concluida_em && validos.length && feitos === validos.length) avisos.push(`${r.release}: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial`);
     return { ...x, estado: estadoDaRelease(x, hoje), prazo: prazoDaRelease(x, hoje) };
   });
-  // a release em curso: a primeira não concluída; a seguinte, a seguir
-  const atual = releases.findIndex((r) => !r.concluida_em && !(r.total && r.feitos === r.total && lido.formato === "antigo"));
-  releases.forEach((r, k) => { r.marca = r.concluida_em ? "concluída" : k === atual ? "em curso" : k === atual + 1 ? "a seguir" : null; });
+  // a release com sub-releases: as subs dentro dela, o avanço somado, a previsão da última e o prazo pelas datas dela
+  const topo = [];
+  for (const r of releases) {
+    r.subs = [];
+    if (!r.dentro_de) { topo.push(r); continue; }
+    const pai = releases.find((p) => p.release === r.dentro_de);
+    pai.subs = pai.subs || []; pai.subs.push(r);
+  }
+  for (const r of topo) {
+    if (!r.subs.length) continue;
+    const abertas = r.subs.filter((s) => !s.concluida_em), ps = abertas.map((s) => s.previsao).filter(Boolean);
+    r.total = r.subs.reduce((n, s) => n + s.total, 0);
+    r.feitos = r.subs.reduce((n, s) => n + s.feitos, 0);
+    const maior = (k) => ps.map((p) => p[k]).sort().at(-1);
+    r.previsao = r.concluida_em || !ps.length ? null : { data: maior("data"), de: maior("de"), ate: ps.some((p) => !p.ate) ? null : maior("ate"), unidades: ps.reduce((n, p) => n + p.unidades, 0), aproximada: ps.some((p) => p.aproximada) };
+    r.prazo = prazoDaRelease(r, hoje);
+    r.sub_atrasada = r.subs.some((s) => s.prazo === "atrasada") ? "atrasada" : r.subs.some((s) => s.prazo === "em risco") ? "em risco" : null;
+    if (r.concluida_em && abertas.length) avisos.push(`${r.release} concluída com ${abertas.map((s) => s.release).join(", ")} aberta${abertas.length > 1 ? "s" : ""}: a release conclui depois das sub-releases`);
+    else if (!r.concluida_em && !abertas.length) avisos.push(`${r.release}: todas as sub-releases concluídas; quem tem produto conclui a ${r.release} pela sa-planejamento.inicial`);
+  }
+  // a release em curso: a primeira não concluída; a seguinte, a seguir. Dentro dela, a primeira sub-release aberta
+  const atual = topo.findIndex((r) => !r.concluida_em && !(r.total && r.feitos === r.total && lido.formato === "antigo"));
+  topo.forEach((r, k) => {
+    r.marca = r.concluida_em ? "concluída" : k === atual ? "em curso" : k === atual + 1 ? "a seguir" : null;
+    const sa = r.subs.findIndex((s) => !s.concluida_em);
+    r.subs.forEach((s, j) => { s.marca = s.concluida_em ? "concluída" : r.marca === "em curso" && j === sa ? "em curso" : r.marca === "em curso" && j === sa + 1 ? "a seguir" : null; });
+  });
   const sem_release = itens.filter((c) => !TERMINAL.has(c.status) && !visto.has(c.id.toLowerCase()) && !(c.pai && visto.has(c.pai.toLowerCase())))
     .map((c) => ({ id: c.id, titulo: c.titulo ?? null, tipo: c.tipo ?? null, status: c.status ?? null, tags: c.tags ?? [], pai: c.pai ?? null }));
-  return { formato: lido.formato, releases, sem_release, vazao: lida, avisos, hoje, sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta ?? null, aberta: s.aberta })) };
+  return { formato: lido.formato, releases: topo, sem_release, vazao: lida, avisos, hoje, sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta ?? null, aberta: s.aberta })) };
 }
 
-/** A release de cada item (o id em minúsculas → a release): a do próprio item ou, da fatia, a do épico pai. */
+/** A release de cada item (o id em minúsculas → a release ou a sub-release): a do próprio item ou, da fatia, a do
+ *  épico pai. Vale com o `lerRoadmap` (as sub-releases na lista) e com o `roadmapDaEquipe` (dentro de `subs`). */
 export function releaseDosItens(roadmap, itens = []) {
   const de = new Map();
-  for (const r of roadmap?.releases ?? []) for (const x of r.itens) { const id = (typeof x === "string" ? x : x.id).toLowerCase(); if (!de.has(id)) de.set(id, r.release); }
+  for (const r of (roadmap?.releases ?? []).flatMap((r) => [r, ...(r.subs ?? [])])) for (const x of r.itens) { const id = (typeof x === "string" ? x : x.id).toLowerCase(); if (!de.has(id)) de.set(id, r.release); }
   for (const c of itens) if (!de.has(c.id.toLowerCase()) && c.pai && de.has(c.pai.toLowerCase())) de.set(c.id.toLowerCase(), de.get(c.pai.toLowerCase()));
   return de;
 }

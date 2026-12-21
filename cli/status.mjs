@@ -537,7 +537,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
       // as tags do backlog (todas as linhas), as mais usadas primeiro, e os pares que parecem a mesma, para juntar
       tags: tagsEmUso(backlog), tags_parecidas: paresParecidos(tagsEmUso(backlog)),
-      releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, concluida_em: r.concluida_em })) : [],
+      releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, dentro_de: r.dentro_de, tags: r.tags, concluida_em: r.concluida_em })) : [],
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
       sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,
