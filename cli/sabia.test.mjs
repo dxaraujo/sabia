@@ -1018,6 +1018,13 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   // os nomes das pessoas pelo usuario do equipe.json
   escrever(proj, { ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana" }] }) });
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.pessoas, { ana: "Ana Souza" });
+  // a release de cada card e a lista do filtro, pelo roadmap.md
+  escrever(proj, { ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n\n### Itens\n- EP-01\n" });
+  const comRel = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;
+  assert.deepEqual(comRel.releases, [{ release: "R1", concluida_em: null }]);
+  assert.equal(comRel.itens.find((c) => c.id === "EP-01").release, "R1");
+  assert.equal(comRel.itens.find((c) => c.id === "FT-002").release ?? null, comRel.itens.find((c) => c.id === "FT-002").pai === "EP-01" ? "R1" : null);
+  fs.rmSync(path.join(proj, ".sabia/planejamento/roadmap.md"));
   assert.equal(ruim.alertas[0].tipo, "config");
   // sem acordos.json: WIP vazio e sem SLE
   // o limite do MR parado e do impedimento vem dos alertas; sem eles, o padrão

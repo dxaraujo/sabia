@@ -8,6 +8,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
+import { CSS_GANTT, scriptDoGantt } from "./roadmap.mjs";
 import { ID_FONTE } from "./equipes.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { scriptDasTags } from "./tags.mjs";
@@ -212,6 +213,10 @@ select:hover{background:var(--suave-h)}
 .tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:0;border-radius:10px;background:var(--suave);font:500 11px/1 var(--body);color:var(--title);white-space:nowrap;cursor:pointer}
 .tag:hover{background:var(--suave-h)}
 .tag.mais{background:none;color:var(--muted);cursor:default}
+.rel-c{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:color-mix(in srgb,var(--brand) 16%,var(--card));font:600 11px/1 var(--body);color:var(--title);white-space:nowrap}
+#rel-menu{min-width:200px}
+#rel-menu label{display:flex;align-items:center;gap:8px;padding:6px 10px;font:400 14px/20px var(--body)}
+#rel-menu label small{margin-left:auto;color:var(--muted)}
 .tag.ligada{box-shadow:inset 0 0 0 1.5px var(--title)}
 [data-sem-tags] :is(.tags-c,.col-tags){display:none}
 .chk{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;font:500 13px/1 var(--body);color:var(--title);white-space:nowrap;cursor:pointer}
@@ -406,13 +411,14 @@ function cliente() {
 
   let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", texto = "", soAvisos = false;
   // as tags: o checkbox só mostra ou esconde os chips (guardado no navegador); o filtro e a busca valem sempre
-  const comTags = () => local.tags !== false, filtroTags = new Set();
+  const comTags = () => local.tags !== false, filtroTags = new Set(), filtroRel = new Set();
   const desligados = new Set(), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
   const naAtual = new Set((SP[0]?.itens ?? []).map((l) => l.id));
   const linhasDe = (c, sp = SP[si]) => (sp?.itens ?? []).filter((l) => l.id === c.id);
-  const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x)))
+  const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x))) && (!filtroRel.size || filtroRel.has(c.release ?? ""))
     && (!texto || [c.id, c.titulo, c.responsavel, nome(c.responsavel), ...(c.tags ?? [])].join(" ").toLowerCase().includes(texto));
-  const chipsDe = (c) => { const ts = c.tags ?? []; return ts.length ? '<div class="tags-c">' + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
+  // o selo da release vai junto dos chips das tags (o mesmo checkbox mostra ou esconde)
+  const chipsDe = (c) => { const ts = c.tags ?? [], rel = c.release ? '<span class="rel-c" title="Release ' + esc(c.release) + '">' + esc(c.release) + "</span>" : ""; return ts.length || rel ? '<div class="tags-c">' + rel + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
     + (ts.length > 3 ? '<span class="tag mais" title="' + esc(ts.slice(3).join(", ")) + '">+' + (ts.length - 3) + "</span>" : "") + "</div>" : ""; };
   // o backlog: o item que não terminou, não começou e não está na sprint aberta
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
@@ -866,7 +872,7 @@ function cliente() {
   const aplicarTags = () => { if (comTags()) document.body.removeAttribute("data-sem-tags"); else document.body.setAttribute("data-sem-tags", ""); };
   chkTags.checked = comTags(); aplicarTags();
   chkTags.addEventListener("change", () => { local.tags = chkTags.checked; gravar(); aplicarTags(); });
-  btnTags.hidden = !(Q.tags ?? []).length; chkTags.closest("label").hidden = btnTags.hidden;
+  btnTags.hidden = !(Q.tags ?? []).length; chkTags.closest("label").hidden = btnTags.hidden && !(Q.releases ?? []).length;
   const rotuloTags = () => { btnTags.textContent = "Tags" + (filtroTags.size ? " (" + filtroTags.size + ")" : "") + " ▾"; };
   function alternarTag(x) { if (filtroTags.has(x)) filtroTags.delete(x); else filtroTags.add(x); rotuloTags(); desenhar(); }
   menuTags.addEventListener("beforetoggle", (e) => {
@@ -891,6 +897,18 @@ function cliente() {
     } catch (x) { alert(x.message); j.disabled = false; }
   });
   $("#lista").addEventListener("click", (e) => { const tg = e.target.closest(".tag[data-tag]"); if (tg) alternarTag(tg.dataset.tag); });
+  // o filtro da release: uma ou mais (vale o item de qualquer delas), e "sem release"
+  const btnRel = $("#rel-btn"), menuRel = $("#rel-menu"), RELS = Q.releases ?? [];
+  btnRel.hidden = !RELS.length;
+  const rotuloRel = () => { btnRel.textContent = "Release" + (filtroRel.size ? " (" + filtroRel.size + ")" : "") + " ▾"; };
+  menuRel.addEventListener("beforetoggle", (e) => {
+    if (e.newState !== "open") return;
+    const r = btnRel.getBoundingClientRect();
+    menuRel.innerHTML = [...RELS.map((x) => [x.release, x.release, x.concluida_em ? "concluída" : ""]), ["", "sem release", ""]].map(([v, rot, nota]) => '<label><input type="checkbox" data-rel="' + esc(v) + '"' + (filtroRel.has(v) ? " checked" : "") + ">" + esc(rot) + (nota ? "<small>" + nota + "</small>" : "") + "</label>").join("");
+    menuRel.style.top = r.bottom + 4 + "px"; menuRel.style.left = Math.min(r.left, innerWidth - 220) + "px";
+  });
+  menuRel.addEventListener("change", (e) => { const x = e.target.closest("[data-rel]"); if (!x) return; if (x.checked) filtroRel.add(x.dataset.rel); else filtroRel.delete(x.dataset.rel); rotuloRel(); desenhar(); });
+  rotuloRel();
   // o link da tag na página do item (/#tag=<tag>) abre o quadro já filtrado
   const daPagina = /^#tag=(.+)$/.exec(location.hash);
   if (daPagina) filtroTags.add(decodeURIComponent(daPagina[1]));
@@ -959,7 +977,7 @@ export function paginaHtml(status, token = "") {
 <meta name="sabia-token" content="${esc(token)}">
 <title>Quadro · ${esc(status.projeto)}</title>
 <script>(${tema})()</script>
-<style>${CSS}${CSS_TELAS}</style>
+<style>${CSS}${CSS_TELAS}${CSS_GANTT}</style>
 <style>.cartao a.id,.lista a.id{color:inherit;text-decoration:none}.cartao a.id:hover,.lista a.id:hover{text-decoration:underline}.cartao[data-card]{cursor:pointer}</style>
 </head>
 <body>
@@ -985,9 +1003,11 @@ export function paginaHtml(status, token = "") {
   <div id="sprint-menu" popover role="menu" aria-label="Cerimônias da sprint"></div>
   <div class="seg" id="vista" role="group" aria-label="Vista"><button type="button" data-v="quadro">Quadro</button><button type="button" data-v="lista">Lista</button></div>
   <div class="chips" id="tipos" role="group" aria-label="Tipos de item"></div>
-  <label class="chk" title="Mostrar ou esconder as tags nos cards (o filtro vale do mesmo jeito)"><input type="checkbox" id="ver-tags">Tags</label>
+  <label class="chk" title="Mostrar ou esconder as tags e a release nos cards (os filtros valem do mesmo jeito)"><input type="checkbox" id="ver-tags">Tags</label>
   <button type="button" class="btn" id="tags-btn" popovertarget="tags-menu" aria-label="Filtrar por tag">Tags ▾</button>
   <div id="tags-menu" popover aria-label="Filtrar por tag"></div>
+  <button type="button" class="btn" id="rel-btn" popovertarget="rel-menu" aria-label="Filtrar por release">Release ▾</button>
+  <div id="rel-menu" popover aria-label="Filtrar por release"></div>
   <input class="busca" id="busca" type="search" placeholder="Filtrar por id, título, responsável ou tag" aria-label="Filtrar por id, título, responsável ou tag">
   <div class="config">
     <p id="gravacao"></p>
@@ -1007,6 +1027,7 @@ export function paginaHtml(status, token = "") {
 <div class="fora" id="fora" role="alert" hidden><h1>O quadro foi encerrado</h1><p>Rode <code>sabia painel</code> de novo para abrir.</p></div>
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
 <script>${scriptDasTags()}</script>
+<script>${scriptDoGantt()}</script>
 <script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
 <script>const ID_FONTE = ${JSON.stringify(ID_FONTE)};</script>

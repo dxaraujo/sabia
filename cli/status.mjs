@@ -13,6 +13,7 @@ import { doDesenvolvimento, lerLoop, paradaDoLoop, rodandoNoAutopilot } from "./
 import { carregar } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { normalizarTags, paresParecidos, tagsEmUso } from "./tags.mjs";
+import { lerRoadmap, releaseDosItens } from "./roadmap.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -319,6 +320,9 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const f = path.join(raiz, plan, "backlog.md");
   if (!fs.existsSync(f)) throw new Error(`${f} não existe: rode na raiz de um projeto com o Sabiá configurado`);
   const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l])), comentarios = comentariosPorItem(raiz, plan);
+  // a release de cada item, pelo roadmap.md (a da fatia é a do épico pai, quando ela mesma não está numa)
+  const roadmap = fs.existsSync(path.join(raiz, plan, "roadmap.md")) ? lerRoadmap(lerTexto(path.join(raiz, plan, "roadmap.md"))) : null;
+  const releaseDe = releaseDosItens(roadmap, backlog.map((l) => ({ id: l.id, pai: l.pai || null })));
   const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, plan), sprint = sprints[0] ?? null;
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
   // as datas são da tarefa (a linha da sprint). O início do item é o primeiro `iniciada_em` das linhas do trabalho
@@ -463,6 +467,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       pai: l.pai || null,
       ib: l.ib || null,
       tags: normalizarTags(l.tags),
+      release: releaseDe.get(String(l.id).toLowerCase()) ?? null,
       entrou_em: data(l.entrou_em),
       iniciada_em: inicio,
       concluida_em: data(l.concluida_em),
@@ -532,6 +537,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
       // as tags do backlog (todas as linhas), as mais usadas primeiro, e os pares que parecem a mesma, para juntar
       tags: tagsEmUso(backlog), tags_parecidas: paresParecidos(tagsEmUso(backlog)),
+      releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, concluida_em: r.concluida_em })) : [],
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
       sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,

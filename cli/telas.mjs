@@ -150,6 +150,7 @@ export const CSS_TELAS = `
 .tela .selo-p{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--title)}
 .tela .objetivos{margin:6px 6px 0;padding-left:18px;font-size:13px;line-height:20px;color:var(--title)}
 .tela p.objetivos{padding-left:0}
+.tela .vista-r{margin:0 0 12px}
 .tela .rel-med{display:flex;align-items:center;gap:10px;padding:6px 6px 10px;font-size:12px;color:var(--muted)}
 .tela .rel-med .med{flex:1;max-width:420px}
 .tela .release .rola{margin:0}
@@ -251,7 +252,7 @@ export function telasCliente() {
   // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e a ata aberta e a subaba da tela Backlog
   let TODAS = null;
   const buscarTodas = () => fetch(BASE + "/roadmap.json").then((r) => (r.ok ? r.json() : r.text().then((t) => { throw new Error(t); }))).catch((e) => ({ erro: e.message })).then((x) => { TODAS = x; if (atual === "roadmaps") ir(); });
-  let sprintM = null, docAberto = null, subBacklog = "itens";
+  let sprintM = null, docAberto = null, subBacklog = "itens", vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "lista" ? "lista" : "gantt"; } catch { return "gantt"; } })();
 
   // a grade de 12 colunas da tela: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham
   const g = (...cels) => '<div class="g">' + cels.filter((c) => c && c[1]).map(([span, html]) => '<div class="c' + span + '">' + html + "</div>").join("") + "</div>";
@@ -376,9 +377,11 @@ export function telasCliente() {
         : ["concluida", "concluido"].includes(x.status) ? med(100) + "<span>feito</span>" : med(0));
       const item = (x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x)
         + '</td><td class="nw">' + (x.status ? esc(SITU[x.status] || situacao(x)) : "—") + '</td><td class="nw prog">' + avanco(x) + '</td><td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>') + "</td></tr>";
-      const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : "previsão " + (r.previsao.aproximada ? "≈ " : "") + (r.previsao.de === r.previsao.ate ? dia(r.previsao.data) : dia(r.previsao.de) + " a " + dia(r.previsao.ate)));
+      const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : "previsão " + (r.previsao.aproximada ? "≈ " : "") + (r.previsao.de === r.previsao.ate ? dia(r.previsao.data) : dia(r.previsao.de) + " a " + (r.previsao.ate ? dia(r.previsao.ate) : "?")));
       const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
-      return cab(resumo, ...de) + avisos + R.map((r) => '<section class="release" data-estado="' + esc(r.estado || "") + '"><header><span class="selo">' + esc(r.release) + "</span>" + selo(r)
+      const seg = '<div class="seg vista-r" role="group" aria-label="Vista do roadmap"><button type="button" data-vista-r="gantt" aria-pressed="' + (vistaR === "gantt") + '">Gantt</button><button type="button" data-vista-r="lista" aria-pressed="' + (vistaR === "lista") + '">Lista</button></div>';
+      if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R, sprints: RM.sprints }], { hoje: RM.hoje, paraItem }) + fora;
+      return cab(resumo, ...de) + avisos + seg + R.map((r) => '<section class="release" data-estado="' + esc(r.estado || "") + '"><header><span class="selo">' + esc(r.release) + "</span>" + selo(r)
         + '<span class="prev">' + (r.inicio ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas") + " · " + prev(r) + "</span></header>"
         + (r.objetivos.length ? '<ul class="objetivos">' + r.objetivos.map((o) => "<li>" + md(o) + "</li>").join("") + "</ul>" : '<p class="objetivos geral">sem objetivos</p>')
         + '<div class="rel-med">' + med(pct(r.feitos, r.total)) + "<span>" + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + "</span></div>"
@@ -550,6 +553,7 @@ export function telasCliente() {
     tituloAtual = titulo(id);
     telas.innerHTML = id === "quadro" ? "" : '<section class="tela" data-t="' + id + '" aria-label="' + esc(titulo(id)) + '">' + TELA[id]() + "</section>";
     telas.scrollTop = rolagem;
+    if (id === "roadmap" && window.sabiaGantt) window.sabiaGantt.ligar(telas);
   }
   // o filtro de uma tela: esconde as linhas (`data-filtra`) sem o texto e diz quantas ficaram
   // os botões de filtro (tela Backlog) somam à busca: a situação (aberto, fechado, urgente) e o tipo; dois de tipo valem um ou outro
@@ -573,6 +577,8 @@ export function telasCliente() {
     // a árvore das atas (tela Backlog) troca a ata desenhada ao lado
     if (b) { docAberto = b.dataset.doc; ir(); }
     // as subabas do Backlog: itens, atas e glossário
+    const vr = e.target.closest && e.target.closest("[data-vista-r]");
+    if (vr) { vistaR = vr.dataset.vistaR; try { localStorage.setItem("sabia-roadmap", vistaR); } catch {} ir(); return; }
     const sb = e.target.closest && e.target.closest(".sub-abas button[data-sub]");
     if (sb) { subBacklog = sb.dataset.sub; ir(); return; }
     const f = e.target.closest && e.target.closest(".filtro-d"), campo = telas.querySelector(".busca[data-filtra]");

@@ -350,7 +350,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      cria a nova, e o servidor confere de novo. O checkbox **Tags** da barra mostra ou esconde os chips nos cards (o
      filtro **Tags ▾** e a busca valem do mesmo jeito); o clique no chip filtra, e o **Tags ▾** mostra os pares que
      parecem a mesma, com o **Juntar** (troca em todos os itens, num commit). Com `tags_no_mr` do `acordos.json` (ligado
-     quando falta), as tags vão como labels no MR. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
+     quando falta), as tags vão como labels no MR. O card mostra também o selo da **release** do item (a do
+     épico pai, na fatia), que segue o mesmo checkbox, e o filtro **Release ▾** escolhe uma ou mais releases, ou os
+     itens sem release. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
      fatias; na sustentação, o registro), na fatia e no bug as abas **ELM** (os arquivos do `elm/` da pasta da spec:
      o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, vigente ou em
      rascunho; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
@@ -372,7 +374,10 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
      limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os
      tamanhos com a mediana medida. Entregas: um bloco por sprint, a mais
-     nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap: um bloco por release (os
+     nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Gantt** (o padrão) ou **Lista**: no
+     Gantt, uma barra por release na cor do estado, com o hoje, a linha do atraso, a faixa da previsão com o ◆ e as
+     sprints embaixo, e o clique na barra abre os itens (o que não começou, pontilhado onde a vazão o prevê); na
+     Lista, um bloco por release (os
      objetivos, o Início e o Fim, a previsão pela vazão das três últimas sprints fechadas, com a faixa da menor à
      maior, e o selo atrasada ou em risco), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint e a duração por tamanho) e, da

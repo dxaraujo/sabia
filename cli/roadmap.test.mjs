@@ -1,7 +1,7 @@
 // node --test   (nesta pasta)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { estadoDaRelease, lerRoadmap, prazoDaRelease, releaseDosItens, roadmapDaEquipe, vazaoDasSprints } from "./roadmap.mjs";
+import { CSS_GANTT, estadoDaRelease, lerRoadmap, prazoDaRelease, releaseDosItens, roadmapDaEquipe, scriptDoGantt, vazaoDasSprints } from "./roadmap.mjs";
 
 const NOVO = `# Roadmap
 
@@ -108,4 +108,31 @@ test("roadmapDaEquipe: todos os itens terminados pede a conclusão; a concluída
   const r = roadmapDaEquipe(t.replace("- FT-071\n- EP-03", "- EP-03"), { itens, sprints, hoje: "2026-12-21" });
   assert.deepEqual(r.releases.map((x) => [x.release, x.estado, x.marca, x.previsao?.unidades ?? null]), [["R1", "antes", "concluída", null], ["R2", "andamento", "em curso", 0]]);
   assert.ok(r.avisos.includes("R2: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial"));
+});
+
+test("roadmapDaEquipe: o item que não começou ganha o previsto; a vazão zero não prevê", () => {
+  const r = roadmapDaEquipe(NOVO, { itens, sprints, hoje: "2026-12-21" });
+  const bug = r.releases[0].itens.find((x) => x.id === "FT-050");
+  assert.ok(bug.previsto && bug.previsto.inicio <= bug.previsto.fim);
+  assert.equal(r.releases[0].itens.find((x) => x.id === "AT-012").previsto, undefined);
+  const zero = sprints.map((s) => (s.aberta ? s : { ...s, itens: [] }));
+  const z = roadmapDaEquipe(NOVO, { itens, sprints: zero, hoje: "2026-12-21" });
+  assert.deepEqual(z.releases.map((x) => x.previsao), [null, null]);
+  assert.ok(z.avisos.includes("a vazão das últimas sprints fechadas foi zero: sem previsão"));
+});
+
+test("Gantt: o script desenha as barras, a previsão, os itens escondidos e as sprints", () => {
+  const w = {};
+  new Function("window", scriptDoGantt())(w);
+  const r = roadmapDaEquipe(NOVO, { itens, sprints, hoje: "2026-12-21" });
+  const h = w.sabiaGantt.html([{ releases: r.releases, sprints: r.sprints }], { hoje: r.hoje });
+  assert.equal((h.match(/class="barra"/g) || []).length, 2);
+  assert.match(h, /data-estado="passou"/);
+  assert.match(h, /class="losango"/);
+  assert.match(h, /class="bi prevista"/);
+  assert.match(h, /data-de="0" hidden/);
+  assert.match(h, /class="sprint aberta"/);
+  assert.match(h, /flag atrasada/);
+  assert.match(w.sabiaGantt.html([{ releases: [], sprints: [] }], { hoje: "2026-12-21" }), /Nenhuma release ainda/);
+  assert.match(CSS_GANTT, /\.gantt \.barra/);
 });

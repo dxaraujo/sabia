@@ -107,9 +107,10 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   const contas = (f) => itens.filter((c) => c.tipo === "épico" && f(c)).map((c) => itens.filter((x) => x.pai === c.id && !CANCELADO.has(x.status)).length).filter(Boolean).sort((a, b) => a - b);
   const base = contas((c) => CONCLUIDO.has(c.status)).length ? contas((c) => CONCLUIDO.has(c.status)) : contas(() => true);
   const mediana = base.length ? base[Math.floor((base.length - 1) / 2)] : 1;
-  const vazao = vazaoDasSprints(sprints), aberta = sprints.find((s) => s.aberta);
+  const lida = vazaoDasSprints(sprints), aberta = sprints.find((s) => s.aberta), vazao = lida && lida.media > 0 ? lida : null;
   const cal = vazao && { aberta: Boolean(aberta), fim: aberta?.fim, passo: vazao.passo, dura: vazao.dura };
-  if (!vazao && lido.releases.length) avisos.push("sem sprint fechada, sem vazão: a previsão sai depois da primeira sprint");
+  if (!lida && lido.releases.length) avisos.push("sem sprint fechada, sem vazão: a previsão sai depois da primeira sprint");
+  else if (!vazao && lido.releases.length) avisos.push("a vazão das últimas sprints fechadas foi zero: sem previsão");
   let acumulado = 0, aproximada = false;
   const releases = lido.releases.map((r) => {
     const its = r.itens.map((id) => {
@@ -122,6 +123,16 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       return { id: c.id, titulo: c.titulo ?? null, tipo: c.tipo ?? null, status: c.status ?? null, tags: c.tags ?? [], responsavel: c.responsavel ?? null, iniciada_em: c.iniciada_em ?? null, concluida_em: c.concluida_em ?? null,
         prazo: c.prazo ?? null, fatias: fs.length, concluidas: conc, estimado, unidades };
     });
+    // a sprint em que a vazão média prevê cada item que ainda não começou (o pontilhado do Gantt)
+    if (!r.concluida_em && vazao) {
+      let k = acumulado;
+      for (const x of its) {
+        if (!x.unidades) continue;
+        const ini = k + 1;
+        k += x.unidades;
+        if (!x.iniciada_em && cal) { const fim = fimEm(k, vazao.media, cal, hoje), comeco = fimEm(ini, vazao.media, cal, hoje); x.previsto = { inicio: maisDias(comeco, -cal.dura), fim }; }
+      }
+    }
     const validos = its.filter((x) => !x.fora && !CANCELADO.has(x.status)), feitos = validos.filter((x) => CONCLUIDO.has(x.status)).length;
     const restam = its.reduce((s, x) => s + x.unidades, 0);
     let previsao = null;
@@ -139,13 +150,13 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   releases.forEach((r, k) => { r.marca = r.concluida_em ? "concluída" : k === atual ? "em curso" : k === atual + 1 ? "a seguir" : null; });
   const sem_release = itens.filter((c) => !TERMINAL.has(c.status) && !visto.has(c.id.toLowerCase()) && !(c.pai && visto.has(c.pai.toLowerCase())))
     .map((c) => ({ id: c.id, titulo: c.titulo ?? null, tipo: c.tipo ?? null, status: c.status ?? null, tags: c.tags ?? [], pai: c.pai ?? null }));
-  return { formato: lido.formato, releases, sem_release, vazao, avisos, hoje };
+  return { formato: lido.formato, releases, sem_release, vazao: lida, avisos, hoje, sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta ?? null, aberta: s.aberta })) };
 }
 
 /** A release de cada item (o id em minúsculas → a release): a do próprio item ou, da fatia, a do épico pai. */
 export function releaseDosItens(roadmap, itens = []) {
   const de = new Map();
-  for (const r of roadmap?.releases ?? []) for (const x of r.itens) de.set(x.id.toLowerCase(), r.release);
+  for (const r of roadmap?.releases ?? []) for (const x of r.itens) { const id = (typeof x === "string" ? x : x.id).toLowerCase(); if (!de.has(id)) de.set(id, r.release); }
   for (const c of itens) if (!de.has(c.id.toLowerCase()) && c.pai && de.has(c.pai.toLowerCase())) de.set(c.id.toLowerCase(), de.get(c.pai.toLowerCase()));
   return de;
 }
@@ -163,3 +174,132 @@ export function roadmapDoProjeto({ projeto = ".", agora = new Date(), equipe = n
   return { versao: 1, projeto: path.basename(raiz), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
     roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: sprintsDe(raiz, hoje, plan), hoje }) };
 }
+
+/* O Gantt das releases, pelo ReleaseGantt do sabia-app: a coluna fixa (o selo, os objetivos e o prazo), um mês por
+   coluna com o "hoje", a barra na cor do estado (o filete de 4px), a linha do Fim até hoje, a faixa da previsão com
+   o ◆, a legenda e a linha das sprints. O clique na barra abre os itens da release. */
+export const CSS_GANTT = `
+[data-estado]{--estado:var(--muted);--estado-fundo:color-mix(in srgb,var(--estado) 30%,var(--card));--estado-contorno:0 0 0 transparent}
+[data-estado="andamento"]{--estado:var(--brand)}
+[data-estado="futura"]{--estado-fundo:color-mix(in srgb,var(--muted) 12%,var(--card));--estado-contorno:inset 0 0 0 1px color-mix(in srgb,var(--muted) 35%,transparent)}
+[data-estado="passou"]{--estado:color-mix(in srgb,var(--atencao) 85%,var(--title))}
+[data-modo="escuro"] [data-estado="passou"]{--estado:var(--atencao)}
+[data-estado="antes"]{--estado:var(--bom,#2E8B57)}
+[data-estado="prazo"]{--estado:#484dd2}
+[data-modo="escuro"] [data-estado="prazo"]{--estado:#6572e4}
+[data-estado="depois"]{--estado:var(--orange)}
+.gantt-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 2px 12px;font-size:13px;color:var(--ink)}
+.gantt-leg span{display:inline-flex;align-items:center;gap:6px}
+.gantt-leg i,.gantt .amostra{display:inline-block;flex:none;width:22px;height:12px;border-radius:3px;background:var(--estado-fundo);box-shadow:inset 4px 0 0 var(--estado),var(--estado-contorno)}
+.gantt-leg .prev-l{width:22px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--title) 14%,transparent);box-shadow:none}
+.flag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;font:600 11px/1 var(--body);white-space:nowrap;vertical-align:middle}
+.flag.atrasada{background:color-mix(in srgb,var(--critico) 16%,var(--card));color:color-mix(in srgb,var(--critico) 75%,var(--title))}
+.flag.risco{background:color-mix(in srgb,var(--atencao) 22%,var(--card));color:color-mix(in srgb,var(--atencao) 45%,var(--title))}
+.gantt{overflow-x:auto;overflow-y:hidden;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
+.gantt .gl{display:grid;width:max-content;border-top:1px solid var(--mesa)}
+.gantt .gl.cab{border-top:0;box-shadow:0 1px 0 var(--mesa)}
+.gantt .rot{position:sticky;left:0;z-index:3;min-width:0;padding:14px;background:var(--card);font-size:14px;line-height:20px;color:var(--title);box-shadow:1px 0 0 var(--mesa)}
+.gantt .cab .rot{display:flex;align-items:flex-end;padding:10px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.gantt .rot .sel{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-right:4px;border-radius:5px;background:var(--suave);font:600 12px/1 var(--body);color:var(--title);vertical-align:middle}
+.gantt .rot small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.gantt .meses{position:relative;display:grid}
+.gantt .meses div{overflow:hidden;padding:10px 8px 2px;font:600 13px/16px var(--body);white-space:nowrap;color:var(--title);box-shadow:inset 1px 0 0 var(--mesa)}
+.gantt .meses div span{display:block;margin-top:2px;font-size:11px;font-weight:400;color:var(--muted)}
+.gantt .hoje-m{position:absolute;bottom:-8px;z-index:1;transform:translateX(-50%);padding:0 5px;border-radius:4px;background:var(--aba-ativa);font:600 10px/15px var(--body);color:#1a1a1a}
+.gantt .pista{position:relative;min-height:52px}
+.gantt .pista>i{position:absolute;top:0;bottom:0;width:1px;background:var(--mesa)}
+.gantt .pista>i.hj{width:2px;background:var(--aba-ativa);opacity:.85}
+.gantt .barra{position:absolute;top:12px;z-index:1;display:flex;align-items:center;height:28px;padding:0 4px 0 10px;overflow:hidden;border:0;border-radius:4px;background:var(--estado-fundo);box-shadow:inset 4px 0 0 var(--estado),var(--estado-contorno);font:500 13px/28px var(--body);white-space:nowrap;text-align:left;color:var(--title);cursor:pointer}
+.gantt .barra:hover{filter:brightness(.95)}
+.gantt .barra[aria-expanded="true"]{outline:2px solid var(--title);outline-offset:1px}
+.gantt .barra span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis}
+.gantt .alem{position:absolute;top:25px;height:2px;background:var(--estado)}
+.gantt .alem-f{position:absolute;top:21px;width:2px;height:10px;margin-left:-1px;background:var(--estado)}
+.gantt .prev-f{position:absolute;top:42px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--title) 14%,transparent)}
+.gantt .losango{position:absolute;top:38px;z-index:2;transform:translateX(-50%);font-size:12px;line-height:14px;color:var(--title)}
+.gantt .gl.it .rot{padding:6px 14px 6px 28px;font-size:13px}
+.gantt .gl.it .pista{min-height:30px}
+.gantt .gl.it .rot a{color:var(--title);font-weight:500}
+.gantt .bi{position:absolute;top:8px;height:14px;border-radius:3px;background:var(--estado-fundo);box-shadow:inset 3px 0 0 var(--estado)}
+.gantt .bi.prevista{background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--muted) 70%,transparent)}
+.gantt .gl.grupo .rot{padding:10px 14px;background:var(--raia);font:600 14px/20px var(--display)}
+.gantt .gl.grupo .pista{min-height:0;background:var(--raia)}
+.gantt .gl.sp .rot{padding:8px 14px;font-size:12px;color:var(--muted)}
+.gantt .gl.sp .pista{min-height:34px}
+.gantt .sprint{position:absolute;top:7px;height:20px;overflow:hidden;padding:0 6px;border-radius:4px;background:var(--suave);font:500 11px/20px var(--body);white-space:nowrap;text-overflow:ellipsis;color:var(--ink)}
+.gantt .sprint.aberta{background:color-mix(in srgb,var(--brand) 18%,var(--card));color:var(--title)}
+.gantt .vazio{position:sticky;left:0;margin:0;padding:16px 14px;color:var(--muted);font-size:14px}
+`;
+
+// O Gantt no navegador: html(grupos, { hoje, paraItem }) desenha; ligar(caixa) rola até hoje e abre e fecha os
+// itens no clique da barra. `grupos`: [{ titulo, releases, sprints }] (um grupo só, sem título, no painel da equipe).
+function gantt() {
+  const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], PXD = 4, ROT = 300;
+  const NOME = { andamento: "em andamento", futura: "ainda não começou", passou: "passou do Fim", prazo: "concluída no prazo", antes: "concluída antes", depois: "concluída depois do Fim" };
+  const LEG = { andamento: "em andamento", futura: "não começou", passou: "passou do Fim", prazo: "concluída no prazo", antes: "concluída antes", depois: "concluída depois" };
+  const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const meses = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
+  const br = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
+  const flag = (p) => (p ? '<span class="flag ' + (p === "atrasada" ? "atrasada" : "risco") + '">' + esc(p) + "</span>" : "");
+  const FEITO = ["concluida", "concluido"];
+  function legenda() {
+    return '<p class="gantt-leg">' + Object.keys(LEG).map((e) => '<span><i data-estado="' + e + '"></i>' + LEG[e] + "</span>").join("")
+      + '<span><i class="prev-l"></i>◆ previsão pela vazão (a faixa: da maior à menor)</span>' + flag("atrasada") + '<span>' + flag("em risco") + "pela vazão</span></p>";
+  }
+  function html(grupos, { hoje, paraItem = (id) => "/item/" + encodeURIComponent(id) } = {}) {
+    const todas = grupos.flatMap((g) => g.releases);
+    // o período: 6 meses para trás e 3 para a frente de hoje, e o que as releases e as previsões pedem além disso
+    const datas = [meses(hoje, -6), meses(hoje, 3), ...todas.flatMap((r) => [r.inicio, r.fim, r.concluida_em, r.previsao && (r.previsao.ate || r.previsao.data)])].filter(Boolean).sort();
+    const de = datas[0].slice(0, 8) + "01", ate = meses(datas.at(-1).slice(0, 8) + "01", 1);
+    const lista = []; for (let m = de; m < ate; m = meses(m, 1)) lista.push(m);
+    const larg = dias(de, ate) * PXD, x = (d) => Math.max(0, Math.min(larg, dias(de, d) * PXD)), col = ROT + "px " + larg + "px", xh = x(hoje);
+    const linhas = lista.slice(1).map((m) => '<i style="left:' + x(m) + 'px"></i>').join("") + '<i class="hj" style="left:' + xh + 'px"></i>';
+    const linha = (cls, rot, pista, extra) => '<div class="gl' + (cls ? " " + cls : "") + '" style="grid-template-columns:' + col + '"' + (extra || "") + '><div class="rot">' + rot + '</div><div class="pista">' + linhas + pista + "</div></div>";
+    const cab = '<div class="gl cab" style="grid-template-columns:' + col + '"><div class="rot">Release</div><div class="meses" style="grid-template-columns:' + lista.map((m) => dias(m, meses(m, 1)) * PXD + "px").join(" ") + '">'
+      + '<span class="hoje-m" style="left:' + xh + 'px">hoje</span>' + lista.map((m) => "<div>" + MESES[+m.slice(5, 7) - 1] + "<span>" + m.slice(0, 4) + "</span></div>").join("") + "</div></div>";
+    const barra = (r, k) => {
+      if (!r.inicio || !r.fim) return "";
+      const e = r.estado, esq = x(r.inicio), w = Math.max(8, x(r.fim) - esq), alem = r.concluida_em ? (r.concluida_em > r.fim ? r.concluida_em : null) : hoje > r.fim ? hoje : null;
+      const p = r.previsao, tit = [r.release + " · " + (r.objetivos || []).join(" · ") + " — " + (NOME[e] || ""), "início " + br(r.inicio), "fim " + br(r.fim), r.concluida_em ? "concluída em " + br(r.concluida_em) : null,
+        p ? "previsão " + (p.aproximada ? "≈ " : "") + br(p.data) + (p.de !== p.ate ? " (" + br(p.de) + " a " + (p.ate ? br(p.ate) : "sem fim, pela menor vazão") + ")" : "") : null, r.feitos + " de " + r.total + " itens"].filter(Boolean).join(" · ");
+      return '<button type="button" class="barra" data-estado="' + esc(e) + '" data-abre="' + k + '" aria-expanded="false" title="' + esc(tit) + '" style="left:' + esq + "px;width:" + w + 'px"><span>' + esc(r.release) + " · " + r.feitos + "/" + r.total + "</span></button>"
+        + (alem ? '<span class="alem" data-estado="' + esc(e) + '" style="left:' + x(r.fim) + "px;width:" + (x(alem) - x(r.fim)) + 'px"></span><span class="alem-f" data-estado="' + esc(e) + '" style="left:' + x(alem) + 'px"></span>' : "")
+        + (p ? '<span class="prev-f" style="left:' + x(p.de) + "px;width:" + Math.max(4, x(p.ate || p.data) - x(p.de)) + 'px"></span><span class="losango" style="left:' + x(p.data) + 'px" title="previsão ' + (p.aproximada ? "≈ " : "") + br(p.data) + '">◆</span>' : "");
+    };
+    // os itens da release: do início real ao fim real (ou hoje); o que não começou, pontilhado onde a vazão o prevê
+    const item = (it, k) => {
+      const ini = it.iniciada_em, fim = it.concluida_em || (ini ? hoje : null), est = FEITO.includes(it.status) ? "antes" : ini ? "andamento" : "futura";
+      const b = ini ? '<span class="bi" data-estado="' + est + '" style="left:' + x(ini) + "px;width:" + Math.max(6, x(fim) - x(ini)) + 'px" title="' + esc(br(ini) + " → " + (it.concluida_em ? br(it.concluida_em) : "hoje")) + '"></span>'
+        : it.previsto ? '<span class="bi prevista" style="left:' + x(it.previsto.inicio) + "px;width:" + Math.max(6, x(it.previsto.fim) - x(it.previsto.inicio)) + 'px" title="previsto pela vazão até ' + esc(br(it.previsto.fim)) + '"></span>' : "";
+      return linha("it", (it.fora ? esc(it.id) : '<a href="' + paraItem(it.id) + '">' + esc(it.id) + "</a>") + " " + esc(it.titulo || "") + "<small>" + esc([it.tipo, it.status].filter(Boolean).join(" · ")) + "</small>", b, ' data-de="' + k + '" hidden');
+    };
+    let n = 0;
+    const corpo = grupos.map((g) => {
+      const ordem = [...g.releases].sort((a, b) => String(a.inicio || "9").localeCompare(String(b.inicio || "9")));
+      const rs = ordem.map((r) => { const k = g.chave ? g.chave + "-" + n++ : String(n++);
+        return linha("rel", '<span class="sel">' + esc(r.release) + "</span>" + esc((r.objetivos || []).join(" · ") || "sem objetivos") + " " + flag(r.prazo), barra(r, k), ' data-release="' + esc(r.release) + '"') + r.itens.map((it) => item(it, k)).join(""); }).join("");
+      const sps = (g.sprints || []).filter((s) => s.fim >= de && s.inicio < ate);
+      const sp = sps.length ? linha("sp", "Sprints", sps.map((s) => '<span class="sprint' + (s.aberta ? " aberta" : "") + '" style="left:' + x(s.inicio) + "px;width:" + Math.max(8, x(s.fim) - x(s.inicio)) + 'px" title="' + esc(s.chave + (s.meta ? " · " + s.meta : "")) + '">' + esc(s.chave.replace(/^\d{4}\//, "") + (s.meta ? " · " + s.meta : "")) + "</span>").join("")) : "";
+      return (g.titulo ? linha("grupo", g.titulo, "") : "") + (rs || (g.titulo ? "" : '<p class="vazio">Nenhuma release ainda.</p>')) + sp;
+    }).join("");
+    return legenda() + '<div class="gantt" role="region" aria-label="Gantt das releases" tabindex="0" data-hoje="' + (xh - 0) + '">' + cab + corpo + "</div>";
+  }
+  function ligar(caixa) {
+    const g = caixa.querySelector(".gantt");
+    if (!g) return;
+    // abre no dia de hoje, a dois terços da largura à vista
+    g.scrollLeft = Math.max(0, +g.dataset.hoje - (g.clientWidth - ROT) * 2 / 3);
+    g.addEventListener("click", (e) => {
+      const b = e.target.closest(".barra");
+      if (!b) return;
+      const aberto = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(aberto));
+      for (const l of g.querySelectorAll('[data-de="' + b.dataset.abre + '"]')) l.hidden = !aberto;
+    });
+  }
+  return { html, ligar, legenda };
+}
+
+/** O <script> do Gantt: `window.sabiaGantt` = { html, ligar, legenda }. */
+export const scriptDoGantt = () => `window.sabiaGantt = (${gantt})();`;

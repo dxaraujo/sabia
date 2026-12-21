@@ -60,6 +60,10 @@ test("F11 cada equipe no seu endereço: abre na do --equipe, o seletor, o quadro
   assert.deepEqual([pag.quadro.gravacao.ok, pag.quadro.gravacao.usuario], [false, null]);
   const html = await (await pega(q, "/pag/")).text();
   assert.match(html, /<select id="equipe-sel"[^>]*><option value="\/cor">Core \(cor\)<\/option><option value="\/pag" selected>Pagamentos \(pag\)<\/option>/);
+  // o filtro da release, o selo no card e o Gantt da aba Roadmap vão na página
+  assert.match(html, /<button type="button" class="btn" id="rel-btn" popovertarget="rel-menu"/);
+  assert.match(html, /\.rel-c\{/);
+  assert.match(html, /window\.sabiaGantt = /);
   // o item é um endereço só, e os links dele voltam ao quadro da equipe dele
   const item = await (await pega(q, "/item/pag-ft-007")).text();
   assert.match(item, /<a href="\/pag\/">Quadro Kanban<\/a><span>p · Pagamentos<\/span>/);
