@@ -81,15 +81,19 @@ export function sprintsDe(raiz, hoje, plan = planDe(raiz)) {
   if (!fs.existsSync(dir)) return [];
   const chave = (f) => f.split("/").slice(-2).join("/");
   // o caminho sempre com `/`: no Windows a leitura recursiva devolve `2026\sprint-01.md`
-  return fs.readdirSync(dir, { recursive: true }).map((f) => String(f).split(path.sep).join("/")).filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true })).map((f) => {
-    const texto = lerTexto(path.join(dir, f));
-    const c = texto.match(/^# (\d{4}\/Sprint \d+) · (\d{4}-\d{2}-\d{2}) → (\d{4}-\d{2}-\d{2})/m);
-    const reserva = texto.match(/^\*\*Reserva de capacidade:\*\* (\d+)/m);
-    // o previsto no planejamento: `**Capacidade:** vazão prevista <n> · migrados <n> · sobra <n>`
-    const cap = texto.match(/^\*\*Capacidade:\*\* vazão prevista (\d+) · migrados (\d+) · sobra (\d+)/m);
-    return c && { chave: c[1], inicio: c[2], fim: c[3], meta: texto.match(/^\*\*Meta:\*\* (.*)$/m)?.[1] ?? null, reserva: reserva ? +reserva[1] : null, capacidade: cap ? { prevista: +cap[1], migrados: +cap[2], sobra: +cap[3] } : null, aberta: hoje <= c[3], itens: tabela(texto, "Item"),
-      arquivo: `${plan}/sprints/${f}` };
-  }).filter(Boolean);
+  return fs.readdirSync(dir, { recursive: true }).map((f) => String(f).split(path.sep).join("/")).filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true }))
+    .map((f) => lerSprint(lerTexto(path.join(dir, f)), `${plan}/sprints/${f}`, hoje)).filter(Boolean);
+}
+
+/** Um `sprint-<nn>.md`: o cabeçalho (chave, datas, meta, reserva, capacidade) e as linhas; sem o cabeçalho, nulo. */
+export function lerSprint(texto, arquivo, hoje) {
+  const c = texto.match(/^# (\d{4}\/Sprint \d+) · (\d{4}-\d{2}-\d{2}) → (\d{4}-\d{2}-\d{2})/m);
+  if (!c) return null;
+  const reserva = texto.match(/^\*\*Reserva de capacidade:\*\* (\d+)/m);
+  // o previsto no planejamento: `**Capacidade:** vazão prevista <n> · migrados <n> · sobra <n>`
+  const cap = texto.match(/^\*\*Capacidade:\*\* vazão prevista (\d+) · migrados (\d+) · sobra (\d+)/m);
+  return { chave: c[1], inicio: c[2], fim: c[3], meta: texto.match(/^\*\*Meta:\*\* (.*)$/m)?.[1] ?? null, reserva: reserva ? +reserva[1] : null, capacidade: cap ? { prevista: +cap[1], migrados: +cap[2], sobra: +cap[3] } : null, aberta: hoje <= c[3], itens: tabela(texto, "Item"),
+    arquivo };
 }
 
 /** Os nomes das pessoas pelo `usuario` do equipe.json; vazio sem o arquivo. */

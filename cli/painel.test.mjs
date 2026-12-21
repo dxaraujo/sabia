@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { abrirPainel } from "./painel.mjs";
-import { fimDaPrevisao, remotoDe, roadmapDeTodas } from "./remoto.mjs";
+import { remotoDe, roadmapDeTodas } from "./remoto.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-painel-")), origem = path.join(raiz, "origem.git"), p = path.join(raiz, "p"), PLAN = ".sabia/planejamento";
 const agora = new Date("2026-12-10T12:00:00Z"), abertos = [], chamadas = [];
@@ -22,6 +22,7 @@ const dados = async (q, rota) => (await pega(q, rota)).json();
 const CAB = "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
 const linha = (id, titulo, tipo, status, pai = "") => `| ${id} | ${titulo} | ${tipo} | ${status} | | | | ${pai} | ana | | | | 2026-12-01 | |\n`;
 const sprint = (n, inicio, fim, id) => `# 2026/Sprint ${n} · ${inicio} → ${fim}\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| ${id} | desenvolvimento | ana | | ${inicio} | |\n`;
+const release = (nome, objetivos, inicio, fim, ...itens) => `## ${nome}\n\n| Campo | Valor |\n|---|---|\n| Objetivos | ${objetivos} |\n| Início | ${inicio} |\n| Fim | ${fim} |\n| Concluída em | |\n\n### Itens\n${itens.map((x) => `- ${x}\n`).join("")}\n`;
 const roadmap = (...ls) => `# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n${ls.map((l) => `| ${l.join(" | ")} |\n`).join("")}`;
 const equipe = (usuario) => ({ membros: [{ nome: usuario, usuario, ativo: true, produto: true, desenvolvedor: true }] });
 const PERFIL = ".sabia/local/perfil.json", PERFIL_ANA = { usuario: "ana", equipes: ["cor", "pag"], ativa: "cor", autonomia: "IA supervisionada" };
@@ -33,7 +34,7 @@ before(() => {
   git("init", "-q", "-b", "develop-cor"); git("config", "user.email", "ana@x"); git("config", "user.name", "ana"); git("remote", "add", "origin", origem);
   grava({ ".sabia/config/agentes.json": CFG, ".gitignore": ".sabia/local/\n",
     [`${PLAN}/cor/backlog.md`]: CAB + linha("cor-ep-01", "Extrato", "épico", "fatiado") + linha("cor-ft-001", "Da COR", "fatia", "concluida", "cor-ep-01") + linha("cor-ft-002", "Outra", "fatia", "nova", "cor-ep-01"),
-    [`${PLAN}/cor/equipe.json`]: equipe("ana"), [`${PLAN}/cor/roadmap.md`]: roadmap(["R1", "extrato", "cor-ep-01", "2026/Sprint 25"], ["R2", "futuro", "a moldar (sa-refinar.moldar)", ""]),
+    [`${PLAN}/cor/equipe.json`]: equipe("ana"), [`${PLAN}/cor/roadmap.md`]: "# Roadmap\n\n" + release("R1", "extrato", "2026-11-02", "2027-01-29", "cor-ep-01") + release("R2", "futuro", "2027-02-01", "2027-03-26"),
     [`${PLAN}/cor/sprints/2026/sprint-23.md`]: sprint(23, "2026-11-23", "2026-12-04", "cor-ft-001"), [`${PLAN}/cor/sprints/2026/sprint-24.md`]: sprint(24, "2026-12-07", "2026-12-18", "cor-ft-002"),
     [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ft-007", "Da PAG", "fatia", "nova"), [`${PLAN}/pag/equipe.json`]: equipe("caio") });
   git("push", "-q", "-u", "origin", "develop-cor");
@@ -141,16 +142,17 @@ test("F11 o roadmap de todas sai da base de cada equipe no remoto, com um fetch 
   const { equipes: [cor, pag] } = await dados(q, "/cor/roadmap.json");
   await dados(q, "/pag/roadmap.json");
   assert.equal(chamadas.filter((c) => c.startsWith("fetch")).length, 1);
-  // R1: a sprint 25 ainda não existe; a conta sai da 24
-  assert.deepEqual(cor.releases.map((r) => [r.release, r.fatias, r.concluidas, r.quando]), [["R1", 2, 1, { data: "2027-01-01", estimada: true }], ["R2", 0, 0, null]]);
-  assert.deepEqual([cor.atualizada, cor.motivo], [true, null]);
-  // da PAG, o que só está no remoto: a pasta desta máquina nem tem o roadmap.md
-  assert.deepEqual(pag.releases.map((r) => [r.release, r.marca, r.epicos[0].titulo, r.quando]), [["P1", "concluída", "Pix", { data: "2027-03-31", estimada: false }]]);
+  // R1: o épico com 2 fatias, 1 concluída; as datas vêm do arquivo
+  assert.deepEqual(cor.roadmap.releases.map((r) => [r.release, r.inicio, r.fim, r.itens.map((x) => `${x.id}:${x.concluidas}/${x.fatias}`).join()]), [["R1", "2026-11-02", "2027-01-29", "cor-ep-01:1/2"], ["R2", "2027-02-01", "2027-03-26", ""]]);
+  assert.deepEqual([cor.atualizada, cor.motivo, cor.roadmap.formato], [true, null, "novo"]);
+  // da PAG, o que só está no remoto: a pasta desta máquina nem tem o roadmap.md (no formato antigo, com o aviso)
+  assert.deepEqual(pag.roadmap.releases.map((r) => [r.release, r.itens[0].titulo, r.previsao_escrita]), [["P1", "Pix", "2027-03-31"]]);
+  assert.match(pag.roadmap.avisos[0], /formato antigo/);
   assert.ok(!fs.existsSync(path.join(p, PLAN, "pag/roadmap.md")));
 });
 
 test("F11 sem o remoto, a equipe aparece não atualizada, com o que a máquina tem, e as outras seguem", () => {
-  const ler = () => roadmapDeTodas(p, remotoDe(p, exec)).equipes.map((e) => [e.sigla, e.atualizada, e.motivo, e.releases?.length ?? null]);
+  const ler = () => roadmapDeTodas(p, remotoDe(p, exec)).equipes.map((e) => [e.sigla, e.atualizada, e.motivo, e.roadmap?.releases.length ?? null]);
   git("update-ref", "-d", "refs/remotes/origin/develop-pag"); spawnSync("git", ["-C", origem, "branch", "-m", "develop-pag", "guardada"]);
   try { assert.deepEqual(ler(), [["cor", true, null, 2], ["pag", false, "a branch develop-pag não está no remoto: mostra a pasta desta máquina", null]]); }
   finally { spawnSync("git", ["-C", origem, "branch", "-m", "guardada", "develop-pag"]); git("fetch", "-q"); }
@@ -159,9 +161,3 @@ test("F11 sem o remoto, a equipe aparece não atualizada, com o que a máquina t
   finally { git("remote", "set-url", "origin", origem); }
 });
 
-test("F11 o fim da previsão: a sprint que existe, a conta das seguintes com a virada do ano, a data escrita e o que não dá para saber", () => {
-  const sp = [{ ano: 2026, n: 25, inicio: "2026-12-14", fim: "2026-12-25" }, { ano: 2026, n: 24, inicio: "2026-11-30", fim: "2026-12-11" }];
-  const f = (x, s = sp) => { const r = fimDaPrevisao(x, s); return r && `${r.data}${r.estimada ? " ≈" : ""}`; };
-  assert.deepEqual([f("2026/Sprint 24"), f("2026/Sprint 26"), f("2027/Sprint 01"), f("2027/Sprint 3"), f("até 2027-02-10")], ["2026-12-11", "2027-01-08 ≈", "2027-01-22 ≈", "2027-02-19 ≈", "2027-02-10"]);
-  assert.deepEqual([f("2026/Sprint 40"), f("2025/Sprint 01"), f("no verão"), f(null), f("2026/Sprint 26", [])], [null, null, null, null, null]);
-});

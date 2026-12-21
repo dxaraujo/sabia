@@ -147,6 +147,9 @@ export const CSS_TELAS = `
 .tela .release>header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:0 6px}
 .tela .release>header h2{font-size:15px;line-height:20px}
 .tela .prev{margin-left:auto;font-size:13px;color:var(--muted)}
+.tela .selo-p{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--title)}
+.tela .objetivos{margin:6px 6px 0;padding-left:18px;font-size:13px;line-height:20px;color:var(--title)}
+.tela p.objetivos{padding-left:0}
 .tela .rel-med{display:flex;align-items:center;gap:10px;padding:6px 6px 10px;font-size:12px;color:var(--muted)}
 .tela .rel-med .med{flex:1;max-width:420px}
 .tela .release .rola{margin:0}
@@ -356,35 +359,46 @@ export function telasCliente() {
           + (M && M.sprints.some((x) => x.chave === s.chave) ? ' · <a href="#metricas" data-sprint="' + esc(s.chave) + '">Métricas</a>' : "") + "</p></div>", k === 0)).join("");
     },
     roadmap() {
-      const R = DOC.roadmap, FORA = DOC.epicos_sem_release || [], NOME = { "a-moldar": "a moldar", "em-especificacao": "em especificação", fatiado: "fatiado", concluida: "concluído", impedida: "impedido", cancelada: "cancelado" };
-      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code>", "<code>sa-planejamento.inicial</code> e <code>sa-planejamento.sprint</code> (previsão)"];
-      const pct = (a, b) => (b ? Math.round(100 * a / b) : 0), situ = (st) => (st ? esc(NOME[st] || st) : "—");
-      // os épicos abertos que nenhuma release cita: o insumo do próximo roadmap, com a nota da obs do backlog
-      const fora = FORA.length ? bloco("Épicos sem release", FORA.length, "do <code>backlog.md</code>", "<table><thead><tr><th>Épico</th><th>Título</th><th>Situação</th><th>Relator · nota</th><th>Entrou</th></tr></thead><tbody>"
-        + FORA.map((e) => '<tr><td class="id">' + elo(e.id) + '</td><td class="tit">' + (e.titulo ? esc(e.titulo) : "—") + '</td><td class="nw">' + ponto("neutro") + situ(e.status) + "</td><td>" + (e.relator ? esc(e.relator) : "—")
-          + (e.nota ? "<small>" + md(e.nota) + "</small>" : "") + '</td><td class="nw">' + dd(e.entrou_em) + "</td></tr>").join("") + "</tbody></table>") : "";
-      const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (FORA.length ? " · " + pl(FORA.length, "épico", "épicos") + " sem release" : "");
-      if (!R.length) return cab(resumo, ...de) + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta a tabela."));
-      // o épico: o status dele no backlog; a bolinha diz se acabou, se já tem fatia concluída ou se ainda não começou
-      const epico = (e) => '<tr><td class="id">' + elo(e.id) + '</td><td class="tit">' + (e.titulo ? esc(e.titulo) : '<span class="geral">fora do backlog</span>') + '</td><td class="nw">' + (e.status ? ponto(e.status === "concluida" ? "bom-s" : e.concluidas ? "em-curso" : "neutro") + situ(e.status) : "—")
-        + '</td><td class="nw prog">' + (e.fatias ? med(pct(e.concluidas, e.fatias)) + "<span>" + e.concluidas + "/" + e.fatias + "</span>" : '<span class="geral">' + (e.status === "a-moldar" ? "a moldar (sa-refinar.moldar)" : "sem fatias ainda") + "</span>") + "</td></tr>";
-      return cab(resumo, ...de) + R.map((r) => '<section class="release"><header><span class="selo">' + esc(r.release) + "</span><h2>" + md(r.objetivo || "sem objetivo") + '</h2><span class="prev">' + (r.previsao ? "previsão: " + esc(r.previsao) : "sem previsão") + "</span></header>"
-        + '<div class="rel-med">' + med(pct(r.concluidas, r.fatias)) + "<span>" + (r.fatias ? r.concluidas + " de " + pl(r.fatias, "fatia", "fatias") : "sem fatias ainda") + "</span></div>"
-        + '<div class="rola">' + (r.epicos.length || r.outros.length ? "<table><tbody>" + r.epicos.map(epico).join("") + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="3">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum épico nesta release.")) + "</div></section>").join("") + fora;
+      const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [];
+      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> e, a previsão, a vazão das três últimas sprints fechadas", "<code>sa-planejamento.inicial</code> (as releases, as datas, os itens e a conclusão, por quem tem produto)"];
+      const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+      const tagsDe = (x) => (x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>';
+      const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
+      const fora = FORA.length ? bloco("Sem release", FORA.length, "os itens abertos do <code>backlog.md</code> que nenhuma release cita (nem o épico pai)", "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th></tr></thead><tbody>"
+        + FORA.map((x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x) + '</td><td class="nw">' + esc(situacao(x)) + "</td></tr>").join("") + "</tbody></table>", false) : "";
+      const conta = R.filter((r) => r.prazo === "atrasada").length, risco = R.filter((r) => r.prazo === "em risco").length;
+      const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (conta ? " · " + pl(conta, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "")
+        + (RM.vazao ? " · vazão " + (RM.vazao.min === RM.vazao.max ? n(RM.vazao.media) : RM.vazao.min + " a " + RM.vazao.max) + " por sprint" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+      if (!R.length) return cab(resumo, ...de) + avisos + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
+      const SITU = { "a-moldar": "a moldar", "em-especificacao": "em especificação" };
+      // o avanço do item: do épico, as fatias concluídas; dos outros, terminado ou não
+      const avanco = (x) => (x.fora ? '<span class="geral">fora do backlog</span>' : x.tipo === "épico" ? (x.fatias ? med(pct(x.concluidas, x.fatias)) + "<span>" + x.concluidas + "/" + x.fatias + "</span>" : '<span class="geral">' + (x.status === "a-moldar" ? "a moldar" : "sem fatias") + (x.estimado ? " · ≈" + x.unidades : "") + "</span>")
+        : ["concluida", "concluido"].includes(x.status) ? med(100) + "<span>feito</span>" : med(0));
+      const item = (x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x)
+        + '</td><td class="nw">' + (x.status ? esc(SITU[x.status] || situacao(x)) : "—") + '</td><td class="nw prog">' + avanco(x) + '</td><td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>') + "</td></tr>";
+      const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : "previsão " + (r.previsao.aproximada ? "≈ " : "") + (r.previsao.de === r.previsao.ate ? dia(r.previsao.data) : dia(r.previsao.de) + " a " + dia(r.previsao.ate)));
+      const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
+      return cab(resumo, ...de) + avisos + R.map((r) => '<section class="release" data-estado="' + esc(r.estado || "") + '"><header><span class="selo">' + esc(r.release) + "</span>" + selo(r)
+        + '<span class="prev">' + (r.inicio ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas") + " · " + prev(r) + "</span></header>"
+        + (r.objetivos.length ? '<ul class="objetivos">' + r.objetivos.map((o) => "<li>" + md(o) + "</li>").join("") + "</ul>" : '<p class="objetivos geral">sem objetivos</p>')
+        + '<div class="rel-med">' + med(pct(r.feitos, r.total)) + "<span>" + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + "</span></div>"
+        + '<div class="rola">' + (r.itens.length || r.outros.length ? "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th><th>Avanço</th><th>Responsável</th></tr></thead><tbody>" + r.itens.map(item).join("")
+          + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="6">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum item nesta release.")) + "</div></section>").join("") + fora;
     },
     // o roadmap de todas as equipes: lido do remoto quando a aba abre (o fetch não segura o quadro)
     roadmaps() {
       const T = TODAS, MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
-      const de = ["o <code>roadmap.md</code> de cada equipe, na branch base dela, no remoto", "cada equipe, no roadmap dela", "o mês é o do fim da previsão; sem a sprint planejada, a data é a conta a partir da última sprint da equipe (≈)"];
+      const de = ["o <code>roadmap.md</code> de cada equipe, na branch base dela, no remoto", "cada equipe, no roadmap dela", "o mês é o do Fim da release"];
       if (!T) { buscarTodas(); return cab("Lendo o remoto das equipes…", ...de); }
       if (T.erro) return cab("<b>Não deu para ler</b>", ...de) + nada(esc(T.erro));
-      const rs = T.equipes.flatMap((e) => e.releases || []), mes = (r) => (r.quando ? r.quando.data.slice(0, 7) : null);
+      for (const e of T.equipes) e.releases = e.roadmap ? e.roadmap.releases : null;
+      const rs = T.equipes.flatMap((e) => e.releases || []), mes = (r) => (r.fim ? r.fim.slice(0, 7) : null);
       // os meses seguidos, do primeiro ao último com release; no fim, o que não tem data
       const com = rs.map(mes).filter(Boolean).sort(), meses = [];
       for (let m = com[0]; m && m <= com.at(-1); ) { meses.push(m); const a = +m.slice(0, 4), k = +m.slice(5); m = k === 12 ? a + 1 + "-01" : a + "-" + String(k + 1).padStart(2, "0"); }
-      if (rs.some((r) => !r.quando)) meses.push(null);
-      const card = (r) => '<div class="marco"><b class="selo">' + esc(r.release) + "</b> " + md(r.objetivo || "sem objetivo") + "<small>" + (r.previsao ? esc(r.previsao) + (r.quando && r.quando.estimada ? " ≈ " + dia(r.quando.data) : "") : "sem previsão")
-        + " · " + (r.fatias ? r.concluidas + " de " + pl(r.fatias, "fatia", "fatias") : "sem fatias ainda") + "</small>" + (r.fatias ? med(Math.round(100 * r.concluidas / r.fatias)) : "") + "</div>";
+      if (rs.some((r) => !r.fim)) meses.push(null);
+      const card = (r) => '<div class="marco"><b class="selo">' + esc(r.release) + "</b> " + md(r.objetivos.join(" · ") || "sem objetivos") + "<small>" + (r.fim ? "fim " + dia(r.fim) : "sem data") + (r.prazo ? " · " + esc(r.prazo) : "")
+        + " · " + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + "</small>" + (r.total ? med(Math.round(100 * r.feitos / r.total)) : "") + "</div>";
       const linha = (e) => '<tr><th scope="row">' + esc(e.nome) + "<small>" + esc(e.sigla) + "</small>" + (e.atualizada ? "" : '<small class="velha" title="' + esc(e.motivo) + '">' + ponto("atencao") + "não atualizada</small>") + "</th>"
         + (e.releases && e.releases.length ? meses.map((m) => "<td>" + e.releases.filter((r) => mes(r) === m).map(card).join("") + "</td>").join("") : '<td class="geral" colspan="' + Math.max(1, meses.length) + '">' + (e.releases ? "o roadmap ainda não tem release" : "sem <code>roadmap.md</code>") + "</td>") + "</tr>";
       const velhas = T.equipes.filter((e) => !e.atualizada);

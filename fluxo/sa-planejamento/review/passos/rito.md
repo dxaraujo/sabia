@@ -9,7 +9,8 @@ A sprint e o `backlog.md` da branch base.
 
 1. Mostre os itens concluídos no ciclo: linhas desenvolvimento e atendimento com `concluida_em` dentro das
    datas da sprint, cada um com o link do MR, onde está a evidência. Depois, os abertos: vão para a virada do próximo
-   planejamento.
+   planejamento. Com `roadmap.md`, mostre também a release em curso (`npx sabia roadmap --json`): os objetivos, `<x> de
+   <y> itens`, o Fim, a previsão e, quando há, `atrasada` ou `em risco` e os avisos.
 2. Peça à pessoa que conduz para abrir o painel, no terminal dela, na branch base: `sabia painel` (`--rede` para os
    stakeholders abrirem o link), abrir a Review pelo ⋯ da sprint, no quadro, e apertar Iniciar. Quem abriu o painel, nessa máquina, é o apresentador: só ele registra (inclui, altera
    e remove) e libera a etapa seguinte, sem volta; os demais acompanham. As etapas:

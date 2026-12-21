@@ -1,19 +1,48 @@
 ---
-{"resumo": "Formato do <planejamento>/roadmap.md (opcional): Release | Objetivo | Épicos | Previsão."}
+{"resumo": "Formato do <planejamento>/roadmap.md (opcional): uma seção por release, com Objetivos, Início, Fim, Concluída em e a lista dos itens."}
 ---
 ```markdown
 # Roadmap
 
-| Release | Objetivo | Épicos | Previsão |
-|---|---|---|---|
-| R1 | cliente consulta o extrato sozinho | ep-03 · ep-04 | 2026/Sprint 05 |
-| R2 | cobrança automática | a moldar (sa-refinar.moldar) | |
+## R1
+
+| Campo | Valor |
+|---|---|
+| Objetivos | cliente consulta o extrato sozinho · reduzir chamados de extrato em 30% |
+| Início | 2027-01-04 |
+| Fim | 2027-02-26 |
+| Concluída em | |
+
+### Itens
+- ep-03
+- ft-041
+- at-012
+
+## R2
+
+| Campo | Valor |
+|---|---|
+| Objetivos | cobrança automática |
+| Início | 2027-03-01 |
+| Fim | 2027-04-30 |
+| Concluída em | |
+
+### Itens
+- ep-05
 ```
 
-- Épicos: `ep-nn` separados por ` · `, em ordem de valor e risco (a maior incerteza mais cedo). Épico `a-moldar`
-  aparece como `a moldar (sa-refinar.moldar)`.
-- Previsão: a sprint prevista pela vazão (itens de desenvolvimento concluídos por sprint, pela `concluida_em` das linhas de desenvolvimento das sprints, não do
-  `backlog.md`), ou vazio.
+- Release (o título da seção), Objetivos, Início e Fim são obrigatórios. Objetivos é um campo só: vários, separados
+  por ` · `. As datas em `AAAA-MM-DD`. Sem descrição e sem histórico de datas: mudar uma data é editar o campo, e o
+  commit guarda o que era.
+- Itens: os ids do `backlog.md`, de qualquer tipo, um por linha, na ordem da prioridade (a maior incerteza mais
+  cedo). Um item fica numa release só: a segunda vez é recusada. A fatia de um épico que está em outra release é a
+  fatia antecipada e sai da conta do épico.
+- Concluída em: a data em que quem tem `produto` declarou a release concluída; vazio enquanto não.
+- Não há a previsão no arquivo: o painel a calcula pela vazão das três últimas sprints fechadas (a faixa, da menor à
+  maior), com as releases em sequência; o épico sem fatias pesa a mediana das fatias dos épicos concluídos (≈); a
+  sustentação fica fora. **Atrasada**: passou do Fim sem a Concluída em. **Em risco**: a previsão depois do Fim.
+- O formato antigo (a tabela `Release | Objetivo | Épicos | Previsão`) ainda é lido, com aviso: a
+  `sa-planejamento.inicial` o converte, pedindo o Início e o Fim de cada release.
 
-Escrevem: `sa-planejamento.inicial` (só com "usa roadmap?" = sim) · `sa-planejamento.sprint` (Previsão, só se o
-arquivo existe).
+Escreve: só a `sa-planejamento.inicial` (com "usa roadmap?" = sim, a pedido): as releases, as datas, os itens e a
+conclusão. O painel só mostra.

@@ -1,0 +1,111 @@
+// node --test   (nesta pasta)
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { estadoDaRelease, lerRoadmap, prazoDaRelease, releaseDosItens, roadmapDaEquipe, vazaoDasSprints } from "./roadmap.mjs";
+
+const NOVO = `# Roadmap
+
+## R1
+
+| Campo | Valor |
+|---|---|
+| Objetivos | cliente consulta o extrato sozinho · reduzir chamados em 30% |
+| Início | 2026-11-02 |
+| Fim | 2026-12-18 |
+| Concluída em | |
+
+### Itens
+- EP-04
+- FT-050
+- AT-012
+
+## R2
+
+| Campo | Valor |
+|---|---|
+| Objetivos | cobrança |
+| Início | 2027-01-04 |
+| Fim | 2027-01-15 |
+| Concluída em | |
+
+### Itens
+- EP-05
+- FT-050
+- FT-060
+`;
+
+// três sprints fechadas (vazão 2, 4 e 3) e a aberta, de duas semanas
+const linha = (Item, concluida_em, Trabalho = "desenvolvimento") => ({ Item, Trabalho, concluida_em, iniciada_em: concluida_em });
+const sprints = [
+  { chave: "2026/Sprint 24", inicio: "2026-12-14", fim: "2026-12-25", aberta: true, itens: [] },
+  { chave: "2026/Sprint 23", inicio: "2026-11-30", fim: "2026-12-11", aberta: false, itens: [linha("A", "2026-12-01"), linha("B", "2026-12-02"), linha("C", "2026-12-03", "atendimento")] },
+  { chave: "2026/Sprint 22", inicio: "2026-11-16", fim: "2026-11-27", aberta: false, itens: [linha("D", "2026-11-17"), linha("E", "2026-11-18"), linha("F", "2026-11-19", "especificação"), linha("G", "2026-11-20")] },
+  { chave: "2026/Sprint 21", inicio: "2026-11-02", fim: "2026-11-13", aberta: false, itens: [linha("H", "2026-11-03"), linha("I", "2026-11-04"), linha("J", "2026-11-05")] },
+];
+const itens = [
+  { id: "EP-03", tipo: "épico", status: "concluida" }, { id: "FT-030", tipo: "fatia", pai: "EP-03", status: "concluida" }, { id: "FT-031", tipo: "fatia", pai: "EP-03", status: "concluida" }, { id: "FT-032", tipo: "fatia", pai: "EP-03", status: "concluida" },
+  { id: "EP-04", titulo: "Extrato", tipo: "épico", status: "fatiado", tags: ["extrato"] }, { id: "FT-040", tipo: "fatia", pai: "EP-04", status: "concluida" }, { id: "FT-041", tipo: "fatia", pai: "EP-04", status: "elegivel" },
+  { id: "FT-042", tipo: "fatia", pai: "EP-04", status: "cancelada" }, { id: "FT-060", tipo: "fatia", pai: "EP-04", status: "aceita" },
+  { id: "FT-050", tipo: "bug", status: "nova" }, { id: "AT-012", tipo: "sustentação", status: "nova" },
+  { id: "EP-05", tipo: "épico", status: "a-moldar" }, { id: "EP-06", tipo: "épico", status: "a-moldar" }, { id: "FT-070", tipo: "fatia", status: "nova" }, { id: "FT-071", tipo: "fatia", status: "concluida" },
+];
+
+test("lerRoadmap: uma seção por release, os objetivos separados por ·, as datas e a lista de itens; o que falta vira aviso", () => {
+  const r = lerRoadmap(NOVO);
+  assert.equal(r.formato, "novo");
+  assert.deepEqual(r.releases.map((x) => [x.release, x.objetivos, x.inicio, x.fim, x.concluida_em, x.itens]), [
+    ["R1", ["cliente consulta o extrato sozinho", "reduzir chamados em 30%"], "2026-11-02", "2026-12-18", null, ["EP-04", "FT-050", "AT-012"]],
+    ["R2", ["cobrança"], "2027-01-04", "2027-01-15", null, ["EP-05", "FT-050", "FT-060"]]]);
+  assert.deepEqual(r.avisos, []);
+  assert.deepEqual(lerRoadmap("# Roadmap\n\n## R9\n\n| Campo | Valor |\n|---|---|\n| Início | 2027-02-01 |\n| Fim | 2027-01-01 |\n").avisos, ["R9 sem Objetivos"]);
+  assert.deepEqual(lerRoadmap("## R9\n| Campo | Valor |\n|---|---|\n| Objetivos | x |\n| Início | 2027-02-01 |\n| Fim | 2027-01-01 |\n").avisos, ["R9: o Início (2027-02-01) depois do Fim (2027-01-01)"]);
+  // o formato antigo continua lido, com o aviso da conversão
+  const a = lerRoadmap("# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n| R1 | extrato | EP-04 · a moldar (sa-refinar.moldar) | 2026/Sprint 05 |\n");
+  assert.deepEqual([a.formato, a.releases[0].itens, a.releases[0].outros, a.releases[0].previsao_escrita, a.releases[0].fim], ["antigo", ["EP-04"], ["a moldar (sa-refinar.moldar)"], "2026/Sprint 05", null]);
+  assert.match(a.avisos[0], /formato antigo/);
+  assert.deepEqual(lerRoadmap("# Roadmap\n").releases, []);
+});
+
+test("estado e prazo da release: as regras do sabia-app", () => {
+  const hoje = "2026-12-21";
+  assert.deepEqual([
+    { inicio: "2026-12-01", fim: "2027-01-10" }, { inicio: "2027-01-01", fim: "2027-02-01" }, { inicio: "2026-11-01", fim: "2026-12-20" },
+    { fim: "2026-12-20", concluida_em: "2026-12-20" }, { fim: "2026-12-20", concluida_em: "2026-12-10" }, { fim: "2026-12-20", concluida_em: "2026-12-21" }].map((r) => estadoDaRelease(r, hoje)),
+  ["andamento", "futura", "passou", "prazo", "antes", "depois"]);
+  assert.deepEqual([prazoDaRelease({ fim: "2026-12-20" }, hoje), prazoDaRelease({ fim: "2027-01-10", previsao: { data: "2027-01-22" } }, hoje), prazoDaRelease({ fim: "2027-01-10", previsao: { data: "2027-01-08" } }, hoje),
+    prazoDaRelease({ fim: "2026-12-20", concluida_em: "2026-12-25" }, hoje)], ["atrasada", "em risco", null, null]);
+});
+
+test("vazão: as três últimas sprints fechadas, a planejável (sem o atendimento), da menor à maior", () => {
+  assert.deepEqual(vazaoDasSprints(sprints), { sprints: ["2026/Sprint 23", "2026/Sprint 22", "2026/Sprint 21"], min: 2, max: 4, media: 3, passo: 14, dura: 11 });
+  assert.equal(vazaoDasSprints([sprints[0]]), null);
+});
+
+test("roadmapDaEquipe: o avanço, a previsão em sequência, o épico sem fatias pela mediana (≈), o item repetido recusado e os sem release", () => {
+  const r = roadmapDaEquipe(NOVO, { itens, sprints, hoje: "2026-12-21" });
+  const [r1, r2] = r.releases;
+  // R1: EP-04 tem 2 fatias que contam (FT-060 está na R2: é a antecipada e sai da conta), 1 concluída → falta 1; o bug, 1; a sustentação fica fora
+  assert.deepEqual(r1.itens.map((x) => [x.id, x.fatias, x.concluidas, x.unidades]), [["EP-04", 2, 1, 1], ["FT-050", 0, 0, 1], ["AT-012", 0, 0, 0]]);
+  assert.deepEqual([r1.total, r1.feitos, r1.estado, r1.prazo, r1.marca], [3, 0, "passou", "atrasada", "em curso"]);
+  // 2 unidades: a 3 por sprint, cabem na aberta; a 2 (a menor), também
+  assert.deepEqual(r1.previsao, { data: "2026-12-25", de: "2026-12-25", ate: "2026-12-25", unidades: 2, aproximada: false });
+  // R2: o FT-050 já está na R1 (recusado, com aviso); o EP-05 sem fatias pesa 3 (a mediana dos concluídos); com o FT-060, 4, somadas às 2 da R1
+  assert.deepEqual(r2.itens.map((x) => [x.id, x.unidades, x.estimado]), [["EP-05", 3, true], ["FT-060", 1, false]]);
+  assert.deepEqual(r2.previsao, { data: "2027-01-08", de: "2027-01-08", ate: "2027-01-22", unidades: 4, aproximada: true });
+  assert.deepEqual([r2.estado, r2.prazo, r2.marca], ["futura", null, "a seguir"]);
+  assert.ok(r.avisos.includes("FT-050 está em R1 e em R2: um item fica numa release só (vale R1)"));
+  // os abertos sem release: nem eles nem o épico pai estão no roadmap
+  assert.deepEqual(r.sem_release.map((x) => x.id), ["EP-06", "FT-070"]);
+  assert.equal(releaseDosItens(r, itens).get("ft-041"), "R1");
+  // sem sprint fechada, sem previsão
+  const s = roadmapDaEquipe(NOVO, { itens, sprints: [sprints[0]], hoje: "2026-12-21" });
+  assert.deepEqual([s.releases[0].previsao, s.vazao], [null, null]);
+  assert.match(s.avisos.at(-1), /sem sprint fechada/);
+});
+
+test("roadmapDaEquipe: todos os itens terminados pede a conclusão; a concluída sai da conta da previsão", () => {
+  const t = "## R1\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-11-01 |\n| Fim | 2026-12-01 |\n| Concluída em | 2026-11-30 |\n### Itens\n- FT-071\n\n## R2\n| Campo | Valor |\n|---|---|\n| Objetivos | b |\n| Início | 2026-12-01 |\n| Fim | 2027-03-01 |\n| Concluída em | |\n### Itens\n- FT-071\n- EP-03\n";
+  const r = roadmapDaEquipe(t.replace("- FT-071\n- EP-03", "- EP-03"), { itens, sprints, hoje: "2026-12-21" });
+  assert.deepEqual(r.releases.map((x) => [x.release, x.estado, x.marca, x.previsao?.unidades ?? null]), [["R1", "antes", "concluída", null], ["R2", "andamento", "em curso", 0]]);
+  assert.ok(r.avisos.includes("R2: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial"));
+});

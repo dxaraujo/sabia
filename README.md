@@ -372,8 +372,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
      limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os
      tamanhos com a mediana medida. Entregas: um bloco por sprint, a mais
-     nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap: um bloco por release, com
-     o avanço das fatias de cada épico. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
+     nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap: um bloco por release (os
+     objetivos, o Início e o Fim, a previsão pela vazão das três últimas sprints fechadas, com a faixa da menor à
+     maior, e o selo atrasada ou em risco), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint e a duração por tamanho) e, da
      sprint escolhida, o lead time, o SLE e as entregas. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
@@ -405,6 +406,10 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **`sabia tags`**: as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma;
      `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e `--juntar <de> <para>` troca uma
      pela outra em todos os itens, num commit na branch base.
+   - **`sabia roadmap`**: o roadmap da equipe em JSON, o que a aba Roadmap mostra: cada release com o avanço, o estado,
+     o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão; o épico sem
+     fatias pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (objetivos, datas, itens
+     e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; o formato antigo é lido, com aviso.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint.

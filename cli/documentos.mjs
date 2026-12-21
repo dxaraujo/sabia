@@ -8,6 +8,7 @@ import path from "node:path";
 import { pastasDaSpec, sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
+import { roadmapDaEquipe } from "./roadmap.mjs";
 
 /** Os arquivos que as telas leem, com a pasta de planejamento da equipe (`PLAN`). */
 export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: `${PLAN}/regras-aprendidas.md`, sabia: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
@@ -56,23 +57,6 @@ export function regrasAprendidas(texto, { repositorio = false } = {}) {
   });
 }
 
-/** O `roadmap.md` (`Release | Objetivo | Épicos | Previsão`) com o que o backlog sabe de cada épico: o título, o
- *  status e as fatias (as canceladas não contam). A primeira release com épico por concluir está `em curso`; a
- *  seguinte, `a seguir`. O que a coluna Épicos traz além de ids (`a moldar (sa-refinar.moldar)`) fica em `outros`. */
-export function releasesDoRoadmap(texto, itens = []) {
-  const rs = tabela(String(texto ?? ""), "Release").filter((l) => !semValor(l.Release)).map((l) => {
-    const partes = (l["Épicos"] ?? "").split(" · ").map((x) => x.trim()).filter(Boolean);
-    const epicos = partes.filter(ehId).map((id) => {
-      const c = itens.find((x) => x.id === id), fatias = itens.filter((x) => x.pai === id && x.status !== "cancelada");
-      return { id, titulo: c?.titulo ?? null, status: c?.status ?? null, fatias: fatias.length, concluidas: fatias.filter((x) => x.status === "concluida").length };
-    });
-    return { release: l.Release, objetivo: semValor(l.Objetivo) ? null : l.Objetivo, previsao: semValor(l["Previsão"]) ? null : l["Previsão"], epicos, outros: partes.filter((x) => !ehId(x)),
-      fatias: epicos.reduce((s, e) => s + e.fatias, 0), concluidas: epicos.reduce((s, e) => s + e.concluidas, 0), concluida: epicos.length > 0 && partes.length === epicos.length && epicos.every((e) => e.status === "concluida") };
-  });
-  const atual = rs.findIndex((r) => !r.concluida);
-  return rs.map(({ concluida, ...r }, k) => ({ ...r, marca: concluida ? "concluída" : k === atual ? "em curso" : k === atual + 1 ? "a seguir" : null }));
-}
-
 /** A seção `## Retro` de um `sprint-<nn>.md`: as lições do ciclo (com a origem), as melhorias (as mais votadas
  *  primeiro) e as ações (com o dono). Cada linha: `- <Tipo>: <texto> · origem <id> · sobre … · por <quem> · dono
  *  <usuario> · <n> votos (…)`; os pontos recuados de um grupo não contam. */
@@ -106,15 +90,6 @@ export function projetoDoSabia(texto) {
   return { regras_criticas: tabela(sec("Projeto"), "Item").filter((l) => l.Item === "Regras críticas").map((l) => celula(l.Valor)).filter(Boolean),
     especificacao: tabela(sec("Especificação"), "Item").map((l) => ({ item: l.Item, valor: celula(l.Valor) })).filter((l) => l.item && l.valor),
     categorias: tabela(sec("Sustentação"), "Categoria").map((l) => ({ codigo: celula(l.Categoria), nome: String(l["Descrição"] ?? "").split(":")[0].trim() || null })).filter((l) => l.codigo) };
-}
-
-/** Os épicos abertos do backlog que nenhuma release do roadmap cita, com o relator, a nota (a `obs` sem o rastro de
- *  quem cadastrou, triou…) e a entrada. */
-export function epicosSemRelease(releases, backlog) {
-  const citados = new Set(releases.flatMap((r) => r.epicos.map((e) => e.id)));
-  return backlog.filter((l) => l.tipo === "épico" && !TERMINAIS.includes(l.status) && !citados.has(l.id)).map((l) => ({ id: l.id, titulo: l["título"] || null, status: l.status || null,
-    relator: semValor(l.relator) ? null : l.relator, nota: String(l.obs ?? "").split(" · ").map((x) => x.trim()).filter((x) => x && !semValor(x) && !/ por \S+ em \d{4}-\d{2}-\d{2}$/.test(x)).join(" · ") || null,
-    entrou_em: ehData(l.entrou_em) ? l.entrou_em : null }));
 }
 
 /** As métricas da tela, pelo mesmo cálculo da `sabia metricas`: o histórico (a vazão de cada sprint, a média e a
@@ -254,8 +229,8 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     // os acordos como estão no arquivo e, ao lado, o que a sprint atual mede (a parte do atendimento); o SLE medido e a duração real por tamanho vêm das métricas
     acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct, todas: sprints }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
     entregas: hist == null ? null : entregasDoHistorico(hist),
-    roadmap: road == null ? null : releasesDoRoadmap(road, itens),
-    epicos_sem_release: road == null ? [] : epicosSemRelease(releasesDoRoadmap(road, itens), backlog),
+    // o roadmap com a previsão pela vazão das sprints fechadas; os itens abertos sem release vão junto
+    roadmap: road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje }),
     metricas,
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos

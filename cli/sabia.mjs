@@ -22,6 +22,7 @@ import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { executar, usuarioDaMaquina } from "./acoes.mjs";
+import { roadmapDoProjeto } from "./roadmap.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
@@ -2125,6 +2126,7 @@ const USO = [
   ["sabia repos atualizar", "git fetch em cada um; o que está parado na branch base, sem nada seu, avança até o remoto", "[<nome> …] [--projeto <pasta>]   (nunca junta nem descarta trabalho: noutra branch, só busca)"],
   ["sabia status", "o estado do fluxo da equipe em JSON, para bots e scripts (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (uma entrada por equipe)\n" +
     "      com várias equipes, faz um git fetch: confere no remoto os itens de outra equipe que impedem os desta, e avisa quais desta foram citados por outra"],
+  ["sabia roadmap", "o roadmap da equipe em JSON: as releases com o avanço, o estado, o prazo (atrasada, em risco) e a previsão pela vazão das três últimas sprints fechadas; os itens sem release e os avisos (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--json]"],
   ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
@@ -2144,7 +2146,7 @@ const USO = [
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog (itens, atas e glossário) e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
     "      o arquivo dela: a equipe com a capacidade da sprint atual e as ausências, os acordos contra o quadro de agora (WIP, SLE, reserva de capacidade),\n" +
-    "      o histórico de entregas por sprint, o roadmap com o avanço de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
+    "      o histórico de entregas por sprint, o roadmap com o avanço, o prazo e a previsão de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
     "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; a aba Roadmap das equipes\n" +
@@ -2256,7 +2258,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2286,6 +2288,7 @@ const COMANDOS = {
     if (o.todas && o.md) throw new Error("--todas sai em JSON: tire o --md");
     const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   tags: (args, o) => tagsDoProjeto(args, o),
+  roadmap: (_, o) => { ctx.log(JSON.stringify(roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2)); },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
     if (cfgDe(raiz)) await garantirPerfil(raiz);

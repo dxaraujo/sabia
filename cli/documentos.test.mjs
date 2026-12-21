@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { capacidadeDe, documentosDoProjeto, entregasDoHistorico, epicosSemRelease, linhaDeEntrega, metaMedida, projetoDoSabia, regrasAprendidas, releasesDoRoadmap, retroDaSprint } from "./documentos.mjs";
+import { capacidadeDe, documentosDoProjeto, entregasDoHistorico, linhaDeEntrega, metaMedida, projetoDoSabia, regrasAprendidas, retroDaSprint } from "./documentos.mjs";
 import { telasDe } from "./telas.mjs";
 import { paginaHtml } from "./kanban.mjs";
 
@@ -87,16 +87,6 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   assert.match(html, /<input type="date" name="prazo">/);
 });
 
-test("documentos: o roadmap com o título, o status e as fatias de cada épico; a release em curso e a seguinte", () => {
-  const itens = [{ id: "EP-03", titulo: "Bloqueio", tipo: "épico", status: "concluida" }, { id: "EP-04", titulo: "Extrato", tipo: "épico", status: "fatiado" }, { id: "EP-05", titulo: "Boleto", tipo: "épico", status: "a-moldar" },
-    { id: "FT-030", pai: "EP-03", status: "concluida" }, { id: "FT-033", pai: "EP-04", status: "concluida" }, { id: "FT-036", pai: "EP-04", status: "elegivel" }, { id: "FT-037", pai: "EP-04", status: "cancelada" }];
-  const r = releasesDoRoadmap("# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n| R0 | base | EP-03 | 2026/Sprint 01 |\n| R1 | extrato sozinho | EP-04 · EP-09 | 2026/Sprint 05 |\n| R2 | cobrança | EP-05 · a moldar (sa-refinar.moldar) | |\n| R3 | conciliação | | |\n", itens);
-  assert.deepEqual(r.map((x) => [x.release, x.marca, x.previsao, `${x.concluidas}/${x.fatias}`, x.epicos.map((e) => `${e.id}:${e.status}:${e.concluidas}/${e.fatias}`).join(), x.outros.join()]),
-    [["R0", "concluída", "2026/Sprint 01", "1/1", "EP-03:concluida:1/1", ""], ["R1", "em curso", "2026/Sprint 05", "1/2", "EP-04:fatiado:1/2,EP-09:null:0/0", ""],
-      ["R2", "a seguir", null, "0/0", "EP-05:a-moldar:0/0", "a moldar (sa-refinar.moldar)"], ["R3", null, null, "0/0", "", ""]]);
-  assert.equal(r[1].epicos[1].titulo, null);
-  assert.deepEqual(releasesDoRoadmap("# Roadmap\n"), []);
-});
 
 test("documentos: as métricas pelas sprints fechadas, o índice dos documentos de cada item, as atas, o glossário e a tela Projeto", () => {
   const sprint = (n, de, ate, linhas) => `# 2026/Sprint ${n} · ${de} → ${ate}\n\n**Capacidade:** vazão prevista 2 · migrados 0 · sobra 2\n\n## Itens\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n${linhas}`;
@@ -181,13 +171,10 @@ test("documentos: a retro (lições, melhorias pelos votos e ações com o dono)
   assert.equal(metaMedida("## Métricas\n- Conclusão: 1 de 2\n"), null);
 });
 
-test("documentos: do sabia.md, as regras críticas, a especificação e as categorias; os épicos abertos fora do roadmap", () => {
+test("documentos: do sabia.md, as regras críticas, a especificação e as categorias", () => {
   const sabia = "# P\n## Projeto\n| Item | Valor | Fonte |\n|---|---|---|\n| Stack | `Java` | pom |\n| Regras críticas | `Banco só leitura` | a |\n| Regras críticas | `Sem var` | b |\n"
     + "## Especificação\n| Item | Valor |\n|---|---|\n| Telas | `não` — sim: o protótipo só vale aprovado |\n| Glossário · ADRs | `GL do DOORS` · `.sabia/adr/` |\n| Vazio | — |\n"
     + "## Sustentação\nTexto.\n| Categoria | Descrição | Exemplo |\n|---|---|---|\n| `AT` | atendimento: chamado do cliente | AT-005 |\n";
   assert.deepEqual(projetoDoSabia(sabia), { regras_criticas: ["Banco só leitura", "Sem var"], especificacao: [{ item: "Telas", valor: "não" }, { item: "Glossário · ADRs", valor: "GL do DOORS · .sabia/adr/" }], categorias: [{ codigo: "AT", nome: "atendimento" }] });
   assert.deepEqual(projetoDoSabia(""), { regras_criticas: [], especificacao: [], categorias: [] });
-  const backlog = [{ id: "EP-01", "título": "Importar", tipo: "épico", status: "a-moldar", relator: "externo: INSS", obs: "pedido da diretoria · cadastro por ana em 2026-11-25", entrou_em: "2026-11-25" },
-    { id: "EP-02", "título": "No roadmap", tipo: "épico", status: "fatiado" }, { id: "EP-03", "título": "Feito", tipo: "épico", status: "concluida" }, { id: "FT-001", "título": "Fatia", tipo: "fatia", status: "nova" }];
-  assert.deepEqual(epicosSemRelease([{ epicos: [{ id: "EP-02" }] }], backlog), [{ id: "EP-01", titulo: "Importar", status: "a-moldar", relator: "externo: INSS", nota: "pedido da diretoria", entrou_em: "2026-11-25" }]);
 });
