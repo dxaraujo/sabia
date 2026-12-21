@@ -1821,13 +1821,13 @@ test("roadmap: o JSON da equipe com a previsão; o formato antigo vem com o avis
       + "| FT-001 | Um | fatia | nova |  |  |  |  | a |  |  |  |  |\n",
     ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a · b |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n\n### Itens\n- FT-001\n",
   });
-  assert.equal((await rodar(["roadmap", "--projeto", proj])).codigo, 0);
+  assert.equal((await rodar(["roadmap", "--json", "--projeto", proj])).codigo, 0);
   const r = JSON.parse(logs.at(-1)).roadmap;
   assert.deepEqual([r.formato, r.releases[0].objetivos, r.releases[0].itens[0].titulo, r.releases[0].previsao], ["novo", ["a", "b"], "Um", null]);
   fs.writeFileSync(path.join(proj, ".sabia/planejamento/roadmap.md"), "# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n| R1 | a | FT-001 | |\n");
-  assert.equal((await rodar(["roadmap", "--projeto", proj])).codigo, 0);
+  assert.equal((await rodar(["roadmap", "--json", "--projeto", proj])).codigo, 0);
   assert.match(JSON.parse(logs.at(-1)).roadmap.avisos[0], /formato antigo/);
   fs.rmSync(path.join(proj, ".sabia/planejamento/roadmap.md"));
-  assert.equal((await rodar(["roadmap", "--projeto", proj])).codigo, 0);
+  assert.equal((await rodar(["roadmap", "--json", "--projeto", proj])).codigo, 0);
   assert.equal(JSON.parse(logs.at(-1)).roadmap, null);
 });

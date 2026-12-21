@@ -57,7 +57,7 @@ function sprintsDoRemoto(r, hoje) {
 /** O roadmap de todas as equipes, lido da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
  *  → { hoje, equipes: [{ sigla, nome, branch_base, atualizada, motivo, roadmap }] }. `roadmap` é nulo na equipe sem
  *  `roadmap.md`. A falha de uma não tira as outras. */
-export function roadmapDeTodas(raiz, remoto, { hoje = new Date().toISOString().slice(0, 10) } = {}) {
+export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().slice(0, 10) } = {}) {
   return { hoje, equipes: equipesDe(path.resolve(raiz)).map((e) => {
     const r = remoto.da(e), texto = r.ler("roadmap.md");
     return { sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo,

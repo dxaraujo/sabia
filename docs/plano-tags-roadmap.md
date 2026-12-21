@@ -94,10 +94,10 @@ links).
 - Itens sem release no fim da aba. No quadro: o selo da release no card (segue o checkbox "Tags") e o filtro
   "Release ▾".
 
-## Parte C — Roadmap unificado
+## Parte C — Roadmap completo
 
 - `npx sabia roadmap`: página própria, só leitura e gerencial, com o Gantt da B4 agrupado por equipe (releases de
   todas num eixo comum, a previsão de cada uma pela vazão dela), lidas da branch base de cada equipe no remoto
-  (`roadmapDeTodas`). Resumo no topo (em curso, atrasadas, em risco, avanço por equipe) e filtros por equipe,
+  (`roadmapCompleto`). Resumo no topo (em curso, atrasadas, em risco, avanço por equipe) e filtros por equipe,
   estado e tag. `--rede`, `--porta`, `--json`.
 - O quadro é sempre de uma equipe: a aba "Roadmap das equipes" sai do painel.

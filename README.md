@@ -390,9 +390,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **Várias equipes**: o seletor do topo troca de equipe; cada uma tem o endereço dela (`/<sigla>/`), com o quadro, as telas e
      as cerimônias. `sabia painel --equipe <sigla>` abre direto na equipe; sem ele, a página inicial pergunta qual, num
      combo box com a `ativa` do perfil já marcada. O quadro grava só na
-     branch base da equipe exibida. A aba **Roadmap das equipes**, só leitura, põe as releases de todas numa linha do
-     tempo por mês, lidas do `roadmap.md` na branch base de cada uma no remoto; sem acesso a ele, a equipe aparece
-     "não atualizada", com o que a máquina tem.
+     branch base da equipe exibida. O painel é sempre de uma equipe: o roadmap de todas é o `sabia roadmap`.
    - **Vários repositórios**: o card mostra quantos MRs do item já entraram (`MRs 1/2`), com o link de cada um, e a página do item, o
      estado de cada MR. Concluir só aparece com todos mesclados.
    - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
@@ -411,7 +409,13 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **`sabia tags`**: as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma;
      `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e `--juntar <de> <para>` troca uma
      pela outra em todos os itens, num commit na branch base.
-   - **`sabia roadmap`**: o roadmap da equipe em JSON, o que a aba Roadmap mostra: cada release com o avanço, o estado,
+   - **`sabia roadmap`**: o **roadmap completo**, a página gerencial, só leitura, de todas as equipes (`--rede` e
+     `--porta` como no painel; padrão 4791, e 4781 com `--rede`). O Gantt da aba Roadmap, com um grupo por equipe num
+     eixo comum, lido do `roadmap.md`, do backlog e das sprints na branch base de cada uma no remoto (sem acesso, a
+     equipe aparece "não atualizada", com o que a máquina tem), cada uma com a previsão pela vazão dela. No topo, o
+     resumo (em curso, atrasadas, em risco e o avanço da release em curso de cada equipe) e os filtros por equipe,
+     estado e tag. Com `--json`, o roadmap da equipe (`--equipe`, padrão a ativa), o que a aba Roadmap mostra; com
+     `--json --todas`, o de todas: cada release com o avanço, o estado,
      o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão; o épico sem
      fatias pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (objetivos, datas, itens
      e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; o formato antigo é lido, com aviso.

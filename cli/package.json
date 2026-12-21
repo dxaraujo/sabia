@@ -26,7 +26,7 @@
     "equipes.mjs",
     "migracao.mjs",
     "nova-equipe.mjs",
-    "remoto.mjs", "tags.mjs", "roadmap.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
+    "remoto.mjs", "tags.mjs", "roadmap.mjs", "roadmap-completo.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
     "framework"
   ],
   "engines": {

@@ -2,8 +2,8 @@
 // do projeto — Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto — e a página de cada item) em `/`, a review em `/review/` e a
 // retrospectiva em `/retrospectiva/`. As duas cerimônias nascem paradas: só começam no botão Iniciar, de quem abriu o
 // painel, na máquina dele; as sprints passadas abrem sem isso, só para leitura. Com várias equipes, tudo isso é de uma
-// equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id, e a aba Roadmap
-// das equipes lê `roadmap.json`, com o de todas.
+// equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id. O roadmap de
+// todas as equipes é a página do `sabia roadmap` (roadmap-completo.mjs).
 import path from "node:path";
 import { usuarioDaMaquina, podeGravar, executar, transicoesDe } from "./acoes.mjs";
 import { ligarCerimonia } from "./cerimonia.mjs";
@@ -13,7 +13,6 @@ import { ligarItem } from "./item.mjs";
 import { esc, linksDaRede, servirQuadro } from "./kanban.mjs";
 import { statusDoProjeto } from "./status.mjs";
 import { equipeAtiva, equipesDe } from "./equipes.mjs";
-import { remotoDoProjeto, roadmapDeTodas } from "./remoto.mjs";
 
 /** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`, `review`) ganha outro prefixo. */
 const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao", "review"]);
@@ -39,7 +38,6 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   if (varias && !ativa) try { sugerida = equipeAtiva({ raiz: projeto, exec }).equipe?.sigla ?? null; } catch { /* perfil ilegível: nada marcado */ }
   const baseDe = (sigla) => (varias && sigla ? `/${ROTAS.has(sigla) ? `equipe-${sigla}` : sigla}` : "");
   const seletor = varias ? equipes.map((e) => ({ sigla: e.sigla, nome: e.nome, base: baseDe(e.sigla) })) : [];
-  const remoto = varias ? remotoDoProjeto(projeto, exec) : null;
   // o painel de uma equipe, montado quando alguém o abre (as cerimônias dela ficam na memória)
   const paineis = new Map(), da = (sigla) => paineis.get(sigla) ?? paineis.set(sigla, painelDa(sigla)).get(sigla);
   function painelDa(equipe) {
@@ -59,16 +57,9 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
       st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora, equipe });
       return st;
     };
-    const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, base, telas: () => telasDe(gerar().documentos, { varias }) }));
+    const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, base, telas: () => telasDe(gerar().documentos) }));
     const rotas = (req, res, quem) => {
       const url = new URL(req.url, "http://sabia"), c = cerimonias.find((x) => url.pathname === `/${x.caminho}` || url.pathname.startsWith(`/${x.caminho}/`));
-      if (varias && url.pathname === "/roadmap.json" && req.method === "GET") {
-        let codigo = 200, corpo;
-        try { corpo = JSON.stringify(roadmapDeTodas(projeto, remoto)); } catch (e) { codigo = 500; corpo = e.message; }
-        res.writeHead(codigo, { "content-type": codigo === 200 ? "application/json; charset=utf-8" : "text/plain; charset=utf-8", "cache-control": "no-store" });
-        res.end(corpo);
-        return true;
-      }
       if (!c) return false;
       // sem a barra no fim, os caminhos relativos da página (acao, vivo) iriam para a raiz
       if (url.pathname === `/${c.caminho}`) { res.writeHead(302, { location: `${base}/${c.caminho}/${url.search}` }); res.end(); return true; }

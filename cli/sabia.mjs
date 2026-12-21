@@ -23,6 +23,7 @@ import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { executar, usuarioDaMaquina } from "./acoes.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
+import { abrirRoadmapCompleto, dadosDoRoadmapCompleto } from "./roadmap-completo.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
@@ -2126,7 +2127,11 @@ const USO = [
   ["sabia repos atualizar", "git fetch em cada um; o que está parado na branch base, sem nada seu, avança até o remoto", "[<nome> …] [--projeto <pasta>]   (nunca junta nem descarta trabalho: noutra branch, só busca)"],
   ["sabia status", "o estado do fluxo da equipe em JSON, para bots e scripts (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (uma entrada por equipe)\n" +
     "      com várias equipes, faz um git fetch: confere no remoto os itens de outra equipe que impedem os desta, e avisa quais desta foram citados por outra"],
-  ["sabia roadmap", "o roadmap da equipe em JSON: as releases com o avanço, o estado, o prazo (atrasada, em risco) e a previsão pela vazão das três últimas sprints fechadas; os itens sem release e os avisos (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--json]"],
+  ["sabia roadmap", "o roadmap completo: a página gerencial, só leitura, com as releases de todas as equipes num Gantt, lidas da branch base de cada uma no remoto; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4791, e 4781 com --rede; ocupada, uma livre) [--rede] [--json [--equipe <sigla>] [--todas]]\n" +
+    "      no topo, o resumo (em curso, atrasadas, em risco e o avanço da release em curso de cada equipe) e os filtros por equipe, estado e tag; o clique na barra abre os itens\n" +
+    "      cada release com o avanço, o estado, o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão pela vazão das três últimas sprints fechadas da equipe\n" +
+    "      sem acesso ao remoto, a equipe aparece não atualizada, com o que a máquina tem\n" +
+    "      --json: o roadmap da equipe (padrão: a ativa), da pasta desta máquina, com os itens sem release e os avisos; com --todas, o de todas as equipes, do remoto"],
   ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
@@ -2149,8 +2154,7 @@ const USO = [
     "      o histórico de entregas por sprint, o roadmap com o avanço, o prazo e a previsão de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
-    "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; a aba Roadmap das equipes\n" +
-    "      põe as releases de todas numa linha do tempo, lidas da branch base de cada uma no remoto (sem acesso, a equipe aparece não atualizada)\n" +
+    "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; o roadmap de todas é o `sabia roadmap`\n" +
     "      Review e Retrospectiva (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
@@ -2288,7 +2292,10 @@ const COMANDOS = {
     if (o.todas && o.md) throw new Error("--todas sai em JSON: tire o --md");
     const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   tags: (args, o) => tagsDoProjeto(args, o),
-  roadmap: (_, o) => { ctx.log(JSON.stringify(roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2)); },
+  roadmap: async (_, o) => {
+    if (o.json) return void ctx.log(JSON.stringify(o.todas ? dadosDoRoadmapCompleto({ projeto: o.projeto, exec: ctx.exec }) : roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2));
+    return ateFechar(await abrirRoadmapCompleto({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede }));
+  },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
     if (cfgDe(raiz)) await garantirPerfil(raiz);

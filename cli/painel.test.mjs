@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { abrirPainel } from "./painel.mjs";
-import { remotoDe, roadmapDeTodas } from "./remoto.mjs";
+import { remotoDe, roadmapCompleto } from "./remoto.mjs";
+import { abrirRoadmapCompleto } from "./roadmap-completo.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-painel-")), origem = path.join(raiz, "origem.git"), p = path.join(raiz, "p"), PLAN = ".sabia/planejamento";
 const agora = new Date("2026-12-10T12:00:00Z"), abertos = [], chamadas = [];
@@ -100,7 +101,8 @@ test("F11 a review e a retrospectiva são de cada equipe, com as abas dela, e a 
   const q = await abrir();
   assert.equal((await pega(q, "/cor/review?sprint=x")).headers.get("location"), "/cor/review/?sprint=x");
   const h = await (await pega(q, "/cor/retrospectiva/")).text();
-  assert.match(h, /<a href="\/cor\/">Quadro<\/a>.*<a href="\/cor\/#roadmaps">Roadmap das equipes<\/a>.*<a href="\/cor\/retrospectiva\/" aria-current="page">/);
+  assert.match(h, /<a href="\/cor\/">Quadro<\/a>.*<a href="\/cor\/#roadmap">Roadmap<\/a>.*<a href="\/cor\/retrospectiva\/" aria-current="page">/);
+  assert.doesNotMatch(h, /Roadmap das equipes/);
   assert.match(h, /<span>p · cor<\/span>/);
   // na branch de outra base: a sprint passada é da equipe do endereço, não da ativa
   git("switch", "-q", "develop-pag");
@@ -139,13 +141,23 @@ test("F11 sem perfil, a página inicial pergunta sem nada marcado; a sigla igual
   } finally { fs.writeFileSync(cfg, antes); escrever(p, { [PERFIL]: PERFIL_ANA }); git("switch", "-q", "develop-cor"); git("branch", "-qD", "solta"); }
 });
 
-test("F11 o roadmap de todas sai da base de cada equipe no remoto, com um fetch por minuto", async () => {
-  // outro exec, sem o que os testes de antes buscaram; o quadro, ao abrir, já faz o fetch que o roadmap aproveita
+test("F11 o roadmap completo sai da base de cada equipe no remoto, com um fetch por minuto, numa página só de leitura", async () => {
+  // outro exec, sem o que os testes de antes buscaram
   chamadas.length = 0;
-  const q = await abrir({ exec: (...a) => exec(...a) });
-  const { equipes: [cor, pag] } = await dados(q, "/cor/roadmap.json");
-  await dados(q, "/pag/roadmap.json");
+  const q = await abrirRoadmapCompleto({ projeto: p, exec: (...a) => exec(...a), log: () => {}, porta: 0, agora });
+  abertos.push(q);
+  const { equipes: [cor, pag], hoje } = await dados(q, "/dados.json");
+  await dados(q, "/dados.json");
   assert.equal(chamadas.filter((c) => c.startsWith("fetch")).length, 1);
+  assert.equal(hoje, "2026-12-10");
+  const h = await (await pega(q, "/")).text();
+  assert.match(h, /<title>Roadmap completo · p<\/title>/);
+  assert.match(h, /id="f-equipe".*id="f-estado".*id="f-tag"/s);
+  assert.match(h, /window\.sabiaGantt = /);
+  assert.equal((await pega(q, "/", { method: "POST" })).status, 405);
+  // o painel da equipe não tem mais a rota do roadmap de todas
+  const pn = await abrir();
+  assert.equal((await pega(pn, "/cor/roadmap.json")).status, 404);
   // R1: o épico com 2 fatias, 1 concluída; as datas vêm do arquivo
   assert.deepEqual(cor.roadmap.releases.map((r) => [r.release, r.inicio, r.fim, r.itens.map((x) => `${x.id}:${x.concluidas}/${x.fatias}`).join()]), [["R1", "2026-11-02", "2027-01-29", "cor-ep-01:1/2"], ["R2", "2027-02-01", "2027-03-26", ""]]);
   assert.deepEqual([cor.atualizada, cor.motivo, cor.roadmap.formato], [true, null, "novo"]);
@@ -156,7 +168,7 @@ test("F11 o roadmap de todas sai da base de cada equipe no remoto, com um fetch 
 });
 
 test("F11 sem o remoto, a equipe aparece não atualizada, com o que a máquina tem, e as outras seguem", () => {
-  const ler = () => roadmapDeTodas(p, remotoDe(p, exec)).equipes.map((e) => [e.sigla, e.atualizada, e.motivo, e.roadmap?.releases.length ?? null]);
+  const ler = () => roadmapCompleto(p, remotoDe(p, exec)).equipes.map((e) => [e.sigla, e.atualizada, e.motivo, e.roadmap?.releases.length ?? null]);
   git("update-ref", "-d", "refs/remotes/origin/develop-pag"); spawnSync("git", ["-C", origem, "branch", "-m", "develop-pag", "guardada"]);
   try { assert.deepEqual(ler(), [["cor", true, null, 2], ["pag", false, "a branch develop-pag não está no remoto: mostra a pasta desta máquina", null]]); }
   finally { spawnSync("git", ["-C", origem, "branch", "-m", "guardada", "develop-pag"]); git("fetch", "-q"); }

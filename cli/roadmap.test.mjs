@@ -126,13 +126,13 @@ test("Gantt: o script desenha as barras, a previsão, os itens escondidos e as s
   new Function("window", scriptDoGantt())(w);
   const r = roadmapDaEquipe(NOVO, { itens, sprints, hoje: "2026-12-21" });
   const h = w.sabiaGantt.html([{ releases: r.releases, sprints: r.sprints }], { hoje: r.hoje });
-  assert.equal((h.match(/class="barra"/g) || []).length, 2);
+  assert.equal((h.match(/class="g-barra"/g) || []).length, 2);
   assert.match(h, /data-estado="passou"/);
-  assert.match(h, /class="losango"/);
-  assert.match(h, /class="bi prevista"/);
+  assert.match(h, /class="g-losango"/);
+  assert.match(h, /class="g-bi g-prevista"/);
   assert.match(h, /data-de="0" hidden/);
-  assert.match(h, /class="sprint aberta"/);
+  assert.match(h, /class="g-sprint g-aberta"/);
   assert.match(h, /flag atrasada/);
   assert.match(w.sabiaGantt.html([{ releases: [], sprints: [] }], { hoje: "2026-12-21" }), /Nenhuma release ainda/);
-  assert.match(CSS_GANTT, /\.gantt \.barra/);
+  assert.match(CSS_GANTT, /\.gantt \.g-barra/);
 });
