@@ -26,7 +26,7 @@ import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirRoadmapCompleto, dadosDoRoadmapCompleto } from "./roadmap-completo.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
-import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte } from "./compilar.mjs";
+import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte, errosDaDescricao, validarSkillsDaPasta, LIMITE_DESCRICAO } from "./compilar.mjs";
 
 const VERSAO = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 const REPO = "https://github.com/dxaraujo/sabia.git";
@@ -912,6 +912,10 @@ export function validarToolkit(pasta, nomeEsperado = null, fw = null, avisos = [
   const ganchos = fw && fs.existsSync(path.join(fw, "fluxo")) ? carregar(fw) : null;
   for (const s of m.skills || []) {
     existe(s.caminho, "skills");
+    try {
+      const f = path.join(pasta, dentro(s.caminho, "skills"));
+      if (path.basename(f) === "SKILL.md" && fs.existsSync(f)) for (const x of errosDaDescricao(fs.readFileSync(f, "utf8"))) erros.push(`skill ${s.caminho}:${x.linha}: ${x.mensagem}`);
+    } catch { /* o caminho fora da pasta já é erro do existe */ }
     // a skill do toolkit não ocupa um nome do Sabiá: a cópia dela trocaria a do Sabiá sem aviso
     const sk = path.basename(path.dirname(String(s.caminho)));
     if (sk.startsWith("sa-") || sk === "sabia") erros.push(`skill ${s.caminho}: nome do Sabiá (sa-* ou sabia); use outro nome de pasta`);
@@ -2099,6 +2103,20 @@ function verificarAMigracao(o) {
 
 // ---------- linha de comando ----------
 
+/** As pastas de skills que o Kiro e o opencode leem no projeto, mais as dadas na linha; cada SKILL.md com a description
+ *  acima do limite é um erro. Sai com 1 se há algum (serve de portão no CI). */
+function validarSkillsDoProjeto(pastas, o) {
+  const raiz = path.resolve(o.projeto || process.cwd());
+  const alvos = unicos(pastas.length ? pastas.map((p) => path.resolve(raiz, p)) : PASTAS_DE_SKILLS.map((p) => path.join(raiz, p)));
+  const erros = alvos.flatMap((p) => validarSkillsDaPasta(p));
+  const rel = (f) => path.relative(raiz, f) || f;
+  if (o.json) { ctx.log(JSON.stringify({ limite: LIMITE_DESCRICAO, pastas: alvos.map(rel), erros: erros.map((x) => ({ ...x, arquivo: rel(x.arquivo) })) }, null, 2)); return erros.length ? 1 : 0; }
+  const lidas = alvos.filter((p) => fs.existsSync(p));
+  if (!lidas.length) { ctx.log(`nenhuma pasta de skills: ${alvos.map(rel).join(", ")}`); return 0; }
+  if (!erros.length) { ctx.log(`✓ toda description cabe em ${LIMITE_DESCRICAO} caracteres (${lidas.map(rel).join(", ")})`); return 0; }
+  ctx.log([...erros.map((x) => `✗ ${rel(x.arquivo)}:${x.linha}: ${x.mensagem}`), `${erros.length} skill(s) acima do limite: encurte a description`].join("\n"));
+  return 1;
+}
 const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
 const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
 // [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
@@ -2168,6 +2186,7 @@ const USO = [
   ["sabia loop resumo", "a linha Execução do status.md (ou da mensagem do squash) no encerrar", "<id> [--projeto <pasta>]"],
   ["sabia loop apagar", "apaga o .sabia/local/loop-<id>.json, no encerrar, depois do resumo", "<id> [--projeto <pasta>]"],
   ["sabia agentes gerar", "gera os agentes do projeto; sem --gravar, só mostra o que muda", "[--gravar] [-a kiro,opencode] [--projeto <pasta>] [--config <arquivo>] [--framework <pasta>]"],
+  ["sabia skills validar", `confere a description de cada SKILL.md do projeto contra o limite de ${LIMITE_DESCRICAO} caracteres do formato de skills (acima disso o Kiro e o opencode pulam a skill); sai com 1 se alguma passa (só lê)`, "[<pasta> …] [--json] [--projeto <pasta>]   (sem pasta: .agents/skills, .kiro/skills e .opencode/skills)"],
   ["sabia skills copiar <id>", "a cópia para customizar, em .sabia/fluxo/ ou .sabia/template/: a base e o corpo compilado, com os links relativos à pasta da cópia", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
   ["sabia skills base <id>", "a base de uma cópia (o sha do passo ou do template original), para gravar na cópia ao fundir", "<sa-x.f.p | sa-x/nome.md | requisitos/template-<tipo>.md | <template de toolkit>> [--projeto <pasta>] [--framework <pasta>]"],
   ["sabia rota <arquivo>", "explica a rota de um arquivo", "o passo com desvio de toolkit, o dono, o toolkit, o motivo e as travas\n" +
@@ -2307,10 +2326,11 @@ const COMANDOS = {
     if (sub === "gerar") ctx.log(gerarProjeto({ projeto: o.projeto, config: o.config, alvo: o.alvo, framework: o.framework, gravar: o.gravar }).texto);
     else throw new Error("use: sabia agentes gerar [--gravar] — veja: sabia agentes -h");
   },
-  skills: ([sub, id], o) => {
+  skills: ([sub, id, ...mais], o) => {
+    if (sub === "validar") return validarSkillsDoProjeto([id, ...mais].filter(Boolean), o);
     if (sub === "copiar" && id) ctx.log(copiaDe(id, { projeto: o.projeto, framework: o.framework }));
     else if (sub === "base" && id) ctx.log(baseDaCopia(id, o.framework, o.projeto));
-    else throw new Error("use: sabia skills copiar <id> ou sabia skills base <id> — veja: sabia skills -h");
+    else throw new Error("use: sabia skills validar, sabia skills copiar <id> ou sabia skills base <id> — veja: sabia skills -h");
   },
   ...Object.fromEntries(Object.entries(COMANDOS_LOOP).map(([c, fn]) => [`loop ${c}`, ([id], o) => {
     const r = fn(id, o, { exec: ctx.exec, agora: ctx.agora?.() ?? new Date() });
@@ -2341,7 +2361,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar"].includes(cmd) || cmd.startsWith("loop ") ? r : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo) e o loop (3 = o disjuntor parou)
+    return ["equipe", "perfil", "migracao verificar", "skills"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

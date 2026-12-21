@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LINHA_MARCADOR, carregar, compilar, grafoAscii, mapear, reescrever, slug, validar, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
+import { LIMITE_DESCRICAO, LINHA_MARCADOR, carregar, compilar, descricaoDaSkill, errosDaDescricao, grafoAscii, mapear, reescrever, slug, validar, validarSkillsDaPasta, validarToolkitFonte, versaoMenor } from "./compilar.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "~/.config/opencode/skills";
@@ -414,6 +414,45 @@ test("toda description de SKILL.md cabe no limite de 1024 caracteres do formato 
     const d = linha.startsWith('"') ? JSON.parse(linha) : linha;
     assert.ok([...d].length <= 1024, `${s}: ${[...d].length}`);
   }
+});
+
+test("descricaoDaSkill lê a description como o YAML: simples, entre aspas, de várias linhas e em bloco", () => {
+  const fm = (d) => `---\nname: x\n${d}\nlicense: MIT\n---\n# X\n`;
+  assert.equal(descricaoDaSkill(fm("description: Faz algo. Use quando")), "Faz algo. Use quando");
+  assert.equal(descricaoDaSkill(fm('description: "Diz \\"oi\\": e sai"')), 'Diz "oi": e sai');
+  assert.equal(descricaoDaSkill(fm("description: 'It''s ok'")), "It's ok");
+  assert.equal(descricaoDaSkill(fm("description: primeira\n  segunda\n  terceira")), "primeira segunda terceira");
+  assert.equal(descricaoDaSkill(fm("description: >\n  uma\n  duas\n\n  tres")), "uma duas\ntres");
+  assert.equal(descricaoDaSkill(fm("description: |-\n  uma\n  duas")), "uma\nduas");
+  assert.equal(descricaoDaSkill("---\r\nname: x\r\ndescription: com CRLF\r\n---\r\n"), "com CRLF");
+  assert.equal(descricaoDaSkill(fm("name2: y")), null);
+  assert.equal(descricaoDaSkill("# sem front-matter"), null);
+});
+
+test("errosDaDescricao: acima de 1024 caracteres (em code points) é erro, com a linha; no limite, não", () => {
+  const fm = (d) => `---\nname: x\ndescription: ${d}\n---\n`;
+  assert.deepEqual(errosDaDescricao(fm("a".repeat(LIMITE_DESCRICAO))), []);
+  assert.deepEqual(errosDaDescricao(fm("é".repeat(LIMITE_DESCRICAO))), []);
+  const [e] = errosDaDescricao(fm("a".repeat(LIMITE_DESCRICAO + 1)));
+  assert.equal(e.linha, 3);
+  assert.equal(e.caracteres, 1025);
+  assert.match(e.mensagem, /1025 caracteres: o limite é 1024/);
+  // a de bloco também conta
+  assert.equal(errosDaDescricao(`---\nname: x\ndescription: >\n  ${"b".repeat(600)}\n  ${"c".repeat(600)}\n---\n`)[0].caracteres, 1201);
+});
+
+test("validarSkillsDaPasta: um erro por SKILL.md acima do limite; a pasta que não existe não é erro", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-skills-"));
+  try {
+    for (const [n, d] of [["curta", "ok"], ["longa", "x".repeat(1100)]]) {
+      fs.mkdirSync(path.join(dir, n));
+      fs.writeFileSync(path.join(dir, n, "SKILL.md"), `---\nname: ${n}\ndescription: ${d}\n---\n`);
+    }
+    fs.mkdirSync(path.join(dir, "sem-skill"));
+    const erros = validarSkillsDaPasta(dir);
+    assert.deepEqual(erros.map((x) => [path.basename(path.dirname(x.arquivo)), x.caracteres]), [["longa", 1100]]);
+    assert.deepEqual(validarSkillsDaPasta(path.join(dir, "nao-existe")), []);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("F08 <planejamento>: o caminho literal não compila, e todo arquivo compilado que cita o marcador traz a linha dele", () => {

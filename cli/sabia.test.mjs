@@ -295,6 +295,31 @@ test("valida o toolkit: nome, caminhos presos à pasta e referências", () => {
   assert.match(erros({ autor: { nome: "Ana" } }), /autor: precisa de nome e area/);
 });
 
+test("valida o toolkit: a skill com description acima de 1024 caracteres é recusada, com o caminho e a linha", () => {
+  const pasta = toolkit(path.join(raiz, "longa"));
+  fs.writeFileSync(path.join(pasta, "skills/batch/SKILL.md"), `---\nname: batch\ndescription: ${"x".repeat(1030)}\n---\n# Batch\n`);
+  assert.deepEqual(s.validarToolkit(pasta), ["skill skills/batch/SKILL.md:3: description com 1030 caracteres: o limite é 1024 (o Kiro e o opencode pulam a skill)"]);
+  fs.writeFileSync(path.join(pasta, "skills/batch/SKILL.md"), `---\nname: batch\ndescription: >\n  ${"x".repeat(1024)}\n---\n`);
+  assert.deepEqual(s.validarToolkit(pasta), []);
+});
+
+test("sabia skills validar: confere as pastas de skills do projeto e sai com 1 quando alguma passa do limite", async () => {
+  const proj = escrever(path.join(raiz, "proj-skills"), {
+    ".agents/skills/boa/SKILL.md": "---\nname: boa\ndescription: curta\n---\n",
+    ".opencode/skills/longa/SKILL.md": `---\nname: longa\ndescription: "${"y".repeat(1500)}"\n---\n`,
+  });
+  assert.equal(await s.main(["skills", "validar", "--projeto", proj]), 1);
+  assert.match(logs.join("\n"), /✗ \.opencode\/skills\/longa\/SKILL\.md:3: description com 1500 caracteres/);
+  logs.length = 0;
+  assert.equal(await s.main(["skills", "validar", ".agents/skills", "--projeto", proj]), 0);
+  assert.match(logs.join("\n"), /✓ toda description cabe em 1024 caracteres \(\.agents\/skills\)/);
+  logs.length = 0;
+  assert.equal(await s.main(["skills", "validar", "--json", "--projeto", proj]), 1);
+  const j = JSON.parse(logs.join("\n"));
+  assert.equal(j.limite, 1024);
+  assert.deepEqual(j.erros.map((x) => [x.arquivo, x.caracteres]), [[path.join(".opencode", "skills", "longa", "SKILL.md"), 1500]]);
+});
+
 test("customização: cópia modificada da base, listada abaixo dela e recusada no projeto que já usa a base", async () => {
   const indice = escrever(path.join(raiz, "indice-c"), {
     "index.json": { nome: "idx", toolkits: [
