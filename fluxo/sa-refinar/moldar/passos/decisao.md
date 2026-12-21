@@ -24,6 +24,4 @@ A decisão de investimento é de quem tem `produto` no `equipe.json`. Sem essa p
 Investir, cancelar ou sem quem tem `produto` → passo `commit-na-branch-base`, com o `pitch.md` e a linha do épico. Cabe em G → passo
 `cadastro`.
 
-## Pare se
-
-Nenhuma condição própria: sem a decisão, o pitch grava e o fluxo segue para o fim.
+Sem a decisão, o pitch grava e o fluxo segue para o fim.

@@ -13,7 +13,3 @@ andamento, depois a ordem das linhas do `backlog.md`. Pergunte "qual? (número)"
 ## Saída
 
 A escolha → passo `escolher`. Lista vazia → passo `nada`.
-
-## Pare se
-
-Sem condição própria.

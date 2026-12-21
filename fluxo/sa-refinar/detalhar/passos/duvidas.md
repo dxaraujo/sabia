@@ -23,6 +23,4 @@ Dúvida grande não faz o item virar épico: só o tamanho maior que G.
 Resposta que muda regras ou cenários → passo `regras`. Dividir → passa à `sa-refinar.ajustar`. Vira épico → passo
 `cadastro`. Os demais → passo `ficha`.
 
-## Pare se
-
-Nenhuma condição própria: o que fica aberto vai para Em aberto da ficha.
+O que fica aberto vai para Em aberto da ficha.

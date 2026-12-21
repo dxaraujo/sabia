@@ -12,7 +12,3 @@ Na trilha rápida e na completa, leia do `tasks.md` o `[x]`/total e o primeiro p
 ## Saída
 
 Progresso por item → passo `acordos-e-equipe`.
-
-## Pare se
-
-Sem condição própria.

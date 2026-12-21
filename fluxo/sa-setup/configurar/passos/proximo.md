@@ -28,7 +28,3 @@ Com ELM e bundle com mais de 7 dias: "o bundle do ELM é de <n> dias atrás. Des
 ## Saída
 
 Sim → passa a `sa-planejamento.inicial`. Só os dados do ELM → fim.
-
-## Pare se
-
-- Nada.

@@ -13,7 +13,3 @@ proponha um novo % a quem tem `produto`. O `acordos.json` só muda com o "ok" de
 ## Saída
 
 A reserva de capacidade revista (ou sem mudança) → passo `gravar`.
-
-## Pare se
-
-Sem condição própria.

@@ -13,7 +13,3 @@ Mostre `📥 EWM · <n> linhas novas (<b> bug · <f> fatia) · <ids>` e pergunte
 ## Saída
 
 "sim" → passa à `sa-triar.triar`. "não" → fim.
-
-## Pare se
-
-- Nunca.

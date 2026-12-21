@@ -19,7 +19,3 @@ As respostas das rodadas, os fatos com fonte e as suposições.
 ## Saída
 
 O documento com Decisões e Em aberto → passo `linguagem`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

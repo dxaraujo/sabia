@@ -14,7 +14,3 @@ busca local indexa o que mudou.
 ## Saída
 
 Passo `saida`.
-
-## Pare se
-
-- Nunca.

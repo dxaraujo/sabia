@@ -16,7 +16,3 @@ deles no ELM?" (`sa-elm.item`, comentar: o que mudou e a versão do PRD).
 ## Saída
 
 Devolvido, a passagem à `sa-refinar.ajustar` ou o resumo.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

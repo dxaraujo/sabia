@@ -13,7 +13,3 @@ Item `em-andamento` com idade (hoje − o primeiro `iniciada_em` das linhas do t
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

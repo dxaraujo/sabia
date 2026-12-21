@@ -16,7 +16,3 @@ As decisões gravadas (ou o rascunho sem aprovação).
 ## Saída
 
 A oferta aceita, a próxima transcrição ou o resumo.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

@@ -19,7 +19,3 @@ citado como impedimento de `<id>` (<equipe>)".
 ## Saída
 
 Impedidos → passo `fila-de-triagem`.
-
-## Pare se
-
-Sem condição própria.

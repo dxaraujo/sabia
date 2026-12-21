@@ -13,7 +13,3 @@ Com mais de um repositório, só com todos mesclados; com parte deles, diga qual
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

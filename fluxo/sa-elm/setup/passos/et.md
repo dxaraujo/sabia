@@ -14,7 +14,3 @@ finalização do desenvolvimento pela `sa-elm.publicar`; pergunte o tipo de arte
 ## Saída
 
 `ET as-built: sim | não` → passo `gl`.
-
-## Pare se
-
-- Nunca.

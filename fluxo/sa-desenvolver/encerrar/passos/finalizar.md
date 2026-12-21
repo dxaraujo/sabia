@@ -17,6 +17,4 @@ A chave `elm` do `agentes.json` e a linha do item no `sprint-<nn>.md` (Tarefas).
 
 Com qualquer resposta → passo `archive`.
 
-## Pare se
-
-Nunca: o ELM não trava o fluxo.
+O ELM não trava o fluxo.

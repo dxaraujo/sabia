@@ -18,7 +18,3 @@ Os termos de negócio que apareceram na entrevista e a chave `glossario` do `age
 ## Saída
 
 Chamada por outra skill → passo `devolver`. Chamada direta → passo `gravar`, com o documento e o glossário.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

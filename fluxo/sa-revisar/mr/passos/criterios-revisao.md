@@ -20,7 +20,3 @@ O MR lido (passo `ler`).
 ## Saída
 
 A lista de achados, do relatório e da pessoa → passo `veredito`.
-
-## Pare se
-
-—

@@ -13,7 +13,3 @@ sprint onde está). Pegue o id com o prefixo do trabalho. Sem id → pergunte qu
 ## Saída
 
 Com a tarefa → passo `horas-antes`. Sem tarefa → passo `devolver`.
-
-## Pare se
-
-- Nunca.

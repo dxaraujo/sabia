@@ -12,7 +12,3 @@ Item sustentação `nova` ou `em-andamento` → `sa-atender.atender`, para as se
 ## Saída
 
 → passo `mostrar-e-seguir`.
-
-## Pare se
-
-Sem condição própria.

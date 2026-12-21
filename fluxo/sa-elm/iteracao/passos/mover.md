@@ -14,7 +14,3 @@ pela `sa-elm.finalizar` (passo cancelar).
 ## Saída
 
 Segue para o passo `devolver`.
-
-## Pare se
-
-- Nunca.

@@ -21,7 +21,3 @@ Os critérios de revisão, a entrada dela (passo `escopo`) e, na C, o C3 (passo 
 ## Saída
 
 Os achados, cada um com evidência, e o resultado de cada item dos critérios de revisão → passo `relatorio`.
-
-## Pare se
-
-—

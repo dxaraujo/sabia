@@ -15,7 +15,3 @@ O `prd.md` aprovado e gravado.
 ## Saída
 
 Sim → passa à `sa-refinar.fatiar`. Senão, termine com o resumo.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

@@ -18,7 +18,3 @@ pedido direto, liste as fatias com `Publicação: pendente` no `status.md` (o ar
 ## Saída
 
 Desenvolvedor, especificador ou produto, com ELM → passo `fonte`. Sem ELM ou sem a booleana → fim.
-
-## Pare se
-
-- Nunca: o ELM não configurado devolve a quem chamou, que segue.

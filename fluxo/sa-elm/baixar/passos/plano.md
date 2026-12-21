@@ -13,7 +13,3 @@ O modo bundle.
 ## Saída
 
 Segue para o passo `baixar-bundle`.
-
-## Pare se
-
-- Nunca.

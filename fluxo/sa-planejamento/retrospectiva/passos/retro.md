@@ -39,7 +39,3 @@ chaves, com o "ok" de quem tem `produto`, no mesmo commit).
 ## Saída
 
 A Retro → passo `regras-aprendidas`.
-
-## Pare se
-
-Sem condição própria.

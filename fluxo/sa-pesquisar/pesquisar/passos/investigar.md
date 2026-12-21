@@ -30,6 +30,4 @@ Antes de ler código de uma stack, carregue a skill do toolkit dela, se o agente
 
 Fatos coletados → passo `fatos`.
 
-## Pare se
-
-Nunca: o que não achou vai para Não encontrado.
+O que não achou vai para Não encontrado.

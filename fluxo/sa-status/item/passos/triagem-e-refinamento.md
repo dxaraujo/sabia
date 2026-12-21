@@ -14,7 +14,3 @@ Fatia ou bug:
 ## Saída
 
 Casou → passo `mostrar-e-seguir`. Não casou → passo `desenvolvimento`.
-
-## Pare se
-
-Sem condição própria.

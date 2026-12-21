@@ -41,6 +41,4 @@ A sprint e o `backlog.md` da branch base.
 
 Ideia ou necessidade nova → passo `cadastro`. Sem nenhuma → passo `backlog`.
 
-## Pare se
-
-Sem condição própria: a review não trava.
+A review não trava.

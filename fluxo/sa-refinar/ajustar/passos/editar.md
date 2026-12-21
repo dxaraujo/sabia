@@ -17,7 +17,3 @@ A fatia ou o bug e a mudança aprovados no passo `previa`.
 ## Saída
 
 Cenário novo que vira item (fatia nova do épico) → passo `cadastro`. Os demais → passo `gravar`.
-
-## Pare se
-
-Nenhuma condição própria.

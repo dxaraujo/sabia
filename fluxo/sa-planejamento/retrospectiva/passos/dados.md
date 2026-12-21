@@ -18,7 +18,3 @@ A sprint escolhida.
 ## Saída
 
 Os dados na tela → passo `retro`. O agente não redige ponto: quem levanta é o time, na página.
-
-## Pare se
-
-Sem condição própria.

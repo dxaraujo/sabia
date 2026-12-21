@@ -22,6 +22,4 @@ A pergunta é feita à pessoa, também na IA autopilot: o iniciar é com ela, e 
 
 Com ou sem o item no ELM → passo `seguir`.
 
-## Pare se
-
-Nunca: o ELM não trava o fluxo.
+O ELM não trava o fluxo.

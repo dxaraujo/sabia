@@ -15,7 +15,3 @@ da pessoa. As outras skills citam esta regra.
 ## Saída
 
 A pessoa e as booleanas dela → passo `sustentacao`.
-
-## Pare se
-
-Sem condição própria.

@@ -20,7 +20,3 @@ MRs, `status.md`, pitch, PRD, fichas e `elm/`.
 ## Saída
 
 Esperando pessoa → passo `retrabalho`.
-
-## Pare se
-
-Sem condição própria.

@@ -20,7 +20,3 @@ O `design.md` (Decisões técnicas) e o código da branch.
 ## Saída
 
 ADRs e as-built no MR → passo `mr`.
-
-## Pare se
-
-Nunca.

@@ -21,7 +21,3 @@ A situação de cada arquivo de `elm/`, o `backlog.md` e o `sprint-<nn>.md` aber
 ## Saída
 
 Devolva a quem chamou (a `sa-refinar.detalhar` segue com o DoR), de volta à branch anterior. No pedido direto, termine com o resumo.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

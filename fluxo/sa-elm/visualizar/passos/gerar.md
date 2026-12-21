@@ -14,7 +14,3 @@ filtros por tipo, pasta e galáxia (planeta = documento, lua = chunk). Gerar de 
 ## Saída
 
 Gerado → passo `saida`. Erro de índice ou de bundle → passo `sem-indice`.
-
-## Pare se
-
-- Nunca.

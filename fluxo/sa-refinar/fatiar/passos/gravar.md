@@ -20,7 +20,3 @@ A tabela aprovada e ordenada no passo `perguntar`.
 ## Saída
 
 Linhas, fichas e a linha do épico prontas para gravar → passo `commit-na-branch-base`.
-
-## Pare se
-
-Nenhuma condição própria: as paradas da gravação são as do passo `commit-na-branch-base`.

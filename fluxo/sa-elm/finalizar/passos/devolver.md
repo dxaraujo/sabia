@@ -13,7 +13,3 @@ skill que chamou. No pedido direto, encerre.
 ## Saída
 
 Fim do fluxo.
-
-## Pare se
-
-- Nunca.

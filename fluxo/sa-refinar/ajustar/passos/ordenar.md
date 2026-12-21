@@ -13,7 +13,3 @@ urgente e não depende da ordem. As fatias de um épico podem ficar fora do bloc
 ## Saída
 
 A ordem nova → passo `gravar`.
-
-## Pare se
-
-Nenhuma condição própria.

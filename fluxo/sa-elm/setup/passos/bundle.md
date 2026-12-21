@@ -13,7 +13,3 @@ agora?". Com o "sim", chame a `sa-elm.baixar` no modo bundle e volte aqui. Com "
 ## Saída
 
 Segue para o passo `devolver`.
-
-## Pare se
-
-- Nunca.

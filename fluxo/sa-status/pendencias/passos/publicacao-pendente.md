@@ -12,7 +12,3 @@ A coleta (`sa-status.painel.publicacao-pendente`). Sem a seção ELM no `.sabia/
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

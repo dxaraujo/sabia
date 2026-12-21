@@ -15,7 +15,3 @@ avise que a data não mudou. O bundle nunca é editado à mão. Prepare o commit
 ## Saída
 
 Segue para o passo `commit`. Bundle no `.gitignore` → sem commit: passo `indexar`.
-
-## Pare se
-
-- Nunca.

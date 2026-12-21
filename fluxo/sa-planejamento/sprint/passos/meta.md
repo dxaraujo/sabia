@@ -13,7 +13,3 @@ previsão. Quem tem `produto` decide. No reabastecimento, a meta fica a mesma.
 ## Saída
 
 A meta → passo `proposta`.
-
-## Pare se
-
-Sem condição própria.

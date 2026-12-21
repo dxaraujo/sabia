@@ -18,7 +18,3 @@ O fluxo que incluiu as regras.
 ## Saída
 
 Segue para o passo `identidade`.
-
-## Pare se
-
-- Nunca.

@@ -13,7 +13,3 @@ os impedidos que vieram de `nova` com o `até` vencido (a entrada comum os liber
 ## Saída
 
 A fila → passo `esperando-pessoa`.
-
-## Pare se
-
-Sem condição própria.

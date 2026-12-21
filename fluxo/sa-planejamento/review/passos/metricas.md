@@ -19,7 +19,3 @@ A sprint e o `backlog.md` da branch base.
 ## Saída
 
 A seção `## Métricas` → passo `gravar`.
-
-## Pare se
-
-Sem condição própria.

@@ -12,7 +12,3 @@ Siga pela `sa-status.item` a partir do `sa-status.item.estado`, terminando no "s
 ## Saída
 
 Escolheu → passa a `sa-status.item.estado`. Sem escolha → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

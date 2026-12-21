@@ -20,7 +20,3 @@ O 🔎 da revisão humana (passo `cenarios`).
 ## Saída
 
 Cada resultado com a decisão. Algum ❌ adiado → passo `cadastro`, um por achado.
-
-## Pare se
-
-—

@@ -13,7 +13,3 @@ Inclua as regras (`sa-elm.regras`). Modo artefatos sem a fatia → pergunte qual
 ## Saída
 
 Modo tarefas → passo `tarefas`. Modo artefatos → passo `artefatos`. Modo migração → passo `titulos`. ELM não configurado → fim.
-
-## Pare se
-
-- Nunca: o ELM não configurado devolve a quem chamou, que segue.

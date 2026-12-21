@@ -29,7 +29,3 @@ VERIFICACAO: ACEITO | REJEITADO | AMBIENTE
 ## Saída
 
 O bloco 🔎, com o fecho na última linha, devolvido a quem chamou. Aqui o fluxo termina.
-
-## Pare se
-
-—

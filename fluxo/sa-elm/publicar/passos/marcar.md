@@ -15,7 +15,3 @@ falta. O artefato pulado volta ao especificador: a `sa-elm.conferir` mostra a di
 ## Saída
 
 Segue para o passo `gravar`.
-
-## Pare se
-
-- Nunca.

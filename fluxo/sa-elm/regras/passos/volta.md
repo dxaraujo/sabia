@@ -12,7 +12,3 @@ Devolva ao passo `inicio` do fluxo que incluiu as regras: "configurado" ou "ELM 
 ## Saída
 
 O fluxo que incluiu segue do passo `inicio`.
-
-## Pare se
-
-- Nunca.

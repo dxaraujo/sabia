@@ -13,7 +13,3 @@ Prazo do cabeçalho do registro. Prazo `—` fica fora do "vencendo".
 ## Saída
 
 Sustentação por categoria → passo `execucao`.
-
-## Pare se
-
-Sem condição própria.

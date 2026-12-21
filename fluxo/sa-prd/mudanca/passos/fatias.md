@@ -20,7 +20,3 @@ Para cada fatia do épico cujos artefatos afetados ou cenários citam um requisi
 ## Saída
 
 Alguma fatia `concluida` atingida → passo `cadastrar`. Nenhuma → passo `devolver`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

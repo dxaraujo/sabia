@@ -23,7 +23,3 @@ O item e o documento (Decisões, Em aberto) e a ATA do item, se existir.
 ## Saída
 
 A árvore ordenada, com o que tem fonte respondido → passo `rodadas`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

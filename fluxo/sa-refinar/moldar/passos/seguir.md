@@ -23,7 +23,3 @@ moldar recebe "deseja incluir <ep-nn> no ELM na Sprint <nn>, com a tarefa ESP (m
 
 Investir com o "sim" → passa à `sa-prd.prd`. Cabe em G com o "sim" → passa à `sa-refinar.detalhar`. Cancelar com o "sim" →
 passo `entrada`, com o próximo épico. Sem decisão, ou "não" → fim.
-
-## Pare se
-
-Nenhuma condição própria.

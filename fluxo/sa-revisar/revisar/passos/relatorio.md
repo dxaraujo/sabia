@@ -21,7 +21,3 @@ Os achados e as verificações (passo `evidencia`).
 ## Saída
 
 O relatório, com o fecho na última linha, devolvido a quem chamou. Aqui o fluxo termina.
-
-## Pare se
-
-—

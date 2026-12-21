@@ -21,7 +21,3 @@ Na raiz do projeto, nunca de dentro da worktree.
 ## Saída
 
 Worktree removida (ou mantida pela pessoa) e loop apagado → passo `seguir`.
-
-## Pare se
-
-Nunca.

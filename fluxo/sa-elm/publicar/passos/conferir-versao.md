@@ -14,7 +14,3 @@ resto segue.
 ## Saída
 
 O lote conferido → passo `publicar`.
-
-## Pare se
-
-- Nunca.

@@ -13,7 +13,3 @@ membros ativos e as booleanas `desenvolvedor` · `especificador` · `produto`.
 ## Saída
 
 Políticas e membros → passo `identidade`.
-
-## Pare se
-
-Sem condição própria.

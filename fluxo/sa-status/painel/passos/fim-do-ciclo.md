@@ -16,7 +16,3 @@ No último dia da sprint, ou depois: `<n> itens em aberto → a virada pergunta 
 ## Saída
 
 Fim do ciclo → passo `sugestao`.
-
-## Pare se
-
-Sem condição própria.

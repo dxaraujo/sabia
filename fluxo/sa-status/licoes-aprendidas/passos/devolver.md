@@ -13,7 +13,3 @@ ofereça "levar à retrospectiva?".
 ## Saída
 
 Sim → `sa-planejamento.retrospectiva`, na mesma sessão. Chamado ou sem o sim → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

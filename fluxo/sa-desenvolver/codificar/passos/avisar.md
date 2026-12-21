@@ -30,7 +30,3 @@ Nos outros modos:
 ## Saída
 
 A saída da definição do fluxo: o merge, a espera da revisão ou, na IA autopilot, o resumo.
-
-## Pare se
-
-Nunca: o fluxo termina aqui.

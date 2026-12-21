@@ -20,7 +20,3 @@ As decisões (passo `decisao`) e os cadastros gravados, se houve.
 ## Saída
 
 A revisão humana no MR e a pessoa de volta à branch anterior. Aqui o fluxo termina.
-
-## Pare se
-
-—

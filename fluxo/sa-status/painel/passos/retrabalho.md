@@ -13,7 +13,3 @@ Fase `retrabalho`, ou MR com threads abertas que pedem mudança → o dono da br
 ## Saída
 
 Retrabalho → passo `topo-puxavel`.
-
-## Pare se
-
-Sem condição própria.

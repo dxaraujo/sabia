@@ -19,7 +19,3 @@ Tudo vai no mesmo commit do passo `gravar`.
 ## Saída
 
 Segue para o passo `ligar`.
-
-## Pare se
-
-- Nunca.

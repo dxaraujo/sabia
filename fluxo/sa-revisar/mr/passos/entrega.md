@@ -21,7 +21,3 @@ O MR aprovado ou com mudanças pedidas (passo `veredito`) e os cadastros gravado
 ## Saída
 
 O revisor fora do MR, com o próximo passo do autor dito. Aqui o fluxo termina.
-
-## Pare se
-
-—

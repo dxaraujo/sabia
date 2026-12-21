@@ -13,7 +13,3 @@ estourada: quem tem `produto` decide o que entra" (a `sa-atender.atender` segue 
 ## Saída
 
 A reserva de capacidade → passo `fim-do-ciclo`.
-
-## Pare se
-
-Sem condição própria.

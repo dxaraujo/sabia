@@ -23,7 +23,3 @@ A proposta com o "ok".
 ## Saída
 
 Os arquivos e a mensagem → passo `commit-na-branch-base`.
-
-## Pare se
-
-Sem condição própria.

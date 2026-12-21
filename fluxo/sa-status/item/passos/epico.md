@@ -15,7 +15,3 @@ O estado.
 ## Saída
 
 Casou → passo `mostrar-e-seguir`. Não casou → passo `sustentacao`.
-
-## Pare se
-
-Sem condição própria.

@@ -18,7 +18,3 @@ o protótipo, à `sa-especificar.prototipo`.
 ## Saída
 
 O que muda escrito e validado → passo `aprovar`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

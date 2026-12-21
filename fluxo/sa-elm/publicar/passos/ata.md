@@ -13,6 +13,4 @@ Pergunte "subir a ATA <nn> junto?". Com "sim", `elm_publicar_req` com a sigla `A
 
 Segue para o passo `marcar`.
 
-## Pare se
-
-- Nunca: a ATA não trava a publicação.
+A ATA não trava a publicação.

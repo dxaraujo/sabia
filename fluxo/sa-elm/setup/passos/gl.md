@@ -13,7 +13,3 @@ Anote para a devolução se a PA tem o tipo GL no DOORS Next. A escolha de onde 
 ## Saída
 
 Segue para o passo `gravar-pa`.
-
-## Pare se
-
-- Nunca.

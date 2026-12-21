@@ -30,6 +30,4 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 
 A ficha e a linha prontas para gravar → passo `commit-na-branch-base`.
 
-## Pare se
-
-Nenhuma condição própria: DoR incompleta só deixa o item `aceita`.
+DoR incompleta só deixa o item `aceita`.

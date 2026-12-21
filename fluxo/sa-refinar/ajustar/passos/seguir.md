@@ -17,7 +17,3 @@ O ajuste gravado no passo `commit-na-branch-base`, ou a parada sem gravar.
 ## Saída
 
 "sim" → passo `previa`. "não" → fim.
-
-## Pare se
-
-Nenhuma condição própria.

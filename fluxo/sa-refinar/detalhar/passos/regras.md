@@ -20,6 +20,4 @@ A linha e a ficha da fatia ou do bug (Entrada, e Objetivo e artefatos afetados n
 
 Regras, exemplos aceitos, Não muda, Decisões e as perguntas sem resposta → passo `cenarios`.
 
-## Pare se
-
-Nenhuma condição própria: pergunta sem resposta segue para o passo `duvidas`.
+Pergunta sem resposta segue para o passo `duvidas`.

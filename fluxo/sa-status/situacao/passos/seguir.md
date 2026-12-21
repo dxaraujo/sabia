@@ -13,7 +13,3 @@ Item cancelado ou devolvido ao backlog, com ELM e tarefa na linha da sprint → 
 ## Saída
 
 O fluxo termina.
-
-## Pare se
-
-Sem condição própria.

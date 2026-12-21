@@ -16,7 +16,3 @@ O pedido de ajuste e os itens; na mudança do PRD, as fatias com artefatos afeta
 Com o ok, o passo do ajuste: ordenar → passo `ordenar`; dividir → passo `dividir`; juntar → passo `juntar`; editar
 → passo `editar`; cancelar a fatia ou o bug → passo `cancelar-fatia`; cancelar o épico → passo `cancelar-epico`. Sem
 o ok → passo `seguir`, sem gravar.
-
-## Pare se
-
-Nenhuma condição própria: a entrada já conferiu a booleana `produto`.

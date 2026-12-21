@@ -15,7 +15,3 @@ MCP, use o link do campo MR do `status.md` e diga "MR não conferido".
 ## Saída
 
 MRs por item → passo `tasks`.
-
-## Pare se
-
-Sem condição própria.

@@ -13,7 +13,3 @@ Inclua as regras (`sa-elm.regras`).
 ## Saída
 
 Configurado → passo `criar`. ELM não configurado → fim.
-
-## Pare se
-
-- Nunca: o ELM não configurado devolve a quem chamou, que segue.

@@ -14,7 +14,3 @@ da spec → quem versionou tira do git (o dado vai para
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

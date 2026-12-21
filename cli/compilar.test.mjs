@@ -19,7 +19,7 @@ function escrever(base, arquivos) {
   return base;
 }
 
-const passo = (resumo, corpo = "Faça a coisa.") => `---\n{"resumo": "${resumo}"}\n---\n## Entrada\n\nx\n\n## Faça\n\n${corpo}\n\n## Saída\n\ny\n\n## Pare se\n\n—\n`;
+const passo = (resumo, corpo = "Faça a coisa.") => `---\n{"resumo": "${resumo}"}\n---\n## Entrada\n\nx\n\n## Faça\n\n${corpo}\n\n## Saída\n\ny\n`;
 const mestre = (d, corpo = "# Título\n\nEntrada geral.\n\n## Regras\n\n- Uma regra.\n") => `---\n${JSON.stringify(d)}\n---\n${corpo}`;
 const skill = (nome, h1 = `# ${nome} — Teste`) => `---\nname: ${nome}\nmetadata:\n  version: "1.0.0"\n---\n\n${h1}\n`;
 
@@ -130,6 +130,8 @@ test("validação: recusa a fonte com erro, com arquivo:linha", () => {
   assert.match(e, /prefixo ~\/\.sabia\/fluxo/);
   const g = carregar(fixture({ "fluxo/sa-b/y/y.md": mestre({ fluxo: "y", dono: "sa-dois", quando: ["q"], passos: [{ id: "grafo" }] }), "fluxo/sa-b/y/passos/grafo.md": passo("x") }));
   assert.match(validar(g).join("\n"), /fluxo\/sa-b\/y\/y\.md:2: passo grafo: id reservado/);
+  const p = carregar(fixture({ "fluxo/sa-a/a/passos/rev.md": `${passo("x")}\n## Pare se\n\n- Nunca: segue.\n` }));
+  assert.match(validar(p).join("\n"), /rev\.md:1: Pare se sem condição própria: apague a seção/);
 });
 
 test("validação: template citado que não existe em template/ é recusado", () => {
@@ -456,9 +458,11 @@ test("validarSkillsDaPasta: um erro por SKILL.md acima do limite; a pasta que n�
 });
 
 test("pareSeVazio: o vazio, o 'Nunca' e o 'Sem condição própria' contam; a condição real e a seção ausente, não", () => {
-  for (const c of ["## Pare se\n\n", "## Pare se\n\n- Nunca.\n", "## Pare se\n\nSem condição própria.\n\n## Outra\nx", "## Pare se\n\n—\n", "## Pare se\n\nNenhum caso próprio deste passo.\n"])
+  for (const c of ["## Pare se\n\n", "## Pare se\n\n- Nunca.\n", "## Pare se\n\nSem condição própria.\n\n## Outra\nx", "## Pare se\n\n—\n", "## Pare se\n\nNenhum caso próprio deste passo.\n",
+    "## Pare se\n\n- Nunca: o ELM não trava o fluxo.\n"])
     assert.equal(pareSeVazio(c), true, c);
-  for (const c of ["## Faça\n\n1. x\n", "## Pare se\n\n- Sem o \"ok\" → nada é gravado.\n", "## Pare se\n\n- Nunca invente: pare e pergunte.\n".replace("Nunca invente", "Falta a tabela")])
+  for (const c of ["## Faça\n\n1. x\n", "## Pare se\n\n- Sem o \"ok\" → nada é gravado.\n", "## Pare se\n\n- Falta a tabela: pare e pergunte.\n",
+    "## Pare se\n\n- Nunca grave sem o sim.\n- Sem branch → pare.\n"])
     assert.equal(pareSeVazio(c), false, c);
 });
 

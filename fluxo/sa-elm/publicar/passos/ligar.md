@@ -13,7 +13,3 @@ Se a coluna Tarefas da linha do item no `sprint-<nn>.md` tem uma `DEV`, ligue a 
 ## Saída
 
 Segue para o passo `ata`.
-
-## Pare se
-
-- Nunca.

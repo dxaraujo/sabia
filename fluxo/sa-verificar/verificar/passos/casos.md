@@ -19,7 +19,3 @@ Os resultados por cenário (passo `executar`) e a trilha da fatia.
 ## Saída
 
 O `CT.csv` reescrito (ou nada, na trivial e na revisão humana) → passo `resultado`. O commit é de quem chamou.
-
-## Pare se
-
-—

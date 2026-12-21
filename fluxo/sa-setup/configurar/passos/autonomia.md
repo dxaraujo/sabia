@@ -18,7 +18,3 @@ Mostre, sem perguntas (cartão W7):
 ## Saída
 
 → passo `steering`.
-
-## Pare se
-
-- Nada.

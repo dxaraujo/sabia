@@ -16,7 +16,3 @@ A sprint gravada.
 ## Saída
 
 Sim → `sa-desenvolver.iniciar`, na mesma sessão. Sem o sim → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

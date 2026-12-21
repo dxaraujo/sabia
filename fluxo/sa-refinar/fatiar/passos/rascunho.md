@@ -37,6 +37,4 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
 
 A tabela com cobertura completa e a fatia ponta a ponta → passo `perguntar`.
 
-## Pare se
-
-Nenhuma condição própria: cobertura incompleta se corrige antes de mostrar.
+Cobertura incompleta se corrige antes de mostrar.

@@ -22,7 +22,3 @@ atendimento?" (`sa-elm.item`, IB e ligação).
 
 Desdobramento → passo `cadastro`, um por item; depois, o commit no passo `commit-na-branch-base`. Nada → passo
 `commit-na-branch-base`. Depois do commit, o fluxo termina.
-
-## Pare se
-
-—

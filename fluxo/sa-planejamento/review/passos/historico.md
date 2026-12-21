@@ -24,6 +24,4 @@ A sprint, o `backlog.md` da branch base e as entregas da review.
 
 A seção da sprint, com o "ok" da pessoa → passo `metricas`. Sem entrega no ciclo → nada a acrescentar; siga.
 
-## Pare se
-
-Sem condição própria: sem o "ok" às frases, o histórico não é gravado e o fluxo segue.
+Sem o "ok" às frases, o histórico não é gravado e o fluxo segue.

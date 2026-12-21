@@ -14,7 +14,3 @@ Pergunte se já há alguém definido para algum item (`ft-031: <usuario>`). Nunc
 ## Saída
 
 As linhas com responsável ou `—` → passo `meta`.
-
-## Pare se
-
-Sem condição própria.

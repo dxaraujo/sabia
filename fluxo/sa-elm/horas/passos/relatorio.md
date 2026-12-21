@@ -13,7 +13,3 @@ horas por tarefa na iteração da sprint da equipe ativa (`elm_horas(iteracao, e
 ## Saída
 
 Segue para o passo `devolver`.
-
-## Pare se
-
-- Nunca.

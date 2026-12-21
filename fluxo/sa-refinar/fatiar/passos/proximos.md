@@ -16,7 +16,3 @@ Com ELM: "as <n> fatias do <ep-nn> foram aprovadas. Deseja criar os itens de bac
 ## Saída
 
 "sim" → passa à `sa-refinar.detalhar`, com a primeira fatia. "não" → fim.
-
-## Pare se
-
-Nenhuma condição própria.

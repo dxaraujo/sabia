@@ -20,7 +20,3 @@ Os critérios de revisão C e a branch `<id>` (passo `escopo`). Nos critérios d
 ## Saída
 
 O resultado do C3 (✅, ❌ ou AMBIENTE), com a evidência → passo `evidencia`.
-
-## Pare se
-
-—

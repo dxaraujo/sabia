@@ -39,7 +39,3 @@ conclusão, `planejamento: roadmap <release> concluída`).
 ## Saída
 
 Roadmap com o "ok" → passo `commit-na-branch-base`. Sem roadmap ou sem o "ok" → passo `seguir`.
-
-## Pare se
-
-Sem condição própria.

@@ -16,7 +16,3 @@ O backlog, os `prd.md` e as fatias por `pai`.
 ## Saída
 
 Refinamento e produto → passo `reserva-capacidade`.
-
-## Pare se
-
-Sem condição própria.

@@ -24,7 +24,3 @@ A sugestão diz a skill dona e quem pode (regras da skill).
 ## Saída
 
 A sugestão → passo `mostrar`.
-
-## Pare se
-
-Sem condição própria.

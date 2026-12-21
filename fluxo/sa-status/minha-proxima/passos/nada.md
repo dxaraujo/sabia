@@ -13,7 +13,3 @@ ofereça a fila de triagem (`sa-triar.triar`).
 ## Saída
 
 Sim → a skill oferecida, na mesma sessão. Sem o sim → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

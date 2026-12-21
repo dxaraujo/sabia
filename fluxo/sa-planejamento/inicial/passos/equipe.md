@@ -28,6 +28,4 @@ usuário do ELM, para a atribuição das tarefas não falhar depois. A resposta 
 
 A equipe proposta → passo `acordos`. A gravação vem junto com os acordos.
 
-## Pare se
-
-Sem condição própria: nada é gravado aqui.
+Nada é gravado aqui.

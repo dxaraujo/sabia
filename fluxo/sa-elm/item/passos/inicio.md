@@ -15,7 +15,3 @@ trabalho a perguntar.
 ## Saída
 
 Configurado → passo `ib` (ou o modo pedido). ELM não configurado → fim, e quem ofereceu segue.
-
-## Pare se
-
-- Nunca: o ELM não configurado devolve a quem chamou, que segue.

@@ -15,7 +15,3 @@ O resultado do merge, da conclusão, do archive e da publicação.
 ## Saída
 
 A saída da definição do fluxo: a próxima, ou o fim.
-
-## Pare se
-
-Nunca: o fluxo termina aqui.

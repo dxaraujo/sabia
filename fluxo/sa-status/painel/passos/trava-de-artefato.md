@@ -17,7 +17,3 @@ As pastas `elm/` das fatias e os artefatos afetados das fichas, na branch base.
 ## Saída
 
 Travas por item → passo `metricas`.
-
-## Pare se
-
-Sem condição própria.

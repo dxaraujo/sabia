@@ -19,7 +19,3 @@ A coleta e a pessoa.
 ## Saída
 
 A lista → passo `mostrar`.
-
-## Pare se
-
-Sem condição própria.

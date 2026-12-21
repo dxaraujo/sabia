@@ -13,7 +13,3 @@ quando só muda na branch base → o dono da branch desfaz a alteração na bran
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

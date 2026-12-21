@@ -161,7 +161,7 @@ test("skill de fluxo é compilada com os links do projeto: os passos gerados ent
     "skills/sa-desenvolver/SKILL.md": "---\nname: sa-desenvolver\nmetadata:\n  version: \"2.0.0\"\n---\n# sa-desenvolver\n",
     "fluxo/travas.json": { travas: {} },
     "fluxo/sa-desenvolver/codificar/codificar.md": '---\n{"fluxo": "codificar", "dono": "sa-x", "passos": [{"id": "tarefa"}]}\n---\n# Codificar\n',
-    "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo.\n\n## Saída\n\n## Pare se\n\n—\n',
+    "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo.\n\n## Saída\n',
   });
   const proj = projeto();
   await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode" });
@@ -173,7 +173,7 @@ test("skill de fluxo é compilada com os links do projeto: os passos gerados ent
   assert.equal(inst.skills[".agents/skills/sa-desenvolver"], s.resumoDe(s.hashes(dir)));
   assert.equal(inst.compilador, JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version);
   fs.appendFileSync(path.join(dir, "references/codificar/tarefa.md"), "editado\n");
-  escrever(fw, { "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo novo.\n\n## Saída\n\n## Pare se\n\n—\n' });
+  escrever(fw, { "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo novo.\n\n## Saída\n' });
   await s.atualizar({ projeto: proj });  // instalado de uma pasta: atualiza de lá; o passo editado à mão fica
   assert.match(fs.readFileSync(path.join(dir, "references/codificar/tarefa.md"), "utf8"), /editado/);
 });

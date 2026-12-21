@@ -13,7 +13,3 @@ linha do épico, o registro da sustentação). A mensagem é a do passo.
 ## Saída
 
 O commit preparado → passo `commit-na-branch-base`.
-
-## Pare se
-
-Nenhuma condição própria: as paradas da gravação são as do passo `commit-na-branch-base`.

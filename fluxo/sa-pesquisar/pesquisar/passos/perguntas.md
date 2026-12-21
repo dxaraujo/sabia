@@ -14,7 +14,3 @@ O escopo e as perguntas recebidas.
 ## Saída
 
 Lista de perguntas → passo `investigar`.
-
-## Pare se
-
-Nunca.

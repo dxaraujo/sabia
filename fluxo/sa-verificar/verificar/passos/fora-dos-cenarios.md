@@ -17,7 +17,3 @@ Os resultados (passo `executar`) e o que apareceu fora dos cenários, inclusive 
 ## Saída
 
 A seção Fora dos cenários (ou vazia) → passo `casos`.
-
-## Pare se
-
-—

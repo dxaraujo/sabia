@@ -13,7 +13,3 @@ não há bundle, e devolva. `pa` incompleto (erro `config`) → mostre o campo e
 ## Saída
 
 Modo bundle → passo `plano`. Modo artefato → passo `artefato`. Sem ELM ou `pa` incompleto → fim.
-
-## Pare se
-
-- Nunca.

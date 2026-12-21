@@ -17,7 +17,3 @@ Com ELM e item sem `ib`: "<id> foi registrado. Deseja criar o item de backlog de
 ## Saída
 
 Triar agora → passa à `sa-triar.triar`. Mais um item → passo `cadastrar`. "não" → fim.
-
-## Pare se
-
-Nenhuma condição própria.

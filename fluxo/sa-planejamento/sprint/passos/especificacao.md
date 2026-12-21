@@ -20,7 +20,3 @@ puxa acrescenta a linha.
 ## Saída
 
 As linhas de especificação escolhidas → passo `previsao`.
-
-## Pare se
-
-Sem condição própria.

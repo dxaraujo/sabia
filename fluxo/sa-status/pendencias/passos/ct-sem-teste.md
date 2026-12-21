@@ -13,7 +13,3 @@ Linha do `CT.csv` da fatia aberta cujo `CT-nn` não aparece (`git grep`) nos tes
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

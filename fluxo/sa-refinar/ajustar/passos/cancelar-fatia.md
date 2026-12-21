@@ -17,7 +17,3 @@ A fatia ou o bug e o motivo aprovados no passo `previa`.
 ## Saída
 
 O cancelamento → passo `gravar`.
-
-## Pare se
-
-Nenhuma condição própria: a entrada já recusou a fatia `em-andamento` (o cancelamento dela é da `sa-status.situacao`).

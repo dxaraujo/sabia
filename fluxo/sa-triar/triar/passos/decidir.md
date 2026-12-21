@@ -24,6 +24,4 @@ anterior e à fila.
 
 Aceito → passo `classificar`. Duplicado, recusa, falta informação ou agora não → passo `registrar`.
 
-## Pare se
-
-Nenhuma condição própria: todo ramo grava.
+Todo ramo grava.

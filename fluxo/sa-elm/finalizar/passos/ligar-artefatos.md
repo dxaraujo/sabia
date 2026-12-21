@@ -14,7 +14,3 @@ ligado pela `sa-elm.publicar`. Sem artefatos afetados ou `nenhum requisito` → 
 ## Saída
 
 Segue para o passo `ib`.
-
-## Pare se
-
-- Nunca.

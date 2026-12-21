@@ -12,7 +12,3 @@ Marque `[x]` só no que está pronto e verde. Na trivial e na Sustentação, pul
 ## Saída
 
 → passo `horas`.
-
-## Pare se
-
-Sem condição própria.

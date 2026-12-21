@@ -30,7 +30,3 @@ A aplicação no ar e os dados prontos (passo `ambiente`).
 ## Saída
 
 O resultado de cada cenário → passo `fora-dos-cenarios`.
-
-## Pare se
-
-—

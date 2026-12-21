@@ -13,7 +13,3 @@ Liste `⚠️ <pendência> · <item> → <skill.fluxo> (<quem>)`, ou "nenhuma". 
 ## Saída
 
 Sim → a skill da primeira, na mesma sessão. Chamado ou sem o sim → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

@@ -14,7 +14,3 @@ pendência no formato `<pendência> · <item> → <skill.fluxo> (<quem>)`.
 ## Saída
 
 A coleta → passo `publicacao-pendente`.
-
-## Pare se
-
-Sem condição própria.

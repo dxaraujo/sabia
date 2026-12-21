@@ -14,7 +14,3 @@ prioridade deles fica vazia até quem tem `produto` decidir na `sa-triar.triar`.
 ## Saída
 
 Urgente → passo `impedidos`.
-
-## Pare se
-
-Sem condição própria.

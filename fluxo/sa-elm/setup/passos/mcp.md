@@ -17,6 +17,4 @@ A sessão sem agente.
 
 Tudo certo → passo `montar-pa`. Faltou algum → passo `devolver`, com `elm: false`.
 
-## Pare se
-
-- Nunca: o que falta vira `elm: false` e a `sa-setup` segue.
+O que falta vira `elm: false` e a `sa-setup` segue.

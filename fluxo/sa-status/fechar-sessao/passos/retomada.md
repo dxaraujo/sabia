@@ -13,7 +13,3 @@ Na mesma tarefa: "seguir para a próxima?". Em outra tarefa: termine com a frase
 ## Saída
 
 Sim → a próxima etapa do item, na mesma sessão. Senão → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

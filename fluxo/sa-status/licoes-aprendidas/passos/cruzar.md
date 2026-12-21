@@ -14,7 +14,3 @@ o template `sa-planejamento/regras-aprendidas.md`.
 ## Saída
 
 As lições aprendidas marcadas → passo `devolver`.
-
-## Pare se
-
-Sem condição própria.

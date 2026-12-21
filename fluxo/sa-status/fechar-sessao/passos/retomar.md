@@ -14,7 +14,3 @@ vai na seção Atividade do registro.
 ## Saída
 
 → passo `tasks`.
-
-## Pare se
-
-Sem condição própria.

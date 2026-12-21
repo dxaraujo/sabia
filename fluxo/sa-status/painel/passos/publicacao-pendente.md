@@ -16,7 +16,3 @@ Publicar agora?". Acima de `alertas.publicacao_pendente_dias` do `acordos.json` 
 ## Saída
 
 Pendências de publicação → passo `elm-a-fazer`.
-
-## Pare se
-
-Sem condição própria.

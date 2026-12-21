@@ -16,7 +16,3 @@ Os itens com `concluida_em` (a do `backlog.md`) nas datas da sprint.
 ## Saída
 
 As lições aprendidas com a origem → passo `cruzar`.
-
-## Pare se
-
-Sem condição própria.

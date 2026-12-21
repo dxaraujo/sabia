@@ -14,7 +14,3 @@ Mostre `📤 DOORS · publicados <n> · pulados <n> · manuais <n> · Publicaç�
 ## Saída
 
 Fim do fluxo.
-
-## Pare se
-
-- Nunca.

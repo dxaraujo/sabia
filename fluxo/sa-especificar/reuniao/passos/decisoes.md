@@ -27,7 +27,3 @@ aberta, siga.
 ## Saída
 
 As decisões no documento → passo `gravar`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

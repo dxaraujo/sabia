@@ -18,7 +18,3 @@ Os fatos da investigação.
 ## Saída
 
 Os fatos devolvidos → o fluxo termina.
-
-## Pare se
-
-Nunca.

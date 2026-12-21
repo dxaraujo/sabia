@@ -13,7 +13,3 @@ Mostre: arquivado (caminho) ou mantido no lugar (Kiro) ou nada a arquivar, e a P
 ## Saída
 
 Devolva à `sa-desenvolver.encerrar`, que segue. No pedido direto, termine com o resumo.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

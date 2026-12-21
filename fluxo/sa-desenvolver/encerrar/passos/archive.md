@@ -22,6 +22,4 @@ A linha Execução do `status.md` já foi gravada no passo `concluir`, antes do 
 
 Spec arquivada (ou nada a arquivar) → passo `worktree`.
 
-## Pare se
-
-Nunca: o archive avisa e devolve.
+O archive avisa e devolve.

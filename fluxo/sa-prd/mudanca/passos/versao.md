@@ -15,7 +15,3 @@ O `prd.md` aprovado e o pedido de mudança, com a origem.
 ## Saída
 
 O PRD sem aprovação e com a versão nova → passo `editar`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

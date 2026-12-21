@@ -18,6 +18,4 @@ Os exemplos aceitos no passo `regras`; na fatia de épico, os cenários do PRD q
 
 A seção Cenários → passo `artefatos`.
 
-## Pare se
-
-Nenhuma condição própria: exemplo sem Então verificável volta como pergunta ao passo `duvidas`.
+Exemplo sem Então verificável volta como pergunta ao passo `duvidas`.

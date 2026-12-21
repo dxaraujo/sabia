@@ -17,7 +17,3 @@ O backlog e a sprint.
 ## Saída
 
 Atribuição e estado por item → passo `mr`.
-
-## Pare se
-
-Sem condição própria.

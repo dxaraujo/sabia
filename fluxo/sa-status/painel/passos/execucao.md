@@ -20,7 +20,3 @@ As worktrees sem loop aparecem em andamento, pela branch.
 ## Saída
 
 A posição de cada item e os parados → passo `publicacao-pendente`.
-
-## Pare se
-
-Sem condição própria.

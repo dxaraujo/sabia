@@ -38,7 +38,3 @@ Mensagem do commit: `backlog: triagem <id>`. Não toque no ELM nem no `sprint-<n
 ## Saída
 
 Item novo ou troca de série → passo `cadastro`. Item que já está no `backlog.md` → passo `commit-na-branch-base`.
-
-## Pare se
-
-Nenhuma condição própria: as paradas da gravação são as do passo `commit-na-branch-base`.

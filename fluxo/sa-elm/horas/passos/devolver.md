@@ -13,7 +13,3 @@ Veio da `sa-elm.finalizar` → volte ao passo dela que chamou. Veio de outra ski
 ## Saída
 
 Fim do fluxo.
-
-## Pare se
-
-- Nunca.

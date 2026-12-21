@@ -21,7 +21,3 @@ O roteiro (passo `roteiro`) e a seção Verificação de aceite do `sabia.md`.
 
 A aplicação no ar e os dados prontos → passo `executar`. A aplicação não sobe por ambiente (serviço fora do ar,
 credencial de teste) → todos os cenários ⚠️ ambiente, com o que faltou → passo `resultado`.
-
-## Pare se
-
-—

@@ -15,6 +15,4 @@ que volta para cá. Com "não", siga.
 
 Segue para o passo `concluir`.
 
-## Pare se
-
-- Nunca: horas nunca travam a conclusão.
+Horas nunca travam a conclusão.

@@ -23,6 +23,4 @@ A `## Review` do `sprint-<nn>.md` publicada e o `backlog.md` da branch base, já
 
 O que mudou, na tela → passo `historico`.
 
-## Pare se
-
-Sem condição própria: a resposta sobre o ELM não trava.
+A resposta sobre o ELM não trava.

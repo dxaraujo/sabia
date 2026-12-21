@@ -20,7 +20,3 @@ ações às cegas.
 ## Saída
 
 Segue para o passo `devolver`.
-
-## Pare se
-
-- Nunca.

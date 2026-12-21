@@ -14,7 +14,3 @@ arquivo, não há pendência: o painel já sugere o planejamento inicial.
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

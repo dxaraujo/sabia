@@ -18,7 +18,3 @@ Para cada item `impedida` ou `impedido` com id no `por`, confira os itens que im
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

@@ -15,7 +15,3 @@ Junte o status e a `obs` do `backlog.md`, a linha da sprint aberta, a branch `<i
 ## Saída
 
 O estado → passo `terminal`.
-
-## Pare se
-
-Sem condição própria.

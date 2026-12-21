@@ -299,7 +299,9 @@ export function validar(m) {
       }
       if (!x.dados) { e(x.arq, 1, `passo ${x.id} sem arquivo ou sem front-matter`); continue; }
       if (!x.dados.resumo) e(x.arq, 2, "passo sem resumo");
-      for (const sec of ["## Entrada", "## Faça", "## Saída", "## Pare se"]) if (!x.corpo.includes(sec)) e(x.arq, 1, `falta ${sec}`);
+      for (const sec of ["## Entrada", "## Faça", "## Saída"]) if (!x.corpo.includes(sec)) e(x.arq, 1, `falta ${sec}`);
+      // o Pare se é opcional: sem condição própria, a seção sai (o agente lê menos); se está, diz quando parar
+      if (pareSeVazio(x.corpo)) e(x.arq, 1, "Pare se sem condição própria: apague a seção");
       for (const t of x.travas || []) if (!m.travas[t]) e(fl.arq, 2, `passo ${x.id}: trava ${t} fora do catálogo`);
       if ("subagente" in x && x.subagente !== true) e(fl.arq, 2, `passo ${x.id}: "subagente" só vale true (o passo roda num subagente de contexto novo)`);
       else if (x.subagente && d.dono === SUBAGENTE) e(fl.arq, 2, `passo ${x.id}: "subagente": true num fluxo de papel (o subagente nunca lança outro)`);
@@ -738,8 +740,9 @@ export function medir(fw) {
 export function pareSeVazio(corpo) {
   const sec = corpo.match(/^## Pare se\n([\s\S]*?)(?=^## |(?![\s\S]))/m);
   if (!sec) return false;
-  const t = sec[1].replace(/^[-*]\s*/gm, "").trim();
-  return !t || /^(—|-|nada\.?|nunca\b|sem condição própria\b|nenhuma condição própria\b|nenhum caso próprio\b)/i.test(t);
+  const t = sec[1].replace(/^[-*]\s*/gm, "").trim().replace(/\s+/g, " ");
+  return !t || /^(—|-|nada|nunca|sem condição própria|nenhuma condição própria|nenhum caso próprio( deste passo)?)\.?$/i.test(t) ||
+    /^(nunca|sem condição própria|nenhuma condição própria|nenhum caso próprio)[:.,]/i.test(t) && !/\n/.test(sec[1].trim());
 }
 
 /**

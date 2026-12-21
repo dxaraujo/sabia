@@ -17,7 +17,3 @@ e o `backlog.md` da branch base.
 ## Saída
 
 As linhas de desenvolvimento e atendimento → passo `responsaveis`.
-
-## Pare se
-
-Sem condição própria.

@@ -19,7 +19,3 @@ errada.
 
 Item novo cadastrado. Categoria errada → o commit pelo commit direto na branch base (passo `commit-na-branch-base`), e o fluxo termina. O
 item segue → passo `finalizar` quando a pessoa declarar resolvido.
-
-## Pare se
-
-—

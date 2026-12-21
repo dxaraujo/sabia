@@ -24,6 +24,4 @@ Ninguém parecido → segue.
 O mesmo de um aberto, vindo de pedido em texto ou EWM → passo `encaminhar`, com o id existente. Os demais → passo
 `decidir` (o item da fila já marcado como duplicado de `<id>`, quando for).
 
-## Pare se
-
-Nenhuma condição própria: a resposta da pessoa decide o caminho.
+A resposta da pessoa decide o caminho.

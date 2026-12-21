@@ -29,7 +29,3 @@ No reabastecimento, a capacidade é a da sprint aberta menos as linhas de desenv
 ## Saída
 
 Vazão, capacidade, reserva de capacidade e sobra → passo `especificacao`.
-
-## Pare se
-
-Sem condição própria.

@@ -17,7 +17,3 @@ refinamento e produto · Sustentação e reserva de capacidade · fila de triage
 ## Saída
 
 Sim → a skill da sugestão, na mesma sessão. Sem o sim → o fluxo termina.
-
-## Pare se
-
-Sem condição própria.

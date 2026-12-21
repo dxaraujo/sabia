@@ -14,7 +14,3 @@ sem gravar.
 ## Saída
 
 Fim do fluxo.
-
-## Pare se
-
-- Nunca.

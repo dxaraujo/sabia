@@ -21,7 +21,3 @@
 ## Saída
 
 Registro e backlog prontos, sem commit ainda → passo `desdobramentos`.
-
-## Pare se
-
-—

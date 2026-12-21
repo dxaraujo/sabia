@@ -13,7 +13,3 @@ canceladas, sem `cancelado` → `sa-refinar.ajustar`.
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

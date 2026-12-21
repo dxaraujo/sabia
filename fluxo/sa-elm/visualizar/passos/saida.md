@@ -12,7 +12,3 @@ Mostre `🗺️ Bundle · <n> documentos · <n> chunks · <n> galáxias · <n> l
 ## Saída
 
 Fim do fluxo.
-
-## Pare se
-
-- Nunca.

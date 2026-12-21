@@ -14,7 +14,3 @@ mão; fundido, grave na cópia a `base` nova (`npx sabia skills base <id>`, na r
 ## Saída
 
 Fim.
-
-## Pare se
-
-- Nada.

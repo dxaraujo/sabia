@@ -18,7 +18,3 @@ Com várias equipes, em qualquer status não terminal: se o item está no `por` 
 ## Saída
 
 Impedido → passo `mostrar-e-seguir`. Senão → passo `triagem-e-refinamento`.
-
-## Pare se
-
-Sem condição própria.

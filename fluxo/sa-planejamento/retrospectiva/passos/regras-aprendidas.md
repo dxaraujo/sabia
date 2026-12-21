@@ -24,6 +24,4 @@ A `## Retro` do `sprint-<nn>.md`, com as linhas `- Lição:` das lições marcad
 
 As regras escolhidas (ou nenhuma) → passo `fechar`.
 
-## Pare se
-
-Sem condição própria: nenhuma lição marcada → segue.
+Nenhuma lição marcada → segue.

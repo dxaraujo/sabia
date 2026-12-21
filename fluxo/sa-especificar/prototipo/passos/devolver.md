@@ -18,7 +18,3 @@ A resposta registrada (passo `aprovacao`) ou nada a registrar (passo `registrar`
 ## Saída
 
 Devolvido a quem chamou, ou o resumo no pedido direto.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

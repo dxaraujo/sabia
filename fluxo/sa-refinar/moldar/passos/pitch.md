@@ -26,6 +26,4 @@ O épico `a-moldar` (linha e `obs`; o `veio de ft-nnn` traz a ficha de origem) e
 O `pitch.md` escrito → passo `decisao`. A gravação vem depois da decisão, num commit só; sem decisão nesta sessão,
 o pitch grava sozinho (`ep-nn pitch`).
 
-## Pare se
-
-Nenhuma condição própria: pergunta sem resposta fica em Em aberto.
+Pergunta sem resposta fica em Em aberto.

@@ -13,7 +13,3 @@ O erro do passo `gerar`.
 ## Saída
 
 Indexado → passo `gerar`. Sem bundle, com o "sim" → passa à `sa-elm.baixar`. Sem o "sim" → fim.
-
-## Pare se
-
-- Nunca.

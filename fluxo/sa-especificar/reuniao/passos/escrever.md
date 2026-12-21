@@ -27,7 +27,3 @@ Senão, escreva `.sabia/local/reunioes/<id>-<AAAA-MM-DD>.ata.md` pelo template `
 ## Saída
 
 O rascunho ao lado da transcrição → passo `aprovar`.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

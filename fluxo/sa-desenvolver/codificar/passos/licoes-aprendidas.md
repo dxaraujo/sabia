@@ -15,7 +15,3 @@ A fatia verificada (`ACEITO`), o `status.md` (Desvios, Em aberto) e o histórico
 ## Saída
 
 Lições aprendidas registradas → passo `as-built`.
-
-## Pare se
-
-Nunca.

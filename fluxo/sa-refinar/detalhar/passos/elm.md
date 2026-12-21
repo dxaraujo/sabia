@@ -35,6 +35,4 @@ partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
 
 Os arquivos de `elm/` aprovados, pendentes e travados, e a linha Especificação → passo `duvidas`.
 
-## Pare se
-
-Nenhuma condição própria: pendência de `elm/` só deixa a DoR incompleta.
+Pendência de `elm/` só deixa a DoR incompleta.

@@ -28,7 +28,3 @@ A sprint anterior não é alterada: os números dela estão na `## Métricas` (r
 ## Saída
 
 Migrados e devolvidos decididos → passo `capacidade`.
-
-## Pare se
-
-Sem condição própria.

@@ -21,7 +21,3 @@ relatório) e "deseja encerrar a Sprint <nn> no ELM?" (`sa-elm.iteracao`). A res
 ## Saída
 
 A `## Métricas` conferida → passo `reserva-capacidade`.
-
-## Pare se
-
-Sem condição própria.

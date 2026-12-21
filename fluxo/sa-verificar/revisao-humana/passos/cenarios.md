@@ -24,7 +24,3 @@ A branch `<branch>` atualizada, com a pasta de trabalho (passo `branch`).
 ## Saída
 
 O 🔎 da revisão humana, com o resultado confirmado pela pessoa em cada cenário → passo `decisao`.
-
-## Pare se
-
-—

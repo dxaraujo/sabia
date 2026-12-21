@@ -20,7 +20,3 @@ Criação de IB ou de tarefa.
 ## Saída
 
 Segue para o passo `erros`.
-
-## Pare se
-
-- Nunca.

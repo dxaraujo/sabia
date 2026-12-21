@@ -18,7 +18,3 @@ A fatia ou o bug e o corte aprovados no passo `previa` (inclusive a fatia sem pa
 ## Saída
 
 As partes novas → passo `cadastro`.
-
-## Pare se
-
-Nenhuma condição própria.

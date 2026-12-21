@@ -19,7 +19,3 @@ Termos: <novos> · <alterados>
 
 Chamada por outra skill → devolva o resumo sem oferta, e quem chamou segue. Chamada direta → mostre o resumo e
 termine.
-
-## Pare se
-
-Nenhum caso próprio deste passo.

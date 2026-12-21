@@ -12,7 +12,3 @@ Fase `pr-aberto` sem MR aberto, ou MR aberto com tarefa pendente no `tasks.md` �
 ## Saída
 
 → o próximo passo da lista.
-
-## Pare se
-
-Sem condição própria: nenhuma pendência trava.

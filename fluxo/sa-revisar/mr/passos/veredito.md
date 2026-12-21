@@ -25,7 +25,3 @@ Os achados (passo `criterios-revisao`).
 ## Saída
 
 Achados triados e o MR aprovado ou com mudanças pedidas. Algum `adia` → passo `cadastro`, um por achado adiado.
-
-## Pare se
-
-—

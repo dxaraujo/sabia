@@ -13,7 +13,3 @@ Mostre `🧹 Lint ELM · corrigidos <n> · registrados <n> (<ids>)` e pergunte "
 ## Saída
 
 "sim" → passa à `sa-triar.triar`. "não" → fim.
-
-## Pare se
-
-- Nunca.

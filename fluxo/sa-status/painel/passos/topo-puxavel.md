@@ -14,7 +14,3 @@ WIP de `em-andamento`; senão, "WIP cheio: termine antes". Destino: `sa-desenvol
 ## Saída
 
 O topo → passo `refinamento-e-produto`.
-
-## Pare se
-
-Sem condição própria.
