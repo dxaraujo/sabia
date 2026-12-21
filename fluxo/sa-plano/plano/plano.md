@@ -23,7 +23,7 @@
 O plano da fatia nas trilhas rápida e completo; o trivial não passa por aqui. Junta os fatos pela `sa-pesquisar.pesquisar`, num subagente, e
 grava o `research.md`, toma as decisões técnicas, copia o texto aprovado para o delta (sem reescrever) e escreve
 design e tasks pela matriz trilha × formato; no OpenSpec com `validar_spec`, o `openspec validate` confere a spec
-antes da aprovação. Quem desenvolve aprova o próprio plano. Modelos: o template `sa-plano/spec.md` e o template `sa-plano/research.md`.
+antes da aprovação. Quem desenvolve aprova o próprio plano. Modelos: o template `sa-plano/spec.md` (a matriz), o do formato (`sa-plano/spec-kiro.md` ou `sa-plano/spec-openspec.md`) e o template `sa-plano/research.md`.
 
 Deste fluxo: item `em-andamento`, branch `<id>`, pasta da spec com `status.md`, trilha rápida ou completo e Fase `—`.
 O manual segue as regras da IA supervisionada: a pessoa está presente. Na IA autopilot, o plano roda na worktree, e

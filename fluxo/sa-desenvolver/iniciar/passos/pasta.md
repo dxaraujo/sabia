@@ -15,9 +15,9 @@ Trilha `trivial`, ou volta da virada (a pasta e o `status.md` já estão na bran
    aprovado), MR `—`, sem a linha Publicação, as seções Desvios, Em aberto e Lições aprendidas vazias e o Retomar `Feito:
    item assumido · Próximo: sa-plano.plano`. Com mais de um repositório no projeto, a tabela Repositórios, com uma linha por
    repositório do item (MR e Estado `—`); com um só, tire a seção.
-3. **Só no Kiro**: `.config.kiro` pelo template `sa-plano/spec.md`, com `specId` = um UUID novo, `workflowType`
+3. **Só no Kiro**: `.config.kiro` pelo template `sa-plano/spec-kiro.md`, com `specId` = um UUID novo, `workflowType`
    `requirements-first` e `specType` `feature` (fatia) ou `bugfix` (bug).
-4. **Só no OpenSpec**: `.openspec.yaml` pelo template `sa-plano/spec.md` (`schema: spec-driven` e a data de hoje), se
+4. **Só no OpenSpec**: `.openspec.yaml` pelo template `sa-plano/spec-openspec.md` (`schema: spec-driven` e a data de hoje), se
    ainda não existe. Sem a pasta `openspec/` na raiz → a setup não criou a estrutura: ofereça a
    `sa-setup.configurar` e pare.
 

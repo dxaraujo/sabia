@@ -7,7 +7,7 @@ O delta, o `research.md`, as decisões, a trilha (`status.md`), o tipo (fatia ou
 
 ## Faça
 
-1. Escreva pela matriz (modelos no template `sa-plano/spec.md`):
+1. Escreva pela matriz do template `sa-plano/spec.md`, com os modelos só do formato do projeto: o template `sa-plano/spec-kiro.md` ou o template `sa-plano/spec-openspec.md`:
 
    | Trilha | Kiro | OpenSpec |
    |---|---|---|
