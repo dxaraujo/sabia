@@ -37,7 +37,10 @@ function cliente() {
   const pl = (n, um, varios) => n + " " + (n === 1 ? um : varios);
   const EQ = D.equipes, sel = { equipe: $("#f-equipe"), estado: $("#f-estado"), tag: $("#f-tag") };
   const ESTADOS = { curso: (r) => !r.concluida_em && r.estado === "andamento", atrasada: (r) => r.prazo === "atrasada", risco: (r) => r.prazo === "em risco", futura: (r) => r.estado === "futura", concluida: (r) => !!r.concluida_em };
-  const tagsDe = (r) => r.itens.flatMap((x) => x.tags || []);
+  // as tags da release (ou da sub-release) e as dos itens dela; a release com sub-releases leva também as das subs
+  const subsDe = (r) => r.subs || [];
+  const proprias = (r) => [...(r.tags || []), ...r.itens.flatMap((x) => x.tags || [])];
+  const tagsDe = (r) => [...proprias(r), ...subsDe(r).flatMap(proprias)];
   const tags = [...new Set(EQ.flatMap((e) => (e.roadmap ? e.roadmap.releases.flatMap(tagsDe) : [])))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   sel.equipe.innerHTML = '<option value="">todas</option>' + EQ.map((e) => '<option value="' + esc(e.sigla ?? "") + '">' + esc(e.nome) + (e.sigla ? " (" + esc(e.sigla) + ")" : "") + "</option>").join("");
   sel.tag.innerHTML = '<option value="">todas</option>' + tags.map((t) => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("");
@@ -47,25 +50,35 @@ function cliente() {
   const med = (p) => '<div class="med" role="img" aria-label="' + p + '%"><i style="width:' + p + '%"></i></div>';
   function desenhar() {
     const fe = sel.equipe.value, fs = sel.estado.value, ft = sel.tag.value;
-    const vale = (r) => (!fs || ESTADOS[fs](r)) && (!ft || tagsDe(r).includes(ft));
+    // a sub-release vale pela tag dela, da release dela ou dos itens dela; a release, pela dela, das subs ou dos itens.
+    // A release fica quando ela vale ou uma sub-release dela vale; dentro, só as sub-releases que valem
+    const est = (r) => !fs || ESTADOS[fs](r), temTag = (xs) => !ft || xs.includes(ft);
+    const filtrar = (r) => {
+      const subs = subsDe(r), naRelease = ft && (r.tags || []).includes(ft);
+      const ficam = subs.filter((s) => (naRelease || temTag(proprias(s))) && (est(s) || (est(r) && !subs.some(est))));
+      if (subs.length) return ficam.length || (est(r) && temTag(tagsDe(r))) ? [{ ...r, subs: ficam.length ? ficam : subs.filter((s) => naRelease || temTag(proprias(s))) }] : [];
+      return est(r) && temTag(tagsDe(r)) ? [r] : [];
+    };
     const eqs = EQ.filter((e) => !fe || (e.sigla ?? "") === fe);
-    const todas = eqs.flatMap((e) => (e.roadmap ? e.roadmap.releases : []));
-    // o resumo é das equipes escolhidas, sem o filtro de estado e de tag; o avanço de cada uma é o da release em curso
-    const conta = (f) => todas.filter(f).length;
+    const todas = eqs.flatMap((e) => (e.roadmap ? e.roadmap.releases : [])), comSubs = todas.flatMap((r) => [r, ...subsDe(r)]);
+    // o resumo é das equipes escolhidas, sem o filtro de estado e de tag; o avanço de cada uma é o da release em curso.
+    // Em curso conta as releases de topo; atrasadas e em risco, também as sub-releases
+    const conta = (f) => todas.filter(f).length, contaSub = (f) => comSubs.filter(f).length, soSub = (f) => comSubs.filter((r) => r.dentro_de && f(r)).length;
+    const nSub = (f) => (soSub(f) ? (soSub(f) === 1 ? "1 delas sub-release" : soSub(f) + " delas sub-releases") : "");
     const avanco = eqs.map((e) => {
       const r = e.roadmap && (e.roadmap.releases.find((x) => x.marca === "em curso") || e.roadmap.releases.find((x) => !x.concluida_em));
-      const p = r && r.total ? Math.round(100 * r.feitos / r.total) : 0;
-      return '<div class="tile"><p class="rot">' + esc(e.nome) + (e.sigla ? " · " + esc(e.sigla) : "") + '</p><p class="val txt">' + (r ? esc(r.release) + " <small>" + r.feitos + " de " + pl(r.total, "item", "itens") + "</small>" : "<small>" + (e.roadmap ? "nenhuma release aberta" : "sem roadmap.md") + "</small>") + "</p>"
+      const p = r && r.total ? Math.round(100 * r.feitos / r.total) : 0, s = r && subsDe(r).find((x) => x.marca === "em curso");
+      return '<div class="tile"><p class="rot">' + esc(e.nome) + (e.sigla ? " · " + esc(e.sigla) : "") + '</p><p class="val txt">' + (r ? esc(r.release) + (s ? " · " + esc(s.release) : "") + " <small>" + r.feitos + " de " + pl(r.total, "item", "itens") + "</small>" : "<small>" + (e.roadmap ? "nenhuma release aberta" : "sem roadmap.md") + "</small>") + "</p>"
         + (r && r.total ? med(p) : "") + (r && r.prazo ? '<p class="sub"><span class="flag ' + (r.prazo === "atrasada" ? "atrasada" : "risco") + '">' + esc(r.prazo) + "</span></p>" : "") + "</div>";
     });
     $("#resumo").innerHTML = '<section class="painel"><header><h2>Resumo</h2><span>' + pl(todas.length, "release", "releases") + " de " + pl(eqs.length, "equipe", "equipes") + '</span></header><div class="tiles">'
-      + tile("Em curso", conta(ESTADOS.curso)) + tile("Atrasadas", conta(ESTADOS.atrasada), "passou do Fim sem a conclusão") + tile("Em risco", conta(ESTADOS.risco), "a previsão depois do Fim") + "</div></section>"
+      + tile("Em curso", conta(ESTADOS.curso)) + tile("Atrasadas", contaSub(ESTADOS.atrasada), ["passou do Fim sem a conclusão", nSub(ESTADOS.atrasada)].filter(Boolean).join(" · ")) + tile("Em risco", contaSub(ESTADOS.risco), ["a previsão depois do Fim", nSub(ESTADOS.risco)].filter(Boolean).join(" · ")) + "</div></section>"
       + '<section class="painel"><header><h2>Avanço por equipe</h2><span>a release em curso de cada uma</span></header><div class="tiles">' + avanco.join("") + "</div></section>";
     const velhas = eqs.filter((e) => !e.atualizada), avisos = eqs.flatMap((e) => (e.roadmap ? e.roadmap.avisos.map((a) => [e, a]) : []));
     $("#avisos").innerHTML = velhas.length || avisos.length ? '<ul class="velhas">' + velhas.map((e) => '<li><span class="ponto atencao"></span><span><b>' + esc(e.nome) + "</b>: " + esc(e.motivo) + "</span></li>").join("")
       + avisos.map(([e, a]) => '<li><span class="ponto atencao"></span><span><b>' + esc(e.nome) + "</b>: " + esc(a) + "</span></li>").join("") + "</ul>" : "";
     const grupos = eqs.map((e) => ({ titulo: esc(e.nome) + (e.sigla ? "<small>" + esc(e.sigla) + (e.atualizada ? "" : " · não atualizada") + "</small>" : ""), chave: e.sigla || "eq",
-      releases: e.roadmap ? e.roadmap.releases.filter(vale) : [], sprints: e.roadmap ? e.roadmap.sprints : [],
+      releases: e.roadmap ? e.roadmap.releases.flatMap(filtrar) : [], sprints: e.roadmap ? e.roadmap.sprints : [],
       nota: !e.roadmap ? "sem roadmap.md" : !e.roadmap.releases.length ? "o roadmap ainda não tem release" : fs || ft ? "nenhuma release com esse filtro" : null }));
     const n = grupos.reduce((s, g) => s + g.releases.length, 0);
     $("#conta").textContent = fs || ft ? pl(n, "release", "releases") + " no filtro" : "";

@@ -419,6 +419,12 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão; o épico sem
      fatias pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (objetivos, datas, itens
      e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; o formato antigo é lido, com aviso.
+     **Sub-releases e tags:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos,
+     datas, tags e itens próprios; a release com sub-releases não tem itens, soma o avanço delas, fica com a previsão
+     da última e só conclui depois de todas). A release e a sub-release têm `Tags` (até 5, como as dos itens, sem
+     herança). No Gantt, a release com sub-releases tem a barra de resumo, que abre e fecha as sub-releases; o filtro
+     por tag vale pelas tags das releases, das sub-releases e dos itens, e o resumo conta as sub-releases atrasadas ou
+     em risco. No quadro, o selo do card mostra a sub-release e o filtro **Release ▾** fica em árvore.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint.
