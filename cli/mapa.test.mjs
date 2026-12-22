@@ -159,9 +159,20 @@ test("a atualização de versão: o mapa à mão, com cenários, conta e segura 
   fs.writeFileSync(path.join(d, "mapa-migracao.md"), `# Mapa da atualização\n\n**Conta:** cenários\n**Virada:** bib-ft-009\n\n| Regra | O que diz | No legado | Decisão | Grupo e categoria | Item | No sistema novo | Prova | Estado |\n|---|---|---|---|---|---|---|---|---|\n${linha("CEN-01", "bib-ft-004")}${linha("CEN-02", "bib-ft-004")}${linha("CEN-01B", "bib-ft-009")}`);
   const backlog = [{ id: "bib-ft-004", tipo: "fatia", status: "concluida", concluida_em: "2027-01-10" }, { id: "bib-ft-009", tipo: "fatia", status: "em-andamento" }], preso = () => viradaPresa(p, PLAN, "bib-ft-009", backlog, "2027-02-01");
   assert.match(preso(), /3 cenários sem prova .*Entregas/);
-  const prova = (de, ids) => fs.writeFileSync(path.join(d, `provas/${de}.md`), `| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n| ${ids} | \`S\` | CT-01 | igual | 2027-01-10 |\n`);
+  const prova = (de, ids, resultado = "igual") => fs.writeFileSync(path.join(d, `provas/${de}.md`), `| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n| ${ids} | \`S\` | CT-01 | ${resultado} | 2027-01-10 |\n`);
   prova("bib-ft-004", "CEN-01..02");
   const c = conferenciaDe({ raiz: p, plan: PLAN, backlog, hoje: "2027-02-01" });
   assert.deepEqual([c.conta, c.provadas, c.total, c.faltam.map((f) => f.id)], ["cenário", 2, 3, ["CEN-01B"]]);
+  // o comportamento que mudou sem ninguém aceitar segura o salto
+  prova("bib-ft-009", "CEN-01B", "falhou"); assert.match(preso(), /1 cenário sem prova \(CEN-01B\)/);
   prova("bib-ft-009", "CEN-01B"); assert.equal(preso(), null);
+});
+
+test("os exemplos do pacote são inventados: nenhum id de regra de projeto real", () => {
+  // BIB e EMP são da biblioteca fictícia; BR é o formato dos ids do Curator; os outros de três partes são itens e atas
+  const inventados = new Set(["BIB", "EMP", "BR"]);
+  const raiz = fileURLToPath(new URL("..", import.meta.url)), dir = (d) => fs.readdirSync(path.join(raiz, d), { recursive: true }).map((f) => path.join(d, String(f))), fora = [];
+  for (const f of [...["fluxo", "template", "skills", "schemas"].flatMap(dir), ...fs.readdirSync(path.join(raiz, "cli")).map((x) => `cli/${x}`), "README.md", "CHANGELOG.md"].filter((x) => /\.(md|mjs|json)$/.test(x)))
+    for (const m of fs.readFileSync(path.join(raiz, f), "utf8").matchAll(/(?<![\w-])([A-Z][A-Z\d]+)-[A-Z]{2,}-\d+\b/g)) if (!inventados.has(m[1]) && !/-(FT|EP|OP|ATA)-/.test(m[0])) fora.push(`${f}: ${m[0]}`);
+  assert.deepEqual(fora, []);
 });

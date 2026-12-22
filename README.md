@@ -297,8 +297,10 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
 [`skills/sabia/references/reversa.md`](skills/sabia/references/reversa.md).
 
 Para trocar o sistema antigo por inteiro, a extração vira o projeto de escopo `fechado`: peça "planejar a migração do
-legado". O `npx sabia reversa inventario` mostra as units, as regras e as lacunas; cada unit vira um épico, e as regras,
-fatias. O `npx sabia projeto` recusa o rascunho enquanto uma regra 🟢 não estiver num item, no "já existe" nem no
+legado". O `npx sabia reversa inventario` mostra as units, as regras, as decisões do Curator, as lacunas e o que não foi lido; o
+`npx sabia reversa migracao`, o que o time de migração dele deixou. As regras se dividem numa **grade** de grupos e categorias (o
+`molde-migracao.md`), que a pessoa escolhe: por processos ou por arquivos, na origem ou no destino. Casa vazia é pergunta, cada casa
+vira um épico, e o molde serve à migração seguinte. O `npx sabia projeto` recusa o rascunho enquanto uma regra 🟢 não estiver num item, no "já existe" nem no
 "não vai", com o motivo,
 ou uma lacuna 🔴 não tiver dono. A ficha da fatia já nasce com a conferência com o legado e as perguntas que a seguram. Fica
 no planejamento o `cobertura.md`, e o `npx sabia reversa cobertura` avisa quando cancelar ou dividir um item deixa uma regra de
@@ -307,6 +309,27 @@ fora.
 Quando o sistema novo já existe, parte das regras já está pronta nele. O confronto, uma tabela com a regra, o estado e o lugar no
 código, diz quais: o inventário as conta à parte, a regra que já existe não vira item, e a ficha de cada item migrado ganha a
 seção No sistema novo. Isso fica só na ficha, fora do backlog, da sprint e do quadro.
+
+**Provar antes de desligar.** O `mapa-migracao.md`, gerado pelo `npx sabia reversa mapa`, liga cada regra ao lugar no legado, à decisão,
+ao item, ao lugar no sistema novo e à prova. A verificação de cada item grava as provas, regra a regra, e o gráfico Conferência com o
+legado, em Entregas, mostra quanto já foi provado, à parte do burn-up. O item da virada não fecha com regra sem prova, salvo a exceção
+aceita por quem tem `produto` (`npx sabia reversa batimento`).
+
+**Ida e volta.** Quando o Reversa atualiza a extração, o `npx sabia reversa atualizar` diz o que mudou e em quais itens, e a prova da
+regra que mudou deixa de valer. O `npx sabia reversa devolver` faz o caminho contrário: as respostas, as diferenças e as regras que
+faltavam, num texto para levar ao Reversa. O `npx sabia reversa anterior` mostra o que o mapa de outra migração ensina a esta.
+
+## Atualização de versão
+
+Subir a linguagem, o framework ou o servidor do mesmo sistema é outra migração: peça "atualizar o Java". A
+`sa-planejamento.atualizacao` levanta o que muda, leva as decisões à pessoa e divide o trabalho em saltos que terminam com o sistema no
+ar. O antes é retratado em cenários, e o depois se confere contra eles, com o mesmo gráfico e a mesma trava. O que procurar e os
+comandos vêm do toolkit da stack (campo `atualizacao`).
+
+## Planilha
+
+O `npx sabia planilha` grava o projeto num `.xlsx`, com os números do painel, para quem não abre o painel. As colunas amarelas podem
+voltar preenchidas: o `npx sabia planilha ler <arquivo>` mostra o que muda e só grava com `--gravar`.
 
 ## Pré-requisitos
 
@@ -484,6 +507,13 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      gravado sem `--gravar`, que não faz commit. A linha de base só troca com `--nova-base`, por quem tem `produto`.
      `--abrir` mostra o que entra na sprint ou semana (os atrasados primeiro), e `--efeito <P|M|G|id>` diz o que um item
      faz com o fim do projeto (`+1 item · fim de 26/03/2027 para 02/04/2027`).
+   - **`sabia planilha [arquivo.xlsx]`** e **`sabia planilha ler <arquivo.xlsx>`**: o projeto numa planilha (itens, cronograma, releases,
+     perguntas e, na migração, o mapa e a conferência) e a volta dela. Só voltam a resposta, o dono e o prazo das perguntas, a
+     prioridade e a release dos itens e quem aprovou o "não vai". O que mudou nos dois lados é conflito, e a pessoa escolhe
+     (`--conflito planilha|projeto`). Só quem tem `produto` grava, sem commit.
+   - **`sabia reversa migracao`, `grade`, `mapa`, `batimento`, `atualizar`, `devolver` e `anterior`**: o resto da migração, na seção
+     Documentação do legado. `mapa`, `batimento` e `atualizar` só escrevem com `--gravar`, sem commit; `grade` e `batimento` saem com 1
+     se falta algo.
    - **`sabia reversa inventario [pasta]`** e **`sabia reversa cobertura`**: o que a extração do Reversa tem (units, regras
      🟢 🟡 🔴, perguntas, divergências; `--unit <nome>` mostra uma inteira; `--confronto <arquivo>` diz o que o sistema novo já faz) e se o projeto que saiu dela ainda cobre toda regra
      🟢. Só leem; a cobertura sai com 1 se falta algo.

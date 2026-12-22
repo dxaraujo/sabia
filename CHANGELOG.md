@@ -34,6 +34,22 @@
   à ficha do item. O inventário aponta também as regras que só repetem outra, e o id curto (`EMP-01` por `BIB-EMP-01`) vale. Regra em lista de várias linhas e catálogo fora da raiz são vistos, e a marca
   própria da equipe vale pela legenda do arquivo. As fichas nascem com a conferência com o legado e as perguntas em aberto, e o `sabia reversa cobertura` avisa
   quando uma regra fica de fora depois.
+- **O molde da migração**: `sabia reversa grade` divide as regras em grupos e categorias, por processos ou por arquivos, na origem
+  ou no destino. A casa vazia é pergunta, cada casa vira um épico, e o `molde-migracao.md` serve à migração seguinte.
+- **Tudo o que a extração traz**: as decisões do Curator em cada regra, os arquivos de `migration/` (`sabia reversa migracao`) e a
+  lista do que não foi lido. O confronto por tema e a tabela em título também são lidos, e a regra cujo código mudou depois do confronto
+  volta a "a conferir".
+- **O mapa de-para e o batimento**: `sabia reversa mapa` liga cada regra ao legado, à decisão, ao item, ao sistema novo e à prova;
+  `sabia reversa batimento` diz o que falta provar. As provas ficam em `provas/<id>.md`, gravadas na verificação. O item da linha
+  `**Virada:**` não fecha com regra sem prova, salvo exceção aceita por quem tem `produto`.
+- **O projeto da migração** pede o que vale quando os dois sistemas discordam, dá prazo a cada pergunta pelo cronograma, e a ficha
+  ganha Não implementar, com as regras vizinhas que não vão.
+- **Conferência com o legado**, um segundo gráfico em Entregas e no Acompanhamento: as regras provadas, à parte do burn-up e da previsão.
+- **Ida e volta com o Reversa**: `sabia reversa atualizar` diz o que mudou na extração e em quais itens; `sabia reversa devolver` leva
+  de volta o que o projeto descobriu; `sabia reversa anterior` mostra o que outra migração ensina.
+- **`sabia planilha`**: o projeto num `.xlsx`, com os números do painel, e a volta dele com as respostas, sem dependência nova.
+- **Atualização de versão** do mesmo sistema: o fluxo `sa-planejamento.atualizacao`, com saltos, ensaio e a conferência por cenários. O
+  toolkit da stack traz a receita, no campo opcional `atualizacao` do `toolkit.json`.
 - **A sprint abre pelo cronograma**: `sabia cronograma --abrir` traz os atrasados e os previstos. **O item novo mostra o efeito**
   no fim do projeto antes do "sim", na triagem: `sabia cronograma --efeito`.
 - **O desenho das precedências** em Entregas, com a folga de cada item e o caminho crítico, e as setas entre as releases no

@@ -126,9 +126,9 @@ test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do b
   // bug: esperado e passos na ficha; sustentação: prazo e origem do pedido no registro, com o externo de relator
   const g = cria({ item: "bug", esperado: "Cancelar só o duplicado", passos: "1. rodar 2. ver" });
   assert.match(g.arquivos[`${PL}/fatias/ft-006-exportar.md`], /\*\*Passos:\*\* 1\. rodar 2\. ver · \*\*Atual:\*\* CSV · \*\*Esperado:\*\* Cancelar só o duplicado ·/);
-  const s = cria({ item: "sustentação", categoria: "OP", prazo: "2026-12-10", origem_pedido: "chamado ESC0153517", quem: "externo:  INSS" });
-  assert.match(s.arquivos[`${PL}/sustentacao/op-001-exportar.md`], /\*\*Origem:\*\* chamado ESC0153517 · \*\*Pedido por:\*\* externo: INSS · \*\*Prazo:\*\* 2026-12-10 ·/);
-  assert.equal(ult(s).relator, "externo: INSS");
+  const s = cria({ item: "sustentação", categoria: "OP", prazo: "2026-12-10", origem_pedido: "chamado CH-0001", quem: "externo:  Prefeitura" });
+  assert.match(s.arquivos[`${PL}/sustentacao/op-001-exportar.md`], /\*\*Origem:\*\* chamado CH-0001 · \*\*Pedido por:\*\* externo: Prefeitura · \*\*Prazo:\*\* 2026-12-10 ·/);
+  assert.equal(ult(s).relator, "externo: Prefeitura");
   // o que o servidor recusa, mesmo que o diálogo não deixe mandar
   const erro = (a, re, u) => assert.throws(() => cria(a, u), re);
   erro({ quem: "eva" }, /eva não é da equipe/);
