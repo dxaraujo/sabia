@@ -18,7 +18,7 @@
 }
 ```
 
-No `scrum`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 20`. No escopo `fechado`, `"meta"` e, se houver, `"prazo"`.
+No `scrum`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 20`. No escopo `fechado`, `"meta"` e, se houver, `"prazo"`, `"vazao_inicial"` e `"dias_por_tamanho"`.
 
 | Chave | Valores | Quem lê |
 |---|---|---|
@@ -26,6 +26,8 @@ No `scrum`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 2
 | `escopo` | `aberto` (fluxo contínuo) · `fechado` (o trabalho é conhecido desde o início, com uma meta e, se houver, um prazo; item novo, bug e retrabalho ainda podem entrar) | `sabia roadmap`, `sabia metricas`, `sabia painel` |
 | `meta` | só no `fechado`: onde o projeto quer chegar, numa frase, ex. `"desligar a folha antiga"` | `sabia painel` (tela Projeto), `sabia equipe` |
 | `prazo` | só no `fechado`, opcional: a data em que o projeto precisa terminar, `"2027-04-02"`. Sem ele, a pergunta é quando termina | `sabia painel` (topo e tela Projeto), `sabia equipe` |
+| `vazao_inicial` | só no `fechado`, opcional: os itens que a equipe acha que entrega por sprint (`scrum`) ou por semana (`kanban`), ex. `4`. Vale até haver 3 sprints ou 4 semanas fechadas | `sabia cronograma` |
+| `dias_por_tamanho` | só no `fechado`, opcional: os dias úteis de cada tamanho até haver histórico, `{"P": 1, "M": 2, "G": 3}` (o padrão) | `sabia cronograma` |
 | `timebox_semanas` | só no `scrum`: semanas da sprint | `sa-planejamento.sprint` (datas) |
 | `wip` | limite por status ∈ `aceita` · `elegivel` · `em-andamento` · `em-revisao` (derivado do MR aberto); conta fatia e bug | `sa-status.painel`, `sa-desenvolver.iniciar`, `sabia status` |
 | `sle` | o prazo esperado (SLE do Kanban): `percentual`% dos itens em até `dias` dias, ex. `{"percentual": 85, "dias": 5}`. O item em andamento com idade acima de `dias` vira aviso crítico. Opcional: sem a chave, não há aviso | `sa-status.painel` (idade), `sa-status.pendencias`, `sabia status` e `sabia painel` |

@@ -9,6 +9,7 @@ import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
 import { CSS_GANTT, scriptDoGantt } from "./gantt.mjs";
+import { CSS_GRAFO, scriptDoGrafo } from "./grafo.mjs";
 import { ID_FONTE } from "./equipes.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { scriptDasTags } from "./tags.mjs";
@@ -484,6 +485,7 @@ function cliente() {
       return (/^https?:/.test(x.url ?? "") ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" title="' + e + '">' + t + "</a>" : '<span title="' + e + '">' + t + "</span>") + (x.estado === "mesclado" ? ' <span aria-hidden="true">✓</span><span class="sr"> mesclado</span>' : "");
     }).join(", "));
     else if (c.mr) d.push(/^https?:/.test(c.mr.url) ? '<a href="' + esc(c.mr.url) + '" target="_blank" rel="noopener">MR ' + (c.mrs?.length ? esc(c.mrs[0].repositorio) + " " : "") + (c.mr.iid ? "!" + c.mr.iid : "aberto") + "</a>" : "MR " + esc(c.mr.url));
+    if (c.espera?.length) d.push("espera " + c.espera.map((x) => '<a href="/item/' + encodeURIComponent(x) + '">' + esc(x) + "</a>").join(", "));
     if (c.pai) d.push("pai " + esc(c.pai));
     if (c.ib) d.push("IB " + esc(c.ib));
     if (c.trilha) d.push(esc(c.trilha));
@@ -1009,7 +1011,7 @@ export function paginaHtml(status, token = "") {
 <meta name="sabia-token" content="${esc(token)}">
 <title>Quadro · ${esc(status.projeto)}</title>
 <script>(${tema})()</script>
-<style>${CSS}${CSS_TELAS}${CSS_GANTT}</style>
+<style>${CSS}${CSS_TELAS}${CSS_GANTT}${CSS_GRAFO}</style>
 <style>.cartao a.id,.lista a.id{color:inherit;text-decoration:none}.cartao a.id:hover,.lista a.id:hover{text-decoration:underline}.cartao[data-card]{cursor:pointer}</style>
 </head>
 <body>
@@ -1061,6 +1063,7 @@ export function paginaHtml(status, token = "") {
 <script id="dados" type="application/json">${JSON.stringify(status).replace(/</g, "\\u003c")}</script>
 <script>${scriptDasTags()}</script>
 <script>${scriptDoGantt()}</script>
+<script>${scriptDoGrafo()}</script>
 <script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
 <script>const ID_FONTE = ${JSON.stringify(ID_FONTE)};</script>

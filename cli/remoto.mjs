@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { equipesDe } from "./equipes.mjs";
+import { lerCronograma } from "./cronograma.mjs";
 import { acompanhamentoDaEquipe, paradosDe } from "./gerencial.mjs";
 import { porDe } from "./impedimentos.mjs";
 import { lerKanban, lerMotivo, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
@@ -69,10 +70,10 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
   const lidas = equipesDe(path.resolve(raiz)).map((e) => {
     const r = remoto.da(e), texto = r.ler("roadmap.md"), backlog = r.ler("backlog.md"), acordosMd = r.ler("acordos.json"), ciclos = sprintsDoRemoto(r, hoje), a_partir = aPartirDe(acordosMd);
     let acordos = null; try { acordos = JSON.parse(acordosMd ?? "null"); } catch { /* ilegível: vale o padrão */ }
-    const escopo = escopoGravado(acordos) ?? "aberto", fechado = escopo === "fechado", { meta, prazo } = metaDe(acordos), linhas = tabela(backlog ?? "", "id").map((l) => ({ ...l, status: statusColuna(l.status) }));
+    const escopo = escopoGravado(acordos) ?? "aberto", fechado = escopo === "fechado", { meta, prazo } = metaDe(acordos), cron = lerCronograma(r.ler("cronograma.md")), linhas = tabela(backlog ?? "", "id").map((l) => ({ ...l, status: statusColuna(l.status) }));
     return [{ sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo, modo: ciclos.some((c) => c.kanban) ? "kanban" : "scrum", escopo, meta, prazo,
-      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo }),
-      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir }) : null }, linhas];
+      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo, planejado: cron?.onde }),
+      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir, base: cron?.base, acordos }) : null }, linhas];
   });
   const parados = paradosDe(lidas.map(([e, itens]) => ({ sigla: e.sigla, itens })), (x) => porDe(lerMotivo(x.motivo)?.por).map((q) => q.id).filter(Boolean));
   return { hoje, equipes: lidas.map(([e]) => ({ ...e, parados: parados.get(e.sigla) })) };

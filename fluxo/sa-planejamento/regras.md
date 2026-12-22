@@ -11,6 +11,8 @@ Valem em todos os fluxos da skill.
   - `roadmap.md` (opcional): o template `sa-planejamento/roadmap.md`; os itens de cada release estão na coluna `release`
     do `backlog.md`; a previsão e o atraso de cada release saem de
     `npx sabia roadmap --json`, nunca do arquivo;
+  - `cronograma.md`, só no escopo `fechado`: o template `sa-planejamento/cronograma.md`; quem o escreve é o
+    `npx sabia cronograma`, nunca à mão;
   - `kanban.md`, só no modo `kanban`: o template `sa-planejamento/kanban.md`; os três abaixo são só do `scrum`;
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;
   - `historico-de-entregas.md` (o que cada sprint entregou, escrito pela review): o template `sa-planejamento/historico-de-entregas.md`;

@@ -8,6 +8,7 @@ import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
+import { lerCronograma } from "./cronograma.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, statusDoProjeto, tabela, lerTexto, trabalhoDe } from "./status.mjs";
@@ -436,6 +437,8 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     p.comandos = {};
     if (p.fluxo) for (const c of clis) if (c.comando && c.agentes.includes(p.agente)) p.comandos[c.id] = Object.fromEntries(MODOS.map((m) => [m, comandoDe({ cli: c.id, modo: m, agente: p.agente, prompt: p.prompt }).mostra]));
   }
+  const TERMINAIS_ = new Set(["concluida", "concluido", "cancelada", "cancelado"]), arqCron = path.join(raiz, PLAN, "cronograma.md"), cronTexto = !TERMINAIS_.has(card.status) && fs.existsSync(arqCron) ? lerTexto(arqCron) : null;
+  const resumoDe = (x) => { const c = st.quadro.itens.find((y) => y.id.toLowerCase() === x.toLowerCase()); return { id: c?.id ?? x, titulo: c?.titulo ?? null, feito: Boolean(c && TERMINAIS_.has(c.status)) }; };
   return {
     versao: 1, sabia: st.sabia, projeto: st.projeto, equipe: st.equipe, planejamento: PLAN, gerado_em: st.gerado_em, usuario, local,
     item: { ...card, relator: semValor(linha.relator) ? null : linha.relator, obs: semValor(linha.obs) ? null : linha.obs },
@@ -449,6 +452,9 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
     clis: clis.map((c) => ({ id: c.id, nome: c.nome, comando: Boolean(c.comando), agentes: c.agentes })),
     modos: { lista: MODOS, padrao: MODO_PADRAO, escolher: ESCOLHER_MODO },
     terminal: { ...term, sessao }, gravacao, pessoas: st.quadro.pessoas, ids: st.quadro.itens.map((c) => c.id), tags: st.quadro.tags ?? [], releases: st.quadro.releases ?? [],
+    // as precedências: quem este item espera e quem espera por ele, com o status; e o período do cronograma
+    precedencia: { depende: (card.depende ?? []).map((x) => resumoDe(x)), segura: st.quadro.itens.filter((c) => (c.depende ?? []).some((x) => x.toLowerCase() === id.toLowerCase())).map((c) => resumoDe(c.id)), candidatos: st.quadro.itens.filter((c) => c.id !== id && c.id !== card.pai && c.tipo !== "sustentação" && !TERMINAIS_.has(c.status)).map((c) => ({ id: c.id, titulo: c.titulo })) },
+    planejado: lerCronograma(cronTexto)?.onde.get(id.toLowerCase())?.nome ?? null,
   };
 }
 
@@ -679,8 +685,11 @@ button.arq-l:hover{background:var(--suave)}
 .tags-l .tag:hover{background:var(--suave-h)}
 .tags-l .sem{color:var(--muted);font-size:13px}
 .btn-l{border:0;background:none;padding:0 4px;font:500 13px/22px var(--body);color:var(--brand);cursor:pointer}
-:is(#tags-f,#release-f){display:grid;gap:8px;margin-top:8px}
-:is(#tags-f input,#release-f select){height:32px;padding:0 8px;border:1px solid var(--fio);border-radius:var(--r-sm);background:var(--card);color:var(--title);font:inherit}
+.dep-l{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px;line-height:18px}
+.dep-l .ok{color:var(--muted)}
+.dep-s{margin-top:12px}
+:is(#tags-f,#release-f,#depende-f){display:grid;gap:8px;margin-top:8px}
+:is(#tags-f input,#release-f select,#depende-f input){height:32px;padding:0 8px;border:1px solid var(--fio);border-radius:var(--r-sm);background:var(--card);color:var(--title);font:inherit}
 .tags-bt{display:flex;justify-content:flex-end;gap:6px}
 .parece-tag{margin:0;padding:0;list-style:none;font-size:13px;color:var(--title)}
 .parece-tag li{margin:4px 0}
@@ -963,12 +972,18 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const editaRel = editaTags && d.usuario?.produto && folhas.length > 0;
   const blocoRel = !c.release && !editaRel ? "" : `<section class="bloco-b" id="release-b"><h2>Release</h2><p class="tags-l">${c.release ? `<b>${esc(c.release)}</b> ${esc((rel?.objetivos ?? []).join(" · "))}` : '<span class="sem">sem release</span>'}${editaRel ? ' <button type="button" class="btn-l" id="release-editar">Trocar</button>' : ""}</p>
     ${editaRel ? `<form id="release-f" hidden><select name="release" aria-label="Release"><option value="">sem release</option>${folhas.map((r) => `<option value="${esc(r.release)}"${r.release === c.release ? " selected" : ""}>${esc([r.release, ...r.objetivos].join(" · "))}</option>`).join("")}</select><p class="erro" role="alert" hidden></p><div class="tags-bt"><button type="button" class="btn" data-cancelar>Cancelar</button><button type="submit" class="btn pri">Gravar</button></div></form>` : ""}</section>`;
+  // as precedências: quem tem produto ou especifica edita a lista; o ciclo e o id que não existe são recusados
+  const pz = d.precedencia, editaDep = editaTags && c.tipo !== "sustentação" && Boolean(d.usuario?.produto || d.usuario?.especificador);
+  const listaDep = (xs) => `<ul class="dep-l">${xs.map((x) => `<li${x.feito ? ' class="ok"' : ""}><a href="/item/${encodeURIComponent(x.id)}">${esc(x.id)}</a>${x.feito ? ' <span title="terminado">✓</span>' : ""} ${esc(x.titulo ?? "")}</li>`).join("")}</ul>`;
+  const blocoDep = !pz.depende.length && !pz.segura.length && !editaDep ? "" : `<section class="bloco-b" id="depende-b"><h2>Depende de</h2>${pz.depende.length ? listaDep(pz.depende) : '<p class="tags-l"><span class="sem">nenhum item</span></p>'}${editaDep ? '<p class="tags-l"><button type="button" class="btn-l" id="depende-editar">Editar</button></p>' : ""}
+    ${editaDep ? `<form id="depende-f" hidden><input type="text" name="depende" value="${esc((c.depende ?? []).join(", "))}" maxlength="400" list="depende-todos" placeholder="ids separados por vírgula" autocomplete="off" aria-label="Itens que precisam terminar antes, separados por vírgula"><datalist id="depende-todos">${pz.candidatos.map((x) => `<option value="${esc(x.id)}">${esc(x.titulo ?? "")}</option>`).join("")}</datalist><p class="erro" role="alert" hidden></p><div class="tags-bt"><button type="button" class="btn" data-cancelar>Cancelar</button><button type="submit" class="btn pri">Gravar</button></div></form>` : ""}${pz.segura.length ? `<h2 class="dep-s">Segura</h2>${listaDep(pz.segura)}` : ""}</section>`;
   const barra = `<aside class="item-barra" aria-label="Informações do item">
   <section class="bloco-b"><h2>${comanda[2]}</h2><div class="comanda">${comanda[0] ? av(comanda[0]) : '<i class="av" aria-hidden="true">–</i>'}<div><strong>${esc(comanda[0] ? nome(comanda[0]) : "sem responsável")}</strong><span>${esc(comanda[1])}</span></div></div></section>
   ${d.tarefas.length ? `<section class="bloco-b"><h2>Tarefas nas sprints</h2>${d.tarefas.map((t) => `<div class="tarefa${t === ec ? " curso" : ""}"><b>${esc(t.trabalho ?? "—")}</b><span>${esc(t.responsavel ? nome(t.responsavel) : "sem responsável")} · ${datasDe(t)}</span><span>${esc(t.sprint)}${t.tarefas ? ` · ${esc(t.tarefas)}` : ""}</span></div>`).join("")}</section>` : ""}
   ${bloco("Item", [["Prioridade", esc(c.prioridade ?? "—")], ["Tamanho", esc(c.tamanho ?? "—")], ["Pai", d.pai ? `<a href="/item/${esc(d.pai.id)}">${esc(d.pai.id)}</a>` : "—"], ["Relator", esc(c.relator ? nome(c.relator) : "—")], ["IB", c.ib ? esc(c.ib) : null],
-    ["Entrou em", dataBr(c.entrou_em)], ["Idade", c.idade_dias != null ? plural(c.idade_dias, "dia", "dias") : null], ["Concluído em", c.concluida_em ? dataBr(c.concluida_em) : null], ["Lead time", c.lead_time_dias != null ? plural(c.lead_time_dias, "dia", "dias") : null]])}
+    ["Planejado para", d.planejado ? esc(d.planejado) : null], ["Entrou em", dataBr(c.entrou_em)], ["Idade", c.idade_dias != null ? plural(c.idade_dias, "dia", "dias") : null], ["Concluído em", c.concluida_em ? dataBr(c.concluida_em) : null], ["Lead time", c.lead_time_dias != null ? plural(c.lead_time_dias, "dia", "dias") : null]])}
   ${blocoRel}
+  ${blocoDep}
   ${blocoTags}
   ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
   ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ...(mrs ? [["MRs", `${c.mrs.filter((x) => x.estado === "mesclado").length} de ${mrs.length} mesclados`], ...mrs] : [[c.mrs?.length ? `MR ${esc(c.mrs[0].repositorio)}` : "MR", mr ?? "—"]])]) : ""}
@@ -1140,6 +1155,21 @@ function clienteItem() {
       b.disabled = true; erroR.hidden = true;
       try { await post(D.base + "/acao", { tipo: "release", id: D.id, release: rf.elements.release.value }); location.reload(); }
       catch (err) { erroR.textContent = err.message; erroR.hidden = false; b.disabled = false; }
+    });
+  }
+
+  // as precedências: a lista inteira vai pelo /acao, que recusa o ciclo e o id que não existe
+  const pf = $("#depende-f");
+  if (pf) {
+    const erroP = pf.querySelector(".erro"), abre = (sim) => { pf.hidden = !sim; $("#depende-editar").hidden = sim; };
+    $("#depende-editar").addEventListener("click", () => { abre(true); pf.elements.depende.focus(); });
+    pf.querySelector("[data-cancelar]").addEventListener("click", () => abre(false));
+    pf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const b = pf.querySelector('button[type="submit"]');
+      b.disabled = true; erroP.hidden = true;
+      try { await post(D.base + "/acao", { tipo: "depende", id: D.id, depende: pf.elements.depende.value }); location.reload(); }
+      catch (err) { erroP.textContent = err.message; erroP.hidden = false; b.disabled = false; }
     });
   }
 

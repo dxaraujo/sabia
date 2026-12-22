@@ -20,6 +20,13 @@
 - **Acompanhamento**, a tela gerencial de todas as equipes, no lugar da página do `sabia roadmap` e na opção Todas as equipes
   do painel: por mês, quinzena ou semana, um cartão por projeto, com o avanço, o prazo, a previsão e o quanto ela andou, as
   entregas e os avisos, e o Gantt das releases de todas no fim.
+- **Precedência entre itens**: a coluna `depende de` do backlog, depois da `release`. O quadro mostra "espera ft-030"; quem tem
+  `produto` ou `especificador` a edita na página do item. Um ciclo e um id que não existe são recusados.
+- **`sabia cronograma`**, no escopo `fechado`: distribui o que falta pelas sprints ou semanas, com as precedências e a vazão,
+  acha o caminho crítico e grava o `cronograma.md` com a linha de base. `vazao_inicial` e `dias_por_tamanho` no
+  `acordos.json` valem até haver histórico. `--validar` confere as precedências nos dois escopos.
+- **O desenho das precedências** em Entregas, com a folga de cada item e o caminho crítico, e as setas entre as releases no
+  Roadmap. O planejado do burn-up segue a linha de base, e a previsão nunca sai antes do fim do caminho crítico.
 - **Filtros por release e por tipo** na tela Entregas.
 - **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza;
   `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.

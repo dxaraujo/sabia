@@ -48,7 +48,7 @@ main{padding:16px 20px 40px}
 .a-mini{display:block;width:100%;height:auto}
 .a-mini text{font:400 11px var(--body);fill:var(--muted)}
 .a-mini .grade{stroke:var(--suave-h);stroke-width:1}
-.a-mini .plan{stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.a-mini .plan{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
 .a-mini .prazo{stroke:var(--critico);stroke-width:2}
 .a-mini .p85{stroke:var(--brand);stroke-width:2;stroke-dasharray:6 5}
 .a-mini .feito{fill:none;stroke:var(--brand);stroke-width:3;stroke-linejoin:round}
@@ -115,12 +115,13 @@ function cliente() {
   const rodape = (e, s) => '<div class="a-rp"><div><h3>Entregas por ' + JAN[jan][2] + "</h3>" + entregas(s.a) + "</div><div><h3>Atenção</h3>" + avisos(e, s) + "</div></div>";
   // o feito mês a mês, o planejado, o prazo e a previsão
   function grafico(e, s) {
-    const a = s.a, W = 640, H = 190, L = 40, B = 20, T = 8, fim = [e.prazo, s.p85, hoje].filter(Boolean).sort().at(-1), X = (d) => L + (W - L - 10) * Math.min(1, dif(a.inicio, d) / Math.max(1, dif(a.inicio, fim))), Y = (v) => T + (H - T - B) * (1 - v / 100), ms = [];
+    const a = s.a, W = 640, H = 190, L = 40, B = 20, T = 8, fim = [e.prazo, s.p85, hoje, a.plano && a.plano[a.plano.length - 1][0]].filter(Boolean).sort().at(-1), X = (d) => L + (W - L - 10) * Math.min(1, dif(a.inicio, d) / Math.max(1, dif(a.inicio, fim))), Y = (v) => T + (H - T - B) * (1 - v / 100), ms = [];
     for (let m = a.inicio.slice(0, 7); m <= fim.slice(0, 7);) { const [y, k] = m.split("-").map(Number); m = k === 12 ? y + 1 + "-01" : y + "-" + String(k + 1).padStart(2, "0"); if (m <= fim.slice(0, 7)) ms.push(m); }
     const passo = Math.ceil(ms.length / 12);
     return '<svg class="a-mini" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Feito' + (e.prazo ? " e planejado" : "") + " de " + esc(e.nome) + ', mês a mês">' + [0, 50, 100].map((v) => '<line class="grade" x1="' + L + '" x2="' + (W - 10) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "%</text>").join("")
       + ms.map((m, k) => (k % passo || X(m + "-01") > W - 20 ? "" : '<text x="' + X(m + "-01") + '" y="' + (H - 4) + '" text-anchor="middle">' + MES[+m.slice(5) - 1] + "</text>")).join("")
-      + (e.prazo ? '<line class="plan" x1="' + X(a.inicio) + '" y1="' + Y(0) + '" x2="' + X(e.prazo) + '" y2="' + Y(100) + '"/><line class="prazo" x1="' + X(e.prazo) + '" x2="' + X(e.prazo) + '" y1="' + T + '" y2="' + Y(0) + '"><title>prazo ' + br(e.prazo) + "</title></line>" : "")
+      + (a.plano ? '<polyline class="plan" points="' + a.plano.map(([d, v]) => X(d) + "," + Y(v)).join(" ") + '"/>' : "")
+      + (e.prazo ? '<line class="prazo" x1="' + X(e.prazo) + '" x2="' + X(e.prazo) + '" y1="' + T + '" y2="' + Y(0) + '"><title>prazo ' + br(e.prazo) + "</title></line>" : "")
       + (s.p85 ? '<line class="p85" x1="' + X(hoje) + '" y1="' + Y(a.pct) + '" x2="' + X(s.p85) + '" y2="' + Y(100) + '"/>' : "")
       + '<polyline class="feito" points="' + X(a.inicio) + "," + Y(0) + " " + a.curva.map((m) => X(m.em) + "," + Y(m.pct)).join(" ") + '"/>' + a.curva.map((m) => '<circle class="bola" cx="' + X(m.em) + '" cy="' + Y(m.pct) + '" r="4"><title>' + br(m.em) + ": " + n(m.pct) + "% feito" + (m.plan != null ? ", " + n(m.plan) + "% planejado" : "") + "</title></circle>").join("") + "</svg>";
   }
@@ -150,12 +151,12 @@ function cliente() {
       + (comPrazo.length ? tile("Projetos no prazo", ok + " <small>de " + comPrazo.length + "</small>", "projetos de escopo fechado com prazo", fora ? ["critico", fora + " fora do prazo ou no limite"] : ["ok", "todos no prazo"]) : "")
       + tile("Itens entregues", tot, "nos " + JAN[jan][1] + " dias · antes, " + ant, [tot >= ant ? "ok" : "atencao", tot === ant ? "igual ao período anterior" : pl(Math.abs(tot - ant), "item", "itens") + (tot > ant ? " a mais" : " a menos")])
       + tile("Itens novos", soma((e, s) => s.j.entraram), "entraram no período, em todos os projetos") + tile("Itens parados", parados, outra ? outra + " por outra equipe" : "nenhum por outra equipe") + (mc ? tile("Próximo marco", dia(mc.d), esc(mc.t + " · " + mc.e.nome), FAROL[mc.f] || null) : "") + "</div></section>"
-      + (F.length ? '<div class="a-g2">' + F.map(fechado).join("") + '</div><p class="g-leg a-leg"><span>' + traco("var(--brand)", 3) + "feito</span>" + (comPrazo.length ? "<span>" + traco("var(--muted)", 2, "2 4") + "planejado</span>" : "") + "<span>" + traco("var(--brand)", 2, "6 4") + "previsão, 85% de chance</span>" + (comPrazo.length ? "<span>" + traco("var(--critico)", 3) + "prazo</span>" : "") + "</p>" : "")
+      + (F.length ? '<div class="a-g2">' + F.map(fechado).join("") + '</div><p class="g-leg a-leg"><span>' + traco("var(--brand)", 3) + "feito</span>" + (F.some((e) => e.acompanhamento.plano) ? "<span>" + traco("var(--muted)", 2, "2 4") + "planejado</span>" : "") + "<span>" + traco("var(--brand)", 2, "6 4") + "previsão, 85% de chance</span>" + (comPrazo.length ? "<span>" + traco("var(--critico)", 3) + "prazo</span>" : "") + "</p>" : "")
       + (A.length ? '<div class="a-g2">' + A.map(aberto).join("") + "</div>" : "");
   }
   const velhas = EQ.filter((e) => !e.atualizada), avs = EQ.flatMap((e) => (e.roadmap ? e.roadmap.avisos.filter((a) => /release|roadmap/i.test(a)).map((a) => [e, a]) : []));
   $("#avisos").innerHTML = velhas.length || avs.length ? '<ul class="velhas">' + [...velhas.map((e) => [e, "não atualizada: " + e.motivo]), ...avs].map(([e, a]) => "<li>" + ponto("atencao") + "<span><b>" + esc(e.nome) + "</b>: " + esc(a) + "</span></li>").join("") + "</ul>" : "";
-  const grupos = EQ.map((e) => ({ titulo: titulo(e, "roadmap"), href: e.href ? e.href + "#roadmap" : null, prazo: e.prazo, releases: e.roadmap ? e.roadmap.releases : [],
+  const grupos = EQ.map((e) => ({ titulo: titulo(e, "roadmap"), href: e.href ? e.href + "#roadmap" : null, prazo: e.prazo, releases: e.roadmap ? e.roadmap.releases : [], setas: e.roadmap ? e.roadmap.setas : [],
     nota: (e.modo === "kanban" ? "Kanban" : "Scrum") + " · escopo " + e.escopo + (!e.roadmap ? " · sem roadmap.md" : !e.roadmap.releases.length ? " · nenhuma release ainda" : "") }));
   const g = $("#gantt");
   if (grupos.some((x) => x.releases.length)) { g.innerHTML = '<section class="grafico"><header><h2>Roadmap de todas</h2><span>as releases de cada equipe no mesmo calendário</span><div class="dir">' + window.sabiaGantt.legenda(grupos) + "</div></header>" + window.sabiaGantt.html(grupos, { hoje }) + "</section>"; window.sabiaGantt.ligar(g); }

@@ -25,7 +25,7 @@ prioridade, pai) e as próprias linhas.
    Push recusado: o id se recalcula.
 4. **Linha.** No fim da tabela (a ordem é a prioridade; quem tem `produto` reordena pela `sa-refinar.ajustar`):
    status `nova` (épico: `a-moldar`); tamanho e responsável vazios; prioridade vazia, salvo o urgente (abaixo); `pai` =
-   `ep-nn` aberto ou vazio (só fatia e bug); `release` = a do épico pai, ou vazia (quem tem `produto` a muda depois); relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`;
+   `ep-nn` aberto ou vazio (só fatia e bug); `release` = a do épico pai, ou vazia (quem tem `produto` a muda depois); `depende de` vazia, ou os ids que a pessoa disser; relator = `usuario` do `equipe.json` ou `externo: <área ou nome>`;
    `ib` = só o número, quando veio do EWM; `tags` = as que a pessoa deu, conferidas antes com `npx sabia tags --parecidas
    <tag…>` (a nova parecida com uma já gravada: mostre as parecidas e pergunte se usa uma delas ou cria a nova; nunca
    troque sozinho), separadas por `, `; `obs` `origem <id>` quando nasceu do trabalho em outro item e sempre `cadastro por <usuario> em <hoje>`, com

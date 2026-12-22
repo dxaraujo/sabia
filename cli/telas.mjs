@@ -309,8 +309,14 @@ export function telasCliente() {
     const sem = B.sem_fatias.length ? '<p class="frase">' + ponto("atencao") + " " + (B.sem_fatias.length === 1 ? "O épico " : "Os épicos ") + B.sem_fatias.map((x) => elo(x)).join(", ") + (B.sem_fatias.length === 1 ? " ainda não tem fatias e não entra" : " ainda não têm fatias e não entram") + " na conta.</p>" : "";
     return '<section class="painel"><div class="tiles">' + tiles.join("") + '</div></section><section class="grafico"><header><h2>Burn-up do projeto</h2><span>quanto do projeto está pronto, por ' + U + "</span></header>" + burnup(B) + (frase ? '<p class="frase">' + frase + "</p>" : "") + sem + "</section>";
   }
-  // o planejado é uma reta do início ao prazo; sem prazo, não existe
-  const planejado = (B, d) => (B.prazo && B.prazo > B.periodos[0].inicio ? Math.min(100, 100 * dias(B.periodos[0].inicio, d) / dias(B.periodos[0].inicio, B.prazo)) : null);
+  // o planejado: a linha de base do cronograma ou, sem ela, a reta do início ao prazo; sem os dois, não existe
+  const planejado = (B, d) => {
+    const L = B.plano, k = L ? L.findIndex(([x]) => x >= d) : 0;
+    if (!L) return null;
+    if (k <= 0) return k < 0 ? L[L.length - 1][1] : L[0][1];
+    const [a, u] = L[k - 1], [b, v] = L[k];
+    return u + (v - u) * dias(a, d) / dias(a, b);
+  };
   function burnup(B) {
     const W = 1180, H = 380, E = 48, D = 24, TP = 34, BX = 44, per = B.periodos, ini = per[0].inicio, fim = per.at(-1).fim, hoje = DOC.hoje, r1 = (x) => Math.round(x * 10) / 10;
     const X = (d) => r1(E + (W - E - D) * Math.max(0, Math.min(1, dias(ini, d) / Math.max(1, dias(ini, fim))))), Y = (v) => r1(TP + (H - TP - BX) * (1 - v / 100));
@@ -319,7 +325,7 @@ export function telasCliente() {
     s += per.map((p, k) => (k % passo ? "" : '<text' + (k === B.atual ? ' class="f"' : "") + ' x="' + r1((X(p.inicio) + X(p.fim)) / 2) + '" y="' + (H - 22) + '" text-anchor="middle">' + esc(p.nome) + (B.unidade === "sprint" && k && p.inicio.slice(0, 4) !== per[k - passo].inicio.slice(0, 4) ? "/" + p.inicio.slice(2, 4) : "") + "</text>")).join("");
     s += '<text x="' + (W - D) + '" y="' + (H - 4) + '" text-anchor="end">' + (B.unidade === "semana" ? "semana de (segunda-feira)" : "sprint") + "</text>";
     if (V) s += '<polygon class="cone" points="' + xh + "," + Y(A.pct) + " " + X(V.p50) + "," + Y(100) + " " + X(V.p95 || V.p85) + "," + Y(100) + '"/><line class="p85" x1="' + xh + '" y1="' + Y(A.pct) + '" x2="' + X(V.p85) + '" y2="' + Y(100) + '"/>';
-    if (planejado(B, hoje) != null) s += '<line class="plan" x1="' + E + '" y1="' + Y(0) + '" x2="' + xz + '" y2="' + Y(100) + '"/>';
+    if (B.plano) s += '<polyline class="plan" points="' + B.plano.map(([d, v]) => X(d) + "," + Y(v)).join(" ") + '"/>';
     // o rótulo do prazo vai para o lado de fora quando fica perto do "hoje" ou da borda
     const lado = xz == null ? "" : xz > W - D - 40 ? "end" : Math.abs(xz - xh) < 70 ? (xz < xh ? "end" : "start") : "middle";
     s += '<line class="hoje" x1="' + xh + '" x2="' + xh + '" y1="' + TP + '" y2="' + Y(0) + '"/><text x="' + xh + '" y="' + (TP - 10) + '" text-anchor="' + (xz != null && Math.abs(xz - xh) < 70 ? (xz < xh ? "start" : "end") : "middle") + '">hoje</text>';
@@ -332,7 +338,7 @@ export function telasCliente() {
     s += '<text class="f fala" x="' + (xh > W - 120 ? xh - 12 : xh + 12) + '" y="' + Math.min(Y(0) - 8, Y(A.pct) + 42) + '"' + (xh > W - 120 ? ' text-anchor="end"' : "") + ">" + txt + "</text>";
     s += '<line class="mira" y1="' + TP + '" y2="' + Y(0) + '"/>' + per.map((p, k) => '<rect class="alvo" data-k="' + k + '" x="' + X(p.inicio) + '" y="' + TP + '" width="' + r1(Math.max(1, (k + 1 < per.length ? X(per[k + 1].inicio) : W - D) - X(p.inicio))) + '" height="' + (H - TP - BX) + '"/>').join("");
     const tra = (cor, larg, tr) => '<svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke-linecap="round" style="stroke:var(' + cor + ");stroke-width:" + larg + (tr ? ";stroke-dasharray:" + tr : "") + '"/></svg>', forma = (x) => '<svg width="26" height="10" aria-hidden="true">' + x + "</svg>";
-    const leg = [[tra("--brand", 3), "feito"], planejado(B, hoje) != null && [tra("--muted", 2, "2 5"), "planejado no início"], V && [tra("--brand", 2, "6 5"), "previsão, 85% de chance"], V && [forma('<rect width="26" height="10" rx="2" style="fill:color-mix(in srgb,var(--brand) 18%,transparent)"/>'), "faixa provável"],
+    const leg = [[tra("--brand", 3), "feito"], B.plano && [tra("--muted", 2, "2 5"), "planejado no início"], V && [tra("--brand", 2, "6 5"), "previsão, 85% de chance"], V && [forma('<rect width="26" height="10" rx="2" style="fill:color-mix(in srgb,var(--brand) 18%,transparent)"/>'), "faixa provável"],
       ent.some(Boolean) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--orange)"/>'), "itens que entraram depois do início"]].filter(Boolean);
     return '<div class="burnup" data-burnup><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Burn-up do projeto: ' + txt + (V ? ", término previsto até " + dataBr(V.p85) + " com 85% de chance" : "") + '">' + s + '</svg></div><p class="burnup-l">' + leg.map(([a, b]) => "<span>" + a + b + "</span>").join("") + "</p>";
   }
@@ -425,7 +431,9 @@ export function telasCliente() {
       const S = DOC.entregas || [], B = DOC.burnup, U = KB ? "semana" : "sprint", us = (q) => pl(q, U, U + "s");
       const de = [KB ? "<code>" + esc(DOC.arquivos.backlog) + "</code> (a <code>concluida_em</code> dos itens)" : "<code>" + esc(DOC.arquivos.entregas) + "</code>" + (B ? " e, o burn-up, o <code>" + esc(DOC.arquivos.backlog) + "</code>" : ""), KB ? "ninguém: é calculado, uma seção por semana" : "<code>sa-planejamento.review</code> (passo historico)",
         B ? "100% são as fatias e os bugs do backlog, sem os cancelados. A sustentação fica fora. Quando entra item, o percentual cai." : ""];
-      const topo = B ? projetoFechado(B) : (DOC.com_prazo || []).map(releaseComPrazo).join("");
+      const PR = DOC.precedencias, topo = (B ? projetoFechado(B) : (DOC.com_prazo || []).map(releaseComPrazo).join(""))
+        + (PR && PR.avisos.length ? '<ul class="velhas">' + PR.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + (PR.velho ? "<li>" + ponto("neutro") + "<span>O cronograma ficou para trás: peça ao agente para refazer, ou rode <code>npx sabia cronograma --refazer</code>.</span></li>" : "") + "</ul>" : "")
+        + (PR && !PR.ciclo && PR.itens.some((i) => i.deps.length) ? '<section class="grafico" data-grafo></section>' : "");
       const feito = B && B.total ? "<b>" + B.feitos + " de " + pl(B.total, "item feito", "itens feitos") + "</b>" + (DOC.meta ? " · " + esc(DOC.meta) : "") : "";
       if (!S.length) return cab(feito || (KB ? "nenhuma entrega ainda" : "nenhuma sprint no histórico"), ...de) + topo + nada(KB ? "Nenhum item concluído ainda: cada item concluído entra na semana da <code>concluida_em</code>." : "O histórico ainda não tem sprint: a <code>sa-planejamento.review</code> grava a primeira.");
       const ref = (r) => elo(r), SELO = [[/^Novidades/i, "nov"], [/^Corre/i, "cor"], [/^Atendimentos/i, "ate"], [/^Épicos/i, "epi"]], selo = (t) => (SELO.find(([r]) => r.test(t)) || [0, "nov"])[1];
@@ -450,13 +458,14 @@ export function telasCliente() {
     roadmap() {
       const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [], F = DOC.escopo === "fechado", FEITO = ["concluida", "concluido"];
       const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> (os objetivos" + (F ? "" : ", as datas") + " e a conclusão) e a coluna <code>release</code> do <code>backlog.md</code> (os itens)", "<code>sa-planejamento.inicial</code> (as releases) e a página do item (a release dele), por quem tem produto",
-        F ? "No escopo fechado, o início e o fim de cada release são calculados pelas datas dos itens dela." : "No escopo aberto, o início e o fim são declarados; só a release com Fim tem previsão."];
+        F ? "No escopo fechado, o início e o fim de cada release são calculados pelas datas dos itens dela: as reais e, do que falta, as do <code>cronograma.md</code>. As setas saem da coluna <code>depende de</code>." : "No escopo aberto, o início e o fim são declarados; só a release com Fim tem previsão."];
       const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
       const feito = (x) => FEITO.includes(x.status), folhas = R.flatMap((r) => (r.subs && r.subs.length ? r.subs : [r])), conta = (f) => folhas.filter(f).length;
       const sit = (x) => (feito(x) ? "concluído" + (x.concluida_em ? " em " + dia(x.concluida_em) : "") : situacao(x));
       // os abertos primeiro, na ordem do backlog; depois os concluídos, do mais novo para o mais antigo
       const ordem = (xs) => [...xs.filter((x) => !feito(x)), ...xs.filter(feito).sort((a, b) => String(b.concluida_em || "").localeCompare(String(a.concluida_em || "")))];
-      const tab = (xs) => "<table><thead><tr><th>Item</th><th>Título</th><th>Situação</th><th>Responsável</th><th>Tags</th></tr></thead><tbody>" + xs.map((x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + '</td><td class="nw">' + esc(sit(x)) + '</td><td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>')
+      const PLANO = R.some((r) => [r, ...(r.subs || [])].some((q) => q.itens.some((x) => x.periodo)));
+      const tab = (xs) => "<table><thead><tr><th>Item</th><th>Título</th><th>Situação</th>" + (PLANO ? "<th>Planejado para</th>" : "") + "<th>Responsável</th><th>Tags</th></tr></thead><tbody>" + xs.map((x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + '</td><td class="nw">' + esc(sit(x)) + "</td>" + (PLANO ? '<td class="nw">' + (x.periodo ? esc(x.periodo) : '<span class="geral">—</span>') + "</td>" : "") + '<td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>')
         + "</td><td>" + ((x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>') + "</td></tr>").join("") + "</tbody></table>";
       const porDividir = (r) => r.epicos.filter((e) => e.por_dividir);
       const detalhe = (r) => (r.itens.length ? '<div class="rola">' + tab(ordem(r.itens)) + "</div>" : "") + porDividir(r).map((e) => "<p>" + elo(e.id) + " · " + esc(e.titulo) + " ainda não foi dividido em itens. Os que nascerem dele já vêm com a release dele.</p>").join("")
@@ -471,7 +480,7 @@ export function telasCliente() {
           + eps.map((e) => '<li data-tipo="épico"><small>' + elo(e.id) + "</small>" + esc(e.titulo) + "<em>épico ainda sem itens divididos</em></li>").join("") + "</ul>" + (fe.length ? "<details><summary>" + pl(fe.length, "concluído", "concluídos") + "</summary><ul>" + ordem(fe).map(cartao).join("") + "</ul></details>" : "") + "</section>"; };
       const quadro = () => '<div class="q-rel" tabindex="0" role="region" aria-label="Itens por release">' + folhas.map((r) => coluna(r.release, r.concluida_em ? "concluída em " + dia(r.concluida_em) : r.inicio && r.fim ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas", r.objetivos.join(" · "), r.itens, porDividir(r), r)).join("")
         + (FORA.length ? coluna("Sem release", "coluna release vazia", "", FORA, []) : "") + "</div>";
-      const grupos = [{ releases: R, prazo: DOC.prazo }], cal = vistaR !== "quadro", botao = (v, t) => '<button type="button" data-vista-r="' + v + '" aria-pressed="' + (vistaR === v) + '">' + t + "</button>";
+      const grupos = [{ releases: R, prazo: DOC.prazo, setas: RM.setas }], cal = vistaR !== "quadro", botao = (v, t) => '<button type="button" data-vista-r="' + v + '" aria-pressed="' + (vistaR === v) + '">' + t + "</button>";
       return cab(resumo, ...de) + avisos + '<section class="grafico"><header><h2>Releases</h2><span>' + (F ? "início e fim calculados pelas datas dos itens" : "início e fim declarados por uma pessoa") + '</span><div class="dir">' + (cal ? window.sabiaGantt.legenda(grupos) : "")
         + '<div class="seg" role="group" aria-label="Vista do roadmap">' + botao("gantt", "Calendário") + botao("quadro", "Quadro") + "</div></div></header>" + (cal ? window.sabiaGantt.html(grupos, { hoje: RM.hoje, periodos: RM.periodos || [], detalhe }) : quadro()) + "</section>" + (cal ? fora : "");
     },
@@ -633,6 +642,8 @@ export function telasCliente() {
     telas.innerHTML = id === "quadro" ? "" : '<section class="tela" data-t="' + id + '" aria-label="' + esc(titulo(id)) + '">' + TELA[id]() + "</section>";
     telas.scrollTop = rolagem;
     if (id === "roadmap" && window.sabiaGantt) window.sabiaGantt.ligar(telas);
+    const gf = telas.querySelector("[data-grafo]");
+    if (gf && window.sabiaGrafo) window.sabiaGrafo.ligar(gf, DOC.precedencias, { pl, dia, elo: (x) => elo(x), situacao });
   }
   // o filtro de uma tela: esconde as linhas (`data-filtra`) sem o texto e diz quantas ficaram
   // os botões de filtro (tela Backlog) somam à busca: a situação (aberto, fechado, urgente) e o tipo; dois de tipo valem um ou outro

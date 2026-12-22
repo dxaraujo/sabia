@@ -17,6 +17,7 @@ import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO } from "./status.mjs";
 import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
+import { itensDaRede, lerDepende, redeDe } from "./cronograma.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 
 // as seis categorias da Sustentação (a série do id)
@@ -100,10 +101,10 @@ export function trabalhoNaSprint(item) {
 
 /** Edita a primeira tabela cujo cabeçalho começa com `coluna`: `fn` recebe as linhas como objetos (pelo nome da
  *  coluna) e pode alterá-las ou devolver outra lista. Só a linha que mudou é reescrita; as outras ficam como estão.
- *  `novas` ({ coluna: depois_de }) acrescenta a coluna que a tabela antiga não tem, só quando alguma linha a preenche:
+ *  `novas` ({ coluna: [depois de qual, na ordem de preferência] }) acrescenta a coluna que a tabela antiga não tem, só quando alguma linha a preenche:
  *  aí o cabeçalho, o separador e todas as linhas ganham a célula. */
-// a coluna `tags` entra no backlog antigo, depois do `ib`, na primeira gravação que a usa
-const COLUNAS_NOVAS = { novas: { release: "pai", tags: "ib" } };
+// as colunas que o backlog antigo não tem entram na primeira gravação que as usa, cada uma depois da dela
+const COLUNAS_NOVAS = { novas: { release: ["pai"], "depende de": ["release", "pai"], tags: ["ib"] } };
 
 export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {}) {
   const ls = texto.split("\n"), i = ls.findIndex((l) => l.trim().startsWith("|") && celulas(l)[0] === coluna);
@@ -116,7 +117,7 @@ export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {
   const faltam = Object.keys(colunasNovas).filter((c) => !cab.includes(c) && novas.some((o) => o[c]));
   if (faltam.length) {
     const nova = [...cab];
-    for (const c of faltam) { const k = nova.indexOf(colunasNovas[c]); nova.splice(k < 0 ? nova.length : k + 1, 0, c); }
+    for (const c of faltam) { const k = nova.indexOf(colunasNovas[c].find((x) => nova.includes(x))); nova.splice(k < 0 ? nova.length : k + 1, 0, c); }
     return [...ls.slice(0, i), `| ${nova.join(" | ")} |`, `|${nova.map(() => "---").join("|")}|`, ...novas.map((o) => `| ${nova.map((c) => o[c] ?? "").join(" | ")} |`), ...ls.slice(j)].join("\n");
   }
   const escrita = novas.map((o) => (o._texto && JSON.stringify(o) === o._antes ? o._texto : `| ${cab.map((c) => o[c] ?? "").join(" | ")} |`));
@@ -156,7 +157,7 @@ export function usuarioDaMaquina(raiz, exec, equipe = null) { return identidade(
 
 /** A busca de quem está no quadro, com o que ela leu: → { usuario, motivo }. O `motivo` diz por que ninguém foi
  *  achado (sem o perfil, o perfil inválido, o equipe.json ilegível ou sem o usuário), para a pessoa corrigir. */
-function identidade(raiz, equipe = null) {
+export function identidade(raiz, equipe = null) {
   let perfil;
   try { perfil = lerPerfil(raiz); } catch (e) { return { usuario: null, motivo: e.message }; }
   if (!perfil) return { usuario: null, motivo: SEM_PERFIL };
@@ -340,6 +341,21 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const ficam = item.tipo === "épico" && antes ? itens.filter((l) => l.pai && mesmoId(l.pai, item.id) && semValor(l.release) && !juntos.includes(l.id) && releaseDe(l.id) === antes).map((l) => l.id) : [];
     const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (l.id === item.id || juntos.includes(l.id)) l.release = para; else if (ficam.includes(l.id)) l.release = antes; }, COLUNAS_NOVAS);
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: ${item.id} ${para ? `na release ${para}` : "sem release"}`, avisos: juntos.length ? [`${juntos.join(", ")} ${juntos.length === 1 ? "foi" : "foram"} junto`] : [] };
+  }
+  // depende: quem precisa terminar antes deste item (a lista inteira, no lugar da que havia). De quem tem produto ou
+  // especifica; o ciclo e o id que não existe são recusados
+  if (acao.tipo === "depende") {
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
+    if (!usuario.produto && !usuario.especificador) throw new Error("isso é de quem tem produto ou especifica");
+    if (TERMINAIS.includes(item.status)) throw new Error(`${item.id} está ${item.status}`);
+    if (item.tipo === "sustentação") throw new Error("a sustentação não tem precedência");
+    if (sonda) return SONDA;
+    const antes = redeDe(itensDaRede(itens)).erros.map((e) => e.texto), ids = [...new Set(lerDepende(limpo(acao.depende, 400)).map((x) => itens.find((l) => mesmoId(l.id, x))?.id ?? x))];
+    if (ids.join() === lerDepende(item["depende de"]).join()) throw new Error("nada mudou");
+    const erro = redeDe(itensDaRede(itens.map((l) => (l.id === item.id ? { ...l, "depende de": ids.join(", ") } : l)))).erros.find((e) => (e.ciclo ? !antes.some((x) => x.startsWith("ciclo")) || e.ciclo.includes(item.id) : e.id === item.id));
+    if (erro) throw new Error(erro.texto);
+    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id)["depende de"] = ids.join(", "); }, COLUNAS_NOVAS);
+    return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: ${item.id} ${ids.length ? `depende de ${ids.join(", ")}` : "sem precedência"}`, avisos: fs.existsSync(path.join(raiz, PLAN, "cronograma.md")) ? ["confira o cronograma: npx sabia cronograma --refazer"] : [] };
   }
   // o ciclo onde a tarefa grava: a sprint aberta (scrum) ou o kanban.md (kanban)
   const sprint = (memo ? (memo["#sprints"] ??= trabalhoDe(raiz, hoje, PLAN)) : trabalhoDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));

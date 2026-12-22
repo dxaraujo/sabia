@@ -10,6 +10,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { EXEMPLOS } from "./exemplos-dados.mjs";
+import { baseDe, cronogramaDoProjeto, escreverCronograma, planejar } from "./cronograma.mjs";
 import { gerarVarias } from "./exemplos-varias.mjs";
 import { MINIMO, fluxoDe, metricasDoProjeto, secaoMetricas, semanaDe, sorteio } from "./metricas.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
@@ -105,6 +106,9 @@ export function simular(E, hoje) {
   soltas[0].entrou = uteis(mais(inicio, 7 * 14), -1); soltas[1].entrou = uteis(mais(inicio, 7 * 16), -1);
   const unidades = [...daVez, ...futuras, ...bugs, ...soltas].sort((a, b) => a.entrou.localeCompare(b.entrou));
   unidades.forEach((u, i) => { u.id = `${S}-ft-${String(i + 1).padStart(3, "0")}`; u.slug = slug(u.titulo); });
+  // as precedências do plano; a do item que já começou só vale se quem ele espera tinha terminado
+  const doPlano = [...daVez, ...futuras];
+  for (const p of (E.precedencias ?? "").split(" ").filter(Boolean)) { const [n, ds] = p.split(":"), u = doPlano[n - 1]; u.deps = ds.split(",").map((d) => doPlano[d - 1]).filter((d) => !u.ini || (d.fim && d.fim <= u.ini)); }
   [...unidades].filter((u) => u.fim).sort((a, b) => a.fim.localeCompare(b.fim)).concat(comMr).forEach((u, i) => { u.mr = 12 + 2 * i; });
   // as fatias com status.md: a execução e a revisão
   for (const u of unidades) if (u.fim) { const v = [0, 0, 0, 1, 0, 1, 2][ate(7)]; Object.assign(u, { voltas: v, revHoras: 2 + ate(9) + 12 * v, revMin: ate(60), tentativas: 1 + (v ? 1 : 0), horas: { P: 1, M: 2, G: 4 }[u.tamanho] + ate(2), horasMin: ate(60) }); }
@@ -138,7 +142,7 @@ export function simular(E, hoje) {
   for (const r of releases) for (const x of r.itens ?? []) { x.rel = r.nome; if (epicos.includes(x)) for (const u of unidades) if (u.ep === x) u.rel = r.nome; }
   // no escopo fechado as datas das releases são calculadas pelos itens: no arquivo só a conclusão
   if (E.escopo === "fechado") for (const r of releases) { delete r.inicio; delete r.fim; }
-  return { E, KB, hoje, inicio, semanas, po, esp, devs, saiu, pessoas, epicos, unidades, bugs, soltas, sust, sprints, releases };
+  return { E, KB, hoje, inicio, doPlano, semanas, po, esp, devs, saiu, pessoas, epicos, unidades, bugs, soltas, sust, sprints, releases };
 }
 
 /** As tarefas de cada item, uma por trabalho: [{ id, trabalho, quem, ini, fim }], na ordem do início. */
@@ -160,22 +164,22 @@ function backlogMd(P) {
   const ideia = (u) => { const s = P.sprints.filter((x) => !x.aberta && x.inicio <= u.entrou).at(-1); return s ? `origem review ${s.chave}` : null; };
   const doItem = (u) => {
     const triado = u.status !== "nova", quem = u.urgente ? "urgente: o erro atinge quem usa hoje" : null;
-    return [u.id, u.titulo, u.tipo, u.status, u.urgente ? "crítica" : "", u.tamanho, u.dev, u.ep?.id, u.rel, u.tipo === "bug" ? "externo: suporte" : po.usuario, "", u.ep?.tag ?? (u.tipo === "bug" ? "correcao" : ""), u.motivo,
+    return [u.id, u.titulo, u.tipo, u.status, u.urgente ? "crítica" : "", u.tamanho, u.dev, u.ep?.id, u.rel, (u.deps ?? []).map((d) => d.id).join(", "), u.tipo === "bug" ? "externo: suporte" : po.usuario, "", u.ep?.tag ?? (u.tipo === "bug" ? "correcao" : ""), u.motivo,
       obs(quem, P.soltas[0] === u ? `falta: quem aprova o texto · para ${po.usuario}` : null, P.soltas.includes(u) ? ideia(u) : null, `cadastro por ${u.ep ? esp.usuario : po.usuario} em ${u.entrou}`, triado && `triagem por ${esp.usuario} em ${u.entrou}`,
         u.espFim && `refinamento por ${esp.usuario} em ${u.espFim}`, u.liberada), u.entrou, u.fim];
   };
-  const doEpico = (e) => [e.id, e.titulo, "épico", e.status, "", "", e.espIni ? esp.usuario : "", "", e.rel, po.usuario, "", e.tag, e.motivo, obs(`cadastro por ${po.usuario} em ${e.entrou}`, e.investir && `refinamento por ${esp.usuario} em ${e.investir}`), e.entrou, e.fim];
-  const doSust = (s) => [s.id, s.titulo, "sustentação", s.status, "", "", s.dev, "", "", "externo: atendimento", "", CATEGORIAS[s.cat].split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "", obs(`cadastro por ${po.usuario} em ${s.entrou}`), s.entrou, s.fim];
+  const doEpico = (e) => [e.id, e.titulo, "épico", e.status, "", "", e.espIni ? esp.usuario : "", "", e.rel, "", po.usuario, "", e.tag, e.motivo, obs(`cadastro por ${po.usuario} em ${e.entrou}`, e.investir && `refinamento por ${esp.usuario} em ${e.investir}`), e.entrou, e.fim];
+  const doSust = (s) => [s.id, s.titulo, "sustentação", s.status, "", "", s.dev, "", "", "", "externo: atendimento", "", CATEGORIAS[s.cat].split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "", obs(`cadastro por ${po.usuario} em ${s.entrou}`), s.entrou, s.fim];
   // a ordem é a prioridade: o urgente, o que anda, o que vem depois; os terminados ficam no fim, do mais novo ao mais antigo
   const PESO = { "em-andamento": 1, impedida: 2, elegivel: 3, aceita: 4, nova: 6 }, abertas = P.unidades.filter((u) => !u.fim).sort((a, b) => (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0) || PESO[a.status] - PESO[b.status] || a.id.localeCompare(b.id));
   const cabeca = abertas.filter((u) => PESO[u.status] < 5), cauda = abertas.filter((u) => PESO[u.status] >= 5);
   const fechados = [...P.unidades.filter((u) => u.fim).map((u) => [u.fim, doItem(u)]), ...P.epicos.filter((e) => e.fim).map((e) => [e.fim, doEpico(e)]), ...P.sust.filter((s) => s.fim).map((s) => [s.fim, doSust(s)])].sort((a, b) => b[0].localeCompare(a[0])).map((x) => x[1]);
-  return `# Backlog\n\n${grade(["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"], [
+  return `# Backlog\n\n${grade(["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "depende de", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"], [
     ...cabeca.map(doItem), ...P.epicos.slice(3, 5).map(doEpico), ...P.sust.filter((s) => !s.fim).map(doSust), ...cauda.map(doItem), doEpico(P.epicos[5]), ...fechados, doEpico(P.epicos[6])])}\n`;
 }
 
 const acordosDe = (E, P) => ({
-  $schema: `${SCHEMAS}/acordos.schema.json`, modo: E.modo, escopo: E.escopo, ...(E.meta ? { meta: E.meta, prazo: mais(P.hoje, E.prazoEm) } : {}), ...(P.KB ? {} : { timebox_semanas: 2 }),
+  $schema: `${SCHEMAS}/acordos.schema.json`, modo: E.modo, escopo: E.escopo, ...(E.meta ? { meta: E.meta, prazo: mais(P.hoje, E.prazoEm), vazao_inicial: E.vazaoInicial, dias_por_tamanho: { P: 1, M: 3, G: 5 } } : {}), ...(P.KB ? {} : { timebox_semanas: 2 }),
   wip: { aceita: 8, elegivel: 5, "em-andamento": 3, "em-revisao": 2 }, sle: { percentual: 85, dias: 10 },
   ...(E.aPartirDe ? { previsao: { a_partir_de: mais(P.inicio, 7 * E.aPartirDe) } } : {}),
   alertas: { mr_parado_dias: 1, impedimento_dias: 7 }, ...(P.KB ? {} : { reserva_capacidade_pct: 20 }),
@@ -183,6 +187,13 @@ const acordosDe = (E, P) => ({
   dod: ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
   classes_de_servico: { urgente: "erro que impede o uso ou causa prejuízo a quem usa", urgente_passa_wip: true },
   disjuntor: { tentativas: 3, horas: 4, reprovacoes: 2, paralelo: 1 }, id_no_commit: false, ct_no_teste: true });
+
+/** A linha de base: o plano como a equipe o fez no primeiro dia, com a vazão estimada e nada concluído. */
+function planoInicial(P) {
+  const itens = P.doPlano.map((u) => ({ id: u.id, titulo: u.titulo, tipo: "fatia", status: "aceita", tamanho: u.tamanho, pai: null, release: u.rel, depende: (u.deps ?? []).map((d) => d.id) }));
+  const plano = planejar({ itens, ciclos: P.KB ? [{ kanban: true, itens: [] }] : [{ ...P.sprints[0], itens: [] }], hoje: P.inicio, releases: P.releases.filter((r) => r.itens).map((r) => r.nome), acordos: { vazao_inicial: P.E.vazaoInicial, dias_por_tamanho: { P: 1, M: 3, G: 5 } } });
+  return escreverCronograma(plano.periodos, baseDe(plano, { hoje: P.inicio }));
+}
 
 function equipeDe(P) {
   const m = (p, desenvolvedor, especificador, produto, horas_semana, ausencias = [], ativo = true) => ({ nome: p.nome, usuario: p.usuario, desenvolvedor, especificador, produto, horas_semana, ausencias, ativo });
@@ -527,7 +538,7 @@ function readmeMd(raiz, P, agora) {
   const { E, KB } = P, st = statusDoProjeto({ projeto: raiz, exec: () => ({ status: 1, stdout: "" }), agora }), doc = documentosDoProjeto(raiz, st.quadro.itens, { agora }), RS = doc.roadmap.releases.flatMap((r) => [r, ...(r.subs ?? [])]), pv = (r, k) => r.previsao?.[k] ?? "—";
   const arq = [["`backlog.md`", "todos os itens, a situação e as datas"], KB ? ["`kanban.md`", "o trabalho de cada item: quem, início e fim"] : ["`sprints/<ano>/sprint-<nn>.md`", "cada sprint, com os itens, a review, a retrospectiva e as métricas"],
     ...(KB ? [] : [["`historico-de-entregas.md`", "o que cada sprint entregou (gravado na review)"], ["`regras-aprendidas.md`", "as lições que viraram regra (gravadas na retrospectiva)"]]),
-    ["`roadmap.md`", "as releases, com os objetivos" + (P.E.escopo === "fechado" ? " (as datas são calculadas pelos itens)" : " e as datas combinadas") + "; os itens estão na coluna `release` do backlog"], ["`acordos.json` · `equipe.json`", "o modo, o escopo, os limites e as pessoas"], ["`epicos/` · `fatias/` · `sustentacao/` · `atas/`", "os documentos de cada item"]];
+    ["`roadmap.md`", "as releases, com os objetivos" + (P.E.escopo === "fechado" ? " (as datas são calculadas pelos itens)" : " e as datas combinadas") + "; os itens estão na coluna `release` do backlog"], ...(P.E.escopo === "fechado" ? [["`cronograma.md`", "em que " + (P.KB ? "semana" : "sprint") + " cada item que falta entra, e a linha de base; as precedências estão na coluna `depende de` do backlog"]] : []), ["`acordos.json` · `equipe.json`", "o modo, o escopo, os limites e as pessoas"], ["`epicos/` · `fatias/` · `sustentacao/` · `atas/`", "os documentos de cada item"]];
   return `# ${E.nome}
 
 > Projeto de exemplo do Sabiá: **${KB ? "kanban" : "scrum"}** com **escopo ${E.escopo}**. Tudo é fictício, e não há código da aplicação: só o que o Sabiá grava. Gerado pelo \`cli/exemplos.mjs\` com a data ${P.hoje}.
@@ -610,6 +621,8 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
     pl("historico-de-entregas.md", historicoMd(P));
     pl("regras-aprendidas.md", `# Regras aprendidas\n\n${P.sprints.flatMap((s) => (s.licoes ?? []).map((u) => `- ${u.licao} · origem ${u.id} · ${mais(s.fim, -2)}`)).join("\n")}\n`);
   }
+  // o cronograma: a linha de base do primeiro dia e, por cima, o que falta redistribuído hoje
+  if (E.escopo === "fechado") { pl("cronograma.md", planoInicial(P)); const r = cronogramaDoProjeto({ projeto: raiz, agora, gravar: true }); if (!r.gravou) throw new Error(r.erros.join("; ")); }
   if (skills) sabia("agentes", "gerar", "--gravar");
   gravar("README.md", readmeMd(raiz, P, agora));
   fs.mkdirSync(path.dirname(remoto), { recursive: true });

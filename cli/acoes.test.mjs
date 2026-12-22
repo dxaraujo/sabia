@@ -378,6 +378,22 @@ test("release: a coluna entra depois de pai, o item vai para outra release sem t
   assert.throws(() => manda({ id: "FT-003", release: "R1" }, bia), /quem tem produto/);
 });
 
+test("depende: a coluna entra depois de release, os ids se conferem, e o ciclo, o id que não existe e quem não pode são recusados", () => {
+  const p = projeto("depende"), cab = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |", linha = (id, tipo, st, pai = "") => `| ${id} | T | ${tipo} | ${st} | | | | ${pai} | a | | | | 2026-01-01 | |`;
+  const grava = (t) => fs.writeFileSync(path.join(p, BACKLOG), t), manda = (id, depende, usuario = ana) => preparar(p, { tipo: "depende", id, depende }, { usuario, agora });
+  grava(`# Backlog\n\n${cab}\n${"|---".repeat(14)}|\n${[linha("EP-01", "épico", "fatiado"), linha("FT-001", "fatia", "concluida", "EP-01"), linha("FT-002", "fatia", "nova", "EP-01"), linha("FT-003", "bug", "nova"), linha("FT-004", "fatia", "aceita"), linha("AT-001", "sustentação", "nova")].join("\n")}\n`);
+  const um = manda("FT-003", "ft-002, FT-001, ft-002"), dep = (x) => tabela(x.arquivos[BACKLOG], "id").find((l) => l.id === "FT-003")["depende de"];
+  assert.match(um.arquivos[BACKLOG], /\| pai \| depende de \| relator \|/);
+  assert.deepEqual([dep(um), um.commit, um.avisos, Object.keys(um.arquivos)], ["FT-002, FT-001", "backlog: FT-003 depende de FT-002, FT-001", [], [BACKLOG]]);
+  grava(um.arquivos[BACKLOG]);
+  assert.equal(manda("FT-004", "FT-003").commit, "backlog: FT-004 depende de FT-003");
+  for (const [id, x, erro] of [["FT-002", "FT-003", /^Error: ciclo: /], ["FT-004", "FT-099", /FT-099, que não está no backlog/], ["FT-004", "FT-004", /dele mesmo/], ["FT-003", "FT-002,FT-001", /nada mudou/], ["FT-001", "FT-004", /está concluida/], ["AT-001", "FT-004", /sustentação não tem/], ["FT-004", "AT-001", /só fatia, bug e épico/]]) assert.throws(() => manda(id, x), erro, `${id} ← ${x}`);
+  assert.throws(() => manda("FT-004", "FT-003", { usuario: "z", desenvolvedor: true, especificador: false, produto: false }), /quem tem produto ou especifica/);
+  fs.writeFileSync(path.join(p, path.dirname(BACKLOG), "cronograma.md"), "# Cronograma\n");
+  const tira = manda("FT-003", "");
+  assert.deepEqual([dep(tira), tira.commit, tira.avisos.length], ["", "backlog: FT-003 sem precedência", 1]);
+});
+
 test("releasesParaColuna: a lista do roadmap vira a coluna, sem perder item; o que o backlog não tem fica na lista", () => {
   const sec = (n, extra, its) => `## ${n}\n\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | 2026-01-05 |\n| Fim | 2026-03-27 |\n\n### Itens\n${its}\n`;
   const back = "# Backlog\n\n| id | título | pai | tags | obs |\n|---|---|---|---|---|\n| EP-01 | a |  | x |  |\n| FT-001 | b | EP-01 |  |  |\n| FT-002 | c | EP-01 |  |  |\n| FT-003 | d |  |  |  |\n";

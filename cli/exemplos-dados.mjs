@@ -96,6 +96,8 @@ A homologação não caiu nenhuma vez | A pesquisa entrou sem o texto final | Fe
   {
     pasta: "scrum-fechado", modo: "scrum", escopo: "fechado", sigla: "frn", nome: "Portal do Fornecedor", semente: 23,
     meta: "comprar, receber e pagar pelo portal, sem papel", prazoEm: 109, // dias depois da data dos exemplos
+    // quem precisa terminar antes, pela ordem das fatias no plano (`fatia:espera,espera`), e a vazão que a equipe estimou no início
+    vazaoInicial: 3, precedencias: "2:1 3:1 4:1 5:1 6:1 7:1 8:5 9:5 10:9 11:10 12:11 13:11 14:12 15:12 16:6,10 17:1 18:17 19:18 20:17 21:18 22:21 23:22 24:19 25:21,4 26:25 27:12,25 28:25 29:25 30:28 31:29 32:26 33:25 34:25 35:16 36:35 37:36 38:37 39:38 40:39,18 41:39 42:40 43:42,18 44:42 45:42 46:45 47:43,46,30",
     descricao: "Portal onde o fornecedor se cadastra, envia a nota, acompanha o pagamento e participa de cotações.",
     produto: "Escopo fechado: três releases contratadas, com data. O burn-up e a chance de terminar no prazo aparecem em Entregas.",
     vazao: [1, 1, 2, 3, 2, 1, 3, 2, 3, 2, 2, 1, 3, 2, 2, 2, 1], fimR2: 3, stack: "Kotlin 2, Spring Boot 3, React 19, Oracle 19c",
@@ -273,6 +275,7 @@ IM | Preparar a entrada de duas escolas novas | cadastrar as escolas e as régua
   {
     pasta: "kanban-fechado", modo: "kanban", escopo: "fechado", sigla: "fol", nome: "Nova Folha de Ponto", semente: 53,
     meta: "desligar o sistema de ponto antigo", prazoEm: 74,
+    vazaoInicial: 1.8, precedencias: "2:1 3:1 4:1 5:1 6:1 7:1 8:3 10:9 11:9 12:10,11 13:9 14:11 15:10 16:14 17:8,11 18:17 19:17 20:17 21:20 22:17 23:4,22 24:23 25:5 27:22 28:26 29:26 30:26 31:25,28 32:31 33:6 34:26 35:20 36:35,31 37:35,27 38:36,37 39:32,38 40:38 41:4 42:41,21 43:42 44:34 45:40,43,44 46:45 47:46",
     descricao: "Troca do sistema legado de ponto eletrônico de um hospital por um novo, com o legado desligado no fim.",
     produto: "Escopo fechado em fluxo contínuo: o legado sai do ar na data da última release. A tela Entregas mostra o burn-up até a data.",
     vazao: [1, 2, 1, 3, 2, 2, 0, 3, 2, 3, 1, 3, 2, 2, 3, 2, 1], fimR2: 2, stack: "Python 3.13, Django 5, HTMX, PostgreSQL 16",

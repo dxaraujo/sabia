@@ -8,9 +8,10 @@ A tabela aprovada e ordenada no passo `perguntar`.
 ## Faça
 
 1. **Linhas**, logo abaixo da do épico, na ordem do P.O.: id `ft-nnn` (maior da série + 1, lido depois do pull, na
-   ordem da tabela) · tipo `fatia` · status `aceita` · tamanho · pai `ep-nn` · release a do épico (vazia, se ele não tem) · relator do
+   ordem da tabela) · tipo `fatia` · status `aceita` · tamanho · pai `ep-nn` · release a do épico (vazia, se ele não tem) · `depende de` os ids do Depende de da tabela aprovada · relator do
    épico · `ib` vazia · `tags` as do épico, quando a pessoa disse "sim" à sugestão no passo `perguntar` (senão vazia) · `obs` `cadastro por <usuario> em <hoje> · triagem por <usuario> em <hoje>`, com o `usuario` de
    quem conduz o fatiamento (a fatia já nasce triada). Troque os F1, F2… do Depende de pelos ids reais.
+   Depois de gravar, rode `npx sabia cronograma --validar`: com erro, corrija antes do commit.
 2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: Tipo `fatia`, Pai `ep-nn`, Objetivo, artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (os `CT-nn` se numeram no detalhar) e
    `**Aprovado:** <usuario> · AAAA-MM-DD` de quem deu o ok.
 3. **Épico** → status `fatiado`; na linha `ep-nn · especificação` da sprint aberta, `concluida_em` = hoje (a tarefa de

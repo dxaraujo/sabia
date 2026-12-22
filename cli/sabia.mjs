@@ -23,6 +23,8 @@ import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha, trabalhoDe } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { executar, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
+import { identidade } from "./acoes.mjs";
+import { cronogramaDoProjeto, textoDoCronograma } from "./cronograma.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
@@ -2203,10 +2205,15 @@ const USO = [
   ["sabia status", "o estado do fluxo da equipe em JSON, para bots e scripts (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (uma entrada por equipe)\n" +
     "      com várias equipes, faz um git fetch: confere no remoto os itens de outra equipe que impedem os desta, e avisa quais desta foram citados por outra"],
   ["sabia roadmap", "o Acompanhamento: a página gerencial, só leitura, de todas as equipes (o avanço no mês, na quinzena ou na semana, a previsão, os avisos e o Gantt das releases), lida da branch base de cada uma no remoto; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4791, e 4781 com --rede; ocupada, uma livre) [--rede] [--json [--equipe <sigla>] [--todas]]\n" +
-    "      no topo, o resumo (em curso, atrasadas, em risco e o avanço da release em curso de cada equipe) e os filtros por equipe, estado e tag; o clique na barra abre os itens\n" +
+    "      um cartão por projeto, com o avanço, o prazo, a previsão, as entregas e os avisos, e no fim o Gantt das releases de todas\n" +
     "      cada release com o avanço, o estado, o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão por Monte Carlo (a data de 85% de chance, sorteando as sprints fechadas; no modo kanban, as semanas), com o farol contra o Fim\n" +
     "      sem acesso ao remoto, a equipe aparece não atualizada, com o que a máquina tem\n" +
     "      --json: o roadmap da equipe (padrão: a ativa), da pasta desta máquina, com os itens sem release e os avisos; com --todas, o de todas as equipes, do remoto"],
+  ["sabia cronograma", "as precedências dos itens (a coluna depende de do backlog) e o cronograma do projeto de escopo fechado: o caminho crítico e em que sprint ou semana cada item entra", "[--validar | --propor | --refazer] [--gravar] [--nova-base] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
+    "      --validar só confere (ciclo, id que não existe, cronograma velho) e sai com 1 se houver erro; vale também no escopo aberto\n" +
+    "      --propor monta o primeiro plano; --refazer redistribui o que falta e mostra o que muda. Nenhum grava sem --gravar\n" +
+    "      --gravar escreve o cronograma.md, sem commit; a linha de base, o plano aprovado no início, só troca com --nova-base, por quem tem produto\n" +
+    "      a vazão e a duração por tamanho são as medidas (3 sprints ou 4 semanas fechadas); antes disso, a vazao_inicial e o dias_por_tamanho do acordos.json"],
   ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
@@ -2285,7 +2292,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
   "passo", "tarefa", "subagente", "saida", "fecho"];
 
@@ -2341,7 +2348,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2374,6 +2381,20 @@ const COMANDOS = {
   roadmap: async (_, o) => {
     if (o.json) return void ctx.log(JSON.stringify(o.todas ? dadosDoAcompanhamento({ projeto: o.projeto, exec: ctx.exec }) : roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2));
     return ateFechar(await abrirAcompanhamento({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede }));
+  },
+  cronograma: (_, o) => {
+    if ([o.validar, o.propor, o.refazer].filter(Boolean).length > 1) throw new Error("use uma de cada vez: --validar, --propor ou --refazer");
+    if (o.validar && o.gravar) throw new Error("--validar só confere: para gravar, use --propor ou --refazer");
+    const r = cronogramaDoProjeto({ projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), validar: o.validar, gravar: false });
+    if (o.propor && r.lido) throw new Error(`${r.arquivo} já existe: use --refazer, que mostra o que muda e mantém a linha de base`);
+    if (o.refazer && !r.lido) throw new Error(`${r.arquivo} não existe ainda: use --propor`);
+    if (o.novaBase && o.gravar && r.lido?.base) {
+      const { usuario, motivo } = identidade(path.resolve(o.projeto || process.cwd()), o.equipe);
+      if (!usuario?.produto) throw new Error(`a linha de base só troca por quem tem produto${motivo ? ` (${motivo})` : ""}`);
+    }
+    const f = o.gravar && !r.erros.length ? cronogramaDoProjeto({ projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), gravar: true, novaBase: o.novaBase }) : r;
+    ctx.log(o.json ? JSON.stringify(f, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2) : textoDoCronograma(f));
+    return f.erros.length ? 1 : 0;
   },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
@@ -2422,7 +2443,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar", "skills"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite) e o loop (3 = o disjuntor parou)
+    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma (1 = precedência com erro) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

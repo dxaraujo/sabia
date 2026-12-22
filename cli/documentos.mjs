@@ -8,6 +8,7 @@ import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "./metricas.mjs";
 import { burnupDoProjeto, releasesComPrazo } from "./burnup.mjs";
+import { caminhoCritico, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, itensDaRede, lerCronograma, redeDe } from "./cronograma.mjs";
 import { tipoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 import { lerRoadmap, releasesDosItens, roadmapDaEquipe } from "./roadmap.mjs";
@@ -237,6 +238,16 @@ function projetoDe(raiz, sabia, cfg, ler, base = null) {
   return { modulos, comandos: linhas, ci, config, mudancas };
 }
 
+/** O grafo da tela Entregas: as fatias e os bugs com quem cada um espera, a folga e o período planejado; o caminho crítico;
+ *  e os avisos do cronograma. Nulo sem precedência gravada (e, no escopo fechado, sem cronograma). Com ciclo, só os erros. */
+function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
+  const xs = itensDaRede(backlog), rede = redeDe(xs), card = new Map(itens.map((c) => [c.id, c]));
+  if (!xs.some((x) => x.depende.length) && !cron) return null;
+  const c = caminhoCritico(xs, rede, (x) => dias[x.tamanho] ?? dias.M), avisos = [...rede.erros.map((e) => e.texto), ...rede.avisos, ...conferirCronograma(cron, xs, rede, hoje)];
+  return { avisos, velho: conferirCronograma(cron, xs, rede, hoje).length > 0, ciclo: !c, cronograma: cron ? { fim: cron.periodos.at(-1)?.fim ?? null } : null, fechado, critico: c?.caminho.length ? { itens: c.caminho.length, dias: c.total, fim: fimEmDias(hoje, c.total) } : null,
+    itens: xs.filter((x) => rede.deps.has(x.id)).map((x) => { const q = c?.itens.get(x.id); return { id: x.id, titulo: x.titulo, status: x.status, tamanho: x.tamanho, release: card.get(x.id)?.release ?? null, concluida: x.status === "concluida", deps: rede.deps.get(x.id), folga: q?.folga ?? null, critico: q?.critico ?? false, periodo: cron?.onde.get(x.id.toLowerCase())?.nome ?? null }; }) };
+}
+
 /** O que as telas desenham. `itens` são os cards do quadro (`statusDoProjeto().quadro.itens`): as lições que esperam a
  *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva; o roadmap e o índice
  *  dos documentos tiram deles o título e o status de cada item. */
@@ -257,8 +268,8 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   // releases com o Fim declarado (escopo aberto)
   const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado";
   // o card traz a release já resolvida; aqui vale a gravada na coluna, para os avisos dizerem a que não existe
-  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo });
-  const prev = temBacklog ? previsaoDe(sprints, backlog, hoje, { aPartirDe }) : null, burnup = fechado && temBacklog ? burnupDoProjeto({ itens: backlog, ciclos: sprints, hoje, prazo: tipo.prazo, prev }) : null;
+  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), cron = fechado ? lerCronograma(ler(`${PLAN}/cronograma.md`)) : null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo, planejado: cron?.onde });
+  const prev = temBacklog ? previsaoDe(sprints, backlog, hoje, { aPartirDe }) : null, burnup = fechado && temBacklog ? burnupDoProjeto({ itens: backlog, ciclos: sprints, hoje, prazo: tipo.prazo, prev, base: cron?.base, piso: fimDoCritico(backlog, sprints, hoje, { acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }) : null;
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
     desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true, produto: m.produto === true, horas_semana: Number.isFinite(m.horas_semana) ? m.horas_semana : null, ativo: m.ativo !== false,
@@ -273,6 +284,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     entregas: KB ? (temBacklog ? entregasDoBacklog(backlog) : null) : hist == null ? null : entregasDoHistorico(hist),
     roadmap,
     metricas,
+    precedencias: precedenciasDe({ backlog, itens, hoje, cron, fechado, dias: duracoesDe({ acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }),
     burnup, com_prazo: fechado ? [] : releasesComPrazo(roadmap, prev),
     // a release de cada fatia e bug (a do item ou a do épico pai), para o filtro das entregas
     release_de: Object.fromEntries(road == null ? [] : releasesDosItens(lerRoadmap(road), naRelease).de),

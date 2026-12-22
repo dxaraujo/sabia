@@ -13,13 +13,13 @@ desse início até o `concluida_em` do backlog.
 ```markdown
 # Backlog
 
-| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | relator | ib | tags | motivo | obs | entrou_em | concluida_em |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | R2 | ana.souza | 612010 | autenticacao | | | 2026-10-02 | |
-| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | R2 | ana.souza | | autenticacao | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
-| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | | externo: suporte | 4567 | autenticacao, legado | | | 2026-10-20 | |
-| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | R2 | ana.souza | | autenticacao | | | 2026-10-12 | 2026-11-06 |
-| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | | externo: financeiro | | | | | 2026-11-03 | |
+| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | R2 | | ana.souza | 612010 | autenticacao | | | 2026-10-02 | |
+| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | R2 | ft-030 | ana.souza | | autenticacao | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
+| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | | | externo: suporte | 4567 | autenticacao, legado | | | 2026-10-20 | |
+| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | R2 | | ana.souza | | autenticacao | | | 2026-10-12 | 2026-11-06 |
+| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | | | externo: financeiro | | | | | 2026-11-03 | |
 ```
 
 ## Colunas
@@ -35,6 +35,7 @@ desse início até o `concluida_em` do backlog.
 | `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação) · `sa-prd.prd` (quem assume a especificação do épico) |
 | `pai` | `ep-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
 | `release` | o nome de uma release do `roadmap.md` (a que tem sub-releases, não: o item vai numa delas) · vazio. A fatia e o bug sem ela valem a do épico pai; a sustentação não precisa. O backlog antigo, sem a coluna, a ganha depois do `pai` na primeira gravação que a usa | quem tem `produto`: a `sa-planejamento.inicial` ou a página do item, no painel · `sa-refinar.fatiar` e o cadastro copiam a do épico |
+| `depende de` | os ids que precisam terminar antes deste, separados por vírgula · vazio. Fatia, bug e épico (o épico vale por todas as fatias dele); a sustentação, não. Só do backlog da própria equipe: o que espera outra equipe é impedimento (`motivo`). Ciclo e id que não existe são recusados. O backlog antigo, sem a coluna, a ganha depois da `release` na primeira gravação que a usa | `sa-refinar.fatiar` (o Depende de aprovado) · quem tem `produto` ou `especificador`, na página do item do painel ou pelo agente |
 | `relator` | `usuario` do `equipe.json` · `externo: <área ou nome>` | o cadastro · `sa-elm.importar-backlog` |
 | `ib` | só o número do IB no EWM · vazio | `sa-elm.item` · `sa-elm.importar-backlog` |
 | `tags` | lista livre separada por `, ` (até 5; minúsculas, sem acento, kebab-case, até 30 caracteres), para todo tipo · vazio. O backlog antigo, sem a coluna, a ganha depois do `ib` na primeira gravação que a usa. Tag nova parecida com uma já gravada (`sabia tags --parecidas <tag…>`): mostre as parecidas e pergunte se usa uma delas ou cria a nova; nunca troque sozinho | o cadastro · qualquer pessoa da equipe (o painel ou o agente) · `sa-refinar.fatiar` sugere as do épico · juntar duas: `sabia tags --juntar <de> <para>` |
@@ -66,6 +67,13 @@ cancelar, a entrada e a saída da sprint e a ordem.
 Não há status de adiamento: adiar é impedir com a data "até". `em-revisao` é derivado do MR aberto e nunca se grava.
 A elegível que perde um item da DoR volta a `aceita`. O item que sai da sprint e estava `em-andamento` volta a
 `elegivel` (sustentação: `nova`), na virada (`sa-planejamento.sprint`) ou no meio dela (`sa-status.situacao`).
+
+## Coluna `depende de`
+
+O item com alguém em aberto na coluna **espera**: o quadro mostra "espera ft-030", e o status não muda. Não é
+`impedida`, que é bloqueio de fora. Quem ele espera foi cancelado → a precedência deixa de contar, e o painel avisa
+para rever. `npx sabia cronograma --validar` confere a coluna inteira. No escopo `fechado`, dela saem o caminho crítico,
+o `cronograma.md` (o template `sa-planejamento/cronograma.md`) e as setas entre as releases.
 
 ## Coluna `motivo`
 

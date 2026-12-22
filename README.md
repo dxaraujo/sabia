@@ -52,6 +52,12 @@ Dois campos independentes no `acordos.json` de cada equipe, perguntados no plane
 A release de cada item é a coluna `release` do `backlog.md`: mudar a coluna leva o item à outra release, sem editar o
 `roadmap.md`. No escopo `aberto`, o início e o fim da release são declarados; no `fechado`, calculados pelos itens.
 
+**Precedência:** a coluna `depende de` do `backlog.md` diz quem precisa terminar antes de cada item. O quadro mostra
+"espera ft-030", e um ciclo é recusado. No escopo `fechado`, o `npx sabia cronograma` distribui os itens que faltam pelas
+sprints ou semanas até o fim, respeitando as precedências e a vazão da equipe, acha o **caminho crítico** (a sequência que,
+se atrasar, atrasa o projeto) e grava o `cronograma.md`, com a **linha de base**: o plano do início, que não muda ao refazer.
+Até haver histórico, valem a `vazao_inicial` e os `dias_por_tamanho` do `acordos.json`.
+
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim (no escopo `aberto`): verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
 `sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Cinco projetos de exemplo, um por
@@ -397,9 +403,11 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
      limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os
      tamanhos com a mediana medida. Entregas: no escopo fechado, o
-     burn-up do projeto (o percentual feito até 100%, a previsão e o prazo); no aberto, a previsão da release com o Fim
+     burn-up do projeto (o percentual feito até 100%, o planejado pela linha de base, a previsão e o prazo) e, abaixo, a
+     **precedência dos itens**: o desenho de quem espera quem, com a folga de cada um e o caminho crítico em destaque, por
+     release ou inteiro; o clique num item mostra o que ele espera e o que ele segura. No aberto, a previsão da release com o Fim
      declarado; e, com os filtros por release e por tipo, um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Calendário** (o padrão) ou **Quadro**: no
-     Calendário, uma linha por release e sub-release, com a parte feita, as datas, o hoje, o prazo do projeto e, no escopo
+     Calendário, uma linha por release e sub-release, com a parte feita, as datas, as setas de quem espera quem, o hoje, o prazo do projeto e, no escopo
      aberto, o farol; a coluna dos nomes fica parada, os meses rolam de lado, e o clique no nome abre os itens. A release
      dividida é um colchete com a soma das sub-releases. No Quadro, uma coluna por release com os itens dela, os
      concluídos recolhidos, e a coluna dos itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
@@ -452,6 +460,11 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      a coluna. **Sub-releases:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos e
      datas próprios). A release dividida soma o avanço delas, fica com a previsão da última e só conclui depois de
      todas. No quadro, o filtro **Release ▾** fica em árvore.
+   - **`sabia cronograma`**: as precedências e o cronograma do projeto de escopo fechado. Sem opção, mostra o plano: o que
+     entra em cada sprint ou semana, o caminho crítico, o fim e se cabe no prazo. `--validar` confere a coluna `depende de`
+     (ciclo, id que não existe) e se o cronograma ficou para trás, e sai com 1 se houver erro; vale também no escopo aberto.
+     `--propor` faz o primeiro cronograma, e `--refazer` redistribui o que ainda não começou e diz o que mudou. Nada é
+     gravado sem `--gravar`, que não faz commit. A linha de base só troca com `--nova-base`, por quem tem `produto`.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint. No modo `kanban`, só as de fluxo, por semana.

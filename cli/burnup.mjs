@@ -3,6 +3,7 @@
 // e a sustentação fica fora. Cada ponto usa o escopo daquele dia (`entrou_em`, `concluida_em` e o `desde` do cancelamento):
 // quando entra item, a linha perde alguns pontos, e a marca diz por quê. Nada é guardado à parte. No escopo aberto não há
 // 100%: só a release com o Fim declarado tem previsão (`releasesComPrazo`).
+import { planoDoBurnup } from "./cronograma.mjs";
 import { farolDe, semanaDe } from "./metricas.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
@@ -56,14 +57,16 @@ export function fotoDe(conta) {
 }
 
 /** O burn-up do projeto. `itens`, as linhas do backlog.md; `ciclos`, o trabalho da equipe (`trabalhoDe`); `prev`, a
- *  previsão (`previsaoDe`) ou nulo. → { unidade, prazo, periodos, atual, pontos: [{ k, em, feitos, escopo, pct, entraram }],
+ *  previsão (`previsaoDe`) ou nulo; `base`, a linha de base do cronograma.md, de onde sai o planejado (sem ela, a reta do
+ *  início ao prazo); `piso`, o fim do caminho crítico. → { unidade, prazo, periodos, atual, pontos: [{ k, em, feitos, escopo, pct, entraram }], plano: [[data, %]],
  *  total, feitos, falta, base, depois, concluido_em, media, previsao, farol, ate_prazo: { periodos, itens, pct }, precisa,
  *  sem_fatias }. */
-export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null }) {
+export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null, base: linhaDeBase = null, piso = null }) {
   const kanban = ciclos.some((c) => c.kanban), conta = itens.filter((x) => CONTA.has(x.tipo)), vivos = conta.filter((x) => !CANCELADO.has(x.status));
   const total = vivos.length, feitos = vivos.filter((x) => CONCLUIDO.has(x.status)).length, falta = total - feitos;
-  const previsao = prev?.mc && falta ? quando(prev, falta) : null;
-  const limite = ordem([hoje, prazo, previsao?.p95 ?? previsao?.p85]).at(-1), periodos = periodosDoProjeto(ciclos, conta, hoje, limite);
+  // o sorteio só conhece a vazão: a data nunca fica antes do fim do caminho crítico (`piso`)
+  const previsao = prev?.mc && falta ? Object.fromEntries(Object.entries(quando(prev, falta)).map(([k, d]) => [k, d && piso > d ? piso : d])) : null;
+  const limite = ordem([hoje, prazo, previsao?.p95 ?? previsao?.p85, linhaDeBase?.fim]).at(-1), periodos = periodosDoProjeto(ciclos, conta, hoje, limite);
   const atual = Math.max(0, periodos.findIndex((p) => hoje <= p.fim)), foto = fotoDe(conta);
   const pontos = [];
   // o plano do início: o que já estava no backlog no primeiro dia ou, se não havia nada, no fim do primeiro período com item
@@ -82,7 +85,7 @@ export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null
     precisa = k ? Math.ceil(10 * falta / k) / 10 : null;
   }
   const comFatia = new Set(conta.map((x) => x.pai).filter(Boolean));
-  return { unidade: kanban ? "semana" : "sprint", prazo, periodos, atual, pontos, total, feitos, falta, base, depois: total - base, media, previsao, ate_prazo: ate, precisa,
+  return { unidade: kanban ? "semana" : "sprint", prazo, periodos, atual, pontos, plano: planoDoBurnup(periodos[0].inicio, { base: linhaDeBase, prazo }), linha_de_base: linhaDeBase ? { em: linhaDeBase.em, itens: linhaDeBase.itens, fim: linhaDeBase.fim } : null, total, feitos, falta, base, depois: total - base, media, previsao, ate_prazo: ate, precisa,
     concluido_em: total && !falta ? ordem(vivos.map(fimDe)).at(-1) ?? null : null, farol: prazo ? farolDe(previsao, prazo) : null,
     // o épico aberto sem fatias não entra na conta: a tela avisa
     sem_fatias: itens.filter((x) => x.tipo === "épico" && !CONCLUIDO.has(x.status) && !CANCELADO.has(x.status) && !comFatia.has(x.id)).map((x) => x.id) };

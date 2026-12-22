@@ -14,6 +14,13 @@
     "escopo": {"enum": ["aberto", "fechado", "definido"], "description": "aberto = fluxo contínuo; fechado = o trabalho conhecido desde o início, com uma meta e, se houver, um prazo (definido é o nome antigo, ainda aceito)."},
     "meta": {"type": "string", "minLength": 1, "description": "Só no escopo fechado: onde o projeto quer chegar, numa frase."},
     "prazo": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Só no escopo fechado, opcional: a data (AAAA-MM-DD) em que o projeto precisa terminar."},
+    "vazao_inicial": {"type": "number", "exclusiveMinimum": 0, "description": "Só no escopo fechado, opcional: os itens que a equipe acha que entrega por sprint (scrum) ou por semana (kanban). Vale no cronograma até haver histórico (3 sprints ou 4 semanas fechadas)."},
+    "dias_por_tamanho": {
+      "type": "object",
+      "description": "Só no escopo fechado, opcional: os dias úteis de cada tamanho no cronograma, até haver histórico (padrão: P 1, M 2, G 3).",
+      "additionalProperties": false,
+      "properties": {"P": {"type": "number", "exclusiveMinimum": 0}, "M": {"type": "number", "exclusiveMinimum": 0}, "G": {"type": "number", "exclusiveMinimum": 0}}
+    },
     "timebox_semanas": {"type": "integer", "minimum": 1, "description": "Só no scrum: duração da sprint, em semanas."},
     "wip": {
       "type": "object",

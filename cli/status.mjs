@@ -14,6 +14,7 @@ import { carregar } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { normalizarTags, paresParecidos, tagsEmUso } from "./tags.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
+import { itensDaRede, redeDe } from "./cronograma.mjs";
 import { modoDe, tipoDe } from "./modo.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
@@ -344,6 +345,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   // a release de cada item, pela coluna `release` do backlog (a fatia sem ela vale a do épico pai)
   const roadmap = fs.existsSync(path.join(raiz, plan, "roadmap.md")) ? lerRoadmap(lerTexto(path.join(raiz, plan, "roadmap.md"))) : null;
   const releaseDe = releasesDosItens(roadmap, backlog.map((l) => ({ id: l.id, pai: l.pai || null, release: semValor(l.release) ? null : l.release }))).de;
+  // as precedências (a coluna `depende de`): quem cada item ainda espera, e o que está errado na coluna
+  const naRede = itensDaRede(backlog), rede = redeDe(naRede), dependeDe = new Map(naRede.map((x) => [x.id, x.depende]));
   const hoje = agora.toISOString().slice(0, 10), tipo = tipoDe(raiz, plan), sprints = trabalhoDe(raiz, hoje, plan), sprint = sprints[0] ?? null, kanban = tipo.modo === "kanban";
   const onde = kanban ? "no kanban.md" : "na sprint";
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
@@ -469,6 +472,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     for (const a of avisosDoImpedimento(impedidaPor, por.filter((x) => !x.id).map((x) => x.texto))) aviso(a.tipo, "atencao", a.mensagem);
     const citada = terminal ? [] : impedimentos.citada(l.id);
     if (citada.length) aviso("citada-como-impedimento", "atencao", `${l.id} foi citado como impedimento de ${citada.map((x) => `${x.id} (${x.equipe})`).join(", ")}`);
+    if (!terminal) for (const e of rede.erros.filter((x) => x.id === l.id)) aviso("precedencia", "atencao", e.texto);
+    if (andando && rede.espera.get(l.id)?.length) aviso("precedencia", "atencao", `começou antes de ${rede.espera.get(l.id).join(", ")} terminar`);
     const falta = st === "nova" ? l.obs?.match(/falta: ([^·]+)/)?.[1].trim() : null;
     if (falta) aviso("falta-informacao", "atencao", `falta: ${falta}`);
     if (sprint?.aberta && !terminal) {
@@ -490,6 +495,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       ib: l.ib || null,
       tags: normalizarTags(l.tags),
       release: releaseDe.get(String(l.id).toLowerCase()) ?? null,
+      ...(dependeDe.get(l.id)?.length ? { depende: dependeDe.get(l.id) } : {}),
+      ...(rede.espera.get(l.id)?.length ? { espera: rede.espera.get(l.id) } : {}),
       entrou_em: data(l.entrou_em),
       iniciada_em: inicio,
       concluida_em: data(l.concluida_em),

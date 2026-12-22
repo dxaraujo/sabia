@@ -1,7 +1,8 @@
 // node --test   (nesta pasta) — os números do Acompanhamento, conferidos à mão.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acompanhamentoDaEquipe, paradosDe, planejadoEm } from "./gerencial.mjs";
+import { planejadoNoDia, planoDoBurnup } from "./cronograma.mjs";
+import { acompanhamentoDaEquipe, paradosDe } from "./gerencial.mjs";
 
 const mais = (d, q) => new Date(Date.parse(d) + q * 864e5).toISOString().slice(0, 10);
 // kanban desde 05/10 (segunda): 2 itens por semana, na quarta e na quinta, por 10 semanas; hoje, quarta 16/12
@@ -36,7 +37,11 @@ test("acompanhamento no escopo fechado: o percentual, o planejado, a previsão e
   assert.deepEqual(a.curva.map((x) => [x.em, x.pct]), [["2026-10-31", 28.6], ["2026-11-30", 57.1], ["2026-12-16", 66.7]]);
   // antes do início não há previsão; sem prazo não há planejado
   assert.equal(acompanhamentoDaEquipe({ itens, ciclos, hoje: "2026-10-20", fechado: true }).janelas.mes.p85, null);
-  assert.deepEqual([planejadoEm(INI, null, hoje), planejadoEm(INI, "2027-02-15", "2027-03-01"), planejadoEm(INI, "2027-02-15", "2026-01-01")], [null, 100, 0]);
+  const reta = planoDoBurnup(INI, { prazo: "2027-02-15" });
+  assert.deepEqual([planejadoNoDia(null, hoje), planejadoNoDia(reta, "2027-03-01"), planejadoNoDia(reta, "2026-01-01")], [null, 100, 0]);
+  // uma sequência longa que falta segura a previsão: 10 itens G em fila, a partir de hoje, são 30 dias úteis
+  const fila = itens.map((x) => (/^FT-20/.test(x.id) ? { ...x, tamanho: "G", "depende de": x.id === "FT-200" ? "" : `FT-${Number(x.id.slice(3)) - 1}` } : x));
+  assert.equal(acompanhamentoDaEquipe({ itens: fila, ciclos, hoje, fechado: true }).previsao.p85, "2027-01-26");
 });
 
 test("parados: o que espera outra equipe, o que já pode voltar e o parado por fora", () => {

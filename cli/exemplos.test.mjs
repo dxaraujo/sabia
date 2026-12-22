@@ -11,9 +11,11 @@ import { after, before, test } from "node:test";
 import { documentosDoProjeto } from "./documentos.mjs";
 import { ID_FONTE } from "./equipes.mjs";
 import { gerarExemplos } from "./exemplos.mjs";
+import { lerCronograma } from "./cronograma.mjs";
 import { paginaHtml } from "./kanban.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { scriptDoGantt } from "./gantt.mjs";
+import { scriptDoGrafo } from "./grafo.mjs";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente, telasDe } from "./telas.mjs";
 
@@ -33,6 +35,7 @@ function cliente(estado) {
   janela.window = janela;
   vm.createContext(janela);
   vm.runInContext(scriptDoGantt(), janela);
+  vm.runInContext(scriptDoGrafo(), janela);
   janela.sabiaGantt.ligar = () => {};
   vm.runInContext(`(${telasCliente})()`, janela);
   return (aba) => { location.hash = `#${aba}`; ouvintes.hashchange(); return nos["#telas"].innerHTML; };
@@ -63,6 +66,17 @@ for (const [nome, modo, escopo] of TIPOS)
     // o burn-up do projeto, em Entregas, só no escopo fechado
     assert.equal(/class="burnup"/.test(telas.entregas), escopo === "fechado");
     assert.ok(!/class="burnup"/.test(telas.roadmap));
+    // as precedências e o cronograma, só no fechado: o grafo, as setas, o período de cada item e o planejado pela linha de base
+    const fechado = escopo === "fechado", X = d.precedencias;
+    assert.deepEqual([/data-grafo/.test(telas.entregas), /data-setas=/.test(telas.roadmap), /Planejado para/.test(telas.roadmap), Boolean(X), fs.existsSync(em(nome, PLAN, "cronograma.md"))], Array(5).fill(fechado));
+    if (fechado) {
+      assert.deepEqual([X.avisos, X.ciclo], [[], false]);
+      assert.ok(X.critico.itens > 5 && X.itens.filter((i) => !i.concluida).every((i) => i.periodo && i.folga >= 0));
+      assert.ok(d.burnup.plano.length > 10 && d.burnup.linha_de_base.itens === d.burnup.base && d.burnup.previsao.p85 >= X.critico.fim);
+      // nenhum item é planejado antes de quem ele espera
+      const c = lerCronograma(fs.readFileSync(em(nome, PLAN, "cronograma.md"), "utf8")), ini = (i) => c.onde.get(i)?.inicio;
+      for (const i of X.itens) for (const q of i.deps) if (ini(i.id) && ini(q)) assert.ok(ini(q) <= ini(i.id), `${i.id} antes de ${q}`);
+    }
     // as Métricas: o painel por sprint ou por semana, sem a dispersão, o envelhecimento nem a previsão
     assert.match(telas.metricas, new RegExp(`Vazão por ${kanban ? "semana" : "sprint"}`));
     assert.doesNotMatch(telas.metricas, kanban ? /sprint(?!-metricas)|Reserva|No prazo|Monte Carlo/i : /semana de|Monte Carlo/);
@@ -84,6 +98,42 @@ test("sabia equipe diz o modo, o escopo e o arquivo das linhas do trabalho", () 
   assert.deepEqual([k.modo, k.escopo, k.trabalho], ["kanban", "fechado", `${PLAN}/kanban.md`]);
   assert.deepEqual([c.modo, c.escopo], ["scrum", "aberto"]);
   assert.match(c.trabalho, /\/sprints\/\d{4}\/sprint-\d\d\.md$/);
+});
+
+test("sabia cronograma: valida, recusa o que não cabe, refaz sem mexer na linha de base e só grava com --gravar", () => {
+  const p = fs.mkdtempSync(path.join(pasta, "cron-")), roda = (...a) => { const r = spawnSync(process.execPath, [fileURLToPath(new URL("sabia.mjs", import.meta.url)), "cronograma", ...a, "--projeto", p], { encoding: "utf8" }); return { ...r, tudo: r.stdout + r.stderr }; };
+  fs.cpSync(em("kanban-fechado"), p, { recursive: true });
+  const BL = path.join(p, PLAN, "backlog.md"), CR = path.join(p, PLAN, "cronograma.md"), antes = fs.readFileSync(CR, "utf8"), bl = fs.readFileSync(BL, "utf8"), base = (t) => t.slice(t.indexOf("## Linha de base"));
+  assert.equal(roda("--validar").status, 0);
+  assert.deepEqual([roda("--propor").status, /refazer/.test(roda("--propor").tudo)], [1, true]);
+  // o item novo no backlog deixa o cronograma para trás; refazer o inclui, e a linha de base fica
+  const nova = bl.split("\n").find((l) => l.startsWith("| fol-ft-047 ")).replace("fol-ft-047", "fol-ft-099").replace("fol-ft-046", "fol-ft-047");
+  fs.writeFileSync(BL, bl.replace(/(\| fol-ft-047 [^\n]*\n)/, `$1${nova}\n`));
+  assert.match(roda("--validar").tudo, /fol-ft-099/);
+  assert.match(roda("--refazer").tudo, /fol-ft-099[^]*nada foi gravado/);
+  assert.equal(fs.readFileSync(CR, "utf8"), antes);
+  assert.equal(roda("--refazer", "--gravar").status, 0);
+  const depois = fs.readFileSync(CR, "utf8");
+  assert.ok(lerCronograma(depois).onde.get("fol-ft-099").inicio >= lerCronograma(depois).onde.get("fol-ft-047").inicio);
+  assert.equal(base(depois), base(antes));
+  // a linha de base só troca por quem tem produto
+  const PF = path.join(p, ".sabia/local/perfil.json"), pf = fs.readFileSync(PF, "utf8");
+  fs.writeFileSync(PF, pf.replace("sara.viana", "vitor.leal"));
+  assert.match(roda("--refazer", "--nova-base", "--gravar").tudo, /só troca por quem tem produto/);
+  assert.equal(fs.readFileSync(CR, "utf8"), depois);
+  fs.writeFileSync(PF, pf);
+  assert.equal(roda("--refazer", "--nova-base", "--gravar").status, 0);
+  assert.match(fs.readFileSync(CR, "utf8"), /\*\*Linha de base:\*\* 2026-12-/);
+  fs.writeFileSync(CR, depois);
+  // o ciclo: sai com 1 e não grava
+  fs.writeFileSync(BL, bl.replace(/(\| fol-ft-035 [^\n]*?)fol-ft-020/, "$1fol-ft-047"));
+  for (const o of [["--validar"], ["--refazer", "--gravar"]]) { const r = roda(...o); assert.equal(r.status, 1, o[0]); assert.match(r.tudo, /ciclo: /); }
+  assert.equal(fs.readFileSync(CR, "utf8"), depois);
+  // sem o arquivo, só o --propor
+  fs.writeFileSync(BL, bl); fs.rmSync(CR);
+  assert.equal(roda("--refazer").status, 1);
+  assert.equal(roda("--propor", "--gravar").status, 0);
+  assert.ok(lerCronograma(fs.readFileSync(CR, "utf8")).base.itens > 0);
 });
 
 test("painel: no kanban a review e a retrospectiva levam ao quadro; no scrum a página delas mostra o conteúdo", async () => {

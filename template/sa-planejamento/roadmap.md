@@ -48,13 +48,15 @@
   fatias, os bugs e a sustentação; o épico conta pelas fatias dele.
 - Release (o título da seção) e Objetivos são obrigatórios. Objetivos é um campo só: vários, separados por ` · `.
 - **Início e Fim** (`AAAA-MM-DD`): no escopo `aberto`, uma pessoa os declara, e a release sem o Fim fica sem previsão. No
-  `fechado`, não se escrevem: o painel os calcula pelas datas dos itens. Sem descrição e sem histórico de datas: mudar uma
+  `fechado`, não se escrevem: o painel os calcula pelas datas dos itens e, do que falta, pelo `cronograma.md`. Sem descrição e sem histórico de datas: mudar uma
   data é editar o campo, e o commit guarda o que era.
 - Concluída em: a data em que quem tem `produto` declarou a release concluída; vazio enquanto não.
 - Dentro de (opcional): faz da seção uma sub-release da release com esse nome. O nome é livre (`R2.1`, `1.1`): o
   Sabiá não deduz a release pelo número. Um nível só, logo depois da release; as datas dentro do período dela. Na
   release com sub-releases, o item vai numa delas. Ela soma o avanço das sub-releases, fica com a previsão da última e só
   conclui depois de todas.
+- `Depende de` (campo opcional, os nomes das releases separados por vírgula): só para a espera que nenhum item explica. As
+  outras saem da coluna `depende de` do `backlog.md`, e o Calendário as desenha como setas.
 - Não há a previsão no arquivo: o painel a calcula por Monte Carlo, sorteando a vazão de fatias e bugs dos períodos
   passados (as sprints fechadas no modo `scrum`, as semanas no `kanban`), com as releases em sequência. A data é a de 85%
   de chance (P85), com a faixa P50 a P95; a sustentação fica fora. Precisa de 3 sprints ou 4 semanas de histórico. No

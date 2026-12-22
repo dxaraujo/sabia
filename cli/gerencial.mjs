@@ -2,16 +2,13 @@
 // (15) ou na semana (7), sempre até hoje e comparado com o período anterior do mesmo tamanho. A foto de uma data passada é
 // recalculada com o que havia nela (o escopo, os concluídos e a previsão); nada é gravado à parte. Puro, sem arquivo.
 import { burnupDoProjeto, fotoDe, periodosDoProjeto } from "./burnup.mjs";
-import { previsaoDe } from "./metricas.mjs";
+import { fimDoCritico, planejadoNoDia } from "./cronograma.mjs";
+import { historicoDe, previsaoDe } from "./metricas.mjs";
 
 const mais = (d, q) => new Date(Date.parse(d + "T00:00:00Z") + q * 864e5).toISOString().slice(0, 10);
-const dif = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const um = (x) => Math.round(x * 10) / 10, data = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const CONCLUIDO = new Set(["concluida", "concluido"]);
 export const JANELAS = { mes: 30, quinzena: 15, semana: 7 };
-
-/** O planejado para `d`, em %, no escopo fechado com prazo: a reta do início ao prazo. */
-export const planejadoEm = (inicio, prazo, d) => (prazo && prazo > inicio ? um(100 * Math.min(1, Math.max(0, dif(inicio, d) / dif(inicio, prazo)))) : null);
 
 /** O trabalho como era no dia `d`: só as sprints e as linhas que já tinham começado, com o fim posterior apagado. */
 const ciclosEm = (ciclos, d) => ciclos.filter((c) => c.kanban || c.inicio <= d).map((c) => ({ ...c, ...(c.kanban ? {} : { aberta: c.fim >= d }),
@@ -21,15 +18,16 @@ const ciclosEm = (ciclos, d) => ciclos.filter((c) => c.kanban || c.inicio <= d).
  *  `ciclos`, o trabalho dela. → { inicio, feitos, total, pct, plan, unidade, media, previsao, farol, precisa, janelas:
  *  { mes | quinzena | semana: { de, feitos, anterior, entraram, pct, p85 } }, entregas: { mes, quinzena, semana: [{ inicio,
  *  fim, n }] }, curva: [{ mes, em, pct, plan }] }. No escopo aberto não há percentual do projeto, planejado nem curva. */
-export function acompanhamentoDaEquipe({ itens, ciclos, hoje, fechado = false, prazo = null, aPartirDe = null }) {
+export function acompanhamentoDaEquipe({ itens, ciclos, hoje, fechado = false, prazo = null, aPartirDe = null, base: linhaDeBase = null, acordos = null }) {
   const conta = itens.filter((x) => x.tipo === "fatia" || x.tipo === "bug"), foto = fotoDe(conta), fins = conta.filter((x) => CONCLUIDO.has(x.status) && data(x.concluida_em)).map((x) => x.concluida_em);
   const inicio = periodosDoProjeto(ciclos, conta, hoje, hoje)[0]?.inicio ?? hoje, prev = previsaoDe(ciclos, itens, hoje, { aPartirDe });
-  const B = fechado ? burnupDoProjeto({ itens, ciclos, hoje, prazo, prev }) : null, pct = (f) => (f.escopo ? um(100 * f.feitos / f.escopo) : 0), entre = (a, b) => fins.filter((d) => d > a && d <= b).length;
+  const medidas = fechado ? historicoDe(ciclos, itens).duracao_por_tamanho : null, piso = (xs, cs, d, p) => fimDoCritico(xs, cs, d, { acordos, medidas, pouco: p?.pouco ?? true });
+  const B = fechado ? burnupDoProjeto({ itens, ciclos, hoje, prazo, prev, base: linhaDeBase, piso: piso(itens, ciclos, hoje, prev) }) : null, pct = (f) => (f.escopo ? um(100 * f.feitos / f.escopo) : 0), entre = (a, b) => fins.filter((d) => d > a && d <= b).length;
   // a previsão que se tinha no dia `d`
   const p85Em = (d) => {
     if (!fechado || d < inicio) return null;
-    const f = foto(d), falta = f.escopo - f.feitos, p = falta ? previsaoDe(ciclosEm(ciclos, d), itens.map((x) => (data(x.concluida_em) && x.concluida_em > d ? { ...x, concluida_em: "", status: "em-andamento" } : x)), d, { aPartirDe }) : null;
-    return p?.mc ? p.calendario.fimEm(p.mc.periodos(falta).p85) : null;
+    const f = foto(d), falta = f.escopo - f.feitos, cs = ciclosEm(ciclos, d), xs = itens.map((x) => (data(x.concluida_em) && x.concluida_em > d ? { ...x, concluida_em: "", status: "em-andamento" } : x)), p = falta ? previsaoDe(cs, xs, d, { aPartirDe }) : null;
+    return p?.mc ? [p.calendario.fimEm(p.mc.periodos(falta).p85), piso(xs.filter((x) => !data(x.entrou_em) || x.entrou_em <= d), cs, d, p)].filter(Boolean).sort().at(-1) : null;
   };
   const janelas = Object.fromEntries(Object.entries(JANELAS).map(([k, n]) => { const a = mais(hoje, -n);
     return [k, { de: mais(a, 1), feitos: entre(a, hoje), anterior: entre(mais(a, -n), a), entraram: conta.filter((x) => data(x.entrou_em) && x.entrou_em > a && x.entrou_em <= hoje).length, pct: fechado ? pct(foto(a)) : null, p85: p85Em(a) }]; }));
@@ -38,11 +36,11 @@ export function acompanhamentoDaEquipe({ itens, ciclos, hoje, fechado = false, p
   const mesesAte = (fim) => { const out = []; for (let m = inicio.slice(0, 7); m <= fim.slice(0, 7);) { out.push(m); const [a, k] = m.split("-").map(Number); m = k === 12 ? `${a + 1}-01` : `${a}-${String(k + 1).padStart(2, "0")}`; } return out; };
   const fimDoMes = (m) => mais(mais(`${m}-01`, 32).slice(0, 8) + "01", -1);
   const entregas = { mes: mesesAte(hoje).slice(-8).map((m) => ({ inicio: `${m}-01`, fim: fimDoMes(m) < hoje ? fimDoMes(m) : hoje, n: fins.filter((d) => d.startsWith(m) && d <= hoje).length })), quinzena: blocos(15, 6), semana: blocos(7, 8) };
-  const base = { inicio, feitos: fins.length, unidade: ciclos.some((c) => c.kanban) ? "semana" : "sprint", media: prev?.amostras?.length ? um(prev.amostras.reduce((a, b) => a + b, 0) / prev.amostras.length) : null, janelas, entregas };
-  if (!B) return { ...base, total: null, pct: null, plan: null, previsao: null, farol: null, precisa: null, curva: [] };
+  const comum = { inicio, feitos: fins.length, unidade: ciclos.some((c) => c.kanban) ? "semana" : "sprint", media: prev?.amostras?.length ? um(prev.amostras.reduce((a, b) => a + b, 0) / prev.amostras.length) : null, janelas, entregas };
+  if (!B) return { ...comum, total: null, pct: null, plan: null, previsao: null, farol: null, precisa: null, curva: [] };
   const agora = foto(hoje);
-  return { ...base, feitos: B.feitos, total: B.total, pct: pct(agora), plan: planejadoEm(inicio, prazo, hoje), previsao: B.previsao, farol: B.farol, precisa: B.precisa, concluido_em: B.concluido_em,
-    curva: mesesAte(hoje).map((m) => { const em = fimDoMes(m) < hoje ? fimDoMes(m) : hoje; return { mes: m, em, pct: pct(foto(em)), plan: planejadoEm(inicio, prazo, em) }; }) };
+  return { ...comum, plano: B.plano, feitos: B.feitos, total: B.total, pct: pct(agora), plan: planejadoNoDia(B.plano, hoje), previsao: B.previsao, farol: B.farol, precisa: B.precisa, concluido_em: B.concluido_em,
+    curva: mesesAte(hoje).map((m) => { const em = fimDoMes(m) < hoje ? fimDoMes(m) : hoje; return { mes: m, em, pct: pct(foto(em)), plan: planejadoNoDia(B.plano, em) }; }) };
 }
 
 /** Os itens parados de cada equipe, com os que esperam outra. `equipes`: [{ sigla, itens }], as linhas do backlog com o

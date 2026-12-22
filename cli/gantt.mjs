@@ -41,6 +41,10 @@ export const CSS_GANTT = `
 .gantt .g-v{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--suave)}
 .gantt .g-v.hj{z-index:1;border-color:var(--muted)}
 .gantt .g-v.pz{z-index:2;border-left:2px solid var(--critico)}
+.gantt .g-setas{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+.gantt .g-setas path{fill:none;stroke:var(--title);stroke-width:1.5}
+.gantt .g-setas marker path{fill:var(--title);stroke:none}
+.gantt .g-setas .al{stroke:transparent;stroke-width:12;pointer-events:stroke}
 .gantt .g-it{box-sizing:border-box;position:relative;z-index:5;width:100%;padding:0 12px 14px 32px;background:var(--mesa)}
 .gantt .g-it table{border-radius:8px;background:var(--card)}
 .gantt .g-it p{margin:8px 0 0;font-size:13px;line-height:19px;color:var(--ink)}
@@ -51,7 +55,7 @@ export const CSS_GANTT = `
 `;
 
 // O Gantt no navegador. html(grupos, o) desenha; ligar(caixa) acerta as alturas e abre os itens da release no clique.
-// `grupos`: [{ titulo, nota, prazo, href, releases }] (um só, sem título, no painel da equipe). `o`: { hoje, periodos,
+// `grupos`: [{ titulo, nota, prazo, href, releases, setas }] (um só, sem título, no painel da equipe). `o`: { hoje, periodos,
 // detalhe }: os períodos (sprints ou semanas) do cabeçalho e a função que dá, em HTML, os itens da release.
 function gantt() {
   const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -76,6 +80,7 @@ function gantt() {
     return '<p class="g-leg"><span>' + amostra('<rect width="26" height="10" rx="3" fill="var(--bom,#2E8B57)"/>') + "concluída</span><span>" + amostra('<rect width="26" height="10" rx="3" fill="color-mix(in srgb,var(--brand) 24%,var(--card))"/><rect width="13" height="10" rx="3" fill="var(--brand)"/>') + "aberta, com a parte feita</span>"
       + (folhas.some((r) => !r.total) ? "<span>" + amostra('<rect x="1" y="1" width="24" height="8" rx="3" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>') + "ainda sem itens divididos</span>" : "")
       + (grupos.some((g) => g.prazo) ? "<span>" + amostra('<line x1="13" x2="13" y1="0" y2="10" stroke="var(--critico)" stroke-width="2"/>') + "prazo</span>" : "")
+      + (grupos.some((g) => g.setas && g.setas.length) ? "<span>" + amostra('<path d="M1 5H20" stroke="var(--title)" stroke-width="1.5"/><path d="M19 1L26 5L19 9z" fill="var(--title)"/>') + "espera a outra terminar</span>" : "")
       + (rs.some((r) => r.subs && r.subs.length) ? "<span>" + amostra('<path d="M1 10V2H25V10" fill="none" stroke="var(--muted)" stroke-width="2"/>') + "soma das sub-releases</span>" : "") + "</p>";
   }
   function html(grupos, { hoje, periodos = [], detalhe = null } = {}) {
@@ -91,7 +96,7 @@ function gantt() {
       + (periodos.length ? periodos.map((p, k) => ((k - Math.max(0, agora)) % passo || X(p.inicio) > 97 ? "" : '<span class="s' + (k === agora ? " ag" : "") + '" style="left:' + em(p.inicio) + '" title="' + esc(p.longo + (k === agora ? " · agora" : "")) + '">' + esc(p.nome) + "</span>")).join("") : '<span class="s" style="left:' + em(hoje) + '">hoje</span>') + "</div>";
     const vert = meses.slice(1).map((m) => '<i class="g-v" style="left:' + em(m + "-01") + '"></i>').join("") + '<i class="g-v hj" style="left:' + em(hoje) + '" title="hoje"></i>';
     const esq = [], dir = [];
-    for (const g of grupos) {
+    for (const [ng, g] of grupos.entries()) {
       const fundo = vert + (g.prazo ? '<i class="g-v pz" style="left:' + em(g.prazo) + '" title="prazo ' + br(g.prazo) + '"></i>' : "");
       if (g.titulo) { esq.push('<div class="g-l g-eq">' + g.titulo + (g.nota ? "<small>" + esc(g.nota) + "</small>" : "") + "</div>"); dir.push('<div class="g-l g-eq">' + fundo + "</div>"); }
       for (const [r, sub] of g.releases.flatMap((r) => [[r, false], ...(r.subs || []).map((s) => [s, true])])) {
@@ -99,23 +104,38 @@ function gantt() {
         esq.push('<div class="g-l' + (sub ? " g-sub" : "") + '" data-release="' + esc(r.release) + '"><div class="g-rot">' + (g.href ? '<a class="g-nome" href="' + esc(g.href) + '">' + nome + "</a>" : abre ? '<button type="button" class="g-nome" aria-expanded="false"><i></i>' + nome + "</button>" : '<span class="g-nome"><i></i>' + nome + "</span>")
           + '<span class="g-o" title="' + esc(obj) + '">' + esc(obj || "sem objetivos") + "</span></div>" + (abre ? '<div class="g-it" hidden>' + detalhe(r) + "</div>" : "") + "</div>");
         const quanto = r.total ? itens(r) : "", noFim = fim && X(fim) > 72, lado = noFim ? "right:" + (100 - X(fim)).toFixed(3) + "%" : "left:" + (ini ? em(ini) : 0), faixa = ini && fim ? "left:" + em(ini) + ";width:" + (X(fim) - X(ini)).toFixed(3) + "%" : "";
-        dir.push('<div class="g-l" data-de="' + esc(r.release) + '">' + fundo + (!faixa ? '<span class="g-t sd">' + [quanto, r.calculada || dividida ? "ainda sem datas" : "sem datas: declare o início e o fim"].filter(Boolean).join(" · ") + "</span>"
+        dir.push('<div class="g-l" data-g="' + ng + '" data-de="' + esc(r.release) + '">' + fundo + (!faixa ? '<span class="g-t sd">' + [quanto, r.calculada || dividida ? "ainda sem datas" : "sem datas: declare o início e o fim"].filter(Boolean).join(" · ") + "</span>"
           : dividida ? '<span class="g-soma" style="' + faixa + '"></span><span class="g-t st" style="' + lado + '">' + esc([r.release, quanto].filter(Boolean).join(" · ")) + "</span>"
           : '<span class="g-b' + (r.concluida_em ? " ok" : !r.total ? " est" : "") + '" style="' + faixa + '" title="' + esc([r.release + ": " + br(ini) + " → " + br(fim), quanto, r.previsao ? "previsão " + (r.previsao.aproximada ? "≈ " : "") + br(r.previsao.p85) + ", com 85% de chance" : ""].filter(Boolean).join(" · ")) + '"><i style="width:' + (r.total ? 100 * r.feitos / r.total : 0) + '%"></i></span>'
             + '<span class="g-t" style="' + lado + '">' + (r.concluida_em ? "concluída em " + dia(r.concluida_em) : [quanto, dia(ini) + " → " + dia(fim)].filter(Boolean).join(" · ")) + "</span>") + "</div>");
       }
     }
-    return '<div class="gantt"><div class="g-c0">Release</div>' + esq.join("") + '<div class="g-tempo" tabindex="0" role="region" aria-label="Período das releases"><div class="g-dentro" style="min-width:' + largura + 'px">' + cab + dir.join("") + "</div></div></div>";
+    const setas = grupos.flatMap((g, ng) => (g.setas || []).map((s) => ({ ...s, g: ng })));
+    return '<div class="gantt"' + (setas.length ? ' data-setas="' + esc(JSON.stringify(setas)) + '"' : "") + '><div class="g-c0">Release</div>' + esq.join("") + '<div class="g-tempo" tabindex="0" role="region" aria-label="Período das releases"><div class="g-dentro" style="min-width:' + largura + 'px">' + cab + dir.join("") + "</div></div></div>";
   }
   function ligar(caixa) {
     const g = caixa.querySelector(".gantt");
     if (!g) return;
-    const tempo = g.querySelector(".g-tempo"), hj = g.querySelector(".g-v.hj");
+    const tempo = g.querySelector(".g-tempo"), hj = g.querySelector(".g-v.hj"), dentro = g.querySelector(".g-dentro"), setas = JSON.parse(g.dataset.setas || "[]");
+    // do fim de uma barra ao começo da outra; quando a segunda começa antes, a seta desce ao lado e volta
+    const ligarSetas = () => {
+      const sv = dentro.querySelector(".g-setas");
+      if (sv) sv.remove();
+      const barra = (s, nome) => [...dentro.querySelectorAll('.g-l[data-g="' + s.g + '"]')].filter((l) => l.dataset.de === nome).map((l) => { const b = l.querySelector(".g-b,.g-soma"); return b && { ini: b.offsetLeft, fim: b.offsetLeft + b.offsetWidth, topo: l.offsetTop + b.offsetTop, meio: l.offsetTop + b.offsetTop + (b.className === "g-soma" ? 2 : 8), soma: b.className === "g-soma" }; })[0];
+      const ds = setas.map((s) => {
+        const a = barra(s, s.de), b = barra(s, s.para);
+        if (!a || !b) return "";
+        const desce = b.topo > a.topo, y1 = a.meio, y2 = desce ? b.topo - 1 : b.topo + (b.soma ? 11 : 17), xm = b.ini + 9, d = a.fim <= xm ? "M" + a.fim + " " + y1 + "H" + xm + "V" + y2 : "M" + a.fim + " " + y1 + "h9V" + (desce ? y2 - 8 : y2 + 8) + "H" + xm + "V" + y2;
+        return '<path marker-end="url(#g-ponta)" d="' + d + '"/><path class="al" d="' + d + '"><title>' + esc(s.para + " espera " + s.de + (s.itens.length ? ": " + s.itens.map(([p, q]) => q + " espera " + p).join(" · ") : "")) + "</title></path>";
+      }).join("");
+      if (ds) dentro.insertAdjacentHTML("beforeend", '<svg class="g-setas" width="' + dentro.offsetWidth + '" height="' + dentro.offsetHeight + '" aria-hidden="true"><defs><marker id="g-ponta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z"/></marker></defs>' + ds + "</svg>");
+    };
     // cada linha do tempo tem a altura da linha do nome, com os itens abertos ou não
     const acertar = () => {
       g.classList.toggle("rola-x", tempo.scrollWidth > tempo.clientWidth + 1);
       const alt = [...g.querySelectorAll(":scope > .g-l")].map((l) => l.getBoundingClientRect().height);
       tempo.querySelectorAll(".g-l").forEach((l, k) => { l.style.height = alt[k] + "px"; });
+      if (setas.length) ligarSetas();
     };
     acertar();
     // quando não cabe, abre com o dia de hoje à vista

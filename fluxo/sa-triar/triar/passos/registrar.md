@@ -17,7 +17,7 @@ O destino do passo `decidir` e, no aceito, a classificação do passo `classific
 | duplicado ou recusa | `cancelada` |
 | agora não | `impedida` (épico: `impedido`), com a data no `motivo` |
 
-**Colunas:** id · título · tipo · status · prioridade · tamanho · responsável (vazio) · pai · release (a do épico pai, ou a que quem tem `produto` disser; senão vazia) · relator (`usuario` do
+**Colunas:** id · título · tipo · status · prioridade · tamanho · responsável (vazio) · pai · release (a do épico pai, ou a que quem tem `produto` disser; senão vazia) · depende de (vazia, ou os ids que a pessoa disser) · relator (`usuario` do
 `equipe.json` ou `externo: <área ou nome>`) · `ib` (só o número, quando veio do EWM) · `tags` · `motivo` (só no cancelado e no impedido) · `obs` · `entrou_em`
 (do cadastro; a triagem não muda) · `concluida_em` (AAAA-MM-DD).
 
