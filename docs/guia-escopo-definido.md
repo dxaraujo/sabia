@@ -18,9 +18,11 @@ ganha gráficos próprios. No Sabiá, esse agrupamento é a **release do `roadma
 
 ## 2. O Sabiá é Kanban, não Scrumban
 
-- **Não há compromisso de sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog.
-- **A cadência é de reposição e de review**, não de entrega: de tempos em tempos (por exemplo, toda semana), quem tem
-  `produto` reordena o backlog e a equipe olha os gráficos. Nenhuma das duas é obrigatória para o trabalho andar.
+- **Não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
+  o trabalho de cada item (quem, a tarefa do EWM, o início e o fim) fica no `kanban.md`.
+- **Não há cerimônia.** Quem tem `produto` reordena o backlog quando precisa, e a equipe olha os gráficos no painel.
+  Sem review nem retrospectiva: a lição aprendida é proposta no fim de cada item e, com o sim da pessoa, vai direto
+  para as Regras aprendidas do `.sabia/sabia.md`.
 - **A unidade de tempo das métricas é a semana**, contada pela data de conclusão de cada item (`concluida_em`). A
   previsão não depende de sprint fechada.
 - **Os itens contam, sem pontos.** Uma fatia vale 1. O tamanho P/M/G serve para fatiar bem e para o P85 por tamanho,
