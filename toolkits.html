@@ -146,6 +146,7 @@ Responda: ok · tirar 3 · pôr 4 · nenhuma skill · modelo: &lt;nome&gt;</pre>
    <tr><td><code>agentes[]</code> · <code>passo.agente</code></td><td>Descontinuados na 3.0.2: o toolkit não traz agente. O CLI e o gerador avisam e ignoram; a skill do passo vai ao subagente que roda o passo.</td></tr>
    <tr><td><code>steering[]</code></td><td>Regras da stack: o prompt dos agentes dos papéis indicados manda lê-las antes de começar.</td></tr>
    <tr><td><code>comandos</code></td><td>Proposta para a tabela Comandos do <code>.sabia/sabia.md</code> (<code>compilar</code>, <code>testes</code>, <code>teste-unico</code>, <code>lint</code>, <code>cobertura</code>, <code>executar</code>) quando o repositório não deixa claro. A pessoa confirma.</td></tr>
+   <tr><td><code>atualizacao</code></td><td>Opcional. A receita da troca de versão da stack: a <code>skill</code> e os comandos <code>ensaiar</code>, <code>aplicar</code>, <code>converter</code> e <code>seguranca</code>. Vai ao prompt dos dois agentes, para a <code>sa-planejamento.atualizacao</code>.</td></tr>
    <tr><td><code>verificacao</code></td><td>Como executar os cenários de aceite desse tipo de projeto. Vai ao prompt do <code>sa-desenvolvedor</code>, "na verificação (<code>sa-verificar.verificar</code>)".</td></tr>
    <tr><td><code>customiza</code></td><td>O toolkit é a cópia modificada de outro. Ver <a href="#copia">Customizar um toolkit</a>.</td></tr>
   </tbody></table></div>
