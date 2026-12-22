@@ -14,9 +14,23 @@ funciona no Sabiá. É o texto de referência da Fase 4 do [plano](plano-simplif
 
 O mercado não cria um quadro ou um processo à parte para o projeto. É assim no Jira (Version), no Linear (Project) e
 no Flight Levels. A equipe trabalha num quadro Kanban só, e o projeto é **um agrupamento de itens com prazo**, que
-ganha gráficos próprios. No Sabiá, esse agrupamento é a **release do `roadmap.md` com `Modo: escopo definido`**.
+ganha gráficos próprios. No Sabiá, é a **equipe com `"escopo": "definido"` no `acordos.json`** (ou `fechado`, o sinônimo); as releases do `roadmap.md` são os marcos.
 
-## 2. O Sabiá é Kanban, não Scrumban
+## 2. Modo e escopo: dois campos da equipe
+
+Cada equipe tem dois campos no `acordos.json`, independentes:
+
+| Campo | Valores | O que muda |
+|---|---|---|
+| `modo` | `kanban` ou `scrumban` | com ou sem sprint, review e retrospectiva |
+| `escopo` | `aberto` ou `definido` (`fechado` é sinônimo) | se há um escopo com prazo a queimar |
+
+| | `aberto` | `definido` |
+|---|---|---|
+| `kanban` | fluxo: WIP, idade, cycle time, vazão; Monte Carlo por release | o fluxo, mais o **burn-up**, a linha de escopo, o Monte Carlo do que falta e o farol |
+| `scrumban` | o Sabiá de sempre, com as métricas da sprint e as de fluxo | a sprint, mais o Monte Carlo do que falta e o farol, **sem burn-up** |
+
+O burn-up só existe em `kanban` + `definido`: na sprint, quem acompanha o escopo é o planejamento dela.
 
 - **No modo `kanban` (D16), não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
   o trabalho de cada item (quem, a tarefa do EWM, o início e o fim) fica no `kanban.md`.
