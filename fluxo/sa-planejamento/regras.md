@@ -13,6 +13,8 @@ Valem em todos os fluxos da skill.
     `npx sabia roadmap --json`, nunca do arquivo;
   - `cronograma.md`, só no escopo `fechado`: o template `sa-planejamento/cronograma.md`; quem o escreve é o
     `npx sabia cronograma`, nunca à mão;
+  - `cobertura.md`, só no projeto que saiu da extração do Reversa: que regras do legado cada item cobre e as que não vão;
+    nasce com o `npx sabia projeto`, e o `npx sabia reversa cobertura` o confere;
   - `kanban.md`, só no modo `kanban`: o template `sa-planejamento/kanban.md`; os três abaixo são só do `scrum`;
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;
   - `historico-de-entregas.md` (o que cada sprint entregou, escrito pela review): o template `sa-planejamento/historico-de-entregas.md`;

@@ -7,6 +7,7 @@ import { COLUNAS_NOVAS, comRastro, editarTabela } from "./acoes.mjs";
 import { cronogramaDoProjeto, lerDepende, textoDoCronograma } from "./cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import { tipoDe } from "./modo.mjs";
+import { avisosDaCobertura, coberturaDe, errosDaCobertura, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, textoDaCobertura } from "./reversa.mjs";
 import { lerRoadmap } from "./roadmap.mjs";
 import { lerTexto, semValor, tabela } from "./status.mjs";
 
@@ -17,16 +18,18 @@ const slugDe = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLower
 const CABECALHO = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
 
 /** O rascunho lido: { releases: [{ release, dentro_de, objetivos }], itens: [{ ref, tipo, titulo, tamanho, pai, release,
- *  depende, fonte }] }. A `Ref` é provisória (E1, F1) ou o id de um item que já está no backlog. */
+ *  depende, fonte }], extracao, perguntas: [{ pergunta, dono, segura, fonte }], fora: [{ regras, motivo }] }. A `Ref` é
+ *  provisória (E1, F1) ou o id de um item que já está no backlog; as três últimas são da origem Reversa. */
 export function lerRascunho(texto) {
   return {
+    ...lerPartes(texto),
     releases: tabela(texto, "Release").filter((l) => limpo(l.Release)).map((l) => ({ release: limpo(l.Release), dentro_de: limpo(l["Dentro de"]) || null, objetivos: limpo(l.Objetivos) })),
     itens: tabela(texto, "Ref").filter((l) => limpo(l.Ref)).map((l) => ({ ref: limpo(l.Ref), tipo: k_(limpo(l.Tipo)), titulo: limpo(l["Título"]), tamanho: limpo(l["Tam."]).toUpperCase(), pai: limpo(l.Pai) || null, release: limpo(l.Release) || null, depende: lerDepende(l["Depende de"]), fonte: limpo(l.Fonte) })),
   };
 }
 
 /** O que está errado no rascunho, antes de planejar: [texto]. O ciclo quem acha é o cronograma. */
-function errosDoRascunho({ releases, itens }, linhas, road) {
+function errosDoRascunho({ releases, itens, perguntas, fora }, linhas, road) {
   const erros = [], refs = new Map(), noBacklog = (x) => linhas.find((l) => mesmoId(l.id, x));
   for (const i of itens) {
     if (refs.has(k_(i.ref))) erros.push(`${i.ref} aparece duas vezes`);
@@ -59,6 +62,17 @@ function errosDoRascunho({ releases, itens }, linhas, road) {
     else if (i.release && comSubs.has(k_(i.release))) erros.push(`${i.ref}: a ${i.release} tem sub-releases, escolha uma delas`);
     for (const d of i.depende) if (!refs.has(k_(d)) && !noBacklog(d)) erros.push(`${i.ref} depende de ${d}, que não existe`);
   }
+  for (const p of perguntas) {
+    const nome = `a pergunta "${p.pergunta.slice(0, 60)}"`;
+    if (!p.dono) erros.push(`${nome}: falta o dono`);
+    if (!p.segura.length) erros.push(`${nome}: falta o item que ela segura`);
+    for (const s of p.segura) {
+      const i = refs.get(k_(s));
+      if (!i) erros.push(`${nome}: segura ${s}, que não está no rascunho`);
+      else if ((noBacklog(s)?.tipo ?? i.tipo) === "épico") erros.push(`${nome}: segura o épico ${s}; diga as fatias`);
+    }
+  }
+  for (const f of fora) if (!f.motivo) erros.push(`não vai ${f.regras}: falta o motivo`);
   return erros;
 }
 
@@ -73,6 +87,10 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   if (!r.itens.length) throw new Error(`${arquivo} não tem a tabela de itens (Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte)`);
   const antes = ler("backlog.md") ?? `# Backlog\n\n${CABECALHO}\n${"|---".repeat(17)}|\n`, linhas = tabela(antes, "id"), roadAntes = ler("roadmap.md"), road = lerRoadmap(roadAntes ?? "").releases;
   const erros = errosDoRascunho(r, linhas, road);
+  // a origem Reversa: nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono
+  const ext = r.extracao ? lerExtracao(pastaDaExtracao(raiz, r.extracao)) : null;
+  const cob = ext && coberturaDe(ext, { itens: r.itens.filter((i) => i.tipo !== "épico" && linhas.find((l) => mesmoId(l.id, i.ref))?.tipo !== "épico").map((i) => ({ item: i.ref, texto: i.fonte })), fora: r.fora.map((f) => f.regras), perguntas: r.perguntas.map((p) => p.fonte) });
+  if (cob) erros.push(...errosDaCobertura(cob));
   if (erros.length) return { erros, avisos: [], ids: {}, arquivos: [], cronograma: null, gravou: false };
   // os ids definitivos, na ordem do rascunho
   const sigla = eq ? { sigla: eq.sigla, ids_com_sigla: siglaDe(raiz).ids_com_sigla } : siglaDe(raiz), usados = linhas.map((l) => l.id), ids = new Map();
@@ -99,17 +117,24 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const roadmap = r.releases.length ? `${(roadAntes ?? "# Roadmap\n").trimEnd()}\n\n${r.releases.map(secao).join("\n")}` : roadAntes;
   const cron = cronogramaDoProjeto({ projeto: raiz, equipe, agora, inicio, textos: { "backlog.md": backlog, "roadmap.md": roadmap } });
   const novos = r.itens.filter((i) => !linhas.some((l) => mesmoId(l.id, i.ref))), semFonte = novos.filter((i) => i.tipo !== "épico" && !i.fonte).map((i) => i.ref), semRelease = r.itens.filter((i) => i.tipo !== "épico" && !i.release && !r.itens.find((e) => i.pai && k_(e.ref) === k_(i.pai))?.release && semValor(linhas.find((l) => mesmoId(l.id, i.ref))?.release)).map((i) => i.ref);
-  const avisos = [semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, semRelease.length && `sem release: ${semRelease.join(", ")}`].filter(Boolean);
+  // a ficha do item que já existia é da equipe: as perguntas dele vão à mão
+  const revistasComPergunta = r.itens.filter((i) => !novos.includes(i) && r.perguntas.some((p) => p.segura.some((s) => k_(s) === k_(i.ref)))).map((i) => `leve ao Em aberto da ficha de ${i.ref} as perguntas que o seguram`);
+  const avisos = [semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, ...revistasComPergunta, semRelease.length && `sem release: ${semRelease.join(", ")}`, ...(cob ? avisosDaCobertura(cob) : [])].filter(Boolean);
   const conta = (t) => novos.filter((i) => i.tipo === t).length;
-  const out = { erros: cron.erros, avisos, ids: Object.fromEntries(r.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma: cron, resumo: { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: r.itens.length - novos.length, releases: r.releases.length }, arquivos: [], gravou: false };
+  const out = { erros: cron.erros, avisos, ids: Object.fromEntries(r.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma: cron, resumo: { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: r.itens.length - novos.length, releases: r.releases.length }, ...(cob ? { cobertura: resumoDaCobertura(cob) } : {}), arquivos: [], gravou: false };
   if (cron.erros.length || !gravar) return out;
   if (!quem) throw new Error("para gravar, esta máquina precisa do perfil de quem tem produto");
   if (!cron.plano.periodos.length) throw new Error("não há item aberto para planejar");
   const arquivos = { "backlog.md": backlog, ...(r.releases.length ? { "roadmap.md": roadmap } : {}), "cronograma.md": cron.texto };
+  const cel = (x) => x.replace(/\|/g, "\\|"), daFonte = (p) => (p.fonte ? ` (${p.fonte})` : "");
   for (const i of novos) if (i.tipo !== "épico") {
-    const id = idDe(i.ref);
-    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n**Pedido:** ${i.titulo} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n`;
+    const id = idDe(i.ref), duvidas = r.perguntas.filter((p) => p.segura.some((s) => k_(s) === k_(i.ref))), doLegado = cob?.porItem.get(i.ref) ?? [];
+    const testes = [...new Set(ext?.regras.filter((x) => doLegado.includes(x.id)).flatMap((x) => x.paridade) ?? [])];
+    const paridade = doLegado.length ? `**Conferência com o legado:** para a mesma entrada, o mesmo resultado do sistema antigo nas regras da Fonte${testes.length ? ` · testes já escritos na extração: ${testes.join(", ")}` : ""}\n` : "";
+    const aberto = duvidas.length ? `\n## Em aberto\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n${duvidas.map((p) => `| ${cel(p.pergunta + daFonte(p))} | ${cel(p.dono)} | esta fatia |\n`).join("")}` : "";
+    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n**Pedido:** ${i.titulo} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n${paridade}${aberto}`;
   }
+  if (cob) arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })), perguntas: r.perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora });
   for (const f of Object.keys(arquivos)) if (f.startsWith("fatias/") && fs.existsSync(path.join(raiz, plan, f))) throw new Error(`${plan}/${f} já existe`);
   for (const [f, t] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(raiz, plan, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, plan, f), t); }
   return { ...out, arquivos: Object.keys(arquivos).map((f) => `${plan}/${f}`), gravou: true };
@@ -122,5 +147,5 @@ export function textoDoProjeto(r) {
   const partes = [s.epicos && plural(s.epicos, "épico", "épicos"), s.fatias && plural(s.fatias, "fatia", "fatias"), s.bugs && plural(s.bugs, "bug", "bugs"), s.revistos && plural(s.revistos, "item que já existia", "itens que já existiam"), s.releases && plural(s.releases, "release", "releases")].filter(Boolean);
   // antes de gravar, o plano fala as referências do rascunho, que a pessoa conhece
   const plano = textoDoCronograma({ ...r.cronograma, gravou: r.gravou, arquivo: r.cronograma.arquivo }), nome = r.gravou ? plano : plano.replace(/[\wÀ-ÿ]+(?:-[\wÀ-ÿ]+)+/g, (id) => troca.get(id) ?? id);
-  return [partes.join(" · "), ...r.avisos.map((a) => `! ${a}`), "", nome, ...(r.gravou ? [`✓ ${plural(r.arquivos.length, "arquivo gravado", "arquivos gravados")}, sem commit`] : [])].join("\n");
+  return [partes.join(" · "), ...(r.cobertura ? [r.cobertura] : []), ...r.avisos.map((a) => `! ${a}`), "", nome, ...(r.gravou ? [`✓ ${plural(r.arquivos.length, "arquivo gravado", "arquivos gravados")}, sem commit`] : [])].join("\n");
 }

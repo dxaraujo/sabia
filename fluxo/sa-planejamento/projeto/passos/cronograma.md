@@ -14,7 +14,8 @@ O rascunho completo.
 3. Diga o que o plano não sabe: a vazão é estimada até haver histórico, e bug e item novo ainda vão entrar.
 4. Peça o "ok" a quem tem `produto`: "grava <n> itens, <n> releases e a linha de base com fim em <data>?".
 5. Com o ok, rode de novo com `--gravar`. Ele escreve o `backlog.md`, o `roadmap.md`, as fichas curtas e o
-   `cronograma.md`, sem commit.
+   `cronograma.md`, sem commit. Na origem Reversa, também o `cobertura.md` e, nas fichas, as perguntas em aberto e a
+   conferência com o legado.
 
 Mensagem do commit: `planejamento: projeto até <fim>`.
 

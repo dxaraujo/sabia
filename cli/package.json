@@ -28,7 +28,7 @@
     "burnup.mjs",
     "modo.mjs",
     "nova-equipe.mjs",
-    "remoto.mjs", "tags.mjs", "roadmap.mjs", "gantt.mjs", "acompanhamento.mjs", "gerencial.mjs", "cronograma.mjs", "grafo.mjs", "projeto.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
+    "remoto.mjs", "tags.mjs", "roadmap.mjs", "gantt.mjs", "acompanhamento.mjs", "gerencial.mjs", "cronograma.mjs", "grafo.mjs", "projeto.mjs", "reversa.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
     "framework"
   ],
   "engines": {

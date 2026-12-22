@@ -25,6 +25,7 @@ import { abrirPainel } from "./painel.mjs";
 import { executar, identidade, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
 import { cronogramaDoProjeto, textoDoCronograma } from "./cronograma.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
+import { coberturaDoProjeto, lerExtracao, pastaDaExtracao, textoDoInventario } from "./reversa.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
@@ -2220,7 +2221,13 @@ const USO = [
     "      o rascunho tem duas tabelas: Release | Dentro de | Objetivos e Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte\n" +
     "      a Ref é provisória (E1, F1) ou o id de um item que já está no backlog; quem monta o rascunho com você é a sa-planejamento.projeto\n" +
     "      sem --gravar, mostra o plano, o caminho crítico, se cabe no prazo e o que faria caber; com ele, escreve tudo, sem commit (só quem tem produto)\n" +
-    "      --inicio: quando a primeira sprint ou semana começa (padrão: hoje)"],
+    "      --inicio: quando a primeira sprint ou semana começa (padrão: hoje)\n" +
+    "      com a linha **Extração:** <pasta>, o projeto sai do Reversa: exige toda regra 🟢 num item ou no \"não vai\", e toda lacuna 🔴 com dono"],
+  ["sabia reversa inventario", "o que a extração do Reversa tem: as units, as regras pela confiança (🟢 🟡 🔴), as perguntas abertas e as divergências (só lê)", "[<pasta>] [--unit <nome>] [--json] [--projeto <pasta>]\n" +
+    "      sem a pasta: a da linha Documentação do legado do sabia.md ou a do .reversa/state.json\n" +
+    "      --unit mostra uma unit com cada regra, requisito, critério de aceite, pergunta e divergência; \"sem unit\", as que nenhuma cita"],
+  ["sabia reversa cobertura", "confere, no projeto que saiu do Reversa, se toda regra 🟢 continua num item aberto ou entregue, ou no \"não vai\" (só lê)", "[<pasta>] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
+    "      lê o cobertura.md do planejamento e o backlog: o que o item cancelado cobria volta a faltar; sai com 1 se falta algo"],
   ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
@@ -2301,7 +2308,7 @@ const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alv
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit"];
 
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
 
@@ -2357,7 +2364,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "reversa cobertura", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2416,6 +2423,17 @@ const COMANDOS = {
     ctx.log(o.json ? JSON.stringify(r, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2) : textoDoProjeto(r));
     return r.erros.length ? 1 : 0;
   },
+  "reversa inventario": ([pasta], o) => {
+    const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta));
+    if (!o.json) return void ctx.log(textoDoInventario(ext, { unit: o.unit }));
+    const { apelidos, ...r } = ext, so = (x) => !o.unit || x.unit === o.unit;
+    ctx.log(JSON.stringify({ ...r, units: r.units.filter((u) => !o.unit || u.nome === o.unit), regras: r.regras.filter(so), perguntas: r.perguntas.filter(so) }, null, 2));
+  },
+  "reversa cobertura": ([pasta], o) => {
+    const r = coberturaDoProjeto({ projeto: o.projeto, equipe: o.equipe, pasta });
+    ctx.log(o.json ? JSON.stringify(r, null, 2) : [r.texto, ...r.avisos.map((a) => `! ${a}`), ...r.erros.map((e) => `✗ ${e}`)].join("\n"));
+    return r.erros.length ? 1 : 0;
+  },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
     if (cfgDe(raiz)) await garantirPerfil(raiz);
@@ -2451,10 +2469,10 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop", "reversa"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
-  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : "listar")}` : primeiro;
+  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `${grupo} ${sub}` : cmd}" — veja sabia -h`); return 1; }
   if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && grupo !== "migracao" ? grupo : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
@@ -2463,7 +2481,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro) e o loop (3 = o disjuntor parou)
+    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "reversa cobertura"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura do legado (1 = falta regra ou dono) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

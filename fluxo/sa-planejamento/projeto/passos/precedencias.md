@@ -14,6 +14,8 @@ O rascunho com os itens.
 4. O que outra equipe ou alguém de fora entrega não entra aqui: é impedimento, quando chegar a hora.
 5. Rode `npx sabia projeto .sabia/local/projeto.md --inicio <data>`: erro (ciclo, referência que não existe) se corrige
    agora, com a pessoa.
+6. **Origem Reversa**: procure os motivos no `dependencies.md`, na `spec-impact-matrix.md` (na raiz ou em `traceability/`)
+   e no dicionário de dados da extração: quem grava a tabela vem antes de quem a lê. A virada espera todos os épicos.
 
 ## Saída
 

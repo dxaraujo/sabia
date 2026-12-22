@@ -29,4 +29,31 @@
   `roadmap.md` não se repete na primeira tabela.
 - **Depende de**: as referências que precisam terminar antes, separadas por vírgula.
 - **Fonte**: de onde o item saiu (seção, página, linha da planilha). Vai para a ficha.
+
+Na migração pela extração do Reversa, o rascunho leva mais três partes:
+
+```markdown
+**Extração:** ../legado/_reversa_sdd
+
+## Perguntas
+
+| Pergunta | Dono | Segura | Fonte |
+|---|---|---|---|
+| O professor tem prazo dobrado? | bia.lima | F1, F2 | emprestimo/Q-01, BIB-EMP-04 |
+
+## Não vai
+
+| Não vai | Motivo |
+|---|---|
+| BIB-MUL-03, BIB-MUL-07..09 | o relatório em papel acabou |
+```
+
+- **Extração**: a pasta, relativa à raiz do projeto. Fica logo abaixo do título.
+- **Fonte** dos itens: os ids das regras, separados por vírgula, com intervalo (`BIB-EMP-01..03`); a unit vai na frente
+  quando o id se repete ou não é de regra (`emprestimo/RF-01`).
+- **Perguntas**: a lacuna 🔴 com o dono e as fatias que ela segura; vai ao Em aberto da ficha de cada uma.
+- **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa.
+- Ao gravar, o que cada item cobre, as perguntas e o que não vai ficam no `<planejamento>/cobertura.md`, que o
+  `npx sabia reversa cobertura` confere contra o backlog até o fim do projeto.
+
 - O arquivo fica em `.sabia/local/`, fora do git. Depois de gravado o projeto, ele não serve mais: o que vale é o backlog.

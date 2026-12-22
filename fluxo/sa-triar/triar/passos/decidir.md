@@ -25,6 +25,8 @@ anterior e à fila.
 backlog, `--efeito <id>`). Dê a linha à pessoa como veio, ex. `+1 item · fim de 26/03/2027 para 02/04/2027 · prazo
 02/04/2027: cabe`. Fica para depois do projeto → `cancelada`, com `motivo` `depois do projeto · desde <hoje>`: sai dos
 100%, e o texto fica no histórico. Entrou → depois de gravar, ofereça refazer o cronograma (`sa-planejamento.projeto`).
+Com o `cobertura.md` na pasta de planejamento, cancelar um item que está nele deixa regra do legado sem dono: antes do
+"sim", diga quais (a linha dele no arquivo) e pergunte se vão para outro item ou para o Não vai.
 
 ## Saída
 

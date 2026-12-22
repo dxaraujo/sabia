@@ -28,6 +28,10 @@
 - **O projeto fechado nasce inteiro**: o fluxo `sa-planejamento.projeto` e o comando `sabia projeto` levam um documento, uma
   lista ou o backlog que já existe a todos os épicos, fatias, releases e sprints até o fim. Não cabendo no prazo, mostram a
   vazão necessária, a data realista e o que sairia do escopo.
+- **A migração a partir do Reversa**: a extração vira o projeto inteiro. `sabia reversa inventario` mostra as units, as regras
+  pela confiança, as perguntas e as divergências; o `sabia projeto` exige toda regra 🟢 num item ou no "não vai", e toda lacuna
+  🔴 com dono. As fichas nascem com a conferência com o legado e as perguntas em aberto, e o `sabia reversa cobertura` avisa
+  quando uma regra fica de fora depois.
 - **A sprint abre pelo cronograma**: `sabia cronograma --abrir` traz os atrasados e os previstos. **O item novo mostra o efeito**
   no fim do projeto antes do "sim", na triagem: `sabia cronograma --efeito`.
 - **O desenho das precedências** em Entregas, com a folga de cada item e o caminho crítico, e as setas entre as releases no

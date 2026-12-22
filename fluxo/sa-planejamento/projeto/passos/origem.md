@@ -5,6 +5,10 @@
 
 Um documento ou PRD, uma lista ou planilha, ou os itens abertos do `backlog.md` (de aberto para fechado).
 
+**Troca de um sistema antigo que tem a extração do Reversa** (a linha Documentação do legado do `.sabia/sabia.md`, ou a
+pasta que a pessoa disser) → passo `origem-reversa`. Um documento do projeto novo, se há, complementa a extração: leia-o
+por aqui antes.
+
 ## Faça
 
 1. Leia a fonte **inteira**. Grande demais para uma leitura: por partes, sem pular.
@@ -22,4 +26,4 @@ Um documento ou PRD, uma lista ou planilha, ou os itens abertos do `backlog.md` 
 
 ## Saída
 
-O inventário confirmado pela pessoa → passo `itens`.
+O inventário confirmado pela pessoa → passo `itens`. Migração pela extração → passo `origem-reversa`.

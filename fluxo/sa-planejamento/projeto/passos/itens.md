@@ -16,6 +16,19 @@ O inventário confirmado.
    fatia. As que ficaram de fora vão à pessoa: "entra em qual fatia, ou não vai?".
 5. Mostre a tabela inteira e deixe a pessoa ajustar em lote (juntar, dividir, tirar, mudar tamanho).
 
+**Origem Reversa**, também:
+
+- Ponha no topo `**Extração:** <pasta>`: com ela, o `npx sabia projeto` recusa o rascunho enquanto houver regra 🟢 fora
+  dos itens e do "não vai", ou lacuna 🔴 sem dono.
+- Um épico por unit; as fatias, das regras e dos critérios de aceite dela. Na **Fonte**, os ids: `BIB-EMP-01..07`,
+  `emprestimo/RF-02` (vale pelas regras da Origem do requisito), `emprestimo/R3` (a regra sem id próprio). Só a fatia e o bug
+  cobrem regra; o épico, não.
+- O que não é unit também é item: a fundação (acesso, integrações), a carga dos dados e a virada. A ordem padrão é
+  fundação → dados → regras → telas → virada.
+- As tabelas Perguntas e Não vai do template: cada pergunta com o dono e as fatias que ela segura.
+- A fatia que cita regra já sai com a Conferência com o legado na ficha: não crie item só de "testar paridade", salvo a
+  rodada geral antes da virada.
+
 ## Saída
 
 Os itens com o ok → passo `precedencias`.
