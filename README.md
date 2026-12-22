@@ -47,7 +47,7 @@ Dois campos independentes no `acordos.json` de cada equipe, perguntados no plane
 | `modo` | `kanban` | sem sprint, review nem retrospectiva: a equipe puxa pela ordem do backlog, com vaga no WIP; o trabalho fica no `kanban.md`; as métricas são por semana; a lição aceita no fim do item vai direto às Regras aprendidas do `.sabia/sabia.md` |
 | | `scrum` (o Scrum do Sabiá) | com sprint, review e retrospectiva; as métricas e a previsão são por sprint fechada |
 | `escopo` | `aberto` | o backlog cresce sem fim marcado |
-| | `fechado` | o trabalho é conhecido desde o início, com uma `meta` e, se houver, um `prazo`; item novo, bug e retrabalho ainda podem entrar; no `kanban`, o Roadmap mostra também o burn-up |
+| | `fechado` | o trabalho é conhecido desde o início, com uma `meta` e, se houver, um `prazo`; item novo, bug e retrabalho ainda podem entrar; a tela Entregas mostra o burn-up do projeto até 100% |
 
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim: verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
@@ -393,13 +393,13 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      linha da fonte (o arquivo e quem o altera). Equipe: a capacidade da sprint atual (pessoas, horas por semana, as
      ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
      limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os
-     tamanhos com a mediana medida. Entregas: um bloco por sprint, a mais
-     nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Gantt** (o padrão) ou **Lista**: no
+     tamanhos com a mediana medida. Entregas: no escopo fechado, o
+     burn-up do projeto (o percentual feito até 100%, a previsão e o prazo); no aberto, a previsão da release com o Fim
+     declarado; e, com os filtros por release e por tipo, um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Gantt** (o padrão) ou **Lista**: no
      Gantt, uma barra por release na cor do estado, com o hoje, a linha do atraso, a faixa da previsão com o ◆ e as
      sprints embaixo, e o clique na barra abre os itens (o que não começou, pontilhado onde a vazão o prevê); na
      Lista, um bloco por release (os
-     objetivos, o Início e o Fim, a previsão por Monte Carlo, com a faixa e o farol, o selo atrasada ou em risco e, no
-     `kanban` com escopo fechado, o burn-up), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
+     objetivos, o Início e o Fim, a previsão por Monte Carlo, com a faixa e o farol, o selo atrasada ou em risco), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, com uma bolinha dizendo se a meta foi atingida) e, da
      sprint escolhida, o lead time, o SLE e as entregas; no `kanban`, o mesmo painel por semana. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros

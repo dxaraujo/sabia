@@ -27,10 +27,10 @@ Cada equipe tem dois campos no `acordos.json`, independentes:
 
 | | `aberto` | `fechado` |
 |---|---|---|
-| `kanban` | fluxo: WIP, idade, cycle time, vazão; Monte Carlo por release | o fluxo, mais o **burn-up**, a linha de escopo, o Monte Carlo do que falta e o farol |
-| `scrum` | o Sabiá de sempre, com as métricas da sprint e as de fluxo | a sprint, mais o Monte Carlo do que falta e o farol, **sem burn-up** |
+| `kanban` | fluxo: WIP, idade, cycle time, vazão; Monte Carlo por release | o fluxo, mais o **burn-up do projeto** por semana, o Monte Carlo do que falta e o farol |
+| `scrum` | o Sabiá de sempre, com as métricas da sprint e as de fluxo | a sprint, mais o **burn-up do projeto** por sprint, o Monte Carlo do que falta e o farol |
 
-O burn-up só existe em `kanban` + `fechado`: na sprint, quem acompanha o escopo é o planejamento dela.
+O burn-up só existe no escopo `fechado`, na tela Entregas: o percentual do projeto inteiro, até 100%.
 
 - **No modo `kanban` (D16), não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
   o trabalho de cada item (quem, a tarefa do EWM, o início e o fim) fica no `kanban.md`.

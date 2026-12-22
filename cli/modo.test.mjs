@@ -14,11 +14,11 @@ const P = ".sabia/planejamento";
 
 test("modo e escopo: o gravado vale; sem o campo, scrum com sprint, kanban sem, e escopo aberto; os nomes antigos valem", () => {
   const a = projeto({ [`${P}/acordos.json`]: JSON.stringify({ modo: "kanban", escopo: "fechado" }) });
-  assert.deepEqual(tipoDe(a, P), { modo: "kanban", escopo: "fechado", meta: null, prazo: null, burnup: true });
+  assert.deepEqual(tipoDe(a, P), { modo: "kanban", escopo: "fechado", meta: null, prazo: null });
   const b = projeto({ [`${P}/acordos.json`]: "{}", [`${P}/sprints/2026/sprint-01.md`]: "# Sprint" });
   assert.deepEqual([modoDe(b, P), escopoDe(b, P)], ["scrum", "aberto"]);
   const c = projeto({ [`${P}/acordos.json`]: JSON.stringify({ modo: "scrumban", escopo: "definido", meta: " desligar o legado ", prazo: "2027-04-02" }) });
-  assert.deepEqual(tipoDe(c, P), { modo: "scrum", escopo: "fechado", meta: "desligar o legado", prazo: "2027-04-02", burnup: false });
+  assert.deepEqual(tipoDe(c, P), { modo: "scrum", escopo: "fechado", meta: "desligar o legado", prazo: "2027-04-02" });
   assert.equal(modoDe(projeto({}), P), "kanban");
   // a meta e o prazo são só do escopo fechado, e a data que não existe não vale
   assert.deepEqual(metaDe({ escopo: "aberto", meta: "x", prazo: "2027-04-02" }), { meta: null, prazo: null });

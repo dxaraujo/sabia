@@ -4,11 +4,16 @@
 
 - **Modo da equipe** no `acordos.json`: `kanban` (sem sprint, review nem retrospectiva, com o trabalho no `kanban.md`) ou
   `scrum` (o Sabiá de sempre). O `sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras.
-- **Escopo da equipe**: `aberto` ou `fechado`, este com `meta` e `prazo` (opcional). Em `kanban` + `fechado`, o Roadmap mostra
-  o burn-up. Os nomes `scrumban` e `definido` são aceitos na leitura.
+- **Escopo da equipe**: `aberto` ou `fechado`, este com `meta` e `prazo` (opcional). Os nomes `scrumban` e
+  `definido` são aceitos na leitura.
 - **O tipo do projeto no topo do painel** (`Scrum · Escopo fechado · prazo 02/04/2027`), explicado na tela Projeto.
-- **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza; a linha de
-  corte no Backlog; `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.
+- **Burn-up do projeto** na tela Entregas, no escopo `fechado`: o percentual feito por sprint ou semana até 100%, o planejado,
+  a previsão, o prazo e os itens que entraram depois. 100% são as fatias e os bugs do backlog, sem os cancelados.
+- **Escopo aberto só tem previsão com data**: a release com o Fim declarado ganha, em Entregas, o que falta, o que cabe e
+  quando termina. Sem o Fim, não há previsão.
+- **Filtros por release e por tipo** na tela Entregas.
+- **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza;
+  `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.
 - **Métricas também por semana**: no `kanban`, o mesmo painel da sprint (vazão, lead time, SLE e entregas) conta por semana. A
   meta de cada sprint vira uma bolinha ao lado do nome. O tempo em revisão, o retrabalho, o cycle time e o envelhecimento
   ficam na `sabia metricas`.

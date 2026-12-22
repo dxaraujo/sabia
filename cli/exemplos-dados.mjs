@@ -97,7 +97,7 @@ A homologação não caiu nenhuma vez | A pesquisa entrou sem o texto final | Fe
     pasta: "scrum-fechado", modo: "scrum", escopo: "fechado", sigla: "frn", nome: "Portal do Fornecedor", semente: 23,
     meta: "comprar, receber e pagar pelo portal, sem papel", prazoEm: 109, // dias depois da data dos exemplos
     descricao: "Portal onde o fornecedor se cadastra, envia a nota, acompanha o pagamento e participa de cotações.",
-    produto: "Escopo fechado: três releases contratadas, com data. O que falta em cada uma e a chance de terminar no prazo aparecem no Roadmap.",
+    produto: "Escopo fechado: três releases contratadas, com data. O burn-up e a chance de terminar no prazo aparecem em Entregas.",
     vazao: [1, 1, 2, 3, 2, 1, 3, 2, 3, 2, 2, 1, 3, 2, 2, 2, 1], fimR2: 3, stack: "Kotlin 2, Spring Boot 3, React 19, Oracle 19c",
     equipe: ["Gustavo Alves", "Helena Dias", "Igor Matos", "Joana Pires", "Karina Lopes", "Lucas Teles"], cliente: "Marta Farias",
     releases: ["cadastrar e habilitar o fornecedor sem papel", "receber a nota e pagar sem retrabalho", "comprar com concorrência", "gerir os contratos vigentes"],
@@ -146,8 +146,21 @@ Baixar o comprovante de pagamento | o fornecedor concilia sozinho | uma nota Pag
 Exportar o extrato do período | a contabilidade do fornecedor recebe pronto | 25 notas pagas em novembro | ele exporta novembro | a planilha traz 25 linhas e o total
 Reter os impostos da nota | o líquido já sai com a retenção | uma nota de R$ 1.000,00 com 5% de retenção | o pagamento é programado | o líquido é R$ 950,00
 Priorizar a pequena empresa | a pequena empresa recebe em 14 dias | uma pequena empresa com nota Recebida | a rotina roda | o pagamento é programado para 14 dias`) },
-      { titulo: "Cotação eletrônica", tag: "cotacao", semanas: 6, problema: "A cotação por e-mail tem em média 1,8 proposta por compra.", metrica: "média de 4 propostas por compra", risco: "Sigilo das propostas até a abertura", fora: "Leilão reverso" },
-      { titulo: "Gestão de contratos", tag: "contratos", semanas: 6, problema: "Sete contratos venceram sem renovação no último ano.", metrica: "nenhum contrato vencido sem decisão", risco: "Contratos antigos só em papel", fora: "Assinatura eletrônica" },
+      { titulo: "Cotação eletrônica", tag: "cotacao", semanas: 6, problema: "A cotação por e-mail tem em média 1,8 proposta por compra.", metrica: "média de 4 propostas por compra", risco: "Sigilo das propostas até a abertura", fora: "Leilão reverso", fatias: linhas(`
+Abrir a cotação por categoria | o comprador pede preço a toda a categoria | a categoria Material elétrico | ele abre a cotação com 12 itens | a cotação fica Aberta com a data de fechamento | M
+Convidar os fornecedores habilitados | só quem pode vender recebe o convite | 8 fornecedores da categoria, 2 deles suspensos | a cotação é aberta | os 6 habilitados recebem o convite | P
+Receber a proposta | o fornecedor responde pelo portal | uma cotação Aberta | ele informa os 12 preços e envia | a proposta fica lacrada até o fechamento | M
+Comparar as propostas | o comprador vê os preços lado a lado | uma cotação fechada com 4 propostas | ele abre a comparação | o menor preço de cada item aparece marcado | G
+Escolher a vencedora | a escolha fica registrada com o motivo | uma cotação com 4 propostas | ele escolhe a segunda menor | a tela pede o motivo antes de gravar | P
+Gerar o pedido de compra | a cotação vira pedido sem digitar de novo | uma vencedora escolhida | o comprador confirma | o pedido nasce com os itens e os preços da proposta | M
+Publicar o resultado | todos sabem quem venceu | uma cotação decidida | o resultado é publicado | os 4 participantes recebem o aviso | P`) },
+      { titulo: "Gestão de contratos", tag: "contratos", semanas: 6, problema: "Sete contratos venceram sem renovação no último ano.", metrica: "nenhum contrato vencido sem decisão", risco: "Contratos antigos só em papel", fora: "Assinatura eletrônica", fatias: linhas(`
+Cadastrar o contrato | o contrato fica junto do fornecedor | um fornecedor Habilitado | o gestor informa número, valor e vigência | o contrato aparece como Vigente | M
+Consumir o saldo do contrato a cada nota | ninguém paga acima do contratado | um contrato com saldo de R$ 50.000,00 | uma nota de R$ 8.000,00 é recebida | o saldo passa a R$ 42.000,00 | G
+Avisar o vencimento do contrato | a renovação começa a tempo | um contrato que vence em 90 dias | a rotina diária roda | o gestor recebe o aviso | P
+Registrar o aditivo | a mudança de valor ou prazo tem histórico | um contrato Vigente de 12 meses | o gestor registra mais 6 meses | a vigência muda e o aditivo aparece no histórico | M
+Reajustar pelo índice | o reajuste sai igual para todos | um contrato de R$ 10.000,00 com índice de 4% | o gestor aplica o reajuste | o valor passa a R$ 10.400,00 | M
+Encerrar o contrato | contrato encerrado não recebe nota | um contrato vencido e sem saldo | o gestor o encerra | uma nova nota para ele é recusada | P`) },
       { titulo: "Avaliação do fornecedor pelo mercado", tag: "avaliacao", semanas: 4, problema: "O comprador não conhece a reputação do fornecedor.", metrica: "consulta em 80% das compras", risco: "Dado de terceiros sem contrato", fora: "Nota pública" }],
     bugs: linhas(`
 Convite expira antes de 48 horas | o convite vale as 48 horas | convidar às 22h | expira à meia-noite do dia seguinte | expira 48 horas depois
@@ -261,7 +274,7 @@ IM | Preparar a entrada de duas escolas novas | cadastrar as escolas e as régua
     pasta: "kanban-fechado", modo: "kanban", escopo: "fechado", sigla: "fol", nome: "Nova Folha de Ponto", semente: 53,
     meta: "desligar o sistema de ponto antigo", prazoEm: 74,
     descricao: "Troca do sistema legado de ponto eletrônico de um hospital por um novo, com o legado desligado no fim.",
-    produto: "Escopo fechado em fluxo contínuo: o legado sai do ar na data da última release. É o único dos quatro tipos com o burn-up.",
+    produto: "Escopo fechado em fluxo contínuo: o legado sai do ar na data da última release. A tela Entregas mostra o burn-up até a data.",
     vazao: [1, 2, 1, 3, 2, 2, 0, 3, 2, 3, 1, 3, 2, 2, 3, 2, 1], fimR2: 2, stack: "Python 3.13, Django 5, HTMX, PostgreSQL 16",
     equipe: ["Sara Viana", "Tiago Moura", "Úrsula Campos", "Vítor Leal", "Wanda Freitas", "Xavier Pinto"], cliente: "Yara Bastos",
     releases: ["registrar e tratar o ponto no sistema novo", "calcular as horas igual ao legado, ou melhor", "pagar a folha com os dados do novo", "desligar o legado"],
@@ -310,8 +323,21 @@ Fechar o mês sem pendência | a folha não sai com pedido aberto | 4 pedidos pe
 Reabrir o mês fechado | a correção tardia deixa rastro | um mês fechado | o RH reabre com o motivo | a reabertura fica no histórico
 Ajustar em lote a queda do relógio | um problema do relógio vira um ajuste só | 60 pessoas sem a marcação das 7h | o RH ajusta em lote | as 60 ganham a marcação
 Mostrar os ajustes por setor | o RH vê onde o processo falha | 200 ajustes no mês | ele abre o resumo | os setores aparecem do maior para o menor`) },
-      { titulo: "Integração com a folha de pagamento", tag: "folha", semanas: 6, problema: "O arquivo da folha é montado à mão, com 2 dias de conferência.", metrica: "arquivo aceito na primeira carga", risco: "Leiaute da folha sem documentação", fora: "Cálculo do salário" },
-      { titulo: "Desligamento do legado", tag: "desligamento", semanas: 4, problema: "O contrato do legado custa R$ 28 mil por mês.", metrica: "contrato encerrado na data", risco: "Consulta ao histórico depois do desligamento", fora: "Migração das imagens digitalizadas" },
+      { titulo: "Integração com a folha de pagamento", tag: "folha", semanas: 6, problema: "O arquivo da folha é montado à mão, com 2 dias de conferência.", metrica: "arquivo aceito na primeira carga", risco: "Leiaute da folha sem documentação", fora: "Cálculo do salário", fatias: linhas(`
+Mapear os eventos da folha | cada hora vai para a rubrica certa | a hora extra de 50% | o RH a liga à rubrica 1050 | o arquivo usa a rubrica 1050 | M
+Enviar as horas do mês à folha | o arquivo sai sem montagem à mão | um mês fechado com 2.300 servidores | o RH gera o arquivo | ele traz 2.300 registros e o total confere | G
+Enviar as faltas e os atestados | o desconto sai na folha certa | uma falta e um atestado no mês | o arquivo é gerado | só a falta vai como desconto | M
+Conferir o total com a folha antiga | a diferença aparece antes da carga | os totais dos dois sistemas | o RH abre a conferência | as diferenças aparecem por servidor | M
+Reenviar o mês corrigido | a correção não duplica pagamento | um mês já enviado | o RH reenvia com 3 correções | a folha recebe só as 3 diferenças | M
+Rodar dois meses em paralelo | a troca só acontece com os totais iguais | novembro e dezembro nos dois sistemas | os meses fecham | a diferença fica abaixo de 0,5% | G`) },
+      { titulo: "Desligamento do legado", tag: "desligamento", semanas: 4, problema: "O contrato do legado custa R$ 28 mil por mês.", metrica: "contrato encerrado na data", risco: "Consulta ao histórico depois do desligamento", fora: "Migração das imagens digitalizadas", fatias: linhas(`
+Migrar o histórico de cinco anos | a consulta antiga continua possível | as marcações de 2021 a 2026 no legado | a carga roda | a quantidade por ano confere com a do legado | G
+Migrar os saldos do banco de horas | ninguém perde hora na troca | um servidor com saldo de 12 horas | a carga roda | ele começa no novo com 12 horas | M
+Comparar os saldos migrados | a diferença é tratada antes da virada | os saldos dos dois sistemas | o RH abre a comparação | os servidores com diferença aparecem primeiro | M
+Treinar as chefias | a chefia aprova sem ajuda | uma chefia sem acesso ao novo sistema | ela conclui o treino | o acesso de aprovação é liberado | P
+Virar a primeira unidade | o erro aparece numa unidade só | a unidade Ambulatório | a virada é feita | as marcações dela entram só no novo | M
+Virar as demais unidades | o hospital inteiro usa o novo | 14 unidades ainda no legado | a virada é feita | nenhuma marcação nova entra no legado | G
+Desligar o sistema antigo | o contrato do legado termina | todas as unidades no novo há 30 dias | o acesso ao legado é encerrado | a consulta ao histórico continua no novo | P`) },
       { titulo: "Reconhecimento facial no relógio", tag: "facial", semanas: 8, problema: "Há suspeita de marcação por terceiros.", metrica: "nenhuma marcação por terceiros", risco: "Tratamento de dado biométrico", fora: "Controle de acesso às portas" }],
     bugs: linhas(`
 Marcação às 00:00 cai no dia errado | a meia-noite fica no dia certo | marcar exatamente às 00:00 | cai no dia anterior | cai no dia que começa

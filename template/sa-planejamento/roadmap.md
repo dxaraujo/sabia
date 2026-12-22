@@ -73,7 +73,8 @@
 - Não há a previsão no arquivo: o painel a calcula por Monte Carlo, sorteando a vazão de fatias e bugs dos períodos
   passados (as sprints fechadas no modo `scrum`, as semanas no `kanban`), com as releases em sequência. A data é a de 85%
   de chance (P85), com a faixa P50 a P95; o épico sem fatias pesa a mediana das fatias dos épicos concluídos (≈); a
-  sustentação fica fora. Precisa de 3 sprints ou 4 semanas de histórico.
+  sustentação fica fora. Precisa de 3 sprints ou 4 semanas de histórico e, no escopo `aberto`, do Fim da
+  release: sem data, não há previsão.
 - **Farol**: verde (P85 até o Fim), amarelo (só o P50 até o Fim), vermelho (nem o P50), cinza (pouco histórico).
   **Atrasada**: passou do Fim sem a Concluída em. **Em risco**: a previsão depois do Fim.
 - O formato antigo (a tabela `Release | Objetivo | Épicos | Previsão`) ainda é lido, com aviso: a

@@ -59,11 +59,9 @@ function sprintsDoRemoto(r, hoje) {
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
-/** O burn-up só na equipe kanban + fechado (D21), pelo `acordos.json` publicado (sem o campo, como o `tipoDe`). */
-function burnupDoRemoto(r) {
-  let a = null; try { a = JSON.parse(r.ler("acordos.json") ?? "null"); } catch { /* sem acordos: sem burn-up */ }
-  const modo = modoGravado(a) ?? (r.listar("sprints").some((f) => /(^|\/)sprint-\d+\.md$/.test(f)) ? "scrum" : "kanban");
-  return modo === "kanban" && escopoGravado(a) === "fechado";
+/** O escopo da equipe pelo `acordos.json` publicado; sem ele, aberto. */
+function abertoNoRemoto(r) {
+  try { return escopoGravado(JSON.parse(r.ler("acordos.json") ?? "null")) !== "fechado"; } catch { return true; }
 }
 
 /** O roadmap de todas as equipes, lido da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
@@ -73,6 +71,6 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
   return { hoje, equipes: equipesDe(path.resolve(raiz)).map((e) => {
     const r = remoto.da(e), texto = r.ler("roadmap.md");
     return { sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo,
-      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje, aPartirDe: aPartirDe(r.ler("acordos.json")), burnup: burnupDoRemoto(r) }) };
+      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje, aPartirDe: aPartirDe(r.ler("acordos.json")), aberto: abertoNoRemoto(r) }) };
   }) };
 }

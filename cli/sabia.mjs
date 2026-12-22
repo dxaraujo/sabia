@@ -2213,7 +2213,7 @@ const USO = [
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
     "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; o roadmap de todas é o `sabia roadmap`\n" +
-    "      no modo kanban (modo no acordos.json) não há sprint, review nem retrospectiva: as telas contam por semana, e com o escopo fechado o Roadmap traz o burn-up\n" +
+    "      no modo kanban (modo no acordos.json) não há sprint, review nem retrospectiva: as telas contam por semana, e com o escopo fechado a aba Entregas traz o burn-up do projeto\n" +
     "      Review e Retrospectiva, só no modo scrum (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +

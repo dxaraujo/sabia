@@ -1,8 +1,8 @@
 // O modo e o escopo de cada equipe, no `acordos.json` da pasta de planejamento dela (D16 e D21 do plano):
 // `modo` = `kanban` (sem sprint, review nem retrospectiva; o trabalho no `kanban.md`) ou `scrum` (com sprint);
 // `escopo` = `aberto` ou `fechado`. São independentes: quatro tipos de projeto. Os nomes antigos, `scrumban` e
-// `definido`, valem na leitura. O escopo fechado tem também a `meta` e o `prazo` (opcional). O burn-up só existe em
-// `kanban` + `fechado`. É o único lugar que lê esses campos; quem precisa deles pergunta aqui.
+// `definido`, valem na leitura. O escopo fechado tem também a `meta` e o `prazo` (opcional). O burn-up do
+// projeto só existe no `fechado`. É o único lugar que lê esses campos; quem precisa deles pergunta aqui.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -47,10 +47,10 @@ export function escopoDe(raiz, plan) {
   return escopoGravado(lerAcordos(raiz, plan)) ?? "aberto";
 }
 
-/** O tipo do projeto da equipe: { modo, escopo, meta, prazo, burnup }. `burnup` só em `kanban` + `fechado`. */
+/** O tipo do projeto da equipe: { modo, escopo, meta, prazo }. */
 export function tipoDe(raiz, plan) {
   const modo = modoDe(raiz, plan), escopo = escopoDe(raiz, plan);
-  return { modo, escopo, ...metaDe(lerAcordos(raiz, plan)), burnup: modo === "kanban" && escopo === "fechado" };
+  return { modo, escopo, ...metaDe(lerAcordos(raiz, plan)) };
 }
 
 /** O que falta gravar no `acordos.json` de cada equipe, para o `sabia atualizar`:

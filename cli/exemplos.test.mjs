@@ -60,7 +60,9 @@ for (const [nome, modo, escopo] of TIPOS)
       assert.ok(html.length > 500, `${id}: vazia`);
       assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, id);
     }
-    assert.equal(/class="burnup/.test(telas.roadmap), kanban && escopo === "fechado");
+    // o burn-up do projeto, em Entregas, só no escopo fechado
+    assert.equal(/class="burnup"/.test(telas.entregas), escopo === "fechado");
+    assert.ok(!/class="burnup"/.test(telas.roadmap));
     // as Métricas: o painel por sprint ou por semana, sem a dispersão, o envelhecimento nem a previsão
     assert.match(telas.metricas, new RegExp(`Vazão por ${kanban ? "semana" : "sprint"}`));
     assert.doesNotMatch(telas.metricas, kanban ? /sprint(?!-metricas)|Reserva|No prazo|Monte Carlo/i : /semana de|Monte Carlo/);

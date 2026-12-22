@@ -51,6 +51,8 @@ export function simular(E, hoje) {
   const fatia = (f, ep, k) => ({ tipo: "fatia", titulo: f[0], efeito: f[1], dado: f[2], quando: f[3], entao: f[4], licao: f[5] ?? null, ep, reg: ep ? `REG-${S}-ep${n2(ep.k + 1)}-${n2(k + 1)}` : null });
   const bug = (b) => ({ tipo: "bug", titulo: b[0], efeito: b[1], passos: b[2], atual: b[3], esperado: b[4], ep: null });
   const daVez = epicos.slice(0, 4).flatMap((ep) => ep.fatias.map((f, k) => fatia(f, ep, k))), bugs = E.bugs.map(bug), soltas = E.soltas.map((f) => fatia(f, null, 0));
+  // no escopo fechado, as fatias dos dois últimos épicos já existem, com o tamanho no lugar da lição
+  const futuras = epicos.slice(4, 6).flatMap((ep) => (ep.fatias ?? []).map((f, k) => Object.assign(fatia(f, ep, k), { status: "aceita", tamanho: f[5], licao: null })));
   // a fila: as fatias na ordem dos épicos, com os cinco primeiros bugs no meio
   const fila = [...daVez];
   [6, 12, 22, 27, 30].forEach((pos, k) => fila.splice(pos, 0, bugs[k]));
@@ -91,11 +93,16 @@ export function simular(E, hoje) {
   }
   Object.assign(epicos[4], { status: "em-especificacao", entrou: uteis(hoje, -30), investir: uteis(hoje, -6), espIni: uteis(hoje, -6), espFim: null, fim: null });
   Object.assign(epicos[5], { status: "a-moldar", entrou: uteis(hoje, -25), fim: null });
+  // o projeto de escopo fechado nasce planejado: os épicos e as fatias entram no primeiro dia
+  if (E.escopo === "fechado") {
+    for (const ep of epicos.slice(0, 6)) Object.assign(ep, { entrou: inicio, investir: inicio, espIni: inicio, espFim: inicio, fatiado: inicio, ...(ep.k > 3 ? { status: "fatiado" } : {}) });
+    for (const u of [...daVez, ...futuras]) u.entrou = inicio;
+  }
   const quandoCancela = uteis(mais(inicio, 7 * 8), -2);
   Object.assign(epicos[6], { status: "cancelado", entrou: uteis(quandoCancela, -12), fim: null, cancelado: quandoCancela, motivo: `não investir: o custo passa do ganho neste ano · desde ${quandoCancela}` });
-  for (const b of bugs) b.entrou = b.ini ? uteis(b.ini, -1 - ate(2)) : ontem;
+  for (const b of bugs) b.entrou = b.ini ? nasce(uteis(b.ini, -1 - ate(2))) : ontem;
   soltas[0].entrou = uteis(mais(inicio, 7 * 14), -1); soltas[1].entrou = uteis(mais(inicio, 7 * 16), -1);
-  const unidades = [...daVez, ...bugs, ...soltas].sort((a, b) => a.entrou.localeCompare(b.entrou));
+  const unidades = [...daVez, ...futuras, ...bugs, ...soltas].sort((a, b) => a.entrou.localeCompare(b.entrou));
   unidades.forEach((u, i) => { u.id = `${S}-ft-${String(i + 1).padStart(3, "0")}`; u.slug = slug(u.titulo); });
   [...unidades].filter((u) => u.fim).sort((a, b) => a.fim.localeCompare(b.fim)).concat(comMr).forEach((u, i) => { u.mr = 12 + 2 * i; });
   // as fatias com status.md: a execução e a revisão

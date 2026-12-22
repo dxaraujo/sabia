@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CSS_GANTT, estadoDaRelease, lerRoadmap, prazoDaRelease, releaseDosItens, roadmapDaEquipe, scriptDoGantt } from "./roadmap.mjs";
-import { amostraDaPrevisao, corteDoBacklog, farolDe, historicoDe, monteCarlo, previsaoDe } from "./metricas.mjs";
+import { amostraDaPrevisao, farolDe, historicoDe, monteCarlo, previsaoDe } from "./metricas.mjs";
 
 const NOVO = `# Roadmap
 
@@ -236,25 +236,18 @@ test("o Gantt com sub-releases: a barra de resumo, as subs recuadas logo abaixo,
   assert.match(h, /class="g-gl g-it g-de-sub"[^>]*data-de="1" data-sub-de="0" hidden/);
 });
 
-test("linha de corte: até onde o backlog ordenado chega com 85% e 50% de chance; a capacidade de 85% das sprints", () => {
-  const prev = previsaoDe(sprints, itens, "2026-12-21");
-  // sem data, 1 sprint (scrum); as fatias e bugs abertos na ordem do backlog: FT-041, FT-060, FT-050, FT-070
-  const c = corteDoBacklog(prev, itens);
-  assert.deepEqual([c.ate, c.periodos, c.abertos, c.p85, c.p50], ["2026-12-25", 1, 4, { itens: 2, ate_id: "FT-060" }, { itens: 3, ate_id: "FT-050" }]);
-  // até 22/01, 3 sprints
-  assert.equal(corteDoBacklog(prev, itens, { ate: "2027-01-22" }).periodos, 3);
-  assert.equal(corteDoBacklog(null, itens), null);
+test("capacidade: a de 85% das sprints, com 3 fechadas", () => {
   // a capacidade (em linhas): com 3 sprints fechadas (3, 4 e 3 linhas planejáveis), o P15 de uma sprint; com 2, nula
   assert.deepEqual(historicoDe(sprints, []).capacidade_85, { sprints: 3, p50: 3, p85: 2, p95: 2 });
   assert.equal(historicoDe(sprints.slice(0, 3), []).capacidade_85, null);
 });
 
-test("burn-up: só com burnup (kanban + fechado), o feito acumulado por semana contra o escopo da release", () => {
-  const datas = { "FT-040": "2026-11-10", "FT-071": "2026-11-25" };
-  const com = itens.map((x) => (datas[x.id] ? { ...x, concluida_em: datas[x.id] } : x));
-  const t = "## R1\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-11-02 |\n| Fim | 2026-12-18 |\n| Concluída em | |\n### Itens\n- EP-04\n- FT-071\n- AT-012\n";
-  assert.equal(roadmapDaEquipe(t, { itens: com, sprints, hoje: "2026-12-01" }).releases[0].burnup, undefined);
-  const b = roadmapDaEquipe(t, { itens: com, sprints, hoje: "2026-12-01", burnup: true }).releases[0].burnup;
-  // EP-04: FT-040, FT-041 e FT-060 (a cancelada fora); mais o FT-071; a sustentação fora → escopo 4
-  assert.deepEqual([b.escopo, b.semanas.map((w) => [w.semana, w.feitas])], [4, [["2026-11-02", 0], ["2026-11-09", 1], ["2026-11-16", 1], ["2026-11-23", 2], ["2026-11-30", 2]]]);
+test("escopo aberto: a release sem o Fim fica sem previsão, e os itens dela contam na das seguintes", () => {
+  const rel = (nome, id, fim) => `## ${nome}\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | ${fim ? "2026-11-02" : ""} |\n| Fim | ${fim} |\n| Concluída em | |\n### Itens\n- ${id}\n`;
+  const t = rel("R1", "FT-041", "") + rel("R2", "FT-060", "2027-02-26");
+  const de = (o) => roadmapDaEquipe(t, { itens, sprints, hoje: "2026-12-21", ...o }).releases.map((r) => r.previsao);
+  const [a, b] = de({}), [c, d] = de({ aberto: true });
+  assert.ok(a?.p85 && b?.p85);
+  assert.equal(c, null);
+  assert.deepEqual(d, b);
 });

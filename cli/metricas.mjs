@@ -193,21 +193,6 @@ export function previsaoDe(ciclos, itens, hoje, { aPartirDe = null, rodadas = 10
   return { ...a, mc: a.pouco ? null : monteCarlo(a.amostras, { rodadas, semente }) };
 }
 
-/** A linha de corte no backlog ordenado ("quanto até a data", o escopo aberto): quantos períodos cabem até `ate` (pelo
- *  calendário da previsão; sem `ate`, 4 semanas no kanban ou 1 sprint no scrum) e quantas fatias e bugs abertos,
- *  na ordem do backlog, terminam com 85% e com 50% de chance (o P15 e o P50 do "quantos"). `itens`, na ordem do
- *  backlog.md ({ id, tipo, status }). → { ate, periodos, p85: { itens, ate_id }, p50: { itens, ate_id } } ou nulo sem
- *  previsão. */
-export function corteDoBacklog(prev, itens, { ate = null } = {}) {
-  if (!prev?.mc) return null;
-  let k = prev.modo === "kanban" ? 4 : 1;
-  if (ate) { k = 0; while (k < 520 && prev.calendario.fimEm(k + 1) <= ate) k++; }
-  if (!k) return null;
-  const q = prev.mc.quantos(k), abertos = itens.filter((x) => ENTREGA.has(x.tipo) && !["concluida", "concluido", "cancelada", "cancelado"].includes(x.status));
-  const ponto = (n) => ({ itens: n, ate_id: n > 0 ? abertos[Math.min(n, abertos.length) - 1]?.id ?? null : null });
-  return { ate: prev.calendario.fimEm(k), periodos: k, unidade: prev.unidade, abertos: abertos.length, p85: ponto(q.p85), p50: ponto(q.p50) };
-}
-
 /** O farol do prazo pela previsão: verde (P85 ≤ Fim), amarelo (P50 ≤ Fim < P85), vermelho (P50 > Fim); cinza sem
  *  previsão (pouco histórico) ou sem o Fim. */
 export function farolDe(previsao, fim) {
