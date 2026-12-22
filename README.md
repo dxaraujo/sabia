@@ -400,8 +400,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      Lista, um bloco por release (os
      objetivos, o Início e o Fim, a previsão por Monte Carlo, com a faixa e o farol, o selo atrasada ou em risco e, no
      `kanban` com escopo fechado, o burn-up), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
-     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, a dispersão do cycle time, o envelhecimento, o tempo em revisão e a duração por tamanho) e, da
-     sprint escolhida, o lead time, o SLE e as entregas. Lições aprendidas: as Regras aprendidas, com as da última
+     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, com uma bolinha dizendo se a meta foi atingida) e, da
+     sprint escolhida, o lead time, o SLE e as entregas; no `kanban`, o mesmo painel por semana. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
      por situação, urgente e tipo, `tag:<tag>` na busca, as tags e os documentos de cada item: o link leva à página dele, o que falta aparece
      apagado), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch

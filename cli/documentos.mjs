@@ -107,6 +107,18 @@ function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
       resumo: resumoDaSprint(s, { sle, reservaPct, todas: sprints }), entregas: entregasDaSprint(s, backlog) })) };
 }
 
+/** As semanas do modo kanban (de segunda a domingo), no formato das sprints, da mais nova à primeira conclusão: as linhas
+ *  do `kanban.md` pela semana da `concluida_em`; as abertas ficam na semana atual. Sem nada concluído, só a atual. */
+export function semanasDoKanban(ciclo, hoje) {
+  const atual = semanaDe(hoje), mais = (d, q) => new Date(Date.parse(d) + q * 864e5).toISOString().slice(0, 10), fins = ciclo.itens.map((x) => x.concluida_em).filter(ehData), out = [];
+  for (let w = fins.length ? semanaDe(fins.sort()[0]) : atual; w <= atual; w = mais(w, 7)) {
+    const fim = mais(w, 6), aberta = w === atual;
+    out.unshift({ chave: w, inicio: w, fim, aberta, meta: null, reserva: null, capacidade: null, arquivo: ciclo.arquivo,
+      itens: ciclo.itens.filter((x) => (ehData(x.concluida_em) ? x.concluida_em >= w && x.concluida_em <= fim : aberta)) });
+  }
+  return out;
+}
+
 /** As entregas do modo kanban, sem a review: derivadas do backlog, uma seção por semana (a mais nova primeiro) com os
  *  itens concluídos nela pela `concluida_em`, nos grupos da review (Novidades, Correções, Atendimentos, Épicos). No
  *  formato do `entregasDoHistorico`. */
@@ -239,7 +251,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   // no kanban, as lições viram regra no fim do item (no .sabia/sabia.md): não há retro nem lição à espera
   const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null, execucoes: execucoesDe(raiz, backlog) }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
-  const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, sprints: [], duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
+  const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, ...metricasDe(semanasDoKanban(sprints[0], hoje), backlog, { sle, reservaPct: null }), duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o roadmap com a previsão (o Monte Carlo); e a linha de corte no backlog ordenado, até o Fim da próxima release
   // aberta (sem ela, 4 semanas no kanban ou 1 sprint no scrum)
   const aPartirDe = ac?.previsao?.a_partir_de ?? null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe, burnup: tipo.burnup });

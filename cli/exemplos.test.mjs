@@ -61,7 +61,13 @@ for (const [nome, modo, escopo] of TIPOS)
       assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, id);
     }
     assert.equal(/class="burnup/.test(telas.roadmap), kanban && escopo === "fechado");
-    assert.match(telas.metricas, /class="vazao-sem"/);
+    // as Métricas: o painel por sprint ou por semana, sem a dispersão, o envelhecimento nem a previsão
+    assert.match(telas.metricas, new RegExp(`Vazão por ${kanban ? "semana" : "sprint"}`));
+    assert.doesNotMatch(telas.metricas, kanban ? /sprint(?!-metricas)|Reserva|No prazo|Monte Carlo/i : /semana de|Monte Carlo/);
+    assert.doesNotMatch(telas.metricas, /Dispersão|Envelhecimento|Fluxo e previsão/);
+    assert.equal(/class="meta-b/.test(telas.metricas), !kanban);
+    // no kanban, cada linha concluída do kanban.md está numa semana só
+    if (kanban) assert.equal(d.metricas.sprints.reduce((q, s) => q + s.resumo.concluidas, 0), fs.readFileSync(path.join(projeto, PLAN, "kanban.md"), "utf8").split("\n").filter((l) => /^\| [a-z]+-/.test(l) && (l.match(/\d{4}-\d\d-\d\d/g) ?? []).length === 2).length);
     // o topo diz o tipo do projeto, e a tela Projeto explica
     assert.match(paginaHtml(st), new RegExp(`class="tipo-p"[^>]*>${kanban ? "Kanban" : "Scrum"} · Escopo ${escopo}${escopo === "fechado" ? "<span>· prazo \\d\\d/\\d\\d/\\d{4}</span>" : ""}</a>`));
     assert.equal(/Meta e prazo/.test(telas.projeto), escopo === "fechado");
