@@ -4,7 +4,7 @@ description: "Sabiá backlog refinement on the base branch. Use when the user sa
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.11"
+  version: "3.1.0"
 ---
 
 # sa-refinar — Refinamento do backlog

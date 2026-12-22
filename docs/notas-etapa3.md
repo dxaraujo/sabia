@@ -72,69 +72,23 @@ O formato de `fluxoDe` hoje é `{modo, unidade, periodos[{periodo,inicio,fim,vaz
 quantos{periodos,p50,p85,p95}, cycle_time{itens,p50,p85}, duracao_por_tamanho, revisao, dispersao[{id,dias,concluida_em}],
 envelhecimento[{id,dias,status}]}`.
 
-## Próximos passos (em ordem)
+## Etapa concluída
 
-1. **Teste de fumaça das telas.** Ninguém executou o JS do cliente (`telasCliente` em `cli/telas.mjs`) desde as últimas
-   mudanças: burn-up, linha de corte, tile de revisão, dispersão e envelhecimento. Monte um teste que:
-   - roda `telasCliente` com um DOM falso: `document.getElementById("dados").textContent` com `{quadro, documentos}`,
-     `#abas`, `#telas`, `#onde`, `location.hash`, `addEventListener` e `localStorage`, e a global `ID_FONTE` de
-     `equipes.mjs`;
-   - passa por cada aba (troca `location.hash` e chama o `hashchange`).
+- `cli/exemplos.mjs` e `cli/exemplos-dados.mjs` (fora do `files`): os quatro projetos. `node exemplos.mjs <pasta> [--hoje AAAA-MM-DD]
+  [--sem-skills] [--forcar]`.
+- `cli/exemplos.test.mjs`: gera os quatro e roda o JS do cliente (`telasCliente`) num DOM falso, aba por aba.
+- `sabia equipe` devolve `modo`, `escopo` e `trabalho` (o `kanban.md` ou a sprint aberta). É por ele que os fluxos sabem onde
+  gravar; a regra está em `fluxo/commit-na-branch-base.md` (A linha do trabalho) e `fluxo/sa-status/regras.md`.
+- No modo kanban, param com a frase própria: `sa-planejamento.sprint`, `.review`, `.retrospectiva`, `sa-elm.iteracao`,
+  `sa-status.licoes-aprendidas` e o devolver da `sa-status.situacao`. O painel leva `/review/` e `/retrospectiva/` ao quadro.
+- A iteração de acompanhamento do EWM fica em `ccm.equipes.<sigla>.iteracoes.acompanhamento`: o schema do `mcp-elm` já aceita, e a
+  tool resolve pelo nome. Não testado contra um ELM de verdade.
+- A lição do refinamento (D20) não foi feita: a ficha não tem seção de lições. Ela é decidida no encerrar e no atendimento.
 
-   Os dados vêm de `statusDoProjeto({ projeto, exec })` (status.mjs) e de
-   `documentosDoProjeto(projeto, st.quadro.itens, { agora })` (documentos.mjs), como em `cli/painel.mjs:47-57`. O `exec`
-   pode ser um falso que devolve `{status:1, stdout:""}`, como nos testes existentes. A tela Roadmap usa
-   `window.sabiaGantt` (de `scriptDoGantt()` em roadmap.mjs): defina-o ou rode o script.
-2. **`cli/exemplos.mjs`** (fora do `files`): gera os 4 projetos (kanban/scrumban × aberto/definido). Uso:
-   `node exemplos.mjs [pasta] [--hoje AAAA-MM-DD]`. Cada um com `git init` e um commit. As datas são relativas a hoje.
+## Próximos passos
 
-   Arquivos por projeto:
-   - `.sabia/config/agentes.json`:
-     `{alvos:["opencode"], sabia:"3.1.0", formato_spec:"openspec", validar_spec:false, equipes:[{sigla:"exk", nome:"…", planejamento:".sabia/planejamento", branch_base:"main"}], ids_com_sigla:false}`.
-     A sigla tem de 3 a 10 caracteres, minúsculas, e não pode ser reservada (ft, ep, at…). Com uma equipe só, o
-     planejamento é sempre `.sabia/planejamento`;
-   - `.sabia/sabia.md`, com o modelo em `skills/sa-setup/assets/steering/sabia.md` e as seções Projeto, Comandos,
-     Especificação e Regras aprendidas;
-   - `.sabia/planejamento/backlog.md`, com as colunas
-     `| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | tags | motivo | obs | entrou_em | concluida_em |`
-     (exemplo em `skills/sa-triar/references/backlog.md`). Deve ter itens em todas as raias: nova, aceita, elegivel,
-     em-andamento, impedida (motivo `texto · por … · desde AAAA-MM-DD · de elegivel`), concluida, cancelada; épicos
-     `a-moldar`, `em-especificacao`, `fatiado` e `concluido`; e sustentação;
-   - `acordos.json`, pelo `template/sa-planejamento/acordos.md`, com `modo`, `escopo`, `sle` e `wip` (no scrumban,
-     também `timebox_semanas: 2` e `reserva_capacidade_pct: 20`). Num dos exemplos, ponha `previsao.a_partir_de`;
-   - `equipe.json`, pelo `schemas/equipe.schema.json` (todos os campos obrigatórios), com uma ausência nas próximas
-     2 semanas;
-   - `roadmap.md`, pelo `template/sa-planejamento/roadmap.md`: R1 concluída, R2 em curso (Fim = hoje + 3 semanas), R3
-     futura e uma sub-release;
-   - kanban: `kanban.md`, com a tabela `| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |`;
-   - scrumban: `sprints/AAAA/sprint-nn.md` (template `template/sa-planejamento/sprint.md`, cabeçalho
-     `# AAAA/Sprint nn · início → fim`), 6 sprints fechadas mais a aberta, com Review, Retro e Métricas nas fechadas;
-     também `historico-de-entregas.md` e `regras-aprendidas.md`;
-   - fichas em `fatias/ft-nnn-<slug>.md` e pitch e PRD em `epicos/ep-nn-<slug>/`;
-   - alguns `openspec/changes/archive/AAAA-MM-DD-ft-nnn-<slug>/status.md` com a linha Execução, para o tile de revisão.
-
-   Histórico: 12 semanas, com a vazão semanal de fatias e bugs [2,3,1,4,2,3,0,3,2,4,3,2]. As linhas de desenvolvimento
-   têm `iniciada_em` e `concluida_em` (dispersão), e há itens em andamento antigos (envelhecimento acima do SLE).
-
-   Depois de gerar, rode o teste de fumaça sobre os 4 e diga ao usuário como abrir:
-   `node ~/Pessoal/sabia/cli/sabia.mjs painel --projeto <pasta>`.
-3. Pendências do kanban no CLI:
-   - `cli/painel.mjs` (~linha 60, `ligarCerimonia` para review e retrospective): não ligar, e esconder os links no
-     kanban (`modoDe(projeto, plan)`);
-   - os textos de ajuda do `cli/sabia.mjs` (~2163-2220) devem citar o kanban.
-4. Fonte (skills e fluxos, em `fluxo/`, `template/` e `skills/`):
-   - criar `template/sa-planejamento/kanban.md`, com a mesma tabela Itens do sprint.md e o conteúdo de `KANBAN_VAZIO`
-     em status.mjs;
-   - parar no kanban: `sa-planejamento.sprint`, `.review` e `.retrospectiva`, `sa-elm.iteracao` e
-     `sa-status.licoes-aprendidas`;
-   - os fluxos que gravam a linha da sprint passam a gravar a do `kanban.md` no kanban (procure "linha da sprint");
-   - no kanban, a lição grava no `.sabia/sabia.md`;
-   - `sa-setup` e `sa-planejamento.inicial` perguntam o modo e o escopo;
-   - em `sa-elm.setup` e `.item`, as iterações ficam opcionais;
-   - rode o `validar` depois de cada mudança na fonte.
-5. A nota no `CHANGELOG`, sobre passar de scrumban a kanban à mão (o texto está no plano, logo depois do item 10 da
-   Etapa 3); depois `node sabia.mjs skills medir` e o ✅ na Etapa 3 do plano.
-6. Depois: voltar à Etapa 1, itens 3, 7 e 8, e ao teste de ponta a ponta.
+1. Etapa 1, itens 3, 7 e 8, e o teste de ponta a ponta (ver o plano).
+2. No site (`sabia-pages`), os dados dos mapas da Arquitetura (`skills-dados.js`, `sabia-dados.js`) ainda são da 3.0.8.
 
 ## Onde está cada coisa
 

@@ -21,12 +21,13 @@ demanda ─► cadastro (fluxo/cadastro.md; entrada direta sa-triar.cadastrar)  
 
 PLANEJAMENTO ─────── sa-planejamento.inicial · .sprint · .review · .retrospectiva · daily sa-status.painel
                      páginas do time: sabia painel (quadro · review · retrospectiva)      números: sabia metricas
+                     no modo kanban: sem sprint, review nem retrospectiva; puxa-se pela ordem do backlog
 DESENVOLVIMENTO ──── sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
                      trilha: trivial · rápida · completo       autonomia: IA supervisionada · IA autopilot · manual
 REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (de preferência desenvolvedor ≠ autor; recomendada, não obrigatória) · [sa-verificar.revisao-humana]
                      └─► sa-desenvolver.encerrar (merge) ─► sa-especificar.archive ─► [sa-elm.publicar]
 
-estado (backlog.md · sprint-<nn>.md) e documentos (pitch · prd · ficha · elm/): commit pequeno direto na branch base
+estado (backlog.md · sprint-<nn>.md ou kanban.md) e documentos (pitch · prd · ficha · elm/): commit pequeno direto na branch base
 branch base: nunca ganha commit de merge; commit local sem publicar com o remoto à frente → git rebase origin/<base>, push sem --force
              (com várias equipes: a base da equipe, só com o planejamento dela; o merge que vem da integração é aceito)
 MR: só para código, com o delta da spec, o design e as tasks (em vários repositórios: um MR em cada um que o item toca)
@@ -36,6 +37,22 @@ ELM (borda, só com ELM configurado): sa-elm — a skill do trabalho oferece e n
 **Mapa interativo do fluxo:** <https://dxaraujo.github.io/sabia/> — cada trilha é uma linha de metrô e cada skill uma
 estação; a ficha ao lado mostra papel, agente, arquivos, chamadas ao ELM e as transições de cada passo. Fonte: branch
 `gh-pages` deste repositório.
+
+## Modo e escopo da equipe
+
+Dois campos independentes no `acordos.json` de cada equipe, perguntados no planejamento inicial:
+
+| Campo | Valores | O que muda |
+|---|---|---|
+| `modo` | `kanban` | sem sprint, review nem retrospectiva: a equipe puxa pela ordem do backlog, com vaga no WIP; o trabalho fica no `kanban.md`; as métricas são por semana; a lição aceita no fim do item vai direto às Regras aprendidas do `.sabia/sabia.md` |
+| | `scrumban` (o Scrum do Sabiá) | com sprint, review e retrospectiva; as métricas e a previsão são por sprint fechada |
+| `escopo` | `aberto` | o backlog cresce sem fim marcado |
+| | `definido` (ou `fechado`) | as releases do `roadmap.md` são o escopo combinado, com prazo; no `kanban`, o Roadmap mostra também o burn-up |
+
+A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim: verde (85% de chance de
+caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
+`sabia atualizar` grava `scrumban` na equipe que já tem sprint e pergunta nas outras. Quatro projetos de exemplo, um por
+combinação, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
 
 ## Fundamentos
 
@@ -208,7 +225,7 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md`, `regras-aprendidas.md` (as da equipe), `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrumban`), `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `.sabia/adr/` · `.sabia/glossario.md` | os ADRs, `<sigla>-NNNN-<titulo>.md`, e o glossário, quando ele é o arquivo e não o DOORS |
 | `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), as worktrees da IA autopilot (`wt/<id>`), o `loop-<id>.json` de cada item (gravado só pelo `npx sabia loop`), o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
 
@@ -378,15 +395,17 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      Gantt, uma barra por release na cor do estado, com o hoje, a linha do atraso, a faixa da previsão com o ◆ e as
      sprints embaixo, e o clique na barra abre os itens (o que não começou, pontilhado onde a vazão o prevê); na
      Lista, um bloco por release (os
-     objetivos, o Início e o Fim, a previsão pela vazão das três últimas sprints fechadas, com a faixa da menor à
-     maior, e o selo atrasada ou em risco), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
-     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint e a duração por tamanho) e, da
+     objetivos, o Início e o Fim, a previsão por Monte Carlo, com a faixa e o farol, o selo atrasada ou em risco e, no
+     `kanban` com escopo definido, o burn-up), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
+     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, a dispersão do cycle time, o envelhecimento, o tempo em revisão e a duração por tamanho) e, da
      sprint escolhida, o lead time, o SLE e as entregas. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
      por situação, urgente e tipo, `tag:<tag>` na busca, as tags e os documentos de cada item: o link leva à página dele, o que falta aparece
      apagado), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
+   - **No modo `kanban`**: o quadro não tem as raias Product Backlog e Sprint Backlog, a tela Equipe mostra as ausências
+     das próximas 2 semanas, Entregas e Métricas contam por semana, e não há Review nem Retrospectiva.
    - **Várias equipes**: o seletor do topo troca de equipe; cada uma tem o endereço dela (`/<sigla>/`), com o quadro, as telas e
      as cerimônias. `sabia painel --equipe <sigla>` abre direto na equipe; sem ele, a página inicial pergunta qual, num
      combo box com a `ativa` do perfil já marcada. O quadro grava só na
@@ -427,7 +446,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      em risco. No quadro, o selo do card mostra a sub-release e o filtro **Release ▾** fica em árvore.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
-     da sprint.
+     da sprint. No modo `kanban`, só as de fluxo, por semana.
 
 O `npx sabia atualizar` faz tudo o que dá sem perguntar: as skills, os MCPs, o `agentes.json` no formato da versão
 nova (as chaves dos agentes que saíram passam ao `sa-desenvolvedor`), os agentes e as seções geradas do `sabia.md`. No

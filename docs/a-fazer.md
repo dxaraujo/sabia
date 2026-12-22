@@ -21,9 +21,3 @@ A decidir na implementação:
 - sem repositório git, ou com o índice já com coisas da pessoa: não commita e mantém a orientação de hoje;
 - o `instalar` (`COMMIT`, `cli/sabia.mjs:651`) segue o mesmo caminho? (mensagem `sabia: instalar a versão x.x.x`);
 - push não: só o commit local.
-
-## Quatro projetos de exemplo no fim da Etapa 3
-
-`modo` (`kanban` | `scrumban`) × `escopo` (`aberto` | `definido`) dão quatro tipos de projeto. No fim da
-implementação, gerar os quatro, com os MDs do `.sabia/` populados, para testar à mão o quadro (`sabia painel`) e
-conferir os arquivos de cada um. Ver a Etapa 3 em `docs/plano-simplificacao.md`.

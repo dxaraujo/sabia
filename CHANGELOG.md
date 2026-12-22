@@ -1,0 +1,23 @@
+# Mudanças
+
+## 3.1.0
+
+- **Modo da equipe** no `acordos.json`: `kanban` (sem sprint, review nem retrospectiva, com o trabalho no `kanban.md`) ou
+  `scrumban` (o Sabiá de sempre). O `sabia atualizar` grava `scrumban` na equipe que já tem sprint e pergunta nas outras.
+- **Escopo da equipe**: `aberto` ou `definido` (`fechado` é sinônimo). Em `kanban` + `definido`, o Roadmap mostra o burn-up.
+- **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza; a linha de
+  corte no Backlog; `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.
+- **Métricas de fluxo**: vazão por período, dispersão do cycle time, envelhecimento, tempo em revisão e retrabalho.
+- **`sabia equipe`** diz o modo, o escopo e o arquivo das linhas do trabalho.
+- **Corrigido**: a review e a retrospectiva abriam em branco no `sabia painel` (defeito já presente na 3.0.11).
+- **Quatro projetos de exemplo**: `node cli/exemplos.mjs <pasta>`, neste repositório.
+
+### Passar uma equipe de `scrumban` para `kanban`
+
+À mão, entre sprints, num commit só (a `sa-planejamento.inicial` conduz):
+
+1. Troque o `modo` no `acordos.json` e tire `timebox_semanas` e `reserva_capacidade_pct`.
+2. Junte as tabelas Itens de todos os `sprint-<nn>.md` num `kanban.md`. A linha que passou de uma sprint a outra fica uma
+   só, com o primeiro `iniciada_em`.
+3. Passe as linhas do `regras-aprendidas.md` para as Regras aprendidas do `.sabia/sabia.md`.
+4. Apague `sprints/` e `regras-aprendidas.md`.

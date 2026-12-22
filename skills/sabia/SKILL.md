@@ -4,7 +4,7 @@ description: "Sabiá guide and router for the agent workflow (Kiro and opencode)
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.0.11"
+  version: "3.1.0"
 ---
 
 # Sabiá — guia e roteador do fluxo
@@ -27,7 +27,7 @@ cadastro (qualquer pessoa ou skill) ─► triagem sa-triar.triar
   ├─ épico ───────► sa-refinar.moldar (pitch, decisão de investimento) ─► sa-prd.prd ─► sa-refinar.fatiar
   ├─ fatia · bug ─► sa-refinar.detalhar (ficha: regras · CT-nn · Artefatos afetados [+ elm/]) ─► elegível ─► sa-refinar.ajustar
   └─ sustentação ─► sa-atender.atender
-ciclo sa-planejamento (inicial · sprint · review · retrospectiva) · daily sa-status.painel
+ciclo sa-planejamento (inicial · sprint · review · retrospectiva; no modo kanban, só inicial) · daily sa-status.painel
 desenvolvimento sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
 revisão e aceite sa-verificar.verificar · sa-revisar.mr · [sa-verificar.revisao-humana] ─► sa-desenvolver.encerrar (merge)
   ─► sa-especificar.archive ─► "publicar no DOORS?" sa-elm.publicar
@@ -76,7 +76,8 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   algo de fora impede, com data "até" opcional; volta ao status anterior ao ser liberado) ou a `cancelada`
   (`cancelado`), com a coluna `motivo`; quem muda é quem tem `produto` ou o responsável da tarefa em curso
   (`sa-status.situacao`). Não há adiamento: adiar é impedir com data.
-- **SLE.** O prazo esperado (SLE) fica na chave `sle` do `acordos.json`: `{"percentual": 85, "dias": 5}` quer dizer "85% dos itens em até 5 dias". O item em andamento com idade acima de `dias` vira aviso crítico no painel (`sa-status.painel`), nas pendências e no Quadro Kanban; a idade conta do início da tarefa principal, na linha da sprint. Sem a chave, não há aviso.
+- **Modo e escopo.** O `acordos.json` de cada equipe tem o `modo`, `kanban` (sem sprint, review nem retrospectiva; o trabalho de cada item no `kanban.md`) ou `scrumban` (com sprint), e o `escopo`, `aberto` ou `definido`. O `npx sabia equipe` diz os dois e o arquivo das linhas do trabalho. "Scrum" na fala da pessoa é o `scrumban`.
+- **SLE.** O prazo esperado (SLE) fica na chave `sle` do `acordos.json`: `{"percentual": 85, "dias": 5}` quer dizer "85% dos itens em até 5 dias". O item em andamento com idade acima de `dias` vira aviso crítico no painel (`sa-status.painel`), nas pendências e no Quadro Kanban; a idade conta do início da tarefa principal, na linha da sprint (no modo kanban, do `kanban.md`). Sem a chave, não há aviso.
 - **CI.** Opcional. A linha CI da seção Comandos do `.sabia/sabia.md` diz se o projeto tem CI e qual MCP lê o pipeline. Com CI, "validação verde" é o pipeline do último commit, contra o último pipeline da branch base; sem CI, é a suíte completa local, contra a suíte rodada antes de mexer. O teste que já estava vermelho no baseline não conta.
 - **Prioridade e tamanho.** `prioridade` ∈ {`crítica`, vazio}: crítica é o item urgente, pela política do `acordos.json`;
   vazio segue a ordem das linhas. `tamanho` ∈ {`P`, `M`, `G`}: P = horas, M ≈ 1 dia, G = 2 a 3 dias. Maior que G é
@@ -86,7 +87,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   No OpenSpec com `validar_spec`, o `openspec validate` reprova o plano antes da aprovação; o Kiro não tem validador.
 - **Sustentação.** A categoria é confirmada antes de gravar a triagem e não se recategoriza depois. Quem atende puxa
   dentro da reserva de capacidade. A IA auxilia, e a pessoa declara o item resolvido (`sa-atender.atender`).
-- **Estado na branch base.** As linhas do `backlog.md` e do `sprint-<nn>.md` vão num commit pequeno, direto na branch base. Os documentos de planejamento (`pitch.md`, `prd.md`, ficha, arquivos de `elm/`) também vão
+- **Estado na branch base.** As linhas do `backlog.md` e do `sprint-<nn>.md` (no modo kanban, do `kanban.md`) vão num commit pequeno, direto na branch base. Os documentos de planejamento (`pitch.md`, `prd.md`, ficha, arquivos de `elm/`) também vão
   direto na branch base. MR só existe para código.
 
 ## Aprovações
@@ -187,7 +188,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.sabia/sabia.md` | Resumo do fluxo · Equipes · Repositórios (com mais de um) · Projeto · Especificação · Comandos · Verificação de aceite · Sustentação · ELM · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas (as do repositório) |
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
 | `.kiro/agents/` · `.opencode/agents/` | os 2 agentes gerados (`sa-desenvolvedor` e `sa-especificador`) |
-| `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `historico-de-entregas.md`, `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<ID>-<slug>.md` |
+| `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<ID>-<slug>.md` |
 | spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com ELM), o `.sabia/glossario.md` (com ou sem ELM; sem GL em `elm/`) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
