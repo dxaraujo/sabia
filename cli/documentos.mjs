@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
-import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, corteDoBacklog } from "./metricas.mjs";
+import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, corteDoBacklog, execucoesDe } from "./metricas.mjs";
 import { modoDe, escopoDe, tipoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
@@ -238,7 +238,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
   // no kanban, as lições viram regra no fim do item (no .sabia/sabia.md): não há retro nem lição à espera
   const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
-  const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
+  const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null, execucoes: execucoesDe(raiz, backlog) }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, sprints: [], duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o roadmap com a previsão (o Monte Carlo); e a linha de corte no backlog ordenado, até o Fim da próxima release
   // aberta (sem ela, 4 semanas no kanban ou 1 sprint no scrumban)

@@ -199,8 +199,26 @@ export function linhaExecucao(l) {
   const todos = cronologia({ fluxos }), horas = todos.reduce((s, { p }) => s + duracao(p), 0) / 3600000;
   const reprov = todos.filter(({ p }) => REPROVA.includes(p.fecho)).length;
   const teto = fluxos.flatMap((f) => f.tentativas.filter((t) => t.teto)).sort((a, b) => inicioDe(a) - inicioDe(b)).at(-1)?.teto ?? "—";
-  const pl = (k, um, varios) => `${k} ${k === 1 ? um : varios}`;
-  return `| Execução | ${pl(n, "tentativa", "tentativas")} · ${hhmm(horas)} · ${pl(reprov, "reprovação", "reprovações")} · teto: ${teto} |`;
+  const pl = (k, um, varios) => `${k} ${k === 1 ? um : varios}`, r = revisaoDoLoop(l);
+  const rev = r.aberto_em ? ` · ${pl(r.voltas, "volta", "voltas")} de revisão${r.mesclado_em ? ` · em revisão ${hhmm(Math.max(0, ms(r.mesclado_em) - ms(r.aberto_em)) / 3600000)}` : ""}` : "";
+  return `| Execução | ${pl(n, "tentativa", "tentativas")} · ${hhmm(horas)} · ${pl(reprov, "reprovação", "reprovações")} · teto: ${teto}${rev} |`;
+}
+
+/** O MR pelo loop (D10): aberto no primeiro passo `mr` do codificar fechado sem saída (o MR abriu), mesclado no último
+ *  `merge` do encerrar fechado sem saída; cada `mr` depois do primeiro é uma volta de revisão (o retrabalho atualiza o
+ *  mesmo MR). → { aberto_em, mesclado_em, voltas } (as datas em ISO, ou nulas). */
+export function revisaoDoLoop(l) {
+  const ok = (fluxo, passo) => cronologia(l).filter(({ f, p }) => f.fluxo === fluxo && p.passo === passo && p.fim && p.saida === null);
+  const mrs = ok("sa-desenvolver.codificar", "mr"), merge = ok("sa-desenvolver.encerrar", "merge").at(-1);
+  const aberto_em = mrs[0]?.p.fim ?? null;
+  return { aberto_em, mesclado_em: aberto_em && merge && ms(merge.p.fim) >= ms(aberto_em) ? merge.p.fim : null, voltas: Math.max(0, mrs.length - 1) };
+}
+
+/** A revisão de uma linha Execução (a do status.md ou a da mensagem do squash): → { voltas, horas } (horas nula sem o
+ *  merge) ou nulo sem o MR. */
+export function revisaoDaExecucao(linha) {
+  const v = String(linha ?? "").match(/(\d+) voltas? de revisão(?: · em revisão (\d+)h(\d{2}))?/);
+  return v ? { voltas: +v[1], horas: v[2] == null ? null : +v[2] + +v[3] / 60 } : null;
 }
 
 // ---------------------------------------------------------------- o fluxo no projeto

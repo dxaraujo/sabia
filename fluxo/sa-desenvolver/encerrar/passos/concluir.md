@@ -13,7 +13,8 @@ A data do merge e a linha do item no `backlog.md` da branch base.
    (`nova`, `aceita`, `elegivel`, `em-andamento` ou `impedida`), grave também `concluido` e `concluida_em` na linha do épico, no
    mesmo commit.
 3. Rápida e completo, no mesmo commit `<FT> concluir`, no `status.md` da pasta da spec (já na branch base, pelo merge):
-   a linha `| Execução | … |`, com o que `npx sabia loop resumo <id>` devolve (sem o loop nesta máquina, a linha fica
+   a linha `| Execução | … |`, com o que `npx sabia loop resumo <id>` devolve, que traz também as voltas de revisão e o
+   tempo em revisão (da abertura do MR ao merge, as métricas de revisão do painel; sem o loop nesta máquina, a linha fica
    fora) e, com mais de um repositório, o Estado `mesclado AAAA-MM-DD` de cada linha da tabela. Fica antes do archive,
    que a leva junto.
 

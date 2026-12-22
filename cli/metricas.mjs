@@ -5,7 +5,8 @@
 // Nada é guardado à parte: o histórico é sempre derivado das sprints. A página da retrospectiva usa os mesmos números.
 import fs from "node:fs";
 import path from "node:path";
-import { tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
+import { tabela, semValor, lerTexto, trabalhoDe, pastasDaSpec } from "./status.mjs";
+import { revisaoDaExecucao } from "./loop.mjs";
 import { modoDe, escopoDe } from "./modo.mjs";
 import { equipeDoCli, equipesDe, planDe } from "./equipes.mjs";
 
@@ -214,15 +215,43 @@ export function farolDe(previsao, fim) {
   return previsao.p85 && previsao.p85 <= fim ? "verde" : previsao.p50 <= fim ? "amarelo" : "vermelho";
 }
 
+/** O tempo em revisão e o retrabalho (D10, indicativos): das linhas Execução dos itens concluídos ({ id, linha }), as
+ *  que têm MR. → { itens, p50_horas, p85_horas, voltas_media, taxa_retrabalho } (a taxa: % com pelo menos uma volta)
+ *  ou nulo sem nenhuma. */
+export function revisaoDosItens(execucoes) {
+  const r = execucoes.map((e) => revisaoDaExecucao(e.linha)).filter(Boolean);
+  if (!r.length) return null;
+  const h = r.map((x) => x.horas).filter((x) => x != null), um = (x) => (x == null ? null : Math.round(x * 10) / 10);
+  return { itens: r.length, p50_horas: um(percentil(h, 50)), p85_horas: um(percentil(h, 85)), voltas_media: media(r.map((x) => x.voltas)),
+    taxa_retrabalho: Math.round(100 * r.filter((x) => x.voltas > 0).length / r.length) };
+}
+
+/** As linhas Execução dos itens concluídos do backlog, pelo `status.md` da spec na branch base (a do projeto ou a
+ *  arquivada do OpenSpec). A trivial (sem status.md) fica fora. → [{ id, linha }]. */
+export function execucoesDe(raiz, backlog) {
+  const out = [];
+  for (const l of backlog) {
+    if (!["concluida", "concluido"].includes(l.status) || !l.id) continue;
+    for (const { pasta, origem } of pastasDaSpec(raiz, l.id)) {
+      if (origem === "worktree") continue;
+      let t = ""; try { t = lerTexto(path.join(raiz, pasta, "status.md")); } catch { continue; }
+      const linha = t.split("\n").find((x) => /^\|\s*Execução\s*\|/.test(x));
+      if (linha) { out.push({ id: l.id, linha }); break; }
+    }
+  }
+  return out;
+}
+
 /** As métricas de fluxo, nos dois modos (D13): a amostra da previsão (por sprint ou por semana, em fatias e bugs), o
  *  "quantos" do Monte Carlo (na próxima sprint ou em 4 semanas; sem ele abaixo do mínimo), o cycle time do
  *  desenvolvimento (P50 e P85, em dias) e a duração por tamanho. `backlog`, as linhas do backlog.md. */
-export function fluxoDe(ciclos, backlog, hoje, { aPartirDe = null, rodadas = 10000 } = {}) {
+export function fluxoDe(ciclos, backlog, hoje, { aPartirDe = null, rodadas = 10000, execucoes = [] } = {}) {
   const p = previsaoDe(ciclos, backlog, hoje, { aPartirDe, rodadas }), a = p ?? amostraDaPrevisao(ciclos, backlog, hoje, { aPartirDe });
   const ct = desenvolvimentoDosItens(ciclos.flatMap((c) => c.itens), ciclos).map((x) => x.dias), h = historicoDe(ciclos, backlog), k = a.modo === "kanban" ? 4 : 1;
   return { modo: a.modo, unidade: a.unidade, periodos: a.periodos, pouco: a.pouco, curto: a.curto, avisos: a.avisos, media: media(a.amostras),
     quantos: p?.mc ? { periodos: k, ...p.mc.quantos(k) } : null,
-    cycle_time: { itens: ct.length, p50: percentil(ct, 50), p85: percentil(ct, 85) }, duracao_por_tamanho: h.duracao_por_tamanho };
+    cycle_time: { itens: ct.length, p50: percentil(ct, 50), p85: percentil(ct, 85) }, duracao_por_tamanho: h.duracao_por_tamanho,
+    revisao: revisaoDosItens(execucoes) };
 }
 
 /** As métricas da equipe (`equipe`, a sigla; sem ela, a do `equipeDoCli`): a sprint pedida (`chave`, ex.
@@ -239,7 +268,7 @@ export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = n
   try { acordos = JSON.parse(ler(`${plan}/acordos.json`)); } catch { /* sem acordos, sem SLE nem reserva em % */ }
   if (modo === "kanban") {
     if (chave) throw new Error("a equipe está no modo kanban: não há sprint");
-    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null }) };
+    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null, execucoes: execucoesDe(projeto, backlog) }) };
   }
   const sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
@@ -247,7 +276,7 @@ export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = n
   return { ...cab,
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, aberta: sprint.aberta, arquivo: sprint.arquivo, capacidade: sprint.capacidade ?? null, reserva: sprint.reserva ?? null,
       numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null, todas: sprints }), entregas: entregasDaSprint(sprint, backlog) },
-    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null }) };
+    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null, execucoes: execucoesDe(projeto, backlog) }) };
 }
 
 /** As linhas da seção `## Métricas` do `sprint-<nn>.md` (template sa-planejamento/sprint.md): o retrato da sprint no dia

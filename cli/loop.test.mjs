@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { apagar, errosDoLoop, fechar, iniciar, iso, lerLoop, linhaExecucao, mostrar, paradaDoLoop, resumo, rodandoNoAutopilot } from "./loop.mjs";
+import { apagar, errosDoLoop, fechar, iniciar, iso, lerLoop, linhaExecucao, mostrar, paradaDoLoop, resumo, revisaoDaExecucao, revisaoDoLoop, rodandoNoAutopilot } from "./loop.mjs";
+import { revisaoDosItens } from "./metricas.mjs";
 import * as s from "./sabia.mjs";
 import { statusDoProjeto } from "./status.mjs";
 
@@ -364,4 +365,22 @@ test("loop: contra o framework do repositório, os passos com subagente e os flu
   assert.equal(real({ passo: "revisar", subagente: "sa-revisar.revisar" }, hora(9)).codigo, 0);
   assert.equal(fechar("pab-ft-031", { framework: REPO, projeto: proj, fecho: "VEREDITO: APROVADO" }, { exec, agora: hora(9, 30) }).codigo, 0);
   assert.equal(real({ passo: "verificar", subagente: "sa-verificar.verificar" }, hora(10)).codigo, 0);
+});
+
+test("loop: o tempo em revisão e as voltas (D10) — o MR abre no primeiro mr do codificar, cada mr depois é uma volta, o merge do encerrar fecha", () => {
+  const p = (fluxo, passo, ini, fim, saida = null) => ({ fluxo, passo, ini, fim, saida });
+  const loop = (ps) => ({ fluxos: ["sa-desenvolver.codificar", "sa-desenvolver.encerrar"].map((fluxo) => ({ fluxo, autonomia: "IA supervisionada",
+    tentativas: [{ n: 1, retomada: false, teto: null, passos: ps.filter((x) => x.fluxo === fluxo).map((x) => ({ passo: x.passo, tarefa: null, fase: "—", subagente: null, inicio: x.ini, fim: x.fim, saida: x.saida, fecho: null })) }] })) });
+  const t = (d, h) => `2026-12-${d}T${String(h).padStart(2, "0")}:00:00.000Z`;
+  const l = loop([p("sa-desenvolver.codificar", "mr", t(10, 9), t(10, 10), "push sem o sim"), p("sa-desenvolver.codificar", "mr", t(10, 11), t(10, 12)),
+    p("sa-desenvolver.codificar", "mr", t(11, 9), t(11, 10)), p("sa-desenvolver.encerrar", "merge", t(11, 15), t(11, 16))]);
+  assert.deepEqual(revisaoDoLoop(l), { aberto_em: t(10, 12), mesclado_em: t(11, 16), voltas: 1 });
+  const x = linhaExecucao(l);
+  assert.match(x, / · 1 volta de revisão · em revisão 28h00 \|$/);
+  assert.deepEqual(revisaoDaExecucao(x), { voltas: 1, horas: 28 });
+  // sem MR, a linha fica como antes; com o MR aberto e sem merge, só as voltas
+  assert.equal(revisaoDaExecucao(linhaExecucao(loop([]))), null);
+  assert.match(linhaExecucao(loop([p("sa-desenvolver.codificar", "mr", t(10, 9), t(10, 10))])), /teto: — · 0 voltas de revisão \|$/);
+  assert.deepEqual(revisaoDosItens([{ linha: x }, { linha: "| Execução | 1 tentativa · 0h10 · 0 reprovações · teto: — · 0 voltas de revisão · em revisão 2h30 |" }, { linha: "| Execução | 1 tentativa · 0h10 · 0 reprovações · teto: — |" }]),
+    { itens: 2, p50_horas: 2.5, p85_horas: 28, voltas_media: 0.5, taxa_retrabalho: 50 });
 });
