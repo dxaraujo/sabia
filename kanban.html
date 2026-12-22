@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.0.8 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.1.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -50,7 +50,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
  <tr><td>Quadro</td><td><code>/</code></td><td>o quadro Kanban do projeto, com a vista Lista; também grava o cadastro e as transições que são só a decisão de uma pessoa</td></tr>
  <tr><td>Página do item</td><td><code>/item/&lt;id&gt;</code></td><td>a ficha, os comentários, a timeline, as tarefas, as abas ELM, Spec e Protótipos (as versões com as capturas das telas, que abrem no leitor; o HTML abre numa aba isolada) e o botão do próximo passo, que abre o agente num terminal</td></tr>
  <tr><td>Telas do projeto</td><td>abas do quadro</td><td>Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto, só leitura</td></tr>
- <tr><td>Review</td><td><code>/review/</code></td><td>a review da sprint, em etapas que o apresentador libera</td></tr>
+ <tr><td>Review</td><td><code>/review/</code></td><td>a review da sprint, em etapas que o apresentador libera (só no modo <code>scrumban</code>)</td></tr>
  <tr><td>Retrospectiva</td><td><code>/retrospectiva/</code></td><td>a retrospectiva, em etapas que o apresentador libera</td></tr>
     </tbody></table></div>
     <p class="phnote">O quadro desenha o mesmo estado que o <code>sabia status</code> devolve em JSON. A review e a retrospectiva abrem pelo botão <b>⋯</b> ao lado do seletor Sprint, e as páginas delas mostram as mesmas abas do painel.</p>
@@ -60,6 +60,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
     <ul>
       <li><b>Raias:</b> Product Backlog (o que ainda não entrou na sprint escolhida; o card diz a situação: Nova, Aceita, Elegível), Sprint Backlog (o item da sprint ainda <code>nova</code>), o grupo Épico (A moldar, Em especificação e Fatiado), Aceita, Elegível, o grupo Em andamento, Concluída, Impedido e Cancelada.</li>
       <li><b>Grupos:</b> o Épico e o Em andamento recolhem e expandem pela seta, cada um por conta própria. O Épico abre recolhido.</li>
+      <li><b>Modo <code>kanban</code>:</b> sem sprint, as raias Product Backlog e Sprint Backlog somem; o item novo fica em Nova, e cada card na raia da situação dele. A ordem é a do <code>backlog.md</code>, e não há review nem retrospectiva.</li>
       <li><b>Sprint:</b> o combo da barra lista as sprints, da atual para a primeira. As ações do quadro valem só na sprint aberta.</li>
       <li><b>Card:</b> id e tipo (a cor é do tipo: fatia, bug, épico, sustentação), título, o nome da pessoa (do <code>equipe.json</code>), tamanho, idade, lead time, MR, pai, IB, trilha, autonomia e as tarefas do EWM. O clique no card abre a página do item.</li>
       <li><b>Filtros:</b> por tipo, só com aviso, e por texto (id, título ou responsável).</li>
@@ -134,11 +135,11 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
     <h3>As telas do projeto</h3>
     <p class="phnote">As abas ao lado do Quadro são telas de consulta, só leitura. Cada aba aparece quando o projeto tem o arquivo dela, e cada tela diz de onde vem o que mostra.</p>
     <div class="scroll"><table><thead><tr><th>Tela</th><th>O que mostra</th></tr></thead><tbody>
- <tr><td>Equipe</td><td>a capacidade da sprint atual (pessoas, horas por semana, as ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências</td></tr>
+ <tr><td>Equipe</td><td>a capacidade da sprint atual (pessoas, horas por semana, as ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências; no modo <code>kanban</code>, as ausências das próximas 2 semanas</td></tr>
  <tr><td>Acordos</td><td>os limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os tamanhos com a mediana medida</td></tr>
- <tr><td>Entregas</td><td>um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela</td></tr>
+ <tr><td>Entregas</td><td>um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela; no modo <code>kanban</code>, um bloco por semana</td></tr>
  <tr><td>Roadmap</td><td>um bloco por release, com o avanço das fatias de cada épico</td></tr>
- <tr><td>Métricas</td><td>o cálculo da <code>sabia metricas</code>: o histórico (a vazão média e o previsto contra o feito das três últimas sprints fechadas, a vazão por sprint) e, da sprint escolhida, o lead time, o SLE e as entregas</td></tr>
+ <tr><td>Métricas</td><td>o cálculo da <code>sabia metricas</code>: o histórico (a vazão média e o previsto contra o feito das três últimas sprints fechadas, a vazão por sprint), as métricas de fluxo (a dispersão do cycle time, o envelhecimento contra o SLE, o tempo em revisão e quantos itens cabem no próximo período) e, da sprint escolhida, o lead time, o SLE e as entregas; no modo <code>kanban</code>, só as de fluxo, por semana</td></tr>
  <tr><td>Lições aprendidas</td><td>as Regras aprendidas, com as da última retrospectiva marcadas, e as lições à espera da próxima</td></tr>
  <tr><td>Backlog</td><td>a subaba Itens, com o <code>backlog.md</code> inteiro (busca, filtros por situação, urgente e tipo, e os documentos de cada item), e as subabas Atas e Glossário</td></tr>
  <tr><td>Projeto</td><td>a ficha do <code>.sabia/config/agentes.json</code> (formato de spec, branch base, agentes e ELM), os comandos do <code>.sabia/sabia.md</code> e as personalizações do fluxo</td></tr>
@@ -146,7 +147,8 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
     <pre class="cod">npx sabia metricas                              # a sprint aberta e o histórico, em JSON
 npx sabia metricas --sprint "2026/Sprint 14"    # outra sprint
 npx sabia metricas --md                         # a seção ## Métricas do sprint-&lt;nn&gt;.md, pronta para gravar</pre>
-    <p class="phnote">O <code>sabia metricas</code> só lê: calcula das sprints e do backlog. Da sprint, a conclusão, a vazão contra a prevista, o lead time, o SLE, a reserva de capacidade e as entregas; do histórico, a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85).</p>
+    <p class="phnote">O <code>sabia metricas</code> só lê: calcula das sprints e do backlog. Da sprint, a conclusão, a vazão contra a prevista, o lead time, o SLE, a reserva de capacidade e as entregas; do histórico, a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85). No modo <code>kanban</code>, conta por semana.</p>
+    <p class="phnote"><b>Previsão e farol.</b> A previsão de cada release é um Monte Carlo da vazão da própria equipe: sorteia as sprints fechadas (no modo <code>kanban</code>, as semanas) e dá a data de 85% de chance, com a faixa de 50% a 95%. Farol contra o Fim: verde (85% cabe), amarelo (só 50% cabe), vermelho (nem isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). Com o modo <code>kanban</code> e o escopo <code>definido</code>, a Lista do Roadmap mostra também o burn-up: o feito contra o escopo, semana a semana.</p>
 
     <h3>Review e retrospectiva</h3>
     <p class="phnote">As duas cerimônias são páginas em etapas. Só começam no botão <b>Iniciar</b>, de quem abriu o painel, na máquina dele: ele é o apresentador e libera cada etapa. Quem já está na página entra sozinho quando a cerimônia começa.</p>
