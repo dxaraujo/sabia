@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Os quatro projetos de exemplo (modo × escopo), com cerca de quatro meses de uso do Sabiá: `node exemplos.mjs <pasta>
+// Os cinco projetos de exemplo: um por modo × escopo e o de várias equipes (`exemplos-varias.mjs`), com cerca de quatro meses de uso do Sabiá: `node exemplos.mjs <pasta>
 // [--hoje AAAA-MM-DD] [--sem-skills] [--forcar]`. Fica fora do pacote: serve para abrir o `sabia painel` e conferir os
 // arquivos de cada tipo de projeto. O conteúdo está no `exemplos-dados.mjs`; aqui se simulam as datas (sempre a partir
 // de `hoje`, com semente fixa) e se gravam os arquivos nos formatos dos templates. As métricas das sprints saem do
@@ -10,6 +10,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { EXEMPLOS } from "./exemplos-dados.mjs";
+import { gerarVarias } from "./exemplos-varias.mjs";
 import { MINIMO, fluxoDe, metricasDoProjeto, secaoMetricas, semanaDe, sorteio } from "./metricas.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
 import { PLANEJAMENTO } from "./equipes.mjs";
@@ -626,14 +627,20 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
 }
 
 const MARCA = "sabia-exemplo";
-/** Gera os quatro em `pasta`. A pasta de um projeto que já existe só é trocada com `forcar`, e só se foi este script que a criou. */
+/** Gera os quatro em `pasta` e, com as skills (que o `equipes adicionar` pede), o de várias equipes. A pasta de um projeto que já existe só é trocada com `forcar`, e só se foi este script que a criou. */
 export function gerarExemplos(pasta, { hoje = new Date().toISOString().slice(0, 10), skills = true, forcar = false, so = null } = {}) {
   const base = path.resolve(pasta), lista = EXEMPLOS.filter((E) => !so || E.pasta === so), destinos = lista.map((E) => [E, path.join(base, E.pasta), path.join(base, ".remotos", `${E.pasta}.git`)]);
-  for (const [, raiz] of destinos) if (fs.existsSync(raiz)) {
+  const varias = !so && skills ? [[null, path.join(base, "varias-equipes"), path.join(base, ".remotos", "varias-equipes.git")]] : [];
+  for (const [, raiz] of [...destinos, ...varias]) if (fs.existsSync(raiz)) {
     if (!fs.existsSync(path.join(raiz, ".git", MARCA))) throw new Error(`${raiz} já existe e não é um exemplo gerado: escolha outra pasta`);
     if (!forcar) throw new Error(`${raiz} já existe: use --forcar para gerar de novo (o que você mudou nele se perde)`);
   }
-  return destinos.map(([E, raiz, remoto]) => { fs.rmSync(raiz, { recursive: true, force: true }); fs.rmSync(remoto, { recursive: true, force: true }); gerarExemplo(E, raiz, remoto, { hoje, skills }); return raiz; });
+  return [...destinos, ...varias].map(([E, raiz, remoto]) => {
+    fs.rmSync(raiz, { recursive: true, force: true }); fs.rmSync(remoto, { recursive: true, force: true });
+    if (E) gerarExemplo(E, raiz, remoto, { hoje, skills });
+    else { gerarVarias(base, raiz, remoto); fs.writeFileSync(path.join(raiz, ".git", MARCA), `${hoje}\n`); }
+    return raiz;
+  });
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

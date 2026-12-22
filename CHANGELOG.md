@@ -17,6 +17,9 @@
 - **Datas da release** declaradas no escopo `aberto` e calculadas pelos itens no `fechado`.
 - **Roadmap em Calendário ou Quadro**: uma linha compacta por release, com a coluna dos nomes parada e os meses rolando de
   lado; o clique abre os itens. No Quadro, uma coluna por release. No quadro Kanban, a release é uma bandeirinha no card.
+- **Acompanhamento**, a tela gerencial de todas as equipes, no lugar da página do `sabia roadmap` e na opção Todas as equipes
+  do painel: por mês, quinzena ou semana, um cartão por projeto, com o avanço, o prazo, a previsão e o quanto ela andou, as
+  entregas e os avisos, e o Gantt das releases de todas no fim.
 - **Filtros por release e por tipo** na tela Entregas.
 - **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza;
   `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.
@@ -25,7 +28,7 @@
   ficam na `sabia metricas`.
 - **`sabia equipe`** diz o modo, o escopo e o arquivo das linhas do trabalho.
 - **Corrigido**: a review e a retrospectiva abriam em branco no `sabia painel` (defeito já presente na 3.0.11).
-- **Quatro projetos de exemplo**: `node cli/exemplos.mjs <pasta>`, neste repositório.
+- **Cinco projetos de exemplo**, um deles com quatro equipes: `node cli/exemplos.mjs <pasta>`, neste repositório.
 
 ### Passar uma equipe de `scrum` para `kanban`
 

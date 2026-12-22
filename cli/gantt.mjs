@@ -34,7 +34,7 @@ export const CSS_GANTT = `
 .gantt .g-b.ok{background:color-mix(in srgb,var(--bom,#2E8B57) 30%,var(--card));box-shadow:none}
 .gantt .g-b.ok i{background:var(--bom,#2E8B57)}
 .gantt .g-b.est{box-sizing:border-box;background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--muted) 80%,transparent)}
-.gantt .g-t{position:absolute;top:26px;font-size:11px;line-height:15px;color:var(--muted);white-space:nowrap}
+.gantt .g-t{position:absolute;top:26px;z-index:3;background:var(--mesa);font-size:11px;line-height:15px;color:var(--muted);white-space:nowrap}
 .gantt .g-t.sd{top:15px;left:14px;font-size:12px}
 .gantt .g-soma{box-sizing:border-box;position:absolute;top:29px;min-width:10px;height:11px;border:2px solid var(--muted);border-bottom:0;border-radius:3px 3px 0 0}
 .gantt .g-t.st{top:8px;z-index:4;margin:0 -5px;padding:0 5px;background:var(--mesa);color:var(--title)}

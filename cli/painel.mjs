@@ -3,8 +3,10 @@
 // retrospectiva em `/retrospectiva/`. As duas cerimônias nascem paradas: só começam no botão Iniciar, de quem abriu o
 // painel, na máquina dele; a equipe no modo kanban não tem nenhuma das duas; as sprints passadas abrem sem isso, só para leitura. Com várias equipes, tudo isso é de uma
 // equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id. O roadmap de
-// todas as equipes é a página do `sabia roadmap` (roadmap-completo.mjs).
+// todas as equipes, com os indicadores, é o Acompanhamento (acompanhamento.mjs), em `/acompanhamento/`: a opção "Todas as
+// equipes" do seletor, a mesma página do `sabia roadmap`.
 import path from "node:path";
+import { ROTA, dadosDoAcompanhamento, paginaDoAcompanhamento } from "./acompanhamento.mjs";
 import { usuarioDaMaquina, podeGravar, executar, transicoesDe } from "./acoes.mjs";
 import { ligarCerimonia } from "./cerimonia.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
@@ -73,10 +75,13 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
     };
     return { gerar, usuario, kanban, cerimonias, rotas, acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }) };
   }
+  const deTodas = () => { try { return paginaDoAcompanhamento(dadosDoAcompanhamento({ projeto, exec, agora: agora ?? new Date() }), { seletor }); } catch (e) { return `<!doctype html><meta charset="utf-8"><p>sabia painel: ${esc(e.message)}</p>`; } };
   // de que equipe é o endereço: o prefixo dela; sem ele, o que é de todas (o item, o terminal) segue, e o resto vai à ativa
   const porEquipe = (req) => {
     const [, primeiro, resto] = req.url.match(/^\/([^/?]*)(.*)$/) ?? [null, "", ""], e = seletor.find((x) => x.base === `/${primeiro.toLowerCase()}`);
     if (e) return resto.startsWith("/") ? { ...da(e.sigla), url: resto } : { ir: `${e.base}/${resto}` };
+    // a página de todas as equipes, só leitura
+    if (`/${primeiro}` === ROTA && req.method === "GET") return resto.startsWith("/") ? { corpo: deTodas() } : { ir: `${ROTA}/` };
     if (DE_TODAS.has(primeiro) || req.method !== "GET") return { url: req.url };
     // a escolha da página inicial: `/?equipe=<sigla>` leva ao endereço dela
     const pedida = new URL(req.url, "http://sabia").searchParams.get("equipe"), escolha = pedida && seletor.find((x) => x.sigla === pedida.toLowerCase());

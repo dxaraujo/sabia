@@ -4,8 +4,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { equipesDe } from "./equipes.mjs";
-import { lerKanban, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
-import { aPartirDe, escopoGravado, modoGravado } from "./modo.mjs";
+import { acompanhamentoDaEquipe, paradosDe } from "./gerencial.mjs";
+import { porDe } from "./impedimentos.mjs";
+import { lerKanban, lerMotivo, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
+import { aPartirDe, escopoGravado, metaDe, modoGravado } from "./modo.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
 const VALIDADE = 60000, VALIDADE_DA_FALHA = 300000, ESPERA = 15000;
@@ -59,18 +61,19 @@ function sprintsDoRemoto(r, hoje) {
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
-/** Se o escopo da equipe é o fechado, pelo `acordos.json` publicado; sem ele, não. */
-function fechadoNoRemoto(r) {
-  try { return escopoGravado(JSON.parse(r.ler("acordos.json") ?? "null")) === "fechado"; } catch { return false; }
-}
-
-/** O roadmap de todas as equipes, lido da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
- *  → { hoje, equipes: [{ sigla, nome, branch_base, atualizada, motivo, roadmap }] }. `roadmap` é nulo na equipe sem
- *  `roadmap.md`. A falha de uma não tira as outras. */
+/** Todas as equipes, lidas da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
+ *  → { hoje, equipes: [{ sigla, nome, branch_base, atualizada, motivo, modo, escopo, meta, prazo, roadmap, acompanhamento,
+ *  parados }] }. `roadmap` é nulo na equipe sem `roadmap.md`, e `acompanhamento`, na sem backlog. A falha de uma não tira
+ *  as outras. */
 export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().slice(0, 10) } = {}) {
-  return { hoje, equipes: equipesDe(path.resolve(raiz)).map((e) => {
-    const r = remoto.da(e), texto = r.ler("roadmap.md");
-    return { sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo,
-      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje, aPartirDe: aPartirDe(r.ler("acordos.json")), fechado: fechadoNoRemoto(r) }) };
-  }) };
+  const lidas = equipesDe(path.resolve(raiz)).map((e) => {
+    const r = remoto.da(e), texto = r.ler("roadmap.md"), backlog = r.ler("backlog.md"), acordosMd = r.ler("acordos.json"), ciclos = sprintsDoRemoto(r, hoje), a_partir = aPartirDe(acordosMd);
+    let acordos = null; try { acordos = JSON.parse(acordosMd ?? "null"); } catch { /* ilegível: vale o padrão */ }
+    const escopo = escopoGravado(acordos) ?? "aberto", fechado = escopo === "fechado", { meta, prazo } = metaDe(acordos), linhas = tabela(backlog ?? "", "id").map((l) => ({ ...l, status: statusColuna(l.status) }));
+    return [{ sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo, modo: ciclos.some((c) => c.kanban) ? "kanban" : "scrum", escopo, meta, prazo,
+      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo }),
+      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir }) : null }, linhas];
+  });
+  const parados = paradosDe(lidas.map(([e, itens]) => ({ sigla: e.sigla, itens })), (x) => porDe(lerMotivo(x.motivo)?.por).map((q) => q.id).filter(Boolean));
+  return { hoje, equipes: lidas.map(([e]) => ({ ...e, parados: parados.get(e.sigla) })) };
 }

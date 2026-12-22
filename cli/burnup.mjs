@@ -43,24 +43,28 @@ const quando = (prev, n) => { const w = prev.mc.periodos(n), f = prev.calendario
 /** Quantos períodos inteiros da previsão cabem até `data`. */
 const cabem = (prev, data) => { let k = 0; while (k < 520 && prev.calendario.fimEm(k + 1) <= data) k++; return k; };
 
+const fimDe = (x) => (CONCLUIDO.has(x.status) && ehData(x.concluida_em) ? x.concluida_em : null), ordem = (v) => v.filter(ehData).sort();
+/** A foto das fatias e dos bugs (`conta`) num dia: (d) → { feitos, escopo }, com o que já tinha entrado e não tinha sido
+ *  cancelado. O cancelado conta até o dia do cancelamento (sem a data, nunca contou); o item sem `entrou_em`, desde o
+ *  início; e o concluído nunca fica fora do escopo. */
+export function fotoDe(conta) {
+  const saiu = (x) => (CANCELADO.has(x.status) ? /\bdesde (\d{4}-\d{2}-\d{2})/.exec(x.motivo ?? "")?.[1] ?? "0000" : null), entrou = (x) => ordem([x.entrou_em, fimDe(x)])[0] ?? "0000";
+  return (d) => {
+    const dentro = conta.filter((x) => entrou(x) <= d && (saiu(x) == null || saiu(x) > d));
+    return { feitos: dentro.filter((x) => fimDe(x) && fimDe(x) <= d).length, escopo: dentro.length };
+  };
+}
+
 /** O burn-up do projeto. `itens`, as linhas do backlog.md; `ciclos`, o trabalho da equipe (`trabalhoDe`); `prev`, a
  *  previsão (`previsaoDe`) ou nulo. → { unidade, prazo, periodos, atual, pontos: [{ k, em, feitos, escopo, pct, entraram }],
  *  total, feitos, falta, base, depois, concluido_em, media, previsao, farol, ate_prazo: { periodos, itens, pct }, precisa,
  *  sem_fatias }. */
 export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null }) {
   const kanban = ciclos.some((c) => c.kanban), conta = itens.filter((x) => CONTA.has(x.tipo)), vivos = conta.filter((x) => !CANCELADO.has(x.status));
-  const fimDe = (x) => (CONCLUIDO.has(x.status) && ehData(x.concluida_em) ? x.concluida_em : null), ordem = (v) => v.filter(ehData).sort();
-  // o cancelado conta até o dia do cancelamento; sem a data, nunca contou
-  const saiu = (x) => (CANCELADO.has(x.status) ? /\bdesde (\d{4}-\d{2}-\d{2})/.exec(x.motivo ?? "")?.[1] ?? "0000" : null);
-  // o item sem `entrou_em` conta desde o início; o concluído nunca fica fora do escopo
-  const entrou = (x) => ordem([x.entrou_em, fimDe(x)])[0] ?? "0000";
   const total = vivos.length, feitos = vivos.filter((x) => CONCLUIDO.has(x.status)).length, falta = total - feitos;
   const previsao = prev?.mc && falta ? quando(prev, falta) : null;
   const limite = ordem([hoje, prazo, previsao?.p95 ?? previsao?.p85]).at(-1), periodos = periodosDoProjeto(ciclos, conta, hoje, limite);
-  const atual = Math.max(0, periodos.findIndex((p) => hoje <= p.fim)), foto = (d) => {
-    const dentro = conta.filter((x) => entrou(x) <= d && (saiu(x) == null || saiu(x) > d));
-    return { feitos: dentro.filter((x) => fimDe(x) && fimDe(x) <= d).length, escopo: dentro.length };
-  };
+  const atual = Math.max(0, periodos.findIndex((p) => hoje <= p.fim)), foto = fotoDe(conta);
   const pontos = [];
   // o plano do início: o que já estava no backlog no primeiro dia ou, se não havia nada, no fim do primeiro período com item
   let base = foto(periodos[0].inicio).escopo, antes = base;

@@ -54,8 +54,8 @@ A release de cada item é a coluna `release` do `backlog.md`: mudar a coluna lev
 
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim (no escopo `aberto`): verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
-`sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Quatro projetos de exemplo, um por
-combinação, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
+`sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Cinco projetos de exemplo, um por
+combinação e um com quatro equipes, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
 
 O topo do painel mostra o tipo do projeto (`Scrum · Escopo fechado · prazo 02/04/2027`), e o clique leva à tela Projeto,
 que explica o modo e o escopo. Os nomes antigos, `scrumban` e `definido`, continuam aceitos na leitura.
@@ -415,7 +415,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **Várias equipes**: o seletor do topo troca de equipe; cada uma tem o endereço dela (`/<sigla>/`), com o quadro, as telas e
      as cerimônias. `sabia painel --equipe <sigla>` abre direto na equipe; sem ele, a página inicial pergunta qual, num
      combo box com a `ativa` do perfil já marcada. O quadro grava só na
-     branch base da equipe exibida. O painel é sempre de uma equipe: o roadmap de todas é o `sabia roadmap`.
+     branch base da equipe exibida. A opção **Todas as equipes** abre o Acompanhamento (o mesmo do `sabia roadmap`).
    - **Vários repositórios**: o card mostra quantos MRs do item já entraram (`MRs 1/2`), com o link de cada um, e a página do item, o
      estado de cada MR. Concluir só aparece com todos mesclados.
    - **Review**: a review da sprint, em etapas que o apresentador (quem abriu o painel, na própria máquina)
@@ -434,21 +434,24 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **`sabia tags`**: as tags do backlog da equipe, com quantos itens usam cada uma e os
      pares que parecem a mesma; `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e
      `--juntar <de> <para>` troca uma pela outra em todos os itens, num commit na branch base.
-   - **`sabia roadmap`**: o **roadmap completo**, a página gerencial, só leitura, de todas as equipes (`--rede` e
-     `--porta` como no painel; padrão 4791, e 4781 com `--rede`). O Gantt da aba Roadmap, com um grupo por equipe num
-     eixo comum, lido do `roadmap.md`, do backlog e das sprints na branch base de cada uma no remoto (sem acesso, a
-     equipe aparece "não atualizada", com o que a máquina tem), cada uma com a previsão pela vazão dela. No topo, o
-     resumo (em curso, atrasadas, em risco e o avanço da release em curso de cada equipe) e os filtros por equipe,
-     estado e tag. Com `--json`, o roadmap da equipe (`--equipe`, padrão a ativa), o que a aba Roadmap mostra; com
-     `--json --todas`, o de todas: cada release com o avanço, o estado,
-     o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão; o épico sem
-     fatias pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (os objetivos, as
-     datas no escopo aberto e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; os itens estão na coluna
-     `release` do backlog, que quem tem `produto` troca também na página do item (no épico, as fatias abertas vão junto). O
-     formato antigo é lido, com aviso, e o `sabia atualizar` passa a lista de itens de cada release para a coluna.
-     **Sub-releases:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos e datas próprios). A
-     release dividida soma o avanço delas, fica com a previsão da última e só conclui depois de todas. No quadro, o filtro
-     **Release ▾** fica em árvore.
+   - **`sabia roadmap`**: o **Acompanhamento**, a página gerencial, só leitura, de todas as equipes (`--rede` e
+     `--porta` como no painel; padrão 4791, e 4781 com `--rede`); no `sabia painel`, é a opção **Todas as equipes** do
+     seletor. Mostra o **Mês** (30 dias), a **Quinzena** (15) ou a **Semana** (7) até hoje, comparados com o período
+     anterior do mesmo tamanho. Um cartão por projeto: no escopo fechado, o percentual feito e o planejado para hoje,
+     o avanço no período, o prazo com a folga ou o atraso, a previsão e o quanto ela andou, e o ritmo; no aberto, o
+     avanço da release atual. Em cada um, as entregas e o que pede atenção (passa do prazo, item parado por outra
+     equipe, previsão que piorou, item que já pode ser retomado). No fim, o Gantt das releases de todas. Os dados são
+     os da branch base de cada equipe no remoto (sem acesso, a equipe aparece "não atualizada", com o que a máquina
+     tem). Com `--json`, o roadmap da equipe (`--equipe`, padrão a ativa), o que a aba Roadmap mostra; com `--json
+     --todas`, o de todas, com os números do Acompanhamento: cada release com o avanço, o estado, o prazo (atrasada:
+     passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão; o épico sem fatias, no escopo
+     fechado, pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (os objetivos, as
+     datas no escopo aberto e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; os itens estão na
+     coluna `release` do backlog, que quem tem `produto` troca também na página do item (no épico, as fatias abertas
+     vão junto). O formato antigo é lido, com aviso, e o `sabia atualizar` passa a lista de itens de cada release para
+     a coluna. **Sub-releases:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos e
+     datas próprios). A release dividida soma o avanço delas, fica com a previsão da última e só conclui depois de
+     todas. No quadro, o filtro **Release ▾** fica em árvore.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint. No modo `kanban`, só as de fluxo, por semana.

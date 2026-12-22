@@ -866,7 +866,7 @@ function cliente() {
 
   // o seletor de equipe (só com várias): cada uma tem o quadro e as telas dela; a aba aberta continua na troca
   const eqSel = $("#equipe-sel");
-  if (eqSel) eqSel.addEventListener("change", () => { location.href = eqSel.value + "/" + location.hash; });
+  if (eqSel) eqSel.addEventListener("change", () => { location.href = eqSel.value + "/" + (eqSel.value === "/acompanhamento" ? "" : location.hash); });
   // o topo e a barra: sprint, vista, tipos, só com aviso, busca e a configuração das colunas
   const sel = $("#sprint");
   sel.innerHTML = SP.map((sp, i) => '<option value="' + i + '">' + esc(sp.chave) + (i === 0 && sp.aberta ? " (atual)" : "") + "</option>").join("");
@@ -1017,7 +1017,7 @@ export function paginaHtml(status, token = "") {
   <span class="brand">${AVE}<span>Sabiá</span></span>
   <span class="ver">${esc(status.sabia)}</span>
   <span class="onde" id="onde">Quadro Kanban<span>${esc(status.projeto)}</span></span>
-  ${status.painel?.equipes.length ? `<label class="campo">Equipe <select id="equipe-sel" autocomplete="off">${status.painel.equipes.map((e) => `<option value="${esc(e.base)}"${e.base === status.painel.base ? " selected" : ""}>${esc(e.nome)} (${esc(e.sigla)})</option>`).join("")}</select></label>` : ""}
+  ${status.painel?.equipes.length ? `<label class="campo">Equipe <select id="equipe-sel" autocomplete="off">${status.painel.equipes.map((e) => `<option value="${esc(e.base)}"${e.base === status.painel.base ? " selected" : ""}>${esc(e.nome)} (${esc(e.sigla)})</option>`).join("")}<option value="/acompanhamento">Todas as equipes</option></select></label>` : ""}
   ${tipoNoTopo(status)}
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>

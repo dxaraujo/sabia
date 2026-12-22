@@ -24,7 +24,7 @@ import { statusDoProjeto, lerTexto, comFimDeLinha, trabalhoDe } from "./status.m
 import { abrirPainel } from "./painel.mjs";
 import { executar, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
-import { abrirRoadmapCompleto, dadosDoRoadmapCompleto } from "./roadmap-completo.mjs";
+import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
 import { carregar, compilar, versaoMenor, grafoAscii, LEGENDA, partes, temDesvio, validarToolkitFonte, errosDaDescricao, validarSkillsDaPasta, LIMITE_DESCRICAO, medir } from "./compilar.mjs";
@@ -2202,7 +2202,7 @@ const USO = [
   ["sabia repos atualizar", "git fetch em cada um; o que está parado na branch base, sem nada seu, avança até o remoto", "[<nome> …] [--projeto <pasta>]   (nunca junta nem descarta trabalho: noutra branch, só busca)"],
   ["sabia status", "o estado do fluxo da equipe em JSON, para bots e scripts (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (uma entrada por equipe)\n" +
     "      com várias equipes, faz um git fetch: confere no remoto os itens de outra equipe que impedem os desta, e avisa quais desta foram citados por outra"],
-  ["sabia roadmap", "o roadmap completo: a página gerencial, só leitura, com as releases de todas as equipes num Gantt, lidas da branch base de cada uma no remoto; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4791, e 4781 com --rede; ocupada, uma livre) [--rede] [--json [--equipe <sigla>] [--todas]]\n" +
+  ["sabia roadmap", "o Acompanhamento: a página gerencial, só leitura, de todas as equipes (o avanço no mês, na quinzena ou na semana, a previsão, os avisos e o Gantt das releases), lida da branch base de cada uma no remoto; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4791, e 4781 com --rede; ocupada, uma livre) [--rede] [--json [--equipe <sigla>] [--todas]]\n" +
     "      no topo, o resumo (em curso, atrasadas, em risco e o avanço da release em curso de cada equipe) e os filtros por equipe, estado e tag; o clique na barra abre os itens\n" +
     "      cada release com o avanço, o estado, o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão por Monte Carlo (a data de 85% de chance, sorteando as sprints fechadas; no modo kanban, as semanas), com o farol contra o Fim\n" +
     "      sem acesso ao remoto, a equipe aparece não atualizada, com o que a máquina tem\n" +
@@ -2372,8 +2372,8 @@ const COMANDOS = {
     const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   tags: (args, o) => tagsDoProjeto(args, o),
   roadmap: async (_, o) => {
-    if (o.json) return void ctx.log(JSON.stringify(o.todas ? dadosDoRoadmapCompleto({ projeto: o.projeto, exec: ctx.exec }) : roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2));
-    return ateFechar(await abrirRoadmapCompleto({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede }));
+    if (o.json) return void ctx.log(JSON.stringify(o.todas ? dadosDoAcompanhamento({ projeto: o.projeto, exec: ctx.exec }) : roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2));
+    return ateFechar(await abrirAcompanhamento({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede }));
   },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
