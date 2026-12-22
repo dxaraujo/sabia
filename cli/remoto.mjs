@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { equipesDe } from "./equipes.mjs";
 import { lerKanban, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
-import { aPartirDe, modoGravado } from "./modo.mjs";
+import { aPartirDe, escopoGravado, modoGravado } from "./modo.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
 const VALIDADE = 60000, VALIDADE_DA_FALHA = 300000, ESPERA = 15000;
@@ -59,6 +59,13 @@ function sprintsDoRemoto(r, hoje) {
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
+/** O burn-up só na equipe kanban + definido (D21), pelo `acordos.json` publicado (sem o campo, como o `tipoDe`). */
+function burnupDoRemoto(r) {
+  let a = null; try { a = JSON.parse(r.ler("acordos.json") ?? "null"); } catch { /* sem acordos: sem burn-up */ }
+  const modo = modoGravado(a) ?? (r.listar("sprints").some((f) => /(^|\/)sprint-\d+\.md$/.test(f)) ? "scrumban" : "kanban");
+  return modo === "kanban" && escopoGravado(a) === "definido";
+}
+
 /** O roadmap de todas as equipes, lido da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
  *  → { hoje, equipes: [{ sigla, nome, branch_base, atualizada, motivo, roadmap }] }. `roadmap` é nulo na equipe sem
  *  `roadmap.md`. A falha de uma não tira as outras. */
@@ -66,6 +73,6 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
   return { hoje, equipes: equipesDe(path.resolve(raiz)).map((e) => {
     const r = remoto.da(e), texto = r.ler("roadmap.md");
     return { sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo,
-      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje, aPartirDe: aPartirDe(r.ler("acordos.json")) }) };
+      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje, aPartirDe: aPartirDe(r.ler("acordos.json")), burnup: burnupDoRemoto(r) }) };
   }) };
 }

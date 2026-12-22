@@ -99,6 +99,12 @@ export const CSS_TELAS = `
 .tela .pilha{display:flex;gap:2px;height:14px}
 .tela .vazao-sem{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
 .tela .vazao-sem rect{fill:var(--brand)}
+.tela .burnup{display:block;width:100%;max-width:640px;height:auto;margin:10px 0}
+.tela .burnup text{font-size:10px;fill:var(--muted)}
+.tela .burnup .escopo{stroke:var(--title);stroke-dasharray:4 3;stroke-width:1.5}
+.tela .burnup .fim{stroke:var(--critico);stroke-dasharray:2 3}
+.tela .burnup .feito{fill:none;stroke:var(--brand);stroke-width:2}
+.tela .burnup circle{fill:var(--brand)}
 .tela tr.corte td{padding:4px 10px;font-size:12px;color:var(--muted);border-top:2px dashed var(--brand);background:transparent}
 .tela tr.corte.p50 td{border-top-color:var(--atencao)}
 .tela .vazao-sem .fora rect{fill:var(--muted);opacity:.45}
@@ -380,6 +386,21 @@ export function telasCliente() {
       const FAROL = { verde: ["ok", "no prazo com 85% de chance"], amarelo: ["atencao", "no prazo só com 50% de chance"], vermelho: ["critico", "mais provável depois do Fim"], cinza: ["", "sem previsão bastante"] };
       const farol = (p) => (p?.farol && p.farol !== "cinza" ? '<span class="farol ' + p.farol + '" title="' + esc(FAROL[p.farol][1]) + '">' + ponto(FAROL[p.farol][0]) + "</span>" : "");
       const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : farol(r.previsao) + '<span title="P50 ' + esc(dia(r.previsao.p50)) + " · P85 " + esc(dia(r.previsao.p85)) + " · P95 " + esc(r.previsao.p95 ? dia(r.previsao.p95) : "?") + '">previsão ' + (r.previsao.aproximada ? "≈ " : "") + "P85 " + dia(r.previsao.p85) + "</span>");
+      // o burn-up (kanban + escopo definido): o feito acumulado por semana contra a linha de escopo, e o Fim
+      const burnup = (r) => {
+        const B = r.burnup;
+        if (!B || !B.semanas.length) return "";
+        const W = B.semanas, LW = 560, AL = 140, L0 = 30, topo = Math.max(B.escopo, ...W.map((w) => w.feitas), 1), passo = (LW - L0 - 10) / Math.max(1, W.length - 1);
+        const X = (k) => L0 + k * passo, Y = (v) => 10 + AL - AL * v / topo, pts = W.map((w, k) => X(k).toFixed(1) + "," + Y(w.feitas).toFixed(1)).join(" ");
+        const kFim = r.fim ? W.findIndex((w) => w.semana > r.fim) : -1;
+        return '<svg class="burnup" viewBox="0 0 ' + LW + " " + (AL + 34) + '" role="img" aria-label="Burn-up da ' + esc(r.release) + '">'
+          + '<line class="escopo" x1="' + L0 + '" x2="' + (LW - 10) + '" y1="' + Y(B.escopo) + '" y2="' + Y(B.escopo) + '"><title>escopo: ' + pl(B.escopo, "item", "itens") + "</title></line>"
+          + '<text x="' + (L0 - 6) + '" y="' + (Y(B.escopo) + 4) + '" text-anchor="end">' + B.escopo + '</text><text x="' + (L0 - 6) + '" y="' + (Y(0) + 4) + '" text-anchor="end">0</text>'
+          + (kFim > 0 ? '<line class="fim" x1="' + X(kFim - 0.5) + '" x2="' + X(kFim - 0.5) + '" y1="10" y2="' + (AL + 10) + '"><title>Fim ' + dia(r.fim) + "</title></line>" : "")
+          + '<polyline class="feito" points="' + pts + '"></polyline>'
+          + W.map((w, k) => '<circle cx="' + X(k).toFixed(1) + '" cy="' + Y(w.feitas).toFixed(1) + '" r="2.5"><title>semana de ' + dia(w.semana) + ": " + w.feitas + " de " + B.escopo + "</title></circle>").join("")
+          + '<text x="' + L0 + '" y="' + (AL + 28) + '">' + dia(W[0].semana) + '</text><text x="' + (LW - 10) + '" y="' + (AL + 28) + '" text-anchor="end">' + dia(W.at(-1).semana) + "</text></svg>";
+      };
       const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
       const seg = '<div class="seg vista-r" role="group" aria-label="Vista do roadmap"><button type="button" data-vista-r="gantt" aria-pressed="' + (vistaR === "gantt") + '">Gantt</button><button type="button" data-vista-r="lista" aria-pressed="' + (vistaR === "lista") + '">Lista</button></div>';
       if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R }], { hoje: RM.hoje, paraItem }) + fora;
@@ -391,6 +412,7 @@ export function telasCliente() {
         return '<section class="release" data-estado="' + esc(r.estado || "") + '"' + (r.dentro_de ? ' data-dentro-de="' + esc(r.dentro_de) + '"' : "") + '><header><span class="selo">' + esc(r.release) + "</span>" + selo(r) + marcaSub + tagsR
           + '<span class="prev">' + (r.inicio ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas") + " · " + prev(r) + "</span></header>"
           + (r.objetivos.length ? '<ul class="objetivos">' + r.objetivos.map((o) => "<li>" + md(o) + "</li>").join("") + "</ul>" : '<p class="objetivos geral">sem objetivos</p>')
+          + burnup(r)
           + '<div class="rel-med">' + med(pct(r.feitos, r.total)) + "<span>" + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + (subs.length ? " · " + pl(subs.length, "sub-release", "sub-releases") : "") + "</span></div>"
           + (subs.length ? subs.map(secao).join("") : '<div class="rola">' + (r.itens.length || r.outros.length ? "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th><th>Avanço</th><th>Responsável</th></tr></thead><tbody>" + r.itens.map(item).join("")
             + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="6">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum item nesta release.")) + "</div>") + "</section>";

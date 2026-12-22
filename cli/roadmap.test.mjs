@@ -248,3 +248,13 @@ test("linha de corte: até onde o backlog ordenado chega com 85% e 50% de chance
   assert.deepEqual(historicoDe(sprints, []).capacidade_85, { sprints: 3, p50: 3, p85: 2, p95: 2 });
   assert.equal(historicoDe(sprints.slice(0, 3), []).capacidade_85, null);
 });
+
+test("burn-up: só com burnup (kanban + definido), o feito acumulado por semana contra o escopo da release", () => {
+  const datas = { "FT-040": "2026-11-10", "FT-071": "2026-11-25" };
+  const com = itens.map((x) => (datas[x.id] ? { ...x, concluida_em: datas[x.id] } : x));
+  const t = "## R1\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-11-02 |\n| Fim | 2026-12-18 |\n| Concluída em | |\n### Itens\n- EP-04\n- FT-071\n- AT-012\n";
+  assert.equal(roadmapDaEquipe(t, { itens: com, sprints, hoje: "2026-12-01" }).releases[0].burnup, undefined);
+  const b = roadmapDaEquipe(t, { itens: com, sprints, hoje: "2026-12-01", burnup: true }).releases[0].burnup;
+  // EP-04: FT-040, FT-041 e FT-060 (a cancelada fora); mais o FT-071; a sustentação fora → escopo 4
+  assert.deepEqual([b.escopo, b.semanas.map((w) => [w.semana, w.feitas])], [4, [["2026-11-02", 0], ["2026-11-09", 1], ["2026-11-16", 1], ["2026-11-23", 2], ["2026-11-30", 2]]]);
+});

@@ -6,7 +6,7 @@ import path from "node:path";
 import { ID_ITEM, equipeDoCli, planDe } from "./equipes.mjs";
 import { celulas, lerTexto, semValor, statusColuna, tabela, trabalhoDe } from "./status.mjs";
 import { farolDe, previsaoDe } from "./metricas.mjs";
-import { aPartirDe } from "./modo.mjs";
+import { aPartirDe, tipoDe } from "./modo.mjs";
 import { MAX_TAGS, normalizarTags } from "./tags.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "") && !Number.isNaN(Date.parse(x));
@@ -95,11 +95,31 @@ export function lerRoadmap(texto) {
   return { formato: "novo", releases, avisos };
 }
 
+const segunda = (d) => { const t = new Date(d + "T00:00:00Z"); return maisDias(d, -((t.getUTCDay() + 6) % 7)); };
+
+/** O burn-up de uma release: as datas de conclusão das unidades dela (a fatia e o bug; do épico, as fatias) somadas
+ *  por semana, da semana do `inicio` (ou da primeira conclusão) à de `hoje`. → { escopo, semanas: [{ semana, feitas }] }
+ *  (o acumulado, da mais antiga à mais nova) ou nulo sem unidade. */
+export function burnupDe(its, { inicio = null, hoje, fatiasDe }) {
+  const datas = [];
+  let escopo = 0;
+  for (const x of its) {
+    if (x.fora || CANCELADO.has(x.status) || x.tipo === "sustentação") continue;
+    if (x.tipo === "épico" && x.fatias) { const fs = fatiasDe(x.id); escopo += fs.length; for (const f of fs) if (CONCLUIDO.has(f.status) && ehData(f.concluida_em)) datas.push(f.concluida_em); continue; }
+    escopo += x.tipo === "épico" ? x.unidades : 1;
+    if (CONCLUIDO.has(x.status) && ehData(x.concluida_em)) datas.push(x.concluida_em);
+  }
+  if (!escopo) return null;
+  const de = segunda([inicio, ...datas].filter(ehData).sort()[0] ?? hoje), ate = segunda(hoje), semanas = [];
+  for (let w = de; w <= ate && semanas.length < 260; w = maisDias(w, 7)) semanas.push({ semana: w, feitas: datas.filter((d) => d <= maisDias(w, 6)).length });
+  return { escopo, semanas };
+}
+
 /** O roadmap com o backlog e as sprints: cada release com os itens (título, tipo, status, tags e, do épico, as fatias),
  *  o avanço, o estado, o prazo e a previsão; os itens abertos sem release; e os avisos. `itens` são os cards (id,
  *  titulo, tipo, status, pai, tags, responsavel, iniciada_em, concluida_em). Um item numa release só: a segunda vez
  *  é recusada com aviso. A fatia que está numa release sai da conta do épico dela (a antecipada). */
-export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null } = {}) {
+export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, burnup = false } = {}) {
   const lido = lerRoadmap(texto), avisos = [...lido.avisos], porId = new Map(itens.map((c) => [c.id.toLowerCase(), c])), visto = new Map();
   for (const r of lido.releases) r.itens = r.itens.filter((id) => {
     const k = id.toLowerCase();
@@ -155,8 +175,11 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       // `data` é o P85 (o compromisso); `de` e `ate`, a faixa do P50 ao P95
       previsao = { data: q.p85, de: q.p50, ate: q.p95, p50: q.p50, p85: q.p85, p95: q.p95, unidades: restam, aproximada, farol: farolDe(q, r.fim) };
     }
+    // o burn-up (só em kanban + definido, D21): as unidades feitas por semana, do Início (ou da primeira conclusão) até
+    // hoje, contra o escopo de agora; a linha de escopo com os degraus dos re-baselines vem depois (Etapa 5)
+    const curva = burnup ? burnupDe(its, { inicio: r.inicio, hoje, fatiasDe }) : null;
     const x = { release: r.release, dentro_de: r.dentro_de, tags: r.tags, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em, previsao_escrita: r.previsao_escrita, outros: r.outros,
-      itens: its, total: validos.length, feitos, previsao };
+      itens: its, total: validos.length, feitos, previsao, ...(curva ? { burnup: curva } : {}) };
     if (!r.concluida_em && validos.length && feitos === validos.length) avisos.push(`${r.release}: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial`);
     return { ...x, estado: estadoDaRelease(x, hoje), prazo: prazoDaRelease(x, hoje) };
   });
@@ -214,7 +237,7 @@ export function roadmapDoProjeto({ projeto = ".", agora = new Date(), equipe = n
   const ler = (f) => { try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
   const texto = ler("roadmap.md");
   return { versao: 1, projeto: path.basename(raiz), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
-    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje, aPartirDe: aPartirDe(ler("acordos.json")) }) };
+    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje, aPartirDe: aPartirDe(ler("acordos.json")), burnup: tipoDe(raiz, plan).burnup }) };
 }
 
 /* O Gantt das releases, pelo ReleaseGantt do sabia-app: a coluna fixa (o selo, os objetivos e o prazo), um mês por
