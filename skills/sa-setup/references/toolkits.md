@@ -109,6 +109,7 @@ Formato definido por [toolkit.schema.json](~/.sabia/framework/schemas/toolkit.sc
 | `agentes[]` | descontinuado: o toolkit não traz agente; gera aviso e é ignorado, e a skill do passo vai ao subagente que roda o passo |
 | `steering[]` | regras da stack: vira `file://` nos agentes dos papéis indicados |
 | `comandos` | **proposta** para a seção Comandos do `sabia.md` quando o repositório não deixa claro; a pessoa confirma |
+| `atualizacao` | opcional — a receita da troca de versão da stack: a `skill` (uma das `skills[]`, com os papéis `especificador` e `desenvolvedor`) e os comandos `ensaiar`, `aplicar`, `converter` e `seguranca`, cada um opcional. Vai no prompt dos dois agentes, para a `sa-planejamento.atualizacao`. Ponha `requer.sabia` `3.1.0` |
 | `verificacao` | texto que a `sa-verificar` usa para executar os cenários de aceite desse tipo de projeto; vai no prompt do `sa-desenvolvedor`, como "na verificação (`sa-verificar.verificar`)" |
 
 ## Passos

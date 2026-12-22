@@ -63,7 +63,7 @@ function sprintsDoRemoto(r, hoje) {
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
-const conferenciaCurta = (c) => c && { provadas: c.provadas, total: c.total, pct: c.pct };
+const conferenciaCurta = (c) => c && { conta: c.conta, provadas: c.provadas, total: c.total, pct: c.pct };
 
 /** Todas as equipes, lidas da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
  *  → { hoje, equipes: [{ sigla, nome, branch_base, atualizada, motivo, modo, escopo, meta, prazo, roadmap, acompanhamento,

@@ -124,6 +124,16 @@ export function versaoMenor(a, b) {
 const relativo = (c) => typeof c === "string" && !/^[/~]|\\|^[A-Za-z]:/.test(c) && !c.split("/").includes("..");
 const sob = (raiz, f) => path.resolve(f).startsWith(path.resolve(raiz) + path.sep);
 
+/** Os comandos do campo `atualizacao` do toolkit.json, e o que há de errado nele. */
+export const COMANDOS_DA_ATUALIZACAO = ["ensaiar", "aplicar", "converter", "seguranca"];
+export function errosDaAtualizacao(man) {
+  const a = man.atualizacao;
+  if (a == null) return [];
+  if (typeof a !== "object" || Array.isArray(a)) return ["atualizacao: use {skill, ensaiar, aplicar, converter, seguranca} (só a skill é obrigatória)"];
+  const sk = (man.skills || []).find((s) => s.caminho === a.skill), fora = Object.keys(a).filter((k) => k !== "skill" && !(COMANDOS_DA_ATUALIZACAO.includes(k) && typeof a[k] === "string" && a[k].trim()));
+  return [...(!sk ? [`atualizacao: a skill ${a.skill ?? "?"} não está em skills`] : ["especificador", "desenvolvedor"].filter((p) => !(sk.papeis || []).includes(p)).map((p) => `atualizacao: a skill ${a.skill} não traz o papel ${p} em papeis`)), ...fora.map((k) => `atualizacao: ${k} não vale (os comandos são ${COMANDOS_DA_ATUALIZACAO.join(", ")}, em texto)`)];
+}
+
 /**
  * Erros do toolkit na pasta `tk` contra o Sabiá `fw`: requer, tipos (o tipo vai para uma skill do toolkit, com o fluxo e
  * o template do tipo, arquivos da pasta lidos pelo caminho) e critérios de revisão. O Sabiá não compila conteúdo de toolkit.
@@ -149,6 +159,7 @@ export function validarToolkitFonte(fw, tk) {
     for (const k of ["fluxo", "template"].filter((k) => k in q))
       if (!relativo(q[k]) || !sob(tk, path.join(tk, q[k])) || !fs.statSync(path.join(tk, q[k]), { throwIfNoEntry: false })?.isFile()) erros.push(`tipo ${sg}: falta o ${k} ${q[k]} na pasta do toolkit`);
   }
+  erros.push(...errosDaAtualizacao(man));
   const doSabia = new Set([...(m.padroes["sa-revisar"]?.find((p) => p.nome === "criterios-revisao.md")?.corpo || "").matchAll(/^\| ([A-Z]\d+) \|/gm)].map((r) => r[1]));
   const ids = (man.criterios_revisao || []).map((r) => r.id);
   for (const r of man.criterios_revisao || []) {

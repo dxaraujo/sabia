@@ -21,7 +21,7 @@ com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
 - Protótipo → `sa-especificar.prototipo` (só vale aprovado pelo cliente, numa linha de Decisões). Reunião →
   `sa-especificar.reuniao` (a transcrição fica em `.sabia/local/reunioes/`; sobe só a ATA). Alinhar decisões →
   `sa-entrevistar.entrevistar`, em rodadas, sempre com a recomendação.
-- Equipe, acordos e roadmap → `sa-planejamento.inicial`. Projeto de escopo fechado inteiro → `sa-planejamento.projeto`. Sprint → `sa-planejamento.sprint`. Review →
+- Equipe, acordos e roadmap → `sa-planejamento.inicial`. Projeto de escopo fechado inteiro → `sa-planejamento.projeto`. Troca de versão do mesmo sistema → `sa-planejamento.atualizacao`. Sprint → `sa-planejamento.sprint`. Review →
   `sa-planejamento.review`. Retrospectiva → `sa-planejamento.retrospectiva` (com a curadoria das Lições aprendidas em
   Regras aprendidas).
 - **Fatos vêm da pesquisa** (`sa-pesquisar.pesquisar`), numa cópia de você, de contexto novo, com a skill do papel;

@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AGENTES_DO_PAPEL, ALIAS_PASSO, CATALOGO, carregar, papeisDoFluxo, realocarLinks, SUBAGENTE } from "./compilar.mjs";
+import { AGENTES_DO_PAPEL, ALIAS_PASSO, CATALOGO, carregar, COMANDOS_DA_ATUALIZACAO, errosDaAtualizacao, papeisDoFluxo, realocarLinks, SUBAGENTE } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
 import { conferirComandos, errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
@@ -295,6 +295,12 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
         if (!(extras[ag] ??= []).includes(linha)) extras[ag].push(linha);
     }
     if (man.verificacao) (extras[HERDA] ??= []).push(`Na verificação (\`sa-verificar.verificar\`), a verificação de aceite do toolkit \`${nome}\`: ${man.verificacao}`);
+    const at = errosDaAtualizacao(man);
+    erros.push(...at.map((e) => `toolkit ${nome}: ${e}`));
+    if (man.atualizacao && !at.length) {
+      const linha = `Na atualização de versão (\`sa-planejamento.atualizacao\` e os itens dela), a receita do toolkit \`${nome}\`: a skill \`${nomeSkill(man.atualizacao.skill)}\`${COMANDOS_DA_ATUALIZACAO.filter((k) => man.atualizacao[k]).map((k) => `; ${k}: \`${man.atualizacao[k]}\``).join("")}`;
+      for (const ag of ["sa-especificador", HERDA]) (extras[ag] ??= []).push(linha);
+    }
     for (const s of man.steering ?? []) {
       if (!existe(arq(dentro(s.caminho, nome))[1])) {
         erros.push(`toolkit ${nome}: steering ${s.caminho} não existe na pasta do toolkit`);

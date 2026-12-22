@@ -25,7 +25,8 @@ O MR lido e o `equipe.json`.
    Com mais de um repositório, os itens 1 e 2 são de cada MR, e o item 3 vale antes do merge de qualquer um.
 4. **Migração.** O item é o da linha `**Virada:**` do `<planejamento>/cobertura.md` → rode `npx sabia reversa batimento` e mostre: a
    virada só fecha com toda regra provada, fora do projeto ou com exceção. A exceção é linha da tabela Exceções do
-   `cobertura.md`, aceita por quem tem `produto`, com o motivo; ofereça registrá-la, nunca a decida.
+   `cobertura.md`, aceita por quem tem `produto`, com o motivo; ofereça registrá-la, nunca a decida. Na atualização de versão, a linha
+   e a tabela ficam no `mapa-migracao.md`, e o que falta aparece em Entregas, no `npx sabia painel`.
 5. Falta algo → diga o que falta (quem pode revisar: o dono no `CODEOWNERS` e os desenvolvedores do `equipe.json`).
 
 ## Pare se

@@ -17,6 +17,8 @@ Valem em todos os fluxos da skill.
     nasce com o `npx sabia projeto`, e o `npx sabia reversa cobertura` o confere. Com ele vêm o `molde-migracao.md` (o template
     `sa-planejamento/molde-migracao.md`), o `confronto.md`, a pasta `provas/` (o template `sa-verificar/provas.md`) e dois que só o CLI
     escreve: o `mapa-migracao.md` e a foto `extracao.json`;
+  - `atualizacao.md`, só na troca de versão do mesmo sistema: o template `sa-planejamento/atualizacao.md`, que traz também o
+    `mapa-migracao.md` dela, com cenários no lugar das regras;
   - `kanban.md`, só no modo `kanban`: o template `sa-planejamento/kanban.md`; os três abaixo são só do `scrum`;
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;
   - `historico-de-entregas.md` (o que cada sprint entregou, escrito pela review): o template `sa-planejamento/historico-de-entregas.md`;

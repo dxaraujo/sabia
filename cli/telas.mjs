@@ -312,11 +312,13 @@ export function telasCliente() {
   }
   // a migração: as regras do legado já provadas no sistema novo. Não entra na previsão: a conferência costuma fechar em lote
   function conferencia(C) {
+    // na atualização de versão, o que se prova são cenários
+    const cen = C.conta === "cenário", itens = cen ? ["cenário", "cenários"] : ["regra", "regras"], nome = cen ? "Conferência com a versão anterior" : "Conferência com o legado";
     const k = Math.max(0, C.pontos.length - 1), falta = C.total - C.provadas - C.excecoes;
     const serie = { unidade: C.unidade, periodos: C.periodos, atual: k, pontos: C.pontos.map((p) => ({ ...p, entraram: 0 })) };
-    const rel = C.releases.length ? '<p class="burnup-l">' + C.releases.map((r) => "<span><b>" + esc(r.release) + "</b> " + r.provadas + " de " + pl(r.total, "regra", "regras") + "</span>").join("") + "</p>" : "";
-    const frase = [falta ? (falta === 1 ? "Falta provar <b>1 regra</b>" : "Faltam provar <b>" + falta + " regras</b>") + " antes de desligar o legado." : C.semDestino ? "" : "Tudo conferido: o legado pode ser desligado.", C.excecoes ? pl(C.excecoes, "exceção aceita", "exceções aceitas") + "." : "", C.semDestino ? pl(C.semDestino, "regra ainda sem destino", "regras ainda sem destino") + "." : ""].filter(Boolean).join(" ");
-    return '<section class="grafico"><header><h2>Conferência com o legado</h2><span>regras provadas no sistema novo, por ' + C.unidade + "</span></header>" + (C.pontos.length ? burnup(serie, { nome: "Conferência com o legado", qual: "conferencia", feito: "conferido" }) : "") + rel + (frase ? '<p class="frase">' + frase + "</p>" : "") + "</section>";
+    const rel = C.releases.length ? '<p class="burnup-l">' + C.releases.map((r) => "<span><b>" + esc(r.release) + "</b> " + r.provadas + " de " + pl(r.total, ...itens) + "</span>").join("") + "</p>" : "";
+    const frase = [falta ? (falta === 1 ? "Falta provar <b>1 " + itens[0] + "</b>" : "Faltam provar <b>" + falta + " " + itens[1] + "</b>") + (cen ? " antes de concluir a atualização." : " antes de desligar o legado.") : C.semDestino ? "" : cen ? "Tudo conferido na versão nova." : "Tudo conferido: o legado pode ser desligado.", C.excecoes ? pl(C.excecoes, "exceção aceita", "exceções aceitas") + "." : "", C.semDestino ? pl(C.semDestino, "regra ainda sem destino", "regras ainda sem destino") + "." : ""].filter(Boolean).join(" ");
+    return '<section class="grafico"><header><h2>' + nome + "</h2><span>" + (cen ? "cenários provados na versão nova, por " : "regras provadas no sistema novo, por ") + C.unidade + "</span></header>" + (C.pontos.length ? burnup(serie, { nome, qual: "conferencia", feito: "conferido" }) : "") + rel + (frase ? '<p class="frase">' + frase + "</p>" : "") + "</section>";
   }
   // o planejado: a linha de base do cronograma ou, sem ela, a reta do início ao prazo; sem os dois, não existe
   const planejado = (B, d) => {
@@ -351,7 +353,7 @@ export function telasCliente() {
     const tra = (cor, larg, tr) => '<svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke-linecap="round" style="stroke:var(' + cor + ");stroke-width:" + larg + (tr ? ";stroke-dasharray:" + tr : "") + '"/></svg>', forma = (x) => '<svg width="26" height="10" aria-hidden="true">' + x + "</svg>";
     const leg = [[tra("--brand", 3), feito], B.plano && [tra("--muted", 2, "2 5"), "planejado no início"], V && [tra("--brand", 2, "6 5"), "previsão, 85% de chance"], V && [forma('<rect width="26" height="10" rx="2" style="fill:color-mix(in srgb,var(--brand) 18%,transparent)"/>'), "faixa provável"],
       ent.some(Boolean) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--orange)"/>'), "itens que entraram depois do início"],
-      B.pontos.some((p) => p.caiu) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--critico)"/>'), "regras que deixaram de estar provadas"]].filter(Boolean);
+      B.pontos.some((p) => p.caiu) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--critico)"/>'), "o que deixou de estar provado"]].filter(Boolean);
     // uma série só já tem o nome no título
     if (leg.length === 1) leg.pop();
     return '<div class="burnup" data-burnup="' + qual + '"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + nome + ": " + txt + (V ? ", término previsto até " + dataBr(V.p85) + " com 85% de chance" : "") + '">' + s + "</svg></div>" + (leg.length ? '<p class="burnup-l">' + leg.map(([a, b]) => "<span>" + a + b + "</span>").join("") + "</p>" : "");
@@ -706,7 +708,7 @@ export function telasCliente() {
     const k = Number(alvo.dataset.k), p = B.pontos[k], conf = p && p.provadas != null, b = conf ? null : planejado(B, p ? p.em : B.periodos[k].fim), cx = Number(alvo.getAttribute("x")) + Number(alvo.getAttribute("width")) / 2;
     mira.setAttribute("x1", cx); mira.setAttribute("x2", cx); mira.style.opacity = 1;
     if (!d) { d = document.createElement("div"); d.className = "burnup-d"; gr.append(d); }
-    d.innerHTML = "<b>" + esc(B.periodos[k].longo) + "</b>" + [conf ? "Conferido: " + n(p.pct) + "% (" + p.provadas + " de " + pl(B.total, "regra", "regras") + ")" : p ? "Feito: " + n(p.pct) + "% (" + p.feitos + " de " + p.escopo + ")" : "", b != null ? "Planejado: " + Math.round(b) + "%" : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? "Entrou 1 item" : "Entraram " + p.entraram + " itens") : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? "Saiu 1 item" : "Saíram " + -p.entraram + " itens") : ""].filter(Boolean).join("<br>");
+    d.innerHTML = "<b>" + esc(B.periodos[k].longo) + "</b>" + [conf ? "Conferido: " + n(p.pct) + "% (" + p.provadas + " de " + (B.conta === "cenário" ? pl(B.total, "cenário", "cenários") : pl(B.total, "regra", "regras")) + ")" : p ? "Feito: " + n(p.pct) + "% (" + p.feitos + " de " + p.escopo + ")" : "", b != null ? "Planejado: " + Math.round(b) + "%" : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? "Entrou 1 item" : "Entraram " + p.entraram + " itens") : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? "Saiu 1 item" : "Saíram " + -p.entraram + " itens") : ""].filter(Boolean).join("<br>");
     const x = cx * gr.clientWidth / 1180;
     d.style.left = (cx > 800 ? x - d.offsetWidth - 14 : x + 14) + "px";
   }

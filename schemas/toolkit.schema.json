@@ -249,6 +249,40 @@
       "type": "string",
       "description": "Como executar os cenários de aceite neste tipo de projeto: vai no prompt do sa-desenvolvedor, dito como \"na verificação (sa-verificar.verificar)\"."
     },
+    "atualizacao": {
+      "type": "object",
+      "required": [
+        "skill"
+      ],
+      "additionalProperties": false,
+      "description": "Opcional: a receita da atualização de versão da stack (sa-planejamento.atualizacao): a skill que diz o que procurar, os saltos e as armadilhas, e os comandos. Vai no prompt do sa-especificador e do sa-desenvolvedor. Pede requer.sabia 3.1.0.",
+      "properties": {
+        "skill": {
+          "$ref": "#/$defs/skill",
+          "description": "Uma das skills de skills[], com os papéis especificador (quem planeja) e desenvolvedor (quem aplica)."
+        },
+        "ensaiar": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Mostra o que mudaria, sem alterar o código."
+        },
+        "aplicar": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Faz a mudança automática."
+        },
+        "converter": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Converte uma biblioteca pronta, sem o fonte."
+        },
+        "seguranca": {
+          "type": "string",
+          "minLength": 3,
+          "description": "A verificação de vulnerabilidades das dependências."
+        }
+      }
+    },
     "tipos": {
       "type": "object",
       "description": "Opcional: quem escreve um tipo desviável do catálogo do Sabiá (skills/sabia/references/tipos.md): a skill do toolkit, com o fluxo e o template do tipo (opcionais: sem eles, a skill segue as references dela), ex.: {\"HF\": {\"skill\": \"skills/<skill>/SKILL.md\", \"fluxo\": \"fluxo/fluxo-hf.md\", \"template\": \"template/template-hf.md\"}}. A skill vai ao dono do passo de desvio (coluna Desviável do catálogo, ⇢) e lê o fluxo e o template, quando há, pelo caminho, na pasta instalada do toolkit; o Sabiá não compila conteúdo de toolkit (fluxo com passos é só do framework). O toolkit não cria tipo: a sigla é do catálogo. A linha vai no prompt do dono do passo de desvio e na seção Tipos com skill de toolkit do sabia.md. Dois toolkits do projeto no mesmo tipo → o gerador recusa.",

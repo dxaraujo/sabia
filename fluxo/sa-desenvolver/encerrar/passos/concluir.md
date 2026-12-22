@@ -17,7 +17,7 @@ A data do merge e a linha do item no `backlog.md` da branch base.
    tempo em revisão (da abertura do MR ao merge, as métricas de revisão do painel; sem o loop nesta máquina, a linha fica
    fora) e, com mais de um repositório, o Estado `mesclado AAAA-MM-DD` de cada linha da tabela. Fica antes do archive,
    que a leva junto.
-   Com o `mapa-migracao.md` no planejamento, rode `npx sabia reversa mapa --gravar` e leve o mapa no mesmo commit.
+   Na migração (há `cobertura.md` no planejamento), rode `npx sabia reversa mapa --gravar` e leve o mapa no mesmo commit.
 4. **Lições.** No modo kanban não há retrospectiva: mostre cada lição do item com a regra proposta e pergunte sim ou não, uma a uma.
    O sim vira uma linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), no mesmo
    commit; o não fica só no `status.md` (na trivial, no MR). A regra que já existe não se repete.

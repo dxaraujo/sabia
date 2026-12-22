@@ -1,0 +1,19 @@
+---
+{"resumo": "Leva os saltos ao backlog: pelo planejamento do projeto inteiro no escopo fechado, pelo cadastro dos épicos no aberto."}
+---
+## Entrada
+
+O `atualizacao.md` gravado e o `escopo` do `acordos.json`.
+
+## Faça
+
+1. Pergunte "levo os saltos ao backlog agora?".
+2. No escopo `fechado`, a seção Saltos é a lista de onde o `sa-planejamento.projeto` parte: um épico por salto, as fatias dele e quem
+   espera quem.
+3. No `aberto`, cadastre um épico por salto, na ordem. O primeiro já pode ser moldado; os outros esperam.
+4. A ficha da fatia que conhece cenários cita os ids deles (`CEN-01`) nas Regras. É por ela que a verificação grava as provas em
+   `<planejamento>/provas/<id>.md`.
+
+## Saída
+
+Sim → o fluxo que cria os itens, na mesma sessão. "Agora não" → o fluxo termina.

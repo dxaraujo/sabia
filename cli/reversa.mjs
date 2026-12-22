@@ -417,7 +417,7 @@ export function leitorDeIds(conhecidos, apelidos = new Map(), desconhecidos = ne
     // "emprestimo/R3", a regra sem id da unit, não tem a forma dos outros ids; o intervalo dela é "emprestimo/R3..5"
     const semId = [...String(texto).matchAll(/((?:[\p{L}\d_.-]+\/)+)R(\d+)(?:\s*\.\.\.?\s*R?(\d+))?(?![\w-])/gu)].flatMap((m) => Array.from({ length: Math.min(999, Math.max(0, Number(m[3] ?? m[2]) - Number(m[2]))) + 1 }, (_, i) => `${m[1]}R${Number(m[2]) + i}`));
     // o id sem número no fim ("questions/T6") se cita como está
-    const soltos = (String(texto).match(/[\p{L}\d_.-]+(?:\/[\p{L}\d_.-]+)+/gu) ?? []).map((x) => x.replace(/[.-]+$/, "")).filter((x) => conhecidos.has(x));
+    const soltos = (String(texto).match(/[\p{L}\d_.-]+(?:\/[\p{L}\d_.-]+)*/gu) ?? []).map((x) => x.replace(/[.-]+$/, "")).filter((x) => conhecidos.has(x));
     for (const cru of new Set([...idsDoTexto(texto), ...semId, ...soltos])) {
       // "emprestimo/BIB-EMP-01" é a BIB-EMP-01: a unit na frente só decide quando o id se repete
       const id = conhecidos.has(cru) ? cru : conhecidos.has(cru.split("/").at(-1)) ? cru.split("/").at(-1) : cru;

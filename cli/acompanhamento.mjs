@@ -127,7 +127,7 @@ function cliente() {
   }
   const dado = (t, v, sub) => "<div><dt>" + t + "</dt><dd>" + v + (sub ? "<small>" + sub + "</small>" : "") + "</dd></div>";
   // só na migração: entregue não é conferido
-  const legado = (e) => (e.conferencia ? dado("Legado conferido", Math.floor(e.conferencia.pct) + "%", e.conferencia.provadas + " de " + pl(e.conferencia.total, "regra", "regras")) : "");
+  const legado = (e) => (e.conferencia ? dado(e.conferencia.conta === "cenário" ? "Versão conferida" : "Legado conferido", Math.floor(e.conferencia.pct) + "%", e.conferencia.provadas + " de " + (e.conferencia.conta === "cenário" ? pl(e.conferencia.total, "cenário", "cenários") : pl(e.conferencia.total, "regra", "regras"))) : "");
   function fechado(e) {
     const s = situacao(e), a = s.a, j = s.j;
     return '<section class="a-pj" data-equipe="' + esc(e.sigla) + '"><header><h2>' + titulo(e, "entregas") + "</h2>" + selo(e, s) + (e.meta ? "<p>" + esc(e.meta) + "</p>" : "") + '</header><div class="a-n"><div><p class="gr">' + Math.floor(a.pct) + "%<small>concluído</small></p>" + barra(a.pct, a.plan) + "<p>" + a.feitos + " de " + pl(a.total, "item", "itens") + (a.plan != null ? " · planejado para hoje: " + Math.round(a.plan) + "%" : "") + "</p></div><dl>"

@@ -82,7 +82,7 @@ export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), back
   const { ler } = fonte, mapa = lerMapa(ler(MAPA));
   if (!mapa?.length) return null;
   const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = provasDe(fonte), mudou = fotoGravada(ler)?.mudou ?? {}, porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
-  const cob = ler("cobertura.md"), excecoes = new Set(tabela(cob ?? "", "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));
+  const texto = ler(MAPA), cenarios = /^\*\*Conta:\*\*[ \t]*cen[áa]rios/im.test(texto), excecoes = new Set(tabela(ler("cobertura.md") ?? texto, "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));
   const precisam = mapa.map((l) => ({ ...l, linhas: l.itens.map((i) => porId.get(i.toLowerCase())).filter((x) => x && !/^cancelad/.test(x.status)) })).filter((l) => l.linhas.length || /^já existe/.test(l.decisao));
   const em = (dia) => { const u = ultimas(provas, abre, { mudou, dia }); return new Set(precisam.filter((l) => { const p = u.get(l.id); return p && p.resultado !== "falhou" && l.linhas.every((i) => FEITO.has(i.status) && (!ehData(i.concluida_em) || i.concluida_em <= dia)); }).map((l) => l.id)); };
   const agora = em(hoje), u = ultimas(provas, abre, { mudou }), pct = (n) => (precisam.length ? Math.round(1000 * n / precisam.length) / 10 : 0), porRelease = new Map();
@@ -90,7 +90,7 @@ export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), back
   for (const l of precisam) { const r = l.linhas.map((i) => releaseDe[i.id] ?? releaseDe[i.id.toLowerCase()]).find(Boolean); if (r) { const x = porRelease.get(r) ?? { release: r, provadas: 0, total: 0 }; x.total++; if (agora.has(l.id)) x.provadas++; porRelease.set(r, x); } }
   let antes = new Set();
   const pontos = (periodos ?? []).filter((p) => p.inicio <= hoje).map((p, k) => { const dia = p.fim < hoje ? p.fim : hoje, s = em(dia), x = { k, em: dia, provadas: s.size, pct: pct(s.size), caiu: [...antes].filter((id) => !s.has(id)).length }; antes = s; return x; });
-  return { total: precisam.length, provadas: agora.size, pct: pct(agora.size), excecoes: faltaCom(precisam, agora, excecoes), semDestino: mapa.filter((l) => l.estado === "sem destino").map((l) => l.id), faltam, pontos, releases: [...porRelease.values()].sort((a, b) => a.release.localeCompare(b.release, "pt", { numeric: true })) };
+  return { conta: cenarios ? "cenário" : "regra", total: precisam.length, provadas: agora.size, pct: pct(agora.size), excecoes: faltaCom(precisam, agora, excecoes), semDestino: mapa.filter((l) => l.estado === "sem destino").map((l) => l.id), faltam, pontos, releases: [...porRelease.values()].sort((a, b) => a.release.localeCompare(b.release, "pt", { numeric: true })) };
 }
 const faltaCom = (precisam, agora, excecoes) => precisam.filter((l) => !agora.has(l.id) && excecoes.has(l.id)).length;
 
@@ -111,13 +111,14 @@ export function textoDoBatimento(b) {
 
 /** Este item é a virada, e ainda falta prova? → o texto do que falta, ou null. Lê o mapa gravado. */
 export function viradaPresa(raiz, plan, id, backlog, hoje) {
-  const cob = lerDe(raiz, plan)("cobertura.md"), v = cob && limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(cob)?.[1]);
+  // na atualização de versão não há cobertura.md: a linha da virada está no próprio mapa
+  const ler = lerDe(raiz, plan), cob = ler("cobertura.md") ?? ler(MAPA), v = cob && limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(cob)?.[1]);
   if (!v || !v.split(/,\s*/).some((x) => mesmoId(x, id))) return null;
   // a própria virada não cobre regra; se cobrir, a prova dela vem antes de fechar
   const c = conferenciaDe({ raiz, plan, backlog: backlog.map((l) => (mesmoId(l.id, id) ? { ...l, status: "concluida", concluida_em: hoje } : l)), hoje });
   if (!c) return `falta o ${MAPA}: rode sabia reversa mapa --gravar`;
   const n = c.faltam.length + c.semDestino.length;
-  return n ? `${plural(n, "regra do legado sem prova", "regras do legado sem prova")} (${compacta([...c.faltam.map((f) => f.id), ...c.semDestino].slice(0, 6))}${n > 6 ? "…" : ""}): veja sabia reversa batimento` : null;
+  return n ? `${c.conta === "cenário" ? plural(n, "cenário sem prova", "cenários sem prova") : plural(n, "regra do legado sem prova", "regras do legado sem prova")} (${compacta([...c.faltam.map((f) => f.id), ...c.semDestino].slice(0, 6))}${n > 6 ? "…" : ""}): veja ${c.conta === "cenário" ? "Entregas, no sabia painel" : "sabia reversa batimento"}` : null;
 }
 
 /** A foto da extração que o projeto usou: { em, regras: { id: { t, c, d } }, perguntas: { id: { t, r } }, mudou: { id: data } }. */

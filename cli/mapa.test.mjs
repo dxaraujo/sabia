@@ -152,3 +152,16 @@ test("os comandos: o batimento e a grade saem com 1 quando falta, e gravar o map
   assert.deepEqual([b.status, /0 de 5 regras provadas/.test(b.stdout), g.status, /Balcão/.test(g.stdout)], [1, true, 0, true], b.stderr + g.stderr);
   for (const [c, re] of [[["mapa", "--gravar"], /mapa-migracao\.md gravado/], [["migracao", "legado/_reversa_sdd"], /Circulação/], [["atualizar"], /não mudou/], [["devolver"], /descobriu/], [["anterior", `${PLAN}/mapa-migracao.md`, "legado/_reversa_sdd"], /regras parecidas/], [["grade", "legado/_reversa_sdd", "--por", "processo na origem"], /emprestimo \(3\)/], [["cobertura", "--json"], /"cobertas"/]]) { const r = roda(...c); assert.match(r.stdout, re, c.join(" ") + r.stderr); }
 });
+
+test("a atualização de versão: o mapa à mão, com cenários, conta e segura a virada sem extração nem cobertura", () => {
+  const p = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-versao-")), d = path.join(p, PLAN); pastas.push(p); fs.mkdirSync(path.join(d, "provas"), { recursive: true });
+  const linha = (id, item) => `| ${id} | responde igual | \`antes/${id}.json\` | migra | Java 21 | ${item} | | | planejada |\n`;
+  fs.writeFileSync(path.join(d, "mapa-migracao.md"), `# Mapa da atualização\n\n**Conta:** cenários\n**Virada:** bib-ft-009\n\n| Regra | O que diz | No legado | Decisão | Grupo e categoria | Item | No sistema novo | Prova | Estado |\n|---|---|---|---|---|---|---|---|---|\n${linha("CEN-01", "bib-ft-004")}${linha("CEN-02", "bib-ft-004")}${linha("CEN-01B", "bib-ft-009")}`);
+  const backlog = [{ id: "bib-ft-004", tipo: "fatia", status: "concluida", concluida_em: "2027-01-10" }, { id: "bib-ft-009", tipo: "fatia", status: "em-andamento" }], preso = () => viradaPresa(p, PLAN, "bib-ft-009", backlog, "2027-02-01");
+  assert.match(preso(), /3 cenários sem prova .*Entregas/);
+  const prova = (de, ids) => fs.writeFileSync(path.join(d, `provas/${de}.md`), `| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n| ${ids} | \`S\` | CT-01 | igual | 2027-01-10 |\n`);
+  prova("bib-ft-004", "CEN-01..02");
+  const c = conferenciaDe({ raiz: p, plan: PLAN, backlog, hoje: "2027-02-01" });
+  assert.deepEqual([c.conta, c.provadas, c.total, c.faltam.map((f) => f.id)], ["cenário", 2, 3, ["CEN-01B"]]);
+  prova("bib-ft-009", "CEN-01B"); assert.equal(preso(), null);
+});

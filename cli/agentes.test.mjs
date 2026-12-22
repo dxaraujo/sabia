@@ -384,6 +384,11 @@ describe("Toolkits", () => {
     assert.deepEqual(Object.entries(agentes).filter(([, a]) => a.prompt.includes(linha)).map(([n]) => n).sort(), ["sa-desenvolvedor", "sa-especificador"]);
     assert.ok(agentes["sa-desenvolvedor"].prompt.includes("Na verificação (`sa-verificar.verificar`), a verificação de aceite do toolkit `casa`: Suba com docker compose e chame a API."));
     assert.ok(!agentes["sa-especificador"].prompt.includes("verificação de aceite do toolkit"));
+    // a receita da troca de versão vai a quem planeja e a quem aplica; sem a skill ou o papel, é recusada
+    const at = (atualizacao, papeis) => ({ toolkits: casaTk("casa", { papeis, extra: { atualizacao } }) }), sk = "skills/casa/SKILL.md", dois = ["especificador", "desenvolvedor"];
+    for (const a of Object.values(gerar(at({ skill: sk, ensaiar: "mvn ensaio" }, dois)))) assert.ok(a.prompt.includes("a receita do toolkit `casa`: a skill `casa`; ensaiar: `mvn ensaio`"));
+    for (const [a, re, ps] of [[{ skill: "skills/x/SKILL.md" }, /não está em skills/], [{ skill: sk, rodar: "x" }, /rodar não vale/], [{ skill: sk }, /papel desenvolvedor/, ["especificador"]]])
+      assert.throws(() => g.gerar(projeto, { ...cfg, ...at(a, ps ?? dois) }, REPO), { message: re });
     // o pesquisador vai aos dois
     const p = gerar({ toolkits: casaTk("casa", { tipos: {}, rubricas: [], extra: { steering: [{ caminho: "steering/java.md", papeis: ["pesquisador"] }] } }) });
     assert.deepEqual(Object.entries(p).filter(([, a]) => a.prompt.includes(linha)).map(([n]) => n).sort(), ["sa-desenvolvedor", "sa-especificador"]);
