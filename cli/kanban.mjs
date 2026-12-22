@@ -103,6 +103,8 @@ select:hover{background:var(--suave-h)}
 .ponto{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--cor)}
 .critico{--cor:var(--critico)}
 .atencao{--cor:var(--atencao)}
+.ponto.ok{--cor:#2E9E5B}
+.farol{display:inline-flex;margin-right:6px;vertical-align:middle}
 
 /* a barra: vista, tipos (legenda e filtro), busca e a configuração das colunas */
 .barra{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:10px 20px 12px}
@@ -416,7 +418,9 @@ function cliente() {
   // a release da sub-release do card: marcar a release no filtro vale os itens de todas as sub-releases dela
   const PAI_REL = new Map((Q.releases ?? []).filter((x) => x.dentro_de).map((x) => [x.release, x.dentro_de])), paiDe = (r) => (r ? PAI_REL.get(r) ?? null : null);
   const desligados = new Set(), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
-  const naAtual = new Set((SP[0]?.itens ?? []).map((l) => l.id));
+  // no modo kanban não há sprint: um ciclo só, o kanban.md, e cada card na raia da situação
+  const KB = Q.modo === "kanban";
+  const naAtual = new Set((SP[0]?.itens ?? []).filter((l) => !KB || !l.concluida_em).map((l) => l.id));
   const linhasDe = (c, sp = SP[si]) => (sp?.itens ?? []).filter((l) => l.id === c.id);
   const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x))) && (!filtroRel.size || filtroRel.has(c.release ?? "") || filtroRel.has(paiDe(c.release)))
     && (!texto || [c.id, c.titulo, c.responsavel, nome(c.responsavel), ...(c.tags ?? [])].join(" ").toLowerCase().includes(texto));
@@ -427,7 +431,7 @@ function cliente() {
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
   // a raia do card na sprint escolhida: o item dela fica na coluna da situação; o resto do backlog, na raia Backlog.
   // Na sprint aberta entra também o que está em andamento fora dela (com o aviso). Sem sprint, vale a situação.
-  const raia = (c) => (!SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
+  const raia = (c) => (KB || !SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
 
   // o que o quadro grava: só na sprint aberta, e só o que a pessoa pode (produto, ou o responsável da tarefa em curso)
   const BASE = D.painel?.base ?? "";  // com várias equipes, o prefixo dos endereços desta
@@ -524,6 +528,10 @@ function cliente() {
   const itens = (n) => n + (n === 1 ? " item" : " itens");
   function lista() {
     const doBacklog = Q.itens.filter((c) => noBacklog(c) && passa(c)).map((c) => ({ c })), porId = Object.fromEntries(Q.itens.map((c) => [c.id, c]));
+    if (KB) {
+      const ls = (SP[0]?.itens ?? []).map((l) => ({ c: porId[l.id], l })).filter((x) => x.c && passa(x.c));
+      return tabela("Backlog", itens(doBacklog.length), doBacklog, null, true) + tabela("Kanban", ls.length + (ls.length === 1 ? " tarefa" : " tarefas") + ", as concluídas inclusive", ls, SP[0], true);
+    }
     return tabela("Backlog", itens(doBacklog.length), doBacklog, null, true) + SP.map((sp, i) => {
       const ls = sp.itens.map((l) => ({ c: porId[l.id], l })).filter((x) => x.c && passa(x.c));
       return tabela(sp.chave, dataBr(sp.inicio) + " → " + dataBr(sp.fim) + " · " + ls.length + (ls.length === 1 ? " tarefa" : " tarefas"), ls, sp, i === 0);
@@ -551,8 +559,8 @@ function cliente() {
   }
   function ciclo() {
     const sp = SP[si], hoje = D.gerado_em.slice(0, 10);
-    let h = '<span class="quando">sem sprint: o quadro mostra o backlog inteiro</span>';
-    if (sp) {
+    let h = '<span class="quando">' + (KB ? "Kanban: sem sprint" + (Q.escopo === "definido" ? " · escopo definido" : "") : "sem sprint: o quadro mostra o backlog inteiro") + "</span>";
+    if (sp && !KB) {
       const dia = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), total = dia(sp.inicio, sp.fim) + 1, n = dia(sp.inicio, hoje) + 1;
       h = '<span class="quando">' + dataBr(sp.inicio) + " → " + dataBr(sp.fim) + " · " + (n < 1 ? "ainda não começou" : n > total ? "encerrada" : "dia " + n + " de " + total) + "</span>"
         + (sp.meta ? '<span class="meta"><b>Meta:</b> ' + esc(sp.meta) + "</span>" : "");
@@ -847,11 +855,11 @@ function cliente() {
   // o topo e a barra: sprint, vista, tipos, só com aviso, busca e a configuração das colunas
   const sel = $("#sprint");
   sel.innerHTML = SP.map((sp, i) => '<option value="' + i + '">' + esc(sp.chave) + (i === 0 && sp.aberta ? " (atual)" : "") + "</option>").join("");
-  sel.closest(".campo").hidden = !SP.length;
+  sel.closest(".campo").hidden = KB || !SP.length;
   sel.addEventListener("change", () => { si = +sel.value; desenhar(); });
   // o ⋯ da sprint: a review e a retrospectiva dela (páginas próprias do painel); a sprint passada abre só para leitura
   const maisSp = $("#sprint-mais"), menuSp = $("#sprint-menu");
-  maisSp.hidden = !SP.length;
+  maisSp.hidden = KB || !SP.length;
   menuSp.addEventListener("beforetoggle", (e) => {
     if (e.newState !== "open") return;
     const sp = SP[si], q = si === 0 && sp.aberta ? "" : "?sprint=" + encodeURIComponent(sp.chave), r = maisSp.getBoundingClientRect();

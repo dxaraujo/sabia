@@ -345,3 +345,20 @@ test("criar com a sigla (F03): o id nasce <sigla>-<série>-<n>, em minúsculas; 
   assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { usuario: bia, agora }).id, "pab-ft-001");  // os antigos não contam
   assert.equal(preparar(p, { tipo: "criar", item: "sustentação", categoria: "AT", titulo: "Boletos", pedido: "x" }, { usuario: bia, agora }).id, "pab-at-001");
 });
+
+test("modo kanban: a tarefa grava no kanban.md (que nasce se falta), sem sprint; levar para a sprint e devolver ao backlog não valem", () => {
+  const p = projeto("kanban");
+  fs.writeFileSync(path.join(p, ".sabia/planejamento/acordos.json"), JSON.stringify({ modo: "kanban", escopo: "aberto" }));
+  fs.writeFileSync(path.join(p, ".sabia/planejamento/equipe.json"), JSON.stringify({ membros: [{ usuario: "ana", nome: "Ana", produto: true }] }));
+  fs.appendFileSync(path.join(p, BACKLOG), linha("EP-02", "épico", "em-especificacao"));
+  const m = preparar(p, { tipo: "assumir", id: "EP-02" }, { usuario: ana, agora });
+  assert.equal(m.arquivos[".sabia/planejamento/kanban.md"], "# Kanban\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| EP-02 | especificação | ana |  | 2026-11-21 |  |\n");
+  fs.writeFileSync(path.join(p, ".sabia/planejamento/kanban.md"), m.arquivos[".sabia/planejamento/kanban.md"]);
+  // a segunda tarefa entra no mesmo kanban.md, depois da primeira
+  fs.appendFileSync(path.join(p, BACKLOG), linha("EP-03", "épico", "em-especificacao"));
+  const b = preparar(p, { tipo: "assumir", id: "EP-03" }, { usuario: ana, agora });
+  assert.match(b.arquivos[".sabia/planejamento/kanban.md"], /\| EP-02 \| especificação \| ana \|  \| 2026-11-21 \|  \|\n\| EP-03 \| especificação \| ana \|/);
+  assert.throws(() => preparar(p, { tipo: "para-sprint", id: "FT-002" }, { usuario: ana, agora }), /modo kanban: não há sprint/);
+  assert.throws(() => preparar(p, { tipo: "para-backlog", id: "FT-002" }, { usuario: ana, agora }), /modo kanban: não há sprint/);
+  assert.ok(!transicoesDe(p, { id: "FT-002", tipo: "fatia", status: "elegivel" }, { usuario: ana, agora }).some((t) => t.tipo === "para-sprint" || t.tipo === "para-backlog"));
+});

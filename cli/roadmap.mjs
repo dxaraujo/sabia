@@ -4,13 +4,13 @@
 // arquivo só guarda o que a pessoa decide (objetivos, datas, itens, a conclusão).
 import path from "node:path";
 import { ID_ITEM, equipeDoCli, planDe } from "./equipes.mjs";
-import { celulas, lerTexto, semValor, sprintsDe, statusColuna, tabela } from "./status.mjs";
-import { historicoDe } from "./metricas.mjs";
+import { celulas, lerTexto, semValor, statusColuna, tabela, trabalhoDe } from "./status.mjs";
+import { dataEmSemanas, farolDe, previsaoSemanal } from "./metricas.mjs";
 import { MAX_TAGS, normalizarTags } from "./tags.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "") && !Number.isNaN(Date.parse(x));
 const ehId = (x) => ID_ITEM.test(x ?? "");
-const DIA = 864e5, maisDias = (d, n) => new Date(Date.parse(d) + n * DIA).toISOString().slice(0, 10);
+const maisDias = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]), CANCELADO = new Set(["cancelada", "cancelado"]), CONCLUIDO = new Set(["concluida", "concluido"]);
 const valor = (x) => { const v = String(x ?? "").trim(); return semValor(v) ? null : v; };
 
@@ -24,7 +24,7 @@ export function estadoDaRelease(r, hoje) {
   return r.inicio && r.inicio > hoje ? "futura" : "andamento";
 }
 
-/** `atrasada`: passou do Fim sem concluir; `em risco`: a previsão (a da vazão média) depois do Fim. A concluída, nenhum. */
+/** `atrasada`: passou do Fim sem concluir; `em risco`: a previsão (o P85 do Monte Carlo) depois do Fim. A concluída, nenhum. */
 export function prazoDaRelease(r, hoje) {
   if (r.concluida_em || !r.fim) return null;
   if (r.fim < hoje) return "atrasada";
@@ -94,33 +94,11 @@ export function lerRoadmap(texto) {
   return { formato: "novo", releases, avisos };
 }
 
-/** A vazão das três últimas sprints fechadas (a planejável, a da aba Métricas): → { sprints, min, max, media, passo,
- *  dura } ou nulo sem sprint fechada. `passo` é o intervalo entre os inícios das sprints e `dura`, a duração (dias). */
-export function vazaoDasSprints(sprints) {
-  const h = historicoDe(sprints, []), fechadas = h.sprints.filter((s) => !s.aberta).slice(0, 3);
-  if (!fechadas.length) return null;
-  const v = fechadas.map((s) => s.vazao.planejavel), s0 = sprints[0];
-  const dura = Math.round((Date.parse(s0.fim) - Date.parse(s0.inicio)) / DIA);
-  return { sprints: fechadas.map((s) => s.chave), min: Math.min(...v), max: Math.max(...v), media: Math.round(10 * v.reduce((a, b) => a + b, 0) / v.length) / 10,
-    passo: Math.max(1, Math.ceil((dura + 1) / 7)) * 7, dura };
-}
-
-/** O fim da sprint em que `n` unidades terminam a `porSprint` por sprint, contando da aberta (a que ainda tem dias),
- *  e as seguintes, com o passo do calendário da equipe. */
-function fimEm(n, porSprint, base, hoje) {
-  if (!(porSprint > 0)) return null;
-  const k = Math.max(1, Math.ceil(n / porSprint));
-  // a primeira sprint: a aberta; sem ela, a que começaria hoje
-  let fim = base.aberta ? base.fim : maisDias(hoje, base.dura);
-  for (let i = 1; i < k; i++) fim = maisDias(fim, base.passo);
-  return fim;
-}
-
 /** O roadmap com o backlog e as sprints: cada release com os itens (título, tipo, status, tags e, do épico, as fatias),
  *  o avanço, o estado, o prazo e a previsão; os itens abertos sem release; e os avisos. `itens` são os cards (id,
  *  titulo, tipo, status, pai, tags, responsavel, iniciada_em, concluida_em). Um item numa release só: a segunda vez
  *  é recusada com aviso. A fatia que está numa release sai da conta do épico dela (a antecipada). */
-export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10) } = {}) {
+export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000 } = {}) {
   const lido = lerRoadmap(texto), avisos = [...lido.avisos], porId = new Map(itens.map((c) => [c.id.toLowerCase(), c])), visto = new Map();
   for (const r of lido.releases) r.itens = r.itens.filter((id) => {
     const k = id.toLowerCase();
@@ -132,10 +110,13 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   const contas = (f) => itens.filter((c) => c.tipo === "épico" && f(c)).map((c) => itens.filter((x) => x.pai === c.id && !CANCELADO.has(x.status)).length).filter(Boolean).sort((a, b) => a - b);
   const base = contas((c) => CONCLUIDO.has(c.status)).length ? contas((c) => CONCLUIDO.has(c.status)) : contas(() => true);
   const mediana = base.length ? base[Math.floor((base.length - 1) / 2)] : 1;
-  const lida = vazaoDasSprints(sprints), aberta = sprints.find((s) => s.aberta), vazao = lida && lida.media > 0 ? lida : null;
-  const cal = vazao && { aberta: Boolean(aberta), fim: aberta?.fim, passo: vazao.passo, dura: vazao.dura };
-  if (!lida && lido.releases.length) avisos.push("sem sprint fechada, sem vazão: a previsão sai depois da primeira sprint");
-  else if (!vazao && lido.releases.length) avisos.push("a vazão das últimas sprints fechadas foi zero: sem previsão");
+  // a previsão: o Monte Carlo da vazão semanal (nos dois modos), pela concluida_em das tarefas
+  const prev = previsaoSemanal(sprints, hoje, { rodadas }), mc = prev?.mc ?? null;
+  const lida = prev && { semanas: prev.semanas.length, amostras: prev.amostras, media: Math.round(10 * prev.amostras.reduce((a, b) => a + b, 0) / prev.amostras.length) / 10, pouco: prev.pouco };
+  const quando = (n) => { const w = mc.semanas(n); return { p50: dataEmSemanas(hoje, w.p50), p85: dataEmSemanas(hoje, w.p85), p95: dataEmSemanas(hoje, w.p95) }; };
+  if (!prev && lido.releases.length) avisos.push("sem tarefa concluída numa semana fechada, sem vazão: a previsão sai depois da primeira semana com entrega");
+  else if (prev?.pouco && lido.releases.length) avisos.push(`pouco histórico (${prev.semanas.length} de 3 semanas): sem previsão, e o farol fica cinza até lá`);
+  else if (!mc && lido.releases.length) avisos.push("a vazão das últimas semanas foi zero: sem previsão");
   let acumulado = 0, aproximada = false;
   const releases = lido.releases.map((r) => {
     const its = r.itens.map((id) => {
@@ -148,22 +129,24 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       return { id: c.id, titulo: c.titulo ?? null, tipo: c.tipo ?? null, status: c.status ?? null, tags: c.tags ?? [], responsavel: c.responsavel ?? null, iniciada_em: c.iniciada_em ?? null, concluida_em: c.concluida_em ?? null,
         prazo: c.prazo ?? null, fatias: fs.length, concluidas: conc, estimado, unidades };
     });
-    // a sprint em que a vazão média prevê cada item que ainda não começou (o pontilhado do Gantt)
-    if (!r.concluida_em && vazao) {
+    // a semana em que o P50 prevê cada item que ainda não começou (o pontilhado do Gantt)
+    if (!r.concluida_em && mc) {
       let k = acumulado;
       for (const x of its) {
         if (!x.unidades) continue;
         const ini = k + 1;
         k += x.unidades;
-        if (!x.iniciada_em && cal) { const fim = fimEm(k, vazao.media, cal, hoje), comeco = fimEm(ini, vazao.media, cal, hoje); x.previsto = { inicio: maisDias(comeco, -cal.dura), fim }; }
+        if (!x.iniciada_em) { const fim = quando(k).p50, comeco = quando(ini).p50; if (fim && comeco) x.previsto = { inicio: maisDias(comeco, -6), fim }; }
       }
     }
     const validos = its.filter((x) => !x.fora && !CANCELADO.has(x.status)), feitos = validos.filter((x) => CONCLUIDO.has(x.status)).length;
     const restam = its.reduce((s, x) => s + x.unidades, 0);
     let previsao = null;
-    if (!r.concluida_em && vazao) {
+    if (!r.concluida_em && mc) {
       acumulado += restam; aproximada ||= its.some((x) => x.estimado);
-      previsao = { data: fimEm(acumulado, vazao.media, cal, hoje), de: fimEm(acumulado, vazao.max, cal, hoje), ate: fimEm(acumulado, vazao.min, cal, hoje), unidades: restam, aproximada };
+      const q = quando(acumulado);
+      // `data` é o P85 (o compromisso); `de` e `ate`, a faixa do P50 ao P95
+      previsao = { data: q.p85, de: q.p50, ate: q.p95, p50: q.p50, p85: q.p85, p95: q.p95, unidades: restam, aproximada, farol: farolDe(q, r.fim) };
     }
     const x = { release: r.release, dentro_de: r.dentro_de, tags: r.tags, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em, previsao_escrita: r.previsao_escrita, outros: r.outros,
       itens: its, total: validos.length, feitos, previsao };
@@ -184,7 +167,9 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     r.total = r.subs.reduce((n, s) => n + s.total, 0);
     r.feitos = r.subs.reduce((n, s) => n + s.feitos, 0);
     const maior = (k) => ps.map((p) => p[k]).sort().at(-1);
-    r.previsao = r.concluida_em || !ps.length ? null : { data: maior("data"), de: maior("de"), ate: ps.some((p) => !p.ate) ? null : maior("ate"), unidades: ps.reduce((n, p) => n + p.unidades, 0), aproximada: ps.some((p) => p.aproximada) };
+    if (r.concluida_em || !ps.length) r.previsao = null;
+    else { const q = { p50: maior("p50"), p85: maior("p85"), p95: ps.some((p) => !p.p95) ? null : maior("p95") };
+      r.previsao = { data: q.p85, de: q.p50, ate: q.p95, ...q, unidades: ps.reduce((n, p) => n + p.unidades, 0), aproximada: ps.some((p) => p.aproximada), farol: farolDe(q, r.fim) }; }
     r.prazo = prazoDaRelease(r, hoje);
     r.sub_atrasada = r.subs.some((s) => s.prazo === "atrasada") ? "atrasada" : r.subs.some((s) => s.prazo === "em risco") ? "em risco" : null;
     if (r.concluida_em && abertas.length) avisos.push(`${r.release} concluída com ${abertas.map((s) => s.release).join(", ")} aberta${abertas.length > 1 ? "s" : ""}: a release conclui depois das sub-releases`);
@@ -199,7 +184,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   });
   const sem_release = itens.filter((c) => !TERMINAL.has(c.status) && !visto.has(c.id.toLowerCase()) && !(c.pai && visto.has(c.pai.toLowerCase())))
     .map((c) => ({ id: c.id, titulo: c.titulo ?? null, tipo: c.tipo ?? null, status: c.status ?? null, tags: c.tags ?? [], pai: c.pai ?? null }));
-  return { formato: lido.formato, releases: topo, sem_release, vazao: lida, avisos, hoje, sprints: sprints.map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta ?? null, aberta: s.aberta })) };
+  return { formato: lido.formato, releases: topo, sem_release, vazao: lida, avisos, hoje, sprints: sprints.filter((s) => !s.kanban).map((s) => ({ chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta ?? null, aberta: s.aberta })) };
 }
 
 /** A release de cada item (o id em minúsculas → a release ou a sub-release): a do próprio item ou, da fatia, a do
@@ -222,7 +207,7 @@ export function roadmapDoProjeto({ projeto = ".", agora = new Date(), equipe = n
   const ler = (f) => { try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
   const texto = ler("roadmap.md");
   return { versao: 1, projeto: path.basename(raiz), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
-    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: sprintsDe(raiz, hoje, plan), hoje }) };
+    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje }) };
 }
 
 /* O Gantt das releases, pelo ReleaseGantt do sabia-app: a coluna fixa (o selo, os objetivos e o prazo), um mês por

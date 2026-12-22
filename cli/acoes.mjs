@@ -15,7 +15,7 @@ import path from "node:path";
 import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
-import { celulas, semValor, lerMotivo, tabela, sprintsDe, statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
+import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO } from "./status.mjs";
 import { celulaDeTags, conferirTags, juntarNoRoadmap, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
 import { lerRoadmap } from "./roadmap.mjs";
 
@@ -292,7 +292,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (nova === backlog || celulaDeTags(conf.tags) === celulaDeTags(item.tags)) throw new Error("nada mudou");
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${item.id}`, avisos: [] };
   }
-  const sprint = (memo ? (memo["#sprints"] ??= sprintsDe(raiz, hoje, PLAN)) : sprintsDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
+  // o ciclo onde a tarefa grava: a sprint aberta (scrumban) ou o kanban.md (kanban)
+  const sprint = (memo ? (memo["#sprints"] ??= trabalhoDe(raiz, hoje, PLAN)) : trabalhoDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
   const terminal = TERMINAIS.includes(item.status), impedido = IMPEDIDOS.includes(item.status), epico = item.tipo === "épico";
   const fb = item.tipo === "fatia" || item.tipo === "bug", sustentacao = item.tipo === "sustentação";
   // quem pode: produto, ou o responsável da tarefa em curso (sem tarefa em curso, o do item)
@@ -323,11 +324,12 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   const docs = arquivosDoItem(raiz, item, PLAN);
   const doc = (k) => (docs[k] && (textos[docs[k]] !== undefined || fs.existsSync(path.join(raiz, docs[k]))) ? ler(docs[k]) : null);
   const gravaDoc = (k, texto) => { out.arquivos[docs[k]] = texto; };
-  // a tarefa do item na sprint aberta, pela regra do template sa-planejamento/sprint.md: a linha aberta do trabalho
-  // (nasce se falta) passa por `fn`; sem sprint aberta, a tarefa segue sem datas
+  // a tarefa do item na sprint aberta ou no kanban.md, pela regra do template sa-planejamento/sprint.md: a linha aberta
+  // do trabalho (nasce se falta) passa por `fn`; sem sprint aberta, a tarefa segue sem datas. O kanban.md nasce vazio
+  const lerCiclo = () => out.arquivos[sprint.arquivo] ?? (sprint.kanban && !fs.existsSync(path.join(raiz, sprint.arquivo)) && textos[sprint.arquivo] === undefined ? KANBAN_VAZIO : ler(sprint.arquivo));
   const naTarefa = (trabalho, fn, nasce = true) => {
     if (!sprint?.aberta) return;
-    const antes = out.arquivos[sprint.arquivo] ?? ler(sprint.arquivo);
+    const antes = lerCiclo(), original = antes;
     const nova = editarTabela(antes, "Item", (ls) => {
       let l = ls.find((x) => x.Item === item.id && x.Trabalho === trabalho && !ehData(x.concluida_em));
       if (!l && !nasce) return ls;
@@ -335,7 +337,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       fn(l);
       return ls;
     });
-    if (nova !== ler(sprint.arquivo)) out.arquivos[sprint.arquivo] = nova;
+    if (nova !== original) out.arquivos[sprint.arquivo] = nova;
   };
   const pitchSemDecisao = () => { const p = epico && item.status === "a-moldar" ? doc("pitch") : null; return p !== null && !secaoDe(p, "Decisão")?.texto ? p : null; };
   // não investir: a decisão de investimento negativa, no pitch e na linha do épico (sa-refinar.moldar, passo decisao)
@@ -404,6 +406,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     out.commit = triagem ? `backlog: triagem ${item.id}` : `${item.id} cancelar`;
     if (item.status === "em-andamento" || lerMotivo(item.motivo)?.de === "em-andamento") out.avisos.push("feche o MR, apague a branch remota e remova a worktree; com ELM, cancele a tarefa pela sa-elm.finalizar");
   } else if (acao.tipo === "para-sprint") {
+    if (sprint?.kanban) throw new Error("a equipe está no modo kanban: não há sprint");
     exige(true);
     if (!sprint?.aberta) throw new Error("não há sprint aberta: planeje pela sa-planejamento.sprint");
     // o que entra na sprint é o que a sa-planejamento.sprint aceita: o trabalho sai do tipo e do status do item
@@ -415,6 +418,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     out.arquivos[sprint.arquivo] = editarTabela(ler(sprint.arquivo), "Item", (ls) => [...ls, { Item: item.id, Trabalho: trabalho, "Responsável": resp, Tarefas: "", iniciada_em: "", concluida_em: "" }]);
     out.commit = `${sprint.chave}: reabastecimento`;
   } else if (acao.tipo === "para-backlog") {
+    if (sprint?.kanban) throw new Error("a equipe está no modo kanban: não há sprint");
     exige(false);
     if (!sprint?.aberta || !abertas.length) throw new Error(`${item.id} não tem tarefa aberta na sprint`);
     if (sonda) return SONDA;
@@ -519,7 +523,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (doc("ficha") !== null) gravaDoc("ficha", marcarDor(comAprovado(doc("ficha"), "—"), DOR_APROVACAO, false));
     naLinha((l) => { l.status = "aceita"; comObs(l, `aprovação retirada em ${hoje}: ${motivo}`); });
     out.commit = `backlog: refinamento ${item.id}`;
-    if (abertas.some((x) => x.Trabalho === "desenvolvimento")) out.avisos.push("a tarefa de desenvolvimento segue na sprint: devolva o item ao backlog se ele não entra mais");
+    if (abertas.some((x) => x.Trabalho === "desenvolvimento")) if (!sprint.kanban) out.avisos.push("a tarefa de desenvolvimento segue na sprint: devolva o item ao backlog se ele não entra mais");
   } else if (acao.tipo === "assumir") {
     daEquipe();
     if (sustentacao && triagem) {

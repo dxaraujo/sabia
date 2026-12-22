@@ -14,6 +14,7 @@ import { carregar } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { normalizarTags, paresParecidos, tagsEmUso } from "./tags.mjs";
 import { lerRoadmap, releaseDosItens } from "./roadmap.mjs";
+import { modoDe, tipoDe } from "./modo.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -95,6 +96,24 @@ export function lerSprint(texto, arquivo, hoje) {
   const cap = texto.match(/^\*\*Capacidade:\*\* vazão prevista (\d+) · migrados (\d+) · sobra (\d+)/m);
   return { chave: c[1], inicio: c[2], fim: c[3], meta: texto.match(/^\*\*Meta:\*\* (.*)$/m)?.[1] ?? null, reserva: reserva ? +reserva[1] : null, capacidade: cap ? { prevista: +cap[1], migrados: +cap[2], sobra: +cap[3] } : null, aberta: hoje <= c[3], itens: tabela(texto, "Item"),
     arquivo };
+}
+
+/** O `kanban.md` vazio, como o template sa-planejamento/kanban.md o cria: quem grava a primeira tarefa o cria assim. */
+export const KANBAN_VAZIO = "# Kanban\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n";
+
+/** O `<planejamento>/kanban.md` da equipe no modo kanban, como um ciclo sempre aberto e sem datas (o mesmo formato
+ *  de linha da sprint): { chave: "Kanban", kanban: true, aberta: true, itens, arquivo }. Sem o arquivo, sem itens. */
+export function lerKanban(texto, arquivo) {
+  return { chave: "Kanban", kanban: true, inicio: null, fim: null, meta: null, reserva: null, capacidade: null, aberta: true, itens: texto == null ? [] : tabela(texto, "Item"), arquivo };
+}
+
+/** O trabalho da equipe, pelo modo dela: no `scrumban`, as sprints (`sprintsDe`); no `kanban`, um ciclo só, o
+ *  `kanban.md` (`lerKanban`). O primeiro é sempre onde se grava a tarefa. */
+export function trabalhoDe(raiz, hoje, plan = planDe(raiz)) {
+  if (modoDe(raiz, plan) === "scrumban") return sprintsDe(raiz, hoje, plan);
+  const arquivo = `${plan}/kanban.md`;
+  let texto = null; try { texto = lerTexto(path.join(raiz, arquivo)); } catch { /* sem o arquivo: nasce na primeira tarefa */ }
+  return [lerKanban(texto, arquivo)];
 }
 
 /** Os nomes das pessoas pelo `usuario` do equipe.json; vazio sem o arquivo. */
@@ -263,25 +282,27 @@ function fechamentoDe(raiz, id) {
 /** As colunas do quadro: as padrão do framework com a ordem, o nome e `oculta` do CONFIG_KANBAN do projeto. Id que o
  *  framework não conhece é ignorado, a coluna que falta entra depois da que a antecede no padrão (sem ela, no fim) e as de cada grupo (o épico e o em andamento)
  *  ficam sempre juntas. `cores` são as do projeto que a lista aceita e que saem do padrão. */
-function colunasDoProjeto(raiz) {
-  const f = path.join(raiz, CONFIG_KANBAN), padrao = new Map(COLUNAS);
+function colunasDoProjeto(raiz, kanban = false) {
+  // no kanban não há sprint: sai o Product Backlog, e a raia de `nova` volta a ser Nova
+  const BASE = kanban ? COLUNAS.filter(([id]) => id !== "backlog").map(([id, nome]) => [id, id === "nova" ? "Nova" : nome]) : COLUNAS;
+  const f = path.join(raiz, CONFIG_KANBAN), padrao = new Map(BASE);
   let cfg = null, erro = null;
   if (fs.existsSync(f)) try { cfg = JSON.parse(lerTexto(f)); } catch (e) { erro = e.message; }
   const vistos = new Set();
   const doProjeto = (Array.isArray(cfg?.colunas) ? cfg.colunas : []).filter((c) => padrao.has(c?.id) && !vistos.has(c.id) && vistos.add(c.id));
   // a coluna que o arquivo não tem entra logo depois da que vem antes dela no padrão; sem nenhuma dessas, no fim
-  COLUNAS.forEach(([id], k) => {
+  BASE.forEach(([id], k) => {
     if (vistos.has(id)) return;
-    const antes = COLUNAS.slice(0, k).map(([x]) => x).reverse().find((x) => vistos.has(x));
+    const antes = BASE.slice(0, k).map(([x]) => x).reverse().find((x) => vistos.has(x));
     doProjeto.splice(antes ? doProjeto.findIndex((c) => c.id === antes) + 1 : doProjeto.length, 0, { id });
     vistos.add(id);
   });
   const lista = doProjeto
-    .map((c) => ({ id: c.id, nome: typeof c.nome === "string" && c.nome.trim() ? c.nome.trim() : padrao.get(c.id), oculta: c.oculta === true, grupo: grupoDe(c.id) }));
+    .map((c) => ({ id: c.id, nome: typeof c.nome === "string" && c.nome.trim() && !(kanban && c.id === "nova" && c.nome.trim() === "Sprint Backlog") ? c.nome.trim() : padrao.get(c.id), oculta: c.oculta === true, grupo: grupoDe(c.id) }));
   // cada grupo fica junto, no lugar da primeira coluna dele
   const juntas = [];
   for (const c of lista) if (!c.grupo) juntas.push(c); else if (!juntas.some((x) => x.grupo === c.grupo)) juntas.push(...lista.filter((x) => x.grupo === c.grupo));
-  const nomeDe = (v, padrao) => (typeof v === "string" && v.trim() ? v.trim() : padrao), chaves = [...COLUNAS.map(([id]) => id), "epico", "em-andamento"];
+  const nomeDe = (v, padrao) => (typeof v === "string" && v.trim() ? v.trim() : padrao), chaves = [...BASE.map(([id]) => id), "epico", "em-andamento"];
   const cores = Object.fromEntries(Object.entries(cfg?.cores && typeof cfg.cores === "object" ? cfg.cores : {}).filter(([k, v]) => chaves.includes(k) && CORES.includes(v) && v !== (CORES_PADRAO[k] ?? "nenhuma")));
   return {
     colunas: juntas,
@@ -323,7 +344,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   // a release de cada item, pelo roadmap.md (a da fatia é a do épico pai, quando ela mesma não está numa)
   const roadmap = fs.existsSync(path.join(raiz, plan, "roadmap.md")) ? lerRoadmap(lerTexto(path.join(raiz, plan, "roadmap.md"))) : null;
   const releaseDe = releaseDosItens(roadmap, backlog.map((l) => ({ id: l.id, pai: l.pai || null })));
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, plan), sprint = sprints[0] ?? null;
+  const hoje = agora.toISOString().slice(0, 10), tipo = tipoDe(raiz, plan), sprints = trabalhoDe(raiz, hoje, plan), sprint = sprints[0] ?? null, kanban = tipo.modo === "kanban";
+  const onde = kanban ? "no kanban.md" : "na sprint";
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
   // as datas são da tarefa (a linha da sprint). O início do item é o primeiro `iniciada_em` das linhas do trabalho
   // principal dele, em qualquer sprint; a idade e o lead time do item partem daí
@@ -336,7 +358,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const itens = sprint?.aberta ? sprint.itens.map((x) => ({ ...x, linha: porId[x.Item] })).filter((x) => x.linha && !TERMINAIS.includes(x.linha.status)) : [];
 
   // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.md dos itens em andamento
-  const doPrincipal = mrsDoGitlab(raiz, exec), { abertos: mrs, mesclados } = doPrincipal, acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz);
+  const doPrincipal = mrsDoGitlab(raiz, exec), { abertos: mrs, mesclados } = doPrincipal, acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz, kanban);
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
   // com mais de um repositório, o item tem um MR em cada um que toca: os do status.md ou, sem ele (trivial), onde houver
@@ -450,8 +472,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     const falta = st === "nova" ? l.obs?.match(/falta: ([^·]+)/)?.[1].trim() : null;
     if (falta) aviso("falta-informacao", "atencao", `falta: ${falta}`);
     if (sprint?.aberta && !terminal) {
-      for (const x of daSprint) if (semValor(x["Responsável"])) aviso("sem-responsavel", "atencao", `sem responsável na sprint (${x.Trabalho})`);
-      if (andando && !daSprint.length) aviso("fora-da-sprint", "atencao", "em andamento sem linha na sprint aberta");
+      for (const x of daSprint) if (semValor(x["Responsável"])) aviso("sem-responsavel", "atencao", `sem responsável ${onde} (${x.Trabalho})`);
+      if (andando && !daSprint.length) aviso("fora-da-sprint", "atencao", kanban ? "em andamento sem linha no kanban.md" : "em andamento sem linha na sprint aberta");
     }
     return {
       id: l.id,
@@ -515,7 +537,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   for (const w of wip) if (w.atual > w.limite) alertas.push({ tipo: "wip", nivel: "critico", mensagem: `WIP estourado em ${w.nome}: ${w.atual} de ${w.limite}` });
   const atendimentos = linhas.filter((x) => x.Trabalho === "atendimento").length;
   if (sprint?.reserva != null && atendimentos > sprint.reserva) alertas.push({ tipo: "reserva", nivel: "atencao", mensagem: `reserva de capacidade estourada: ${atendimentos} de ${plural(sprint.reserva, "item", "itens")} de atendimento` });
-  if (sprint && hoje >= sprint.fim) {
+  if (sprint?.fim && hoje >= sprint.fim) {
     const abertos = plural(cards.filter((c) => c.na_sprint && !TERMINAIS.includes(c.status)).length, "item em aberto", "itens em aberto");
     alertas.push({ tipo: "fim-do-ciclo", nivel: "atencao", mensagem: hoje === sprint.fim ? `último dia da sprint: ${abertos}` : `sprint encerrada em ${sprint.fim}: ${abertos} para a virada` });
   }
@@ -526,7 +548,9 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     projeto: path.basename(raiz),
     equipe: eq ? { sigla: eq.sigla, nome: eq.nome, planejamento: plan, branch_base: eq.branch_base } : null,
     gerado_em: agora.toISOString(),
-    sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, reserva: sprint.reserva, aberta: sprint.aberta },
+    modo: tipo.modo,
+    escopo: tipo.escopo,
+    sprint: sprint && !kanban ? { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, reserva: sprint.reserva, aberta: sprint.aberta } : null,
     por_status: porStatus,
     sem_responsavel: itens.filter((x) => semValor(x["Responsável"])).map((x) => ({ id: x.Item, titulo: x.linha["título"], trabalho: x.Trabalho, status: x.linha.status })),
     nao_iniciados: itens.filter((x) => x.Trabalho === "desenvolvimento" && NAO_INICIADO.includes(x.linha.status)).map((x) => ({ id: x.Item, titulo: x.linha["título"], status: x.linha.status })),
@@ -534,12 +558,13 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       iniciada_em: inicioDe(l), idade_dias: inicioDe(l) ? dias(inicioDe(l)) : null })),
     mrs_aguardando: mrs,
     quadro: {
-      config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
+      modo: tipo.modo, escopo: tipo.escopo, config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
       // as tags do backlog (todas as linhas), as mais usadas primeiro, e os pares que parecem a mesma, para juntar
       tags: tagsEmUso(backlog, roadmap?.releases), tags_parecidas: paresParecidos(tagsEmUso(backlog, roadmap?.releases)),
       releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, dentro_de: r.dentro_de, tags: r.tags, concluida_em: r.concluida_em })) : [],
-      // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra)
-      sprints: sprints.map((x) => ({ chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
+      // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra); no kanban, o
+      // ciclo único do kanban.md, sem datas
+      sprints: sprints.map((x) => ({ ...(x.kanban ? { kanban: true } : {}), chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,
         itens: x.itens.map((l) => ({ id: l.Item, trabalho: l.Trabalho ?? null, responsavel: semValor(l["Responsável"]) ? null : l["Responsável"], tarefas: semValor(l.Tarefas) ? null : l.Tarefas,
           // a tarefa: início e fim daquele trabalho, e o lead time dele
           iniciada_em: data(l.iniciada_em), concluida_em: data(l.concluida_em),

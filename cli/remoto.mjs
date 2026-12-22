@@ -4,7 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { equipesDe } from "./equipes.mjs";
-import { lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
+import { lerKanban, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
+import { modoGravado } from "./modo.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
 const VALIDADE = 60000, VALIDADE_DA_FALHA = 300000, ESPERA = 15000;
@@ -47,10 +48,14 @@ export function remotoDoProjeto(raiz, exec) {
   return dele.get(raiz) ?? dele.set(raiz, remotoDe(raiz, exec)).get(raiz);
 }
 
-/** As sprints da equipe no remoto, da mais nova para a mais antiga, lidas como as da pasta (`lerSprint`). */
+/** O trabalho da equipe no remoto, como o `trabalhoDe` da pasta: no kanban, o `kanban.md`; no scrumban, as sprints, da
+ *  mais nova para a mais antiga (`lerSprint`). */
 function sprintsDoRemoto(r, hoje) {
   const chave = (f) => f.split("/").slice(-2).join("/");
-  return r.listar("sprints").filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true }))
+  let acordos = null; try { acordos = JSON.parse(r.ler("acordos.json") ?? "null"); } catch { /* sem acordos legíveis: pelo que há */ }
+  const sprints = r.listar("sprints").filter((f) => /(^|\/)sprint-\d+\.md$/.test(f));
+  if ((modoGravado(acordos) ?? (sprints.length ? "scrumban" : "kanban")) === "kanban") return [lerKanban(r.ler("kanban.md"), "kanban.md")];
+  return sprints.filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true }))
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 

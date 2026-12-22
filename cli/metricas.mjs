@@ -94,6 +94,72 @@ export function historicoDe(sprints, backlog) {
     duracao_por_tamanho: Object.fromEntries(Object.entries(duracoes).sort().map(([t, v]) => [t, { itens: v.length, mediana: percentil(v, 50), p85: percentil(v, 85) }])) };
 }
 
+/** A segunda-feira da semana de `d` (AAAA-MM-DD), em UTC. */
+export const semanaDe = (d) => { const t = new Date(d + "T00:00:00Z"), k = (t.getUTCDay() + 6) % 7; return new Date(t - k * 86400000).toISOString().slice(0, 10); };
+const maisDias = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+
+/** A vazão por semana (segunda a domingo), nos dois modos: as linhas planejáveis (desenvolvimento e especificação)
+ *  concluídas em cada semana fechada, da primeira semana com conclusão até a anterior à de `hoje`; as semanas sem
+ *  conclusão contam zero. Só as `max` últimas. → [{ semana, vazao }], da mais antiga para a mais nova. */
+export function vazaoSemanal(ciclos, hoje, { max = 26 } = {}) {
+  const conta = new Map();
+  for (const x of ciclos.flatMap((c) => c.itens)) if (PLANEJAVEIS.includes(x.Trabalho) && ehData(x.concluida_em)) { const w = semanaDe(x.concluida_em); conta.set(w, (conta.get(w) ?? 0) + 1); }
+  const atual = semanaDe(hoje), primeira = [...conta.keys()].filter((w) => w < atual).sort()[0];
+  if (!primeira) return [];
+  const out = [];
+  for (let w = primeira; w < atual; w = maisDias(w, 7)) out.push({ semana: w, vazao: conta.get(w) ?? 0 });
+  return out.slice(-max);
+}
+
+/** O gerador pseudoaleatório com semente (mulberry32): o mesmo histórico dá sempre a mesma previsão. */
+export function sorteio(semente = 1) {
+  let a = semente >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** O Monte Carlo da vazão semanal: `rodadas` futuros sorteados das semanas do histórico (`amostras`, a vazão de cada
+ *  uma), com a semente fixa. → `semanas(n)`: P50, P85 e P95 das semanas até `n` unidades terminarem (nulo se passa
+ *  de `teto`); `quantos(k)`: P50, P85 e P95 das unidades feitas em `k` semanas (o P85 é o que se faz com 85% de
+ *  chance: o percentil 15 da distribuição). Sem amostra ou só com zeros, nulo. */
+export function monteCarlo(amostras, { rodadas = 10000, semente = 1, teto = 520 } = {}) {
+  if (!amostras.length || !amostras.some((v) => v > 0)) return null;
+  const rnd = sorteio(semente), trilhas = Array.from({ length: rodadas }, () => [0]);
+  const estender = (n) => { for (const t of trilhas) while (t.at(-1) < n && t.length <= teto) t.push(t.at(-1) + amostras[Math.floor(rnd() * amostras.length)]); };
+  const pct = (v, p) => v[Math.min(v.length - 1, Math.max(0, Math.ceil(p / 100 * v.length) - 1))];
+  return {
+    semanas(n) {
+      if (!(n > 0)) return { p50: 0, p85: 0, p95: 0 };
+      estender(n);
+      const v = trilhas.map((t) => { let lo = 0, hi = t.length - 1; if (t[hi] < n) return Infinity; while (lo < hi) { const m = (lo + hi) >> 1; if (t[m] >= n) hi = m; else lo = m + 1; } return lo; }).sort((a, b) => a - b);
+      const q = (p) => (Number.isFinite(pct(v, p)) ? pct(v, p) : null);
+      return { p50: q(50), p85: q(85), p95: q(95) };
+    },
+    quantos(k) {
+      const rk = sorteio(semente + 1), v = Array.from({ length: rodadas }, () => { let s = 0; for (let i = 0; i < k; i++) s += amostras[Math.floor(rk() * amostras.length)]; return s; }).sort((a, b) => a - b);
+      return { p50: pct(v, 50), p85: pct(v, 15), p95: pct(v, 5) };
+    },
+  };
+}
+
+/** A previsão por semana de `hoje`: o Monte Carlo do histórico semanal, com o aviso de pouco histórico (menos de
+ *  `minimo` semanas). → { semanas, amostras, mc, pouco } ou nulo sem semana fechada com conclusão. */
+export function previsaoSemanal(ciclos, hoje, { minimo = 3, rodadas = 10000, semente = 1 } = {}) {
+  const semanas = vazaoSemanal(ciclos, hoje);
+  if (!semanas.length) return null;
+  const amostras = semanas.map((w) => w.vazao);
+  return { semanas, amostras, pouco: semanas.length < minimo, mc: semanas.length < minimo ? null : monteCarlo(amostras, { rodadas, semente }) };
+}
+
+/** A data em que terminam `n` semanas a partir de `hoje` (o domingo da semana em que a última termina). */
+export const dataEmSemanas = (hoje, n) => (n == null ? null : maisDias(semanaDe(hoje), 7 * Math.max(1, n) - 1));
+
+/** O farol do prazo pela previsão: verde (P85 ≤ Fim), amarelo (P50 ≤ Fim < P85), vermelho (P50 > Fim); cinza sem
+ *  previsão (pouco histórico) ou sem o Fim. */
+export function farolDe(previsao, fim) {
+  if (!fim || !previsao?.p50) return "cinza";
+  return previsao.p85 && previsao.p85 <= fim ? "verde" : previsao.p50 <= fim ? "amarelo" : "vermelho";
+}
+
 /** As métricas da equipe (`equipe`, a sigla; sem ela, a do `equipeDoCli`): a sprint pedida (`chave`, ex.
  *  "2026/Sprint 03"; sem ela, a aberta) e o histórico. Com `todas`, uma entrada por equipe, lado a lado, sem somar
  *  a vazão de equipes diferentes. */

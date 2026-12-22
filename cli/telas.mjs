@@ -360,7 +360,7 @@ export function telasCliente() {
       const TODAS = R.flatMap((r) => [r, ...(r.subs || [])]);
       const conta = TODAS.filter((r) => r.prazo === "atrasada").length, risco = TODAS.filter((r) => r.prazo === "em risco").length;
       const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (conta ? " · " + pl(conta, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "")
-        + (RM.vazao ? " · vazão " + (RM.vazao.min === RM.vazao.max ? n(RM.vazao.media) : RM.vazao.min + " a " + RM.vazao.max) + " por sprint" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+        + (RM.vazao ? " · vazão média " + n(RM.vazao.media) + " por semana (" + pl(RM.vazao.semanas, "semana", "semanas") + ")" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
       if (!R.length) return cab(resumo, ...de) + avisos + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
       const SITU = { "a-moldar": "a moldar", "em-especificacao": "em especificação" };
       // o avanço do item: do épico, as fatias concluídas; dos outros, terminado ou não
@@ -368,7 +368,10 @@ export function telasCliente() {
         : ["concluida", "concluido"].includes(x.status) ? med(100) + "<span>feito</span>" : med(0));
       const item = (x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x)
         + '</td><td class="nw">' + (x.status ? esc(SITU[x.status] || situacao(x)) : "—") + '</td><td class="nw prog">' + avanco(x) + '</td><td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>') + "</td></tr>";
-      const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : "previsão " + (r.previsao.aproximada ? "≈ " : "") + (r.previsao.de === r.previsao.ate ? dia(r.previsao.data) : dia(r.previsao.de) + " a " + (r.previsao.ate ? dia(r.previsao.ate) : "?")));
+      // a previsão do Monte Carlo: o P85 (o compromisso), com o P50 e o P95 no título, e o farol contra o Fim
+      const FAROL = { verde: ["ok", "no prazo com 85% de chance"], amarelo: ["atencao", "no prazo só com 50% de chance"], vermelho: ["critico", "mais provável depois do Fim"], cinza: ["", "sem previsão bastante"] };
+      const farol = (p) => (p?.farol && p.farol !== "cinza" ? '<span class="farol ' + p.farol + '" title="' + esc(FAROL[p.farol][1]) + '">' + ponto(FAROL[p.farol][0]) + "</span>" : "");
+      const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : farol(r.previsao) + '<span title="P50 ' + esc(dia(r.previsao.p50)) + " · P85 " + esc(dia(r.previsao.p85)) + " · P95 " + esc(r.previsao.p95 ? dia(r.previsao.p95) : "?") + '">previsão ' + (r.previsao.aproximada ? "≈ " : "") + "P85 " + dia(r.previsao.p85) + "</span>");
       const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
       const seg = '<div class="seg vista-r" role="group" aria-label="Vista do roadmap"><button type="button" data-vista-r="gantt" aria-pressed="' + (vistaR === "gantt") + '">Gantt</button><button type="button" data-vista-r="lista" aria-pressed="' + (vistaR === "lista") + '">Lista</button></div>';
       if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R }], { hoje: RM.hoje, paraItem }) + fora;
