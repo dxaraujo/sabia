@@ -12,6 +12,7 @@ no Em aberto.
 **Descrição:** <o que o ator faz na tela> \
 **Breadcrumb:** <caminho de navegação> \
 **Título da tela:** <título visível> \
+**No legado:** <tela antiga e o que muda dela>   <!-- só na migração; sem par no legado, "tela nova" --> \
 (*) campos obrigatórios
 
 **1. Protótipos**

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Na rápida e no completo, reescreve o CT.csv da pasta da spec com uma linha por cenário ✅, pelo template requisitos/template-ct.md; na trivial e quando quem chama é a revisão humana, não há CT.csv."}
+{"resumo": "No item migrado, grava as provas por regra. Na rápida e no completo, reescreve o CT.csv da pasta da spec com uma linha por cenário ✅, pelo template requisitos/template-ct.md; na trivial e quando quem chama é a revisão humana, não há CT.csv."}
 ---
 ## Entrada
 
@@ -8,7 +8,7 @@ Os resultados por cenário (passo `executar`) e a trilha da fatia.
 ## Faça
 
 1. Na trivial não há `CT.csv`: a evidência fica no MR. Quando quem chama é a `sa-verificar.revisao-humana`, o `CT.csv` não é
-   reescrito, porque o arquivo é do autor. Nos dois casos, pule este passo.
+   reescrito, porque o arquivo é do autor. Nos dois casos, pule os itens 2 e 3.
 2. Na rápida e no completo, reescreva o `CT.csv` da pasta da spec (`<pasta da spec>/CT.csv`; com a pasta de
    trabalho recebida, dentro dela) com uma linha por cenário ✅, no template `requisitos/template-ct.md`. Tipo `CT` com skill de toolkit no seu
    prompt (sem agente: a seção Tipos com skill de toolkit do `.sabia/sabia.md`) → as linhas saem pela skill, com o
@@ -16,6 +16,11 @@ Os resultados por cenário (passo `executar`) e a trilha da fatia.
 3. Responsável = o `usuario` do `.sabia/local/perfil.json`, a pessoa da sessão principal que lançou a verificação. O `<id> CT-nn` do
    Resumo é a mesma marca do teste automatizado.
 
+4. **Item migrado** (a ficha tem a Conferência com o legado), em qualquer trilha: escreva `<planejamento>/provas/<id>.md` pelo template
+   `sa-verificar/provas.md`, uma linha para as regras que cada cenário provou, com o lugar no sistema novo. ✅ é `igual`, ou
+   `diferença aceita` se a pessoa já aceitou; ❌ vai com o que deu. Regra da ficha sem nenhum cenário: diga no bloco 🔎, em Fora
+   dos cenários. O arquivo vai no commit do `CT.csv`, na branch do item. Na revisão humana, não.
+
 ## Saída
 
-O `CT.csv` reescrito (ou nada, na trivial e na revisão humana) → passo `resultado`. O commit é de quem chamou.
+O `CT.csv` reescrito e, no item migrado, as provas (ou nada, na trivial sem migração e na revisão humana) → passo `resultado`. O commit é de quem chamou.

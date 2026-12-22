@@ -23,11 +23,15 @@ O MR lido e o `equipe.json`.
    Arquivo em rascunho, desatualizado por decisão nova ou só na branch da fatia → não há merge: diga os ids e quem
    aprova (os especificadores do `equipe.json`).
    Com mais de um repositório, os itens 1 e 2 são de cada MR, e o item 3 vale antes do merge de qualquer um.
-4. Falta algo → diga o que falta (quem pode revisar: o dono no `CODEOWNERS` e os desenvolvedores do `equipe.json`).
+4. **Migração.** O item é o da linha `**Virada:**` do `<planejamento>/cobertura.md` → rode `npx sabia reversa batimento` e mostre: a
+   virada só fecha com toda regra provada, fora do projeto ou com exceção. A exceção é linha da tabela Exceções do
+   `cobertura.md`, aceita por quem tem `produto`, com o motivo; ofereça registrá-la, nunca a decida.
+5. Falta algo → diga o que falta (quem pode revisar: o dono no `CODEOWNERS` e os desenvolvedores do `equipe.json`).
 
 ## Pare se
 
 - Falta a validação verde (o CI verde).
 - Sem outro revisor, e a Evidência do MR sem a revisão e a verificação do agente.
 - A pessoa pede a revisão antes do merge.
+- O item é a virada da migração, e o `npx sabia reversa batimento` aponta regra sem prova.
 - Com ELM, arquivo de `elm/` da fatia sem aprovação ou fora da branch base.

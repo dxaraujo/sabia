@@ -56,7 +56,7 @@ Cada afirmação da extração traz a confiança:
 | `sa-especificar.elm` | `<unit>/requirements.md` e `<unit>/design.md` (regras e critérios de aceitação), `<unit>/edge-cases.md`, `domain.md`, `state-machines.md`, `flowcharts/` | rascunho de HF, UC ou REG do requisito não documentado, no template do tipo; o que não é 🟢 vai ao Em aberto |
 | `sa-plano.plano` | `architecture.md`, `c4-*.md`, `adrs/`, `<unit>/decisions.md`, `erd-complete.md`, `openapi/`, `traceability/spec-impact-matrix.md`, `dependencies.md` | o `research.md` e o design; a matriz de impacto diz o que mais pode regredir |
 | `sa-revisar.revisar` · `sa-verificar.verificar` | `traceability/spec-impact-matrix.md`, `state-machines.md` | o que conferir além do trecho tocado |
-| `sa-planejamento.projeto` | tudo pelo `npx sabia reversa inventario`: `business-rules.md`, `<unit>/requirements.md`, `<unit>/questions.md`, `questions.md`; e `dependencies.md`, `traceability/spec-impact-matrix.md`, `data-dictionary.md`, `migration/` | os épicos (um por unit), as fatias, as perguntas com dono e as precedências do projeto que troca o legado |
+| `sa-planejamento.projeto` | tudo pelo `npx sabia reversa inventario`: `business-rules.md`, `<unit>/requirements.md`, `<unit>/questions.md`, `questions.md`; e `dependencies.md`, `traceability/spec-impact-matrix.md`, `data-dictionary.md`, `migration/` | os épicos (um por casa da grade do molde), as fatias, as perguntas com dono e as precedências do projeto que troca o legado |
 | `sa-atender.atender` | `domain.md`, `<unit>/design.md`, `data-dictionary.md` | explicar como o sistema se comporta hoje |
 
 ## A migração inteira
@@ -67,10 +67,29 @@ existe no sistema novo e o que não vai, com o motivo. O `npx sabia reversa cobe
 cancelado, no Já existe ou no Não vai, e toda lacuna 🔴 tem dono. A regra que está no catálogo e numa unit é uma só, com a confiança mais
 baixa; a que não tem id ganha um pela ordem (`emprestimo/R3`).
 
+**Os comandos da migração** (todos só leem a extração):
+
+| Comando | O que faz |
+|---|---|
+| `reversa inventario` | as regras, as decisões do Curator, as perguntas e o que não foi lido |
+| `reversa migracao` | o que há em `migration/` além das regras: escopo, de-para de módulos e dados, telas, riscos e virada |
+| `reversa grade` | grupo × categoria do molde, com as casas vazias e as regras sem casa |
+| `reversa cobertura` | toda regra 🟢 tem destino, e toda pergunta tem dono |
+| `reversa mapa` | cada regra com o legado, a decisão, o item, o sistema novo, a prova e o estado; `--gravar` escreve o `mapa-migracao.md` |
+| `reversa batimento` | quantas regras estão provadas e quais faltam; segura a virada |
+| `reversa atualizar` | o que mudou na extração desde a foto (`extracao.json`) e em quais itens |
+| `reversa devolver` | o que o projeto descobriu, em texto, para a pessoa levar ao Reversa |
+| `reversa anterior` | o que o mapa de outra migração ensina a esta |
+
+**Os estados** de uma regra, calculados e nunca digitados: `sem destino` · `planejada` (num item aberto) · `entregue` (o item
+fechou, ou ela já existia, sem prova) · `provada` (há linha em `provas/`) · `não vai`; a 🟡 ou 🔴 que ninguém levou fica `a confirmar`.
+
 **O confronto com o sistema novo** é a tabela com o id da regra na primeira coluna, a coluna Estado (`já existe` · `tem parte` ·
 `faz diferente` · `não achada` · `a conferir` · `sem par`) e a de onde está. Marca própria da
 equipe também serve, se o arquivo tiver a legenda dela: a tabela `Marca | Significado`, com o significado começando por
-implementada, parcial, divergente, não localizada, indeterminada, sem correspondente ou deixou de existir. O CLI lê o `confronto*.md` ou `cruzamento*.md` da raiz da extração, ou o de `--confronto`. O que
+implementada, parcial, divergente, não localizada, indeterminada, sem correspondente ou deixou de existir. O CLI lê o `confronto*.md` ou `cruzamento*.md` da raiz da extração, ou o de `--confronto`; a tabela por tema
+(`comparacao*.md`) vale pelas regras que cada linha cita. Com a linha `**Sistema novo:** <pasta> · commit <hash>`, a regra cujo arquivo mudou
+depois daquele commit volta a `a conferir`. O que
 ele diz é uma foto: vai à seção No sistema novo da ficha de cada item migrado e se confere no código ao detalhar. Não
 aparece no backlog, na sprint nem no quadro.
 

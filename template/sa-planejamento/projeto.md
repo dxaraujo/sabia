@@ -34,7 +34,10 @@ Na migração pela extração do Reversa, o rascunho leva mais estas partes:
 
 ```markdown
 **Extração:** ../legado/_reversa_sdd
-**Confronto:** ../legado/_reversa_sdd/confronto-sistema-novo.md
+**Confronto:** .sabia/local/confronto.md
+**Molde:** .sabia/local/molde-migracao.md
+**Quando discordam:** vale o legado, menos o prazo da multa (decisão de bia.lima em 12/10)
+**Virada:** F9
 
 ## Perguntas
 
@@ -58,12 +61,19 @@ Na migração pela extração do Reversa, o rascunho leva mais estas partes:
 - **Extração**: a pasta, relativa à raiz do projeto. Fica logo abaixo do título.
 - **Confronto**: o arquivo que diz, regra a regra, o que o sistema novo já faz. Sem a linha, vale o `confronto*.md` ou
   `cruzamento*.md` da raiz da extração. A situação de cada regra vai à seção No sistema novo da ficha, e só a ela.
+- **Molde**: os grupos e as categorias (template `sa-planejamento/molde-migracao.md`). Sem a linha, vale o de `.sabia/local/` ou o
+  do planejamento. Com ele, regra sem casa e casa vazia sem resposta barram a gravação.
+- **Quando discordam**: o que vale quando o legado diz uma coisa e a norma ou o sistema novo diz outra. É obrigatória, e vai à ficha.
+- **Virada**: o item que desliga o legado. Ele não fecha enquanto houver regra sem prova.
 - **Já existe**: as regras que o sistema novo já cumpre por inteiro, com onde. Não viram item.
 - **Fonte** dos itens: os ids das regras, separados por vírgula, com intervalo (`BIB-EMP-01..03`); a unit vai na frente
   quando o id se repete ou não é de regra (`emprestimo/RF-01`).
-- **Perguntas**: a lacuna 🔴 com o dono e as fatias que ela segura; vai ao Em aberto da ficha de cada uma.
-- **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa.
+- **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. A lacuna 🔴 com o dono e as fatias que ela segura; vai ao Em aberto da ficha de cada uma.
+- **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa. As colunas `Em` e `Aprovado por` são opcionais aqui: sem
+  elas, valem o dia e quem gravou. Vão à ficha do item vizinho, como Não implementar.
 - Ao gravar, o que cada item cobre, as perguntas, o que já existe e o que não vai ficam no `<planejamento>/cobertura.md`, que o
-  `npx sabia reversa cobertura` confere contra o backlog até o fim do projeto.
+  `npx sabia reversa cobertura` confere contra o backlog até o fim do projeto. A pergunta ganha ali a coluna Resposta. Duas tabelas
+  nascem depois, à mão: Exceções (`Exceção | Motivo | Aceita por | Em`, a regra que a virada aceita sem prova) e Descobertas
+  (`Descoberta | Onde | Item`, a regra do legado que a extração não tinha).
 
 - O arquivo fica em `.sabia/local/`, fora do git. Depois de gravado o projeto, ele não serve mais: o que vale é o backlog.

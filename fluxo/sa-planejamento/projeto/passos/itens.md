@@ -19,16 +19,19 @@ O inventário confirmado.
 **Origem Reversa**, também:
 
 - Ponha no topo `**Extração:** <pasta>`: com ela, o `npx sabia projeto` recusa o rascunho enquanto houver regra 🟢 fora
-  dos itens, do "já existe" e do "não vai", ou lacuna 🔴 sem dono. Com o confronto fora da raiz da extração, ponha também
-  `**Confronto:** <arquivo>`.
-- Um épico por unit; as fatias, das regras e dos critérios de aceite dela. Na **Fonte**, os ids: `BIB-EMP-01..07`,
+  dos itens, do "já existe" e do "não vai", lacuna 🔴 sem dono, regra sem casa no molde ou a linha `**Quando discordam:**`
+  por preencher. Ponha também `**Confronto:** <arquivo>` e `**Virada:** <ref>`, o item que desliga o legado.
+- Um épico por **casa da grade** (grupo · categoria), na ordem de quem depende de quem; casa grande demais, mais de um. Cada
+  grupo é uma release. As fatias saem das regras e dos critérios de aceite da casa. Na **Fonte**, os ids: `BIB-EMP-01..07`,
   `emprestimo/RF-02` (vale pelas regras da Origem do requisito), `emprestimo/R3` (a regra sem id próprio). Só a fatia e o bug
   cobrem regra; o épico, não.
 - O que não é unit também é item: a fundação (acesso, integrações), a carga dos dados e a virada. A ordem padrão é
   fundação → dados → regras → telas → virada.
 - As tabelas Perguntas, Já existe e Não vai do template: o que já existe leva o lugar no sistema novo, e cada pergunta com o dono e as fatias que ela segura.
-- A fatia que cita regra já sai com a Conferência com o legado na ficha: não crie item só de "testar paridade", salvo a
-  rodada geral antes da virada.
+  O prazo da pergunta sai do cronograma: a véspera do período da primeira fatia que ela segura.
+- A fatia que cita regra já sai com a Conferência com o legado na ficha: não crie item só de "testar paridade", salvo um antes
+  da virada, que confere o Já existe. Regra que diz o que o sistema não faz pede um cenário que falha se ele fizer.
+- Corte de escopo é linha do Não vai, com o motivo e quem aprovou, nunca item apagado em silêncio.
 
 - O que o sistema novo já faz de cada regra sai sozinho na ficha (seção No sistema novo). Não o ponha no título, nas tags
   nem na obs: o backlog e o quadro não mostram isso.
