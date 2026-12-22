@@ -7,6 +7,7 @@ import { equipesDe } from "./equipes.mjs";
 import { lerCronograma } from "./cronograma.mjs";
 import { acompanhamentoDaEquipe, paradosDe } from "./gerencial.mjs";
 import { porDe } from "./impedimentos.mjs";
+import { conferenciaDe } from "./mapa.mjs";
 import { lerKanban, lerMotivo, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
 import { aPartirDe, escopoGravado, metaDe, modoGravado } from "./modo.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
@@ -62,9 +63,11 @@ function sprintsDoRemoto(r, hoje) {
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
+const conferenciaCurta = (c) => c && { provadas: c.provadas, total: c.total, pct: c.pct };
+
 /** Todas as equipes, lidas da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:
  *  → { hoje, equipes: [{ sigla, nome, branch_base, atualizada, motivo, modo, escopo, meta, prazo, roadmap, acompanhamento,
- *  parados }] }. `roadmap` é nulo na equipe sem `roadmap.md`, e `acompanhamento`, na sem backlog. A falha de uma não tira
+ *  conferencia, parados }] }. `conferencia` só existe na migração: as regras do legado já provadas. `roadmap` é nulo na equipe sem `roadmap.md`, e `acompanhamento`, na sem backlog. A falha de uma não tira
  *  as outras. */
 export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().slice(0, 10) } = {}) {
   const lidas = equipesDe(path.resolve(raiz)).map((e) => {
@@ -73,7 +76,7 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
     const escopo = escopoGravado(acordos) ?? "aberto", fechado = escopo === "fechado", { meta, prazo } = metaDe(acordos), cron = lerCronograma(r.ler("cronograma.md")), linhas = tabela(backlog ?? "", "id").map((l) => ({ ...l, status: statusColuna(l.status) }));
     return [{ sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo, modo: ciclos.some((c) => c.kanban) ? "kanban" : "scrum", escopo, meta, prazo,
       roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo, planejado: cron?.onde }),
-      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir, base: cron?.base, acordos }) : null }, linhas];
+      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir, base: cron?.base, acordos }) : null, conferencia: conferenciaCurta(conferenciaDe({ fonte: r, backlog: linhas, hoje })) }, linhas];
   });
   const parados = paradosDe(lidas.map(([e, itens]) => ({ sigla: e.sigla, itens })), (x) => porDe(lerMotivo(x.motivo)?.por).map((q) => q.id).filter(Boolean));
   return { hoje, equipes: lidas.map(([e]) => ({ ...e, parados: parados.get(e.sigla) })) };

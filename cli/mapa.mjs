@@ -19,10 +19,11 @@ const COLUNAS = ["Regra", "O que diz", "No legado", "Decisão", "Grupo e categor
 /** O resultado de uma conferência: igual ao legado, diferença que alguém aceitou, ou falhou. */
 const resultadoDe = (x) => (/^(igual|passou|ok|✅)/i.test(limpo(x)) ? "igual" : /^diferen[çt][ae]?\w* aceita/i.test(limpo(x)) ? "aceita" : "falhou");
 /** As provas gravadas em <planejamento>/provas/*.md, uma tabela por item: [{ de, regras, onde, prova, resultado, texto, em }]. */
-export function lerProvas(raiz, plan) {
-  const dir = path.join(raiz, plan, PROVAS);
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort().flatMap((f) => tabela(lerTexto(path.join(dir, f)), "Regra").filter((l) => limpo(l.Regra)).map((l) => ({ de: f.replace(/\.md$/, ""), regras: limpo(l.Regra), onde: limpo(l.Onde), prova: limpo(l.Prova), resultado: resultadoDe(l.Resultado), texto: limpo(l.Resultado), em: limpo(l.Em) })));
+export function lerProvas(raiz, plan) { return provasDe(fonteLocal(raiz, plan)); }
+/** Quem lê o planejamento: o disco aqui; no painel de todas as equipes, o remoto (`remotoDe`). */
+export const fonteLocal = (raiz, plan) => ({ ler: lerDe(raiz, plan), listar: (dir) => { try { return fs.readdirSync(path.join(raiz, plan, dir)).map((f) => `${dir}/${f}`); } catch { return []; } } });
+function provasDe({ ler, listar }) {
+  return listar(PROVAS).map((f) => path.posix.basename(f)).filter((f) => f.endsWith(".md")).sort().flatMap((f) => tabela(ler(`${PROVAS}/${f}`) ?? "", "Regra").filter((l) => limpo(l.Regra)).map((l) => ({ de: f.replace(/\.md$/, ""), regras: limpo(l.Regra), onde: limpo(l.Onde), prova: limpo(l.Prova), resultado: resultadoDe(l.Resultado), texto: limpo(l.Resultado), em: limpo(l.Em) })));
 }
 
 /** A última prova de cada regra até `dia`. A de antes da última mudança da regra na extração (`mudou`) não vale. */
@@ -77,19 +78,19 @@ export function lerMapa(texto) {
 
 /** A conferência de hoje pelo mapa gravado, com as provas e o backlog atuais: cada regra que precisa de prova (a que está num item
  *  vivo ou já existe) com o estado. null sem o mapa. */
-export function conferenciaDe({ raiz, plan, backlog, periodos = null, hoje, releaseDe = {} }) {
-  const ler = lerDe(raiz, plan), mapa = lerMapa(ler(MAPA));
+export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), backlog, periodos = null, hoje, releaseDe = {} }) {
+  const { ler } = fonte, mapa = lerMapa(ler(MAPA));
   if (!mapa?.length) return null;
-  const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = lerProvas(raiz, plan), mudou = fotoGravada(ler)?.mudou ?? {}, porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
+  const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = provasDe(fonte), mudou = fotoGravada(ler)?.mudou ?? {}, porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
   const cob = ler("cobertura.md"), excecoes = new Set(tabela(cob ?? "", "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));
   const precisam = mapa.map((l) => ({ ...l, linhas: l.itens.map((i) => porId.get(i.toLowerCase())).filter((x) => x && !/^cancelad/.test(x.status)) })).filter((l) => l.linhas.length || /^já existe/.test(l.decisao));
   const em = (dia) => { const u = ultimas(provas, abre, { mudou, dia }); return new Set(precisam.filter((l) => { const p = u.get(l.id); return p && p.resultado !== "falhou" && l.linhas.every((i) => FEITO.has(i.status) && (!ehData(i.concluida_em) || i.concluida_em <= dia)); }).map((l) => l.id)); };
   const agora = em(hoje), u = ultimas(provas, abre, { mudou }), pct = (n) => (precisam.length ? Math.round(1000 * n / precisam.length) / 10 : 0), porRelease = new Map();
   const faltam = precisam.filter((l) => !agora.has(l.id) && !excecoes.has(l.id)).map((l) => ({ id: l.id, texto: l.texto, casa: l.casa, itens: l.itens, porque: u.get(l.id)?.resultado === "falhou" ? "falhou" : l.linhas.some((i) => !FEITO.has(i.status)) ? "item aberto" : "sem prova" }));
   for (const l of precisam) { const r = l.linhas.map((i) => releaseDe[i.id]).find(Boolean); if (r) { const x = porRelease.get(r) ?? { release: r, provadas: 0, total: 0 }; x.total++; if (agora.has(l.id)) x.provadas++; porRelease.set(r, x); } }
-  let antes = 0;
-  const pontos = (periodos ?? []).filter((p) => p.inicio <= hoje).map((p, k) => { const dia = p.fim < hoje ? p.fim : hoje, n = em(dia).size, x = { k, em: dia, provadas: n, pct: pct(n), caiu: Math.max(0, antes - n) }; antes = n; return x; });
-  return { total: precisam.length, provadas: agora.size, pct: pct(agora.size), excecoes: faltaCom(precisam, agora, excecoes), semDestino: mapa.filter((l) => l.estado === "sem destino").map((l) => l.id), faltam, pontos, releases: [...porRelease.values()] };
+  let antes = new Set();
+  const pontos = (periodos ?? []).filter((p) => p.inicio <= hoje).map((p, k) => { const dia = p.fim < hoje ? p.fim : hoje, s = em(dia), x = { k, em: dia, provadas: s.size, pct: pct(s.size), caiu: [...antes].filter((id) => !s.has(id)).length }; antes = s; return x; });
+  return { total: precisam.length, provadas: agora.size, pct: pct(agora.size), excecoes: faltaCom(precisam, agora, excecoes), semDestino: mapa.filter((l) => l.estado === "sem destino").map((l) => l.id), faltam, pontos, releases: [...porRelease.values()].sort((a, b) => a.release.localeCompare(b.release, "pt", { numeric: true })) };
 }
 const faltaCom = (precisam, agora, excecoes) => precisam.filter((l) => !agora.has(l.id) && excecoes.has(l.id)).length;
 

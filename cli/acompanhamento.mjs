@@ -126,19 +126,21 @@ function cliente() {
       + '<polyline class="feito" points="' + X(a.inicio) + "," + Y(0) + " " + a.curva.map((m) => X(m.em) + "," + Y(m.pct)).join(" ") + '"/>' + a.curva.map((m) => '<circle class="bola" cx="' + X(m.em) + '" cy="' + Y(m.pct) + '" r="4"><title>' + br(m.em) + ": " + n(m.pct) + "% feito" + (m.plan != null ? ", " + n(m.plan) + "% planejado" : "") + "</title></circle>").join("") + "</svg>";
   }
   const dado = (t, v, sub) => "<div><dt>" + t + "</dt><dd>" + v + (sub ? "<small>" + sub + "</small>" : "") + "</dd></div>";
+  // só na migração: entregue não é conferido
+  const legado = (e) => (e.conferencia ? dado("Legado conferido", Math.floor(e.conferencia.pct) + "%", e.conferencia.provadas + " de " + pl(e.conferencia.total, "regra", "regras")) : "");
   function fechado(e) {
     const s = situacao(e), a = s.a, j = s.j;
     return '<section class="a-pj" data-equipe="' + esc(e.sigla) + '"><header><h2>' + titulo(e, "entregas") + "</h2>" + selo(e, s) + (e.meta ? "<p>" + esc(e.meta) + "</p>" : "") + '</header><div class="a-n"><div><p class="gr">' + Math.floor(a.pct) + "%<small>concluído</small></p>" + barra(a.pct, a.plan) + "<p>" + a.feitos + " de " + pl(a.total, "item", "itens") + (a.plan != null ? " · planejado para hoje: " + Math.round(a.plan) + "%" : "") + "</p></div><dl>"
       + dado("No período", pontos(a.pct - j.pct), pl(j.feitos, "entregue", "entregues") + ", " + pl(j.entraram, "novo", "novos"))
       + dado("Prazo", e.prazo ? br(e.prazo) : "sem prazo", s.folga != null ? folgaTx(s.folga) : "")
       + (s.pronto ? dado("Terminou em", a.concluido_em ? br(a.concluido_em) : "—") : dado("Previsão", s.p85 ? br(s.p85) : "—", s.p85 ? (s.moveu == null ? "com 85% de chance" : s.moveu ? tempo(s.moveu) + (s.moveu > 0 ? " mais tarde" : " mais cedo") : "sem mudança") : "ainda há pouco histórico"))
-      + dado("Ritmo", a.media == null ? "—" : n(a.media) + " por " + a.unidade, a.precisa != null ? "o prazo pede " + n(a.precisa) : "") + "</dl></div>" + grafico(e, s) + rodape(e, s) + "</section>";
+      + dado("Ritmo", a.media == null ? "—" : n(a.media) + " por " + a.unidade, a.precisa != null ? "o prazo pede " + n(a.precisa) : "") + legado(e) + "</dl></div>" + grafico(e, s) + rodape(e, s) + "</section>";
   }
   function aberto(e) {
     const s = situacao(e), a = s.a, r = s.rel, pct = r && r.total ? 100 * r.feitos / r.total : 0;
     return '<section class="a-pj" data-equipe="' + esc(e.sigla) + '"><header><h2>' + titulo(e, "entregas") + "</h2>" + selo(e, s) + '<p>escopo aberto: sem percentual do projeto</p></header><div class="a-n">' + (r ? '<div><p class="gr">' + Math.floor(pct) + "%<small>da " + esc(r.release) + "</small></p>" + barra(pct) + "<p>" + r.feitos + " de " + pl(r.total, "item", "itens") + " · " + esc(r.objetivos.join(" · ")) + "</p></div>" : "") + "<dl>"
       + dado("No período", pl(s.j.feitos, "item", "itens"), "antes, " + s.j.anterior) + dado("Desde o início", pl(a.feitos, "item", "itens"), a.media == null ? "" : n(a.media) + " por " + a.unidade)
-      + (r ? dado("Fim da " + esc(r.release), r.fim ? br(r.fim) : "sem data", !r.fim ? "não há previsão" : s.folga != null ? folgaTx(s.folga) : "ainda sem previsão") : dado("Release", "nenhuma aberta")) + "</dl></div>" + rodape(e, s) + "</section>";
+      + (r ? dado("Fim da " + esc(r.release), r.fim ? br(r.fim) : "sem data", !r.fim ? "não há previsão" : s.folga != null ? folgaTx(s.folga) : "ainda sem previsão") : dado("Release", "nenhuma aberta")) + legado(e) + "</dl></div>" + rodape(e, s) + "</section>";
   }
   const amostra = (x) => '<svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">' + x + "</svg>", traco = (cor, w, d) => amostra('<line x1="1" x2="25" y1="5" y2="5" stroke="' + cor + '" stroke-width="' + w + '"' + (d ? ' stroke-dasharray="' + d + '"' : "") + "/>");
   function desenhar() {

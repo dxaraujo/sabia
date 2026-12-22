@@ -120,6 +120,7 @@ export const CSS_TELAS = `
 .tela .burnup .hoje{stroke:var(--muted)}
 .tela .burnup .prazo{stroke:var(--critico);stroke-width:2}
 .tela .burnup .mais{fill:var(--orange)}
+.tela .burnup .caiu{fill:var(--critico)}
 .tela .burnup .alvo{fill:transparent}
 .tela .burnup .mira{stroke:var(--muted);opacity:0}
 .tela .burnup-d{position:absolute;top:60px;z-index:4;pointer-events:none;min-width:170px;padding:8px 10px;border-radius:8px;background:var(--card);box-shadow:var(--overlay);font-size:12px;line-height:18px;color:var(--title)}
@@ -309,6 +310,14 @@ export function telasCliente() {
     const sem = B.sem_fatias.length ? '<p class="frase">' + ponto("atencao") + " " + (B.sem_fatias.length === 1 ? "O épico " : "Os épicos ") + B.sem_fatias.map((x) => elo(x)).join(", ") + (B.sem_fatias.length === 1 ? " ainda não tem fatias e não entra" : " ainda não têm fatias e não entram") + " na conta.</p>" : "";
     return '<section class="painel"><div class="tiles">' + tiles.join("") + '</div></section><section class="grafico"><header><h2>Burn-up do projeto</h2><span>quanto do projeto está pronto, por ' + U + "</span></header>" + burnup(B) + (frase ? '<p class="frase">' + frase + "</p>" : "") + sem + "</section>";
   }
+  // a migração: as regras do legado já provadas no sistema novo. Não entra na previsão: a conferência costuma fechar em lote
+  function conferencia(C) {
+    const k = Math.max(0, C.pontos.length - 1), falta = C.total - C.provadas - C.excecoes;
+    const serie = { unidade: C.unidade, periodos: C.periodos, atual: k, pontos: C.pontos.map((p) => ({ ...p, entraram: 0 })) };
+    const rel = C.releases.length ? '<p class="burnup-l">' + C.releases.map((r) => "<span><b>" + esc(r.release) + "</b> " + r.provadas + " de " + pl(r.total, "regra", "regras") + "</span>").join("") + "</p>" : "";
+    const frase = [falta ? (falta === 1 ? "Falta provar <b>1 regra</b>" : "Faltam provar <b>" + falta + " regras</b>") + " antes de desligar o legado." : C.semDestino ? "" : "Tudo conferido: o legado pode ser desligado.", C.excecoes ? pl(C.excecoes, "exceção aceita", "exceções aceitas") + "." : "", C.semDestino ? pl(C.semDestino, "regra ainda sem destino", "regras ainda sem destino") + "." : ""].filter(Boolean).join(" ");
+    return '<section class="grafico"><header><h2>Conferência com o legado</h2><span>regras provadas no sistema novo, por ' + C.unidade + "</span></header>" + (C.pontos.length ? burnup(serie, { nome: "Conferência com o legado", qual: "conferencia", feito: "conferido" }) : "") + rel + (frase ? '<p class="frase">' + frase + "</p>" : "") + "</section>";
+  }
   // o planejado: a linha de base do cronograma ou, sem ela, a reta do início ao prazo; sem os dois, não existe
   const planejado = (B, d) => {
     const L = B.plano, k = L ? L.findIndex(([x]) => x >= d) : 0;
@@ -317,10 +326,10 @@ export function telasCliente() {
     const [a, u] = L[k - 1], [b, v] = L[k];
     return u + (v - u) * dias(a, d) / dias(a, b);
   };
-  function burnup(B) {
+  function burnup(B, { nome = "Burn-up do projeto", qual = "burnup", feito = "feito" } = {}) {
     const W = 1180, H = 380, E = 48, D = 24, TP = 34, BX = 44, per = B.periodos, ini = per[0].inicio, fim = per.at(-1).fim, hoje = DOC.hoje, r1 = (x) => Math.round(x * 10) / 10;
     const X = (d) => r1(E + (W - E - D) * Math.max(0, Math.min(1, dias(ini, d) / Math.max(1, dias(ini, fim))))), Y = (v) => r1(TP + (H - TP - BX) * (1 - v / 100));
-    const A = B.pontos.at(-1), xh = X(hoje), pts = B.pontos.map((p) => [X(p.em), Y(p.pct)]), V = B.previsao, xz = B.prazo ? X(B.prazo) : null, passo = Math.ceil(per.length / 22), txt = Math.floor(A.pct) + "% feito";
+    const A = B.pontos.at(-1), xh = X(hoje), pts = B.pontos.map((p) => [X(p.em), Y(p.pct)]), V = B.previsao, xz = B.prazo ? X(B.prazo) : null, passo = Math.ceil(per.length / 22), txt = Math.floor(A.pct) + "% " + feito;
     let s = [0, 25, 50, 75, 100].map((q) => '<line class="' + (q === 100 ? "cem" : "grade") + '" x1="' + E + '" x2="' + (W - D) + '" y1="' + Y(q) + '" y2="' + Y(q) + '"/><text x="' + (E - 8) + '" y="' + (Y(q) + 4) + '" text-anchor="end">' + q + "%</text>").join("");
     s += per.map((p, k) => (k % passo ? "" : '<text' + (k === B.atual ? ' class="f"' : "") + ' x="' + r1((X(p.inicio) + X(p.fim)) / 2) + '" y="' + (H - 22) + '" text-anchor="middle">' + esc(p.nome) + (B.unidade === "sprint" && k && p.inicio.slice(0, 4) !== per[k - passo].inicio.slice(0, 4) ? "/" + p.inicio.slice(2, 4) : "") + "</text>")).join("");
     s += '<text x="' + (W - D) + '" y="' + (H - 4) + '" text-anchor="end">' + (B.unidade === "semana" ? "semana de (segunda-feira)" : "sprint") + "</text>";
@@ -335,12 +344,17 @@ export function telasCliente() {
     const ent = B.pontos.map((p, k) => (k ? Math.max(0, p.entraram) : 0)), u = pts.length - 1;
     if (u > 1 && ent[u] && ent[u - 1] && pts[u][0] - pts[u - 1][0] < 26) { ent[u] += ent[u - 1]; ent[u - 1] = 0; }
     s += ent.map((q, k) => (q ? '<path class="mais" d="M' + r1(pts[k][0] - 5) + " " + r1(pts[k][1] - 21) + 'h10l-5 8z"/><text x="' + pts[k][0] + '" y="' + r1(pts[k][1] - 25) + '" text-anchor="middle" class="fala">+' + q + "</text>" : "")).join("");
+    // o período em que uma regra provada voltou a falhar
+    s += B.pontos.map((p, k) => (p.caiu ? '<path class="caiu" d="M' + r1(pts[k][0] - 5) + " " + r1(pts[k][1] + 13) + 'h10l-5 8z"/><text x="' + pts[k][0] + '" y="' + r1(pts[k][1] + 35) + '" text-anchor="middle" class="fala">-' + p.caiu + "</text>" : "")).join("");
     s += '<text class="f fala" x="' + (xh > W - 120 ? xh - 12 : xh + 12) + '" y="' + Math.min(Y(0) - 8, Y(A.pct) + 42) + '"' + (xh > W - 120 ? ' text-anchor="end"' : "") + ">" + txt + "</text>";
     s += '<line class="mira" y1="' + TP + '" y2="' + Y(0) + '"/>' + per.map((p, k) => '<rect class="alvo" data-k="' + k + '" x="' + X(p.inicio) + '" y="' + TP + '" width="' + r1(Math.max(1, (k + 1 < per.length ? X(per[k + 1].inicio) : W - D) - X(p.inicio))) + '" height="' + (H - TP - BX) + '"/>').join("");
     const tra = (cor, larg, tr) => '<svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke-linecap="round" style="stroke:var(' + cor + ");stroke-width:" + larg + (tr ? ";stroke-dasharray:" + tr : "") + '"/></svg>', forma = (x) => '<svg width="26" height="10" aria-hidden="true">' + x + "</svg>";
-    const leg = [[tra("--brand", 3), "feito"], B.plano && [tra("--muted", 2, "2 5"), "planejado no início"], V && [tra("--brand", 2, "6 5"), "previsão, 85% de chance"], V && [forma('<rect width="26" height="10" rx="2" style="fill:color-mix(in srgb,var(--brand) 18%,transparent)"/>'), "faixa provável"],
-      ent.some(Boolean) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--orange)"/>'), "itens que entraram depois do início"]].filter(Boolean);
-    return '<div class="burnup" data-burnup><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Burn-up do projeto: ' + txt + (V ? ", término previsto até " + dataBr(V.p85) + " com 85% de chance" : "") + '">' + s + '</svg></div><p class="burnup-l">' + leg.map(([a, b]) => "<span>" + a + b + "</span>").join("") + "</p>";
+    const leg = [[tra("--brand", 3), feito], B.plano && [tra("--muted", 2, "2 5"), "planejado no início"], V && [tra("--brand", 2, "6 5"), "previsão, 85% de chance"], V && [forma('<rect width="26" height="10" rx="2" style="fill:color-mix(in srgb,var(--brand) 18%,transparent)"/>'), "faixa provável"],
+      ent.some(Boolean) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--orange)"/>'), "itens que entraram depois do início"],
+      B.pontos.some((p) => p.caiu) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--critico)"/>'), "regras que deixaram de estar provadas"]].filter(Boolean);
+    // uma série só já tem o nome no título
+    if (leg.length === 1) leg.pop();
+    return '<div class="burnup" data-burnup="' + qual + '"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + nome + ": " + txt + (V ? ", término previsto até " + dataBr(V.p85) + " com 85% de chance" : "") + '">' + s + "</svg></div>" + (leg.length ? '<p class="burnup-l">' + leg.map(([a, b]) => "<span>" + a + b + "</span>").join("") + "</p>" : "");
   }
   const TELA = {
     equipe() {
@@ -431,7 +445,7 @@ export function telasCliente() {
       const S = DOC.entregas || [], B = DOC.burnup, U = KB ? "semana" : "sprint", us = (q) => pl(q, U, U + "s");
       const de = [KB ? "<code>" + esc(DOC.arquivos.backlog) + "</code> (a <code>concluida_em</code> dos itens)" : "<code>" + esc(DOC.arquivos.entregas) + "</code>" + (B ? " e, o burn-up, o <code>" + esc(DOC.arquivos.backlog) + "</code>" : ""), KB ? "ninguém: é calculado, uma seção por semana" : "<code>sa-planejamento.review</code> (passo historico)",
         B ? "100% são as fatias e os bugs do backlog, sem os cancelados. A sustentação fica fora. Quando entra item, o percentual cai." : ""];
-      const PR = DOC.precedencias, topo = (B ? projetoFechado(B) : (DOC.com_prazo || []).map(releaseComPrazo).join(""))
+      const PR = DOC.precedencias, topo = (B ? projetoFechado(B) : (DOC.com_prazo || []).map(releaseComPrazo).join("")) + (DOC.conferencia ? conferencia(DOC.conferencia) : "")
         + (PR && PR.avisos.length ? '<ul class="velhas">' + PR.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + (PR.velho ? "<li>" + ponto("neutro") + "<span>O cronograma ficou para trás: peça ao agente para refazer, ou rode <code>npx sabia cronograma --refazer</code>.</span></li>" : "") + "</ul>" : "")
         + (PR && !PR.ciclo && PR.itens.some((i) => i.deps.length) ? '<section class="grafico" data-grafo></section>' : "");
       const feito = B && B.total ? "<b>" + B.feitos + " de " + pl(B.total, "item feito", "itens feitos") + "</b>" + (DOC.meta ? " · " + esc(DOC.meta) : "") : "";
@@ -624,7 +638,7 @@ export function telasCliente() {
   };
   // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta
   const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], null,
-    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]] || (a[0] === "entregas" && DOC.burnup));
+    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]] || (a[0] === "entregas" && (DOC.burnup || DOC.conferencia)));
   const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
   // a review e a retrospectiva são páginas próprias do painel: abrem pelo ⋯ da sprint, no quadro
@@ -682,18 +696,20 @@ export function telasCliente() {
   }
   // a dica do burn-up: o período debaixo do ponteiro
   telas.addEventListener("pointermove", (e) => {
-    const gr = telas.querySelector("[data-burnup]"), B = DOC.burnup;
-    if (!gr || !B) return;
-    const alvo = e.target.closest && e.target.closest(".burnup .alvo"), mira = gr.querySelector(".mira");
+    for (const gr of telas.querySelectorAll("[data-burnup]")) dicaDo(gr, DOC[gr.dataset.burnup], e);
+  });
+  function dicaDo(gr, B, e) {
+    if (!B) return;
+    const alvo = gr.contains(e.target) && e.target.closest(".alvo"), mira = gr.querySelector(".mira");
     let d = gr.querySelector(".burnup-d");
     if (!alvo) { if (d) d.remove(); mira.style.opacity = 0; return; }
-    const k = Number(alvo.dataset.k), p = B.pontos[k], b = planejado(B, p ? p.em : B.periodos[k].fim), cx = Number(alvo.getAttribute("x")) + Number(alvo.getAttribute("width")) / 2;
+    const k = Number(alvo.dataset.k), p = B.pontos[k], conf = p && p.provadas != null, b = conf ? null : planejado(B, p ? p.em : B.periodos[k].fim), cx = Number(alvo.getAttribute("x")) + Number(alvo.getAttribute("width")) / 2;
     mira.setAttribute("x1", cx); mira.setAttribute("x2", cx); mira.style.opacity = 1;
     if (!d) { d = document.createElement("div"); d.className = "burnup-d"; gr.append(d); }
-    d.innerHTML = "<b>" + esc(B.periodos[k].longo) + "</b>" + [p ? "Feito: " + n(p.pct) + "% (" + p.feitos + " de " + p.escopo + ")" : "", b != null ? "Planejado: " + Math.round(b) + "%" : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? "Entrou 1 item" : "Entraram " + p.entraram + " itens") : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? "Saiu 1 item" : "Saíram " + -p.entraram + " itens") : ""].filter(Boolean).join("<br>");
+    d.innerHTML = "<b>" + esc(B.periodos[k].longo) + "</b>" + [conf ? "Conferido: " + n(p.pct) + "% (" + p.provadas + " de " + pl(B.total, "regra", "regras") + ")" : p ? "Feito: " + n(p.pct) + "% (" + p.feitos + " de " + p.escopo + ")" : "", b != null ? "Planejado: " + Math.round(b) + "%" : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? "Entrou 1 item" : "Entraram " + p.entraram + " itens") : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? "Saiu 1 item" : "Saíram " + -p.entraram + " itens") : ""].filter(Boolean).join("<br>");
     const x = cx * gr.clientWidth / 1180;
     d.style.left = (cx > 800 ? x - d.offsetWidth - 14 : x + 14) + "px";
-  });
+  }
   telas.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[data-sprint]"), b = e.target.closest && e.target.closest(".arvore button[data-doc]");
     if (a) sprintM = a.dataset.sprint;
