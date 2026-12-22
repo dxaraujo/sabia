@@ -7,6 +7,9 @@ O `backlog.md` da branch base, na ordem das linhas.
 
 ## Faça
 
+No escopo `fechado` com `cronograma.md`, os `aceita` de `npx sabia cronograma --abrir --inicio <início da sprint>` vêm
+primeiro.
+
 Proponha as linhas Trabalho = especificação, na ordem das linhas do `backlog.md`:
 
 - fatia ou bug `aceita` que precisa de refinamento → `sa-refinar.detalhar`;

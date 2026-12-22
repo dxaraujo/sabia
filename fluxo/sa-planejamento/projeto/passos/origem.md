@@ -1,0 +1,25 @@
+---
+{"resumo": "Lê a fonte inteira (documento, lista ou backlog) e mostra o inventário: o que o projeto entrega, trecho a trecho, e o que o texto não diz."}
+---
+## Entrada
+
+Um documento ou PRD, uma lista ou planilha, ou os itens abertos do `backlog.md` (de aberto para fechado).
+
+## Faça
+
+1. Leia a fonte **inteira**. Grande demais para uma leitura: por partes, sem pular.
+2. Mostre o inventário, uma linha por entrega ou requisito, com o lugar de onde saiu:
+
+   ```
+   | # | O que o texto pede | Fonte |
+   |---|---|---|
+   | 1 | o fornecedor se cadastra pelo CNPJ | seção 2.1 |
+   ```
+
+3. Separe o que o texto deixa em aberto ou se contradiz: cada ponto é uma pergunta com recomendação, numa rodada só. O
+   que ninguém sabe responder agora fica anotado, com o dono, e não vira item inventado.
+4. Numa lista ou planilha, cada linha é um item, e a coluna de dependência, se há, vira o Depende de.
+
+## Saída
+
+O inventário confirmado pela pessoa → passo `itens`.

@@ -22,9 +22,9 @@ import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from ".
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha, trabalhoDe } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
-import { executar, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
-import { identidade } from "./acoes.mjs";
+import { executar, identidade, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
 import { cronogramaDoProjeto, textoDoCronograma } from "./cronograma.mjs";
+import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
@@ -2209,11 +2209,18 @@ const USO = [
     "      cada release com o avanço, o estado, o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão por Monte Carlo (a data de 85% de chance, sorteando as sprints fechadas; no modo kanban, as semanas), com o farol contra o Fim\n" +
     "      sem acesso ao remoto, a equipe aparece não atualizada, com o que a máquina tem\n" +
     "      --json: o roadmap da equipe (padrão: a ativa), da pasta desta máquina, com os itens sem release e os avisos; com --todas, o de todas as equipes, do remoto"],
-  ["sabia cronograma", "as precedências dos itens (a coluna depende de do backlog) e o cronograma do projeto de escopo fechado: o caminho crítico e em que sprint ou semana cada item entra", "[--validar | --propor | --refazer] [--gravar] [--nova-base] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
+  ["sabia cronograma", "as precedências dos itens (a coluna depende de do backlog) e o cronograma do projeto de escopo fechado: o caminho crítico e em que sprint ou semana cada item entra", "[--validar | --propor | --refazer | --abrir | --efeito <P|M|G|id> [--release <nome>]] [--inicio <data>] [--gravar] [--nova-base] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
     "      --validar só confere (ciclo, id que não existe, cronograma velho) e sai com 1 se houver erro; vale também no escopo aberto\n" +
     "      --propor monta o primeiro plano; --refazer redistribui o que falta e mostra o que muda. Nenhum grava sem --gravar\n" +
+    "      --abrir mostra o que entra na sprint ou semana de hoje (ou na de --inicio): os atrasados primeiro, os previstos e quem ainda espera\n" +
+    "      --efeito diz o que um item faz com o fim do projeto: o tamanho de um item novo, com a release dele, ou o id de um que já está no backlog\n" +
     "      --gravar escreve o cronograma.md, sem commit; a linha de base, o plano aprovado no início, só troca com --nova-base, por quem tem produto\n" +
     "      a vazão e a duração por tamanho são as medidas (3 sprints ou 4 semanas fechadas); antes disso, a vazao_inicial e o dias_por_tamanho do acordos.json"],
+  ["sabia projeto", "planeja o projeto de escopo fechado inteiro, de um rascunho: os épicos, as fatias, as releases, o cronograma e a linha de base", "<rascunho.md> [--inicio <data>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
+    "      o rascunho tem duas tabelas: Release | Dentro de | Objetivos e Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte\n" +
+    "      a Ref é provisória (E1, F1) ou o id de um item que já está no backlog; quem monta o rascunho com você é a sa-planejamento.projeto\n" +
+    "      sem --gravar, mostra o plano, o caminho crítico, se cabe no prazo e o que faria caber; com ele, escreve tudo, sem commit (só quem tem produto)\n" +
+    "      --inicio: quando a primeira sprint ou semana começa (padrão: hoje)"],
   ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
@@ -2292,9 +2299,11 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release"];
+
+const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
 
 export function lerArgs(argv) {
   const posicionais = [];
@@ -2348,7 +2357,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2383,18 +2392,29 @@ const COMANDOS = {
     return ateFechar(await abrirAcompanhamento({ projeto: o.projeto, exec: ctx.exec, log: ctx.log, porta: o.porta, rede: o.rede }));
   },
   cronograma: (_, o) => {
-    if ([o.validar, o.propor, o.refazer].filter(Boolean).length > 1) throw new Error("use uma de cada vez: --validar, --propor ou --refazer");
+    if ([o.validar, o.propor, o.refazer, o.abrir, o.efeito].filter(Boolean).length > 1) throw new Error("use uma de cada vez: --validar, --propor, --refazer, --abrir ou --efeito");
+    if ((o.abrir || o.efeito) && o.gravar) throw new Error("--abrir e --efeito só mostram: para gravar, use --propor ou --refazer");
+    dataValida(o.inicio);
     if (o.validar && o.gravar) throw new Error("--validar só confere: para gravar, use --propor ou --refazer");
-    const r = cronogramaDoProjeto({ projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), validar: o.validar, gravar: false });
+    const r = cronogramaDoProjeto({ projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), validar: o.validar, abrir: o.abrir, efeito: o.efeito, release: o.release, inicio: o.inicio, gravar: false });
     if (o.propor && r.lido) throw new Error(`${r.arquivo} já existe: use --refazer, que mostra o que muda e mantém a linha de base`);
     if (o.refazer && !r.lido) throw new Error(`${r.arquivo} não existe ainda: use --propor`);
     if (o.novaBase && o.gravar && r.lido?.base) {
       const { usuario, motivo } = identidade(path.resolve(o.projeto || process.cwd()), o.equipe);
       if (!usuario?.produto) throw new Error(`a linha de base só troca por quem tem produto${motivo ? ` (${motivo})` : ""}`);
     }
-    const f = o.gravar && !r.erros.length ? cronogramaDoProjeto({ projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), gravar: true, novaBase: o.novaBase }) : r;
+    const f = o.gravar && !r.erros.length ? cronogramaDoProjeto({ projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), gravar: true, novaBase: o.novaBase, inicio: o.inicio }) : r;
     ctx.log(o.json ? JSON.stringify(f, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2) : textoDoCronograma(f));
     return f.erros.length ? 1 : 0;
+  },
+  projeto: ([arquivo], o) => {
+    if (!arquivo) throw new Error("diga o rascunho: sabia projeto <rascunho.md> — veja: sabia projeto -h");
+    dataValida(o.inicio);
+    const raiz = path.resolve(o.projeto || process.cwd()), { usuario, motivo } = identidade(raiz, o.equipe);
+    if (o.gravar && !usuario?.produto) throw new Error(`o projeto é gravado por quem tem produto${motivo ? ` (${motivo})` : ""}`);
+    const r = projetoDoRascunho({ projeto: raiz, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), arquivo, inicio: o.inicio, usuario, gravar: o.gravar });
+    ctx.log(o.json ? JSON.stringify(r, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2) : textoDoProjeto(r));
+    return r.erros.length ? 1 : 0;
   },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
@@ -2443,7 +2463,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma (1 = precedência com erro) e o loop (3 = o disjuntor parou)
+    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

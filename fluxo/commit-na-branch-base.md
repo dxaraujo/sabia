@@ -4,7 +4,7 @@
 ## Entrada
 
 Os arquivos que o fluxo grava e a mensagem do commit. Grava direto na branch base: as linhas de estado (`backlog.md` e
-`sprint-<nn>.md` ou, no modo kanban, `kanban.md`), o `equipe.json`, o `acordos.json`, o `roadmap.md`, o `historico-de-entregas.md`, o `regras-aprendidas.md` (e, a pedido, as do repositório, no `.sabia/sabia.md`), os
+`sprint-<nn>.md` ou, no modo kanban, `kanban.md`), o `equipe.json`, o `acordos.json`, o `roadmap.md`, o `cronograma.md`, o `historico-de-entregas.md`, o `regras-aprendidas.md` (e, a pedido, as do repositório, no `.sabia/sabia.md`), os
 documentos de planejamento (`pitch.md`, `prd.md`, ficha, registro de Sustentação, ATA, protótipos), os arquivos de
 `elm/` e de `prototipos/` da pasta da spec da fatia ou do bug, o `status.md` arquivado (Publicação), e o bundle do ELM (`sa-elm.baixar`). Código e o resto da spec (delta, design, tasks,
 `research.md`, `status.md`, `CT.csv`) vão na branch `<id>`, com MR. A exceção é o delta da especificação manual: a

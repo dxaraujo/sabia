@@ -20,7 +20,8 @@
 ```
 
 - Um arquivo só, igual nos dois modos: no `kanban`, o período é a semana (`Semana de 04/01/2027`).
-- **Quem escreve é o `npx sabia cronograma`**: `--propor` faz o primeiro, `--refazer` redistribui o que ainda não começou e
+- **Quem escreve é o `npx sabia cronograma`**: o `npx sabia projeto` o cria com os itens; no backlog que já
+  existe, `--propor` faz o primeiro. `--refazer` redistribui o que ainda não começou e
   mostra o que muda. Sem `--gravar`, só mostram. Nunca edite à mão.
 - A ordem respeita a coluna `depende de` do `backlog.md`, a ordem das releases e a vazão: a medida com 3 sprints ou 4
   semanas fechadas; antes, a `vazao_inicial` e os `dias_por_tamanho` do `acordos.json`. O item sem tamanho conta como M.

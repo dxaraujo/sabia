@@ -1,0 +1,126 @@
+// projeto.mjs — o projeto de escopo fechado nasce inteiro: o rascunho (as releases e todos os épicos e fatias, com o
+// tamanho, a release e quem espera quem) vira o backlog, o roadmap, as fichas curtas, o cronograma e a linha de base.
+// O rascunho é do agente com a pessoa; aqui ele é conferido, planejado e, só com `gravar`, escrito. Nunca faz commit.
+import fs from "node:fs";
+import path from "node:path";
+import { COLUNAS_NOVAS, comRastro, editarTabela } from "./acoes.mjs";
+import { cronogramaDoProjeto, lerDepende, textoDoCronograma } from "./cronograma.mjs";
+import { equipeDoCli, mesmoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
+import { tipoDe } from "./modo.mjs";
+import { lerRoadmap } from "./roadmap.mjs";
+import { lerTexto, semValor, tabela } from "./status.mjs";
+
+const k_ = (x) => String(x).toLowerCase(), limpo = (x) => (semValor(x) ? "" : String(x).replace(/\s+/g, " ").trim());
+const TIPOS = new Set(["épico", "fatia", "bug"]), TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]);
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const slugDe = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
+const CABECALHO = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
+
+/** O rascunho lido: { releases: [{ release, dentro_de, objetivos }], itens: [{ ref, tipo, titulo, tamanho, pai, release,
+ *  depende, fonte }] }. A `Ref` é provisória (E1, F1) ou o id de um item que já está no backlog. */
+export function lerRascunho(texto) {
+  return {
+    releases: tabela(texto, "Release").filter((l) => limpo(l.Release)).map((l) => ({ release: limpo(l.Release), dentro_de: limpo(l["Dentro de"]) || null, objetivos: limpo(l.Objetivos) })),
+    itens: tabela(texto, "Ref").filter((l) => limpo(l.Ref)).map((l) => ({ ref: limpo(l.Ref), tipo: k_(limpo(l.Tipo)), titulo: limpo(l["Título"]), tamanho: limpo(l["Tam."]).toUpperCase(), pai: limpo(l.Pai) || null, release: limpo(l.Release) || null, depende: lerDepende(l["Depende de"]), fonte: limpo(l.Fonte) })),
+  };
+}
+
+/** O que está errado no rascunho, antes de planejar: [texto]. O ciclo quem acha é o cronograma. */
+function errosDoRascunho({ releases, itens }, linhas, road) {
+  const erros = [], refs = new Map(), noBacklog = (x) => linhas.find((l) => mesmoId(l.id, x));
+  for (const i of itens) {
+    if (refs.has(k_(i.ref))) erros.push(`${i.ref} aparece duas vezes`);
+    refs.set(k_(i.ref), i);
+  }
+  const nomes = new Map(road.map((r) => [k_(r.release), r.dentro_de]));
+  for (const r of releases) {
+    if (nomes.has(k_(r.release))) erros.push(`a release ${r.release} ${road.some((x) => k_(x.release) === k_(r.release)) ? "já está no roadmap.md" : "aparece duas vezes"}`);
+    nomes.set(k_(r.release), r.dentro_de);
+    if (!r.objetivos) erros.push(`${r.release}: faltam os Objetivos`);
+  }
+  for (const r of releases) if (r.dentro_de) {
+    if (!nomes.has(k_(r.dentro_de))) erros.push(`${r.release}: a release ${r.dentro_de} não existe`);
+    else if (nomes.get(k_(r.dentro_de))) erros.push(`${r.release}: ${r.dentro_de} já é uma sub-release (há um nível só)`);
+  }
+  const comSubs = new Set([...nomes.values()].filter(Boolean).map(k_));
+  for (const i of itens) {
+    const antigo = noBacklog(i.ref), tipo = antigo?.tipo ?? i.tipo;
+    if (antigo && TERMINAL.has(antigo.status)) erros.push(`${i.ref} está ${antigo.status}`);
+    if (!antigo && !/^[A-Z]{1,2}\d+$/i.test(i.ref)) erros.push(`${i.ref} não está no backlog; para o item novo, use E1, E2… e F1, F2…`);
+    if (!TIPOS.has(tipo)) erros.push(`${i.ref}: o tipo é épico, fatia ou bug`);
+    if (!antigo && !i.titulo) erros.push(`${i.ref}: falta o título`);
+    if (tipo !== "épico" && !["P", "M", "G"].includes(i.tamanho || antigo?.tamanho)) erros.push(`${i.ref}: o tamanho é P, M ou G (maior que G é épico)`);
+    if (i.pai) {
+      const ep = refs.get(k_(i.pai)), t = noBacklog(i.pai)?.tipo ?? ep?.tipo;
+      if (tipo === "épico") erros.push(`${i.ref}: o épico não tem pai`);
+      else if (t !== "épico") erros.push(`${i.ref}: o pai ${i.pai} ${t ? "não é um épico" : "não existe"}`);
+    }
+    if (i.release && !nomes.has(k_(i.release))) erros.push(`${i.ref}: a release ${i.release} não existe`);
+    else if (i.release && comSubs.has(k_(i.release))) erros.push(`${i.ref}: a ${i.release} tem sub-releases, escolha uma delas`);
+    for (const d of i.depende) if (!refs.has(k_(d)) && !noBacklog(d)) erros.push(`${i.ref} depende de ${d}, que não existe`);
+  }
+  return erros;
+}
+
+/** O `sabia projeto`: confere o rascunho, troca as referências pelos ids e monta o cronograma. Com `gravar`, escreve tudo,
+ *  sem commit. → { erros, avisos, ids: { ref: id }, arquivos: [caminhos], cronograma, resumo, gravou }. */
+export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Date(), arquivo, inicio = null, usuario = null, gravar = false }) {
+  const raiz = path.resolve(projeto), eq = equipeDoCli(raiz, { equipe }), plan = eq?.planejamento ?? planDe(raiz), hoje = agora.toISOString().slice(0, 10), tipo = tipoDe(raiz, plan);
+  const ler = (f) => { try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
+  if (tipo.escopo !== "fechado") throw new Error("o projeto planejado até o fim é o de escopo fechado: grave antes escopo e meta no acordos.json (sa-planejamento.inicial)");
+  if (ler("cronograma.md") != null) throw new Error(`${plan}/cronograma.md já existe: o projeto já foi planejado; o item novo entra pela triagem, e o plano se refaz com sabia cronograma --refazer`);
+  const r = lerRascunho(lerTexto(path.resolve(raiz, arquivo)));
+  if (!r.itens.length) throw new Error(`${arquivo} não tem a tabela de itens (Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte)`);
+  const antes = ler("backlog.md") ?? `# Backlog\n\n${CABECALHO}\n${"|---".repeat(17)}|\n`, linhas = tabela(antes, "id"), roadAntes = ler("roadmap.md"), road = lerRoadmap(roadAntes ?? "").releases;
+  const erros = errosDoRascunho(r, linhas, road);
+  if (erros.length) return { erros, avisos: [], ids: {}, arquivos: [], cronograma: null, gravou: false };
+  // os ids definitivos, na ordem do rascunho
+  const sigla = eq ? { sigla: eq.sigla, ids_com_sigla: siglaDe(raiz).ids_com_sigla } : siglaDe(raiz), usados = linhas.map((l) => l.id), ids = new Map();
+  for (const i of r.itens) {
+    const velho = linhas.find((l) => mesmoId(l.id, i.ref));
+    const id = velho?.id ?? proximoId(usados, i.tipo === "épico" ? "EP" : "FT", sigla);
+    if (!velho) usados.push(id);
+    ids.set(k_(i.ref), id);
+  }
+  const idDe = (x) => ids.get(k_(x)) ?? linhas.find((l) => mesmoId(l.id, x))?.id ?? x, nomeR = new Map([...road, ...r.releases].map((x) => [k_(x.release), x.release])), quem = usuario?.usuario ?? "", rastro = quem ? comRastro(comRastro("", "cadastro", quem, hoje), "triagem", quem, hoje) : "";
+  const pais = new Set(r.itens.filter((i) => i.pai).map((i) => idDe(i.pai)));
+  const backlog = editarTabela(antes, "id", (ls) => {
+    const novas = [];
+    for (const i of r.itens) {
+      const id = idDe(i.ref), velho = ls.find((l) => l.id === id), dep = i.depende.map(idDe).join(", ");
+      // no item que já existia, a célula vazia do rascunho não apaga nada
+      if (velho) Object.assign(velho, Object.fromEntries(Object.entries({ "título": i.titulo, tamanho: velho.tipo === "épico" ? "" : i.tamanho, pai: i.pai && idDe(i.pai), release: i.release && nomeR.get(k_(i.release)), "depende de": dep }).filter(([, v]) => v)), velho.status === "nova" ? { status: "aceita" } : {});
+      else novas.push({ id, "título": i.titulo.replace(/\|/g, "/"), tipo: i.tipo, status: i.tipo !== "épico" ? "aceita" : pais.has(id) ? "fatiado" : "a-moldar", tamanho: i.tipo === "épico" ? "" : i.tamanho, pai: i.pai ? idDe(i.pai) : "", release: i.release ? nomeR.get(k_(i.release)) : "", "depende de": dep, relator: quem, obs: rastro, entrou_em: hoje });
+    }
+    for (const l of ls) if (l.tipo === "épico" && pais.has(l.id) && !TERMINAL.has(l.status)) l.status = "fatiado";
+    return [...ls, ...novas];
+  }, COLUNAS_NOVAS);
+  const secao = (x) => `## ${x.release}\n\n| Campo | Valor |\n|---|---|\n${x.dentro_de ? `| Dentro de | ${nomeR.get(k_(x.dentro_de))} |\n` : ""}| Objetivos | ${x.objetivos} |\n| Concluída em | |\n`;
+  const roadmap = r.releases.length ? `${(roadAntes ?? "# Roadmap\n").trimEnd()}\n\n${r.releases.map(secao).join("\n")}` : roadAntes;
+  const cron = cronogramaDoProjeto({ projeto: raiz, equipe, agora, inicio, textos: { "backlog.md": backlog, "roadmap.md": roadmap } });
+  const novos = r.itens.filter((i) => !linhas.some((l) => mesmoId(l.id, i.ref))), semFonte = novos.filter((i) => i.tipo !== "épico" && !i.fonte).map((i) => i.ref), semRelease = r.itens.filter((i) => i.tipo !== "épico" && !i.release && !r.itens.find((e) => i.pai && k_(e.ref) === k_(i.pai))?.release && semValor(linhas.find((l) => mesmoId(l.id, i.ref))?.release)).map((i) => i.ref);
+  const avisos = [semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, semRelease.length && `sem release: ${semRelease.join(", ")}`].filter(Boolean);
+  const conta = (t) => novos.filter((i) => i.tipo === t).length;
+  const out = { erros: cron.erros, avisos, ids: Object.fromEntries(r.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma: cron, resumo: { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: r.itens.length - novos.length, releases: r.releases.length }, arquivos: [], gravou: false };
+  if (cron.erros.length || !gravar) return out;
+  if (!quem) throw new Error("para gravar, esta máquina precisa do perfil de quem tem produto");
+  if (!cron.plano.periodos.length) throw new Error("não há item aberto para planejar");
+  const arquivos = { "backlog.md": backlog, ...(r.releases.length ? { "roadmap.md": roadmap } : {}), "cronograma.md": cron.texto };
+  for (const i of novos) if (i.tipo !== "épico") {
+    const id = idDe(i.ref);
+    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n**Pedido:** ${i.titulo} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n`;
+  }
+  for (const f of Object.keys(arquivos)) if (f.startsWith("fatias/") && fs.existsSync(path.join(raiz, plan, f))) throw new Error(`${plan}/${f} já existe`);
+  for (const [f, t] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(raiz, plan, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, plan, f), t); }
+  return { ...out, arquivos: Object.keys(arquivos).map((f) => `${plan}/${f}`), gravou: true };
+}
+
+/** O que o `sabia projeto` diz no terminal. */
+export function textoDoProjeto(r) {
+  if (!r.cronograma || r.erros.length) return [...r.erros.map((e) => `✗ ${e}`), `${plural(r.erros.length, "erro", "erros")}: corrija o rascunho`].join("\n");
+  const s = r.resumo, troca = new Map(Object.entries(r.ids).filter(([a, b]) => a !== b).map(([a, b]) => [b, a]));
+  const partes = [s.epicos && plural(s.epicos, "épico", "épicos"), s.fatias && plural(s.fatias, "fatia", "fatias"), s.bugs && plural(s.bugs, "bug", "bugs"), s.revistos && plural(s.revistos, "item que já existia", "itens que já existiam"), s.releases && plural(s.releases, "release", "releases")].filter(Boolean);
+  // antes de gravar, o plano fala as referências do rascunho, que a pessoa conhece
+  const plano = textoDoCronograma({ ...r.cronograma, gravou: r.gravou, arquivo: r.cronograma.arquivo }), nome = r.gravou ? plano : plano.replace(/[\wÀ-ÿ]+(?:-[\wÀ-ÿ]+)+/g, (id) => troca.get(id) ?? id);
+  return [partes.join(" · "), ...r.avisos.map((a) => `! ${a}`), "", nome, ...(r.gravou ? [`✓ ${plural(r.arquivos.length, "arquivo gravado", "arquivos gravados")}, sem commit`] : [])].join("\n");
+}

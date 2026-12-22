@@ -7,6 +7,9 @@ Equipe e acordos gravados, ou sem mudança (passo `inicio`).
 
 ## Faça
 
+**Escopo `fechado` e ainda sem `cronograma.md`**: as releases nascem com os itens. Ofereça planejar o projeto inteiro
+(`sa-planejamento.projeto`), na mesma sessão; com o sim, este passo termina.
+
 Pergunte "usa roadmap?". Não → siga. Sim → leia `<planejamento>/roadmap.md` da branch base e `npx sabia roadmap --json`
 (as releases com o avanço, o estado, o prazo, a previsão, com o farol, os itens sem release e os avisos) e mostre um
 resumo: uma linha por release (`<release> · <Início> → <Fim> · <x> de <y> itens · previsão <data ou faixa> ·

@@ -25,6 +25,11 @@
 - **`sabia cronograma`**, no escopo `fechado`: distribui o que falta pelas sprints ou semanas, com as precedências e a vazão,
   acha o caminho crítico e grava o `cronograma.md` com a linha de base. `vazao_inicial` e `dias_por_tamanho` no
   `acordos.json` valem até haver histórico. `--validar` confere as precedências nos dois escopos.
+- **O projeto fechado nasce inteiro**: o fluxo `sa-planejamento.projeto` e o comando `sabia projeto` levam um documento, uma
+  lista ou o backlog que já existe a todos os épicos, fatias, releases e sprints até o fim. Não cabendo no prazo, mostram a
+  vazão necessária, a data realista e o que sairia do escopo.
+- **A sprint abre pelo cronograma**: `sabia cronograma --abrir` traz os atrasados e os previstos. **O item novo mostra o efeito**
+  no fim do projeto antes do "sim", na triagem: `sabia cronograma --efeito`.
 - **O desenho das precedências** em Entregas, com a folga de cada item e o caminho crítico, e as setas entre as releases no
   Roadmap. O planejado do burn-up segue a linha de base, e a previsão nunca sai antes do fim do caminho crítico.
 - **Filtros por release e por tipo** na tela Entregas.

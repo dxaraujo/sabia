@@ -19,7 +19,7 @@ demanda ─► cadastro (fluxo/cadastro.md; entrada direta sa-triar.cadastrar)  
         │                  └─ sa-refinar.ajustar até alguém puxar
         └─ sustentação ► SUSTENTAÇÃO sa-atender.atender (AT · IM · BD · IN · OP · EX, dentro da reserva de capacidade)
 
-PLANEJAMENTO ─────── sa-planejamento.inicial · .sprint · .review · .retrospectiva · daily sa-status.painel
+PLANEJAMENTO ─────── sa-planejamento.inicial · .projeto · .sprint · .review · .retrospectiva · daily sa-status.painel
                      páginas do time: sabia painel (quadro · review · retrospectiva)      números: sabia metricas
                      no modo kanban: sem sprint, review nem retrospectiva; puxa-se pela ordem do backlog
 DESENVOLVIMENTO ──── sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
@@ -57,6 +57,11 @@ A release de cada item é a coluna `release` do `backlog.md`: mudar a coluna lev
 sprints ou semanas até o fim, respeitando as precedências e a vazão da equipe, acha o **caminho crítico** (a sequência que,
 se atrasar, atrasa o projeto) e grava o `cronograma.md`, com a **linha de base**: o plano do início, que não muda ao refazer.
 Até haver histórico, valem a `vazao_inicial` e os `dias_por_tamanho` do `acordos.json`.
+
+**O projeto fechado nasce inteiro:** a `sa-planejamento.projeto` lê um documento, uma lista ou o backlog que já existe, monta
+com você o rascunho de todos os épicos e fatias, com o tamanho, a release e quem espera quem, e o `npx sabia projeto` o
+transforma em backlog, roadmap e cronograma até o fim. Se não cabe no prazo, ele diz a vazão necessária, a data realista e o
+que sairia do escopo. Depois, a sprint já abre com os itens previstos, e o item novo mostra o que faz com o fim antes de entrar.
 
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim (no escopo `aberto`): verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
@@ -465,6 +470,11 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      (ciclo, id que não existe) e se o cronograma ficou para trás, e sai com 1 se houver erro; vale também no escopo aberto.
      `--propor` faz o primeiro cronograma, e `--refazer` redistribui o que ainda não começou e diz o que mudou. Nada é
      gravado sem `--gravar`, que não faz commit. A linha de base só troca com `--nova-base`, por quem tem `produto`.
+     `--abrir` mostra o que entra na sprint ou semana (os atrasados primeiro), e `--efeito <P|M|G|id>` diz o que um item
+     faz com o fim do projeto (`+1 item · fim de 26/03/2027 para 02/04/2027`).
+   - **`sabia projeto <rascunho.md>`**: planeja o projeto de escopo fechado inteiro. Confere o rascunho (tamanho, pai,
+     release, ciclo), mostra o plano e, com `--gravar`, escreve o backlog, o roadmap, as fichas curtas e o cronograma com
+     a linha de base, sem commit. Só quem tem `produto` grava. `--inicio` diz quando a primeira sprint ou semana começa.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint. No modo `kanban`, só as de fluxo, por semana.

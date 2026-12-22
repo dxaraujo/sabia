@@ -1,0 +1,144 @@
+// node --test   (nesta pasta) — um documento vira o projeto inteiro: o rascunho, os ids, o roadmap, o cronograma até o fim.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { cronogramaDoProjeto, lerCronograma } from "./cronograma.mjs";
+import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
+import { lerRascunho, projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
+import { statusDoProjeto, tabela } from "./status.mjs";
+import { documentosDoProjeto } from "./documentos.mjs";
+
+const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
+after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
+// o documento de exemplo, com as seções que a coluna Fonte cita
+const DOCUMENTO = { "2.1": "O fornecedor se cadastra pelo CNPJ.", "2.2": "O fornecedor envia os documentos.", "2.3": "O analista aprova os documentos.", "3.1": "O fornecedor envia o XML da nota.", "3.2": "A nota acima do saldo do pedido é recusada.", "3.3": "O fornecedor acompanha o pagamento.", "4.1": "O histórico do sistema antigo vem junto.", "4.2": "O sistema antigo é desligado." };
+const RASCUNHO = `# Rascunho do projeto
+
+## Releases
+
+| Release | Dentro de | Objetivos |
+|---|---|---|
+| R1 | | cadastro sem papel |
+| R2 | | nota e virada |
+| R2.1 | R2 | receber a nota |
+| R2.2 | R2 | desligar o antigo |
+
+## Itens
+
+| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |
+|---|---|---|---|---|---|---|---|
+| E1 | épico | Cadastro do fornecedor | | | R1 | | 2 |
+| F1 | fatia | Cadastrar a empresa pelo CNPJ | M | E1 | | | 2.1 |
+| F2 | fatia | Enviar os documentos | G | E1 | | F1 | 2.2 |
+| F3 | fatia | Aprovar os documentos | M | E1 | | F2 | 2.3 |
+| E2 | épico | Nota fiscal | | | R2.1 | | 3 |
+| F4 | fatia | Enviar o XML da nota | M | E2 | | F1 | 3.1 |
+| F5 | fatia | Recusar a nota acima do saldo | P | E2 | | F4 | 3.2 |
+| F6 | fatia | Acompanhar o pagamento | M | E2 | | F4 | 3.3 |
+| E3 | épico | Virada | | | R2.2 | | 4 |
+| F7 | fatia | Migrar o histórico | G | E3 | | F3 | 4.1 |
+| F8 | fatia | Desligar o sistema antigo | P | E3 | | E2, F7 | 4.2 |
+`;
+function projeto({ modo = "scrum", acordos = {}, backlog = null, roadmap = null } = {}) {
+  const p = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-projeto-")), g = (f, t) => { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), typeof t === "string" ? t : JSON.stringify(t)); };
+  pastas.push(p);
+  g(`${PLAN}/acordos.json`, { modo, escopo: "fechado", meta: "comprar sem papel", prazo: "2027-03-31", vazao_inicial: modo === "scrum" ? 2 : 1, ...(modo === "scrum" ? { timebox_semanas: 2 } : {}), ...acordos });
+  g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
+  if (backlog) g(`${PLAN}/backlog.md`, backlog);
+  if (roadmap) g(`${PLAN}/roadmap.md`, roadmap);
+  g(".sabia/local/projeto.md", RASCUNHO);
+  return { p, g, le: (f) => fs.readFileSync(path.join(p, PLAN, f), "utf8"), roda: (o = {}) => projetoDoRascunho({ projeto: p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana, ...o }) };
+}
+
+for (const modo of ["scrum", "kanban"])
+  test(`${modo}: o documento de exemplo vira o projeto com todos os períodos, cada seção numa fatia, e nada se grava sem o pedido`, () => {
+    const x = projeto({ modo }), ver = x.roda();
+    assert.deepEqual([ver.erros, ver.gravou, fs.existsSync(path.join(x.p, PLAN, "backlog.md"))], [[], false, false]);
+    // antes de gravar, o texto fala as referências do rascunho
+    assert.match(textoDoProjeto(ver), /3 épicos · 8 fatias · 4 releases[^]*caminho crítico: F1 → F2 → F3 → F7 → F8[^]*prazo 31\/03\/2027: cabe[^]*nada foi gravado/);
+    const r = x.roda({ gravar: true }), ls = tabela(x.le("backlog.md"), "id"), fatias = ls.filter((l) => l.tipo === "fatia"), c = lerCronograma(x.le("cronograma.md"));
+    assert.ok(r.gravou);
+    assert.deepEqual([ls.length, new Set(ls.map((l) => l.status)), new Set(fatias.map((l) => l.tamanho).filter(Boolean)).size], [11, new Set(["fatiado", "aceita"]), 3]);
+    // todas as fatias têm período, ninguém antes de quem espera, e cada seção do documento está numa ficha
+    assert.deepEqual([c.onde.size, c.base.itens, c.base.em], [8, 8, "2026-12-22"]);
+    assert.equal(c.periodos[0].inicio, "2027-01-04");
+    if (modo === "scrum") assert.deepEqual([c.periodos[0].nome, c.periodos[0].fim, c.periodos.length], ["2027/Sprint 01", "2027-01-17", 4]);
+    const fichas = fs.readdirSync(path.join(x.p, PLAN, "fatias")).map((f) => x.le(`fatias/${f}`)).join("\n");
+    for (const s of Object.keys(DOCUMENTO)) assert.ok(fichas.includes(`**Fonte:** ${s}\n`), `a seção ${s} ficou de fora`);
+    const id = (ref) => r.ids[ref], f8 = ls.find((l) => l.id === id("F8"));
+    assert.deepEqual([f8["depende de"], f8.pai, f8.release], [`${id("E2")}, ${id("F7")}`, id("E3"), ""]);
+    // o que saiu é lido pelo resto do Sabiá, sem aviso
+    const st = statusDoProjeto({ projeto: x.p, exec: () => ({ status: 1, stdout: "", stderr: "" }), agora }), d = documentosDoProjeto(x.p, st.quadro.itens, { agora });
+    assert.deepEqual([d.precedencias.avisos, (d.roadmap.avisos ?? []).filter((a) => !/previsão sai depois/.test(a)), cronogramaDoProjeto({ projeto: x.p, agora, validar: true }).avisos], [[], [], []]);
+    assert.deepEqual(d.roadmap.setas.map((s) => `${s.de}>${s.para}`).sort(), ["R1>R2.1", "R2.1>R2.2"]);
+    // de novo, não: o projeto já foi planejado
+    assert.throws(() => x.roda(), /já foi planejado/);
+  });
+
+test("o rascunho com erro diz cada um e não grava; o ciclo e quem não tem o perfil também", () => {
+  const x = projeto(), muda = (de, para) => x.g(".sabia/local/projeto.md", RASCUNHO.replace(de, para)), erros = () => x.roda({ gravar: true }).erros.join("\n");
+  for (const [de, para, erro] of [["| M | E1 | | | 2.1", "| GG | E1 | | | 2.1", /F1: o tamanho é P, M ou G/], ["| F2 | fatia", "| F1 | fatia", /F1 aparece duas vezes/], ["| E1 | | F1 | 2.2", "| E9 | | F1 | 2.2", /F2: o pai E9 não existe/], ["| R2.1 | | 3 |", "| R2 | | 3 |", /E2: a R2 tem sub-releases/], ["| R2.1 | | 3 |", "| R7 | | 3 |", /a release R7 não existe/], ["| E2, F7 |", "| E2, F99 |", /F8 depende de F99, que não existe/], ["| | | 2.1 |", "| | F3 | 2.1 |", /ciclo: /], ["| F1 | fatia", "| ft-900 | fatia", /ft-900 não está no backlog/]]) {
+    muda(de, para);
+    assert.match(erros(), erro);
+    assert.ok(!fs.existsSync(path.join(x.p, PLAN, "backlog.md")));
+  }
+  muda("", "");
+  assert.throws(() => x.roda({ gravar: true, usuario: null }), /perfil de quem tem produto/);
+  assert.throws(() => projeto({ acordos: { escopo: "aberto" } }).roda(), /escopo fechado/);
+  assert.deepEqual(lerRascunho(RASCUNHO).itens.at(-1).depende, ["E2", "F7"]);
+});
+
+test("não cabe no prazo: a vazão que caberia, a data e o que sairia; com a precedência mandando, mais vazão não resolve", () => {
+  const curto = projeto({ acordos: { prazo: "2027-02-14" } }), r = curto.roda(), s = r.cronograma.saidas;
+  assert.equal(r.cronograma.cabe, false);
+  assert.ok(s.vazao > 2 && s.itens.length > 0 && s.data === r.cronograma.plano.fim);
+  // a resposta é a menor: com ela cabe, com meio item a menos não
+  const fim = (v) => projeto({ acordos: { prazo: "2027-02-14", vazao_inicial: v } }).roda().cronograma.cabe;
+  assert.deepEqual([fim(s.vazao), fim(s.vazao - 0.5)], [true, false]);
+  assert.match(textoDoProjeto(r), /para caber no prazo, uma destas:\n   vazão de [\d,]+ por sprint \(hoje 2\)\n   prazo em [\d/]+\n   tirar do escopo o que fica depois do prazo: F\d/);
+  assert.match(textoDoProjeto(projeto({ acordos: { prazo: "2027-01-08" } }).roda()), /mais vazão não resolve/);
+});
+
+test("de aberto para fechado: o item que já existe fica com o id e o que tinha; só ganha o que o rascunho diz", () => {
+  const cab = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
+  const x = projeto({ backlog: `# Backlog\n\n${cab}\n${"|---".repeat(15)}|\n| EP-01 | Cadastro | épico | a-moldar | | | | | bia | | cad | | | 2026-10-01 | |\n| FT-001 | Cadastrar | fatia | nova | | | | | bia | | | | nota | 2026-10-01 | |\n| FT-002 | Feita | fatia | concluida | | P | | | bia | | | | | 2026-10-01 | 2026-11-01 |\n` });
+  x.g(".sabia/local/projeto.md", "## Releases\n\n| Release | Dentro de | Objetivos |\n|---|---|---|\n| R1 | | o |\n\n## Itens\n\n| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |\n|---|---|---|---|---|---|---|---|\n| ep-01 | | | | | R1 | | |\n| FT-001 | | | M | EP-01 | | | |\n| F1 | bug | Corrigir o CEP | P | EP-01 | | FT-001 | conversa |\n");
+  const r = x.roda({ gravar: true }), ls = tabela(x.le("backlog.md"), "id"), um = (id) => ls.find((l) => l.id === id);
+  assert.deepEqual([r.erros, r.ids.F1, r.resumo.revistos], [[], "ft-003", 2]);
+  assert.deepEqual([um("EP-01").status, um("EP-01").tags, um("EP-01").release, um("EP-01")["título"]], ["fatiado", "cad", "R1", "Cadastro"]);
+  assert.deepEqual([um("FT-001").status, um("FT-001").tamanho, um("FT-001").pai, um("FT-001").obs, um("ft-003")["depende de"]], ["aceita", "M", "EP-01", "nota", "FT-001"]);
+  // a linha de base conta o que já estava feito
+  assert.deepEqual([lerCronograma(x.le("cronograma.md")).base.itens, um("FT-002").status], [3, "concluida"]);
+});
+
+test("--abrir traz os atrasados antes dos previstos e quem espera; --efeito diz o fim com e sem o item", () => {
+  const x = projeto(); x.roda({ gravar: true });
+  const abre = (inicio) => cronogramaDoProjeto({ projeto: x.p, agora, abrir: true, inicio }).abrir, um = abre("2027-01-04"), dois = abre("2027-01-18");
+  assert.deepEqual([um.periodo.nome, um.atrasados, um.previstos.length], ["2027/Sprint 01", [], 2]);
+  // nada foi feito na primeira: na segunda, os dois dela vêm no topo
+  assert.deepEqual([dois.periodo.nome, dois.atrasados.map((i) => i.id)], ["2027/Sprint 02", um.previstos.map((i) => i.id)]);
+  assert.ok(dois.previstos.every((i) => i.espera.length));
+  const ef = (o) => cronogramaDoProjeto({ projeto: x.p, agora, inicio: "2027-01-04", ...o }).efeito, muitos = ef({ efeito: "G", release: "R1" });
+  // oito itens a dois por sprint: o nono abre a quinta; tirar um só não fecha a quarta
+  assert.deepEqual([muitos.sem, muitos.com, muitos.cabe], ["2027-02-28", "2027-03-14", true]);
+  const ult = tabela(x.le("backlog.md"), "id").at(-1).id, tira = ef({ efeito: ult });
+  assert.deepEqual([tira.item, tira.sem, tira.com], [ult, "2027-02-28", "2027-02-28"]);
+  for (const [o, e] of [[{ efeito: "FT-999" }, /tamanho do item novo/], [{ efeito: "M", release: "R2" }, /tem sub-releases/]]) assert.throws(() => ef(o), e);
+});
+
+test("sabia projeto: a linha de comando grava com o perfil de quem tem produto e sai com 1 no rascunho com erro", () => {
+  const x = projeto(), roda = (...a) => { const r = spawnSync(process.execPath, [path.join(import.meta.dirname, "sabia.mjs"), "projeto", ...a, "--projeto", x.p], { encoding: "utf8" }); return [r.status, r.stdout + r.stderr]; };
+  x.g(".sabia/config/agentes.json", { alvos: ["opencode"], equipes: [{ sigla: "frn", nome: "Fornecedor", planejamento: PLAN, branch_base: "main" }], ids_com_sigla: true });
+  assert.match(roda(".sabia/local/projeto.md", "--gravar")[1], /quem tem produto/);
+  x.g(".sabia/local/perfil.json", { usuario: "ana.souza", equipes: ["frn"], ativa: "frn", autonomia: "manual" });
+  assert.match(roda()[1], /diga o rascunho/);
+  assert.match(roda(".sabia/local/projeto.md", "--inicio", "amanhã")[1], /AAAA-MM-DD/);
+  const [c, t] = roda(".sabia/local/projeto.md", "--inicio", "2027-01-04", "--gravar");
+  assert.equal(c, 0, t);
+  assert.match(t, /frn-ft-001[^]*✓ 11 arquivos gravados, sem commit/);
+  x.g(".sabia/local/projeto.md", RASCUNHO.replace("| M | E1", "| X | E1")); fs.rmSync(path.join(x.p, PLAN, "cronograma.md"));
+  assert.equal(roda(".sabia/local/projeto.md")[0], 1);
+});

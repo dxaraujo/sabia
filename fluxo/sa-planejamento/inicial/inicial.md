@@ -7,11 +7,12 @@
    {"id": "equipe"},
    {"id": "acordos", "saidas": {"sem o ok": "fim"}},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base", "saidas": {"pedido de rever a equipe e os acordos": "seguir", "gravou o roadmap": "seguir"}},
-   {"id": "roadmap", "saidas": {"roadmap com o ok": "commit-na-branch-base"}},
+   {"id": "roadmap", "saidas": {"escopo fechado e ainda sem cronograma.md": "→ sa-planejamento.projeto", "roadmap com o ok": "commit-na-branch-base"}},
    {"id": "seguir", "saidas": {"equipe no modo kanban": "fim", "sim": "→ sa-planejamento.sprint"}}
  ]}
 ---
 # Equipe, acordos e roadmap
 
 Começo do projeto, ou rever a equipe e os acordos: equipe → acordos → gravação → roadmap (opcional) → "seguir para o
-planejamento da sprint?".
+planejamento da sprint?". No escopo `fechado`, depois da gravação, o projeto é planejado inteiro pela
+`sa-planejamento.projeto`.

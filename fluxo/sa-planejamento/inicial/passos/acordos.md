@@ -15,7 +15,8 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
 - **`escopo`**: pergunte sempre na equipe nova: `aberto` (o backlog cresce sem fim marcado) ou `fechado` (o
   trabalho já é conhecido, com uma meta a atingir; item novo e bug ainda podem entrar).
 - **`meta`** e **`prazo`** (só no `fechado`): pergunte a meta, numa frase, e se há uma data para terminar (`AAAA-MM-DD`). O
-  prazo é opcional: sem data, não grave a chave nem invente uma.
+  prazo é opcional: sem data, não grave a chave nem invente uma. A `vazao_inicial` e os `dias_por_tamanho` ficam para a
+  `sa-planejamento.projeto`.
 - **`previsao`** (opcional): `a_partir_de`, quando o começo do histórico não representa mais a equipe.
 - **`timebox_semanas`** (só no `scrum`): padrão 2.
 - **`wip`**: limite por status de fatia e bug (`aceita` · `elegivel` · `em-andamento` · `em-revisao`); padrão

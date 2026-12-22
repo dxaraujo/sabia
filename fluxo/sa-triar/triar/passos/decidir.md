@@ -20,6 +20,12 @@ Proponha o destino e o motivo numa linha; a decisão é da pessoa.
 O "agora não" é um impedimento com data: vencida a data, a entrada comum libera o item, que volta ao status
 anterior e à fila.
 
+**Escopo `fechado`** (`npx sabia equipe` diz): antes do "sim" à fatia ou ao bug, mostre o que ele faz com o fim do projeto:
+`npx sabia cronograma --efeito <P|M|G> --release <release>`, com o tamanho que você propõe (no item que já está no
+backlog, `--efeito <id>`). Dê a linha à pessoa como veio, ex. `+1 item · fim de 26/03/2027 para 02/04/2027 · prazo
+02/04/2027: cabe`. Fica para depois do projeto → `cancelada`, com `motivo` `depois do projeto · desde <hoje>`: sai dos
+100%, e o texto fica no histórico. Entrou → depois de gravar, ofereça refazer o cronograma (`sa-planejamento.projeto`).
+
 ## Saída
 
 Aceito → passo `classificar`. Duplicado, recusa, falta informação ou agora não → passo `registrar`.

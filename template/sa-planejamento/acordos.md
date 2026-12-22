@@ -42,5 +42,5 @@ No `scrum`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 2
 | `ct_no_teste` | `true` · `false` (a marca `<id> CT-nn` no teste automatizado) | `sa-desenvolver.codificar`, `sa-status.pendencias` |
 | `tags_no_mr` | opcional, `true` quando falta · `false` = as tags do item não vão como labels no MR, nem a linha Tags · Release na descrição | `sa-desenvolver.codificar` |
 
-Cria: `sa-planejamento.inicial`. Ajusta: `sa-planejamento.retrospectiva` (com o "ok" de quem tem `produto`). Para
+Cria: `sa-planejamento.inicial`; a `sa-planejamento.projeto` grava a `vazao_inicial` e os `dias_por_tamanho`. Ajusta: `sa-planejamento.retrospectiva` (com o "ok" de quem tem `produto`). Para
 mostrar os acordos à pessoa, use uma tabela `Chave | Acordo`; o arquivo é sempre o JSON.

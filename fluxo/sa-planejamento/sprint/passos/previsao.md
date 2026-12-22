@@ -8,8 +8,15 @@ e o `backlog.md` da branch base.
 
 ## Faça
 
+**Escopo `fechado` com `cronograma.md`**: comece por `npx sabia cronograma --abrir --inicio <início da sprint>`. Proponha
+primeiro os `atrasados`, depois os `previstos`, na ordem dele: o `elegivel` é linha de desenvolvimento; o `aceita`, de
+especificação (e de desenvolvimento, se cabe terminar na sprint). O que espera um item que não termina antes nem está nesta
+sprint fica de fora, com o aviso. A pessoa ajusta, e a sobra segue a regra abaixo. Diferente do previsto: depois de gravar a
+sprint, ofereça refazer o cronograma (`sa-planejamento.projeto`).
+
 1. **Desenvolvimento**: itens `elegivel` (fatia ou bug). Prioridade `crítica` primeiro, depois a ordem das linhas do
-   `backlog.md`, até a sobra menos as linhas de especificação escolhidas. Item impedido não entra. O item preso pela trava de artefato
+   `backlog.md`, até a sobra menos as linhas de especificação escolhidas. Item impedido não entra; o que espera outro (a coluna `depende de`) só entra se quem ele espera
+   termina antes ou está na mesma sprint. O item preso pela trava de artefato
    (`sa-status.pendencias`) entra com o aviso `aguarda <FT> (artefato <id>)`.
 2. **Atendimento**: itens sustentação `nova` ou `em-andamento` com prazo dentro da sprint, até a reserva de capacidade.
 3. Qualquer pessoa da equipe diz se cabe; quem tem `produto` decide. A DoR é só o checklist da ficha.

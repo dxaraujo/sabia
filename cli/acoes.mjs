@@ -104,7 +104,7 @@ export function trabalhoNaSprint(item) {
  *  `novas` ({ coluna: [depois de qual, na ordem de preferência] }) acrescenta a coluna que a tabela antiga não tem, só quando alguma linha a preenche:
  *  aí o cabeçalho, o separador e todas as linhas ganham a célula. */
 // as colunas que o backlog antigo não tem entram na primeira gravação que as usa, cada uma depois da dela
-const COLUNAS_NOVAS = { novas: { release: ["pai"], "depende de": ["release", "pai"], tags: ["ib"] } };
+export const COLUNAS_NOVAS = { novas: { release: ["pai"], "depende de": ["release", "pai"], tags: ["ib"] } };
 
 export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {}) {
   const ls = texto.split("\n"), i = ls.findIndex((l) => l.trim().startsWith("|") && celulas(l)[0] === coluna);

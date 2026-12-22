@@ -107,13 +107,13 @@ export function duracoesDe({ acordos = null, medidas = null, pouco = true } = {}
  *  trabalho; `releases`, os nomes na ordem; `prev`, a previsão. → { unidade, vazao, medida, dias, erros, avisos, periodos: [{ nome, inicio,
  *  fim, itens }], onde: Map(id → período), critico, fim, manda } ; com erro, só `erros` e `avisos`. `manda`: a
  *  `precedência` (mais gente não ajuda) ou a `capacidade` (mais vazão ajuda). */
-export function planejar({ itens, ciclos, hoje, releases = [], prev = null, acordos = null, medidas = null }) {
+export function planejar({ itens, ciclos, hoje, releases = [], prev = null, acordos = null, medidas = null, vazao: fixa = null }) {
   const rede = redeDe(itens), avisos = [...rede.avisos], pouco = prev?.pouco ?? true, dias = duracoesDe({ acordos, medidas, pouco }), dura = (x) => dias[x.tamanho] ?? dias.M;
   const conta = itens.filter((x) => rede.deps.has(x.id)), abertos = conta.filter((x) => !TERMINAL.has(x.status)), sem = abertos.filter((x) => !dias[x.tamanho]).map((x) => x.id);
   if (sem.length) avisos.push(`sem tamanho, ${sem.length === 1 ? "conta" : "contam"} como M: ${sem.slice(0, 8).join(", ")}${sem.length > 8 ? ` e mais ${sem.length - 8}` : ""}`);
   const porDividir = itens.filter((x) => x.tipo === "épico" && !TERMINAL.has(x.status) && !conta.some((c) => c.pai && mesmoId(c.pai, x.id))).map((x) => x.id);
   if (porDividir.length) avisos.push(`épico ainda sem fatias, fora do cronograma: ${porDividir.join(", ")}`);
-  const medida = !pouco && prev.amostras.length ? um(prev.amostras.reduce((a, b) => a + b, 0) / prev.amostras.length) : null, inicial = Number.isFinite(acordos?.vazao_inicial) && acordos.vazao_inicial > 0 ? acordos.vazao_inicial : null, vazao = medida || inicial;
+  const medida = !pouco && prev.amostras.length ? um(prev.amostras.reduce((a, b) => a + b, 0) / prev.amostras.length) : null, inicial = Number.isFinite(acordos?.vazao_inicial) && acordos.vazao_inicial > 0 ? acordos.vazao_inicial : null, vazao = fixa || medida || inicial;
   const erros = rede.erros.map((e) => e.texto);
   if (abertos.length && !vazao) erros.push("sem vazão medida: grave a `vazao_inicial` (itens por sprint ou semana) no acordos.json");
   const kanban = ciclos.some((c) => c.kanban), base = { unidade: kanban ? "semana" : "sprint", vazao, medida: medida != null, dias, erros, avisos };
@@ -159,6 +159,27 @@ export function planejar({ itens, ciclos, hoje, releases = [], prev = null, acor
   return { ...base, periodos, onde: new Map(periodos.flatMap((p) => p.itens.map((id) => [id, p]))), critico: { dias: critico.total, caminho: critico.caminho, fim: critico.caminho.length ? fimEmDias(hoje, critico.total) : null, itens: critico.itens }, fim: periodos.at(-1)?.fim ?? null,
     // com vazão sem limite, o fim seria outro? Se não, quem manda é a precedência
     manda: !abertos.length ? null : critico.caminho.length && distribuir(Infinity).ultimo === D.ultimo ? "precedência" : "capacidade" };
+}
+
+/** O plano que não cabe no prazo: o que resolveria. → { vazao: a menor que cabe (nulo: nem com mais vazão, a sequência não
+ *  deixa), data: o fim do plano, itens: os que ficam depois do prazo, que sairiam do escopo }. `com` planeja com outra vazão. */
+export function saidasDe(plano, prazo, com) {
+  const cabe = (v) => { const p = com(v); return !p.erros.length && p.fim <= prazo; };
+  // de meio em meio item, até a vazão que põe tudo no primeiro período
+  let a = Math.floor(plano.vazao * 2), b = Math.max(a + 1, 2 * plano.periodos.reduce((n, p) => n + p.itens.length, 0));
+  const teto = cabe(b / 2);
+  while (teto && b - a > 1) { const m = Math.floor((a + b) / 2); if (cabe(m / 2)) b = m; else a = m; }
+  return { vazao: teto ? b / 2 : null, data: plano.fim, itens: plano.periodos.filter((p) => p.fim > prazo).flatMap((p) => p.itens) };
+}
+
+/** O que abre no período que contém `dia` (ou no primeiro depois dele): { periodo, atrasados, previstos }, cada item com
+ *  { id, titulo, tamanho, status, espera }. Atrasado é o que devia ter terminado antes e ainda não começou. */
+export function aAbrir(lido, itens, rede, dia) {
+  const p = lido?.periodos.find((x) => x.fim >= dia);
+  if (!lido) return null;
+  const vale = itens.filter((x) => rede.deps.has(x.id) && !TERMINAL.has(x.status) && x.status !== "em-andamento"), de = (x) => ({ id: x.id, titulo: x.titulo, tamanho: x.tamanho, status: x.status, espera: rede.espera.get(x.id) ?? [] });
+  const por = (f) => lido.periodos.filter(f).flatMap((q) => q.itens).map((id) => vale.find((x) => k_(x.id) === k_(id))).filter(Boolean).map(de);
+  return { periodo: p ? { nome: p.nome, inicio: p.inicio, fim: p.fim } : null, atrasados: por((q) => q.fim < (p?.inicio ?? dia)), previstos: por((q) => q === p) };
 }
 
 /** O `cronograma.md` lido: { periodos: [{ nome, inicio, fim, itens }], onde: Map(id minúsculo → período), base: { em,
@@ -242,30 +263,58 @@ export function conferirCronograma(lido, itens, rede, hoje) {
 /** O `sabia cronograma`: valida as precedências, monta o plano do que falta e compara com o gravado. Só grava com `gravar`;
  *  a linha de base que existe fica, a não ser com `novaBase`. → { escopo, erros, avisos, plano, lido, mudancas, novos,
  *  arquivo, gravou }. */
-export function cronogramaDoProjeto({ projeto = ".", equipe = null, agora = new Date(), validar = false, gravar = false, novaBase = false } = {}) {
+export function cronogramaDoProjeto({ projeto = ".", equipe = null, agora = new Date(), validar = false, gravar = false, novaBase = false, inicio = null, abrir = false, efeito = null, release = null, textos = {} } = {}) {
   const raiz = path.resolve(projeto), eq = equipeDoCli(raiz, { equipe }), plan = eq?.planejamento ?? planDe(raiz), hoje = agora.toISOString().slice(0, 10), arquivo = `${plan}/cronograma.md`;
-  const ler = (f) => { try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
+  // `textos`: o conteúdo que ainda não foi gravado (o `sabia projeto` planeja antes de escrever)
+  const ler = (f) => { if (textos[f] != null) return textos[f]; try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
   const texto = ler("backlog.md");
   if (texto == null) throw new Error(`${plan}/backlog.md não existe`);
   const linhas = tabela(texto, "id"), road = lerRoadmap(ler("roadmap.md")), comSubs = new Set(road.releases.map((r) => r.dentro_de).filter(Boolean)), { de } = releasesDosItens(road, linhas.map((l) => ({ id: l.id, pai: l.pai || null, release: semValor(l.release) ? null : l.release })));
   const itens = itensDaRede(linhas).map((x) => ({ ...x, release: de.get(k_(x.id)) ?? null })), rede = redeDe(itens), escopo = tipoDe(raiz, plan).escopo, prazo = tipoDe(raiz, plan).prazo, lido = lerCronograma(ler("cronograma.md")), cabeca = { equipe: eq?.sigla ?? null, escopo, prazo, arquivo, lido, gravou: false };
   if (validar) return { ...cabeca, erros: rede.erros.map((e) => e.texto), avisos: [...rede.avisos, ...setasDe(itens, rede, road.releases).avisos, ...conferirCronograma(lido, itens, rede, hoje)], plano: null, mudancas: [], precedencias: itens.reduce((n, x) => n + x.depende.length, 0) };
   if (escopo !== "fechado") throw new Error("o cronograma é do projeto de escopo fechado: no aberto, use --validar para conferir as precedências");
+  if (abrir && !lido) throw new Error(`${arquivo} não existe ainda: use --propor`);
+  if (abrir) return { ...cabeca, erros: [], avisos: rede.avisos, plano: null, mudancas: [], abrir: aAbrir(lido, itens, rede, inicio ?? hoje) };
   let acordos = null; try { acordos = JSON.parse(ler("acordos.json")); } catch { /* sem acordos, valem os padrões */ }
-  const ciclos = trabalhoDe(raiz, hoje, plan), prev = previsaoDe(ciclos, linhas, hoje, { aPartirDe: acordos?.previsao?.a_partir_de ?? null });
-  const plano = planejar({ itens, ciclos, hoje, releases: road.releases.filter((r) => !comSubs.has(r.release)).map((r) => r.release), prev, acordos, medidas: historicoDe(ciclos, linhas).duracao_por_tamanho });
+  const existem = trabalhoDe(raiz, hoje, plan), comeca = inicio && inicio > hoje ? inicio : hoje;
+  // a equipe do scrum que ainda não abriu sprint: a primeira começa no `inicio` (ou hoje), com o timebox do acordo
+  const ciclos = existem.length ? existem : [{ chave: `${(inicio ?? hoje).slice(0, 4)}/Sprint 01`, inicio: inicio ?? hoje, fim: mais(inicio ?? hoje, 7 * (acordos?.timebox_semanas || 2) - 1), itens: [] }];
+  const prev = previsaoDe(ciclos, linhas, hoje, { aPartirDe: acordos?.previsao?.a_partir_de ?? null });
+  const monta = (its, vazao = null) => planejar({ itens: its, ciclos, hoje: comeca, releases: road.releases.filter((r) => !comSubs.has(r.release)).map((r) => r.release), prev, acordos, medidas: historicoDe(ciclos, linhas).duracao_por_tamanho, vazao });
+  const plano = monta(itens);
   if (plano.erros.length) return { ...cabeca, erros: plano.erros, avisos: plano.avisos, plano: null, mudancas: [] };
-  const out = { ...cabeca, erros: [], avisos: [...plano.avisos, ...setasDe(itens, rede, road.releases).avisos], plano, mudancas: lido ? mudancasDe(lido, plano) : [], cabe: prazo ? plano.fim <= prazo : null };
+  const out = { ...cabeca, erros: [], avisos: [...plano.avisos, ...setasDe(itens, rede, road.releases).avisos], plano, mudancas: lido ? mudancasDe(lido, plano) : [], cabe: prazo && plano.fim ? plano.fim <= prazo : null };
+  if (out.cabe === false) out.saidas = saidasDe(plano, prazo, (v) => monta(itens, v));
+  // o efeito de um item no fim: o tamanho de um que ainda não existe, ou o id de um que já está no backlog
+  if (efeito) {
+    const novo = /^[PMG]$/i.test(efeito), x = novo ? null : itens.find((i) => mesmoId(i.id, efeito));
+    if (!novo && (!x || !rede.deps.has(x.id) || TERMINAL.has(x.status))) throw new Error(`${efeito}: diga o tamanho do item novo (P, M ou G) ou o id de uma fatia ou bug em aberto`);
+    const rel = release && road.releases.find((r) => k_(r.release) === k_(release) && !comSubs.has(r.release))?.release;
+    if (release && !rel) throw new Error(`a release ${release} não existe no roadmap.md, ou tem sub-releases`);
+    const outro = monta(novo ? [...itens, { id: "novo", titulo: null, tipo: "fatia", status: "aceita", concluida_em: null, tamanho: efeito.toUpperCase(), pai: null, depende: [], release: rel ?? null }] : itens.filter((i) => i !== x).map((i) => ({ ...i, depende: i.depende.filter((d) => !mesmoId(d, x.id)) })));
+    const [sem, com] = novo ? [plano, outro] : [outro, plano];
+    out.efeito = { item: novo ? null : x.id, sem: sem.fim, com: com.fim, cabe: prazo ? com.fim <= prazo : null, cabia: prazo ? sem.fim == null || sem.fim <= prazo : null };
+    return out;
+  }
+  if (plano.periodos.length) out.texto = escreverCronograma(plano.periodos, lido?.base && !novaBase ? lido.base : baseDe(plano, { hoje, feitos: itens.filter((x) => rede.deps.has(x.id) && CONCLUIDO.has(x.status)).length }));
   if (!gravar) return out;
   if (!plano.periodos.length) throw new Error("não há item aberto para planejar");
   const base = lido?.base && !novaBase ? lido.base : baseDe(plano, { hoje, feitos: itens.filter((x) => rede.deps.has(x.id) && CONCLUIDO.has(x.status)).length });
-  fs.writeFileSync(path.join(raiz, arquivo), escreverCronograma(plano.periodos, base));
+  fs.writeFileSync(path.join(raiz, arquivo), out.texto);
   return { ...out, gravou: true, base };
 }
 
 /** O que o `sabia cronograma` diz no terminal. */
 export function textoDoCronograma(r) {
   const br = (d) => d.split("-").reverse().join("/"), n = (x) => String(x).replace(".", ","), out = [...r.erros.map((e) => `✗ ${e}`), ...r.avisos.map((a) => `! ${a}`)], P = r.plano;
+  if (r.abrir) {
+    const A = r.abrir, l = (x) => `   ${x.id} · ${x.titulo ?? ""} · ${x.tamanho ?? "sem tamanho"} · ${x.status}${x.espera.length ? ` · espera ${x.espera.join(", ")}` : ""}`;
+    return [...out, A.periodo ? `${A.periodo.nome}  ${br(A.periodo.inicio)} a ${br(A.periodo.fim)}` : "o cronograma já acabou: use --refazer", ...(A.atrasados.length ? ["atrasados, de períodos que já passaram:", ...A.atrasados.map(l)] : []), ...(A.previstos.length ? ["previstos:", ...A.previstos.map(l)] : A.periodo ? ["nada previsto que ainda não tenha começado"] : [])].join("\n");
+  }
+  if (r.efeito) {
+    const e = r.efeito, igual = e.sem === e.com;
+    return `${e.item ?? "+1 item"} · ${igual ? `o fim não muda (${br(e.com)})` : e.sem ? `fim de ${br(e.sem)} para ${br(e.com)}` : `fim em ${br(e.com)}`}${r.prazo ? ` · prazo ${br(r.prazo)}: ${e.cabe ? "cabe" : e.cabia ? "deixa de caber" : "já não cabia"}` : ""}`;
+  }
   if (!P) return [...out, r.erros.length ? `${r.erros.length} ${r.erros.length === 1 ? "erro" : "erros"}: corrija a coluna \`depende de\` do backlog.md` : `✓ ${r.precedencias} ${r.precedencias === 1 ? "precedência conferida" : "precedências conferidas"}, sem ciclo`].join("\n");
   if (!P.periodos.length) return [...out, "✓ nada a planejar: não há item aberto"].join("\n");
   const muda = new Map(r.mudancas.map((m) => [m.id, m]));
@@ -273,6 +322,10 @@ export function textoDoCronograma(r) {
   for (const p of P.periodos) out.push(`${p.longo}  ${br(p.inicio)} a ${br(p.fim)}`, `   ${p.itens.map((id) => id + (P.critico.itens.get(id)?.critico ? "*" : "") + (r.lido && muda.has(id) ? ` (era ${muda.get(id).de ?? "sem período"})` : "")).join(", ") || "—"}`);
   out.push("", P.critico.caminho.length ? `* caminho crítico: ${P.critico.caminho.join(" → ")} (${P.critico.dias} dias úteis; sozinho, terminaria em ${br(P.critico.fim)})` : "sem precedência entre os itens abertos: não há caminho crítico");
   out.push(`fim do plano: ${br(P.fim)}${r.prazo ? ` · prazo ${br(r.prazo)}: ${r.cabe ? "cabe" : "não cabe"}` : ""} · quem manda no fim é a ${P.manda}${P.manda === "precedência" ? " (mais gente não antecipa)" : " (mais vazão antecipa)"}`);
+  if (r.saidas) {
+    const s = r.saidas;
+    out.push("para caber no prazo, uma destas:", s.vazao ? `   vazão de ${n(s.vazao)} por ${P.unidade} (hoje ${n(P.vazao)})` : "   mais vazão não resolve: a sequência de precedências passa do prazo sozinha", `   prazo em ${br(s.data)}`, `   tirar do escopo o que fica depois do prazo: ${s.itens.join(", ")}`);
+  }
   if (r.lido) out.push(r.mudancas.length ? `${r.mudancas.length} ${r.mudancas.length === 1 ? "item muda" : "itens mudam"} de período; a linha de base fica` : "nada muda no cronograma gravado");
   out.push(r.gravou ? `✓ gravado em ${r.arquivo} (sem commit)` : "nada foi gravado: use --gravar");
   return out.join("\n");

@@ -87,7 +87,7 @@ cancelada   <motivo> · desde AAAA-MM-DD
 - `até`: opcional. Vencida a data, a entrada comum libera o item sem perguntar.
 - `de`: o status para o qual o item volta ao ser liberado.
 - Ao liberar, a coluna fica vazia e a `obs` ganha `impedida <desde> a <fim>: <motivo>`.
-- Cancelamentos com texto próprio: `duplicada de <id>`, `não investir: <motivo>`, `virou <id>`, `fatias canceladas`,
+- Cancelamentos com texto próprio: `duplicada de <id>`, `não investir: <motivo>`, `virou <id>`, `depois do projeto`, `fatias canceladas`,
   `épico cancelado`.
 
 ### Itens que impedem
