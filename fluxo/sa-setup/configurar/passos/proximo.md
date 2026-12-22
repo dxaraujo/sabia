@@ -10,8 +10,8 @@ O commit feito ou recusado.
 1. Veio só para aplicar os dados de uma `sa-elm.setup` → diga o que mudou e encerre.
 2. Sem `<planejamento>/equipe.json` → ofereça seguir para a `sa-planejamento.inicial` (no agente
    `sa-especificador`), que cria o `equipe.json` (`usuario`, as booleanas `desenvolvedor` · `especificador` ·
-   `produto` e o `elm_login` opcional) e o `acordos.json`, e pergunta o modo (`kanban` ou `scrumban`) e o escopo (`aberto`
-   ou `definido`) da equipe.
+   `produto` e o `elm_login` opcional) e o `acordos.json`, e pergunta o modo (`kanban` ou `scrum`) e o escopo (`aberto`
+   ou `fechado`) da equipe.
 3. **Projeto do zero:** o próximo é a `sa-planejamento.inicial`, que cria a equipe, e depois a demanda do esqueleto,
    que a setup deixa escrita para a pessoa colar no `sa-especificador`: **"nova demanda: criar o esqueleto do projeto
    — <stack, módulos e estrutura planejados do `## Projeto` e do steering>; pronto quando os Comandos do

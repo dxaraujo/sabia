@@ -15,7 +15,7 @@ O commit publicado na branch base, ou local, sem o "sim" do push.
 3. Diga que quem é da equipe nova a acrescenta ao próprio perfil dizendo "trabalhar na equipe `<sigla>`"
    (`sa-status.perfil`), que também a deixa como a ativa.
 4. Ofereça montar a equipe e os acordos dela (`sa-planejamento.inicial`, no agente `sa-especificador`, com a branch base
-   nova), onde ela escolhe o modo (`kanban` ou `scrumban`) e o escopo.
+   nova), onde ela escolhe o modo (`kanban` ou `scrum`) e o escopo.
 
 ## Saída
 

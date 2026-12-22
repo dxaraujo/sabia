@@ -32,9 +32,9 @@ const n2 = (x) => String(x).padStart(2, "0");
 const NPM = { deps: "npm --prefix frontend ci", comp: "npm --prefix frontend run build", teste: "npm --prefix frontend test", alvo: "npm --prefix frontend test -- {alvo}", lint: "npm --prefix frontend run lint", cob: "npm --prefix frontend run coverage · 80%", exec: "npm --prefix frontend start", url: "http://localhost:4200" };
 const COMANDOS = {
   "scrum-aberto": { backend: { deps: "—", comp: "mvn -f backend/pom.xml compile", teste: "mvn -f backend/pom.xml test", alvo: "mvn -f backend/pom.xml test -Dtest={alvo}", lint: "mvn -f backend/pom.xml checkstyle:check", cob: "mvn -f backend/pom.xml verify · 80%", exec: "mvn -f backend/pom.xml spring-boot:run", url: "http://localhost:8080" }, frontend: NPM },
-  "scrum-definido": { backend: { deps: "—", comp: "backend/gradlew -p backend classes", teste: "backend/gradlew -p backend test", alvo: "backend/gradlew -p backend test --tests {alvo}", lint: "backend/gradlew -p backend ktlintCheck", cob: "backend/gradlew -p backend koverVerify · 80%", exec: "backend/gradlew -p backend bootRun", url: "http://localhost:8080" }, frontend: NPM },
+  "scrum-fechado": { backend: { deps: "—", comp: "backend/gradlew -p backend classes", teste: "backend/gradlew -p backend test", alvo: "backend/gradlew -p backend test --tests {alvo}", lint: "backend/gradlew -p backend ktlintCheck", cob: "backend/gradlew -p backend koverVerify · 80%", exec: "backend/gradlew -p backend bootRun", url: "http://localhost:8080" }, frontend: NPM },
   "kanban-aberto": { api: { deps: "dotnet restore api", comp: "dotnet build api", teste: "dotnet test api", alvo: "dotnet test api --filter {alvo}", lint: "dotnet format api --verify-no-changes", cob: "dotnet test api --collect \"XPlat Code Coverage\" · 80%", exec: "dotnet run --project api/src", url: "http://localhost:5000" }, frontend: NPM },
-  "kanban-definido": { ponto: { deps: "pip install -r requirements.txt", comp: "python -m compileall -q ponto", teste: "pytest", alvo: "pytest {alvo}", lint: "ruff check ponto", cob: "pytest --cov=ponto · 85%", exec: "python manage.py runserver", url: "http://localhost:8000" } },
+  "kanban-fechado": { ponto: { deps: "pip install -r requirements.txt", comp: "python -m compileall -q ponto", teste: "pytest", alvo: "pytest {alvo}", lint: "ruff check ponto", cob: "pytest --cov=ponto · 85%", exec: "python manage.py runserver", url: "http://localhost:8000" } },
 };
 const CATEGORIAS = { AT: "atendimento", IM: "implantação", BD: "banco de dados", IN: "infra", OP: "operação", EX: "apoio a outros times" };
 const FEEDBACK = ["aprovou como está", "aprovou e pediu para divulgar aos usuários", "gostou do resultado e vai testar com a equipe", "aprovou; pediu o texto do aviso mais curto", "conferiu com um caso real e aprovou"];
@@ -110,7 +110,7 @@ export function simular(E, hoje) {
     else { x.status = "nova"; x.dev = null; x.entrou = ontem; }
     return x;
   });
-  // as sprints (scrumban): oito fechadas e a aberta, de duas semanas, numeradas por ano
+  // as sprints (scrum): oito fechadas e a aberta, de duas semanas, numeradas por ano
   const sprints = [];
   if (!KB) for (let i = 0; 2 * i < semanas; i++) {
     const ini = mais(inicio, 14 * i), ano = ini.slice(0, 4), nn = sprints.filter((s) => s.ano === ano).length + 1;
@@ -124,8 +124,8 @@ export function simular(E, hoje) {
     { nome: "R3", objetivos: `${E.releases[2]} · ${E.releases[3]}`, inicio: mais(fimR2, 3), fim: mais(fimR2, 84) },
     { nome: "R3.1", dentro: "R3", objetivos: E.releases[2], tags: epicos[4].tag, inicio: mais(fimR2, 3), fim: mais(fimR2, 42), itens: [epicos[4]] },
     { nome: "R3.2", dentro: "R3", objetivos: E.releases[3], tags: epicos[5].tag, inicio: mais(fimR2, 45), fim: mais(fimR2, 84), itens: [epicos[5]] }];
-  // no escopo definido, tudo o que se faz está numa release; no aberto, os bugs e os pedidos soltos ficam fora
-  if (E.escopo === "definido") { for (const b of bugs) (b.fim && b.fim <= fechouR1 ? releases[0] : releases[1]).itens.push(b); releases[3].itens.push(...soltas); }
+  // no escopo fechado, tudo o que se faz está numa release; no aberto, os bugs e os pedidos soltos ficam fora
+  if (E.escopo === "fechado") { for (const b of bugs) (b.fim && b.fim <= fechouR1 ? releases[0] : releases[1]).itens.push(b); releases[3].itens.push(...soltas); }
   return { E, KB, hoje, inicio, semanas, po, esp, devs, saiu, pessoas, epicos, unidades, bugs, soltas, sust, sprints, releases };
 }
 
@@ -163,7 +163,7 @@ function backlogMd(P) {
 }
 
 const acordosDe = (E, P) => ({
-  $schema: `${SCHEMAS}/acordos.schema.json`, modo: E.modo, escopo: E.escopo, ...(P.KB ? {} : { timebox_semanas: 2 }),
+  $schema: `${SCHEMAS}/acordos.schema.json`, modo: E.modo, escopo: E.escopo, ...(E.meta ? { meta: E.meta, prazo: mais(P.hoje, E.prazoEm) } : {}), ...(P.KB ? {} : { timebox_semanas: 2 }),
   wip: { aceita: 8, elegivel: 5, "em-andamento": 3, "em-revisao": 2 }, sle: { percentual: 85, dias: 10 },
   ...(E.aPartirDe ? { previsao: { a_partir_de: mais(P.inicio, 7 * E.aPartirDe) } } : {}),
   alertas: { mr_parado_dias: 1, impedimento_dias: 7 }, ...(P.KB ? {} : { reserva_capacidade_pct: 20 }),
@@ -518,7 +518,7 @@ function readmeMd(raiz, P, agora) {
     ["`roadmap.md`", "as releases, com datas e itens; a previsão é calculada, não gravada"], ["`acordos.json` · `equipe.json`", "o modo, o escopo, os limites e as pessoas"], ["`epicos/` · `fatias/` · `sustentacao/` · `atas/`", "os documentos de cada item"]];
   return `# ${E.nome}
 
-> Projeto de exemplo do Sabiá: **${KB ? "kanban" : "scrum (`scrumban` no `acordos.json`)"}** com **escopo ${E.escopo}**. Tudo é fictício, e não há código da aplicação: só o que o Sabiá grava. Gerado pelo \`cli/exemplos.mjs\` com a data ${P.hoje}.
+> Projeto de exemplo do Sabiá: **${KB ? "kanban" : "scrum"}** com **escopo ${E.escopo}**. Tudo é fictício, e não há código da aplicação: só o que o Sabiá grava. Gerado pelo \`cli/exemplos.mjs\` com a data ${P.hoje}.
 
 ${E.descricao}
 

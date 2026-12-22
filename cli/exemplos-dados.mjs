@@ -7,7 +7,7 @@ const linhas = (t) => t.trim().split("\n").map((l) => l.split("|").map((c) => c.
 
 export const EXEMPLOS = [
   {
-    pasta: "scrum-aberto", modo: "scrumban", escopo: "aberto", sigla: "ouv", nome: "Ouvidoria Digital", semente: 11,
+    pasta: "scrum-aberto", modo: "scrum", escopo: "aberto", sigla: "ouv", nome: "Ouvidoria Digital", semente: 11,
     descricao: "Sistema de ouvidoria de uma prefeitura: o cidadão registra a manifestação, acompanha a resposta e avalia o atendimento.",
     produto: "Escopo aberto: a equipe evolui o produto sem data final, e o backlog recebe pedidos novos a cada review.",
     // as fatias e os bugs concluídos em cada semana: 16 das 8 sprints fechadas e a primeira da sprint aberta
@@ -94,9 +94,10 @@ O recurso saiu inteiro, sem pendência | A capacidade ficou acima do que foi fei
 A homologação não caiu nenhuma vez | A pesquisa entrou sem o texto final | Fechar o texto no refinamento | Marcar a ouvidoria no refinamento da pesquisa`),
   },
   {
-    pasta: "scrum-definido", modo: "scrumban", escopo: "definido", sigla: "frn", nome: "Portal do Fornecedor", semente: 23,
+    pasta: "scrum-fechado", modo: "scrum", escopo: "fechado", sigla: "frn", nome: "Portal do Fornecedor", semente: 23,
+    meta: "comprar, receber e pagar pelo portal, sem papel", prazoEm: 109, // dias depois da data dos exemplos
     descricao: "Portal onde o fornecedor se cadastra, envia a nota, acompanha o pagamento e participa de cotações.",
-    produto: "Escopo definido: três releases contratadas, com data. O que falta em cada uma e a chance de terminar no prazo aparecem no Roadmap.",
+    produto: "Escopo fechado: três releases contratadas, com data. O que falta em cada uma e a chance de terminar no prazo aparecem no Roadmap.",
     vazao: [1, 1, 2, 3, 2, 1, 3, 2, 3, 2, 2, 1, 3, 2, 2, 2, 1], fimR2: 3, stack: "Kotlin 2, Spring Boot 3, React 19, Oracle 19c",
     equipe: ["Gustavo Alves", "Helena Dias", "Igor Matos", "Joana Pires", "Karina Lopes", "Lucas Teles"], cliente: "Marta Farias",
     releases: ["cadastrar e habilitar o fornecedor sem papel", "receber a nota e pagar sem retrabalho", "comprar com concorrência", "gerir os contratos vigentes"],
@@ -257,9 +258,10 @@ IM | Preparar a entrada de duas escolas novas | cadastrar as escolas e as régua
     ata: { epico: 2, assunto: "Passos da régua", regra: "a régua envia no máximo um aviso por dia para a mesma família", decisao: "Aviso por SMS só depois do segundo e-mail sem leitura" },
   },
   {
-    pasta: "kanban-definido", modo: "kanban", escopo: "definido", sigla: "fol", nome: "Nova Folha de Ponto", semente: 53,
+    pasta: "kanban-fechado", modo: "kanban", escopo: "fechado", sigla: "fol", nome: "Nova Folha de Ponto", semente: 53,
+    meta: "desligar o sistema de ponto antigo", prazoEm: 74,
     descricao: "Troca do sistema legado de ponto eletrônico de um hospital por um novo, com o legado desligado no fim.",
-    produto: "Escopo definido em fluxo contínuo: o legado sai do ar na data da última release. É o único dos quatro tipos com o burn-up.",
+    produto: "Escopo fechado em fluxo contínuo: o legado sai do ar na data da última release. É o único dos quatro tipos com o burn-up.",
     vazao: [1, 2, 1, 3, 2, 2, 0, 3, 2, 3, 1, 3, 2, 2, 3, 2, 1], fimR2: 2, stack: "Python 3.13, Django 5, HTMX, PostgreSQL 16",
     equipe: ["Sara Viana", "Tiago Moura", "Úrsula Campos", "Vítor Leal", "Wanda Freitas", "Xavier Pinto"], cliente: "Yara Bastos",
     releases: ["registrar e tratar o ponto no sistema novo", "calcular as horas igual ao legado, ou melhor", "pagar a folha com os dados do novo", "desligar o legado"],

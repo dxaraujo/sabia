@@ -80,9 +80,9 @@ test("estado e prazo da release: as regras do sabia-app", () => {
     prazoDaRelease({ fim: "2026-12-20", concluida_em: "2026-12-25" }, hoje)], ["atrasada", "em risco", null, null]);
 });
 
-test("amostra da previsão: no scrumban, fatias e bugs por sprint fechada; no kanban, por semana; o ponto de partida e os mínimos", () => {
+test("amostra da previsão: no scrum, fatias e bugs por sprint fechada; no kanban, por semana; o ponto de partida e os mínimos", () => {
   const a = amostraDaPrevisao(sprints, itens, "2026-12-21");
-  assert.deepEqual([a.modo, a.periodos.map((p) => [p.periodo, p.vazao]), a.pouco, a.curto], ["scrumban", [["2026/Sprint 21", 2], ["2026/Sprint 22", 4], ["2026/Sprint 23", 3]], false, true]);
+  assert.deepEqual([a.modo, a.periodos.map((p) => [p.periodo, p.vazao]), a.pouco, a.curto], ["scrum", [["2026/Sprint 21", 2], ["2026/Sprint 22", 4], ["2026/Sprint 23", 3]], false, true]);
   // a data: o fim da sprint aberta e o passo do timebox (14 dias)
   assert.deepEqual([a.calendario.fimEm(1), a.calendario.fimEm(3)], ["2026-12-25", "2027-01-22"]);
   // o ponto de partida: a sprint ou a data; se sobra menos que o mínimo (3 sprints), vale tudo, com aviso
@@ -238,7 +238,7 @@ test("o Gantt com sub-releases: a barra de resumo, as subs recuadas logo abaixo,
 
 test("linha de corte: até onde o backlog ordenado chega com 85% e 50% de chance; a capacidade de 85% das sprints", () => {
   const prev = previsaoDe(sprints, itens, "2026-12-21");
-  // sem data, 1 sprint (scrumban); as fatias e bugs abertos na ordem do backlog: FT-041, FT-060, FT-050, FT-070
+  // sem data, 1 sprint (scrum); as fatias e bugs abertos na ordem do backlog: FT-041, FT-060, FT-050, FT-070
   const c = corteDoBacklog(prev, itens);
   assert.deepEqual([c.ate, c.periodos, c.abertos, c.p85, c.p50], ["2026-12-25", 1, 4, { itens: 2, ate_id: "FT-060" }, { itens: 3, ate_id: "FT-050" }]);
   // até 22/01, 3 sprints
@@ -249,7 +249,7 @@ test("linha de corte: até onde o backlog ordenado chega com 85% e 50% de chance
   assert.equal(historicoDe(sprints.slice(0, 3), []).capacidade_85, null);
 });
 
-test("burn-up: só com burnup (kanban + definido), o feito acumulado por semana contra o escopo da release", () => {
+test("burn-up: só com burnup (kanban + fechado), o feito acumulado por semana contra o escopo da release", () => {
   const datas = { "FT-040": "2026-11-10", "FT-071": "2026-11-25" };
   const com = itens.map((x) => (datas[x.id] ? { ...x, concluida_em: datas[x.id] } : x));
   const t = "## R1\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-11-02 |\n| Fim | 2026-12-18 |\n| Concluída em | |\n### Itens\n- EP-04\n- FT-071\n- AT-012\n";

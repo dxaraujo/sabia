@@ -132,7 +132,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   const base = contas((c) => CONCLUIDO.has(c.status)).length ? contas((c) => CONCLUIDO.has(c.status)) : contas(() => true);
   const mediana = base.length ? base[Math.floor((base.length - 1) / 2)] : 1;
   // a previsão: o Monte Carlo da vazão semanal (nos dois modos), pela concluida_em das tarefas
-  // a previsão (D13): o Monte Carlo das fatias e bugs concluídos por sprint (scrumban) ou por semana (kanban)
+  // a previsão (D13): o Monte Carlo das fatias e bugs concluídos por sprint (scrum) ou por semana (kanban)
   const prev = previsaoDe(sprints, itens, hoje, { rodadas, aPartirDe }), mc = prev?.mc ?? null, U = prev?.unidade === "sprint" ? ["sprint", "sprints"] : ["semana", "semanas"];
   const usadas = prev ? prev.periodos.filter((p) => !p.fora).length : 0;
   const lida = prev && { unidade: prev.unidade, periodos: usadas, amostras: prev.amostras, media: Math.round(10 * prev.amostras.reduce((a, b) => a + b, 0) / Math.max(1, prev.amostras.length)) / 10, pouco: prev.pouco, curto: prev.curto };
@@ -175,7 +175,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       // `data` é o P85 (o compromisso); `de` e `ate`, a faixa do P50 ao P95
       previsao = { data: q.p85, de: q.p50, ate: q.p95, p50: q.p50, p85: q.p85, p95: q.p95, unidades: restam, aproximada, farol: farolDe(q, r.fim) };
     }
-    // o burn-up (só em kanban + definido, D21): as unidades feitas por semana, do Início (ou da primeira conclusão) até
+    // o burn-up (só em kanban + fechado, D21): as unidades feitas por semana, do Início (ou da primeira conclusão) até
     // hoje, contra o escopo de agora; a linha de escopo com os degraus dos re-baselines vem depois (Etapa 5)
     const curva = burnup ? burnupDe(its, { inicio: r.inicio, hoje, fatiasDe }) : null;
     const x = { release: r.release, dentro_de: r.dentro_de, tags: r.tags, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em, previsao_escrita: r.previsao_escrita, outros: r.outros,

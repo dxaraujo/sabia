@@ -48,22 +48,22 @@ export function remotoDoProjeto(raiz, exec) {
   return dele.get(raiz) ?? dele.set(raiz, remotoDe(raiz, exec)).get(raiz);
 }
 
-/** O trabalho da equipe no remoto, como o `trabalhoDe` da pasta: no kanban, o `kanban.md`; no scrumban, as sprints, da
+/** O trabalho da equipe no remoto, como o `trabalhoDe` da pasta: no kanban, o `kanban.md`; no scrum, as sprints, da
  *  mais nova para a mais antiga (`lerSprint`). */
 function sprintsDoRemoto(r, hoje) {
   const chave = (f) => f.split("/").slice(-2).join("/");
   let acordos = null; try { acordos = JSON.parse(r.ler("acordos.json") ?? "null"); } catch { /* sem acordos legíveis: pelo que há */ }
   const sprints = r.listar("sprints").filter((f) => /(^|\/)sprint-\d+\.md$/.test(f));
-  if ((modoGravado(acordos) ?? (sprints.length ? "scrumban" : "kanban")) === "kanban") return [lerKanban(r.ler("kanban.md"), "kanban.md")];
+  if ((modoGravado(acordos) ?? (sprints.length ? "scrum" : "kanban")) === "kanban") return [lerKanban(r.ler("kanban.md"), "kanban.md")];
   return sprints.filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true }))
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
-/** O burn-up só na equipe kanban + definido (D21), pelo `acordos.json` publicado (sem o campo, como o `tipoDe`). */
+/** O burn-up só na equipe kanban + fechado (D21), pelo `acordos.json` publicado (sem o campo, como o `tipoDe`). */
 function burnupDoRemoto(r) {
   let a = null; try { a = JSON.parse(r.ler("acordos.json") ?? "null"); } catch { /* sem acordos: sem burn-up */ }
-  const modo = modoGravado(a) ?? (r.listar("sprints").some((f) => /(^|\/)sprint-\d+\.md$/.test(f)) ? "scrumban" : "kanban");
-  return modo === "kanban" && escopoGravado(a) === "definido";
+  const modo = modoGravado(a) ?? (r.listar("sprints").some((f) => /(^|\/)sprint-\d+\.md$/.test(f)) ? "scrum" : "kanban");
+  return modo === "kanban" && escopoGravado(a) === "fechado";
 }
 
 /** O roadmap de todas as equipes, lido da branch base de cada uma no remoto, com a previsão pela vazão de cada uma:

@@ -25,7 +25,7 @@ O item da entrada comum (fatia ou bug, sem branch `<id>` publicada ou com a bran
 
 ## Pare se
 
-- Fora da sprint sem prioridade `crítica` (só no `scrumban`).
+- Fora da sprint sem prioridade `crítica` (só no `scrum`).
 - `aceita` sem o "sim" de quem puxa: refinar antes (a saída leva ao refinamento).
 - Trava de artefato.
 - Registro só local sem o push.

@@ -107,10 +107,10 @@ export function lerKanban(texto, arquivo) {
   return { chave: "Kanban", kanban: true, inicio: null, fim: null, meta: null, reserva: null, capacidade: null, aberta: true, itens: texto == null ? [] : tabela(texto, "Item"), arquivo };
 }
 
-/** O trabalho da equipe, pelo modo dela: no `scrumban`, as sprints (`sprintsDe`); no `kanban`, um ciclo só, o
+/** O trabalho da equipe, pelo modo dela: no `scrum`, as sprints (`sprintsDe`); no `kanban`, um ciclo só, o
  *  `kanban.md` (`lerKanban`). O primeiro é sempre onde se grava a tarefa. */
 export function trabalhoDe(raiz, hoje, plan = planDe(raiz)) {
-  if (modoDe(raiz, plan) === "scrumban") return sprintsDe(raiz, hoje, plan);
+  if (modoDe(raiz, plan) === "scrum") return sprintsDe(raiz, hoje, plan);
   const arquivo = `${plan}/kanban.md`;
   let texto = null; try { texto = lerTexto(path.join(raiz, arquivo)); } catch { /* sem o arquivo: nasce na primeira tarefa */ }
   return [lerKanban(texto, arquivo)];
@@ -550,6 +550,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     gerado_em: agora.toISOString(),
     modo: tipo.modo,
     escopo: tipo.escopo,
+    meta: tipo.meta,
+    prazo: tipo.prazo,
     sprint: sprint && !kanban ? { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, reserva: sprint.reserva, aberta: sprint.aberta } : null,
     por_status: porStatus,
     sem_responsavel: itens.filter((x) => semValor(x["Responsável"])).map((x) => ({ id: x.Item, titulo: x.linha["título"], trabalho: x.Trabalho, status: x.linha.status })),

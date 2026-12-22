@@ -18,18 +18,20 @@
 }
 ```
 
-No `scrumban`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 20`.
+No `scrum`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 20`. No escopo `fechado`, `"meta"` e, se houver, `"prazo"`.
 
 | Chave | Valores | Quem lê |
 |---|---|---|
-| `modo` | `kanban` (sem sprint, review nem retrospectiva; o trabalho de cada item no `<planejamento>/kanban.md`) · `scrumban` (com sprint, review e retrospectiva) | todos os fluxos que gravam o trabalho do item, `sabia status`, `sabia painel` |
-| `escopo` | `aberto` (fluxo contínuo) · `definido` (ou `fechado`, o sinônimo: as releases do `roadmap.md` são o escopo e os marcos, com o Monte Carlo do que falta e o farol; o burn-up, só no `kanban`) | `sabia roadmap`, `sabia metricas`, `sabia painel` |
-| `timebox_semanas` | só no `scrumban`: semanas da sprint | `sa-planejamento.sprint` (datas) |
+| `modo` | `kanban` (sem sprint, review nem retrospectiva; o trabalho de cada item no `<planejamento>/kanban.md`) · `scrum` (com sprint, review e retrospectiva) | todos os fluxos que gravam o trabalho do item, `sabia status`, `sabia painel` |
+| `escopo` | `aberto` (fluxo contínuo) · `fechado` (o trabalho é conhecido desde o início, com uma meta e, se houver, um prazo; item novo, bug e retrabalho ainda podem entrar) | `sabia roadmap`, `sabia metricas`, `sabia painel` |
+| `meta` | só no `fechado`: onde o projeto quer chegar, numa frase, ex. `"desligar a folha antiga"` | `sabia painel` (tela Projeto), `sabia equipe` |
+| `prazo` | só no `fechado`, opcional: a data em que o projeto precisa terminar, `"2027-04-02"`. Sem ele, a pergunta é quando termina | `sabia painel` (topo e tela Projeto), `sabia equipe` |
+| `timebox_semanas` | só no `scrum`: semanas da sprint | `sa-planejamento.sprint` (datas) |
 | `wip` | limite por status ∈ `aceita` · `elegivel` · `em-andamento` · `em-revisao` (derivado do MR aberto); conta fatia e bug | `sa-status.painel`, `sa-desenvolver.iniciar`, `sabia status` |
 | `sle` | o prazo esperado (SLE do Kanban): `percentual`% dos itens em até `dias` dias, ex. `{"percentual": 85, "dias": 5}`. O item em andamento com idade acima de `dias` vira aviso crítico. Opcional: sem a chave, não há aviso | `sa-status.painel` (idade), `sa-status.pendencias`, `sabia status` e `sabia painel` |
 | `previsao` | o ponto de partida da previsão: `{"a_partir_de": "2026/Sprint 03"}` ou `{"a_partir_de": "2026-09-07"}` (no kanban, só a data). O que vem antes sai do Monte Carlo, mas fica no histórico. Se depois dele sobra menos de 3 sprints (ou 4 semanas), vale o histórico todo. Opcional: sem a chave, conta tudo | `sabia painel` (Roadmap e Métricas), `sabia metricas` |
 | `alertas` | `mr_parado_dias` (padrão 1) · `impedimento_dias` (padrão 7) · `publicacao_pendente_dias` (padrão 3; só com ELM); opcional | `sa-status.painel`, `sabia status` |
-| `reserva_capacidade_pct` | só no `scrumban`: % do tempo da sprint para o atendimento; o planejamento converte em itens: vazão × pct ÷ (100 − pct) | `sa-planejamento.sprint`, `sa-atender.atender` |
+| `reserva_capacidade_pct` | só no `scrum`: % do tempo da sprint para o atendimento; o planejamento converte em itens: vazão × pct ÷ (100 − pct) | `sa-planejamento.sprint`, `sa-atender.atender` |
 | `tamanhos` | o que vale `P` · `M` · `G` (maior que G é épico) | `sa-triar.triar`, `sa-desenvolver.iniciar` |
 | `dod` | o checklist, um item por elemento | `sa-desenvolver.codificar`, `sa-revisar.mr` |
 | `classes_de_servico` | `urgente` = o que torna o item urgente (vai ao topo, puxado sem aprovação) · `urgente_passa_wip`: `true` = pode passar o WIP em 1 | `sa-triar.triar`, `sa-desenvolver.iniciar` |

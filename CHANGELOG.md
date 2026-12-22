@@ -3,8 +3,10 @@
 ## 3.1.0
 
 - **Modo da equipe** no `acordos.json`: `kanban` (sem sprint, review nem retrospectiva, com o trabalho no `kanban.md`) ou
-  `scrumban` (o Sabiá de sempre). O `sabia atualizar` grava `scrumban` na equipe que já tem sprint e pergunta nas outras.
-- **Escopo da equipe**: `aberto` ou `definido` (`fechado` é sinônimo). Em `kanban` + `definido`, o Roadmap mostra o burn-up.
+  `scrum` (o Sabiá de sempre). O `sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras.
+- **Escopo da equipe**: `aberto` ou `fechado`, este com `meta` e `prazo` (opcional). Em `kanban` + `fechado`, o Roadmap mostra
+  o burn-up. Os nomes `scrumban` e `definido` são aceitos na leitura.
+- **O tipo do projeto no topo do painel** (`Scrum · Escopo fechado · prazo 02/04/2027`), explicado na tela Projeto.
 - **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza; a linha de
   corte no Backlog; `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.
 - **Métricas de fluxo**: vazão por período, dispersão do cycle time, envelhecimento, tempo em revisão e retrabalho.
@@ -12,7 +14,7 @@
 - **Corrigido**: a review e a retrospectiva abriam em branco no `sabia painel` (defeito já presente na 3.0.11).
 - **Quatro projetos de exemplo**: `node cli/exemplos.mjs <pasta>`, neste repositório.
 
-### Passar uma equipe de `scrumban` para `kanban`
+### Passar uma equipe de `scrum` para `kanban`
 
 À mão, entre sprints, num commit só (a `sa-planejamento.inicial` conduz):
 

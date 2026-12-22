@@ -94,7 +94,7 @@ export function historicoDe(sprints, backlog) {
   }
   // a capacidade com 85% de chance: o Monte Carlo das linhas planejáveis de todas as sprints fechadas (o P15 de uma
   // sprint); com menos de 3 sprints fechadas, nula, e vale a média
-  const linhas = porSprint.filter((s) => !s.aberta).map((s) => s.vazao.planejavel), mcL = linhas.length >= MINIMO.scrumban.minimo ? monteCarlo(linhas) : null;
+  const linhas = porSprint.filter((s) => !s.aberta).map((s) => s.vazao.planejavel), mcL = linhas.length >= MINIMO.scrum.minimo ? monteCarlo(linhas) : null;
   return { sprints: porSprint, vazao_media: { sprints: ultimas.map((s) => s.chave), ...Object.fromEntries(["planejavel", ...TRABALHOS].map((t) => [t, media(ultimas.map((s) => s.vazao[t]))])) },
     capacidade_85: mcL ? { sprints: linhas.length, ...mcL.quantos(1) } : null,
     duracao_por_tamanho: Object.fromEntries(Object.entries(duracoes).sort().map(([t, v]) => [t, { itens: v.length, mediana: percentil(v, 50), p85: percentil(v, 85) }])) };
@@ -107,23 +107,23 @@ const maisDias = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000)
 /** O que a previsão conta (D13): as fatias e os bugs concluídos, a mesma unidade do que falta na release. */
 const ENTREGA = new Set(["fatia", "bug"]);
 /** O mínimo de períodos para haver previsão e o recomendado (abaixo dele, o aviso de pouco histórico), por modo. */
-export const MINIMO = { scrumban: { minimo: 3, recomendado: 6, unidade: "sprint" }, kanban: { minimo: 4, recomendado: 8, unidade: "semana" } };
+export const MINIMO = { scrum: { minimo: 3, recomendado: 6, unidade: "sprint" }, kanban: { minimo: 4, recomendado: 8, unidade: "semana" } };
 const SPRINT = /^\d{4}\/Sprint \d+$/;
 
-/** A amostra da previsão (D13 e D22). No `scrumban` (as sprints em `ciclos`), um período por sprint fechada, desde a
+/** A amostra da previsão (D13 e D22). No `scrum` (as sprints em `ciclos`), um período por sprint fechada, desde a
  *  primeira: as entregas com `concluida_em` do início dela até a véspera do início da seguinte (o fim de semana entra
  *  na sprint que acabou). No `kanban` (o ciclo do `kanban.md`), um por semana fechada (segunda a domingo), da primeira
  *  com entrega à anterior à de `hoje`. O período sem entrega conta zero. `itens`, os do backlog ({ tipo, concluida_em }).
- *  `aPartirDe` (a sprint `AAAA/Sprint nn`, só no scrumban, ou a data): o que vem antes fica `fora` do sorteio; se depois
+ *  `aPartirDe` (a sprint `AAAA/Sprint nn`, só no scrum, ou a data): o que vem antes fica `fora` do sorteio; se depois
  *  dele sobra menos que o mínimo, vale o histórico todo, com aviso. → { modo, unidade, periodos: [{ periodo, inicio,
  *  fim, vazao, fora }] (do mais antigo ao mais novo), amostras, pouco (abaixo do mínimo), curto (abaixo do
  *  recomendado), avisos, calendario }. */
 export function amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe = null } = {}) {
-  const modo = ciclos.some((c) => c.kanban) ? "kanban" : "scrumban", M = MINIMO[modo], avisos = [];
+  const modo = ciclos.some((c) => c.kanban) ? "kanban" : "scrum", M = MINIMO[modo], avisos = [];
   const datas = itens.filter((x) => ENTREGA.has(x.tipo) && ehData(x.concluida_em)).map((x) => x.concluida_em);
   const conta = (de, ate) => datas.filter((d) => d >= de && d <= ate).length;
   let periodos = [];
-  if (modo === "scrumban") {
+  if (modo === "scrum") {
     const todas = ciclos.filter((s) => s.inicio && s.fim).sort((a, b) => a.inicio.localeCompare(b.inicio));
     periodos = todas.flatMap((s, k) => (s.aberta ? [] : [{ periodo: s.chave, inicio: s.inicio, fim: s.fim, vazao: conta(s.inicio, todas[k + 1] ? maisDias(todas[k + 1].inicio, -1) : s.fim), fora: false }]));
   } else {
@@ -146,7 +146,7 @@ export function amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe = null } = {}
     }
   }
   const dentro = periodos.filter((p) => !p.fora), n = dentro.length;
-  // o calendário: no scrumban, o fim da sprint aberta (sem ela, a que começaria hoje) e o passo do timebox; no kanban, a sexta
+  // o calendário: no scrum, o fim da sprint aberta (sem ela, a que começaria hoje) e o passo do timebox; no kanban, a sexta
   const nova = ciclos.filter((s) => s.inicio && s.fim).sort((a, b) => b.inicio.localeCompare(a.inicio))[0], aberta = ciclos.find((s) => s.aberta && s.fim);
   const dura = nova ? Math.round((Date.parse(nova.fim) - Date.parse(nova.inicio)) / 86400000) : 0, passo = Math.max(1, Math.ceil((dura + 1) / 7)) * 7;
   const calendario = modo === "kanban"
@@ -194,7 +194,7 @@ export function previsaoDe(ciclos, itens, hoje, { aPartirDe = null, rodadas = 10
 }
 
 /** A linha de corte no backlog ordenado ("quanto até a data", o escopo aberto): quantos períodos cabem até `ate` (pelo
- *  calendário da previsão; sem `ate`, 4 semanas no kanban ou 1 sprint no scrumban) e quantas fatias e bugs abertos,
+ *  calendário da previsão; sem `ate`, 4 semanas no kanban ou 1 sprint no scrum) e quantas fatias e bugs abertos,
  *  na ordem do backlog, terminam com 85% e com 50% de chance (o P15 e o P50 do "quantos"). `itens`, na ordem do
  *  backlog.md ({ id, tipo, status }). → { ate, periodos, p85: { itens, ate_id }, p50: { itens, ate_id } } ou nulo sem
  *  previsão. */

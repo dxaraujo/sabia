@@ -68,6 +68,10 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ver{font:600 12px/1 var(--mono);color:var(--muted)}
 .onde{font:600 14px/20px var(--display);color:var(--title);white-space:nowrap}
 .onde span{font:400 13px/20px var(--body);color:var(--muted);margin-left:6px}
+/* o tipo do projeto: o modo, o escopo e o prazo; o clique leva à tela Projeto, que explica */
+.tipo-p{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:999px;background:var(--suave);color:var(--title);font:600 12px/1 var(--body);text-decoration:none;white-space:nowrap}
+.tipo-p:hover{background:var(--suave-h)}
+.tipo-p span{margin-left:4px;font-weight:400;color:var(--muted)}
 .campo{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 select{height:32px;padding:0 8px;border:0;border-radius:var(--r-sm);background:var(--suave);color:var(--title);font-weight:600;font-size:13px}
 select:hover{background:var(--suave-h)}
@@ -559,7 +563,7 @@ function cliente() {
   }
   function ciclo() {
     const sp = SP[si], hoje = D.gerado_em.slice(0, 10);
-    let h = '<span class="quando">' + (KB ? "Kanban: sem sprint" + (Q.escopo === "definido" ? " · escopo definido" : "") : "sem sprint: o quadro mostra o backlog inteiro") + "</span>";
+    let h = '<span class="quando">' + (KB ? "Kanban: sem sprint" : "sem sprint: o quadro mostra o backlog inteiro") + "</span>";
     if (sp && !KB) {
       const dia = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5), total = dia(sp.inicio, sp.fim) + 1, n = dia(sp.inicio, hoje) + 1;
       h = '<span class="quando">' + dataBr(sp.inicio) + " → " + dataBr(sp.fim) + " · " + (n < 1 ? "ainda não começou" : n > total ? "encerrada" : "dia " + n + " de " + total) + "</span>"
@@ -982,6 +986,9 @@ export function linksDaRede(porta, exec) {
 
 /** A página: HTML único, sem rede, com o JSON da `sabia status` embutido em <script id="dados">. Com `documentos` no
  *  JSON (`documentos.mjs`), as abas levam às telas de documentação (`telas.mjs`); a sprint é filtro só do quadro. */
+/** O tipo do projeto no topo: "Scrum · Escopo fechado · prazo 02/04/2027". */
+const tipoNoTopo = ({ modo, escopo, prazo }) => (modo && escopo ? `<a class="tipo-p" href="#projeto" title="O que isso significa">${modo === "kanban" ? "Kanban" : "Scrum"} · Escopo ${esc(escopo)}${prazo ? `<span>· prazo ${prazo.split("-").reverse().join("/")}</span>` : ""}</a>` : "");
+
 export function paginaHtml(status, token = "") {
   return `<!doctype html>
 <html lang="pt-BR" data-sobria="sobria-sabia" data-tela="quadro">
@@ -1000,6 +1007,7 @@ export function paginaHtml(status, token = "") {
   <span class="ver">${esc(status.sabia)}</span>
   <span class="onde" id="onde">Quadro Kanban<span>${esc(status.projeto)}</span></span>
   ${status.painel?.equipes.length ? `<label class="campo">Equipe <select id="equipe-sel" autocomplete="off">${status.painel.equipes.map((e) => `<option value="${esc(e.base)}"${e.base === status.painel.base ? " selected" : ""}>${esc(e.nome)} (${esc(e.sigla)})</option>`).join("")}</select></label>` : ""}
+  ${tipoNoTopo(status)}
   <div class="tema">
     <button type="button" class="modo-sw" role="switch" aria-checked="false" aria-label="Modo escuro" title="Claro ou escuro"><span class="trilha">${SOL}${LUA}</span><span class="botao">${SOL}${LUA}</span></button>
     <button type="button" class="tema-btn" popovertarget="temas" aria-label="Paleta" title="Paleta">${PALETA}</button>

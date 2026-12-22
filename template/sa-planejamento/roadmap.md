@@ -71,7 +71,7 @@
 - Tags (opcional): até 5, separadas por vírgula, com as regras das tags dos itens (minúsculas, sem acento,
   kebab-case). A sub-release tem as dela, sem herdar as da release. O `sabia tags --juntar` troca também aqui.
 - Não há a previsão no arquivo: o painel a calcula por Monte Carlo, sorteando a vazão de fatias e bugs dos períodos
-  passados (as sprints fechadas no modo `scrumban`, as semanas no `kanban`), com as releases em sequência. A data é a de 85%
+  passados (as sprints fechadas no modo `scrum`, as semanas no `kanban`), com as releases em sequência. A data é a de 85%
   de chance (P85), com a faixa P50 a P95; o épico sem fatias pesa a mediana das fatias dos épicos concluídos (≈); a
   sustentação fica fora. Precisa de 3 sprints ou 4 semanas de histórico.
 - **Farol**: verde (P85 até o Fim), amarelo (só o P50 até o Fim), vermelho (nem o P50), cinza (pouco histórico).

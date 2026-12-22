@@ -165,7 +165,7 @@ imprime.
 ## Regras aprendidas
 
 As do repositório: valem para todas as equipes, e só mudam a pedido de uma pessoa, com o "sim". As da equipe no
-modo kanban ficam aqui também: o sim no fim do item grava. As de cada equipe no modo scrumban ficam
+modo kanban ficam aqui também: o sim no fim do item grava. As de cada equipe no modo scrum ficam
 no `<planejamento>/regras-aprendidas.md` dela, gravadas pela curadoria da `sa-planejamento.retrospectiva`. O plano
 respeita as duas, e o revisor as cobra como itens dos critérios de revisão; as de outra equipe não valem. A `sa-setup`
 preserva esta seção ao regravar o arquivo. Uma por linha:

@@ -7,7 +7,7 @@ import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from
 import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, corteDoBacklog, execucoesDe } from "./metricas.mjs";
-import { modoDe, escopoDe, tipoDe } from "./modo.mjs";
+import { tipoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
@@ -231,7 +231,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const ler = (f) => { try { return lerTexto(path.join(raiz, f)); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
   const eqCli = equipeDoCli(path.resolve(raiz), { equipe: sigla }), PLAN = eqCli?.planejamento ?? planDe(raiz), ARQUIVOS = arquivosDe(PLAN);
-  const hoje = agora.toISOString().slice(0, 10), modo = modoDe(raiz, PLAN), KB = modo === "kanban", sprints = trabalhoDe(raiz, hoje, PLAN), sprint = KB ? null : sprints[0] ?? null;
+  const hoje = agora.toISOString().slice(0, 10), tipo = tipoDe(raiz, PLAN), modo = tipo.modo, KB = modo === "kanban", sprints = trabalhoDe(raiz, hoje, PLAN), sprint = KB ? null : sprints[0] ?? null;
   // sem sprint (kanban), a janela das ausências é a das próximas 2 semanas
   const janela = KB ? { inicio: hoje, fim: new Date(Date.parse(hoje) + 13 * 864e5).toISOString().slice(0, 10) } : sprint;
   const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.sabia), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
@@ -241,8 +241,8 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null, execucoes: execucoesDe(raiz, backlog) }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, sprints: [], duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o roadmap com a previsão (o Monte Carlo); e a linha de corte no backlog ordenado, até o Fim da próxima release
-  // aberta (sem ela, 4 semanas no kanban ou 1 sprint no scrumban)
-  const aPartirDe = ac?.previsao?.a_partir_de ?? null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe, burnup: tipoDe(raiz, PLAN).burnup });
+  // aberta (sem ela, 4 semanas no kanban ou 1 sprint no scrum)
+  const aPartirDe = ac?.previsao?.a_partir_de ?? null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe, burnup: tipo.burnup });
   const proxima = (roadmap?.releases ?? []).flatMap((x) => [x, ...(x.subs || [])]).filter((x) => !x.concluida_em && x.fim && x.fim >= hoje).sort((a, b) => a.fim.localeCompare(b.fim))[0];
   const corte0 = temBacklog ? corteDoBacklog(previsaoDe(sprints, backlog, hoje, { aPartirDe }), itensDoBacklog(ler(ARQUIVOS.backlog)), { ate: proxima?.fim ?? null }) : null;
   const corte = corte0 && { ...corte0, release: proxima && corte0.ate <= proxima.fim ? proxima.release : null };
@@ -252,7 +252,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     ausencias: (Array.isArray(m.ausencias) ? m.ausencias : []).filter((a) => ehData(a?.inicio) && ehData(a?.fim)).map((a) => ({ inicio: a.inicio, fim: a.fim })) })) : null;
   return {
     // a sprint atual: o compromisso do cabeçalho (a vazão prevista, a sobra e a reserva) e as linhas dela, com o responsável
-    hoje, modo, escopo: escopoDe(raiz, PLAN), arquivos: ARQUIVOS, sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, capacidade: sprint.capacidade, reserva: sprint.reserva,
+    hoje, modo, escopo: tipo.escopo, meta: tipo.meta, prazo: tipo.prazo, arquivos: ARQUIVOS, sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, capacidade: sprint.capacidade, reserva: sprint.reserva,
       linhas: sprint.itens.filter((x) => ehId(x.Item)).map((x) => ({ item: x.Item, trabalho: x.Trabalho || null, responsavel: semValor(x["Responsável"]) ? null : x["Responsável"], concluida: ehData(x.concluida_em) })) },
     equipe, capacidade: equipe && { ...capacidadeDe(equipe, janela), ...(KB ? { janela } : {}) },
     // os acordos como estão no arquivo e, ao lado, o que a sprint atual mede (a parte do atendimento); o SLE medido e a duração real por tamanho vêm das métricas

@@ -10,7 +10,7 @@ Valem em todos os fluxos da skill.
   - `acordos.json`, validado pelo [acordos.schema.json](~/.sabia/framework/schemas/acordos.schema.json): o template `sa-planejamento/acordos.md`;
   - `roadmap.md` (opcional): o template `sa-planejamento/roadmap.md`; a previsão e o atraso de cada release saem de
     `npx sabia roadmap --json`, nunca do arquivo;
-  - `kanban.md`, só no modo `kanban`: o template `sa-planejamento/kanban.md`; os três abaixo são só do `scrumban`;
+  - `kanban.md`, só no modo `kanban`: o template `sa-planejamento/kanban.md`; os três abaixo são só do `scrum`;
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;
   - `historico-de-entregas.md` (o que cada sprint entregou, escrito pela review): o template `sa-planejamento/historico-de-entregas.md`;
   - `regras-aprendidas.md` (as Regras aprendidas da equipe, escritas pela retrospectiva): o template `sa-planejamento/regras-aprendidas.md`.

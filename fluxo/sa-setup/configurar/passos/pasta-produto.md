@@ -14,7 +14,7 @@ A raiz e o `.sabia/config/agentes.json`, se existe.
    commit e no EWM. Atualização → mostre a equipe (ou as equipes) do `agentes.json`, sem perguntar.
 2. **Pasta do produto** `.sabia/planejamento`, sem subpasta com uma equipe, com `backlog.md`, `epicos/`, `fatias/`,
    `sprints/`, `sustentacao/`, `atas/` e `prototipos/`. Mostre o que existe e o que será criado (só o que falta). A
-   `sprints/` só com o modo `scrumban` já gravado: na equipe nova, quem a cria é o primeiro planejamento. O
+   `sprints/` só com o modo `scrum` já gravado: na equipe nova, quem a cria é o primeiro planejamento. O
    `equipe.json` e o `acordos.json` não: são da `sa-planejamento.inicial`.
 
 ## Pare se

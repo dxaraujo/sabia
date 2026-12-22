@@ -5,14 +5,16 @@
   "description": "acordos.json, na pasta de planejamento da equipe: as políticas do time que os fluxos e o `sabia status` leem. Chaves em snake_case; o que é opcional pode faltar.",
   "type": "object",
   "required": ["modo", "escopo", "wip", "tamanhos", "dod", "classes_de_servico", "disjuntor", "id_no_commit", "ct_no_teste"],
-  "if": {"properties": {"modo": {"const": "scrumban"}}},
+  "if": {"properties": {"modo": {"enum": ["scrum", "scrumban"]}}},
   "then": {"required": ["timebox_semanas", "reserva_capacidade_pct"]},
   "additionalProperties": false,
   "properties": {
     "$schema": {"type": "string"},
-    "modo": {"enum": ["kanban", "scrumban"], "description": "kanban = sem sprint, review nem retrospectiva (o trabalho no kanban.md); scrumban = com sprint, review e retrospectiva."},
-    "escopo": {"enum": ["aberto", "definido", "fechado"], "description": "aberto = fluxo contínuo; definido (ou fechado, o sinônimo) = um escopo com prazo, as releases do roadmap.md, com o Monte Carlo do que falta e o farol (e o burn-up, só no kanban)."},
-    "timebox_semanas": {"type": "integer", "minimum": 1, "description": "Só no scrumban: duração da sprint, em semanas."},
+    "modo": {"enum": ["kanban", "scrum", "scrumban"], "description": "kanban = sem sprint, review nem retrospectiva (o trabalho no kanban.md); scrum = com sprint, review e retrospectiva (scrumban é o nome antigo, ainda aceito)."},
+    "escopo": {"enum": ["aberto", "fechado", "definido"], "description": "aberto = fluxo contínuo; fechado = o trabalho conhecido desde o início, com uma meta e, se houver, um prazo (definido é o nome antigo, ainda aceito)."},
+    "meta": {"type": "string", "minLength": 1, "description": "Só no escopo fechado: onde o projeto quer chegar, numa frase."},
+    "prazo": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Só no escopo fechado, opcional: a data (AAAA-MM-DD) em que o projeto precisa terminar."},
+    "timebox_semanas": {"type": "integer", "minimum": 1, "description": "Só no scrum: duração da sprint, em semanas."},
     "wip": {
       "type": "object",
       "description": "Limite de itens (fatia e bug) por status. `em-revisao` é derivado do MR aberto e nunca se grava no backlog.",
@@ -35,7 +37,7 @@
       "type": "object",
       "description": "Opcional: o ponto de partida da previsão (Monte Carlo). O que vem antes fica fora do sorteio, mas continua no histórico.",
       "additionalProperties": false,
-      "properties": {"a_partir_de": {"type": "string", "pattern": "^(\\d{4}/Sprint \\d+|\\d{4}-\\d{2}-\\d{2})$", "description": "A sprint (`AAAA/Sprint nn`, só no scrumban) ou a data (`AAAA-MM-DD`) a partir da qual o histórico conta."}}
+      "properties": {"a_partir_de": {"type": "string", "pattern": "^(\\d{4}/Sprint \\d+|\\d{4}-\\d{2}-\\d{2})$", "description": "A sprint (`AAAA/Sprint nn`, só no scrum) ou a data (`AAAA-MM-DD`) a partir da qual o histórico conta."}}
     },
     "alertas": {
       "type": "object",
@@ -46,7 +48,7 @@
         "impedimento_dias": {"type": "integer", "minimum": 1, "description": "Item impedido há mais dias que este vira aviso crítico (padrão 7)."}, "publicacao_pendente_dias": {"type": "integer", "minimum": 0, "description": "Só com ELM: publicação no DOORS pendente há mais dias que este, contados da conclusão do item, vira aviso crítico e sobe no painel (padrão 3)."}
       }
     },
-    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Só no scrumban: % do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
+    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Só no scrum: % do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
     "tamanhos": {
       "type": "object",
       "description": "O que vale cada tamanho; maior que G é épico.",

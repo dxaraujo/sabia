@@ -1,11 +1,11 @@
-# Guia: projeto de escopo definido no Kanban do Sabiá
+# Guia: projeto de escopo fechado no Kanban do Sabiá
 
 Como o mercado acompanha uma migração, uma reescrita ou uma release fechada com burn-up e previsão, e como isso
 funciona no Sabiá. É o texto de referência da Fase 4 do [plano](plano-simplificacao.md).
 
 ## 1. Dois tipos de trabalho, um quadro só
 
-| | Evolução contínua | Escopo definido |
+| | Evolução contínua | Escopo fechado |
 |---|---|---|
 | Exemplo | sustentação, produto que cresce sempre | migração de legado, reescrita, release com prazo |
 | Pergunta da gestão | "quanto tempo leva um item?" | "quando termina?" e "vai dar no prazo?" |
@@ -14,7 +14,7 @@ funciona no Sabiá. É o texto de referência da Fase 4 do [plano](plano-simplif
 
 O mercado não cria um quadro ou um processo à parte para o projeto. É assim no Jira (Version), no Linear (Project) e
 no Flight Levels. A equipe trabalha num quadro Kanban só, e o projeto é **um agrupamento de itens com prazo**, que
-ganha gráficos próprios. No Sabiá, é a **equipe com `"escopo": "definido"` no `acordos.json`** (ou `fechado`, o sinônimo); as releases do `roadmap.md` são os marcos.
+ganha gráficos próprios. No Sabiá, é a **equipe com `"escopo": "fechado"` no `acordos.json`**; as releases do `roadmap.md` são os marcos.
 
 ## 2. Modo e escopo: dois campos da equipe
 
@@ -22,15 +22,15 @@ Cada equipe tem dois campos no `acordos.json`, independentes:
 
 | Campo | Valores | O que muda |
 |---|---|---|
-| `modo` | `kanban` ou `scrumban` | com ou sem sprint, review e retrospectiva |
-| `escopo` | `aberto` ou `definido` (`fechado` é sinônimo) | se há um escopo com prazo a queimar |
+| `modo` | `kanban` ou `scrum` | com ou sem sprint, review e retrospectiva |
+| `escopo` | `aberto` ou `fechado` | se há um escopo com prazo a queimar |
 
-| | `aberto` | `definido` |
+| | `aberto` | `fechado` |
 |---|---|---|
 | `kanban` | fluxo: WIP, idade, cycle time, vazão; Monte Carlo por release | o fluxo, mais o **burn-up**, a linha de escopo, o Monte Carlo do que falta e o farol |
-| `scrumban` | o Sabiá de sempre, com as métricas da sprint e as de fluxo | a sprint, mais o Monte Carlo do que falta e o farol, **sem burn-up** |
+| `scrum` | o Sabiá de sempre, com as métricas da sprint e as de fluxo | a sprint, mais o Monte Carlo do que falta e o farol, **sem burn-up** |
 
-O burn-up só existe em `kanban` + `definido`: na sprint, quem acompanha o escopo é o planejamento dela.
+O burn-up só existe em `kanban` + `fechado`: na sprint, quem acompanha o escopo é o planejamento dela.
 
 - **No modo `kanban` (D16), não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
   o trabalho de cada item (quem, a tarefa do EWM, o início e o fim) fica no `kanban.md`.
@@ -177,7 +177,7 @@ ou não, e essa é uma decisão de reposição de quem tem `produto`, como qualq
   e o percentual de crescimento do escopo. Esse percentual alimenta a previsão (seção 4).
 
 Por isso o Kanban não sofre com o incremento: o item novo é só mais um item triado. A diferença para o fluxo contínuo é
-que, quando ele entra numa release de escopo definido, **o degrau aparece no gráfico**, e a gestão vê, sem esforço de
+que, quando ele entra numa release de escopo fechado, **o degrau aparece no gráfico**, e a gestão vê, sem esforço de
 ninguém, por que a data se moveu.
 
 ## 7. O que é trava e o que é indicativo

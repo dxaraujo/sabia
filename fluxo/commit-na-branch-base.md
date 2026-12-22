@@ -16,7 +16,7 @@ A equipe, a pasta e a branch saem do `npx sabia equipe` (com `--id <id>`, se há
 qual equipe; nunca escolha.
 
 **A linha do trabalho.** O `npx sabia equipe` diz também o `modo` da equipe e o arquivo das linhas Item · Trabalho
-(`trabalho`). No `scrumban`, é o `sprint-<nn>.md` aberto. No `kanban` não há sprint: onde um fluxo lê ou grava "a linha
+(`trabalho`). No `scrum`, é o `sprint-<nn>.md` aberto. No `kanban` não há sprint: onde um fluxo lê ou grava "a linha
 da sprint", vale a do `<planejamento>/kanban.md` (template `sa-planejamento/kanban.md`), com as mesmas colunas e datas; o
 arquivo nasce na primeira linha, e "sem sprint aberta" nunca se aplica.
 

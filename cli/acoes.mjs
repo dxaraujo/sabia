@@ -292,7 +292,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (nova === backlog || celulaDeTags(conf.tags) === celulaDeTags(item.tags)) throw new Error("nada mudou");
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${item.id}`, avisos: [] };
   }
-  // o ciclo onde a tarefa grava: a sprint aberta (scrumban) ou o kanban.md (kanban)
+  // o ciclo onde a tarefa grava: a sprint aberta (scrum) ou o kanban.md (kanban)
   const sprint = (memo ? (memo["#sprints"] ??= trabalhoDe(raiz, hoje, PLAN)) : trabalhoDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
   const terminal = TERMINAIS.includes(item.status), impedido = IMPEDIDOS.includes(item.status), epico = item.tipo === "épico";
   const fb = item.tipo === "fatia" || item.tipo === "bug", sustentacao = item.tipo === "sustentação";

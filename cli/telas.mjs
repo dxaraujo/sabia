@@ -108,6 +108,10 @@ export const CSS_TELAS = `
 .tela .envelhece .perto-sle rect{fill:var(--atencao)}
 .tela .envelhece .fora-sle rect{fill:var(--critico)}
 .tela .envelhece .sle{stroke:var(--critico);stroke-dasharray:3 3}
+.tela :has(>.expl){align-self:stretch}
+.tela .expl{box-sizing:border-box;height:100%;padding:14px 16px;background:var(--card);box-shadow:var(--sombra)}
+.tela .expl header{padding:0;margin-bottom:6px}
+.tela .expl p{font-size:14px;line-height:21px}
 .tela .burnup{display:block;width:100%;max-width:640px;height:auto;margin:10px 0}
 .tela .burnup text{font-size:10px;fill:var(--muted)}
 .tela .burnup .escopo{stroke:var(--title);stroke-dasharray:4 3;stroke-width:1.5}
@@ -395,7 +399,7 @@ export function telasCliente() {
       const FAROL = { verde: ["ok", "no prazo com 85% de chance"], amarelo: ["atencao", "no prazo só com 50% de chance"], vermelho: ["critico", "mais provável depois do Fim"], cinza: ["", "sem previsão bastante"] };
       const farol = (p) => (p?.farol && p.farol !== "cinza" ? '<span class="farol ' + p.farol + '" title="' + esc(FAROL[p.farol][1]) + '">' + ponto(FAROL[p.farol][0]) + "</span>" : "");
       const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : farol(r.previsao) + '<span title="P50 ' + esc(dia(r.previsao.p50)) + " · P85 " + esc(dia(r.previsao.p85)) + " · P95 " + esc(r.previsao.p95 ? dia(r.previsao.p95) : "?") + '">previsão ' + (r.previsao.aproximada ? "≈ " : "") + "P85 " + dia(r.previsao.p85) + "</span>");
-      // o burn-up (kanban + escopo definido): o feito acumulado por semana contra a linha de escopo, e o Fim
+      // o burn-up (kanban + escopo fechado): o feito acumulado por semana contra a linha de escopo, e o Fim
       const burnup = (r) => {
         const B = r.burnup;
         if (!B || !B.semanas.length) return "";
@@ -429,7 +433,7 @@ export function telasCliente() {
       return cab(resumo, ...de) + avisos + seg + R.map(secao).join("") + fora;
     },
     metricas() {
-      // a previsão nos dois modos (D13): as fatias e bugs concluídos por sprint (scrumban) ou por semana (kanban), em SVG;
+      // a previsão nos dois modos (D13): as fatias e bugs concluídos por sprint (scrum) ou por semana (kanban), em SVG;
       // o período antes do ponto de partida (previsao.a_partir_de) fica em cinza, fora do sorteio
       const F = M.fluxo, SP_ = F.unidade === "sprint", U = SP_ ? ["sprint", "sprints"] : ["semana", "semanas"], W = F.periodos.slice(-16), topo = Math.max(1, ...W.map((w) => w.vazao)), L0 = 28, AL = 120, LB = SP_ ? 64 : 40;
       const rot = (w) => (SP_ ? curta(w.periodo) : dia(w.inicio)), usadas = F.periodos.filter((w) => !w.fora).length;
@@ -577,6 +581,13 @@ export function telasCliente() {
     },
     projeto() {
       const P = DOC.projeto, K = P.config, S = DOC.sabia || { especificacao: [], categorias: [] }, varios = P.modulos.length > 1, cod = (v) => (v ? "<code>" + esc(v) + "</code>" : '<span class="geral">—</span>'), alvo = (a) => (a === "kiro" ? "Kiro" : a);
+      // o que o modo e o escopo da equipe significam, e a meta e o prazo do escopo fechado
+      const T = DOC.acordos?.valores.timebox_semanas, F = DOC.escopo === "fechado", expl = (t, x) => '<section class="painel expl"><header><h2>' + t + "</h2></header><p>" + x + "</p></section>", tipo = [
+        KB ? expl("Kanban", "Sem sprint. A equipe puxa o próximo item quando há vaga, na ordem do backlog. Tudo é medido por semana.")
+          : expl("Scrum", "O trabalho anda em sprints" + (T ? " de " + pl(T, "semana", "semanas") : "") + ", com planejamento, review e retrospectiva. Tudo é medido por sprint."),
+        F ? expl("Escopo fechado", "O projeto começou com o trabalho conhecido e uma meta. Item novo, bug e retrabalho podem entrar: a conta do que falta acompanha.")
+          : expl("Escopo aberto", "O projeto começou com poucos itens. Os novos são cadastrados com o tempo e puxados aos poucos. Não há 100% a atingir."),
+        F ? expl("Meta e prazo", (DOC.meta ? esc(DOC.meta[0].toUpperCase() + DOC.meta.slice(1)) : "Sem meta gravada no <code>" + esc(DOC.arquivos.acordos) + "</code>") + ".<br>" + (DOC.prazo ? "Prazo: <b>" + esc(DOC.prazo.split("-").reverse().join("/")) + "</b>" : "Sem prazo: a pergunta é quando termina")) : null];
       // a ficha técnica: o que a sa-setup gravou no agentes.json
       const ficha = K ? painel("Projeto", esc(D.projeto || ""), [
         tile("Formato de spec", esc(K.formato_spec), "<code>" + esc(K.pasta_spec) + "/&lt;id&gt;-…</code>" + (K.validar_spec ? " · com validação" : ""), { texto: true }),
@@ -595,7 +606,7 @@ export function telasCliente() {
       const mudancas = P.mudancas.length ? bloco("Personalizações do fluxo", P.mudancas.length, ".sabia/fluxo e .sabia/template", "<table><tbody>" + P.mudancas.map((m) => '<tr><td class="tit">' + esc(m.nome) + (m.forma || m.resumo ? "<small>" + [m.forma && esc(m.forma), m.resumo && md(m.resumo)].filter(Boolean).join(": ") + "</small>" : "") + "</td></tr>").join("") + "</tbody></table>") : "";
       return cab(K ? "Spec no <b>" + esc(K.formato_spec) + "</b>" + (K.branch_base ? " · branch base <b>" + esc(K.branch_base) + "</b>" : "") + " · ELM " + (K.elm ? "ligado" : "desligado") : "sem a configuração da <code>sa-setup</code>",
         "<code>.sabia/sabia.md</code> · <code>.sabia/config/*.json</code>", "<code>sa-setup</code>")
-        + g([12, ficha], [espec ? 7 : 12, bloco("Comandos", P.comandos.length + (P.ci ? 1 : 0), "o que os agentes rodam", comandos)], [5, espec], [12, mudancas]);
+        + g(...tipo.map((x) => [F ? 4 : 6, x]), [12, ficha], [espec ? 7 : 12, bloco("Comandos", P.comandos.length + (P.ci ? 1 : 0), "o que os agentes rodam", comandos)], [5, espec], [12, mudancas]);
     },
   };
   // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta

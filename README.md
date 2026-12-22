@@ -45,14 +45,17 @@ Dois campos independentes no `acordos.json` de cada equipe, perguntados no plane
 | Campo | Valores | O que muda |
 |---|---|---|
 | `modo` | `kanban` | sem sprint, review nem retrospectiva: a equipe puxa pela ordem do backlog, com vaga no WIP; o trabalho fica no `kanban.md`; as métricas são por semana; a lição aceita no fim do item vai direto às Regras aprendidas do `.sabia/sabia.md` |
-| | `scrumban` (o Scrum do Sabiá) | com sprint, review e retrospectiva; as métricas e a previsão são por sprint fechada |
+| | `scrum` (o Scrum do Sabiá) | com sprint, review e retrospectiva; as métricas e a previsão são por sprint fechada |
 | `escopo` | `aberto` | o backlog cresce sem fim marcado |
-| | `definido` (ou `fechado`) | as releases do `roadmap.md` são o escopo combinado, com prazo; no `kanban`, o Roadmap mostra também o burn-up |
+| | `fechado` | o trabalho é conhecido desde o início, com uma `meta` e, se houver, um `prazo`; item novo, bug e retrabalho ainda podem entrar; no `kanban`, o Roadmap mostra também o burn-up |
 
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim: verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
-`sabia atualizar` grava `scrumban` na equipe que já tem sprint e pergunta nas outras. Quatro projetos de exemplo, um por
+`sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Quatro projetos de exemplo, um por
 combinação, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
+
+O topo do painel mostra o tipo do projeto (`Scrum · Escopo fechado · prazo 02/04/2027`), e o clique leva à tela Projeto,
+que explica o modo e o escopo. Os nomes antigos, `scrumban` e `definido`, continuam aceitos na leitura.
 
 ## Fundamentos
 
@@ -225,7 +228,7 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrumban`), `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `fatias/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `.sabia/adr/` · `.sabia/glossario.md` | os ADRs, `<sigla>-NNNN-<titulo>.md`, e o glossário, quando ele é o arquivo e não o DOORS |
 | `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), as worktrees da IA autopilot (`wt/<id>`), o `loop-<id>.json` de cada item (gravado só pelo `npx sabia loop`), o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
 
@@ -396,7 +399,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      sprints embaixo, e o clique na barra abre os itens (o que não começou, pontilhado onde a vazão o prevê); na
      Lista, um bloco por release (os
      objetivos, o Início e o Fim, a previsão por Monte Carlo, com a faixa e o farol, o selo atrasada ou em risco e, no
-     `kanban` com escopo definido, o burn-up), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
+     `kanban` com escopo fechado, o burn-up), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, a dispersão do cycle time, o envelhecimento, o tempo em revisão e a duração por tamanho) e, da
      sprint escolhida, o lead time, o SLE e as entregas. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
