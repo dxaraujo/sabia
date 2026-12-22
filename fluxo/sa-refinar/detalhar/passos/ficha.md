@@ -10,6 +10,7 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 1. **Ficha** `<planejamento>/fatias/ft-nnn-<slug>.md`, pelo template `sa-refinar/ficha.md`: título, a linha
    Aprovado, o cabeçalho (Tipo · Pai · Especificação) e as seções Entrada · Objetivo · Regras · Cenários · Não
    muda · Artefatos afetados · Em aberto · Decisões · DoR. Seção vazia fica só com o título.
+   No item migrado, a seção No sistema novo continua onde está, logo depois da Entrada.
 2. **DoR** (avisa, não trava): marque cada item do checklist do template. Requisito que Regras, Decisões ou Não muda
    dizem mudar não convive com `nenhum requisito`: deixe o item sem marcar e mostre a divergência. A conferência dos artefatos afetados só se marca com a Decisão do passo
    `artefatos`.

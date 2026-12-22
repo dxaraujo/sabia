@@ -7,7 +7,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
-import { coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerExtracao, pastaDaExtracao, textoDoInventario } from "./reversa.mjs";
+import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -228,13 +228,77 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   const erros = (de, para) => { assert.ok(RASCUNHO.includes(de)); return projeto(RASCUNHO.replaceAll(de, para)).roda({ gravar: true }); };
   const a = erros("BIB-EMP-01..03", "BIB-EMP-01..02");
   assert.deepEqual([a.gravou, a.erros.length], [false, 1]);
-  assert.match(textoDoProjeto(a), /1 regra 🟢 fora dos itens e do "não vai":\n {4}emprestimo: BIB-EMP-03/);
+  assert.match(textoDoProjeto(a), /1 regra 🟢 fora dos itens, do "já existe" e do "não vai":\n {4}emprestimo: BIB-EMP-03/);
   assert.match(erros("| emprestimo/Q-01 |", "| |").erros.join(), /2 lacunas 🔴 sem pergunta com dono/);
   assert.match(erros("bia.lima", "").erros.join(), /falta o dono/);
   assert.match(erros("F1, F2 | emprestimo/Q-01", "E1 | emprestimo/Q-01").erros.join(), /segura o épico E1/);
   assert.match(erros("| o relatório em papel acabou |", "| |").erros.join(), /falta o motivo/);
   // o épico não cobre: quem entrega é a fatia
   assert.match(erros("| emprestimo/R2 |", "| |").erros.join(), /emprestimo\/R2/);
+});
+
+const CONFRONTO = `# Confronto
+
+| Marca | Significado |
+|---|---|
+| \`OK\` | **IMPLEMENTADA** — existe e cobre a regra |
+| \`MEIO\` | **PARCIALMENTE** feita |
+| \`NADA\` | não localizada |
+| \`FORA\` | sem correspondente |
+
+| Regra | Alvo | No sistema novo | Diferença | Estado |
+|---|---|---|---|---|
+| \`BIB-EMP-01\` | -001 | \`LimiteService:10\` | era \`NADA\` | \`OK\` |
+| \`BIB-EMP-02\` | | \`PrazoService\` | só 14 dias | \`MEIO\` |
+| \`BIB-EMP-03\` | | — | | \`NADA\` |
+| \`BIB-MUL-03\` | | — | | \`FORA\` |
+
+| Regra | Estado |
+|---|---|
+| \`BIB-EMP-02\` | faz diferente |
+`;
+
+test("o confronto: a coluna Estado, a menos pronta quando há duas, e o cruzamento por seções", () => {
+  const x = extracao({ ...EXTRACAO, "confronto-novo.md": CONFRONTO }), e = x.ler(), s = (id) => e.regras.find((r) => r.id === id).destino?.situacao;
+  assert.deepEqual(["BIB-EMP-01", "BIB-EMP-02", "BIB-EMP-03", "BIB-MUL-03", "BIB-MUL-01"].map(s), ["existe", "diverge", "falta", "sem-par", undefined]);
+  assert.match(textoDoInventario(e), /No destino \(confronto-novo\.md\): 1 sem par · 1 já existe · 1 faz diferente · 1 não achada · 3 sem confronto/);
+  assert.match(textoDoInventario(extracao().ler()), /sem o confronto com o destino/);
+  x.g("cruza.md", "# C\n\n## 4. O que concorda\n\n| Regra | No alvo |\n|---|---|\n| BIB-EMP-01 | Limite |\n\n## 7. O que o alvo não tem\n\n| Regra | Falta |\n|---|---|\n| BIB-EMP-02..03 | tudo |\n");
+  assert.deepEqual([...lerConfronto(path.join(x.p, "cruza.md")).regras].map(([id, r]) => [id, r.situacao]), [["BIB-EMP-01", "parcial"], ["BIB-EMP-02", "falta"], ["BIB-EMP-03", "falta"]]);
+  const pasta = pastaDaExtracao(x.p, "legado");
+  assert.throws(() => lerExtracao(pasta, { confronto: path.join(x.p, "nada.md") }), /não existe/);
+  assert.throws(() => lerExtracao(pasta, { confronto: path.join(pasta, "multa/tasks.md") }), /não tem a tabela do confronto/);
+  // a que se dissolveu não é trabalho; a implementada continua sendo "já existe"
+  x.g("gap.md", "| Marca | Significado |\n|---|---|\n| PRONTA | implementada |\n| NADA | não localizada |\n| CADUCA | deixou de existir por mudança de escopo |\n\n| Regra | Estado | Situação do gap |\n|---|---|---|\n| BIB-EMP-01 | PRONTA | CADUCA |\n| BIB-EMP-02 | NADA | CADUCA |\n| BIB-EMP-03 | NADA | ABERTO |\n| BIB-MUL-01 | XYZ | |\n");
+  assert.deepEqual([...lerConfronto(path.join(x.p, "gap.md")).regras.values()].map((r) => r.situacao), ["existe", "sem-par", "falta"]);
+  // a marca sem legenda não é adivinhada
+  assert.match(lerExtracao(pasta, { confronto: path.join(x.p, "gap.md") }).avisos.join("\n"), /marcas do confronto sem legenda.*XYZ/);
+  // o item que refaz o que está pronto e o "já existe" que o confronto não confirma só avisam
+  const c = coberturaDe(e, { itens: [{ item: "F1", texto: "BIB-EMP-01" }], existe: ["BIB-EMP-02"] });
+  assert.deepEqual([c.cobertas, c.existem, avisosDaCobertura(c).length], [1, 1, 3]);
+});
+
+test("o id curto vale pela regra, e a da unit que repete outra é apontada", () => {
+  const e = extracao({ ...EXTRACAO, "multa/requirements.md": "# Multa\n\n## Regras de Negócio\n\n| Regra | Evidência |\n|---|---|\n| BIB-MUL-01 | x |\n| o relatório da multa sai impresso em papel | y |\n" }).ler();
+  assert.deepEqual(e.regras.filter((r) => r.id.startsWith("multa/")).map((r) => r.id), ["multa/R2"]);
+  assert.deepEqual(repetidas(e.regras), [{ id: "multa/R2", de: "BIB-MUL-03" }]);
+  assert.match(textoDoInventario(e), /1 regra sem id parece repetir outra .*multa\/R2 = BIB-MUL-03/);
+  assert.deepEqual(coberturaDe(e, { itens: [{ item: "F1", texto: "EMP-01, MUL-03" }] }).porItem.get("F1"), ["BIB-EMP-01", "BIB-MUL-03"]);
+});
+
+test("o que já existe: não vira item, e a situação de cada regra fica só na ficha", () => {
+  const rasc = RASCUNHO.replace("**Extração:** legado", "**Extração:** legado\n**Confronto:** confronto.md").replace("BIB-EMP-01..03, EMP-NEG-01", "BIB-EMP-02..03, EMP-NEG-01").replace("## Não vai", "## Já existe\n\n| Já existe | Onde |\n|---|---|\n| BIB-EMP-01 | `LimiteService` |\n\n## Não vai");
+  const x = projeto(rasc); x.g("confronto.md", CONFRONTO);
+  const r = x.roda({ gravar: true });
+  assert.deepEqual(r.erros, []);
+  assert.match(textoDoProjeto(r), /5 de 7 regras 🟢 em itens · 1 já existe no destino · 1 não vai/);
+  const ficha = (s) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`);
+  assert.match(ficha("emprestar"), /## No sistema novo\n[^]*\| BIB-EMP-02 \| faz diferente \|[^]*\| BIB-EMP-03 \| não achada \| — \|[^]*\| EMP-NEG-01 \| sem confronto \| — \|\n\n## Em aberto/);
+  assert.doesNotMatch(ficha("desligar"), /No sistema novo/);
+  for (const f of ["backlog.md", "roadmap.md", "cronograma.md"]) assert.doesNotMatch(x.le(f), /faz diferente|não achada|sistema novo já|já existe/);
+  assert.deepEqual(coberturaDoProjeto({ projeto: x.p }).erros, []);
+  const y = projeto(rasc.replace("| `LimiteService` |", "| |")); y.g("confronto.md", CONFRONTO);
+  assert.match(y.roda().erros.join(), /já existe BIB-EMP-01: falta onde/);
 });
 
 test("o comando: o inventário lê, a cobertura sai com 1 quando falta", () => {

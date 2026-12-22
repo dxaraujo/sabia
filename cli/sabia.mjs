@@ -2222,11 +2222,12 @@ const USO = [
     "      a Ref é provisória (E1, F1) ou o id de um item que já está no backlog; quem monta o rascunho com você é a sa-planejamento.projeto\n" +
     "      sem --gravar, mostra o plano, o caminho crítico, se cabe no prazo e o que faria caber; com ele, escreve tudo, sem commit (só quem tem produto)\n" +
     "      --inicio: quando a primeira sprint ou semana começa (padrão: hoje)\n" +
-    "      com a linha **Extração:** <pasta>, o projeto sai do Reversa: exige toda regra 🟢 num item ou no \"não vai\", e toda lacuna 🔴 com dono"],
-  ["sabia reversa inventario", "o que a extração do Reversa tem: as units, as regras pela confiança (🟢 🟡 🔴), as perguntas abertas e as divergências (só lê)", "[<pasta>] [--unit <nome>] [--json] [--projeto <pasta>]\n" +
+    "      com a linha **Extração:** <pasta>, o projeto sai do Reversa: exige toda regra 🟢 num item, no \"já existe\" ou no \"não vai\", e toda lacuna 🔴 com dono"],
+  ["sabia reversa inventario", "o que a extração do Reversa tem: as units, as regras pela confiança (🟢 🟡 🔴), as perguntas abertas e as divergências (só lê)", "[<pasta>] [--unit <nome>] [--confronto <arquivo.md>] [--json] [--projeto <pasta>]\n" +
     "      sem a pasta: a da linha Documentação do legado do sabia.md ou a do .reversa/state.json\n" +
-    "      --unit mostra uma unit com cada regra, requisito, critério de aceite, pergunta e divergência; \"sem unit\", as que nenhuma cita"],
-  ["sabia reversa cobertura", "confere, no projeto que saiu do Reversa, se toda regra 🟢 continua num item aberto ou entregue, ou no \"não vai\" (só lê)", "[<pasta>] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
+    "      --unit mostra uma unit com cada regra, requisito, critério de aceite, pergunta e divergência; \"sem unit\", as que nenhuma cita\n" +
+    "      --confronto: a tabela que diz, regra a regra, o que o sistema novo já faz (padrão: o confronto*.md ou cruzamento*.md da raiz da extração)"],
+  ["sabia reversa cobertura", "confere, no projeto que saiu do Reversa, se toda regra 🟢 continua num item aberto ou entregue, no \"já existe\" ou no \"não vai\" (só lê)", "[<pasta>] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
     "      lê o cobertura.md do planejamento e o backlog: o que o item cancelado cobria volta a faltar; sai com 1 se falta algo"],
   ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
@@ -2308,7 +2309,7 @@ const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alv
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto"];
 
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
 
@@ -2424,7 +2425,7 @@ const COMANDOS = {
     return r.erros.length ? 1 : 0;
   },
   "reversa inventario": ([pasta], o) => {
-    const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta));
+    const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta), { confronto: o.confronto && path.resolve(raiz, o.confronto) });
     if (!o.json) return void ctx.log(textoDoInventario(ext, { unit: o.unit }));
     const { apelidos, ...r } = ext, so = (x) => !o.unit || x.unit === o.unit;
     ctx.log(JSON.stringify({ ...r, units: r.units.filter((u) => !o.unit || u.nome === o.unit), regras: r.regras.filter(so), perguntas: r.perguntas.filter(so) }, null, 2));

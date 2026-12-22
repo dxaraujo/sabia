@@ -29,8 +29,9 @@
   lista ou o backlog que já existe a todos os épicos, fatias, releases e sprints até o fim. Não cabendo no prazo, mostram a
   vazão necessária, a data realista e o que sairia do escopo.
 - **A migração a partir do Reversa**: a extração vira o projeto inteiro. `sabia reversa inventario` mostra as units, as regras
-  pela confiança, as perguntas e as divergências; o `sabia projeto` exige toda regra 🟢 num item ou no "não vai", e toda lacuna
-  🔴 com dono. As fichas nascem com a conferência com o legado e as perguntas em aberto, e o `sabia reversa cobertura` avisa
+  pela confiança, as perguntas e as divergências; o `sabia projeto` exige toda regra 🟢 num item, no "já existe" ou no "não vai", e toda
+  lacuna 🔴 com dono. O confronto da extração com o sistema novo (`--confronto`) diz o que ele já faz de cada regra, e isso vai
+  à ficha do item. O inventário aponta também as regras que só repetem outra, e o id curto (`EMP-01` por `BIB-EMP-01`) vale. As fichas nascem com a conferência com o legado e as perguntas em aberto, e o `sabia reversa cobertura` avisa
   quando uma regra fica de fora depois.
 - **A sprint abre pelo cronograma**: `sabia cronograma --abrir` traz os atrasados e os previstos. **O item novo mostra o efeito**
   no fim do projeto antes do "sim", na triagem: `sabia cronograma --efeito`.

@@ -298,10 +298,15 @@ diz como o sistema é hoje e é só leitura: 🟢 conferido no código é fato, 
 
 Para trocar o sistema antigo por inteiro, a extração vira o projeto de escopo `fechado`: peça "planejar a migração do
 legado". O `npx sabia reversa inventario` mostra as units, as regras e as lacunas; cada unit vira um épico, e as regras,
-fatias. O `npx sabia projeto` recusa o rascunho enquanto uma regra 🟢 não estiver num item nem no "não vai", com o motivo,
+fatias. O `npx sabia projeto` recusa o rascunho enquanto uma regra 🟢 não estiver num item, no "já existe" nem no
+"não vai", com o motivo,
 ou uma lacuna 🔴 não tiver dono. A ficha da fatia já nasce com a conferência com o legado e as perguntas que a seguram. Fica
 no planejamento o `cobertura.md`, e o `npx sabia reversa cobertura` avisa quando cancelar ou dividir um item deixa uma regra de
 fora.
+
+Quando o sistema novo já existe, parte das regras já está pronta nele. O confronto, uma tabela com a regra, o estado e o lugar no
+código, diz quais: o inventário as conta à parte, a regra que já existe não vira item, e a ficha de cada item migrado ganha a
+seção No sistema novo. Isso fica só na ficha, fora do backlog, da sprint e do quadro.
 
 ## Pré-requisitos
 
@@ -480,7 +485,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      `--abrir` mostra o que entra na sprint ou semana (os atrasados primeiro), e `--efeito <P|M|G|id>` diz o que um item
      faz com o fim do projeto (`+1 item · fim de 26/03/2027 para 02/04/2027`).
    - **`sabia reversa inventario [pasta]`** e **`sabia reversa cobertura`**: o que a extração do Reversa tem (units, regras
-     🟢 🟡 🔴, perguntas, divergências; `--unit <nome>` mostra uma inteira) e se o projeto que saiu dela ainda cobre toda regra
+     🟢 🟡 🔴, perguntas, divergências; `--unit <nome>` mostra uma inteira; `--confronto <arquivo>` diz o que o sistema novo já faz) e se o projeto que saiu dela ainda cobre toda regra
      🟢. Só leem; a cobertura sai com 1 se falta algo.
    - **`sabia projeto <rascunho.md>`**: planeja o projeto de escopo fechado inteiro. Confere o rascunho (tamanho, pai,
      release, ciclo), mostra o plano e, com `--gravar`, escreve o backlog, o roadmap, as fichas curtas e o cronograma com

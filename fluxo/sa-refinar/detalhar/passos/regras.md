@@ -15,6 +15,9 @@ A linha e a ficha da fatia ou do bug (Entrada, e Objetivo e artefatos afetados n
    tabela Decisões da ficha (`D-nn | Decisão | Por quê | Quem | Quando | Fonte`); sem fonte e sem decisão, a pergunta fica
    para o passo `duvidas`.
 4. O que não pode mudar vai para Não muda.
+5. Com a seção **No sistema novo** na ficha (item migrado), confira cada linha dela no código de hoje, pela `sa-pesquisar`, e
+   corrija a Situação e o Onde. Tudo `já existe` → mostre à pessoa: o item vira só a conferência com o legado, ou sai do
+   projeto. O tamanho é o do que falta.
 
 ## Saída
 

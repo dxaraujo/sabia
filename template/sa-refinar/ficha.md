@@ -81,6 +81,7 @@ para a aprovação.
 | Pai | `ep-nn` · `—` | `sa-refinar.fatiar` · `sa-triar.triar` · Quadro Kanban (aceitar na triagem) |
 | Especificação | `IA supervisionada` · `IA autopilot` · `manual`; a recomendada é a `autonomia` do `.sabia/local/perfil.json` de quem conduz. A linha só existe com ELM e artefatos afetados com `inclui`, `altera` ou `exclui`. Fixa até o fim da especificação e independente da autonomia da codificação. No `IA autopilot`, só a edição de `elm/` vai a um subagente, sem perguntas (`sa-especificar.elm.editar`); a sessão principal grava e a pessoa aprova cada arquivo | `sa-refinar.detalhar` |
 | Entrada | fatia: Pedido · Quem pediu · Requisito citado (opcional). bug: Passos · Atual · Esperado · Reproduzido (`sim` · `não` · `detalhe insuficiente`) · Requisito citado (opcional) | o cadastro · `sa-triar.triar` |
+| No sistema novo | só no item migrado, logo depois da Entrada: tabela `Regra \| Situação \| Onde`, com Situação ∈ `já existe` · `tem parte` · `faz diferente` · `não achada` · `a conferir` · `sem par` · `sem confronto`. Não vai ao backlog nem ao quadro | `sabia projeto` · `sa-refinar.detalhar` |
 | Objetivo | para que serve a fatia do épico (opcional) | `sa-refinar.fatiar` |
 | Regras | `R<n> · <texto> · fonte: <D-nn \| <sigla>-<id>>` | `sa-refinar.detalhar` |
 | Cenários | `**CT-nn · <título>**` + Dado / Quando / Então, com o Então verificável e com valores. O `CT-nn` é sequencial na ficha; o teste e o `CT.csv` usam `ft-<nnn> CT-nn` | `sa-refinar.detalhar` |

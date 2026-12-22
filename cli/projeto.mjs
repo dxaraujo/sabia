@@ -7,7 +7,7 @@ import { COLUNAS_NOVAS, comRastro, editarTabela } from "./acoes.mjs";
 import { cronogramaDoProjeto, lerDepende, textoDoCronograma } from "./cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import { tipoDe } from "./modo.mjs";
-import { avisosDaCobertura, coberturaDe, errosDaCobertura, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, textoDaCobertura } from "./reversa.mjs";
+import { avisosDaCobertura, coberturaDe, errosDaCobertura, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, SITUACOES, textoDaCobertura } from "./reversa.mjs";
 import { lerRoadmap } from "./roadmap.mjs";
 import { lerTexto, semValor, tabela } from "./status.mjs";
 
@@ -18,8 +18,9 @@ const slugDe = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLower
 const CABECALHO = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
 
 /** O rascunho lido: { releases: [{ release, dentro_de, objetivos }], itens: [{ ref, tipo, titulo, tamanho, pai, release,
- *  depende, fonte }], extracao, perguntas: [{ pergunta, dono, segura, fonte }], fora: [{ regras, motivo }] }. A `Ref` é
- *  provisória (E1, F1) ou o id de um item que já está no backlog; as três últimas são da origem Reversa. */
+ *  depende, fonte }], extracao, confronto, existe: [{ regras, onde }],
+ *  perguntas: [{ pergunta, dono, segura, fonte }], fora: [{ regras, motivo }] }. A `Ref` é
+ *  provisória (E1, F1) ou o id de um item que já está no backlog; as cinco últimas são da origem Reversa. */
 export function lerRascunho(texto) {
   return {
     ...lerPartes(texto),
@@ -29,7 +30,7 @@ export function lerRascunho(texto) {
 }
 
 /** O que está errado no rascunho, antes de planejar: [texto]. O ciclo quem acha é o cronograma. */
-function errosDoRascunho({ releases, itens, perguntas, fora }, linhas, road) {
+function errosDoRascunho({ releases, itens, perguntas, existe, fora }, linhas, road) {
   const erros = [], refs = new Map(), noBacklog = (x) => linhas.find((l) => mesmoId(l.id, x));
   for (const i of itens) {
     if (refs.has(k_(i.ref))) erros.push(`${i.ref} aparece duas vezes`);
@@ -72,6 +73,7 @@ function errosDoRascunho({ releases, itens, perguntas, fora }, linhas, road) {
       else if ((noBacklog(s)?.tipo ?? i.tipo) === "épico") erros.push(`${nome}: segura o épico ${s}; diga as fatias`);
     }
   }
+  for (const x of existe) if (!x.onde) erros.push(`já existe ${x.regras}: falta onde (a classe, a tabela ou a tela do destino)`);
   for (const f of fora) if (!f.motivo) erros.push(`não vai ${f.regras}: falta o motivo`);
   return erros;
 }
@@ -88,8 +90,8 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const antes = ler("backlog.md") ?? `# Backlog\n\n${CABECALHO}\n${"|---".repeat(17)}|\n`, linhas = tabela(antes, "id"), roadAntes = ler("roadmap.md"), road = lerRoadmap(roadAntes ?? "").releases;
   const erros = errosDoRascunho(r, linhas, road);
   // a origem Reversa: nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono
-  const ext = r.extracao ? lerExtracao(pastaDaExtracao(raiz, r.extracao)) : null;
-  const cob = ext && coberturaDe(ext, { itens: r.itens.filter((i) => i.tipo !== "épico" && linhas.find((l) => mesmoId(l.id, i.ref))?.tipo !== "épico").map((i) => ({ item: i.ref, texto: i.fonte })), fora: r.fora.map((f) => f.regras), perguntas: r.perguntas.map((p) => p.fonte) });
+  const ext = r.extracao ? lerExtracao(pastaDaExtracao(raiz, r.extracao), { confronto: r.confronto && path.resolve(raiz, r.confronto) }) : null;
+  const cob = ext && coberturaDe(ext, { itens: r.itens.filter((i) => i.tipo !== "épico" && linhas.find((l) => mesmoId(l.id, i.ref))?.tipo !== "épico").map((i) => ({ item: i.ref, texto: i.fonte })), existe: r.existe.map((x) => x.regras), fora: r.fora.map((f) => f.regras), perguntas: r.perguntas.map((p) => p.fonte) });
   if (cob) erros.push(...errosDaCobertura(cob));
   if (erros.length) return { erros, avisos: [], ids: {}, arquivos: [], cronograma: null, gravou: false };
   // os ids definitivos, na ordem do rascunho
@@ -127,14 +129,17 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   if (!cron.plano.periodos.length) throw new Error("não há item aberto para planejar");
   const arquivos = { "backlog.md": backlog, ...(r.releases.length ? { "roadmap.md": roadmap } : {}), "cronograma.md": cron.texto };
   const cel = (x) => x.replace(/\|/g, "\\|"), daFonte = (p) => (p.fonte ? ` (${p.fonte})` : "");
+  const regraDe = new Map(ext?.regras.map((x) => [x.id, x]));
   for (const i of novos) if (i.tipo !== "épico") {
     const id = idDe(i.ref), duvidas = r.perguntas.filter((p) => p.segura.some((s) => k_(s) === k_(i.ref))), doLegado = cob?.porItem.get(i.ref) ?? [];
     const testes = [...new Set(ext?.regras.filter((x) => doLegado.includes(x.id)).flatMap((x) => x.paridade) ?? [])];
     const paridade = doLegado.length ? `**Conferência com o legado:** para a mesma entrada, o mesmo resultado do sistema antigo nas regras da Fonte${testes.length ? ` · testes já escritos na extração: ${testes.join(", ")}` : ""}\n` : "";
+    // o que o sistema novo já faz de cada regra: só na ficha, nunca no backlog nem no quadro
+    const destino = ext?.destino && doLegado.length ? `\n## No sistema novo\n${ext.destino.em ? `Pelo confronto de ${ext.destino.em}; confira no código antes de detalhar.` : "Confira no código antes de detalhar."}\n\n| Regra | Situação | Onde |\n|---|---|---|\n${doLegado.map((id) => { const d = regraDe.get(id)?.destino; return `| ${id} | ${d ? SITUACOES[d.situacao] : "sem confronto"} | ${cel(d?.onde || "—")} |\n`; }).join("")}` : "";
     const aberto = duvidas.length ? `\n## Em aberto\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n${duvidas.map((p) => `| ${cel(p.pergunta + daFonte(p))} | ${cel(p.dono)} | esta fatia |\n`).join("")}` : "";
-    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n**Pedido:** ${i.titulo} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n${paridade}${aberto}`;
+    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n**Pedido:** ${i.titulo} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n${paridade}${destino}${aberto}`;
   }
-  if (cob) arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })), perguntas: r.perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora });
+  if (cob) arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto: r.confronto, existe: r.existe, itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })), perguntas: r.perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora });
   for (const f of Object.keys(arquivos)) if (f.startsWith("fatias/") && fs.existsSync(path.join(raiz, plan, f))) throw new Error(`${plan}/${f} já existe`);
   for (const [f, t] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(raiz, plan, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, plan, f), t); }
   return { ...out, arquivos: Object.keys(arquivos).map((f) => `${plan}/${f}`), gravou: true };

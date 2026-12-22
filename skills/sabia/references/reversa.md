@@ -62,9 +62,16 @@ Cada afirmação da extração traz a confiança:
 ## A migração inteira
 
 O `npx sabia reversa inventario [pasta]` lê a extração e conta as regras pela confiança; com `--unit <nome>`, mostra cada uma.
-O projeto que sai dela tem o `<planejamento>/cobertura.md`: que regras cada item cobre, as perguntas com dono e o que não
-vai, com o motivo. O `npx sabia reversa cobertura` o confere contra o backlog: toda regra 🟢 está num item que não foi
-cancelado ou no Não vai, e toda lacuna 🔴 tem dono. A regra que está no catálogo e numa unit é uma só, com a confiança mais
+O projeto que sai dela tem o `<planejamento>/cobertura.md`: que regras cada item cobre, as perguntas com dono, o que já
+existe no sistema novo e o que não vai, com o motivo. O `npx sabia reversa cobertura` o confere contra o backlog: toda regra 🟢 está num item que não foi
+cancelado, no Já existe ou no Não vai, e toda lacuna 🔴 tem dono. A regra que está no catálogo e numa unit é uma só, com a confiança mais
 baixa; a que não tem id ganha um pela ordem (`emprestimo/R3`).
+
+**O confronto com o sistema novo** é a tabela com o id da regra na primeira coluna, a coluna Estado (`já existe` · `tem parte` ·
+`faz diferente` · `não achada` · `a conferir` · `sem par`) e a de onde está. Marca própria da
+equipe também serve, se o arquivo tiver a legenda dela: a tabela `Marca | Significado`, com o significado começando por
+implementada, parcial, divergente, não localizada, indeterminada, sem correspondente ou deixou de existir. O CLI lê o `confronto*.md` ou `cruzamento*.md` da raiz da extração, ou o de `--confronto`. O que
+ele diz é uma foto: vai à seção No sistema novo da ficha de cada item migrado e se confere no código ao detalhar. Não
+aparece no backlog, na sprint nem no quadro.
 
 `addenda/` (uma por entrega, do `/reversa-sync`) é lida junto do componente que ela complementa.
