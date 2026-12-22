@@ -50,7 +50,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
  <tr><td>Quadro</td><td><code>/</code></td><td>o quadro Kanban do projeto, com a vista Lista; também grava o cadastro e as transições que são só a decisão de uma pessoa</td></tr>
  <tr><td>Página do item</td><td><code>/item/&lt;id&gt;</code></td><td>a ficha, os comentários, a timeline, as tarefas, as abas ELM, Spec e Protótipos (as versões com as capturas das telas, que abrem no leitor; o HTML abre numa aba isolada) e o botão do próximo passo, que abre o agente num terminal</td></tr>
  <tr><td>Telas do projeto</td><td>abas do quadro</td><td>Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto, só leitura</td></tr>
- <tr><td>Review</td><td><code>/review/</code></td><td>a review da sprint, em etapas que o apresentador libera (só no modo <code>scrumban</code>)</td></tr>
+ <tr><td>Review</td><td><code>/review/</code></td><td>a review da sprint, em etapas que o apresentador libera (só no modo <code>scrum</code>)</td></tr>
  <tr><td>Retrospectiva</td><td><code>/retrospectiva/</code></td><td>a retrospectiva, em etapas que o apresentador libera</td></tr>
     </tbody></table></div>
     <p class="phnote">O quadro desenha o mesmo estado que o <code>sabia status</code> devolve em JSON. A review e a retrospectiva abrem pelo botão <b>⋯</b> ao lado do seletor Sprint, e as páginas delas mostram as mesmas abas do painel.</p>
@@ -148,7 +148,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
 npx sabia metricas --sprint "2026/Sprint 14"    # outra sprint
 npx sabia metricas --md                         # a seção ## Métricas do sprint-&lt;nn&gt;.md, pronta para gravar</pre>
     <p class="phnote">O <code>sabia metricas</code> só lê: calcula das sprints e do backlog. Da sprint, a conclusão, a vazão contra a prevista, o lead time, o SLE, a reserva de capacidade e as entregas; do histórico, a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85). No modo <code>kanban</code>, conta por semana.</p>
-    <p class="phnote"><b>Previsão e farol.</b> A previsão de cada release é um Monte Carlo da vazão da própria equipe: sorteia as sprints fechadas (no modo <code>kanban</code>, as semanas) e dá a data de 85% de chance, com a faixa de 50% a 95%. Farol contra o Fim: verde (85% cabe), amarelo (só 50% cabe), vermelho (nem isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). Com o modo <code>kanban</code> e o escopo <code>definido</code>, a Lista do Roadmap mostra também o burn-up: o feito contra o escopo, semana a semana.</p>
+    <p class="phnote"><b>Previsão e farol.</b> A previsão de cada release é um Monte Carlo da vazão da própria equipe: sorteia as sprints fechadas (no modo <code>kanban</code>, as semanas) e dá a data de 85% de chance, com a faixa de 50% a 95%. Farol contra o Fim: verde (85% cabe), amarelo (só 50% cabe), vermelho (nem isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). Com o modo <code>kanban</code> e o escopo <code>fechado</code>, a Lista do Roadmap mostra também o burn-up: o feito contra o escopo, semana a semana.</p>
 
     <h3>Review e retrospectiva</h3>
     <p class="phnote">As duas cerimônias são páginas em etapas. Só começam no botão <b>Iniciar</b>, de quem abriu o painel, na máquina dele: ele é o apresentador e libera cada etapa. Quem já está na página entra sozinho quando a cerimônia começa.</p>
