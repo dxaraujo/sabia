@@ -166,6 +166,8 @@ test("a pasta: a do state.json, a da linha do sabia.md, e o erro que diz quais h
 const RASCUNHO = `# Rascunho do projeto
 
 **Extração:** legado
+**Quando discordam:** vale o legado
+**Virada:** F4
 
 ## Releases
 
@@ -212,7 +214,7 @@ test("a extração vira projeto: as perguntas e a paridade nas fichas, a cobertu
   assert.deepEqual([r.erros, r.gravou, r.avisos], [[], true, []]);
   assert.match(textoDoProjeto(r), /cobertura do legado: 6 de 7 regras 🟢 em itens · 1 não vai · 3 de 3 lacunas 🔴 com dono/);
   const ficha = (s) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`);
-  assert.match(ficha("emprestar"), /\*\*Conferência com o legado:\*\*.*01-limite\.feature\n\n## Em aberto\n\| Pergunta \| Para quem \| Bloqueia \|\n\|---\|---\|---\|\n\| O professor tem prazo dobrado\? \(emprestimo\/Q-01\) \| bia\.lima \| esta fatia \|/);
+  assert.match(ficha("emprestar"), /\*\*Conferência com o legado:\*\*.*01-limite\.feature\n\*\*Quando discordam:\*\* vale o legado\n\*\*O sistema não faz:\*\* EMP-NEG-01\..*\n\n## Em aberto\n\| Pergunta \| Para quem \| Bloqueia \|\n\|---\|---\|---\|\n\| O professor tem prazo dobrado\? \(emprestimo\/Q-01\) \| bia\.lima \| esta fatia, até 03\/01\/2027 \|/);
   assert.doesNotMatch(ficha("desligar"), /Conferência|Em aberto/);
   assert.equal(foto(), antes);
   // depois: cancelar um item faz a regra dele voltar a faltar
@@ -233,6 +235,9 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   assert.match(erros("bia.lima", "").erros.join(), /falta o dono/);
   assert.match(erros("F1, F2 | emprestimo/Q-01", "E1 | emprestimo/Q-01").erros.join(), /segura o épico E1/);
   assert.match(erros("| o relatório em papel acabou |", "| |").erros.join(), /falta o motivo/);
+  assert.match(erros("**Quando discordam:** vale o legado\n", "").erros.join(), /Quando discordam/);
+  assert.match(erros("**Virada:** F4", "**Virada:** F9").erros.join(), /a virada F9 não está no rascunho/);
+  assert.match(erros("**Virada:** F4\n", "").avisos.join(), /Virada/);
   // o épico não cobre: quem entrega é a fatia
   assert.match(erros("| emprestimo/R2 |", "| |").erros.join(), /emprestimo\/R2/);
 });
@@ -283,7 +288,46 @@ test("a regra em lista: a confiança no fim do item de várias linhas, a acresce
   assert.deepEqual(e.regras.filter((r) => r.unit === "reserva").map((r) => [r.id, r.cor]), [["RES-01", "🟢"], ["RES-02", null], ["RES-03", "🟡"]]);
   assert.match(e.regras.find((r) => r.id === "RES-01").texto, /dois dias no balcão/);
   assert.match(e.avisos.join("\n"), /RES-02/);
-  assert.match(e.avisos.join("\n"), /outro catálogo, fora da raiz, com 1 regra .*antiga\/business-rules\.md/);
+  assert.match(e.naoLido.join("\n"), /outro catálogo, fora da raiz, antiga\/business-rules\.md: 1 regra, 1 só nele e 13 só na extração lida/);
+});
+
+test("a regra e a decisão em título: os campos do modelo do Reversa, o motivo do descarte e a pergunta que ficou para alguém", () => {
+  const e = extracao({ ...EXTRACAO, "reserva/requirements.md": "# Reserva\n\n### RES-01 · Fila\n\n- **Descrição**: a fila é por ordem de pedido\n- **Confiança**: 🟢\n- **Evidência**: `res.cob:7`\n\n### RES-02 · Comentário sobre outra 🔴\n\ntexto solto\n",
+    "migration/target_business_rules.md": "# Alvo\n\n## Regras MIGRAR\n\n### BR-MIGRAR-001\n- **Origem**: `BIB-EMP-01..02`\n- **Descrição**: limite e prazo\n\n### BR-MIGRAR-002\n- **Origem**: `_reversa_sdd/reserva/requirements.md` § Fila\n- **Descrição**: a fila de espera segue a ordem do pedido\n\n## Regras DESCARTAR (resumo)\n\n| ID | Origem | Motivo curto |\n|---|---|---|\n| BR-DESCARTAR-001 | BIB-MUL-03 | sem uso |\n| ~~BR-DESCARTAR-002~~ | BIB-MUL-01 | revogado |\n\n## Regras DECISÃO HUMANA\n\n### BR-HUMANA-001\n- **Origem**: BIB-EMP-04\n- **Descrição**: o prazo do professor\n- **Recomendação do Curator**: perguntar\n- **Status**: PENDENTE\n\n### BR-HUMANA-002 ✅ RESOLVIDA\n- **Origem**: BIB-EMP-03\n- **Descrição**: multa\n- **Status**: RESOLVIDA (vale a regra, Bia, 01/12)\n",
+    "migration/discard_log.md": "# Descartes\n\n### BR-DESCARTAR-001\n- **Justificativa**: ninguém lê o relatório\n- **Risco de descartar**: baixo\n",
+    "migration/ambiguity_log.md": "# Dúvidas\n\n### AMB-001\n- **Descrição**: a do professor (BR-HUMANA-001)\n- **Status**: PENDENTE\n\n### AMB-002\n- **Descrição**: o feriado conta?\n- **Status**: PENDENTE\n\n### AMB-003\n- **Descrição**: outra\n- **Status**: RESOLVIDO COM DECISÃO HUMANA\n" }).ler();
+  const r = (id) => e.regras.find((x) => x.id === id), d = (id) => r(id)?.decisao?.tipo;
+  assert.deepEqual([r("RES-01").texto, r("RES-01").cor, r("RES-01").evidencia, r("RES-02")], ["a fila é por ordem de pedido", "🟢", "res.cob:7", undefined]);
+  assert.deepEqual(["BIB-EMP-01", "BIB-EMP-02", "RES-01", "BIB-MUL-03", "BIB-MUL-01", "BIB-EMP-03"].map(d), ["migra", "migra", "migra", "descarta", undefined, "humana"]);
+  assert.deepEqual([r("BIB-MUL-03").decisao.motivo, r("BIB-MUL-03").decisao.risco, r("BIB-EMP-04").decisao.aberta], ["ninguém lê o relatório", "baixo", true]);
+  assert.match(r("BIB-EMP-03").decisao.resposta, /vale a regra, Bia/);
+  assert.deepEqual(e.perguntas.filter((p) => p.migracao).map((p) => p.id), ["BR-HUMANA-001", "AMB-002"]);
+  assert.match(e.avisos.join("\n"), /pelo texto.*BR-MIGRAR-002/);
+  assert.match(textoDoInventario(e), /Decidido na migração do Reversa: 3 migrar · 1 descartar · 1 com decisão pendente · 1 decididas por alguém · \d+ sem decisão/);
+  // a pergunta sobre a regra responde pela decisão que ficou aberta
+  assert.deepEqual(coberturaDe(e, { perguntas: ["BIB-EMP-04"] }).lacunas.filter((l) => l.id.startsWith("BR-")), []);
+});
+
+test("o que não foi lido é dito: a tabela de regras noutro arquivo, a unit sem regra e o id sem texto", () => {
+  const e = extracao({ ...EXTRACAO, "extra.md": "# Extra\n\n| ID | Regra | Conf. |\n|---|---|---|\n| BIB-EXT-01 | y | 🟢 |\n", "vazia/requirements.md": "# Vazia\n\n## Requisitos Funcionais\n\n| ID | Requisito | Origem |\n|---|---|---|\n| RF-01 | algo | BIB-EMP-77 |\n", "comparacao-geral.md": "# C\n\n| ID | Hoje | Novo |\n|---|---|---|\n| CMP-01 | a | b |\n" }).ler(), t = e.naoLido.join("\n");
+  assert.match(t, /extra\.md tem 1 regra que não está no catálogo nem numa unit: BIB-EXT-01/);
+  assert.match(t, /1 unit tem requisitos e nenhuma regra lida: vazia/);
+  assert.match(t, /1 id de regra citado sem o texto da regra: BIB-EMP-77/);
+  assert.match(t, /comparacao-geral\.md compara 1 linha sem a coluna Estado/);
+  assert.match(textoDoInventario(e), /Não lido\n\? /);
+  assert.doesNotMatch(textoDoInventario(extracao().ler()), /Não lido/);
+});
+
+test("o confronto por tema vale para as regras que cita, e a foto velha devolve a regra a conferir", () => {
+  const x = extracao(), git = (...a) => spawnSync("git", ["-C", path.join(x.p, "novo"), "-c", "user.name=t", "-c", "user.email=t@t", ...a], { encoding: "utf8" });
+  x.g("novo/src/LimiteService.java", "a"); x.g("novo/src/PrazoService.java", "a");
+  git("init", "-q"); git("add", "."); git("commit", "-qm", "um");
+  const commit = git("rev-parse", "--short", "HEAD").stdout.trim();
+  x.g("novo/src/PrazoService.java", "b"); git("commit", "-qam", "dois");
+  x.g("temas.md", `# C\n\n**Sistema novo:** novo · commit ${commit}\n\n| Tema | Regras | Estado | Onde |\n|---|---|---|---|\n| Limite | BIB-EMP-01 e BIB-EMP-03 | já existe | \`LimiteService:10\` |\n| CMP-02 | BIB-EMP-02 | já existe | \`src/PrazoService.java:4\` |\n| CMP-03 | | não achada | |\n`);
+  const e = lerExtracao(pastaDaExtracao(x.p, "legado"), { confronto: path.join(x.p, "temas.md"), raiz: x.p }), s = (id) => e.regras.find((r) => r.id === id).destino?.situacao;
+  assert.deepEqual(["BIB-EMP-01", "BIB-EMP-03", "BIB-EMP-02"].map(s), ["existe", "existe", "indefinida"]);
+  assert.match(e.avisos.join("\n"), /mudou depois do confronto .*BIB-EMP-02[^]*por tema sem as regras de cada um: CMP-03/);
 });
 
 test("o id curto vale pela regra, e a da unit que repete outra é apontada", () => {

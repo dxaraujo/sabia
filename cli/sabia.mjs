@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, lerInstalacao, versaoDe } from "./framework.mjs";
 import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, migrarCfg, tabelaDeEquipes } from "./agentes.mjs";
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
-import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes, sugerirPerfil } from "./equipes.mjs";
+import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipeDoCli, equipesDe, lerEquipes, planDe, sugerirPerfil } from "./equipes.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
 import { gravarModo, modoAMigrar, tipoDe } from "./modo.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
@@ -25,6 +25,9 @@ import { abrirPainel } from "./painel.mjs";
 import { executar, identidade, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
 import { cronogramaDoProjeto, textoDoCronograma } from "./cronograma.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
+import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
+import { atualizarDaExtracao, batimentoDoProjeto, lerMapa, licoesDaAnterior, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa } from "./mapa.mjs";
+import { gradeDe, lerMolde, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
 import { coberturaDoProjeto, lerExtracao, pastaDaExtracao, textoDoInventario } from "./reversa.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
@@ -2227,6 +2230,16 @@ const USO = [
     "      sem a pasta: a da linha Documentação do legado do sabia.md ou a do .reversa/state.json\n" +
     "      --unit mostra uma unit com cada regra, requisito, critério de aceite, pergunta e divergência; \"sem unit\", as que nenhuma cita\n" +
     "      --confronto: a tabela que diz, regra a regra, o que o sistema novo já faz (padrão: o confronto*.md ou cruzamento*.md da raiz da extração)"],
+  ["sabia reversa migracao", "o que o time de migração do Reversa deixou além das regras: escopo, módulos e dados do antigo para o novo, telas, riscos e virada, e o que falta rodar (só lê)", "[<pasta>] [--json] [--projeto <pasta>]"],
+  ["sabia reversa grade", "a grade grupo × categoria do molde da migração, com as casas vazias e as regras sem casa; sem o molde, o que dá para agrupar (só lê)", "[<pasta>] [--por <modo>] [--molde <arquivo.md>] [--confronto <arquivo.md>] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +
+    "      --por: \"processo no destino\" · \"processo na origem\" · \"arquivos no destino\" · \"arquivos na origem\"\n" +
+    "      --molde: outro molde, como o da migração anterior; sai com 1 se há casa vazia sem resposta ou regra sem casa"],
+  ["sabia reversa mapa", "o mapa de-para: cada regra com o lugar no legado, a decisão, o item, o lugar no sistema novo, a prova e o estado", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]   (--gravar escreve o mapa-migracao.md, sem commit)"],
+  ["sabia reversa batimento", "a conferência final com o legado: quantas regras estão provadas, por casa do molde, e quais faltam", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]   (sai com 1 se falta prova; --gravar refaz o mapa)"],
+  ["sabia reversa atualizar", "o Reversa mudou: compara a extração de hoje com a que o projeto usou e diz o que mudou e em quais itens", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +
+    "      --gravar troca a foto e refaz o mapa, sem commit; a prova da regra que mudou deixa de valer"],
+  ["sabia reversa devolver", "o que o projeto descobriu sobre a extração (respostas, diferenças, regras que faltavam), em Markdown, para levar ao Reversa (só lê)", "[<pasta>] [--projeto <pasta>] [--equipe <sigla>]"],
+  ["sabia reversa anterior", "o que o mapa de outra migração ensina a esta: o que não foi levado, o que já foi construído e o que é comum (só lê)", "<mapa-migracao.md> [<pasta>] [--json] [--projeto <pasta>]"],
   ["sabia reversa cobertura", "confere, no projeto que saiu do Reversa, se toda regra 🟢 continua num item aberto ou entregue, no \"já existe\" ou no \"não vai\" (só lê)", "[<pasta>] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
     "      lê o cobertura.md do planejamento e o backlog: o que o item cancelado cobria volta a faltar; sai com 1 se falta algo"],
   ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
@@ -2309,8 +2322,9 @@ const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alv
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde"];
 
+const diaDe = (c) => (c.agora?.() ?? new Date()).toISOString().slice(0, 10);
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
 
 export function lerArgs(argv) {
@@ -2365,7 +2379,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "reversa cobertura", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2425,15 +2439,52 @@ const COMANDOS = {
     return r.erros.length ? 1 : 0;
   },
   "reversa inventario": ([pasta], o) => {
-    const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta), { confronto: o.confronto && path.resolve(raiz, o.confronto) });
+    const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta), { confronto: o.confronto && path.resolve(raiz, o.confronto), raiz });
     if (!o.json) return void ctx.log(textoDoInventario(ext, { unit: o.unit }));
     const { apelidos, ...r } = ext, so = (x) => !o.unit || x.unit === o.unit;
     ctx.log(JSON.stringify({ ...r, units: r.units.filter((u) => !o.unit || u.nome === o.unit), regras: r.regras.filter(so), perguntas: r.perguntas.filter(so) }, null, 2));
   },
   "reversa cobertura": ([pasta], o) => {
     const r = coberturaDoProjeto({ projeto: o.projeto, equipe: o.equipe, pasta });
-    ctx.log(o.json ? JSON.stringify(r, null, 2) : [r.texto, ...r.avisos.map((a) => `! ${a}`), ...r.erros.map((e) => `✗ ${e}`)].join("\n"));
+    const { extracao, partes, linhas, ...so } = r;
+    ctx.log(o.json ? JSON.stringify(so, null, 2) : [r.texto, ...r.avisos.map((a) => `! ${a}`), ...r.erros.map((e) => `✗ ${e}`)].join("\n"));
     return r.erros.length ? 1 : 0;
+  },
+  "reversa migracao": ([pasta], o) => {
+    const a = lerAlvo(pastaDaExtracao(path.resolve(o.projeto || process.cwd()), pasta));
+    ctx.log(o.json ? JSON.stringify(a, null, 2) : textoDoAlvo(a));
+  },
+  "reversa grade": ([pasta], o) => {
+    const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta), { confronto: o.confronto && path.resolve(raiz, o.confronto), raiz }), plan = equipeDoCli(raiz, { equipe: o.equipe })?.planejamento ?? planDe(raiz);
+    const molde = o.por ? null : o.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)));
+    if (!molde) { const s = sugestoesDe(ext, lerAlvo(ext.pasta)); return void ctx.log(o.json ? JSON.stringify(s, null, 2) : textoDasSugestoes(s, { modo: o.por })); }
+    const g = gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, molde))));
+    ctx.log(o.json ? JSON.stringify({ ...g, sem: g.sem.map((r) => r.id), casas: Object.fromEntries([...g.casas].map(([k, rs]) => [k, rs.map((r) => r.id)])), de: undefined }, null, 2) : textoDaGrade(g));
+    return g.erros.length || g.sem.length || g.vazias.length ? 1 : 0;
+  },
+  "reversa mapa": ([pasta], o) => {
+    const { extracao, cobertura, texto, ...m } = mapaDoProjeto({ projeto: o.projeto, equipe: o.equipe, pasta, hoje: diaDe(ctx), gravar: o.gravar });
+    ctx.log(o.json ? JSON.stringify(m, null, 2) : [texto, ...m.avisos.map((a) => `! ${a}`), ...m.erros.map((e) => `✗ ${e}`), ...(m.gravou ? [`✓ ${m.arquivo} gravado, sem commit`] : [])].join("\n"));
+    return m.erros.length ? 1 : 0;
+  },
+  "reversa batimento": ([pasta], o) => {
+    const b = batimentoDoProjeto({ projeto: o.projeto, equipe: o.equipe, pasta, hoje: diaDe(ctx), gravar: o.gravar });
+    ctx.log(o.json ? JSON.stringify(b, null, 2) : textoDoBatimento(b));
+    return b.pronto ? 0 : 1;
+  },
+  "reversa atualizar": ([pasta], o) => {
+    const r = atualizarDaExtracao({ projeto: o.projeto, equipe: o.equipe, pasta, hoje: diaDe(ctx), gravar: o.gravar });
+    ctx.log(o.json ? JSON.stringify(r, null, 2) : textoDaAtualizacao(r));
+  },
+  "reversa devolver": ([pasta], o) => {
+    ctx.log(textoParaOReversa({ projeto: o.projeto, equipe: o.equipe, pasta, hoje: diaDe(ctx) }) ?? "o projeto ainda não descobriu nada que a extração não tenha");
+  },
+  "reversa anterior": ([mapa, pasta], o) => {
+    if (!mapa) throw new Error("diga o mapa da migração anterior: sabia reversa anterior <…/mapa-migracao.md> [<pasta da extração>]");
+    const raiz = path.resolve(o.projeto || process.cwd()), lido = lerMapa(lerTexto(path.resolve(raiz, mapa)));
+    if (!lido?.length) throw new Error(`${mapa} não é um mapa-migracao.md com regras`);
+    const x = licoesDaAnterior(lerExtracao(pastaDaExtracao(raiz, pasta), { raiz }), lido);
+    ctx.log(o.json ? JSON.stringify(x, null, 2) : textoDasLicoes(x, mapa));
   },
   painel: async (_, o) => {
     const raiz = path.resolve(o.projeto || process.cwd());
@@ -2482,7 +2533,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "reversa cobertura"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura do legado (1 = falta regra ou dono) e o loop (3 = o disjuntor parou)
+    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

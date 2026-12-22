@@ -1,0 +1,154 @@
+// node --test   (nesta pasta) — o molde, o mapa de-para, o batimento e a ida e volta com o Reversa. Os dados são inventados.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
+import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
+import { atualizarDaExtracao, batimentoDoProjeto, conferenciaDe, lerMapa, licoesDaAnterior, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, viradaPresa } from "./mapa.mjs";
+import { gradeDe, lerMolde, MODOS, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
+import { projetoDoRascunho } from "./projeto.mjs";
+import { lerExtracao } from "./reversa.mjs";
+import { tabela } from "./status.mjs";
+
+const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
+after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
+const regra = (id, texto, ev) => `| ${id} | ${texto} | \`${ev}\` | 🟢 |\n`, unit = (nome, linhas) => `# ${nome}\n\n## Regras de Negócio\n\n| ID | Regra | Evidência | Conf. |\n|---|---|---|---|\n${linhas}`;
+const EXT = {
+  "emprestimo/requirements.md": unit("Empréstimo", regra("EMP-01", "O leitor leva até três livros por vez", "emp.cob:10") + regra("EMP-02", "O prazo do empréstimo é de quatorze dias", "emp.cob:22") + regra("EMP-03", "O relatório de empréstimos sai em papel", "rel.cob:5")),
+  "multa/requirements.md": unit("Multa", regra("MUL-01", "A multa é de um real por dia de atraso", "mul.cob:5") + "\n- O domingo não conta no atraso 🟢\n- O feriado também não conta no atraso 🟢\n"),
+  "questions.md": "# P\n\n### Q-01 · Teto\n\n**Pergunta:** a multa tem teto?\n\n**Resposta:** <!-- -->\n",
+  "migration/topology_decision.md": "# T\n\n## Mapeamento legado → novo\n\n| Módulo / pasta legada | Bounded context novo | Tipo | Observações |\n|---|---|---|---|\n| emp | Circulação | preservado | |\n| rel | (descartado) | removido | |\n",
+  "migration/data_migration_plan.md": "# D\n\n## Mapeamento legado → novo\n\n| Origem | Destino | Tipo | Notas |\n|---|---|---|---|\n| LEITOR | leitor | renomeação | |\n| FICHA | — | não migra | |\n",
+  "migration/migration_brief.md": "# B\n\n## Escopo declarado\n- **Incluído**: empréstimo e multa\n- **Excluído**: aquisição\n\n## Restrições\n- **Prazo**: <data>\n- **Técnicas**: o banco não muda\n",
+  "migration/risk_register.md": "# R\n\n### RISK-001\n- **Descrição**: a carga atrasa\n- **Severidade combinada**: alta\n- **Owner**: <nome>\n\n### RISK-002\n- **Descrição**: outro\n- **Status**: encerrado\n",
+};
+const MOLDE = `# Molde da migração\n\n**Agrupar por:** processo no destino\n\n## Grupos\n\n| Grupo | Depende de | Leva |\n|---|---|---|\n| Balcão | | tudo |\n| Contestação | Balcão | só o que muda |\n\n## Categorias\n\n| Categoria | Depende de | O que entra |\n|---|---|---|\n| Pedido | | quem pode |\n| Cálculo | Pedido | prazo e valor |\n\n## Onde cada parte entra\n\n| Parte da extração | Grupo | Categoria |\n|---|---|---|\n| emprestimo | Balcão | Pedido |\n| multa | Balcão | Cálculo |\n| EMP-02 | Balcão | Cálculo |\n| multa/R2 | Contestação | Cálculo |\n\n## Casas vazias\n\n| Casa vazia | Resposta |\n|---|---|\n| Contestação · Pedido | é o mesmo do Balcão |\n`;
+const RASC = `# R\n\n**Extração:** legado/_reversa_sdd\n**Confronto:** .sabia/local/confronto.md\n**Quando discordam:** vale o legado, menos o prazo\n**Virada:** F3\n\n## Releases\n\n| Release | Dentro de | Objetivos |\n|---|---|---|\n| R1 | | emprestar |\n| R2 | | desligar |\n\n## Itens\n\n| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |\n|---|---|---|---|---|---|---|---|\n| E1 | épico | Balcão | | | R1 | | |\n| F1 | fatia | Emprestar | M | E1 | | | EMP-02 |\n| F2 | fatia | Cobrar | M | E1 | | F1 | MUL-01, multa/R1..2 |\n| E2 | épico | Virada | | | R2 | | |\n| F3 | fatia | Desligar | P | E2 | | F2 | |\n\n## Perguntas\n\n| Pergunta | Dono | Segura | Fonte |\n|---|---|---|---|\n| A multa tem teto? | bia.lima | F2 | Q-01 |\n\n## Já existe\n\n| Já existe | Onde |\n|---|---|\n| EMP-01 | \`LimiteService:18\` |\n\n## Não vai\n\n| Não vai | Motivo |\n|---|---|\n| EMP-03 | o papel acabou |\n`;
+function pasta({ extra = {}, rasc = RASC, gravar = true } = {}) {
+  const p = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-mapa-")), g = (f, t) => { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), typeof t === "string" ? t : JSON.stringify(t)); };
+  pastas.push(p);
+  for (const [f, t] of Object.entries({ ...EXT, ...extra })) g(`legado/_reversa_sdd/${f}`, t);
+  g(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "trocar o sistema", vazao_inicial: 1 });
+  g(".sabia/config/agentes.json", { equipes: [{ sigla: "bib", nome: "Biblioteca", branch_base: "main", planejamento: PLAN }], ids_com_sigla: true });
+  g(".sabia/local/molde-migracao.md", MOLDE); g(".sabia/local/confronto.md", "| Regra | Estado | Onde |\n|---|---|---|\n| EMP-01 | já existe | `LimiteService:18` |\n| EMP-02 | tem parte | `PrazoService:4` |\n"); g(".sabia/local/projeto.md", rasc);
+  const le = (f) => fs.readFileSync(path.join(p, PLAN, f), "utf8"), sdd = path.join(p, "legado/_reversa_sdd");
+  const r = projetoDoRascunho({ projeto: p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana, gravar }), id = (ref) => r.ids[ref];
+  // entrega um item e grava a prova dele
+  const entrega = (ref, dia, provas = "") => { g(`${PLAN}/backlog.md`, le("backlog.md").split("\n").map((l) => { if (!l.startsWith(`| ${id(ref)} |`)) return l; const c = l.split("|"); c[4] = " concluida "; c[c.length - 2] = ` ${dia} `; return c.join("|"); }).join("\n")); if (provas) prova(id(ref), provas); };
+  const prova = (de, linhas) => g(`${PLAN}/provas/${de}.md`, `# Provas\n\n| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n${linhas}`);
+  return { p, g, le, sdd, r, id, entrega, prova, projeto: p, backlog: () => tabela(le("backlog.md"), "id") };
+}
+
+test("o que a migração do Reversa deixou além das regras, e o agente do que falta", () => {
+  const { sdd } = pasta(), a = lerAlvo(sdd), t = textoDoAlvo(a);
+  assert.deepEqual([a.escopo, a.restricoes, a.modulos.map((m) => [m.de, m.para]), a.riscos.map((r) => [r.id, r.grau, r.dono])], [{ inclui: "empréstimo e multa", exclui: "aquisição" }, ["Técnicas: o banco não muda"], [["emp", "Circulação"], ["rel", "(descartado)"]], [["RISK-001", "alta", ""]]]);
+  assert.match(t, /1 origem de dados sem par no novo: FICHA[^]*target_screens\.md: Screen Translator/);
+  assert.match(textoDoAlvo(lerAlvo(path.join(sdd, "multa"))), /não rodou/);
+});
+
+test("os quatro modos de agrupar, a casa vazia que é pergunta e a regra que foge da parte dela", () => {
+  const { p, sdd } = pasta(), e = lerExtracao(sdd, { confronto: path.join(p, ".sabia/local/confronto.md") }), s = sugestoesDe(e, lerAlvo(sdd));
+  assert.equal(s.recomendado, "processo no destino");
+  assert.deepEqual(Object.keys(MODOS).map((m) => s.modos[m].map((x) => x.nome)), [["Circulação"], ["emprestimo", "multa"], ["LimiteService", "PrazoService"], ["emp.cob", "rel.cob", "mul.cob"]]);
+  assert.match(textoDasSugestoes(s, { modo: "Arquivos na origem" }), /emp\.cob \(2\)/);
+  assert.throws(() => textoDasSugestoes(s, { modo: "cor" }), /não existe/);
+  const g = gradeDe(e, lerMolde(MOLDE));
+  assert.deepEqual([g.erros, g.linhas.map((l) => l.casas), g.vazias, g.sem.length], [[], [[2, 3], [0, 1]], [], 0]);
+  assert.match(textoDaGrade(gradeDe(e, lerMolde(MOLDE.replace("é o mesmo do Balcão", "")))), /\? Contestação · Pedido: não muda nada aqui, ou ninguém olhou\?/);
+  // pelos arquivos: a linha do molde é o arquivo da origem ou o do destino
+  const porArquivo = gradeDe(e, lerMolde(MOLDE.replace("processo no destino", "arquivos na origem").replace("| emprestimo |", "| emp.cob |").replace("| multa |", "| mul.cob |")));
+  assert.deepEqual([porArquivo.sem.map((r) => r.id), porArquivo.casas.get("Balcão · Pedido").map((r) => r.id)], [["EMP-03", "multa/R1"], ["EMP-01"]]);
+  const ruim = lerMolde(MOLDE.replace("processo no destino", "nada").replace("| Balcão | |", "| Balcão | Contestação |").replace("| multa | Balcão |", "| multa | Porão |"));
+  assert.match(gradeDe(e, ruim).erros.join("\n"), /Agrupar por: nada[^]*Balcão depende de si mesmo[^]*multa: o grupo Porão não existe/);
+});
+
+test("o projeto grava o molde, o confronto, a foto e o mapa, e a ficha diz o que não implementar", () => {
+  const x = pasta();
+  assert.deepEqual(x.r.erros, []);
+  for (const f of ["molde-migracao.md", "confronto.md", "extracao.json", "mapa-migracao.md", "cobertura.md"]) assert.ok(x.r.arquivos.includes(`${PLAN}/${f}`), f);
+  assert.match(x.le("cobertura.md"), new RegExp(`\\*\\*Confronto:\\*\\* ${PLAN}/confronto\\.md\\n\\*\\*Quando discordam:\\*\\* vale o legado, menos o prazo\\n\\*\\*Virada:\\*\\* ${x.id("F3")}[^]*\\| EMP-03 \\| o papel acabou \\| 2026-12-22 \\| ana\\.souza \\|`));
+  const ficha = x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes("emprestar"))}`);
+  assert.match(ficha, /## Não implementar\n\n\| Regra \| O que era \| Por que não vai \|\n\|---\|---\|---\|\n\| EMP-03 \| O relatório de empréstimos sai em papel \| o papel acabou \|/);
+  const m = lerMapa(x.le("mapa-migracao.md")), l = (id) => m.find((r) => r.id === id);
+  assert.deepEqual([l("EMP-02").legado, l("EMP-02").casa, l("EMP-02").itens, l("EMP-02").destino, l("EMP-02").estado], ["emp.cob:22", "Balcão · Cálculo", [x.id("F1")], "PrazoService:4", "planejada"]);
+  assert.deepEqual([l("EMP-01").decisao, l("EMP-01").estado, l("EMP-03").estado, l("EMP-03").decisao], ["já existe", "entregue", "não vai", "não vai: o papel acabou"]);
+  assert.match(x.le("mapa-migracao.md"), /## Módulos[^]*\| emp \| Circulação[^]*## Dados[^]*\| FICHA \| sem par/);
+  // a casa vazia sem resposta e a regra sem casa barram
+  const y = pasta({ gravar: false }); y.g(".sabia/local/molde-migracao.md", MOLDE.replace("é o mesmo do Balcão", "").replace("| emprestimo | Balcão | Pedido |\n", ""));
+  assert.match(projetoDoRascunho({ projeto: y.p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana }).erros.join("\n"), /2 regras sem casa[^]*casa Contestação · Pedido está vazia/);
+});
+
+test("o batimento: sem prova não é provada, a que falhou perde o estado, e a virada não fecha", () => {
+  const x = pasta(), b = () => batimentoDoProjeto({ projeto: x.p, hoje: "2027-02-01" }), presa = () => viradaPresa(x.p, PLAN, x.id("F3"), x.backlog(), "2027-02-01");
+  assert.deepEqual([b().total, b().provadas, b().pronto], [5, 0, false]);
+  assert.match(presa(), /5 regras do legado sem prova/);
+  assert.equal(viradaPresa(x.p, PLAN, x.id("F1"), x.backlog(), "2027-02-01"), null);
+  // a prova antes da entrega não vale ainda
+  x.prova(x.id("F1"), "| EMP-02 | `PrazoService:9` | CT-01 | igual | 2027-01-10 |\n");
+  assert.equal(b().provadas, 0);
+  x.entrega("F1", "2027-01-11");
+  assert.equal(b().provadas, 1);
+  assert.equal(mapaDoProjeto({ projeto: x.p }).linhas.find((l) => l.id === "EMP-02").destino, "PrazoService:9");
+  x.entrega("F2", "2027-01-20", "| MUL-01, multa/R1..2 | `Multa:3` | CT-01 | igual | 2027-01-20 |\n| MUL-01 | `Multa:3` | CT-02 | deu dois reais | 2027-01-25 |\n");
+  x.prova("ja-existe", "| EMP-01 | `LimiteService:18` | caso comparado | diferença aceita: a mensagem mudou | 2027-01-21 |\n");
+  const t = textoDoBatimento(b());
+  assert.match(t, /4 de 5 regras provadas[^]*conferida e falhou \(1\): MUL-01/);
+  assert.match(presa(), /1 regra do legado sem prova \(MUL-01\)/);
+  // o gráfico: por semana, com o dia em que caiu
+  const periodos = [["2027-01-04", "2027-01-10"], ["2027-01-11", "2027-01-17"], ["2027-01-18", "2027-01-24"], ["2027-01-25", "2027-01-31"]].map(([inicio, fim]) => ({ inicio, fim })), c = conferenciaDe({ raiz: x.p, plan: PLAN, backlog: x.backlog(), periodos, hoje: "2027-02-01", releaseDe: { [x.id("F1")]: "R1", [x.id("F2")]: "R1" } });
+  assert.deepEqual([c.pontos.map((p) => p.provadas), c.pontos.at(-1).caiu, c.releases], [[0, 1, 5, 4], 1, [{ release: "R1", provadas: 3, total: 4 }]]);
+  // a exceção só vale aceita por alguém
+  x.g(`${PLAN}/cobertura.md`, `${x.le("cobertura.md")}\n## Exceções\n\n| Exceção | Motivo | Aceita por | Em |\n|---|---|---|---|\n| MUL-01 | corrige depois | ana.souza | 2027-01-30 |\n`);
+  assert.deepEqual([b().pronto, b().excecoes, presa()], [true, 1, null]);
+});
+
+test("a ida: o que mudou no Reversa aponta os itens certos, a prova da regra que mudou cai, e de novo não aponta nada", () => {
+  const x = pasta(), roda = (o = {}) => atualizarDaExtracao({ projeto: x.p, hoje: "2027-02-10", ...o });
+  assert.equal(roda().nada, true);
+  x.entrega("F1", "2027-01-11", "| EMP-02 | `P:1` | CT-01 | igual | 2027-01-11 |\n"); x.entrega("F2", "2027-01-20", "| multa/R1 | `M:1` | CT-01 | igual | 2027-01-20 |\n");
+  x.g("legado/_reversa_sdd/emprestimo/requirements.md", EXT["emprestimo/requirements.md"].replace("quatorze dias", "vinte dias") + regra("EMP-04", "A renovação dobra o prazo", "ren.cob:1"));
+  x.g("legado/_reversa_sdd/multa/requirements.md", EXT["multa/requirements.md"].replace("- O domingo", "- A greve não conta 🟢\n- O domingo").replace("\n- O feriado também não conta no atraso 🟢", ""));
+  x.g("legado/_reversa_sdd/questions.md", EXT["questions.md"].replace("<!-- -->", "até o valor do livro"));
+  const r = roda(), t = textoDaAtualizacao(r);
+  assert.deepEqual([r.novas.map((n) => n.id), r.mudaram.map((m) => [m.id, m.itens.map((i) => [i.id, i.feito])]), r.retiradas.map((m) => m.id), r.renumeradas], [["EMP-04", "multa/R1"], [["EMP-02", [[x.id("F1"), true]]]], ["multa/R2"], [{ de: "multa/R1", para: "multa/R2" }]]);
+  assert.match(t, new RegExp(`${x.id("F1")} \\(entregue: refaça a prova\\)[^]*Q-01 {2}até o valor do livro → libera ${x.id("F2")}`));
+  assert.equal(fs.existsSync(path.join(x.p, PLAN, "extracao.json")) && JSON.parse(x.le("extracao.json")).regras["EMP-04"], undefined);
+  const antes = x.le("cobertura.md");
+  roda({ gravar: true });
+  assert.equal(roda().nada, true);
+  // a regra sem id mudou de número, e a cobertura e a prova foram atrás
+  assert.notEqual(x.le("cobertura.md"), antes);
+  assert.match(x.le(`provas/${x.id("F2")}.md`), /\| multa\/R2 \|/);
+  const l = (id) => lerMapa(x.le("mapa-migracao.md")).find((y) => y.id === id).estado;
+  assert.deepEqual([l("EMP-02"), l("multa/R2"), l("EMP-04")], ["entregue", "provada", "sem destino"]);
+  x.prova(x.id("F1"), "| EMP-02 | `P:1` | CT-01 | igual | 2027-02-11 |\n");
+  assert.equal(mapaDoProjeto({ projeto: x.p }).linhas.find((y) => y.id === "EMP-02").estado, "provada");
+});
+
+test("a volta: respostas, diferenças e descobertas saem num texto, sem escrever na extração", () => {
+  const x = pasta(), foto = () => fs.readdirSync(x.sdd, { recursive: true }).join() + fs.statSync(path.join(x.sdd, "questions.md")).mtimeMs, antes = foto();
+  assert.match(textoParaOReversa({ projeto: x.p }), /não vão para o sistema novo/);
+  x.g(`${PLAN}/cobertura.md`, x.le("cobertura.md").replace("| Q-01 | |", "| Q-01 | até o valor do livro |").replace(/(\| Q-01 \|) +\|/, "$1 até o valor do livro |") + "\n## Descobertas\n\n| Descoberta | Onde | Item |\n|---|---|---|\n| o livro raro não sai | `emp.cob:90` | bib-ft-001 |\n");
+  x.prova(x.id("F2"), "| MUL-01 | `M` | CT-02 | dois reais, não um | 2027-01-25 |\n");
+  assert.match(textoParaOReversa({ projeto: x.p }), /\*\*Q-01\*\* · A multa tem teto\? → até o valor do livro \(bia\.lima\)[^]*\*\*MUL-01\*\* · dois reais, não um[^]*o livro raro não sai/);
+  assert.equal(foto(), antes);
+});
+
+test("a migração anterior: o que não foi vira pergunta, o que foi feito vira candidato", () => {
+  const x = pasta(); x.entrega("F1", "2027-01-11", "| EMP-02 | `PrazoService:9` | CT-01 | igual | 2027-01-11 |\n"); mapaDoProjeto({ projeto: x.p, gravar: true });
+  const mapa = lerMapa(x.le("mapa-migracao.md")), y = pasta({ gravar: false, rasc: RASC.replace("**Confronto:** .sabia/local/confronto.md\n", ""), extra: { "emprestimo/requirements.md": unit("Discos", regra("DIS-01", "O relatório dos empréstimos sai em papel", "d.cob:1") + regra("DIS-02", "O prazo do empréstimo é de quatorze dias corridos", "d.cob:2") + regra("DIS-03", "O disco riscado gera cobrança própria", "d.cob:3")) } });
+  const l = licoesDaAnterior(lerExtracao(y.sdd), mapa);
+  assert.deepEqual([l.naoForam.map((r) => [r.id, r.la]), l.feitas.filter((r) => r.id.startsWith("DIS")).map((r) => [r.id, r.onde])], [[["DIS-01", "EMP-03"]], [["DIS-02", "PrazoService:9"]]]);
+  assert.match(textoDasLicoes(l, "a outra"), /\? o papel acabou: DIS-01/);
+});
+
+test("os comandos: o batimento e a grade saem com 1 quando falta, e gravar o mapa não faz commit", () => {
+  const x = pasta(), roda = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL("./sabia.mjs", import.meta.url)), "reversa", ...a], { cwd: x.p, encoding: "utf8" });
+  const b = roda("batimento"), g = roda("grade", "legado/_reversa_sdd");
+  assert.deepEqual([b.status, /0 de 5 regras provadas/.test(b.stdout), g.status, /Balcão/.test(g.stdout)], [1, true, 0, true], b.stderr + g.stderr);
+  for (const [c, re] of [[["mapa", "--gravar"], /mapa-migracao\.md gravado/], [["migracao", "legado/_reversa_sdd"], /Circulação/], [["atualizar"], /não mudou/], [["devolver"], /descobriu/], [["anterior", `${PLAN}/mapa-migracao.md`, "legado/_reversa_sdd"], /regras parecidas/], [["grade", "legado/_reversa_sdd", "--por", "processo na origem"], /emprestimo \(3\)/], [["cobertura", "--json"], /"cobertas"/]]) { const r = roda(...c); assert.match(r.stdout, re, c.join(" ") + r.stderr); }
+});

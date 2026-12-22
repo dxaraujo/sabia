@@ -18,6 +18,7 @@ import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO } from "./status.mjs";
 import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
 import { itensDaRede, lerDepende, redeDe } from "./cronograma.mjs";
+import { viradaPresa } from "./mapa.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 
 // as seis categorias da Sustentação (a série do id)
@@ -635,6 +636,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       soCom("desenvolvedor", "é desenvolvedor");
       const mr = mesclados?.[item.id];
       if (!mr) throw new Error(mesclados ? "o MR do item ainda não foi mesclado: a conclusão vem depois do merge" : "não deu para conferir o MR do item");
+      const presa = viradaPresa(raiz, PLAN, item.id, tabela(ler(`${PLAN}/backlog.md`) ?? "", "id"), hoje);
+      if (presa) throw new Error(`a virada não fecha ainda: ${presa}`);
       if (sonda) return SONDA;
       const data = ehData(mr.em) ? mr.em : hoje;
       naLinha((l, ls) => { l.status = "concluida"; l.concluida_em = data; fecharEpico(ls, data); });
