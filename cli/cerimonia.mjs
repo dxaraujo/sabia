@@ -1015,7 +1015,7 @@ export function paginaCerimonia(dados, estado, token = "", { local = false, tela
     sem_repriorizar: dados.leitura ? "a repriorização que a review desta sprint publicou" : !local ? "só quem apresenta reprioriza" : !dados.publicar.ok ? `sem commit (${dados.publicar.motivo})` : "a ordem do backlog é de quem tem produto no equipe.json" };
   const publica = local && dados.publicar.ok;
   return `<!doctype html>
-<html lang="pt-BR" data-sobria="sobria-sabia">
+<html lang="pt-BR" data-sobria="sobria-sabia" data-tela="quadro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1102,7 +1102,7 @@ export const abasDoPainel = (modo, telas = [], base = "") => `<nav class="abas" 
 export function paginaInicio({ modo, dados = null, erro = null, local = false, token = "", sabia = "", projeto = "", telas = [], base = "" }) {
   const m = MODOS[modo], passadas = (dados?.sprints ?? []).filter((s) => s.chave !== dados.atual);
   return `<!doctype html>
-<html lang="pt-BR" data-sobria="sobria-sabia">
+<html lang="pt-BR" data-sobria="sobria-sabia" data-tela="quadro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

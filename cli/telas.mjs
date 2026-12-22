@@ -97,7 +97,7 @@ export const CSS_TELAS = `
 .tela .trab-n{text-align:right;color:var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tela .cab-l,.tela .cab-l .trab-n{font-size:12px;font-weight:600;color:var(--muted)}
 .tela .pilha{display:flex;gap:2px;height:14px}
-.tela .vazao-sem{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
+.tela .vazao-sem{display:block;width:100%;height:auto;margin:12px 0 4px}
 .tela .vazao-sem rect{fill:var(--brand)}
 .tela .dispersao,.tela .envelhece{display:block;width:100%;height:auto}
 .tela .dispersao text,.tela .envelhece text{font-size:10px;fill:var(--muted)}
@@ -431,9 +431,9 @@ export function telasCliente() {
     metricas() {
       // a previsão nos dois modos (D13): as fatias e bugs concluídos por sprint (scrumban) ou por semana (kanban), em SVG;
       // o período antes do ponto de partida (previsao.a_partir_de) fica em cinza, fora do sorteio
-      const F = M.fluxo, SP_ = F.unidade === "sprint", U = SP_ ? ["sprint", "sprints"] : ["semana", "semanas"], W = F.periodos.slice(-16), topo = Math.max(1, ...W.map((w) => w.vazao)), L0 = 28, AL = 120, LB = 40;
+      const F = M.fluxo, SP_ = F.unidade === "sprint", U = SP_ ? ["sprint", "sprints"] : ["semana", "semanas"], W = F.periodos.slice(-16), topo = Math.max(1, ...W.map((w) => w.vazao)), L0 = 28, AL = 120, LB = SP_ ? 64 : 40;
       const rot = (w) => (SP_ ? curta(w.periodo) : dia(w.inicio)), usadas = F.periodos.filter((w) => !w.fora).length;
-      const svg = W.length ? '<svg class="vazao-sem" viewBox="0 0 ' + (W.length * LB + L0) + " " + (AL + 24) + '" role="img" aria-label="Fatias e bugs concluídos por ' + U[0] + '">'
+      const svg = W.length ? '<svg class="vazao-sem" style="max-width:' + (W.length * LB + L0) + 'px" viewBox="0 -10 ' + (W.length * LB + L0) + " " + (AL + 34) + '" role="img" aria-label="Fatias e bugs concluídos por ' + U[0] + '">'
         + [0, topo].map((v) => '<text x="' + (L0 - 6) + '" y="' + (AL - AL * v / topo + 4) + '" text-anchor="end">' + v + "</text>").join("")
         + W.map((w, k) => { const h = Math.round(AL * w.vazao / topo); return "<g" + (w.fora ? ' class="fora"' : "") + "><title>" + (SP_ ? esc(w.periodo) : "semana de " + dia(w.inicio)) + ": " + pl(w.vazao, "item", "itens") + (w.fora ? " · fora da previsão" : "") + '</title><rect x="' + (L0 + k * LB + 4) + '" y="' + (AL - h) + '" width="' + (LB - 8) + '" height="' + Math.max(h, 1) + '" rx="3"></rect>'
           + '<text x="' + (L0 + k * LB + LB / 2) + '" y="' + (AL + 16) + '" text-anchor="middle">' + esc(rot(w)) + "</text></g>"; }).join("") + "</svg>" : nada(SP_ ? "Nenhuma sprint fechada ainda." : "Nenhuma semana fechada com entrega ainda.");
