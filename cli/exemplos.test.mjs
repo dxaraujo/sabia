@@ -13,7 +13,7 @@ import { ID_FONTE } from "./equipes.mjs";
 import { gerarExemplos } from "./exemplos.mjs";
 import { paginaHtml } from "./kanban.mjs";
 import { abrirPainel } from "./painel.mjs";
-import { scriptDoGantt } from "./roadmap.mjs";
+import { scriptDoGantt } from "./gantt.mjs";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente, telasDe } from "./telas.mjs";
 

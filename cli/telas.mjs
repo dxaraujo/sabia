@@ -130,7 +130,7 @@ export const CSS_TELAS = `
 .tela .grafico{margin:0 0 14px;padding:14px 16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
 .tela .grafico>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0;margin-bottom:10px}
 .tela .grafico>header h2{font-size:14px;line-height:20px}
-.tela .grafico>header span{font-size:13px;color:var(--muted)}
+.tela .grafico>header>span{font-size:13px;color:var(--muted)}
 .tela .frase{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--mesa);font-size:14px;line-height:20px;color:var(--title)}
 .tela .pilha i{display:block;min-width:4px;border-radius:3px}
 .tela :is(.pilha,.leg) .p{background:var(--blue)}
@@ -178,22 +178,24 @@ export const CSS_TELAS = `
 .tela .check li{display:flex;align-items:center;gap:8px;padding:5px 0}
 .tela :is(.check,.aprov) svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--bom);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 /* roadmap: um bloco por release, com o avanço das fatias dos épicos */
-.tela .release{margin-bottom:14px;padding:12px 8px 8px;border-radius:var(--r);background:var(--raia)}
-.tela .release>header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:0 6px}
-.tela .release>header h2{font-size:15px;line-height:20px}
-.tela .prev{margin-left:auto;font-size:13px;color:var(--muted)}
-.tela .selo-p{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--title)}
-.tela .objetivos{margin:6px 6px 0;padding-left:18px;font-size:13px;line-height:20px;color:var(--title)}
-.tela p.objetivos{padding-left:0}
-.tela .vista-r{margin:0 0 12px}
-.tela .rel-med{display:flex;align-items:center;gap:10px;padding:6px 6px 10px;font-size:12px;color:var(--muted)}
-.tela .rel-med .med{flex:1;max-width:420px}
-.tela .release .rola{margin:0}
-.tela .release .release{margin:10px 0 6px 14px;padding:10px 6px 6px;background:var(--card);box-shadow:inset 3px 0 0 var(--mesa)}
-.tela .release .tags-r{display:inline-flex;flex-wrap:wrap;gap:4px}
-[data-sem-tags] .tela .release .tags-r{display:none}
-.tela td.prog{width:200px}
-.tela td.prog .med{display:inline-block;width:110px;margin:0 8px 0 0;vertical-align:middle}
+.tela .grafico>header .dir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-left:auto}
+.tela .grafico>header .seg{flex:none}
+.tela .grafico>.gantt{margin-top:10px}
+/* o quadro das releases: uma coluna por release (a sub-release no lugar da que a contém) */
+.tela .q-rel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;align-items:start;margin-top:10px;padding-bottom:4px;overflow-x:auto}
+.tela .q-c{padding:10px;border-radius:8px;background:var(--raia)}
+.tela .q-c header{padding:0 2px 8px}
+.tela .q-c h3{display:flex;align-items:center;gap:6px;font:600 15px/20px var(--display);color:var(--title)}
+.tela .q-c header p{font-size:12px;line-height:17px;color:var(--muted)}
+.tela .q-c header .o{min-height:34px;color:var(--ink)}
+.tela .q-c .med{width:100%;margin:6px 0 4px}
+.tela .q-c ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.tela .q-c li{padding:8px 10px;border-radius:6px;background:var(--card);box-shadow:var(--sombra);font-size:13px;line-height:18px;color:var(--title)}
+.tela .q-c li small{display:block;font:400 11.5px/16px var(--mono);color:var(--muted)}
+.tela .q-c li em{display:block;font-style:normal;font-size:12px;line-height:17px;color:var(--muted)}
+.tela .q-c details{margin-top:8px}
+.tela .q-c summary{padding:4px 2px;font-size:12.5px;color:var(--title);cursor:pointer}
+.tela .q-c details ul{margin-top:6px}
 .tela .velhas{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
 .tela .velhas li{display:flex;align-items:center;gap:6px}
 /* entregas: as notas de cada sprint */
@@ -234,7 +236,7 @@ export const CSS_TELAS = `
 .tela .doc small{color:var(--muted)}
 .tela .doc table{margin-top:4px}
 .tela .doc :is(td,th){padding-left:0}
-@media (max-width:820px){.abas{padding-inline:12px}.tela .leitor{grid-template-columns:1fr}.tela .tempo-l{grid-template-columns:96px 1fr}.tela .prev{margin-left:0}}
+@media (max-width:820px){.abas{padding-inline:12px}.tela .leitor{grid-template-columns:1fr}.tela .tempo-l{grid-template-columns:96px 1fr}}
 @media (max-width:720px){.tela .trab-l{grid-template-columns:1fr 1fr}.tela .trab-l :is(.pilha,.leg){grid-column:1/-1;order:3}}
 `;
 
@@ -273,11 +275,11 @@ export function telasCliente() {
   const painel = (titulo, nota, tiles, depois) => '<section class="painel"><header><h2>' + esc(titulo) + "</h2>" + (nota ? "<span>" + nota + "</span>" : "") + '</header><div class="tiles">' + tiles.join("") + "</div>" + (depois || "") + "</section>";
   const SP = DOC.sprint, M = DOC.metricas, KB = DOC.modo === "kanban";
   // a situação do item como o quadro a chama: o nome da raia ou, sem raia, a situação
-  const situacao = (c) => (Q.situacoes || {})[c.status] || (Q.colunas.find((x) => x.id === c.coluna) || {}).nome || c.status || "";
+  const situacao = (c) => (Q.situacoes || {})[c.status] || (Q.colunas.find((x) => x.id === c.coluna) || {}).nome || (c.status || "").replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase());
   // a chave da sprint sem o ano, quando todas são do mesmo
   const umAno = new Set((M ? M.sprints : []).map((s) => s.chave.slice(0, 4))).size <= 1, curta = (c) => (umAno ? c.replace(/^\d{4}\//, "") : c);
   // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e a ata aberta e a subaba da tela Backlog
-  let sprintM = null, docAberto = null, subBacklog = "itens", vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "lista" ? "lista" : "gantt"; } catch { return "gantt"; } })();
+  let sprintM = null, docAberto = null, subBacklog = "itens", vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "quadro" ? "quadro" : "gantt"; } catch { return "gantt"; } })();
 
   // a grade de 12 colunas da tela: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham
   const g = (...cels) => '<div class="g">' + cels.filter((c) => c && c[1]).map(([span, html]) => '<div class="c' + span + '">' + html + "</div>").join("") + "</div>";
@@ -446,44 +448,32 @@ export function telasCliente() {
           + (M && M.sprints.some((x) => x.chave === s.chave) ? ' · <a href="#metricas" data-sprint="' + esc(s.chave) + '">Métricas</a>' : "") + "</p></div>", k === 0)).join("");
     },
     roadmap() {
-      const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [];
-      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> e, a previsão, o Monte Carlo das fatias e bugs concluídos por sprint ou por semana (P50, P85 e P95)", "<code>sa-planejamento.inicial</code> (as releases, as datas, os itens e a conclusão, por quem tem produto)"];
-      const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
-      const tagsDe = (x) => (x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>';
+      const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [], F = DOC.escopo === "fechado", FEITO = ["concluida", "concluido"];
+      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> (os objetivos" + (F ? "" : ", as datas") + " e a conclusão) e a coluna <code>release</code> do <code>backlog.md</code> (os itens)", "<code>sa-planejamento.inicial</code> (as releases) e a página do item (a release dele), por quem tem produto",
+        F ? "No escopo fechado, o início e o fim de cada release são calculados pelas datas dos itens dela." : "No escopo aberto, o início e o fim são declarados; só a release com Fim tem previsão."];
       const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
-      const fora = FORA.length ? bloco("Sem release", FORA.length, "os itens abertos do <code>backlog.md</code> que nenhuma release cita (nem o épico pai)", "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th></tr></thead><tbody>"
-        + FORA.map((x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x) + '</td><td class="nw">' + esc(situacao(x)) + "</td></tr>").join("") + "</tbody></table>", false) : "";
-      const TODAS = R.flatMap((r) => [r, ...(r.subs || [])]);
-      const conta = TODAS.filter((r) => r.prazo === "atrasada").length, risco = TODAS.filter((r) => r.prazo === "em risco").length;
-      const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (conta ? " · " + pl(conta, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "")
-        + (RM.vazao ? " · vazão média " + n(RM.vazao.media) + " por " + RM.vazao.unidade + " (" + pl(RM.vazao.periodos, RM.vazao.unidade, RM.vazao.unidade + "s") + ")" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+      const feito = (x) => FEITO.includes(x.status), folhas = R.flatMap((r) => (r.subs && r.subs.length ? r.subs : [r])), conta = (f) => folhas.filter(f).length;
+      const sit = (x) => (feito(x) ? "concluído" + (x.concluida_em ? " em " + dia(x.concluida_em) : "") : situacao(x));
+      // os abertos primeiro, na ordem do backlog; depois os concluídos, do mais novo para o mais antigo
+      const ordem = (xs) => [...xs.filter((x) => !feito(x)), ...xs.filter(feito).sort((a, b) => String(b.concluida_em || "").localeCompare(String(a.concluida_em || "")))];
+      const tab = (xs) => "<table><thead><tr><th>Item</th><th>Título</th><th>Situação</th><th>Responsável</th><th>Tags</th></tr></thead><tbody>" + xs.map((x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + '</td><td class="nw">' + esc(sit(x)) + '</td><td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>')
+        + "</td><td>" + ((x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>') + "</td></tr>").join("") + "</tbody></table>";
+      const porDividir = (r) => r.epicos.filter((e) => e.por_dividir);
+      const detalhe = (r) => (r.itens.length ? '<div class="rola">' + tab(ordem(r.itens)) + "</div>" : "") + porDividir(r).map((e) => "<p>" + elo(e.id) + " · " + esc(e.titulo) + " ainda não foi dividido em itens. Os que nascerem dele já vêm com a release dele.</p>").join("")
+        + r.outros.map((x) => "<p>" + md(x) + "</p>").join("") + (r.itens.length || porDividir(r).length || r.outros.length ? "" : '<p class="geral">Nenhum item nesta release: preencha a coluna <code>release</code> do item no backlog.</p>');
+      const atr = conta((r) => r.prazo === "atrasada"), risco = conta((r) => r.prazo === "em risco"), feitas = R.filter((r) => r.concluida_em).length;
+      const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (feitas ? " · " + pl(feitas, "concluída", "concluídas") : "") + (atr ? " · " + pl(atr, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+      const fora = FORA.length ? bloco("Sem release", FORA.length, "preencha a coluna <code>release</code> do item no backlog", tab(FORA), R.length < 1) : "";
       if (!R.length) return cab(resumo, ...de) + avisos + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
-      const SITU = { "a-moldar": "a moldar", "em-especificacao": "em especificação" };
-      // o avanço do item: do épico, as fatias concluídas; dos outros, terminado ou não
-      const avanco = (x) => (x.fora ? '<span class="geral">fora do backlog</span>' : x.tipo === "épico" ? (x.fatias ? med(pct(x.concluidas, x.fatias)) + "<span>" + x.concluidas + "/" + x.fatias + "</span>" : '<span class="geral">' + (x.status === "a-moldar" ? "a moldar" : "sem fatias") + (x.estimado ? " · ≈" + x.unidades : "") + "</span>")
-        : ["concluida", "concluido"].includes(x.status) ? med(100) + "<span>feito</span>" : med(0));
-      const item = (x) => '<tr data-tipo="' + esc(x.tipo) + '"><td class="id"><span class="t"></span>' + elo(x.id) + '</td><td class="nw">' + esc(x.tipo || "—") + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + "</td><td>" + tagsDe(x)
-        + '</td><td class="nw">' + (x.status ? esc(SITU[x.status] || situacao(x)) : "—") + '</td><td class="nw prog">' + avanco(x) + '</td><td class="nw">' + (x.responsavel ? esc(x.responsavel) : '<span class="geral">—</span>') + "</td></tr>";
-      // a previsão do Monte Carlo: o P85 (o compromisso), com o P50 e o P95 no título, e o farol contra o Fim
-      const FAROL = { verde: ["ok", "no prazo com 85% de chance"], amarelo: ["atencao", "no prazo só com 50% de chance"], vermelho: ["critico", "mais provável depois do Fim"], cinza: ["", "sem previsão bastante"] };
-      const farol = (p) => (p?.farol && p.farol !== "cinza" ? '<span class="farol ' + p.farol + '" title="' + esc(FAROL[p.farol][1]) + '">' + ponto(FAROL[p.farol][0]) + "</span>" : "");
-      const prev = (r) => (r.concluida_em ? "concluída em " + dia(r.concluida_em) : !r.previsao ? "sem previsão" : farol(r.previsao) + '<span title="P50 ' + esc(dia(r.previsao.p50)) + " · P85 " + esc(dia(r.previsao.p85)) + " · P95 " + esc(r.previsao.p95 ? dia(r.previsao.p95) : "?") + '">previsão ' + (r.previsao.aproximada ? "≈ " : "") + "P85 " + dia(r.previsao.p85) + "</span>");
-      const selo = (r) => (r.prazo ? '<span class="selo-p ' + (r.prazo === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.prazo === "atrasada" ? "critico" : "atencao") + esc(r.prazo) + "</span>" : r.marca ? '<span class="selo-p">' + esc(r.marca) + "</span>" : "");
-      const seg = '<div class="seg vista-r" role="group" aria-label="Vista do roadmap"><button type="button" data-vista-r="gantt" aria-pressed="' + (vistaR === "gantt") + '">Gantt</button><button type="button" data-vista-r="lista" aria-pressed="' + (vistaR === "lista") + '">Lista</button></div>';
-      if (vistaR === "gantt") return cab(resumo, ...de) + avisos + seg + window.sabiaGantt.html([{ releases: R }], { hoje: RM.hoje, paraItem }) + fora;
-      // a release com sub-releases: o avanço somado e um sub-bloco por sub-release, cada um com os itens dele
-      const secao = (r) => {
-        const subs = r.subs || [];
-        const marcaSub = r.sub_atrasada ? '<span class="selo-p ' + (r.sub_atrasada === "atrasada" ? "critico" : "atencao") + '">' + ponto(r.sub_atrasada === "atrasada" ? "critico" : "atencao") + "sub-release " + esc(r.sub_atrasada) + "</span>" : "";
-        const tagsR = r.tags && r.tags.length ? '<span class="tags-r">' + r.tags.map((g) => '<span class="chip">' + esc(g) + "</span>").join("") + "</span>" : "";
-        return '<section class="release" data-estado="' + esc(r.estado || "") + '"' + (r.dentro_de ? ' data-dentro-de="' + esc(r.dentro_de) + '"' : "") + '><header><span class="selo">' + esc(r.release) + "</span>" + selo(r) + marcaSub + tagsR
-          + '<span class="prev">' + (r.inicio ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas") + " · " + prev(r) + "</span></header>"
-          + (r.objetivos.length ? '<ul class="objetivos">' + r.objetivos.map((o) => "<li>" + md(o) + "</li>").join("") + "</ul>" : '<p class="objetivos geral">sem objetivos</p>')
-          + '<div class="rel-med">' + med(pct(r.feitos, r.total)) + "<span>" + (r.total ? r.feitos + " de " + pl(r.total, "item", "itens") : "sem itens") + (subs.length ? " · " + pl(subs.length, "sub-release", "sub-releases") : "") + "</span></div>"
-          + (subs.length ? subs.map(secao).join("") : '<div class="rola">' + (r.itens.length || r.outros.length ? "<table><thead><tr><th>Item</th><th>Tipo</th><th>Título</th><th>Tags</th><th>Situação</th><th>Avanço</th><th>Responsável</th></tr></thead><tbody>" + r.itens.map(item).join("")
-            + r.outros.map((x) => '<tr><td class="id">—</td><td class="tit geral" colspan="6">' + md(x) + "</td></tr>").join("") + "</tbody></table>" : nada("Nenhum item nesta release.")) + "</div>") + "</section>";
-      };
-      return cab(resumo, ...de) + avisos + seg + R.map(secao).join("") + fora;
+      const cartao = (x) => '<li data-tipo="' + esc(x.tipo) + '"><small>' + elo(x.id) + "</small>" + esc(x.titulo || "sem título") + "<em>" + esc([sit(x), feito(x) ? "" : x.responsavel].filter(Boolean).join(" · ")) + "</em></li>";
+      const coluna = (nome, datas, obj, xs, eps, r) => { const fe = xs.filter(feito), ab = xs.filter((x) => !feito(x)), f = r && !r.concluida_em ? (r.previsao && { verde: "ok", amarelo: "atencao", vermelho: "critico" }[r.previsao.farol]) || (r.prazo === "atrasada" ? "critico" : "") : "";
+        return '<section class="q-c"><header><h3>' + esc(nome) + (f ? ponto(f) : "") + "</h3><p>" + datas + '</p><p class="o">' + esc(obj) + "</p>" + (r && xs.length ? med(Math.round(100 * fe.length / xs.length)) + "<p>" + fe.length + " de " + pl(xs.length, "item", "itens") + "</p>" : "") + "</header><ul>" + ab.map(cartao).join("")
+          + eps.map((e) => '<li data-tipo="épico"><small>' + elo(e.id) + "</small>" + esc(e.titulo) + "<em>épico ainda sem itens divididos</em></li>").join("") + "</ul>" + (fe.length ? "<details><summary>" + pl(fe.length, "concluído", "concluídos") + "</summary><ul>" + ordem(fe).map(cartao).join("") + "</ul></details>" : "") + "</section>"; };
+      const quadro = () => '<div class="q-rel" tabindex="0" role="region" aria-label="Itens por release">' + folhas.map((r) => coluna(r.release, r.concluida_em ? "concluída em " + dia(r.concluida_em) : r.inicio && r.fim ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas", r.objetivos.join(" · "), r.itens, porDividir(r), r)).join("")
+        + (FORA.length ? coluna("Sem release", "coluna release vazia", "", FORA, []) : "") + "</div>";
+      const grupos = [{ releases: R, prazo: DOC.prazo }], cal = vistaR !== "quadro", botao = (v, t) => '<button type="button" data-vista-r="' + v + '" aria-pressed="' + (vistaR === v) + '">' + t + "</button>";
+      return cab(resumo, ...de) + avisos + '<section class="grafico"><header><h2>Releases</h2><span>' + (F ? "início e fim calculados pelas datas dos itens" : "início e fim declarados por uma pessoa") + '</span><div class="dir">' + (cal ? window.sabiaGantt.legenda(grupos) : "")
+        + '<div class="seg" role="group" aria-label="Vista do roadmap">' + botao("gantt", "Calendário") + botao("quadro", "Quadro") + "</div></div></header>" + (cal ? window.sabiaGantt.html(grupos, { hoje: RM.hoje, periodos: RM.periodos || [], detalhe }) : quadro()) + "</section>" + (cal ? fora : "");
     },
     metricas() {
       // por sprint ou, no modo kanban, por semana (as mesmas contas, com as linhas do kanban.md pela semana da conclusão);
@@ -557,7 +547,7 @@ export function telasCliente() {
         const chips = nomes.map((d) => (x.docs.includes(d) ? '<a class="chip" href="' + paraItem(c.id) + '">' + esc(d) + "</a>" : '<span class="chip sem-doc" title="ainda não existe">' + esc(d) + "</span>")).join("") + (x.fatias ? '<a class="chip" href="' + paraItem(c.id) + '">Fatias (' + x.fatias + ")</a>" : "");
         const tg = (c.tags || []).map((x) => '<span class="chip tag-b">' + esc(x) + "</span>").join("");
         return '<tr data-tipo="' + esc(c.tipo) + '" data-tags="' + esc((c.tags || []).join(" ")) + '" data-aberto="' + !TERM.includes(c.status) + '" data-urgente="' + urg + '"><td class="id"><span class="t"></span>' + elo(c.id) + '</td><td class="tit">' + esc(c.titulo || "sem título") + "</td><td>" + (urg ? '<span class="selo urg">urgente</span>' : "")
-          + "</td><td>" + (c.tamanho ? esc(c.tamanho) : '<span class="geral">—</span>') + '</td><td class="nw">' + (c.responsavel ? esc(c.responsavel) : '<span class="geral">—</span>') + "</td><td>" + (chips || '<span class="geral">—</span>') + "</td><td>" + (tg || '<span class="geral">—</span>') + '</td><td class="nw">'
+          + "</td><td>" + (c.tamanho ? esc(c.tamanho) : '<span class="geral">—</span>') + '</td><td class="nw">' + (c.responsavel ? esc(c.responsavel) : '<span class="geral">—</span>') + "</td><td>" + (chips || '<span class="geral">—</span>') + '</td><td class="nw">' + (c.release ? esc(c.release) : '<span class="geral">—</span>') + "</td><td>" + (tg || '<span class="geral">—</span>') + '</td><td class="nw">'
           + [esc(situacao(c)), x.prd_aprovado ? "PRD aprovado" : x.decisao && c.status !== "cancelada" ? "pitch: " + esc(x.decisao) : ""].filter(Boolean).join(" · ") + '</td><td class="nw">' + (fila == null ? "" : '<span class="idade' + (fila > 30 ? " velho" : "") + '">' + pl(fila, "dia", "dias") + "</span>") + "</td></tr>"; };
       const abertos = Q.itens.filter((c) => !TERM.includes(c.status)), urgentes = abertos.filter((c) => c.prioridade === "crítica"), velhos = abertos.filter((c) => (naFila(c) ?? 0) > 30), tipos = [...new Set(Q.itens.map((c) => c.tipo).filter(Boolean))];
       // os filtros: a busca (como a das regras) e os botões de situação e de tipo, que somam
@@ -566,7 +556,7 @@ export function telasCliente() {
         + fil("aberto", "Abertos") + fil("fechado", "Concluídos e cancelados") + (urgentes.length ? fil("urgente", "Urgentes " + urgentes.length, ponto("critico")) : "") + tipos.map((t) => fil("tipo:" + t, esc(t), '<span class="t" data-tipo="' + esc(t) + '"></span>')).join("")
         + '<span class="conta" data-conta></span></div>' : "";
       const indice = bloco("Itens do backlog", pl(Q.itens.length, "item", "itens"), "na ordem do <code>backlog.md</code> (a ordem é a prioridade) · o link abre a página do item", Q.itens.length
-        ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Tags</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map(linha).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
+        ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Release</th><th>Tags</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map(linha).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
       // as atas: a escolhida na árvore (a mais nova, de saída) desenhada ao lado
       const aberto = (I.atas.find((a) => a.id === docAberto) || I.atas[0] || {}).id || null, atual = (id) => (id === aberto ? ' aria-current="true"' : "");
       const arvore = '<nav class="arvore" aria-label="Atas"><h3>Atas</h3>' + I.atas.map((a) => '<button type="button" data-doc="' + esc(a.id) + '"' + atual(a.id) + ">" + dia(a.data) + " · " + esc(a.titulo) + "<small>"

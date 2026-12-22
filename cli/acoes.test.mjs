@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { executar, lerComentarios, preparar, prepararLote, transicoesDe } from "./acoes.mjs";
+import { executar, lerComentarios, preparar, prepararLote, transicoesDe, releasesParaColuna } from "./acoes.mjs";
 import { comFimDeLinha, lerTexto, tabela } from "./status.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-acoes-"));
@@ -104,16 +104,9 @@ test("tags: o criar e o etiquetar acrescentam a coluna ao backlog antigo; a nova
   const j = preparar(p, { tipo: "juntar-tags", de: "pagamentos", para: "pagamento" }, { usuario: bia, agora });
   assert.deepEqual([j.commit, j.avisos], ["backlog: tags pagamentos → pagamento", ["1 item trocou pagamentos por pagamento"]]);
   assert.deepEqual(tabela(j.arquivos[BACKLOG], "id").filter((l) => l.tags).map((l) => [l.id, l.tags]), [["FT-002", "pagamento, legado"], ["ep-02", "pagamento, legado"]]);
-  assert.throws(() => preparar(p, { tipo: "juntar-tags", de: "nada", para: "pagamento" }, { usuario: bia, agora }), /nenhum item nem release usa a tag nada/);
-  // as tags das releases: entram nas parecidas e o juntar troca também no roadmap.md, no mesmo commit
-  const RM = BACKLOG.replace("backlog.md", "roadmap.md");
-  fs.writeFileSync(path.join(p, RM), "# Roadmap\n\n## 1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Tags | extratos, pagamentos |\n| Início | 2027-01-04 |\n| Fim | 2027-02-26 |\n| Concluída em | |\n");
-  assert.throws(() => preparar(p, { tipo: "etiquetar", id: "FT-002", tags: "extrato" }, { usuario: bia, agora }), /"extrato" parece "extratos" \(1 release\)/);
-  const jr = preparar(p, { tipo: "juntar-tags", de: "extratos", para: "extrato" }, { usuario: bia, agora });
-  assert.deepEqual([jr.commit, jr.avisos, Object.keys(jr.arquivos)], ["roadmap: tags extratos → extrato", ["1 release trocou extratos por extrato"], [RM]]);
-  assert.match(jr.arquivos[RM], /\| Tags \| extrato, pagamentos \|/);
-  const ja = preparar(p, { tipo: "juntar-tags", de: "pagamentos", para: "pagamento" }, { usuario: bia, agora });
-  assert.deepEqual([ja.commit, ja.avisos, Object.keys(ja.arquivos).sort()], ["backlog: tags pagamentos → pagamento", ["1 item trocou pagamentos por pagamento", "1 release trocou pagamentos por pagamento"], [BACKLOG, RM].sort()]);
+  assert.throws(() => preparar(p, { tipo: "juntar-tags", de: "nada", para: "pagamento" }, { usuario: bia, agora }), /nenhum item usa a tag nada/);
+  // o roadmap.md não tem tag: o juntar só mexe no backlog
+  assert.deepEqual(Object.keys(j.arquivos), [BACKLOG]);
 });
 
 test("criar: urgente, quem pediu, IB, épico pai, origem, esperado e passos do bug, prazo e origem da sustentação — e o que o servidor recusa", () => {
@@ -361,4 +354,43 @@ test("modo kanban: a tarefa grava no kanban.md (que nasce se falta), sem sprint;
   assert.throws(() => preparar(p, { tipo: "para-sprint", id: "FT-002" }, { usuario: ana, agora }), /modo kanban: não há sprint/);
   assert.throws(() => preparar(p, { tipo: "para-backlog", id: "FT-002" }, { usuario: ana, agora }), /modo kanban: não há sprint/);
   assert.ok(!transicoesDe(p, { id: "FT-002", tipo: "fatia", status: "elegivel" }, { usuario: ana, agora }).some((t) => t.tipo === "para-sprint" || t.tipo === "para-backlog"));
+});
+
+test("release: a coluna entra depois de pai, o item vai para outra release sem tocar no roadmap, e o épico leva as fatias abertas", () => {
+  const p = projeto("release"), RM = path.join(p, path.dirname(BACKLOG), "roadmap.md"), sec = (n, extra = "") => `## ${n}\n\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | 2026-01-05 |\n| Fim | 2026-03-27 |\n| Concluída em | |\n\n`;
+  const cab = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |", linha = (id, tipo, st, pai = "") => `| ${id} | T | ${tipo} | ${st} | | | | ${pai} | a | | | | 2026-01-01 | |`;
+  const grava = (t) => fs.writeFileSync(path.join(p, BACKLOG), t), manda = (x, usuario = ana) => preparar(p, { tipo: "release", ...x }, { usuario, agora });
+  grava(`# Backlog\n\n${cab}\n${"|---".repeat(14)}|\n${[linha("EP-01", "épico", "fatiado"), linha("FT-001", "fatia", "concluida", "EP-01"), linha("FT-002", "fatia", "nova", "EP-01"), linha("FT-003", "bug", "nova"), linha("AT-001", "sustentação", "nova")].join("\n")}\n`);
+  assert.throws(() => manda({ id: "FT-003", release: "R1" }), /o roadmap\.md não existe/);
+  fs.writeFileSync(RM, "# Roadmap\n\n" + sec("R1") + sec("R2") + sec("R2.1", "| Dentro de | R2 |\n") + sec("R2.2", "| Dentro de | R2 |\n"));
+  const rel = (x) => Object.fromEntries(tabela(x.arquivos[BACKLOG], "id").map((l) => [l.id, l.release]));
+  const um = manda({ id: "EP-01", release: "r1" });
+  assert.match(um.arquivos[BACKLOG], /\| pai \| release \| relator \|/);
+  assert.deepEqual([um.commit, um.avisos, Object.keys(um.arquivos), rel(um)], ["backlog: EP-01 na release R1", ["FT-002 foi junto"], [BACKLOG], { "EP-01": "R1", "FT-001": "", "FT-002": "R1", "FT-003": "", "AT-001": "" }]);
+  // trocar de novo: a concluída fica gravada na release em que saiu
+  grava(um.arquivos[BACKLOG]);
+  const dois = manda({ id: "EP-01", release: "R2.1" });
+  assert.deepEqual(rel(dois), { "EP-01": "R2.1", "FT-001": "R1", "FT-002": "R2.1", "FT-003": "", "AT-001": "" });
+  // a fatia pode ir sozinha para outra release; o item novo com pai nasce na do épico
+  assert.equal(rel(manda({ id: "FT-002", release: "R2.2" }))["FT-002"], "R2.2");
+  assert.equal(tabela(preparar(p, { tipo: "criar", item: "bug", titulo: "Novo", pedido: "x", pai: "EP-01" }, { usuario: bia, agora }).arquivos[BACKLOG], "id").at(-1).release, "R1");
+  for (const [x, erro] of [[{ id: "FT-003", release: "R9" }, /a release R9 não existe/], [{ id: "FT-003", release: "R2" }, /a R2 tem sub-releases: escolha R2\.1 ou R2\.2/], [{ id: "EP-01", release: "R1" }, /nada mudou/], [{ id: "FT-002", release: "" }, /vem do épico EP-01/], [{ id: "FT-001", release: "R1" }, /está concluida/]]) assert.throws(() => manda(x), erro);
+  assert.throws(() => manda({ id: "FT-003", release: "R1" }, bia), /quem tem produto/);
+});
+
+test("releasesParaColuna: a lista do roadmap vira a coluna, sem perder item; o que o backlog não tem fica na lista", () => {
+  const sec = (n, extra, its) => `## ${n}\n\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | 2026-01-05 |\n| Fim | 2026-03-27 |\n\n### Itens\n${its}\n`;
+  const back = "# Backlog\n\n| id | título | pai | tags | obs |\n|---|---|---|---|---|\n| EP-01 | a |  | x |  |\n| FT-001 | b | EP-01 |  |  |\n| FT-002 | c | EP-01 |  |  |\n| FT-003 | d |  |  |  |\n";
+  const m = releasesParaColuna("# Roadmap\n\n" + sec("R1", "| Tags | pix |\n", "- EP-01\n- FT-099\n") + sec("R2", "", "- FT-002\n"), back);
+  assert.deepEqual(tabela(m.backlog, "id").map((l) => [l.id, l.release, l.tags]), [["EP-01", "R1", "x"], ["FT-001", "R1", ""], ["FT-002", "R2", ""], ["FT-003", "", ""]]);
+  assert.deepEqual([m.por, m.tags, m.ficou], [[{ release: "R1", ids: ["EP-01", "FT-001"] }, { release: "R2", ids: ["FT-002"] }], [{ release: "R1", tags: ["pix"] }], ["FT-099"]]);
+  assert.match(m.roadmap, /## R1[^]*### Itens\n- FT-099\n\n## R2/);
+  assert.doesNotMatch(m.roadmap, /Tags|FT-002|EP-01/);
+  // a release com sub-releases que ainda tem lista: os itens dela não somem
+  const s = releasesParaColuna("# Roadmap\n\n" + sec("1", "", "- FT-003\n") + sec("1.1", "| Dentro de | 1 |\n", "- EP-01\n"), back);
+  assert.deepEqual(s.ficou, ["FT-003"]);
+  assert.match(s.roadmap, /### Itens\n- FT-003\n/);
+  // já no formato da coluna: nada a fazer
+  const pronto = releasesParaColuna("# Roadmap\n\n" + sec("R1", "", "- EP-01\n"), back);
+  assert.equal(releasesParaColuna(pronto.roadmap, pronto.backlog), null);
 });

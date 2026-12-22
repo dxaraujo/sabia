@@ -22,7 +22,7 @@ import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from ".
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha, trabalhoDe } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
-import { executar, usuarioDaMaquina } from "./acoes.mjs";
+import { executar, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirRoadmapCompleto, dadosDoRoadmapCompleto } from "./roadmap-completo.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
@@ -752,6 +752,24 @@ async function aplicarModo(raiz, opcoes) {
   return out;
 }
 
+/** Os itens das releases na coluna `release` do backlog.md de cada equipe, no lugar das listas do roadmap.md. Diz, por
+ *  release, o que passou. → as linhas para o resumo final. */
+function aplicarReleases(raiz) {
+  const out = [];
+  let eqs; try { eqs = equipesDe(raiz); } catch { return out; }
+  for (const e of eqs) {
+    const arq = (f) => path.join(raiz, e.planejamento, f), R = arq("roadmap.md"), B = arq("backlog.md");
+    if (!fs.existsSync(R) || !fs.existsSync(B)) continue;
+    const m = releasesParaColuna(lerTexto(R), lerTexto(B));
+    if (!m) continue;
+    for (const [f, t] of [[R, m.roadmap], [B, m.backlog]]) fs.writeFileSync(f, comFimDeLinha(t, fs.readFileSync(f, "utf8")));
+    for (const x of m.por) out.push(`${e.planejamento}/backlog.md: release ${x.release} em ${x.ids.length} ${x.ids.length === 1 ? "item" : "itens"} (${x.ids.slice(0, 4).join(", ")}${x.ids.length > 4 ? "…" : ""})`);
+    for (const x of m.tags) out.push(`${e.planejamento}/roadmap.md: a ${x.release} não tem mais tags (eram ${x.tags.join(", ")}); as dos itens ficam`);
+    if (m.ficou.length) out.push(`${e.planejamento}/roadmap.md: ${m.ficou.join(", ")} ficou na lista, sem release no backlog: confira`);
+  }
+  return out;
+}
+
 /** O agentes.json no formato da versão nova (sem perguntar) e os agentes e o sabia.md regenerados com o framework novo.
  *  O gerador que recusa devolve o agentes.json como estava: vira pendência da pessoa, sem desfazer o resto.
  *  → {linhas, pendencias, tocados}. */
@@ -796,7 +814,7 @@ export async function atualizar(opcoes = {}) {
   if (!cfgNovo && !novosAlvos.length && inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p) && !cfgMuda.length) {
     const mig = aplicarMigracao(raiz, null);
     for (const l of mig) ctx.tela.passo(l);
-    for (const l of await aplicarModo(raiz, opcoes)) ctx.tela.passo(l);
+    for (const l of [...await aplicarModo(raiz, opcoes), ...aplicarReleases(raiz)]) ctx.tela.passo(l);
     // as skills em dia, mas os agentes e o sabia.md podem ter ficado para trás (gerados por outra versão, editados à mão)
     const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
     for (const l of g.linhas) ctx.tela.passo(l);
@@ -814,11 +832,11 @@ export async function atualizar(opcoes = {}) {
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   const linhas = aplicarMigracao(raiz, cfgNovo), mig = linhas.filter((l) => l.startsWith(ORIENTACAO)), comPa = linhas.some((l) => l.startsWith(".sabia/config/elm/"));
   for (const l of linhas) ctx.tela.passo(l);
-  const modos = await aplicarModo(raiz, opcoes);
-  for (const l of modos) ctx.tela.passo(l);
+  const modos = await aplicarModo(raiz, opcoes), releases = aplicarReleases(raiz);
+  for (const l of [...modos, ...releases]) ctx.tela.passo(l);
   const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
   for (const l of g.linhas) ctx.tela.passo(l);
-  ctx.tela.fechar(`Pronto.\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
+  ctx.tela.fechar(`Pronto.\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${releases.length ? ", o backlog.md e o roadmap.md das equipes (a release de cada item)" : ""}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
 }
 
 /** O que o atualizar não resolve sozinho: só isso fica para a pessoa. */
@@ -2194,7 +2212,7 @@ const USO = [
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
     "      do fluxo, por sprint fechada ou, no modo kanban, por semana: a vazão, quantos itens cabem no próximo período, o cycle time, o envelhecimento e o tempo em revisão\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar (não há no modo kanban)"],
-  ["sabia tags", "as tags do backlog e das releases da equipe, com quantos itens e releases usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
+  ["sabia tags", "as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
     "      --parecidas <tag…>: para cada tag, as já gravadas que parecem ela (até 3, as mais usadas primeiro): o agente pergunta se usa uma delas ou cria a nova\n" +
     "      --juntar <de> <para>: troca a tag em todos os itens, num commit na branch base, com push (qualquer pessoa da equipe)"],
   ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto e, no modo scrum, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--equipe <sigla>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
@@ -2288,7 +2306,7 @@ export function lerArgs(argv) {
   return { posicionais, opcoes };
 }
 
-/** `sabia tags`: lista as tags do backlog e das releases da equipe; `--parecidas` confere as novas; `--juntar` troca uma pela outra. */
+/** `sabia tags`: lista as tags do backlog da equipe; `--parecidas` confere as novas; `--juntar` troca uma pela outra. */
 function tagsDoProjeto(args, o) {
   const raiz = path.resolve(o.projeto || process.cwd()), equipe = o.equipe ?? null;
   if (o.parecidas && o.juntar) throw new Error("use --parecidas ou --juntar, não os dois");
@@ -2309,7 +2327,7 @@ function tagsDoProjeto(args, o) {
   if (args.length && args[0] !== "listar") throw new Error("use: sabia tags [--parecidas <tag…>] [--juntar <de> <para>] — veja: sabia tags -h");
   const pares = paresParecidos(em);
   if (o.json) { ctx.log(JSON.stringify({ tags: em, parecidas: pares }, null, 2)); return; }
-  ctx.log(em.length ? [...em.map((x) => `${x.tag.padEnd(30)} ${usoDaTag(x)}`), ...(pares.length ? ["", "parecem a mesma (sabia tags --juntar <de> <para>):", ...pares.map((p) => `  ${p.de} → ${p.para}`)] : [])].join("\n") : "nenhuma tag no backlog nem no roadmap");
+  ctx.log(em.length ? [...em.map((x) => `${x.tag.padEnd(30)} ${usoDaTag(x)}`), ...(pares.length ? ["", "parecem a mesma (sabia tags --juntar <de> <para>):", ...pares.map((p) => `  ${p.de} → ${p.para}`)] : [])].join("\n") : "nenhuma tag no backlog");
 }
 
 /** A página local fica de pé até o Ctrl+C (ou o SIGTERM). */

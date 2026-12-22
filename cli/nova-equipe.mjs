@@ -10,7 +10,7 @@ const SABIA_MD = ".sabia/sabia.md", PASSAGEM = `${PLANEJAMENTO}.mover`;
 /** O que o comando muda: precisa estar sem alteração antes, para o commit levar só a equipe nova. */
 const TOCA = [PLANEJAMENTO, AGENTES_JSON, SABIA_MD, ".kiro/agents", ".opencode/agents", "opencode.json"];
 const PASTAS = ["epicos", "fatias", "sprints", "sustentacao", "atas", "prototipos"];
-const COLUNAS = ["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "relator", "ib", "motivo", "obs", "entrou_em", "concluida_em"];
+const COLUNAS = ["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"];
 export const BACKLOG_VAZIO = `# Backlog\n\n| ${COLUNAS.join(" | ")} |\n|${"---|".repeat(COLUNAS.length)}\n`;
 
 const nomes = (d) => { try { return fs.readdirSync(d).filter((n) => n !== ".DS_Store"); } catch { return []; } };

@@ -1,7 +1,7 @@
 // node --test   (nesta pasta) — as tags dos itens: a normalização, as parecidas e a conferência antes de gravar.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { conferirTags, motivoDeParecida, normalizarTag, normalizarTags, paresParecidos, tagsEmUso, tagsParecidas, scriptDasTags, textoDasPendentes, trocarTag, usoDaTag, juntarNoRoadmap } from "./tags.mjs";
+import { conferirTags, motivoDeParecida, normalizarTag, normalizarTags, paresParecidos, tagsEmUso, tagsParecidas, scriptDasTags, textoDasPendentes, trocarTag, usoDaTag } from "./tags.mjs";
 
 test("tags: a normalização tira acento, caixa e espaço, corta em 30 e não repete", () => {
   assert.equal(normalizarTag("  Integração SIAFI "), "integracao-siafi");
@@ -12,12 +12,8 @@ test("tags: a normalização tira acento, caixa e espaço, corta em 30 e não re
 });
 
 test("tags: em uso, com a contagem, as mais usadas primeiro", () => {
-  assert.deepEqual(tagsEmUso([{ tags: "pix, legado" }, { tags: "pix" }, { tags: "" }, {}]), [{ tag: "pix", itens: 2, releases: 0 }, { tag: "legado", itens: 1, releases: 0 }]);
-  // com as releases: a contagem de cada lado, a ordem pelo uso somado, e o texto do uso
-  const r = tagsEmUso([{ tags: "pix" }], [{ tags: ["mobile"] }, { tags: ["mobile", "pix"] }]);
-  assert.deepEqual(r, [{ tag: "mobile", itens: 0, releases: 2 }, { tag: "pix", itens: 1, releases: 1 }]);
-  assert.deepEqual(r.map(usoDaTag), ["2 releases", "1 item e 1 release"]);
-  assert.deepEqual(juntarNoRoadmap("## 1\n| Tags | extratos, mobile |\n| Objetivos | a |\n## 2\n| Tags | pix |\n", "extratos", "extrato"), { texto: "## 1\n| Tags | extrato, mobile |\n| Objetivos | a |\n## 2\n| Tags | pix |\n", releases: 1 });
+  assert.deepEqual(tagsEmUso([{ tags: "pix, legado" }, { tags: "pix" }, { tags: "" }, {}]), [{ tag: "pix", itens: 2 }, { tag: "legado", itens: 1 }]);
+  assert.deepEqual(tagsEmUso([{ tags: "pix" }, { tags: "mobile" }, { tags: "mobile" }]).map(usoDaTag), ["2 itens", "1 item"]);
 });
 
 test("tags: parecidas pela digitação, pelo plural, pela ordem e pelo começo", () => {

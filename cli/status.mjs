@@ -13,7 +13,7 @@ import { doDesenvolvimento, lerLoop, paradaDoLoop, rodandoNoAutopilot } from "./
 import { carregar } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { normalizarTags, paresParecidos, tagsEmUso } from "./tags.mjs";
-import { lerRoadmap, releaseDosItens } from "./roadmap.mjs";
+import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 import { modoDe, tipoDe } from "./modo.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
@@ -341,9 +341,9 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const f = path.join(raiz, plan, "backlog.md");
   if (!fs.existsSync(f)) throw new Error(`${f} não existe: rode na raiz de um projeto com o Sabiá configurado`);
   const backlog = tabela(lerTexto(f), "id"), porId = Object.fromEntries(backlog.map((l) => [l.id, l])), comentarios = comentariosPorItem(raiz, plan);
-  // a release de cada item, pelo roadmap.md (a da fatia é a do épico pai, quando ela mesma não está numa)
+  // a release de cada item, pela coluna `release` do backlog (a fatia sem ela vale a do épico pai)
   const roadmap = fs.existsSync(path.join(raiz, plan, "roadmap.md")) ? lerRoadmap(lerTexto(path.join(raiz, plan, "roadmap.md"))) : null;
-  const releaseDe = releaseDosItens(roadmap, backlog.map((l) => ({ id: l.id, pai: l.pai || null })));
+  const releaseDe = releasesDosItens(roadmap, backlog.map((l) => ({ id: l.id, pai: l.pai || null, release: semValor(l.release) ? null : l.release }))).de;
   const hoje = agora.toISOString().slice(0, 10), tipo = tipoDe(raiz, plan), sprints = trabalhoDe(raiz, hoje, plan), sprint = sprints[0] ?? null, kanban = tipo.modo === "kanban";
   const onde = kanban ? "no kanban.md" : "na sprint";
   const dias = (d, ate = hoje) => Math.floor((Date.parse(ate) - Date.parse(d)) / 86400000);
@@ -562,8 +562,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     quadro: {
       modo: tipo.modo, escopo: tipo.escopo, config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
       // as tags do backlog (todas as linhas), as mais usadas primeiro, e os pares que parecem a mesma, para juntar
-      tags: tagsEmUso(backlog, roadmap?.releases), tags_parecidas: paresParecidos(tagsEmUso(backlog, roadmap?.releases)),
-      releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, dentro_de: r.dentro_de, tags: r.tags, concluida_em: r.concluida_em })) : [],
+      tags: tagsEmUso(backlog), tags_parecidas: paresParecidos(tagsEmUso(backlog)),
+      releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, dentro_de: r.dentro_de, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em })) : [],
       // as sprints, da aberta para a primeira, com as linhas de cada uma (a página escolhe qual mostra); no kanban, o
       // ciclo único do kanban.md, sem datas
       sprints: sprints.map((x) => ({ ...(x.kanban ? { kanban: true } : {}), chave: x.chave, inicio: x.inicio, fim: x.fim, meta: x.meta, reserva: x.reserva, aberta: x.aberta,

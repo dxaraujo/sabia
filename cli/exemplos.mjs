@@ -129,10 +129,14 @@ export function simular(E, hoje) {
     { nome: "R1", objetivos: E.releases[0], inicio, fim: mais(semanaDe(fechouR1), 4), concluida: fechouR1, itens: [epicos[0], epicos[1]] },
     { nome: "R2", objetivos: E.releases[1], inicio: inicioR2, fim: fimR2, itens: [epicos[2], epicos[3]] },
     { nome: "R3", objetivos: `${E.releases[2]} · ${E.releases[3]}`, inicio: mais(fimR2, 3), fim: mais(fimR2, 84) },
-    { nome: "R3.1", dentro: "R3", objetivos: E.releases[2], tags: epicos[4].tag, inicio: mais(fimR2, 3), fim: mais(fimR2, 42), itens: [epicos[4]] },
-    { nome: "R3.2", dentro: "R3", objetivos: E.releases[3], tags: epicos[5].tag, inicio: mais(fimR2, 45), fim: mais(fimR2, 84), itens: [epicos[5]] }];
+    { nome: "R3.1", dentro: "R3", objetivos: E.releases[2], inicio: mais(fimR2, 3), fim: mais(fimR2, 42), itens: [epicos[4]] },
+    { nome: "R3.2", dentro: "R3", objetivos: E.releases[3], inicio: mais(fimR2, 45), fim: mais(fimR2, 84), itens: [epicos[5]] }];
   // no escopo fechado, tudo o que se faz está numa release; no aberto, os bugs e os pedidos soltos ficam fora
   if (E.escopo === "fechado") { for (const b of bugs) (b.fim && b.fim <= fechouR1 ? releases[0] : releases[1]).itens.push(b); releases[3].itens.push(...soltas); }
+  // a coluna `release` do backlog: a do épico e a de cada fatia dele
+  for (const r of releases) for (const x of r.itens ?? []) { x.rel = r.nome; if (epicos.includes(x)) for (const u of unidades) if (u.ep === x) u.rel = r.nome; }
+  // no escopo fechado as datas das releases são calculadas pelos itens: no arquivo só a conclusão
+  if (E.escopo === "fechado") for (const r of releases) { delete r.inicio; delete r.fim; }
   return { E, KB, hoje, inicio, semanas, po, esp, devs, saiu, pessoas, epicos, unidades, bugs, soltas, sust, sprints, releases };
 }
 
@@ -155,17 +159,17 @@ function backlogMd(P) {
   const ideia = (u) => { const s = P.sprints.filter((x) => !x.aberta && x.inicio <= u.entrou).at(-1); return s ? `origem review ${s.chave}` : null; };
   const doItem = (u) => {
     const triado = u.status !== "nova", quem = u.urgente ? "urgente: o erro atinge quem usa hoje" : null;
-    return [u.id, u.titulo, u.tipo, u.status, u.urgente ? "crítica" : "", u.tamanho, u.dev, u.ep?.id, u.tipo === "bug" ? "externo: suporte" : po.usuario, "", u.ep?.tag ?? (u.tipo === "bug" ? "correcao" : ""), u.motivo,
+    return [u.id, u.titulo, u.tipo, u.status, u.urgente ? "crítica" : "", u.tamanho, u.dev, u.ep?.id, u.rel, u.tipo === "bug" ? "externo: suporte" : po.usuario, "", u.ep?.tag ?? (u.tipo === "bug" ? "correcao" : ""), u.motivo,
       obs(quem, P.soltas[0] === u ? `falta: quem aprova o texto · para ${po.usuario}` : null, P.soltas.includes(u) ? ideia(u) : null, `cadastro por ${u.ep ? esp.usuario : po.usuario} em ${u.entrou}`, triado && `triagem por ${esp.usuario} em ${u.entrou}`,
         u.espFim && `refinamento por ${esp.usuario} em ${u.espFim}`, u.liberada), u.entrou, u.fim];
   };
-  const doEpico = (e) => [e.id, e.titulo, "épico", e.status, "", "", e.espIni ? esp.usuario : "", "", po.usuario, "", e.tag, e.motivo, obs(`cadastro por ${po.usuario} em ${e.entrou}`, e.investir && `refinamento por ${esp.usuario} em ${e.investir}`), e.entrou, e.fim];
-  const doSust = (s) => [s.id, s.titulo, "sustentação", s.status, "", "", s.dev, "", "externo: atendimento", "", CATEGORIAS[s.cat].split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "", obs(`cadastro por ${po.usuario} em ${s.entrou}`), s.entrou, s.fim];
+  const doEpico = (e) => [e.id, e.titulo, "épico", e.status, "", "", e.espIni ? esp.usuario : "", "", e.rel, po.usuario, "", e.tag, e.motivo, obs(`cadastro por ${po.usuario} em ${e.entrou}`, e.investir && `refinamento por ${esp.usuario} em ${e.investir}`), e.entrou, e.fim];
+  const doSust = (s) => [s.id, s.titulo, "sustentação", s.status, "", "", s.dev, "", "", "externo: atendimento", "", CATEGORIAS[s.cat].split(" ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "", obs(`cadastro por ${po.usuario} em ${s.entrou}`), s.entrou, s.fim];
   // a ordem é a prioridade: o urgente, o que anda, o que vem depois; os terminados ficam no fim, do mais novo ao mais antigo
   const PESO = { "em-andamento": 1, impedida: 2, elegivel: 3, aceita: 4, nova: 6 }, abertas = P.unidades.filter((u) => !u.fim).sort((a, b) => (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0) || PESO[a.status] - PESO[b.status] || a.id.localeCompare(b.id));
   const cabeca = abertas.filter((u) => PESO[u.status] < 5), cauda = abertas.filter((u) => PESO[u.status] >= 5);
   const fechados = [...P.unidades.filter((u) => u.fim).map((u) => [u.fim, doItem(u)]), ...P.epicos.filter((e) => e.fim).map((e) => [e.fim, doEpico(e)]), ...P.sust.filter((s) => s.fim).map((s) => [s.fim, doSust(s)])].sort((a, b) => b[0].localeCompare(a[0])).map((x) => x[1]);
-  return `# Backlog\n\n${grade(["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"], [
+  return `# Backlog\n\n${grade(["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"], [
     ...cabeca.map(doItem), ...P.epicos.slice(3, 5).map(doEpico), ...P.sust.filter((s) => !s.fim).map(doSust), ...cauda.map(doItem), doEpico(P.epicos[5]), ...fechados, doEpico(P.epicos[6])])}\n`;
 }
 
@@ -185,7 +189,7 @@ function equipeDe(P) {
   return { $schema: `${SCHEMAS}/equipe.schema.json`, membros: [m(P.po, false, false, true, 20), m(P.esp, false, true, false, 30, [{ inicio: antes, fim: mais(antes, 4) }]), m(a, true, false, false, 40), m(b, true, false, false, 40, [{ inicio: fora, fim: uteis(fora, 4) }]), m(c, true, true, false, 40), m(P.saiu, true, false, false, 40, [], false)] };
 }
 
-const roadmapMd = (P) => `# Roadmap\n\n${P.releases.map((r) => `## ${r.nome}\n\n${grade(["Campo", "Valor"], [...(r.dentro ? [["Dentro de", r.dentro]] : []), ["Objetivos", r.objetivos], ...(r.tags ? [["Tags", r.tags]] : []), ["Início", r.inicio], ["Fim", r.fim], ["Concluída em", r.concluida]])}${r.itens ? `\n\n### Itens\n${r.itens.map((x) => `- ${x.id}`).join("\n")}` : ""}`).join("\n\n")}\n`;
+const roadmapMd = (P) => `# Roadmap\n\n${P.releases.map((r) => `## ${r.nome}\n\n${grade(["Campo", "Valor"], [...(r.dentro ? [["Dentro de", r.dentro]] : []), ["Objetivos", r.objetivos], ...(r.inicio ? [["Início", r.inicio], ["Fim", r.fim]] : []), ["Concluída em", r.concluida]])}`).join("\n\n")}\n`;
 
 const DECISOES = "| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|---|---|---|---|---|", EM_ABERTO = "| Pergunta | Para quem | Bloqueia |\n|---|---|---|";
 
@@ -522,7 +526,7 @@ function readmeMd(raiz, P, agora) {
   const { E, KB } = P, st = statusDoProjeto({ projeto: raiz, exec: () => ({ status: 1, stdout: "" }), agora }), doc = documentosDoProjeto(raiz, st.quadro.itens, { agora }), RS = doc.roadmap.releases.flatMap((r) => [r, ...(r.subs ?? [])]), pv = (r, k) => r.previsao?.[k] ?? "—";
   const arq = [["`backlog.md`", "todos os itens, a situação e as datas"], KB ? ["`kanban.md`", "o trabalho de cada item: quem, início e fim"] : ["`sprints/<ano>/sprint-<nn>.md`", "cada sprint, com os itens, a review, a retrospectiva e as métricas"],
     ...(KB ? [] : [["`historico-de-entregas.md`", "o que cada sprint entregou (gravado na review)"], ["`regras-aprendidas.md`", "as lições que viraram regra (gravadas na retrospectiva)"]]),
-    ["`roadmap.md`", "as releases, com datas e itens; a previsão é calculada, não gravada"], ["`acordos.json` · `equipe.json`", "o modo, o escopo, os limites e as pessoas"], ["`epicos/` · `fatias/` · `sustentacao/` · `atas/`", "os documentos de cada item"]];
+    ["`roadmap.md`", "as releases, com os objetivos" + (P.E.escopo === "fechado" ? " (as datas são calculadas pelos itens)" : " e as datas combinadas") + "; os itens estão na coluna `release` do backlog"], ["`acordos.json` · `equipe.json`", "o modo, o escopo, os limites e as pessoas"], ["`epicos/` · `fatias/` · `sustentacao/` · `atas/`", "os documentos de cada item"]];
   return `# ${E.nome}
 
 > Projeto de exemplo do Sabiá: **${KB ? "kanban" : "scrum"}** com **escopo ${E.escopo}**. Tudo é fictício, e não há código da aplicação: só o que o Sabiá grava. Gerado pelo \`cli/exemplos.mjs\` com a data ${P.hoje}.
@@ -557,7 +561,7 @@ ${grade([KB ? "Semana" : "Nº", "Período", "Fatias e bugs", "Acumulado", "Cycle
 ${E.aPartirDe ? `\nHoje a previsão ignora o que veio antes de ${mais(P.inicio, 7 * E.aPartirDe)} (\`previsao.a_partir_de\` no \`acordos.json\`): as primeiras semanas foram de montagem da equipe. A tabela conta tudo.\n` : ""}
 ## As releases em ${P.hoje}
 
-${grade(["Release", "Fim combinado", "Itens prontos", "50% de chance", "85% de chance", "Farol"], RS.map((r) => [r.release, r.fim, `${r.feitos} de ${r.total}`, r.concluida_em ? `concluída em ${r.concluida_em}` : pv(r, "p50"), pv(r, "p85"), r.previsao?.farol ?? "—"]))}
+${grade(["Release", E.escopo === "fechado" ? "Fim calculado" : "Fim combinado", "Itens prontos", "50% de chance", "85% de chance", ...(E.escopo === "fechado" ? [] : ["Farol"])], RS.map((r) => [r.release, r.fim, `${r.feitos} de ${r.total}`, r.concluida_em ? `concluída em ${r.concluida_em}` : pv(r, "p50"), pv(r, "p85"), ...(E.escopo === "fechado" ? [] : [r.previsao?.farol ?? "—"])]))}
 `;
 }
 

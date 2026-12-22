@@ -49,7 +49,10 @@ Dois campos independentes no `acordos.json` de cada equipe, perguntados no plane
 | `escopo` | `aberto` | o backlog cresce sem fim marcado |
 | | `fechado` | o trabalho é conhecido desde o início, com uma `meta` e, se houver, um `prazo`; item novo, bug e retrabalho ainda podem entrar; a tela Entregas mostra o burn-up do projeto até 100% |
 
-A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim: verde (85% de chance de
+A release de cada item é a coluna `release` do `backlog.md`: mudar a coluna leva o item à outra release, sem editar o
+`roadmap.md`. No escopo `aberto`, o início e o fim da release são declarados; no `fechado`, calculados pelos itens.
+
+A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim (no escopo `aberto`): verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
 `sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Quatro projetos de exemplo, um por
 combinação, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
@@ -370,8 +373,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      cria a nova, e o servidor confere de novo. O checkbox **Tags** da barra mostra ou esconde os chips nos cards (o
      filtro **Tags ▾** e a busca valem do mesmo jeito); o clique no chip filtra, e o **Tags ▾** mostra os pares que
      parecem a mesma, com o **Juntar** (troca em todos os itens, num commit). Com `tags_no_mr` do `acordos.json` (ligado
-     quando falta), as tags vão como labels no MR. O card mostra também o selo da **release** do item (a do
-     épico pai, na fatia), que segue o mesmo checkbox, e o filtro **Release ▾** escolhe uma ou mais releases, ou os
+     quando falta), as tags vão como labels no MR. O card mostra também a **release** do item (a do
+     épico pai, na fatia), numa bandeirinha: cheia na release em curso, vazada nas que vêm depois. O filtro **Release ▾** escolhe uma ou mais releases, ou os
      itens sem release. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
      fatias; na sustentação, o registro), na fatia e no bug as abas **ELM** (os arquivos do `elm/` da pasta da spec:
      o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, vigente ou em
@@ -395,16 +398,16 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os
      tamanhos com a mediana medida. Entregas: no escopo fechado, o
      burn-up do projeto (o percentual feito até 100%, a previsão e o prazo); no aberto, a previsão da release com o Fim
-     declarado; e, com os filtros por release e por tipo, um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Gantt** (o padrão) ou **Lista**: no
-     Gantt, uma barra por release na cor do estado, com o hoje, a linha do atraso, a faixa da previsão com o ◆ e as
-     sprints embaixo, e o clique na barra abre os itens (o que não começou, pontilhado onde a vazão o prevê); na
-     Lista, um bloco por release (os
-     objetivos, o Início e o Fim, a previsão por Monte Carlo, com a faixa e o farol, o selo atrasada ou em risco), com os itens, de qualquer tipo, e o avanço; no fim, os itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
+     declarado; e, com os filtros por release e por tipo, um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Calendário** (o padrão) ou **Quadro**: no
+     Calendário, uma linha por release e sub-release, com a parte feita, as datas, o hoje, o prazo do projeto e, no escopo
+     aberto, o farol; a coluna dos nomes fica parada, os meses rolam de lado, e o clique no nome abre os itens. A release
+     dividida é um colchete com a soma das sub-releases. No Quadro, uma coluna por release com os itens dela, os
+     concluídos recolhidos, e a coluna dos itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
      previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, com uma bolinha dizendo se a meta foi atingida) e, da
      sprint escolhida, o lead time, o SLE e as entregas; no `kanban`, o mesmo painel por semana. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
      por situação, urgente e tipo, `tag:<tag>` na busca, as tags e os documentos de cada item: o link leva à página dele, o que falta aparece
-     apagado), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
+     apagado, e a release), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
    - **No modo `kanban`**: o quadro não tem as raias Product Backlog e Sprint Backlog, a tela Equipe mostra as ausências
@@ -428,9 +431,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - Nas duas cerimônias, o `sprint-<nn>.md` só muda no botão Publicar, com commit e push; depois, de volta ao agente,
      a `sa-planejamento.review` grava o Histórico de Entregas e as Métricas, e a `sa-planejamento.retrospectiva` leva
      as lições marcadas às Regras aprendidas da equipe (`<planejamento>/regras-aprendidas.md`).
-   - **`sabia tags`**: as tags do backlog e das releases da equipe, com quantos itens e releases usam cada uma e os
+   - **`sabia tags`**: as tags do backlog da equipe, com quantos itens usam cada uma e os
      pares que parecem a mesma; `--parecidas <tag…>` confere as novas (os agentes perguntam antes de gravar) e
-     `--juntar <de> <para>` troca uma pela outra em todos os itens e no `roadmap.md`, num commit na branch base.
+     `--juntar <de> <para>` troca uma pela outra em todos os itens, num commit na branch base.
    - **`sabia roadmap`**: o **roadmap completo**, a página gerencial, só leitura, de todas as equipes (`--rede` e
      `--porta` como no painel; padrão 4791, e 4781 com `--rede`). O Gantt da aba Roadmap, com um grupo por equipe num
      eixo comum, lido do `roadmap.md`, do backlog e das sprints na branch base de cada uma no remoto (sem acesso, a
@@ -439,14 +442,13 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      estado e tag. Com `--json`, o roadmap da equipe (`--equipe`, padrão a ativa), o que a aba Roadmap mostra; com
      `--json --todas`, o de todas: cada release com o avanço, o estado,
      o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão; o épico sem
-     fatias pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (objetivos, datas, itens
-     e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; o formato antigo é lido, com aviso.
-     **Sub-releases e tags:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos,
-     datas, tags e itens próprios; a release com sub-releases não tem itens, soma o avanço delas, fica com a previsão
-     da última e só conclui depois de todas). A release e a sub-release têm `Tags` (até 5, como as dos itens, sem
-     herança). No Gantt, a release com sub-releases tem a barra de resumo, que abre e fecha as sub-releases; o filtro
-     por tag vale pelas tags das releases, das sub-releases e dos itens, e o resumo conta as sub-releases atrasadas ou
-     em risco. No quadro, o selo do card mostra a sub-release e o filtro **Release ▾** fica em árvore.
+     fatias pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (os objetivos, as
+     datas no escopo aberto e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; os itens estão na coluna
+     `release` do backlog, que quem tem `produto` troca também na página do item (no épico, as fatias abertas vão junto). O
+     formato antigo é lido, com aviso, e o `sabia atualizar` passa a lista de itens de cada release para a coluna.
+     **Sub-releases:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos e datas próprios). A
+     release dividida soma o avanço delas, fica com a previsão da última e só conclui depois de todas. No quadro, o filtro
+     **Release ▾** fica em árvore.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint. No modo `kanban`, só as de fluxo, por semana.

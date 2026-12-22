@@ -63,7 +63,7 @@ test("F11 cada equipe no seu endereço: abre na do --equipe, o seletor, o quadro
   assert.match(html, /<select id="equipe-sel"[^>]*><option value="\/cor">Core \(cor\)<\/option><option value="\/pag" selected>Pagamentos \(pag\)<\/option>/);
   // o filtro da release, o selo no card e o Gantt da aba Roadmap vão na página
   assert.match(html, /<button type="button" class="btn" id="rel-btn" popovertarget="rel-menu"/);
-  assert.match(html, /\.rel-c\{/);
+  assert.match(html, /\.rel-b\{/);
   assert.match(html, /window\.sabiaGantt = /);
   // o item é um endereço só, e os links dele voltam ao quadro da equipe dele
   const item = await (await pega(q, "/item/pag-ft-007")).text();
@@ -158,11 +158,11 @@ test("F11 o roadmap completo sai da base de cada equipe no remoto, com um fetch 
   // o painel da equipe não tem mais a rota do roadmap de todas
   const pn = await abrir();
   assert.equal((await pega(pn, "/cor/roadmap.json")).status, 404);
-  // R1: o épico com 2 fatias, 1 concluída; as datas vêm do arquivo
-  assert.deepEqual(cor.roadmap.releases.map((r) => [r.release, r.inicio, r.fim, r.itens.map((x) => `${x.id}:${x.concluidas}/${x.fatias}`).join()]), [["R1", "2026-11-02", "2027-01-29", "cor-ep-01:1/2"], ["R2", "2027-02-01", "2027-03-26", ""]]);
+  // R1: as 2 fatias do épico, 1 concluída; as datas vêm do arquivo
+  assert.deepEqual(cor.roadmap.releases.map((r) => [r.release, r.inicio, r.fim, `${r.epicos.map((x) => x.id)}:${r.feitos}/${r.total}`]), [["R1", "2026-11-02", "2027-01-29", "cor-ep-01:1/2"], ["R2", "2027-02-01", "2027-03-26", ":0/0"]]);
   assert.deepEqual([cor.atualizada, cor.motivo, cor.roadmap.formato], [true, null, "novo"]);
   // da PAG, o que só está no remoto: a pasta desta máquina nem tem o roadmap.md (no formato antigo, com o aviso)
-  assert.deepEqual(pag.roadmap.releases.map((r) => [r.release, r.itens[0].titulo, r.previsao_escrita]), [["P1", "Pix", "2027-03-31"]]);
+  assert.deepEqual(pag.roadmap.releases.map((r) => [r.release, r.epicos[0].titulo, r.previsao_escrita]), [["P1", "Pix", "2027-03-31"]]);
   assert.match(pag.roadmap.avisos[0], /formato antigo/);
   assert.ok(!fs.existsSync(path.join(p, PLAN, "pag/roadmap.md")));
 });

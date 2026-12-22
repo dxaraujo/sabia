@@ -11,6 +11,12 @@
   a previsão, o prazo e os itens que entraram depois. 100% são as fatias e os bugs do backlog, sem os cancelados.
 - **Escopo aberto só tem previsão com data**: a release com o Fim declarado ganha, em Entregas, o que falta, o que cabe e
   quando termina. Sem o Fim, não há previsão.
+- **A release é uma coluna do backlog**: `release`, logo depois de `pai`. Mudar a coluna leva o item à outra release, sem
+  editar o `roadmap.md`; a fatia sem ela vale a do épico. Quem tem `produto` a troca na página do item. O `sabia atualizar`
+  passa a lista `### Itens` de cada release para a coluna e diz o que gravou. A release não tem mais tags; os itens têm.
+- **Datas da release** declaradas no escopo `aberto` e calculadas pelos itens no `fechado`.
+- **Roadmap em Calendário ou Quadro**: uma linha compacta por release, com a coluna dos nomes parada e os meses rolando de
+  lado; o clique abre os itens. No Quadro, uma coluna por release. No quadro Kanban, a release é uma bandeirinha no card.
 - **Filtros por release e por tipo** na tela Entregas.
 - **Previsão por Monte Carlo** no roadmap, com a faixa P50 a P95 e o farol verde, amarelo, vermelho ou cinza;
   `previsao.a_partir_de` no `acordos.json` para deixar o começo do histórico de fora.

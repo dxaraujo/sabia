@@ -8,7 +8,7 @@ import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente } from "./telas.mjs";
-import { CSS_GANTT, scriptDoGantt } from "./roadmap.mjs";
+import { CSS_GANTT, scriptDoGantt } from "./gantt.mjs";
 import { ID_FONTE } from "./equipes.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { scriptDasTags } from "./tags.mjs";
@@ -219,7 +219,10 @@ select:hover{background:var(--suave-h)}
 .tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:0;border-radius:10px;background:var(--suave);font:500 11px/1 var(--body);color:var(--title);white-space:nowrap;cursor:pointer}
 .tag:hover{background:var(--suave-h)}
 .tag.mais{background:none;color:var(--muted);cursor:default}
-.rel-c{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:color-mix(in srgb,var(--brand) 16%,var(--card));font:600 11px/1 var(--body);color:var(--title);white-space:nowrap}
+.rel-b{display:inline-flex;align-items:center;gap:4px;margin-left:2px;font:500 11.5px/16px var(--body);color:var(--muted);white-space:nowrap}
+.rel-b svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.rel-b.ag{color:var(--blue);font-weight:600}
+.rel-b:is(.ag,.ok) .p{fill:currentColor}
 #rel-menu{min-width:200px}
 #rel-menu label{display:flex;align-items:center;gap:8px;padding:6px 10px;font:400 14px/20px var(--body)}
 #rel-menu label small{margin-left:auto;color:var(--muted)}
@@ -428,8 +431,16 @@ function cliente() {
   const linhasDe = (c, sp = SP[si]) => (sp?.itens ?? []).filter((l) => l.id === c.id);
   const passa = (c) => !desligados.has(c.tipo ?? "") && (!soAvisos || c.avisos.length) && (!filtroTags.size || (c.tags ?? []).some((x) => filtroTags.has(x))) && (!filtroRel.size || filtroRel.has(c.release ?? "") || filtroRel.has(paiDe(c.release)))
     && (!texto || [c.id, c.titulo, c.responsavel, nome(c.responsavel), ...(c.tags ?? [])].join(" ").toLowerCase().includes(texto));
-  // o selo da release vai junto dos chips das tags (o mesmo checkbox mostra ou esconde)
-  const chipsDe = (c) => { const ts = c.tags ?? [], rel = c.release ? '<span class="rel-c" title="Release ' + esc(c.release) + (paiDe(c.release) ? " · dentro de " + esc(paiDe(c.release)) : "") + '">' + esc(c.release) + "</span>" : ""; return ts.length || rel ? '<div class="tags-c">' + rel + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
+  // a release do card, numa bandeirinha discreta: cheia na release em curso e nas concluídas, vazada nas que vêm depois. As
+  // datas são as do roadmap calculado, quando a página o tem (no escopo fechado o arquivo não as guarda)
+  const RELEASE = new Map([...(Q.releases ?? []), ...(D.documentos?.roadmap?.releases ?? []).flatMap((r) => [r, ...(r.subs ?? [])])].map((r) => [r.release, r]));
+  const bandeira = (c) => {
+    const r = c.release && RELEASE.get(c.release);
+    if (!r) return "";
+    const q = r.concluida_em ? "concluída em " + dataBr(r.concluida_em) : r.inicio && r.fim ? dataBr(r.inicio) + " a " + dataBr(r.fim) : "sem datas", d = paiDe(c.release);
+    return '<span class="rel-b' + (r.concluida_em ? " ok" : r.marca === "em curso" ? " ag" : "") + '" title="' + esc(["Release " + c.release, d ? "dentro de " + d : "", q, ...(r.objetivos ?? [])].filter(Boolean).join(" · ")) + '"><svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M1 1v9.5"/><path class="p" d="M1 1.2h7L6 3.7l2 2.5H1z"/></svg>' + esc(c.release) + "</span>";
+  };
+  const chipsDe = (c) => { const ts = c.tags ?? []; return ts.length ? '<div class="tags-c">' + ts.slice(0, 3).map((x) => '<button type="button" class="tag' + (filtroTags.has(x) ? " ligada" : "") + '" data-tag="' + esc(x) + '" title="Filtrar por ' + esc(x) + '">' + esc(x) + "</button>").join("")
     + (ts.length > 3 ? '<span class="tag mais" title="' + esc(ts.slice(3).join(", ")) + '">+' + (ts.length - 3) + "</span>" : "") + "</div>" : ""; };
   // o backlog: o item que não terminou, não começou e não está na sprint aberta
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
@@ -478,7 +489,7 @@ function cliente() {
     if (c.trilha) d.push(esc(c.trilha));
     if (c.autonomia) d.push(esc(c.autonomia));
     for (const l of linhasDe(c)) if (l.tarefas) d.push(esc(l.tarefas));
-    return '<article class="cartao" data-card="' + esc(c.id) + '" data-tipo="' + esc(c.tipo) + '"' + (arrasta ? ' draggable="true"' : "") + '><div class="chapeu"><a class="id" href="/item/' + encodeURIComponent(c.id) + '" title="Abrir o item">' + esc(c.id) + '</a><span class="tipo">' + esc(c.tipo ?? "sem tipo") + "</span>"
+    return '<article class="cartao" data-card="' + esc(c.id) + '" data-tipo="' + esc(c.tipo) + '"' + (arrasta ? ' draggable="true"' : "") + '><div class="chapeu"><a class="id" href="/item/' + encodeURIComponent(c.id) + '" title="Abrir o item">' + esc(c.id) + '</a><span class="tipo">' + esc(c.tipo ?? "sem tipo") + "</span>" + bandeira(c)
       + (c.comentarios ? '<a class="com-n" href="/item/' + encodeURIComponent(c.id) + '" title="' + c.comentarios + (c.comentarios === 1 ? " comentário" : " comentários") + '">' + BALAO + "<span>" + c.comentarios + '</span><span class="sr"> ' + (c.comentarios === 1 ? "comentário" : "comentários") + "</span></a>" : "") + (nv ? ponto(nv) : "")
       + (acs.length ? '<button type="button" class="card-btn" data-card-menu="' + esc(c.id) + '" aria-label="Ações de ' + esc(c.id) + '">' + PONTOS + "</button>" : "") + "</div>"
       + '<div class="corpo"><h3>' + (c.titulo ? esc(c.titulo) : '<span class="semtitulo">sem título</span>') + "</h3>"
@@ -517,7 +528,7 @@ function cliente() {
   // início, o fim e o lead time daquele trabalho; no backlog, uma por item
   function tabela(titulo, sub, linhas, sp, aberta) {
     const dt = (d) => (d ? dataBr(d) : ""), avisos = (c) => { const nv = nivelDe(c); return nv ? ponto(nv) + esc(c.avisos.map((a) => a.mensagem).join("; ")) : ""; };
-    const comum = (c) => '<td class="id"><a class="id" href="/item/' + encodeURIComponent(c.id) + '">' + esc(c.id) + '</a></td><td class="tit">' + esc(c.titulo ?? "sem título") + '</td><td class="nw" data-tipo="' + esc(c.tipo) + '"><span class="t"></span>' + esc(c.tipo ?? "")
+    const comum = (c) => '<td class="id"><a class="id" href="/item/' + encodeURIComponent(c.id) + '">' + esc(c.id) + '</a></td><td class="tit">' + esc(c.titulo ?? "sem título") + '</td><td class="nw" data-tipo="' + esc(c.tipo) + '"><span class="t"></span>' + esc(c.tipo ?? "") + " " + bandeira(c)
       + '</td><td class="nw">' + esc(col(c.coluna)?.nome ?? c.coluna) + '</td><td class="col-tags">' + chipsDe(c) + "</td>";
     const linha = sp
       ? ({ c, l }) => "<tr>" + comum(c) + '<td class="nw">' + esc(l.trabalho ?? "") + '</td><td class="nw">' + esc(l.responsavel ? nome(l.responsavel) : "") + '</td><td class="nw">' + dt(l.iniciada_em)

@@ -10,7 +10,7 @@ import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previ
 import { burnupDoProjeto, releasesComPrazo } from "./burnup.mjs";
 import { tipoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
-import { releaseDosItens, roadmapDaEquipe } from "./roadmap.mjs";
+import { lerRoadmap, releasesDosItens, roadmapDaEquipe } from "./roadmap.mjs";
 
 /** Os arquivos que as telas leem, com a pasta de planejamento da equipe (`PLAN`). */
 export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: `${PLAN}/regras-aprendidas.md`, sabia: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
@@ -255,7 +255,9 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, ...metricasDe(semanasDoKanban(sprints[0], hoje), backlog, { sle, reservaPct: null }), duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o roadmap com a previsão (o Monte Carlo); e, para a tela Entregas, o burn-up do projeto (escopo fechado) ou as
   // releases com o Fim declarado (escopo aberto)
-  const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado", roadmap = road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe, aberto: !fechado });
+  const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado";
+  // o card traz a release já resolvida; aqui vale a gravada na coluna, para os avisos dizerem a que não existe
+  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo });
   const prev = temBacklog ? previsaoDe(sprints, backlog, hoje, { aPartirDe }) : null, burnup = fechado && temBacklog ? burnupDoProjeto({ itens: backlog, ciclos: sprints, hoje, prazo: tipo.prazo, prev }) : null;
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
@@ -273,7 +275,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     metricas,
     burnup, com_prazo: fechado ? [] : releasesComPrazo(roadmap, prev),
     // a release de cada fatia e bug (a do item ou a do épico pai), para o filtro das entregas
-    release_de: Object.fromEntries(releaseDosItens(roadmap, itens)),
+    release_de: Object.fromEntries(road == null ? [] : releasesDosItens(lerRoadmap(road), naRelease).de),
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
     retro: KB ? null : sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,

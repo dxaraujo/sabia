@@ -8,7 +8,7 @@ A pasta do produto.
 ## Faça
 
 Sem `<planejamento>/backlog.md` → crie-o com a tabela vazia, nestas colunas: id · título · tipo · status ·
-prioridade · tamanho · responsável · pai · relator · ib · motivo · obs · entrou_em · concluida_em. Crie também
+prioridade · tamanho · responsável · pai · release · relator · ib · tags · motivo · obs · entrou_em · concluida_em. Crie também
 as subpastas que faltam do passo `pasta-produto`. Existe → não mexa.
 
 **Projeto do zero:** o backlog nasce vazio, como em todo projeto. O esqueleto não é escrito aqui: o cadastro é o único

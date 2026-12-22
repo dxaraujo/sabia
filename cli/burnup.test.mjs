@@ -47,10 +47,10 @@ test("burn-up: sem prazo, sem histórico, com o prazo vencido, tudo feito e o ba
   assert.deepEqual([z.total, z.pontos.at(-1).pct, z.concluido_em], [0, 0, null]);
 });
 
-test("releases com prazo (escopo aberto): só a aberta, com o Fim e sem épico por dividir", () => {
+test("releases com prazo (escopo aberto): só a aberta, com o Fim e com previsão", () => {
   const prev = previsaoDe(CICLOS, ITENS, HOJE), p = { p50: "2027-01-10", p85: "2027-01-24", unidades: 2, farol: "verde" };
-  const r = (release, o) => ({ release, objetivos: [], fim: "2027-02-01", concluida_em: null, previsao: p, itens: [{ tipo: "fatia", status: "concluida" }, { tipo: "épico", concluidas: 3 }], ...o });
-  const c = releasesComPrazo({ releases: [r("R1", { concluida_em: "2026-12-01" }), r("R2"), r("R3", { fim: null, previsao: null }), r("R4", { itens: [{ tipo: "épico", estimado: true }] })] }, prev);
+  const r = (release, o) => ({ release, objetivos: [], fim: "2027-02-01", concluida_em: null, previsao: p, total: 6, feitos: 4, itens: [], ...o });
+  const c = releasesComPrazo({ releases: [r("R1", { concluida_em: "2026-12-01" }), r("R2"), r("R3", { fim: null, previsao: null }), r("R4", { previsao: null })] }, prev);
   assert.deepEqual(c.map((x) => [x.release, x.feitos, x.falta, x.total, x.periodos]), [["R2", 4, 2, 6, 3]]);
   assert.deepEqual(releasesComPrazo({ releases: [r("R2")] }, null), []);
 });

@@ -8,7 +8,8 @@ Valem em todos os fluxos da skill.
 - **Arquivos** em `<planejamento>/`, cada um pelo seu template:
   - `equipe.json`, validado pelo [equipe.schema.json](~/.sabia/framework/schemas/equipe.schema.json): o template `sa-planejamento/equipe.md`;
   - `acordos.json`, validado pelo [acordos.schema.json](~/.sabia/framework/schemas/acordos.schema.json): o template `sa-planejamento/acordos.md`;
-  - `roadmap.md` (opcional): o template `sa-planejamento/roadmap.md`; a previsão e o atraso de cada release saem de
+  - `roadmap.md` (opcional): o template `sa-planejamento/roadmap.md`; os itens de cada release estão na coluna `release`
+    do `backlog.md`; a previsão e o atraso de cada release saem de
     `npx sabia roadmap --json`, nunca do arquivo;
   - `kanban.md`, só no modo `kanban`: o template `sa-planejamento/kanban.md`; os três abaixo são só do `scrum`;
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;

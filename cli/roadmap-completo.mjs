@@ -7,7 +7,7 @@ import http from "node:http";
 import path from "node:path";
 import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc, linksDaRede } from "./kanban.mjs";
 import { CSS_TELAS } from "./telas.mjs";
-import { CSS_GANTT, scriptDoGantt } from "./roadmap.mjs";
+import { CSS_GANTT, scriptDoGantt } from "./gantt.mjs";
 import { remotoDoProjeto, roadmapCompleto } from "./remoto.mjs";
 
 // portas fixas, como as do painel (o tema fica guardado por origem), e outras que as dele, para os dois abrirem juntos
@@ -83,7 +83,7 @@ function cliente() {
     const n = grupos.reduce((s, g) => s + g.releases.length, 0);
     $("#conta").textContent = fs || ft ? pl(n, "release", "releases") + " no filtro" : "";
     const g = $("#gantt");
-    g.innerHTML = window.sabiaGantt.html(grupos, { hoje: D.hoje, paraItem: null });
+    g.innerHTML = window.sabiaGantt.html(grupos, { hoje: D.hoje });
     window.sabiaGantt.ligar(g);
   }
   for (const s of Object.values(sel)) s.addEventListener("change", desenhar);

@@ -85,12 +85,13 @@ export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null
 }
 
 /** No escopo aberto, as releases (ou sub-releases) abertas com o Fim declarado: o que falta, quanto cabe até o Fim e quando
- *  terminam. A que tem épico ainda sem fatias fica fora: não se sabe o tamanho dela. `roadmap`, o do `roadmapDaEquipe`. */
+ *  terminam. A que tem épico ainda sem fatias não
+ *  tem previsão: não se sabe o tamanho dela. `roadmap`, o do `roadmapDaEquipe`. */
 export function releasesComPrazo(roadmap, prev) {
   if (!prev?.mc) return [];
-  return (roadmap?.releases ?? []).flatMap((r) => (r.subs?.length ? r.subs : [r])).filter((r) => !r.concluida_em && r.fim && r.previsao?.p85 && r.previsao.unidades && !r.itens.some((x) => x.estimado)).map((r) => {
-    const feitos = r.itens.reduce((q, x) => q + (x.tipo === "épico" ? x.concluidas : CONTA.has(x.tipo) && CONCLUIDO.has(x.status) ? 1 : 0), 0), k = cabem(prev, r.fim);
-    return { release: r.release, objetivos: r.objetivos, fim: r.fim, feitos, falta: r.previsao.unidades, total: feitos + r.previsao.unidades, periodos: k, unidade: prev.unidade,
+  return (roadmap?.releases ?? []).flatMap((r) => (r.subs?.length ? r.subs : [r])).filter((r) => !r.concluida_em && r.fim && r.previsao?.p85).map((r) => {
+    const k = cabem(prev, r.fim);
+    return { release: r.release, objetivos: r.objetivos, fim: r.fim, feitos: r.feitos, falta: r.total - r.feitos, total: r.total, periodos: k, unidade: prev.unidade,
       cabem: k ? prev.mc.quantos(k).p85 : 0, p50: r.previsao.p50, p85: r.previsao.p85, farol: r.previsao.farol };
   });
 }

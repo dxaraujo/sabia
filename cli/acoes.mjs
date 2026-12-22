@@ -16,8 +16,8 @@ import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO } from "./status.mjs";
-import { celulaDeTags, conferirTags, juntarNoRoadmap, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
-import { lerRoadmap } from "./roadmap.mjs";
+import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
+import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 
 // as seis categorias da Sustentação (a série do id)
 const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
@@ -103,7 +103,7 @@ export function trabalhoNaSprint(item) {
  *  `novas` ({ coluna: depois_de }) acrescenta a coluna que a tabela antiga não tem, só quando alguma linha a preenche:
  *  aí o cabeçalho, o separador e todas as linhas ganham a célula. */
 // a coluna `tags` entra no backlog antigo, depois do `ib`, na primeira gravação que a usa
-const COM_TAGS = { novas: { tags: "ib" } };
+const COLUNAS_NOVAS = { novas: { release: "pai", tags: "ib" } };
 
 export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {}) {
   const ls = texto.split("\n"), i = ls.findIndex((l) => l.trim().startsWith("|") && celulas(l)[0] === coluna);
@@ -121,6 +121,33 @@ export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {
   }
   const escrita = novas.map((o) => (o._texto && JSON.stringify(o) === o._antes ? o._texto : `| ${cab.map((c) => o[c] ?? "").join(" | ")} |`));
   return [...ls.slice(0, i + 2), ...escrita, ...ls.slice(j)].join("\n");
+}
+
+/** Os itens das releases passam das listas `### Itens` do roadmap.md para a coluna `release` do backlog.md (a fatia sem
+ *  release própria recebe a do épico), e as listas e o campo Tags saem do roadmap. O que a lista cita e o backlog não tem
+ *  fica nela. Puro, para o `sabia atualizar`. → { roadmap, backlog, por: [{ release, ids }], tags: [{ release, tags }],
+ *  ficou: [ids e textos] } ou nulo quando não há o que passar. */
+export function releasesParaColuna(roadmap, backlog) {
+  const lido = lerRoadmap(roadmap), tags = lido.releases.filter((r) => r.tags.length).map((r) => ({ release: r.release, tags: r.tags }));
+  // as listas como estão escritas: a da release com sub-releases o `lerRoadmap` esvazia, e ela não pode sumir daqui
+  const temLista = /^### itens\s*$/im.test(roadmap), temTags = /^\|\s*tags\s*\|/im.test(roadmap);
+  if (lido.formato !== "novo" || (!temLista && !temTags)) return null;
+  const linhas = tabela(backlog, "id"), { de } = releasesDosItens(lido, linhas.map((l) => ({ id: l.id, pai: semValor(l.pai) ? null : l.pai, release: semValor(l.release) ? null : l.release })));
+  const mudam = new Map(linhas.filter((l) => semValor(l.release) && de.has(l.id.toLowerCase())).map((l) => [l.id, de.get(l.id.toLowerCase())]));
+  const novo = mudam.size ? editarTabela(backlog, "id", (ls) => { for (const l of ls) if (mudam.has(l.id)) l.release = mudam.get(l.id); }, COLUNAS_NOVAS) : backlog;
+  const passou = new Set(tabela(novo, "id").filter((l) => !semValor(l.release)).map((l) => l.id.toLowerCase())), ficou = [], out = [];
+  let lista = null;
+  const fecha = () => { if (lista?.resto.length) out.push(lista.titulo, ...lista.resto, ""); lista = null; };
+  for (const l of roadmap.split("\n")) {
+    if (/^### itens\s*$/i.test(l)) { fecha(); lista = { titulo: l, resto: [] }; continue; }
+    if (lista && /^#{1,3} /.test(l)) fecha();
+    if (lista) { if (l.trim()) { const id = l.replace(/^\s*[-*]\s+/, "").split(/\s/)[0].replace(/[`*]/g, ""); if (!passou.has(id.toLowerCase())) { lista.resto.push(l); ficou.push(l.replace(/^\s*[-*]\s+/, "").trim()); } } continue; }
+    if (/^\|\s*tags\s*\|/i.test(l)) continue;
+    out.push(l);
+  }
+  fecha();
+  const por = lido.releases.map((r) => ({ release: r.release, ids: [...mudam].filter(([, x]) => x === r.release).map(([id]) => id) })).filter((x) => x.ids.length);
+  return { roadmap: out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n*$/, "\n"), backlog: novo, por, tags, ficou };
 }
 
 /** Quem está no quadro: o `usuario` do perfil desta máquina (`.sabia/local/perfil.json`), procurado no `equipe.json`.
@@ -186,9 +213,16 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   if (!fs.existsSync(path.join(raiz, BACKLOG))) throw new Error(`${BACKLOG} não existe`);
   let backlog = ler(BACKLOG);
   const itens = memo && textos[BACKLOG] === undefined ? (memo["#itens"] ??= tabela(backlog, "id")) : tabela(backlog, "id");
-  // as tags em uso: as dos itens e as das releases (o roadmap.md, quando há)
   const ROADMAP = `${PLAN}/roadmap.md`, roadmapTexto = () => (fs.existsSync(path.join(raiz, ROADMAP)) ? ler(ROADMAP) : null);
-  const emUso = () => tagsEmUso(itens, roadmapTexto() == null ? [] : lerRoadmap(roadmapTexto()).releases);
+  const emUso = () => tagsEmUso(itens);
+  // a release que um item pode levar: a que existe no roadmap.md e não tem sub-releases (nela, o item vai numa sub)
+  const releaseValida = (nome) => {
+    const rs = roadmapTexto() == null ? [] : lerRoadmap(roadmapTexto()).releases, r = rs.find((x) => x.release.toLowerCase() === nome.toLowerCase()), subs = r ? rs.filter((x) => x.dentro_de === r.release) : [];
+    if (!r) throw new Error(`a release ${nome} não existe no roadmap.md`);
+    if (subs.length) throw new Error(`a ${r.release} tem sub-releases: escolha ${subs.map((x) => x.release).join(" ou ")}`);
+    return r.release;
+  };
+  const releaseDe = (id) => (roadmapTexto() == null ? null : releasesDosItens(lerRoadmap(roadmapTexto()), itens.map((l) => ({ id: l.id, pai: l.pai || null, release: semValor(l.release) ? null : l.release }))).de.get(id.toLowerCase()) ?? null);
   // a sonda: confere só o que vale antes de a pessoa informar algo (quem pode, o status, os documentos) e não prepara nada
   const sonda = acao.sonda === true, SONDA = { sonda: true };
   // reordenar: os itens citados trocam de lugar entre as posições que já ocupam; o que não foi citado fica onde está
@@ -251,7 +285,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     // as tags: a nova parecida com uma já gravada só entra confirmada (tags_novas_confirmadas)
     const conf = conferirTags(acao.tags, emUso(), acao.tags_novas_confirmadas);
     if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
-    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, relator, ib, tags: celulaDeTags(conf.tags), obs, entrou_em: hoje }], COM_TAGS);
+    // a fatia e o bug com pai nascem na release do épico
+    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, release: (pai && releaseDe(pai)) || "", relator, ib, tags: celulaDeTags(conf.tags), obs, entrou_em: hoje }], COLUNAS_NOVAS);
     const arquivos = { [BACKLOG]: nova }, esperado = limpo(acao.esperado, 300), passos = limpo(acao.passos, 300), deOnde = limpo(acao.origem_pedido, 120);
     if (tipo !== "bug" && (esperado || passos)) throw new Error("esperado e passos são do bug");
     if (tipo !== "sustentação" && deOnde) throw new Error("a origem do pedido é da sustentação");
@@ -264,20 +299,17 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
     return { arquivos, remover: [], commit: `backlog: cadastro ${id}`, avisos: [aviso, ...avisoUrg], id };
   }
-  // juntar tags: a tag `de` vira `para` em todos os itens e em todas as releases, num commit só. Qualquer pessoa da equipe
+  // juntar tags: a tag `de` vira `para` em todos os itens, num commit só. Qualquer pessoa da equipe
   if (acao.tipo === "juntar-tags") {
     if (!usuario) throw new Error(FORA_DA_EQUIPE);
     const de = normalizarTag(acao.de), para = normalizarTag(acao.para);
     if (!de || !para) throw new Error("diga a tag que sai e a que fica");
     if (de === para) throw new Error("as duas tags são a mesma");
-    if (!emUso().some((x) => x.tag === de)) throw new Error(`nenhum item nem release usa a tag ${de}`);
+    if (!emUso().some((x) => x.tag === de)) throw new Error(`nenhum item usa a tag ${de}`);
     if (sonda) return SONDA;
-    const n = itens.filter((l) => normalizarTags(l.tags).includes(de)).length, arquivos = {};
-    if (n) arquivos[BACKLOG] = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); }, COM_TAGS);
-    const rm = roadmapTexto() == null ? { releases: 0 } : juntarNoRoadmap(roadmapTexto(), de, para);
-    if (rm.releases) arquivos[ROADMAP] = rm.texto;
-    const avisos = [n && `${n} ${n === 1 ? "item trocou" : "itens trocaram"} ${de} por ${para}`, rm.releases && `${rm.releases} ${rm.releases === 1 ? "release trocou" : "releases trocaram"} ${de} por ${para}`].filter(Boolean);
-    return { arquivos, remover: [], commit: `${n ? "backlog" : "roadmap"}: tags ${de} → ${para}`, avisos };
+    const n = itens.filter((l) => normalizarTags(l.tags).includes(de)).length;
+    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); }, COLUNAS_NOVAS);
+    return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${de} → ${para}`, avisos: [`${n} ${n === 1 ? "item trocou" : "itens trocaram"} ${de} por ${para}`] };
   }
   const item = itens.find((l) => mesmoId(l.id, acao.id));
   if (!item) throw new Error(`${acao.id ?? "o item"} não está no backlog`);
@@ -288,9 +320,26 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (sonda) return SONDA;
     const conf = conferirTags(acao.tags, emUso(), acao.confirmadas);
     if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
-    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id).tags = celulaDeTags(conf.tags); }, COM_TAGS);
+    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id).tags = celulaDeTags(conf.tags); }, COLUNAS_NOVAS);
     if (nova === backlog || celulaDeTags(conf.tags) === celulaDeTags(item.tags)) throw new Error("nada mudou");
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${item.id}`, avisos: [] };
+  }
+  // release: a entrega em que o item vai sair (vazia = sem release). De quem tem produto. As fatias e os bugs abertos do
+  // épico que estavam na mesma release vão junto
+  if (acao.tipo === "release") {
+    if (!usuario) throw new Error(FORA_DA_EQUIPE);
+    if (!usuario.produto) throw new Error("isso é de quem tem produto");
+    if (TERMINAIS.includes(item.status)) throw new Error(`${item.id} está ${item.status}`);
+    if (roadmapTexto() == null) throw new Error("o roadmap.md não existe: a sa-planejamento.inicial cria as releases");
+    if (sonda) return SONDA;
+    const antes = releaseDe(item.id), para = limpo(acao.release, 60) ? releaseValida(limpo(acao.release, 60)) : "";
+    if ((antes ?? "") === para) throw new Error("nada mudou");
+    if (!para && !semValor(item.pai) && releaseDe(item.pai)) throw new Error(`a release vem do épico ${item.pai}: escolha outra, ou tire a do épico`);
+    const juntos = item.tipo === "épico" ? itens.filter((l) => l.pai && mesmoId(l.pai, item.id) && !TERMINAIS.includes(l.status) && releaseDe(l.id) === antes).map((l) => l.id) : [];
+    // a fatia concluída do épico fica onde foi entregue: grava a release dela antes de a do épico mudar
+    const ficam = item.tipo === "épico" && antes ? itens.filter((l) => l.pai && mesmoId(l.pai, item.id) && semValor(l.release) && !juntos.includes(l.id) && releaseDe(l.id) === antes).map((l) => l.id) : [];
+    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (l.id === item.id || juntos.includes(l.id)) l.release = para; else if (ficam.includes(l.id)) l.release = antes; }, COLUNAS_NOVAS);
+    return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: ${item.id} ${para ? `na release ${para}` : "sem release"}`, avisos: juntos.length ? [`${juntos.join(", ")} ${juntos.length === 1 ? "foi" : "foram"} junto`] : [] };
   }
   // o ciclo onde a tarefa grava: a sprint aberta (scrum) ou o kanban.md (kanban)
   const sprint = (memo ? (memo["#sprints"] ??= trabalhoDe(raiz, hoje, PLAN)) : trabalhoDe(raiz, hoje, PLAN))[0] ?? null, linhas = (sprint?.itens ?? []).filter((x) => x.Item === item.id), abertas = linhas.filter((x) => !ehData(x.concluida_em));
