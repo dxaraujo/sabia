@@ -16,11 +16,11 @@ import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills,
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes, sugerirPerfil } from "./equipes.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
-import { gravarModo, modoAMigrar } from "./modo.mjs";
+import { gravarModo, modoAMigrar, tipoDe } from "./modo.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
 import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from "./nova-equipe.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
-import { statusDoProjeto, lerTexto, comFimDeLinha } from "./status.mjs";
+import { statusDoProjeto, lerTexto, comFimDeLinha, trabalhoDe } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { executar, usuarioDaMaquina } from "./acoes.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
@@ -1951,9 +1951,14 @@ function equipeDoProjeto(o) {
   if (!cfg) throw new Error(".sabia/config/agentes.json não existe ou não é JSON: configure o projeto pela sa-setup");
   const d = descreverEquipe(equipeAtiva({ raiz, exec: ctx.exec, equipe: o.equipe, id: o.id, cfg }), cfg,
     (e) => lerRepositorios(cfg, raiz).filter((r) => !r.principal).map((r) => ({ nome: r.nome, caminho: r.caminho, pasta: r.pasta, remoto: r.remoto, branch_base: baseEm(e, r) })));
+  // o modo e o escopo, e o arquivo das linhas do trabalho: o kanban.md, ou a sprint aberta (nulo sem sprint)
+  if (d.sigla || d.planejamento) {
+    const { modo, escopo } = tipoDe(raiz, d.planejamento);
+    Object.assign(d, { modo, escopo, trabalho: trabalhoDe(raiz, new Date().toISOString().slice(0, 10), d.planejamento)[0]?.arquivo ?? null });
+  }
   if (o.json) ctx.log(JSON.stringify(d, null, 2));
   else if (!d.sigla && d.por === "pergunte") ctx.log(`equipe não resolvida: ${d.perfil === false ? `${SEM_PERFIL} — ` : "pergunte qual — "}${d.candidatas.join(", ")} (ou use --equipe <sigla>)`);
-  else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento],
+  else ctx.log(colunas([["equipe", d.sigla, d.nome ?? ""], ["planejamento", d.planejamento], ["modo", `${d.modo} · escopo ${d.escopo}`], ["trabalho", d.trabalho ?? "nenhuma sprint ainda"],
     ...Object.entries(d.bases).map(([r, b]) => ["branch base", b, r === "." ? "" : [r, d.repositorios?.find((x) => x.nome === r)?.pasta].filter(Boolean).join(" · ")]), ...(d.integracao ? [["integração", d.integracao]] : []), ["id", d.padrao_id, d.ids_com_sigla ? "" : `ids antigos sem sigla aceitos (migração pendente: ${ORIENTACAO})`],
     ["por", d.por]].map((l) => l.filter((x, i) => i < 2 || x))));
   return d.sigla || d.por !== "pergunte" ? 0 : 2;
@@ -2163,7 +2168,7 @@ const USO = [
   ["sabia toolkits atualizar", "leva os toolkits do projeto à última versão", "[<nome> …] [-y] [--indice <url-git|pasta>]   (sem nome: todos os do projeto)"],
   ["sabia toolkits indice", "configura os índices de toolkits (~/.sabia/indices.json); o público, com as receitas do ECC, vem no Sabiá", "[<url-git|pasta>] | rm <url-git|pasta>   (sem nada: lista os configurados)"],
   ["sabia toolkits remover", "tira do projeto; a versão sai da máquina se ninguém mais usar", "[<nome>[@versao] …] [-y]   (apelido rm; fora de um projeto: apaga da máquina)"],
-  ["sabia equipe", "a equipe ativa (sigla, pasta de planejamento, branch base, padrão do id) e por onde ela foi resolvida (só lê)", "[--equipe <sigla>] [--id <id>] [--json] [--projeto <pasta>]\n" +
+  ["sabia equipe", "a equipe ativa (sigla, pasta de planejamento, modo, escopo, o arquivo das linhas do trabalho, branch base, padrão do id) e por onde ela foi resolvida (só lê)", "[--equipe <sigla>] [--id <id>] [--json] [--projeto <pasta>]\n" +
     "      a ordem: --equipe, a sigla do --id, a única equipe, a ativa do perfil desta máquina (sabia perfil); sem o perfil, o código 2, com as candidatas"],
   ["sabia perfil", "o perfil desta máquina (.sabia/local/perfil.json, fora do git): o seu usuário do GitLab, as suas equipes, a ativa e a autonomia que você prefere; com uma opção, grava", "[--usuario <usuário do GitLab>] [--equipes <sigla>,<sigla>] [--ativa <sigla>] [--autonomia \"IA supervisionada\"|\"IA autopilot\"|manual] [--json] [--projeto <pasta>]\n" +
     "      sem opção, mostra (código 2 sem o arquivo); grava juntando ao que já há; --ativa troca a equipe da conversa e a acrescenta às suas, se faltar"],
@@ -2181,17 +2186,18 @@ const USO = [
     "      com várias equipes, faz um git fetch: confere no remoto os itens de outra equipe que impedem os desta, e avisa quais desta foram citados por outra"],
   ["sabia roadmap", "o roadmap completo: a página gerencial, só leitura, com as releases de todas as equipes num Gantt, lidas da branch base de cada uma no remoto; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--porta <n>] (padrão: 4791, e 4781 com --rede; ocupada, uma livre) [--rede] [--json [--equipe <sigla>] [--todas]]\n" +
     "      no topo, o resumo (em curso, atrasadas, em risco e o avanço da release em curso de cada equipe) e os filtros por equipe, estado e tag; o clique na barra abre os itens\n" +
-    "      cada release com o avanço, o estado, o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão pela vazão das três últimas sprints fechadas da equipe\n" +
+    "      cada release com o avanço, o estado, o prazo (atrasada: passou do Fim sem a conclusão; em risco: a previsão depois do Fim) e a previsão por Monte Carlo (a data de 85% de chance, sorteando as sprints fechadas; no modo kanban, as semanas), com o farol contra o Fim\n" +
     "      sem acesso ao remoto, a equipe aparece não atualizada, com o que a máquina tem\n" +
     "      --json: o roadmap da equipe (padrão: a ativa), da pasta desta máquina, com os itens sem release e os avisos; com --todas, o de todas as equipes, do remoto"],
-  ["sabia metricas", "as métricas da sprint e o histórico da equipe em JSON, calculados das sprints e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
+  ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
-    "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar"],
+    "      do fluxo, por sprint fechada ou, no modo kanban, por semana: a vazão, quantos itens cabem no próximo período, o cycle time, o envelhecimento e o tempo em revisão\n" +
+    "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar (não há no modo kanban)"],
   ["sabia tags", "as tags do backlog e das releases da equipe, com quantos itens e releases usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
     "      --parecidas <tag…>: para cada tag, as já gravadas que parecem ela (até 3, as mais usadas primeiro): o agente pergunta se usa uma delas ou cria a nova\n" +
     "      --juntar <de> <para>: troca a tag em todos os itens, num commit na branch base, com push (qualquer pessoa da equipe)"],
-  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--equipe <sigla>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
+  ["sabia painel", "as páginas do time num endereço só: o quadro Kanban, as telas do projeto e, no modo scrumban, a review e a retrospectiva; mostra o link, e Ctrl+C encerra", "[--projeto <pasta>] [--equipe <sigla>] [--porta <n>] (padrão: 4790, e 4780 com --rede; ocupada, uma livre) [--rede]\n" +
     "      --rede escuta na rede local e mostra o link para o time: pela rede o quadro só mostra, quem grava é quem abriu o painel\n" +
     "      Quadro: desenha o JSON da `sabia status`; as colunas (ordem, nome, oculta e cor) e o nome dos grupos vêm de .sabia/config/kanban.json, que a própria página gera\n" +
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
@@ -2207,7 +2213,8 @@ const USO = [
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
     "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; o roadmap de todas é o `sabia roadmap`\n" +
-    "      Review e Retrospectiva (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
+    "      no modo kanban (modo no acordos.json) não há sprint, review nem retrospectiva: as telas contam por semana, e com o escopo definido o Roadmap traz o burn-up\n" +
+    "      Review e Retrospectiva, só no modo scrumban (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +

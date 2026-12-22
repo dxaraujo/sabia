@@ -1,7 +1,7 @@
 // `sabia painel`: o comando único das páginas do time. Um servidor só, numa porta só: o quadro Kanban (com as telas
 // do projeto — Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto — e a página de cada item) em `/`, a review em `/review/` e a
 // retrospectiva em `/retrospectiva/`. As duas cerimônias nascem paradas: só começam no botão Iniciar, de quem abriu o
-// painel, na máquina dele; as sprints passadas abrem sem isso, só para leitura. Com várias equipes, tudo isso é de uma
+// painel, na máquina dele; a equipe no modo kanban não tem nenhuma das duas; as sprints passadas abrem sem isso, só para leitura. Com várias equipes, tudo isso é de uma
 // equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id. O roadmap de
 // todas as equipes é a página do `sabia roadmap` (roadmap-completo.mjs).
 import path from "node:path";
@@ -12,7 +12,8 @@ import { telasDe } from "./telas.mjs";
 import { ligarItem } from "./item.mjs";
 import { esc, linksDaRede, servirQuadro } from "./kanban.mjs";
 import { statusDoProjeto } from "./status.mjs";
-import { equipeAtiva, equipesDe } from "./equipes.mjs";
+import { equipeAtiva, equipesDe, planDe } from "./equipes.mjs";
+import { modoDe } from "./modo.mjs";
 
 /** Os endereços que não são de uma equipe; a sigla igual a uma rota (`item`, `vivo`, `acao`, `review`) ganha outro prefixo. */
 const DE_TODAS = new Set(["item", "vendor", "terminal", "vivo"]), ROTAS = new Set([...DE_TODAS, "acao", "review"]);
@@ -57,9 +58,12 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
       st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora, equipe });
       return st;
     };
-    const cerimonias = ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, base, telas: () => telasDe(gerar().documentos) }));
+    // no modo kanban não há review nem retrospectiva: o endereço delas leva ao quadro
+    const kanban = modoDe(path.resolve(projeto), planDe(projeto, { equipe })) === "kanban";
+    const cerimonias = kanban ? [] : ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, base, telas: () => telasDe(gerar().documentos) }));
     const rotas = (req, res, quem) => {
       const url = new URL(req.url, "http://sabia"), c = cerimonias.find((x) => url.pathname === `/${x.caminho}` || url.pathname.startsWith(`/${x.caminho}/`));
+      if (!c && kanban && /^\/(review|retrospectiva)(\/|$)/.test(url.pathname)) { res.writeHead(302, { location: `${base}/` }); res.end(); return true; }
       if (!c) return false;
       // sem a barra no fim, os caminhos relativos da página (acao, vivo) iriam para a raiz
       if (url.pathname === `/${c.caminho}`) { res.writeHead(302, { location: `${base}/${c.caminho}/${url.search}` }); res.end(); return true; }
@@ -67,7 +71,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
       c.tratar(req, res, url, quem);
       return true;
     };
-    return { gerar, usuario, cerimonias, rotas, acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }) };
+    return { gerar, usuario, kanban, cerimonias, rotas, acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }) };
   }
   // de que equipe é o endereço: o prefixo dela; sem ele, o que é de todas (o item, o terminal) segue, e o resto vai à ativa
   const porEquipe = (req) => {
@@ -94,6 +98,6 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   // com o --equipe, o link já é o da equipe; sem ele, o da escolha
   const naEquipe = (u) => (varias && ativa ? new URL(`${baseDe(ativa)}/`, u).href : u);
   const qual = varias ? (ativa ? ` da equipe ${ativa}` : " (escolha a equipe na página)") : "";
-  log(`Painel do projeto ${path.basename(path.resolve(projeto))}${qual}: o quadro Kanban, a review e a retrospectiva (Ctrl+C encerra):\n\n  ${link(naEquipe(q.url))}\n${q.urls.map((u) => `  ${link(naEquipe(u))}  (para o time, na rede: o quadro só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
+  log(`Painel do projeto ${path.basename(path.resolve(projeto))}${qual}: o quadro Kanban${(ativa || !varias) && da(ativa).kanban ? " e as telas do projeto" : ", a review e a retrospectiva"} (Ctrl+C encerra):\n\n  ${link(naEquipe(q.url))}\n${q.urls.map((u) => `  ${link(naEquipe(u))}  (para o time, na rede: o quadro só mostra)\n`).join("")}${daRede.dica ? `\n  ${daRede.dica}\n` : ""}`);
   return q;
 }

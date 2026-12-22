@@ -1,0 +1,92 @@
+// node --test   (nesta pasta) — os quatro projetos de exemplo (modo × escopo) e, sobre eles, o JS do cliente das telas
+// num DOM falso: cada aba desenha sem erro e sem `undefined` nem `NaN`; o burn-up só em kanban + definido.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { after, before, test } from "node:test";
+import { documentosDoProjeto } from "./documentos.mjs";
+import { ID_FONTE } from "./equipes.mjs";
+import { gerarExemplos } from "./exemplos.mjs";
+import { abrirPainel } from "./painel.mjs";
+import { scriptDoGantt } from "./roadmap.mjs";
+import { statusDoProjeto } from "./status.mjs";
+import { CSS_TELAS, telasCliente, telasDe } from "./telas.mjs";
+
+const HOJE = "2026-12-21", agora = new Date(`${HOJE}T12:00:00Z`), pasta = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-exemplos-"));
+const exec = (cmd, a, o = {}) => (cmd === "git" ? spawnSync(cmd, a, { encoding: "utf8", ...o }) : { status: 1, stdout: "", stderr: "" });
+const TIPOS = [["scrum-aberto", "scrumban", "aberto"], ["scrum-definido", "scrumban", "definido"], ["kanban-aberto", "kanban", "aberto"], ["kanban-definido", "kanban", "definido"]];
+const PLAN = ".sabia/planejamento", em = (nome, ...f) => path.join(pasta, nome, ...f);
+before(() => { gerarExemplos(pasta, { hoje: HOJE, skills: false }); });
+after(() => fs.rmSync(pasta, { recursive: true, force: true }));
+
+/** Roda o `telasCliente` com o estado do projeto; `ir(aba)` devolve o HTML que a aba desenhou. */
+function cliente(estado) {
+  const el = (x = {}) => ({ innerHTML: "", textContent: "", hidden: false, scrollTop: 0, dataset: {}, firstChild: { textContent: "" }, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, setAttribute() {}, removeAttribute() {}, ...x });
+  const nos = { "#abas": el(), "#telas": el(), "#onde": el() }, ouvintes = {}, location = { hash: "" };
+  const janela = { ID_FONTE, location, localStorage: { getItem: () => "lista", setItem() {} }, addEventListener: (t, f) => { ouvintes[t] = f; },
+    document: { documentElement: el(), getElementById: () => el({ textContent: JSON.stringify(estado) }), querySelector: (s) => nos[s] ?? null, querySelectorAll: () => [], addEventListener() {} } };
+  janela.window = janela;
+  vm.createContext(janela);
+  vm.runInContext(scriptDoGantt(), janela);
+  janela.sabiaGantt.ligar = () => {};
+  vm.runInContext(`(${telasCliente})()`, janela);
+  return (aba) => { location.hash = `#${aba}`; ouvintes.hashchange(); return nos["#telas"].innerHTML; };
+}
+
+for (const [nome, modo, escopo] of TIPOS)
+  test(`exemplo ${nome}: os arquivos do modo, o status sem furo e todas as telas desenhadas`, () => {
+    const projeto = em(nome), st = statusDoProjeto({ projeto, exec, agora }), kanban = modo === "kanban";
+    st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora });
+    const d = JSON.parse(JSON.stringify(st.documentos)), a = JSON.parse(fs.readFileSync(em(nome, PLAN, "acordos.json"), "utf8"));
+    assert.deepEqual([a.modo, a.escopo], [modo, escopo]);
+    assert.deepEqual(["kanban.md", "sprints", "historico-de-entregas.md", "regras-aprendidas.md"].map((f) => fs.existsSync(em(nome, PLAN, f))), [kanban, !kanban, !kanban, !kanban]);
+    assert.deepEqual(d.roadmap.avisos ?? [], []);
+    // há histórico para prever: nenhuma release aberta com itens fica sem data
+    assert.ok(d.metricas.fluxo.periodos.length >= (kanban ? 12 : 8));
+    assert.ok(d.roadmap.releases.some((r) => r.previsao?.data), "sem previsão");
+    if (!kanban) {
+      const fechadas = fs.readdirSync(em(nome, PLAN, "sprints"), { recursive: true }).filter((f) => f.endsWith(".md")).sort().slice(0, -1);
+      assert.equal(fechadas.length, 8);
+      for (const f of fechadas) assert.match(fs.readFileSync(em(nome, PLAN, "sprints", f), "utf8"), /## Review\n\n- [^]*## Retro\n\n- [^]*## Métricas\n\n- Medida em/);
+    }
+    const ir = cliente(st), telas = Object.fromEntries(telasDe(st.documentos).map(([id]) => [id, ir(id)]));
+    assert.deepEqual(Object.keys(telas), ["equipe", "acordos", "entregas", "roadmap", "metricas", "regras", "backlog", "projeto"]);
+    for (const [id, html] of Object.entries(telas)) {
+      assert.ok(html.length > 500, `${id}: vazia`);
+      assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, id);
+    }
+    assert.equal(/class="burnup/.test(telas.roadmap), kanban && escopo === "definido");
+    assert.match(telas.metricas, /class="vazao-sem"/);
+    assert.equal(git(projeto, "status", "--porcelain"), "");
+  });
+const git = (p, ...a) => exec("git", ["-C", p, ...a]).stdout.trim();
+
+test("sabia equipe diz o modo, o escopo e o arquivo das linhas do trabalho", () => {
+  const roda = (nome) => JSON.parse(spawnSync(process.execPath, [fileURLToPath(new URL("sabia.mjs", import.meta.url)), "equipe", "--json", "--projeto", em(nome)], { encoding: "utf8" }).stdout);
+  const k = roda("kanban-definido"), c = roda("scrum-aberto");
+  assert.deepEqual([k.modo, k.escopo, k.trabalho], ["kanban", "definido", `${PLAN}/kanban.md`]);
+  assert.deepEqual([c.modo, c.escopo], ["scrumban", "aberto"]);
+  assert.match(c.trabalho, /\/sprints\/\d{4}\/sprint-\d\d\.md$/);
+});
+
+test("painel: no kanban a review e a retrospectiva levam ao quadro; no scrumban a página delas mostra o conteúdo", async () => {
+  for (const [nome, kanban] of [["kanban-aberto", true], ["scrum-aberto", false]]) {
+    const logs = [], q = await abrirPainel({ projeto: em(nome), exec, agora, porta: 0, log: (x) => logs.push(String(x)), terminal: { detectar: () => ({ disponivel: false, motivo: "nao-encontrado" }), clis: [] } });
+    try {
+      assert.equal(/a review e a retrospectiva/.test(logs.at(-1)), !kanban);
+      const primeira = fs.existsSync(em(nome, PLAN, "sprints")) ? `?sprint=${encodeURIComponent(chaves(nome)[0])}` : "";
+      for (const c of ["review", "retrospectiva"]) {
+        const r = await fetch(`${q.url}${c}/${primeira}`, { redirect: "manual" });
+        if (kanban) { assert.deepEqual([r.status, r.headers.get("location")], [302, "/"]); continue; }
+        // o CSS das telas esconde #ciclo, .barra e #lista fora do quadro: a página da cerimônia tem de se dizer quadro
+        assert.match(await r.text(), /<html [^>]*data-tela="quadro"/);
+      }
+    } finally { q.fechar(); await q.fechou; }
+  }
+  assert.match(CSS_TELAS, /:root:not\(\[data-tela="quadro"\]\) :is\(#ciclo,\.barra,#quadro,#lista\)/);
+});
+const chaves = (nome) => fs.readdirSync(em(nome, PLAN, "sprints"), { recursive: true }).filter((f) => f.endsWith(".md")).sort().map((f) => fs.readFileSync(em(nome, PLAN, "sprints", f), "utf8").match(/^# (\d{4}\/Sprint \d+)/)[1]);

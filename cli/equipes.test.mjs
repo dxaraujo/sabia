@@ -126,7 +126,7 @@ test("F01 CT-05 sabia equipe e sabia perfil: --json, e o código 2 sem o perfil"
     assert.match(logs.pop(), /^usuário\s+ana\nequipes\s+cor, pag\nativa\s+cor\nautonomia\s+IA supervisionada\narquivo\s+\.sabia\/local\/perfil\.json\s+gravado/);
     assert.equal(await s.main(["equipe", "--json", "--projeto", p]), 0);
     assert.deepEqual(JSON.parse(logs.pop()), { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
-      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "perfil" });
+      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "perfil", modo: "kanban", escopo: "aberto", trabalho: ".sabia/planejamento/cor/kanban.md" });
     assert.equal(await s.main(["equipe", "--id", "PAG-FT-001", "--projeto", p]), 0);
     assert.match(logs.pop(), /^equipe\s+pag\s+Pagamentos[\s\S]*por\s+id/);
     s.ctx.exec = () => ({ status: 1, stdout: "" });  // o .sabia/local/ fora do .gitignore

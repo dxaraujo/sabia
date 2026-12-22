@@ -37,7 +37,7 @@ before(() => {
     [`${PLAN}/cor/backlog.md`]: CAB + linha("cor-ep-01", "Extrato", "épico", "fatiado") + linha("cor-ft-001", "Da COR", "fatia", "concluida", "cor-ep-01") + linha("cor-ft-002", "Outra", "fatia", "nova", "cor-ep-01"),
     [`${PLAN}/cor/equipe.json`]: equipe("ana"), [`${PLAN}/cor/roadmap.md`]: "# Roadmap\n\n" + release("R1", "extrato", "2026-11-02", "2027-01-29", "cor-ep-01") + release("R2", "futuro", "2027-02-01", "2027-03-26"),
     [`${PLAN}/cor/sprints/2026/sprint-23.md`]: sprint(23, "2026-11-23", "2026-12-04", "cor-ft-001"), [`${PLAN}/cor/sprints/2026/sprint-24.md`]: sprint(24, "2026-12-07", "2026-12-18", "cor-ft-002"),
-    [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ft-007", "Da PAG", "fatia", "nova"), [`${PLAN}/pag/equipe.json`]: equipe("caio") });
+    [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ft-007", "Da PAG", "fatia", "nova"), [`${PLAN}/pag/equipe.json`]: equipe("caio"), [`${PLAN}/pag/acordos.json`]: { modo: "scrumban", escopo: "aberto" } });
   git("push", "-q", "-u", "origin", "develop-cor");
   // na base da PAG, no remoto, o roadmap que esta máquina não tem na pasta
   git("switch", "-qc", "develop-pag");
