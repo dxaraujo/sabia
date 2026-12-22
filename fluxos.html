@@ -930,7 +930,7 @@
   ┌──────────────────────────┐
   │ 6 seguir                 │──▶ ■ fim  (equipe no modo kanban)
   └──────────────────────────┘    ⇒ passa a sa-planejamento.sprint  (sim)</pre></details>
-  <details class="fluxo" id="sa-planejamento.projeto"><summary><code>sa-planejamento.projeto</code> <span>9 passos</span><small>planejar inteiro o projeto de escopo fechado: de um documento, uma lista ou o backlog que já existe aos itens, releases e sprints até o fim; planejar o projeto inteiro; projeto de escopo fechado; transforma esse documento em projeto; cronograma do projeto; fechar o escopo; refazer o cronograma</small></summary>
+  <details class="fluxo" id="sa-planejamento.projeto"><summary><code>sa-planejamento.projeto</code> <span>10 passos</span><small>planejar inteiro o projeto de escopo fechado: de um documento, uma lista, a extração do Reversa ou o backlog que já existe aos itens, releases e sprints até o fim; planejar o projeto inteiro; projeto de escopo fechado; transforma esse documento em projeto; cronograma do projeto; fechar o escopo; refazer o cronograma; planejar a migração do legado; projeto a partir do Reversa</small></summary>
   <pre class="cod grafo">sa-planejamento.projeto   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
   ┌──────────────────────────┐
@@ -939,38 +939,42 @@
                                   ■ fim  (sem o sim)
                ▼
   ┌──────────────────────────┐
-  │ 2 origem                 │
+  │ 2 origem                 │──▶ ↓ origem-reversa  (migração, com a extração do Reversa)
+  └────────────┬─────────────┘    ↓ itens  (inventário confirmado)
+               ▼
+  ┌──────────────────────────┐
+  │ 3 origem-reversa         │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 3 itens                  │
+  │ 4 itens                  │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 4 precedencias           │
+  │ 5 precedencias           │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 5 releases               │
+  │ 6 releases               │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 6 cronograma             │──▶ ↑ volta a itens  (mudar itens ou tamanhos)
+  │ 7 cronograma             │──▶ ↑ volta a itens  (mudar itens ou tamanhos)
   └────────────┬─────────────┘    ↑ volta a precedencias  (mudar precedências)
                                   ↑ volta a releases  (mudar releases)
                                   ■ fim  (sem o ok)
                ▼
   ┌──────────────────────────┐
-  │ 7 commit-na-branch-base  │
+  │ 8 commit-na-branch-base  │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 8 seguir                 │──▶ ■ fim  (equipe no modo kanban)
+  │ 9 seguir                 │──▶ ■ fim  (equipe no modo kanban)
   └────────────┬─────────────┘    ⇒ passa a sa-planejamento.sprint  (sim)
                                   ■ fim  (não)
                ▼
   ┌──────────────────────────┐
-  │ 9 refazer                │──▶ ↑ volta a commit-na-branch-base  (com o ok)
+  │ 10 refazer               │──▶ ↑ volta a commit-na-branch-base  (com o ok)
   └──────────────────────────┘    ■ fim  (sem o ok)</pre></details>
   <details class="fluxo" id="sa-planejamento.retrospectiva"><summary><code>sa-planejamento.retrospectiva</code> <span>9 passos</span><small>fim do ciclo, independente da review: dados, pontos positivos · negativos · de melhoria · ações propostas, a curadoria das Lições aprendidas em Regras aprendidas, números da sprint e a reserva de capacidade revista; retrospectiva; fechar a sprint</small></summary>
   <pre class="cod grafo">sa-planejamento.retrospectiva   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
