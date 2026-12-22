@@ -99,6 +99,7 @@ export const CSS_TELAS = `
 .tela .pilha{display:flex;gap:2px;height:14px}
 .tela .vazao-sem{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
 .tela .vazao-sem rect{fill:var(--brand)}
+.tela .vazao-sem .fora rect{fill:var(--muted);opacity:.45}
 .tela .vazao-sem text{font-size:10px;fill:var(--muted)}
 .tela .pilha i{display:block;min-width:4px;border-radius:3px}
 .tela :is(.pilha,.leg) .p{background:var(--blue)}
@@ -356,7 +357,7 @@ export function telasCliente() {
     },
     roadmap() {
       const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [];
-      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> e, a previsão, o Monte Carlo da vazão por semana (P50, P85 e P95)", "<code>sa-planejamento.inicial</code> (as releases, as datas, os itens e a conclusão, por quem tem produto)"];
+      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> e, a previsão, o Monte Carlo das fatias e bugs concluídos por sprint ou por semana (P50, P85 e P95)", "<code>sa-planejamento.inicial</code> (as releases, as datas, os itens e a conclusão, por quem tem produto)"];
       const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
       const tagsDe = (x) => (x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>';
       const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
@@ -365,7 +366,7 @@ export function telasCliente() {
       const TODAS = R.flatMap((r) => [r, ...(r.subs || [])]);
       const conta = TODAS.filter((r) => r.prazo === "atrasada").length, risco = TODAS.filter((r) => r.prazo === "em risco").length;
       const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (conta ? " · " + pl(conta, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "")
-        + (RM.vazao ? " · vazão média " + n(RM.vazao.media) + " por semana (" + pl(RM.vazao.semanas, "semana", "semanas") + ")" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+        + (RM.vazao ? " · vazão média " + n(RM.vazao.media) + " por " + RM.vazao.unidade + " (" + pl(RM.vazao.periodos, RM.vazao.unidade, RM.vazao.unidade + "s") + ")" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
       if (!R.length) return cab(resumo, ...de) + avisos + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
       const SITU = { "a-moldar": "a moldar", "em-especificacao": "em especificação" };
       // o avanço do item: do épico, as fatias concluídas; dos outros, terminado ou não
@@ -395,18 +396,22 @@ export function telasCliente() {
       return cab(resumo, ...de) + avisos + seg + R.map(secao).join("") + fora;
     },
     metricas() {
-      // o fluxo por semana, nos dois modos: a vazão de cada semana fechada (em SVG), o Monte Carlo e o cycle time
-      const F = M.fluxo, W = F.semanas.slice(-12), topo = Math.max(1, ...W.map((w) => w.vazao)), L0 = 28, AL = 120, LB = 34;
-      const svg = W.length ? '<svg class="vazao-sem" viewBox="0 0 ' + (W.length * LB + L0) + " " + (AL + 24) + '" role="img" aria-label="Vazão por semana">'
+      // a previsão nos dois modos (D13): as fatias e bugs concluídos por sprint (scrumban) ou por semana (kanban), em SVG;
+      // o período antes do ponto de partida (previsao.a_partir_de) fica em cinza, fora do sorteio
+      const F = M.fluxo, SP_ = F.unidade === "sprint", U = SP_ ? ["sprint", "sprints"] : ["semana", "semanas"], W = F.periodos.slice(-16), topo = Math.max(1, ...W.map((w) => w.vazao)), L0 = 28, AL = 120, LB = 40;
+      const rot = (w) => (SP_ ? curta(w.periodo) : dia(w.inicio)), usadas = F.periodos.filter((w) => !w.fora).length;
+      const svg = W.length ? '<svg class="vazao-sem" viewBox="0 0 ' + (W.length * LB + L0) + " " + (AL + 24) + '" role="img" aria-label="Fatias e bugs concluídos por ' + U[0] + '">'
         + [0, topo].map((v) => '<text x="' + (L0 - 6) + '" y="' + (AL - AL * v / topo + 4) + '" text-anchor="end">' + v + "</text>").join("")
-        + W.map((w, k) => { const h = Math.round(AL * w.vazao / topo); return '<g><title>semana de ' + dia(w.semana) + ": " + pl(w.vazao, "item", "itens") + '</title><rect x="' + (L0 + k * LB + 4) + '" y="' + (AL - h) + '" width="' + (LB - 8) + '" height="' + Math.max(h, 1) + '" rx="3"></rect>'
-          + '<text x="' + (L0 + k * LB + LB / 2) + '" y="' + (AL + 16) + '" text-anchor="middle">' + dia(w.semana) + "</text></g>"; }).join("") + "</svg>" : nada("Nenhuma semana fechada com entrega ainda.");
-      const Q4 = F.em_4_semanas, CT = F.cycle_time;
-      const fluxo = painel("Fluxo por semana", "pela <code>concluida_em</code> das tarefas, nos dois modos" + (F.pouco ? " · pouco histórico (menos de 3 semanas): sem Monte Carlo" : ""), [
-        tile("Vazão média", n(F.media_semanal) + " <small>por semana</small>", pl(F.semanas.length, "semana fechada", "semanas fechadas") + " · desenvolvimento e especificação"),
-        tile("Em 4 semanas", Q4 ? Q4.p85 + " <small>" + (Q4.p85 === 1 ? "item" : "itens") + " ou mais</small>" : "—", Q4 ? "Monte Carlo: 85% de chance · P50 " + Q4.p50 + " · P95 " + Q4.p95 : "sem previsão ainda"),
+        + W.map((w, k) => { const h = Math.round(AL * w.vazao / topo); return "<g" + (w.fora ? ' class="fora"' : "") + "><title>" + (SP_ ? esc(w.periodo) : "semana de " + dia(w.inicio)) + ": " + pl(w.vazao, "item", "itens") + (w.fora ? " · fora da previsão" : "") + '</title><rect x="' + (L0 + k * LB + 4) + '" y="' + (AL - h) + '" width="' + (LB - 8) + '" height="' + Math.max(h, 1) + '" rx="3"></rect>'
+          + '<text x="' + (L0 + k * LB + LB / 2) + '" y="' + (AL + 16) + '" text-anchor="middle">' + esc(rot(w)) + "</text></g>"; }).join("") + "</svg>" : nada(SP_ ? "Nenhuma sprint fechada ainda." : "Nenhuma semana fechada com entrega ainda.");
+      const Q = F.quantos, CT = F.cycle_time, emQ = SP_ ? "Na próxima sprint" : "Em 4 semanas";
+      const nota = "fatias e bugs concluídos por " + U[0] + ", pela <code>concluida_em</code> do <code>backlog.md</code>" + (F.pouco ? " · pouco histórico (menos de " + (SP_ ? 3 : 4) + " " + U[1] + "): sem Monte Carlo" : F.curto ? " · histórico curto: a previsão ainda oscila" : "")
+        + (F.periodos.some((w) => w.fora) ? " · em cinza, antes do ponto de partida (fora da previsão)" : "") + (F.avisos.length ? " · " + F.avisos.map(md).join(" · ") : "");
+      const fluxo = painel("Fluxo e previsão", nota, [
+        tile("Vazão média", n(F.media) + " <small>por " + U[0] + "</small>", pl(usadas, U[0] + " na previsão", U[1] + " na previsão") + " · fatias e bugs, sem especificação nem atendimento"),
+        tile(emQ, Q ? Q.p85 + " <small>" + (Q.p85 === 1 ? "item" : "itens") + " ou mais</small>" : "—", Q ? "Monte Carlo: 85% de chance · P50 " + Q.p50 + " · P95 " + Q.p95 : "sem previsão ainda"),
         tile("Cycle time", CT.itens ? "P85 " + emDias(CT.p85) : "—", CT.itens ? "P50 " + emDias(CT.p50) + " · " + pl(CT.itens, "item concluído", "itens concluídos") : "nenhum item concluído ainda")], svg);
-      if (KB) return cab("<b>" + n(F.media_semanal) + "</b> por semana" + (Q4 ? " · em 4 semanas, " + Q4.p85 + " ou mais (85%)" : ""), "<code>kanban.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)") + g([12, fluxo]);
+      if (KB) return cab("<b>" + n(F.media) + "</b> por semana" + (Q ? " · em 4 semanas, " + Q.p85 + " ou mais (85%)" : ""), "<code>kanban.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)") + g([12, fluxo]);
       const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
       // o histórico: a vazão média e o previsto contra o feito das três últimas sprints fechadas, e a vazão de cada sprint fechada (as oito mais novas)
       const fechadas = M.sprints.filter((s) => !s.aberta).slice(0, 8), soma = (s) => s.vazao.desenvolvimento + s.vazao.atendimento + s.vazao["especificação"], maior = Math.max(1, ...fechadas.map(soma));

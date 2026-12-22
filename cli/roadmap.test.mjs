@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CSS_GANTT, estadoDaRelease, lerRoadmap, prazoDaRelease, releaseDosItens, roadmapDaEquipe, scriptDoGantt } from "./roadmap.mjs";
-import { farolDe, monteCarlo, vazaoSemanal } from "./metricas.mjs";
+import { amostraDaPrevisao, farolDe, monteCarlo } from "./metricas.mjs";
 
 const NOVO = `# Roadmap
 
@@ -49,6 +49,9 @@ const itens = [
   { id: "FT-042", tipo: "fatia", pai: "EP-04", status: "cancelada" }, { id: "FT-060", tipo: "fatia", pai: "EP-04", status: "aceita" },
   { id: "FT-050", tipo: "bug", status: "nova" }, { id: "AT-012", tipo: "sustentação", status: "nova" },
   { id: "EP-05", tipo: "épico", status: "a-moldar" }, { id: "EP-06", tipo: "épico", status: "a-moldar" }, { id: "FT-070", tipo: "fatia", status: "nova" }, { id: "FT-071", tipo: "fatia", status: "concluida" },
+  // as entregas (fatias e bugs concluídos) que a previsão conta: 2 na Sprint 21 (uma no sábado, que fica nela), 4 na 22, 3 na 23; a sustentação não conta
+  ...[["2026-11-05", "fatia"], ["2026-11-14", "bug"], ["2026-11-17", "fatia"], ["2026-11-18", "fatia"], ["2026-11-20", "bug"], ["2026-11-26", "fatia"], ["2026-12-01", "fatia"], ["2026-12-03", "fatia"], ["2026-12-09", "bug"], ["2026-12-02", "sustentação"]]
+    .map(([concluida_em, tipo], k) => ({ id: `FT-9${String(k).padStart(2, "0")}`, tipo, status: "concluida", concluida_em })),
 ];
 
 test("lerRoadmap: uma seção por release, os objetivos separados por ·, as datas e a lista de itens; o que falta vira aviso", () => {
@@ -77,19 +80,36 @@ test("estado e prazo da release: as regras do sabia-app", () => {
     prazoDaRelease({ fim: "2026-12-20", concluida_em: "2026-12-25" }, hoje)], ["atrasada", "em risco", null, null]);
 });
 
-test("vazão semanal: a planejável (sem o atendimento) de cada semana fechada, zero na semana sem entrega", () => {
-  assert.deepEqual(vazaoSemanal(sprints, "2026-12-21").map((w) => [w.semana, w.vazao]),
-    [["2026-11-02", 3], ["2026-11-09", 0], ["2026-11-16", 4], ["2026-11-23", 0], ["2026-11-30", 2], ["2026-12-07", 0], ["2026-12-14", 0]]);
-  // a semana de hoje ainda não fechou: não conta
-  assert.deepEqual(vazaoSemanal(sprints, "2026-11-04"), []);
+test("amostra da previsão: no scrumban, fatias e bugs por sprint fechada; no kanban, por semana; o ponto de partida e os mínimos", () => {
+  const a = amostraDaPrevisao(sprints, itens, "2026-12-21");
+  assert.deepEqual([a.modo, a.periodos.map((p) => [p.periodo, p.vazao]), a.pouco, a.curto], ["scrumban", [["2026/Sprint 21", 2], ["2026/Sprint 22", 4], ["2026/Sprint 23", 3]], false, true]);
+  // a data: o fim da sprint aberta e o passo do timebox (14 dias)
+  assert.deepEqual([a.calendario.fimEm(1), a.calendario.fimEm(3)], ["2026-12-25", "2027-01-22"]);
+  // o ponto de partida: a sprint ou a data; se sobra menos que o mínimo (3 sprints), vale tudo, com aviso
+  const c = amostraDaPrevisao(sprints, itens, "2026-12-21", { aPartirDe: "2026/Sprint 22" });
+  assert.deepEqual([c.amostras, c.periodos.map((p) => p.fora), c.pouco], [[2, 4, 3], [false, false, false], false]);
+  assert.match(c.avisos[0], /ignorado: depois de 2026\/Sprint 22 há 2 de 3 sprints/);
+  const mais = [{ chave: "2026/Sprint 25", inicio: "2026-12-28", fim: "2027-01-08", aberta: true, itens: [] }, { ...sprints[0], aberta: false }, ...sprints.slice(1)];
+  const d = amostraDaPrevisao(mais, itens, "2026-12-28", { aPartirDe: "2026-11-16" });
+  assert.deepEqual([d.periodos.map((p) => [p.periodo, p.fora]), d.amostras, d.avisos], [[["2026/Sprint 21", true], ["2026/Sprint 22", false], ["2026/Sprint 23", false], ["2026/Sprint 24", false]], [4, 3, 0], []]);
+  assert.match(amostraDaPrevisao(sprints, itens, "2026-12-21", { aPartirDe: "2026/Sprint 09" }).avisos[0], /não há a sprint fechada 2026\/Sprint 09/);
+  // kanban: por semana fechada, da primeira com entrega até a anterior à de hoje; a data é a sexta
+  const k = amostraDaPrevisao([{ chave: "Kanban", kanban: true, aberta: true, inicio: null, fim: null, itens: [] }], itens, "2026-12-21");
+  assert.deepEqual([k.modo, k.periodos.map((p) => [p.periodo, p.vazao]), k.pouco, k.curto], ["kanban",
+    [["2026-11-02", 1], ["2026-11-09", 1], ["2026-11-16", 3], ["2026-11-23", 1], ["2026-11-30", 2], ["2026-12-07", 1], ["2026-12-14", 0]], false, true]);
+  assert.deepEqual([k.calendario.fimEm(1), k.calendario.fimEm(2)], ["2026-12-25", "2027-01-01"]);
+  const ks = amostraDaPrevisao([{ chave: "Kanban", kanban: true, aberta: true, itens: [] }], itens, "2026-12-21", { aPartirDe: "2026/Sprint 22" });
+  assert.match(ks.avisos[0], /no kanban, informe uma data/);
+  const kd = amostraDaPrevisao([{ chave: "Kanban", kanban: true, aberta: true, itens: [] }], itens, "2026-12-21", { aPartirDe: "2026-11-18" });
+  assert.deepEqual(kd.periodos.filter((p) => p.fora).map((p) => p.periodo), ["2026-11-02", "2026-11-09"]);
 });
 
 test("Monte Carlo: com a semente fixa, a mesma previsão; vazão constante dá a conta exata; só zeros não prevê", () => {
   const um = monteCarlo([2, 3, 4, 0, 5, 3]), dois = monteCarlo([2, 3, 4, 0, 5, 3]);
-  assert.deepEqual(um.semanas(30), dois.semanas(30));
-  const w = um.semanas(30);
+  assert.deepEqual(um.periodos(30), dois.periodos(30));
+  const w = um.periodos(30);
   assert.ok(w.p50 <= w.p85 && w.p85 <= w.p95);
-  assert.deepEqual(monteCarlo([3, 3, 3]).semanas(9), { p50: 3, p85: 3, p95: 3 });
+  assert.deepEqual(monteCarlo([3, 3, 3]).periodos(9), { p50: 3, p85: 3, p95: 3 });
   assert.deepEqual(monteCarlo([3, 3, 3]).quantos(4), { p50: 12, p85: 12, p95: 12 });
   const q = um.quantos(4);
   assert.ok(q.p95 <= q.p85 && q.p85 <= q.p50);
@@ -105,25 +125,26 @@ test("roadmapDaEquipe: o avanço, a previsão em sequência, o épico sem fatias
   // R1: EP-04 tem 2 fatias que contam (FT-060 está na R2: é a antecipada e sai da conta), 1 concluída → falta 1; o bug, 1; a sustentação fica fora
   assert.deepEqual(r1.itens.map((x) => [x.id, x.fatias, x.concluidas, x.unidades]), [["EP-04", 2, 1, 1], ["FT-050", 0, 0, 1], ["AT-012", 0, 0, 0]]);
   assert.deepEqual([r1.total, r1.feitos, r1.estado, r1.prazo, r1.marca], [3, 0, "passou", "atrasada", "em curso"]);
-  // 2 unidades pelo Monte Carlo das 7 semanas fechadas (3, 0, 4, 0, 2, 0, 0): o P85 é a data; o Fim já passou, farol vermelho
-  assert.deepEqual(r1.previsao, { data: "2027-01-17", de: "2027-01-03", ate: "2027-01-31", p50: "2027-01-03", p85: "2027-01-17", p95: "2027-01-31", unidades: 2, aproximada: false, farol: "vermelho" });
-  assert.deepEqual(r.vazao, { semanas: 7, amostras: [3, 0, 4, 0, 2, 0, 0], media: 1.3, pouco: false });
+  // 2 unidades pelo Monte Carlo das 3 sprints fechadas (2, 4 e 3 entregas): cabem na aberta; o Fim já passou, farol vermelho
+  assert.deepEqual(r1.previsao, { data: "2026-12-25", de: "2026-12-25", ate: "2026-12-25", p50: "2026-12-25", p85: "2026-12-25", p95: "2026-12-25", unidades: 2, aproximada: false, farol: "vermelho" });
+  assert.deepEqual(r.vazao, { unidade: "sprint", periodos: 3, amostras: [2, 4, 3], media: 3, pouco: false, curto: true });
+  assert.ok(r.avisos.includes("histórico curto (3 sprints; o recomendado é 6): a previsão ainda oscila"));
   // R2: o FT-050 já está na R1 (recusado, com aviso); o EP-05 sem fatias pesa 3 (a mediana dos concluídos); com o FT-060, 4, somadas às 2 da R1
   assert.deepEqual(r2.itens.map((x) => [x.id, x.unidades, x.estimado]), [["EP-05", 3, true], ["FT-060", 1, false]]);
-  assert.deepEqual([r2.previsao.unidades, r2.previsao.aproximada, r2.previsao.p85 > r1.previsao.p85], [4, true, true]);
-  // o P85 depois do Fim (2027-01-15): em risco
+  // 6 acumuladas: 2 sprints no P50 (08/01), 3 no P85 (22/01); o Fim (15/01) fica entre os dois: farol amarelo, em risco
+  assert.deepEqual([r2.previsao.unidades, r2.previsao.aproximada, r2.previsao.p50, r2.previsao.p85, r2.previsao.farol], [4, true, "2027-01-08", "2027-01-22", "amarelo"]);
   assert.deepEqual([r2.estado, r2.prazo, r2.marca], ["futura", "em risco", "a seguir"]);
   assert.ok(r.avisos.includes("FT-050 está em R1 e em R2: um item fica numa release só (vale R1)"));
   // os abertos sem release: nem eles nem o épico pai estão no roadmap
   assert.deepEqual(r.sem_release.map((x) => x.id), ["EP-06", "FT-070"]);
   assert.equal(releaseDosItens(r, itens).get("ft-041"), "R1");
-  // sem entrega numa semana fechada, sem previsão; com menos de 3 semanas, pouco histórico
+  // sem sprint fechada, sem previsão; com menos de 3 sprints, pouco histórico (farol cinza)
   const s = roadmapDaEquipe(NOVO, { itens, sprints: [sprints[0]], hoje: "2026-12-21" });
   assert.deepEqual([s.releases[0].previsao, s.vazao], [null, null]);
-  assert.match(s.avisos.at(-1), /sem tarefa concluída numa semana fechada/);
-  const p = roadmapDaEquipe(NOVO, { itens, sprints: [sprints[1]], hoje: "2026-12-08" });
+  assert.match(s.avisos.at(-1), /sem sprint fechada ou semana fechada com entrega/);
+  const p = roadmapDaEquipe(NOVO, { itens, sprints: sprints.slice(0, 3), hoje: "2026-12-21" });
   assert.deepEqual([p.releases[0].previsao, p.vazao.pouco], [null, true]);
-  assert.match(p.avisos.at(-1), /pouco histórico \(1 de 3 semanas\)/);
+  assert.match(p.avisos.at(-1), /pouco histórico \(2 de 3 sprints\)/);
 });
 
 test("roadmapDaEquipe: todos os itens terminados pede a conclusão; a concluída sai da conta da previsão", () => {
@@ -138,10 +159,10 @@ test("roadmapDaEquipe: o item que não começou ganha o previsto; a vazão zero 
   const bug = r.releases[0].itens.find((x) => x.id === "FT-050");
   assert.ok(bug.previsto && bug.previsto.inicio <= bug.previsto.fim);
   assert.equal(r.releases[0].itens.find((x) => x.id === "AT-012").previsto, undefined);
-  const zero = sprints.map((s) => (s.aberta ? s : { ...s, itens: [] }));
-  const z = roadmapDaEquipe(NOVO, { itens, sprints: zero, hoje: "2026-12-21" });
+  // sprints fechadas sem nenhuma fatia ou bug concluído: sem previsão
+  const z = roadmapDaEquipe(NOVO, { itens: itens.filter((x) => !x.concluida_em), sprints, hoje: "2026-12-21" });
   assert.deepEqual(z.releases.map((x) => x.previsao), [null, null]);
-  assert.ok(z.avisos.includes("sem tarefa concluída numa semana fechada, sem vazão: a previsão sai depois da primeira semana com entrega"));
+  assert.ok(z.avisos.includes("nenhuma fatia ou bug concluído nas sprints do histórico: sem previsão"));
 });
 
 test("Gantt: o script desenha as barras, a previsão e os itens escondidos, sem a faixa das sprints", () => {

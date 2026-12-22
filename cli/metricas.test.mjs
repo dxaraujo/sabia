@@ -53,7 +53,7 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
   assert.throws(() => metricasDoProjeto({ projeto: p, agora, chave: "2026/Sprint 09" }), /não há a sprint 2026\/Sprint 09/);
   // sem sprint e sem o campo modo, a equipe é kanban: só as métricas de fluxo, por semana
   const k = metricasDoProjeto({ projeto: raiz, agora });
-  assert.deepEqual([k.modo, k.sprint, k.fluxo.semanas, k.fluxo.pouco], ["kanban", null, [], true]);
+  assert.deepEqual([k.modo, k.sprint, k.fluxo.periodos, k.fluxo.pouco], ["kanban", null, [], true]);
   assert.throws(() => metricasDoProjeto({ projeto: raiz, agora, chave: "2026/Sprint 01" }), /modo kanban: não há sprint/);
   assert.throws(() => secaoMetricas(k), /modo kanban/);
 });

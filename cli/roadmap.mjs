@@ -5,7 +5,8 @@
 import path from "node:path";
 import { ID_ITEM, equipeDoCli, planDe } from "./equipes.mjs";
 import { celulas, lerTexto, semValor, statusColuna, tabela, trabalhoDe } from "./status.mjs";
-import { dataEmSemanas, farolDe, previsaoSemanal } from "./metricas.mjs";
+import { farolDe, previsaoDe } from "./metricas.mjs";
+import { aPartirDe } from "./modo.mjs";
 import { MAX_TAGS, normalizarTags } from "./tags.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "") && !Number.isNaN(Date.parse(x));
@@ -98,7 +99,7 @@ export function lerRoadmap(texto) {
  *  o avanço, o estado, o prazo e a previsão; os itens abertos sem release; e os avisos. `itens` são os cards (id,
  *  titulo, tipo, status, pai, tags, responsavel, iniciada_em, concluida_em). Um item numa release só: a segunda vez
  *  é recusada com aviso. A fatia que está numa release sai da conta do épico dela (a antecipada). */
-export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000 } = {}) {
+export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null } = {}) {
   const lido = lerRoadmap(texto), avisos = [...lido.avisos], porId = new Map(itens.map((c) => [c.id.toLowerCase(), c])), visto = new Map();
   for (const r of lido.releases) r.itens = r.itens.filter((id) => {
     const k = id.toLowerCase();
@@ -111,12 +112,18 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   const base = contas((c) => CONCLUIDO.has(c.status)).length ? contas((c) => CONCLUIDO.has(c.status)) : contas(() => true);
   const mediana = base.length ? base[Math.floor((base.length - 1) / 2)] : 1;
   // a previsão: o Monte Carlo da vazão semanal (nos dois modos), pela concluida_em das tarefas
-  const prev = previsaoSemanal(sprints, hoje, { rodadas }), mc = prev?.mc ?? null;
-  const lida = prev && { semanas: prev.semanas.length, amostras: prev.amostras, media: Math.round(10 * prev.amostras.reduce((a, b) => a + b, 0) / prev.amostras.length) / 10, pouco: prev.pouco };
-  const quando = (n) => { const w = mc.semanas(n); return { p50: dataEmSemanas(hoje, w.p50), p85: dataEmSemanas(hoje, w.p85), p95: dataEmSemanas(hoje, w.p95) }; };
-  if (!prev && lido.releases.length) avisos.push("sem tarefa concluída numa semana fechada, sem vazão: a previsão sai depois da primeira semana com entrega");
-  else if (prev?.pouco && lido.releases.length) avisos.push(`pouco histórico (${prev.semanas.length} de 3 semanas): sem previsão, e o farol fica cinza até lá`);
-  else if (!mc && lido.releases.length) avisos.push("a vazão das últimas semanas foi zero: sem previsão");
+  // a previsão (D13): o Monte Carlo das fatias e bugs concluídos por sprint (scrumban) ou por semana (kanban)
+  const prev = previsaoDe(sprints, itens, hoje, { rodadas, aPartirDe }), mc = prev?.mc ?? null, U = prev?.unidade === "sprint" ? ["sprint", "sprints"] : ["semana", "semanas"];
+  const usadas = prev ? prev.periodos.filter((p) => !p.fora).length : 0;
+  const lida = prev && { unidade: prev.unidade, periodos: usadas, amostras: prev.amostras, media: Math.round(10 * prev.amostras.reduce((a, b) => a + b, 0) / Math.max(1, prev.amostras.length)) / 10, pouco: prev.pouco, curto: prev.curto };
+  const quando = (n) => { const w = mc.periodos(n), f = prev.calendario.fimEm; return { p50: f(w.p50), p85: f(w.p85), p95: f(w.p95) }; };
+  if (lido.releases.length) {
+    avisos.push(...(prev?.avisos ?? []));
+    if (!prev) avisos.push("sem sprint fechada ou semana fechada com entrega: a previsão sai depois da primeira");
+    else if (prev.pouco) avisos.push(`pouco histórico (${usadas} de ${prev.unidade === "sprint" ? 3 : 4} ${U[1]}): sem previsão, e o farol fica cinza até lá`);
+    else if (!mc) avisos.push(`nenhuma fatia ou bug concluído nas ${U[1]} do histórico: sem previsão`);
+    else if (prev.curto) avisos.push(`histórico curto (${usadas} ${U[1]}; o recomendado é ${prev.unidade === "sprint" ? 6 : 8}): a previsão ainda oscila`);
+  }
   let acumulado = 0, aproximada = false;
   const releases = lido.releases.map((r) => {
     const its = r.itens.map((id) => {
@@ -136,7 +143,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
         if (!x.unidades) continue;
         const ini = k + 1;
         k += x.unidades;
-        if (!x.iniciada_em) { const fim = quando(k).p50, comeco = quando(ini).p50; if (fim && comeco) x.previsto = { inicio: maisDias(comeco, -6), fim }; }
+        if (!x.iniciada_em) { const fim = quando(k).p50, comeco = quando(ini).p50; if (fim && comeco) x.previsto = { inicio: prev.calendario.inicioDe(comeco), fim }; }
       }
     }
     const validos = its.filter((x) => !x.fora && !CANCELADO.has(x.status)), feitos = validos.filter((x) => CONCLUIDO.has(x.status)).length;
@@ -207,7 +214,7 @@ export function roadmapDoProjeto({ projeto = ".", agora = new Date(), equipe = n
   const ler = (f) => { try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
   const texto = ler("roadmap.md");
   return { versao: 1, projeto: path.basename(raiz), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
-    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje }) };
+    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje, aPartirDe: aPartirDe(ler("acordos.json")) }) };
 }
 
 /* O Gantt das releases, pelo ReleaseGantt do sabia-app: a coluna fixa (o selo, os objetivos e o prazo), um mês por
@@ -289,7 +296,7 @@ function gantt() {
   const FEITO = ["concluida", "concluido"];
   function legenda() {
     return '<p class="gantt-leg">' + Object.keys(LEG).map((e) => '<span><i data-estado="' + e + '"></i>' + LEG[e] + "</span>").join("")
-      + '<span><i class="g-prev-l"></i>◆ previsão pela vazão (a faixa: da maior à menor)</span>' + flag("atrasada") + '<span>' + flag("em risco") + "pela vazão</span></p>";
+      + '<span><i class="g-prev-l"></i>◆ previsão P85 (a faixa: do P50 ao P95)</span>' + flag("atrasada") + '<span>' + flag("em risco") + "pela vazão</span></p>";
   }
   function html(grupos, { hoje, paraItem = (id) => "/item/" + encodeURIComponent(id), vazio = "Nenhuma release ainda." } = {}) {
     const todas = grupos.flatMap((g) => g.releases.flatMap((r) => [r, ...(r.subs || [])]));

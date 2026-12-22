@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { equipesDe } from "./equipes.mjs";
 import { lerKanban, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
-import { modoGravado } from "./modo.mjs";
+import { aPartirDe, modoGravado } from "./modo.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
 const VALIDADE = 60000, VALIDADE_DA_FALHA = 300000, ESPERA = 15000;
@@ -66,6 +66,6 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
   return { hoje, equipes: equipesDe(path.resolve(raiz)).map((e) => {
     const r = remoto.da(e), texto = r.ler("roadmap.md");
     return { sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo,
-      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje }) };
+      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(r.ler("backlog.md")), sprints: sprintsDoRemoto(r, hoje), hoje, aPartirDe: aPartirDe(r.ler("acordos.json")) }) };
   }) };
 }

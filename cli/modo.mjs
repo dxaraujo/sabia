@@ -25,6 +25,9 @@ export const escopoGravado = (acordos) => {
   return ESCOPOS.includes(e) ? e : null;
 };
 
+/** O ponto de partida da previsão (`previsao.a_partir_de`, D22) do texto do `acordos.json`, ou nulo. */
+export const aPartirDe = (texto) => { try { const v = JSON.parse(texto ?? "null")?.previsao?.a_partir_de; return typeof v === "string" && v ? v : null; } catch { return null; } };
+
 /** O modo da equipe. Sem o campo (o projeto que ainda não rodou o `sabia atualizar`), vale `scrumban` se a equipe
  *  já tem sprint, e `kanban` se não tem. */
 export function modoDe(raiz, plan) {

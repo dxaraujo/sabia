@@ -99,17 +99,55 @@ export function historicoDe(sprints, backlog) {
 export const semanaDe = (d) => { const t = new Date(d + "T00:00:00Z"), k = (t.getUTCDay() + 6) % 7; return new Date(t - k * 86400000).toISOString().slice(0, 10); };
 const maisDias = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
 
-/** A vazão por semana (segunda a domingo), nos dois modos: as linhas planejáveis (desenvolvimento e especificação)
- *  concluídas em cada semana fechada, da primeira semana com conclusão até a anterior à de `hoje`; as semanas sem
- *  conclusão contam zero. Só as `max` últimas. → [{ semana, vazao }], da mais antiga para a mais nova. */
-export function vazaoSemanal(ciclos, hoje, { max = 26 } = {}) {
-  const conta = new Map();
-  for (const x of ciclos.flatMap((c) => c.itens)) if (PLANEJAVEIS.includes(x.Trabalho) && ehData(x.concluida_em)) { const w = semanaDe(x.concluida_em); conta.set(w, (conta.get(w) ?? 0) + 1); }
-  const atual = semanaDe(hoje), primeira = [...conta.keys()].filter((w) => w < atual).sort()[0];
-  if (!primeira) return [];
-  const out = [];
-  for (let w = primeira; w < atual; w = maisDias(w, 7)) out.push({ semana: w, vazao: conta.get(w) ?? 0 });
-  return out.slice(-max);
+/** O que a previsão conta (D13): as fatias e os bugs concluídos, a mesma unidade do que falta na release. */
+const ENTREGA = new Set(["fatia", "bug"]);
+/** O mínimo de períodos para haver previsão e o recomendado (abaixo dele, o aviso de pouco histórico), por modo. */
+export const MINIMO = { scrumban: { minimo: 3, recomendado: 6, unidade: "sprint" }, kanban: { minimo: 4, recomendado: 8, unidade: "semana" } };
+const SPRINT = /^\d{4}\/Sprint \d+$/;
+
+/** A amostra da previsão (D13 e D22). No `scrumban` (as sprints em `ciclos`), um período por sprint fechada, desde a
+ *  primeira: as entregas com `concluida_em` do início dela até a véspera do início da seguinte (o fim de semana entra
+ *  na sprint que acabou). No `kanban` (o ciclo do `kanban.md`), um por semana fechada (segunda a domingo), da primeira
+ *  com entrega à anterior à de `hoje`. O período sem entrega conta zero. `itens`, os do backlog ({ tipo, concluida_em }).
+ *  `aPartirDe` (a sprint `AAAA/Sprint nn`, só no scrumban, ou a data): o que vem antes fica `fora` do sorteio; se depois
+ *  dele sobra menos que o mínimo, vale o histórico todo, com aviso. → { modo, unidade, periodos: [{ periodo, inicio,
+ *  fim, vazao, fora }] (do mais antigo ao mais novo), amostras, pouco (abaixo do mínimo), curto (abaixo do
+ *  recomendado), avisos, calendario }. */
+export function amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe = null } = {}) {
+  const modo = ciclos.some((c) => c.kanban) ? "kanban" : "scrumban", M = MINIMO[modo], avisos = [];
+  const datas = itens.filter((x) => ENTREGA.has(x.tipo) && ehData(x.concluida_em)).map((x) => x.concluida_em);
+  const conta = (de, ate) => datas.filter((d) => d >= de && d <= ate).length;
+  let periodos = [];
+  if (modo === "scrumban") {
+    const todas = ciclos.filter((s) => s.inicio && s.fim).sort((a, b) => a.inicio.localeCompare(b.inicio));
+    periodos = todas.flatMap((s, k) => (s.aberta ? [] : [{ periodo: s.chave, inicio: s.inicio, fim: s.fim, vazao: conta(s.inicio, todas[k + 1] ? maisDias(todas[k + 1].inicio, -1) : s.fim), fora: false }]));
+  } else {
+    const atual = semanaDe(hoje), primeira = datas.map(semanaDe).filter((w) => w < atual).sort()[0];
+    if (primeira) for (let w = primeira; w < atual; w = maisDias(w, 7)) periodos.push({ periodo: w, inicio: w, fim: maisDias(w, 6), vazao: conta(w, maisDias(w, 6)), fora: false });
+  }
+  if (aPartirDe) {
+    let k = -1;
+    if (SPRINT.test(aPartirDe)) {
+      if (modo === "kanban") avisos.push(`previsao.a_partir_de: no kanban, informe uma data (${aPartirDe} é uma sprint)`);
+      else if ((k = periodos.findIndex((p) => p.periodo === aPartirDe)) < 0) avisos.push(`previsao.a_partir_de: não há a sprint fechada ${aPartirDe}`);
+    } else if (ehData(aPartirDe)) {
+      const de = modo === "kanban" ? semanaDe(aPartirDe) : aPartirDe;
+      k = periodos.findIndex((p) => p.inicio >= de);
+      if (k < 0) k = periodos.length;
+    }
+    if (k > 0) {
+      if (periodos.length - k < M.minimo) avisos.push(`previsao.a_partir_de ignorado: depois de ${aPartirDe} há ${periodos.length - k} de ${M.minimo} ${M.unidade}s, e vale o histórico todo`);
+      else periodos.forEach((p, i) => { p.fora = i < k; });
+    }
+  }
+  const dentro = periodos.filter((p) => !p.fora), n = dentro.length;
+  // o calendário: no scrumban, o fim da sprint aberta (sem ela, a que começaria hoje) e o passo do timebox; no kanban, a sexta
+  const nova = ciclos.filter((s) => s.inicio && s.fim).sort((a, b) => b.inicio.localeCompare(a.inicio))[0], aberta = ciclos.find((s) => s.aberta && s.fim);
+  const dura = nova ? Math.round((Date.parse(nova.fim) - Date.parse(nova.inicio)) / 86400000) : 0, passo = Math.max(1, Math.ceil((dura + 1) / 7)) * 7;
+  const calendario = modo === "kanban"
+    ? { fimEm: (k) => (k == null ? null : maisDias(semanaDe(hoje), 7 * (Math.max(1, k) - 1) + 4)), inicioDe: (fim) => maisDias(fim, -4) }
+    : { fimEm: (k) => (k == null ? null : maisDias(aberta ? aberta.fim : maisDias(hoje, dura), passo * (Math.max(1, k) - 1))), inicioDe: (fim) => maisDias(fim, -dura) };
+  return { modo, unidade: M.unidade, periodos, amostras: dentro.map((p) => p.vazao), pouco: n < M.minimo, curto: n >= M.minimo && n < M.recomendado, avisos, calendario };
 }
 
 /** O gerador pseudoaleatório com semente (mulberry32): o mesmo histórico dá sempre a mesma previsão. */
@@ -118,9 +156,9 @@ export function sorteio(semente = 1) {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/** O Monte Carlo da vazão semanal: `rodadas` futuros sorteados das semanas do histórico (`amostras`, a vazão de cada
- *  uma), com a semente fixa. → `semanas(n)`: P50, P85 e P95 das semanas até `n` unidades terminarem (nulo se passa
- *  de `teto`); `quantos(k)`: P50, P85 e P95 das unidades feitas em `k` semanas (o P85 é o que se faz com 85% de
+/** O Monte Carlo da vazão por período (semana ou sprint): `rodadas` futuros sorteados dos períodos do histórico
+ *  (`amostras`, a vazão de cada um), com a semente fixa. → `periodos(n)`: P50, P85 e P95 dos períodos até `n` unidades
+ *  terminarem (nulo se passa de `teto`); `quantos(k)`: P50, P85 e P95 das unidades feitas em `k` períodos (o P85 é o que se faz com 85% de
  *  chance: o percentil 15 da distribuição). Sem amostra ou só com zeros, nulo. */
 export function monteCarlo(amostras, { rodadas = 10000, semente = 1, teto = 520 } = {}) {
   if (!amostras.length || !amostras.some((v) => v > 0)) return null;
@@ -128,7 +166,7 @@ export function monteCarlo(amostras, { rodadas = 10000, semente = 1, teto = 520 
   const estender = (n) => { for (const t of trilhas) while (t.at(-1) < n && t.length <= teto) t.push(t.at(-1) + amostras[Math.floor(rnd() * amostras.length)]); };
   const pct = (v, p) => v[Math.min(v.length - 1, Math.max(0, Math.ceil(p / 100 * v.length) - 1))];
   return {
-    semanas(n) {
+    periodos(n) {
       if (!(n > 0)) return { p50: 0, p85: 0, p95: 0 };
       estender(n);
       const v = trilhas.map((t) => { let lo = 0, hi = t.length - 1; if (t[hi] < n) return Infinity; while (lo < hi) { const m = (lo + hi) >> 1; if (t[m] >= n) hi = m; else lo = m + 1; } return lo; }).sort((a, b) => a - b);
@@ -142,17 +180,13 @@ export function monteCarlo(amostras, { rodadas = 10000, semente = 1, teto = 520 
   };
 }
 
-/** A previsão por semana de `hoje`: o Monte Carlo do histórico semanal, com o aviso de pouco histórico (menos de
- *  `minimo` semanas). → { semanas, amostras, mc, pouco } ou nulo sem semana fechada com conclusão. */
-export function previsaoSemanal(ciclos, hoje, { minimo = 3, rodadas = 10000, semente = 1 } = {}) {
-  const semanas = vazaoSemanal(ciclos, hoje);
-  if (!semanas.length) return null;
-  const amostras = semanas.map((w) => w.vazao);
-  return { semanas, amostras, pouco: semanas.length < minimo, mc: semanas.length < minimo ? null : monteCarlo(amostras, { rodadas, semente }) };
+/** A previsão: a amostra (`amostraDaPrevisao`) e, com o mínimo de períodos, o Monte Carlo dela. → { ...amostra, mc }
+ *  ou nulo sem período fechado. */
+export function previsaoDe(ciclos, itens, hoje, { aPartirDe = null, rodadas = 10000, semente = 1 } = {}) {
+  const a = amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe });
+  if (!a.periodos.length) return null;
+  return { ...a, mc: a.pouco ? null : monteCarlo(a.amostras, { rodadas, semente }) };
 }
-
-/** A data em que terminam `n` semanas a partir de `hoje` (o domingo da semana em que a última termina). */
-export const dataEmSemanas = (hoje, n) => (n == null ? null : maisDias(semanaDe(hoje), 7 * Math.max(1, n) - 1));
 
 /** O farol do prazo pela previsão: verde (P85 ≤ Fim), amarelo (P50 ≤ Fim < P85), vermelho (P50 > Fim); cinza sem
  *  previsão (pouco histórico) ou sem o Fim. */
@@ -161,14 +195,14 @@ export function farolDe(previsao, fim) {
   return previsao.p85 && previsao.p85 <= fim ? "verde" : previsao.p50 <= fim ? "amarelo" : "vermelho";
 }
 
-/** As métricas de fluxo por semana, nos dois modos (D13), pelas linhas de todos os ciclos (as sprints ou o kanban.md):
- *  a vazão semanal, o "quantos em 4 semanas" do Monte Carlo (sem ele com menos de 3 semanas), o cycle time do
- *  desenvolvimento (P50 e P85, em dias) e a duração por tamanho. */
-export function fluxoDe(ciclos, backlog, hoje, { rodadas = 10000 } = {}) {
-  const prev = previsaoSemanal(ciclos, hoje, { rodadas }), tudo = ciclos.flatMap((c) => c.itens);
-  const ct = desenvolvimentoDosItens(tudo, ciclos).map((x) => x.dias), h = historicoDe(ciclos, backlog);
-  return { semanas: prev?.semanas ?? [], pouco: prev ? prev.pouco : true, media_semanal: prev ? media(prev.amostras) : null,
-    em_4_semanas: prev?.mc ? prev.mc.quantos(4) : null,
+/** As métricas de fluxo, nos dois modos (D13): a amostra da previsão (por sprint ou por semana, em fatias e bugs), o
+ *  "quantos" do Monte Carlo (na próxima sprint ou em 4 semanas; sem ele abaixo do mínimo), o cycle time do
+ *  desenvolvimento (P50 e P85, em dias) e a duração por tamanho. `backlog`, as linhas do backlog.md. */
+export function fluxoDe(ciclos, backlog, hoje, { aPartirDe = null, rodadas = 10000 } = {}) {
+  const p = previsaoDe(ciclos, backlog, hoje, { aPartirDe, rodadas }), a = p ?? amostraDaPrevisao(ciclos, backlog, hoje, { aPartirDe });
+  const ct = desenvolvimentoDosItens(ciclos.flatMap((c) => c.itens), ciclos).map((x) => x.dias), h = historicoDe(ciclos, backlog), k = a.modo === "kanban" ? 4 : 1;
+  return { modo: a.modo, unidade: a.unidade, periodos: a.periodos, pouco: a.pouco, curto: a.curto, avisos: a.avisos, media: media(a.amostras),
+    quantos: p?.mc ? { periodos: k, ...p.mc.quantos(k) } : null,
     cycle_time: { itens: ct.length, p50: percentil(ct, 50), p85: percentil(ct, 85) }, duracao_por_tamanho: h.duracao_por_tamanho };
 }
 
@@ -182,19 +216,19 @@ export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = n
   const hoje = agora.toISOString().slice(0, 10), modo = modoDe(projeto, plan), escopo = escopoDe(projeto, plan), sprints = trabalhoDe(projeto, hoje, plan);
   const ler = (f) => { try { return lerTexto(path.join(projeto, f)); } catch { return ""; } };
   const backlog = tabela(ler(`${plan}/backlog.md`), "id"), cab = { versao: 1, projeto: path.basename(path.resolve(projeto)), ...(eq ? { equipe: eq.sigla } : {}), modo, escopo, gerado_em: agora.toISOString() };
+  let acordos = {};
+  try { acordos = JSON.parse(ler(`${plan}/acordos.json`)); } catch { /* sem acordos, sem SLE nem reserva em % */ }
   if (modo === "kanban") {
     if (chave) throw new Error("a equipe está no modo kanban: não há sprint");
-    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje) };
+    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null }) };
   }
   const sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
-  let acordos = {};
-  try { acordos = JSON.parse(ler(`${plan}/acordos.json`)); } catch { /* sem acordos, sem SLE nem reserva em % */ }
   const sle = acordos.sle?.dias ? { dias: acordos.sle.dias, percentual: acordos.sle.percentual } : null;
   return { ...cab,
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, aberta: sprint.aberta, arquivo: sprint.arquivo, capacidade: sprint.capacidade ?? null, reserva: sprint.reserva ?? null,
       numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null, todas: sprints }), entregas: entregasDaSprint(sprint, backlog) },
-    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje) };
+    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null }) };
 }
 
 /** As linhas da seção `## Métricas` do `sprint-<nn>.md` (template sa-planejamento/sprint.md): o retrato da sprint no dia

@@ -238,7 +238,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
   // no kanban, as lições viram regra no fim do item (no .sabia/sabia.md): não há retro nem lição à espera
   const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
-  const fluxo = fluxoDe(sprints, backlog, hoje), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
+  const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, sprints: [], duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
@@ -253,7 +253,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct, todas: sprints }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
     entregas: KB ? (temBacklog ? entregasDoBacklog(backlog) : null) : hist == null ? null : entregasDoHistorico(hist),
     // o roadmap com a previsão pela vazão das sprints fechadas; os itens abertos sem release vão junto
-    roadmap: road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje }),
+    roadmap: road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe: ac?.previsao?.a_partir_de ?? null }),
     metricas,
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
