@@ -22,4 +22,5 @@ Início do ciclo → passo `virada`. Reabastecimento → passo `capacidade`. Sem
 
 ## Pare se
 
-Sem o sim à `sa-planejamento.inicial`, faltando o `equipe.json` ou o `acordos.json` → pare.
+- Modo `kanban` (`npx sabia equipe`) → "a equipe está no modo kanban: não há planejamento de sprint: a equipe puxa pela ordem do `backlog.md`, com vaga no WIP (`sa-desenvolver.iniciar`)" e pare.
+- Sem o sim à `sa-planejamento.inicial`, faltando o `equipe.json` ou o `acordos.json` → pare.

@@ -19,7 +19,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
   código rodam num subagente, cópia do agente da sessão com a skill do papel; só a sessão principal lança subagente.
   A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
 - Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab, o `usuario` do `.sabia/local/perfil.json`.
-- O estado (`backlog.md`, `sprint-<nn>.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
+- O estado (`backlog.md`, `sprint-<nn>.md` ou, no modo kanban, `kanban.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
 - Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
   nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da ft-nnn" lá.
@@ -164,7 +164,8 @@ imprime.
 
 ## Regras aprendidas
 
-As do repositório: valem para todas as equipes, e só mudam a pedido de uma pessoa, com o "sim". As de cada equipe ficam
+As do repositório: valem para todas as equipes, e só mudam a pedido de uma pessoa, com o "sim". As da equipe no
+modo kanban ficam aqui também: o sim no fim do item grava. As de cada equipe no modo scrumban ficam
 no `<planejamento>/regras-aprendidas.md` dela, gravadas pela curadoria da `sa-planejamento.retrospectiva`. O plano
 respeita as duas, e o revisor as cobra como itens dos critérios de revisão; as de outra equipe não valem. A `sa-setup`
 preserva esta seção ao regravar o arquivo. Uma por linha:

@@ -11,7 +11,7 @@ Papel e de Branch deste fluxo (acima) e da seção Entrada: desvios do fluxo:
 - **Branch**: `fatia` (o trabalho é na branch `<id>` do item) ou `nao`.
 - **Desvios do fluxo**: uma linha por estado que é de outro fluxo, com o fluxo para onde o item desvia.
 
-A sprint nunca é pré-condição. Cada fluxo grava o próprio responsável, e o ELM é só oferecido (`sa-elm.item`).
+A sprint nunca é pré-condição. No modo kanban (`npx sabia equipe`), a linha da sprint é a do `<planejamento>/kanban.md`. Cada fluxo grava o próprio responsável, e o ELM é só oferecido (`sa-elm.item`).
 
 ## Faça
 
@@ -23,7 +23,7 @@ Senão, nesta ordem; o primeiro caso que casar decide:
 
 1. **Existe?** Rode `git fetch` e leia o `backlog.md` da branch base (com a branch base local atrás do remoto, o de
    `origin/<branch_base>`; sem rede, o local). Id do Sabiá → a linha dele. Número do EWM → a linha com esse número na
-   coluna `ib`. Tarefa do EWM → a linha do `sprint-<nn>.md` que a tem em Tarefas e, por ela, o item. Fatia ou bug
+   coluna `ib`. Tarefa do EWM → a linha do `sprint-<nn>.md` (no kanban, do `kanban.md`) que a tem em Tarefas e, por ela, o item. Fatia ou bug
    com branch `<id>`: o `status.md` dela (Fase) completa o estado, mas o status vem da linha da branch base. Pedido em
    texto ou id fora do `backlog.md` → pergunte "não está registrado: cadastro agora?". Com o "sim", rode o cadastro
    comum (a linha nasce `nova`; épico, `a-moldar`) e siga só se os desvios deste fluxo aceitam esse status; senão

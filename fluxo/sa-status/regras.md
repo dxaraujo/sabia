@@ -11,6 +11,9 @@ Valem em todos os fluxos da skill.
 - **Coleta única**: todos os fluxos leem pela coleta da `sa-status.painel` (do `sa-status.painel.backlog-e-sprint` ao
   `sa-status.painel.trava-de-artefato`), sempre da branch base remota depois do `git fetch --quiet`. Sem rede, a branch base local,
   com o aviso "dados locais".
+- **Modo da equipe** (`npx sabia equipe`): no `kanban` não há sprint. Onde um passo lê a sprint aberta, leia o
+  `<planejamento>/kanban.md` inteiro; as datas do ciclo são as da semana atual; não mostre meta, dias restantes, reserva
+  de capacidade nem fim do ciclo.
 - **Itens que impedem**: o id no `por` da coluna `motivo`, da própria equipe ou de outra, é conferido pela seção "Itens
   que impedem" do [backlog.md](~/.sabia/framework/skills/sa-triar/references/backlog.md). Só aviso: quem libera é a pessoa, e nada
   é gravado no planejamento da outra equipe.
@@ -23,7 +26,7 @@ Valem em todos os fluxos da skill.
   aprovação da ficha e revisão humana, qualquer pessoa. Quem tem `produto` é o dono da documentação e da
   especificação: pode também o que cabe ao `especificador`, e não o que cabe ao `desenvolvedor`.
 - **Sem ELM** (sem a seção ELM no `.sabia/sabia.md`): publicação pendente, horas e Tarefas não aparecem.
-- **Nunca invente** dado de item: o que não está no `backlog.md`, nos `sprint-<nn>.md`, no `status.md`, no MR ou no
+- **Nunca invente** dado de item: o que não está no `backlog.md`, nos `sprint-<nn>.md`, no `kanban.md`, no `status.md`, no MR ou no
   loop (`npx sabia loop mostrar <id> --json`, de `.sabia/local/loop-<id>.json`) não existe para a skill.
 - **Encadeamento**: seguir pela skill dona na mesma sessão só quando é a mesma tarefa; outra tarefa → a frase para a
   sessão nova (`vamos trabalhar na <id>`).

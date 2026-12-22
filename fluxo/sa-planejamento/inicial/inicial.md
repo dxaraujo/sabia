@@ -8,7 +8,7 @@
    {"id": "acordos", "saidas": {"sem o ok": "fim"}},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base", "saidas": {"pedido de rever a equipe e os acordos": "seguir", "gravou o roadmap": "seguir"}},
    {"id": "roadmap", "saidas": {"roadmap com o ok": "commit-na-branch-base"}},
-   {"id": "seguir", "saidas": {"sim": "→ sa-planejamento.sprint"}}
+   {"id": "seguir", "saidas": {"equipe no modo kanban": "fim", "sim": "→ sa-planejamento.sprint"}}
  ]}
 ---
 # Equipe, acordos e roadmap

@@ -11,7 +11,8 @@ O item da entrada comum (fatia ou bug, sem branch `<id>` publicada ou com a bran
 1. **Sprint ou urgente.** O item tem linha no `sprint-<nn>.md` aberto com Trabalho `desenvolvimento` → segue. Fora
    da sprint com prioridade `crítica` → é urgente, pela `classes_de_servico` do `acordos.json`, sem aprovação do P.O.; a
    linha da sprint nasce no passo `atribuicao`. Fora da sprint sem `crítica` → "não está na sprint; o reabastecimento é do
-   P.O. (`sa-planejamento.sprint`)" e pare.
+   P.O. (`sa-planejamento.sprint`)" e pare. No modo kanban não há sprint: todo item pode ser puxado; se há `elegivel` acima dele
+   no `backlog.md`, mostre quais e siga com o "sim". A linha no `kanban.md` nasce no passo `atribuicao`.
 2. **DoR.** Status `elegivel` → segue. Status `aceita` (ainda não refinado) → mostre o que falta no checklist DoR da
    ficha e ofereça a `sa-refinar.detalhar`. Só siga com o "sim" de quem puxa.
 3. **WIP.** Conte o WIP pela chave `wip` do `acordos.json` com os valores de status (`em-andamento`, contando o impedido que veio
@@ -24,7 +25,7 @@ O item da entrada comum (fatia ou bug, sem branch `<id>` publicada ou com a bran
 
 ## Pare se
 
-- Fora da sprint sem prioridade `crítica`.
+- Fora da sprint sem prioridade `crítica` (só no `scrumban`).
 - `aceita` sem o "sim" de quem puxa: refinar antes (a saída leva ao refinamento).
 - Trava de artefato.
 - Registro só local sem o push.

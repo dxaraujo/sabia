@@ -10,6 +10,8 @@ O IB e a linha do sprint.
 A coluna Tarefas já tem o prefixo do trabalho → use essa tarefa (idempotência). Senão, crie a tarefa filha do
 IB, na iteração da sprint, com o título `[<DEV|ESP|ATD|REV>] <id> <título>` e a pessoa como dona (`elm_criar_wi`, `equipe` = a
 sigla do item).
+No modo kanban, a iteração é a de acompanhamento da equipe (`iteracao` = `acompanhamento`, gravada no `pa` pela
+`sa-elm.setup`). Falta no `pa` → pergunte qual iteração usar nesta tarefa, e lembre que a `sa-elm.setup` a deixa gravada.
 Campo que a PA exige (ex.: estimativa) → pergunte; nunca chute. Depois, `elm_transicao` assumir.
 
 ## Pare se

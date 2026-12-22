@@ -13,6 +13,7 @@ O `pa` em `ccm.equipes` e a sigla da equipe nova, que já está no `npx sabia eq
 3. Mostre o trecho `ccm.equipes.<sigla>` com o `time`, byte a byte; com o "sim", grave-o ao lado das outras equipes,
    sem tocar em mais nada.
 4. Bloco 8 do `pa.md`, com `equipe = <sigla>`: a linha de base e o backlog dela. O MCP grava o `backlog` dentro da equipe.
+   Equipe no modo kanban: também a iteração de acompanhamento, opcional.
 5. `elm_status(projeto)` de novo: `valido`, com a sigla em `equipes`.
 
 ## Saída

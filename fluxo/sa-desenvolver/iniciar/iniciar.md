@@ -27,7 +27,9 @@ Deste fluxo: fatia ou bug `elegivel` (ou `aceita`, com o sim de quem puxa) sem b
 `em-andamento` sem branch publicada, retomado pelo responsável (a sessão parou antes do push); ou `elegivel` com branch
 `<id>` publicada, que voltou ao backlog na virada (a atribuição volta; branch, pasta, `status.md` e o loop do item são reaproveitados). "Próxima" sem id: o
 primeiro item do `sprint-<nn>.md` aberto com Trabalho `desenvolvimento`, status `elegivel` e sem Responsável; nenhum →
-"o topo está vazio; o reabastecimento é do P.O. (`sa-planejamento.sprint`)" e pare.
+"o topo está vazio; o reabastecimento é do P.O. (`sa-planejamento.sprint`)" e pare. No modo kanban, o primeiro
+`elegivel` do `backlog.md`, na ordem das linhas; nenhum → "nada pronto para puxar: refine o topo do backlog
+(`sa-refinar.detalhar`)" e pare.
 
 Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.
 

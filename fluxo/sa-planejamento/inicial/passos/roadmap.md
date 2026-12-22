@@ -8,7 +8,7 @@ Equipe e acordos gravados, ou sem mudança (passo `inicio`).
 ## Faça
 
 Pergunte "usa roadmap?". Não → siga. Sim → leia `<planejamento>/roadmap.md` da branch base e `npx sabia roadmap --json`
-(as releases com o avanço, o estado, o prazo, a previsão pela vazão, os itens sem release e os avisos) e mostre um
+(as releases com o avanço, o estado, o prazo, a previsão, com o farol, os itens sem release e os avisos) e mostre um
 resumo: uma linha por release (`<release> · <Início> → <Fim> · <x> de <y> itens · previsão <data ou faixa> ·
 atrasada | em risco`), as sub-releases recuadas logo abaixo da release delas (os `subs`), e os itens sem release. Pergunte o que muda. É o único caminho que edita o roadmap: o painel
 só mostra.

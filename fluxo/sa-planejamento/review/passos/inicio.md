@@ -12,4 +12,5 @@ da branch base para o status e as datas dos itens.
 
 ## Pare se
 
-Nenhum `sprint-<nn>.md` → "não há sprint: planeje pela `sa-planejamento.sprint`" e pare.
+- Modo `kanban` (`npx sabia equipe`) → "a equipe está no modo kanban: não há review: as entregas estão na tela Entregas do `sabia painel`" e pare.
+- Nenhum `sprint-<nn>.md` → "não há sprint: planeje pela `sa-planejamento.sprint`" e pare.

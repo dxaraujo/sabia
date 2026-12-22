@@ -11,7 +11,8 @@ Rode `elm_setup_descobrir` e siga o roteiro de [pa.md](~/.sabia/framework/skills
 tarefa e, opcional, Defeito), campos e obrigatórios (no IB, Pontos de História e Descrição são obrigatórios), transições (o caminho de cada estado aberto do IB e da tarefa até concluir), valores, valor por item (tarefas só `DEV` · `ESP` · `ATD`),
 horas, links, DOORS Next (tipo e pasta de cada sigla; `EL` só com Telas = sim) e o backlog do produto (a
 iteração que a importação usa). O time, a categoria e o backlog vão em `ccm.equipes.<sigla>`, com a sigla da equipe
-(`npx sabia equipe`; na configuração inicial, a que a pessoa deu à `sa-setup`); o resto vale para todas. Sem bloco do ETM e sem IBs de estrutura. Valor só da descoberta ou da pessoa.
+(`npx sabia equipe`; na configuração inicial, a que a pessoa deu à `sa-setup`); o resto vale para todas. No modo kanban, também a
+iteração de acompanhamento, opcional (bloco 8). Sem bloco do ETM e sem IBs de estrutura. Valor só da descoberta ou da pessoa.
 
 ## Saída
 

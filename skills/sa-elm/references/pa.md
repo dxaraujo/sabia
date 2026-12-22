@@ -134,6 +134,10 @@ iteração `Backlog` com o plano: tem → a pessoa escolhe o candidato ou cola o
 `elm_backlog(nome = "Backlog", pai = <linha de base>, equipe = <sigla>)`. `permissao` → peça a quem administra a PA. É a iteração que a
 `sa-elm.importar-backlog` usa e onde nasce o IB fora de sprint.
 
+**Iteração de acompanhamento** (só a equipe no modo kanban, opcional): onde ficam as tarefas, já que não há iteração por
+sprint. Pergunte qual iteração do EWM a equipe usa e, com o "sim", grave o id dela em
+`ccm.equipes.<sigla>.iteracoes.acompanhamento`, no formato das outras iterações. Sem ela, a `sa-elm.item` pergunta a cada tarefa.
+
 ## 9. Conferência
 
 Mostre o `pa` inteiro numa tabela legível (PA, time e categoria de cada equipe, cada tipo com campos, obrigatórios, padrões,

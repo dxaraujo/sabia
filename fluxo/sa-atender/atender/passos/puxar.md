@@ -8,7 +8,7 @@ O item de Sustentação `nova` ou `em-andamento` (passos `entrada` ou `registrar
 ## Faça
 
 1. Item já `em-andamento`: pule este passo.
-2. Sem sprint aberto: não há reserva de capacidade a conferir; siga.
+2. Modo kanban, ou sem sprint aberta: não há reserva de capacidade a conferir; siga.
 3. Reserva de capacidade consumida = a contagem das linhas `atendimento` do `sprint-<nn>.md` aberto, contra o `**Reserva de capacidade:**` dele
    (o `reserva_capacidade_pct` do `acordos.json`). Dentro da reserva de capacidade, ou com prioridade `crítica` (urgente), siga.
 4. Reserva de capacidade estourada → mostre o estouro. Decide quem tem `produto` no `equipe.json`: puxar assim mesmo ou esperar. A

@@ -12,6 +12,9 @@ O item `concluida` ou `cancelada`, sem commit ainda (passo `finalizar`).
    - Defeito, mudança ou outro item de Sustentação → cadastro comum (passo `cadastro`) com `origem <ID>` na `obs`.
 2. Lição, se houver, numa linha da seção Lições aprendidas do registro: lição · regra proposta. A resposta que se repete também
    vira lição. As lições aprendidas vão para a curadoria na `sa-planejamento.retrospectiva` (agente `sa-especificador`).
+   No modo kanban não há retrospectiva: mostre cada lição do item com a regra proposta e pergunte sim ou não, uma a uma.
+   O sim vira uma linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), no mesmo
+   commit; o não fica só no registro. A regra que já existe não se repete.
 3. O commit `<ID> concluir` pelo commit direto na branch base (passo `commit-na-branch-base`) leva o registro, o `backlog.md` e os cadastros.
 4. Ofereça "seguir para a próxima?".
 

@@ -7,7 +7,7 @@
    {"id": "impedir", "saidas": {"impedimento pronto": "gravar", "sem o motivo, sem quem impede ou sem o sim": "fim"}},
    {"id": "liberar", "saidas": {"liberação pronta": "gravar", "sem o sim": "fim"}},
    {"id": "cancelar", "saidas": {"cancelamento pronto": "gravar", "sem o motivo ou sem o sim": "fim"}},
-   {"id": "devolver", "saidas": {"devolução pronta": "gravar", "sem o sim": "fim"}},
+   {"id": "devolver", "saidas": {"equipe no modo kanban": "fim", "devolução pronta": "gravar", "sem o sim": "fim"}},
    {"id": "gravar"},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "seguir", "chama": "sa-elm.finalizar"}
@@ -27,6 +27,7 @@ Quem pode: quem tem `produto`, ou o responsável da tarefa em curso (o Responsá
 desenvolvimento da sprint; no atendimento, o `responsável` do item). É uma das exceções ao "só leitura" da skill, com a
 `sa-status.fechar-sessao` e a `sa-status.comentar`.
 
-Levar um item do backlog para a sprint é o reabastecimento da `sa-planejamento.sprint`. Cancelar um item que ainda
+Levar um item do backlog para a sprint é o reabastecimento da `sa-planejamento.sprint`. No modo kanban não há sprint a abastecer nem devolução ao backlog: quem parou de trabalhar no
+item o impede (com o motivo) ou o cancela. Cancelar um item que ainda
 não começou segue com o dono do status: `sa-triar.triar` (`nova`), `sa-refinar.ajustar` (`aceita`, `elegivel`, épico)
 e `sa-refinar.moldar` (épico `a-moldar`).

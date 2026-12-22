@@ -4,7 +4,7 @@
 ## Entrada
 
 Os arquivos que o fluxo grava e a mensagem do commit. Grava direto na branch base: as linhas de estado (`backlog.md` e
-`sprint-<nn>.md`), o `equipe.json`, o `acordos.json`, o `roadmap.md`, o `historico-de-entregas.md`, o `regras-aprendidas.md` (e, a pedido, as do repositório, no `.sabia/sabia.md`), os
+`sprint-<nn>.md` ou, no modo kanban, `kanban.md`), o `equipe.json`, o `acordos.json`, o `roadmap.md`, o `historico-de-entregas.md`, o `regras-aprendidas.md` (e, a pedido, as do repositório, no `.sabia/sabia.md`), os
 documentos de planejamento (`pitch.md`, `prd.md`, ficha, registro de Sustentação, ATA, protótipos), os arquivos de
 `elm/` e de `prototipos/` da pasta da spec da fatia ou do bug, o `status.md` arquivado (Publicação), e o bundle do ELM (`sa-elm.baixar`). Código e o resto da spec (delta, design, tasks,
 `research.md`, `status.md`, `CT.csv`) vão na branch `<id>`, com MR. A exceção é o delta da especificação manual: a
@@ -14,6 +14,11 @@ A equipe, a pasta e a branch saem do `npx sabia equipe` (com `--id <id>`, se há
 `<planejamento>` é a pasta de planejamento dela, `<branch_base>` é a branch base dela, que precisa aceitar push (ex.:
 `develop`), e `<integracao>` é a branch de integração, que só existe com duas equipes ou mais. Não resolveu → pergunte
 qual equipe; nunca escolha.
+
+**A linha do trabalho.** O `npx sabia equipe` diz também o `modo` da equipe e o arquivo das linhas Item · Trabalho
+(`trabalho`). No `scrumban`, é o `sprint-<nn>.md` aberto. No `kanban` não há sprint: onde um fluxo lê ou grava "a linha
+da sprint", vale a do `<planejamento>/kanban.md` (template `sa-planejamento/kanban.md`), com as mesmas colunas e datas; o
+arquivo nasce na primeira linha, e "sem sprint aberta" nunca se aplica.
 
 ## Faça
 

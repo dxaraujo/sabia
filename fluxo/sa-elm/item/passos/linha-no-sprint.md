@@ -9,7 +9,7 @@ O id, o trabalho e o `sprint-<nn>.md` aberto (o de maior chave).
 
 Procure a linha Item · Trabalho do item no `sprint-<nn>.md` aberto. Não existe → acrescente (Item · Trabalho ·
 Responsável = a pessoa · Tarefas e datas vazias), gravada no passo `gravar`. Sem sprint aberta → não crie a tarefa: diga
-que ela nasce quando o item entrar numa sprint.
+que ela nasce quando o item entrar numa sprint. No modo kanban, a linha é a do `kanban.md`, e sempre dá para criar a tarefa.
 
 ## Saída
 

@@ -23,4 +23,5 @@ Com o "sim" → passo `gravar`, com a mensagem `<ID> devolver ao backlog`.
 
 ## Pare se
 
-Sem o "sim" → nada é gravado; o fluxo termina.
+- Modo `kanban` (`npx sabia equipe`) → "a equipe está no modo kanban: não há sprint de onde tirar o item"; ofereça impedir ou cancelar e pare.
+- Sem o "sim" → nada é gravado; o fluxo termina.

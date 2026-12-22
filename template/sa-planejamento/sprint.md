@@ -54,6 +54,7 @@
 | at-012 | sustentação |  |  |  | 1 | 1 | sim |
 ```
 
+- Só no modo `scrumban`; no `kanban`, as mesmas linhas ficam no `kanban.md`.
 - Caminho: `<planejamento>/sprints/<AAAA>/sprint-<nn>.md`; `<AAAA>` = ano do início, `<nn>` com 2 dígitos
   (ano novo → `01`). Chave: `<AAAA>/Sprint <nn>`. A sprint aberta é a de maior chave.
 - Datas: início = dia seguinte ao fim da anterior (a primeira: a data que o time informa); fim = início + `timebox_semanas` do `acordos.json` − 1.

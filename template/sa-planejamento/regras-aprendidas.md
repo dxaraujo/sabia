@@ -16,9 +16,12 @@
   skill do toolkit.
 - Nunca culpe pessoas: a regra é sobre o contexto e o processo.
 
+Só no modo `scrumban`: no `kanban`, o arquivo não existe, e a lição aceita no fim do item vai para as Regras aprendidas do
+`.sabia/sabia.md`.
+
 Grava: só a `sa-planejamento.retrospectiva`, pelo commit direto na branch base. Um arquivo por equipe. Leem:
 `sa-plano.plano`, `sa-desenvolver.codificar` e os critérios de revisão da `sa-revisar.revisar`, sempre o da equipe do item.
 
 As regras do repositório, que valem para todas as equipes, ficam na seção Regras aprendidas do `.sabia/sabia.md`, no
-mesmo formato de linha. A retrospectiva não grava lá: passar uma regra da equipe para o repositório é pedido de uma
+mesmo formato de linha. No `scrumban`, a retrospectiva não grava lá: passar uma regra da equipe para o repositório é pedido de uma
 pessoa, com o "sim".

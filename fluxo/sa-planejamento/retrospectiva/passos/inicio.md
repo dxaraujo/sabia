@@ -11,4 +11,5 @@ A sprint é a aberta (o `sprint-<nn>.md` de maior chave), ou a última fechada s
 
 ## Pare se
 
-Nenhum `sprint-<nn>.md` → "não há sprint: planeje pela `sa-planejamento.sprint`" e pare.
+- Modo `kanban` (`npx sabia equipe`) → "a equipe está no modo kanban: não há retrospectiva: a lição é decidida no fim de cada item" e pare.
+- Nenhum `sprint-<nn>.md` → "não há sprint: planeje pela `sa-planejamento.sprint`" e pare.

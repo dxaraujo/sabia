@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O `sprint-<nn>.md` aberto e o `backlog.md` da equipe ativa, na branch base dela.
+O `sprint-<nn>.md` aberto (no modo kanban, as linhas do `kanban.md` sem `concluida_em`) e o `backlog.md` da equipe ativa, na branch base dela.
 
 ## Faça
 
