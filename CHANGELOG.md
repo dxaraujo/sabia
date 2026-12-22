@@ -31,7 +31,8 @@
 - **A migração a partir do Reversa**: a extração vira o projeto inteiro. `sabia reversa inventario` mostra as units, as regras
   pela confiança, as perguntas e as divergências; o `sabia projeto` exige toda regra 🟢 num item, no "já existe" ou no "não vai", e toda
   lacuna 🔴 com dono. O confronto da extração com o sistema novo (`--confronto`) diz o que ele já faz de cada regra, e isso vai
-  à ficha do item. O inventário aponta também as regras que só repetem outra, e o id curto (`EMP-01` por `BIB-EMP-01`) vale. As fichas nascem com a conferência com o legado e as perguntas em aberto, e o `sabia reversa cobertura` avisa
+  à ficha do item. O inventário aponta também as regras que só repetem outra, e o id curto (`EMP-01` por `BIB-EMP-01`) vale. Regra em lista de várias linhas e catálogo fora da raiz são vistos, e a marca
+  própria da equipe vale pela legenda do arquivo. As fichas nascem com a conferência com o legado e as perguntas em aberto, e o `sabia reversa cobertura` avisa
   quando uma regra fica de fora depois.
 - **A sprint abre pelo cronograma**: `sabia cronograma --abrir` traz os atrasados e os previstos. **O item novo mostra o efeito**
   no fim do projeto antes do "sim", na triagem: `sabia cronograma --efeito`.

@@ -67,11 +67,15 @@ function* linhasDe(texto) {
     }
     cab = null;
     const it = /^[-*]\s+(?!\[)(.*)$/.exec(l);
-    if (it) yield { titulos, item: it[1], linha: i + 1 };
+    // o item vai até a linha em branco ou a que não está recuada: a confiança costuma vir no fim dele
+    if (it) { const linha = i + 1; let t = it[1]; while (/^\s{2,}\S/.test(ls[i + 1] ?? "") && !/^\s*(\||```)/.test(ls[i + 1])) t += ` ${ls[++i].trim()}`; yield { titulos, item: t, linha }; }
     else if (l.trim()) yield { titulos, prosa: l, linha: i + 1 };
   }
 }
 
+const INICIO_ID = new RegExp(`^~*(?:${ID.source})`);
+// a regra acrescentada depois, numa seção própria: o item que abre com o id em negrito e traz a confiança
+const acrescida = (l) => /^~*\*\*/.test(l.item) && INICIO_ID.test(limpo(l.item)) && !/^~*(RF|RNF|CA|Q|P|ADR|US|RISK)-/.test(limpo(l.item)) && corDe(l.item) && !l.titulos.some((t) => /pergunta|lacuna|pend[êe]nci|question|gap/i.test(t.texto));
 const NAO_E_REGRA = /requisitos|crit[ée]rios|prioridade|rastreabilidade|diverg[êe]ncia|riscos|cobertura|resumo|conven[çc]/i;
 const nomes = (cab) => cab.map((c) => minus(limpo(c)));
 
@@ -92,7 +96,7 @@ function regrasDoArquivo(texto, { catalogo = false } = {}) {
       const iId = n.findIndex((c, i) => i !== iTexto && /^(id.*|rn|br|#|regra)$/.test(c) && i < 2), celId = iId >= 0 ? l.cels[iId] : "", id = ID.exec(limpo(celId).replace(/~/g, ""))?.[0] ?? null;
       const cat = iCat >= 0 && iCat !== iId ? l.cels[iCat] : "";
       out.push({ id, texto: limpo(l.cels[iTexto]).replace(/~~/g, ""), cor: corDe(l.cels[iCor]) ?? corDe(celId) ?? corDoTitulo, citados: idsDoTexto(cat || (/^[\w./-]+$/.test(limpo(l.cels[iTexto])) ? l.cels[iTexto] : "")), alcance: iAlc >= 0 ? limpo(l.cels[iAlc]).toLowerCase() || null : null, riscada: riscado(celId) || riscado(l.cels[iTexto]), linha: l.linha });
-    } else if (l.item && !catalogo && !fora && corDe(l.item) && l.titulos.some((t) => /^regras de neg|^business rules/i.test(limpo(t.texto)))) {
+    } else if (l.item && !catalogo && !fora && (corDe(l.item) || INICIO_ID.test(limpo(l.item))) && (l.titulos.some((t) => /^regras de neg|^business rules/i.test(limpo(t.texto))) || acrescida(l))) {
       const t = limpo(l.item).replace(/[🔴🟡🟢]/gu, "").trim(), m = new RegExp(`^(${ID.source})\\s*[:·—-]?\\s*`).exec(t);
       out.push({ id: m?.[1] ?? null, texto: m ? t.slice(m[0].length) : t, cor: corDe(l.item), citados: [], riscada: riscado(l.item), linha: l.linha });
     }
@@ -204,6 +208,8 @@ export function lerExtracao(pasta, { confronto = null } = {}) {
     v.cor ??= r.cor; v.unit ??= unit; v.riscada ||= r.riscada;
   };
   for (const r of regrasDoArquivo(ler("business-rules.md") ?? "", { catalogo: true })) if (r.id) poe(r.id, r, null, "business-rules.md");
+  const outros = arquivosDe(pasta, (n) => n === "business-rules.md", 3).map((f) => path.relative(pasta, f).split(path.sep).join("/")).filter((f) => f.includes("/") && !f.split("/").some((p) => NAO_E_UNIT.has(p)));
+  for (const f of outros) { const n = regrasDoArquivo(ler(f) ?? "", { catalogo: true }).filter((r) => r.id && !r.riscada).length; if (n) avisos.push(`outro catálogo, fora da raiz, com ${plural(n, "regra", "regras")} que esta conta não soma: ${f} (leia à parte, com a pasta dele no lugar da extração, e pergunte qual das duas vale)`); }
   const catalogo = new Set(regras.keys()), daUnit = new Map(nomesDasUnits.map((u) => [u, regrasDoArquivo(ler(u, "requirements.md") ?? "")]));
   // o mesmo id em duas units com textos diferentes são duas regras (cada unit numerou as suas)
   const vistos = new Map();

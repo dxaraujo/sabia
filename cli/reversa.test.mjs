@@ -278,6 +278,14 @@ test("o confronto: a coluna Estado, a menos pronta quando há duas, e o cruzamen
   assert.deepEqual([c.cobertas, c.existem, avisosDaCobertura(c).length], [1, 1, 3]);
 });
 
+test("a regra em lista: a confiança no fim do item de várias linhas, a acrescentada noutra seção e o catálogo fora da raiz", () => {
+  const e = extracao({ ...EXTRACAO, "reserva/requirements.md": "# Reserva\n\n## Regras de Negócio\n\n- **RES-01** O livro reservado espera\n  dois dias no balcão. 🟢 código · 🟡 valor\n- **RES-02** Uma reserva por pessoa.\n\n## Complementos da revisão\n\n- **RES-03** A reserva vencida\n  passa ao próximo da fila. 🟡\n- **Q-09** Pergunta solta 🔴\n\n## Lacunas\n\n- **RES-04** Não se sabe 🔴\n", "antiga/business-rules.md": "# Regras\n\n| ID | Regra | Conf. |\n|---|---|---|\n| ANT-01 | x | 🟢 |\n" }).ler();
+  assert.deepEqual(e.regras.filter((r) => r.unit === "reserva").map((r) => [r.id, r.cor]), [["RES-01", "🟢"], ["RES-02", null], ["RES-03", "🟡"]]);
+  assert.match(e.regras.find((r) => r.id === "RES-01").texto, /dois dias no balcão/);
+  assert.match(e.avisos.join("\n"), /RES-02/);
+  assert.match(e.avisos.join("\n"), /outro catálogo, fora da raiz, com 1 regra .*antiga\/business-rules\.md/);
+});
+
 test("o id curto vale pela regra, e a da unit que repete outra é apontada", () => {
   const e = extracao({ ...EXTRACAO, "multa/requirements.md": "# Multa\n\n## Regras de Negócio\n\n| Regra | Evidência |\n|---|---|\n| BIB-MUL-01 | x |\n| o relatório da multa sai impresso em papel | y |\n" }).ler();
   assert.deepEqual(e.regras.filter((r) => r.id.startsWith("multa/")).map((r) => r.id), ["multa/R2"]);
