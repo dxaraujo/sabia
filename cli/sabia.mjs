@@ -28,6 +28,7 @@ import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
 import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, lerMapa, licoesDaAnterior, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa } from "./mapa.mjs";
 import { gradeDe, lerMolde, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
+import { gerarPlanilha, lerPlanilha, textoDaVolta } from "./planilha.mjs";
 import { coberturaDoProjeto, lerExtracao, pastaDaExtracao, textoDoInventario } from "./reversa.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
@@ -2226,6 +2227,9 @@ const USO = [
     "      sem --gravar, mostra o plano, o caminho crítico, se cabe no prazo e o que faria caber; com ele, escreve tudo, sem commit (só quem tem produto)\n" +
     "      --inicio: quando a primeira sprint ou semana começa (padrão: hoje)\n" +
     "      com a linha **Extração:** <pasta>, o projeto sai do Reversa: exige toda regra 🟢 num item, no \"já existe\" ou no \"não vai\", e toda lacuna 🔴 com dono"],
+  ["sabia planilha", "o projeto numa planilha .xlsx, para enviar: os itens, o cronograma, as releases, as perguntas e, na migração, o mapa e a conferência", "[<arquivo.xlsx>] [--json] [--projeto <pasta>] [--equipe <sigla>]   (padrão: .sabia/local/planilha-<data>.xlsx)"],
+  ["sabia planilha ler", "a planilha que voltou preenchida: mostra o que muda (resposta, dono e prazo das perguntas, prioridade e release dos itens, confirmação do \"não vai\")", "<arquivo.xlsx> [--gravar] [--conflito planilha|projeto] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +
+    "      --gravar escreve no projeto, sem commit (só quem tem produto); sai com 1 se há conflito sem escolha ou valor que não vale"],
   ["sabia reversa inventario", "o que a extração do Reversa tem: as units, as regras pela confiança (🟢 🟡 🔴), as perguntas abertas e as divergências (só lê)", "[<pasta>] [--unit <nome>] [--confronto <arquivo.md>] [--json] [--projeto <pasta>]\n" +
     "      sem a pasta: a da linha Documentação do legado do sabia.md ou a do .reversa/state.json\n" +
     "      --unit mostra uma unit com cada regra, requisito, critério de aceite, pergunta e divergência; \"sem unit\", as que nenhuma cita\n" +
@@ -2322,7 +2326,7 @@ const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alv
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito"];
 
 const diaDe = (c) => (c.agora?.() ?? new Date()).toISOString().slice(0, 10);
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
@@ -2379,7 +2383,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2437,6 +2441,19 @@ const COMANDOS = {
     const r = projetoDoRascunho({ projeto: raiz, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), arquivo, inicio: o.inicio, usuario, gravar: o.gravar });
     ctx.log(o.json ? JSON.stringify(r, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v), 2) : textoDoProjeto(r));
     return r.erros.length ? 1 : 0;
+  },
+  planilha: ([sub, arquivo], o) => {
+    const comum = { projeto: o.projeto, equipe: o.equipe, agora: ctx.agora?.() ?? new Date(), exec: ctx.exec };
+    if (sub !== "ler") {
+      const r = gerarPlanilha({ ...comum, arquivo: sub });
+      return void ctx.log(o.json ? JSON.stringify(r, null, 2) : `✓ ${r.arquivo}\n  ${r.abas.map((a) => (a.nome === "Resumo" ? a.nome : `${a.nome} (${a.linhas})`)).join(" · ")}`);
+    }
+    if (!arquivo) throw new Error("diga a planilha que voltou: sabia planilha ler <arquivo.xlsx>");
+    const { usuario, motivo } = identidade(path.resolve(o.projeto || process.cwd()), o.equipe);
+    if (o.gravar && !usuario?.produto) throw new Error(`a planilha é gravada por quem tem produto${motivo ? ` (${motivo})` : ""}`);
+    const r = lerPlanilha({ ...comum, arquivo, usuario, gravar: o.gravar, conflito: o.conflito });
+    ctx.log(o.json ? JSON.stringify(r, null, 2) : textoDaVolta(r, { conflito: o.conflito }));
+    return r.erros.length || (r.conflitos.length && !o.conflito) ? 1 : 0;
   },
   "reversa inventario": ([pasta], o) => {
     const raiz = path.resolve(o.projeto || process.cwd()), ext = lerExtracao(pastaDaExtracao(raiz, pasta), { confronto: o.confronto && path.resolve(raiz, o.confronto), raiz });
@@ -2533,7 +2550,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
+    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");
