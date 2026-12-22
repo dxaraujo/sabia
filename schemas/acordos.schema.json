@@ -4,11 +4,15 @@
   "title": "Acordos do time do Sabiá",
   "description": "acordos.json, na pasta de planejamento da equipe: as políticas do time que os fluxos e o `sabia status` leem. Chaves em snake_case; o que é opcional pode faltar.",
   "type": "object",
-  "required": ["timebox_semanas", "wip", "reserva_capacidade_pct", "tamanhos", "dod", "classes_de_servico", "disjuntor", "id_no_commit", "ct_no_teste"],
+  "required": ["modo", "escopo", "wip", "tamanhos", "dod", "classes_de_servico", "disjuntor", "id_no_commit", "ct_no_teste"],
+  "if": {"properties": {"modo": {"const": "scrumban"}}},
+  "then": {"required": ["timebox_semanas", "reserva_capacidade_pct"]},
   "additionalProperties": false,
   "properties": {
     "$schema": {"type": "string"},
-    "timebox_semanas": {"type": "integer", "minimum": 1, "description": "Duração da sprint, em semanas."},
+    "modo": {"enum": ["kanban", "scrumban"], "description": "kanban = sem sprint, review nem retrospectiva (o trabalho no kanban.md); scrumban = com sprint, review e retrospectiva."},
+    "escopo": {"enum": ["aberto", "definido", "fechado"], "description": "aberto = fluxo contínuo; definido (ou fechado, o sinônimo) = um escopo com prazo, as releases do roadmap.md, com o Monte Carlo do que falta e o farol (e o burn-up, só no kanban)."},
+    "timebox_semanas": {"type": "integer", "minimum": 1, "description": "Só no scrumban: duração da sprint, em semanas."},
     "wip": {
       "type": "object",
       "description": "Limite de itens (fatia e bug) por status. `em-revisao` é derivado do MR aberto e nunca se grava no backlog.",
@@ -36,7 +40,7 @@
         "impedimento_dias": {"type": "integer", "minimum": 1, "description": "Item impedido há mais dias que este vira aviso crítico (padrão 7)."}, "publicacao_pendente_dias": {"type": "integer", "minimum": 0, "description": "Só com ELM: publicação no DOORS pendente há mais dias que este, contados da conclusão do item, vira aviso crítico e sobe no painel (padrão 3)."}
       }
     },
-    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "% do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
+    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Só no scrumban: % do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
     "tamanhos": {
       "type": "object",
       "description": "O que vale cada tamanho; maior que G é épico.",

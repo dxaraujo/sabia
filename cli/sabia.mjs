@@ -16,6 +16,7 @@ import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills,
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipesDe, lerEquipes, sugerirPerfil } from "./equipes.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
+import { gravarModo, modoAMigrar } from "./modo.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
 import { aplicarEquipe, conferirSigla, mensagemDoCommit, planoDaEquipe } from "./nova-equipe.mjs";
 import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
@@ -734,6 +735,23 @@ function aplicarMigracao(raiz, cfgNovo) {
   return out;
 }
 
+/** O modo (`kanban` ou `scrumban`) e o escopo (`aberto` ou `definido`) no acordos.json de cada equipe que ainda não
+ *  tem: a equipe com sprint fica em `scrumban`; a sem sprint, pergunta (com -y ou fora do terminal, `kanban`); o escopo
+ *  que falta é `aberto`. → as linhas para o resumo final. */
+async function aplicarModo(raiz, opcoes) {
+  const out = [];
+  let eqs; try { eqs = equipesDe(raiz); } catch { return out; }
+  for (const m of modoAMigrar(raiz, eqs)) {
+    let modo = m.modo;
+    if (!modo) modo = opcoes.sim || !ctx.interativo ? "kanban" : await ctx.escolherUm({ mensagem: `Modo da equipe ${m.sigla ?? ""}`.trim(), opcoes: [
+      { valor: "kanban", rotulo: "Kanban", dica: "sem sprint, review nem retrospectiva; o trabalho no kanban.md" },
+      { valor: "scrumban", rotulo: "Scrum ou Scrumban", dica: "com sprint, review e retrospectiva, como hoje" }] });
+    gravarModo(raiz, m.arquivo, { modo, escopo: m.escopo });
+    out.push(`${m.arquivo}: modo ${modo}${m.sprints ? " (a equipe já tem sprint)" : m.pergunta && (opcoes.sim || !ctx.interativo) ? " (sem sprint; para scrumban, troque o modo)" : ""}, escopo ${m.escopo}`);
+  }
+  return out;
+}
+
 /** O agentes.json no formato da versão nova (sem perguntar) e os agentes e o sabia.md regenerados com o framework novo.
  *  O gerador que recusa devolve o agentes.json como estava: vira pendência da pessoa, sem desfazer o resto.
  *  → {linhas, pendencias, tocados}. */
@@ -778,6 +796,7 @@ export async function atualizar(opcoes = {}) {
   if (!cfgNovo && !novosAlvos.length && inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p) && !cfgMuda.length) {
     const mig = aplicarMigracao(raiz, null);
     for (const l of mig) ctx.tela.passo(l);
+    for (const l of await aplicarModo(raiz, opcoes)) ctx.tela.passo(l);
     // as skills em dia, mas os agentes e o sabia.md podem ter ficado para trás (gerados por outra versão, editados à mão)
     const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
     for (const l of g.linhas) ctx.tela.passo(l);
@@ -795,9 +814,11 @@ export async function atualizar(opcoes = {}) {
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   const linhas = aplicarMigracao(raiz, cfgNovo), mig = linhas.filter((l) => l.startsWith(ORIENTACAO)), comPa = linhas.some((l) => l.startsWith(".sabia/config/elm/"));
   for (const l of linhas) ctx.tela.passo(l);
+  const modos = await aplicarModo(raiz, opcoes);
+  for (const l of modos) ctx.tela.passo(l);
   const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
   for (const l of g.linhas) ctx.tela.passo(l);
-  ctx.tela.fechar(`Pronto.\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
+  ctx.tela.fechar(`Pronto.\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
 }
 
 /** O que o atualizar não resolve sozinho: só isso fica para a pessoa. */

@@ -25,6 +25,7 @@
     "framework.mjs",
     "equipes.mjs",
     "migracao.mjs",
+    "modo.mjs",
     "nova-equipe.mjs",
     "remoto.mjs", "tags.mjs", "roadmap.mjs", "roadmap-completo.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
     "framework"

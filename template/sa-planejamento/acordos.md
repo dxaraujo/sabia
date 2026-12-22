@@ -4,11 +4,11 @@
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/acordos.schema.json",
-  "timebox_semanas": 2,
+  "modo": "kanban",
+  "escopo": "aberto",
   "wip": {"em-andamento": 3, "em-revisao": 2},
   "sle": {"percentual": 85, "dias": 5},
   "alertas": {"mr_parado_dias": 1, "impedimento_dias": 7, "publicacao_pendente_dias": 3},
-  "reserva_capacidade_pct": 20,
   "tamanhos": {"P": "horas", "M": "≈ 1 dia", "G": "2–3 dias"},
   "dod": ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
   "classes_de_servico": {"urgente": "prioridade crítica", "urgente_passa_wip": true},
@@ -18,13 +18,17 @@
 }
 ```
 
+No `scrumban`, entram também `"timebox_semanas": 2` e `"reserva_capacidade_pct": 20`.
+
 | Chave | Valores | Quem lê |
 |---|---|---|
-| `timebox_semanas` | semanas da sprint | `sa-planejamento.sprint` (datas) |
+| `modo` | `kanban` (sem sprint, review nem retrospectiva; o trabalho de cada item no `<planejamento>/kanban.md`) · `scrumban` (com sprint, review e retrospectiva) | todos os fluxos que gravam o trabalho do item, `sabia status`, `sabia painel` |
+| `escopo` | `aberto` (fluxo contínuo) · `definido` (ou `fechado`, o sinônimo: as releases do `roadmap.md` são o escopo e os marcos, com o Monte Carlo do que falta e o farol; o burn-up, só no `kanban`) | `sabia roadmap`, `sabia metricas`, `sabia painel` |
+| `timebox_semanas` | só no `scrumban`: semanas da sprint | `sa-planejamento.sprint` (datas) |
 | `wip` | limite por status ∈ `aceita` · `elegivel` · `em-andamento` · `em-revisao` (derivado do MR aberto); conta fatia e bug | `sa-status.painel`, `sa-desenvolver.iniciar`, `sabia status` |
 | `sle` | o prazo esperado (SLE do Kanban): `percentual`% dos itens em até `dias` dias, ex. `{"percentual": 85, "dias": 5}`. O item em andamento com idade acima de `dias` vira aviso crítico. Opcional: sem a chave, não há aviso | `sa-status.painel` (idade), `sa-status.pendencias`, `sabia status` e `sabia painel` |
 | `alertas` | `mr_parado_dias` (padrão 1) · `impedimento_dias` (padrão 7) · `publicacao_pendente_dias` (padrão 3; só com ELM); opcional | `sa-status.painel`, `sabia status` |
-| `reserva_capacidade_pct` | % do tempo da sprint para o atendimento; o planejamento converte em itens: vazão × pct ÷ (100 − pct) | `sa-planejamento.sprint`, `sa-atender.atender` |
+| `reserva_capacidade_pct` | só no `scrumban`: % do tempo da sprint para o atendimento; o planejamento converte em itens: vazão × pct ÷ (100 − pct) | `sa-planejamento.sprint`, `sa-atender.atender` |
 | `tamanhos` | o que vale `P` · `M` · `G` (maior que G é épico) | `sa-triar.triar`, `sa-desenvolver.iniciar` |
 | `dod` | o checklist, um item por elemento | `sa-desenvolver.codificar`, `sa-revisar.mr` |
 | `classes_de_servico` | `urgente` = o que torna o item urgente (vai ao topo, puxado sem aprovação) · `urgente_passa_wip`: `true` = pode passar o WIP em 1 | `sa-triar.triar`, `sa-desenvolver.iniciar` |
