@@ -18,7 +18,7 @@ ganha gráficos próprios. No Sabiá, esse agrupamento é a **release do `roadma
 
 ## 2. O Sabiá é Kanban, não Scrumban
 
-- **Não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
+- **No modo `kanban` (D16), não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
   o trabalho de cada item (quem, a tarefa do EWM, o início e o fim) fica no `kanban.md`.
 - **Não há cerimônia.** Quem tem `produto` reordena o backlog quando precisa, e a equipe olha os gráficos no painel.
   Sem review nem retrospectiva: a lição aprendida é proposta no fim de cada item e, com o sim da pessoa, vai direto
