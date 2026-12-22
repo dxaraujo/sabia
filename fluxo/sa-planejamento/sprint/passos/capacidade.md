@@ -1,5 +1,5 @@
 ---
-{"resumo": "Capacidade pela vazão de desenvolvimento e especificação das últimas 3 sprints, ajustada pelas horas disponíveis; a reserva de capacidade, em itens, fica para o atendimento."}
+{"resumo": "Capacidade pela vazão de desenvolvimento e especificação (85% de chance pelo Monte Carlo, com 3 sprints fechadas; antes, a média), ajustada pelas horas disponíveis; a reserva de capacidade, em itens, fica para o atendimento."}
 ---
 ## Entrada
 
@@ -10,8 +10,9 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
 1. **Vazão**: a média das linhas do time de desenvolvimento concluídas nas últimas 3 sprints fechadas: as linhas
    Trabalho = desenvolvimento (com a revisão e a verificação, que são tarefas da linha) e Trabalho = especificação, com
    `concluida_em` (a da linha). O atendimento não entra: tem a reserva de capacidade. Leia de `sabia metricas`
-   (`historico.vazao_media.planejavel`), que calcula das sprints; sem o comando, conte nas sprints. Na primeira sprint,
-   1 linha por desenvolvedor ativo por semana. Mostre também o previsto contra o realizado das sprints anteriores
+   (`historico.vazao_media.planejavel`), que calcula das sprints; sem o comando, conte nas sprints. Com 3 sprints
+   fechadas ou mais, a vazão é a de 85% de chance (`historico.capacidade_85.p85`, o Monte Carlo de todas as sprints
+   fechadas), e a média fica ao lado, para comparar. Na primeira sprint, 1 linha por desenvolvedor ativo por semana. Mostre também o previsto contra o realizado das sprints anteriores
    (`historico.sprints`: `prevista` e `vazao.planejavel`) e a duração por tamanho (`historico.duracao_por_tamanho`:
    mediana e percentil 85 em dias do item inteiro, do primeiro início à conclusão do desenvolvimento, para P, M e G): ajudam a julgar se a seleção cabe.
 2. **Capacidade**: a vazão ajustada pela proporção das horas disponíveis (`horas_semana` × semanas do `timebox_semanas`, menos

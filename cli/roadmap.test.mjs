@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CSS_GANTT, estadoDaRelease, lerRoadmap, prazoDaRelease, releaseDosItens, roadmapDaEquipe, scriptDoGantt } from "./roadmap.mjs";
-import { amostraDaPrevisao, farolDe, monteCarlo } from "./metricas.mjs";
+import { amostraDaPrevisao, corteDoBacklog, farolDe, historicoDe, monteCarlo, previsaoDe } from "./metricas.mjs";
 
 const NOVO = `# Roadmap
 
@@ -234,4 +234,17 @@ test("o Gantt com sub-releases: a barra de resumo, as subs recuadas logo abaixo,
   assert.match(h, /<span class="g-tag">cobranca<\/span>/);
   assert.match(h, /sub-release atrasada/);
   assert.match(h, /class="g-gl g-it g-de-sub"[^>]*data-de="1" data-sub-de="0" hidden/);
+});
+
+test("linha de corte: até onde o backlog ordenado chega com 85% e 50% de chance; a capacidade de 85% das sprints", () => {
+  const prev = previsaoDe(sprints, itens, "2026-12-21");
+  // sem data, 1 sprint (scrumban); as fatias e bugs abertos na ordem do backlog: FT-041, FT-060, FT-050, FT-070
+  const c = corteDoBacklog(prev, itens);
+  assert.deepEqual([c.ate, c.periodos, c.abertos, c.p85, c.p50], ["2026-12-25", 1, 4, { itens: 2, ate_id: "FT-060" }, { itens: 3, ate_id: "FT-050" }]);
+  // até 22/01, 3 sprints
+  assert.equal(corteDoBacklog(prev, itens, { ate: "2027-01-22" }).periodos, 3);
+  assert.equal(corteDoBacklog(null, itens), null);
+  // a capacidade (em linhas): com 3 sprints fechadas (3, 4 e 3 linhas planejáveis), o P15 de uma sprint; com 2, nula
+  assert.deepEqual(historicoDe(sprints, []).capacidade_85, { sprints: 3, p50: 3, p85: 2, p95: 2 });
+  assert.equal(historicoDe(sprints.slice(0, 3), []).capacidade_85, null);
 });

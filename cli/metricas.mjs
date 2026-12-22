@@ -91,7 +91,11 @@ export function historicoDe(sprints, backlog) {
     const tam = backlog.find((l) => l.id === x.id)?.tamanho;
     if (!semValor(tam)) (duracoes[tam] ??= []).push(x.dias);
   }
+  // a capacidade com 85% de chance: o Monte Carlo das linhas planejáveis de todas as sprints fechadas (o P15 de uma
+  // sprint); com menos de 3 sprints fechadas, nula, e vale a média
+  const linhas = porSprint.filter((s) => !s.aberta).map((s) => s.vazao.planejavel), mcL = linhas.length >= MINIMO.scrumban.minimo ? monteCarlo(linhas) : null;
   return { sprints: porSprint, vazao_media: { sprints: ultimas.map((s) => s.chave), ...Object.fromEntries(["planejavel", ...TRABALHOS].map((t) => [t, media(ultimas.map((s) => s.vazao[t]))])) },
+    capacidade_85: mcL ? { sprints: linhas.length, ...mcL.quantos(1) } : null,
     duracao_por_tamanho: Object.fromEntries(Object.entries(duracoes).sort().map(([t, v]) => [t, { itens: v.length, mediana: percentil(v, 50), p85: percentil(v, 85) }])) };
 }
 
@@ -186,6 +190,21 @@ export function previsaoDe(ciclos, itens, hoje, { aPartirDe = null, rodadas = 10
   const a = amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe });
   if (!a.periodos.length) return null;
   return { ...a, mc: a.pouco ? null : monteCarlo(a.amostras, { rodadas, semente }) };
+}
+
+/** A linha de corte no backlog ordenado ("quanto até a data", o escopo aberto): quantos períodos cabem até `ate` (pelo
+ *  calendário da previsão; sem `ate`, 4 semanas no kanban ou 1 sprint no scrumban) e quantas fatias e bugs abertos,
+ *  na ordem do backlog, terminam com 85% e com 50% de chance (o P15 e o P50 do "quantos"). `itens`, na ordem do
+ *  backlog.md ({ id, tipo, status }). → { ate, periodos, p85: { itens, ate_id }, p50: { itens, ate_id } } ou nulo sem
+ *  previsão. */
+export function corteDoBacklog(prev, itens, { ate = null } = {}) {
+  if (!prev?.mc) return null;
+  let k = prev.modo === "kanban" ? 4 : 1;
+  if (ate) { k = 0; while (k < 520 && prev.calendario.fimEm(k + 1) <= ate) k++; }
+  if (!k) return null;
+  const q = prev.mc.quantos(k), abertos = itens.filter((x) => ENTREGA.has(x.tipo) && !["concluida", "concluido", "cancelada", "cancelado"].includes(x.status));
+  const ponto = (n) => ({ itens: n, ate_id: n > 0 ? abertos[Math.min(n, abertos.length) - 1]?.id ?? null : null });
+  return { ate: prev.calendario.fimEm(k), periodos: k, unidade: prev.unidade, abertos: abertos.length, p85: ponto(q.p85), p50: ponto(q.p50) };
 }
 
 /** O farol do prazo pela previsão: verde (P85 ≤ Fim), amarelo (P50 ≤ Fim < P85), vermelho (P50 > Fim); cinza sem

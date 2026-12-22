@@ -6,10 +6,10 @@ import fs from "node:fs";
 import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
-import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe } from "./metricas.mjs";
+import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, corteDoBacklog } from "./metricas.mjs";
 import { modoDe, escopoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
-import { roadmapDaEquipe } from "./roadmap.mjs";
+import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
 /** Os arquivos que as telas leem, com a pasta de planejamento da equipe (`PLAN`). */
 export const arquivosDe = (PLAN) => ({ equipe: `${PLAN}/equipe.json`, acordos: `${PLAN}/acordos.json`, entregas: `${PLAN}/historico-de-entregas.md`, regras: `${PLAN}/regras-aprendidas.md`, sabia: ".sabia/sabia.md", roadmap: `${PLAN}/roadmap.md`,
@@ -101,7 +101,7 @@ function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
   if (!sprints.length) return null;
   const h = historicoDe(sprints, backlog), base = h.sprints.filter((s) => h.vazao_media.sprints.includes(s.chave) && s.prevista != null);
   const prevista = base.reduce((q, s) => q + s.prevista, 0), feita = base.reduce((q, s) => q + s.vazao.planejavel, 0);
-  return { vazao_media: h.vazao_media, duracao_por_tamanho: h.duracao_por_tamanho,
+  return { vazao_media: h.vazao_media, capacidade_85: h.capacidade_85, duracao_por_tamanho: h.duracao_por_tamanho,
     previsto_feito: { sprints: base.map((s) => s.chave), prevista, feita, pct: prevista ? Math.round(100 * feita / prevista) : null },
     sprints: sprints.map((s, k) => ({ ...h.sprints[k], arquivo: s.arquivo.split(path.sep).join("/"), reserva: s.reserva, meta: s.meta, meta_medida: metaMedida(ler(s.arquivo)),
       resumo: resumoDaSprint(s, { sle, reservaPct, todas: sprints }), entregas: entregasDaSprint(s, backlog) })) };
@@ -240,6 +240,12 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, sprints: [], duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
+  // o roadmap com a previsão (o Monte Carlo); e a linha de corte no backlog ordenado, até o Fim da próxima release
+  // aberta (sem ela, 4 semanas no kanban ou 1 sprint no scrumban)
+  const aPartirDe = ac?.previsao?.a_partir_de ?? null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe });
+  const proxima = (roadmap?.releases ?? []).flatMap((x) => [x, ...(x.subs || [])]).filter((x) => !x.concluida_em && x.fim && x.fim >= hoje).sort((a, b) => a.fim.localeCompare(b.fim))[0];
+  const corte0 = temBacklog ? corteDoBacklog(previsaoDe(sprints, backlog, hoje, { aPartirDe }), itensDoBacklog(ler(ARQUIVOS.backlog)), { ate: proxima?.fim ?? null }) : null;
+  const corte = corte0 && { ...corte0, release: proxima && corte0.ate <= proxima.fim ? proxima.release : null };
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
     desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true, produto: m.produto === true, horas_semana: Number.isFinite(m.horas_semana) ? m.horas_semana : null, ativo: m.ativo !== false,
@@ -252,9 +258,10 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     // os acordos como estão no arquivo e, ao lado, o que a sprint atual mede (a parte do atendimento); o SLE medido e a duração real por tamanho vêm das métricas
     acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct, todas: sprints }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
     entregas: KB ? (temBacklog ? entregasDoBacklog(backlog) : null) : hist == null ? null : entregasDoHistorico(hist),
-    // o roadmap com a previsão pela vazão das sprints fechadas; os itens abertos sem release vão junto
-    roadmap: road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje, aPartirDe: ac?.previsao?.a_partir_de ?? null }),
+    roadmap,
     metricas,
+    // a linha de corte no backlog: até o Fim da próxima release aberta (sem ela, 4 semanas ou 1 sprint)
+    corte,
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
     retro: KB ? null : sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,

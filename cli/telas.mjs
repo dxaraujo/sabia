@@ -99,6 +99,8 @@ export const CSS_TELAS = `
 .tela .pilha{display:flex;gap:2px;height:14px}
 .tela .vazao-sem{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
 .tela .vazao-sem rect{fill:var(--brand)}
+.tela tr.corte td{padding:4px 10px;font-size:12px;color:var(--muted);border-top:2px dashed var(--brand);background:transparent}
+.tela tr.corte.p50 td{border-top-color:var(--atencao)}
 .tela .vazao-sem .fora rect{fill:var(--muted);opacity:.45}
 .tela .vazao-sem text{font-size:10px;fill:var(--muted)}
 .tela .pilha i{display:block;min-width:4px;border-radius:3px}
@@ -425,7 +427,8 @@ export function telasCliente() {
       // a última sprint fechada: a conclusão das linhas e o atendimento contra a reserva (a mesma conta da ## Métricas)
       const u = fechadas[0], ru = u && u.resumo, estourou = u && u.reserva != null && ru.atendimento.linhas > u.reserva;
       const historico = painel("Histórico da equipe", "sprints fechadas", [
-        tile("Vazão média", n(V.planejavel) + " <small>" + (V.planejavel === 1 ? "linha" : "linhas") + " por sprint</small>", V.sprints.length ? "desenvolvimento e especificação, sem o atendimento · " + (V.sprints.length === 1 ? "a última sprint fechada" : "média das " + V.sprints.length + " últimas") + " · base do próximo planejamento" : "sem sprint fechada ainda"),
+        tile("Vazão média", n(V.planejavel) + " <small>" + (V.planejavel === 1 ? "linha" : "linhas") + " por sprint</small>", V.sprints.length ? "desenvolvimento e especificação, sem o atendimento · " + (V.sprints.length === 1 ? "a última sprint fechada" : "média das " + V.sprints.length + " últimas") + (M.capacidade_85 ? "" : " · base do próximo planejamento") : "sem sprint fechada ainda"),
+        M.capacidade_85 ? tile("Capacidade (85%)", M.capacidade_85.p85 + " <small>" + (M.capacidade_85.p85 === 1 ? "linha" : "linhas") + " por sprint</small>", "Monte Carlo de " + pl(M.capacidade_85.sprints, "sprint fechada", "sprints fechadas") + " · P50 " + M.capacidade_85.p50 + " · base do próximo planejamento") : "",
         tile("Previsto × feito", PF.pct != null ? PF.pct + "%" : "—", PF.sprints.length ? "vazão prevista somada: " + PF.prevista + " · feita: " + PF.feita + " · " + (PF.sprints.length === 1 ? "a última sprint fechada" : "as " + PF.sprints.length + " últimas") : "sem sprint fechada com a vazão prevista"),
         ru && ru.linhas ? tile("Conclusão", ru.pct_conclusao + "%", ru.concluidas + " de " + pl(ru.linhas, "linha", "linhas") + " · no prazo " + ru.no_prazo + " · depois " + ru.depois + " · em aberto " + ru.abertas + " · " + esc(curta(u.chave))) : "",
         u && u.reserva != null ? tile("Reserva consumida", ru.atendimento.linhas + " <small>de " + pl(u.reserva, "item", "itens") + "</small>", (u.reserva && estourou ? "o atendimento usou " + n(Math.round(10 * ru.atendimento.linhas / u.reserva) / 10) + "× a reserva" : "atendimento na sprint") + " · " + esc(curta(u.chave)),
@@ -485,8 +488,12 @@ export function telasCliente() {
       const filtros = Q.itens.length ? '<div class="filtros"><input class="busca" type="search" data-filtra=".indice-t tbody tr" placeholder="Filtrar por id, título ou responsável · tag:&lt;tag&gt;" aria-label="Filtrar itens">'
         + fil("aberto", "Abertos") + fil("fechado", "Concluídos e cancelados") + (urgentes.length ? fil("urgente", "Urgentes " + urgentes.length, ponto("critico")) : "") + tipos.map((t) => fil("tipo:" + t, esc(t), '<span class="t" data-tipo="' + esc(t) + '"></span>')).join("")
         + '<span class="conta" data-conta></span></div>' : "";
-      const indice = bloco("Itens do backlog", pl(Q.itens.length, "item", "itens"), "na ordem do <code>backlog.md</code> (a ordem é a prioridade) · o link abre a página do item", Q.itens.length
-        ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Tags</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map(linha).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
+      // a linha de corte (o Monte Carlo do "quanto até a data"): até onde o backlog ordenado chega com 85% e com 50% de chance
+      const CO = DOC.corte, corte = (c) => (!CO ? "" : CO.p85.ate_id === c.id ? '<tr class="corte"><td colspan="9">' + ponto("ok") + "até aqui, 85% de chance até " + dia(CO.ate) + (CO.release ? " (Fim da " + esc(CO.release) + ")" : "") + "</td></tr>" : "")
+        + (!CO || CO.p50.ate_id !== c.id || CO.p50.ate_id === CO.p85.ate_id ? "" : '<tr class="corte p50"><td colspan="9">' + ponto("atencao") + "até aqui, 50% de chance até " + dia(CO.ate) + "</td></tr>");
+      const notaCorte = CO ? " · a linha de corte: " + pl(CO.p85.itens, "fatia ou bug", "fatias e bugs") + " com 85% de chance até " + dia(CO.ate) + " (P50 " + CO.p50.itens + ")" : "";
+      const indice = bloco("Itens do backlog", pl(Q.itens.length, "item", "itens"), "na ordem do <code>backlog.md</code> (a ordem é a prioridade) · o link abre a página do item" + notaCorte, Q.itens.length
+        ? '<table class="indice-t"><thead><tr><th>Item</th><th>Título</th><th>Prior.</th><th>Tam.</th><th>Responsável</th><th>Documentos</th><th>Tags</th><th>Situação</th><th>Na fila</th></tr></thead><tbody>' + Q.itens.map((c) => linha(c) + corte(c)).join("") + "</tbody></table>" : nada("O backlog ainda não tem item."));
       // as atas: a escolhida na árvore (a mais nova, de saída) desenhada ao lado
       const aberto = (I.atas.find((a) => a.id === docAberto) || I.atas[0] || {}).id || null, atual = (id) => (id === aberto ? ' aria-current="true"' : "");
       const arvore = '<nav class="arvore" aria-label="Atas"><h3>Atas</h3>' + I.atas.map((a) => '<button type="button" data-doc="' + esc(a.id) + '"' + atual(a.id) + ">" + dia(a.data) + " · " + esc(a.titulo) + "<small>"
