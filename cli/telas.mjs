@@ -97,6 +97,9 @@ export const CSS_TELAS = `
 .tela .trab-n{text-align:right;color:var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tela .cab-l,.tela .cab-l .trab-n{font-size:12px;font-weight:600;color:var(--muted)}
 .tela .pilha{display:flex;gap:2px;height:14px}
+.tela .vazao-sem{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
+.tela .vazao-sem rect{fill:var(--brand)}
+.tela .vazao-sem text{font-size:10px;fill:var(--muted)}
 .tela .pilha i{display:block;min-width:4px;border-radius:3px}
 .tela :is(.pilha,.leg) .p{background:var(--blue)}
 .tela :is(.pilha,.leg) .d{background:color-mix(in srgb,var(--blue) 42%,var(--card))}
@@ -236,7 +239,7 @@ export function telasCliente() {
   const tile = (rot, val, sub, o) => '<div class="tile"><p class="rot">' + rot + '</p><p class="val' + (o && o.texto ? " txt" : "") + '">' + val + "</p>" + (o && o.med != null ? med(o.med, o.cls) : "") + (o && o.estado ? '<p class="estado">' + ponto(o.estado[0]) + o.estado[1] + "</p>" : "")
     + (sub ? '<p class="sub">' + sub + "</p>" : "") + "</div>";
   const painel = (titulo, nota, tiles, depois) => '<section class="painel"><header><h2>' + esc(titulo) + "</h2>" + (nota ? "<span>" + nota + "</span>" : "") + '</header><div class="tiles">' + tiles.join("") + "</div>" + (depois || "") + "</section>";
-  const SP = DOC.sprint, M = DOC.metricas;
+  const SP = DOC.sprint, M = DOC.metricas, KB = DOC.modo === "kanban";
   // a situação do item como o quadro a chama: o nome da raia ou, sem raia, a situação
   const situacao = (c) => (Q.situacoes || {})[c.status] || (Q.colunas.find((x) => x.id === c.coluna) || {}).nome || c.status || "";
   // a chave da sprint sem o ano, quando todas são do mesmo
@@ -260,13 +263,13 @@ export function telasCliente() {
       const naSprint = (m) => (SP && SP.linhas ? SP.linhas.filter((l) => m.usuario && l.responsavel === m.usuario) : null);
       const cap = SP && SP.capacidade;
       // a capacidade: as pessoas e as horas são do arquivo; o compromisso é do cabeçalho da sprint; as ausências, as que caem nela
-      const capacidade = painel("Capacidade da sprint atual", SP ? esc(SP.chave) + " · " + dia(SP.inicio) + " → " + dia(SP.fim) : "sem sprint: a <code>sa-planejamento.sprint</code> planeja a primeira", [
+      const J = C.janela, capacidade = painel(KB ? "Capacidade das próximas 2 semanas" : "Capacidade da sprint atual", KB ? dia(J.inicio) + " → " + dia(J.fim) + " · modo kanban, sem sprint" : SP ? esc(SP.chave) + " · " + dia(SP.inicio) + " → " + dia(SP.fim) : "sem sprint: a <code>sa-planejamento.sprint</code> planeja a primeira", [
         tile("Pessoas ativas", C.ativos, C.inativos ? pl(C.inativos, "inativa (não some", "inativas (não somem") + " do histórico)" : "ninguém inativo"),
         tile("Horas por semana", n(C.horas.total) + " <small>h</small>", "desenvolvimento " + n(C.horas.desenvolvimento) + " · especificação " + n(C.horas["especificação"]) + " · produto " + n(C.horas.produto)),
         cap ? tile("Compromisso da sprint", cap.prevista + " <small>" + (cap.prevista === 1 ? "linha" : "linhas") + " de vazão prevista</small>",
           [SP.reserva != null ? "reserva de atendimento " + pl(SP.reserva, "item", "itens") + (DOC.acordos && DOC.acordos.valores.reserva_capacidade_pct != null ? " (" + esc(DOC.acordos.valores.reserva_capacidade_pct) + "%)" : "") : "", cap.migrados ? pl(cap.migrados, "migrado", "migrados") : "", "sobra " + cap.sobra].filter(Boolean).join(" · ")) : "",
-        tile("Ausências na sprint", SP ? C.dias_ausentes + " <small>" + (C.dias_ausentes === 1 ? "dia" : "dias") + "</small>" : "—",
-          !SP ? "sem sprint" : C.ausencias.length ? C.ausencias.map((a) => esc(a.nome) + (a.inicio === a.fim ? " em " + dia(a.inicio) : " de " + dia(a.inicio) + " a " + dia(a.fim))).join(" · ") : "ninguém fora nesta sprint")].filter(Boolean));
+        tile(KB ? "Ausências nas próximas 2 semanas" : "Ausências na sprint", SP || KB ? C.dias_ausentes + " <small>" + (C.dias_ausentes === 1 ? "dia" : "dias") + "</small>" : "—",
+          !SP && !KB ? "sem sprint" : KB && !C.ausencias.length ? "ninguém fora nas próximas 2 semanas" : C.ausencias.length ? C.ausencias.map((a) => esc(a.nome) + (a.inicio === a.fim ? " em " + dia(a.inicio) : " de " + dia(a.inicio) + " a " + dia(a.fim))).join(" · ") : "ninguém fora nesta sprint")].filter(Boolean));
       const ausencias = (m) => { const prox = m.ausencias.filter((a) => a.fim >= DOC.hoje).sort((a, b) => a.inicio.localeCompare(b.inicio));
         return prox.length ? prox.map((a) => periodo(a) + (a.inicio === a.fim ? " (1 dia)" : "")).join(" · ") : "—"; };
       const pessoa = (m) => {
@@ -307,7 +310,7 @@ export function telasCliente() {
         const abaixo = medidoSle && sle.percentual != null && medidoSle.pct < sle.percentual;
         if (medidoSle && sle.percentual != null) estado.push("SLE <b>" + (abaixo ? "abaixo do alvo" : "dentro do alvo") + "</b>");
         tiles.push(tile("SLE", (sle.percentual != null ? esc(sle.percentual) + "% " : "") + "<small>em até " + pl(sle.dias, "dia", "dias") + "</small>",
-          medidoSle ? "na sprint atual: " + medidoSle.pct + "% (" + medidoSle.dentro + " de " + pl(medidoSle.medidos, "item", "itens") + ")" : "sem item medido na sprint atual",
+          KB && M && M.fluxo.cycle_time.itens ? "cycle time: P85 " + emDias(M.fluxo.cycle_time.p85) + " (" + pl(M.fluxo.cycle_time.itens, "item", "itens") + ")" : medidoSle ? "na sprint atual: " + medidoSle.pct + "% (" + medidoSle.dentro + " de " + pl(medidoSle.medidos, "item", "itens") + ")" : "sem item medido na sprint atual",
           { estado: medidoSle && sle.percentual != null ? (abaixo ? ["atencao", "abaixo do alvo"] : ["bom-s", "dentro do alvo"]) : null }));
       }
       if (reserva != null) {
@@ -334,8 +337,8 @@ export function telasCliente() {
         + g([12, tiles.length ? painel("Fluxo", "os limites contra o quadro de agora" + (SP ? " · sprint atual, " + esc(SP.chave) : ""), tiles) : ""], ...tem.map((b, k) => [spans[k], b]));
     },
     entregas() {
-      const S = DOC.entregas, de = ["<code>" + esc(DOC.arquivos.entregas) + "</code>", "<code>sa-planejamento.review</code> (passo historico)"];
-      if (!S.length) return cab("nenhuma sprint no histórico", ...de) + nada("O histórico ainda não tem sprint: a <code>sa-planejamento.review</code> grava a primeira.");
+      const S = DOC.entregas, de = KB ? ["<code>" + esc(DOC.arquivos.backlog) + "</code> (a <code>concluida_em</code> dos itens)", "ninguém: é calculado, uma seção por semana"] : ["<code>" + esc(DOC.arquivos.entregas) + "</code>", "<code>sa-planejamento.review</code> (passo historico)"];
+      if (!S.length) return cab(KB ? "nenhuma entrega ainda" : "nenhuma sprint no histórico", ...de) + nada(KB ? "Nenhum item concluído ainda: cada item concluído entra na semana da <code>concluida_em</code>." : "O histórico ainda não tem sprint: a <code>sa-planejamento.review</code> grava a primeira.");
       const ref = (r) => elo(r), SELO = [[/^Novidades/i, "nov"], [/^Corre/i, "cor"], [/^Atendimentos/i, "ate"], [/^Épicos/i, "epi"]], selo = (t) => (SELO.find(([r]) => r.test(t)) || [0, "nov"])[1];
       // novidade e correção: o título do que mudou em negrito, a frase e as referências; atendimento e épico: o id e o título
       const item = (i) => "<li>" + (i.frase || i.refs.length ? "<b>" + md(i.titulo) + "</b>" + (i.frase ? " — " + md(i.frase) : "") + (i.refs.length ? " <small>" + i.refs.map(ref).join(" · ") + "</small>" : "")
@@ -343,6 +346,8 @@ export function telasCliente() {
       const grupo = (gr) => '<h3><span class="selo" data-p="' + selo(gr.titulo) + '">' + esc(gr.titulo) + "</span></h3><ul>" + gr.itens.map(item).join("") + "</ul>";
       const u = S[0];
       // todas as sprints na mesma página, a mais nova aberta; cada uma com os atalhos da review, da retrospectiva e das métricas dela
+      if (KB) return cab("<b>" + pl(S.length, "semana", "semanas") + "</b> com entrega · " + pl(S.reduce((q, s) => q + s.grupos.reduce((a, gr) => a + gr.itens.length, 0), 0), "item concluído", "itens concluídos"), ...de)
+        + S.map((s, k) => bloco(s.chave, dia(s.inicio) + " → " + dia(s.fim), "", '<div class="notas">' + s.grupos.map(grupo).join("") + "</div>", k === 0)).join("");
       return cab("<b>" + pl(S.length, "sprint", "sprints") + "</b> no histórico · a mais nova, " + esc(u.chave) + (u.resultado ? ": meta <b>" + esc(u.resultado) + "</b>" : ""), ...de)
         + S.map((s, k) => bloco(s.chave, s.inicio ? dia(s.inicio) + " → " + dia(s.fim) : "", s.meta ? "Meta: " + md(s.meta) + (s.resultado ? ' — <b class="' + (s.resultado === "atingida" ? "ok" : "nok") + '">' + s.resultado + "</b>" : "") : "",
           '<div class="notas">' + (s.grupos.map(grupo).join("") || '<p class="geral">Nenhuma entrega registrada nesta sprint.</p>')
@@ -351,7 +356,7 @@ export function telasCliente() {
     },
     roadmap() {
       const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [];
-      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> e, a previsão, a vazão das três últimas sprints fechadas", "<code>sa-planejamento.inicial</code> (as releases, as datas, os itens e a conclusão, por quem tem produto)"];
+      const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> e, a previsão, o Monte Carlo da vazão por semana (P50, P85 e P95)", "<code>sa-planejamento.inicial</code> (as releases, as datas, os itens e a conclusão, por quem tem produto)"];
       const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
       const tagsDe = (x) => (x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>';
       const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
@@ -390,6 +395,18 @@ export function telasCliente() {
       return cab(resumo, ...de) + avisos + seg + R.map(secao).join("") + fora;
     },
     metricas() {
+      // o fluxo por semana, nos dois modos: a vazão de cada semana fechada (em SVG), o Monte Carlo e o cycle time
+      const F = M.fluxo, W = F.semanas.slice(-12), topo = Math.max(1, ...W.map((w) => w.vazao)), L0 = 28, AL = 120, LB = 34;
+      const svg = W.length ? '<svg class="vazao-sem" viewBox="0 0 ' + (W.length * LB + L0) + " " + (AL + 24) + '" role="img" aria-label="Vazão por semana">'
+        + [0, topo].map((v) => '<text x="' + (L0 - 6) + '" y="' + (AL - AL * v / topo + 4) + '" text-anchor="end">' + v + "</text>").join("")
+        + W.map((w, k) => { const h = Math.round(AL * w.vazao / topo); return '<g><title>semana de ' + dia(w.semana) + ": " + pl(w.vazao, "item", "itens") + '</title><rect x="' + (L0 + k * LB + 4) + '" y="' + (AL - h) + '" width="' + (LB - 8) + '" height="' + Math.max(h, 1) + '" rx="3"></rect>'
+          + '<text x="' + (L0 + k * LB + LB / 2) + '" y="' + (AL + 16) + '" text-anchor="middle">' + dia(w.semana) + "</text></g>"; }).join("") + "</svg>" : nada("Nenhuma semana fechada com entrega ainda.");
+      const Q4 = F.em_4_semanas, CT = F.cycle_time;
+      const fluxo = painel("Fluxo por semana", "pela <code>concluida_em</code> das tarefas, nos dois modos" + (F.pouco ? " · pouco histórico (menos de 3 semanas): sem Monte Carlo" : ""), [
+        tile("Vazão média", n(F.media_semanal) + " <small>por semana</small>", pl(F.semanas.length, "semana fechada", "semanas fechadas") + " · desenvolvimento e especificação"),
+        tile("Em 4 semanas", Q4 ? Q4.p85 + " <small>" + (Q4.p85 === 1 ? "item" : "itens") + " ou mais</small>" : "—", Q4 ? "Monte Carlo: 85% de chance · P50 " + Q4.p50 + " · P95 " + Q4.p95 : "sem previsão ainda"),
+        tile("Cycle time", CT.itens ? "P85 " + emDias(CT.p85) : "—", CT.itens ? "P50 " + emDias(CT.p50) + " · " + pl(CT.itens, "item concluído", "itens concluídos") : "nenhum item concluído ainda")], svg);
+      if (KB) return cab("<b>" + n(F.media_semanal) + "</b> por semana" + (Q4 ? " · em 4 semanas, " + Q4.p85 + " ou mais (85%)" : ""), "<code>kanban.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)") + g([12, fluxo]);
       const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
       // o histórico: a vazão média e o previsto contra o feito das três últimas sprints fechadas, e a vazão de cada sprint fechada (as oito mais novas)
       const fechadas = M.sprints.filter((s) => !s.aberta).slice(0, 8), soma = (s) => s.vazao.desenvolvimento + s.vazao.atendimento + s.vazao["especificação"], maior = Math.max(1, ...fechadas.map(soma));
@@ -425,7 +442,7 @@ export function telasCliente() {
         : nada("Nenhuma tarefa concluída nesta sprint ainda."));
       const resumo = u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.planejavel + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
       return cab(resumo, "<code>sprints/**/sprint-&lt;nn&gt;.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)")
-        + g([12, historico], [12, bloco("Vazão por sprint", "", "", vazao)], [12, escolha], [4, daSprint], [8, entregas]);
+        + g([12, fluxo], [12, historico], [12, bloco("Vazão por sprint", "", "", vazao)], [12, escolha], [4, daSprint], [8, entregas]);
     },
     regras() {
       const R = DOC.regras, RT = DOC.retro, CR = (DOC.sabia && DOC.sabia.regras_criticas) || [], ultima = R.regras.map((r) => r.desde).filter(Boolean).sort().at(-1), todas = !ultima || R.regras.every((r) => r.desde === ultima), novas = todas ? 0 : R.regras.filter((r) => r.desde === ultima).length;
@@ -440,10 +457,10 @@ export function telasCliente() {
         ["Melhorias", RT.melhorias.slice(0, 3).map((m) => md(m.texto) + (m.votos ? ' <span class="geral">· ' + pl(m.votos, "voto", "votos") + "</span>" : "")).join("<br>")],
         ["Ações", RT.acoes.map((a) => md(a.texto) + (a.dono ? ' <span class="geral">· dono ' + esc(a.dono) + "</span>" : "")).join("<br>")]])) : "";
       const criticas = CR.length ? bloco("Regras críticas do projeto", CR.length, "<code>.sabia/sabia.md</code>, <code>## Projeto</code>", '<ul class="check">' + CR.map((x) => "<li>" + CERTO + "<span>" + md(x) + "</span></li>").join("") + "</ul>") : "";
-      const espera = bloco("Lições à espera da próxima retrospectiva", R.licoes.length, "dos itens concluídos nesta sprint: ainda não são regra", R.licoes.length ? "<table><tbody>"
+      const espera = KB ? "" : bloco("Lições à espera da próxima retrospectiva", R.licoes.length, "dos itens concluídos nesta sprint: ainda não são regra", R.licoes.length ? "<table><tbody>"
           + R.licoes.map((l) => '<tr><td class="tit">' + md(l.texto) + (l.detalhe ? "<small>" + md(l.detalhe) + "</small>" : "") + '</td><td class="id">' + (l.origem ? elo(l.origem) : "—") + "</td></tr>").join("") + "</tbody></table>"
           : nada("Nenhuma lição à espera: as dos itens concluídos nesta sprint aparecem aqui."), false);
-      return cab("<b>" + pl(R.regras.length, "regra", "regras") + "</b> que o plano e a revisão cobram" + (R.licoes.length ? " · " + pl(R.licoes.length, "lição esperando", "lições esperando") + " a retrospectiva" : ""), "<code>" + esc(DOC.arquivos.regras) + "</code> · <code>" + esc(DOC.arquivos.sabia) + "</code>, <code>## Regras aprendidas</code>", "só a <code>sa-planejamento.retrospectiva</code>")
+      return cab("<b>" + pl(R.regras.length, "regra", "regras") + "</b> que o plano e a revisão cobram" + (R.licoes.length ? " · " + pl(R.licoes.length, "lição esperando", "lições esperando") + " a retrospectiva" : ""), "<code>" + esc(DOC.arquivos.regras) + "</code> · <code>" + esc(DOC.arquivos.sabia) + "</code>, <code>## Regras aprendidas</code>", KB ? "o fim do item, com o sim de quem o concluiu (modo kanban)" : "só a <code>sa-planejamento.retrospectiva</code>")
         + '<div class="barra-i"><input class="busca" type="search" data-filtra=".regras-t tbody tr" placeholder="Filtrar por regra ou origem" aria-label="Filtrar regras"><span class="conta">' + pl(R.regras.length, "regra", "regras")
         + (novas ? " · " + novas + " da última retrospectiva" : "") + "<span data-conta></span></span></div>"
         + g([retro ? 8 : 12, regras], [4, retro], [12, criticas], [12, espera]);

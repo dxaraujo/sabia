@@ -15,6 +15,7 @@ import { ID_FONTE, arquivadaDoId, equipeDoCli, integracaoDe, nomeDoId, planDe } 
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
+import { modoDe } from "./modo.mjs";
 import { usuarioDaMaquina, prepararLote, atualizarBase } from "./acoes.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { numerosDaSprint, resumoDaSprint } from "./metricas.mjs";
@@ -145,6 +146,7 @@ export function podePublicar(raiz, exec, usuario, equipe = null) {
 export function cerimoniaDoProjeto({ projeto = ".", modo, exec, agora = new Date(), usuario = null, chave = null, equipe = null }) {
   if (!MODOS[modo]) throw new Error(`cerimônia desconhecida: ${modo}`);
   const st = statusDoProjeto({ projeto, exec, agora, usuario, equipe }), plan = st.equipe?.planejamento ?? planDe(projeto);
+  if (modoDe(projeto, plan) === "kanban") throw new Error(`a equipe está no modo kanban: sem ${modo === "review" ? "review" : "retrospectiva"}`);
   const sprints = sprintsDe(projeto, agora.toISOString().slice(0, 10), plan), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprints.length) throw new Error("não há sprint: planeje pela sa-planejamento.sprint");
   if (!sprint) throw new Error(`não há a sprint ${chave}`);

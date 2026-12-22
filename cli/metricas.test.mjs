@@ -51,7 +51,11 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
   assert.deepEqual(secaoMetricas(m1).slice(0, 4), ["- Medida em: 2026-11-21", "- Conclusão: 3 de 3 linhas (100%) · no prazo 3 · depois 0 · em aberto 0", "- Vazão: 2 · desenvolvimento 2 · especificação 0 · atendimento 1 (fora da vazão)", "- Lead time médio: desenvolvimento 4 dias (do primeiro início à conclusão do item) · atendimento 1 dia"]);
   assert.equal(secaoMetricas(m1)[4], "");
   assert.throws(() => metricasDoProjeto({ projeto: p, agora, chave: "2026/Sprint 09" }), /não há a sprint 2026\/Sprint 09/);
-  assert.throws(() => metricasDoProjeto({ projeto: raiz, agora }), /não há sprint/);
+  // sem sprint e sem o campo modo, a equipe é kanban: só as métricas de fluxo, por semana
+  const k = metricasDoProjeto({ projeto: raiz, agora });
+  assert.deepEqual([k.modo, k.sprint, k.fluxo.semanas, k.fluxo.pouco], ["kanban", null, [], true]);
+  assert.throws(() => metricasDoProjeto({ projeto: raiz, agora, chave: "2026/Sprint 01" }), /modo kanban: não há sprint/);
+  assert.throws(() => secaoMetricas(k), /modo kanban/);
 });
 
 test("métricas: o histórico pelas sprints — a vazão de cada uma, a média das fechadas e a duração por tamanho", () => {

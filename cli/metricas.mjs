@@ -5,7 +5,8 @@
 // Nada é guardado à parte: o histórico é sempre derivado das sprints. A página da retrospectiva usa os mesmos números.
 import fs from "node:fs";
 import path from "node:path";
-import { sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
+import { tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
+import { modoDe, escopoDe } from "./modo.mjs";
 import { equipeDoCli, equipesDe, planDe } from "./equipes.mjs";
 
 const TRABALHOS = ["especificação", "desenvolvimento", "atendimento"];
@@ -160,6 +161,17 @@ export function farolDe(previsao, fim) {
   return previsao.p85 && previsao.p85 <= fim ? "verde" : previsao.p50 <= fim ? "amarelo" : "vermelho";
 }
 
+/** As métricas de fluxo por semana, nos dois modos (D13), pelas linhas de todos os ciclos (as sprints ou o kanban.md):
+ *  a vazão semanal, o "quantos em 4 semanas" do Monte Carlo (sem ele com menos de 3 semanas), o cycle time do
+ *  desenvolvimento (P50 e P85, em dias) e a duração por tamanho. */
+export function fluxoDe(ciclos, backlog, hoje, { rodadas = 10000 } = {}) {
+  const prev = previsaoSemanal(ciclos, hoje, { rodadas }), tudo = ciclos.flatMap((c) => c.itens);
+  const ct = desenvolvimentoDosItens(tudo, ciclos).map((x) => x.dias), h = historicoDe(ciclos, backlog);
+  return { semanas: prev?.semanas ?? [], pouco: prev ? prev.pouco : true, media_semanal: prev ? media(prev.amostras) : null,
+    em_4_semanas: prev?.mc ? prev.mc.quantos(4) : null,
+    cycle_time: { itens: ct.length, p50: percentil(ct, 50), p85: percentil(ct, 85) }, duracao_por_tamanho: h.duracao_por_tamanho };
+}
+
 /** As métricas da equipe (`equipe`, a sigla; sem ela, a do `equipeDoCli`): a sprint pedida (`chave`, ex.
  *  "2026/Sprint 03"; sem ela, a aberta) e o histórico. Com `todas`, uma entrada por equipe, lado a lado, sem somar
  *  a vazão de equipes diferentes. */
@@ -167,22 +179,28 @@ export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = n
   if (todas) return { versao: 1, projeto: path.basename(path.resolve(projeto)), gerado_em: agora.toISOString(),
     equipes: equipesDe(path.resolve(projeto)).map((e) => ({ sigla: e.sigla, ...metricasDoProjeto({ projeto, agora, chave, equipe: e.sigla }) })) };
   const eq = equipeDoCli(path.resolve(projeto), { equipe }), plan = eq?.planejamento ?? planDe(projeto);
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(projeto, hoje, plan), sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
-  if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
+  const hoje = agora.toISOString().slice(0, 10), modo = modoDe(projeto, plan), escopo = escopoDe(projeto, plan), sprints = trabalhoDe(projeto, hoje, plan);
   const ler = (f) => { try { return lerTexto(path.join(projeto, f)); } catch { return ""; } };
-  const backlog = tabela(ler(`${plan}/backlog.md`), "id");
+  const backlog = tabela(ler(`${plan}/backlog.md`), "id"), cab = { versao: 1, projeto: path.basename(path.resolve(projeto)), ...(eq ? { equipe: eq.sigla } : {}), modo, escopo, gerado_em: agora.toISOString() };
+  if (modo === "kanban") {
+    if (chave) throw new Error("a equipe está no modo kanban: não há sprint");
+    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje) };
+  }
+  const sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
+  if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
   let acordos = {};
   try { acordos = JSON.parse(ler(`${plan}/acordos.json`)); } catch { /* sem acordos, sem SLE nem reserva em % */ }
   const sle = acordos.sle?.dias ? { dias: acordos.sle.dias, percentual: acordos.sle.percentual } : null;
-  return { versao: 1, projeto: path.basename(path.resolve(projeto)), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
+  return { ...cab,
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, aberta: sprint.aberta, arquivo: sprint.arquivo, capacidade: sprint.capacidade ?? null, reserva: sprint.reserva ?? null,
       numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null, todas: sprints }), entregas: entregasDaSprint(sprint, backlog) },
-    historico: historicoDe(sprints, backlog) };
+    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje) };
 }
 
 /** As linhas da seção `## Métricas` do `sprint-<nn>.md` (template sa-planejamento/sprint.md): o retrato da sprint no dia
  *  da medida. "meta atingida" não sai daqui: é resposta de quem tem `produto`. */
 export function secaoMetricas(m) {
+  if (!m.sprint) throw new Error("a equipe está no modo kanban: não há sprint (as métricas de fluxo saem no JSON)");
   const s = m.sprint, r = s.resumo, n = (x) => (x == null ? "—" : String(x).replace(".", ",")), d = (x) => (x == null ? "—" : `${n(x)} ${x === 1 ? "dia" : "dias"}`);
   const linhas = [`- Medida em: ${m.gerado_em.slice(0, 10)}`,
     `- Conclusão: ${r.concluidas} de ${r.linhas} ${r.linhas === 1 ? "linha" : "linhas"} (${r.pct_conclusao ?? 0}%) · no prazo ${r.no_prazo} · depois ${r.depois} · em aberto ${r.abertas}`,

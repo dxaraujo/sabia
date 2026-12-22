@@ -10,7 +10,8 @@ import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
-import { SITUACOES, celulas, pastasDaSpec, semValor, sprintsDe, statusDoProjeto, tabela, lerTexto } from "./status.mjs";
+import { SITUACOES, celulas, pastasDaSpec, semValor, statusDoProjeto, tabela, lerTexto, trabalhoDe } from "./status.mjs";
+import { modoDe } from "./modo.mjs";
 import { scriptDasTags, usoDaTag } from "./tags.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
@@ -406,7 +407,8 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   const hoje = agora.toISOString().slice(0, 10);
   let membros = [];
   try { membros = JSON.parse(lerTexto(path.join(raiz, PLAN, "equipe.json"))).membros.filter((m) => m.ativo !== false && m.usuario).map((m) => ({ usuario: m.usuario, nome: m.nome ?? m.usuario, produto: m.produto === true, desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true })); } catch { /* sem equipe */ }
-  const sprints = sprintsDe(raiz, hoje, PLAN).map((sp) => ({ ...sp, review: reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
+  // no kanban, o kanban.md no lugar das sprints, sem review
+  const KB = modoDe(raiz, PLAN) === "kanban", sprints = trabalhoDe(raiz, hoje, PLAN).map((sp) => ({ ...sp, review: KB ? null : reviewDe(lerTexto(path.join(raiz, sp.arquivo))) }));
   const tarefas = st.quadro.sprints.flatMap((sp) => sp.itens.filter((x) => x.id === id).map((x) => ({ ...x, sprint: sp.chave, aberta: sp.aberta })));
   const emCurso = tarefas.find((t) => t.iniciada_em && !t.concluida_em && t.responsavel) ?? null;
   const documentos = documentosDe(raiz, card, PLAN);

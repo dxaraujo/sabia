@@ -5,8 +5,9 @@
 import fs from "node:fs";
 import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
-import { pastasDaSpec, sprintsDe, tabela, semValor, lerTexto } from "./status.mjs";
-import { resumoDaSprint, historicoDe, entregasDaSprint } from "./metricas.mjs";
+import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
+import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe } from "./metricas.mjs";
+import { modoDe, escopoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 import { roadmapDaEquipe } from "./roadmap.mjs";
 
@@ -104,6 +105,24 @@ function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
     previsto_feito: { sprints: base.map((s) => s.chave), prevista, feita, pct: prevista ? Math.round(100 * feita / prevista) : null },
     sprints: sprints.map((s, k) => ({ ...h.sprints[k], arquivo: s.arquivo.split(path.sep).join("/"), reserva: s.reserva, meta: s.meta, meta_medida: metaMedida(ler(s.arquivo)),
       resumo: resumoDaSprint(s, { sle, reservaPct, todas: sprints }), entregas: entregasDaSprint(s, backlog) })) };
+}
+
+/** As entregas do modo kanban, sem a review: derivadas do backlog, uma seção por semana (a mais nova primeiro) com os
+ *  itens concluídos nela pela `concluida_em`, nos grupos da review (Novidades, Correções, Atendimentos, Épicos). No
+ *  formato do `entregasDoHistorico`. */
+export function entregasDoBacklog(backlog) {
+  const GRUPO = { fatia: "Novidades", bug: "Correções", "sustentação": "Atendimentos", "épico": "Épicos" }, ORDEM = Object.values(GRUPO), semanas = new Map();
+  for (const l of backlog) {
+    if (!ehId(l.id) || !ehData(l.concluida_em) || !GRUPO[l.tipo]) continue;
+    const w = semanaDe(l.concluida_em);
+    if (!semanas.has(w)) semanas.set(w, new Map());
+    const g = semanas.get(w), titulo = GRUPO[l.tipo];
+    if (!g.has(titulo)) g.set(titulo, []);
+    g.get(titulo).push({ id: l.id, titulo: semValor(l["título"]) ? l.id : l["título"], frase: null, refs: [], nota: null, concluida_em: l.concluida_em });
+  }
+  const fim = (w) => new Date(Date.parse(w + "T00:00:00Z") + 6 * 864e5).toISOString().slice(0, 10);
+  return [...semanas.keys()].sort().reverse().map((w) => ({ chave: `Semana de ${w.slice(8, 10)}/${w.slice(5, 7)}/${w.slice(0, 4)}`, inicio: w, fim: fim(w), meta: null, resultado: null, semana: true,
+    grupos: [...semanas.get(w)].sort((a, b) => ORDEM.indexOf(a[0]) - ORDEM.indexOf(b[0])).map(([titulo, itens]) => ({ titulo, itens: itens.sort((a, b) => a.concluida_em.localeCompare(b.concluida_em)).map(({ concluida_em, ...i }) => i) })) }));
 }
 
 /** A capacidade da sprint atual pela equipe: quantos ativos e inativos, as horas por semana (o total e por papel), as
@@ -212,29 +231,33 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const ler = (f) => { try { return lerTexto(path.join(raiz, f)); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
   const eqCli = equipeDoCli(path.resolve(raiz), { equipe: sigla }), PLAN = eqCli?.planejamento ?? planDe(raiz), ARQUIVOS = arquivosDe(PLAN);
-  const hoje = agora.toISOString().slice(0, 10), sprints = sprintsDe(raiz, hoje, PLAN), sprint = sprints[0] ?? null;
+  const hoje = agora.toISOString().slice(0, 10), modo = modoDe(raiz, PLAN), KB = modo === "kanban", sprints = trabalhoDe(raiz, hoje, PLAN), sprint = KB ? null : sprints[0] ?? null;
+  // sem sprint (kanban), a janela das ausências é a das próximas 2 semanas
+  const janela = KB ? { inicio: hoje, fim: new Date(Date.parse(hoje) + 13 * 864e5).toISOString().slice(0, 10) } : sprint;
   const eq = json(ARQUIVOS.equipe), ac = json(ARQUIVOS.acordos), hist = ler(ARQUIVOS.entregas), sabia = ler(ARQUIVOS.sabia), road = ler(ARQUIVOS.roadmap), cfgLido = json(ARQUIVOS.agentes), cfg = cfgLido && typeof cfgLido === "object" ? cfgLido : null;
   const sle = Number.isFinite(ac?.sle?.dias) ? { dias: ac.sle.dias, percentual: ac.sle.percentual ?? null } : null, reservaPct = ac?.reserva_capacidade_pct ?? null, backlog = tabela(ler(ARQUIVOS.backlog) ?? "", "id");
-  const regras = [...regrasAprendidas(ler(ARQUIVOS.regras)), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
-  const metricas = metricasDe(sprints, backlog, { sle, reservaPct, ler }), comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
+  // no kanban, as lições viram regra no fim do item (no .sabia/sabia.md): não há retro nem lição à espera
+  const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
+  const fluxo = fluxoDe(sprints, backlog, hoje), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
+  const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, sprints: [], duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
   // o `elm_login` só aparece em projeto com ELM
   const equipe = Array.isArray(eq?.membros) ? eq.membros.filter((m) => m && typeof m === "object").map((m) => ({ nome: m.nome ?? m.usuario ?? "?", usuario: m.usuario ?? null, elm_login: comElm && typeof m.elm_login === "string" && m.elm_login ? m.elm_login : null,
     desenvolvedor: m.desenvolvedor === true, especificador: m.especificador === true, produto: m.produto === true, horas_semana: Number.isFinite(m.horas_semana) ? m.horas_semana : null, ativo: m.ativo !== false,
     ausencias: (Array.isArray(m.ausencias) ? m.ausencias : []).filter((a) => ehData(a?.inicio) && ehData(a?.fim)).map((a) => ({ inicio: a.inicio, fim: a.fim })) })) : null;
   return {
     // a sprint atual: o compromisso do cabeçalho (a vazão prevista, a sobra e a reserva) e as linhas dela, com o responsável
-    hoje, arquivos: ARQUIVOS, sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, capacidade: sprint.capacidade, reserva: sprint.reserva,
+    hoje, modo, escopo: escopoDe(raiz, PLAN), arquivos: ARQUIVOS, sprint: sprint && { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, capacidade: sprint.capacidade, reserva: sprint.reserva,
       linhas: sprint.itens.filter((x) => ehId(x.Item)).map((x) => ({ item: x.Item, trabalho: x.Trabalho || null, responsavel: semValor(x["Responsável"]) ? null : x["Responsável"], concluida: ehData(x.concluida_em) })) },
-    equipe, capacidade: equipe && capacidadeDe(equipe, sprint),
+    equipe, capacidade: equipe && { ...capacidadeDe(equipe, janela), ...(KB ? { janela } : {}) },
     // os acordos como estão no arquivo e, ao lado, o que a sprint atual mede (a parte do atendimento); o SLE medido e a duração real por tamanho vêm das métricas
     acordos: ac && typeof ac === "object" ? { valores: ac, medido: sprint ? resumoDaSprint(sprint, { sle, reservaPct, todas: sprints }) : null, duracao_por_tamanho: metricas?.duracao_por_tamanho ?? {} } : null,
-    entregas: hist == null ? null : entregasDoHistorico(hist),
+    entregas: KB ? (temBacklog ? entregasDoBacklog(backlog) : null) : hist == null ? null : entregasDoHistorico(hist),
     // o roadmap com a previsão pela vazão das sprints fechadas; os itens abertos sem release vão junto
     roadmap: road == null ? null : roadmapDaEquipe(road, { itens, sprints, hoje }),
     metricas,
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,
     // a retrospectiva mais nova que tem linha (as lições, as melhorias e as ações) e o que o sabia.md diz além dos comandos
-    retro: sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,
+    retro: KB ? null : sprints.map((s) => ({ chave: s.chave, ...retroDaSprint(ler(s.arquivo)) })).find((r) => r.licoes.length || r.melhorias.length || r.acoes.length) ?? null,
     sabia: sabia == null ? null : projetoDoSabia(sabia),
     indice: indiceDe(raiz, itens, cfg, ler, PLAN),
     projeto: projetoDe(raiz, sabia, cfg, ler, eqCli?.branch_base ?? null),
