@@ -23,7 +23,7 @@ export function desenvolvimentoDosItens(linhas, todas) {
   const tudo = todas.flatMap((s) => s.itens);
   return linhas.filter((x) => x.Trabalho === "desenvolvimento" && ehData(x.concluida_em)).flatMap((x) => {
     const inicio = tudo.filter((y) => y.Item === x.Item && PLANEJAVEIS.includes(y.Trabalho) && ehData(y.iniciada_em)).map((y) => y.iniciada_em).sort()[0];
-    return inicio && inicio <= x.concluida_em ? [{ id: x.Item, dias: dias(inicio, x.concluida_em) }] : [];
+    return inicio && inicio <= x.concluida_em ? [{ id: x.Item, dias: dias(inicio, x.concluida_em), concluida_em: x.concluida_em }] : [];
   });
 }
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
@@ -247,11 +247,28 @@ export function execucoesDe(raiz, backlog) {
  *  desenvolvimento (P50 e P85, em dias) e a duração por tamanho. `backlog`, as linhas do backlog.md. */
 export function fluxoDe(ciclos, backlog, hoje, { aPartirDe = null, rodadas = 10000, execucoes = [] } = {}) {
   const p = previsaoDe(ciclos, backlog, hoje, { aPartirDe, rodadas }), a = p ?? amostraDaPrevisao(ciclos, backlog, hoje, { aPartirDe });
-  const ct = desenvolvimentoDosItens(ciclos.flatMap((c) => c.itens), ciclos).map((x) => x.dias), h = historicoDe(ciclos, backlog), k = a.modo === "kanban" ? 4 : 1;
+  const pontos = desenvolvimentoDosItens(ciclos.flatMap((c) => c.itens), ciclos), ct = pontos.map((x) => x.dias), h = historicoDe(ciclos, backlog), k = a.modo === "kanban" ? 4 : 1;
   return { modo: a.modo, unidade: a.unidade, periodos: a.periodos, pouco: a.pouco, curto: a.curto, avisos: a.avisos, media: media(a.amostras),
     quantos: p?.mc ? { periodos: k, ...p.mc.quantos(k) } : null,
     cycle_time: { itens: ct.length, p50: percentil(ct, 50), p85: percentil(ct, 85) }, duracao_por_tamanho: h.duracao_por_tamanho,
-    revisao: revisaoDosItens(execucoes) };
+    revisao: revisaoDosItens(execucoes),
+    // a dispersão do cycle time (os 60 mais novos) e o envelhecimento: a idade de cada item em andamento, do primeiro
+    // início até hoje, com o status do backlog (o SLE fica no acordos.json)
+    dispersao: pontos.sort((x, y) => x.concluida_em.localeCompare(y.concluida_em)).slice(-60), envelhecimento: envelhecimentoDe(ciclos, backlog, hoje) };
+}
+
+/** A idade dos itens em andamento: as linhas de desenvolvimento sem `concluida_em`, do primeiro início do item (nas
+ *  linhas planejáveis) até hoje. → [{ id, dias, status }], o mais velho primeiro. */
+export function envelhecimentoDe(ciclos, backlog, hoje) {
+  const tudo = ciclos.flatMap((c) => c.itens), st = new Map(backlog.map((l) => [String(l.id ?? "").toLowerCase(), l.status])), visto = new Set(), out = [];
+  for (const x of tudo) {
+    if (x.Trabalho !== "desenvolvimento" || ehData(x.concluida_em) || visto.has(x.Item)) continue;
+    const inicio = tudo.filter((y) => y.Item === x.Item && PLANEJAVEIS.includes(y.Trabalho) && ehData(y.iniciada_em)).map((y) => y.iniciada_em).sort()[0];
+    const status = st.get(String(x.Item).toLowerCase()) ?? null;
+    if (!inicio || inicio > hoje || ["concluida", "concluido", "cancelada", "cancelado"].includes(status)) continue;
+    visto.add(x.Item); out.push({ id: x.Item, dias: dias(inicio, hoje), status });
+  }
+  return out.sort((a, b) => b.dias - a.dias);
 }
 
 /** As métricas da equipe (`equipe`, a sigla; sem ela, a do `equipeDoCli`): a sprint pedida (`chave`, ex.

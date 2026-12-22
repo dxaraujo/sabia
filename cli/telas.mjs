@@ -99,6 +99,15 @@ export const CSS_TELAS = `
 .tela .pilha{display:flex;gap:2px;height:14px}
 .tela .vazao-sem{display:block;width:100%;max-width:520px;height:auto;margin:12px 0 4px}
 .tela .vazao-sem rect{fill:var(--brand)}
+.tela .dispersao,.tela .envelhece{display:block;width:100%;height:auto}
+.tela .dispersao text,.tela .envelhece text{font-size:10px;fill:var(--muted)}
+.tela .dispersao circle{fill:var(--brand);opacity:.75}
+.tela .dispersao .p50{stroke:var(--muted);stroke-dasharray:3 3}
+.tela .dispersao .p85{stroke:var(--atencao);stroke-dasharray:5 3}
+.tela .envelhece rect{fill:var(--brand)}
+.tela .envelhece .perto-sle rect{fill:var(--atencao)}
+.tela .envelhece .fora-sle rect{fill:var(--critico)}
+.tela .envelhece .sle{stroke:var(--critico);stroke-dasharray:3 3}
 .tela .burnup{display:block;width:100%;max-width:640px;height:auto;margin:10px 0}
 .tela .burnup text{font-size:10px;fill:var(--muted)}
 .tela .burnup .escopo{stroke:var(--title);stroke-dasharray:4 3;stroke-width:1.5}
@@ -436,7 +445,30 @@ export function telasCliente() {
         tile(emQ, Q ? Q.p85 + " <small>" + (Q.p85 === 1 ? "item" : "itens") + " ou mais</small>" : "—", Q ? "Monte Carlo: 85% de chance · P50 " + Q.p50 + " · P95 " + Q.p95 : "sem previsão ainda"),
         tile("Tempo em revisão", F.revisao && F.revisao.p50_horas != null ? "P50 " + n(F.revisao.p50_horas) + " <small>h</small>" : "—", F.revisao ? (F.revisao.p85_horas != null ? "P85 " + n(F.revisao.p85_horas) + " h · " : "") + "retrabalho em " + F.revisao.taxa_retrabalho + "% dos itens (" + n(F.revisao.voltas_media) + " voltas em média) · " + pl(F.revisao.itens, "item com MR", "itens com MR") + " · indicativo" : "pela linha Execução do <code>status.md</code> dos itens concluídos"),
         tile("Cycle time", CT.itens ? "P85 " + emDias(CT.p85) : "—", CT.itens ? "P50 " + emDias(CT.p50) + " · " + pl(CT.itens, "item concluído", "itens concluídos") : "nenhum item concluído ainda")], svg);
-      if (KB) return cab("<b>" + n(F.media) + "</b> por semana" + (Q ? " · em 4 semanas, " + Q.p85 + " ou mais (85%)" : ""), "<code>kanban.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)") + g([12, fluxo]);
+      // a dispersão do cycle time (cada item concluído: a data × os dias, com as linhas do P50 e do P85) e o envelhecimento
+      // (a idade de cada item em andamento, com a linha do SLE): os dois em SVG
+      const SLE = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle.dias : null;
+      const DP = F.dispersao || [], EV = F.envelhecimento || [];
+      const dispersao = DP.length ? (() => {
+        const LW = 560, AL = 140, L0 = 30, topo = Math.max(1, ...DP.map((x) => x.dias), CT.p85 || 0), t0 = Date.parse(DP[0].concluida_em), t1 = Math.max(t0 + 864e5, Date.parse(DP.at(-1).concluida_em));
+        const X = (d) => L0 + (LW - L0 - 10) * (Date.parse(d) - t0) / (t1 - t0), Y = (v) => 10 + AL - AL * v / topo;
+        const linha = (v, cls, rot) => (v == null ? "" : '<line class="' + cls + '" x1="' + L0 + '" x2="' + (LW - 10) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"></line><text x="' + (LW - 12) + '" y="' + (Y(v) - 3) + '" text-anchor="end">' + rot + " " + emDias(v) + "</text>");
+        return '<svg class="dispersao" viewBox="0 0 ' + LW + " " + (AL + 34) + '" role="img" aria-label="Dispersão do cycle time">' + linha(CT.p50, "p50", "P50") + linha(CT.p85, "p85", "P85")
+          + '<text x="' + (L0 - 6) + '" y="' + (Y(topo) + 4) + '" text-anchor="end">' + topo + '</text><text x="' + (L0 - 6) + '" y="' + (Y(0) + 4) + '" text-anchor="end">0</text>'
+          + DP.map((x) => '<circle cx="' + X(x.concluida_em).toFixed(1) + '" cy="' + Y(x.dias).toFixed(1) + '" r="3"><title>' + esc(x.id) + ": " + emDias(x.dias) + ", concluído em " + dia(x.concluida_em) + "</title></circle>").join("")
+          + '<text x="' + L0 + '" y="' + (AL + 28) + '">' + dia(DP[0].concluida_em) + '</text><text x="' + (LW - 10) + '" y="' + (AL + 28) + '" text-anchor="end">' + dia(DP.at(-1).concluida_em) + "</text></svg>";
+      })() : nada("Nenhum item concluído com o início e a conclusão gravados ainda.");
+      const envelhecimento = EV.length ? (() => {
+        const AL = 18, topo = Math.max(1, SLE || 0, ...EV.map((x) => x.dias)), LW = 560, L0 = 90;
+        return '<svg class="envelhece" viewBox="0 0 ' + LW + " " + (EV.length * AL + 12) + '" role="img" aria-label="Idade dos itens em andamento">'
+          + EV.map((x, k) => '<g class="' + (SLE != null && x.dias > SLE ? "fora-sle" : SLE != null && x.dias > SLE * 0.7 ? "perto-sle" : "") + '"><title>' + esc(x.id) + ": " + emDias(x.dias) + " em andamento" + (x.status ? " · " + esc(x.status) : "") + "</title>"
+            + '<text x="' + (L0 - 6) + '" y="' + (k * AL + 13) + '" text-anchor="end">' + esc(x.id) + '</text><rect x="' + L0 + '" y="' + (k * AL + 3) + '" height="' + (AL - 6) + '" width="' + Math.max(2, (LW - L0 - 50) * x.dias / topo).toFixed(1) + '" rx="3"></rect>'
+            + '<text x="' + (L0 + 4 + Math.max(2, (LW - L0 - 50) * x.dias / topo)).toFixed(1) + '" y="' + (k * AL + 13) + '">' + x.dias + "d</text></g>").join("")
+          + (SLE != null ? '<line class="sle" x1="' + (L0 + (LW - L0 - 50) * SLE / topo).toFixed(1) + '" x2="' + (L0 + (LW - L0 - 50) * SLE / topo).toFixed(1) + '" y1="0" y2="' + (EV.length * AL + 6) + '"><title>SLE ' + emDias(SLE) + "</title></line>" : "") + "</svg>";
+      })() : nada("Nenhum item em andamento.");
+      const idade = g([6, bloco("Dispersão do cycle time", pl(DP.length, "item", "itens"), "cada ponto é um item concluído: a data × os dias, do primeiro início à conclusão", dispersao)],
+        [6, bloco("Envelhecimento", pl(EV.length, "item em andamento", "itens em andamento"), "a idade de cada item, do primeiro início até hoje" + (SLE != null ? " · a linha é o SLE (" + emDias(SLE) + ")" : ""), envelhecimento)]);
+      if (KB) return cab("<b>" + n(F.media) + "</b> por semana" + (Q ? " · em 4 semanas, " + Q.p85 + " ou mais (85%)" : ""), "<code>kanban.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)") + g([12, fluxo]) + idade;
       const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
       // o histórico: a vazão média e o previsto contra o feito das três últimas sprints fechadas, e a vazão de cada sprint fechada (as oito mais novas)
       const fechadas = M.sprints.filter((s) => !s.aberta).slice(0, 8), soma = (s) => s.vazao.desenvolvimento + s.vazao.atendimento + s.vazao["especificação"], maior = Math.max(1, ...fechadas.map(soma));
@@ -473,7 +505,7 @@ export function telasCliente() {
         : nada("Nenhuma tarefa concluída nesta sprint ainda."));
       const resumo = u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.planejavel + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
       return cab(resumo, "<code>sprints/**/sprint-&lt;nn&gt;.md</code> + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)")
-        + g([12, fluxo], [12, historico], [12, bloco("Vazão por sprint", "", "", vazao)], [12, escolha], [4, daSprint], [8, entregas]);
+        + g([12, fluxo]) + idade + g([12, historico], [12, bloco("Vazão por sprint", "", "", vazao)], [12, escolha], [4, daSprint], [8, entregas]);
     },
     regras() {
       const R = DOC.regras, RT = DOC.retro, CR = (DOC.sabia && DOC.sabia.regras_criticas) || [], ultima = R.regras.map((r) => r.desde).filter(Boolean).sort().at(-1), todas = !ultima || R.regras.every((r) => r.desde === ultima), novas = todas ? 0 : R.regras.filter((r) => r.desde === ultima).length;
