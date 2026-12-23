@@ -12,7 +12,7 @@ A sessão do `sa-desenvolvedor` leva o item sozinha, do fim do `sa-desenvolver.i
 - **Quem decide.** Onde o passo pergunta, siga a recomendação (a do passo, a do revisor) e registre em Desvios do
   `status.md` (Tipo `recomendação`). Pergunta que só pede uma pista, sem recomendação, siga sem ela. Os Pare se que
   dependem só do "sim" ou da escolha da pessoa num ponto em que o passo pergunta não acontecem: vale a recomendação.
-- **Parada.** Os outros Pare se (decisão arquitetural ou irreversível, falta de aprovação, falha de ambiente, o
+- **Parada.** Os outros Pare se (decisão arquitetural ou irreversível, falha de ambiente, o
   disjuntor, a falta da ferramenta de subagente na revisão e na verificação): grave o Retomar, faça commit e push da
   branch e pare com `precisa da pessoa: <motivo>`, mais os Desvios e os Em aberto. Vale também quando a saída do Pare se
   volta a um passo: a volta é de quem retoma, e o passo fecha no loop com a chave `precisa da pessoa (IA autopilot): …`

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Até 5 perguntas por rodada, numeradas e com a recomendação; o sim aceita todas; termina com a fronteira vazia e o entendimento confirmado, ou com 'chega'."}
+{"resumo": "Até 5 perguntas por rodada, numeradas e com a recomendação; o sim aceita todas; termina com a fronteira vazia ou com 'chega'."}
 ---
 ## Entrada
 
@@ -28,12 +28,12 @@ Rodada 2 · ramo: exceções · faltam ~5 decisões depois desta
   resposta vaga.
 - Resposta por número: só os números citados estão respondidos; os outros continuam abertos e voltam na próxima rodada.
 - Resposta que abre ramos → nova rodada.
-- Fronteira vazia → resuma e peça a confirmação do entendimento. "Chega" → o resto vai ao Em aberto.
+- Fronteira vazia → mostre o resumo das decisões e siga, sem outra pergunta. "Chega" → o resto vai ao Em aberto.
 - Na IA autopilot, sem a pessoa na sessão → não pergunte: tudo sem fonte vai ao Em aberto com a recomendação.
 
 ## Saída
 
-Ramos novos ou fronteira não vazia → nova rodada. Fronteira vazia e entendimento confirmado, ou "chega" → passo
+Ramos novos ou fronteira não vazia → nova rodada. Fronteira vazia, ou "chega" → passo
 `registrar`.
 
 ## Pare se

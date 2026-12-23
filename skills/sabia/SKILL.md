@@ -99,7 +99,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 | um `desenvolvedor`, de preferência ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; a revisão de outro desenvolvedor é recomendada, não obrigatória: o autor pode aprovar e fazer o merge, dizendo no MR | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
 
-O autor faz o merge com a aprovação e o CI verde, sempre com squash: os commits da fatia entram na base como um só (no
+O autor faz o merge com o CI verde, de preferência depois da aprovação de outro desenvolvedor, sempre com squash: os commits da fatia entram na base como um só (no
 projeto com Fast-forward merge, sem commit de merge). Durante o desenvolvimento, a branch se reconcilia com a base por
 rebase e se publica com `--force-with-lease`; base que só mudou `<planejamento>/` não pede reconciliação.
 
@@ -226,7 +226,8 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
 - **Nada inventado:** tabela, coluna, regra e id se confirmam no código, no banco (só leitura) ou no ELM. Regra de
   negócio é decisão de uma pessoa, registrada com quem e quando.
 - **Sim da pessoa:** push, merge, rebase, `curl`, `wget`, escrita no GitLab e escrita no ELM só com o "sim" da pessoa,
-  na sessão principal do `sa-desenvolvedor` e do `sa-especificador`; os subagentes não fazem, e na IA autopilot só o push, o rebase e o MR da própria branch dispensam o "sim". Nunca
+  na sessão principal do `sa-desenvolvedor` e do `sa-especificador`; os subagentes não fazem, e na IA autopilot só o push, o rebase e o MR da própria branch dispensam o "sim". Um "sim" vale para tudo o que a
+  pergunta disse e não se pede de novo; o merge e cada escrita no ELM têm o seu. Nunca
   merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`,
   `--force-with-lease` fora da própria branch, `reset --hard` nem `--no-verify`. São regras do prompt: a ferramenta só
   aplica a capacidade (edita ou não).
@@ -236,7 +237,7 @@ Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o art
   uma grava só na sua branch base e na sua pasta de planejamento, e o único merge aceito na base é o que vem da branch
   de integração.
 - **MCPs:** o MR só pelo `gitlabpr`, nunca pelo `gh` nem pelo `glab`. O ELM só pelo MCP `elm`, e toda escrita no ELM
-  passa pela `sa-elm`. Busca do vigente: specs arquivadas → bundle → ELM ao vivo.
+  passa pela `sa-elm`. Busca do vigente: o oficial (`.sabia/planejamento/requisitos/`) → specs arquivadas → pasta local → ELM ao vivo.
 - **Dado de cliente** nunca vai para o git: fica em `.sabia/local/`. O agente não executa em ambiente de cliente nem
   responde ao cliente.
 

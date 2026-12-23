@@ -23,8 +23,7 @@ ou semi-linear) → nada a fazer; siga.
    · Para quem: o revisor · Bloqueia: MR). Responder e resolver as conversas é da pessoa.
 3. Validação vermelha (o pipeline, se há CI declarado; senão, a suíte local): a falha vira tarefa.
 4. Conflito, ou a branch atrás da base num projeto fast-forward ou semi-linear (o `gitlab_mesclar_mr` recusou):
-   commit do `status.md` e do `tasks.md` (o git não faz rebase com a árvore suja), o rebase do passo `atualizar` (com
-   o "sim"), resolva e rode o backpressure do trecho, e publique
+   commit do `status.md` e do `tasks.md` (o git não faz rebase com a árvore suja), o rebase do passo `atualizar`, resolva e rode o backpressure do trecho, e publique
    com `--force-with-lease`. O rebase muda os commits: o GitLab pode zerar a aprovação, conforme o projeto.
 
 ## Saída

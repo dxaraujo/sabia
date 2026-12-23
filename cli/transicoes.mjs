@@ -12,7 +12,8 @@ export function clienteTransicoes() {
   const texto = (rotulo, nome, max, mais = "") => "<label>" + rotulo + '<textarea name="' + nome + '" maxlength="' + max + '"' + mais + "></textarea></label>";
   const ROTULO = { impedir: "Impedir", liberar: "Liberar", cancelar: "Cancelar o item", "para-sprint": "Levar para a sprint", "para-backlog": "Devolver ao backlog", ordenar: "Mudar a prioridade",
     aceitar: "Aceitar na triagem", "pedir-informacao": "Pedir informação", investir: "Investir no épico", "nao-investir": "Não investir", "aprovar-prd": "Aprovar o PRD",
-    "aprovar-ficha": "Aprovar a ficha", "desaprovar-ficha": "Tirar a aprovação da ficha", assumir: "Assumir", concluir: "Concluir" };
+    "aprovar-ficha": "Aprovar a ficha", "desaprovar-ficha": "Tirar a aprovação da ficha", assumir: "Assumir", concluir: "Concluir",
+    prototipar: "Abrir a tarefa de protótipo", "encerrar-prototipo": "Encerrar o protótipo" };
   window.sabiaTransicao = (tipo, c, ctx = {}) => {
     const modal = document.querySelector("#modal"), hoje = ctx.hoje, m = c.motivo, sp = ctx.sprint, extra = ctx.extra ?? {};
     const nomeDe = ctx.nomeDe ?? ((s) => s), nova = c.status === "nova", sust = c.tipo === "sustentação", eu = ctx.usuario?.usuario;
@@ -43,6 +44,11 @@ export function clienteTransicoes() {
     else if (tipo === "nao-investir") campos = texto("Por que não investir", "motivo", 300, " required") + nota("O pitch ganha <b>Decisão: cancelar</b> e o seu Aprovado, e o épico fica cancelado. A pasta do épico fica.");
     else if (tipo === "aprovar-prd") campos = "<p>O PRD ganha o seu <b>Aprovado</b> no topo. O épico continua em " + esc(nomeDe("em-especificacao")) + ": a aprovação destrava o fatiamento.</p>" + nota("Em aberto não impede a aprovação: bloqueia só o que depende dele. Mudança depois da aprovação pede a aprovação de novo.");
     else if (tipo === "aprovar-ficha") campos = "<p>A ficha ganha o seu <b>Aprovado</b>, e o item fica <b>" + esc(nomeDe("elegivel")) + "</b>.</p>" + nota("As regras e os cenários são de quem aprova.");
+    else if (tipo === "prototipar") campos = "<p>Entra uma tarefa de <b>prototipação</b>" + (sp ? " na " + esc(sp) : "") + ".</p>"
+      + '<label>Responsável<select name="responsavel"><option value="">sem responsável</option>' + pessoas.map(([u, n]) => '<option value="' + esc(u) + '"' + (u === eu ? " selected" : "") + ">" + esc(n) + "</option>").join("") + "</select></label>"
+      + '<label>Quando<select name="quando"><option value="hoje">começa hoje</option><option value="planejar">só planejar</option></select></label>'
+      + nota("O status não muda: quem leva o item a <b>" + esc(nomeDe("elegivel")) + "</b> é a especificação, com a ficha aprovada.");
+    else if (tipo === "encerrar-prototipo") campos = "<p>A tarefa de prototipação termina hoje, e o item continua <b>" + esc(nomeDe(c.status)) + "</b>.</p>" + nota("A resposta do cliente fica registrada pela <code>sa-especificar.prototipo</code>.");
     else if (tipo === "desaprovar-ficha") campos = texto("Por que a aprovação sai", "motivo", 300, " required") + nota("A ficha volta a <b>Aprovado: —</b> e o item a <b>" + esc(nomeDe("aceita")) + "</b>, com o porquê na obs.");
     else if (tipo === "assumir") campos = sust ? "<p>O atendimento fica com você: o item vai para <b>em andamento</b>, com o seu usuário no backlog, no registro e na tarefa de atendimento" + (sp ? " da " + esc(sp) : "") + ", iniciada hoje.</p>" + nota("Com a reserva de capacidade estourada, só quem tem produto assume, e a decisão fica na obs. A tarefa no EWM é pela <code>sa-elm.item</code>.")
       : "<p>A especificação do épico fica com você: o responsável no backlog e a tarefa de especificação" + (sp ? " da " + esc(sp) : "") + ".</p>" + (c.responsavel && c.responsavel !== eu ? nota("Hoje está com <b>" + esc(ctx.pessoas?.[c.responsavel] ?? c.responsavel) + "</b>: gravar troca o responsável.") : "");
@@ -59,7 +65,7 @@ export function clienteTransicoes() {
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const d = new FormData(f), acao = { tipo, id: c.id, ...extra };
-      for (const k of ["motivo", "por", "ate", "responsavel", "tamanho", "prioridade", "pai", "pergunta", "para", "duplicada", "resposta"]) if (d.get(k)) acao[k] = d.get(k);
+      for (const k of ["quando", "motivo", "por", "ate", "responsavel", "tamanho", "prioridade", "pai", "pergunta", "para", "duplicada", "resposta"]) if (d.get(k)) acao[k] = d.get(k);
       const botao = f.querySelector('[type="submit"]');
       botao.disabled = true; botao.textContent = "Gravando…"; erro.hidden = true;
       try {

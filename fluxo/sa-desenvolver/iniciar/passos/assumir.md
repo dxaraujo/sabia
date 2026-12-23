@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O item conferido, a ficha (Regras, Cenários `CT-nn`, artefatos afetados), o código do trecho tocado e as chaves
+O item conferido e os avisos do passo `conferir`, a ficha (Regras, Cenários `CT-nn`, artefatos afetados), o código do trecho tocado e as chaves
 `prefixo_branch` e `elm` do `agentes.json`.
 
 ## Faça
@@ -12,7 +12,7 @@ O item conferido, a ficha (Regras, Cenários `CT-nn`, artefatos afetados), o có
 `status.md`; no trivial, a do loop do item, `npx sabia loop mostrar <id> --json`, e sem ele nesta máquina, confirme
 só a autonomia): mostre e siga.
 
-Senão, leia o código do trecho tocado e mostre, de uma vez, as escolhas abaixo com a recomendação; quem pega confirma ou
+Senão, leia o código do trecho tocado e mostre, de uma vez, os avisos do `conferir` e as escolhas abaixo com a recomendação; quem pega confirma ou
 corrige:
 
 1. **Tamanho**: o triado (`P` = horas · `M` ≈ 1 dia · `G` = 2–3 dias, chave `tamanhos` do `acordos.json`). O corrigido
@@ -38,8 +38,14 @@ corrige:
    também sai da branch base. Quem pega pode trocar o slug; o prefixo e o id são os do projeto.
 5. **Repositórios** (só com a seção Repositórios no `sabia.md`): os que o item toca, propostos pela ficha (Regras, Cenários, artefatos afetados)
    e pelo código lido. Mais de um → a trilha não é `trivial`. O plano ainda pode acrescentar ou tirar um.
+6. **ELM**, só com os itens de trabalho nele: "incluo <id> no ELM, com a tarefa DEV no seu nome?".
+7. **Publicar**: "publico a branch e a atribuição?" (recomendado: sim).
+
+O "ok" cobre tudo o que a lista disse, os avisos inclusive: a atribuição, a branch, os push, o rebase na branch base e o MR dela até o fim, e seguir para o
+próximo passo. Nada disso se pergunta de novo; o merge, sim.
 
 ## Pare se
 
 - Maior que G: vira épico.
+- `aceita`, e quem pega prefere refinar antes → `sa-refinar.detalhar`.
 - Escolhas sem a confirmação de quem pega → pare sem gravar nada.

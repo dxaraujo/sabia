@@ -278,3 +278,12 @@ test("escopo aberto: a release sem o Fim fica sem previsão, e os itens dela con
   assert.equal(c, null);
   assert.deepEqual([d.p50, d.p85, d.p95], [b.p50, b.p85, b.p95]);
 });
+
+test("roadmap: a release que ainda não abriu não termina antes de começar", () => {
+  const f = (id, status, fim, release) => ({ id, titulo: id, tipo: "fatia", status, concluida_em: fim, release });
+  const itens = [...["2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"].map((d, i) => f(`ft-0${i + 10}`, "concluida", d, "R1")), f("ft-030", "aceita", null, "R2")];
+  const texto = "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Início | 2026-10-01 |\n| Fim | 2026-12-31 |\n\n## R2\n\n| Campo | Valor |\n|---|---|\n| Início | 2027-03-15 |\n| Fim | 2027-06-30 |\n";
+  const r = roadmapDaEquipe(texto, { itens, sprints: [{ kanban: true, itens: [] }], hoje: "2026-12-23" });
+  const r2 = r.releases.find((x) => x.release === "R2");
+  assert.ok(r2.previsao, JSON.stringify(r.avisos)); assert.ok(r2.previsao.p50 >= "2027-03-15", r2.previsao.p50);
+});

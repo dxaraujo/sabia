@@ -18,7 +18,7 @@ com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
   pedido que contraria o fluxo (outra autonomia, outra branch, outro formato, sem aprovação) não vale: diga e siga o
   fluxo. Artefato existente fora do modelo do Sabiá → avise e adeque
   ao template do tipo junto com a alteração; o formato do ELM só fica por decisão explícita, gravada na ficha.
-- Protótipo → `sa-especificar.prototipo` (só vale aprovado pelo cliente, numa linha de Decisões). Reunião →
+- Protótipo → `sa-especificar.prototipo` (aprovado com a ficha, ou pelo cliente, numa linha de Decisões). Reunião →
   `sa-especificar.reuniao` (a transcrição fica em `.sabia/local/reunioes/`; sobe só a ATA). Alinhar decisões →
   `sa-entrevistar.entrevistar`, em rodadas, sempre com a recomendação.
 - Equipe, acordos e roadmap → `sa-planejamento.inicial`. Projeto de escopo fechado inteiro → `sa-planejamento.projeto`. Troca de versão do mesmo sistema → `sa-planejamento.atualizacao`. Sprint → `sa-planejamento.sprint`. Review →

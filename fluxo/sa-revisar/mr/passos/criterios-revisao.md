@@ -12,8 +12,7 @@ O MR lido (passo `ler`).
    o link do MR e o resultado do CI lido. Com mais de um repositório, um diff por repositório, com a pasta e a branch
    base de cada um.
 2. Na volta, confira o `git status`: a revisão não muda nada. Arquivo mudado → diga qual e não use o relatório.
-3. Sem a ferramenta de subagente, a revisão do agente não roda nesta sessão: diga isso e siga só com a revisão da
-   pessoa.
+3. Sem a ferramenta de subagente, aplique os critérios nesta sessão e diga isso à pessoa.
 4. Mostre o relatório à pessoa junto com os achados do passo `ler`. Ele apoia a revisão dela e não a substitui: a
    pessoa lê o diff (pela ordem do Foco) e acrescenta os próprios achados.
 

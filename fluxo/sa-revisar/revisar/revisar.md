@@ -16,7 +16,7 @@ Entra o pedido de quem chama: os critérios de revisão (L ou C), o item e a par
 
 | Quem chama | Critérios de revisão | Quando |
 |---|---|---|
-| `sa-plano.plano` | L | a pessoa aceita "quer revisar agora?" ao fim de uma parte do plano |
+| `sa-plano.plano` | L | no completo, uma vez, no plano inteiro; na rápida, só a pedido |
 | `sa-plano.replanejar` | L | só a parte alterada |
 | `sa-desenvolver.codificar` | C | revisão do agente antes do MR, em qualquer autonomia |
 | `sa-revisar.mr` | C | apoio ao revisor humano |
@@ -28,7 +28,7 @@ recebe os critérios de revisão C.
 Roda num subagente de contexto novo, cópia do agente de quem chama, com esta skill, sem o contexto de quem escreveu.
 Você só lê: não grava arquivo, não roda a suíte, não faz commit, não fala com a pessoa e não lança outro subagente. O
 relatório volta a quem chamou, que tria e grava. Quem chama confere o `git status` antes e depois: nada muda. Sem a
-ferramenta de subagente, a revisão não roda na sessão de quem escreveu: quem chama para com "precisa da pessoa".
+ferramenta de subagente, quem chama aplica os critérios na própria sessão e diz que a revisão não foi independente.
 
 Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o plano (critérios de revisão L) ou diff contra `origin/<branch_base>`
 (critérios de revisão C). A branch está na raiz, ou na pasta de trabalho que quem chamou indicou (uma worktree).

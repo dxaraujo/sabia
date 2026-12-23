@@ -39,9 +39,15 @@ test("avisos: com ELM, o requisito sem aprovação; aprovado ou só excluído n�
     ".kiro/specs/bib-ft-001-a/elm/2101-REG-limite.md": elm("status: stable\nverified: {by: human:bia, at: 2026-10-10}"),
     ".kiro/specs/bib-ft-001-a/elm/2102-REG-prazo.md": elm("status: draft"),
   }), i = [it("bib-ft-001", "elegivel")];
-  assert.deepEqual(avisosDosArquivos(p, PLAN, i, { comElm: true }).get("bib-ft-001"), [{ tipo: "requisito-sem-aprovacao", mensagem: "REG-2102, REG-2103 sem aprovação: precisa dela no merge" }]);
+  assert.deepEqual(avisosDosArquivos(p, PLAN, i, { comElm: true }).get("bib-ft-001"), [{ tipo: "requisito-sem-aprovacao", mensagem: "REG-2102, REG-2103 sem aprovação: precisa dela para subir ao ELM" }]);
   assert.equal(avisosDosArquivos(p, PLAN, i).size, 0);
   assert.equal(avisosDosArquivos(p, PLAN, [it("bib-ft-001", "aceita")], { comElm: true }).size, 0, "antes de elegível, ainda se especifica");
+});
+
+test("avisos: o protótipo que espera o cliente e o que ele pediu para ajustar", () => {
+  const p = projeto("proto", { [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "", "| aprovação do cliente da v2 | cliente | nada |"), [`${PLAN}/fatias/bib-ft-002-b.md`]: ficha("bib-ft-002", "", "| ajuste da v1: outro título · aguardando a v2 | bia | nada |") });
+  const m = avisosDosArquivos(p, PLAN, [it("bib-ft-001", "aceita"), it("bib-ft-002", "aceita")]);
+  assert.deepEqual(["bib-ft-001", "bib-ft-002"].map((x) => m.get(x)[0].mensagem), ["a v2 do protótipo espera o cliente", "o cliente pediu ajuste na v1 do protótipo"]);
 });
 
 test("avisos: a pergunta em aberto da ficha e a pasta da spec acima do alvo da trilha, sem contar comentário nem elm/", () => {

@@ -9,8 +9,8 @@ Pedido direto ("monta o planejamento", "acordos do time", "rever a equipe"), a o
 ## Faça
 
 Leia `<planejamento>/equipe.json` e `<planejamento>/acordos.json` da branch base, se existem. Com os dois, mostre os
-dois e pergunte só o que mudou. Sem um deles, siga para montar o que falta. Pergunte também se o pedido é só rever a
-equipe e os acordos (aí o fluxo termina depois da gravação, sem o roadmap).
+dois e pergunte só o que mudou. Sem um deles, siga para montar o que falta. O pedido era só rever a equipe ou os acordos → o fluxo
+termina depois da gravação, sem o roadmap.
 
 A equipe é a ativa (`npx sabia equipe`). Pediram o planejamento de uma equipe que não está em `npx sabia equipes` → ela
 entra antes pela `sa-setup.equipe`, na sessão sem agente.

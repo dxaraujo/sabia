@@ -24,10 +24,12 @@ Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pe
    Entram também a repetição (rodar duas vezes) e o erro em um item, quando se aplicam.
 5. Item da linha `**Virada:**` do `cobertura.md`: entram também as regras do Já existe que o `npx sabia reversa batimento` mostra sem
    prova. Cada uma se confere no lugar que a tabela diz.
-6. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
+6. Sem cenário na ficha nem na spec → tire de 1 a 3 do Pedido e do que o diff faz, com o próximo CT-nn livre, e diga no 🔎 "cenário tirado do
+   pedido", para a pessoa conferir.
+7. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
 
 ## Pare se
 
 - Sem a seção Verificação de aceite no `.sabia/sabia.md` → devolva "falta a seção Verificação de aceite do
   `.sabia/sabia.md`: `sa-setup.configurar`" e pare; quem chamou oferece a configuração.
-- Sem cenário na ficha nem na spec → devolva "sem cenários: a ficha é da `sa-refinar.detalhar`" e pare.
+- Sem cenário e sem Pedido de onde tirá-lo → devolva "sem cenários nem pedido: a ficha é da `sa-refinar.detalhar`" e pare.

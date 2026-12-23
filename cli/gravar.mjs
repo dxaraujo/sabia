@@ -1,7 +1,7 @@
 // `sabia gravar`: o commit direto na branch base da equipe, no lugar do texto que o agente seguia. Cada pergunta à
 // pessoa é uma saída com o código 2 e o comando do "sim"; o que não se resolve sozinho para com o código 3, de volta à
 // branch anterior. Nunca faz stash, reset --hard, --force nem commit de merge.
-//   preparar [<arquivos>]     vai para a branch base (com --trocar) e a põe em dia com o remoto
+//   preparar [<arquivos>]     vai para a branch base e a põe em dia com o remoto
 //   commit "<msg>" <arquivos> o commit só desses caminhos (sem eles, do que já está no índice), nunca do planejamento
 //                             de outra equipe
 //   publicar                  o push (o "sim" da pessoa é chamar este comando) e a volta à branch anterior
@@ -137,13 +137,19 @@ export function preparar(arquivos, o = {}, { exec } = {}) {
   if (atual !== c.base) {
     const outros = c.git("status", "--porcelain").texto.split("\n").filter(Boolean).map((l) => l.slice(3).split(" -> ").at(-1).replace(/^"|"$/g, "")).filter((f) => !cobre(pedidos, f));
     if (outros.length) return parou(`há alteração que não é deste fluxo na ${atual}`, ...outros.slice(0, 20), "é deste fluxo? diga o arquivo no comando: npx sabia gravar preparar <arquivos>");
-    if (!o.trocar) return pergunta(`troco para ${c.base}?`, `${repetir} --trocar`);
     const r = c.git("switch", "--quiet", c.base);
     if (!r.ok) return parou(`a troca para a ${c.base} foi recusada: ${r.erro}`);
     c.guardar({ anterior: atual });
   }
-  return emDia(c, o, `${repetir}${o.trocar ? " --trocar" : ""}`) ??
+  return emDia(c, o, `${repetir}`) ??
     pronto(`pronto: na ${c.base}, em dia${c.estado?.anterior ? ` (volta depois à ${c.estado.anterior})` : ""}`, `planejamento: ${c.eq.planejamento}`, proximos(c));
+}
+
+/** Os requisitos oficiais em que só a marca de quem está com eles mudou (o `requisitos abrir` a acerta sem commit): sem isto
+ *  ficariam alterados na árvore e segurariam a próxima troca de branch. */
+function marcasSoltas(c) {
+  return c.git("diff", "--name-only", "--", OFICIAL).texto.split("\n").filter(Boolean)
+    .filter((f) => c.git("diff", "--unified=0", "--", f).texto.split("\n").filter((l) => /^[+-](?![+-]{2} )/.test(l)).every((l) => /^[+-]em_alteracao:/.test(l)));
 }
 
 export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
@@ -158,7 +164,9 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   const mapa = pedidos.some((p) => cobre([c.eq.planejamento], p)) ? refazerMapa(c.raiz, c.eq.planejamento, { hoje: new Date().toISOString().slice(0, 10), equipe: c.eq.sigla }) : null;
   if (mapa && !cobre(pedidos, mapa)) { pedidos.push(mapa); if (!arquivos.length) c.git("add", "--", mapa); }
   // a marca de quem está com cada requisito segue o backlog: acerta-se aqui e vai no mesmo commit
-  for (const f of acertarMarcas(c.raiz)) if (!cobre(pedidos, f)) { pedidos.push(f); if (!arquivos.length) c.git("add", "--", f); }
+  for (const f of [...acertarMarcas(c.raiz), ...marcasSoltas(c)]) if (!cobre(pedidos, f)) { pedidos.push(f); if (!arquivos.length) c.git("add", "--", f); }
+  // o que o `sabia requisitos` mudou no oficial e não veio na lista: fica fora do commit, e quem grava precisa saber
+  const foraDaLista = c.git("status", "--porcelain", "--untracked-files=all", "--no-renames", "--", OFICIAL).texto.split("\n").filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, "")).filter((f) => !cobre(pedidos, f));
   const add = !arquivos.length ? { ok: true } : c.git("add", "-A", "--", ...pedidos);
   if (!add.ok) return parou(`git add: ${add.erro}`);
   const vai = c.git("diff", "--cached", "--name-only", "--no-renames", "--", ...pedidos).texto.split("\n").filter(Boolean);
@@ -167,9 +175,11 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   if (!vai.length) return pronto("nada a gravar: esses arquivos já estão no git como estão", voltarSePode(c, o));
   const r = c.git("commit", "--quiet", "-m", mensagem, "--only", "--", ...vai);
   if (!r.ok) return parou(`git commit: ${r.erro}`);
-  const stat = [c.git("show", "--stat", "--format=%h %s", "HEAD").texto, mapa && "o mapa da migração foi refeito e entrou neste commit", vai.some((f) => cobre([c.eq.planejamento], f)) && foraDeSincronia(c)].filter(Boolean).join("\n");
+  const stat = [c.git("show", "--stat", "--format=%h %s", "HEAD").texto, mapa && "o mapa da migração foi refeito e entrou neste commit", vai.some((f) => cobre([c.eq.planejamento], f)) && foraDeSincronia(c),
+    foraDaLista.length && `ficou fora deste commit, no requisito oficial: ${foraDaLista.join(", ")} — se foi este fluxo que mudou, grave também`].filter(Boolean).join("\n");
   if (!c.git("remote", "get-url", "origin").ok) return pronto(stat, "gravado (o projeto não tem remoto)", voltarSePode(c, o));
-  return pergunta(`publico na ${c.base}?`, `publicar${alvo(o)}${o.ficar ? " --ficar" : ""}`, stat, o.ficar ? "(com o não, o commit fica local)" : `(com o não: npx sabia gravar voltar${alvo(o)}, e o commit fica local)`);
+  // o "sim" que a pessoa deu no fluxo cobre a troca, o commit e o push (commit-na-branch-base): aqui não se pergunta de novo
+  return { codigo: 0, texto: [stat, `publique, pelo sim já dado no fluxo: npx sabia gravar publicar${alvo(o)}${o.ficar ? " --ficar" : ""}`, o.ficar ? "(só se a pessoa pediu para não publicar: pare aqui, e o commit fica local)" : `(só se a pessoa pediu para não publicar: npx sabia gravar voltar${alvo(o)}, e o commit fica local)`].filter(Boolean).join("\n") };
 }
 /** O que esta gravação deixou para acertar entre os arquivos da migração. É aviso: nada para por causa dele. */
 function foraDeSincronia(c) {
@@ -181,8 +191,9 @@ const voltarSePode = (c, o) => (o.ficar ? null : voltar(c));
 export function publicar(o = {}, { exec } = {}) {
   const c = contexto(o, exec);
   if (c.atual() !== c.base) return parou(`a sessão está na ${c.atual() || "HEAD solta"}, não na ${c.base}`);
+  let emCima = false;
   const push = () => c.git("push", "--quiet", "origin", `HEAD:refs/heads/${c.base}`);
-  const feito = () => pronto(`publicado na ${c.base}`, o.ficar ? null : voltar(c));
+  const feito = () => pronto(`publicado na ${c.base}${emCima ? " (o remoto tinha andado: o commit foi posto em cima dele)" : ""}`, o.ficar ? null : voltar(c));
   let r = push();
   if (r.ok) return feito();
   c.git("fetch", "--quiet", "origin");
@@ -190,9 +201,10 @@ export function publicar(o = {}, { exec } = {}) {
   if (!atras) return paraEVolta(c, `o push falhou, e o commit ficou só nesta máquina: ${r.erro}`);
   const recusa = mergeRecusado(c, atras);
   if (recusa) return paraEVolta(c, recusa);
-  if (!o.rebase) return pergunta(`a ${c.base} andou no remoto. Ponho estes commits em cima do remoto (rebase) e publico?`, `publicar --rebase${alvo(o)}${o.ficar ? " --ficar" : ""}`, locais(c));
+  // o remoto andou no meio: o sim de publicar já vale; o rebase é só dos commits desta gravação e, no conflito, se desfaz
   const erro = rebase(c);
   if (erro) return paraEVolta(c, erro, locais(c));
+  emCima = true;
   const repetidos = idsRepetidos(c);
   if (repetidos.length) return parou(`o id ${repetidos.join(", ")} já foi usado por outro commit: renumere o seu (o arquivo e as referências), grave com npx sabia gravar commit e publique`, proximos(c));
   r = push();

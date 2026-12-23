@@ -279,7 +279,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um reposi
 > `<n>` escolhe · `<branch>` diz outra
 ```
 
-## W4 · Especificação (passos `formato-spec` a `sustentacao`, com o `navegador`)
+## W4 · Especificação (passos `formato-spec` a `navegador`)
 
 ```
 ## 🧭 Etapa 4 de 9 · Especificação
@@ -294,7 +294,7 @@ só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um reposi
 | 3 | Glossário | <`.sabia/glossario.md` (será criado) ⭐ | não há | GL do DOORS (já configurado)> | <📐 | 🙋 | 🧩> |
 | 4 | ADRs | <`.sabia/adr/` ⭐ | `<outra pasta que já existe>` | não há> | <🔍 | 📐 | 🙋> |
 | 5 | REG com dados técnicos | <não ⭐ | sim> | 📐 |
-| 6 | Telas | <sim ⭐ (projeto `frontend`; o protótipo só vale aprovado pelo cliente) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |
+| 6 | Telas | <sim ⭐ (projeto `frontend`; raia e tarefa de protótipo, aprovado com a ficha) | não ⭐> | <🔍 tipos da etapa 1 | 📐> |
 | 7 | Casos de uso | <não ⭐ | sim (o que o projeto já descreve em UC; o novo, em HF)> | 📐 |
 | 8 | Playwright (opcional) | <sim ⭐ — o `sa-especificador` gera e confere o protótipo, o `sa-desenvolvedor` exercita as telas na verificação | não — protótipo feito fora | ➖ sem front-end nem telas> | <🙋 | ➖> |
 

@@ -11,10 +11,16 @@ aberto.
 
 0. **Sem pedido de gerar** e sem arquivo novo na pasta → pergunte "gero o protótipo de <id>?" (com o Playwright
    ligado, ele confere e captura as telas). Não → passo `registrar`, que diz onde pôr os arquivos feitos fora.
+   Com o pedido ou o "sim", **abra a tarefa**, pela regra do template `sa-planejamento/sprint.md`: na linha `<id> · prototipação` do
+   ciclo, Responsável = quem faz o protótipo (o da linha; vazio, o usuário da sessão) e `iniciada_em` = hoje, só se vazios. A linha nasce se falta; sem
+   sprint aberta, siga. Grave já, pelo passo `gravar` (commit `backlog: protótipo <id>`), e volte: o quadro mostra quem está com ele.
+   **A base** não é de um item: sem linha no ciclo. Tire a casca e os exemplos do que o sistema já mostra (o código do front-end, o design
+   system) e, no projeto novo, dos épicos e do que a pessoa disser.
 1. **O que entra.** Liste as telas e o caminho entre elas, tirados do documento, e mostre antes de gerar: tela ·
    o que mostra · de onde veio (regra, EL, cenário). Tela sem fonte no documento fica fora, ou vira pergunta.
 2. **Gerar.** Escreva na pasta do protótipo (a regra do fluxo: na fatia e no bug, `prototipos/` da pasta da spec; no
-   épico, `<planejamento>/prototipos/<id>-<slug>/`), soltos, fora de `v<N>/`: um `index.html` por protótipo, uma
+   épico, `<planejamento>/prototipos/<id>-<slug>/`; a base, `<planejamento>/prototipos/base/`). O ponto de partida é a tela da versão aprovada do
+   épico, se há; senão, a `casca.html` e o exemplo do mesmo tipo de tela da base, pelo `guia.md`: copie-os e mude só o que é do item. Os arquivos ficam soltos, fora de `v<N>/`: um `index.html` por protótipo, uma
    seção ou arquivo por tela, links entre as telas e CSS no próprio arquivo, com `<link rel="icon" href="data:,">` no
    `<head>` (sem ele, o navegador pede o `favicon.ico` e o console acusa um 404 que não é do protótipo); nada de
    framework, build nem recurso de rede. Só dado fictício, visivelmente de exemplo (nomes como "Cliente Exemplo", documentos com o
@@ -30,6 +36,10 @@ aberto.
 4. **Sem o Playwright:** só o HTML; diga como abrir (o `index.html` no navegador) e que a conferência é da pessoa.
 5. Mostre a lista dos arquivos gerados e o resumo da conferência (✅ ou o que ficou, com a tela). O que vai ao cliente é
    o que a pessoa escolher entre o HTML e as capturas; o passo `registrar` faz deles a versão nova.
+
+## Saída
+
+A base → passo `gravar` (commit `base de protótipos`), e termine com o resumo. Item → passo `registrar`.
 
 ## Pare se
 

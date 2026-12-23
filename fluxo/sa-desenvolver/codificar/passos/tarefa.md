@@ -11,7 +11,7 @@ A primeira tarefa não marcada do `tasks.md` (`N.M` ou `[R<n>]`); no trivial, a 
 
 1. Grave Fase `implementando`, salvo na Fase `retrabalho`, que fica.
 2. Lance o subagente da tarefa (`sa-desenvolver.codificar.tarefa`) com: a tarefa, a pasta de trabalho, o `design.md`
-   (pontos de teste, análogo) e o `research.md`, onde existem, o delta, os Comandos de build e teste do `.sabia/sabia.md` e, se a
+   (pontos de teste, análogo) e o `research.md`, onde existem, o delta, na tarefa de tela o protótipo (campos, textos e caminho iguais aos dele; os componentes são os do projeto), os Comandos de build e teste do `.sabia/sabia.md` e, se a
    tarefa casa com um desvio de toolkit do seu prompt (sem agente: a seção Desvios de toolkit do `.sabia/sabia.md`), a
    skill do desvio, sem marca no `tasks.md` e sem perguntar.
 

@@ -16,5 +16,5 @@
 ---
 # Finalizar — concluir ou cancelar no EWM
 
-Ao concluir um trabalho: lança as horas, conclui a tarefa, comenta nela o resumo e o link do MR, liga aos requisitos dos artefatos afetados e
-oferece concluir o IB e o IB do épico. Também cancela no EWM o que o Sabiá cancelou ou tirou da sprint.
+Ao concluir um trabalho: lança as horas, conclui a tarefa, comenta nela o resumo e o link do MR, liga aos requisitos dos artefatos afetados e,
+quando era a última, conclui o IB e o do épico, tudo numa prévia só. Também cancela no EWM o que o Sabiá cancelou ou tirou da sprint.

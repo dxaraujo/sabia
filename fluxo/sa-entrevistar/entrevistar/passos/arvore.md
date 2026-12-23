@@ -11,7 +11,7 @@ O item e o documento (Decisões, Em aberto) e a ATA do item, se existir.
    aberto.
 2. **Árvore.** Só do trecho tocado: escopo → atores → comportamento → exceções → dados → integrações → não funcionais
    → fora de escopo. Ordene para que a resposta de cima mude as de baixo.
-3. **Pistas.** Com a pessoa presente, pergunte antes da busca o que ela já sabe (telas, regras, ids, sistemas).
+3. **Pistas.** Use as que o documento e a pessoa já deram, sem perguntar antes; só as peça se a pesquisa não achar o trecho.
 4. **Fatos.** O que tem fonte, responda sozinho com a `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia
    deste agente, com a skill `sa-pesquisar`: o vigente (o oficial dos requisitos → specs arquivadas → pasta local do ELM → ELM ao vivo), o código, os ADRs e o
    GL ou o glossário. Confira o `git status` antes e depois: a pesquisa não muda nada. Sem a ferramenta de subagente, ou

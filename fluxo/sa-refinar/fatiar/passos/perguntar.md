@@ -8,8 +8,7 @@ A tabela do passo `rascunho`.
 ## Faça
 
 Mostre a tabela e ajuste (dividir, juntar, mudar os artefatos afetados ou o tamanho) até o ok de quem tem `produto`, que também
-ordena as fatias. Com o ok, se o épico tem `tags`, pergunte uma vez: "as fatias ganham as tags do épico (<tags>)?"; só o
-"sim" grava. O ok não congela nada: a fatia segue editável pela `sa-refinar.ajustar` até alguém puxar.
+ordena as fatias. Épico com `tags` → a tabela diz "tags do épico: <tags>", e o mesmo ok as leva às fatias, salvo as que a pessoa tirar. O ok não congela nada: a fatia segue editável pela `sa-refinar.ajustar` até alguém puxar.
 
 ## Saída
 

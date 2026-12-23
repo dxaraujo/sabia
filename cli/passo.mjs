@@ -10,7 +10,7 @@ const ESP = "sa-especificador", DEV = "sa-desenvolvedor";
 
 /** O agente dono de cada fluxo que a página dispara (o `dono` do frontmatter do fluxo). */
 export const AGENTES = {
-  "sa-triar.triar": ESP, "sa-refinar.detalhar": ESP, "sa-refinar.moldar": ESP, "sa-refinar.fatiar": ESP, "sa-prd.prd": ESP, "sa-elm.publicar": ESP,
+  "sa-triar.triar": ESP, "sa-refinar.detalhar": ESP, "sa-refinar.moldar": ESP, "sa-refinar.fatiar": ESP, "sa-prd.prd": ESP, "sa-elm.publicar": ESP, "sa-especificar.prototipo": ESP,
   "sa-desenvolver.iniciar": DEV, "sa-desenvolver.codificar": DEV, "sa-desenvolver.encerrar": DEV, "sa-revisar.mr": DEV, "sa-atender.atender": DEV, "sa-status.item": DEV,
 };
 
@@ -29,6 +29,7 @@ export const PASSOS = [
   { caso: "terminal", quando: (i) => TERMINAIS.includes(i.status), fluxo: null, rotulo: null, texto: "Item encerrado: não há próximo passo." },
   { caso: "impedida", quando: (i) => i.status === "impedida", fluxo: null, acao: "liberar", rotulo: "Liberar o item", quem: "situacao" },
   { caso: "triar", quando: (i) => fb(i) && i.status === "nova", fluxo: "sa-triar.triar", rotulo: "Triar", prompt: "triar a {id}", papel: null, quem: "equipe" },
+  { caso: "prototipo", quando: (i) => fb(i) && i.coluna === "em-prototipacao", fluxo: "sa-especificar.prototipo", rotulo: "Seguir no protótipo", prompt: "gerar o protótipo da {id}", papel: null, quem: "prototipo" },
   { caso: "refinar", quando: (i) => fb(i) && i.status === "aceita", fluxo: "sa-refinar.detalhar", rotulo: "Refinar a ficha", prompt: "refinar a {id}", papel: null, quem: "especificacao" },
   { caso: "puxar", quando: (i) => fb(i) && i.status === "elegivel", fluxo: "sa-desenvolver.iniciar", rotulo: "Puxar para desenvolvimento", prompt: "pegar a {id}", papel: "desenvolvedor", quem: "desenvolvimento", troca_branch: true },
   { caso: "autopilot", quando: (i) => fb(i) && i.status === "em-andamento" && CODIFICANDO.includes(i.coluna) && autopilot(i) && rodando(i), fluxo: "sa-desenvolver.codificar", rotulo: "Na IA autopilot: o agente está num passo", prompt: "autopilot {id}", papel: "desenvolvedor", quem: "em-curso", espera: true },
@@ -46,6 +47,8 @@ export const PASSOS = [
 
 /** As alternativas de um caso: outros caminhos que só a pessoa sabe se valem. */
 export const ALTERNATIVAS = [
+  // o protótipo e o refinamento andam juntos: com um em curso, o outro continua a um clique
+  { caso: "refinar-junto", quando: (i) => fb(i) && i.coluna === "em-prototipacao", fluxo: "sa-refinar.detalhar", rotulo: "Refinar a ficha", prompt: "refinar a {id}", papel: null, quem: "especificacao" },
   { caso: "mr-aprovado", quando: (i) => fb(i) && i.status === "em-andamento" && i.coluna === "pr-aberto", fluxo: "sa-desenvolver.encerrar", rotulo: "O MR foi aprovado: encerrar", prompt: "o MR da {id} foi aprovado", papel: "desenvolvedor", quem: "autor" },
   { caso: "consultar", quando: (i, c, principal) => !TERMINAIS.includes(i.status) && principal?.caso !== "consultar", fluxo: "sa-status.item", rotulo: "Consultar o item", prompt: "{id}", papel: null, quem: "equipe" },
 ];
@@ -73,6 +76,7 @@ export function quemPode(passo, item, ctx) {
     const usuarios = [...new Set([...com("desenvolvedor"), ...com("especificador"), ...com("produto")])];
     r = { regra: "publicar", usuarios, texto: "Cabe a quem é desenvolvedor ou especificador, ou a quem tem produto.", ok: Boolean(u) && usuarios.includes(u.usuario) };
   } else if (passo.quem === "papel") r = { regra: "papel", usuarios: com(papel), texto: `Cabe a quem é ${PAPEL[papel]}.`, ok: Boolean(u) && temPapel };
+  else if (passo.quem === "prototipo") r = resp("prototipo", aberta("prototipação"), null, "Cabe a qualquer pessoa da equipe.", true);
   else if (passo.quem === "especificacao") r = resp("especificacao", aberta("especificação"), null, "Cabe a qualquer pessoa da equipe.", true);
   else if (passo.quem === "desenvolvimento") r = resp("desenvolvimento", aberta("desenvolvimento"), com("desenvolvedor"), "A tarefa de desenvolvimento está sem responsável: cabe a qualquer desenvolvedor.");
   else if (passo.quem === "atendimento") r = resp("atendimento", aberta("atendimento"), null, "O atendimento está sem responsável: cabe a qualquer pessoa da equipe.");

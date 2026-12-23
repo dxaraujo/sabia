@@ -3,7 +3,7 @@
 // dele (a capacidade da sprint atual e as métricas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o fluxo dele. O arquivo que falta
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
-import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, elmDe, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
+import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, elmDe, equipeDoCli, nomeDoId, planDe, equipesDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "./metricas.mjs";
@@ -256,7 +256,7 @@ function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
 function requisitosDe(raiz, hoje) {
   try {
     const s = situacaoDosRequisitos(raiz, { hoje });
-    return { com_elm: s.com_elm, copia_do_elm_dias: s.copia_do_elm_dias, no_elm: s.no_elm, fora: s.fora_do_padrao.length, fatias_sem: s.fatias_sem,
+    return { com_elm: s.com_elm, copia_do_elm_dias: s.copia_do_elm_dias, no_elm: s.no_elm, equipes: equipesDe(raiz).length, fora: s.fora_do_padrao.length, fatias_sem: s.fatias_sem,
       linhas: s.linhas.map((l) => ({ id: l.id, titulo: l.titulo, funcionalidade: l.funcionalidade, versao: l.versao, estado: l.estado, aprovado: Boolean(l.aprovado), subir: l.falta_subir, com: l.com, espera: l.espera, historico: l.historico, avisos: l.avisos })) };
   } catch { return null; }
 }

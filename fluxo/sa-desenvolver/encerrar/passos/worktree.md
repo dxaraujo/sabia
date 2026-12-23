@@ -1,5 +1,5 @@
 ---
-{"resumo": "Remove a worktree da IA autopilot, com o sim, apaga o loop do item, mostra o resultado e oferece a próxima."}
+{"resumo": "Remove a worktree limpa da IA autopilot, apaga o loop do item, mostra o resultado e oferece a próxima."}
 ---
 ## Entrada
 
@@ -9,7 +9,7 @@
 
 Na raiz do projeto, nunca de dentro da worktree.
 
-1. Com worktree `.sabia/local/wt/<id>` e o "sim": `git worktree remove .sabia/local/wt/<id>` (sem `--force`). Com mais de
+1. Com worktree `.sabia/local/wt/<id>` limpa: `git worktree remove .sabia/local/wt/<id>` (sem `--force`). Com mais de
    um repositório, uma por vez (`git -C <pasta> worktree remove <raiz>/.sabia/local/wt/<id>/<repositório>`) e, no fim, a
    pasta vazia (`rmdir`). Tem arquivos alterados → mostre quais; a pessoa decide.
 2. Em toda autonomia, feche este passo (`npx sabia loop fechar <id>`) e apague o loop: `npx sabia loop apagar <id>`. Na

@@ -9,9 +9,9 @@ Os tipos do passo `projeto` e a linha Telas do passo `especificacao`.
 
 1. **Quando oferecer:** projeto `frontend` ou `mobile`, ou Telas `sim`. Nos outros, ➖ e siga, sem perguntar. Já
    ligado (o servidor `playwright` no `.kiro/settings/mcp.json` ou no `opencode.json` do projeto) → mostre e siga.
-2. **No cartão W4**, linha 9 (Playwright), com `sim ⭐` como padrão: "opcional e recomendado com front-end — o
+2. **No cartão W4**, linha 8 (Playwright), com `sim ⭐` como padrão: "opcional e recomendado com front-end — o
    `sa-especificador` gera e confere o protótipo no navegador, e o `sa-desenvolvedor`, na verificação
-   (`sa-verificar.verificar`), exercita as telas nos cenários CT-nn". A pessoa muda com `9: não`; aí o fluxo segue como hoje: o protótipo é feito fora, e a verificação do
+   (`sa-verificar.verificar`), exercita as telas nos cenários CT-nn". A pessoa muda com `8: não`; aí o fluxo segue como hoje: o protótipo é feito fora, e a verificação do
    front-end usa o que a pessoa disser.
 3. **Com o sim**, monte (gravado com o "ok" do W8, no passo `sabia-md`), por mescla, sem reescrever o arquivo:
    - Kiro → `.kiro/settings/mcp.json`, em `mcpServers`:

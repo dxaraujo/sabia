@@ -24,9 +24,9 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
    livros" → "já tem 8 livros"`). Na seção Artefatos afetados do MR, cada requisito leva os arquivos que o cumprem.
 6. **Aprovação**, por `npx sabia requisitos situacao <id>`: aprovados, na branch base, e nenhuma decisão posterior que mude a
    regra. Falta algo → o MR abre com o aviso no topo ("requisitos pendentes: <ids> — <sem aprovação | desatualizado | fora da
-   branch base>"), com linha no Em aberto (`Bloqueia: merge`), e diga "editar os requisitos da <id>" no
+   branch base>"), com linha no Em aberto (`Bloqueia: nada`), e diga "editar os requisitos da <id>" no
    `sa-especificador`. Reaprovado → a `sa-plano.replanejar` revê os critérios.
-7. **Entrega**, nesta ordem: commit do que faltar, com a árvore limpa; push da branch (com o "sim"); `git fetch` e `git
+7. **Entrega**, nesta ordem: commit do que faltar, com a árvore limpa; push da branch; `git fetch` e `git
    rev-parse HEAD` = `git rev-parse origin/<branch>`; o MR pelo `gitlabpr`: já existe (retrabalho) → atualize a
    descrição; senão `gitlab_criar_mr` (destino `<branch_base>`, `remover_origem: true`). Sem o MCP, a pessoa abre o MR
    com "apagar a branch de origem" marcado e passa o link.
@@ -43,5 +43,5 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
 ## Pare se
 
 - Um dos MRs não abriu → grave os que abriram na tabela e diga qual falta: a próxima entrada abre só ele.
-- Push sem o "sim" → pare com o título e o texto prontos.
+- A pessoa pediu para não publicar → pare com o título e o texto prontos.
 - Remoto diferente do local → diga o que falta.

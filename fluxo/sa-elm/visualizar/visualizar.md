@@ -1,6 +1,6 @@
 ---
 {"fluxo": "visualizar", "dono": "sa-especificador",
- "quando": ["gera a visualização do bundle", "quero explorar o bundle", "o sim a indexar agora? na sa-elm.baixar"],
+ "quando": ["gera a visualização do bundle", "quero explorar o bundle"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim"}},
@@ -11,5 +11,4 @@
 ---
 # Visualizar — o bundle em galáxias, offline
 
-O `elm_explorar_local` gera o `explorar.html` offline a partir do índice, a pedido ou depois do "sim" da
-indexação na `sa-elm.baixar`.
+O `elm_explorar_local` gera o `explorar.html` offline a partir do índice, a pedido.

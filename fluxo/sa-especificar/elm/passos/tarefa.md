@@ -1,5 +1,5 @@
 ---
-{"resumo": "Oferece a linha (item · especificação) no sprint aberto e a tarefa ESP no ELM; segue com qualquer resposta."}
+{"resumo": "Abre a linha (item · especificação) no sprint aberto, sem perguntar, e oferece a tarefa ESP no ELM; segue com qualquer resposta."}
 ---
 ## Entrada
 
@@ -7,7 +7,7 @@ A fatia ou o bug, o `sprint-<nn>.md` aberto (se houver) e a chave `elm` do `agen
 
 ## Faça
 
-Resposta já dada no bloco da especificação (`sa-refinar.detalhar.elm`) → execute, sem perguntar de novo.
+A resposta do ELM já dada no bloco da especificação (`sa-refinar.detalhar.elm`) → execute, sem perguntar de novo.
 
 1. **Sprint.** Abra a tarefa de especificação pela regra do template `sa-planejamento/sprint.md`: na linha
    `<id> · especificação` do `sprint-<nn>.md` aberto, `iniciada_em` = hoje, só se está vazia. A linha nasce se falta

@@ -66,8 +66,8 @@ const historicoEmTexto = (h) => (h.length ? `[${h.map((x) => [x.item, x.versao, 
 export function lerRequisito(raiz, rel, onde, extra = {}) {
   const texto = lerTexto(path.join(raiz, rel)), { fm, corpo, temCabecalho } = partes(texto), nome = idDoArquivo(path.basename(rel));
   if (!nome) return null;
-  const titulo = semAspas(fm.title), m = marca(titulo, corpo), v = mapa(fm.verified), elm = mapa(fm.elm), base = mapa(fm.base);
-  const dito = semAspas(fm.status) === "stable" && v.by, aprovado = dito && (!v.hash || v.hash === m) ? { por: v.by.replace(/^human:/, ""), em: v.at ?? null } : null;
+  const titulo = semAspas(fm.title), m = marca(titulo, corpo), v = mapa(fm.verified), elm = mapa(fm.elm), base = mapa(fm.base), selo = v.hash ?? base.hash; // aprovado sem a marca (posto à mão): na cópia, vale a do oficial de onde ela saiu
+  const dito = semAspas(fm.status) === "stable" && v.by, aprovado = dito && (!selo || selo === m) ? { por: v.by.replace(/^human:/, ""), em: v.at ?? null } : null;
   return { id: nome.id, slug: nome.slug, titulo: titulo ?? nome.slug.replace(/-/g, " "), sigla: nome.id.split("-")[0], onde, item: extra.item ?? null, plan: extra.plan ?? null, caminho: barra(rel), temCabecalho,
     funcionalidade: semAspas(fm.funcionalidade) ?? extra.funcionalidade ?? null, versao: semAspas(fm.versao), situacao: onde === "oficial" ? semAspas(fm.situacao) ?? (aprovado ? "implementado" : "em-analise") : null, epico: semAspas(fm.epico), desde: semAspas(fm.desde),
     aprovado, mudouDepois: Boolean(dito && !aprovado), numero: elm.id ?? nome.id.match(/^[A-Z]+-(\d+)$/)?.[1] ?? null,
@@ -151,11 +151,13 @@ function textoDaTrava(presos, { copias, oficiais, itens }) {
   }).join("\n\n");
 }
 
-/** Põe o `em_alteracao` dos oficiais em dia com quem está com cada um. → os caminhos que mudaram. */
+/** Põe o `em_alteracao` dos oficiais em dia com quem está com cada um. → os caminhos que mudaram. Com várias equipes, só mexe
+ *  na marca dos itens da equipe em uso: o backlog das outras, visto desta branch base, pode estar velho. */
 export function acertarMarcas(raiz) {
   if (!fs.existsSync(path.join(raiz, OFICIAL))) return [];
-  const t = tudo(raiz), tr = trava(raiz, t), out = [];
-  for (const r of t.oficiais) { const com = tr.de(r).join(" ") || null; if (com !== (semAspas(r.fm.em_alteracao) ?? null)) { gravar(raiz, r.caminho, montar({ ...r.fm, em_alteracao: com }, r.corpo)); out.push(r.caminho); } }
+  const t = tudo(raiz), tr = trava(raiz, t), out = [], minha = equipesDe(raiz).length > 1 ? equipeDoCli(raiz)?.sigla?.toLowerCase() : null;
+  const daMinha = (id) => !minha || id.toLowerCase().startsWith(`${minha}-`);
+  for (const r of t.oficiais) { const com = [...(minha ? (semAspas(r.fm.em_alteracao) ?? "").split(" ").filter((id) => id && !daMinha(id)) : []), ...tr.de(r).filter(daMinha)].join(" ") || null; if (com !== (semAspas(r.fm.em_alteracao) ?? null)) { gravar(raiz, r.caminho, montar({ ...r.fm, em_alteracao: com }, r.corpo)); out.push(r.caminho); } }
   return out;
 }
 
@@ -362,8 +364,10 @@ export function situacao(raiz, { alvo = null, hoje = null } = {}) {
     const of = lista_.find((r) => r.onde === "oficial"), cs = lista_.filter((r) => ["epico", "fatia", "item"].includes(r.onde)), r = of ?? cs[0] ?? lista_[0], com = tr.de(r), avisos = [];
     const minha = cs.find((c) => com.some((x) => mesmoId(x, c.item))), rascunho = cs.find((c) => !c.aprovado);
     const estado = com.length ? "em-desenvolvimento" : of?.situacao === "aprovado" ? "aprovado" : r.onde === "elm" ? "no-elm" : rascunho || of?.situacao === "em-analise" ? "em-analise" : of ? "implementado" : "aprovado";
-    if (minha && !minha.aprovado) avisos.push(`o texto da ${minha.item} ${minha.mudouDepois ? "mudou depois de aprovado" : "falta aprovar"}`);
-    else if (r.mudouDepois) avisos.push("o texto mudou depois de aprovado");
+    // a cópia de quem está com ele ou, com o oficial já aprovado e ninguém em desenvolvimento, a de quem o está editando
+    const porAprovar = (minha ? [minha] : of ? cs : []).filter((c) => !c.aprovado);
+    for (const c of porAprovar) avisos.push(`o texto da ${c.item} ${c.mudouDepois ? "mudou depois de aprovado" : "falta aprovar"}`);
+    if (!porAprovar.length && r.mudouDepois) avisos.push("o texto mudou depois de aprovado");
     if (!r.temCabecalho && r.onde !== "elm") avisos.push("sem os dados no começo do arquivo");
     const pronta = cs.find((c) => c.onde === "fatia" && PRONTOS.includes(itens.get(c.item)?.status));
     if (pronta) avisos.push(`a ${pronta.item} terminou: falta levar ao oficial (sabia requisitos levar ${pronta.item})`);
@@ -377,7 +381,7 @@ export function situacao(raiz, { alvo = null, hoje = null } = {}) {
   for (const r of [...t.oficiais, ...t.copias, ...antigos, ...fora]) { const k = r.id.toLowerCase(); grupos.set(k, [...(grupos.get(k) ?? []), r]); }
   const linhas = [...grupos.values()].map(linha), geral = { com_elm: comElm, copia_do_elm_dias: copia?.dias ?? null }, noProjeto = linhas.filter((l) => l.estado !== "no-elm");
   if (!alvo) return { ...geral, linhas: noProjeto, no_elm: linhas.length - noProjeto.length, fatias_sem: fatiasSemRequisito(raiz, itens, t), fora_do_padrao: foraDoPadrao(raiz) };
-  if (ehItem(alvo)) return { ...geral, item: alvo, linhas: requisitosDoItem(raiz, alvo, { todos: t }).map(({ id, acao, req }) => { const l = req && linhas.find((x) => mesmoId(x.id, req.id)); return l ? { ...l, acao, caminho: req.caminho } : req ? { ...linha([req]), acao } : { id, acao, estado: "sem-arquivo", com: [], historico: [], avisos: [] }; }) };
+  if (ehItem(alvo)) return { ...geral, item: alvo, linhas: requisitosDoItem(raiz, alvo, { todos: t }).map(({ id, acao, req }) => { const l = req && linhas.find((x) => mesmoId(x.id, req.id)); return l ? { ...l, acao, versao: req.versao ?? l.versao, caminho: req.caminho, copias: (l.copias ?? []).filter((c) => c.caminho !== req.caminho) } : req ? { ...linha([req]), acao } : { id, acao, estado: "sem-arquivo", com: [], historico: [], avisos: [] }; }) };
   if (ID_REQ.test(alvo)) return { ...geral, linhas: linhas.filter((l) => igual(l.id, alvo) || (l.numero && igual(`${l.id.split("-")[0]}-${l.numero}`, alvo))) };
   return { ...geral, linhas: linhas.filter((l) => igual(l.funcionalidade ?? "", alvo)) };
 }
@@ -397,7 +401,7 @@ export function textoDaSituacao(s, { alvo = null, caminhos = Boolean(alvo) } = {
   const out = [`Situação dos requisitos${alvo ? ` · ${alvo}` : ""}${s.copia_do_elm_dias != null ? `   (pasta local do ELM de ${s.copia_do_elm_dias === 0 ? "hoje" : s.copia_do_elm_dias === 1 ? "ontem" : `${s.copia_do_elm_dias} dias atrás`})` : ""}`, "", `${"Requisito".padEnd(larg[0])}  ${"Versão".padEnd(larg[1])}  Situação`];
   s.linhas.forEach((l, i) => {
     out.push(`${tab[i][0].padEnd(larg[0])}  ${tab[i][1].padEnd(larg[1])}  ${tab[i][2]}`);
-    if (caminhos && l.caminho) out.push(`  ${l.caminho}`, ...(l.copias ?? []).map((c) => `  ${c.caminho}`));
+    if (caminhos && l.caminho) out.push(`  ${l.caminho}`, ...(l.copias ?? []).filter((c) => c.caminho !== l.caminho).map((c) => `  ${c.caminho}`));
     if (caminhos && l.historico.length) out.push(`  alterado por: ${l.historico.map((h) => `${h.item}${h.em ? ` ${diaMes(h.em)}` : ""}`).join(" → ")}`);
     for (const e of l.espera ?? []) out.push(`  ${e} espera para começar`);
     for (const a of l.avisos) out.push(`  ! ${a}`);
@@ -521,11 +525,13 @@ export function aprovar(raiz, ids, o = {}, { hoje }) {
   }))];
   for (const r of achados) {
     if (!limpo(r.corpo)) throw new Error(`${r.id} ainda não tem texto: ${r.caminho}`);
-    const d = t.oficiais.find((x) => oMesmo(x, r.id)), base = o.mesclado && d ? { hash: d.marca, versao: d.versao } : r.base, antigo = r.onde === "item", of = r.onde === "oficial";
+    const d = t.oficiais.find((x) => oMesmo(x, r.id)), antigo = r.onde === "item", of = r.onde === "oficial";
+    // a cópia reescrita por inteiro perde a linha `base`: sem ela, o levar só acusaria a diferença depois do merge
+    const semBase = !antigo && !of && d && !r.base, base = (o.mesclado || semBase) && d ? { hash: d.marca, versao: d.versao ?? "1.0" } : r.base;
     const versao = antigo || of ? r.versao : !base ? "1.0" : base.hash === r.marca ? base.versao : proxima(base.versao, o);
     const verified = `{by: ${antigo ? "human:" : ""}${usuario.usuario}, at: ${hoje}${antigo ? "" : `, hash: ${r.marca}`}${o.semConferir ? ", doors: nao-conferido" : ""}}`;
     gravar(raiz, r.caminho, montar({ ...r.fm, versao, status: "stable", verified, ...(base ? { base: `{hash: ${base.hash}, versao: ${base.versao}}` } : {}), ...(of && r.situacao === "em-analise" ? { situacao: o.implementado ? "implementado" : "aprovado" } : {}) }, r.corpo));
-    out.push(`${r.id}: aprovado por ${usuario.usuario}${versao ? `, versão ${versao}` : ""}\n  ${r.caminho}`);
+    out.push(`${r.id}: aprovado por ${usuario.usuario}${versao ? `, versão ${versao}` : ""}${semBase ? ` (a cópia estava sem a base: vale o oficial de hoje, ${d.versao ?? "1.0"})` : ""}\n  ${r.caminho}`);
   }
   return { texto: out.join("\n"), caminhos: achados.map((r) => r.caminho) };
 }
@@ -645,10 +651,16 @@ export function publicado(raiz, [id], o = {}) {
   return { caminho: r.caminho, caminhos, texto: `${r.id}: igual ao ELM (${n})${sai ? ", saiu do projeto; o código ligado fica no codigo.json" : com.length ? `; fica no projeto até a ${com.join(", ")} terminar` : ""}\n${doCommit(caminhos)}` };
 }
 
+// no delta, um título (`#`) dentro do requisito fecha o bloco, e o OpenSpec diz que falta o texto: o que repete o título
+// do requisito sai, e os outros viram negrito
+const semTitulos = (t, titulo) => t.split("\n").filter((l) => l.replace(/^#+\s*/, "").trim() !== titulo || !l.startsWith("#")).map((l) => l.replace(/^#{1,6}\s+(.+)$/, "**$1**")).join("\n").trim();
+
 /** Os cenários da ficha: [{ ct, titulo, passos }]. */
 const cenariosDe = (texto) => secaoDoTexto(texto, "Cenários").split(/^(?=\*\*CT-\d+)/m).map((b) => { const m = b.match(/^\*\*(CT-\d+)\s*·\s*(.+?)\*\*[^\n]*\n?([\s\S]*)$/); return m && { ct: m[1], titulo: m[2], passos: m[3].trim().split("\n").map((l) => l.trim()).filter(Boolean), texto: b }; }).filter(Boolean);
 
 /** `requisitos delta bib-ft-031`: só no OpenSpec, que exige o texto completo: monta `specs/<funcionalidade>/spec.md`. */
+// o `--strict` cobra um SHALL ou MUST, que o texto em português não tem: a primeira linha o traz
+const doDelta = (t, titulo) => { const x = semTitulos(t, titulo); return /\b(SHALL|MUST)\b/.test(x) ? x : `O sistema cumpre (MUST) o texto abaixo.\n\n${x}`; };
 export function delta(raiz, [id]) {
   const ficha = fichaDe(raiz, id ?? ""); if (!ficha) throw new Error(`${id ?? "?"} não tem ficha`);
   const pasta = pastasDaSpec(raiz, id).find((p) => p.pasta.includes("openspec/changes/") && p.origem !== "arquivada")?.pasta;
@@ -658,7 +670,7 @@ export function delta(raiz, [id]) {
   const cenario = (c) => { const q = c.passos.filter((l) => /^(Dado|Quando)\b/i.test(l)), e = c.passos.filter((l) => /^Então\b/i.test(l)); return `#### Scenario: ${c.ct} ${c.titulo}\n- **WHEN** ${q.join("; ") || c.titulo}\n- **THEN** ${e.map((l) => l.replace(/^Então\s*/i, "")).join("; ") || "conforme o requisito"}`; };
   const caminhos = [];
   for (const [f, rs] of porFunc) {
-    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => cita(c.texto, r)); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${limpo(r.corpo)}\n\n${(meus.length ? meus : cts).map(cenario).join("\n\n")}`; };
+    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => cita(c.texto, r)); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}\n\n${(meus.length ? meus : cts).map(cenario).join("\n\n")}`; };
     const secoes = [["ADDED", "inclui"], ["MODIFIED", "altera"], ["REMOVED", "exclui"]].map(([t, a]) => [t, rs.filter((x) => x.acao === a)]).filter(([, l]) => l.length);
     const rel = `${pasta}/specs/${f}/spec.md`; gravar(raiz, rel, `${secoes.map(([t, l]) => `## ${t} Requirements\n\n${l.map(bloco).join("\n\n")}`).join("\n\n")}\n`); caminhos.push(rel);
   }

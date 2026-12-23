@@ -9,6 +9,7 @@ A sprint anterior (a de maior chave) e o `backlog.md` da branch base. Sem sprint
 
 1. Liste as linhas da sprint anterior cujo item ainda está aberto no `backlog.md`:
    - **especificação** aberta: fatia ou bug `nova` ou `aceita`; épico `a-moldar` ou `em-especificacao`;
+   - **prototipação** aberta: a linha sem `concluida_em`, com o item ainda não `concluida`;
    - **desenvolvimento** aberto: `elegivel` ou `em-andamento`;
    - **atendimento** aberto: `nova` ou `em-andamento`.
    - **impedido** (`impedida`, `impedido`): conta como aberto no trabalho da linha, e continua impedido.

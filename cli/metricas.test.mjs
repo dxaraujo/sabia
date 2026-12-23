@@ -28,10 +28,10 @@ function projeto(nome, comAcordos = true) {
 test("métricas: a sprint com a vazão contra a prevista, as entregas com os dias de cada trabalho e a seção ## Métricas", () => {
   const p = projeto("sprint"), m = metricasDoProjeto({ projeto: p, agora });
   assert.deepEqual([m.versao, m.projeto, m.sprint.chave, m.sprint.capacidade, m.sprint.reserva], [1, "sprint", "2026/Sprint 02", { prevista: 3, migrados: 0, sobra: 3 }, 2]);
-  assert.deepEqual(m.sprint.resumo.vazao, { planejavel: 3, desenvolvimento: 2, atendimento: 0, "especificação": 1 });
+  assert.deepEqual(m.sprint.resumo.vazao, { planejavel: 3, desenvolvimento: 2, atendimento: 0, "especificação": 1, "prototipação": 0 });
   assert.deepEqual(m.sprint.entregas, [
-    { id: "FT-003", tipo: "fatia", tamanho: "M", dias: { "especificação": 1, desenvolvimento: 4, atendimento: null }, lead_time: 5, aberto: false, no_prazo: true },
-    { id: "FT-005", tipo: "bug", tamanho: "P", dias: { "especificação": null, desenvolvimento: 8, atendimento: null }, lead_time: 8, aberto: false, no_prazo: false },
+    { id: "FT-003", tipo: "fatia", tamanho: "M", dias: { "especificação": 1, "prototipação": null, desenvolvimento: 4, atendimento: null }, lead_time: 5, aberto: false, no_prazo: true },
+    { id: "FT-005", tipo: "bug", tamanho: "P", dias: { "especificação": null, "prototipação": null, desenvolvimento: 8, atendimento: null }, lead_time: 8, aberto: false, no_prazo: false },
   ]);  // a FT-004, sem linha concluída, não é entrega
   assert.deepEqual(secaoMetricas(m), [
     "- Medida em: 2026-11-21",
@@ -61,7 +61,7 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
 test("métricas: o histórico pelas sprints — a vazão de cada uma, a média das fechadas e a duração por tamanho", () => {
   const p = projeto("historico"), h = metricasDoProjeto({ projeto: p, agora }).historico;
   assert.deepEqual(h.sprints.map((s) => [s.chave, s.aberta, s.prevista, s.vazao.desenvolvimento, s.vazao.atendimento, s.lead_medio]), [["2026/Sprint 02", false, 3, 2, 0, 6.5], ["2026/Sprint 01", false, null, 2, 1, 4]]);
-  assert.deepEqual(h.vazao_media, { sprints: ["2026/Sprint 02", "2026/Sprint 01"], planejavel: 2.5, "especificação": 0.5, desenvolvimento: 2, atendimento: 0.5 });
+  assert.deepEqual(h.vazao_media, { sprints: ["2026/Sprint 02", "2026/Sprint 01"], planejavel: 2.5, "especificação": 0.5, "prototipação": 0, desenvolvimento: 2, atendimento: 0.5 });
   // o item inteiro, do primeiro início (especificação ou desenvolvimento) à conclusão: P 2 e 8 dias; M 6 e 5 (a FT-003
   // começou na especificação, em 09/11) — mediana e percentil 85 pelo posto mais próximo
   assert.deepEqual(h.duracao_por_tamanho, { M: { itens: 2, mediana: 5, p85: 6 }, P: { itens: 2, mediana: 2, p85: 8 } });

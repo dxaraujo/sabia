@@ -7,6 +7,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
+import { OFICIAL } from "./requisitos.mjs";
 import { tabela } from "./status.mjs";
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "sabia.mjs"), PASTA_DE = new RegExp(`${PLAN.replace(/[.]/g, "\\.")}/(fatias|epicos|sustentacao)/(frn|cob|ouv|fol)-`, "g");
@@ -31,7 +32,10 @@ export function gerarVarias(base, raiz, remoto) {
     sabia("equipes", "adicionar", sigla, "--nome", nome, "--base", `develop-${sigla}`, ...(sigla === "cob" ? ["--integracao", "main"] : []), "-y");
     const o = path.join(base, de), dela = `${PLAN}/${sigla}`;
     fs.rmSync(path.join(raiz, dela), { recursive: true, force: true });
-    copia(path.join(o, PLAN), dela); copia(path.join(o, ".sabia/adr"), ".sabia/adr"); copia(path.join(o, "openspec"), "openspec");
+    copia(path.join(o, PLAN), dela);
+    // os requisitos oficiais são um só para as quatro equipes
+    copia(path.join(o, OFICIAL), OFICIAL); fs.rmSync(path.join(raiz, dela, "requisitos"), { recursive: true, force: true });
+    copia(path.join(o, ".sabia/adr"), ".sabia/adr"); copia(path.join(o, "openspec"), "openspec");
     const termos = fs.readFileSync(path.join(o, ".sabia/glossario.md"), "utf8").split("\n").filter((l) => l.startsWith("|")).slice(2);
     por(".sabia/glossario.md", `${ler(".sabia/glossario.md").trimEnd()}\n${termos.join("\n")}\n`);
     gravar(`acrescenta a equipe ${nome}`);

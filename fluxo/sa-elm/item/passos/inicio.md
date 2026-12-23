@@ -4,8 +4,8 @@
 ## Entrada
 
 O "sim" a "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?" na skill que assume o trabalho: `sa-desenvolver.iniciar` (`DEV`),
-`sa-atender.atender` (`ATD`), `sa-refinar.detalhar` ou `sa-prd.prd` ao começar a especificação (`ESP`). O "sim" a criar só o IB (`sa-triar.triar`, `sa-triar.cadastrar`, `sa-refinar.moldar`, `sa-refinar.ajustar`), sem
-linha na sprint nem tarefa. Ou um pedido direto. Recebe o id do Sabiá e o trabalho (desenvolvimento · especificação · atendimento).
+`sa-atender.atender` (`ATD`), `sa-refinar.detalhar` ou `sa-prd.prd` ao começar a especificação (`ESP`). O "sim" a criar só o IB (`sa-triar.triar`, `sa-refinar.moldar`, `sa-refinar.ajustar`), sem
+linha na sprint nem tarefa. Ou um pedido direto. Recebe o id do Sabiá e o trabalho (desenvolvimento · especificação · prototipação · atendimento).
 
 ## Faça
 

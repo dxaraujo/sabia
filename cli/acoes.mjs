@@ -15,7 +15,7 @@ import path from "node:path";
 import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
-import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO } from "./status.mjs";
+import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO, comTelas } from "./status.mjs";
 import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
 import { itensDaRede, lerDepende, redeDe } from "./cronograma.mjs";
 import { MAPA, viradaPresa } from "./mapa.mjs";
@@ -584,6 +584,25 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     naLinha((l) => { l.status = "aceita"; comObs(l, `aprovação retirada em ${hoje}: ${motivo}`); });
     out.commit = `backlog: refinamento ${item.id}`;
     if (abertas.some((x) => x.Trabalho === "desenvolvimento")) if (!sprint.kanban) out.avisos.push("a tarefa de desenvolvimento segue na sprint: devolva o item ao backlog se ele não entra mais");
+  } else if (acao.tipo === "prototipar") {
+    // a tarefa de protótipo: uma linha própria no ciclo, com responsável e datas. O status não muda: quem leva o item de
+    // aceita a elegivel é a especificação (sa-refinar.detalhar)
+    daEquipe();
+    if (!(fb && ["aceita", "elegivel"].includes(item.status)) && !(epico && ["a-moldar", "em-especificacao"].includes(item.status))) throw new Error(`${item.id} (${item.tipo || "sem tipo"} ${item.status || "sem status"}) não abre tarefa de protótipo: abrem a fatia ou o bug aceita ou elegivel e o épico antes de fatiado`);
+    if (!sprint?.aberta) throw new Error("não há sprint aberta: planeje pela sa-planejamento.sprint");
+    if (abertas.some((x) => x.Trabalho === "prototipação" && ehData(x.iniciada_em))) throw new Error(`${item.id} já tem protótipo em curso`);
+    if (sonda) return SONDA;
+    const resp = limpo(acao.responsavel, 60);
+    naTarefa("prototipação", (l) => { if (resp) l["Responsável"] = resp; if (acao.quando !== "planejar") l.iniciada_em = hoje; });
+    out.commit = `backlog: protótipo ${item.id}`;
+    out.avisos.push("o protótipo se gera e se registra pela sa-especificar.prototipo; com ELM, as horas vão na tarefa ESP");
+  } else if (acao.tipo === "encerrar-prototipo") {
+    daEquipe();
+    if (!abertas.some((x) => x.Trabalho === "prototipação" && ehData(x.iniciada_em))) throw new Error(`${item.id} não tem protótipo em curso`);
+    if (sonda) return SONDA;
+    naTarefa("prototipação", (l) => { l.concluida_em = hoje; }, false);
+    out.commit = `backlog: protótipo ${item.id}`;
+    out.avisos.push("a resposta do cliente se registra pela sa-especificar.prototipo");
   } else if (acao.tipo === "assumir") {
     daEquipe();
     if (sustentacao && triagem) {
@@ -662,9 +681,10 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
 export const ROTULOS = {
   aceitar: "Aceitar na triagem", "pedir-informacao": "Pedir informação", investir: "Investir no épico", "nao-investir": "Não investir", "aprovar-prd": "Aprovar o PRD",
   "aprovar-ficha": "Aprovar a ficha", "desaprovar-ficha": "Tirar a aprovação da ficha", assumir: "Assumir", concluir: "Concluir",
+  prototipar: "Abrir a tarefa de protótipo", "encerrar-prototipo": "Encerrar o protótipo",
   "para-sprint": "Levar para a sprint", "para-backlog": "Devolver ao backlog", impedir: "Impedir", liberar: "Liberar", cancelar: "Cancelar",
 };
-const SO_SE_VALE = ["para-sprint", "para-backlog", "impedir", "liberar", "cancelar"];
+const SO_SE_VALE = ["prototipar", "encerrar-prototipo", "para-sprint", "para-backlog", "impedir", "liberar", "cancelar"];
 
 /** As ações sem agente que o item aceita agora, para o card e a página do item: [{ tipo, rotulo, ok, motivo }], na
  *  ordem em que aparecem. Cada uma é sondada pelo `preparar`, a mesma regra de quem grava. `item` é a linha ou o card
@@ -681,6 +701,7 @@ export function transicoesDe(raiz, item, { usuario, agora = new Date(), mesclado
   if (fb && st === "aceita") tipos.push("aprovar-ficha");
   if (fb && st === "elegivel") tipos.push("desaprovar-ficha");
   if ((fb && st === "em-andamento" && mesclados[item.id]) || (sust && st === "em-andamento")) tipos.push("concluir");
+  if ((fb && ["aceita", "elegivel"].includes(st)) || (epico && ["a-moldar", "em-especificacao"].includes(st))) tipos.push(...((memo["#telas"] ??= comTelas(raiz)) ? ["prototipar"] : []), "encerrar-prototipo");
   tipos.push("para-sprint", "para-backlog", "impedir", "cancelar");
   const nova = st === "nova";
   const rotulo = (t) => (t === "assumir" ? (sust ? "Assumir o atendimento" : "Assumir a especificação") : t === "concluir" ? (sust ? "Concluir o atendimento" : "Concluir (MR mesclado)")

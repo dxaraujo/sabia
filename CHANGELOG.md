@@ -1,5 +1,38 @@
 # Mudanças
 
+## 3.8.3
+
+- **Tarefa de prototipação.** `prototipação` é um trabalho próprio na sprint e no kanban, com responsável e datas, para quem faz só o protótipo. Conta na vazão. No ELM, as horas vão na tarefa ESP.
+- **Quadro com a fase de especificação.** Entre o Sprint Backlog e o Elegível, o grupo Especificação: Aceita (espera), Em especificação e, com Telas = `sim`, Em prototipação. As raias saem da tarefa em curso; o status segue `aceita`. O WIP `aceita` conta o grupo. Especificação e Em andamento abrem recolhidos, com a etapa em cada card.
+- **Épicos em vista própria.** Ao lado de Quadro e Lista. No quadro das fatias, do épico só entra a tarefa dele.
+- **Uma aprovação só.** O "sim" da ficha aprova junto os requisitos e o protótipo, cada um pelo papel de quem aprova.
+- **Base de protótipos.** `prototipos/base/` do planejamento: a casca, as telas de exemplo e o guia de onde parte o protótipo de cada fatia.
+- **O protótipo chega a quem programa.** O plano, a codificação, a verificação e a revisão leem o protótipo da fatia.
+- **O protótipo com ajuste pedido** aparece no card, além da versão que espera o cliente.
+- **OpenSpec:** o delta gerado passa no `openspec validate --strict`. Antes, o título dentro do requisito e a falta do MUST o reprovavam, e a
+  fatia travava no plano ou no archive.
+- **Requisitos:** a cópia reescrita sem a linha `base` não segura mais a entrega depois do merge; a cópia editada sem aprovação deixa de aparecer
+  como aprovada; com várias equipes, gravar numa branch base não mexe na marca dos itens das outras.
+- **`sabia equipes adicionar`:** os requisitos oficiais ficam num lugar só. Antes, desciam para a pasta da primeira equipe, e a terceira era recusada.
+- **Previsão da release:** a que ainda não abriu não termina mais antes do Início declarado.
+- **WIP no Scrum:** a especificação conta só os itens da sprint, e não mais o Product Backlog inteiro. O percentual feito arredonda como o planejado.
+- **Várias equipes:** o painel avisa quando os números vêm da branch base de outra equipe.
+- **Menos perguntas para fazer a mesma coisa.** Onde havia vários "sim" seguidos, ficou um:
+  - ao assumir, os avisos (fora da sprint, ficha sem aprovação, item que espera outro, WIP) abrem a lista das escolhas, e o mesmo "ok" cobre tudo;
+  - ao concluir com o ELM, uma prévia só fecha a tarefa, comenta, liga os requisitos e fecha o item e o épico, se eram os últimos;
+  - ao publicar os requisitos no DOORS, só a prévia pergunta, com a ata junto;
+  - ao cancelar, a prévia já diz os requisitos que saem do projeto;
+  - as lições do atendimento e as tags do épico saem numa tabela só.
+- **Perguntas que saíram:** a revisão do PRD (o agente confere sempre), as pistas antes da pesquisa (só se ela não achar), a indexação da pasta do
+  ELM, a linha da especificação na sprint, o item no ELM ainda no cadastro, "seguir agora?" para quem já pediu para trabalhar no item e o
+  ELM ao impedir e ao liberar.
+- **Sem a ferramenta de subagente, nada para:** a revisão e a verificação rodam na própria sessão, e o MR diz que não foram independentes.
+- **Troca de branch sem pergunta** quando não há nada por gravar. Com alteração que não é do fluxo na árvore, continua parando.
+- **As lições do Kanban** saem na mesma pergunta do merge.
+- **Documento que falta não para o trabalho:** sem a ficha ou sem cenários, o plano e a verificação os tiram do pedido e dizem isso. Codificar sem o
+  plano leva ao plano, em vez de parar. O autor que revisa o próprio MR recebe a recomendação e segue.
+- **A fatia nasce sem aprovação** ao dividir o épico: quem a aprova é o refinamento, que a deixa elegível.
+
 ## 3.8.2
 
 - **`sabia atualizar` com várias equipes:** diz as branches base que ainda estão com o Sabiá de antes, para levar a atualização até elas.

@@ -10,13 +10,13 @@ O item assumido: título, tamanho, trilha, autonomia, branch, pasta e, com os it
 1. Mostre `🚦 ft-nnn — <título> · <tamanho> · <trilha> · <autonomia> · <branch> · <pasta | sem pasta>`, com
    ` · ELM: <tarefa | não | pendente>` no fim, com os itens no ELM.
 2. Pela autonomia:
-   - **IA supervisionada**: ofereça "seguir?" na mesma sessão, para a `sa-plano.plano` (rápida e completo) ou a
+   - **IA supervisionada**: siga, na mesma sessão e sem perguntar, para a `sa-plano.plano` (rápida e completo) ou a
      `sa-desenvolver.codificar` (trivial).
-   - **IA autopilot**: ofereça "seguir na IA autopilot?", com o mesmo destino. Com o "sim", a sessão passa a trabalhar
+   - **IA autopilot**: diga "sigo na IA autopilot", com o mesmo destino. A sessão passa a trabalhar
      na worktree `.sabia/local/wt/<id>`, pelas regras do [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md), e vai sozinha até o MR aberto ou até
      um "precisa da pessoa". A pessoa fica livre na branch base, em outra sessão, e "autopilot
      <id>" retoma o item parado.
-   - **Manual**: na rápida e no completo, ofereça a `sa-plano.plano` como na IA supervisionada; ela encerra a sessão
+   - **Manual**: na rápida e no completo, siga para a `sa-plano.plano` como na IA supervisionada; ela encerra a sessão
      depois do plano aprovado. No trivial, diga "codificação manual; avise quando terminar" e encerre a sessão. Na
      volta ("terminei", nesta ou em outra sessão), a `sa-desenvolver.codificar` segue do validar.
 
@@ -26,4 +26,4 @@ A saída da definição do fluxo pela autonomia e pela trilha.
 
 ## Pare se
 
-- Sem o "sim" para seguir → termine com a frase de retomada ("vamos trabalhar na ft-nnn" ou "autopilot ft-nnn").
+- A pessoa pede para parar aqui → termine com a frase de retomada ("vamos trabalhar na ft-nnn" ou "autopilot ft-nnn").

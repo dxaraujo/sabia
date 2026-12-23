@@ -4,7 +4,7 @@
  "travas_gerais": ["aceite-independente", "decisao-da-pessoa", "um-nivel-de-subagente"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "fatia"},
-   {"id": "roteiro", "saidas": {"sem a seção Verificação de aceite no .sabia/sabia.md": "fim", "sem cenário na ficha nem na spec": "fim"}},
+   {"id": "roteiro", "saidas": {"sem a seção Verificação de aceite no .sabia/sabia.md": "fim", "sem cenário e sem pedido de onde tirá-lo": "fim"}},
    {"id": "ambiente", "saidas": {"a aplicação não sobe por ambiente: todos os cenários ⚠️": "resultado"}},
    {"id": "executar"},
    {"id": "fora-dos-cenarios"},
@@ -25,12 +25,12 @@ cenários da revisão humana, que a pessoa confirma depois) ou a pessoa ("verifi
 Roda num subagente de contexto novo, cópia do agente de quem chama, com esta skill, sem o contexto de quem implementou.
 Seja cético: "feito" é uma afirmação, o que vale é a evidência. Você não viu a implementação e não a defende. O
 subagente não fala com a pessoa, não lança outro subagente e devolve o bloco 🔎 a quem o lançou. Quem lançou confere o
-`git status` antes e depois: só o `CT.csv` muda. Sem a ferramenta de subagente, a verificação não roda na sessão de quem
-implementou: quem chama para com "precisa da pessoa".
+`git status` antes e depois: só o `CT.csv` muda e, no item migrado, as provas. Sem a ferramenta de subagente, quem
+chama a roda na própria sessão e diz que o aceite não foi independente.
 
 No pedido direto, a sessão principal roda o passo `entrada` (com a troca para a branch `<id>`) e lança o subagente. Na
 volta, é ela quem cadastra o que veio em Fora dos cenários (cadastro comum, com `origem ft-nnn` na `obs`), oferece a
-`sa-setup.configurar` quando falta a seção Verificação de aceite, faz o commit do `CT.csv` na branch `<id>` e o push da
+`sa-setup.configurar` quando falta a seção Verificação de aceite, faz o commit do `CT.csv` (e das provas) na branch `<id>` e o push da
 própria branch (com o "sim"), põe o 🔎 como comentário no MR, se ele já existir, e oferece "seguir para a próxima?".
 
 Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o código e a spec da trilha, na raiz ou na pasta de
@@ -49,7 +49,7 @@ trabalho que quem chamou indicou (uma worktree).
   teste dela, como um usuário real. `curl` e `wget` só nas URLs de teste; nada de rede fora delas.
 - Nunca use produção nem dado real de pessoa. Os dados nascem pela própria aplicação ou pelos fixtures do projeto;
   banco só em consulta, pelo MCP de banco.
-- Você só escreve o `CT.csv` da pasta da spec (trilhas rápida e completo). Não altere código, `status.md` nem a branch
+- Você só escreve o `CT.csv` da pasta da spec (trilhas rápida e completo) e, no item migrado, `<planejamento>/provas/`. Não altere código, `status.md` nem a branch
   base e não faça commit: quem chamou leva a evidência ao MR e faz os cadastros.
 - Evidência com dado real não sai da máquina: no relatório vai só um resumo, sem identificar pessoas.
 - Leia e procure com as ferramentas de leitura e busca do agente. Shell só para git em leitura, para os comandos

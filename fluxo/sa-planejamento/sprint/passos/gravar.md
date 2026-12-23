@@ -15,7 +15,7 @@ A proposta com o "ok".
 2. **`backlog.md`**: os itens que a virada tirou da sprint (`em-andamento` → `elegivel`).
 3. **`roadmap.md`**, só se existe: a previsão não se grava (o painel a calcula). Rode `npx sabia roadmap --json` e, se
    alguma release está `atrasada` (passou do Fim sem concluir) ou `em risco` (a previsão depois do Fim), mostre-as
-   (`<release> · Fim <data> · previsão <data ou faixa>`) e pergunte "replanejar o roadmap?". Com o sim, depois do
-   commit, siga para a `sa-planejamento.inicial` (o roadmap); o roadmap não entra neste commit.
+   (`<release> · Fim <data> · previsão <data ou faixa>`) e avise: "rever o roadmap" replaneja (`sa-planejamento.inicial`).
+   É só aviso, e o roadmap não entra neste commit.
 4. Mensagem: `<AAAA>/Sprint <nn>: planejamento` (ou `: reabastecimento`; com a anuência, `: reabastecimento (anuência de <usuario>)`). Grave tudo num commit só, pelo passo
    `commit-na-branch-base`.

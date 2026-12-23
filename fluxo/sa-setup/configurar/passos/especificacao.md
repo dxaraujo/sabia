@@ -7,10 +7,11 @@ O `formato_spec` e os tipos do projeto.
 
 ## Faça
 
-Pergunte, uma por vez:
+Vão com o padrão no cartão W4, que se confirma de uma vez; pergunte só a que a pessoa quiser mudar:
 
 1. **REG com dados técnicos:** não (padrão) | sim. Sim: a regra pode trazer tabela e campo na forma original.
-2. **Telas:** não | sim (padrão sim em projeto `frontend`). Sim: o protótipo só vale com aprovação do cliente.
+2. **Telas:** não | sim (padrão sim em projeto `frontend`). Sim: o quadro ganha a raia Em prototipação, e o protótipo é aprovado com a ficha (a resposta do cliente fica registrada, quando há). Ofereça
+   criar a base de protótipos (`sa-especificar.prototipo`), que pode ficar para depois.
 3. **Casos de uso:** não (padrão) | sim. Sim: o projeto descreve em UC o que já está descrito assim (sistemas
    existentes, lote, serviço, integração); o comportamento novo continua em HF.
 

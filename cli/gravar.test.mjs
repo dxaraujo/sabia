@@ -40,15 +40,13 @@ afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const o = (dir, mais = {}) => ({ projeto: dir, ...mais });
 const publicaDaBia = (msg, l) => { mais(bia, l); g(bia, "commit", "-qam", msg); g(bia, "push", "-q"); };
 
-test("gravar: de outra branch, pergunta a troca, avança a base, faz o commit só do pedido, publica com o sim e volta", () => {
+test("gravar: de outra branch, com a árvore limpa, troca sem perguntar, avança a base, faz o commit só do pedido, publica com o sim e volta", () => {
   g(ana, "switch", "-qc", "feature/bib-ft-001-reservar"); publicaDaBia("bia", linha("bib-ft-002", "Da Bia"));
   let r = preparar([], o(ana), { exec });
-  assert.equal(r.codigo, 2); assert.match(r.texto, /troco para develop\?[\s\S]*gravar preparar --trocar/); assert.equal(g(ana, "branch", "--show-current"), "feature/bib-ft-001-reservar");
-  r = preparar([], o(ana, { trocar: true }), { exec });
   assert.equal(r.codigo, 0, r.texto); assert.match(r.texto, /bib-ft-003/); assert.match(ler(ana, BACK), /Da Bia/);
   mais(ana, linha("bib-ft-003", "Da Ana")); por(ana, "solto.txt", "não é do fluxo");
   r = commit("backlog: cadastro bib-ft-003", [BACK], o(ana), { exec });
-  assert.equal(r.codigo, 2); assert.match(r.texto, /publico na develop\?/); assert.equal(g(ana, "show", "--name-only", "--format=", "HEAD"), BACK);
+  assert.equal(r.codigo, 0); assert.match(r.texto, /publique, pelo sim já dado no fluxo: npx sabia gravar publicar/); assert.doesNotMatch(r.texto, /pergunte/); assert.equal(g(ana, "show", "--name-only", "--format=", "HEAD"), BACK);
   r = publicar(o(ana), { exec });
   assert.equal(r.codigo, 0, r.texto); assert.match(r.texto, /de volta à feature/); assert.equal(g(ana, "branch", "--show-current"), "feature/bib-ft-001-reservar");
   assert.equal(g(ana, "rev-parse", "develop"), g(ana, "rev-parse", "origin/develop"));
@@ -91,16 +89,14 @@ test("gravar: as duas pontas mudaram a mesma linha → para, e a base fica como 
   assert.equal(r.codigo, 3); assert.match(r.texto, /mesmo trecho/); assert.equal(g(ana, "rev-parse", "HEAD"), antes); assert.equal(g(ana, "status", "--porcelain"), "");
 });
 
-test("gravar: a base andou entre o commit e o push → pergunta, põe em cima e publica; id repetido volta para renumerar", () => {
+test("gravar: a base andou entre o commit e o push → põe em cima e publica, sem perguntar; id repetido volta para renumerar", () => {
   assert.equal(preparar([], o(ana), { exec }).codigo, 0);
-  mais(ana, linha("bib-ft-002", "Da Ana")); assert.equal(commit("a", [BACK], o(ana), { exec }).codigo, 2);
+  mais(ana, linha("bib-ft-002", "Da Ana")); assert.equal(commit("a", [BACK], o(ana), { exec }).codigo, 0);
   publicaDaBia("b", linha("bib-ft-002", "Da Bia"));
-  let r = publicar(o(ana), { exec });
-  assert.equal(r.codigo, 2); assert.match(r.texto, /publicar --rebase/);
-  r = publicar(o(ana, { rebase: true }), { exec });
+  const r = publicar(o(ana), { exec });
   assert.equal(r.codigo, 3); assert.match(r.texto, /bib-ft-002 já foi usado/); assert.match(r.texto, /bib-ft-003/);
   fs.writeFileSync(path.join(ana, BACK), ler(ana, BACK).replace("bib-ft-002 | Da Ana", "bib-ft-003 | Da Ana"));
-  assert.equal(commit("renumera", [BACK], o(ana), { exec }).codigo, 2); assert.equal(publicar(o(ana), { exec }).codigo, 0);
+  assert.equal(commit("renumera", [BACK], o(ana), { exec }).codigo, 0); assert.equal(publicar(o(ana), { exec }).codigo, 0);
 });
 
 test("gravar: não aceita o planejamento de outra equipe, a pasta toda nem commit de merge; a worktree do autopilot não grava", () => {
@@ -136,6 +132,8 @@ test("entrada: não registrado pergunta; o número do IB acha o item; terminal e
   assert.equal(entra("bib-ft-001", "sa-especificar.elm", bia).codigo, 0, "produto passa onde o papel é especificador");
   publicaDaBia("b", linha("bib-ft-002", "Velha", "cancelada", { obs: "virou bib-ep-01" }));
   r = entra("BIB-FT-002", "sa-desenvolver.iniciar"); assert.equal(r.codigo, 3); assert.match(r.texto, /seguiu como bib-ep-01/);
+  por(bia, "openspec/changes/archive/2026-03-09-bib-ft-004-feita/status.md", "x"); g(bia, "add", "-A"); publicaDaBia("c", linha("bib-ft-004", "Feita", "concluida")); g(ana, "pull", "-q");
+  assert.match(entra("bib-ft-004", "sa-desenvolver.encerrar").texto, /spec: openspec\/changes\/archive\/\S+ \(já arquivada\)[\s\S]*está concluida/);
 });
 
 test("entrada: impedida pergunta e diz como liberar; com o prazo vencido, libera sem perguntar; o dono aparece", () => {
@@ -145,11 +143,20 @@ test("entrada: impedida pergunta e diz como liberar; com o prazo vencido, libera
   r = entra("bib-ft-002", "sa-refinar.detalhar", ana, "2026-03-21"); assert.equal(r.codigo, 0); assert.match(r.texto, /venceu; não pergunte[\s\S]*responsável: bia, não você/);
 });
 
-test("entrada: no fluxo da branch, pergunta a troca, para com a árvore suja e com o item na worktree da IA autopilot", () => {
+test("entrada: no fluxo da branch, manda trocar sem perguntar, para com a árvore suja e com o item na worktree da IA autopilot", () => {
   g(ana, "branch", "feature/bib-ft-001-reservar");
-  let r = entra("bib-ft-001", "sa-desenvolver.codificar"); assert.equal(r.codigo, 2); assert.match(r.texto, /git switch feature\/bib-ft-001-reservar/);
+  let r = entra("bib-ft-001", "sa-desenvolver.codificar"); assert.equal(r.codigo, 0); assert.doesNotMatch(r.texto, /pergunte/); assert.match(r.texto, /git switch feature\/bib-ft-001-reservar/);
   por(ana, "sujo.txt", "x"); r = entra("bib-ft-001", "sa-desenvolver.codificar"); assert.equal(r.codigo, 3); assert.match(r.texto, /sujo\.txt/); fs.rmSync(path.join(ana, "sujo.txt"));
   g(ana, "worktree", "add", "-q", ".sabia/local/wt/bib-ft-001", "feature/bib-ft-001-reservar");
   r = entra("bib-ft-001", "sa-desenvolver.codificar"); assert.equal(r.codigo, 3); assert.match(r.texto, /autopilot/);
   assert.equal(entra("bib-ft-001", "sa-desenvolver.codificar", path.join(ana, ".sabia/local/wt/bib-ft-001")).codigo, 0);
+});
+
+test("gravar: a marca do requisito que outro comando já acertou entra no commit; o texto mudado à mão, não", () => {
+  const A = ".sabia/planejamento/requisitos/x/REG-x-01-a.md", B = ".sabia/planejamento/requisitos/x/REG-x-02-b.md", t = (mais, corpo) => `---\ntype: Regra\ntitle: A\n${mais}---\n${corpo}\n`;
+  por(ana, A, t("", "um")); por(ana, B, t("", "dois")); g(ana, "add", "-A"); g(ana, "commit", "-qm", "req"); g(ana, "push", "-q");
+  assert.equal(preparar([], o(ana), { exec }).codigo, 0);
+  por(ana, A, t("em_alteracao: bib-ft-001\n", "um")); por(ana, B, t("", "mudado")); mais(ana, linha("bib-ft-002", "Da Ana"));
+  assert.equal(commit("a", [BACK], o(ana), { exec }).codigo, 0);
+  const sujos = g(ana, "status", "--porcelain"); assert.ok(!sujos.includes("REG-x-01"), sujos); assert.ok(sujos.includes("REG-x-02"), sujos);
 });

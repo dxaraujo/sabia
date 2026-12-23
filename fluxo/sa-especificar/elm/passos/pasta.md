@@ -1,5 +1,5 @@
 ---
-{"resumo": "Na branch base (troca com o sim e fica nela até o devolver), diz onde está cada requisito da ficha e o que falta em cada um."}
+{"resumo": "Na branch base (troca e fica nela até o devolver), diz onde está cada requisito da ficha e o que falta em cada um."}
 ---
 ## Entrada
 
@@ -21,4 +21,4 @@ pulou.
 
 ## Pare se
 
-- Fora da branch base sem o "sim" à troca, ou com alteração que não é deste fluxo na árvore → diga o que falta e pare.
+- Fora da branch base com alteração que não é deste fluxo na árvore → diga o que falta e pare.

@@ -13,10 +13,10 @@ Regras e cenários dos passos anteriores, o Requisito citado do Pedido e, na fat
    (`.sabia/planejamento/requisitos/`) e, com os requisitos no ELM, a pasta local deles (`elm.bundle` do `agentes.json`, se há uma) e o
    próprio ELM. As tools `elm_*_local` leem o oficial e a pasta local; o mesmo requisito nos dois: vale o oficial. Está com uma
    fatia em desenvolvimento → diga qual e o que ela muda. Projeto que ainda não tem o requisito → procure também nas specs antigas
-   (`openspec/specs/`, `.kiro/specs/`); o achado entra pelo `npx sabia requisitos novo` com `--arquivo`. Diga a idade da pasta local ("de <n> dias atrás"); com mais de 7 dias, pergunte antes da
-   busca se a pessoa quer atualizá-la (`sa-elm.baixar`): classificar pela cópia velha pode duplicar o requisito no DOORS.
-2. **Sem pasta local, ou a busca nela não bastou** (só com os requisitos no ELM)**:** pergunte "busco no ELM? é mais demorado". Sem o aceite, não busque; siga com o
-   que achou e registre que o ELM não foi consultado.
+   (`openspec/specs/`, `.kiro/specs/`); o achado entra pelo `npx sabia requisitos novo` com `--arquivo`. Diga a idade da pasta local ("de <n> dias atrás").
+2. **Sem pasta local, com ela de mais de 7 dias, ou a busca nela não bastou** (só com os requisitos no ELM)**:** uma pergunta só, "busco no ELM? é
+   mais demorado" (com a pasta velha, a outra opção é atualizá-la, pela `sa-elm.baixar`): classificar pela cópia velha pode duplicar o
+   requisito no DOORS. Sem o aceite, siga com o que achou e registre que o ELM não foi consultado.
 3. **Classifique**: `inclui` — regra, mensagem, termo ou comportamento que não existe no vigente; `altera` — regra da
    ficha que muda, contradiz ou restringe o texto vigente, ou caso de uso cujo fluxo muda; `exclui` — o requisito deixa de valer.
 4. **Uma linha por requisito tocado**: `<sigla>-<id> · inclui | altera | exclui · versão de referência <AAAA-MM-DDTHH:MM>`,
@@ -45,4 +45,4 @@ A seção Artefatos afetados, quando há → passo `elm`.
 
 - Sem a resposta → não conclua que não há requisito: a pergunta vai ao Em aberto.
 - Sem quem responde na sessão → grave o que a busca achou, mande a pergunta ao Em aberto, para os nomes com `especificador`, com
-  `Bloqueia: merge`, e siga.
+  `Bloqueia: nada`, e siga.

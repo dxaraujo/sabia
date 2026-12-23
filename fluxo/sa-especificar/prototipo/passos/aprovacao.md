@@ -18,12 +18,16 @@ aguardando
 
 - **Aprovado.** Só com quem, data, versão e evidência; faltando uma, é aguardando. Linha nova em Decisões:
   `D-nn | Protótipo v<N> aprovado | o cliente aprovou a tela | <nome> (<papel>) | <AAAA-MM-DD> | <ata-nn | e-mail>` (as
-  seis colunas da tabela Decisões), com o próximo D-nn do documento. A linha `aprovação do cliente da v<N>` sai do Em
+  seis colunas da tabela Decisões), com o próximo D-nn do documento. No mesmo commit, `concluida_em` = hoje na linha `<id> · prototipação`. A linha `aprovação do cliente da v<N>` sai do Em
   aberto. O e-mail fica com quem o recebeu. A decisão do protótipo não tira o Aprovado da ficha nem do PRD; o que a
   versão aprovada traz e as Regras e os Cenários não têm (um filtro, um campo) vira, no mesmo commit, a linha
   `regra nova da v<N> aprovada: <o quê> | especificador | <ids das EL | esta fatia>` no Em aberto, e o passo `devolver`
   oferece a `sa-refinar.detalhar`.
-- **Ajuste.** A linha do Em aberto vira `ajuste da v<N>: <pedido> · aguardando a v<N+1>`. A versão nova já está na
+- **Aprovado pela equipe.** Quem tem `especificador` ou `produto` aprova no "sim" da ficha: `D-nn | Protótipo v<N> aprovado | a equipe aprovou a
+  tela | <nome> (<papel>) | <AAAA-MM-DD> | conversa`, e `concluida_em` na linha `<id> · prototipação`. A espera do cliente sai do Em aberto, ou fica
+  com `Bloqueia: nada` se ele ainda vai responder.
+- **Base.** A tela aprovada traz um tipo que os exemplos da base não têm → copie-a para `exemplos/`, no mesmo commit, sem dado do item, e diga.
+- **Ajuste.** A tarefa de prototipação segue aberta. A linha do Em aberto vira `ajuste da v<N>: <pedido> · aguardando a v<N+1>`. A versão nova já está na
   pasta → passo `registrar`.
 - **Aguardando.** Nada muda nem se grava → passo `devolver`.
 

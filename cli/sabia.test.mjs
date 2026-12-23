@@ -900,9 +900,9 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   // por item do backlog, na coluna dele; a pr-aberto da FT-004 vem do status.md (o GitLab não está disponível)
   assert.deepEqual(r.quadro.config, { arquivo: ".sabia/config/kanban.json", do_projeto: false, erro: null });
   assert.equal(r.quadro.grupo, "Em andamento");
-  assert.deepEqual([r.quadro.grupo_epico, r.quadro.cores, r.quadro.cores_padrao, r.quadro.situacoes], ["Épico", {}, { epico: "azul", "em-andamento": "azul" }, { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" }]);
+  assert.deepEqual([r.quadro.grupo_epico, r.quadro.cores, r.quadro.cores_padrao, r.quadro.situacoes], ["Épico", {}, { epico: "azul", especificacao: "azul", "em-andamento": "azul" }, { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" }]);
   // o Product Backlog (fora da sprint) e, na sprint, a raia de cada situação: a de `nova` chama-se Sprint Backlog
-  assert.deepEqual(r.quadro.colunas.map((c) => c.id), ["backlog", "nova", "a-moldar", "em-especificacao", "fatiado", "aceita", "elegivel",
+  assert.deepEqual(r.quadro.colunas.map((c) => c.id), ["backlog", "nova", "a-moldar", "em-especificacao", "fatiado", "aceita", "especificando", "elegivel",
     "iniciada", "implementando", "revisando", "verificando", "pr-aberto", "retrabalho", "encerramento", "concluida", "impedida", "cancelada"]);
   assert.deepEqual(r.quadro.colunas.slice(0, 2).map((c) => c.nome), ["Product Backlog", "Sprint Backlog"]);
   assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo === "epico").map((c) => c.nome), ["A moldar", "Em especificação", "Fatiado"]);
@@ -1049,7 +1049,7 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   assert.deepEqual(q.config, { arquivo: ".sabia/config/kanban.json", do_projeto: true, erro: null });
   assert.deepEqual([q.grupo, q.grupo_epico, q.cores], ["Fazendo", "Épicos", { backlog: "cinza", "em-andamento": "nenhuma" }]);
   assert.deepEqual(q.colunas.map((c) => c.id), ["nova", "a-moldar", "em-especificacao", "fatiado", "retrabalho", "encerramento", "iniciada", "implementando", "revisando", "verificando", "pr-aberto",
-    "concluida", "impedida", "cancelada", "aceita", "elegivel", "backlog"]);
+    "concluida", "impedida", "cancelada", "aceita", "especificando", "elegivel", "backlog"]);
   assert.deepEqual(["nova", "retrabalho", "implementando"].map((id) => q.colunas.find((c) => c.id === id).nome), ["Pronta", "Retrabalho", "Codando"]);
   assert.equal(q.colunas.find((c) => c.id === "fatiado").oculta, true);
   // JSON inválido: o quadro usa o padrão e avisa

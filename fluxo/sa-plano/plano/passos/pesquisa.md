@@ -1,5 +1,5 @@
 ---
-{"resumo": "Pede pistas, lança a sa-pesquisar.pesquisar num subagente; no completo, o que pesa numa decisão fica no research.md."}
+{"resumo": "Lança a sa-pesquisar.pesquisar num subagente; no completo, o que pesa numa decisão fica no research.md."}
 ---
 ## Entrada
 
@@ -7,8 +7,7 @@ A ficha, os requisitos afetados e a trilha.
 
 ## Faça
 
-1. Antes, pergunte à pessoa se tem pistas de onde olhar (módulo, classe, tela, tabela,
-   requisito ou caso de uso relacionado), sem repetir o que a ficha já responde. Na IA autopilot, siga sem pistas.
+1. Não pergunte antes: use as pistas que a ficha e a pessoa já deram. Só peça pistas se a pesquisa não achar o ponto de entrada.
 2. Lance a `sa-pesquisar.pesquisar` num subagente; sem a ferramenta de subagente, rode-a você mesmo, só em leitura, e
    registre em Desvios. Leve a pasta de trabalho, o escopo (ficha, requisitos afetados), as pistas e
    3 a 7 perguntas: pesquisa curta na rápida, factual na completo.

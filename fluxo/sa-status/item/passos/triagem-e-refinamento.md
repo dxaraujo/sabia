@@ -9,4 +9,4 @@ O estado.
 
 Fatia ou bug:
 - `nova` → `sa-triar.triar`;
-- `aceita` → `sa-refinar.detalhar`.
+- `aceita` → `sa-refinar.detalhar`; com a tarefa de prototipação em andamento, também `sa-especificar.prototipo`.

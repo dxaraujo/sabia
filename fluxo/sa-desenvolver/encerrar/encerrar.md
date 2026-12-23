@@ -5,7 +5,7 @@
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"concluida com a spec por arquivar": "archive", "concluida com a spec já arquivada, ou trivial": "worktree", "MR já mergeado (auto-merge ou UI), todos eles no item em mais de um repositório": "concluir"}},
    {"id": "ler-mr", "saidas": {"conflito com a branch base: retrabalho": "→ sa-desenvolver.codificar", "uma linha da tabela sem MR": "→ sa-desenvolver.codificar", "fechado sem merge": "fim", "Draft: o autor ainda não pediu revisão": "fim"}},
-   {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"falta a validação verde": "fim", "sem outro revisor e sem a revisão e a verificação do agente na Evidência": "fim", "a pessoa pede a revisão antes do merge": "fim", "requisito sem aprovação ou fora da branch base": "fim", "a virada com regra ou cenário sem prova": "fim"}},
+   {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"falta a validação verde": "fim", "sem outro revisor e sem a revisão e a verificação do agente na Evidência": "fim", "a pessoa pede a revisão antes do merge": "fim", "a virada com regra ou cenário sem prova": "fim"}},
    {"id": "merge", "saidas": {"sem o sim ao merge": "fim", "a branch está atrás da base num projeto fast-forward ou semi-linear: rebase no retrabalho": "→ sa-desenvolver.codificar"}},
    {"id": "concluir", "apelidos": ["conferir"], "saidas": {"não mergeado": "fim", "falta o MR de outro repositório": "fim", "a gravação na branch base parou": "fim"}},
    {"id": "finalizar", "chama": "sa-elm.finalizar"},
@@ -16,12 +16,10 @@
 ---
 # Encerrar — merge e fechamento
 
-O autor mergeia o MR aprovado por um desenvolvedor que não é ele, com o CI verde. Depois: `concluida` na branch base (e
-`concluido` no épico, na última fatia), a oferta de finalizar a tarefa no ELM, o archive da spec, a linha Execução do
-loop do item e a limpeza da worktree da IA autopilot. Com o MR já mergeado, um desenvolvedor pode registrar só a conclusão pelo Quadro Kanban
+O autor mergeia o MR com o CI verde, de preferência aprovado por outro desenvolvedor. Depois, os passos fecham o item. Com o MR já mergeado, um desenvolvedor pode registrar só a conclusão pelo Quadro Kanban
 (`sabia painel`); o archive, a publicação e a worktree continuam aqui.
 
-Deste fluxo: MR da branch `<id>` aberto, com aprovação vigente e CI verde; MR já mergeado (auto-merge ou UI) com o
+Deste fluxo: MR da branch `<id>` aberto, com CI verde; MR já mergeado (auto-merge ou UI) com o
 item ainda não `concluida`; item `concluida` com a spec por arquivar. O merge é do autor do MR: outra pessoa segue a
 regra de dono da entrada comum. Em toda autonomia, o fluxo é da pessoa (fora do disjuntor do loop): na IA autopilot, ele roda na raiz do projeto,
 na branch base, nunca na worktree, e as linhas `ELM a fazer: …` do Em aberto viram as ofertas do ELM daqui.
@@ -34,5 +32,5 @@ O passo `gravar` é o commit direto na branch base: outros passos o incluem e vo
 ## Entrada: desvios do fluxo
 
 - sem MR da branch `<id>` → `sa-desenvolver.codificar`
-- MR aberto sem aprovação de outro desenvolvedor → recomende a `sa-revisar.mr`; com o "não" do autor, o fluxo segue (passo `aprovacao`)
+- MR aberto sem aprovação de outro desenvolvedor → o fluxo segue; a recomendação da `sa-revisar.mr` sai uma vez (passo `aprovacao`)
 - MR com CI vermelho ou thread aberta → `sa-desenvolver.codificar`

@@ -62,7 +62,7 @@ Valem em todos os fluxos da skill.
   `backlog.md` só muda no Publicar, no mesmo commit do `sprint-<nn>.md`.
   Quem roda o comando é a pessoa, no terminal dela. O agente não levanta ponto nem prepara ponto de partida: quem
   inclui é quem está na página, com o próprio nome. Sem a página, o rito segue na conversa, no mesmo formato.
-- **Previsão pela vazão**: itens de desenvolvimento concluídos por sprint, sem pontos. A meta é o compromisso; a
+- **Previsão pela vazão**: linhas de desenvolvimento, especificação e prototipação concluídas por sprint, sem pontos. A meta é o compromisso; a
   seleção é previsão. Item previsto que não terminou não é falha: volta na virada do próximo planejamento.
 - **Item maior que G** é épico: não entra como desenvolvimento; vai ao refinamento (`sa-refinar.moldar`).
 - **ELM fora do rito**: com os itens de trabalho no ELM, a iteração (`sa-elm.iteracao`) e o cancelamento da

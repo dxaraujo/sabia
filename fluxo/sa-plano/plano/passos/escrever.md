@@ -16,7 +16,7 @@ O delta, os fatos da pesquisa, as decisões, a trilha (`status.md`), o tipo (fat
    | completo | `requirements.md` → `design.md` → `tasks.md` | `proposal.md` + delta + `design.md` + `tasks.md` |
 
    Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `status.md` e, no completo, o `research.md`.
-2. Completo: uma parte por vez, com o passo `revisar` entre elas.
+2. Escreva todas as partes de uma vez, na ordem da matriz: a revisão e a aprovação são do plano inteiro.
 3. **Sem repetir.** O requisito mora no arquivo dele, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nn` e o id, sem
    copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da pasta: até
    1.200 palavras na rápida e 2.500 no completo; passou, veja o que está repetido (o painel avisa, nada trava).
@@ -33,7 +33,7 @@ O delta, os fatos da pesquisa, as decisões, a trilha (`status.md`), o tipo (fat
 
 ## Saída
 
-Parte escrita (ou o plano inteiro, na rápida) → passo `revisar`.
+O plano inteiro escrito → passo `revisar`.
 
 ## Pare se
 

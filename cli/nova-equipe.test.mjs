@@ -43,12 +43,24 @@ beforeEach(() => {
 });
 afterEach(() => { console.error = erroAntes; Object.assign(s.ctx, antes); fs.rmSync(raiz, { recursive: true, force: true }); });
 
+test("a segunda e a terceira equipe: o oficial dos requisitos continua um só, fora das pastas das equipes", async () => {
+  const REQ = `${PLAN}/requisitos/acesso/REG-acesso-01-bloquear.md`;
+  escrever({ [REQ]: "# REG-acesso-01\n" }); commit("requisito");
+  assert.equal(await adicionar("pag", "--nome", "Pagamentos", "--base", "develop-pag", "--integracao", "develop", "-y"), 0, erros.join());
+  assert.ok(tem(REQ)); assert.ok(!tem(`${PLAN}/cor/requisitos`)); assert.ok(tem(`${PLAN}/cor/backlog.md`)); commit("pag");
+  assert.equal(await adicionar("fin", "--nome", "Finanças", "--base", "develop-fin", "-y"), 0, erros.join());
+  assert.ok(tem(REQ));
+});
+
 test("F10 a segunda equipe: o planejamento da primeira desce pelo git mv, a pasta da nova nasce e tudo fica no índice, sem commit", async () => {
+  escrever({ [`${PLAN}/requisitos/pagamento/REG-cor-01-x.md`]: "# x\n" }); commit("requisito oficial");
   const head = git("rev-parse", "HEAD");
   assert.equal(await adicionar("PAG", "--nome", "Pagamentos", "--base", "develop-pag", "--integracao", "develop", "-y"), 0, erros.join());
   assert.deepEqual(cfg().equipes, [{ sigla: "cor", nome: "Core", planejamento: `${PLAN}/cor`, branch_base: "develop-cor" }, { sigla: "pag", nome: "Pagamentos", planejamento: `${PLAN}/pag`, branch_base: "develop-pag" }]);
   assert.equal(cfg().integracao, "develop");
-  assert.deepEqual(fs.readdirSync(path.join(p, PLAN)).sort(), ["cor", "pag"]);
+  assert.deepEqual(fs.readdirSync(path.join(p, PLAN)).sort(), ["cor", "pag", "requisitos"]);
+  // o requisito oficial é um só para todas: fica onde estava
+  assert.ok(tem(`${PLAN}/requisitos/pagamento/REG-cor-01-x.md`) && !tem(`${PLAN}/cor/requisitos`));
   assert.match(ler(`${PLAN}/cor/backlog.md`), /cor-ft-031/);
   assert.equal(ler(`${PLAN}/pag/backlog.md`), BACKLOG_VAZIO);
   assert.deepEqual(tabela(BACKLOG_VAZIO, "id"), []);

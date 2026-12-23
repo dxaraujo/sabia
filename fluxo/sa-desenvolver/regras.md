@@ -11,22 +11,17 @@ ofereça a `sa-setup.configurar` e pare.
 
 - **CI e validação verde** ("CI verde", nos fluxos, é isto). A linha CI dos Comandos do `.sabia/sabia.md` diz se há CI e
   qual MCP o lê. Com CI: o pipeline do último commit da branch, e o baseline é o último da branch base. Sem CI
-  declarado, ou com o MCP fora do ar: a suíte completa local pelos Comandos, com a saída na Evidência do MR, e o baseline
-  é a suíte rodada antes de mexer. Vermelho do baseline não conta; nenhum teste verde pode ficar vermelho.
+  declarado, ou com o MCP fora do ar: a suíte completa local, com a saída na Evidência do MR; o baseline é a de antes de mexer. Vermelho do baseline não conta; nenhum teste verde pode ficar vermelho.
 - **Autonomia** (no `status.md`; na trivial, no loop do item): IA supervisionada, IA autopilot ou manual, escolhida ao
-  assumir e fixa até o fim. Os fluxos são os mesmos; muda onde se trabalha e quem decide. No manual, só a geração do
-  código-fonte é da pessoa. Pedido de trocar no meio → diga isso e siga na atual.
+  assumir e fixa até o fim. No manual, só a geração do código-fonte é da pessoa. Pedido de trocar no meio → diga isso e siga na atual.
 - **Onde se grava**: o estado (`backlog.md`, linha da sprint) por commit direto na branch base; código e spec (delta,
   design, tasks, `research.md`, `status.md`, `CT.csv`) só na branch `<id>`, com MR.
 - **Branch**: em dia por rebase, como no passo `sa-desenvolver.codificar.atualizar` e na trava `sem-force`.
-- Fim de cada fluxo: ofereça seguir na mesma sessão quando é a mesma tarefa; pedido sobre outra tarefa → sugira uma
-  sessão nova, sem impor.
+- Pedido sobre outra tarefa → sugira uma sessão nova, sem impor.
 
 ## IA autopilot e vários repositórios
 
-- **IA autopilot** (a sessão leva o item sozinha, na worktree, até o MR aberto): antes do primeiro passo nessa autonomia,
-  leia [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md): onde trabalhar, quem
-  decide, quando parar, os limites, o disjuntor e a retomada.
+- **IA autopilot**: antes do primeiro passo nessa autonomia, leia [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md).
 - **Item em mais de um repositório** (a tabela Repositórios do `status.md`): leia
   [varios-repositorios.md](~/.sabia/framework/skills/sa-desenvolver/references/varios-repositorios.md).
 
@@ -36,8 +31,8 @@ ofereça a `sa-setup.configurar` e pare.
   `sa-revisar.revisar`, `sa-verificar.verificar` ou `sa-desenvolver.codificar.tarefa`) e a pasta de trabalho (na IA
   autopilot, a worktree). Quem lança e o que ele pode mudar: trava `um-nivel-de-subagente`. Mudou outro arquivo → não
   faça commit, mostre o `git status` e trate como falha do subagente.
-- Sem a ferramenta de subagente: a pesquisa e a tarefa rodam na própria sessão, registradas em Desvios (Tipo
-  `subagente`); a revisão e a verificação param com `precisa da pessoa: sem subagente para <revisar | verificar>`.
+- Sem a ferramenta de subagente, nada para: a pesquisa, a tarefa, a revisão e a verificação rodam na própria sessão, registradas em
+  Desvios (Tipo `subagente`), e o MR diz que a revisão e o aceite não foram independentes.
 
 ## Loop do item
 
@@ -52,4 +47,4 @@ Em toda autonomia, a sessão principal registra o andamento só pelo CLI; nunca 
 - Não se registram a entrada, o cadastro, o commit na branch base e as chamadas na mesma sessão (a `sa-elm`, a
   `sa-especificar.archive`): ficam dentro do passo que os chama. No `sa-desenvolver.iniciar`, o registro começa no passo
   `atribuicao`; o loop é apagado no `sa-desenvolver.encerrar.worktree`.
-- Erro (saída 1) → mostre a mensagem e corrija a chamada (o passo, a chave).
+- Erro (saída 1) → mostre a mensagem e corrija a chamada.

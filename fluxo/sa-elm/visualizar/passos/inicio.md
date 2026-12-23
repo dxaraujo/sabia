@@ -1,9 +1,9 @@
 ---
-{"resumo": "Entrada: a pedido ou depois do sim a 'indexar agora?'; inclui as regras."}
+{"resumo": "Entrada: a pedido; inclui as regras."}
 ---
 ## Entrada
 
-Pedido direto, ou o "sim" a "indexar agora?" na `sa-elm.baixar`.
+Pedido direto.
 
 ## Faça
 

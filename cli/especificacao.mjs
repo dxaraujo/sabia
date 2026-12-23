@@ -83,13 +83,17 @@ export function avisosDosArquivos(raiz, plan, itens, { comElm = false } = {}) {
   // o arquivo do requisito: a cópia do item, o oficial ou o elm/ da 3.1
   const todos = lidos.some((i) => i.afetados.length) ? { copias: asCopias(raiz), oficiais: doOficial(raiz) } : null;
   for (const i of lidos) {
+    const daTela = i.status === "aceita" ? tabela(secaoDoTexto(i.texto, "Em aberto"), "Pergunta").map((l) => l.Pergunta?.match(/^aprovação do cliente da (v\d+)/)?.[1]).find(Boolean) : null;
+    if (daTela) aviso(i.id, "prototipo", `a ${daTela} do protótipo espera o cliente`);
+    const ajuste = i.status === "aceita" ? tabela(secaoDoTexto(i.texto, "Em aberto"), "Pergunta").map((l) => l.Pergunta?.match(/^ajuste da (v\d+)/)?.[1]).find(Boolean) : null;
+    if (ajuste) aviso(i.id, "prototipo", `o cliente pediu ajuste na ${ajuste} do protótipo`);
     if (!COMECAVEL.includes(i.status)) continue;
     const pastas = pastasDaSpec(raiz, i.id);
     if (i.afetados.length) {
       const reqs = requisitosDoItem(raiz, i.id, { afetados: i.afetados, todos });
       // sem ELM, só o que já tem arquivo; o que sai (exclui) não tem texto a aprovar
       const falta = i.afetados.filter((a) => a.acao !== "exclui").filter((a) => { const req = reqs.find((r) => r.id === a.id)?.req; return req && !["elm", "item"].includes(req.onde) ? !req.aprovado : comElm && !req?.aprovado; });
-      if (falta.length) aviso(i.id, "requisito-sem-aprovacao", `${falta.map((a) => a.id).join(", ")} sem aprovação${comElm ? ": precisa dela no merge" : ""}`);
+      if (falta.length) aviso(i.id, "requisito-sem-aprovacao", `${falta.map((a) => a.id).join(", ")} sem aprovação${comElm ? ": precisa dela para subir ao ELM" : ""}`);
     }
     const perguntas = tabela(secaoDoTexto(i.texto, "Em aberto"), "Pergunta").filter((l) => !semValor(l.Pergunta) && l.Bloqueia !== "nada");
     if (perguntas.length) aviso(i.id, "pergunta-em-aberto", perguntas.length === 1 ? `pergunta em aberto${semValor(perguntas[0]["Para quem"]) ? "" : ` para ${perguntas[0]["Para quem"]}`}: ${perguntas[0].Pergunta}` : `${perguntas.length} perguntas em aberto na ficha`);

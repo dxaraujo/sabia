@@ -13,11 +13,12 @@ Leia:
 2. a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` da branch base (`git show origin/<branch_base>:<caminho>`): Regras,
    Cenários `CT-nn`, artefatos afetados com a versão de referência, linha Aprovado, Não muda, Decisões;
 3. os requisitos da ficha, no caminho que o `npx sabia requisitos situacao <id>` mostra, e os que eles citam;
-4. o `prd.md` do épico pai, na fatia de épico;
+4. o `prd.md` do épico pai, na fatia de épico; e, na fatia com tela, **o protótipo**, o HTML e as capturas: a maior `v<N>/` de
+   `prototipos/` da pasta da spec ou, sem ela, a do épico (`<planejamento>/prototipos/<ep>-<slug>/`). Dele saem as telas, os campos, os
+   textos e o caminho entre elas. Ainda sem o aval do cliente → diga isso e planeje com ele;
 5. as Regras aprendidas da equipe do item, da branch base (`git show origin/<branch_base>:<planejamento>/regras-aprendidas.md`;
    sem o arquivo, não há), nunca as de outra equipe;
 6. o Projeto e as Regras aprendidas do repositório, no `.sabia/sabia.md`, e o steering de tecnologia e estrutura.
 
-## Pare se
-
-- Sem ficha na branch base → "a ficha é do refinamento (`sa-refinar.detalhar`, agente `sa-especificador`)" e pare.
+Sem ficha, ou sem cenário nela → não pare: monte os `CT-nn` pelo pedido (a linha do `backlog.md`, o `prd.md` do épico) e pelo que a pesquisa
+achar, mostre-os na aprovação do plano e registre no Em aberto do `status.md` `ficha a completar`, com `Bloqueia: nada`.

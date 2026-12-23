@@ -22,6 +22,8 @@ A aplicação no ar e os dados prontos (passo `ambiente`).
 | biblioteca | testes de contrato públicos |
 | infra | `plan`, `lint` ou `dry-run`, nunca `apply` |
 
+   **Com protótipo**, compare a tela no ar com a captura da mesma tela, na mesma largura: campo, texto ou caminho que falta é ❌ do cenário
+   dela; diferença só de aparência vai no resultado, para a pessoa ver.
 2. Resultado por cenário: ✅ aceito · ❌ rejeitado · ⚠️ ambiente (falha do ambiente, não do código; diga o que
    faltou) · 🔁 possível alteração (a spec parece errada, não o código). Sempre com esperado × obtido e a evidência
    (comando com a saída, contagem ou captura de tela).

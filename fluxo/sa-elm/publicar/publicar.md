@@ -1,6 +1,6 @@
 ---
 {"fluxo": "publicar", "dono": "sa-especificador",
- "quando": ["o sim a \"publicar no DOORS?\" na sa-especificar.archive, depois do merge", "publicar no DOORS", "publicar a ft-031", "publicações pendentes", "subir os requisitos da fatia"],
+ "quando": ["chamada pela sa-especificar.archive, depois do merge", "publicar no DOORS", "publicar a ft-031", "publicações pendentes", "subir os requisitos da fatia"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "sem a booleana desenvolvedor, especificador nem produto": "fim"}},

@@ -59,9 +59,10 @@
   (ano novo → `01`). Chave: `<AAAA>/Sprint <nn>`. A sprint aberta é a de maior chave.
 - Datas: início = dia seguinte ao fim da anterior (a primeira: a data que o time informa); fim = início + `timebox_semanas` do `acordos.json` − 1.
 - Itens: uma linha por item e trabalho. O mesmo item pode ter uma linha de especificação e outra de desenvolvimento.
-  - Trabalho ∈ `especificação` · `desenvolvimento` · `atendimento`.
+  - Trabalho ∈ `especificação` · `prototipação` · `desenvolvimento` · `atendimento`. A `prototipação` é a tarefa de quem faz só o
+    protótipo. Ela não muda o status do item: quem o leva de `aceita` a `elegivel` é a especificação.
   - Responsável = `usuario` do `equipe.json` ou `—`.
-  - Tarefas = ids do EWM com o prefixo do trabalho, numa coluna só: `DEV <id>` · `ESP <id>` · `ATD <id>` · `REV <id> (<usuario>)` (a de quem revisa); vazio sem
+  - Tarefas = ids do EWM com o prefixo do trabalho, numa coluna só: `DEV <id>` · `ESP <id>` (especificação e prototipação) · `ATD <id>` · `REV <id> (<usuario>)` (a de quem revisa); vazio sem
     ELM. Preenche a `sa-elm.item`.
   - `iniciada_em` e `concluida_em` (AAAA-MM-DD) são da tarefa, não do item: o dia em que aquele trabalho começou e
     o dia em que terminou. Sem `iniciada_em`, a tarefa está planejada; com ela, em andamento; com `concluida_em`,
@@ -75,7 +76,8 @@
 
   | Trabalho | `iniciada_em` | `concluida_em` |
   |---|---|---|
-  | especificação | o primeiro fluxo de especificação que roda no item, só se a data está vazia: `sa-especificar.elm` · `sa-especificar.prototipo` · `sa-especificar.reuniao` · `sa-refinar.moldar` (investir) · `sa-refinar.detalhar` · `sa-prd.prd` · `sa-prd.mudanca` | `sa-refinar.detalhar` (a fatia ou o bug fica `elegivel`) · `sa-refinar.fatiar` (o épico fica `fatiado`) |
+  | especificação | o primeiro fluxo de especificação que roda no item, só se a data está vazia: `sa-especificar.elm` · `sa-especificar.reuniao` · `sa-refinar.moldar` (investir) · `sa-refinar.detalhar` · `sa-prd.prd` · `sa-prd.mudanca` | `sa-refinar.detalhar` (a fatia ou o bug fica `elegivel`) · `sa-refinar.fatiar` (o épico fica `fatiado`) |
+  | prototipação | `sa-especificar.prototipo` (gerar, ou registrar o feito fora) · o Quadro Kanban | `sa-especificar.prototipo` (o cliente aprovou) · o Quadro Kanban |
   | desenvolvimento | `sa-desenvolver.iniciar` | `sa-desenvolver.encerrar` (a data do merge) |
   | atendimento | `sa-atender.atender` (assumir) | `sa-atender.atender` (finalizar) |
 - A reserva de capacidade consumida é a contagem das linhas de atendimento.
@@ -94,8 +96,8 @@
     gravadas.
   - A página da retrospectiva (`sabia painel`) lê e grava essas linhas, os pontos pela ordem dos votos; não há arquivo à parte.
 - Capacidade: os três números da proposta do planejamento, `vazão prevista <n> · migrados <n> · sobra <n>`, em linhas
-  de desenvolvimento e especificação (o atendimento fica na reserva). `migrados` conta as linhas de desenvolvimento e
-  especificação que vieram da sprint anterior, e a sobra é a vazão menos elas. A linha de atendimento que veio da
+  de desenvolvimento, especificação e prototipação (o atendimento fica na reserva). `migrados` conta as linhas desses três
+  trabalhos que vieram da sprint anterior, e a sobra é a vazão menos elas. A linha de atendimento que veio da
   sprint anterior entra na reserva: `**Reserva de capacidade:** <n> itens (<p>%) · migrados <n>`. É o previsto que as métricas comparam com a
   vazão realizada dessas mesmas linhas.
 - Reserva de capacidade: o `reserva_capacidade_pct` do `acordos.json` (a parte do tempo para o atendimento) convertido

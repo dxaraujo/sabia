@@ -13,14 +13,11 @@ A branch `<id>`, o `status.md` (Trilha, Autonomia, Fase, Retomar) e a pasta da s
    `research.md`.
 2. Sempre: a ficha (Cenários `CT-nn`, artefatos afetados), os Comandos de build e teste do `.sabia/sabia.md` e as
    Regras aprendidas: as da equipe do item (`<planejamento>/regras-aprendidas.md`, se existe) e as do repositório (no `sabia.md`). No trivial: o pedido e a ficha, se houver.
+   Fatia com tela: o protótipo que o `sa-plano.plano.ler` acha, o HTML e as capturas.
 3. Não leia o ELM: o delta já traz o texto.
 4. Retomada: siga do passo que o Retomar indica (na IA autopilot, pela regra Retomada da skill).
 
 ## Saída
 
-Contexto lido → passo `preparar`; volta da codificação manual → passo `validar`.
-
-## Pare se
-
-- Rápida ou completo sem o plano (os arquivos da matriz do template `sa-plano/spec.md`) → "o plano é
-  da `sa-plano.plano`" e pare.
+Contexto lido → passo `preparar`; volta da codificação manual → passo `validar`. Rápida ou completo sem o plano (os
+arquivos da matriz do template `sa-plano/spec.md`) → siga para a `sa-plano.plano`, sem parar.

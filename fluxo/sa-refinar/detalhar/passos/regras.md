@@ -8,6 +8,9 @@ A linha e a ficha da fatia ou do bug (Pedido e, na fatia de épico, os artefatos
 
 ## Faça
 
+0. **A tarefa começa agora.** Na linha `<id> · especificação` do ciclo, `iniciada_em` = hoje e o Responsável, só se vazios (a linha nasce se falta; sem
+   sprint aberta, siga), pelo passo `commit-na-branch-base` (commit `backlog: especificação <id>`), sem perguntar: quem pediu o refinamento já
+   disse sim. O quadro passa a mostrar o item em Em especificação.
 1. Use a `sa-entrevistar.entrevistar`: até 5 perguntas por rodada, cada uma com a recomendação; os fatos do código
    ela busca pela `sa-pesquisar`.
 2. Bug ou P: uma rodada curta, direto nos exemplos que viram cenário; Regras e Decisões só para o que não cabe num cenário. M ou G: Example Mapping (regras, exemplos e perguntas).

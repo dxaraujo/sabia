@@ -7,7 +7,8 @@ O lote conferido.
 
 ## Faça
 
-Mostre a prévia de tudo (`altera | inclui | exclui · <requisito> · <título>`) e peça um "sim". Na ordem de publicação do
+Mostre a prévia de tudo (`altera | inclui | exclui · <requisito> · <título>`, e a ATA aprovada do item, se há) e peça um "sim"; a pessoa
+pode tirar linhas. Na ordem de publicação do
 catálogo de tipos (cada um nasce com os números que cita), um por vez:
 
 - **Texto:** o que `npx sabia requisitos corpo <requisito>` imprime, sem mudar nada: já vem sem o cabeçalho e com os links.

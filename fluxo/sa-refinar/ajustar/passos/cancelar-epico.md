@@ -10,8 +10,8 @@ O épico e o motivo aprovados no passo `previa`.
 1. Alguma fatia do épico `em-andamento` → diga "conclua ou cancele antes FT-…" e não grave.
 2. Senão: épico `cancelado`, coluna `motivo` `<texto> · desde <hoje>`. As fatias abertas ficam `cancelada`, `motivo`
    `épico cancelado · desde <hoje>`, e as pastas de spec delas saem (`git rm`). A pasta do épico fica.
-   No mesmo commit, `npx sabia requisitos soltar <id>` no épico e em cada fatia. Sobraram no oficial requisitos aprovados que ninguém
-   implementou → mostre quais e pergunte se saem; com o "sim", `npx sabia requisitos desfazer <ep-nn>`: o novo sai do projeto, e o
+   No mesmo commit, `npx sabia requisitos soltar <id>` no épico e em cada fatia. Os requisitos aprovados que ninguém implementou e que
+   a prévia disse que saem → `npx sabia requisitos desfazer <ep-nn>`, sem perguntar de novo: o novo sai do projeto, e o
    alterado volta ao texto anterior. O que uma fatia concluída já implementou fica.
 3. Linha com `ib`: a oferta de cancelar o IB vem depois da gravação, no passo `seguir`.
 

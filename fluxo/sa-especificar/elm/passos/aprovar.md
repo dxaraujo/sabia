@@ -1,5 +1,5 @@
 ---
-{"resumo": "Quem tem especificador vê a diferença de cada arquivo contra o commit de referência e aprova arquivo por arquivo; o comando grava quem aprovou, a versão e a marca do texto."}
+{"resumo": "Quem tem especificador vê a diferença de cada arquivo contra o commit de referência e aprova todos numa pergunta só; o comando grava quem aprovou, a versão e a marca do texto."}
 ---
 ## Entrada
 
@@ -15,8 +15,8 @@ Os requisitos editados ou sincronizados e o `equipe.json`.
    para o arquivo inteiro: o que ainda está fora do modelo volta ao passo `editar`, para a adequação. Só o artefato com
    a decisão de manter o formato do ELM nas Decisões da ficha é conferido pelo trecho novo. O texto que fica
    não pode contradizer o trecho novo: contradição é achado de negócio.
-3. **Mostrar.** Para cada arquivo, `git diff <commit de referência> -- <arquivo>` (o novo, inteiro) e pergunte "aprova
-   `<arquivo>`? (sim | ajuste: <o quê>)". Arquivo com commit de adequação (`ft-nnn requisitos: formata <ids>`, na IA autopilot
+3. **Mostrar** todos de uma vez, numerados. Para cada arquivo, `git diff <commit de referência> -- <arquivo>` (o novo, inteiro). No fim, uma pergunta só:
+   "aprova? (ok para todos | <n>: ajuste <o quê> | <n>: não)". Arquivo com commit de adequação (`ft-nnn requisitos: formata <ids>`, na IA autopilot
    o do primeiro subagente) → dois diffs: o
    da adequação (`git diff <commit de referência> <commit da adequação> -- <arquivo>`), dito como só forma e com o que
    foi ao Em aberto, e o da mudança (`git diff <commit da adequação> -- <arquivo>`).

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Capacidade pela vazão de desenvolvimento e especificação (85% de chance pelo Monte Carlo, com 3 sprints fechadas; antes, a média), ajustada pelas horas disponíveis; a reserva de capacidade, em itens, fica para o atendimento."}
+{"resumo": "Capacidade pela vazão de desenvolvimento, especificação e prototipação (85% de chance pelo Monte Carlo, com 3 sprints fechadas; antes, a média), ajustada pelas horas disponíveis; a reserva de capacidade, em itens, fica para o atendimento."}
 ---
 ## Entrada
 
@@ -8,7 +8,7 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
 ## Faça
 
 1. **Vazão**: a média das linhas do time de desenvolvimento concluídas nas últimas 3 sprints fechadas: as linhas
-   Trabalho = desenvolvimento (com a revisão e a verificação, que são tarefas da linha) e Trabalho = especificação, com
+   Trabalho = desenvolvimento (com a revisão e a verificação, que são tarefas da linha), especificação e prototipação, com
    `concluida_em` (a da linha). O atendimento não entra: tem a reserva de capacidade. Leia de `sabia metricas`
    (`historico.vazao_media.planejavel`), que calcula das sprints; sem o comando, conte nas sprints. Com 3 sprints
    fechadas ou mais, a vazão é a de 85% de chance (`historico.capacidade_85.p85`, o Monte Carlo de todas as sprints
@@ -21,11 +21,11 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
    o atendimento. Sem as horas de cada tarefa, ela vira itens: a capacidade é o resto do tempo (100 − pct), então a
    reserva = capacidade × pct ÷ (100 − pct), arredondada para o inteiro mais próximo (20% sobre 13 dá 3). A reserva
    soma à capacidade; não sai dela.
-4. **Sobra** para o desenvolvimento e a especificação = capacidade − as linhas de desenvolvimento e especificação
+4. **Sobra** para o desenvolvimento, a especificação e a prototipação = capacidade − as linhas desses trabalhos
    migradas na virada (elas consomem a sobra primeiro; são o `migrados` da Capacidade). A linha de atendimento
    migrada consome a reserva de capacidade, não a sobra, e aparece nela: `· migrados <n>` na Reserva de capacidade.
 
-No reabastecimento, a capacidade é a da sprint aberta menos as linhas de desenvolvimento e especificação que ela já tem.
+No reabastecimento, a capacidade é a da sprint aberta menos as linhas de desenvolvimento, especificação e prototipação que ela já tem.
 
 ## Saída
 

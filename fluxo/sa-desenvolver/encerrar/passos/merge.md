@@ -3,11 +3,14 @@
 ---
 ## Entrada
 
-O MR aprovado com CI verde.
+O MR com CI verde e os avisos do passo `aprovacao`.
 
 ## Faça
 
-1. Mostre `🔀 Merge ft-nnn — <título> · MR !<iid> · aprovado por <usuario> · CI verde` e pergunte "Mergear?". Com auto-merge, se o time usa, pergunte uma vez se o deixa mergear.
+1. Mostre `🔀 Merge ft-nnn — <título> · MR !<iid> · <aprovado por <usuario> | sem outro revisor> · CI verde`, com os avisos do passo
+   `aprovacao` (sem revisão de outro desenvolvedor, requisito sem aprovação), e pergunte uma vez "Mergear e concluir o item?": o "sim" cobre
+   também a conclusão na branch base, o archive e a remoção da worktree limpa. No kanban, com lições da fatia, mostre-as antes numa tabela
+   numerada, com a regra proposta, e na mesma pergunta: "quais viram regra? (os números | nenhuma)". Com auto-merge, se o time usa, pergunte uma vez se o deixa mergear.
 2. Sim → `gitlab_mesclar_mr` com `remover_origem`, `squash: true` e `mensagem_squash` `<id>: <título> (!<iid>)` (o id
    do WI entra só se o `acordos.json` pedir). Na trivial, que não tem `status.md`, a mensagem leva no corpo a linha
    `Execução: …` de `npx sabia loop resumo <id>` (sem o loop nesta máquina, nenhuma). Os commits da fatia entram na base como um só. O resultado traz o

@@ -17,7 +17,7 @@ O MR aberto e o `status.md`.
 Nos outros modos:
 
 1. Recomende a revisão do MR por outro desenvolvedor (`sa-revisar.mr`), com o dono da área no `CODEOWNERS`: "é
-   recomendada, mas não trava o merge". Ofereça as duas saídas, em todo item: pedir a revisão ou seguir para o merge com
-   o CI verde (`sa-desenvolver.encerrar`).
+   recomendada, mas não trava o merge". Pergunte uma vez: pedir a revisão ou seguir para o merge com
+   o CI verde (`sa-desenvolver.encerrar`)? A resposta vale lá: o encerrar não recomenda de novo.
 2. Risco alto → sugira a revisão humana (`sa-verificar.revisao-humana`).
 3. MR já aprovado com CI verde → ofereça "seguir para o merge?"; senão, o fluxo termina esperando a revisão.

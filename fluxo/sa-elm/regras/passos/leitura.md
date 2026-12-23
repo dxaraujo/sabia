@@ -11,6 +11,6 @@ O fluxo que incluiu as regras.
   tools `elm_*_local`, nunca lendo os arquivos dela. Ordem da busca do vigente: o oficial (`.sabia/planejamento/requisitos/`) →
   specs arquivadas → pasta local, se há uma → ELM ao vivo.
 - Pasta local desatualizada = `generated.at` do `sync.md` anterior à última `Publicação: publicada` nos `status.md` ou, em
-  tarefa que altera código ou requisito, com mais de 7 dias: mostre a data e pergunte se baixa (`sa-elm.baixar`). Só avisa,
-  não bloqueia.
+  tarefa que altera código ou requisito, com mais de 7 dias: mostre a data uma vez na sessão e siga; "baixar o bundle" a atualiza
+  (`sa-elm.baixar`). Só avisa, não bloqueia.
 - Escrever no ELM e baixar dele (bundle ou original de um requisito) só pela `sa-elm`.

@@ -16,7 +16,7 @@ matriz abaixo, com o `status.md`.
 | trivial | sem pasta: tudo no MR | sem pasta: tudo no MR |
 | rápida fatia | Quick Spec: `requirements.md`, `design.md`, `tasks.md` numa passada, sem portões | `proposal.md`, `specs/<cap>/spec.md`, `tasks.md` |
 | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md`, delta MODIFIED, `tasks.md` |
-| completo | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" em cada parte | `proposal.md`, delta, `design.md`, `tasks.md` |
+| completo | `requirements.md` → `design.md` → `tasks.md`, numa passada, com a revisão do agente no fim | `proposal.md`, delta, `design.md`, `tasks.md` |
 
 Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
 `.openspec.yaml`. O texto dos requisitos não fica aqui: mora em `<planejamento>/fatias/<id>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
@@ -43,7 +43,8 @@ Onde o projeto mantém ET, a forma dessas seções é o template `requisitos/tem
 
 - Uma tarefa = um comportamento: o teste que falha (no bug, o que reproduz o defeito) e a implementação que o faz
   passar, na mesma `N.M`.
-- Toda tarefa diz o comando que prova que terminou e o `CT-nn` que ela cobre.
+- Toda tarefa diz o comando que prova que terminou e o `CT-nn` que ela cobre. A de tela diz também qual tela do protótipo ela faz.
+- Fatia com API e tela: a tarefa da API vem antes, e o contrato entre as duas fica no `design.md`.
 - Refatoração preparatória no trecho tocado entra como tarefa própria, antes da mudança, em commit separado.
 - A última tarefa é a suíte completa.
 - Achado aceito da revisão do agente ou do MR entra como tarefa `[R<n>]` (ex.: `- [ ] [R1] 4.1 <correção>`).

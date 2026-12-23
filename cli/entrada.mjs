@@ -64,7 +64,9 @@ export function entrada(pedido, o = {}, { exec, hoje = new Date().toISOString().
   const md = fatia ? statusDaBranch(raiz, exec, l.id) : null, wt = fatia ? git(raiz, "worktree", "list", "--porcelain").texto.split("\n").filter((x) => x.startsWith("worktree ")).map((x) => x.slice(9)).find((x) => x.replace(/\\/g, "/").toLowerCase().endsWith(`/.sabia/local/wt/${l.id.toLowerCase()}`)) : null;
   if (fatia) {
     fatos.push(`branch: ${branch ? `${branch} (${refs.some((r) => r.startsWith("refs/remotes/")) ? "publicada" : "só nesta máquina"})${wt ? " · na worktree da IA autopilot" : ""}` : "não existe"}`);
+    const [spec] = pastasDaSpec(raiz, l.id);
     if (md) fatos.push(`spec: ${pastasDaSpec(raiz, l.id)[0]?.pasta ?? "na branch"} · trilha ${md.trilha ?? "—"} · Fase ${md.fase ?? "—"} · autonomia ${md.autonomia ?? "—"}${md.mr ? ` · MR ${md.mr.iid ? `!${md.mr.iid} ` : ""}${md.mr.url} (o estado dele vem do GitLab)` : ""}`);
+    else if (spec) fatos.push(`spec: ${spec.pasta}${spec.origem === "arquivada" ? " (já arquivada)" : ""}`);
     else if (branch) fatos.push("spec: sem status.md (trilha trivial, ou a pasta ainda não foi criada)");
   }
   if (noCiclo.length) fatos.push(`${ciclos[0].kanban ? "kanban.md" : ciclos[0].chave}: ${noCiclo.map((x) => `${x.Trabalho}${vale(x["Responsável"]) ? ` de ${x["Responsável"]}` : ""}${vale(x.Tarefas) ? ` (${x.Tarefas})` : ""}`).join(" · ")}`);
@@ -102,7 +104,7 @@ export function entrada(pedido, o = {}, { exec, hoje = new Date().toISOString().
     if (wt) return fim(PAROU, `parou: ${l.id} está na IA autopilot em .sabia/local/wt/${l.id.toLowerCase()} (só quem o retoma com "autopilot ${l.id}" segue, nela)`);
     const sujo = git(dir, "status", "--porcelain").texto;
     if (sujo) return fim(PAROU, `parou: a ${atual} tem alteração por gravar, e o item é da ${branch}`, sujo.split("\n").slice(0, 10).join("\n"));
-    return fim(PERGUNTA, `pergunte: troco para ${branch}?`, `com o sim: git switch ${branch}${md?.repositorios?.length > 1 ? `, e o mesmo em cada repositório do item (${md.repositorios.map((r) => r.nome).join(", ")})` : ""}`);
+    return fim(SEGUE, `troque, sem perguntar (nada por gravar aqui): git switch ${branch}${md?.repositorios?.length > 1 ? `, e o mesmo em cada repositório do item (${md.repositorios.map((r) => r.nome).join(", ")})` : ""}`, "depois, confira os desvios do fluxo com estes fatos e siga");
   }
   return fim(SEGUE, "sem impedimento: confira os desvios do fluxo com estes fatos e siga");
 }

@@ -67,6 +67,7 @@ avaliados em separado e relatados em tabelas próprias: um não compensa nem esc
 | C7 | O diff não muda comportamento de requisito fora da ficha: `npx sabia requisitos conferir <id>` diz quais estão ligados ao código que mudou; leia o texto de cada um. Mudou sem estar na ficha, ou comportamento novo sem requisito: destino `volta-spec`, com o texto proposto. Os artefatos afetados do MR são os da ficha | IMPORTANTE |
 | C8 | Escopo: nada além da fatia (funcionalidade não pedida, arquivo fora do design, refatoração oportunista) | IMPORTANTE |
 | C20 | Onde há `CT.csv` (rápida e completo, no MR), ele segue o padrão do CT em vigor (o do Sabiá, ou o do toolkit que desvia o CT): uma linha por cenário ✅, os blocos da Descrição na ordem e o RESULTADO ESPERADO igual ao "Então" | IMPORTANTE |
+| C21 | Fatia com protótipo: as telas têm os campos, os textos e o caminho da versão aprovada, e o que mudou está em Desvios | IMPORTANTE |
 
 **Eixo padrões** — o diff deixa o código pior para quem vem depois?
 

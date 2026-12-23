@@ -35,4 +35,4 @@ siga com o "sim".
 
 - O revisor não faz commit na branch nem merge: tudo fica no MR (aprovação ou threads).
 - Só o BLOQUEANTE trava o merge. Ele sai por `corrige` ou por `descarta` com o motivo.
-- Qualquer desenvolvedor revisa; o recomendado é quem não é o autor. A revisão não tem tarefa no EWM.
+- Qualquer desenvolvedor revisa; o recomendado é quem não é o autor. As horas de quem revisa vão numa tarefa `REV` (passo `entrega`).

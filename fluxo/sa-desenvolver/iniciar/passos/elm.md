@@ -1,5 +1,5 @@
 ---
-{"resumo": "Só com os itens de trabalho no ELM: depois da branch criada, pergunta na sessão da pessoa se inclui o item no ELM na sprint (IB e tarefa DEV); a resposta não muda o fluxo."}
+{"resumo": "Só com os itens de trabalho no ELM: depois da branch criada, inclui o item no ELM (IB e tarefa DEV), com a resposta dada ao assumir; ela não muda o fluxo."}
 ---
 ## Entrada
 
@@ -8,7 +8,7 @@ A chave `elm` do `agentes.json`, o item com a branch já criada e a sprint abert
 ## Faça
 
 1. Sem os itens de trabalho no ELM (`elm` ou `elm.itens` = `false`) → não pergunte; siga.
-2. Com eles lá: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa DEV no seu nome e em
+2. Com eles lá, vale a resposta do passo `assumir`; sem ela, pergunte: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa DEV no seu nome e em
    andamento?" (cria o IB se falta, a tarefa `DEV` na iteração da sprint, atribui e assume). Com `id_no_commit` =
    `true` no `acordos.json`, lembre o acordo na mesma linha, sem insistir.
    No modo kanban, a pergunta não cita a sprint: a tarefa vai para a iteração de acompanhamento da equipe.

@@ -16,11 +16,10 @@ o `equipe.json`.
    <AAAA-MM-DD> |` no `status.md`, pelo commit direto na branch base (passo `gravar`, commit `ft-nnn publicação`), sem a
    `sa-elm.publicar`.
 4. **Publicar.** A publicação não é opcional: depois do merge, o que foi aprovado deve ir ao DOORS, senão o vigente lá
-   fica errado. Diga isso e peça só o "sim" da escrita a quem encerra, com `desenvolvedor`, `especificador` ou `produto` (o texto já foi aprovado pelo
-   especificador, e o MR, por outra pessoa): "vou publicar no DOORS <ids> da
-   <id>. Confirma?". Sim → `sa-elm.publicar`: confere a versão
-   de cada requisito, publica, anota o número dos novos e grava `| Publicação | publicada <AAAA-MM-DD> |`. Voltou sem
-   `publicada` gravada, com algo a publicar (o segundo "sim" negado, o ELM não configurado ou algo pulado) → item 5.
+   fica errado. Diga isso e chame a `sa-elm.publicar`. A prévia dela é a única pergunta, a quem encerra, com `desenvolvedor`, `especificador` ou `produto` (o texto já foi aprovado pelo
+   especificador, e o MR, por uma pessoa). Ela confere a versão
+   de cada requisito, mostra a prévia, publica, anota o número dos novos e grava `| Publicação | publicada <AAAA-MM-DD> |`. Voltou sem
+   `publicada` gravada, com algo a publicar (o "sim" negado, o ELM não configurado ou algo pulado) → item 5.
 5. **Pendente.** Sem o sim, pessoa sem nenhuma das três booleanas, ou a volta sem `publicada` → diga que a publicação fica devida e será cobrada no painel, com a
    idade, e grave a linha `| Publicação | pendente |` no `status.md` da spec (no OpenSpec, o
    arquivado; já gravada pela `sa-elm.publicar`, fica), pelo commit direto na branch base (passo `gravar`, commit `ft-nnn publicação pendente`), e mostre quem

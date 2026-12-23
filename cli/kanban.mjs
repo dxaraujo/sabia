@@ -161,7 +161,7 @@ select:hover{background:var(--suave-h)}
 .grupo>.cab h2{font-size:14px}
 .grupo-colunas{flex:1;min-height:0;display:flex;gap:8px}
 .grupo.recolhido{flex-basis:272px;width:272px;padding:0;border-radius:var(--r);background:var(--raia);box-shadow:none}
-.grupo.recolhido>.cab{flex-wrap:wrap;padding:8px 6px 6px 6px}
+.grupo.recolhido>.cab{gap:6px;padding:8px 6px 6px 6px}
 /* a cor da raia: uma lista fixa de nomes (CORES do status.mjs), cada um com o tom do claro e o do escuro; entra suave
    no fundo da raia e do grupo aberto. O grupo recolhido fica liso, com uma faixa no alto na cor do fundo do aberto */
 :root{--cor-violeta:#7A5CC2;--cor-verde:#2E8B57;--cor-azul:#219EBC;--cor-marinho:#023047;--cor-ceu:#5FB4DC;--cor-amarelo:#FFB703;--cor-laranja:#FB8500;--cor-rosa:#C2477A;--cor-cinza:#63787D;--cor-turquesa:#1FA39A;--cor-indigo:#4F5BD5;--cor-vinho:#8E2F4F;--cor-oliva:#7C8B2E;--cor-areia:#B08D57}
@@ -406,21 +406,22 @@ function cliente() {
   // a configuração: a servida (o padrão do Sabiá ou a do projeto) e a de trabalho (com o rascunho, se ainda vale)
   // a cor de cada raia: a do projeto ou a padrão (só os dois grupos têm); no JSON vai só a que saiu do padrão
   const COR_PADRAO = Q.cores_padrao ?? {}, NOMES_COR = {"violeta":"Violeta","verde":"Verde","azul":"Azul","marinho":"Azul-marinho","ceu":"Azul-céu","amarelo":"Amarelo","laranja":"Laranja","rosa":"Rosa","cinza":"Cinza","turquesa":"Turquesa","indigo":"Índigo","vinho":"Vinho","oliva":"Oliva","areia":"Areia","nenhuma":"Sem cor"};
-  const chaveCor = (id) => (id === "@grupo" ? "em-andamento" : id === "@epico" ? "epico" : id), corDe = (id, c = cfg) => c.cores?.[chaveCor(id)] ?? COR_PADRAO[chaveCor(id)] ?? "nenhuma";
+  const chaveCor = (id) => (id === "@grupo" ? "em-andamento" : id === "@epico" ? "epico" : id === "@espec" ? "especificacao" : id), corDe = (id, c = cfg) => c.cores?.[chaveCor(id)] ?? COR_PADRAO[chaveCor(id)] ?? "nenhuma";
   const coresFora = (c) => Object.fromEntries(Object.entries(c.cores ?? {}).filter(([k, v]) => v !== (COR_PADRAO[k] ?? "nenhuma")).sort(([a], [b]) => (a < b ? -1 : 1)));
-  const exportar = (c) => { const cores = coresFora(c); return { grupo: c.grupo, grupo_epico: c.grupo_epico, ...(Object.keys(cores).length ? { cores } : {}), colunas: c.colunas.map((x) => ({ id: x.id, nome: x.nome, ...(x.oculta ? { oculta: true } : {}) })) }; };
+  const exportar = (c) => { const cores = coresFora(c); return { grupo: c.grupo, grupo_epico: c.grupo_epico, grupo_especificacao: c.grupo_especificacao, ...(Object.keys(cores).length ? { cores } : {}), colunas: c.colunas.map((x) => ({ id: x.id, nome: x.nome, ...(x.oculta ? { oculta: true } : {}) })) }; };
   const servido = exportar(Q), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const ids = (c) => (c?.colunas ?? []).map((x) => x.id).sort().join("|");
-  // os dois grupos de raias: o do épico (@epico) e o do em andamento (@grupo); cada um recolhe por conta própria
-  const NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo === "andamento").map((c) => c.id)), NO_EPICO = new Set(Q.colunas.filter((c) => c.grupo === "epico").map((c) => c.id));
-  const gid = (id) => (NO_GRUPO.has(id) ? "@grupo" : NO_EPICO.has(id) ? "@epico" : null), nomeG = (g) => (g === "@epico" ? cfg.grupo_epico : cfg.grupo), doG = (g) => cfg.colunas.filter((c) => gid(c.id) === g);
-  const recolhidos = { "@grupo": local.recolhido === true, "@epico": local.recolhido_epico !== false };
+  // os grupos de raias do quadro: o da especificação (@espec) e o do em andamento (@grupo). Abrem recolhidos, uma raia só
+  // com a situação em cada card, e a escolha da pessoa fica no navegador. As do épico (@epico) ficam soltas, na vista Épicos
+  const NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo === "andamento").map((c) => c.id)), NO_EPICO = new Set(Q.colunas.filter((c) => c.grupo === "epico").map((c) => c.id)), NO_ESPEC = new Set(Q.colunas.filter((c) => c.grupo === "especificacao").map((c) => c.id));
+  const gid = (id) => (NO_GRUPO.has(id) ? "@grupo" : NO_EPICO.has(id) ? "@epico" : NO_ESPEC.has(id) ? "@espec" : null), CHAVE_G = { "@epico": "grupo_epico", "@espec": "grupo_especificacao", "@grupo": "grupo" }, nomeG = (g) => cfg[CHAVE_G[g]], doG = (g) => cfg.colunas.filter((c) => gid(c.id) === g);
+  const recolhidos = { "@grupo": true, "@espec": true, ...local.grupos };
   // o nome da situação de quem ainda não começou (Nova, Aceita, Elegível), para o card do Product Backlog
   const SITU = Q.situacoes ?? {};
   let cfg = ids(local.rascunho) === ids(servido) && !igual(local.rascunho, servido) ? local.rascunho : structuredClone(servido);
   const col = (id) => cfg.colunas.find((c) => c.id === id);
 
-  let si = 0, vista = local.vista === "lista" ? "lista" : "quadro", texto = "", soAvisos = false;
+  let si = 0, vista = ["lista", "epicos"].includes(local.vista) ? local.vista : "quadro", texto = "", soAvisos = false;
   // as tags: o checkbox só mostra ou esconde os chips (guardado no navegador); o filtro e a busca valem sempre
   const comTags = () => local.tags !== false, filtroTags = new Set(), filtroRel = new Set();
   // a release da sub-release do card: marcar a release no filtro vale os itens de todas as sub-releases dela
@@ -447,7 +448,15 @@ function cliente() {
   const noBacklog = (c) => !TERMINAL.has(c.status) && !naAtual.has(c.id) && !NO_GRUPO.has(c.coluna);
   // a raia do card na sprint escolhida: o item dela fica na coluna da situação; o resto do backlog, na raia Backlog.
   // Na sprint aberta entra também o que está em andamento fora dela (com o aviso). Sem sprint, vale a situação.
-  const raia = (c) => (KB || !SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
+  // O épico não tem raia no quadro das fatias: ele anda na vista Épicos, pelo status. O que entra aqui é a tarefa dele no
+  // ciclo escolhido (o pitch, o PRD, o protótipo): em curso, na raia da especificação; terminada, na Concluída.
+  const raiaDoEpico = (c) => {
+    if (vista === "epicos") return c.coluna;
+    const ls = linhasDe(c), abertas = ls.filter((l) => !l.concluida_em);
+    return !ls.length ? null : c.coluna === "impedida" || c.coluna === "cancelada" ? c.coluna : !abertas.length ? "concluida"
+      : abertas.some((l) => l.trabalho === "prototipação" && l.iniciada_em) && col("em-prototipacao") ? "em-prototipacao" : "especificando";
+  };
+  const raia = (c) => (c.tipo === "épico" ? raiaDoEpico(c) : vista === "epicos" ? null : KB || !SP.length || linhasDe(c).length || (si === 0 && NO_GRUPO.has(c.coluna)) ? c.coluna : noBacklog(c) ? "backlog" : null);
 
   // o que o quadro grava: só na sprint aberta, e só o que a pessoa pode (produto, ou o responsável da tarefa em curso)
   const BASE = D.painel?.base ?? "";  // com várias equipes, o prefixo dos endereços desta
@@ -463,7 +472,7 @@ function cliente() {
   // as ações do card: as que o servidor sondou para o item (`transicoes`, a mesma regra de quem grava) e que valem agora
   const transDe = (c) => (Q.transicoes?.[c.id] ?? []);
   function acoesDe(c) {
-    if (!grava || si !== 0) return [];
+    if (!grava || (si !== 0 && vista !== "epicos")) return [];
     return transDe(c).filter((t) => t.ok).map((t) => [t.tipo, t.rotulo]);
   }
   function cartao(c, situ) {
@@ -486,6 +495,9 @@ function cliente() {
     }).join(", "));
     else if (c.mr) d.push(/^https?:/.test(c.mr.url) ? '<a href="' + esc(c.mr.url) + '" target="_blank" rel="noopener">MR ' + (c.mrs?.length ? esc(c.mrs[0].repositorio) + " " : "") + (c.mr.iid ? "!" + c.mr.iid : "aberto") + "</a>" : "MR " + esc(c.mr.url));
     if (c.espera?.length) d.push("espera " + c.espera.map((x) => '<a href="/item/' + encodeURIComponent(x) + '">' + esc(x) + "</a>").join(", "));
+    // as tarefas da especificação em curso: a raia mostra uma; aqui, quais são e com quem
+    const esp = linhasDe(c).filter((l) => ["especificação", "prototipação"].includes(l.trabalho) && l.iniciada_em && !l.concluida_em);
+    if (esp.length > 1 || (esp.length && c.tipo === "épico")) d.push(esp.map((l) => esc(l.trabalho) + (l.responsavel ? " com " + esc(nome(l.responsavel)) : "")).join(" e "));
     if (c.pai) d.push("pai " + esc(c.pai));
     if (c.ib) d.push("IB " + esc(c.ib));
     if (c.trilha) d.push(esc(c.trilha));
@@ -497,13 +509,13 @@ function cliente() {
       + '<div class="corpo"><h3>' + (c.titulo ? esc(c.titulo) : '<span class="semtitulo">sem título</span>') + "</h3>"
       + (mv?.texto ? '<p class="motivo">' + esc(mv.texto) + "</p>" : "")
       + '<div class="quem' + (r ? "" : " sem") + '"><i aria-hidden="true">' + esc(ini) + "</i><span" + (r ? ' title="' + esc(r) + '"' : "") + ">" + esc(r ? nome(r) : "sem responsável") + "</span>"
-      + (situ ? '<span class="situ">' + esc(SITU[c.coluna] ?? col(c.coluna)?.nome ?? c.coluna) + "</span>" : "") + "</div>"
+      + (situ ? '<span class="situ">' + esc(((r) => SITU[r] ?? col(r)?.nome ?? r)(c.tipo === "épico" ? raia(c) : c.coluna)) + "</span>" : "") + "</div>"
       + chipsDe(c)
       + (d.length ? '<p class="dados">' + d.join(" · ") + "</p>" : "")
       + (c.avisos.length ? '<ul class="avisos">' + c.avisos.map((a) => "<li>" + ponto(a.nivel) + "<span>" + esc(a.mensagem) + "</span></li>").join("") + "</ul>" : "")
       + "</div></article>";
   }
-  const chipWip = (w, rotulo) => '<span class="wip' + (w.atual > w.limite ? " estourado" : "") + '" title="WIP do acordos.json: até ' + w.limite + " (conta fatias e bugs do backlog inteiro)" + '">'
+  const chipWip = (w, rotulo) => '<span class="wip' + (w.atual > w.limite ? " estourado" : "") + '" title="WIP do acordos.json: até ' + w.limite + " (conta fatias e bugs; no Scrum, a especificação só da sprint)" + '">'
     + (w.atual > w.limite ? ponto("critico") : "") + esc(rotulo) + " " + w.atual + "/" + w.limite + "</span>";
   const cartoes = (cs, situ) => '<div class="cartoes">' + (cs.map((c) => cartao(c, situ)).join("") || '<p class="vazia">Nenhum item</p>') + "</div>";
   const corBtn = (id, nome) => '<button type="button" class="cor-btn" data-cor-de="' + esc(id) + '" title="Cor da raia" aria-label="Cor da raia ' + esc(nome) + '"></button>';
@@ -516,12 +528,12 @@ function cliente() {
       + cartoes(cs, c.id === "backlog") + "</section>";
   }
   function grupo(g, cols, mapa) {
-    const fechado = recolhidos[g], nomeDoG = nomeG(g), cor = corDe(g);
+    const fechado = recolhidos[g], nomeDoG = nomeG(g), cor = corDe(g), w = g === "@espec" ? Q.wip.find((x) => x.colunas.includes("aceita")) : null;
     // o WIP do Em andamento não aparece no cabeçalho: o limite estourado vem nos alertas do quadro
     const cs = cols.flatMap((c) => mapa[c.id] ?? []);
     return '<section class="grupo' + (fechado ? " recolhido" : "") + '" data-id="' + g + '"' + (cor !== "nenhuma" ? ' data-cor="' + cor + '"' : "") + ' aria-label="' + esc(nomeDoG) + '">'
       + '<header class="cab" draggable="true" data-arrasta="' + g + '"><button type="button" class="dobra" aria-expanded="' + !fechado + '" aria-label="' + (fechado ? "Expandir " : "Recolher ") + esc(nomeDoG) + '">' + SETA
-      + '</button><h2 title="' + esc(nomeDoG) + ' (dois cliques renomeiam)">' + esc(nomeDoG) + '</h2><span class="conta">' + cs.length + "</span>"
+      + '</button><h2 title="' + esc(nomeDoG) + ' (dois cliques renomeiam)">' + esc(nomeDoG) + '</h2><span class="conta">' + cs.length + "</span>" + (w ? chipWip(w, "WIP") : "")
       + corBtn(g, nomeDoG) + '<button type="button" class="menu-btn" data-menu="' + g + '" aria-label="Opções de ' + esc(nomeDoG) + '">' + PONTOS + "</button></header>"
       + (fechado ? cartoes(cs, true) : '<div class="grupo-colunas">' + cols.filter((c) => !c.oculta).map((c) => coluna(c, mapa)).join("") + "</div>") + "</section>";
   }
@@ -557,16 +569,18 @@ function cliente() {
 
   const quadro = $("#quadro");
   function desenhar() {
-    $("#quadro").hidden = vista !== "quadro"; $("#lista").hidden = vista !== "lista";
+    $("#quadro").hidden = vista === "lista"; $("#lista").hidden = vista !== "lista";
     if (vista === "lista") $("#lista").innerHTML = lista();
     else {
       const mapa = {};
       for (const c of Q.itens) { const r = passa(c) && raia(c); if (r) (mapa[r] ??= []).push(c); }
       const feitos = new Set();
-      quadro.innerHTML = cfg.colunas.map((c) => { const g = gid(c.id); return g ? (feitos.has(g) ? "" : (feitos.add(g), grupo(g, doG(g), mapa))) : c.oculta ? "" : coluna(c, mapa); }).join("");
+      // na vista Épicos, as raias do épico e as três do fim; no quadro, todas menos as do épico
+      const FIM = ["concluida", "impedida", "cancelada"], daVista = cfg.colunas.filter((c) => (vista === "epicos" ? NO_EPICO.has(c.id) || FIM.includes(c.id) : !NO_EPICO.has(c.id)));
+      quadro.innerHTML = daVista.map((c) => { const g = gid(c.id); return g && g !== "@epico" ? (feitos.has(g) ? "" : (feitos.add(g), grupo(g, doG(g), mapa))) : c.oculta ? "" : coluna(c, mapa); }).join("");
     }
-    const ocultas = cfg.colunas.filter((c) => c.oculta), mudado = !igual(exportar(cfg), servido);
-    $("#ocultas-btn").hidden = !ocultas.length || vista !== "quadro";
+    const ocultas = cfg.colunas.filter((c) => c.oculta && (vista === "epicos" || !NO_EPICO.has(c.id))), mudado = !igual(exportar(cfg), servido);
+    $("#ocultas-btn").hidden = !ocultas.length || vista === "lista";
     $("#ocultas-btn").textContent = "Colunas ocultas (" + ocultas.length + ")";
     $("#ocultas").innerHTML = ocultas.map((c) => '<button type="button" data-mostrar="' + esc(c.id) + '">Mostrar ' + esc(c.nome) + "</button>").join("");
     $("#rascunho").hidden = $("#descartar").hidden = !mudado;
@@ -592,7 +606,7 @@ function cliente() {
 
   // a ordem: as colunas soltas e o bloco de cada grupo num nível; as colunas de um grupo, entre si, noutro
   function mover(id, alvo, depois) {
-    const g = gid(id), dentro = Object.fromEntries(["@epico", "@grupo"].map((x) => [x, doG(x).map((c) => c.id)])), topo = [];
+    const g = gid(id), dentro = Object.fromEntries(["@epico", "@espec", "@grupo"].map((x) => [x, doG(x).map((c) => c.id)])), topo = [];
     for (const c of cfg.colunas) { const x = gid(c.id) ?? c.id; if (!topo.includes(x)) topo.push(x); }
     const ordem = g ? dentro[g] : topo, de = ordem.indexOf(id);
     if (de < 0 || id === alvo || !ordem.includes(alvo)) return;
@@ -602,7 +616,7 @@ function cliente() {
     mudou(id);
   }
   function passo(id, d) {
-    const nivel = [...quadro.querySelectorAll(gid(id) ? '.grupo[data-id="' + gid(id) + '"] .coluna.sub' : ".grupo,.coluna:not(.sub)")].map((e) => e.dataset.id);
+    const nivel = [...quadro.querySelectorAll(gid(id) ? ".coluna.sub" : ".grupo,.coluna:not(.sub)")].map((e) => e.dataset.id).filter((x) => gid(x) === gid(id));
     const v = nivel[nivel.indexOf(id) + d];
     if (v) mover(id, v, d > 0);
   }
@@ -615,14 +629,14 @@ function cliente() {
     let fim = (ok) => {
       fim = () => {};
       const v = i.value.trim();
-      if (ok && v && v !== atual) { if (id === "@epico") cfg.grupo_epico = v; else if (id === "@grupo") cfg.grupo = v; else col(id).nome = v; }
+      if (ok && v && v !== atual) { if (id[0] === "@") cfg[CHAVE_G[id]] = v; else col(id).nome = v; }
       mudou(id);
     };
     i.addEventListener("keydown", (e) => { if (e.key === "Enter") fim(true); else if (e.key === "Escape") fim(false); });
     i.addEventListener("blur", () => fim(true));
   }
   function dobrar(g) {
-    recolhidos[g] = !recolhidos[g]; local.recolhido = recolhidos["@grupo"]; local.recolhido_epico = recolhidos["@epico"];
+    recolhidos[g] = !recolhidos[g]; local.grupos = { ...recolhidos };
     gravar(); desenhar(); quadro.querySelector('.grupo[data-id="' + g + '"] .dobra').focus();
   }
 
@@ -835,9 +849,12 @@ function cliente() {
     if (para === "concluida" && c0.status === "em-andamento") return ok("concluir");
     // as da triagem e da ficha, de raia para raia: aceitar (Sprint Backlog → Aceita), aprovar a ficha (Aceita →
     // Elegível) e tirar a aprovação (Elegível → Aceita)
-    if (de === "nova" && para === "aceita") return ok("aceitar");
-    if (de === "aceita" && para === "elegivel") return ok("aprovar-ficha");
-    if (de === "elegivel" && para === "aceita") return ok("desaprovar-ficha");
+    if (de === "nova" && (para === "aceita" || para === "@espec")) return ok("aceitar");
+    if (NO_ESPEC.has(de) && para === "elegivel") return ok("aprovar-ficha");
+    // a tarefa de protótipo: abre na raia dela e, terminada, o item volta a Aceita
+    if ((de === "aceita" || de === "especificando") && para === "em-prototipacao") return ok("prototipar");
+    if (de === "em-prototipacao" && (para === "aceita" || para === "especificando")) return ok("encerrar-prototipo");
+    if (de === "elegivel" && (para === "aceita" || para === "@espec")) return ok("desaprovar-ficha");
     // do Product Backlog para a sprint o item entra com o status que já tem: recebe-o a raia desse status (o Sprint
     // Backlog é a de `nova`), aberta ou no grupo recolhido
     return de === "backlog" ? (para === cardArr.coluna || para === gid(cardArr.coluna) ? ok("para-sprint") : null) : cardArr.status === "impedida" ? ok("liberar") : null;
@@ -1036,7 +1053,7 @@ export function paginaHtml(status, token = "") {
   <label class="campo">Sprint <select id="sprint"></select></label>
   <button type="button" class="btn" id="sprint-mais" popovertarget="sprint-menu" aria-label="Review e retrospectiva da sprint" title="Review e retrospectiva da sprint" hidden>⋯</button>
   <div id="sprint-menu" popover role="menu" aria-label="Cerimônias da sprint"></div>
-  <div class="seg" id="vista" role="group" aria-label="Vista"><button type="button" data-v="quadro">Quadro</button><button type="button" data-v="lista">Lista</button></div>
+  <div class="seg" id="vista" role="group" aria-label="Vista"><button type="button" data-v="quadro">Quadro</button><button type="button" data-v="epicos">Épicos</button><button type="button" data-v="lista">Lista</button></div>
   <div class="chips" id="tipos" role="group" aria-label="Tipos de item"></div>
   <label class="chk" title="Mostrar ou esconder as tags e a release nos cards (os filtros valem do mesmo jeito)"><input type="checkbox" id="ver-tags">Tags</label>
   <button type="button" class="btn" id="tags-btn" popovertarget="tags-menu" aria-label="Filtrar por tag">Tags ▾</button>

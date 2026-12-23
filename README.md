@@ -208,7 +208,7 @@ a da revisão do agente (`sa-revisar.revisar`), pelos critérios de revisão L, 
 | `trivial` | nenhum arquivo de spec; tudo no MR | idem |
 | `rapida` fatia | Quick Spec: `requirements.md`, `design.md`, `tasks.md` | `proposal.md` + delta + `tasks.md` |
 | `rapida` bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md` + delta MODIFIED + `tasks.md` |
-| `completo` | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" | `proposal.md` + delta + `design.md` + `tasks.md` |
+| `completo` | `requirements.md` → `design.md` → `tasks.md`, com a revisão do agente uma vez, no plano inteiro | `proposal.md` + delta + `design.md` + `tasks.md` |
 
 A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. A branch de trabalho leva o
 prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
@@ -335,9 +335,9 @@ São duas partes, e cada projeto liga uma, as duas ou nenhuma:
 | Momento | Fluxo | O quê |
 |---|---|---|
 | no fim da setup, ou depois, com "configure o ELM" | `sa-elm.setup` | pergunta se os itens de trabalho ficam no ELM, se os requisitos ficam e se a equipe quer uma pasta local; grava o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`, e regenera os agentes |
-| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Pedido da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas e comentar o resumo com o link do MR, num sim só). O "não" passa direto e não se repete |
+| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Pedido da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas, comentar o resumo com o link do MR e, na última tarefa, fechar o IB e o do épico, num sim só). O "não" passa direto e não se repete |
 | refinamento | `sa-elm.baixar` | o texto atual do DOORS para a cópia da fatia, com a versão de referência |
-| depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula) e cria os novos; o que subiu sai do projeto |
+| depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula) e cria os novos, com uma prévia e um "sim" para tudo (a ATA junto); o que subiu sai do projeto |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
 
 Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `UC` caso de uso, `RF` e `RNF` requisito funcional e não funcional, `REG` regra de negócio, `MSG` mensagem, `EL` especificação de layout
@@ -504,6 +504,15 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      rebase não fecha, ele é desfeito, nada é gravado e a página diz o erro.
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
+     **As raias.** Entre o Sprint Backlog e o Elegível fica o grupo **Especificação**: *Aceita* (espera), *Em especificação* (a tarefa de
+     especificação em curso) e, com Telas = `sim`, *Em prototipação* (a tarefa de protótipo em curso, que pode ser de outra pessoa). Com as duas em
+     curso, o card fica em Em prototipação e diz quem está com cada uma. O status do item segue `aceita`: quem o leva a `elegivel` é a aprovação da
+     ficha, com os requisitos e o protótipo no mesmo "sim". O WIP `aceita` do `acordos.json` conta o grupo inteiro. A vista **Épicos**, ao lado de
+     Quadro e Lista, mostra os épicos pela etapa deles (A moldar, Em especificação, que é a do PRD, Fatiado, Concluída). Os dois grupos do quadro, Especificação e Em andamento, abrem recolhidos: uma raia só, com a
+     etapa em cada card; a seta expande, e a escolha fica no navegador. No quadro das fatias, do
+     épico só entra a tarefa: em curso, em Em especificação ou Em prototipação; terminada, em Concluída.
+     **Protótipos.** `<planejamento>/prototipos/base/` guarda a casca, as telas de exemplo e o guia; o protótipo de cada fatia parte deles e fica em
+     `prototipos/` da pasta da spec, onde quem programa e a verificação o leem.
    - **Entregas**, **Roadmap**, **Equipe**, **Backlog**, **Lições aprendidas**, **Acordos** e **Projeto**: as
      telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela, e cada tela começa pela
      linha da fonte (o arquivo e quem o altera). Equipe: a capacidade da sprint atual (pessoas, horas por semana, as

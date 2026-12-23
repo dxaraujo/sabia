@@ -33,9 +33,8 @@ worktree dela: limpa → siga; sem ela → `git worktree add .sabia/local/wt/<id
    - no Kiro, o `.config.kiro` do template `sa-plano/spec-kiro.md` (`specId` = um UUID novo, `workflowType`
      `requirements-first`, `specType` `feature` na fatia e `bugfix` no bug);
    - no OpenSpec, o `.openspec.yaml` do template `sa-plano/spec-openspec.md`, se ainda não existe.
-4. **Push.** Commit desses arquivos (`<FT> iniciar`; no trivial, nenhum) e pergunte "publico a branch?", listando todos
-   os repositórios. Sim → `git push -u origin <branch>` em cada um (na IA autopilot, com `git -C` na worktree). Não → fica
-   só local: avise que ninguém vê a atribuição e siga.
+4. **Push.** Commit desses arquivos (`<FT> iniciar`; no trivial, nenhum) e, com o "sim" do `assumir`, `git push -u origin <branch>` em cada
+   repositório do item (na IA autopilot, com `git -C` na worktree). Sem ele → fica só local: avise que ninguém vê a atribuição e siga.
 
 ## Pare se
 

@@ -39,21 +39,26 @@ const FASES = ["iniciada", "implementando", "revisando", "verificando", "pr-aber
 const GRUPO = [...FASES, "encerramento"];
 // As raias do grupo Épico: os status que só o épico tem.
 const EPICO = ["a-moldar", "em-especificacao", "fatiado"];
-const grupoDe = (id) => (GRUPO.includes(id) ? "andamento" : EPICO.includes(id) ? "epico" : false);
+const grupoDe = (id) => (GRUPO.includes(id) ? "andamento" : EPICO.includes(id) ? "epico" : GRUPO_ESPEC.includes(id) ? "especificacao" : false);
 // O nome da situação do item que ainda não começou, como o card do Product Backlog e a página do item a mostram (a
 // raia de `nova` chama-se Sprint Backlog).
 export const SITUACOES = { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" };
 // As cores que uma raia pode ter (`cores` do CONFIG_KANBAN: id da coluna, `epico` ou `em-andamento` → cor). Só os
 // dois grupos vêm com cor; as outras raias começam sem.
 export const CORES = ["violeta", "verde", "azul", "marinho", "ceu", "amarelo", "laranja", "rosa", "cinza", "turquesa", "indigo", "vinho", "oliva", "areia", "nenhuma"];
-export const CORES_PADRAO = { epico: "azul", "em-andamento": "azul" };
+export const CORES_PADRAO = { epico: "azul", especificacao: "azul", "em-andamento": "azul" };
+// As duas raias da especificação da fatia e do bug, derivadas da tarefa do ciclo em curso (iniciada e sem fim): o item
+// continua `aceita`, e quem o leva a elegivel é a aprovação da ficha, com os requisitos e o protótipo. Com as duas tarefas
+// em curso, vale a do protótipo. A do protótipo só aparece no projeto com `Telas: sim` no sabia.md, ou com item nela.
+const ESPEC = "especificando", PROTO = "em-prototipacao", GRUPO_ESPEC = ["aceita", ESPEC, PROTO];
+export const comTelas = (raiz) => { try { return /^\|\s*Telas\s*\|\s*`?sim/m.test(lerTexto(path.join(raiz, ".sabia/sabia.md"))); } catch { return false; } };
 const COLUNAS = [["backlog", "Product Backlog"], ["nova", "Sprint Backlog"], ["a-moldar", "A moldar"], ["em-especificacao", "Em especificação"], ["fatiado", "Fatiado"],
-  ["aceita", "Aceita"], ["elegivel", "Elegível"],
+  ["aceita", "Aceita"], [ESPEC, "Em especificação"], [PROTO, "Em prototipação"], ["elegivel", "Elegível"],
   ["iniciada", "Iniciada"], ["implementando", "Em desenvolvimento"], ["revisando", "Revisão do agente"], ["verificando", "Verificação do agente"],
   ["pr-aberto", "Aguardando aprovação do MR"], ["retrabalho", "Retrabalho"], ["encerramento", "Aguardando encerramento"],
   ["concluida", "Concluída"], ["impedida", "Impedido"], ["cancelada", "Cancelada"]];
 // As colunas que cada status do WIP do `acordos.json` conta. `em-revisao` é derivado (MR aberto) e nunca se grava.
-const WIP = { "em-andamento": ["Em andamento", ["iniciada", "implementando", "revisando", "verificando"]], "em-revisao": ["MR em revisão", ["pr-aberto", "retrabalho"]] };
+const WIP = { aceita: ["Especificação", GRUPO_ESPEC], "em-andamento": ["Em andamento", ["iniciada", "implementando", "revisando", "verificando"]], "em-revisao": ["MR em revisão", ["pr-aberto", "retrabalho"]] };
 export const celulas = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 export const semValor = (x) => !x || x === "—";
 /** O status no feminino dos três que o épico grava no masculino; o resto fica como está no backlog. */
@@ -284,9 +289,9 @@ function fechamentoDe(raiz, id) {
 /** As colunas do quadro: as padrão do framework com a ordem, o nome e `oculta` do CONFIG_KANBAN do projeto. Id que o
  *  framework não conhece é ignorado, a coluna que falta entra depois da que a antecede no padrão (sem ela, no fim) e as de cada grupo (o épico e o em andamento)
  *  ficam sempre juntas. `cores` são as do projeto que a lista aceita e que saem do padrão. */
-function colunasDoProjeto(raiz, kanban = false) {
+function colunasDoProjeto(raiz, kanban = false, comProto = false) {
   // no kanban não há sprint: sai o Product Backlog, e a raia de `nova` volta a ser Nova
-  const BASE = kanban ? COLUNAS.filter(([id]) => id !== "backlog").map(([id, nome]) => [id, id === "nova" ? "Nova" : nome]) : COLUNAS;
+  const BASE = COLUNAS.filter(([id]) => (id !== PROTO || comProto) && !(kanban && id === "backlog")).map(([id, nome]) => [id, kanban && id === "nova" ? "Nova" : nome]);
   const f = path.join(raiz, CONFIG_KANBAN), padrao = new Map(BASE);
   let cfg = null, erro = null;
   if (fs.existsSync(f)) try { cfg = JSON.parse(lerTexto(f)); } catch (e) { erro = e.message; }
@@ -304,11 +309,11 @@ function colunasDoProjeto(raiz, kanban = false) {
   // cada grupo fica junto, no lugar da primeira coluna dele
   const juntas = [];
   for (const c of lista) if (!c.grupo) juntas.push(c); else if (!juntas.some((x) => x.grupo === c.grupo)) juntas.push(...lista.filter((x) => x.grupo === c.grupo));
-  const nomeDe = (v, padrao) => (typeof v === "string" && v.trim() ? v.trim() : padrao), chaves = [...BASE.map(([id]) => id), "epico", "em-andamento"];
+  const nomeDe = (v, padrao) => (typeof v === "string" && v.trim() ? v.trim() : padrao), chaves = [...BASE.map(([id]) => id), "epico", "especificacao", "em-andamento"];
   const cores = Object.fromEntries(Object.entries(cfg?.cores && typeof cfg.cores === "object" ? cfg.cores : {}).filter(([k, v]) => chaves.includes(k) && CORES.includes(v) && v !== (CORES_PADRAO[k] ?? "nenhuma")));
   return {
     colunas: juntas,
-    grupo: nomeDe(cfg?.grupo, "Em andamento"), grupo_epico: nomeDe(cfg?.grupo_epico, "Épico"), cores,
+    grupo: nomeDe(cfg?.grupo, "Em andamento"), grupo_epico: nomeDe(cfg?.grupo_epico, "Épico"), grupo_especificacao: nomeDe(cfg?.grupo_especificacao, "Especificação"), cores,
     config: { arquivo: CONFIG_KANBAN, do_projeto: Boolean(cfg), erro },
   };
 }
@@ -361,8 +366,11 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   for (const l of backlog) porStatus[l.status] = (porStatus[l.status] ?? 0) + 1;
   const itens = sprint?.aberta ? sprint.itens.map((x) => ({ ...x, linha: porId[x.Item] })).filter((x) => x.linha && !TERMINAIS.includes(x.linha.status)) : [];
 
+  // a tarefa de protótipo e a de especificação em curso do item, no ciclo aberto
+  const emCurso = (id, trabalho) => (sprint?.itens ?? []).find((x) => x.Item === id && x.Trabalho === trabalho && data(x.iniciada_em) && !data(x.concluida_em)) ?? null;
+  const protoDe = (id) => emCurso(id, "prototipação");
   // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.md dos itens em andamento
-  const doPrincipal = mrsDoGitlab(raiz, exec), { abertos: mrs, mesclados } = doPrincipal, acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, cores, config } = colunasDoProjeto(raiz, kanban);
+  const doPrincipal = mrsDoGitlab(raiz, exec), { abertos: mrs, mesclados } = doPrincipal, acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, grupo_especificacao, cores, config } = colunasDoProjeto(raiz, kanban, comTelas(raiz) || backlog.some((l) => l.status === "aceita" && protoDe(l.id)));
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
   // com mais de um repositório, o item tem um MR em cada um que toca: os do status.md ou, sem ele (trivial), onde houver
@@ -413,6 +421,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const colunaDe = (l) => {
     const st = statusColuna(l.status) || (l.id in porId ? "nova" : "sem-dados");
     if (st === "concluida" && (l.tipo === "fatia" || l.tipo === "bug") && fechamentoDe(raiz, l.id).length) return "encerramento";
+    if (st === "aceita") return protoDe(l.id) ? PROTO : emCurso(l.id, "especificação") ? ESPEC : st;
     if (st !== "em-andamento") return st;
     if (mescladoDe(l)) return "encerramento";
     const fase = mdDe(l.id)?.fase;
@@ -479,6 +488,8 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     if (citada.length) aviso("citada-como-impedimento", "atencao", `${l.id} foi citado como impedimento de ${citada.map((x) => `${x.id} (${x.equipe})`).join(", ")}`);
     if (!terminal) for (const e of rede.erros.filter((x) => x.id === l.id)) aviso("precedencia", "atencao", e.texto);
     if (andando && rede.espera.get(l.id)?.length) aviso("precedencia", "atencao", `começou antes de ${rede.espera.get(l.id).join(", ")} terminar`);
+    const proto = terminal ? null : protoDe(l.id);
+    if (proto && st !== "aceita") aviso("prototipo", "atencao", `protótipo em aberto${semValor(proto["Responsável"]) ? "" : ` com ${proto["Responsável"]}`} desde ${proto.iniciada_em}`);
     const falta = st === "nova" ? l.obs?.match(/falta: ([^·]+)/)?.[1].trim() : null;
     for (const a of doArquivo.get(l.id) ?? []) aviso(a.tipo, "atencao", a.mensagem);
     if (falta) aviso("falta-informacao", "atencao", `falta: ${falta}`);
@@ -494,7 +505,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       coluna: colunaDe(l),
       fase: md?.fase ?? null,
       na_sprint: daSprint.length > 0,
-      responsavel: (semValor(l["responsável"]) ? daSprint.map((x) => x["Responsável"]).find((r) => !semValor(r)) : l["responsável"]) ?? null,
+      responsavel: (proto && st === "aceita" && !semValor(proto["Responsável"]) ? proto["Responsável"] : semValor(l["responsável"]) ? daSprint.map((x) => x["Responsável"]).find((r) => !semValor(r)) : l["responsável"]) ?? null,
       prioridade: l.prioridade || null,
       tamanho: l.tamanho || null,
       pai: l.pai || null,
@@ -527,11 +538,13 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   // status fora dos do framework (erro de digitação, linha da sprint fora do backlog): a coluna entra no fim
   for (const c of cards) if (!colunas.some((x) => x.id === c.coluna)) colunas.push({ id: c.coluna, nome: c.coluna === "sem-dados" ? "Fora do backlog" : c.coluna, oculta: false, grupo: false });
 
-  // o WIP conta só fatia e bug (os status do `acordos.json` são os deles), no backlog inteiro
+  // o WIP conta só fatia e bug (os status do `acordos.json` são os deles). No scrum, o que ainda não começou só conta dentro da sprint:
+  // o Product Backlog é estoque, não trabalho em curso
+  const conta = (c, status) => tipo.modo !== "scrum" || !sprint || c.na_sprint || !["aceita", "elegivel"].includes(status);
   const wip = Object.entries(acordos.wip ?? {}).map(([status, limite]) => {
     const [nome, cols] = WIP[status] ?? [colunas.find((c) => c.id === status)?.nome ?? status, [status]];
     return { status, nome, colunas: cols, // o impedido segue contando no WIP do status de onde veio
-      atual: cards.filter((c) => (c.tipo === "fatia" || c.tipo === "bug") && (cols.includes(c.coluna) || (c.status === "impedida" && c.motivo?.de === status))).length, limite };
+      atual: cards.filter((c) => (c.tipo === "fatia" || c.tipo === "bug") && conta(c, status) && (cols.includes(c.coluna) || (c.status === "impedida" && c.motivo?.de === status))).length, limite };
   });
   // os alertas do quadro: a configuração inválida, o WIP estourado, a reserva de capacidade e o fim do ciclo
   const alertas = [];
@@ -547,6 +560,9 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   if (faltam.length) alertas.push({ tipo: "toolkit", nivel: "critico", mensagem: `${faltam.length === 1 ? "toolkit" : "toolkits"} ${faltam.join(", ")} sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente "trazer os toolkits para o projeto" (ou rode sabia toolkits instalar no projeto)` });
   if (acordos.erro) alertas.push({ tipo: "acordos", nivel: "critico", mensagem: `${plan}/acordos.json inválido (${acordos.erro}): o quadro segue sem WIP nem SLE` });
   if (config.erro) alertas.push({ tipo: "config", nivel: "critico", mensagem: `${CONFIG_KANBAN} inválido (${config.erro}): o quadro usa o padrão` });
+  // com várias equipes, cada branch base tem o planejamento da sua: lido de outra, o número pode ser velho
+  const naBranch = equipesDe(raiz).length > 1 && eq?.branch_base ? (exec("git", ["-C", raiz, "branch", "--show-current"]).stdout ?? "").trim() : "";
+  if (naBranch && equipesDe(raiz).some((e) => e.sigla !== eq.sigla && e.branch_base === naBranch && naBranch !== eq.branch_base)) alertas.push({ tipo: "outra-base", nivel: "atencao", mensagem: `os números são da branch ${naBranch}; os de hoje desta equipe estão na ${eq.branch_base}` });
   for (const w of wip) if (w.atual > w.limite) alertas.push({ tipo: "wip", nivel: "critico", mensagem: `WIP estourado em ${w.nome}: ${w.atual} de ${w.limite}` });
   const atendimentos = linhas.filter((x) => x.Trabalho === "atendimento").length;
   if (sprint?.reserva != null && atendimentos > sprint.reserva) alertas.push({ tipo: "reserva", nivel: "atencao", mensagem: `reserva de capacidade estourada: ${atendimentos} de ${plural(sprint.reserva, "item", "itens")} de atendimento` });
@@ -573,7 +589,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
       iniciada_em: inicioDe(l), idade_dias: inicioDe(l) ? dias(inicioDe(l)) : null })),
     mrs_aguardando: mrs,
     quadro: {
-      modo: tipo.modo, escopo: tipo.escopo, config, grupo, grupo_epico, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
+      modo: tipo.modo, escopo: tipo.escopo, config, grupo, grupo_epico, grupo_especificacao, cores, cores_padrao: CORES_PADRAO, situacoes: SITUACOES, colunas, itens: cards, wip, sle: acordos.sle, limites: acordos.alertas, alertas, pessoas: pessoasDe(raiz, plan), ativos: ativosDe(raiz, plan),
       // as tags do backlog (todas as linhas), as mais usadas primeiro, e os pares que parecem a mesma, para juntar
       tags: tagsEmUso(backlog), tags_parecidas: paresParecidos(tagsEmUso(backlog)),
       releases: roadmap ? roadmap.releases.map((r) => ({ release: r.release, dentro_de: r.dentro_de, objetivos: r.objetivos, inicio: r.inicio, fim: r.fim, concluida_em: r.concluida_em })) : [],

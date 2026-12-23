@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O "sim" a "publicar no DOORS?" na `sa-especificar.archive`, sempre depois do merge, ou um pedido direto. No
+A chamada da `sa-especificar.archive`, sempre depois do merge, ou um pedido direto. A pergunta é uma só, a da prévia (passo `publicar`). No
 pedido direto, liste as fatias com `Publicação: pendente` no `status.md` (o arquivado, no OpenSpec; o de
 `.kiro/specs/`, no Kiro) e pergunte qual.
 

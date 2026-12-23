@@ -62,6 +62,15 @@ test("pelo épico: em análise → PRD aprovado, no oficial → a fatia copia e 
   assert.deepEqual(situacao(p, { alvo: "bib-ft-031" }).linhas.map((x) => [x.id, x.estado]), [[id, "implementado"]]);
 });
 
+test("a cópia editada antes de a fatia começar: a situação avisa que falta aprovar, mesmo com o oficial aprovado", () => {
+  const p = projeto("copia-antes", { [D]: doc().replace("situacao: implementado", "situacao: aprovado"), [`${PLAN}/fatias/bib-ft-031-p.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —") }, { elm: false }), o = { projeto: p };
+  status(p, ["bib-ft-031", "aceita"]); C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" }); troca(p, naFatia("bib-ft-031"), "14 dias", "21 dias");
+  const l = situacao(p, { alvo: "bib-ft-031" }).linhas[0]; assert.deepEqual(l.avisos, ["o texto da bib-ft-031 mudou depois de aprovado"]);
+  const t = C.situacao(["bib-ft-031"], o).texto; assert.equal(t.split(naFatia("bib-ft-031")).length, 2, "o caminho sai uma vez");
+  const W = naFatia("bib-ft-031"); escreve(p, W, le(p, W).replace(/(verified: \{by: [^}]*?), hash: \w+/, "$1")); assert.doesNotMatch(le(p, W), /verified:.*hash/); assert.deepEqual(situacao(p, { alvo: "bib-ft-031" }).linhas[0].avisos, ["o texto da bib-ft-031 mudou depois de aprovado"], "sem a marca na aprovação, vale a da base");
+  C.aprovar(["REG-2101"], { ...o, item: "bib-ft-031" }); assert.deepEqual(situacao(p, { alvo: "bib-ft-031" }).linhas[0].avisos, []);
+});
+
 test("a fatia muda o texto só na cópia: o oficial fica igual até o MR, e a versão sobe uma vez", () => {
   const p = projeto("fatia", { [D]: doc("alterado_por: [bib-ft-004 1.0 2026-10-02]\n"), [`${PLAN}/fatias/bib-ft-031-p.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —") }, { elm: false }), o = { projeto: p }, W = naFatia("bib-ft-031");
   status(p, ["bib-ft-031", "em-andamento"]); assert.equal(C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" }).caminho, W);
@@ -107,6 +116,13 @@ test("PRD aprovado que muda um requisito reservado: os outros vão, esse espera 
   const l = C.levar(["bib-ep-02"], o); assert.equal(l.foram.length, 1); assert.match(l.ficaram[0], /REG-2101: está com a bib-ft-031/);
   // a fatia não mudou o texto: o do épico segue sozinho
   status(p, ["bib-ep-02", "fatiado"], ["bib-ft-031", "concluida", "2026-12-22"]); assert.match(C.levar(["bib-ft-031"], o).texto, /do bib-ep-02, que esperava:/); assert.match(le(p, D), /versao: 2\.0\nsituacao: aprovado[\s\S]*bib-ft-031 1\.0[\s\S]*30 dias/);
+});
+
+test("a cópia reescrita sem a linha base: o aprovar a recoloca, e o levar não trava depois do merge", () => {
+  const p = projeto("sem-base", { [D]: doc() }, { elm: false }), o = { projeto: p }, W = naFatia("bib-ft-001"); status(p, ["bib-ft-001", "aceita"]);
+  C.abrir(["REG-2101"], { ...o, item: "bib-ft-001" }); troca(p, W, "14 dias", "21 dias"); escreve(p, W, le(p, W).replace(/^base:.*\n/m, ""));
+  assert.match(C.aprovar(["REG-2101"], o).texto, /versão 2\.0 \(a cópia estava sem a base/); status(p, ["bib-ft-001", "concluida"]);
+  assert.deepEqual(C.levar(["bib-ft-001"], o).ficaram, []); assert.match(le(p, D), /versao: 2\.0[\s\S]*21 dias/);
 });
 
 test("o oficial mudou depois da cópia: não sobrescreve; aprovar com --mesclado resolve", () => {
@@ -185,16 +201,26 @@ test("o item da 3.1 (elm/): termina no formato dele, vai ao oficial no fim, e o 
   assert.match(C.levar(["bib-ft-001"], o).texto, /--funcionalidade/); C.levar(["bib-ft-001"], { ...o, funcionalidade: "emprestimo" }); assert.match(le(p, `${OF}/emprestimo/REG-2101-validar.md`), /situacao: implementado/);
 });
 
+test("delta do OpenSpec: título dentro do requisito não corta o texto", () => {
+  const p = projeto("delta-titulo", { [D]: doc().replace(/\n---\n/, "\n---\n# Limite de livros\n\n## Detalhe\n\n"), "openspec/changes/bib-ft-001-a/proposal.md": "x", [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —") });
+  C.delta(["bib-ft-001"], { projeto: p });
+  const t = fs.readFileSync(path.join(p, "openspec/changes/bib-ft-001-a/specs/emprestimo/spec.md"), "utf8");
+  assert.doesNotMatch(t, /^# /m); assert.match(t, /^\*\*Detalhe\*\*$/m);
+  assert.deepEqual(t.match(/^#+ .*$/gm).map((l) => l.split(":")[0].replace(/ .*/, "")), ["##", "###", ...t.match(/^#### Scenario/gm).map(() => "####")]);
+});
+
 test("delta do OpenSpec: o texto completo e o cenário que cita o requisito", () => {
   const p = projeto("delta", { [D]: doc(), "openspec/changes/bib-ft-001-a/proposal.md": "x", [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —\n- REG-5 · altera · versão de referência —") });
   const r = C.delta(["bib-ft-001"], { projeto: p }); assert.deepEqual([r.caminhos, r.falta], [["openspec/changes/bib-ft-001-a/specs/emprestimo/spec.md"], ["REG-5"]]);
+  // sem título no corpo e com o MUST: é o que o `openspec validate --strict` cobra
+  assert.match(le(p, r.caminhos[0]), /### Requirement: REG-2101[^\n]*\nO sistema cumpre \(MUST\) o texto abaixo\./); assert.doesNotMatch(le(p, r.caminhos[0]), /^# /m);
   assert.match(le(p, r.caminhos[0]), /^## MODIFIED Requirements\n\n### Requirement: REG-2101 Validar empréstimo\n[\s\S]*#### Scenario: CT-01 Oitavo livro\n- \*\*WHEN\*\* Dado um leitor/);
 });
 
 test("o aviso do cartão: sem aprovação, com ELM e sem ele, e a espera pela outra fatia", () => {
   const f = { [naFatia("bib-ft-001", "REG-2101-v.md")]: montar({ title: "Validar", status: "draft" }, CORPO), [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —") }, it = [{ id: "bib-ft-001", tipo: "fatia", status: "elegivel", trilha: null }];
   const com = projeto("aviso", f), sem = projeto("aviso-sem", { ...f, [`${PLAN}/fatias/bib-ft-002-b.md`]: ficha("bib-ft-002", "- REG-2101 · altera · versão de referência —") }, { elm: false });
-  assert.match(avisosDosArquivos(com, PLAN, it, { comElm: true }).get("bib-ft-001")[0].mensagem, /precisa dela no merge/); assert.equal(avisosDosArquivos(sem, PLAN, it).get("bib-ft-001")[0].mensagem, "REG-2101 sem aprovação");
+  assert.match(avisosDosArquivos(com, PLAN, it, { comElm: true }).get("bib-ft-001")[0].mensagem, /precisa dela para subir ao ELM/); assert.equal(avisosDosArquivos(sem, PLAN, it).get("bib-ft-001")[0].mensagem, "REG-2101 sem aprovação");
   C.aprovar(["bib-ft-001"], { projeto: sem }); assert.equal(avisosDosArquivos(sem, PLAN, it).size, 0);
   assert.match(avisosDosArquivos(sem, PLAN, [...it, { id: "bib-ft-002", tipo: "fatia", status: "em-andamento" }]).get("bib-ft-001")[0].mensagem, /espera a bib-ft-002, que está com a REG-2101/);
 });

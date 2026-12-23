@@ -4,15 +4,15 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pelo-especificador", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
-   {"id": "ler", "saidas": {"sem ficha na branch base": "fim"}},
+   {"id": "ler"},
    {"id": "texto-aprovado", "travas": ["aprovacao-no-documento"]},
    {"id": "pesquisa", "chama": "sa-pesquisar.pesquisar", "travas": ["um-nivel-de-subagente"], "saidas": {"não achou o ponto de entrada: pistas da pessoa": "pesquisa", "precisa da pessoa (IA autopilot): pistas de onde olhar": "fim"}},
    {"id": "decisoes", "saidas": {"arquitetural ou irreversível sem a decisão da pessoa": "fim"}},
    {"id": "delta"},
    {"id": "escrever", "saidas": {"o plano mostra que passa de G: vira épico": "→ sa-refinar.moldar"}},
-   {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"completo com parte por escrever": "escrever", "achado corrige ou BLOQUEANTE aberto": "escrever", "BLOQUEANTE que depende do especificador ou do P.O.": "fim", "sem a ferramenta de subagente": "fim"}},
+   {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"achado corrige ou BLOQUEANTE aberto": "escrever", "BLOQUEANTE que depende do especificador ou do P.O.": "fim"}},
    {"id": "aprovar", "apelidos": ["validar"], "saidas": {"openspec validate reprovou": "escrever", "validar_spec sem o CLI openspec": "fim", "ajuste pedido por quem desenvolve": "escrever", "falta arquivo da matriz, ou sobra um fora dela": "escrever"}},
-   {"id": "seguir", "saidas": {"IA supervisionada ou IA autopilot": "→ sa-desenvolver.codificar", "manual: Retomar gravado, sessão encerrada até o 'terminei'": "fim", "sem o sim para seguir": "fim"}},
+   {"id": "seguir", "saidas": {"IA supervisionada ou IA autopilot": "→ sa-desenvolver.codificar", "manual: Retomar gravado, sessão encerrada até o 'terminei'": "fim", "a pessoa pede para parar aqui": "fim"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"}
  ]}

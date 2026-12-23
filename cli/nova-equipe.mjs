@@ -5,10 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { AGENTES_JSON, PLANEJAMENTO, errosDeEquipes } from "./equipes.mjs";
 import { ORIENTACAO } from "./migracao.mjs";
+import { OFICIAL } from "./requisitos.mjs";
 
 const SABIA_MD = ".sabia/sabia.md", PASSAGEM = `${PLANEJAMENTO}.mover`;
 /** O que o comando muda: precisa estar sem alteração antes, para o commit levar só a equipe nova. */
 const TOCA = [PLANEJAMENTO, AGENTES_JSON, SABIA_MD, ".kiro/agents", ".opencode/agents", "opencode.json"];
+// o oficial dos requisitos é um só para todas as equipes: não desce para a pasta da primeira
+const REQUISITOS = "requisitos";
 const PASTAS = ["epicos", "fatias", "sprints", "sustentacao", "atas", "prototipos"];
 const COLUNAS = ["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"];
 export const BACKLOG_VAZIO = `# Backlog\n\n| ${COLUNAS.join(" | ")} |\n|${"---|".repeat(COLUNAS.length)}\n`;
@@ -52,7 +55,7 @@ export function planoDaEquipe(raiz, cfg, { sigla, nome, base, integracao = null,
     if (deEquipe.length) throw new Error(`${PLANEJAMENTO} mistura o planejamento da ${mover.sigla} com subpastas de equipe (${deEquipe.join(", ")}): deixe só o da ${mover.sigla}`);
   } else {
     const pastas = new Set(cfg.equipes.map((e) => path.posix.relative(PLANEJAMENTO, e.planejamento).split("/")[0]));
-    const soltos = nomes(dir).filter((n) => !pastas.has(n));
+    const soltos = nomes(dir).filter((n) => !pastas.has(n) && `${PLANEJAMENTO}/${n}` !== OFICIAL);
     if (soltos.length) throw new Error(`${PLANEJAMENTO} tem o que não é pasta de equipe (${soltos.join(", ")}): leve para a pasta da equipe dona antes`);
   }
 
@@ -99,6 +102,9 @@ export function aplicarEquipe(raiz, plano, { exec, regerar }) {
       fs.mkdirSync(p(PLANEJAMENTO));
       desfazer.push(() => fs.rmdirSync(p(PLANEJAMENTO)));
       mv(PASSAGEM, mover.para);
+      // os requisitos oficiais são um só para todas as equipes: não descem com o planejamento da primeira
+      const levado = `${mover.para}/${path.posix.relative(PLANEJAMENTO, OFICIAL)}`;
+      if (git("ls-files", "--", levado).texto.trim()) mv(levado, OFICIAL);
     }
     desfazer.push(() => fs.rmSync(p(nova.planejamento), { recursive: true, force: true }));
     for (const d of PASTAS) fs.mkdirSync(p(`${nova.planejamento}/${d}`), { recursive: true });

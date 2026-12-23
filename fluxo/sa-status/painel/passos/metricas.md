@@ -13,7 +13,7 @@ comando, valem as definições abaixo.
 Linha de topo:
 - WIP por status contra o limite do `acordos.json` (`em-revisao` contado pelos MRs abertos; o impedido que veio de
   `em-andamento` segue contando);
-- vazão do ciclo: linhas de desenvolvimento e de especificação com `concluida_em` nas datas da sprint, e atendimento à
+- vazão do ciclo: linhas de desenvolvimento, de especificação e de prototipação com `concluida_em` nas datas da sprint, e atendimento à
   parte;
 - lead time médio do ciclo, em dias corridos, o do desenvolvimento do item como um todo: da fatia e do bug, do primeiro
   `iniciada_em` das linhas de especificação e de desenvolvimento dele (em qualquer sprint) até o `concluida_em` da

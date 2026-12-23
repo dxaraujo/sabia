@@ -74,7 +74,7 @@ gerador imprime, do `agentes.json`.
 | Formato da spec | `<kiro — .kiro/specs/<id>-<slug>/ | openspec — openspec/changes/<id>-<slug>/>` |
 | Validação da spec | `<openspec validate <id>-<slug> --strict --no-interactive | só a revisão (sa-revisar.revisar)>` |
 | REG com dados técnicos | `<não | sim>` |
-| Telas | `<não | sim>` — sim: o protótipo só vale aprovado pelo cliente |
+| Telas | `<não | sim>` — sim: o quadro tem a raia Em prototipação, e o protótipo é aprovado com a ficha |
 | Casos de uso | `<não | sim>` — sim: UC para o que o projeto já descreve em casos de uso; o novo, em HF |
 | Documentação do legado | `<_reversa_sdd/ (Reversa) | não há>` — com a pasta: os agentes a leem como fonte do sistema de hoje, pelas regras do `reversa.md` da skill `sabia` |
 | Glossário · ADRs | `<GL do DOORS | .sabia/glossario.md | não há>` · `<.sabia/adr/ | <outra pasta> | não há>` |

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { executar, lerComentarios, preparar, prepararLote, transicoesDe, releasesParaColuna } from "./acoes.mjs";
-import { comFimDeLinha, lerTexto, tabela } from "./status.mjs";
+import { comFimDeLinha, lerTexto, statusDoProjeto, tabela } from "./status.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-acoes-"));
 after(() => fs.rmSync(raiz, { recursive: true, force: true }));
@@ -405,4 +405,43 @@ test("releasesParaColuna: a lista do roadmap vira a coluna, sem perder item; o q
   // já no formato da coluna: nada a fazer
   const pronto = releasesParaColuna("# Roadmap\n\n" + sec("R1", "", "- EP-01\n"), back);
   assert.equal(releasesParaColuna(pronto.roadmap, pronto.backlog), null);
+});
+
+test("prototipação: a tarefa própria no ciclo, sem mexer no status; as raias da especificação e a do épico", () => {
+  const PL = ".sabia/planejamento", KB = `${PL}/kanban.md`, p = path.join(raiz, "prototipacao");
+  const esc = (arqs) => { for (const [f, t] of Object.entries(arqs)) { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), t); } };
+  esc({
+    ".sabia/sabia.md": "# Sabiá\n\n| Item | Valor |\n|---|---|\n| Telas | `sim` — x |\n",
+    [`${PL}/acordos.json`]: JSON.stringify({ modo: "kanban", wip: { aceita: 1 } }),
+    [BACKLOG]: "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em | motivo |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+      + linha("FT-001", "fatia", "aceita") + linha("FT-002", "fatia", "elegivel") + linha("FT-003", "fatia", "nova") + linha("FT-004", "fatia", "aceita"),
+    [KB]: "# Kanban\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | especificação | ana |  | 2026-11-18 |  |\n",
+  });
+  const faz = (acao, usuario = bia) => preparar(p, acao, { usuario, agora });
+  const quadro = () => statusDoProjeto({ projeto: p, exec: () => ({ status: 1, stdout: "", stderr: "" }), agora }).quadro, raia = (id) => quadro().itens.find((c) => c.id === id).coluna;
+  // a especificação em curso tem raia própria; a que espera fica em Aceita, e o WIP conta o grupo
+  assert.deepEqual([raia("FT-001"), raia("FT-004")], ["especificando", "aceita"]);
+  assert.deepEqual([quadro().wip[0].nome, quadro().wip[0].atual], ["Especificação", 2]);
+  assert.deepEqual(quadro().colunas.filter((c) => c.grupo === "especificacao").map((c) => c.nome), ["Aceita", "Em especificação", "Em prototipação"]);
+  // abrir o protótipo: qualquer pessoa da equipe, com o responsável escolhido
+  const m = faz({ tipo: "prototipar", id: "FT-001", responsavel: "bia" });
+  assert.deepEqual([Object.keys(m.arquivos), m.commit], [[KB], "backlog: protótipo FT-001"]);
+  assert.match(m.arquivos[KB], /\| FT-001 \| prototipação \| bia \|  \| 2026-11-21 \|  \|/);
+  esc(m.arquivos);
+  assert.equal(raia("FT-001"), "em-prototipacao");
+  assert.equal(quadro().itens.find((c) => c.id === "FT-001").status, "aceita");
+  assert.throws(() => faz({ tipo: "prototipar", id: "FT-001" }), /já tem protótipo em curso/);
+  assert.throws(() => faz({ tipo: "prototipar", id: "FT-003" }), /não abre tarefa de protótipo/);
+  assert.throws(() => faz({ tipo: "encerrar-prototipo", id: "FT-004" }), /não tem protótipo em curso/);
+  // só planejar não muda a raia; o elegível com protótipo em curso continua Elegível, com o aviso
+  esc(faz({ tipo: "prototipar", id: "FT-004", quando: "planejar" }).arquivos);
+  assert.equal(raia("FT-004"), "aceita");
+  esc(faz({ tipo: "prototipar", id: "FT-002", responsavel: "bia" }).arquivos);
+  const e = quadro().itens.find((c) => c.id === "FT-002");
+  assert.deepEqual([e.coluna, e.avisos.some((a) => /protótipo em aberto com bia/.test(a.mensagem))], ["elegivel", true]);
+  // encerrar: a data de fim, e o card volta à outra tarefa em curso
+  const f = faz({ tipo: "encerrar-prototipo", id: "FT-001" });
+  assert.match(f.arquivos[KB], /\| FT-001 \| prototipação \| bia \|  \| 2026-11-21 \| 2026-11-21 \|/);
+  esc(f.arquivos);
+  assert.equal(raia("FT-001"), "especificando");
 });

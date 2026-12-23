@@ -1,5 +1,5 @@
 ---
-{"resumo": "Se a pessoa quiser, a ATA aprovada do item sobe junto."}
+{"resumo": "A ATA aprovada do item sobe junto, se ficou na prévia."}
 ---
 ## Entrada
 
@@ -7,7 +7,7 @@ As ATAs do item em `<planejamento>/atas/` com `status: stable`.
 
 ## Faça
 
-Pergunte "subir a ATA <nn> junto?". Com "sim", `elm_publicar_req` com a sigla `ATA`. Com "não", siga.
+A ATA que ficou na prévia do passo `publicar` → `elm_publicar_req` com a sigla `ATA`, sem perguntar de novo. Nenhuma → siga.
 
 ## Saída
 

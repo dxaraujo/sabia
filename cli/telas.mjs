@@ -379,7 +379,7 @@ export function telasCliente() {
   function projetoFechado(B) {
     if (!B.total) return nada("O backlog ainda não tem fatia nem bug: o burn-up aparece quando o projeto for dividido em itens.");
     const U = B.unidade, V = B.previsao, Z = B.prazo, A = B.ate_prazo, venceu = Z && Z < DOC.hoje;
-    const tiles = [tile("Feito", B.falta ? Math.floor(100 * B.feitos / B.total) + "%" : "100%", B.feitos + " de " + pl(B.total, "item", "itens") + (B.falta ? " · " + (B.falta === 1 ? "falta 1" : "faltam " + B.falta) : ""))];
+    const tiles = [tile("Feito", B.falta ? Math.min(99, Math.round(100 * B.feitos / B.total)) + "%" : "100%", B.feitos + " de " + pl(B.total, "item", "itens") + (B.falta ? " · " + (B.falta === 1 ? "falta 1" : "faltam " + B.falta) : ""))];
     if (!B.falta) tiles.push(tile("Terminou em", B.concluido_em ? dataBr(B.concluido_em) : "—", Z ? "prazo: " + dataBr(Z) : "", Z && B.concluido_em ? { estado: B.concluido_em <= Z ? PRAZO.verde : PRAZO.vermelho } : null));
     else {
       tiles.push(V ? tile("Termina até", dataBr(V.p85), "com 85% de chance, se nada mais entrar", Z ? { estado: [PRAZO[B.farol][0], PRAZO[B.farol][1] + " (" + dia(Z) + ")"] } : null) : tile("Termina até", "—", "ainda há poucas " + U + "s fechadas para prever"));
@@ -498,7 +498,7 @@ export function telasCliente() {
     const T = q[0] + q[1] + q[2], cru = q.map((x) => 100 * x / T), pct = cru.map(Math.floor);
     for (const k of [0, 1, 2].sort((a, b) => cru[b] % 1 - cru[a] % 1).slice(0, 100 - pct[0] - pct[1] - pct[2])) pct[k]++;
     const NOMES_R = ["implementados", "aprovados, falta implementar", "falta aprovar"], sem = RQ.fatias_sem.length;
-    return '<section class="grafico"><header><h2>Requisitos</h2><span>' + pl(T, "escrito", "escritos") + " até hoje" + (sem ? " · " + pl(sem, "fatia ainda sem requisito", "fatias ainda sem requisito") : "") + '</span><div class="dir"><a href="#backlog" data-ver-req>ver a lista</a></div></header><div class="requisitos-b" role="img" aria-label="'
+    return '<section class="grafico"><header><h2>Requisitos</h2><span>' + pl(T, "escrito", "escritos") + " até hoje" + (RQ.equipes > 1 ? " no projeto, somadas as " + RQ.equipes + " equipes" : "") + (sem ? " · " + pl(sem, "fatia ainda sem requisito", "fatias ainda sem requisito") : "") + '</span><div class="dir"><a href="#backlog" data-ver-req>ver a lista</a></div></header><div class="requisitos-b" role="img" aria-label="'
       + NOMES_R.map((x, k) => pct[k] + "% " + x).join("; ") + '">' + q.map((x, k) => (x ? '<i class="r' + (k + 1) + '" style="flex:' + x + '"></i>' : "")).join("") + '</div><p class="requisitos-l">' + NOMES_R.map((x, k) => '<span><i class="r' + (k + 1) + '"></i><b>' + pct[k] + "%</b> " + x + " <small>" + q[k] + "</small></span>").join("") + "</p></section>";
   }
   const TELA = {
@@ -592,7 +592,7 @@ export function telasCliente() {
       const S = DOC.entregas || [], U = KB ? "semana" : "sprint", us = (q) => pl(q, U, U + "s"), F = M && M.fluxo, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
       const de = [KB ? "<code>" + esc(DOC.arquivos.backlog) + "</code> e <code>kanban.md</code>" : "<code>" + esc(DOC.arquivos.entregas) + "</code>, <code>sprints/**/sprint-&lt;nn&gt;.md</code> e <code>backlog.md</code>", KB ? "ninguém: é calculado, uma seção por semana" : "<code>sa-planejamento.review</code> (o histórico); os números são calculados (<code>sabia metricas</code>)"];
       // cada período junta as entregas dele e os números: a sprint pela chave, a semana pelo início; a sprint aberta fica no quadro
-      const chaveDe = (s) => (KB ? s.inicio : s.chave), por = new Map(), soma = (m) => m.vazao.desenvolvimento + m.vazao.atendimento + m.vazao["especificação"];
+      const chaveDe = (s) => (KB ? s.inicio : s.chave), por = new Map(), soma = (m) => m.vazao.desenvolvimento + m.vazao.atendimento + m.vazao["especificação"] + (m.vazao["prototipação"] ?? 0);
       for (const s of S) por.set(chaveDe(s), { chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta, resultado: s.resultado, grupos: s.grupos, m: null });
       for (const m of M ? M.sprints : []) {
         const p = por.get(chaveDe(m));
@@ -603,7 +603,7 @@ export function telasCliente() {
       // o tempo de cada item, do primeiro início à conclusão, com os dias de cada trabalho na dica
       const TEMPO = new Map((M ? M.sprints : []).flatMap((m) => m.entregas).filter((e) => !e.aberto && e.lead_time != null).map((e) => [e.id, e]));
       const tempo = (i) => { const e = [i.id, ...i.refs].map((x) => TEMPO.get(x)).find(Boolean);
-        return e ? '<em title="' + esc([e.tamanho && "tamanho " + e.tamanho, ...["especificação", "desenvolvimento", "atendimento"].filter((t) => e.dias[t] != null).map((t) => t + ": " + emDias(e.dias[t]))].filter(Boolean).join(" · ")) + '">' + (e.lead_time < 1 ? "no dia" : emDias(e.lead_time)) + "</em>" : ""; };
+        return e ? '<em title="' + esc([e.tamanho && "tamanho " + e.tamanho, ...["especificação", "prototipação", "desenvolvimento", "atendimento"].filter((t) => e.dias[t] != null).map((t) => t + ": " + emDias(e.dias[t]))].filter(Boolean).join(" · ")) + '">' + (e.lead_time < 1 ? "no dia" : emDias(e.lead_time)) + "</em>" : ""; };
       const ref = (r) => elo(r), SELO = [[/^Novidades/i, "nov"], [/^Corre/i, "cor"], [/^Atendimentos/i, "ate"], [/^Épicos/i, "epi"]], selo = (t) => (SELO.find(([r]) => r.test(t)) || [0, "nov"])[1];
       // novidade e correção: o título do que mudou em negrito, a frase e as referências; atendimento e épico: o id e o título
       // a release da entrega: a do id dela ou a da primeira referência que tem release
@@ -618,8 +618,8 @@ export function telasCliente() {
           r.sle ? "Dentro do combinado" + (sle ? " (até " + pl(sle.dias, "dia", "dias") + ")" : "") + " <b>" + r.sle.dentro + " de " + r.sle.medidos + "</b>" : "", !KB && m.reserva != null ? "Atendimento <b" + (estourou ? ' class="nok"' : "") + ">" + r.atendimento.linhas + " de " + m.reserva + "</b> " + (m.reserva === 1 ? "reservado" : "reservados") : ""].filter(Boolean) : [];
         return '<details class="bloco ent' + (KB ? " sem-meta" : "") + '"' + (k ? "" : " open") + "><summary>" + SETA + "<h2>" + esc(KB ? datas || p.chave : curta(p.chave)) + "</h2>" + (KB ? "" : '<span class="n">' + datas + "</span>")
           + '<span class="mt">' + (p.meta ? (p.resultado ? '<span class="ponto ' + (ok ? "ok" : "critico") + '" role="img" aria-label="meta ' + esc(p.resultado) + '" title="Meta ' + esc(p.resultado) + '"></span>' : "") + "<span>" + md(p.meta) + "</span>" : "") + "</span>"
-          + '<span class="vb">' + (v && soma(m) ? '<span class="pilha" style="width:' + Math.round(100 * soma(m) / maior) + '%">' + seg("p", v.desenvolvimento, "desenvolvimento") + seg("a", v["especificação"], "especificação") + seg("d", v.atendimento, "atendimento") + "</span>" : "") + "</span>"
-          + '<span class="q"' + (v ? ' title="desenvolvimento ' + v.desenvolvimento + " + especificação " + v["especificação"] + " · atendimento " + v.atendimento + ' fora da conta"' : "") + ">" + (v ? "<b>" + v.planejavel + "</b>" + (!KB && m.prevista != null ? " de " + m.prevista : "") : "") + "</span></summary>"
+          + '<span class="vb">' + (v && soma(m) ? '<span class="pilha" style="width:' + Math.round(100 * soma(m) / maior) + '%">' + seg("p", v.desenvolvimento, "desenvolvimento") + seg("a", v["especificação"] + (v["prototipação"] ?? 0), v["prototipação"] ? "especificação e protótipo" : "especificação") + seg("d", v.atendimento, "atendimento") + "</span>" : "") + "</span>"
+          + '<span class="q"' + (v ? ' title="desenvolvimento ' + v.desenvolvimento + " + especificação " + v["especificação"] + (v["prototipação"] ? " + protótipo " + v["prototipação"] : "") + " · atendimento " + v.atendimento + ' fora da conta"' : "") + ">" + (v ? "<b>" + v.planejavel + "</b>" + (!KB && m.prevista != null ? " de " + m.prevista : "") : "") + "</span></summary>"
           + '<div class="rola">' + (nums.length ? '<p class="nums">' + nums.map((x) => "<span>" + x + "</span>").join("") + "</p>" : "") + '<div class="notas">' + (p.grupos.map(grupo).join("") || '<p class="geral">Nenhuma entrega registrada nesta ' + U + ".</p>")
           + (KB ? "" : '<p class="elos"><a href="' + BASE + "/review/?sprint=" + encodeURIComponent(p.chave) + '">Review desta sprint</a> · <a href="' + BASE + "/retrospectiva/?sprint=" + encodeURIComponent(p.chave) + '">Retrospectiva desta sprint</a></p>') + "</div></div></details>";
       };

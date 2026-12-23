@@ -13,8 +13,8 @@ O item com o MR aberto (passo `entrada`) e o `usuario` do `.sabia/local/perfil.j
    arquivos do diff) e os desenvolvedores ativos do `equipe.json`.
 2. A pessoa é o autor do MR (o autor sai do MR pelo `gitlab_obter_mr`; sem o MCP, a pessoa informa) → recomende uma
    vez: "o recomendado é a revisão de outro desenvolvedor (<dono no `CODEOWNERS` ou desenvolvedores do `equipe.json`,
-   menos você>); deseja revisar o seu próprio MR mesmo assim?". Com o "sim", siga e marque a revisão como
-   autorrevisão: a entrega diz no MR "revisado pelo próprio autor". Com o "não", diga quem pode e pare.
+   menos você>)" e siga, sem esperar resposta, com a revisão marcada como autorrevisão: a entrega diz no MR
+   "revisado pelo próprio autor". A pessoa prefere pedir a outro → diga quem pode e pare.
 
 ## Pare se
 

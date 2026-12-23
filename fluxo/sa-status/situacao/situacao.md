@@ -23,7 +23,7 @@ mudanças pela página, com as mesmas regras; o cancelamento do item que ainda n
 as da `sa-triar.triar` (o item `nova`), da `sa-refinar.moldar` (o épico a moldar: não investir) e da
 `sa-refinar.ajustar` (os demais; o épico com fatias abertas só por ela).
 
-Quem pode: quem tem `produto`, ou o responsável da tarefa em curso (o Responsável da linha de especificação ou de
+Quem pode: quem tem `produto`, ou o responsável da tarefa em curso (o Responsável da linha de especificação, de prototipação ou de
 desenvolvimento da sprint; no atendimento, o `responsável` do item). É uma das exceções ao "só leitura" da skill, com a
 `sa-status.fechar-sessao` e a `sa-status.comentar`.
 

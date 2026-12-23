@@ -166,7 +166,12 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     if (!r.concluida_em) { acumulado += restam; aproximada ||= estimado; }
     let previsao = null, { inicio, fim } = r;
     if (!r.concluida_em && mc && restam && (fechado || (r.fim && !estimado))) {
-      const q = quando(acumulado);
+      let q = quando(acumulado);
+      // a release que ainda não abriu não termina antes de começar: os itens dela contam do Início declarado
+      if (!fechado && r.inicio > hoje && q.p50 && q.p50 < r.inicio) {
+        const espera = Math.round((Date.parse(r.inicio) - Date.parse(hoje)) / 86400000), so = quando(restam), depois = (k) => (q[k] && so[k] ? [q[k], maisDias(so[k], espera)].sort().at(-1) : null);
+        q = { p50: depois("p50"), p85: depois("p85"), p95: depois("p95") };
+      }
       // `data` é o P85 (o compromisso); `de` e `ate`, a faixa do P50 ao P95
       previsao = { data: q.p85, de: q.p50, ate: q.p95, p50: q.p50, p85: q.p85, p95: q.p95, unidades: restam, aproximada, farol: fechado ? null : farolDe(q, r.fim) };
     }

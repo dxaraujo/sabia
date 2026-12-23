@@ -1,5 +1,5 @@
 ---
-{"resumo": "Baixou algo: pergunta se indexa agora e, com o índice pronto, oferece a visualização."}
+{"resumo": "Baixou algo: indexa em segundo plano, sem perguntar."}
 ---
 ## Entrada
 
@@ -7,9 +7,8 @@ O bundle baixado.
 
 ## Faça
 
-Baixou algo → pergunte "indexar agora?". Com "sim", `elm_indexar_local` (roda em segundo plano e responde na
-hora; mostre `restantes`) e, com o índice pronto, ofereça a `sa-elm.visualizar`. Com "não", diga que a próxima
-busca local indexa o que mudou.
+Baixou algo → `elm_indexar_local`, sem perguntar: roda em segundo plano, só nesta máquina, e responde na hora (mostre
+`restantes`). Diga que "explorar o bundle" gera a visualização (`sa-elm.visualizar`).
 
 ## Saída
 

@@ -5,7 +5,7 @@
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
    {"id": "atualizar", "saidas": {"arquitetural ou irreversível sem a decisão da pessoa": "fim"}},
-   {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"achado corrige: ajusta de novo": "atualizar", "sem a ferramenta de subagente": "fim"}},
+   {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"achado corrige: ajusta de novo": "atualizar"}},
    {"id": "validar", "saidas": {"openspec validate reprovou": "atualizar", "validar_spec sem o CLI openspec": "fim"}},
    {"id": "aprovar", "saidas": {"aprovado: volta à tarefa": "→ sa-desenvolver.codificar.tarefa", "quem desenvolve não aprova": "atualizar"}}
  ]}
