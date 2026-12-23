@@ -2318,11 +2318,12 @@ const USO = [
   ["sabia reversa anterior", "o que o mapa de outra migração ensina a esta: o que não foi levado, o que já foi construído e o que é comum (só lê)", "<mapa-migracao.md> [<pasta>] [--json] [--projeto <pasta>]"],
   ["sabia reversa cobertura", "confere, no projeto que saiu do Reversa, se toda regra 🟢 continua num item aberto ou entregue, no \"já existe\" ou no \"não vai\" (só lê)", "[<pasta>] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
     "      lê o cobertura.md do planejamento e o backlog: o que o item cancelado cobria volta a faltar; sai com 1 se falta algo"],
-  ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md]\n" +
+  ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md] [--cfd]\n" +
     "      da sprint: conclusão, vazão contra a prevista, lead time, SLE, reserva de capacidade e as entregas\n" +
     "      do histórico: a vazão de cada sprint, a média das três últimas fechadas e a duração do desenvolvimento por tamanho (mediana e percentil 85)\n" +
     "      do fluxo, por sprint fechada ou, no modo kanban, por semana: a vazão, quantos itens cabem no próximo período, o cycle time, o envelhecimento e o tempo em revisão\n" +
-    "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar (não há no modo kanban)"],
+    "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar (não há no modo kanban)\n" +
+    "      --cfd acrescenta o fluxo acumulado: por dia, quantas fatias e bugs havia em cada etapa, pelo histórico do backlog.md no git"],
   ["sabia tags", "as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
     "      --parecidas <tag…>: para cada tag, as já gravadas que parecem ela (até 3, as mais usadas primeiro): o agente pergunta se usa uma delas ou cria a nova\n" +
     "      --juntar <de> <para>: troca a tag em todos os itens, num commit na branch base, com push (qualquer pessoa da equipe)"],
@@ -2338,7 +2339,7 @@ const USO = [
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
     "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog (itens, atas e glossário) e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
     "      o arquivo dela: a equipe com a capacidade da sprint atual e as ausências, os acordos contra o quadro de agora (WIP, SLE, reserva de capacidade),\n" +
-    "      o histórico de entregas por sprint, o roadmap com o avanço, o prazo e a previsão de cada release, as métricas (o cálculo da `sabia metricas`: o histórico e a sprint escolhida),\n" +
+    "      o histórico de entregas por sprint, o roadmap com o avanço, o prazo e a previsão de cada release, as métricas (o cálculo da `sabia metricas`: o histórico, o fluxo acumulado e a sprint escolhida),\n" +
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
     "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; o roadmap de todas é o `sabia roadmap`\n" +
@@ -2397,7 +2398,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
   "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito"];
 
@@ -2484,7 +2485,7 @@ const COMANDOS = {
   },
   metricas: (_, o) => {
     if (o.todas && o.md) throw new Error("--todas sai em JSON: tire o --md");
-    const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
+    const m = metricasDoProjeto({ projeto: o.projeto, chave: o.sprint, equipe: o.equipe, todas: o.todas, exec: o.cfd ? ctx.exec : null }); ctx.log(o.md ? ["## Métricas", "", ...secaoMetricas(m)].join("\n") : JSON.stringify(m, null, 2)); },
   tags: (args, o) => tagsDoProjeto(args, o),
   roadmap: async (_, o) => {
     if (o.json) return void ctx.log(JSON.stringify(o.todas ? dadosDoAcompanhamento({ projeto: o.projeto, exec: ctx.exec }) : roadmapDoProjeto({ projeto: o.projeto, equipe: o.equipe }), null, 2));

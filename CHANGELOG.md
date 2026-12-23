@@ -1,5 +1,14 @@
 # Mudanças
 
+## 3.1.5
+
+- **Fluxo acumulado (CFD)** na tela Métricas do `sabia painel`, nos modos `scrum` e `kanban`: dia a dia, quantas fatias e bugs há em cada
+  etapa. A faixa que engorda mostra onde o trabalho está parando. Mostra 30 dias, 3 meses ou tudo; o clique na legenda esconde uma etapa,
+  e a tabela traz os números por semana.
+- **Já nasce com o passado do projeto**: lê as versões do `backlog.md` no git, e ninguém preenche nada. Numa cópia sem todo o histórico,
+  começa onde ele começa e diz isso.
+- **`sabia metricas --cfd`** acrescenta a série ao JSON. Sem a opção, a saída é a de antes.
+
 ## 3.1.4
 
 - **As categorias da Sustentação são fixas no Sabiá**: `AT`, `IM`, `BD`, `IN`, `OP` e `EX`, com a mesma descrição em todo projeto. A setup

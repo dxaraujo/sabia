@@ -57,7 +57,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
         st.quadro.transicoes = Object.fromEntries(st.quadro.itens.map((c) => [c.id, transicoesDe(projeto, c, { usuario, agora, mesclados, memo, equipe })]).filter(([, t]) => t.length));
       }
       // as telas de documentação (equipe, acordos, entregas, regras): lidas a cada carga, como o quadro
-      st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora, equipe });
+      st.documentos = documentosDoProjeto(projeto, st.quadro.itens, { agora, equipe, exec });
       return st;
     };
     // no modo kanban não há review nem retrospectiva: o endereço delas leva ao quadro

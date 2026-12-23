@@ -8,6 +8,7 @@ import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "./metricas.mjs";
 import { burnupDoProjeto, periodosDoProjeto, releasesComPrazo } from "./burnup.mjs";
+import { cfdDe } from "./cfd.mjs";
 import { conferenciaDe } from "./mapa.mjs";
 import { caminhoCritico, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, itensDaRede, lerCronograma, redeDe, ultimoUtil } from "./cronograma.mjs";
 import { tipoDe } from "./modo.mjs";
@@ -252,7 +253,7 @@ function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
 /** O que as telas desenham. `itens` são os cards do quadro (`statusDoProjeto().quadro.itens`): as lições que esperam a
  *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva; o roadmap e o índice
  *  dos documentos tiram deles o título e o status de cada item. */
-export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equipe: sigla = null } = {}) {
+export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equipe: sigla = null, exec = null } = {}) {
   const ler = (f) => { try { return lerTexto(path.join(raiz, f)); } catch { return null; } };
   const json = (f) => { try { return JSON.parse(ler(f)); } catch { return null; } };
   const eqCli = equipeDoCli(path.resolve(raiz), { equipe: sigla }), PLAN = eqCli?.planejamento ?? planDe(raiz), ARQUIVOS = arquivosDe(PLAN);
@@ -265,6 +266,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null, execucoes: execucoesDe(raiz, backlog) }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, ...metricasDe(semanasDoKanban(sprints[0], hoje), backlog, { sle, reservaPct: null }), duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
+  if (metricas) metricas.cfd = cfdDe(raiz, { plan: PLAN, base: eqCli?.branch_base ?? null, atual: ler(ARQUIVOS.backlog), hoje, exec });
   // o roadmap com a previsão (o Monte Carlo); e, para a tela Entregas, o burn-up do projeto (escopo fechado) ou as
   // releases com o Fim declarado (escopo aberto)
   const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado";

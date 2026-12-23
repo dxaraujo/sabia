@@ -128,6 +128,16 @@ export const CSS_TELAS = `
 .tela .burnup-l{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:12px;line-height:18px;color:var(--ink)}
 .tela .burnup-l span{display:inline-flex;align-items:center;gap:6px}
 .tela .burnup-l svg{flex:none}
+.tela .cfd path{stroke:var(--card);stroke-width:1.5;stroke-linejoin:round}
+.tela .cfd-l{display:flex;flex-wrap:wrap;gap:4px 6px;margin:8px 0 0}
+.tela .cfd-l button{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 8px;border:0;border-radius:var(--r-sm);background:none;font:400 12px/18px var(--body);color:var(--ink)}
+.tela .cfd-l button:hover{background:var(--suave)}
+.tela .cfd-l i,.tela .burnup-d i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.tela .burnup-d i{width:9px;height:9px;margin-right:6px}
+.tela .cfd-l button[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
+.tela .cfd-l button[aria-pressed="false"] i{background:none!important;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.tela{--cfd0:#138A72;--cfd1:#C9403C;--cfd2:#2F78D0;--cfd3:#C98A00;--cfd4:#7A5BC0;--cfd5:#D4629A}
+:root[data-modo="escuro"] .tela{--cfd0:#17A088;--cfd1:#EB6263;--cfd2:#3F8FE8;--cfd3:#C98A00;--cfd4:#9887EF;--cfd5:#E0609A}
 .tela .grafico{margin:0 0 14px;padding:14px 16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
 .tela .grafico>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0;margin-bottom:10px}
 .tela .grafico>header h2{font-size:14px;line-height:20px}
@@ -358,6 +368,39 @@ export function telasCliente() {
     if (leg.length === 1) leg.pop();
     return '<div class="burnup" data-burnup="' + qual + '"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + nome + ": " + txt + (V ? ", término previsto até " + dataBr(V.p85) + " com 85% de chance" : "") + '">' + s + "</svg></div>" + (leg.length ? '<p class="burnup-l">' + leg.map(([a, b]) => "<span>" + a + b + "</span>").join("") + "</p>" : "");
   }
+  // o fluxo acumulado: as etapas empilhadas, dia a dia; a janela e as faixas escondidas ficam nesta máquina
+  const CFD = M && M.cfd, JANELAS = [["30", "30 dias"], ["90", "3 meses"], ["0", "Tudo"]];
+  let cfdJ = "90", cfdFora = [];
+  try { const v = JSON.parse(localStorage.getItem("sabia-cfd") || "{}"); if (JANELAS.some(([k]) => k === v.j)) cfdJ = v.j; if (Array.isArray(v.fora)) cfdFora = v.fora; } catch {}
+  const somaDia = (d, q) => new Date(Date.parse(d + "T00:00:00Z") + q * 864e5).toISOString().slice(0, 10);
+  // os dias da janela, com a data; e as faixas à vista, de baixo para cima
+  const cfdDias = () => { const q = Number(cfdJ), corte = q ? Math.max(0, CFD.dias.length - q) : 0; return CFD.dias.slice(corte).map((v, k) => ({ em: somaDia(CFD.inicio, corte + k), v })); };
+  const cfdFaixas = () => CFD.etapas.map((e, k) => ({ ...e, k })).filter((e) => !cfdFora.includes(e.chave));
+  function cfd() {
+    const P = cfdDias(), F = cfdFaixas(), W = 1180, H = 380, E = 48, D = 24, TP = 14, BX = 30, r1 = (x) => Math.round(x * 10) / 10, soma = (v) => F.reduce((s, f) => s + v[f.k], 0);
+    const topo = Math.max(1, ...P.map((p) => soma(p.v))), passoY = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((x) => topo / x <= 5) || 2000, max = Math.ceil(topo / passoY) * passoY;
+    const X = (k) => r1(E + (W - E - D) * k / (P.length - 1)), Y = (v) => r1(TP + (H - TP - BX) * (1 - v / max));
+    let s = "";
+    for (let v = 0; v <= max; v += passoY) s += '<line class="grade" x1="' + E + '" x2="' + (W - D) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (E - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    let base = P.map(() => 0);
+    for (const f of F) {
+      const alto = P.map((p, k) => base[k] + p.v[f.k]);
+      // o degrau de cada dia vira reta até o dia seguinte; a faixa vazia no período todo não se desenha
+      if (P.some((p) => p.v[f.k])) s += '<path style="fill:var(--cfd' + f.k + ')" d="M' + alto.map((v, k) => X(k) + " " + Y(v)).join("L") + "L" + base.map((v, k) => X(k) + " " + Y(v)).reverse().join("L") + 'z"/>';
+      base = alto;
+    }
+    const passoX = Math.max(1, Math.ceil(P.length / 9));
+    for (let k = P.length - 1; k >= 0; k -= passoX) s += '<text x="' + X(k) + '" y="' + (H - 8) + '" text-anchor="' + (k === P.length - 1 ? "end" : X(k) < E + 24 ? "start" : "middle") + '"' + (k === P.length - 1 ? ' class="f"' : "") + ">" + (k === P.length - 1 ? "hoje" : dia(P[k].em)) + "</text>";
+    const meia = (W - E - D) / (P.length - 1) / 2;
+    s += '<line class="mira" y1="' + TP + '" y2="' + Y(0) + '"/>' + P.map((p, k) => { const a = Math.max(E, X(k) - meia), b = Math.min(W - D, X(k) + meia); return '<rect class="alvo" data-k="' + k + '" data-cx="' + X(k) + '" x="' + r1(a) + '" y="' + TP + '" width="' + r1(b - a) + '" height="' + (H - TP - BX) + '"/>'; }).join("");
+    const u = P.at(-1), semanas = P.filter((p, k) => k === P.length - 1 || new Date(p.em + "T00:00:00Z").getUTCDay() === 1).reverse(), alto = [...F].reverse();
+    return '<section class="grafico"><header><h2>Fluxo acumulado</h2><span>quantas fatias e bugs há em cada etapa, dia a dia; a faixa que engorda é onde o trabalho está parando</span><div class="dir"><div class="seg" role="group" aria-label="Período do gráfico">'
+      + JANELAS.map(([k, nome]) => '<button type="button" data-cfd-j="' + k + '" aria-pressed="' + (k === cfdJ) + '">' + nome + "</button>").join("") + "</div></div></header>"
+      + (P.length < 2 ? "" : '<div class="burnup cfd" data-cfd><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Fluxo acumulado de ' + dataBr(P[0].em) + " a hoje. Hoje: " + CFD.etapas.map((e, k) => esc(e.nome) + " " + u.v[k]).join(", ") + '">' + s + "</svg></div>"
+        + '<div class="cfd-l" role="group" aria-label="Etapas: o clique esconde ou mostra">' + CFD.etapas.map((e, k) => '<button type="button" data-cfd-e="' + e.chave + '" aria-pressed="' + !cfdFora.includes(e.chave) + '"><i style="background:var(--cfd' + k + ')"></i>' + esc(e.nome) + "</button>").reverse().join("") + "</div>")
+      + (CFD.aviso ? '<p class="frase">' + esc(CFD.aviso) + "</p>" : "")
+      + (P.length < 2 ? "" : '<details class="cfd-t"><summary>Ver os números, por semana</summary><table><thead><tr><th>Dia</th>' + alto.map((f) => "<th>" + esc(f.nome) + "</th>").join("") + "</tr></thead><tbody>" + semanas.map((p) => "<tr><td>" + dataBr(p.em) + "</td>" + alto.map((f) => "<td>" + p.v[f.k] + "</td>").join("") + "</tr>").join("") + "</tbody></table></details>") + "</section>";
+  }
   const TELA = {
     equipe() {
       const E = DOC.equipe, C = DOC.capacidade, NO_GRUPO = new Set(Q.colunas.filter((c) => c.grupo === "andamento").map((c) => c.id));
@@ -542,7 +585,7 @@ export function telasCliente() {
         : nada("Nenhuma tarefa concluída nesta " + U + " ainda."));
       const resumo = KB ? "<b>" + n(F.media) + "</b> itens por semana, em média" : u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.planejavel + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
       return cab(resumo, (KB ? "<code>kanban.md</code>" : "<code>sprints/**/sprint-&lt;nn&gt;.md</code>") + " + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)")
-        + g([12, historico], [12, bloco("Vazão por " + U, "", "", vazao)], [12, escolha], [4, daSprint], [8, entregas]);
+        + g([12, historico], [12, bloco("Vazão por " + U, "", "", vazao)], [12, CFD ? cfd() : ""], [12, escolha], [4, daSprint], [8, entregas]);
     },
     regras() {
       const R = DOC.regras, RT = DOC.retro, CR = (DOC.sabia && DOC.sabia.regras_criticas) || [], ultima = R.regras.map((r) => r.desde).filter(Boolean).sort().at(-1), todas = !ultima || R.regras.every((r) => r.desde === ultima), novas = todas ? 0 : R.regras.filter((r) => r.desde === ultima).length;
@@ -699,6 +742,36 @@ export function telasCliente() {
   // a dica do burn-up: o período debaixo do ponteiro
   telas.addEventListener("pointermove", (e) => {
     for (const gr of telas.querySelectorAll("[data-burnup]")) dicaDo(gr, DOC[gr.dataset.burnup], e);
+  });
+  // a dica do fluxo acumulado: o dia debaixo do ponteiro, com as etapas na ordem em que aparecem
+  telas.addEventListener("pointermove", (e) => {
+    const gr = telas.querySelector("[data-cfd]");
+    if (!gr) return;
+    const alvo = gr.contains(e.target) && e.target.closest(".alvo"), mira = gr.querySelector(".mira");
+    let d = gr.querySelector(".burnup-d");
+    if (!alvo) { if (d) d.remove(); mira.style.opacity = 0; return; }
+    const p = cfdDias()[Number(alvo.dataset.k)], cx = Number(alvo.dataset.cx), x = cx * gr.clientWidth / 1180;
+    mira.setAttribute("x1", cx); mira.setAttribute("x2", cx); mira.style.opacity = 1;
+    if (!d) { d = document.createElement("div"); d.className = "burnup-d"; gr.append(d); }
+    d.innerHTML = "<b>" + dataBr(p.em) + "</b>" + cfdFaixas().reverse().map((f) => '<i style="background:var(--cfd' + f.k + ')"></i>' + esc(f.nome) + ": " + p.v[f.k]).join("<br>");
+    d.style.left = Math.max(0, Math.min(gr.clientWidth - d.offsetWidth, cx > 800 ? x - d.offsetWidth - 14 : x + 14)) + "px";
+  });
+  telas.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-cfd-j],[data-cfd-e]");
+    if (!b) return;
+    const q = b.dataset.cfdE;
+    // a última faixa à vista não se esconde: sobraria um gráfico vazio
+    if (!q) cfdJ = b.dataset.cfdJ;
+    else if (cfdFora.includes(q)) cfdFora = cfdFora.filter((x) => x !== q);
+    else if (cfdFaixas().length > 1) cfdFora = [...cfdFora, q];
+    try { localStorage.setItem("sabia-cfd", JSON.stringify({ j: cfdJ, fora: cfdFora })); } catch {}
+    const velho = b.closest(".grafico"), novo = document.createElement("div"), aberto = velho.querySelector(".cfd-t")?.open;
+    novo.innerHTML = cfd();
+    const sec = novo.firstElementChild;
+    velho.replaceWith(sec);
+    if (aberto) sec.querySelector(".cfd-t").open = true;
+    const foco = sec.querySelector(q ? '[data-cfd-e="' + q + '"]' : '[data-cfd-j="' + cfdJ + '"]');
+    if (foco) foco.focus();
   });
   function dicaDo(gr, B, e) {
     if (!B) return;

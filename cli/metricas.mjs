@@ -3,6 +3,7 @@
 // tabela das entregas — é o que vai na seção `## Métricas` do `sprint-<nn>.md`. Do histórico: a vazão de cada sprint
 // fechada, a média das três últimas (a base da capacidade do próximo planejamento) e a duração por tamanho (P, M, G).
 // Nada é guardado à parte: o histórico é sempre derivado das sprints. A página da retrospectiva usa os mesmos números.
+import { cfdDe } from "./cfd.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { tabela, semValor, lerTexto, trabalhoDe, pastasDaSpec } from "./status.mjs";
@@ -258,19 +259,20 @@ export function envelhecimentoDe(ciclos, backlog, hoje) {
 
 /** As métricas da equipe (`equipe`, a sigla; sem ela, a do `equipeDoCli`): a sprint pedida (`chave`, ex.
  *  "2026/Sprint 03"; sem ela, a aberta) e o histórico. Com `todas`, uma entrada por equipe, lado a lado, sem somar
- *  a vazão de equipes diferentes. */
-export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = null, equipe = null, todas = false } = {}) {
+ *  a vazão de equipes diferentes. O fluxo acumulado (`cfd`) só entra com o `exec`, que lê o git. */
+export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = null, equipe = null, todas = false, exec = null } = {}) {
   if (todas) return { versao: 1, projeto: path.basename(path.resolve(projeto)), gerado_em: agora.toISOString(),
-    equipes: equipesDe(path.resolve(projeto)).map((e) => ({ sigla: e.sigla, ...metricasDoProjeto({ projeto, agora, chave, equipe: e.sigla }) })) };
+    equipes: equipesDe(path.resolve(projeto)).map((e) => ({ sigla: e.sigla, ...metricasDoProjeto({ projeto, agora, chave, equipe: e.sigla, exec }) })) };
   const eq = equipeDoCli(path.resolve(projeto), { equipe }), plan = eq?.planejamento ?? planDe(projeto);
   const hoje = agora.toISOString().slice(0, 10), modo = modoDe(projeto, plan), escopo = escopoDe(projeto, plan), sprints = trabalhoDe(projeto, hoje, plan);
   const ler = (f) => { try { return lerTexto(path.join(projeto, f)); } catch { return ""; } };
   const backlog = tabela(ler(`${plan}/backlog.md`), "id"), cab = { versao: 1, projeto: path.basename(path.resolve(projeto)), ...(eq ? { equipe: eq.sigla } : {}), modo, escopo, gerado_em: agora.toISOString() };
   let acordos = {};
   try { acordos = JSON.parse(ler(`${plan}/acordos.json`)); } catch { /* sem acordos, sem SLE nem reserva em % */ }
+  const cfd = cfdDe(path.resolve(projeto), { plan, base: eq?.branch_base ?? null, atual: ler(`${plan}/backlog.md`), hoje, exec });
   if (modo === "kanban") {
     if (chave) throw new Error("a equipe está no modo kanban: não há sprint");
-    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null, execucoes: execucoesDe(projeto, backlog) }) };
+    return { ...cab, sprint: null, fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null, execucoes: execucoesDe(projeto, backlog) }), ...(cfd ? { cfd } : {}) };
   }
   const sprint = chave ? sprints.find((s) => s.chave === chave) : sprints[0];
   if (!sprint) throw new Error(chave ? `não há a sprint ${chave}` : "não há sprint: planeje pela sa-planejamento.sprint");
@@ -278,7 +280,7 @@ export function metricasDoProjeto({ projeto = ".", agora = new Date(), chave = n
   return { ...cab,
     sprint: { chave: sprint.chave, inicio: sprint.inicio, fim: sprint.fim, meta: sprint.meta, aberta: sprint.aberta, arquivo: sprint.arquivo, capacidade: sprint.capacidade ?? null, reserva: sprint.reserva ?? null,
       numeros: numerosDaSprint(sprint), resumo: resumoDaSprint(sprint, { sle, reservaPct: acordos.reserva_capacidade_pct ?? null, todas: sprints }), entregas: entregasDaSprint(sprint, backlog) },
-    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null, execucoes: execucoesDe(projeto, backlog) }) };
+    historico: historicoDe(sprints, backlog), fluxo: fluxoDe(sprints, backlog, hoje, { aPartirDe: acordos.previsao?.a_partir_de ?? null, execucoes: execucoesDe(projeto, backlog) }), ...(cfd ? { cfd } : {}) };
 }
 
 /** As linhas da seção `## Métricas` do `sprint-<nn>.md` (template sa-planejamento/sprint.md): o retrato da sprint no dia

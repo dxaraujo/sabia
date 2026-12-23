@@ -452,8 +452,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      aberto, o farol; a coluna dos nomes fica parada, os meses rolam de lado, e o clique no nome abre os itens. A release
      dividida é um colchete com a soma das sub-releases. No Quadro, uma coluna por release com os itens dela, os
      concluídos recolhidos, e a coluna dos itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
-     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, com uma bolinha dizendo se a meta foi atingida) e, da
-     sprint escolhida, o lead time, o SLE e as entregas; no `kanban`, o mesmo painel por semana. Lições aprendidas: as Regras aprendidas, com as da última
+     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, com uma bolinha dizendo se a meta foi atingida),
+     o fluxo acumulado (quantas fatias e bugs há em cada etapa, dia a dia, pelo histórico do `backlog.md` no git; a faixa que engorda é
+     onde o trabalho está parando) e, da sprint escolhida, o lead time, o SLE e as entregas; no `kanban`, o mesmo painel por semana. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
      por situação, urgente e tipo, `tag:<tag>` na busca, as tags e os documentos de cada item: o link leva à página dele, o que falta aparece
      apagado, e a release), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
@@ -523,7 +524,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      a linha de base, sem commit. Só quem tem `produto` grava. `--inicio` diz quando a primeira sprint ou semana começa.
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
-     da sprint. No modo `kanban`, só as de fluxo, por semana.
+     da sprint, e `--cfd` acrescenta o fluxo acumulado, por dia. No modo `kanban`, só as de fluxo, por semana.
 
 O `npx sabia atualizar` faz tudo o que dá sem perguntar: as skills, os MCPs, o `agentes.json` no formato da versão
 nova (as chaves dos agentes que saíram passam ao `sa-desenvolvedor`), os agentes e as seções geradas do `sabia.md`. No
