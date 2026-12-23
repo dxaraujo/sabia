@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxos · Sabiá</title>
-<meta name="description" content="Os fluxos do Sabiá 3.7.0, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
+<meta name="description" content="Os fluxos do Sabiá 3.8.0, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.7.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.8.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -235,6 +235,7 @@
   ┌────────────────────────────┐
   │ 2 conferir                 │──▶ ⇒ passa a sa-refinar.detalhar  (aceita sem o sim de quem puxa: refinar antes)
   └─────────────┬──────────────┘    ■ fim  (fora da sprint sem prioridade crítica)
+                                    ■ fim  (requisito a mudar está com outra fatia)
                                     ■ fim  (registro só local sem o push)
                 ▼
   ┌────────────────────────────┐
@@ -243,7 +244,8 @@
                 ▼
   ┌────────────────────────────┐
   │ 4 atribuicao               │──▶ ■ fim  (outra pessoa pegou o item)
-  └─────────────┬──────────────┘    ■ fim  (a gravação na branch base parou)
+  └─────────────┬──────────────┘    ■ fim  (um requisito está com outra fatia)
+                                    ■ fim  (a gravação na branch base parou)
                                     ■ fim  (um repositório com a árvore suja)
                                     ■ fim  (a branch existe no remoto com outro dono)
                                     ■ fim  (a worktree está suja ou em outra branch)
@@ -280,7 +282,7 @@
               ▼
   ┌────────────────────────┐
   │ 2 pre-condicao         │──▶ ↓ artefato  (modo artefato)
-  └───────────┬────────────┘    ■ fim  (sem ELM ou pa incompleto)
+  └───────────┬────────────┘    ■ fim  (sem os requisitos no ELM, sem pasta local ou pa incompleto)
               ▼
   ┌────────────────────────┐
   │ 3 plano                │
@@ -604,53 +606,66 @@
   ┌────────────────────────┐
   │ 9 volta                │
   └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-elm.setup"><summary><code>sa-elm.setup</code> <span>11 passos</span><small>a sa-setup.configurar perguntou "usa ELM?" e a resposta foi sim; setup do ELM; atualizar o pa; configurar o ELM; incluir a equipe no ELM</small></summary>
+  <details class="fluxo" id="sa-elm.setup"><summary><code>sa-elm.setup</code> <span>14 passos</span><small>o sim à pergunta "deseja configurar o ELM?", no fim da sa-setup.configurar; configure o ELM; setup do ELM; atualizar o pa; ligar os requisitos no ELM; incluir a equipe no ELM</small></summary>
   <pre class="cod grafo">sa-elm.setup   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
   ┌────────────────────────┐
   │ 1 inicio               │──▶ ⇄ chama sa-elm.regras
-  └───────────┬────────────┘    ■ fim  (dentro de um agente sa-*)
+  └───────────┬────────────┘    ■ fim  (dentro de um agente sa-*, ou projeto sem o Sabiá configurado)
                                 ↓ equipe  (incluir uma equipe num pa que já existe)
               ▼
   ┌────────────────────────┐
-  │ 2 mcp                  │──▶ ↓ devolver  (falta o MCP ou a credencial)
+  │ 2 escopo               │──▶ ↓ aplicar  (nem itens de trabalho nem requisitos)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 3 montar-pa            │──▶ ↓ devolver  (a pessoa não sabe um valor obrigatório)
+  │ 3 mcp                  │──▶ ↓ devolver  (falta o MCP ou a credencial)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 4 et                   │
+  │ 4 montar-pa            │──▶ ↓ devolver  (a pessoa não sabe um valor obrigatório)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 5 gl                   │
+  │ 5 et                   │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 6 gravar-pa            │──▶ ↑ volta a montar-pa  (sem o sim)
+  │ 6 gl                   │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 7 validar              │──▶ ↑ volta a montar-pa  (erro no elm_status)
+  │ 7 pasta-local          │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 8 dados                │
+  │ 8 gravar-pa            │──▶ ↑ volta a montar-pa  (sem o sim)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 9 bundle               │──▶ ⇄ chama sa-elm.baixar
-  └───────────┬────────────┘    ↓ devolver  (seguir)
+  │ 9 validar              │──▶ ↑ volta a montar-pa  (erro no elm_status)
+  └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 10 equipe              │──▶ ↓ devolver  (falta o MCP ou a credencial)
+  │ 10 aplicar             │──▶ ↓ devolver  (sem o sim)
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 11 bundle              │──▶ ⇄ chama sa-elm.baixar
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 12 gravar              │──▶ ↓ devolver  (gravado)
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 13 equipe              │──▶ ↓ devolver  (falta o MCP ou a credencial)
   └───────────┬────────────┘    ↺ equipe  (o time ou o backlog já é de outra equipe do pa)
                                 ↓ devolver  (sem o sim)
+                                ↑ volta a gravar  (a equipe entrou no pa)
               ▼
   ┌────────────────────────┐
-  │ 11 devolver            │──▶ ⇒ passa a sa-setup.configurar  (chamada direta, com o sim a seguir para a sa-setup)
+  │ 14 devolver            │
   └────────────────────────┘</pre></details>
   <details class="fluxo" id="sa-elm.visualizar"><summary><code>sa-elm.visualizar</code> <span>4 passos</span><small>gera a visualização do bundle; quero explorar o bundle; o sim a indexar agora? na sa-elm.baixar</small></summary>
   <pre class="cod grafo">sa-elm.visualizar   dono sa-especificador   travas elm-pela-sa-elm
@@ -706,7 +721,7 @@
 </section>
 
 <section id="sa-especificar"><div class="lead-sec"><h2>sa-especificar</h2><p>4 fluxos · dono <code>sa-desenvolvedor</code>, <code>sa-especificador</code></p></div>
-  <details class="fluxo" id="sa-especificar.archive"><summary><code>sa-especificar.archive</code> <span>5 passos</span><small>depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com ELM, pergunta se publica no DOORS; chamado pela sa-desenvolver.encerrar ou direto; archive da ft-031</small></summary>
+  <details class="fluxo" id="sa-especificar.archive"><summary><code>sa-especificar.archive</code> <span>5 passos</span><small>depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com os requisitos no ELM, pergunta se os sobe ao DOORS; chamado pela sa-desenvolver.encerrar ou direto; archive da ft-031</small></summary>
   <pre class="cod grafo">sa-especificar.archive   dono sa-desenvolvedor   travas sim-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────────┐
@@ -731,7 +746,7 @@
   ┌────────────────────────────┐
   │ 5 devolver                 │
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-especificar.elm"><summary><code>sa-especificar.elm</code> <span>11 passos</span><small>o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia de trabalho em &lt;planejamento&gt;/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto; editar os requisitos da ft-031; editar o elm/ da ft-031; alterei ft-031; refazer a mescla da ft-031</small></summary>
+  <details class="fluxo" id="sa-especificar.elm"><summary><code>sa-especificar.elm</code> <span>11 passos</span><small>o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia em fatias/&lt;id&gt;/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto; editar os requisitos da ft-031; editar o elm/ da ft-031; alterei ft-031; refazer a mescla da ft-031</small></summary>
   <pre class="cod grafo">sa-especificar.elm   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm, elm-pelo-especificador, elm-aprovado-no-merge
 
   ┌────────────────────────────┐
@@ -1493,7 +1508,7 @@
 </section>
 
 <section id="sa-setup"><div class="lead-sec"><h2>sa-setup</h2><p>4 fluxos · dono <code>sa-especificador</code></p></div>
-  <details class="fluxo" id="sa-setup.configurar"><summary><code>sa-setup.configurar</code> <span>30 passos</span><small>instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, "usa ELM?", pasta do produto e os 2 agentes; configurar o Sabiá; atualizar a configuração do Sabiá; acrescentar um repositório ao projeto; regenerar os agentes; ligar o toolkit; aplicar os dados da sa-elm.setup</small></summary>
+  <details class="fluxo" id="sa-setup.configurar"><summary><code>sa-setup.configurar</code> <span>30 passos</span><small>instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, pasta do produto e os 2 agentes; configurar o Sabiá; atualizar a configuração do Sabiá; acrescentar um repositório ao projeto; regenerar os agentes; ligar o toolkit</small></summary>
   <pre class="cod grafo">sa-setup.configurar   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────┐
@@ -1533,88 +1548,88 @@
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 10 elm                 │──▶ ⇄ chama sa-elm.setup
+  │ 10 glossario           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 11 glossario           │
+  │ 11 especificacao       │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 12 especificacao       │
+  │ 12 navegador           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 13 navegador           │
+  │ 13 toolkits            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 14 toolkits            │
+  │ 14 agentes-papeis      │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 15 agentes-papeis      │
+  │ 15 agentes-regras      │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 16 agentes-regras      │
+  │ 16 verificacao         │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 17 verificacao         │
+  │ 17 autonomia           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 18 autonomia           │
+  │ 18 steering            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 19 steering            │
+  │ 19 sabia-md            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 20 sabia-md            │
+  │ 20 ponteiros           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 21 ponteiros           │
+  │ 21 agentes             │──▶ ↑ volta a toolkits  (o gerador recusou (override ou caminho inválido))
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 22 agentes             │──▶ ↑ volta a toolkits  (o gerador recusou (override ou caminho inválido))
+  │ 22 backlog             │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 23 backlog             │
+  │ 23 openspec            │──▶ ■ fim  (o openspec init falhou)
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 24 openspec            │──▶ ■ fim  (o openspec init falhou)
+  │ 24 template-mr         │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 25 template-mr         │
+  │ 25 codeowners          │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 26 codeowners          │
+  │ 26 gitignore           │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 27 gitignore           │
+  │ 27 conferir            │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 28 conferir            │
+  │ 28 commit              │
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 29 commit              │
+  │ 29 elm                 │──▶ ⇄ chama sa-elm.setup
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
   │ 30 proximo             │──▶ ⇒ passa a sa-planejamento.inicial  (sim, seguir para o planejamento)
-  └────────────────────────┘    ■ fim  (veio só aplicar os dados de uma sa-elm.setup)</pre></details>
+  └────────────────────────┘</pre></details>
   <details class="fluxo" id="sa-setup.customizar"><summary><code>sa-setup.customizar</code> <span>6 passos</span><small>trocar, inserir ou remover um passo, ou trocar um template, neste projeto; ver o que ele mudou; descustomizar; customizar o passo …; trocar o template …; o que este projeto mudou?; descustomizar …</small></summary>
   <pre class="cod grafo">sa-setup.customizar   dono sa-especificador   travas sim-da-pessoa
 
@@ -1642,7 +1657,7 @@
   ┌────────────────────────┐
   │ 6 o-que-mudou          │
   └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-setup.equipe"><summary><code>sa-setup.equipe</code> <span>6 passos</span><small>acrescentar outra equipe ao projeto, com a pasta de planejamento, a branch base e a sigla dela: o agente comanda e o CLI executa; adicionar a equipe …; segunda equipe no projeto; mais de uma equipe neste repositório</small></summary>
+  <details class="fluxo" id="sa-setup.equipe"><summary><code>sa-setup.equipe</code> <span>5 passos</span><small>acrescentar outra equipe ao projeto, com a pasta de planejamento, a branch base e a sigla dela: o agente comanda e o CLI executa; adicionar a equipe …; segunda equipe no projeto; mais de uma equipe neste repositório</small></summary>
   <pre class="cod grafo">sa-setup.equipe   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
   ┌──────────────────────────┐
@@ -1658,15 +1673,11 @@
   └────────────┬─────────────┘    ■ fim  (alteração sem commit ou arquivos soltos)
                ▼
   ┌──────────────────────────┐
-  │ 4 elm                    │──▶ ⇄ chama sa-elm.setup
+  │ 4 commit-na-branch-base  │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 5 commit-na-branch-base  │
-  └────────────┬─────────────┘
-               ▼
-  ┌──────────────────────────┐
-  │ 6 base-da-equipe         │──▶ ⇒ passa a sa-planejamento.inicial  (sim, montar o planejamento da equipe nova)
+  │ 5 base-da-equipe         │──▶ ⇒ passa a sa-planejamento.inicial  (sim, montar o planejamento da equipe nova)
   └──────────────────────────┘</pre></details>
   <details class="fluxo" id="sa-setup.toolkits"><summary><code>sa-setup.toolkits</code> <span>5 passos</span><small>instalar, atualizar ou remover um toolkit no projeto, ou trazer para ele os de um Sabiá anterior, pela conversa: o agente comanda e o CLI executa; instalar o toolkit …; atualizar os toolkits; remover o toolkit …; trazer os toolkits para o projeto; quais toolkits existem?; cadastrar o índice de toolkits</small></summary>
   <pre class="cod grafo">sa-setup.toolkits   dono sa-especificador   travas sim-da-pessoa
@@ -2181,7 +2192,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.7.0, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.0, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>
