@@ -22,7 +22,9 @@ Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pe
 3. O delta já traz o texto aprovado dos requisitos: não leia o ELM.
 4. Para cada cenário: pré-condição · passos · esperado (o "Então", com valores) · CT-nn. Não afrouxe o "Então".
    Entram também a repetição (rodar duas vezes) e o erro em um item, quando se aplicam.
-5. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
+5. Item da linha `**Virada:**` do `cobertura.md`: entram também as regras do Já existe que o `npx sabia reversa batimento` mostra sem
+   prova. Cada uma se confere no lugar que a tabela diz.
+6. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
 
 ## Pare se
 

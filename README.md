@@ -232,6 +232,8 @@ Um arquivo por requisito, em um de dois lugares:
 | Pasta | O que responde | Quem mexe |
 |---|---|---|
 | `<planejamento>/requisitos/` | o que falta aprovar ou codificar | a equipe, durante o trabalho |
+| `<planejamento>/`, só na migração a partir do Reversa | `cobertura.md` (o destino de cada regra do legado), `molde-migracao.md` (os grupos em que elas se dividem), `confronto.md` (o que o sistema novo já faz, se ele já existe), `extracao.json` (a foto da extração), `mapa-migracao.md` (cada regra com o item, o lugar novo e a prova) e `provas/<id>.md` (o que cada item provou). O `sabia projeto` grava os cinco primeiros, e a verificação do item, as provas: ninguém os preenche à mão |
+| `<planejamento>/`, só na troca de versão | `atualizacao.md` (o plano, escrito pela `sa-planejamento.atualizacao`), `mapa-migracao.md` (os cenários) e `provas/` |
 | `docs/requisitos/<funcionalidade>/` | o que o sistema faz hoje | ninguém à mão: vai para lá quando o item termina |
 
 O requisito que vai mudar sai de `docs/` como cópia, e a de `docs/` continua valendo até o merge. Dois itens no mesmo requisito
@@ -291,7 +293,9 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `fatias/`, `requisitos/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/`, `requisitos/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`, só na migração a partir do Reversa | `cobertura.md` (o destino de cada regra do legado), `molde-migracao.md` (os grupos em que elas se dividem), `confronto.md` (o que o sistema novo já faz, se ele já existe), `extracao.json` (a foto da extração), `mapa-migracao.md` (cada regra com o item, o lugar novo e a prova) e `provas/<id>.md` (o que cada item provou). O `sabia projeto` grava os cinco primeiros, e a verificação do item, as provas: ninguém os preenche à mão |
+| `<planejamento>/`, só na troca de versão | `atualizacao.md` (o plano, escrito pela `sa-planejamento.atualizacao`), `mapa-migracao.md` (os cenários) e `provas/` |
 | `docs/requisitos/<funcionalidade>/` | os requisitos vigentes, de todas as equipes; nasce quando o primeiro item termina |
 | `.sabia/adr/` · `.sabia/glossario.md` | os ADRs, `<sigla>-NNNN-<titulo>.md`, e o glossário, quando ele é o arquivo e não o DOORS |
 | `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), as worktrees da IA autopilot (`wt/<id>`), o `loop-<id>.json` de cada item (gravado só pelo `npx sabia loop`), o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |

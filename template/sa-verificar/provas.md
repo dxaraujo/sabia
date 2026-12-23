@@ -18,4 +18,4 @@
 - **Prova**: o cenário ou a comparação que a mostrou. Sem prova, a linha não conta.
 - **Resultado**: `igual` · `diferença aceita: <qual e quem aceitou>` · qualquer outra coisa é falha, e diz o que deu.
 - Nova conferência é linha nova: vale a mais recente. A que falhou tira o "provada" da regra e vira bug.
-- As regras do Já existe do `cobertura.md` se provam em `<planejamento>/provas/ja-existe.md`, no item que as confere.
+- As regras do Já existe do `cobertura.md` se provam em `<planejamento>/provas/ja-existe.md`, na verificação do item da virada.

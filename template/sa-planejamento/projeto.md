@@ -76,7 +76,7 @@ Reversa, o rascunho leva todas estas:
   elas, valem o dia e quem gravou. Vão à ficha do item vizinho, como Não implementar.
 - Ao gravar, o que cada item cobre, as perguntas, o que já existe e o que não vai ficam no `<planejamento>/cobertura.md`, que o
   `npx sabia reversa cobertura` confere contra o backlog até o fim do projeto. A pergunta ganha ali a coluna Resposta. Duas tabelas
-  nascem depois, à mão: Exceções (`Exceção | Motivo | Aceita por | Em`, a regra que a virada aceita sem prova) e Descobertas
-  (`Descoberta | Onde | Item`, a regra do legado que a extração não tinha).
+  nascem depois, escritas pelo agente ao encerrar um item: Exceções (`Exceção | Motivo | Aceita por | Em`, a regra que a virada aceita
+  sem prova, com o "sim" de quem tem `produto`) e Descobertas (`Descoberta | Onde | Item`, a regra do legado que a extração não tinha).
 
 - O arquivo fica em `.sabia/local/`, fora do git. Depois de gravado o projeto, ele não serve mais: o que vale é o backlog.

@@ -11,7 +11,7 @@ O diagnóstico e as decisões.
    Uma troca grande por salto: a linguagem, o framework e o servidor não mudam juntos sem motivo.
 2. Cada salto é um **épico**, com estas fatias (na mudança pequena, as do meio se juntam):
    - **Retratar o antes**, só no primeiro: os cenários que dizem que o sistema continua fazendo o mesmo, com a resposta de hoje
-     guardada (testes, chamadas, arquivos de saída, tempo). É esta fatia que preenche o `mapa-migracao.md`, um cenário por linha, cada um
+     guardada em `<planejamento>/provas/antes/` por um teste ou script da própria fatia (chamadas, arquivos de saída, tempo). É esta fatia que preenche o `mapa-migracao.md`, um cenário por linha, cada um
      com a fatia de conferência que o prova. Trecho crítico sem teste ganha o teste antes de qualquer mudança.
    - **Converter a biblioteca** que a decisão mandou converter, antes da fatia que muda a versão: sem ela, o código novo não compila.
    - **Aplicar e ajustar**, na mesma fatia, porque só com a receita o sistema costuma não compilar nem subir: o comando `ensaiar`, o ok da

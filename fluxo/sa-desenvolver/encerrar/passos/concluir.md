@@ -18,9 +18,10 @@ O MR depois do merge (deste fluxo ou feito por fora) e a linha do item no `backl
      Vai antes do archive, que a leva junto;
    - **os requisitos**: `npx sabia requisitos ligar <requisito> <arquivos>` com os da seção Artefatos afetados do MR, e o vínculo a
      refazer que o `conferir` mostrou. Depois, `npx sabia requisitos mover <id>` leva a `docs/requisitos/` o que a fatia aprovou, porque agora é o que
-     o sistema faz, mesmo que ainda não tenha subido ao ELM. Mostre o que ficou e por quê (outro item no mesmo requisito, sem
-     aprovação); os arquivos que ele lista entram neste commit;
-   - na migração (há `cobertura.md` no planejamento), o mapa refeito: `npx sabia reversa mapa --gravar`;
+     o sistema faz, mesmo que ainda não tenha subido ao ELM. Mostre o que ficou e por quê; os arquivos que ele lista entram neste
+     commit;
+   - na migração (há `cobertura.md` no planejamento), a regra do legado que o trabalho achou e a extração não tinha vira
+     linha na tabela Descobertas dele (`Descoberta | Onde | Item`); depois, o mapa refeito: `npx sabia reversa mapa --gravar`;
    - **no modo kanban, as lições**: mostre cada uma com a regra proposta e pergunte sim ou não, uma a uma. O sim vira
      linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), sem repetir a que já
      existe; o não fica no `status.md` (na trivial, no MR).

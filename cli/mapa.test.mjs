@@ -203,3 +203,8 @@ test("a prova do mesmo dia em que a regra mudou: a que já estava lá cai, a ref
   x.g("legado/_reversa_sdd/multa/requirements.md", EXT["multa/requirements.md"].replace("um real", "dois reais")); grava("2027-02-12"); assert.equal(provada("2027-02-12"), false);
   x.prova(x.id("F1"), velha + velha.replace("CT-01", "CT-02")); assert.equal(provada("2027-02-12"), true);
 });
+
+test("a regra não achada no sistema novo não ganha lugar no mapa: o texto da busca não é um lugar", () => {
+  const x = pasta(); x.g(`${PLAN}/confronto.md`, "| Regra | Estado | Onde |\n|---|---|---|\n| EMP-01 | já existe | `LimiteService:18` |\n| EMP-02 | não achada | busquei prazo e renovação |\n");
+  assert.equal(mapaDoProjeto({ projeto: x.p }).linhas.find((l) => l.id === "EMP-02").destino, "");
+});

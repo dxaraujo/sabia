@@ -10,6 +10,10 @@
   `sabia requisitos novo --arquivo` traz o texto com a origem anotada.
 - **`sabia requisitos mover`** aceita também os requisitos aprovados, sem item, para o que documenta código que já existe.
 
+- **Migração sem nada para preencher à mão:** ao encerrar o item, o agente anota nas Descobertas do `cobertura.md` a regra do legado que a
+  extração não tinha, e a verificação do item da virada prova as regras que o sistema novo já cumpria (`provas/ja-existe.md`).
+- **Correção:** no mapa da migração, a regra não achada no sistema novo não mostra mais o texto da busca como se fosse um lugar.
+
 ## 3.5.0
 
 - **A situação dos requisitos compara com o ELM**, pela cópia baixada e com a idade dela: igual, falta subir, mais novo no projeto,
