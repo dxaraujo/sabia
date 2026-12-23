@@ -1,4 +1,4 @@
-/* dados do mapa, tirados dos fluxos do Sabiá 3.1.2 (fluxo/, template/ e skills/ do repositório) */
+/* dados do mapa, tirados dos fluxos do Sabiá 3.1.3 (fluxo/, template/ e skills/ do repositório) */
 (function(){
 "use strict";
 const LINES={
