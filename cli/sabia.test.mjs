@@ -1826,6 +1826,15 @@ test("atualizar faz o commit só do que ele mesmo mudou: o que a pessoa já tinh
   g("add", "-A"); g("commit", "-qm", "da pessoa 3");
   await semCommit("1.6.0", /^Pronto\.\n +→ faça o commit/, { semCommit: true });
   g("add", "-A"); g("commit", "-qm", "da pessoa 4");
+  // várias equipes: a base que ficou com o Sabiá de antes é dita; a que já recebeu a atualização, não
+  const eq = (sigla) => ({ sigla, nome: sigla, planejamento: `.sabia/planejamento/${sigla}`, branch_base: `develop-${sigla}` }), agora_ = JSON.parse(fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8"));
+  escrever(proj, { ".sabia/config/agentes.json": { ...agora_, equipes: [eq("cob"), eq("cat")], ids_com_sigla: true, integracao: "main" } });
+  g("add", "-A"); g("commit", "-qm", "duas equipes"); g("branch", "develop-cob"); g("branch", "develop-cat");
+  await s.atualizar({ projeto: proj, fonte: framework("fw-1.6.1", "1.6.1", ["sabia", "sa-setup"]), sim: true, semMcp: true });
+  assert.match(saida.at(-1), /Fica com você:[^]*a atualização está só na main: leve-a a develop-cob \(1\.6\.0\) e develop-cat \(1\.6\.0\), onde as equipes trabalham/);
+  g("branch", "-f", "develop-cob"); g("branch", "-f", "develop-cat");
+  await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw-1.6.1"), semMcp: true });
+  assert.ok(!/está só na/.test(saida.at(-1)));
   // o gerador recusou: a atualização está pela metade
   s.ctx.gerarAgentes = () => { throw new Error("override inválido"); };
   await semCommit("1.7.0", /sem commit: os agentes não foram regenerados/);

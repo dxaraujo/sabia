@@ -240,7 +240,7 @@ export function conferir(raiz, [id], o = {}, { exec }) {
   const semMudanca = daFicha.filter((x) => !ligados.some((l) => oMesmo({ ...l, sigla: l.id.split("-")[0] }, x.id) || (x.req && l.id === x.req.id))).map((x) => x.id);
   const religar = todos.flatMap((r) => codigo.filter((m) => (m.antes || m.apagado) && r.codigo.includes(m.antes ?? m.arquivo)).map((m) => `npx sabia requisitos ligar ${r.id}${m.antes ? ` ${m.arquivo}` : ""} --tirar ${m.antes ?? m.arquivo}`));
   const linha = (l) => `  ${l.id} ${l.titulo} · ${l.arquivos.map((m) => m.arquivo).join(", ")}`, bloco = (t, l) => (l.length ? [t, ...l] : []);
-  const texto = [...avisos, `${id}: ${codigo.length} arquivo${codigo.length === 1 ? "" : "s"} de código mudaram${mudou.length > codigo.length ? ` (e ${mudou.length - codigo.length} de teste)` : ""}`,
+  const texto = [...avisos, `${id}: ${codigo.length} arquivo${codigo.length === 1 ? "" : "s"} de código ${codigo.length === 1 ? "mudou" : "mudaram"}${mudou.length > codigo.length ? ` (e ${mudou.length - codigo.length} de teste)` : ""}`,
     ...bloco("FORA da ficha, ligados ao que mudou (leia o texto e diga se o comportamento mudou):", ligados.filter((l) => !l.na_ficha).map((l) => `${linha(l)}\n    ${l.caminho}`)), ...bloco("na ficha:", ligados.filter((l) => l.na_ficha).map(linha)),
     ...bloco("na ficha, sem código ligado entre os que mudaram:", semMudanca.length ? [`  ${semMudanca.join(", ")}`] : []), ...bloco("sem requisito ligado:", soltos.map((f) => `  ${f}`)), ...bloco("vínculo a refazer depois do merge:", religar.map((c) => `  ${c}`))].join("\n");
   return { item: id, mudou, ligados: ligados.map((l) => ({ ...l, arquivos: l.arquivos.map((m) => m.arquivo) })), sem_requisito: soltos, na_ficha_sem_mudanca: semMudanca, religar, avisos, texto };

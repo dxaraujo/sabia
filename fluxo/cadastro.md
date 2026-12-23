@@ -31,8 +31,8 @@ Roda dentro do passo que a inclui e volta a ele. Recebe tipo, título, corpo mí
    prioridade `crítica` e `urgente: <porquê>` na `obs`; quem não tem deixa a prioridade vazia e grava
    `pedido como urgente por <usuario>: <porquê>` na `obs`, e a triagem decide com quem tem `produto`
    (`sa-triar.triar`, na classificação).
-5. **Corpo.** Fatia: ficha curta `<planejamento>/fatias/<id>-<slug>.md` (`cor-ft-031-exportar-extrato.md`, título `# cor-ft-031 · …`) com a seção Entrada (pedido · quem
-   pediu · requisito, se souber). Bug: a mesma ficha, com Entrada (passos · atual · esperado · reproduzido: sim | não
+5. **Corpo.** Fatia: ficha curta `<planejamento>/fatias/<id>-<slug>.md` (`cor-ft-031-exportar-extrato.md`, título `# cor-ft-031 · …`) com a seção Pedido (texto · quem
+   pediu · requisito, se souber). Bug: a mesma ficha, com Pedido (passos · atual · esperado · reproduzido: sim | não
    | detalhe insuficiente). Sustentação: registro `<planejamento>/sustentacao/<ID>-<slug>.md`, pelo template
    `sa-atender/registro.md`, com o cabeçalho Categoria · Origem · Pedido por · Prazo · Responsável e a seção Pedido.
    Épico: só a linha. `slug` = título em kebab-case, sem acento, até 5 palavras. Dado de cliente nunca vai ao git:

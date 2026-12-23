@@ -94,6 +94,17 @@ test("a atualização de versão: a virada vai ao mapa dos cenários, a pergunta
   assert.match(y.roda().avisos.join("\n"), /sem a linha \*\*Virada:\*\* \(a última conferência\)/);
 });
 
+test("a fatia nasce ligada ao requisito já escrito que a Fonte cita; o que ninguém cita é avisado", () => {
+  const x = projeto({ modo: "kanban" }), req = (id) => x.g(`.sabia/planejamento/requisitos/emprestimo/${id}-x.md`, `---\ntype: Regra\ntitle: ${id}\nfuncionalidade: emprestimo\nversao: 1.0\nsituacao: em-analise\nstatus: draft\n---\n\nTexto.\n`);
+  for (const id of ["REG-emprestimo-01", "REG-emprestimo-02"]) req(id);
+  x.g(".sabia/local/projeto.md", RASCUNHO.replace("| F1 | 2.2 |", "| F1 | 2.2, REG-emprestimo-01 |").replace("| 2.1 |", "| 2.1, REG-emprestimo-01 |"));
+  const r = x.roda({ gravar: true }), ficha = (ref) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.startsWith(r.ids[ref]))}`);
+  assert.match(r.avisos.join("\n"), /1 requisito já escrito sem item[^\n]*REG-emprestimo-02/);
+  assert.match(ficha("F1"), /## Artefatos afetados\n- REG-emprestimo-01 · inclui · versão de referência —\n/);
+  assert.match(ficha("F2"), /- REG-emprestimo-01 · altera · versão/);
+  assert.ok(!/Artefatos afetados/.test(ficha("F3")));
+});
+
 test("o rascunho com erro diz cada um e não grava; o ciclo e quem não tem o perfil também", () => {
   const x = projeto(), muda = (de, para) => x.g(".sabia/local/projeto.md", RASCUNHO.replace(de, para)), erros = () => x.roda({ gravar: true }).erros.join("\n");
   for (const [de, para, erro] of [["| M | E1 | | | 2.1", "| GG | E1 | | | 2.1", /F1: o tamanho é P, M ou G/], ["| F2 | fatia", "| F1 | fatia", /F1 aparece duas vezes/], ["| E1 | | F1 | 2.2", "| E9 | | F1 | 2.2", /F2: o pai E9 não existe/], ["| R2.1 | | 3 |", "| R2 | | 3 |", /E2: a R2 tem sub-releases/], ["| R2.1 | | 3 |", "| R7 | | 3 |", /a release R7 não existe/], ["| E2, F7 |", "| E2, F99 |", /F8 depende de F99, que não existe/], ["| | | 2.1 |", "| | F3 | 2.1 |", /ciclo: /], ["| F1 | fatia", "| ft-900 | fatia", /ft-900 não está no backlog/]]) {

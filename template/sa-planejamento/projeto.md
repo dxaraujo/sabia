@@ -28,7 +28,8 @@
 - **Release**: a do épico vale para as fatias dele; preencha na fatia só quando ela sai em outra. A release que já está no
   `roadmap.md` não se repete na primeira tabela.
 - **Depende de**: as referências que precisam terminar antes, separadas por vírgula.
-- **Fonte**: de onde o item saiu (seção, página, linha da planilha). Vai para a ficha.
+- **Fonte**: de onde o item saiu (seção, página, linha da planilha). Vai para a ficha. O id de um requisito já
+  escrito (`REG-emprestimo-01`) liga a fatia a ele, em Artefatos afetados.
 
 Duas partes servem também fora do Reversa: **Perguntas**, em qualquer projeto, e **Virada**, na atualização de versão. Na migração pela extração do
 Reversa, o rascunho leva todas estas:

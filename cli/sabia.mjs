@@ -891,7 +891,7 @@ export async function atualizar(opcoes = {}) {
     const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
     for (const l of g.linhas) ctx.tela.passo(l);
     const c = commitDoAtualizar(raiz, antes, novo.versao, g.recusou);
-    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${c ? linhaDoCommit(c, novo.versao, "\n   → faça o commit do que mudou (git status)") : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias(g.pendencias)}`);
+    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${c ? linhaDoCommit(c, novo.versao, "\n   → faça o commit do que mudou (git status)") : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias([...g.pendencias, ...basesAtrasadas(raiz, novo.versao)])}`);
   }
   if (cfgNovo) ctx.tela.nota(colunas([["equipe", `${cfgNovo.equipes[0].sigla} (ids_com_sigla false: os ids antigos continuam, os novos nascem com a sigla)`], ["ADRs", "para .sabia/adr/"], ...converterPas(raiz, cfgNovo, { gravar: false }).map((a) => ["ELM", `${a}: time, backlog e iterações em ccm.equipes.${cfgNovo.equipes[0].sigla}`]), ["orientação", `${ORIENTACAO}, sem trocar nada`]]), "Migração para o Sabiá 3");
   const temCfg = fs.existsSync(path.join(raiz, ".sabia", "config", "agentes.json"));
@@ -911,7 +911,19 @@ export async function atualizar(opcoes = {}) {
   const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
   for (const l of g.linhas) ctx.tela.passo(l);
   const orientacaoDoCommit = `\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${releases.length ? ", o backlog.md e o roadmap.md das equipes (a release de cada item)" : ""}`;
-  ctx.tela.fechar(`Pronto.${linhaDoCommit(commitDoAtualizar(raiz, antes, novo.versao, g.recusou), novo.versao, orientacaoDoCommit)}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
+  ctx.tela.fechar(`Pronto.${linhaDoCommit(commitDoAtualizar(raiz, antes, novo.versao, g.recusou), novo.versao, orientacaoDoCommit)}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias([...g.pendencias, ...basesAtrasadas(raiz, novo.versao)])}`);
+}
+
+/** Com várias equipes, cada uma trabalha na branch base dela: a que ainda tem o Sabiá de antes, para a pessoa levar a atualização
+ *  até lá. Lê a branch local ou, sem ela, a do remoto como está nesta máquina; fora do git, nada. */
+function basesAtrasadas(raiz, versao) {
+  const git = (...a) => { const r = ctx.exec("git", ["-C", raiz, ...a]); return r?.status === 0 ? String(r.stdout ?? "").trim() : null; };
+  let equipes; try { equipes = equipesDe(raiz); } catch { return []; }
+  const atual = git("branch", "--show-current"), bases = unicos((equipes ?? []).map((e) => e.branch_base).filter(Boolean));
+  if (!atual || bases.length < 2) return [];
+  const de = (b) => { for (const ref of [`refs/heads/${b}`, `refs/remotes/origin/${b}`]) { const t = git("show", `${ref}:.sabia/config/agentes.json`); if (t) try { return JSON.parse(t.replace(/^\uFEFF/, "")).sabia ?? null; } catch { return null; } } return null; };
+  const velhas = bases.filter((b) => b !== atual).map((b) => [b, de(b)]).filter(([, v]) => v && v !== versao);
+  return velhas.length ? [`a atualização está só na ${atual}: leve-a a ${velhas.map(([b, v]) => `${b} (${v})`).join(" e ")}, onde ${velhas.length > 1 ? "as equipes trabalham" : "a equipe trabalha"}`] : [];
 }
 
 /** O que o atualizar não resolve sozinho: só isso fica para a pessoa. */

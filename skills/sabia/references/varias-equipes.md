@@ -42,4 +42,5 @@ Cada equipe só grava na pasta e na branch base dela.
 ## Integração
 
 Levar a base de cada equipe para a branch de integração, e trazer a integração para a base, fica fora do fluxo do Sabiá: cada projeto tem o seu
-jeito. A base só aceita um tipo de commit de merge, o que vem da integração.
+jeito. A base só aceita um tipo de commit de merge, o que vem da integração. O `npx sabia atualizar` faz o commit na branch em que roda e diz as bases
+que ainda estão com o Sabiá de antes: leve a atualização a cada uma antes de a equipe voltar a trabalhar.

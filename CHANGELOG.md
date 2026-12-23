@@ -1,5 +1,14 @@
 # Mudanças
 
+## 3.8.2
+
+- **`sabia atualizar` com várias equipes:** diz as branches base que ainda estão com o Sabiá de antes, para levar a atualização até elas.
+- **A fatia do `sabia projeto` nasce ligada ao requisito** que a Fonte dela cita, em Artefatos afetados. Antes, o requisito citado aparecia como
+  fatia sem requisito.
+- **Depois de concluir, a sessão fica na branch base** quando a branch da fatia já saiu do remoto. Antes, voltava à branch mesclada, e o painel
+  mostrava o item ainda em andamento.
+- O cadastro cria a ficha com a seção Pedido, a do modelo de hoje, e não mais Entrada.
+
 ## 3.8.1
 
 - **O painel na ordem do trabalho:** Quadro, Entregas, Roadmap, Equipe, Backlog, Lições aprendidas, Acordos e Projeto, todas na mesma largura.

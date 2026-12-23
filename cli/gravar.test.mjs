@@ -54,6 +54,15 @@ test("gravar: de outra branch, pergunta a troca, avança a base, faz o commit s�
   assert.equal(g(ana, "rev-parse", "develop"), g(ana, "rev-parse", "origin/develop"));
 });
 
+test("gravar: a branch já mesclada e apagada no remoto não é para onde se volta; a que nunca foi publicada é", () => {
+  g(ana, "switch", "-qc", "feature/x"); g(ana, "push", "-qu", "origin", "HEAD"); g(bia, "push", "-q", "origin", "--delete", "feature/x");
+  assert.equal(preparar([], o(ana, { trocar: true }), { exec }).codigo, 0); mais(ana, linha("bib-ft-002", "Nova"));
+  commit("bib-ft-001 concluir", [BACK], o(ana), { exec });
+  assert.match(publicar(o(ana), { exec }).texto, /publicado na develop\na sessão fica na develop: a feature\/x já saiu do remoto/); assert.equal(g(ana, "branch", "--show-current"), "develop");
+  g(ana, "switch", "-qc", "feature/y"); assert.equal(preparar([], o(ana, { trocar: true }), { exec }).codigo, 0);
+  assert.match(voltarDaBase(o(ana), { exec }).texto, /de volta à feature\/y/);
+});
+
 test("gravar: o arquivo que o fluxo já escreveu vai junto na troca; alteração alheia para, sem trocar", () => {
   g(ana, "switch", "-qc", "feature/x"); por(ana, `${PLAN}/atas/bib-ata-01.md`, "ata"); por(ana, "alheio.txt", "x");
   let r = preparar([`${PLAN}/atas/bib-ata-01.md`], o(ana, { trocar: true }), { exec });

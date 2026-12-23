@@ -603,7 +603,8 @@ O `npx sabia atualizar` faz tudo o que dá sem perguntar: as skills, os MCPs, o 
 nova (as chaves dos agentes que saíram passam ao `sa-desenvolvedor`), os agentes e as seções geradas do `sabia.md`. No
 fim, faz o commit (`sabia: atualizar para versão x.x.x`) só do que ele mesmo mudou, sem push, e lista em "Fica com você" só
 o que não conseguiu resolver. O que você já tinha alterado fica fora do commit. Com algo já no `git add`, um merge ou rebase
-pela metade, um gancho do repositório que recusa, ou com `--sem-commit`, ele não faz o commit e diz o que levar. Atualizar um toolkit também regenera os agentes.
+pela metade, um gancho do repositório que recusa, ou com `--sem-commit`, ele não faz o commit e diz o que levar. Com várias equipes, diz
+as branches base que ainda estão com o Sabiá de antes, para levar a atualização até elas. Atualizar um toolkit também regenera os agentes.
 
 Não use o `/upgrade-agent` (nem `kiro-cli agent upgrade`) nos agentes `sa-*`: quem os gera é o `npx sabia
 atualizar` (ou a setup).

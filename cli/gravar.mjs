@@ -37,10 +37,18 @@ const aspas = (a) => (/^[\w@%+=:,./~-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\
 const limpo = (c) => path.posix.normalize(c.split(path.sep).join("/")).replace(/^\.\//, "").replace(/\/$/, "");
 const cobre = (pedidos, f) => pedidos.some((p) => f === p || f.startsWith(`${p}/`) || (f.endsWith("/") && p.startsWith(f)));
 
-/** A volta à branch de antes; sem troca feita por aqui, nada. */
+/** A branch já publicada que saiu do remoto (o MR entrou, com "apagar a branch de origem"). Sem rede, não se sabe: false. */
+function saiuDoRemoto(c, branch) {
+  if (!c.git("config", "--get", `branch.${branch}.remote`).ok || c.git("config", "--get", `branch.${branch}.merge`).texto !== `refs/heads/${branch}`) return false;
+  const r = c.git("ls-remote", "--heads", "origin", `refs/heads/${branch}`);
+  return r.ok && !r.texto;
+}
+
+/** A volta à branch de antes; sem troca feita por aqui, nada. A que já saiu do remoto ficou para trás: a sessão segue na base. */
 function voltar(c) {
   const antes = c.estado?.anterior;
   if (!antes || c.atual() === antes) { c.guardar(null); return null; }
+  if (c.atual() === c.base && saiuDoRemoto(c, antes)) { c.guardar(null); return `a sessão fica na ${c.base}: a ${antes} já saiu do remoto`; }
   const r = c.git("switch", "--quiet", antes);
   if (!r.ok) return `não voltou à ${antes}: ${r.erro}`;
   c.guardar(null);
