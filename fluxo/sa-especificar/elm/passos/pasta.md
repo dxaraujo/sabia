@@ -20,7 +20,7 @@ O `formato_spec` do `agentes.json` e o `<nnn>` e o `<slug>` da ficha, em minúsc
 
 ## Saída
 
-A pasta existente e a situação de cada arquivo → passo `trava`. Todos editados, algum sem aprovação → passo
+A pasta existente e a situação de cada arquivo → passo `baixar`. Todos editados, algum sem aprovação → passo
 `conferir`. Todos aprovados → passo `devolver`. Fatia `concluida` com `Publicação: pendente` → passo `conferir`, só
 para o artefato que a publicação pulou.
 

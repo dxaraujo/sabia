@@ -23,16 +23,15 @@ partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
    Grave `Especificação: <autonomia>` no cabeçalho da ficha só com a resposta explícita.
 2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e as respostas de sprint e ELM. Ela monta a pasta `elm/` dentro da pasta da
    spec (`.kiro/specs/<id>-<slug>/elm/` ou `openspec/changes/<id>-<slug>/elm/`, pelo `formato_spec`), aplica
-   a trava de artefato, baixa os originais e grava o commit de referência, direto na branch base.
+   o aviso de outro item no mesmo requisito, baixa os originais e grava o commit de referência, direto na branch base.
    - IA supervisionada ou IA autopilot: edita, e o especificador aprova cada arquivo inteiro (HF, UC, REG, MSG, EL, GL, RF, RNF).
    - Manual: o especificador altera direto no DOORS, e a skill encerra a especificação nesta sessão; na volta
      (`alterei`), ela sincroniza e segue para a aprovação.
-3. **Volta**: a `sa-especificar.elm` devolve os arquivos aprovados, pendentes e travados. Artefato travado → Em aberto
-   da ficha: `bloqueada por FT-mmm (<sigla>-<id>)`; a fatia espera a outra ficar cancelada ou publicada.
-4. **Sem o especificador na sessão**: os artefatos afetados ficam gravados e o item segue `aceita` (DoR incompleta).
+3. **Volta**: a `sa-especificar.elm` devolve os arquivos aprovados e os pendentes, e os que outro item também muda.
+   Isso é aviso: a fatia segue, e o painel o mostra.
+4. **Sem o especificador na sessão**: os artefatos afetados ficam gravados, e a ficha segue para a aprovação com
+   o aviso. O arquivo aprovado só é exigido no merge.
 
 ## Saída
 
-Os arquivos de `elm/` aprovados, pendentes e travados, e a linha Especificação → passo `duvidas`.
-
-Pendência de `elm/` só deixa a DoR incompleta.
+Os arquivos de `elm/` aprovados e pendentes, e a linha Especificação → passo `duvidas`.

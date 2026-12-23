@@ -15,7 +15,7 @@ Uma linha errada na pesquisa vira um plano errado, que vira centenas de linhas d
 pesquisa é curta, factual e verificável: cada fato com `arquivo:linha`.
 
 Roda num subagente de contexto novo, cópia do agente de quem chama, com esta skill: só leitura, lê muito e devolve
-pouco. Não grava nada; quem guarda é quem chamou (o `research.md` é da `sa-plano.plano`). Chamada por
+pouco. Não grava nada; quem guarda é quem chamou (no completo, o `research.md` da `sa-plano.plano`). Chamada por
 `sa-plano.plano`, `sa-prd.prd`, `sa-refinar.fatiar`, `sa-refinar.detalhar`, `sa-entrevistar.entrevistar` e
 `sa-atender.atender`. Quem chama confere o `git status` antes e depois: nada muda.
 

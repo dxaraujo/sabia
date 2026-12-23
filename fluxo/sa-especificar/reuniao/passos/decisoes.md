@@ -11,7 +11,7 @@ A ATA aprovada e o documento do item: `pitch.md` antes da decisão de investir, 
    do documento do item da linha (a coluna Item), com o mesmo D-nn e Fonte `ata-<nn> [mm:ss]`. Documento do item: o
    `pitch.md` antes de investir, o `prd.md`, ou a ficha.
    - `prd.md` aprovado → não escreva nele: a decisão segue pela `sa-prd.mudanca` (passo `devolver`).
-   - Ficha aprovada: a decisão que muda Objetivo, Regras, Cenários ou Não muda volta o Aprovado a `—`, como diz o
+   - Ficha aprovada: a decisão que muda Pedido, Regras, Cenários ou Não muda volta o Aprovado a `—`, como diz o
      template; com a fatia `elegivel`, ela volta a `aceita` no mesmo commit. Decisão que só confirma o que a ficha já
      diz não tira o Aprovado.
    - Fatia `em-andamento` ou depois: a ficha não se edita; a decisão vai ao Em aberto do `status.md` da branch pela

@@ -95,7 +95,7 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 | Quem | Aprova | Onde fica |
 |---|---|---|
 | `produto` (o P.O.) | decisão de investimento, pitch e PRD | `Aprovado: <usuário> · <data>` no topo do documento; o que está em aberto bloqueia só o que depende dele |
-| qualquer pessoa do `equipe.json` | a ficha (com a DoR completa, o item fica `elegivel`) | `Aprovado: <usuário> · <data>` no topo da ficha, de quem está na sessão |
+| qualquer pessoa do `equipe.json` | a ficha (aprovada, o item fica `elegivel`) | `Aprovado: <usuário> · <data>` no topo da ficha, de quem está na sessão |
 | `especificador` | o arquivo inteiro de cada artefato em `elm/`; a publicação depois do merge (`sa-elm.publicar`) é dele ou do desenvolvedor que encerra | `status: stable` e `verified` no frontmatter do arquivo de `elm/` |
 | um `desenvolvedor`, de preferência ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; a revisão de outro desenvolvedor é recomendada, não obrigatória: o autor pode aprovar e fazer o merge, dizendo no MR | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
@@ -147,7 +147,7 @@ trabalho. Codificação e especificação têm autonomias independentes, cada um
 5. **Gerador ≠ avaliador** — a revisão do agente (`sa-revisar.revisar`) tem três eixos: spec · padrões · segurança. O
    aceite é da verificação (`sa-verificar.verificar`). As duas rodam num subagente de contexto novo, nunca na sessão
    que escreveu o código.
-6. **Estado em disco** — o estado vive no `status.md`, no `research.md` e no plano. Na mesma tarefa, segue na mesma
+6. **Estado em disco** — o estado vive no `status.md` e no plano. Na mesma tarefa, segue na mesma
    sessão; para outra tarefa, sugere sessão nova.
 7. **Autonomia gradual** — por item, escolhida por quem desenvolve, com disjuntor.
 8. **Rastreio leve** — os artefatos afetados ficam na ficha, e o texto completo dos requisitos fica no delta. Com ELM, a pasta `elm/`
@@ -174,7 +174,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | planejamento inicial (`equipe.json`, `acordos.json`) · projeto de escopo fechado inteiro, de um documento às sprints · atualização de versão · planejar a sprint, reabastecer, virada · review · retrospectiva com curadoria das Regras aprendidas | `sa-planejamento` (`sa-planejamento.inicial` · `sa-planejamento.projeto` · `sa-planejamento.sprint` · `sa-planejamento.review` · `sa-planejamento.retrospectiva`) |
 | puxar, começar ou retomar, com trilha e autonomia · implementar e abrir o MR · mergear e fechar | `sa-desenvolver` (`sa-desenvolver.iniciar` · `sa-desenvolver.codificar` · `sa-desenvolver.encerrar`); autopilot é uma autonomia da `sa-desenvolver` |
 | entender o código e devolver fatos, sem gravar | `sa-pesquisar` (`sa-pesquisar.pesquisar`) |
-| `research.md`, design e tasks da fatia, com o texto aprovado copiado para o delta · replanejar | `sa-plano` (`sa-plano.plano` · `sa-plano.replanejar`) |
+| design e tasks da fatia (no completo, com `research.md`), com o texto aprovado copiado para o delta · replanejar | `sa-plano` (`sa-plano.plano` · `sa-plano.replanejar`) |
 | revisão do agente ou revisão do plano · revisar o MR de outro autor | `sa-revisar` (`sa-revisar.revisar` · `sa-revisar.mr`) |
 | aceite de ponta a ponta, com a evidência no MR e o `CT.csv` · revisão humana | `sa-verificar` (`sa-verificar.verificar` · `sa-verificar.revisao-humana`) |
 | atender um item de Sustentação (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`) | `sa-atender` (`sa-atender.atender`) |
@@ -189,7 +189,7 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
 | `.kiro/agents/` · `.opencode/agents/` | os 2 agentes gerados (`sa-desenvolvedor` e `sa-especificador`) |
 | `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · release · depende de · relator · ib · tags · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `cronograma.md` (só no escopo fechado: em que sprint ou semana cada item entra, e a linha de base), `cobertura.md` (só no projeto que saiu do Reversa: que regras do legado cada item cobre e as que não vão), `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec, ao lado do `elm/`), `atas/`, `sustentacao/<ID>-<slug>.md` |
-| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, `research.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
+| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, os arquivos da trilha, `CT.csv` e, com ELM, `elm/`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com ELM), o `.sabia/glossario.md` (com ou sem ELM; sem GL em `elm/`) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
 | `.sabia/local/` (fora do git) | `perfil.json` (quem está nesta máquina, as equipes, a ativa e a autonomia preferida), worktrees da IA autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.json` (o loop do item, gravado só pelo `npx sabia loop`), `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |

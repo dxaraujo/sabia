@@ -207,48 +207,14 @@ const DECISOES = "| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|-
 
 function fichaMd(P, u) {
   const refinada = Boolean(u.espFim) || (u.tipo === "bug" && u.status !== "nova"), aprovada = refinada ? `${P.po.usuario} · ${u.espFim ?? u.entrou}` : "—";
-  const entrada = u.tipo === "bug" ? `**Passos:** ${u.passos} · **Atual:** ${u.atual} · **Esperado:** ${u.esperado} · **Reproduzido:** ${u.status === "nova" ? "não" : "sim"}` : `**Pedido:** ${u.efeito} · **Quem pediu:** ${P.po.nome}`;
-  const cenario = !refinada ? "" : u.tipo === "bug" ? `**CT-01 · ${maiuscula(u.efeito)}**\nDado o ambiente do erro relatado\nQuando se faz: ${u.passos}\nEntão ${u.esperado}` : `**CT-01 · ${u.titulo}**\nDado ${u.dado}\nQuando ${u.quando}\nEntão ${u.entao}`;
-  const feito = (x) => `- [${x ? "x" : " "}]`, comReg = u.tipo === "fatia" && refinada && u.ep;
-  return `# ${u.id} · ${u.titulo}
-
-**Aprovado:** ${aprovada}
-**Tipo:** ${u.tipo} · **Pai:** ${u.ep?.id ?? "—"}
-
-## Entrada
-${entrada}
-
-## Objetivo
-${u.ep ? `Parte do épico ${u.ep.id} · ${u.ep.titulo}: ${u.efeito}.` : `${maiuscula(u.efeito)}.`}
-
-## Regras
-${comReg ? `- R1 · ${maiuscula(u.efeito)} · fonte: D-01` : ""}
-
-## Cenários
-${cenario}
-
-## Não muda
-${refinada ? "- O que as outras telas já fazem com estes dados." : ""}
-
-## Artefatos afetados
-${!refinada ? "" : comReg ? `- ${u.reg} · inclui · versão de referência —` : "- nenhum requisito"}
-
-## Em aberto
-${EM_ABERTO}${P.soltas[0] === u ? `\n| Quem aprova o texto? | ${P.po.usuario} | esta fatia |` : ""}
-
-## Decisões
-${DECISOES}${comReg ? `\n| D-01 | ${maiuscula(u.efeito)} | é o que o épico promete | ${P.po.nome} (P.O.) | ${u.espFim} | conversa |` : ""}
-
-## DoR
-${feito(u.status !== "nova")} entrada mínima do tipo
-${feito(refinada)} cenários CT-nn com Então verificável
-${feito(refinada)} Artefatos afetados preenchidos ou 'nenhum requisito'
-${feito(refinada)} requisito que Regras, Decisões ou Não muda dizem mudar está em Artefatos afetados
-${feito(refinada)} nenhum artefato afetado bloqueado por outra fatia
-${feito(refinada)} nenhum Em aberto que bloqueie a fatia inteira
-${feito(Boolean(u.tamanho))} tamanho ≤ G
-${feito(refinada)} ficha aprovada (bug sem artefatos afetados dispensa)
-`.replace(/\n{3,}/g, "\n\n");
+  const pedido = u.tipo === "bug" ? `**Passos:** ${u.passos} · **Atual:** ${u.atual} · **Esperado:** ${u.esperado} · **Reproduzido:** ${u.status === "nova" ? "não" : "sim"}` : `${maiuscula(u.efeito)}.${u.ep ? ` Parte do épico ${u.ep.id} · ${u.ep.titulo}.` : ""}\n**Quem pediu:** ${P.po.nome}`;
+  const cenario = u.tipo === "bug" ? `**CT-01 · ${maiuscula(u.efeito)}**\nDado o ambiente do erro relatado\nQuando se faz: ${u.passos}\nEntão ${u.esperado}` : `**CT-01 · ${u.titulo}**\nDado ${u.dado}\nQuando ${u.quando}\nEntão ${u.entao}`;
+  const comReg = u.tipo === "fatia" && refinada && u.ep, grande = u.tamanho === "M" || u.tamanho === "G";
+  // só as seções do tamanho do item, e nenhuma vazia
+  const secoes = [["Pedido", pedido], ["Regras", comReg && grande && `- R1 · ${maiuscula(u.efeito)} · fonte: D-01`], ["Cenários", refinada && cenario], ["Não muda", refinada && "- O que as outras telas já fazem com estes dados."],
+    ["Artefatos afetados", comReg && `- ${u.reg} · inclui · versão de referência —`], ["Em aberto", P.soltas[0] === u && `${EM_ABERTO}\n| Quem aprova o texto? | ${P.po.usuario} | esta fatia |`],
+    ["Decisões", comReg && grande && `${DECISOES}\n| D-01 | ${maiuscula(u.efeito)} | é o que o épico promete | ${P.po.nome} (P.O.) | ${u.espFim} | conversa |`]];
+  return `# ${u.id} · ${u.titulo}\n\n**Aprovado:** ${aprovada}\n**Tipo:** ${u.tipo} · **Pai:** ${u.ep?.id ?? "—"}\n\n${secoes.filter(([, x]) => x).map(([t, x]) => `## ${t}\n${x}\n`).join("\n")}`;
 }
 
 function pitchMd(P, e) {

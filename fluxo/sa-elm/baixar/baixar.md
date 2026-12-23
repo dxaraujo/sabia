@@ -9,7 +9,7 @@
    {"id": "baixar-bundle", "saidas": {"bundle no .gitignore": "indexar"}},
    {"id": "commit", "de": "commit-na-branch-base"},
    {"id": "indexar", "chama": "sa-elm.visualizar", "saidas": {"modo bundle": "saida"}},
-   {"id": "artefato", "travas": ["artefato-exclusivo"]},
+   {"id": "artefato"},
    {"id": "saida"}
  ]}
 ---

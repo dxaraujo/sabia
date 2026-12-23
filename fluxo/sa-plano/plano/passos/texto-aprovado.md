@@ -1,5 +1,5 @@
 ---
-{"resumo": "Confere a aprovação do texto: cada arquivo de elm/ com ELM, a ficha sem ELM; sem ela, Em aberto e para."}
+{"resumo": "Vê se o texto está aprovado (elm/ com ELM; a ficha sem ELM) e avisa o que falta; o plano segue."}
 ---
 ## Entrada
 
@@ -7,12 +7,8 @@ A ficha e, com ELM, os arquivos de `elm/` dos artefatos afetados.
 
 ## Faça
 
-1. Com ELM: cada artefato afetado tem o arquivo inteiro em `elm/` com `status: stable` e o `verified` no
-   frontmatter (aprovado por quem tem `especificador` ou `produto`).
-2. Sem ELM: a ficha tem `Aprovado: <usuario> · <data>` no topo (de qualquer pessoa do `equipe.json`).
-3. Falta aprovação → registre Em aberto no `status.md` (ao especificador, com ELM; na ficha, a quem conduz o refinamento), com
-   `Bloqueia: MR`, e pare: o texto é do refinamento (`sa-refinar.detalhar`).
-
-## Pare se
-
-- Falta a aprovação.
+1. Com ELM: cada artefato afetado tem o arquivo inteiro em `elm/` com `status: stable` e o `verified` no frontmatter.
+   Sem ELM: a ficha tem `Aprovado: <usuario> · <data>` no topo.
+2. Falta aprovação → avise ("`<id>` ainda sem aprovação: planejo com o texto de hoje"), registre no Em aberto do `status.md`
+   (ao especificador, com ELM; na ficha, a quem conduz o refinamento), com `Bloqueia: merge`, e siga com o texto que há. Se
+   ele mudar depois, a `sa-plano.replanejar` recopia.

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O delta, o `research.md`, as decisões, a trilha (`status.md`), o tipo (fatia ou bug) e o `formato_spec`.
+O delta, os fatos da pesquisa, as decisões, a trilha (`status.md`), o tipo (fatia ou bug) e o `formato_spec`.
 
 ## Faça
 
@@ -15,10 +15,13 @@ O delta, o `research.md`, as decisões, a trilha (`status.md`), o tipo (fatia ou
    | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md` + delta MODIFIED + `tasks.md` |
    | completo | `requirements.md` → `design.md` → `tasks.md` | `proposal.md` + delta + `design.md` + `tasks.md` |
 
-   Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `research.md` e o `status.md`.
+   Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `status.md` e, no completo, o `research.md`.
 2. Completo: uma parte por vez, com o passo `revisar` entre elas.
-3. `design.md`: os títulos fixos do formato, Decisões técnicas e os critérios de pronto (Cenário `CT-nn` · Como
-   executar · Esperado · Onde verificar).
+3. **Sem repetir.** O requisito mora no delta, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nn` e o id, sem
+   copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da pasta, sem o `elm/`: até
+   1.200 palavras na rápida e 2.500 no completo; passou, veja o que está repetido (o painel avisa, nada trava).
+   `design.md`: os títulos do formato, Decisões técnicas e os critérios de pronto (Cenário `CT-nn` · Como executar · Onde
+   verificar).
 4. `tasks.md`: uma tarefa por comportamento, teste primeiro, comando de pronto e o `CT-nn`; no Kiro com
    `_Requirements: N.M_`, no OpenSpec com `- [ ] 1.1`. Refatoração preparatória entra como tarefa. A última tarefa é
    a suíte completa.

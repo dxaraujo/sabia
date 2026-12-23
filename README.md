@@ -109,7 +109,7 @@ Fontes no fim deste arquivo.
 | `sa-entrevistar` | `entrevistar` | alinhamento em rodadas de até 5 perguntas, cada uma com recomendação |
 | `sa-planejamento` | `inicial` · `sprint` · `review` · `retrospectiva` | equipe, acordos e roadmap; a sprint pela vazão, com a capacidade prevista gravada; a review (feedback de cada entrega, novas ideias e necessidades, repriorização do backlog, Histórico de Entregas e Métricas da sprint); a retrospectiva (pontos, agrupamento, votação, ações e lições aprendidas que viram Regras aprendidas) |
 | `sa-desenvolver` | `iniciar` · `codificar` · `encerrar` | assume a tarefa num passo (tamanho, trilha e autonomia), codifica com TDD e backpressure até o MR, faz o merge e fecha |
-| `sa-plano` | `plano` · `replanejar` | `research.md`, design e tasks; copia o texto aprovado para o delta sem reescrever |
+| `sa-plano` | `plano` · `replanejar` | pesquisa, decisões, design e tasks; copia o texto aprovado para o delta sem reescrever |
 | `sa-pesquisar` | `pesquisar` | pesquisa neutra e só leitura, num subagente de contexto novo; devolve fatos com arquivo:linha |
 | `sa-revisar` | `revisar` · `mr` | revisão do agente, independente (critérios de revisão L do plano, C do código) e revisão do MR de outro autor |
 | `sa-verificar` | `verificar` · `revisao-humana` | aceite de ponta a ponta com a evidência no MR e o `CT.csv`; revisão humana por risco |
@@ -221,7 +221,8 @@ trava. Em todo item e em qualquer trilha, o autor pode aprovar e fazer o merge c
 verificação do agente na Evidência do MR, dizendo no MR que entrou sem revisão de outro desenvolvedor. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
 no MR, onde o GitLab não tem aprovação (CE 10.x).
 
-Rápida e completo têm também `research.md`, `status.md` e `CT.csv`. O delta traz sempre o texto completo dos
+Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`. Nada se repete entre os arquivos, e o painel
+avisa quando a pasta passa de 1.200 palavras na rápida ou 2.500 no completo. O delta traz sempre o texto completo dos
 requisitos tocados (OpenSpec: ADDED/MODIFIED/REMOVED; Kiro: o bloco completo de cada requisito). Depois do merge, o
 archive: sem ELM, o OpenSpec funde o delta na especificação vigente (`openspec/specs/`) e, no Kiro, o vigente são as specs em
 `.kiro/specs/`; com ELM, a `sa-elm.publicar` sobe os arquivos de `elm/` ao DOORS conferindo a versão de referência, ou o
@@ -275,7 +276,7 @@ Sem ELM configurado, nenhuma oferta aparece.
 | Momento | Fluxo | O quê |
 |---|---|---|
 | setup | `sa-elm.setup` | produz o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`; a `sa-setup` aplica |
-| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Entrada e Objetivo da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas e comentar o resumo com o link do MR, num sim só). O "não" passa direto e não se repete |
+| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Pedido da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas e comentar o resumo com o link do MR, num sim só). O "não" passa direto e não se repete |
 | refinamento | `sa-elm.baixar` | o original do DOORS em `elm/` da fatia, com o commit de referência (original + versão de referência) |
 | depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
@@ -409,8 +410,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      outra equipe, e o quadro avisa quando ele é concluído ou cancelado), libera,
      cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
      de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
-     aprovações (de quem tem `produto`: investir ou não no épico e o PRD; de qualquer pessoa da equipe: a ficha com o
-     resto da DoR marcado, e tirar a aprovação dela), assumir (o atendimento, dentro da reserva de capacidade; a especificação do épico) e concluir (o
+     aprovações (de quem tem `produto`: investir ou não no épico e o PRD; de qualquer pessoa da equipe: a ficha,
+     e tirar a aprovação dela), assumir (o atendimento, dentro da reserva de capacidade; a especificação do épico) e concluir (o
      atendimento, com a resposta; a fatia ou o bug com o MR já mesclado, por um desenvolvedor: o archive, a publicação
      e a worktree seguem na `sa-desenvolver.encerrar`). Cada uma grava o que o fluxo dono grava, no mesmo formato; a
      que não vale aparece desligada na página do item, com o motivo. O que produz conteúdo (pitch, PRD, ficha, plano,

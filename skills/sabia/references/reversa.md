@@ -24,7 +24,7 @@ Cada afirmação da extração traz a confiança:
 - **Idade**: a extração é uma foto. Diga a data dela (o último commit que tocou a pasta) junto do que achou; se o
   código do trecho tocado tem commit mais novo, avise "a extração do Reversa é anterior a <n> commits neste trecho" e
   confira no código o que citar.
-- **Divergência** entre a extração e o código é um achado (seção Documentação × código do `research.md`); quem decide
+- **Divergência** entre a extração e o código é um achado (seção Documentação × código da pesquisa); quem decide
   o que fazer é quem chamou.
 - Regra ou fluxo que só existe na extração, sem requisito no ELM, é **requisito não documentado**: entra nos artefatos
   afetados como `inclui`, e o rascunho sai no template do tipo, pela `sa-especificar.elm`.
@@ -54,7 +54,7 @@ Cada afirmação da extração traz a confiança:
 | `sa-refinar.moldar` · `sa-prd.prd` | `soul.md`, `domain.md`, `user-stories/`, `permissions.md`, `architecture.md`, `c4-context.md` | o vigente do épico: atores, regras e limites do que existe |
 | `sa-refinar.detalhar` | `domain.md`, `state-machines.md`, `permissions.md`, `user-stories/`, `ui/` | rascunho das Regras e dos Cenários, e a busca dos artefatos afetados |
 | `sa-especificar.elm` | `<unit>/requirements.md` e `<unit>/design.md` (regras e critérios de aceitação), `<unit>/edge-cases.md`, `domain.md`, `state-machines.md`, `flowcharts/` | rascunho de HF, UC ou REG do requisito não documentado, no template do tipo; o que não é 🟢 vai ao Em aberto |
-| `sa-plano.plano` | `architecture.md`, `c4-*.md`, `adrs/`, `<unit>/decisions.md`, `erd-complete.md`, `openapi/`, `traceability/spec-impact-matrix.md`, `dependencies.md` | o `research.md` e o design; a matriz de impacto diz o que mais pode regredir |
+| `sa-plano.plano` | `architecture.md`, `c4-*.md`, `adrs/`, `<unit>/decisions.md`, `erd-complete.md`, `openapi/`, `traceability/spec-impact-matrix.md`, `dependencies.md` | a pesquisa e o design; a matriz de impacto diz o que mais pode regredir |
 | `sa-revisar.revisar` · `sa-verificar.verificar` | `traceability/spec-impact-matrix.md`, `state-machines.md` | o que conferir além do trecho tocado |
 | `sa-planejamento.projeto` | tudo pelo `npx sabia reversa inventario`: `business-rules.md`, `<unit>/requirements.md`, `<unit>/questions.md`, `questions.md`; e `dependencies.md`, `traceability/spec-impact-matrix.md`, `data-dictionary.md`, `migration/` | os épicos (um por casa da grade do molde), as fatias, as perguntas com dono e as precedências do projeto que troca o legado |
 | `sa-atender.atender` | `domain.md`, `<unit>/design.md`, `data-dictionary.md` | explicar como o sistema se comporta hoje |

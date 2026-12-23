@@ -5,9 +5,9 @@
 
 A pasta da spec é `.kiro/specs/<id>-<slug>/` (Kiro) ou `openspec/changes/<id>-<slug>/` (OpenSpec), pelo
 `formato_spec` do `agentes.json`. O texto é no idioma do projeto; os títulos que a ferramenta valida ficam
-exatamente como abaixo (em inglês, no Kiro e no OpenSpec). Seção fixa sem conteúdo leva `Não se aplica.`, nunca
-conteúdo inventado. Plano curto: quem aprova lê tudo numa sentada. Não existe arquivo `plano.md`: o plano é a spec da
-matriz abaixo, com o `research.md` e o `status.md`.
+exatamente como abaixo (em inglês, no Kiro e no OpenSpec). Seção sem conteúdo não aparece, salvo o título que a
+ferramenta exige. Plano curto: quem aprova lê tudo numa sentada, e nada se repete entre os arquivos. Não existe arquivo `plano.md`: o plano é a spec da
+matriz abaixo, com o `status.md`.
 
 ## Matriz trilha × formato
 
@@ -18,17 +18,23 @@ matriz abaixo, com o `research.md` e o `status.md`.
 | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md`, delta MODIFIED, `tasks.md` |
 | completo | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" em cada parte | `proposal.md`, delta, `design.md`, `tasks.md` |
 
-Rápida e completo têm também `research.md`, `status.md` e `CT.csv`; o Kiro tem `.config.kiro` e o OpenSpec,
+Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
 `.openspec.yaml`; com ELM e artefatos afetados,
 `elm/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 
 **Os modelos de cada arquivo** estão no template do formato do `agentes.json` (`formato_spec`): o template
 `sa-plano/spec-kiro.md` ou o template `sa-plano/spec-openspec.md`. Leia só o do projeto.
 
+## Tamanho
+
+A pasta da spec, sem o `elm/`, mira até 1.200 palavras na rápida e 2.500 no completo. O painel avisa quando passa; nada trava.
+Cada coisa mora num lugar só: o requisito no delta, o esperado no cenário `CT-nn`, a decisão no desenho, o comando na tarefa.
+Os outros citam pelo id.
+
 ## Regras comuns do `design.md`
 
-O Esperado dos critérios de pronto repete o "Então" do cenário palavra por palavra (texto, rótulo, mensagem); o valor
-interno que o produz vai em Data Models. A decisão que atravessa fatias vira ADR no MR; a local fica aqui. Onde o
+O esperado de cada critério de pronto é o "Então" do cenário: cite o `CT-nn`, sem copiar. O valor interno que o produz vai em
+Data Models. A decisão que atravessa fatias vira ADR no MR; a local fica aqui. Onde o
 projeto mantém ET (`ET as-built: sim` na seção ELM do `sabia.md`), Components and Interfaces, Data Models e Decisões
 técnicas (OpenSpec: Decisions) formam a ET publicada; a codificação os ajusta ao que foi feito antes do MR.
 

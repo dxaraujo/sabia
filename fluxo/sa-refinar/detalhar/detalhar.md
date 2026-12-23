@@ -1,7 +1,7 @@
 ---
 {"fluxo": "detalhar", "dono": "sa-especificador",
  "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn e artefatos afetados e, com ELM, a pasta elm/, até elegível", "refinar a ft-031", "detalhar a ft-031", "refinamento conjunto", "ficha da ft-031", "alterei ft-031"],
- "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "aprovacao-do-cliente", "artefato-exclusivo", "elm-pela-sa-elm"],
+ "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "aprovacao-do-cliente", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "elm"}},
    {"id": "regras", "chama": "sa-entrevistar.entrevistar"},
@@ -19,10 +19,10 @@
 
 Pouco antes de alguém puxar, o especificador (ou o P.O.) com o Dev, e QA ou UX se houver, transforma regras e
 exemplos na ficha: regras, cenários `CT-nn`, os artefatos afetados (requisitos tocados, com a versão de referência) e, com ELM, a pasta
-`elm/` dos artefatos tocados, na autonomia da especificação escolhida. Com a DoR completa e a ficha aprovada por qualquer pessoa
-do `equipe.json`, a linha vai para `elegivel`. Curto no bug e no P: o bug sem requisito tocado é do Dev sozinho, com a
-ficha curta (passos · atual · esperado · reproduzido). A aprovação da ficha também se registra pelo
-Quadro Kanban (`sabia painel`), com o resto da DoR já marcado, e por ele se tira (a linha volta a `aceita`). Aceita
+`elm/` dos artefatos tocados, na autonomia da especificação escolhida. Com a ficha aprovada por qualquer pessoa do
+`equipe.json`, a linha vai para `elegivel`. A ficha tem o tamanho do item: no P e no bug, só pedido, cenários e o que não
+muda; o bug sem requisito tocado é do Dev sozinho. A aprovação da ficha também se registra pelo
+Quadro Kanban (`sabia painel`), e por ele se tira (a linha volta a `aceita`). Aceita
 fatia ou bug em `aceita` ou `elegivel`.
 
 ## Entrada: desvios do fluxo

@@ -12,7 +12,7 @@ O plano escrito e revisado, e o `formato_spec` e o `validar_spec` do `agentes.js
    - `ERROR` ou `WARNING` → corrija no passo `escrever` o que ele apontou, sem mudar o texto aprovado do requisito; se o
      que reprova é o texto aprovado → Em aberto ao especificador.
    - `INFO` de merge não reprova: registre no Em aberto do `status.md`, porque o `openspec archive` vai recusar o delta.
-2. **Pasta:** os arquivos da matriz do template `sa-plano/spec.md` para a trilha, o tipo e o formato, e o `research.md`.
+2. **Pasta:** os arquivos da matriz do template `sa-plano/spec.md` para a trilha, o tipo e o formato.
    Falta um, ou sobra um fora dela (como um `plano.md`) → passo `escrever`.
    **Com a seção Repositórios no `sabia.md`**, compare os do plano com a tabela do `status.md`. Falta um → crie nele a
    branch `<id>` pela base da equipe, com push (com o "sim"), e acrescente a linha. Sobra um sem commit, que não é o

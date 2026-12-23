@@ -9,6 +9,7 @@ import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSp
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { lerCronograma } from "./cronograma.mjs";
+import { artefatosAfetados, idDoArquivoElm, lerArquivoElm } from "./especificacao.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, statusDoProjeto, tabela, lerTexto, trabalhoDe } from "./status.mjs";
@@ -17,7 +18,7 @@ import { scriptDasTags, usoDaTag } from "./tags.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
-export { ID_ITEM };
+export { ID_ITEM, artefatosAfetados, idDoArquivoElm, lerArquivoElm };
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dataBr = (d) => (ehData(d) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d ?? "—");
 const dias = (a, b) => Math.floor((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -107,10 +108,10 @@ export function lerDocumento(texto) {
   return { titulo, campos, aprovado, secoes: secoes.map((s) => ({ titulo: s.titulo, texto: s.linhas.join("\n").replace(/<!--[\s\S]*?-->/g, "").trim() })) };
 }
 
-/** A ficha da fatia e do bug: o documento e, lidos das seções, as regras, os cenários, o Em aberto, as Decisões e a
- *  DoR. Seção fora do template fica só como texto. */
+/** A ficha da fatia e do bug: o documento e, lidos das seções, as regras, os cenários, o Em aberto e as Decisões.
+ *  Seção fora do template fica só como texto; a DoR das fichas antigas não é mais lida. */
 export function lerFicha(texto) {
-  const doc = lerDocumento(texto), sec = (t) => doc.secoes.find((s) => s.titulo.toLowerCase() === t.toLowerCase())?.texto ?? "";
+  const doc = semDor(lerDocumento(texto)), sec = (t) => doc.secoes.find((s) => s.titulo.toLowerCase() === t.toLowerCase())?.texto ?? "";
   const regras = sec("Regras").split("\n").map((l) => l.match(/^\s*[-*]\s*(R\d+)\s*·\s*(.*?)(?:\s*·\s*fonte:\s*(.*))?$/)).filter(Boolean).map((m) => ({ n: m[1], texto: m[2].trim(), fonte: m[3]?.trim() ?? null }));
   const cenarios = [];
   for (const l of sec("Cenários").split("\n")) {
@@ -123,10 +124,10 @@ export function lerFicha(texto) {
     atual[k] = atual[k] ? `${atual[k]} e ${p[2].trim()}` : p[2].trim();
     Object.defineProperty(atual, "_ultimo", { value: k, enumerable: false, writable: true });
   }
-  const dor = sec("DoR").split("\n").map((l) => l.match(/^\s*[-*]\s*\[([ xX])\]\s*(.*)$/)).filter(Boolean).map((m) => ({ ok: m[1] !== " ", texto: m[2].trim() }));
-  return { ...doc, regras, cenarios, em_aberto: tabelaDe(sec("Em aberto"), "Pergunta"), decisoes: tabelaDe(sec("Decisões"), "D-nn"), dor };
+  return { ...doc, regras, cenarios, em_aberto: tabelaDe(sec("Em aberto"), "Pergunta"), decisoes: tabelaDe(sec("Decisões"), "D-nn") };
 }
 
+const semDor = (doc) => ({ ...doc, secoes: doc.secoes.filter((x) => x.titulo !== "DoR") });
 const tabelaDe = (texto, coluna) => tabela(texto, coluna).filter((l) => !semValor(l[coluna]));
 
 /** Os documentos do item, lidos da pasta do projeto: a ficha (fatia e bug), o pitch e o PRD (épico) ou o registro
@@ -144,38 +145,6 @@ export function documentosDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
 
 // acima disto o arquivo não vai embutido na página: a linha aparece e o leitor manda abrir no editor
 export const LIMITE_ARQUIVO = 200 * 1024;
-
-/** Os Artefatos afetados da ficha que tocam requisito: `- <sigla>-<id> · inclui | altera | exclui · versão de
- *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
-export function artefatosAfetados(ficha) {
-  const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
-  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Za-z0-9]{3,10}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
-    const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
-    return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
-  });
-}
-
-/** O id que mora no nome do arquivo do `elm/`: `2101-REG-limite-saque.md` → `REG-2101`; o provisório
- *  `ep03-01-REG-limite-saque.md` → `REG-ep03-01` (o tipo em maiúsculas; o item, em minúsculas), e com a sigla da equipe
- *  `cor-ft031-01-HF-x.md` → `HF-cor-ft031-01`.
- *  Nulo no nome fora do padrão. → { id, slug }. */
-export function idDoArquivoElm(nome) {
-  const m = String(nome ?? "").match(/^(\d+|(?:[A-Z0-9]{3,10}-)?(?:EP|FT)\d+-\d+)-([A-Za-z]{2,3})-(.+)\.md$/i);
-  return m ? { id: `${m[2].toUpperCase()}-${m[1].toLowerCase()}`, slug: m[3] } : null;
-}
-
-/** Um arquivo do `elm/` (template `sa-elm/elm-arquivo.md`): o frontmatter (`type`, `title`, `status`, `verified`,
- *  `sources`, `publicado`) e o corpo, que é o que sobe ao DOORS. O estado: `aprovado` (`stable` com `verified`),
- *  `vigente` (`stable` sem ele: o original do commit de referência), `rascunho` (`draft`) ou `sem-status`. */
-export function lerArquivoElm(texto) {
-  const t = String(texto ?? ""), m = t.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/), fm = {};
-  for (const l of (m?.[1] ?? "").split("\n")) { const c = l.match(/^([A-Za-z_]+):\s*(.*?)\s*$/); if (c) fm[c[1]] = c[2].replace(/\s+#\s.*$/, "").trim(); }
-  const valor = (x) => { const v = (x ?? "").replace(/^(["'])(.*)\1$/, "$2").trim(); return v || null; };
-  const v = (fm.verified ?? "").match(/\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*(?:,[^}]*)?\}/), status = valor(fm.status);
-  return { tipo: valor(fm.type), titulo: valor(fm.title), status, aprovado: status === "stable" && v ? { por: v[1], em: v[2] } : null,
-    estado: status === "stable" ? (v ? "aprovado" : "vigente") : status === "draft" ? "rascunho" : "sem-status",
-    fontes: [...(fm.sources ?? "").matchAll(/\{\s*id:\s*([^}]*?)\s*\}/g)].map((x) => x[1]).filter(Boolean), publicado: valor(fm.publicado), corpo: m ? t.slice(m[0].length) : t };
-}
 
 /** Um CSV (o `CT.csv`: separador `;`, campo entre aspas com quebra de linha e `""`) em cabeçalho e linhas; a linha
  *  vazia não conta. Sem `;` no cabeçalho, o separador é a vírgula. */
@@ -526,7 +495,7 @@ body{height:auto;min-height:100dvh;overflow:visible}
 .vazio{color:var(--muted);font-size:14px}
 
 /* o documento é uma folha só: a faixa do Aprovado em cima, as seções separadas por um fio, com o nome da seção numa
-   coluna à esquerda; as seções vazias viram uma linha no fim */
+   coluna à esquerda */
 .doc{border-radius:var(--r);background:var(--card);box-shadow:var(--sombra);min-width:0}
 .doc>.vazio{padding:16px 24px}
 .doc-topo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:12px 24px;font-size:14px;line-height:20px;color:var(--ink);border-bottom:1px solid var(--fio)}
@@ -547,7 +516,6 @@ body{height:auto;min-height:100dvh;overflow:visible}
 .sec-c table{font-size:14px;width:100%;border-collapse:collapse}
 .sec-c th{padding:0 12px 6px 0;text-align:left;font:600 12px/18px var(--body);color:var(--muted)}
 .sec-c td{padding:7px 12px 7px 0;border-top:1px solid var(--fio);vertical-align:top}
-.doc-vazias{padding:12px 24px;border-top:1px solid var(--fio);font-size:13px;line-height:19px;color:var(--muted)}
 .regra{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--fio)}
 .regra:first-child{border-top:0;padding-top:0}
 .regra .n,.ct .n{font:600 12px/18px var(--mono);color:var(--muted)}
@@ -798,7 +766,7 @@ dialog .passos .extra code{white-space:nowrap}
   .acao .linha{justify-content:flex-start}
   .passo{text-align:left}
   .sem-agente{justify-items:start}
-  .sec,.doc-topo,.doc-vazias{padding-left:16px;padding-right:16px}
+  .sec,.doc-topo{padding-left:16px;padding-right:16px}
   .tl{padding:4px 16px}
   .arqs{padding:12px 16px 10px}
   .arq-l,.arqs.spec .arq-l{display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -860,7 +828,7 @@ export function paginaItem(d, token = "") {
 ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label="Outras ações">${p.alternativas.map((a) => `<button type="button" role="menuitem" data-caso="${esc(a.caso)}" data-fluxo="${esc(a.fluxo ?? "")}"${a.dispara.ok ? "" : " disabled"}>${esc(a.rotulo)}<span>${esc(a.dispara.ok || !a.dispara.texto ? a.cabe?.texto ?? "" : /^Cabe a/.test(a.dispara.texto) ? a.dispara.texto : `${a.cabe?.texto ?? ""} ${a.dispara.texto}`)}</span></button>`).join("")}</div>` : ""}`;
 
   // os documentos
-  // uma folha por documento: a faixa do Aprovado, as seções com conteúdo e, no fim, uma linha com as vazias
+  // uma folha por documento: a faixa do Aprovado e as seções com conteúdo
   const sec = (titulo, corpo) => `<section class="sec"><h2>${esc(titulo)}</h2><div class="sec-c">${corpo}</div></section>`;
   const secao = (doc, s) => {
     const t = s.titulo.toLowerCase();
@@ -873,8 +841,8 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const documento = (doc) => {
     const ap = doc.aprovado, campos = Object.entries(doc.campos);
     const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${d.planejamento}/`, ""))}</span>`;
-    const feitas = doc.secoes.filter((s) => s.titulo !== "Comentários").map((s) => [s, secao(doc, s)]), vazias = feitas.filter(([, h]) => !h).map(([s]) => s.titulo);
-    return `<article class="doc"><header class="doc-topo">${topo}</header>${feitas.filter(([, h]) => h).map(([, h]) => h).join("\n")}${vazias.length ? `<p class="doc-vazias">Sem conteúdo: ${esc(vazias.join(", "))}.</p>` : ""}</article>`;
+    const feitas = doc.secoes.filter((s) => s.titulo !== "Comentários").map((s) => secao(doc, s)).filter(Boolean);
+    return `<article class="doc"><header class="doc-topo">${topo}</header>${feitas.join("\n")}</article>`;
   };
   const NOME_SITU = (f) => (f.status === "em-andamento" ? d.colunas[f.coluna] ?? f.coluna : d.colunas[f.status] ?? f.status);
   const fatias = c.tipo === "épico" ? `<h2>Fatias</h2><section class="doc">${d.filhas.length ? `<ul class="filhas">${d.filhas.map((f) => `<li><a href="/item/${esc(f.id)}">${esc(f.id)}</a>${esc(f.titulo ?? "sem título")}<span>${esc(NOME_SITU(f))}${f.responsavel ? ` · ${esc(nome(f.responsavel))}` : ""}</span></li>`).join("")}</ul>` : '<p class="vazio">Ainda sem fatias: nascem ao fatiar o épico.</p>'}</section>` : "";
@@ -987,7 +955,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   ${blocoTags}
   ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
   ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ...(mrs ? [["MRs", `${c.mrs.filter((x) => x.estado === "mesclado").length} de ${mrs.length} mesclados`], ...mrs] : [[c.mrs?.length ? `MR ${esc(c.mrs[0].repositorio)}` : "MR", mr ?? "—"]])]) : ""}
-  ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["DoR", ficha.dor.length ? `${ficha.dor.filter((x) => x.ok).length} de ${ficha.dor.length}` : null], ["Cenários", String(ficha.cenarios.length)],
+  ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["Cenários", String(ficha.cenarios.length)],
     ["Em aberto que bloqueia", String(ficha.em_aberto.filter((x) => !semValor(x.Bloqueia) && x.Bloqueia !== "nada").length)]]) : ""}
   ${c.tipo === "épico" ? bloco("Documentos", ["pitch", "prd"].map((t) => { const x = d.documentos.find((y) => y.tipo === t); return [t === "prd" ? "PRD" : "Pitch", !x ? "não existe" : x.aprovado ? `aprovado · ${dataBr(x.aprovado.data).slice(0, 5)}` : "sem aprovação"]; })) : ""}
 </aside>`;

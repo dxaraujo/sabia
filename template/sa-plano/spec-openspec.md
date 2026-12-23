@@ -25,7 +25,7 @@ abaixo, todo requisito com `#### Scenario:` e toda tarefa com checkbox.
 **Fatia:** [ft-<nnn>](<caminho da ficha>) · **Trilha:** <rapida | completo>
 
 ## Why
-<motivo, a partir da Entrada e do Objetivo da ficha>
+<motivo, do Pedido da ficha, em 1 ou 2 frases>
 
 ## What Changes
 - <o que muda>
@@ -38,7 +38,7 @@ abaixo, todo requisito com `#### Scenario:` e toda tarefa com checkbox.
 - `<cap>`: <o que muda nela>
 
 ## Impact
-- <código, APIs e dados afetados>
+- <código (arquivo:linha), APIs e dados afetados>
 ```
 
 Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `## Decisões técnicas` no fim.
@@ -81,14 +81,14 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 
 ```markdown
 ## Context
-<estado atual, com arquivo:linha do research.md>
+<estado atual, com arquivo:linha>
 
 ## Goals / Non-Goals
 **Goals:** <…> · **Non-Goals:** <…>
 
 ## Decisions
 - <decisão> — <motivo>; <consequência> (<ADR <sigla>-NNNN | local>)
-<!-- contratos e dados; os critérios de pronto (Cenário CT-nn · Como executar · Esperado · Onde verificar) também aqui -->
+<!-- contratos e dados; os critérios de pronto (Cenário CT-nn · Como executar · Onde verificar) também aqui -->
 
 ## Risks / Trade-offs
 - <risco> → <mitigação>
@@ -98,7 +98,7 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 
 ```markdown
 ## 1. <grupo>
-- [ ] 1.1 Teste: <cenário> (CT-01), vermelho, e <implementação>, verde — pronto: `<comando>`
+- [ ] 1.1 Teste do CT-01, vermelho, e <implementação> imitando `<análogo>`, verde — pronto: `<comando>`
 
 ## 2. Validação
 - [ ] 2.1 Suíte completa (compilar, testes, lint, cobertura)

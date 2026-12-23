@@ -48,7 +48,7 @@ desse início até o `concluida_em` do backlog.
 
 | Tipo | Máquina | Quem grava |
 |---|---|---|
-| fatia e bug | `nova` → `aceita` → `elegivel` → `em-andamento` → `concluida` | `nova`: o cadastro · `aceita`: `sa-triar.triar` (ou `sa-refinar.fatiar`) · `elegivel`: `sa-refinar.detalhar` (DoR completa e ficha aprovada) · `em-andamento`: `sa-desenvolver.iniciar` · `concluida`: `sa-desenvolver.encerrar` |
+| fatia e bug | `nova` → `aceita` → `elegivel` → `em-andamento` → `concluida` | `nova`: o cadastro · `aceita`: `sa-triar.triar` (ou `sa-refinar.fatiar`) · `elegivel`: `sa-refinar.detalhar` (ficha aprovada) · `em-andamento`: `sa-desenvolver.iniciar` · `concluida`: `sa-desenvolver.encerrar` |
 | épico | `a-moldar` → `em-especificacao` → `fatiado` → `concluido` | `a-moldar`: o cadastro · `em-especificacao`: investir na `sa-refinar.moldar` · `fatiado`: `sa-refinar.fatiar` · `concluido`: `sa-desenvolver.encerrar`, no merge da última fatia aberta |
 | sustentação | `nova` → `em-andamento` → `concluida` | `sa-atender.atender` |
 
@@ -65,7 +65,7 @@ o atendimento e a especificação do épico, concluir o atendimento e o item com
 cancelar, a entrada e a saída da sprint e a ordem.
 
 Não há status de adiamento: adiar é impedir com a data "até". `em-revisao` é derivado do MR aberto e nunca se grava.
-A elegível que perde um item da DoR volta a `aceita`. O item que sai da sprint e estava `em-andamento` volta a
+A elegível que perde a aprovação da ficha volta a `aceita`. O item que sai da sprint e estava `em-andamento` volta a
 `elegivel` (sustentação: `nova`), na virada (`sa-planejamento.sprint`) ou no meio dela (`sa-status.situacao`).
 
 ## Coluna `depende de`

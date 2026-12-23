@@ -1,5 +1,5 @@
 ---
-{"resumo": "Pede pistas, lança a sa-pesquisar.pesquisar num subagente e grava os fatos no research.md."}
+{"resumo": "Pede pistas, lança a sa-pesquisar.pesquisar num subagente; no completo, o que pesa numa decisão fica no research.md."}
 ---
 ## Entrada
 
@@ -15,14 +15,16 @@ A ficha, os artefatos afetados, o `elm/` e a trilha.
    Com a extração do Reversa, peça também o que a `traceability/spec-impact-matrix.md` liga ao trecho tocado e os
    `adrs/` da área ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).
    Com a seção Repositórios no `sabia.md`, diga os do item e a pasta de cada um, e peça que aponte qual outro o comportamento toca.
-3. Grave os fatos no `research.md` pelo template `sa-plano/research.md`, como vieram, e faça commit.
+3. Use os fatos no plano, com `arquivo:linha`. No completo, grave no `research.md`, pelo template `sa-plano/research.md`, só o
+   que mudou ou sustenta uma decisão, e faça commit. Na rápida não há `research.md`: o fato entra onde é usado (o análogo na
+   tarefa, a causa raiz e a restrição no desenho).
 4. Divergência entre documento e código: fora dos artefatos afetados → passo `cadastro` (`obs` `origem ft-nnn`); dentro dos artefatos afetados →
    Em aberto ao especificador, porque o texto aprovado pode precisar mudar. Requisito ou caso de uso afetado que não
    está nos artefatos afetados também vai ao Em aberto do especificador.
 
 ## Saída
 
-`research.md` gravado → passo `decisoes`.
+Os fatos → passo `decisoes`.
 
 ## Pare se
 

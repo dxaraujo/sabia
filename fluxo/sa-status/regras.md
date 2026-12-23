@@ -9,7 +9,7 @@ Valem em todos os fluxos da skill.
   com o "ok"), a `sa-status.perfil` (o `.sabia/local/perfil.json`, fora do git), a `sa-status.situacao` (a linha do item no `backlog.md` e, na devolução, as do `sprint-<nn>.md`, com o "sim") e a
   `sa-status.comentar` (a seção Comentários do documento do item, com o "sim"). O EWM é da `sa-elm`.
 - **Coleta única**: todos os fluxos leem pela coleta da `sa-status.painel` (do `sa-status.painel.backlog-e-sprint` ao
-  `sa-status.painel.trava-de-artefato`), sempre da branch base remota depois do `git fetch --quiet`. Sem rede, a branch base local,
+  `sa-status.painel.mesmo-requisito`), sempre da branch base remota depois do `git fetch --quiet`. Sem rede, a branch base local,
   com o aviso "dados locais".
 - **Modo da equipe** (`npx sabia equipe`): no `kanban` não há sprint. Onde um passo lê a sprint aberta, leia o
   `<planejamento>/kanban.md` inteiro; as datas do ciclo são as da semana atual; não mostre meta, dias restantes, reserva

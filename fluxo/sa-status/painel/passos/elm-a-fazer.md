@@ -26,4 +26,4 @@ fora da iteração, horas não lançadas). Nada aqui trava: as duas linhas de `e
 
 ## Saída
 
-A seção `ELM a fazer` → passo `trava-de-artefato`.
+A seção `ELM a fazer` → passo `mesmo-requisito`.

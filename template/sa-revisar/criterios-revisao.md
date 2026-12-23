@@ -26,13 +26,13 @@ Item que não se aplica à trilha (a trivial não tem plano; a rápida do OpenSp
 ## L — Plano da fatia
 
 Entrada: a pasta da spec (Kiro: `requirements.md` ou `bugfix.md`, `design.md`, `tasks.md`; OpenSpec: `proposal.md`,
-o delta, `tasks.md` e, no completo, `design.md`), `research.md`, a ficha, o `prd.md` do épico e, com ELM, os
-arquivos aprovados de `elm/`.
+o delta, `tasks.md` e, no completo, `design.md` e `research.md`), a ficha, o `prd.md` do épico e, com ELM, os
+arquivos de `elm/`.
 
 | # | Verificação | Severidade |
 |---|---|---|
 | L1 | Todo cenário CT-nn da ficha tem critério de aceite na spec, com o mesmo CT-nn, e nenhum critério sai da ficha. Todo valor visível ao usuário no "Então" (texto, rótulo, mensagem, formato) aparece igual, palavra por palavra. No bug, o `bugfix.md` (ou o delta MODIFIED) tem o atual com evidência, o esperado com fonte e o Não muda da ficha | BLOQUEANTE |
-| L2 | O delta traz o texto completo de cada requisito dos artefatos afetados (OpenSpec: ADDED para inclui, MODIFIED para altera, REMOVED para exclui; Kiro: o bloco completo de cada requisito), copiado do texto aprovado da ficha, do `prd.md` ou de `elm/`, sem reescrita | BLOQUEANTE |
+| L2 | O delta traz o texto completo de cada requisito dos artefatos afetados (OpenSpec: ADDED para inclui, MODIFIED para altera, REMOVED para exclui; Kiro: o bloco completo de cada requisito), copiado do texto da ficha, do `prd.md` ou de `elm/`, sem reescrita | BLOQUEANTE |
 | L3 | Todo critério tem ao menos uma tarefa no `tasks.md`; o bug começa pelo teste que reproduz o defeito e pelos testes do Não muda | BLOQUEANTE |
 | L4 | Os caminhos, classes e análogos citados existem, ou estão marcados "a criar" | BLOQUEANTE |
 | L5 | Nenhuma regra de negócio sem fonte (Regras e Decisões da ficha, `prd.md`, `elm/` aprovado). Expectativa de teste existente que muda está listada no plano com a decisão de uma pessoa | BLOQUEANTE |
@@ -42,7 +42,7 @@ arquivos aprovados de `elm/`.
 | L9 | Tarefas pequenas, na ordem de dependência, cada uma com o comando que prova que terminou | IMPORTANTE |
 | L10 | Todo componente do design aparece em alguma tarefa, e vice-versa | IMPORTANTE |
 | L11 | Nada fora do escopo da fatia; refatoração preparatória só no trecho tocado e como tarefa do plano | IMPORTANTE |
-| L12 | `research.md` com fatos e `arquivo:linha`, sem opinião; o plano não contradiz os fatos | SUGESTÃO |
+| L12 | Fato do código citado com `arquivo:linha`, e o plano não o contradiz; nada repetido entre o delta, o desenho e as tarefas | SUGESTÃO |
 
 Origem de cada achado: `plano` (quem desenvolve corrige), `ficha` ou `PRD` (cenário ausente, regra contraditória:
 destino `volta-spec`).

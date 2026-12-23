@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O `research.md` e a ficha.
+Os fatos da pesquisa e a ficha.
 
 ## Faça
 

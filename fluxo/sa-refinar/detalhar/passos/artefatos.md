@@ -1,9 +1,9 @@
 ---
-{"resumo": "Busca no vigente os requisitos que as regras tocam, classifica em inclui, altera ou exclui, mostra o que achou e pergunta se há outro artefato afetado; a resposta vira Decisão, com quem respondeu."}
+{"resumo": "Busca no vigente os requisitos que as regras tocam, classifica em inclui, altera ou exclui, mostra o que achou e pergunta se há outro artefato afetado; sem nenhum, a ficha fica sem a seção."}
 ---
 ## Entrada
 
-Regras e cenários dos passos anteriores, o Requisito citado da Entrada e, na fatia de épico, os artefatos afetados que a
+Regras e cenários dos passos anteriores, o Requisito citado do Pedido e, na fatia de épico, os artefatos afetados que a
 `sa-refinar.fatiar` gravou.
 
 ## Faça
@@ -29,17 +29,16 @@ Regras e cenários dos passos anteriores, o Requisito citado da Entrada e, na fa
      essa regra e não está nesta lista?".
    - **Não achou:** "Realizei a pesquisa por estes termos e não encontrei nenhum artefato que referencie essa regra. Você
      conhece artefato que possa ser afetado por esta regra?".
-   - Sim → a pessoa informa quais; classifique e grave cada um pelos itens 3 e 4. Não, e sem nenhuma linha → `nenhum requisito`.
+   - Sim → a pessoa informa quais; classifique e grave cada um pelos itens 3 e 4. Não, e sem nenhuma linha → a ficha fica sem a seção.
 6. **Quem responde:** quem tem `especificador`, na fatia e no bug que toca requisito; no bug sem requisito tocado, quem conduz.
-7. **Registre em Decisões**, com quem respondeu: `Artefatos afetados conferidos: <ids | nenhum>; termos: <termos>`, e diga se o
-   ELM não foi consultado.
+7. Diga se o ELM não foi consultado.
 
 ## Saída
 
-A seção Artefatos afetados e a Decisão → passo `elm`.
+A seção Artefatos afetados, quando há → passo `elm`.
 
 ## Pare se
 
-- Sem a resposta → não grave `nenhum requisito`.
+- Sem a resposta → não conclua que não há requisito: a pergunta vai ao Em aberto.
 - Sem quem responde na sessão → grave o que a busca achou, mande a pergunta ao Em aberto, para os nomes com `especificador`, com
-  `Bloqueia: esta fatia`, e siga: o item fica `aceita`.
+  `Bloqueia: merge`, e siga.

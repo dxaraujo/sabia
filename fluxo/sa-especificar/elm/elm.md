@@ -6,8 +6,7 @@
    {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
    {"id": "tarefa", "chama": "sa-elm.item"},
    {"id": "pasta", "saidas": {"fatia ou bug concluida com 'Publicação: pendente'": "conferir", "todos editados, sem aprovação": "conferir", "todos aprovados": "devolver", "sem formato_spec no agentes.json": "fim", "fora da branch base sem o sim à troca, ou árvore com alteração de outro fluxo": "fim"}},
-   {"id": "trava", "travas": ["artefato-exclusivo"], "saidas": {"todo artefato afetado segurado por outra fatia": "devolver"}},
-   {"id": "baixar", "chama": "sa-elm.baixar"},
+   {"id": "baixar", "apelidos": ["trava"], "chama": "sa-elm.baixar"},
    {"id": "referencia", "saidas": {"a gravação na branch base parou": "fim"}},
    {"id": "editar", "subagente": true, "travas": ["um-nivel-de-subagente"], "saidas": {"autonomia manual: o especificador altera direto no DOORS": "fim", "IA supervisionada ou IA autopilot": "conferir", "o subagente mudou arquivo fora do elm/ do item": "fim"}},
    {"id": "sincronizar", "chama": "sa-elm.baixar", "saidas": {"sincronizado (o arquivo já é o DOORS)": "aprovar", "a ficha não está em Especificação manual": "fim"}},
@@ -52,8 +51,7 @@ aberto), o `formato_spec` do `agentes.json` e o template `sa-elm/elm-arquivo.md`
   Decisões da ficha.
 - O `elm/` é gravado só na branch base. Sessão em outra branch → no passo `pasta`, troque para a base com o "sim" (árvore
   limpa) e só volte à branch anterior no passo `devolver` (ou numa parada); nas gravações deste fluxo, não vale o Voltar do
-  `commit-na-branch-base`. Nunca grave o `elm/` na branch da fatia, onde a trava de artefato e a publicação não o
-  veem. Ele chega à fatia pelo rebase da branch na base.
+  `commit-na-branch-base`. Nunca grave o `elm/` na branch da fatia, onde a publicação não o vê. Ele chega à fatia pelo rebase da branch na base.
 - Edite só os artefatos afetados. Outro que apareça entra nos artefatos afetados da ficha no mesmo commit.
 - A autonomia da linha Especificação da ficha vale até o fim da especificação e não muda no meio.
 - Arquivo editado depois de aprovado perde o `verified`, volta a `status: draft` e volta ao passo `aprovar`.

@@ -3,14 +3,14 @@
 ---
 ## Entrada
 
-A linha e a ficha da fatia ou do bug (Entrada, e Objetivo e artefatos afetados na fatia de épico); na fatia de épico, o
+A linha e a ficha da fatia ou do bug (Pedido e, na fatia de épico, os artefatos afetados); na fatia de épico, o
 `prd.md` do pai.
 
 ## Faça
 
 1. Use a `sa-entrevistar.entrevistar`: até 5 perguntas por rodada, cada uma com a recomendação; os fatos do código
    ela busca pela `sa-pesquisar`.
-2. Bug ou P: uma rodada curta (a regra e os exemplos). M ou G: Example Mapping (regras, exemplos e perguntas).
+2. Bug ou P: uma rodada curta, direto nos exemplos que viram cenário; Regras e Decisões só para o que não cabe num cenário. M ou G: Example Mapping (regras, exemplos e perguntas).
 3. Cada regra vira uma linha `R<n> · <texto> · fonte: <D-nn | <sigla>-<id>>`. A decisão de uma pessoa vai para a
    tabela Decisões da ficha (`D-nn | Decisão | Por quê | Quem | Quando | Fonte`); sem fonte e sem decisão, a pergunta fica
    para o passo `duvidas`.

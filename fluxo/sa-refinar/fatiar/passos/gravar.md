@@ -1,5 +1,5 @@
 ---
-{"resumo": "Prepara as linhas aceita das fatias logo abaixo do épico, na ordem do P.O., as fichas com Objetivo, artefatos afetados e cenários do PRD, e o épico em fatiado, num commit."}
+{"resumo": "Prepara as linhas aceita das fatias logo abaixo do épico, na ordem do P.O., as fichas com Pedido, artefatos afetados e cenários do PRD, e o épico em fatiado, num commit."}
 ---
 ## Entrada
 
@@ -14,7 +14,7 @@ A tabela aprovada e ordenada no passo `perguntar`.
    Depois de gravar, rode `npx sabia cronograma --validar`: com erro, corrija antes do commit.
    Se o item dividido está no `cobertura.md`, passe os ids da linha dele para as fatias novas e rode
    `npx sabia reversa cobertura`; as linhas da seção No sistema novo vão com elas para a ficha de cada uma.
-2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: Tipo `fatia`, Pai `ep-nn`, Objetivo, artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (os `CT-nn` se numeram no detalhar) e
+2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: Tipo `fatia`, Pai `ep-nn`, Pedido (o que a fatia entrega e para quê), artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (os `CT-nn` se numeram no detalhar) e
    `**Aprovado:** <usuario> · AAAA-MM-DD` de quem deu o ok.
 3. **Épico** → status `fatiado`; na linha `ep-nn · especificação` da sprint aberta, `concluida_em` = hoje (a tarefa de
    especificação do épico termina aqui; sem a linha, nada a gravar).

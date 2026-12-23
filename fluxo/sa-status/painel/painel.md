@@ -1,6 +1,6 @@
 ---
 {"fluxo": "painel", "dono": "sa-desenvolvedor",
- "quando": ["daily, só leitura: WIP, vazão, lead time, idade, urgente, impedidos, MRs esperando pessoa, topo puxável, refinamento, Sustentação e reserva de capacidade, fila de triagem, publicação pendente, trava de artefato e a sugestão", "status", "painel", "bom dia", "onde parei", "como está a sprint"],
+ "quando": ["daily, só leitura: WIP, vazão, lead time, idade, urgente, impedidos, MRs esperando pessoa, topo puxável, refinamento, Sustentação e reserva de capacidade, fila de triagem, publicação pendente, itens no mesmo requisito e a sugestão", "status", "painel", "bom dia", "onde parei", "como está a sprint"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"sem .sabia/sabia.md": "fim"}},
@@ -14,7 +14,7 @@
    {"id": "execucao"},
    {"id": "publicacao-pendente"},
    {"id": "elm-a-fazer"},
-   {"id": "trava-de-artefato"},
+   {"id": "mesmo-requisito", "apelidos": ["trava-de-artefato"]},
    {"id": "metricas"},
    {"id": "urgente"},
    {"id": "impedidos"},
@@ -32,5 +32,5 @@
 # Painel do fluxo
 
 Para bots e scripts, `npx sabia status` devolve o mesmo estado em JSON estável, sem modelo. Coleta (backlog e sprint da branch base, branches `<id>`, `status.md`, MR, `tasks.md`, acordos, equipe, Sustentação,
-loop, publicação, trava) → métricas → seções → sugestão → "seguir com a sugestão?". Não grava nada. Os passos
+loop, publicação) → métricas → seções → sugestão → "seguir com a sugestão?". Não grava nada. Os passos
 de coleta valem também para os outros fluxos da skill.

@@ -3,12 +3,15 @@
 ---
 ## Entrada
 
-As linhas livres dos artefatos afetados (passo `trava`) que ainda não têm arquivo em `elm/` ou commit de referência, e o template `sa-elm/elm-arquivo.md`.
+As linhas dos artefatos afetados que ainda não têm arquivo em `elm/` ou commit de referência, e o template `sa-elm/elm-arquivo.md`.
 
 ## Faça
 
 Arquivo de altera ou exclui já no disco, sem commit de referência (a gravação anterior parou) → não baixe de novo: vai
 direto ao passo `referencia`.
+
+Outro item em aberto muda o mesmo requisito (está nos artefatos afetados dele, ou no `elm/` da pasta da spec dele) → avise,
+dizendo qual, e siga com os dois: a `sa-elm.publicar` confere se o texto mudou no DOORS antes de subir.
 
 1. **Altera e exclui.** Peça à `sa-elm.baixar` (modo artefato) o texto inteiro, o título e o `modificado_em` pelo id.
    Grave `elm/<id do ELM>-<TIPO>-<slug>.md` pelo template `sa-elm/elm-arquivo.md`: o frontmatter (`type`, `title`

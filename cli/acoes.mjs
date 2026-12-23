@@ -75,11 +75,6 @@ const comSecao = (t, titulo, corpo) => {
   if (!s) return `${t.replace(/\n*$/, "")}\n\n## ${titulo}\n${corpo}\n`;
   return [...s.ls.slice(0, s.i + 1), corpo, "", ...s.ls.slice(s.j)].join("\n");
 };
-const dorDe = (t) => (secaoDe(t, "DoR")?.texto ?? "").split("\n").map((l) => l.match(/^\s*[-*]\s*\[([ xX])\]\s*(.*)$/)).filter(Boolean).map((m) => ({ ok: m[1] !== " ", texto: m[2].trim() }));
-const marcarDor = (t, re, ok) => t.split("\n").map((l) => { const m = l.match(/^(\s*[-*]\s*\[)[ xX](\]\s*)(.*)$/); return m && re.test(m[3]) ? `${m[1]}${ok ? "x" : " "}${m[2]}${m[3]}` : l; }).join("\n");
-// o item da DoR que é a própria aprovação, e os que só valem com ELM
-const DOR_APROVACAO = /^ficha aprovada/i, DOR_ELM = /^com ELM/i;
-const usaElm = (raiz) => { const d = path.join(raiz, ".sabia/config/elm"); return fs.existsSync(d) && fs.readdirSync(d).some((f) => /^pa_.*\.json$/.test(f)); };
 // o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** pab-ep-03`)
 const comPai = (t, pai) => t.replace(/^\*\*Tipo:\*\*.*$/m, (l) => (/\*\*Pai:\*\*/.test(l) ? l.replace(/(\*\*Pai:\*\*\s*)[^·]*?(\s*·|$)/, (_, a, b) => `${a}${pai || "—"}${b}`)
   : pai ? l.replace(/^(\*\*Tipo:\*\*\s*[^·]*?)(\s*·.*)?$/, (_, a, b) => `${a} · **Pai:** ${pai}${b ?? ""}`) : l));
@@ -293,8 +288,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (tipo !== "bug" && (esperado || passos)) throw new Error("esperado e passos são do bug");
     if (tipo !== "sustentação" && deOnde) throw new Error("a origem do pedido é da sustentação");
     const cabFicha = (t) => `**Tipo:** ${t}${pai ? ` · **Pai:** ${pai}` : ""}`;
-    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("fatia")}\n\n## Entrada\n**Pedido:** ${pedido} · **Quem pediu:** ${relator}\n`;
-    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("bug")}\n\n## Entrada\n**Passos:** ${passos || "—"} · **Atual:** ${pedido} · **Esperado:** ${esperado || "—"} · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${relator}\n`;
+    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("fatia")}\n\n## Pedido\n${pedido}\n**Quem pediu:** ${relator}\n`;
+    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("bug")}\n\n## Pedido\n**Passos:** ${passos || "—"} · **Atual:** ${pedido} · **Esperado:** ${esperado || "—"} · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${relator}\n`;
     else if (tipo === "sustentação") arquivos[`${PLAN}/sustentacao/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Categoria:** ${serie} · **Origem:** ${deOnde || "—"} · **Pedido por:** ${relator} · **Prazo:** ${prazo || "—"} · **Responsável:** —\n\n## Pedido\n${pedido}\n\n## Critério de pronto\n\n## Atividade\n\n## Resposta\n\n## Horas\n| Data | Horas |\n|---|---|\n`;
     for (const f of Object.keys(arquivos)) if (f !== BACKLOG && fs.existsSync(path.join(raiz, f))) throw new Error(`${f} já existe`);
     const aviso = tipo === "sustentação" ? `${id} já está na fila da sa-atender` : tipo === "épico" ? `${id} entra a moldar: o pitch é da sa-refinar.moldar` : `${id} entra como nova: a triagem é da sa-triar`;
@@ -564,29 +559,26 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     out.commit = `${item.id} aprovar PRD`;
     out.avisos.push("o fatiamento é da sa-refinar.fatiar");
   } else if (acao.tipo === "aprovar-ficha") {
-    // a aprovação da ficha (sa-refinar.detalhar, passo ficha): com o resto da DoR marcado, o item fica elegível.
-    // O código confere o checklist, não o conteúdo: isso é de quem aprova, qualquer pessoa da equipe
+    // a aprovação da ficha (sa-refinar.detalhar, passo ficha): a ficha aprovada deixa o item elegível.
+    // O conteúdo é de quem aprova, qualquer pessoa da equipe
     daEquipe();
     if (!fb || item.status !== "aceita") throw new Error(`${item.id} não é uma fatia ou um bug aceita`);
     const ficha = doc("ficha");
     if (ficha === null) throw new Error("o item ainda não tem ficha");
-    const dor = dorDe(ficha), elm = usaElm(raiz), falta = dor.filter((d) => !d.ok && !DOR_APROVACAO.test(d.texto) && (elm || !DOR_ELM.test(d.texto)));
-    if (!dor.length) throw new Error("a ficha ainda não tem a DoR: o detalhamento é da sa-refinar.detalhar");
-    if (falta.length) throw new Error(`${falta.length === 1 ? "falta 1 item" : `faltam ${falta.length} itens`} da DoR: ${falta.map((d) => d.texto).join("; ")}`);
     if (sonda) return SONDA;
-    gravaDoc("ficha", marcarDor(comAprovado(ficha, `${usuario.usuario} · ${hoje}`), DOR_APROVACAO, true));
+    gravaDoc("ficha", comAprovado(ficha, `${usuario.usuario} · ${hoje}`));
     naLinha((l) => { l.status = "elegivel"; });
     naTarefa("especificação", (l) => { if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; l.concluida_em = hoje; }, false);
     out.commit = `backlog: refinamento ${item.id}`;
     out.avisos.push("puxar o item é da sa-desenvolver.iniciar");
   } else if (acao.tipo === "desaprovar-ficha") {
-    // o caminho de volta: a ficha perde o Aprovado e o item volta a aceita, como a elegível que perde um item da DoR
+    // o caminho de volta: a ficha perde o Aprovado e o item volta a aceita
     daEquipe();
     if (!fb || item.status !== "elegivel") throw new Error(`${item.id} não é uma fatia ou um bug elegível`);
     if (sonda) return SONDA;
     const motivo = limpo(acao.motivo);
     if (!motivo) throw new Error("diga por que a aprovação sai");
-    if (doc("ficha") !== null) gravaDoc("ficha", marcarDor(comAprovado(doc("ficha"), "—"), DOR_APROVACAO, false));
+    if (doc("ficha") !== null) gravaDoc("ficha", comAprovado(doc("ficha"), "—"));
     naLinha((l) => { l.status = "aceita"; comObs(l, `aprovação retirada em ${hoje}: ${motivo}`); });
     out.commit = `backlog: refinamento ${item.id}`;
     if (abertas.some((x) => x.Trabalho === "desenvolvimento")) if (!sprint.kanban) out.avisos.push("a tarefa de desenvolvimento segue na sprint: devolva o item ao backlog se ele não entra mais");

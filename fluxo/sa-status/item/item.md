@@ -9,7 +9,7 @@
    {"id": "terminal", "saidas": {"terminal": "fim"}},
    {"id": "impedida", "saidas": {"impedido": "mostrar-e-seguir"}},
    {"id": "triagem-e-refinamento", "saidas": {"casou": "mostrar-e-seguir"}},
-   {"id": "desenvolvimento", "saidas": {"casou": "mostrar-e-seguir", "item rodando na IA autopilot": "fim", "trava de artefato": "fim"}},
+   {"id": "desenvolvimento", "saidas": {"casou": "mostrar-e-seguir", "item rodando na IA autopilot": "fim"}},
    {"id": "epico", "saidas": {"casou": "mostrar-e-seguir"}},
    {"id": "sustentacao"},
    {"id": "mostrar-e-seguir", "saidas": {"seguiu ou terminou": "fim", "sem a booleana": "fim"}},

@@ -26,7 +26,7 @@ ft-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> 
 
 ## Glossary
 - **<Sistema_X>**: <o componente que responde pelos critérios>
-<!-- só os termos usados aqui; nenhum → Não se aplica. -->
+<!-- só os termos usados aqui; nenhum → a seção não aparece. -->
 
 ## Requirements
 
@@ -81,19 +81,21 @@ Para toda entrada sem `condicaoDoDefeito`, o resultado é igual ao de antes da c
 <texto completo do requisito, copiado do aprovado>
 ```
 
-Current, Expected e Unchanged vêm da Entrada e de Não muda da ficha. `## Requisitos tocados` só quando os artefatos afetados têm
+Current, Expected e Unchanged vêm do Pedido e de Não muda da ficha. `## Requisitos tocados` só quando os artefatos afetados têm
 requisito. As primeiras tarefas do bug são sempre o teste que reproduz o defeito e os testes de preservação.
 
 ## `design.md` (completo e Quick Spec)
+
+Na rápida, só Overview, Architecture e Testing Strategy, e as outras quando têm o que dizer; no completo, as que a fatia usa.
 
 ```markdown
 # Design Document: ft-<nnn> <título>
 
 ## Overview
-<abordagem em 3–6 linhas; no bug, a causa raiz com arquivo:linha do research.md>
+<abordagem em 3–6 linhas; no bug, a causa raiz com arquivo:linha>
 
 ## Architecture
-<padrões a seguir (análogos do research.md) · árvore de arquivos (criar | alterar) · árvore de chamadas do caminho principal>
+<padrões a seguir (análogos, com arquivo:linha) · árvore de arquivos (criar | alterar) · árvore de chamadas do caminho principal>
 
 ## Components and Interfaces
 <assinaturas e contratos>
@@ -113,9 +115,9 @@ requisito. As primeiras tarefas do bug são sempre o teste que reproduz o defeit
 - Pontos de teste: <o mais alto possível, pela interface pública>
 - Critérios de pronto:
 
-| Cenário | Como executar | Esperado | Onde verificar |
-|---|---|---|---|
-| CT-01 <título> | <chamada, tela ou job> | <o "Então" do cenário, com os mesmos valores visíveis> | <resposta · banco · log> |
+| Cenário | Como executar | Onde verificar |
+|---|---|---|
+| CT-01 | <chamada, tela ou job> | <resposta · banco · log> |
 
 ## Decisões técnicas
 - <decisão> — <motivo>; <consequência: o que fica mais fácil ou mais difícil> (<ADR <sigla>-NNNN | local>)
@@ -135,7 +137,7 @@ requisito. As primeiras tarefas do bug são sempre o teste que reproduz o defeit
 ## Tasks
 
 - [ ] 1. <comportamento> (CT-01)
-  - [ ] 1.1 Teste em `<Teste>`: <cenário> (vermelho) e implementar `<unidade>` imitando `<análogo>` (verde)
+  - [ ] 1.1 Teste em `<Teste>` (vermelho) e implementar `<unidade>` imitando `<análogo>` (verde)
   - Pronto quando: `<comando de teste único>` verde
   - _Requirements: 1.1_
 - [ ]* 2. <tarefa opcional>

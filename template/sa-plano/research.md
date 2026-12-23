@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do research.md da fatia, escrito pela sa-plano com os fatos devolvidos pela sa-pesquisar (curto na rápida)."}
+{"resumo": "As seções dos fatos que a sa-pesquisar devolve; no completo, a sa-plano guarda no research.md só os que pesam numa decisão."}
 ---
 ```markdown
 # Pesquisa — ft-<nnn> <título>
@@ -34,5 +34,6 @@
 <o que foi procurado e não existe — evita que o plano invente>
 ```
 
-Seção sem conteúdo leva `Não se aplica.`. Na rápida, curto: só as seções que a fatia usa têm conteúdo. Nada de
-opinião nem solução: só fatos com `arquivo:linha`, como a pesquisa devolveu.
+A `sa-pesquisar` devolve os fatos nestas seções. O arquivo só existe no completo e guarda só o que mudou ou sustenta uma decisão
+do plano: seção sem conteúdo não aparece, e o que já está na ficha, no delta ou no desenho não se repete. Nada de opinião nem
+solução: só fatos com `arquivo:linha`. O Não encontrado fica sempre que há algo nele, porque evita que o plano invente.

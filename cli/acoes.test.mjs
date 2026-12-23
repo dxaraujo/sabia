@@ -56,11 +56,11 @@ test("criar: o cadastro pelo quadro — o próximo id da série, a linha no fim 
   // fatia: FT é a série da fatia e do bug; o id conta os terminais; o texto da pessoa não quebra a tabela
   const f = preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar o extrato | em CSV", pedido: "Baixar o extrato\nem CSV", quem: "externo: financeiro" }, { usuario: bia, agora });
   assert.equal(f.arquivos[BACKLOG].trimEnd().split("\n").at(-1), "| ft-006 | Exportar o extrato em CSV | fatia | nova |  |  |  |  | externo: financeiro |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |");  // quem pediu é o relator
-  assert.equal(f.arquivos[".sabia/planejamento/fatias/ft-006-exportar-o-extrato-em-csv.md"], "# ft-006 · Exportar o extrato em CSV\n\n**Tipo:** fatia\n\n## Entrada\n**Pedido:** Baixar o extrato em CSV · **Quem pediu:** externo: financeiro\n");
+  assert.equal(f.arquivos[".sabia/planejamento/fatias/ft-006-exportar-o-extrato-em-csv.md"], "# ft-006 · Exportar o extrato em CSV\n\n**Tipo:** fatia\n\n## Pedido\nBaixar o extrato em CSV\n**Quem pediu:** externo: financeiro\n");
   assert.deepEqual([f.id, f.commit, f.avisos], ["ft-006", "backlog: cadastro ft-006", ["ft-006 entra como nova: a triagem é da sa-triar"]]);
   assert.equal(fs.existsSync(path.join(p, ".sabia/planejamento/fatias")), false);  // preparar não grava
   const b = preparar(p, { tipo: "criar", item: "bug", titulo: "Erro no login", pedido: "Erro 500 com senha vazia" }, { usuario: bia, agora });
-  assert.match(b.arquivos[".sabia/planejamento/fatias/ft-006-erro-no-login.md"], /\*\*Tipo:\*\* bug\n\n## Entrada\n\*\*Passos:\*\* — · \*\*Atual:\*\* Erro 500 com senha vazia · \*\*Esperado:\*\* — · \*\*Reproduzido:\*\* detalhe insuficiente · \*\*Quem pediu:\*\* bia\n$/);
+  assert.match(b.arquivos[".sabia/planejamento/fatias/ft-006-erro-no-login.md"], /\*\*Tipo:\*\* bug\n\n## Pedido\n\*\*Passos:\*\* — · \*\*Atual:\*\* Erro 500 com senha vazia · \*\*Esperado:\*\* — · \*\*Reproduzido:\*\* detalhe insuficiente · \*\*Quem pediu:\*\* bia\n$/);
   // épico: só a linha, a moldar; sustentação: a série da categoria e o registro
   const e = preparar(p, { tipo: "criar", item: "épico", titulo: "Cobrança automática" }, { usuario: bia, agora });
   assert.deepEqual([Object.keys(e.arquivos), e.arquivos[BACKLOG].trimEnd().split("\n").at(-1)], [[BACKLOG], "| ep-02 | Cobrança automática | épico | a-moldar |  |  |  |  | bia |  | cadastro por bia em 2026-11-21 | 2026-11-21 |  |  |"]);
@@ -223,22 +223,18 @@ test("transições sem agente: triagem, aprovações, assumir e concluir gravam 
   assert.deepEqual([Object.keys(m.arquivos), m.arquivos[`${PL}/epicos/EP-02-dois/prd.md`], m.commit], [[`${PL}/epicos/EP-02-dois/prd.md`], "# PRD — EP-02 Dois\n**Aprovado:** ana · 2026-11-21\n\n## Problema\nx\n", "EP-02 aprovar PRD"]);
   esc({ [`${PL}/epicos/EP-02-dois/prd.md`]: m.arquivos[`${PL}/epicos/EP-02-dois/prd.md`] });
   assert.throws(() => faz({ tipo: "aprovar-prd", id: "EP-02" }), /já está aprovado \(ana · 2026-11-21\)/);
-  // aprovar a ficha: o resto da DoR marcado (o item do ELM só conta com ELM) → Aprovado, a DoR, elegível e o fim da especificação
-  assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-003" }), /falta 1 item da DoR: cenários CT-nn com Então verificável/);
+  // aprovar a ficha → Aprovado, elegível e o fim da especificação; a DoR da ficha antiga não conta e fica como está
   assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-004" }), /não é uma fatia ou um bug aceita/);
   // qualquer pessoa da equipe aprova a ficha: aqui, a bia, sem produto
   m = faz({ tipo: "aprovar-ficha", id: "FT-002" }, bia);
-  assert.match(m.arquivos[`${PL}/fatias/FT-002-dois.md`], /\*\*Aprovado:\*\* bia · 2026-11-21\n[\s\S]*- \[ \] com ELM[^\n]*\n- \[x\] ficha aprovada/);
+  assert.match(m.arquivos[`${PL}/fatias/FT-002-dois.md`], /\*\*Aprovado:\*\* bia · 2026-11-21\n[\s\S]*- \[ \] com ELM/);
   assert.match(linha(m, "FT-002"), /\| fatia \| elegivel \|/);
   assert.equal(linha(m, "FT-002", SP), "| FT-002 | especificação | bia |  | 2026-11-17 | 2026-11-21 |");
   assert.equal(m.commit, "backlog: refinamento FT-002");
-  esc({ ".sabia/config/elm/pa_x.json": "{}" });
-  assert.throws(() => faz({ tipo: "aprovar-ficha", id: "FT-002" }, bia), /falta 1 item da DoR: com ELM/);
-  fs.rmSync(path.join(p, ".sabia/config"), { recursive: true });
   // tirar a aprovação: volta a aceita, com o porquê na obs
   assert.throws(() => faz({ tipo: "desaprovar-ficha", id: "FT-004", motivo: "regra mudou" }, null), /não está no equipe.json/);
   m = faz({ tipo: "desaprovar-ficha", id: "FT-004", motivo: "regra mudou" }, caio);
-  assert.match(m.arquivos[`${PL}/fatias/FT-004-quatro.md`], /\*\*Aprovado:\*\* —\n[\s\S]*- \[ \] ficha aprovada/);
+  assert.match(m.arquivos[`${PL}/fatias/FT-004-quatro.md`], /\*\*Aprovado:\*\* —\n/);
   assert.match(linha(m, "FT-004"), /\| aceita \|.*\| aprovação retirada em 2026-11-21: regra mudou \|/);
 
   // assumir o atendimento: a reserva (1 item) já foi consumida pelo AT-002 — só produto puxa assim mesmo; o urgente passa
@@ -278,7 +274,7 @@ test("transições sem agente: triagem, aprovações, assumir e concluir gravam 
   assert.deepEqual(de("FT-001", bia), ["aceitar", "pedir-informacao", "impedir", "cancelar"]);
   assert.deepEqual(de("EP-01", ana), ["investir", "nao-investir", "para-sprint", "impedir"]);
   assert.deepEqual(de("EP-04", bia), ["investir ✗ isso é de quem tem produto", "nao-investir ✗ isso é de quem tem produto"]);
-  assert.deepEqual(de("FT-003", ana), ["aprovar-ficha ✗ falta 1 item da DoR: cenários CT-nn com Então verificável", "para-sprint", "impedir", "cancelar"]);
+  assert.deepEqual(de("FT-003", ana), ["aprovar-ficha", "para-sprint", "impedir", "cancelar"]);
   assert.deepEqual(de("FT-005", caio), ["para-backlog", "impedir", "cancelar"]);
   assert.deepEqual(de("FT-005", caio, { "FT-005": { em: null } }), ["concluir", "para-backlog", "impedir", "cancelar"]);
   assert.deepEqual(de("AT-002", caio), ["concluir", "para-backlog", "impedir", "cancelar"]);

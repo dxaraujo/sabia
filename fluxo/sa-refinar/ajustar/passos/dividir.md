@@ -10,10 +10,9 @@ A fatia ou o bug e o corte aprovados no passo `previa` (inclusive a fatia sem pa
 1. A original fica com a primeira parte, e o id dela não muda: a ficha perde as regras, os cenários e os artefatos afetados que
    saem.
 2. Cada outra parte nasce pelo passo `cadastro`, já `aceita` (com o tamanho), com o mesmo tipo e pai,
-   `veio de ft-nnn` na `obs`, a linha logo abaixo da original e ficha própria com o seus artefatos afetados e cenários.
+   `veio de ft-nnn` na `obs`, a linha logo abaixo da original e ficha própria com os seus artefatos afetados e cenários.
 3. O arquivo de `elm/` do requisito que muda de fatia vai junto: `git mv` para a pasta da spec da nova.
-4. As fichas mexidas voltam para `**Aprovado:** —`, e a DoR de cada uma é refeita (a `elegivel` que perde um ponto volta
-   a `aceita`).
+4. As fichas mexidas voltam para `**Aprovado:** —`, e a `elegivel` volta a `aceita`.
 
 ## Saída
 

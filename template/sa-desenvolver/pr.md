@@ -8,7 +8,7 @@ ft-<nnn> — <título>
 <1–3 linhas do comportamento entregue>
 
 ## Porquê
-<motivo, da Entrada e do Objetivo da ficha> · Ficha: [ft-<nnn>](<caminho da ficha>) · Spec: <pasta da spec | trivial: sem pasta>
+<motivo, do Pedido da ficha> · Ficha: [ft-<nnn>](<caminho da ficha>) · Spec: <pasta da spec | trivial: sem pasta>
 
 ## Evidência
 - CI: <pipeline do último commit: verde | vermelho | sem CI: suíte local verde> (baseline: último pipeline da branch base)
@@ -33,7 +33,7 @@ ft-<nnn> — <título>
 <só no item em mais de um repositório: uma linha por MR, `<repositório>: <url>` · Spec: <link da pasta na branch do principal>; num só, tire a seção>
 
 ## Artefatos afetados
-<<sigla>-<id> · inclui | altera | exclui, como na ficha | nenhum requisito>
+<<sigla>-<id> · inclui | altera | exclui, como na ficha; sem requisito tocado, tire a seção>
 
 ## Lições aprendidas
 <só na trilha trivial: lição · regra proposta | —>

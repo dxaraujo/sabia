@@ -24,14 +24,12 @@ Só fatia ou bug; épico e sustentação não casam aqui.
 - MR aprovado com CI verde, ou mergeado sem o item `concluida` → o autor (`sa-desenvolver.encerrar`).
 - MR fechado sem merge → mostre e aponte `sa-desenvolver.codificar`.
 - Aceite humano (revisão humana) pedido → qualquer pessoa (`sa-verificar.revisao-humana`).
-- Trava de artefato → mostre quem tem a precedência e pare.
 
 ## Saída
 
-Casou → passo `mostrar-e-seguir`. Rodando na IA autopilot ou trava de artefato → o fluxo termina. Não casou → passo
+Casou → passo `mostrar-e-seguir`. Rodando na IA autopilot → o fluxo termina. Não casou → passo
 `epico`.
 
 ## Pare se
 
 - Item rodando na IA autopilot → mostre o passo e pare.
-- Trava de artefato → mostre a precedência e pare.

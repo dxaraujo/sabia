@@ -22,4 +22,4 @@ Quem pode: qualquer pessoa da equipe, em qualquer status do item, até no conclu
 
 Comentário não é decisão nem pendência: o que decide uma regra vai para Decisões, e a pergunta que bloqueia vai para
 Em aberto, pelos fluxos donos do documento (`sa-refinar`, `sa-prd`, `sa-atender`). O comentário não muda o status, o
-Aprovado nem a DoR, e não vai para o EWM (o comentário do work item é da `sa-elm.item`).
+Aprovado, e não vai para o EWM (o comentário do work item é da `sa-elm.item`).

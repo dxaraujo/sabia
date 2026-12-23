@@ -42,8 +42,8 @@ No `toolkit.json`, `passo.passo` é o id do passo no formato `skill.fluxo.passo`
 A tarefa roda num subagente de contexto novo, cópia do `sa-desenvolvedor` (sem a ferramenta de subagente, na própria
 sessão, registrado em Desvios). Com o desvio:
 
-1. A sessão principal manda o pedido curto, com o contrato do passo e a skill do toolkit: a tarefa, o `design.md`, o
-   `research.md`, os pontos de teste e os Comandos do `.sabia/sabia.md`.
+1. A sessão principal manda o pedido curto, com o contrato do passo e a skill do toolkit: a tarefa, o `design.md` e o
+   `research.md` (onde existem), os pontos de teste e os Comandos do `.sabia/sabia.md`.
 2. O subagente carrega a skill, trabalha e devolve o que fez (arquivos e resumo). Não lança outro subagente.
 3. A sessão principal confere o `git status` (só os arquivos da tarefa) e o contrato e segue o fluxo. Fora do
    contrato → devolve uma vez com o que falta; de novo fora → registra em Desvios do `status.md`.

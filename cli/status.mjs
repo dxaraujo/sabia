@@ -16,6 +16,7 @@ import { normalizarTags, paresParecidos, tagsEmUso } from "./tags.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 import { itensDaRede, redeDe } from "./cronograma.mjs";
 import { modoDe, tipoDe } from "./modo.mjs";
+import { avisosDosArquivos } from "./especificacao.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -426,6 +427,10 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   };
   const loopDe = (id) => { try { return lerLoop(raiz, id); } catch { return null; } };
 
+  // os avisos que saem da ficha e da pasta da spec
+  let comElm = false; try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); comElm = Boolean(c.elm && typeof c.elm === "object"); } catch { /* sem agentes.json legível */ }
+  const doArquivo = avisosDosArquivos(raiz, plan, backlog.map((l) => { const status = statusColuna(l.status); return { id: l.id, tipo: l.tipo, status, trilha: status === "em-andamento" ? mdDe(l.id)?.trilha ?? null : null }; }), { comElm });
+
   // os cards: o backlog inteiro, mais as linhas da sprint que não estão nele; `na_sprint` separa a sprint
   const linhas = sprint?.itens ?? [];
   // o que impede cada item, conferido no backlog da equipe dele; com várias equipes, o das outras vem do remoto
@@ -475,6 +480,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     if (!terminal) for (const e of rede.erros.filter((x) => x.id === l.id)) aviso("precedencia", "atencao", e.texto);
     if (andando && rede.espera.get(l.id)?.length) aviso("precedencia", "atencao", `começou antes de ${rede.espera.get(l.id).join(", ")} terminar`);
     const falta = st === "nova" ? l.obs?.match(/falta: ([^·]+)/)?.[1].trim() : null;
+    for (const a of doArquivo.get(l.id) ?? []) aviso(a.tipo, "atencao", a.mensagem);
     if (falta) aviso("falta-informacao", "atencao", `falta: ${falta}`);
     if (sprint?.aberta && !terminal) {
       for (const x of daSprint) if (semValor(x["Responsável"])) aviso("sem-responsavel", "atencao", `sem responsável ${onde} (${x.Trabalho})`);

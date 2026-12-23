@@ -1,5 +1,19 @@
 # Mudanças
 
+## 3.2.0
+
+- **A DoR acabou.** O item fica `elegivel` quando alguém da equipe aprova a ficha. O checklist de 10 itens saiu da ficha, dos passos e do
+  painel.
+- **A ficha tem o tamanho do item.** P e bug: Pedido, Cenários e, se houver, Não muda. M e G: também Regras e Decisões. Requisitos tocados e
+  perguntas só aparecem quando existem, e seção vazia não aparece. A Entrada e o Objetivo viraram o Pedido. A ficha antiga continua abrindo.
+- **Duas paradas viraram aviso**, com ELM: planejar com requisito ainda sem aprovação e dois itens em aberto no mesmo requisito. O trabalho
+  segue; a publicação já confere se o texto mudou no DOORS. O merge continua exigindo o requisito aprovado.
+- **Avisos novos no cartão**, calculados pelo código: requisito sem aprovação, outro item no mesmo requisito, pergunta em aberto na ficha e
+  pasta da spec acima do alvo. Nenhum trava.
+- **Pasta da spec sem repetição**: o requisito mora no delta, o esperado no cenário, a decisão no desenho, e o resto cita pelo id. A trilha
+  rápida não tem mais `research.md`; no completo, ele guarda só o que pesou numa decisão. O alvo é de 1.200 palavras na rápida e 2.500 no
+  completo.
+
 ## 3.1.6
 
 - **Menos texto para o agente ler**: assumir, planejar, codificar e encerrar uma fatia somavam 38.048 palavras de instrução, e agora

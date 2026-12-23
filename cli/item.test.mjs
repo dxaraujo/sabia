@@ -23,21 +23,24 @@ function escrever(base, arquivos) {
   }
   return base;
 }
-const modelo = (rel) => fs.readFileSync(path.join(REPO, "template", rel), "utf8").match(/```markdown\n([\s\S]*?)\n```/)[1];
+const modelo = (rel, n = 0) => [...fs.readFileSync(path.join(REPO, "template", rel), "utf8").matchAll(/```markdown\n([\s\S]*?)\n```/g)][n][1];
 
-test("ficha: o modelo do framework é lido inteiro — Aprovado, campos, regras, cenários, Em aberto, Decisões e DoR", () => {
-  const f = lerFicha(modelo("sa-refinar/ficha.md"));
+test("ficha: o modelo do framework é lido inteiro — Aprovado, campos, regras, cenários, Em aberto e Decisões; o do P é curto; a ficha antiga abre sem a DoR", () => {
+  const f = lerFicha(modelo("sa-refinar/ficha.md", 1));
   assert.equal(f.titulo, "ft-031 · Limitar o desconto de pontualidade");
   assert.deepEqual(f.aprovado, { usuario: "ana.souza", data: "2026-10-15", anuencia: null });
   assert.deepEqual(f.campos, { Tipo: "fatia", Pai: "ep-03", "Especificação": "IA supervisionada" });
-  assert.deepEqual(f.secoes.map((s) => s.titulo), ["Entrada", "Objetivo", "Regras", "Cenários", "Não muda", "Artefatos afetados", "Em aberto", "Decisões", "DoR"]);
+  assert.deepEqual(f.secoes.map((s) => s.titulo), ["Pedido", "Regras", "Cenários", "Não muda", "Artefatos afetados", "Em aberto", "Decisões"]);
   assert.deepEqual(f.regras, [{ n: "R1", texto: "O desconto de pontualidade nunca passa de 10% do valor da parcela", fonte: "D-01" }, { n: "R2", texto: "O teto vale por parcela, não por contrato", fonte: "D-02" }]);
   assert.deepEqual(f.cenarios.map((c) => ({ ...c })), [
     { n: "CT-01", titulo: "Desconto acima do teto é limitado", dado: "uma parcela de R$ 1.000,00 com desconto de pontualidade calculado em R$ 150,00", quando: "o pagamento é feito até o vencimento", entao: "o desconto aplicado é de R$ 100,00" },
     { n: "CT-02", titulo: "Desconto abaixo do teto não muda", dado: "uma parcela de R$ 1.000,00 com desconto de pontualidade calculado em R$ 50,00", quando: "o pagamento é feito até o vencimento", entao: "o desconto aplicado é de R$ 50,00" }]);
   assert.deepEqual(f.em_aberto, [{ Pergunta: "O teto vale para contratos renegociados?", "Para quem": "ana.souza", Bloqueia: "CT-02" }]);
   assert.deepEqual(f.decisoes.map((d) => [d["D-nn"], d.Quem, d.Quando]), [["D-01", "ana.souza (P.O.)", "2026-10-15"], ["D-02", "ana.souza (P.O.)", "2026-10-15"]]);
-  assert.deepEqual([f.dor.length, f.dor.filter((d) => d.ok).length, f.dor[5]], [10, 9, { ok: false, texto: "com ELM, arquivos de elm/ aprovados pelo especificador" }]);
+  const p = lerFicha(modelo("sa-refinar/ficha.md"));
+  assert.deepEqual([p.secoes.map((s) => s.titulo), p.cenarios.length, p.regras.length], [["Pedido", "Cenários", "Não muda"], 1, 0]);
+  const antiga = lerFicha("# ft-1 · x\n\n**Aprovado:** ana · 2026-10-15\n\n## Entrada\n**Pedido:** x\n\n## Objetivo\ny\n\n## DoR\n- [x] tamanho ≤ G\n");
+  assert.deepEqual([antiga.aprovado.usuario, antiga.secoes.map((s) => s.titulo)], ["ana", ["Entrada", "Objetivo"]]);
 });
 
 test("documentos: o pitch, o PRD e o registro dos modelos; o Aprovado vazio, com anuência e ausente", () => {
@@ -51,7 +54,7 @@ test("documentos: o pitch, o PRD e o registro dos modelos; o Aprovado vazio, com
   assert.deepEqual(reg.campos, { Categoria: "AT (Atendimento)", Origem: "chamado 4521", "Pedido por": "área de segurança", Prazo: "2026-10-16", "Responsável": "joao.lima" });
   // fora do modelo, nada falha: vira texto da seção
   const solto = lerFicha("sem título\n\n## Regras\ntexto corrido, sem R1\n\n## Outra\n| a | b |\n");
-  assert.deepEqual([solto.titulo, solto.regras, solto.cenarios, solto.dor, solto.secoes[0].texto], [null, [], [], [], "texto corrido, sem R1"]);
+  assert.deepEqual([solto.titulo, solto.regras, solto.cenarios, solto.secoes[0].texto], [null, [], [], "texto corrido, sem R1"]);
   assert.deepEqual(lerFicha("").secoes, []);
 });
 
@@ -71,7 +74,7 @@ test("markdown para HTML: escapa tudo, desenha lista, caixa de marcar, tabela, c
 // ---------- o projeto sintético ----------
 
 const CAB = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
-const FICHA = modelo("sa-refinar/ficha.md").replace("2026-10-15\n**Tipo", "2026-11-18\n**Tipo");
+const FICHA = modelo("sa-refinar/ficha.md", 1).replace("2026-10-15\n**Tipo", "2026-11-18\n**Tipo");
 const ARQUIVOS = {
   ".sabia/local/perfil.json": { usuario: "caio.reis", equipes: ["pab"], ativa: "pab", autonomia: "IA supervisionada" },
   ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro"] },
@@ -189,7 +192,7 @@ test("página do item: o cabeçalho, o botão com o dono, as abas, a barra e o q
   const html = paginaItem(dadosDe(proj, "FT-031"), "tok");
   for (const pedaco of ['<meta name="sabia-token" content="tok">', "<title>FT-031 · Limitar o desconto de pontualidade</title>", 'data-tipo="fatia"', '<a href="/">', "Em andamento · Em desenvolvimento",
     'id="proximo" data-caso="codificar" data-fluxo="sa-desenvolver.codificar">', "Retomar a codificação", '<span class="rot">Próximo passo</span>', '<p class="passo">Cabe a Caio Reis.</p>', '<article class="doc"><header class="doc-topo">', '<section class="sec"><h2>Regras</h2>', 'data-fluxo="sa-status.item">Consultar o item<span>Cabe a qualquer pessoa da equipe.</span>', "Cabe a Caio Reis.", 'data-aba="doc" aria-pressed="true">Ficha<', 'data-aba="timeline"',
-    '<span class="n">R1</span>', '<span class="n">CT-02</span>', "<b>Então</b> o desconto aplicado é de R$ 50,00", "Responsável da tarefa em execução", "<strong>Caio Reis</strong>", "<dt>Fase</dt><dd>implementando</dd>", "<dt>DoR</dt><dd>9 de 10</dd>",
+    '<span class="n">R1</span>', '<span class="n">CT-02</span>', "<b>Então</b> o desconto aplicado é de R$ 50,00", "Responsável da tarefa em execução", "<strong>Caio Reis</strong>", "<dt>Fase</dt><dd>implementando</dd>",
     '<a href="/item/EP-03">EP-03</a>', '<link rel="stylesheet" href="/vendor/xterm.css">', '<script src="/vendor/xterm.js"></script><script src="/vendor/addon-fit.js"></script>', 'id="term"', "No quadro como Caio Reis (desenvolvedor)", 'id="alternativas"', 'id="term-expandir" hidden>Expandir</button><button type="button" id="term-recolher" hidden>Recolher</button><button type="button" id="term-encerrar" hidden>Encerrar</button>',
     ".term.expandido{position:fixed;inset:0", "--item-max:1560px", ".av{flex:none;display:grid;place-items:center;width:28px;height:28px;min-width:28px;aspect-ratio:1"])
     assert.ok(html.includes(pedaco), pedaco);
@@ -283,7 +286,7 @@ test("elm/: o id pelos dois formatos de nome, o frontmatter com os três estados
   // aprovado sem conferir o DOORS (conferir.md): o verified leva doors: nao-conferido e continua aprovado
   assert.deepEqual([lerArquivoElm("---\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01, doors: nao-conferido}\n---\nx").estado, lerArquivoElm("---\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01, doors: nao-conferido}\n---\nx").aprovado],
     ["aprovado", { por: "bia.lima", em: "2026-12-01" }]);
-  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md"))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-ft031-01", acao: "inclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md", 1))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-ft031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- nenhum requisito\n- HF-12 · exclui\n- REG-9 · consulta · versão de referência —\n")), [{ id: "HF-12", acao: "exclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- HF-COR-FT031-01 · inclui · versão de referência —\n")), [{ id: "HF-COR-FT031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(undefined), []);

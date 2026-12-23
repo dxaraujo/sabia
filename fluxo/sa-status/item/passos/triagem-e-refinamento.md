@@ -9,4 +9,4 @@ O estado.
 
 Fatia ou bug:
 - `nova` → `sa-triar.triar`;
-- `aceita` → `sa-refinar.detalhar`, que aguarda se a trava de artefato prende o item.
+- `aceita` → `sa-refinar.detalhar`.

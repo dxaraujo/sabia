@@ -16,10 +16,10 @@ sprint, ofereça refazer o cronograma (`sa-planejamento.projeto`).
 
 1. **Desenvolvimento**: itens `elegivel` (fatia ou bug). Prioridade `crítica` primeiro, depois a ordem das linhas do
    `backlog.md`, até a sobra menos as linhas de especificação escolhidas. Item impedido não entra; o que espera outro (a coluna `depende de`) só entra se quem ele espera
-   termina antes ou está na mesma sprint. O item preso pela trava de artefato
-   (`sa-status.pendencias`) entra com o aviso `aguarda <FT> (artefato <id>)`.
+   termina antes ou está na mesma sprint. Dois itens que mudam o mesmo requisito
+   (`sa-status.pendencias`) entram com o aviso.
 2. **Atendimento**: itens sustentação `nova` ou `em-andamento` com prazo dentro da sprint, até a reserva de capacidade.
-3. Qualquer pessoa da equipe diz se cabe; quem tem `produto` decide. A DoR é só o checklist da ficha.
+3. Qualquer pessoa da equipe diz se cabe; quem tem `produto` decide.
 
 ## Saída
 
