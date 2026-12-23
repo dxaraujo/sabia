@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR" data-sobria="sobria-sabia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Migração do legado · Sabiá</title>
+<meta name="description" content="Como o Sabiá leva um sistema antigo, lido pelo Reversa, para o sistema novo: Kanban de escopo fechado, arquivos criados, plano até o prazo, perguntas em aberto e a conferência antes de desligar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="sabia.css">
+<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+<style>
+.semanas{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr)) minmax(120px,.6fr);gap:10px;min-width:900px}
+.rola{overflow-x:auto;margin:16px 0 6px;padding-bottom:4px}
+.sem{background:var(--grey);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.sem h4{margin:0 0 2px;font:600 14px/20px var(--display);color:var(--title)}
+.sem h4 small{display:block;font:400 12.5px/17px var(--body);color:var(--muted)}
+.sem .it{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 10px;font-size:13.5px;line-height:18px;color:var(--ink)}
+.sem .it.cr{border-color:var(--orange);box-shadow:inset 0 3px 0 var(--orange)}
+.sem .it b{display:block;font:500 12px/17px var(--mono);color:var(--title)}
+.sem .it small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.sem.folga{background:none;border:1.5px dashed var(--line)}
+.sec-m{scroll-margin-top:70px}
+.sec-m h3{font-size:18px;margin:24px 0 8px}
+.sec-m p.tx{max-width:80ch;margin:8px 0}
+.sec-m td code{white-space:nowrap}
+.sec-m :is(p,li) a{color:var(--acento)}
+.sec-m pre.cod+.scroll,.sec-m .diag+p{margin-top:18px}
+.sec-m table{min-width:680px}
+.lead-sec{align-items:start}
+@media (max-width:820px){.lead-sec{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
+    <span class="ver">3.1.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
+    <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
+  </div>
+  <nav class="tabs" aria-label="Páginas">
+    <a href="index.html">Início</a><a href="como-comecar.html">Como começar</a><a href="como-funciona.html">Como funciona</a><a href="fluxos.html">Fluxos</a><a href="papeis.html">Papéis e agentes</a><a href="arquivos.html">Arquivos</a><a href="ciclo.html">Ciclo da fatia</a><a href="kanban.html">Quadro Kanban</a><a href="migracao.html" aria-current="page">Migração do legado</a><a href="toolkits.html">Toolkits</a><a href="elm.html">IBM ELM</a><a href="aprovacoes.html">Aprovações e travas</a><a href="glossario.html">Termos e glossário</a><a href="arquitetura.html">Arquitetura</a>
+  </nav>
+  <header class="sign page"><h1>Migração do legado</h1><p class="lead">O Reversa lê o sistema antigo e escreve o que ele faz. O Sabiá transforma isso num projeto com itens, ordem e data, compara com o sistema novo e só deixa desligar o antigo quando cada regra estiver provada.</p><div class="bands" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+<nav class="indice" aria-label="Nesta página"><a href="#lugares">Onde fica cada coisa</a><a href="#caminho">O caminho</a><a href="#destino">O repositório de destino</a><a href="#arquivos">Arquivos criados</a><a href="#prazo">O plano até o prazo</a><a href="#aberto">Pontos em aberto</a><a href="#desligar">Provar e desligar</a></nav>
+<section id="lugares" class="sec-m"><div class="lead-sec"><h2>Onde fica cada coisa</h2><p>Esta página segue uma equipe no modo <code>kanban</code>, com escopo <code>fechado</code>. O exemplo é inventado: uma biblioteca troca o sistema antigo, e as saídas são as dos comandos rodados nele, algumas encurtadas.</p></div>
+<figure class="diag"><svg viewBox="0 0 1080 330" role="img" aria-labelledby="tl"><title id="tl">O repositório do legado com a extração do Reversa é só lido; o planejamento fica no repositório novo e lê também o código dele</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--title)"/></marker><marker id="ponta-l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker></defs>
+<text class="t" x="14" y="24">Repositório do legado</text><text class="t" x="454" y="24">Repositório de destino (o sistema novo)</text>
+<rect class="cxs" x="440" y="38" width="630" height="270" rx="10"/>
+<rect class="cx" x="14" y="38" width="290" height="270" rx="8"/><text class="t" x="30" y="66">Extração do Reversa</text><text class="m" x="30" y="90">_reversa_sdd/</text><text class="s" x="30" y="110">regras, com arquivo e linha</text><text class="s" x="30" y="130">perguntas em aberto</text><text class="s" x="30" y="150">decisões do time de migração</text><text class="s" x="30" y="170"></text><text class="s" x="30" y="190">Quem escreve: o Reversa.</text><text class="s" x="30" y="210">O Sabiá só lê.</text><rect class="cx" x="456" y="54" width="290" height="238" rx="8"/><text class="t" x="472" y="82">Planejamento do Sabiá</text><text class="m" x="472" y="106">.sabia/planejamento/</text><text class="s" x="472" y="126">itens, releases e cronograma</text><text class="s" x="472" y="146">cobertura e mapa das regras</text><text class="s" x="472" y="166">confronto e provas</text><text class="s" x="472" y="186"></text><text class="s" x="472" y="206">Quem escreve: o Sabiá,</text><text class="s" x="472" y="226">com o ok da pessoa.</text><rect class="cx" x="862" y="54" width="192" height="238" rx="8"/><text class="t" x="878" y="82">Código novo</text><text class="m" x="878" y="106">src/ …</text><text class="s" x="878" y="126">o que já existe</text><text class="s" x="878" y="146">o que falta</text><text class="s" x="878" y="166">o que faz diferente</text><text class="s" x="878" y="186"></text><text class="s" x="878" y="206">Quem escreve:</text><text class="s" x="878" y="226">a equipe, por MR.</text>
+<path class="seta" d="M304 120H454"/><text class="s lb" x="379" y="110" text-anchor="middle">regras e perguntas</text>
+<path class="seta ret" d="M456 226H306"/><text class="s lb" x="380" y="250" text-anchor="middle">o que se descobriu,</text><text class="s lb" x="380" y="267" text-anchor="middle">levado pela pessoa</text>
+<path class="seta" d="M862 120H748"/><text class="s lb" x="805" y="110" text-anchor="middle">confronto</text>
+<path class="seta" d="M746 226H860"/><text class="s lb" x="803" y="216" text-anchor="middle">itens</text>
+</svg><figcaption>Os dois repositórios ficam lado a lado na máquina. O planejamento mora no destino, junto do código que vai mudar.</figcaption></figure>
+<p class="tx">Um projeto <b>Kanban de escopo fechado</b> não tem sprint, review nem retrospectiva: a equipe puxa o próximo item quando há vaga. O que o torna fechado é ter um fim conhecido, com uma meta e, se houver, um prazo. Tudo isso fica no <code>acordos.json</code>:</p><pre class="cod">{
+  "modo": "kanban",
+  "escopo": "fechado",
+  "meta": "desligar o sistema antigo da biblioteca",
+  "prazo": "2027-02-26",
+  "vazao_inicial": 2,
+  "dias_por_tamanho": {"P": 1, "M": 2, "G": 3}
+}</pre>
+</section>
+<section id="caminho" class="sec-m"><div class="lead-sec"><h2>O caminho, da extração à virada</h2><p>Diga <b>“planejar a migração do legado”</b>. O agente conduz os passos e roda os comandos; as decisões são da equipe. Quem grava o projeto é quem tem o papel <code>produto</code>.</p></div>
+<div class="scroll"><table><thead><tr><th>Passo</th><th>O que o Sabiá faz</th><th>O que a pessoa decide</th></tr></thead><tbody>
+<tr><td>1. Ler a extração</td><td>Mostra as regras, as perguntas, o que o Reversa já decidiu e o que não conseguiu ler.</td><td>O que não vai para o sistema novo, com o motivo. O que vale quando o legado e o sistema novo discordam.</td></tr>
+<tr><td>2. Montar o molde</td><td>Divide as regras em grupos e categorias, por processos ou por arquivos, na origem ou no destino.</td><td>Os grupos e as categorias. Um grupo sem nenhuma regra numa categoria vira pergunta: não muda nada ali, ou ninguém olhou?</td></tr>
+<tr><td>3. Confrontar com o destino</td><td>Procura cada regra no código novo e diz a situação e o lugar.</td><td>Confirma o que já existe. Só com esse sim a regra deixa de virar item.</td></tr>
+<tr><td>4. Criar os itens</td><td>Propõe um épico por grupo e categoria, e as fatias com o tamanho e as regras que cada uma leva.</td><td>Ajusta: junta, divide, tira ou muda o tamanho.</td></tr>
+<tr><td>5. Ordenar</td><td>Propõe quem espera quem e as releases. A última é a virada.</td><td>Confirma cada espera, pelo motivo dela.</td></tr>
+<tr><td>6. Montar o cronograma</td><td>Distribui os itens pelas semanas e diz se cabe no prazo.</td><td>Dá o ok. Se não cabe, escolhe entre mais vazão, outra data ou menos escopo.</td></tr>
+</tbody></table></div><p class="tx">Antes do ok, tudo é rascunho em <code>.sabia/local/</code>, fora do git. O projeto não é gravado enquanto houver regra confirmada (🟢) sem destino, pergunta aberta (🔴) sem dono, ou a política de discordância por preencher. O que cada passo faz está em <a href="fluxos.html#sa-planejamento.projeto">Fluxos</a>.</p>
+</section>
+<section id="destino" class="sec-m"><div class="lead-sec"><h2>Como o repositório de destino é visto</h2><p>O destino não é uma folha em branco. O Sabiá procura cada regra do legado no código novo, nas tabelas de parâmetro, na configuração, nas telas e nos testes. O resultado é o <b>confronto</b>, e ele muda o tamanho do trabalho.</p></div>
+<div class="scroll"><table><thead><tr><th>Situação no destino</th><th>Exemplo</th><th>O que acontece</th></tr></thead><tbody>
+<tr><td><b>já existe</b></td><td>O leitor leva até três livros: <code>LimiteService.java:2</code></td><td>Não vira item. Fica registrada com o lugar e ainda precisa de prova antes da virada.</td></tr>
+<tr><td><b>tem parte</b></td><td>O prazo é de quatorze dias; o novo calcula sete</td><td>Vira item, com o tamanho só do que falta.</td></tr>
+<tr><td><b>faz diferente</b></td><td>A multa é de um real; o novo cobra cinquenta centavos</td><td>Vira item e segue a política escolhida: vale o legado, vale o novo, ou o legado com exceções.</td></tr>
+<tr><td><b>não achada</b></td><td>Renovar até duas vezes</td><td>Vira item. O confronto guarda onde se procurou, porque não achar não prova que não existe.</td></tr>
+<tr><td><b>a conferir</b></td><td>O arquivo citado mudou depois do confronto</td><td>Olha-se de novo antes de contar com ela.</td></tr>
+<tr><td><b>sem par</b></td><td>O destino não tem onde encaixar</td><td>Pergunta: constrói ou não vai?</td></tr>
+</tbody></table></div>
+<h3>Adaptar, e não copiar</h3>
+<p class="tx">O item não pede para reescrever o programa antigo. A ficha dele traz a regra, a situação no destino e o critério: para a mesma entrada, o mesmo resultado. Como fazer isso dentro da arquitetura nova é decidido no plano de cada item, lendo o código de destino. Esta é a ficha gravada para a multa, resumida:</p><pre class="cod"># bib-ft-004 · Cobrar a multa por dia de atraso
+
+**Conferência com o legado:** para a mesma entrada, o mesmo resultado do
+sistema antigo nas regras da Fonte
+**Quando discordam:** vale o legado (decisão de bia.lima em 22/12)
+
+## No sistema novo
+| Regra      | Situação      | Onde                                         |
+| BIB-MUL-01 | faz diferente | MultaService.java:2: cobra cinquenta centavos |
+
+## Em aberto
+| Pergunta                     | Para quem | Bloqueia                     |
+| A multa tem um valor máximo? | bia.lima  | esta fatia, até 10/01/2027   |</pre>
+<p class="tx"><b>O confronto envelhece.</b> Ele guarda o commit em que o destino foi olhado. Quando o arquivo de uma regra muda depois disso, ela volta a “a conferir”, e o <code>npx sabia reversa inventario --confronto &lt;arquivo&gt;</code> diz quais são. A situação no destino aparece na ficha do item, e não no backlog nem no quadro.</p>
+<p class="tx"><b>Projeto que começa do zero:</b> sem sistema novo, o passo do confronto é pulado e toda regra que vai é item. A fundação (acesso, integrações) entra como item também, antes dos dados.</p>
+</section>
+<section id="arquivos" class="sec-m"><div class="lead-sec"><h2>Os arquivos criados</h2><p>Todos ficam em <code>.sabia/planejamento/</code>, no repositório de destino, e vão ao git. Os quatro primeiros existem em todo projeto fechado; os outros, só na migração.</p></div>
+<div class="scroll"><table><thead><tr><th>Arquivo</th><th>O que guarda</th><th>Quando muda</th></tr></thead><tbody>
+<tr><td><code>backlog.md</code></td><td>Os épicos e as fatias, com status, tamanho, release e de quem cada um depende</td><td>A cada mudança de um item</td></tr>
+<tr><td><code>roadmap.md</code></td><td>As releases e o objetivo de cada uma</td><td>Quando as releases mudam</td></tr>
+<tr><td><code>cronograma.md</code></td><td>Que itens entram em cada semana, e a linha de base: o plano do início, para comparar</td><td>Ao refazer o plano. A linha de base fica</td></tr>
+<tr><td><code>fatias/&lt;id&gt;-….md</code></td><td>A ficha de cada fatia: regras, situação no destino, perguntas que a seguram e o que não implementar</td><td>Ao detalhar o item, perto de começar</td></tr>
+<tr><td><code>cobertura.md</code></td><td>Que regras cada item leva, as perguntas com dono e prazo, o que já existe e o que não vai</td><td>Quando uma decisão muda. É o arquivo das decisões</td></tr>
+<tr><td><code>molde-migracao.md</code></td><td>Os grupos e as categorias. A próxima migração pode partir dele</td><td>Raramente</td></tr>
+<tr><td><code>confronto.md</code></td><td>O que o destino já faz de cada regra, com o lugar e o commit</td><td>Quando se olha o destino de novo</td></tr>
+<tr><td><code>mapa-migracao.md</code></td><td>Cada regra, do lugar no legado até a prova no sistema novo</td><td>É gerado: não edite à mão</td></tr>
+<tr><td><code>extracao.json</code></td><td>Uma foto da extração, para saber depois o que mudou nela</td><td>Quando se aceita uma extração nova</td></tr>
+<tr><td><code>provas/&lt;id&gt;.md</code></td><td>As regras conferidas naquele item, com o resultado e a data</td><td>Na verificação de cada item</td></tr>
+</tbody></table></div><p class="tx">No Kanban, o trabalho em andamento de cada item fica no <code>kanban.md</code>, criado quando a equipe começa a puxar.</p>
+</section>
+<section id="prazo" class="sec-m"><div class="lead-sec"><h2>O plano de entrega até o prazo</h2><p>O Sabiá não parte do prazo para trás. Ele monta o plano com o ritmo da equipe e a ordem dos itens, acha o fim e só então compara com o prazo.</p></div>
+<div class="rola"><div class="semanas" role="group" aria-label="As quatro semanas do plano de exemplo"><div class="sem"><h4>Semana 1<small>11 a 17/01</small></h4><div class="it cr"><b>ft-003 · P</b>Calcular o prazo de quatorze dias<small>começa sem esperar ninguém</small></div><div class="it cr"><b>ft-004 · M</b>Cobrar a multa por dia de atraso<small>espera ft-003</small></div></div><div class="sem"><h4>Semana 2<small>18 a 24/01</small></h4><div class="it cr"><b>ft-002 · P</b>Barrar quem tem multa aberta<small>espera ft-004</small></div><div class="it"><b>ft-001 · M</b>Renovar o empréstimo<small>espera ft-003</small></div></div><div class="sem"><h4>Semana 3<small>25 a 31/01</small></h4><div class="it cr"><b>ft-005 · G</b>Entrar na fila de espera<small>espera ft-002</small></div><div class="it cr"><b>ft-006 · M</b>Vencer a reserva não retirada<small>espera ft-005</small></div></div><div class="sem"><h4>Semana 4<small>01 a 07/02</small></h4><div class="it"><b>ft-007 · G</b>Carregar leitores e empréstimos<small>espera ft-001</small></div><div class="it cr"><b>ft-008 · M</b>Desligar o sistema antigo<small>espera ft-006 e ft-007</small></div></div><div class="sem folga"><h4>Prazo<small>26/02</small></h4><p style="font-size:13.5px;margin:0">O plano termina em 07/02: cabe, com 19 dias de folga.</p></div></div></div><p class="phnote">Com o traço laranja, o caminho crítico: se um desses atrasa, os seguintes também atrasam.</p>
+<div class="duas"><div><h3>De onde sai cada parte</h3><ul>
+<li><b>Quantos por semana:</b> a <code>vazao_inicial</code>, um palpite da equipe. Com 4 semanas fechadas, vale o ritmo medido.</li>
+<li><b>Quanto dura cada item:</b> os <code>dias_por_tamanho</code> de P, M e G, até haver histórico.</li>
+<li><b>A ordem:</b> a coluna <code>depende de</code> do backlog. Só entra onde há motivo, como usar um dado que o outro cria.</li>
+<li><b>As datas das releases:</b> calculadas pelos itens, sem digitar.</li>
+</ul></div><div><h3>Quando não cabe</h3><p>Com o prazo em 31/01, o mesmo projeto não caberia. O comando mostra as saídas, e quem tem <code>produto</code> escolhe:</p><pre class="cod">fim do plano: 07/02/2027 · prazo 31/01/2027: não cabe
+para caber no prazo, uma destas:
+   vazão de 3 por semana (hoje 2)
+   prazo em 07/02/2027
+   tirar do escopo o que fica depois do prazo: F7, F8</pre></div></div>
+<h3>Durante o projeto</h3>
+<ul style="max-width:80ch"><li>O <code>npx sabia cronograma --abrir</code> diz o que está previsto para a semana e quem ainda espera outro item.</li>
+<li>Em Entregas, no <code>npx sabia painel</code>, o burn-up mostra o que foi feito contra a linha de base e o prazo. Com 4 semanas de histórico, entra a previsão de término.</li>
+<li>Item novo e bug contam nos 100%. Antes de aceitar um, o <code>npx sabia cronograma --efeito M</code> diz o que ele faz com o fim.</li>
+<li>Atrasou? “Refazer o cronograma” redistribui o que falta. A linha de base não muda, e o atraso continua visível.</li></ul>
+<p class="aviso">O plano conta a semana inteira, até o domingo. Se o prazo cai numa sexta, considere o domingo anterior ao comparar.</p>
+</section>
+<section id="aberto" class="sec-m"><div class="lead-sec"><h2>Quando um ponto em aberto é definido</h2><p>A pergunta aberta não para o projeto: segura só as fatias que dependem dela. Cada uma tem dono e prazo, que é a véspera da semana em que a primeira dessas fatias começa.</p></div>
+<div class="duas"><div><h3>A resposta veio no Reversa</h3>
+<ol><li>Alguém responde ou refina no Reversa, e a pasta <code>_reversa_sdd/</code> é atualizada.</li>
+<li>Diga “o Reversa mudou”. O agente roda o <code>npx sabia reversa atualizar</code>, que compara com a foto guardada.</li>
+<li>Com o seu ok, ele grava a foto nova, refaz o mapa e ajusta as decisões e as fichas.</li></ol></div>
+<div><h3>A resposta veio no projeto</h3>
+<ol><li>A decisão vai à coluna Resposta do <code>cobertura.md</code> e à ficha da fatia.</li>
+<li>O <code>npx sabia reversa devolver</code> monta um texto com as respostas, as diferenças e as regras que a extração não tinha.</li>
+<li>Uma pessoa leva o texto ao Reversa. O Sabiá nunca escreve na extração.</li></ol></div></div>
+<h3>O que o comando mostra</h3>
+<p class="tx">No exemplo, o Reversa respondeu à pergunta da multa, completou uma regra e achou outra:</p><pre class="cod">$ npx sabia reversa atualizar
+
+Regras novas, sem destino ainda (1)
+  🟢 BIB-RES-03  O leitor tem no máximo cinco reservas
+
+Regras que mudaram (1)
+  BIB-EMP-02 → bib-ft-003 (aberto: reveja a ficha)
+      antes: 🟢 O prazo do empréstimo é de quatorze dias
+      agora: 🟢 O prazo do empréstimo é de quatorze dias, e de vinte e oito para professor
+
+Perguntas respondidas (1)
+  Q-01  sim, vinte reais por livro. → libera bib-ft-004</pre><div class="scroll"><table><thead><tr><th>O que mudou</th><th>O que fazer</th><th>Efeito no plano</th></tr></thead><tbody>
+<tr><td>Pergunta respondida</td><td>Levar a resposta ao <code>cobertura.md</code> e à ficha</td><td>A fatia fica livre para começar</td></tr>
+<tr><td>Regra nova</td><td>Decidir: vira item, já existe ou não vai</td><td>Se vira item, refazer o cronograma e ver se ainda cabe</td></tr>
+<tr><td>Regra mudou, item aberto</td><td>Rever a ficha, e o tamanho se cresceu</td><td>Só muda se o tamanho mudar</td></tr>
+<tr><td>Regra mudou, item entregue</td><td>Conferir de novo</td><td>A prova anterior deixa de valer; se falhar, vira bug</td></tr>
+</tbody></table></div>
+<p class="aviso">Ninguém é avisado sozinho quando a extração muda. Combine quando rodar o <code>reversa atualizar</code>: por exemplo, toda semana, antes de puxar itens novos.</p>
+</section>
+<section id="desligar" class="sec-m"><div class="lead-sec"><h2>Provar e desligar o antigo</h2><p>Entregar um item e provar uma regra são coisas diferentes. O sistema antigo só sai do ar quando as regras estão provadas.</p></div>
+<ol style="max-width:80ch;padding-left:20px"><li>Na verificação de cada item, o resultado do sistema novo é comparado com o do legado, regra a regra, e gravado em <code>provas/</code>.</li>
+<li>A regra conta como provada quando o item dela está concluído e a prova mais recente não falhou.</li>
+<li>O gráfico Conferência com o legado, em Entregas, mostra quantas já foram provadas. Ele fica separado do burn-up.</li>
+<li>O item da virada não fecha enquanto faltar prova. A exceção precisa ser aceita por quem tem <code>produto</code>, com o motivo escrito.</li></ol><pre class="cod">$ npx sabia reversa batimento
+
+Conferência com o legado: 1 de 7 regras provadas
+
+✗ entregue sem prova (1): BIB-EMP-01
+✗ em item ainda aberto (5): BIB-EMP-03, BIB-MUL-01..02, BIB-RES-01..02
+✗ sem destino (1): BIB-RES-03
+
+a virada não fecha enquanto houver ✗, salvo a exceção aceita por quem tem produto</pre>
+<h3>Para começar</h3>
+<ol style="max-width:80ch;padding-left:20px"><li>Rode o Reversa no repositório do legado.</li>
+<li>Deixe os dois repositórios lado a lado e instale o Sabiá 3.1.0 no de destino: <code>npx sabia@latest instalar</code>.</li>
+<li>Peça “configurar o Sabiá” e informe a pasta da extração.</li>
+<li>No planejamento inicial, escolha <code>kanban</code> e <code>fechado</code>, com a meta e o prazo.</li>
+<li>Peça “planejar a migração do legado”.</li></ol>
+<div class="proxima"><a href="toolkits.html">Próxima: Toolkits</a></div>
+</section>
+  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.1.0, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+</div>
+</body>
+</html>
