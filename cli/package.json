@@ -1,6 +1,6 @@
 {
   "name": "sabia",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "description": "Instala, atualiza e desinstala o Sabiá no projeto, para o Kiro e o opencode (o framework vem no pacote e é compilado nas skills em .agents/skills/, com os MCPs de cada ferramenta), cuida dos toolkits e explica a rota dos fluxos (sabia rota). O sabia painel abre o quadro do projeto, com a página de cada item e o agente num terminal nela.",
   "type": "module",
   "bin": {
@@ -31,7 +31,7 @@
     "burnup.mjs", "cfd.mjs",
     "modo.mjs",
     "nova-equipe.mjs",
-    "remoto.mjs", "tags.mjs", "roadmap.mjs", "gantt.mjs", "acompanhamento.mjs", "gerencial.mjs", "cronograma.mjs", "grafo.mjs", "projeto.mjs", "reversa.mjs", "alvo.mjs", "molde.mjs", "mapa.mjs", "planilha.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
+    "remoto.mjs", "tags.mjs", "roadmap.mjs", "gantt.mjs", "acompanhamento.mjs", "gerencial.mjs", "cronograma.mjs", "grafo.mjs", "projeto.mjs", "reversa.mjs", "alvo.mjs", "molde.mjs", "mapa.mjs", "sincronia.mjs", "planilha.mjs", "impedimentos.mjs", "repositorios.mjs", "perfil.mjs", "loop.mjs",
     "framework"
   ],
   "engines": {

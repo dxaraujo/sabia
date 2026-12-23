@@ -81,15 +81,16 @@ export function lerMapa(texto) {
 }
 
 /** O mapa da atualização de versão, escrito à mão: conta cenários, e não regras de uma extração. */
-const ehDeCenarios = (texto) => /^\*\*Conta:\*\*[ \t]*cen[áa]rios/im.test(texto ?? "");
+export const ehDeCenarios = (texto) => /^\*\*Conta:\*\*[ \t]*cen[áa]rios/im.test(texto ?? "");
 
 /** O mapa da atualização de versão no começo: a virada e a tabela vazia, que a fatia que retrata o antes preenche. */
 export const mapaDaAtualizacao = (virada) => `# Mapa da atualização\n\n**Conta:** cenários\n**Virada:** ${virada}\n\n| ${COLUNAS.join(" | ")} |\n${"|---".repeat(COLUNAS.length)}|\n`;
 
 /** A conferência de hoje pelo mapa gravado, com as provas e o backlog atuais: cada regra que precisa de prova (a que está num item
  *  vivo ou já existe) com o estado. null sem o mapa. */
-export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), backlog, periodos = null, hoje, releaseDe = {} }) {
-  const { ler } = fonte, mapa = lerMapa(ler(MAPA));
+export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), backlog, periodos = null, hoje, releaseDe = {}, mapa: linhas = null }) {
+  // `mapa`: as linhas calculadas agora; sem elas, as do arquivo gravado
+  const { ler } = fonte, mapa = linhas ?? lerMapa(ler(MAPA));
   if (!mapa?.length) return null;
   const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = provasDe(fonte), foto = fotoGravada(ler), porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
   const texto = ler(MAPA), cenarios = ehDeCenarios(texto), excecoes = new Set(tabela(ler("cobertura.md") ?? texto, "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));

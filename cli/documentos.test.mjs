@@ -77,7 +77,7 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   // a aba Backlog (o endereço antigo #documentos leva a ela), com as subabas Itens, Atas e Glossário
   assert.match(html, /\["backlog", "Backlog", "Backlog", "indice"\]/);
   assert.match(html, /=== "documentos" \? "backlog"/);
-  assert.match(html, /\["itens", "Itens", [^\]]*\], \["atas", "Atas", [^\]]*\], \["glossario", "Glossário"/);
+  assert.match(html, /\["itens", "Itens", [^\]]*\], \["atas", "Atas", [^\]]*\], \["requisitos", "Requisitos", [^\]]*\], \["glossario", "Glossário"/);
   // o + Novo item: o tipo em botões, quem pediu, o urgente com o porquê, o IB, o épico pai, a origem, o bug e a sustentação
   for (const campo of ['role="radiogroup" aria-label="Tipo"', 'data-q="externo"', 'name="urgente"', 'name="porque"', 'name="ib"', 'name="pai"', 'name="origem"', 'name="esperado"', 'name="passos"', 'name="prazo"', 'name="origem_pedido"', "pedido como urgente"])
     assert.ok(html.includes(campo), campo);

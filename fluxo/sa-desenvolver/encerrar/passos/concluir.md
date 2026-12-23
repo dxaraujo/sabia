@@ -21,7 +21,7 @@ O MR depois do merge (deste fluxo ou feito por fora) e a linha do item no `backl
      agora), mesmo sem ter subido ao ELM. Mostre o que ficou e por quê; os arquivos listados entram neste
      commit;
    - na migração (há `cobertura.md` no planejamento), regra do legado que a extração não tinha vira
-     linha nas Descobertas dele (`Descoberta | Onde | Item`); depois, o mapa refeito: `npx sabia reversa mapa --gravar`;
+     linha nas Descobertas dele (`Descoberta | Onde | Item`);
    - **no modo kanban, as lições**: mostre cada uma com a regra proposta e pergunte sim ou não, uma a uma. O sim vira
      linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), sem repetir a que já
      existe; o não fica no `status.md` (na trivial, no MR).

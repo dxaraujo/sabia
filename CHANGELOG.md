@@ -1,5 +1,17 @@
 # Mudanças
 
+## 3.7.0
+
+- **Os arquivos da migração em sincronia:** o `mapa-migracao.md` se refaz sozinho em toda gravação na branch base, do agente
+  (`sabia gravar commit`) ou do painel, no mesmo commit. O `npx sabia reversa sincronia` confere a extração, o molde, o confronto, a
+  cobertura, o cronograma, as fichas, as provas e o mapa uns com os outros e diz o que acertar. O agente mostra ao gravar e no
+  "status". É aviso: nada para por causa dele.
+- **Aba Migração no painel:** como os arquivos se ligam, o que está fora de sincronia, onde está cada regra do legado, o andamento por
+  grupo e etapa, as perguntas, o que não vai e a tabela de todas as regras. Na atualização da linguagem ou do framework, a aba se
+  chama Atualização, com os saltos, as decisões e os cenários.
+- **Subaba Requisitos no Backlog:** onde está cada requisito, a versão, os itens, o código ligado e, com ELM, a comparação com ele.
+- **Projeto de exemplo de migração:** `node cli/exemplos.mjs <pasta> --so migracao`, neste repositório.
+
 ## 3.6.0
 
 - **"Documente a funcionalidade empréstimo"** (`sa-especificar.documentar`): para sistema antigo ou sem documentação, uma funcionalidade por

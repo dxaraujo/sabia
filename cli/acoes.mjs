@@ -18,7 +18,8 @@ import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO } from "./status.mjs";
 import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
 import { itensDaRede, lerDepende, redeDe } from "./cronograma.mjs";
-import { viradaPresa } from "./mapa.mjs";
+import { MAPA, viradaPresa } from "./mapa.mjs";
+import { refazerMapa } from "./sincronia.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 
 // as seis categorias da Sustentação (a série do id)
@@ -725,6 +726,12 @@ export function executar(raiz, acao, { exec, usuario, agora, equipe = null }) {
   const desfaz = () => { for (const c of caminhos) if (antes[c] == null) fs.rmSync(path.join(raiz, c), { force: true }); else fs.writeFileSync(path.join(raiz, c), antes[c]); git("reset", "--quiet"); for (const d of m.remover) git("checkout", "--", d); };
   for (const c of caminhos) { fs.mkdirSync(path.dirname(path.join(raiz, c)), { recursive: true }); fs.writeFileSync(path.join(raiz, c), comFimDeLinha(m.arquivos[c], antes[c])); }
   for (const d of m.remover) { const r = git("rm", "-r", "--quiet", d); if (r.status !== 0) { desfaz(); throw new Error(`git rm ${d}: ${falha(r)}`); } }
+  // na migração, o mapa acompanha a mudança no mesmo commit
+  const eq = equipeDoCli(raiz, { equipe }), plano = eq?.planejamento ?? planDe(raiz), arqMapa = `${plano}/${MAPA}`;
+  if (!caminhos.includes(arqMapa) && caminhos.some((c) => c.startsWith(`${plano}/`))) {
+    let velho = null; try { velho = fs.readFileSync(path.join(raiz, arqMapa), "utf8"); } catch { /* ainda sem o mapa */ }
+    if (refazerMapa(raiz, plano, { hoje: agora.toISOString().slice(0, 10), equipe: eq?.sigla })) { antes[arqMapa] = velho; caminhos.push(arqMapa); }
+  }
   const add = git("add", "--", ...caminhos), commit = add.status === 0 ? git("commit", "--quiet", "-m", m.commit) : add;
   if (commit.status !== 0) { desfaz(); throw new Error(`git commit: ${falha(commit)}`); }
   const push = git("push", "--quiet");

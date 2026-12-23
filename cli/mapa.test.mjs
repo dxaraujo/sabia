@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, viradaPresa } from "./mapa.mjs";
+import { migracaoDoProjeto, refazerMapa, sincroniaDoProjeto, textoDaSincronia } from "./sincronia.mjs";
 import { gradeDe, lerMolde, MODOS, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
 import { projetoDoRascunho } from "./projeto.mjs";
 import { lerExtracao } from "./reversa.mjs";
@@ -207,4 +208,36 @@ test("a prova do mesmo dia em que a regra mudou: a que já estava lá cai, a ref
 test("a regra não achada no sistema novo não ganha lugar no mapa: o texto da busca não é um lugar", () => {
   const x = pasta(); x.g(`${PLAN}/confronto.md`, "| Regra | Estado | Onde |\n|---|---|---|\n| EMP-01 | já existe | `LimiteService:18` |\n| EMP-02 | não achada | busquei prazo e renovação |\n");
   assert.equal(mapaDoProjeto({ projeto: x.p }).linhas.find((l) => l.id === "EMP-02").destino, "");
+});
+
+test("a sincronia: tudo certo não diz nada; cada desencontro entre os arquivos aparece com o que fazer", () => {
+  const x = pasta(), s = () => sincroniaDoProjeto({ projeto: x.p, hoje: "2027-01-10" }), textos = () => s().pontos.map((p) => p.texto).join("\n");
+  const antes = textos(); assert.doesNotMatch(antes, /mapa gravado|sem destino|Reversa mudou|sem grupo/, antes);
+  x.entrega("F1", "2027-01-08"); assert.match(textos(), /1 regra de item entregue sem prova: bib-ft-001[^]*o mapa gravado ficou para trás/);
+  assert.equal(refazerMapa(x.p, PLAN, { hoje: "2027-01-10" }), `${PLAN}/mapa-migracao.md`); assert.doesNotMatch(textos(), /mapa gravado/);
+  assert.equal(refazerMapa(x.p, PLAN, { hoje: "2027-01-11" }), null, "só a data não refaz o mapa");
+  x.prova(x.id("F1"), "| MUL-01 | `Multa:1` | CT-01 | igual | 2027-01-09 |\n| XPT-09 | | CT-02 | igual | 2027-01-09 |\n"); assert.match(textos(), /prova de regra que não é do item: bib-ft-001/);
+  x.g("legado/_reversa_sdd/multa/requirements.md", EXT["multa/requirements.md"].replace("um real", "dois reais")); assert.match(textos(), /o Reversa mudou depois do plano: 1 regra mudada/);
+  x.g(`${PLAN}/backlog.md`, x.le("backlog.md").replace(/(\| bib-ft-002 \|.*?\| )aceita/, "$1cancelada")); assert.match(textos(), /sem destino: MUL-01[^]*cancelado ou fora do backlog ainda cobre regra: bib-ft-002/);
+  assert.match(textoDaSincronia(s()), /pontos fora de sincronia na migração/);
+  fs.rmSync(path.join(x.p, "legado"), { recursive: true }); assert.match(textos(), /a extração não foi lida nesta máquina/);
+  assert.equal(sincroniaDoProjeto({ projeto: fs.mkdtempSync(path.join(os.tmpdir(), "sabia-mapa-")) }), null);
+});
+
+test("a tela da migração: a situação de cada regra é a de agora, por casa do molde", () => {
+  const x = pasta(); x.entrega("F1", "2027-01-08", "| EMP-02 | `PrazoService:9` | CT-01 | igual | 2027-01-08 |\n");
+  const m = migracaoDoProjeto({ raiz: x.p, hoje: "2027-01-10", backlog: x.backlog() });
+  assert.deepEqual([m.tipo, m.contas, m.molde.grupos, m.perguntas[0].dono, m.fora[0].regras], ["migração", { "sem prova": 1, provada: 1, "não vai": 1, planejada: 3 }, ["Balcão", "Contestação"], "bia.lima", "EMP-03"]);
+  assert.deepEqual(m.casas["Balcão · Cálculo"], { total: 3, provadas: 1, fora: 0 });
+  assert.equal(m.confronto.situacoes["tem parte"], 1);
+});
+
+test("a tela da atualização de versão: a prova do cenário vem do arquivo do item, e o sem item aparece", () => {
+  const p = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-mapa-")), g = (f, t) => { fs.mkdirSync(path.dirname(path.join(p, PLAN, f)), { recursive: true }); fs.writeFileSync(path.join(p, PLAN, f), t); }; pastas.push(p);
+  const linha = (id, item) => `| ${id} | sai igual | \`provas/antes/${id}.json\` | migra | Java 21 | ${item} | | | planejada |\n`;
+  g("mapa-migracao.md", mapaDaAtualizacao("bib-ft-009") + linha("CEN-01", "bib-ft-001") + linha("CEN-02", "")); g("atualizacao.md", "# A\n\n**De:** Java 17 · **Para:** Java 21\n\n## Saltos\n\n| Salto | Termina com | Fatias |\n|---|---|---|\n| 1. Java 21 | no ar | conferir |\n");
+  g("backlog.md", "| id | título | tipo | status | concluida_em |\n|---|---|---|---|---|\n| bib-ft-001 | Conferir | fatia | concluida | 2027-01-08 |\n"); g("provas/bib-ft-001.md", "| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n| CEN-01 | Java 21 | CT-01 | igual | 2027-01-08 |\n");
+  const m = migracaoDoProjeto({ raiz: p, hoje: "2027-01-10", backlog: tabela(fs.readFileSync(path.join(p, PLAN, "backlog.md"), "utf8"), "id") });
+  assert.deepEqual([m.tipo, m.contas, m.linhas[0].prova, m.atualizacao.de, m.atualizacao.para, m.atualizacao.saltos.length], ["atualização", { provada: 1, "sem destino": 1 }, "CT-01", "Java 17", "Java 21", 1]);
+  assert.match(m.pontos.map((x) => x.texto).join(), /cenário sem item que o confira: CEN-02/);
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Os cinco projetos de exemplo: um por modo × escopo e o de várias equipes (`exemplos-varias.mjs`), com cerca de quatro meses de uso do Sabiá: `node exemplos.mjs <pasta>
+// Os seis projetos de exemplo: um por modo × escopo, o de várias equipes (`exemplos-varias.mjs`) e o de migração (`exemplos-migracao.mjs`), com cerca de quatro meses de uso do Sabiá: `node exemplos.mjs <pasta>
 // [--hoje AAAA-MM-DD] [--sem-skills] [--forcar]`. Fica fora do pacote: serve para abrir o `sabia painel` e conferir os
 // arquivos de cada tipo de projeto. O conteúdo está no `exemplos-dados.mjs`; aqui se simulam as datas (sempre a partir
 // de `hoje`, com semente fixa) e se gravam os arquivos nos formatos dos templates. As métricas das sprints saem do
@@ -11,6 +11,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { EXEMPLOS } from "./exemplos-dados.mjs";
 import { baseDe, cronogramaDoProjeto, escreverCronograma, planejar } from "./cronograma.mjs";
+import { gerarMigracao } from "./exemplos-migracao.mjs";
 import { gerarVarias } from "./exemplos-varias.mjs";
 import { MINIMO, fluxoDe, metricasDoProjeto, secaoMetricas, semanaDe, sorteio } from "./metricas.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
@@ -606,26 +607,28 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
 }
 
 const MARCA = "sabia-exemplo";
-/** Gera os quatro em `pasta` e, com as skills (que o `equipes adicionar` pede), o de várias equipes. A pasta de um projeto que já existe só é trocada com `forcar`, e só se foi este script que a criou. */
+/** Gera os quatro em `pasta` e, com as skills (que o `equipes adicionar` pede), o de várias equipes e o de migração. A pasta de um projeto que já existe só é trocada com `forcar`, e só se foi este script que a criou. */
 export function gerarExemplos(pasta, { hoje = new Date().toISOString().slice(0, 10), skills = true, forcar = false, so = null } = {}) {
   const base = path.resolve(pasta), lista = EXEMPLOS.filter((E) => !so || E.pasta === so), destinos = lista.map((E) => [E, path.join(base, E.pasta), path.join(base, ".remotos", `${E.pasta}.git`)]);
+  const migra = skills && (!so || so === "migracao") ? [["migracao", path.join(base, "migracao"), path.join(base, ".remotos", "migracao.git")]] : [];
   const varias = !so && skills ? [[null, path.join(base, "varias-equipes"), path.join(base, ".remotos", "varias-equipes.git")]] : [];
-  for (const [, raiz] of [...destinos, ...varias]) if (fs.existsSync(raiz)) {
+  for (const [, raiz] of [...destinos, ...varias, ...migra]) if (fs.existsSync(raiz)) {
     if (!fs.existsSync(path.join(raiz, ".git", MARCA))) throw new Error(`${raiz} já existe e não é um exemplo gerado: escolha outra pasta`);
     if (!forcar) throw new Error(`${raiz} já existe: use --forcar para gerar de novo (o que você mudou nele se perde)`);
   }
-  return [...destinos, ...varias].map(([E, raiz, remoto]) => {
+  return [...destinos, ...varias, ...migra].map(([E, raiz, remoto]) => {
     fs.rmSync(raiz, { recursive: true, force: true }); fs.rmSync(remoto, { recursive: true, force: true });
-    if (E) gerarExemplo(E, raiz, remoto, { hoje, skills });
+    if (E === "migracao") { gerarMigracao(raiz, remoto, { hoje }); fs.writeFileSync(path.join(raiz, ".git", MARCA), `${hoje}\n`); }
+    else if (E) gerarExemplo(E, raiz, remoto, { hoje, skills });
     else { gerarVarias(base, raiz, remoto); fs.writeFileSync(path.join(raiz, ".git", MARCA), `${hoje}\n`); }
     return raiz;
   });
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const a = process.argv.slice(2), k = a.indexOf("--hoje"), hoje = k >= 0 ? a.splice(k, 2)[1] : undefined, pasta = a.find((x) => !x.startsWith("--"));
-  if (!pasta || (k >= 0 && !/^\d{4}-\d{2}-\d{2}$/.test(hoje ?? ""))) { console.error("uso: node exemplos.mjs <pasta> [--hoje AAAA-MM-DD] [--sem-skills] [--forcar]"); process.exit(1); }
+  const a = process.argv.slice(2), s = a.indexOf("--so"), so = s >= 0 ? a.splice(s, 2)[1] : null, k = a.indexOf("--hoje"), hoje = k >= 0 ? a.splice(k, 2)[1] : undefined, pasta = a.find((x) => !x.startsWith("--"));
+  if (!pasta || (k >= 0 && !/^\d{4}-\d{2}-\d{2}$/.test(hoje ?? ""))) { console.error("uso: node exemplos.mjs <pasta> [--hoje AAAA-MM-DD] [--so <projeto>] [--sem-skills] [--forcar]"); process.exit(1); }
   try {
-    for (const r of gerarExemplos(pasta, { hoje, skills: !a.includes("--sem-skills"), forcar: a.includes("--forcar") })) console.log(`✓ ${r}`);
+    for (const r of gerarExemplos(pasta, { hoje, skills: !a.includes("--sem-skills"), forcar: a.includes("--forcar"), so })) console.log(`✓ ${r}`);
   } catch (e) { console.error(e.message); process.exit(1); }
 }

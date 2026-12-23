@@ -1,6 +1,6 @@
 ---
 {"fluxo": "painel", "dono": "sa-desenvolvedor",
- "quando": ["daily, só leitura: WIP, vazão, lead time, idade, urgente, impedidos, MRs esperando pessoa, topo puxável, refinamento, Sustentação e reserva de capacidade, fila de triagem, publicação pendente, itens no mesmo requisito e a sugestão", "status", "painel", "bom dia", "onde parei", "como está a sprint"],
+ "quando": ["daily, só leitura: WIP, vazão, lead time, idade, urgente, impedidos, MRs esperando pessoa, topo puxável, refinamento, Sustentação e reserva de capacidade, fila de triagem, publicação pendente, itens no mesmo requisito e a sugestão", "status", "painel", "bom dia", "onde parei", "como está a sprint", "como está a migração"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"sem .sabia/sabia.md": "fim"}},

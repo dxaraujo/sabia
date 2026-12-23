@@ -23,6 +23,20 @@ Valem em todos os fluxos da skill.
   - `sprints/<AAAA>/sprint-<nn>.md`: o template `sa-planejamento/sprint.md`;
   - `historico-de-entregas.md` (o que cada sprint entregou, escrito pela review): o template `sa-planejamento/historico-de-entregas.md`;
   - `regras-aprendidas.md` (as Regras aprendidas da equipe, escritas pela retrospectiva): o template `sa-planejamento/regras-aprendidas.md`.
+- **Os arquivos da migração andam juntos.** Cada fato se escreve num lugar só, e os outros o leem:
+
+  | Arquivo | Guarda | Quem escreve | Quem lê |
+  |---|---|---|---|
+  | extração do Reversa | as regras do legado | o Reversa, nunca o Sabiá | todos |
+  | `extracao.json` | a foto dela, para achar o que mudou | o `sabia projeto` e o `reversa atualizar` | `projeto.refazer` |
+  | `molde-migracao.md` | o grupo e a etapa de cada regra | `projeto.molde` | o mapa |
+  | `confronto.md` | o que o sistema novo já faz | `projeto.confronto` | a cobertura e as fichas |
+  | `cobertura.md` | o destino de cada regra e as perguntas | o `sabia projeto`; depois `refazer`, `sa-refinar.fatiar`, `sa-triar.triar`, `sa-desenvolver.encerrar` e a planilha | o mapa e as fichas |
+  | `cronograma.md` | quando cada item entra | o `sabia cronograma` | o painel e a sprint |
+  | `provas/<id>.md` | o que cada item provou | `sa-verificar.verificar` | o mapa e a virada |
+  | `mapa-migracao.md` | a soma de todos, regra a regra | calculado em toda gravação | a virada, a planilha e a migração seguinte |
+
+  `npx sabia reversa sincronia` confere uns com os outros e diz o que acertar. A pessoa acompanha na aba Migração do painel.
 - **Sprint aberta** = o `sprint-<nn>.md` de maior chave (`<AAAA>/Sprint <nn>`). A sprint não tem campo de situação:
   deixa de ser a aberta quando a próxima é gravada. O andamento de cada linha vem do status do `backlog.md`.
 - **Regra de ouro**: cada fluxo mostra a proposta na tela e só grava com o "ok". Ajuste → a proposta de novo.

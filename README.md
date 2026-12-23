@@ -65,8 +65,8 @@ que sairia do escopo. Depois, a sprint já abre com os itens previstos, e o item
 
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim (no escopo `aberto`): verde (85% de chance de
 caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
-`sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Cinco projetos de exemplo, um por
-combinação e um com quatro equipes, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
+`sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Seis projetos de exemplo, um por
+combinação, um com quatro equipes e um de migração, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
 
 O topo do painel mostra o tipo do projeto (`Scrum · Escopo fechado · prazo 02/04/2027`), e o clique leva à tela Projeto,
 que explica o modo e o escopo. Os nomes antigos, `scrumban` e `definido`, continuam aceitos na leitura.
@@ -366,8 +366,17 @@ seção No sistema novo. Isso fica só na ficha, fora do backlog, da sprint e do
 
 **Provar antes de desligar.** O `mapa-migracao.md`, gerado pelo `npx sabia reversa mapa`, liga cada regra ao lugar no legado, à decisão,
 ao item, ao lugar no sistema novo e à prova. A verificação de cada item grava as provas, regra a regra, e o gráfico Conferência com o
-legado, em Entregas, mostra quanto já foi provado, à parte do burn-up. O item da virada não fecha com regra sem prova, salvo a exceção
+legado mostra quanto já foi provado, à parte do burn-up. O item da virada não fecha com regra sem prova, salvo a exceção
 aceita por quem tem `produto` (`npx sabia reversa batimento`).
+
+**Tudo em sincronia.** Cada fato fica num arquivo só: a extração tem as regras; o molde, o grupo de cada uma; o confronto, o que já existe;
+a cobertura, o destino; as provas, o que foi conferido. O mapa é a soma deles, calculada, e se refaz sozinho em toda gravação, do agente
+ou do painel. O `npx sabia reversa sincronia` confere os arquivos entre si, com o backlog, o cronograma e as fichas, e diz o que acertar;
+o agente mostra isso ao gravar e no "status". É aviso: nada para por causa dele.
+
+**No painel, a aba Migração** mostra como os arquivos se ligam e o que está fora de sincronia, onde está cada regra, o andamento por
+grupo e etapa, as perguntas com dono e prazo, o que não vai e cada regra com o lugar novo e a prova. Na atualização de versão ela se
+chama Atualização e traz os saltos, as decisões e os cenários. Os requisitos têm a subaba deles no Backlog.
 
 **Ida e volta.** Quando o Reversa atualiza a extração, o `npx sabia reversa atualizar` diz o que mudou e em quais itens, e a prova da
 regra que mudou deixa de valer. O `npx sabia reversa devolver` faz o caminho contrário: as respostas, as diferenças e as regras que

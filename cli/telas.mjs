@@ -209,6 +209,39 @@ export const CSS_TELAS = `
 .tela .q-c details ul{margin-top:6px}
 .tela .velhas{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
 .tela .velhas li{display:flex;align-items:center;gap:6px}
+/* migração: o caminho dos arquivos, a barra das regras e a grade grupo × etapa */
+.tela .caminho{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 22px;margin:0;padding:0;list-style:none}
+.tela .caminho li{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:11px 13px;border-radius:8px;background:var(--card);box-shadow:var(--sombra)}
+.tela .caminho li:not(:last-child)::after{content:"";position:absolute;top:50%;right:-15px;width:7px;height:7px;margin-top:-4px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.tela .caminho b{font:600 13px/18px var(--body);color:var(--title)}
+.tela .caminho .q{font:600 20px/26px var(--display);color:var(--title);font-variant-numeric:tabular-nums}
+.tela .caminho .q small{font:500 12px/16px var(--body);color:var(--muted)}
+.tela .caminho code{font-size:11px;overflow-wrap:anywhere;color:var(--muted);background:none;padding:0}
+.tela .caminho .estado{margin-top:auto;padding-top:4px}
+.tela .acertar{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;line-height:19px;color:var(--title)}
+.tela .acertar li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
+.tela .acertar small{grid-column:2;font-size:12.5px;color:var(--muted)}
+.tela .barra-r{display:flex;gap:2px;height:22px;margin:2px 0 10px}
+.tela .barra-r i{display:block;min-width:4px;border-radius:3px}
+.tela .leg-r{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:12.5px;line-height:18px;color:var(--title)}
+.tela .leg-r span{display:inline-flex;align-items:center;gap:6px}
+.tela .leg-r i{width:11px;height:11px;border-radius:3px}
+.tela :is(.barra-r,.leg-r,.est){--e:var(--suave-h)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="provada"]{background:var(--bom)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="exceção"]{background:color-mix(in srgb,var(--bom) 45%,var(--card))}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="sem prova"]{background:var(--atencao)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="reprovada"]{background:var(--critico)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="planejada"]{background:var(--blue)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="não vai"]{background:var(--suave-h)}
+.tela :is(.barra-r i,.leg-r i,.est i):is([data-e="sem destino"],[data-e="a confirmar"]){background:repeating-linear-gradient(135deg,var(--critico) 0 3px,var(--card) 3px 6px)}
+.tela .est{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tela .est i{width:9px;height:9px;border-radius:3px}
+.tela .grade-m td.casa{min-width:110px;vertical-align:middle}
+.tela .grade-m td.casa small{color:var(--muted);font-variant-numeric:tabular-nums}
+.tela .grade-m td.casa .med{margin:2px 0 3px}
+.tela .grade-m .med.ok i{background:var(--bom)}
+.tela .regras-m td{vertical-align:top}
+.tela .regras-m td.tit{min-width:220px;font-weight:400}
 /* entregas: as notas de cada sprint */
 .tela .notas{padding:6px 16px 14px;font-size:13px;color:var(--title)}
 .tela .notas h3{margin-top:10px}
@@ -327,7 +360,7 @@ export function telasCliente() {
     const k = Math.max(0, C.pontos.length - 1), falta = C.total - C.provadas - C.excecoes;
     const serie = { unidade: C.unidade, periodos: C.periodos, atual: k, pontos: C.pontos.map((p) => ({ ...p, entraram: 0 })) };
     const rel = C.releases.length ? '<p class="burnup-l">' + C.releases.map((r) => "<span><b>" + esc(r.release) + "</b> " + r.provadas + " de " + pl(r.total, ...itens) + "</span>").join("") + "</p>" : "";
-    const frase = [falta ? (falta === 1 ? "Falta provar <b>1 " + itens[0] + "</b>" : "Faltam provar <b>" + falta + " " + itens[1] + "</b>") + (cen ? " antes de concluir a atualização." : " antes de desligar o legado.") : C.semDestino ? "" : cen ? "Tudo conferido na versão nova." : "Tudo conferido: o legado pode ser desligado.", C.excecoes ? pl(C.excecoes, "exceção aceita", "exceções aceitas") + "." : "", C.semDestino ? pl(C.semDestino, "regra ainda sem destino", "regras ainda sem destino") + "." : ""].filter(Boolean).join(" ");
+    const frase = [falta ? (falta === 1 ? "Falta provar <b>1 " + itens[0] + "</b>" : "Faltam provar <b>" + falta + " " + itens[1] + "</b>") + (cen ? " antes de concluir a atualização." : " antes de desligar o legado.") : C.semDestino ? "" : cen ? "Tudo conferido na versão nova." : "Tudo conferido: o legado pode ser desligado.", C.excecoes ? pl(C.excecoes, "exceção aceita", "exceções aceitas") + "." : "", C.semDestino ? (cen ? pl(C.semDestino, "cenário ainda sem item", "cenários ainda sem item") : pl(C.semDestino, "regra ainda sem destino", "regras ainda sem destino")) + "." : ""].filter(Boolean).join(" ");
     return '<section class="grafico"><header><h2>' + nome + "</h2><span>" + (cen ? "cenários provados na versão nova, por " : "regras provadas no sistema novo, por ") + C.unidade + "</span></header>" + (C.pontos.length ? burnup(serie, { nome, qual: "conferencia", feito: "conferido" }) : "") + rel + (frase ? '<p class="frase">' + frase + "</p>" : "") + "</section>";
   }
   // o planejado: a linha de base do cronograma ou, sem ela, a reta do início ao prazo; sem os dois, não existe
@@ -638,18 +671,63 @@ export function telasCliente() {
       const glossario = () => '<article class="doc"><header><code>' + esc(G.arquivo) + "</code></header><h1>Glossário</h1>" + (G.termos.length ? "<table><thead><tr><th>Termo</th><th>Definição</th><th>Evitar</th><th>Fonte</th></tr></thead><tbody>"
         + G.termos.map((t) => '<tr><td class="tit">' + md(t.termo) + "</td><td>" + md(t.definicao) + "</td><td>" + (t.evitar ? md(t.evitar) : "—") + '</td><td class="nw">' + (t.fonte ? md(t.fonte) : "—") + "</td></tr>").join("") + "</tbody></table>"
         : "<p>O glossário ainda não tem termo: a <code>sa-entrevistar</code> acrescenta.</p>") + "</article>";
-      // as subabas: os itens do backlog, as atas e o glossário (no DOORS, quando o sabia.md diz que ele fica lá e não há o arquivo)
+      // os requisitos: onde cada um está e o que falta, como no `sabia requisitos situacao`
+      const RQ = DOC.requisitos, NIVEL = { provado: "ok", implementado: "atencao", "em-trabalho": "em-curso", aprovado: "em-curso" };
+      const requisitos = () => ((RQ.linhas.length ? '<div class="barra-i"><input class="busca" type="search" data-filtra=".reqs-t tbody tr" placeholder="Buscar requisito, funcionalidade ou item" aria-label="Buscar requisitos"><span class="conta" data-conta></span></div>' + bloco("Requisitos", RQ.linhas.length, "<code>docs/requisitos/</code> é o que o sistema faz hoje; no planejamento fica o que falta aprovar ou codificar", '<table class="reqs-t"><thead><tr><th>Requisito</th><th>Título</th><th>Funcionalidade</th><th>Versão</th><th>Situação</th><th>Itens</th><th>Código</th>' + (RQ.com_elm ? "<th>ELM</th>" : "") + "</tr></thead><tbody>"
+        + RQ.linhas.map((l) => '<tr><td class="id nw">' + esc(l.id) + '</td><td class="tit">' + esc(l.titulo || "—") + l.avisos.map((a) => "<small>" + ponto("atencao") + " " + md(a) + "</small>").join("") + "</td><td>" + esc(l.funcionalidade || "—") + "</td><td>" + esc(l.versao || "—") + "</td><td>" + ponto(NIVEL[l.nivel] || "neutro") + " " + md(l.estado) + '</td><td class="id">' + (l.itens.map((x) => elo(x)).join(", ") || "—") + "</td><td>" + (l.codigo ? pl(l.codigo, "arquivo", "arquivos") : "—") + "</td>" + (RQ.com_elm ? "<td>" + esc(l.elm || "—") + "</td>" : "") + "</tr>").join("") + "</tbody></table>") : "")
+        + (RQ.fora ? '<p class="frase">' + ponto("neutro") + " " + pl(RQ.fora, "documento de <code>docs/</code> parece requisito e está", "documentos de <code>docs/</code> parecem requisito e estão") + " fora do padrão. Para trazer, peça: “documente a funcionalidade …”.</p>" : "") + (RQ.com_elm && RQ.copia_do_elm_dias > 7 ? '<p class="frase">' + ponto("atencao") + " A cópia do ELM tem " + RQ.copia_do_elm_dias + " dias: a comparação pode estar velha.</p>" : "") || nada("Nenhum requisito ainda: a <code>sa-especificar.elm</code> cria o primeiro junto com a fatia."));
+      // as subabas: os itens do backlog, as atas, os requisitos e o glossário (no DOORS, quando o sabia.md diz que ele fica lá e não há o arquivo)
       const noDoors = !G && ((DOC.sabia && DOC.sabia.especificacao) || []).some((l) => /^gloss/i.test(l.item) && /doors/i.test(l.valor));
-      const SUB = [["itens", "Itens", String(Q.itens.length)], ["atas", "Atas", String(I.atas.length)], ["glossario", "Glossário", G ? String(G.termos.length) : noDoors ? "no DOORS" : "0"]];
+      const SUB = [["itens", "Itens", String(Q.itens.length)], ["atas", "Atas", String(I.atas.length)], ["requisitos", "Requisitos", RQ ? String(RQ.linhas.length) : "0"], ["glossario", "Glossário", G ? String(G.termos.length) : noDoors ? "no DOORS" : "0"]];
       const sub = SUB.some(([id]) => id === subBacklog) ? subBacklog : "itens";
       const subabas = '<div class="sub-abas" role="tablist" aria-label="Partes do backlog">' + SUB.map(([id, rot, n]) => '<button type="button" role="tab" data-sub="' + id + '" aria-selected="' + (id === sub) + '">' + rot + " <small>" + esc(n) + "</small></button>").join("") + "</div>";
       const corpo = sub === "atas" ? (aberto ? '<div class="leitor">' + arvore + ata(I.atas.find((a) => a.id === aberto)) + "</div>" : nada("Nenhuma ata ainda: a <code>sa-especificar.reuniao</code> grava a ata de cada reunião em <code>" + esc(DOC.arquivos.atas) + "</code>."))
+        : sub === "requisitos" ? (RQ ? requisitos() : nada("Os requisitos não puderam ser lidos: rode <code>npx sabia requisitos situacao</code>."))
         : sub === "glossario" ? (G ? glossario() : nada(noDoors ? "O glossário do projeto fica no DOORS (GL), como diz o <code>.sabia/sabia.md</code>: aqui só aparece o glossário em arquivo." : "Sem glossário em arquivo: a <code>sa-entrevistar</code> cria e acrescenta os termos."))
         : filtros + indice;
       return cab("<b>" + pl(Q.itens.length, "item", "itens") + "</b> · " + pl(abertos.length, "aberto", "abertos") + (urgentes.length ? " · " + pl(urgentes.length, "urgente", "urgentes") : "") + (velhos.length ? " · " + pl(velhos.length, "aberto há mais de 30 dias", "abertos há mais de 30 dias") : ""),
         "<code>backlog.md</code> · pasta de produto · specs · atas · glossário", "<code>sa-triar</code> · <code>sa-refinar</code> · <code>sa-prd</code> · <code>sa-plano</code> · <code>sa-especificar.reuniao</code> · <code>sa-entrevistar</code>",
-        "Os documentos de um item abrem na página dele: a subaba Itens é o índice deles. As atas e o glossário, que não são de um item, ficam nas outras subabas.")
+        "Os documentos de um item abrem na página dele: a subaba Itens é o índice deles. As atas, os requisitos e o glossário, que não são de um item, ficam nas outras subabas.")
         + subabas + corpo;
+    },
+    // a migração do legado (ou a atualização da linguagem ou do framework): os arquivos dela, a relação entre eles e o andamento
+    migracao() {
+      const G = DOC.migracao, atu = G.tipo === "atualização", um = atu ? "cenário" : "regra", us = um + "s", C = G.contas, soma = (...ks) => ks.reduce((t, k) => t + (C[k] || 0), 0), A = G.arquivos;
+      const vale = G.linhas.length - soma("não vai"), prontas = soma("provada", "exceção"), semDest = soma("sem destino", "a confirmar"), P = G.perguntas, abertas = P.filter((p) => !p.resposta), itens = new Set(G.linhas.flatMap((l) => l.itens));
+      const com = (no) => G.pontos.filter((p) => p.entre.includes(no)), sinal = (falta, ...nos) => { const n = nos.reduce((t, x) => t + com(x).length, 0); return falta ? ponto("neutro") + falta : n ? ponto("atencao") + pl(n, "ponto a acertar", "pontos a acertar") : ponto("ok") + "em sincronia"; };
+      const no = (nome, valor, sub, arq, est) => "<li><b>" + nome + '</b><span class="q">' + valor + (sub ? " <small>" + sub + "</small>" : "") + "</span>" + (arq ? "<code>" + esc(arq) + "</code>" : "") + '<p class="estado">' + est + "</p></li>";
+      const caminho = '<section class="painel"><header><h2>Como os arquivos se ligam</h2><span>cada passo alimenta o seguinte' + (atu ? "" : "; o mapa é calculado de todos") + '</span></header><ol class="caminho">' + (atu
+        ? no("Plano", G.atualizacao ? G.atualizacao.saltos.length : 0, G.atualizacao && G.atualizacao.saltos.length === 1 ? "salto" : "saltos", "atualizacao.md", G.atualizacao ? ponto("ok") + "gravado" : ponto("neutro") + "ainda não existe")
+        : no("Extração do Reversa", G.extracao ? G.extracao.regras : "—", "regras", "extracao.json", G.semExtracao ? ponto("atencao") + "não está nesta máquina" : sinal(A.foto ? "" : "sem a foto", "foto"))
+          + no("Molde", G.molde ? G.molde.grupos.length : "—", G.molde ? "grupos" : "", "molde-migracao.md", sinal(A.molde ? "" : "sem molde", "molde"))
+          + no("Confronto", G.confronto ? (G.confronto.situacoes["já existe"] || 0) : "—", G.confronto ? "já existem" : "", G.confronto && G.confronto.arquivo || "confronto.md", sinal(A.confronto || G.confronto ? "" : "sem sistema novo a comparar", "confronto"))
+          + no("Cobertura", G.linhas.length - semDest, "de " + G.linhas.length + " com destino", "cobertura.md", sinal("", "cobertura")))
+        + (atu ? no("Cenários", G.linhas.length, "no mapa", "mapa-migracao.md", sinal(A.mapa ? "" : "nascem ao retratar o antes", "mapa")) : "")
+        + no("Itens", itens.size, "no backlog", DOC.escopo === "fechado" ? "backlog.md · cronograma.md" : "backlog.md", sinal("", "cronograma"))
+        + no("Provas", prontas, "de " + vale, "provas/", sinal(A.provas ? "" : "nenhuma ainda", "provas"))
+        + no("Virada", G.virada ? elo(G.virada.id) : "—", "", atu ? "" : "mapa-migracao.md", vale && prontas === vale && !semDest ? ponto("ok") + "pode fechar" : ponto("neutro") + (prontas < vale ? (vale - prontas === 1 ? "falta 1 " + um : "faltam " + (vale - prontas) + " " + us) : "sem " + us + " ainda")) + "</ol></section>";
+      const acertar = G.pontos.length ? '<section class="grafico"><header><h2>A acertar</h2><span>' + pl(G.pontos.length, "arquivo diz uma coisa e outro diz outra", "pontos em que os arquivos não combinam") + '</span></header><ul class="acertar">' + G.pontos.map((p) => "<li>" + ponto("atencao") + "<span>" + md(p.texto) + "</span><small>" + md(p.acertar) + "</small></li>").join("") + "</ul></section>" : "";
+      const ORD = [["provada", "provada", "provadas"], ["exceção", "aceita sem prova", "aceitas sem prova"], ["sem prova", "pronta, sem prova", "prontas, sem prova"], ["reprovada", "reprovada", "reprovadas"], ["planejada", "em item aberto", "em itens abertos"], ["sem destino", "sem destino", "sem destino"], ["a confirmar", "a confirmar", "a confirmar"], ["não vai", "não vai", "não vão"]].filter(([k]) => C[k]);
+      const masc = (x) => (atu ? x.replace(/ada(s?)$/, "ado$1").replace(/^pronta/, "pronto").replace(/aceita/, "aceito").replace(/aceitas/, "aceitos") : x);
+      const barra = G.linhas.length ? '<section class="grafico"><header><h2>Onde estão as ' + (atu ? "conferências" : "regras do legado") + "</h2><span>" + pl(G.linhas.length, um, us) + '</span></header><div class="barra-r" role="img" aria-label="' + esc(ORD.map(([k, a, b]) => C[k] + " " + masc(C[k] === 1 ? a : b)).join(", ")) + '">' + ORD.map(([k]) => '<i data-e="' + k + '" style="flex:' + C[k] + '"></i>').join("") + '</div><p class="leg-r">'
+        + ORD.map(([k, a, b]) => '<span><i data-e="' + k + '"></i><b>' + C[k] + "</b> " + masc(C[k] === 1 ? a : b) + "</span>").join("") + "</p></section>" : nada(atu ? "Ainda não há cenário: a fatia que retrata o antes escreve um por linha." : "O mapa ainda não tem regra.");
+      // a grade do molde: em cada casa, quantas regras já estão provadas
+      const M = G.molde, grade = M && M.grupos.length ? bloco("Andamento por grupo e etapa", pl(M.grupos.length, "grupo", "grupos"), "as regras provadas em cada casa do molde", '<table class="grade-m"><thead><tr><th>Grupo</th>' + M.categorias.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>"
+        + M.grupos.map((gr) => '<tr><td class="tit">' + esc(gr) + "</td>" + M.categorias.map((ct) => { const x = G.casas[gr + " · " + ct]; return '<td class="casa">' + (x && x.total ? med(Math.round(100 * x.provadas / x.total), x.provadas === x.total ? "ok" : "") + "<small>" + x.provadas + " de " + x.total + (x.fora ? " · " + x.fora + " não " + (x.fora === 1 ? "vai" : "vão") : "") + "</small>" : "<small>" + (x && x.fora ? x.fora + " não " + (x.fora === 1 ? "vai" : "vão") : M.vazias.includes(gr + " · " + ct) ? ponto("atencao") + " vazia, sem resposta" : "sem regra") + "</small>") + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table>") : "";
+      const cf = G.confronto, SIT = ["já existe", "tem parte", "faz diferente", "não achada", "sem par", "a conferir", "sem confronto"], confronto = cf ? bloco("O que o sistema novo já faz", "", "o confronto" + (cf.em ? " de " + dataBr(cf.em) : ""), lista(SIT.filter((k) => cf.situacoes[k]).map((k) => [k[0].toUpperCase() + k.slice(1), pl(cf.situacoes[k], "regra", "regras")]))) : "";
+      const vence = (p) => !p.resposta && p.ate && p.ate < DOC.hoje, pergs = P.length ? bloco("Perguntas", pl(abertas.length, "aberta", "abertas") + " de " + P.length, "o que falta decidir, com quem responde e o que cada uma segura", "<table><thead><tr><th>Pergunta</th><th>Dono</th><th>Segura</th><th>Até</th><th>Resposta</th></tr></thead><tbody>"
+        + [...abertas, ...P.filter((p) => p.resposta)].map((p) => '<tr><td class="tit">' + md(p.pergunta) + "</td><td>" + (esc(p.dono) || "—") + '</td><td class="id">' + (p.segura.map((x) => elo(x)).join(", ") || "—") + '</td><td class="nw">' + (p.ate ? (vence(p) ? ponto("critico") + " " : "") + (/^\d{4}-/.test(p.ate) ? dataBr(p.ate) : esc(p.ate)) : "—") + "</td><td>" + (p.resposta ? md(p.resposta) : "—") + "</td></tr>").join("") + "</tbody></table>") : "";
+      const tres = (titulo, xs, nota, cols, f) => (xs.length ? bloco(titulo, xs.length, nota, "<table><thead><tr>" + cols.map((c) => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" + xs.map((x) => "<tr>" + f(x).map((v, k) => "<td" + (k ? "" : ' class="tit"') + ">" + (v || "—") + "</td>").join("") + "</tr>").join("") + "</tbody></table>", false) : "");
+      const decid = tres("Não vão para o sistema novo", G.fora, "decidido pela pessoa", ["Regras", "Motivo", "Quem"], (x) => [esc(x.regras), md(x.motivo), esc(x.por)]) + tres("Aceitas sem prova", G.excecoes, "exceções da virada", [atu ? "Cenários" : "Regras", "Motivo", "Quem"], (x) => [esc(x.regras), md(x.motivo), esc(x.por)])
+        + tres("Descobertas", G.descobertas, "regras do legado que a extração não tinha", ["O que é", "Onde", "Item"], (x) => [md(x.texto), esc(x.onde), x.item ? elo(x.item) : ""]);
+      const U = G.atualizacao, plano = U ? bloco("Saltos", U.saltos.length, md(U.de) + " → " + md(U.para), "<table><thead><tr><th>Salto</th><th>Termina com</th><th>Fatias</th></tr></thead><tbody>" + U.saltos.map((x) => '<tr><td class="tit">' + md(x.salto) + "</td><td>" + md(x.termina) + "</td><td>" + md(x.fatias) + "</td></tr>").join("") + "</tbody></table>")
+        + tres("Diagnóstico", U.diagnostico, "o que a troca de versão encontra no código", ["Achado", "Onde", "Situação"], (x) => [md(x.achado), md(x.onde), md(x.situacao)]) + tres("Decisões", U.decisoes, pl(U.decisoes.filter((d) => !d.resposta).length, "sem resposta", "sem resposta"), ["Pergunta", "Resposta", "Dono", "Até"], (x) => [md(x.pergunta), x.resposta && md(x.resposta), esc(x.dono), x.ate && /^\d{4}-/.test(x.ate) ? dataBr(x.ate) : esc(x.ate)]) : "";
+      const nomeE = Object.fromEntries(ORD.map(([k, a]) => [k, masc(a)])), tabela = G.linhas.length ? '<div class="barra-i"><input class="busca" type="search" data-filtra=".regras-m tbody tr" placeholder="Buscar por ' + um + ', item, lugar ou situação" aria-label="Buscar ' + us + '"><span class="conta" data-conta></span></div>' + bloco(atu ? "Todos os cenários" : "Todas as regras", G.linhas.length, atu ? "do cenário à prova" : "da regra ao lugar novo e à prova", '<table class="regras-m"><thead><tr><th>' + (atu ? "Cenário" : "Regra") + "</th><th>O que diz</th><th>Situação</th><th>Item</th><th>" + (atu ? "Antes" : "No legado") + "</th><th>" + (atu ? "Depois" : "No sistema novo") + "</th><th>Prova</th></tr></thead><tbody>"
+        + G.linhas.map((l) => '<tr><td class="id nw">' + esc(l.id) + '</td><td class="tit">' + md(l.texto) + (l.casa ? "<small>" + esc(l.casa) + "</small>" : "") + '</td><td><span class="est"><i data-e="' + l.estado + '"></i>' + (nomeE[l.estado] || l.estado) + '</span></td><td class="id">' + (l.itens.map((x) => elo(x)).join(", ") || (/^já existe/.test(l.decisao) ? "já existe" : "—")) + "</td><td>" + (esc(l.legado) || "—") + "</td><td>" + (esc(l.destino) || "—") + "</td><td>" + (md(l.prova) || "—") + "</td></tr>").join("") + "</tbody></table>") : "";
+      return cab("<b>" + prontas + " de " + pl(vale, um + (atu ? " provado" : " provada"), us + (atu ? " provados" : " provadas")) + "</b>" + (G.pontos.length ? " · " + pl(G.pontos.length, "ponto a acertar", "pontos a acertar") : " · arquivos em sincronia"),
+        "<code>" + esc(G.plan) + "/</code>: " + (atu ? "<code>atualizacao.md</code>, <code>mapa-migracao.md</code> e <code>provas/</code>" : "<code>extracao.json</code>, <code>molde-migracao.md</code>, <code>confronto.md</code>, <code>cobertura.md</code>, <code>provas/</code> e <code>mapa-migracao.md</code>") + ", com o <code>backlog.md</code>",
+        atu ? "<code>sa-planejamento.atualizacao</code> · <code>sa-verificar.verificar</code>" : "<code>sa-planejamento.projeto</code> · <code>sa-verificar.verificar</code> · <code>sa-desenvolver.encerrar</code>", "A situação de cada " + um + " é calculada agora, com o backlog e as provas de hoje.")
+        + caminho + acertar + g([DOC.conferencia ? 5 : 12, barra + confronto], [7, DOC.conferencia ? conferencia(DOC.conferencia) : ""]) + plano + grade + pergs + decid + tabela;
     },
     projeto() {
       const P = DOC.projeto, K = P.config, S = DOC.sabia || { especificacao: [], categorias: [] }, varios = P.modulos.length > 1, cod = (v) => (v ? "<code>" + esc(v) + "</code>" : '<span class="geral">—</span>'), alvo = (a) => (a === "kiro" ? "Kiro" : a);
@@ -682,7 +760,7 @@ export function telasCliente() {
     },
   };
   // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta
-  const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], null,
+  const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["migracao", DOC.migracao && DOC.migracao.tipo === "atualização" ? "Atualização" : "Migração", DOC.migracao && DOC.migracao.tipo === "atualização" ? "Atualização da linguagem ou do framework" : "Migração do legado"], null,
     ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]] || (a[0] === "entregas" && (DOC.burnup || DOC.conferencia)));
   const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
@@ -809,5 +887,5 @@ export function telasCliente() {
 
 /** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas que o cliente monta, para as páginas da
  *  review e da retrospectiva mostrarem as abas do painel. */
-export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "indice"], ["projeto", "Projeto"]]
+export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["migracao", doc?.migracao?.tipo === "atualização" ? "Atualização" : "Migração"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "indice"], ["projeto", "Projeto"]]
   .filter(([id, , chave]) => doc?.[chave || id]).map(([id, nome]) => [id, nome]);

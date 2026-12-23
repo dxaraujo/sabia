@@ -14,3 +14,5 @@ No modo kanban, só a parte do `roadmap.md`. No último dia da sprint, ou depois
 `atrasada` ou `em risco`, com a `sa-planejamento.inicial` para replanejar.
 No escopo `fechado` com `cronograma.md`, também os `atrasados` de `npx sabia cronograma --abrir --json`; havendo, ofereça
 refazer o cronograma (`sa-planejamento.projeto`).
+Na migração (há `cobertura.md` ou `atualizacao.md`): os pontos de `npx sabia reversa sincronia`, cada um com o que fazer, e a aba
+Migração do `npx sabia painel` para ver o andamento.

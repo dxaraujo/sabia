@@ -234,7 +234,7 @@ function comparar(r, d, todos) {
   const visto = minuto(r.elm.visto_em), agora = minuto(d.modificado), elm = visto != null && agora != null ? agora > visto : la !== r.elm.hash, projeto = !r.igualAoElm;
   return projeto && elm ? "dois" : projeto ? "projeto" : elm ? "elm" : "igual";
 }
-const CONTRA_O_ELM = { igual: "igual ao ELM", "falta-subir": "falta subir ao ELM", projeto: "mais novo no projeto, falta subir ao ELM", elm: "mais novo no ELM", dois: "mudou nos dois lados" };
+export const CONTRA_O_ELM = { igual: "igual ao ELM", "falta-subir": "falta subir ao ELM", projeto: "mais novo no projeto, falta subir ao ELM", elm: "mais novo no ELM", dois: "mudou nos dois lados" };
 const vigenteDe = (raiz, id) => { const docs = deDocs(raiz), r = docs.find((x) => oMesmo(x, id ?? "")); if (!r) throw new Error(`${id ?? "?"} não está em ${DOCS}/`); return { r, todos: [...docs, ...doPlanejamento(raiz)] }; };
 /** O texto do ELM: o lido agora (`--arquivo`, com a data em `--visto`) ou o da cópia baixada. */
 function textoDoElm(raiz, r, o) {

@@ -32,6 +32,7 @@ import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, lerMapa, licoesDaAnterior, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa } from "./mapa.mjs";
 import { gradeDe, lerMolde, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
 import { gerarPlanilha, lerPlanilha, textoDaVolta } from "./planilha.mjs";
+import { sincroniaDoProjeto, textoDaSincronia } from "./sincronia.mjs";
 import { coberturaDoProjeto, lerExtracao, pastaDaExtracao, textoDoInventario } from "./reversa.mjs";
 import { roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
@@ -2319,6 +2320,7 @@ const USO = [
     "      --gravar troca a foto e refaz o mapa, sem commit; a prova da regra que mudou deixa de valer"],
   ["sabia reversa devolver", "o que o projeto descobriu sobre a extração (respostas, diferenças, regras que faltavam), em Markdown, para levar ao Reversa (só lê)", "[<pasta>] [--projeto <pasta>] [--equipe <sigla>]"],
   ["sabia reversa anterior", "o que o mapa de outra migração ensina a esta: o que não foi levado, o que já foi construído e o que é comum (só lê)", "<mapa-migracao.md> [<pasta>] [--json] [--projeto <pasta>]"],
+  ["sabia reversa sincronia", "confere os arquivos da migração uns com os outros (a extração, a cobertura, o molde, o confronto, as provas, o mapa, o backlog e as fichas) e diz o que acertar (só lê)", "[--json] [--projeto <pasta>] [--equipe <sigla>]"],
   ["sabia reversa cobertura", "confere, no projeto que saiu do Reversa, se toda regra 🟢 continua num item aberto ou entregue, no \"já existe\" ou no \"não vai\" (só lê)", "[<pasta>] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
     "      lê o cobertura.md do planejamento e o backlog: o que o item cancelado cobria volta a faltar; sai com 1 se falta algo"],
   ["sabia metricas", "as métricas da sprint, as de fluxo e o histórico da equipe em JSON, calculados das sprints (no modo kanban, do kanban.md) e do backlog (só lê)", "[--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa) [--todas] (por equipe, lado a lado, sem somar a vazão) [--sprint \"<AAAA>/Sprint <nn>\"] (padrão: a aberta) [--md] [--cfd]\n" +
@@ -2483,7 +2485,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa sincronia", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   "entrada", ...Object.keys(COMANDOS_GRAVAR).map((c) => `gravar ${c}`), ...Object.keys(COMANDOS_REQUISITOS).map((c) => `requisitos ${c}`), ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2566,6 +2568,10 @@ const COMANDOS = {
     const { extracao, partes, linhas, ...so } = r;
     ctx.log(o.json ? JSON.stringify(so, null, 2) : [r.texto, ...r.avisos.map((a) => `! ${a}`), ...r.erros.map((e) => `✗ ${e}`)].join("\n"));
     return r.erros.length ? 1 : 0;
+  },
+  "reversa sincronia": (_, o) => {
+    const s = sincroniaDoProjeto({ projeto: o.projeto, equipe: o.equipe, hoje: diaDe(ctx) });
+    ctx.log(o.json ? JSON.stringify(s && { tipo: s.tipo, sem_extracao: s.semExtracao, pontos: s.pontos }, null, 2) : textoDaSincronia(s));
   },
   "reversa migracao": ([pasta], o) => {
     const a = lerAlvo(pastaDaExtracao(path.resolve(o.projeto || process.cwd()), pasta));

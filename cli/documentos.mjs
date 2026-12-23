@@ -10,6 +10,8 @@ import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previ
 import { burnupDoProjeto, periodosDoProjeto, releasesComPrazo } from "./burnup.mjs";
 import { cfdDe } from "./cfd.mjs";
 import { conferenciaDe } from "./mapa.mjs";
+import { CONTRA_O_ELM, estadoEmTexto, situacao as situacaoDosRequisitos } from "./requisitos.mjs";
+import { migracaoDoProjeto } from "./sincronia.mjs";
 import { caminhoCritico, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, itensDaRede, lerCronograma, redeDe, ultimoUtil } from "./cronograma.mjs";
 import { tipoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
@@ -250,6 +252,14 @@ function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
     itens: xs.filter((x) => rede.deps.has(x.id)).map((x) => { const q = c?.itens.get(x.id); return { id: x.id, titulo: x.titulo, status: x.status, tamanho: x.tamanho, release: card.get(x.id)?.release ?? null, concluida: x.status === "concluida", deps: rede.deps.get(x.id), folga: q?.folga ?? null, critico: q?.critico ?? false, periodo: cron?.onde.get(x.id.toLowerCase())?.nome ?? null }; }) };
 }
 
+/** Os requisitos com o lugar e o estado de cada um (o `sabia requisitos situacao`), para a subaba do Backlog. */
+function requisitosDe(raiz, hoje) {
+  try {
+    const s = situacaoDosRequisitos(raiz, { hoje });
+    return { com_elm: s.com_elm, copia_do_elm_dias: s.copia_do_elm_dias, fora: s.fora_do_padrao.length, linhas: s.linhas.map((l) => ({ id: l.id, titulo: l.titulo, funcionalidade: l.funcionalidade, versao: l.versao, onde: l.onde, caminho: l.caminho, estado: estadoEmTexto(l), nivel: l.estado, itens: l.itens, elm: l.contra_o_elm ? CONTRA_O_ELM[l.contra_o_elm] ?? null : null, codigo: l.codigo.length, avisos: l.avisos })) };
+  } catch { return null; }
+}
+
 /** O que as telas desenham. `itens` são os cards do quadro (`statusDoProjeto().quadro.itens`): as lições que esperam a
  *  próxima retrospectiva saem dos concluídos da sprint atual, como na página da retrospectiva; o roadmap e o índice
  *  dos documentos tiram deles o título e o status de cada item. */
@@ -291,7 +301,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     roadmap,
     metricas,
     precedencias: precedenciasDe({ backlog, itens, hoje, cron, fechado, dias: duracoesDe({ acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }),
-    burnup, conferencia: conf && { ...conf, faltam: conf.faltam.length, semDestino: conf.semDestino.length, periodos, unidade: KB ? "semana" : "sprint" }, com_prazo: fechado ? [] : releasesComPrazo(roadmap, prev),
+    burnup, conferencia: conf && { ...conf, faltam: conf.faltam.length, semDestino: conf.semDestino.length, periodos, unidade: KB ? "semana" : "sprint" }, migracao: temBacklog ? migracaoDoProjeto({ raiz, equipe: sigla, hoje, backlog, releaseDe }) : null, requisitos: requisitosDe(raiz, hoje), com_prazo: fechado ? [] : releasesComPrazo(roadmap, prev),
     // a release de cada fatia e bug (a do item ou a do épico pai), para o filtro das entregas
     release_de: releaseDe,
     regras: regras.length || licoes.length ? { regras, licoes: licoes.map((l) => ({ origem: l.origem, texto: l.texto, detalhe: l.detalhe })) } : null,

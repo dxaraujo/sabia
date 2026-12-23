@@ -4,7 +4,7 @@
 ## Entrada
 
 O `cronograma.md` gravado, e o motivo: atrasou, entrou item, mudou uma precedência ou a release de um item, ou o
-Reversa atualizou a extração.
+Reversa atualizou a extração, ou os arquivos da migração saíram de sincronia.
 
 ## Faça
 
@@ -19,8 +19,11 @@ Reversa atualizou a extração.
 3. Com o ok de quem tem `produto`, rode com `--gravar`. A linha de base fica: a diferença aparece no burn-up.
 4. **Outra linha de base** só quando quem tem `produto` diz que o projeto mudou de verdade (outra meta, outro prazo):
    `--refazer --nova-base --gravar`. Atraso não é motivo.
-5. Com o `cobertura.md`, rode `npx sabia reversa cobertura`: a regra que ficou sem item (o cancelado, o dividido) vai à
-   pessoa, "entra em qual, ou não vai?", e a linha do arquivo muda no mesmo commit. Refaça o mapa: `npx sabia reversa mapa --gravar`.
+5. Com o `cobertura.md`, rode `npx sabia reversa sincronia`: ele confere a extração, o molde, o confronto, a cobertura, o
+   cronograma, as fichas e as provas uns com os outros. Leve cada ponto à pessoa e acerte no arquivo que é a fonte, no mesmo
+   commit: a regra sem item, "entra em qual, ou não vai?", na `cobertura.md`; a sem grupo, no `molde-migracao.md`; a do lugar que mudou
+   no sistema novo, conferida de novo pelo passo `confronto`, no `confronto.md`; a resposta, também no Em aberto da ficha.
+   O mapa é calculado e se refaz no commit.
 
 Mensagem do commit: `planejamento: cronograma refeito, fim <data>`.
 

@@ -26,11 +26,11 @@ O comando faz o git e diz o que perguntar. `pergunte:` → faça a pergunta e, c
 
 1. `npx sabia gravar preparar <arquivos que o fluxo já escreveu>`.
 2. **Escreva** só as linhas e os arquivos do fluxo que ainda faltam, sobre o `backlog.md` já em dia. Id novo: o que o
-   comando imprimiu. O id ou a versão que o fluxo calculou antes (`ata-nn`, `D-nn`, `v<N>`) se confere agora: já usado →
-   renumere o arquivo e as referências, sem mudar o conteúdo aprovado.
+   comando imprimiu. Id ou versão que o fluxo calculou antes
+   (`ata-nn`, `D-nn`, `v<N>`), já usado → renumere o arquivo e as referências, sem mudar o conteúdo aprovado.
 3. `npx sabia gravar commit "<mensagem do fluxo>" <arquivos>`. O id da tarefa do EWM entra na mensagem só com a chave
-   `id_no_commit` do `acordos.json`.
-4. Mostre o commit e pergunte se publica. Sim → `npx sabia gravar publicar`; não → `npx sabia gravar voltar`, e o commit
+   `id_no_commit` do `acordos.json`. `fora de sincronia` (migração): mostre e ofereça acertar.
+4. Mostre o commit e pergunte: publica? Sim → `npx sabia gravar publicar`; não → `npx sabia gravar voltar`, e o commit
    fica local. Os dois voltam à branch anterior. A `sa-especificar.elm` usa `--ficar` no commit e no publicar, e só
    volta na `sa-especificar.elm.devolver` ou numa parada.
 

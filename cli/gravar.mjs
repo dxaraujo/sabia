@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { AGENTES_JSON, equipeDoCli, integracaoDe, lerEquipes, proximoId } from "./equipes.mjs";
 import { raizDoPerfil } from "./perfil.mjs";
+import { refazerMapa, sincroniaDoProjeto } from "./sincronia.mjs";
 import { lerTexto, tabela } from "./status.mjs";
 
 export const PERGUNTA = 2, PAROU = 3;
@@ -144,6 +145,9 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   if (pedidos.some((p) => p === "." || p.startsWith("..") || path.isAbsolute(p))) throw new Error("diga cada arquivo do fluxo, com o caminho a partir da raiz do projeto (nunca a pasta toda)");
   // o planejamento de outra equipe se grava na base dela; a exceção é a equipe nova, que ainda não está no git
   const outras = lerEquipes(JSON.parse(lerTexto(path.join(c.raiz, AGENTES_JSON)))).equipes.filter((e) => e.sigla !== c.eq.sigla && c.git("cat-file", "-e", `HEAD:${e.planejamento}/backlog.md`).ok);
+  // na migração, o mapa é calculado dos outros arquivos: refaz-se aqui e vai no mesmo commit
+  const mapa = pedidos.some((p) => cobre([c.eq.planejamento], p)) ? refazerMapa(c.raiz, c.eq.planejamento, { hoje: new Date().toISOString().slice(0, 10), equipe: c.eq.sigla }) : null;
+  if (mapa && !cobre(pedidos, mapa)) { pedidos.push(mapa); if (!arquivos.length) c.git("add", "--", mapa); }
   const add = !arquivos.length ? { ok: true } : c.git("add", "-A", "--", ...pedidos);
   if (!add.ok) return parou(`git add: ${add.erro}`);
   const vai = c.git("diff", "--cached", "--name-only", "--no-renames", "--", ...pedidos).texto.split("\n").filter(Boolean);
@@ -152,9 +156,14 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   if (!vai.length) return pronto("nada a gravar: esses arquivos já estão no git como estão", voltarSePode(c, o));
   const r = c.git("commit", "--quiet", "-m", mensagem, "--only", "--", ...vai);
   if (!r.ok) return parou(`git commit: ${r.erro}`);
-  const stat = c.git("show", "--stat", "--format=%h %s", "HEAD").texto;
+  const stat = [c.git("show", "--stat", "--format=%h %s", "HEAD").texto, mapa && "o mapa da migração foi refeito e entrou neste commit", vai.some((f) => cobre([c.eq.planejamento], f)) && foraDeSincronia(c)].filter(Boolean).join("\n");
   if (!c.git("remote", "get-url", "origin").ok) return pronto(stat, "gravado (o projeto não tem remoto)", voltarSePode(c, o));
   return pergunta(`publico na ${c.base}?`, `publicar${alvo(o)}${o.ficar ? " --ficar" : ""}`, stat, o.ficar ? "(com o não, o commit fica local)" : `(com o não: npx sabia gravar voltar${alvo(o)}, e o commit fica local)`);
+}
+/** O que esta gravação deixou para acertar entre os arquivos da migração. É aviso: nada para por causa dele. */
+function foraDeSincronia(c) {
+  let s = null; try { s = sincroniaDoProjeto({ projeto: c.raiz, equipe: c.eq.sigla }); } catch { return null; }
+  return s?.pontos.length ? [`! fora de sincronia na ${s.tipo}, diga à pessoa:`, ...s.pontos.slice(0, 5).map((p) => `  ${p.texto} → ${p.acertar}`), s.pontos.length > 5 && "  o resto: npx sabia reversa sincronia"].filter(Boolean).join("\n") : null;
 }
 const voltarSePode = (c, o) => (o.ficar ? null : voltar(c));
 
