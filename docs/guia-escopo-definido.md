@@ -32,7 +32,7 @@ Cada equipe tem dois campos no `acordos.json`, independentes:
 
 O burn-up só existe no escopo `fechado`, na tela Entregas: o percentual do projeto inteiro, até 100%.
 
-- **No modo `kanban` (D16), não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
+- **No modo `kanban`, não há sprint.** A equipe puxa o próximo item quando há vaga no WIP. A ordem vem do backlog. O quadro é um só, e
   o trabalho de cada item (quem, a tarefa do EWM, o início e o fim) fica no `kanban.md`.
 - **Não há cerimônia.** Quem tem `produto` reordena o backlog quando precisa, e a equipe olha os gráficos no painel.
   Sem review nem retrospectiva: a lição aprendida é proposta no fim de cada item e, com o sim da pessoa, vai direto
