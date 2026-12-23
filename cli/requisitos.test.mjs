@@ -205,3 +205,32 @@ test("o código de outro repositório leva o caminho dele", () => {
   assert.equal(situacao(p).linhas[0].avisos.length, 0, "repositório que esta máquina não tem não é vínculo quebrado");
   fs.mkdirSync(path.join(p, "repos/tela/src"), { recursive: true }); assert.equal(situacao(p).linhas[0].avisos.length, 1);
 });
+
+test("contra o ELM: igual, mais novo aqui, mais novo lá e nos dois, pela cópia baixada", () => {
+  const D = "docs/requisitos/emprestimo/REG-2101-validar-emprestimo.md", B = "docs/elm/bib/03-Regras/2101-reg-validar-emprestimo.md", V = "2026-10-12T14:03:20Z", T = "Validar empréstimo";
+  // a cópia do DOORS traz o mesmo conteúdo com outra forma: o link com o número e a linha em branco a mais
+  const la = (quando, corpo = CORPO) => `---\ntype: Regra\ntitle: ${T}\nsources:\n  - id: doors-next\n    last_modified: "${quando}"\nid: 2101\n---\n\n${corpo.replace("MSG-2138", "[2138 Leitor inativo](../02/2138-msg-x.md)").replace("**Quando se aplica:**", "**Quando se aplica: **")}\n`;
+  const elm = `elm: {id: 2101, visto_em: 2026-10-12T14:03, hash: ${marca(T, CORPO)}}\n`;
+  const p = projeto("contra", { [D]: doc(elm), [B]: la(V), "docs/elm/bib/sync.md": '---\ngenerated:\n  by: mcp-elm\n  at: "2026-12-20T10:00:00Z"\n---\n', "docs/requisitos/emprestimo/MSG-emprestimo-01-novo.md": doc("", "x\n", "Novo") }), o = { projeto: p }, g = comGit(p);
+  const contra = () => situacao(p).linhas.find((l) => l.id === "REG-2101").contra_o_elm, escreve = (f, t) => fs.writeFileSync(path.join(p, f), t);
+  assert.equal(contra(), "igual"); assert.match(C.situacao([], o, HOJE).texto, /cópia do ELM de 3 dias atrás[\s\S]*falta subir ao ELM[\s\S]*igual ao ELM/);
+  assert.equal(situacao(p).linhas.find((l) => l.id === "MSG-emprestimo-01").contra_o_elm, "falta-subir");
+  escreve(B, la("2026-11-01T09:00:00Z", CORPO.replace("5 livros", "6 livros"))); assert.equal(contra(), "elm");
+  const doc2 = doc(elm, CORPO.replace("leitor inativo", "leitor suspenso")); escreve(D, doc2); assert.equal(contra(), "dois");
+  const dif = C.diferenca(["REG-2101"], o, X); assert.ok(dif.com_base); assert.match(dif.texto, /mudou no projeto:[\s\S]*\+\| R1 \| leitor suspenso[\s\S]*mudou no ELM:[\s\S]*\+\| R2 \| já tem 6 livros/);
+  // o juntado fica mais novo aqui; publicado, igual
+  escreve("junto.md", CORPO.replace("leitor inativo", "leitor suspenso").replace("5 livros", "6 livros"));
+  assert.match(C.trazer(["REG-2101"], { ...o, juntado: "junto.md" }, HOJE).texto, /falta subir/); assert.equal(contra(), "projeto");
+  C.publicado(["REG-2101"], { ...o, visto: "2026-11-02T08:00:00Z" }); escreve(B, la("2026-11-02T08:00:41Z", CORPO)); assert.equal(contra(), "igual", "o minuto é o mesmo");
+  // só o ELM mudou: traz, com a versão e a aprovação de quem disse sim
+  escreve(B, la("2026-11-09T08:00:00Z", CORPO.replace("5 livros", "8 livros"))); assert.equal(contra(), "elm"); C.trazer(["REG-2101"], o, HOJE);
+  assert.equal(contra(), "igual"); assert.match(le(p, D), /versao: 3\.0[\s\S]*by: bia[\s\S]*visto_em: 2026-11-09T08:00:00Z[\s\S]*8 livros/); assert.match(le(p, D), /2138 Leitor inativo/);
+  g("status"); assert.throws(() => C.trazer(["MSG-emprestimo-01"], o, HOJE), /não está na cópia do ELM/);
+});
+
+test("trazer é de quem tem especificador ou produto, e avisa quando há cópia em trabalho", () => {
+  const D = "docs/requisitos/emprestimo/REG-2101-validar-emprestimo.md", arqs = { [D]: doc("elm: {id: 2101}\n"), "elm.md": "---\ntitulo: Validar\nmodificado: 2026-11-09T08:00:00Z\n---\nnovo texto\n", [`${PLAN}/backlog.md`]: backlog(["bib-ft-031", "aceita"]) };
+  assert.throws(() => C.trazer(["REG-2101"], { projeto: projeto("tr1", arqs, { papel: { desenvolvedor: true } }), arquivo: "elm.md" }, HOJE), /especificador ou produto/);
+  const p = projeto("tr2", arqs), o = { projeto: p }; C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" });
+  assert.match(C.trazer(["REG-2101"], { ...o, arquivo: "elm.md" }, HOJE).texto, /bib-ft-031 tem uma cópia em trabalho/); assert.match(le(p, D), /title: Validar\n[\s\S]*visto_em: 2026-11-09T08:00:00Z/);
+});

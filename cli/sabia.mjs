@@ -2361,6 +2361,8 @@ const USO = [
   ["sabia requisitos de", "os requisitos que um código cumpre, pelo campo codigo (só lê)", "<arquivo ou pasta>… [--json] [--projeto <pasta>]"],
   ["sabia requisitos ligar", "anota no requisito o código que o cumpre; o texto e a aprovação não mudam", "<requisito> <arquivo>… [--tirar <arquivo,…>] [--projeto <pasta>]"],
   ["sabia requisitos conferir", "o código que o item mudou contra os requisitos ligados e a ficha: o que está fora dela aparece primeiro (só lê)", "<item> [--json] [--projeto <pasta>]"],
+  ["sabia requisitos diferenca", "o que mudou no projeto e o que mudou no ELM desde a última vez que eram iguais (só lê)", "<requisito> [--arquivo <texto do ELM.md>] [--projeto <pasta>]"],
+  ["sabia requisitos trazer", "o texto do ELM passa a ser o de docs/requisitos/; com --juntado, o que a pessoa escolheu dos dois lados", "<requisito> [--arquivo <texto do ELM.md> --visto <modificado_em>] [--juntado <texto.md>] [--so-texto] [--projeto <pasta>]"],
   ["sabia requisitos corpo", "o texto que sobe ao ELM, sem o cabeçalho e com os links", "<requisito> [--json] [--projeto <pasta>]"],
   ["sabia requisitos publicado", "anota no arquivo o número e a versão do ELM, depois de subir ou de trazer o texto", "<requisito> [--elm <número>] [--visto <modificado_em>] [--projeto <pasta>]"],
   ["sabia requisitos delta", "só no OpenSpec: monta o specs/<funcionalidade>/spec.md do item com o texto completo", "<item> [--projeto <pasta>]"],
@@ -2423,7 +2425,7 @@ const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alv
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar", "soTexto", "semConferir", "mesclado"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito", "funcionalidade", "item", "arquivo", "visto", "titulo", "elm", "tirar"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito", "funcionalidade", "item", "arquivo", "visto", "titulo", "elm", "tirar", "juntado"];
 
 const diaDe = (c) => (c.agora?.() ?? new Date()).toISOString().slice(0, 10);
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };

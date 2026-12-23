@@ -1,5 +1,14 @@
 # Mudanças
 
+## 3.5.0
+
+- **A situação dos requisitos compara com o ELM**, pela cópia baixada e com a idade dela: igual, falta subir, mais novo no projeto,
+  mais novo no ELM ou mudou nos dois lados.
+- **"Sincronize com o ELM"** (`sa-elm.sincronizar`): atualiza a cópia, mostra o que está diferente e sobe, traz ou junta só o que for
+  aprovado. Nada sobe nem desce sem o "sim".
+- **Comandos novos**: `sabia requisitos diferenca` (o que mudou em cada lado desde o último texto igual) e `sabia requisitos trazer`.
+- **A cópia de trabalho tirada do bundle** guarda a data que o ELM dava, e a comparação não confunde mudança de forma com mudança de texto.
+
 ## 3.4.0
 
 - **O requisito sabe qual código o cumpre.** O campo `codigo` guarda os arquivos, e o agente o preenche no fim de cada item.

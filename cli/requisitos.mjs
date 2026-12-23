@@ -4,6 +4,7 @@
 // escreve é o agente; aprovar é da pessoa. O item no formato antigo (`elm/` na pasta da spec) continua sendo lido.
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { identidade } from "./acoes.mjs";
 import { AGENTES_JSON, branchDoId, equipeDoCli, equipesDe, ID_ITEM, mesmoId, nomeDoId, RESERVADAS } from "./equipes.mjs";
@@ -175,6 +176,77 @@ export function conferir(raiz, [id], o = {}, { exec }) {
   return { item: id, mudou, ligados: ligados.map((l) => ({ ...l, arquivos: l.arquivos.map((m) => m.arquivo) })), sem_requisito: soltos, na_ficha_sem_mudanca: semMudanca, religar, avisos, texto };
 }
 
+// ---------- a comparação com o ELM ----------
+// Três textos: o de `docs/`, o do ELM e o último que era igual nos dois. Do último igual o arquivo guarda a marca
+// (`elm.hash`) e a data que o ELM dava (`elm.visto_em`). O lado do ELM se compara pela data, e não pelo texto: o DOORS
+// devolve o mesmo conteúdo com outra forma, e a comparação do texto diria que tudo mudou. A cópia baixada basta: não fala com o ELM.
+
+const minuto = (t) => { const s = String(t ?? "").trim(), d = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(s) ? s : `${s}Z`); return Number.isNaN(d.getTime()) ? null : Math.floor(d.getTime() / 60000); };
+/** A cópia do ELM em `docs/elm/<pa>/`: → { dias, de(sigla, numero) }. */
+function copiaDoElm(raiz, hoje = null) {
+  const porNumero = new Map(); let baixada = null;
+  for (const pa of listar(path.join(raiz, "docs/elm"))) {
+    const pasta = `docs/elm/${pa}`; let nomes = []; try { nomes = fs.readdirSync(path.join(raiz, pasta), { recursive: true }).map((f) => barra(String(f))); } catch { continue; }
+    for (const f of nomes) { const n = path.basename(f).match(/^(\d+)(?:-[^/]*)?\.md$/)?.[1]; if (n) porNumero.set(n, [...(porNumero.get(n) ?? []), `${pasta}/${f}`]); }
+    try { const m = lerTexto(path.join(raiz, pasta, "sync.md")).match(/\bat:\s*["']?(\d{4}-\d{2}-\d{2})/); if (m && (!baixada || m[1] < baixada)) baixada = m[1]; } catch { /* sem data */ }
+  }
+  return { dias: baixada && hoje ? Math.max(0, Math.round((Date.parse(hoje) - Date.parse(baixada)) / 864e5)) : null,
+    de(sigla, numero) {
+      const fs_ = porNumero.get(String(numero)) ?? [], f = fs_.find((x) => path.basename(x).toUpperCase().startsWith(`${numero}-${sigla}-`)) ?? fs_[0]; if (!f) return null;
+      const t = lerTexto(path.join(raiz, f)), { fm, corpo } = partes(t);
+      return { titulo: semAspas(fm.title), tipo: semAspas(fm.type), corpo, caminho: f, modificado: t.match(/last_modified:\s*["']?([^\s"',}]+)/)?.[1] ?? null };
+    } };
+}
+/** O texto do ELM no jeito daqui: o link `[2101 Validar](…)` vira o id do requisito. */
+function doElm(corpo, todos) {
+  return `${limpo(String(corpo).replace(new RegExp(`\\[(?:(?:${SIGLAS})-)?(\\d+) ([^\\]]*)\\]\\([^)]*\\)(?: (R\\d+)\\b)?`, "g"), (_, n, t, c) => { const r = todos.find((x) => String(x.numero) === n); return `${r ? r.id : `${n} ${t}`}${c ? (r ? `/${c}` : ` ${c}`) : ""}`; }))}\n`;
+}
+/** igual · falta-subir (não está lá) · projeto (mais novo aqui) · elm (mais novo lá) · dois (mudou nos dois lados). */
+function comparar(r, d, todos) {
+  if (!r.numero) return "falta-subir";
+  if (!d) return r.igualAoElm ? "igual" : "projeto";
+  const la = marca(d.titulo, doElm(d.corpo, todos)); if (la === r.marca) return "igual";
+  const visto = minuto(r.elm.visto_em), agora = minuto(d.modificado), elm = visto != null && agora != null ? agora > visto : la !== r.elm.hash, projeto = !r.igualAoElm;
+  return projeto && elm ? "dois" : projeto ? "projeto" : elm ? "elm" : "igual";
+}
+const CONTRA_O_ELM = { igual: "igual ao ELM", "falta-subir": "falta subir ao ELM", projeto: "mais novo no projeto, falta subir ao ELM", elm: "mais novo no ELM", dois: "mudou nos dois lados" };
+const vigenteDe = (raiz, id) => { const docs = deDocs(raiz), r = docs.find((x) => oMesmo(x, id ?? "")); if (!r) throw new Error(`${id ?? "?"} não está em ${DOCS}/`); return { r, todos: [...docs, ...doPlanejamento(raiz)] }; };
+/** O texto do ELM: o lido agora (`--arquivo`, com a data em `--visto`) ou o da cópia baixada. */
+function textoDoElm(raiz, r, o) {
+  if (o.arquivo) { const { fm, corpo } = partes(lerTexto(path.resolve(raiz, o.arquivo))); return { titulo: o.titulo ?? semAspas(fm.title) ?? semAspas(fm.titulo) ?? r.titulo, corpo, modificado: o.visto ?? semAspas(fm.modificado) }; }
+  const d = r.numero ? copiaDoElm(raiz).de(r.sigla, r.numero) : null; if (!d) throw new Error(`${r.id} não está na cópia do ELM: baixe (sa-elm.baixar) ou passe --arquivo <texto.md> --visto <modificado_em>`);
+  return { ...d, modificado: o.visto ?? d.modificado };
+}
+
+/** `requisitos diferenca REG-2101`: o que mudou aqui e o que mudou no ELM desde a última vez que eram iguais. */
+export function diferenca(raiz, [id], o = {}, { exec }) {
+  const { r, todos } = vigenteDe(raiz, id), d = textoDoElm(raiz, r, o), git = (...a) => { const x = exec("git", ["-C", raiz, "-c", "core.quotePath=false", ...a]); return [0, 1].includes(x?.status) ? String(x.stdout ?? "") : ""; };
+  let base = null;
+  if (r.elm.hash) for (const sha of git("log", "-n", "60", "--format=%H", "--", r.caminho).split("\n").filter(Boolean)) { const p = partes(git("show", `${sha}:./${r.caminho}`).replace(/\r\n/g, "\n")); if (marca(semAspas(p.fm.title), p.corpo) === r.elm.hash) { base = { titulo: semAspas(p.fm.title), corpo: p.corpo }; break; } }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-dif-"));
+  try {
+    const grava = (n, t) => { const f = path.join(tmp, n); fs.writeFileSync(f, `${t.titulo}\n\n${limpo(t.corpo)}\n`); return f; };
+    const dif = (a, b) => git("diff", "--no-index", "--no-color", "-U1", a, b).split("\n").filter((l) => !/^(diff --git|index |--- |\+\+\+ |@@)/.test(l)).join("\n").trimEnd() || "(nada)";
+    const P = grava("projeto.md", r), E = grava("elm.md", { titulo: d.titulo, corpo: doElm(d.corpo, todos) }), B = base && grava("igual.md", base);
+    const texto = B ? [`${r.id} ${r.titulo}`, "", "mudou no projeto:", dif(B, P), "", "mudou no ELM:", dif(B, E)] : [`${r.id} ${r.titulo}`, "", "o último texto igual não está no git; do ELM (-) para o projeto (+):", dif(E, P)];
+    return { id: r.id, comparacao: comparar(r, d, todos), com_base: Boolean(B), texto: texto.join("\n") };
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+/** `requisitos trazer REG-2101`: o texto do ELM passa a ser o de `docs/`. Com `--juntado <texto.md>`, o que a pessoa
+ *  escolheu dos dois lados: fica mais novo aqui, para subir. Quem diz o sim é o especificador ou o produto. */
+export function trazer(raiz, [id], o = {}, { hoje }) {
+  const { r, todos } = vigenteDe(raiz, id), { usuario, motivo } = identidade(raiz, o.equipe);
+  if (!usuario?.especificador && !usuario?.produto) throw new Error(`o texto do requisito é de quem tem especificador ou produto${motivo ? ` (${motivo})` : ""}`);
+  const d = textoDoElm(raiz, r, o), la = doElm(d.corpo, todos), junto = o.juntado ? partes(lerTexto(path.resolve(raiz, o.juntado))) : null, titulo = junto ? semAspas(junto.fm.title) ?? d.titulo : d.titulo, corpo = junto ? `${limpo(junto.corpo)}\n` : la;
+  if (!limpo(corpo)) throw new Error(`${r.id}: o texto veio vazio`);
+  const [a, b] = String(r.versao ?? "1.0").split(".").map((x) => Number(x) || 0), nova = marca(titulo, corpo);
+  const versao = nova === r.marca ? r.versao : o.soTexto ? `${a}.${b + 1}` : `${a + 1}.0`, visto = d.modificado ?? r.elm.visto_em;
+  gravar(raiz, r.caminho, montar({ ...r.fm, title: yaml(titulo), funcionalidade: r.funcionalidade, versao, status: "stable", verified: `{by: ${usuario.usuario}, at: ${hoje}, hash: ${nova}}`, elm: `{id: ${r.numero}${visto ? `, visto_em: ${visto}` : ""}, hash: ${marca(d.titulo, la)}}` }, corpo));
+  const emTrabalho = doPlanejamento(raiz).find((x) => oMesmo(x, r.id));
+  return { caminhos: [r.caminho], texto: [`${r.id}: ${junto ? "o texto juntado" : "o texto do ELM"} está em docs, versão ${versao}${junto ? "; falta subir ao ELM" : ""}`, ...(emTrabalho ? [`! ${emTrabalho.itens.join(", ")} tem uma cópia em trabalho: leve a mudança a ela (${emTrabalho.caminho})`] : []), `arquivos do commit: ${r.caminho}`].join("\n") };
+}
+
 // ---------- a situação ----------
 
 const temElm = (raiz) => { try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); return Boolean(c.elm && typeof c.elm === "object"); } catch { return false; } };
@@ -196,8 +268,8 @@ function cita(texto, r, condicao = null) {
 
 /** Onde cada requisito está e o que falta. O estado:
  *  em-analise · aprovado · em-trabalho · implementado (falta provar) · provado. `falta_subir`: só com ELM e em `docs/`. */
-export function situacao(raiz, { alvo = null } = {}) {
-  const plan = doPlanejamento(raiz), docs = deDocs(raiz), st = statusDosItens(raiz), comElm = temElm(raiz), casos = casosAceitos(raiz), repos = repositoriosDe(raiz);
+export function situacao(raiz, { alvo = null, hoje = null } = {}) {
+  const plan = doPlanejamento(raiz), docs = deDocs(raiz), st = statusDosItens(raiz), comElm = temElm(raiz), casos = casosAceitos(raiz), repos = repositoriosDe(raiz), copia = comElm ? copiaDoElm(raiz, hoje) : null, todos = [...docs, ...plan];
   const abertos = [...st].filter(([, s]) => !PRONTOS.includes(s) && !FORA.includes(s)).map(([id]) => id);
   const antigos = abertos.flatMap((id) => doItemAntigo(raiz, id));
   const linha = (r) => {
@@ -210,17 +282,19 @@ export function situacao(raiz, { alvo = null } = {}) {
     const prontos = r.onde !== "docs" && semEpico(r.itens).length > 0 && semEpico(r.itens).every((i) => PRONTOS.includes(st.get(i.toLowerCase())));
     if (prontos) avisos.push("o item terminou: falta levar a docs (sabia requisitos mover)");
     const estado = r.onde === "docs" ? (provado ? "provado" : "implementado") : prontos ? "implementado" : emCurso.length ? "em-trabalho" : r.aprovado ? "aprovado" : "em-analise";
+    const contra = comElm && r.onde === "docs" ? comparar(r, r.numero ? copia.de(r.sigla, r.numero) : null, todos) : null;
     return { id: r.id, titulo: r.titulo, funcionalidade: r.funcionalidade, onde: r.onde, caminho: r.caminho, versao: r.versao, versao_em_docs: vigente?.versao ?? null, estado, aprovado: r.aprovado, itens: r.itens, em_curso: emCurso,
-      condicoes: r.condicoes.length, provadas: provadas.length, falta_subir: comElm && r.onde === "docs" ? !r.igualAoElm : null, numero: r.numero, codigo: r.codigo, sem_codigo: r.onde === "docs" && !r.codigo.length && !SEM_CODIGO.includes(r.sigla), avisos };
+      condicoes: r.condicoes.length, provadas: provadas.length, contra_o_elm: contra, falta_subir: contra && ["falta-subir", "projeto", "dois"].includes(contra), numero: r.numero, codigo: r.codigo, sem_codigo: r.onde === "docs" && !r.codigo.length && !SEM_CODIGO.includes(r.sigla), avisos };
   };
   const vistos = [...plan, ...antigos], linhas = [...vistos, ...docs.filter((d) => !vistos.some((r) => oMesmo(r, d.id)))].map(linha);
-  if (!alvo) return { com_elm: comElm, linhas };
+  const geral = { com_elm: comElm, copia_do_elm_dias: copia?.dias ?? null };
+  if (!alvo) return { ...geral, linhas };
   if (ID_ITEM.test(alvo) && !RESERVADAS.slice(8).includes(alvo.split("-")[0].toUpperCase())) {
     const doItem = requisitosDoItem(raiz, alvo, { todos: { plan, docs } });
-    return { com_elm: comElm, item: alvo, linhas: doItem.map(({ id, acao, req }) => (req ? { ...linha(req), acao } : { id, acao, estado: "sem-arquivo", avisos: [] })) };
+    return { ...geral, item: alvo, linhas: doItem.map(({ id, acao, req }) => (req ? { ...linha(req), acao } : { id, acao, estado: "sem-arquivo", avisos: [] })) };
   }
-  if (ID_REQ.test(alvo)) return { com_elm: comElm, linhas: linhas.filter((l) => igual(l.id, alvo) || (l.numero && igual(`${l.id.split("-")[0]}-${l.numero}`, alvo))) };
-  return { com_elm: comElm, linhas: linhas.filter((l) => igual(l.funcionalidade ?? "", alvo)) };
+  if (ID_REQ.test(alvo)) return { ...geral, linhas: linhas.filter((l) => igual(l.id, alvo) || (l.numero && igual(`${l.id.split("-")[0]}-${l.numero}`, alvo))) };
+  return { ...geral, linhas: linhas.filter((l) => igual(l.funcionalidade ?? "", alvo)) };
 }
 
 const NO_TEXTO = { "em-analise": "em análise", aprovado: "aprovado, falta implementar", implementado: "implementado, falta provar", provado: "provado", "sem-arquivo": "sem arquivo" };
@@ -230,9 +304,9 @@ export function estadoEmTexto(l) {
 }
 export function textoDaSituacao(s, { alvo = null, caminhos = Boolean(alvo) } = {}) {
   if (!s.linhas.length) return alvo ? `nenhum requisito para ${alvo}` : `nenhum requisito em ${DOCS}/ nem no planejamento`;
-  const tab = s.linhas.map((l) => [`${l.id} ${l.titulo ?? ""}`.trim(), l.versao ?? "—", [l.acao, estadoEmTexto(l), l.sem_codigo && "sem código ligado", l.falta_subir && "falta subir ao ELM"].filter(Boolean).join(" · ")]);
+  const tab = s.linhas.map((l) => [`${l.id} ${l.titulo ?? ""}`.trim(), l.versao ?? "—", [l.acao, estadoEmTexto(l), l.sem_codigo && "sem código ligado", CONTRA_O_ELM[l.contra_o_elm]].filter(Boolean).join(" · ")]);
   const larg = [0, 1].map((i) => Math.max(...tab.map((l) => l[i].length), ["Requisito", "Versão"][i].length));
-  const out = [`Situação dos requisitos${alvo ? ` · ${alvo}` : ""}`, "", `${"Requisito".padEnd(larg[0])}  ${"Versão".padEnd(larg[1])}  Situação`];
+  const out = [`Situação dos requisitos${alvo ? ` · ${alvo}` : ""}${s.copia_do_elm_dias != null ? `   (cópia do ELM de ${s.copia_do_elm_dias === 0 ? "hoje" : s.copia_do_elm_dias === 1 ? "ontem" : `${s.copia_do_elm_dias} dias atrás`})` : ""}`, "", `${"Requisito".padEnd(larg[0])}  ${"Versão".padEnd(larg[1])}  Situação`];
   s.linhas.forEach((l, i) => { out.push(`${tab[i][0].padEnd(larg[0])}  ${tab[i][1].padEnd(larg[1])}  ${tab[i][2]}`); if (caminhos && l.caminho) out.push(`  ${l.caminho}`); for (const a of l.avisos) out.push(`  ! ${a}`); });
   return out.join("\n");
 }
@@ -261,15 +335,7 @@ export function novo(raiz, [tipo, titulo], o = {}) {
   return { id, caminho: rel, texto: `${id}\n${rel}` };
 }
 
-function doBundle(raiz, id) {
-  const [sigla, n] = id.split("-"); if (!/^\d+$/.test(n ?? "")) return null;
-  for (const pa of listar(path.join(raiz, "docs/elm"))) {
-    let nomes = []; try { nomes = fs.readdirSync(path.join(raiz, "docs/elm", pa), { recursive: true }).map((f) => barra(String(f))); } catch { continue; }
-    const f = nomes.find((x) => new RegExp(`(^|/)${n}-${sigla}-[^/]*\\.md$`, "i").test(x)) ?? nomes.find((x) => new RegExp(`(^|/)${n}(-[^/]*)?\\.md$`).test(x));
-    if (f) { const { fm, corpo } = partes(lerTexto(path.join(raiz, "docs/elm", pa, f))); return { titulo: semAspas(fm.title), tipo: semAspas(fm.type), corpo, caminho: `docs/elm/${pa}/${f}` }; }
-  }
-  return null;
-}
+const doBundle = (raiz, id) => { const [sigla, n] = id.split("-"); return /^\d+$/.test(n ?? "") ? copiaDoElm(raiz).de(sigla.toUpperCase(), n) : null; };
 
 /** `requisitos abrir REG-2101 --item bib-ft-031`: a cópia de trabalho no planejamento, tirada de `docs/`; se o requisito
  *  ainda não está lá, do texto do ELM (`--arquivo`, com a versão em `--visto`) ou da cópia baixada. */
@@ -292,8 +358,8 @@ export function abrir(raiz, [id], o = {}) {
   const func = funcionalidadeValida(o.funcionalidade) ?? d?.funcionalidade;
   if (!func) throw new Error(`${id} ainda não tem pasta em ${DOCS}/: diga --funcionalidade <nome> (ou _comum)`);
   const titulo = o.titulo ?? semAspas(texto?.fm.title) ?? b?.titulo ?? d?.titulo; if (!titulo) throw new Error("diga o título do ELM: --titulo \"<título>\"");
-  const sigla = id.split("-")[0].toUpperCase(), corpo = `${limpo(texto?.corpo ?? b.corpo)}\n`, numero = d?.numero ?? id.match(/-(\d+)$/)[1], real = d?.id ?? `${sigla}-${numero}`, rel = `${plan}/requisitos/${real}-${slugDe(titulo)}.md`;
-  gravar(raiz, rel, montar({ type: b?.tipo ?? TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: d?.versao ?? "1.0", status: "stable", elm: `{id: ${numero}${o.visto ? `, visto_em: ${o.visto}` : ""}, hash: ${marca(titulo, corpo)}}`, base: d?.marca, itens, sources: d?.fm.sources ?? `[{id: ${real}}]` }, corpo));
+  const sigla = id.split("-")[0].toUpperCase(), corpo = doElm(texto?.corpo ?? b.corpo, [...deDocs(raiz), ...doPlanejamento(raiz)]), visto = o.visto ?? (texto ? null : b.modificado), numero = d?.numero ?? id.match(/-(\d+)$/)[1], real = d?.id ?? `${sigla}-${numero}`, rel = `${plan}/requisitos/${real}-${slugDe(titulo)}.md`;
+  gravar(raiz, rel, montar({ type: b?.tipo ?? TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: d?.versao ?? "1.0", status: "stable", elm: `{id: ${numero}${visto ? `, visto_em: ${visto}` : ""}, hash: ${marca(titulo, corpo)}}`, base: d?.marca, itens, sources: d?.fm.sources ?? `[{id: ${real}}]` }, corpo));
   return { id: real, caminho: rel, texto: `${real}: cópia ${texto ? "do texto do ELM" : `de ${b.caminho} (confira no ELM se o texto ainda é esse)`}\n${rel}` };
 }
 
@@ -420,8 +486,9 @@ export function migrar(raiz, _, o = {}) {
 const raizDe = (o) => path.resolve(o.projeto || process.cwd());
 /** Os comandos `sabia requisitos <cmd>`. */
 export const COMANDOS_REQUISITOS = {
-  situacao: ([alvo], o) => { const s = situacao(raizDe(o), { alvo: alvo ?? null }); return { ...s, texto: textoDaSituacao(s, { alvo: alvo ?? null }) }; },
+  situacao: ([alvo], o, x) => { const s = situacao(raizDe(o), { alvo: alvo ?? null, hoje: x?.hoje }); return { ...s, texto: textoDaSituacao(s, { alvo: alvo ?? null }) }; },
   novo: (p, o) => novo(raizDe(o), p, o), abrir: (p, o) => abrir(raizDe(o), p, o), aprovar: (p, o, x) => aprovar(raizDe(o), p, o, x), mover: (p, o) => mover(raizDe(o), p, o), soltar: (p, o) => soltar(raizDe(o), p),
   de: (p, o) => deCodigo(raizDe(o), p), ligar: (p, o) => ligar(raizDe(o), p, o), conferir: (p, o, x) => conferir(raizDe(o), p, o, x),
+  diferenca: (p, o, x) => diferenca(raizDe(o), p, o, x), trazer: (p, o, x) => trazer(raizDe(o), p, o, x),
   corpo: (p, o) => corpoParaElm(raizDe(o), p), publicado: (p, o) => publicado(raizDe(o), p, o), delta: (p, o) => delta(raizDe(o), p), migrar: (p, o) => migrar(raizDe(o), p, o),
 };

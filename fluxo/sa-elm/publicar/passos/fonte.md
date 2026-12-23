@@ -7,7 +7,7 @@ A fatia (`<id>-<slug>`).
 
 ## Faça
 
-1. `npx sabia requisitos situacao <id>`: sobem os que estão em `docs/requisitos/` com `falta subir ao ELM`. O que ainda está no
+1. `npx sabia requisitos situacao <id>`: sobem os que estão em `docs/requisitos/` com `falta subir ao ELM`; o `mudou nos dois lados` vai à `sa-elm.sincronizar`. O que ainda está no
    planejamento (outro item no mesmo requisito, sem aprovação, ou o fim do item que não rodou o `requisitos mover`) fica de
    fora, listado como pendente com o motivo que o comando diz.
 2. Onde a seção ELM do `sabia.md` diz `ET as-built: sim`, a ET sai das seções Components and Interfaces · Data

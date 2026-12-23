@@ -114,7 +114,7 @@ Fontes no fim deste arquivo.
 | `sa-revisar` | `revisar` · `mr` | revisão do agente, independente (critérios de revisão L do plano, C do código) e revisão do MR de outro autor |
 | `sa-verificar` | `verificar` · `revisao-humana` | aceite de ponta a ponta com a evidência no MR e o `CT.csv`; revisão humana por risco |
 | `sa-atender` | `atender` | Sustentação: um fluxo para as seis categorias |
-| `sa-elm` | `regras` · `setup` · `item` · `finalizar` · `horas` · `importar-backlog` · `publicar` · `iteracao` · `conferir` · `lint` · `baixar` · `visualizar` | tudo o que fala com o IBM ELM (DOORS Next e EWM) |
+| `sa-elm` | `regras` · `setup` · `item` · `finalizar` · `horas` · `importar-backlog` · `publicar` · `sincronizar` · `iteracao` · `conferir` · `lint` · `baixar` · `visualizar` | tudo o que fala com o IBM ELM (DOORS Next e EWM) |
 
 Arquivos comuns em [`fluxo/`](fluxo/): `entrada.md` (a conferência do papel, do item e da branch, pelo `sabia entrada`), `cadastro.md` (o único
 mecanismo de cadastro, que grava o tipo), `commit-na-branch-base.md` (commit pequeno de estado direto na branch base, pelo `sabia gravar`),
@@ -256,6 +256,13 @@ a mudança não escapar mesmo quando a ficha não citou o requisito:
 
 Nada disso trava, e sem nada achado não há pergunta. Arquivo renomeado ou apagado aparece como vínculo quebrado, com o comando que
 o refaz (`npx sabia requisitos ligar`). O arquivo de outro repositório leva o caminho dele na frente (`repos/tela/src/…`).
+
+### O requisito e o ELM
+
+Com ELM, a situação compara cada requisito com a cópia baixada e diz a idade dela: igual, falta subir, mais novo no projeto, mais novo
+no ELM ou mudou nos dois lados. "Sincronize com o ELM" (`sa-elm.sincronizar`) atualiza a cópia, mostra o que está diferente e faz só o que
+for aprovado: sobe, traz ou junta os dois textos. `npx sabia requisitos diferenca <requisito>` mostra o que mudou em cada lado desde a
+última vez que eram iguais. O texto do ELM que desce com mudança de regra vem com a lista do código ligado a ele.
 
 Depois do merge, com ELM, a `sa-elm.publicar` sobe os requisitos ao DOORS conferindo a versão de referência, ou o
 archive grava "Publicação: pendente". Publica quem encerra (desenvolvedor), o especificador ou quem tem `produto`, só
