@@ -52,8 +52,7 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
 Cada sessão grava pelo commit direto na branch base (passo `gravar`, commit `ft-nnn elm: edita <ids>`) e volta aqui; a
 edição pode levar várias sessões. No IA autopilot, quem grava é a sessão principal, depois de conferir o `git status`.
 
-Com ELM e tarefa `ESP` na linha da sprint, ao fim de cada sessão de edição: "deseja lançar horas na ESP <n> do <id>?"
-(`sa-elm.horas`). No manual, junto da frase, mostre o link de cada artefato a alterar no DOORS.
+No manual, junto da frase, mostre o link de cada artefato a alterar no DOORS.
 
 ## Saída
 

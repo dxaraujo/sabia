@@ -7,8 +7,8 @@ A sigla, o nome, a branch base e a de integração, se há.
 
 ## Faça
 
-1. Esteja na branch base de uma equipe que já existe (na segunda equipe, a da primeira), com a árvore limpa e igual ao
-   remoto: `git status --porcelain`, `git fetch` e `git pull --ff-only`. Fora dela → pergunte antes de trocar.
+1. Esteja na branch base de uma equipe que já existe (na segunda equipe, a da primeira), com a árvore limpa (`git status
+   --porcelain`) e em dia: `npx sabia gravar preparar`.
 2. Avise: quem tem commit local no planejamento publica antes. Mostre o que vai mudar (a pasta que se move, a que nasce,
    as branches) e peça o "sim".
 3. Rode `npx sabia equipes adicionar <sigla> --nome "<nome>" --base <branch> -y`, com `--integracao <branch>` se a
@@ -21,7 +21,7 @@ A sigla, o nome, a branch base e a de integração, se há.
 
 ## Saída
 
-Tudo no índice, com a mensagem de commit que o CLI mostrou → passo `elm`.
+Tudo no índice, com a mensagem de commit que o CLI mostrou (no passo da gravação, o commit vai sem dizer os arquivos) → passo `elm`.
 
 ## Pare se
 

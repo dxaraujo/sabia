@@ -1,6 +1,6 @@
 ---
 {"fluxo": "codificar", "dono": "sa-desenvolvedor",
- "quando": ["codificar a fatia com TDD e backpressure em camadas, uma tarefa por subagente, revisão do agente (sa-revisar.revisar), verificação do agente (sa-verificar.verificar), lições aprendidas e MR; retomar, corrigir os achados do MR, seguir depois da codificação manual ou retomar a IA autopilot", "implementa a ft-031", "retoma a ft-031", "corrige os achados do MR", "terminei", "abre o MR", "autopilot ft-031"],
+ "quando": ["codificar a fatia com TDD até o MR; retomar, corrigir os achados do MR, seguir depois da codificação manual ou retomar a IA autopilot", "implementa a ft-031", "retoma a ft-031", "corrige os achados do MR", "terminei", "abre o MR", "autopilot ft-031"],
  "travas_gerais": ["sim-da-pessoa", "backpressure", "sem-force", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
@@ -14,11 +14,9 @@
    {"id": "atualizar", "saidas": {"rebase sem o sim: segue com o aviso": "validar", "conflito que não fecha": "fim", "push recusado": "fim"}},
    {"id": "validar", "saidas": {"vermelho novo: tarefa nova": "tarefa", "openspec validate reprovou: tarefa nova": "tarefa", "manual: vermelho novo, espera o 'terminei'": "fim", "falha de ambiente sem o sim de seguir": "fim"}},
    {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"corrige: tarefas [R<n>]": "tarefa", "volta-plano": "→ sa-plano.replanejar", "volta-plano na trivial: troca para a rápida": "→ sa-plano.plano", "BLOQUEANTE que depende do especificador ou do P.O.": "fim", "AMBIENTE sem o sim de seguir": "fim", "sem a ferramenta de subagente": "fim"}},
-   {"id": "verificar", "chama": "sa-verificar.verificar", "travas": ["aceite-independente", "um-nivel-de-subagente"], "saidas": {"ACEITO": "licoes-aprendidas", "REJEITADO: o ❌ vira tarefa": "tarefa", "AMBIENTE sem o sim de seguir": "fim", "sem a ferramenta de subagente": "fim"}},
-   {"id": "licoes-aprendidas"},
-   {"id": "as-built"},
-   {"id": "mr", "saidas": {"um dos MRs não abriu": "fim", "push sem o sim": "fim", "remoto diferente do local": "fim"}},
-   {"id": "avisar", "chama": "sa-elm.horas", "travas": ["revisao-independente"], "saidas": {"MR já aprovado e CI verde": "→ sa-desenvolver.encerrar", "seguir para o merge sem aprovação, com o CI verde": "→ sa-desenvolver.encerrar", "esperando a revisão": "fim", "IA autopilot: MR aberto, resumo à pessoa": "fim"}},
+   {"id": "verificar", "chama": "sa-verificar.verificar", "travas": ["aceite-independente", "um-nivel-de-subagente"], "saidas": {"ACEITO": "mr", "REJEITADO: o ❌ vira tarefa": "tarefa", "AMBIENTE sem o sim de seguir": "fim", "sem a ferramenta de subagente": "fim"}},
+   {"id": "mr", "apelidos": ["licoes-aprendidas", "as-built"], "saidas": {"um dos MRs não abriu": "fim", "push sem o sim": "fim", "remoto diferente do local": "fim"}},
+   {"id": "avisar", "travas": ["revisao-independente"], "saidas": {"MR já aprovado e CI verde": "→ sa-desenvolver.encerrar", "seguir para o merge sem aprovação, com o CI verde": "→ sa-desenvolver.encerrar", "esperando a revisão": "fim", "IA autopilot: MR aberto, resumo à pessoa": "fim"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"}
  ]}
@@ -26,22 +24,17 @@
 # Codificar — TDD, backpressure e MR
 
 Do plano aprovado (ou da trilha trivial) ao MR aberto: uma tarefa por vez em TDD, cada uma num subagente, backpressure
-em camadas, revisão do agente (`sa-revisar.revisar`) e verificação do agente (`sa-verificar.verificar`), cada uma num
-subagente com a skill do papel, lições aprendidas e MR com evidência e Artefatos afetados. O fluxo termina no MR: a
-revisão recomendada é de outro desenvolvedor, e o merge é do fluxo `encerrar`.
+em camadas, revisão e verificação do agente, lições aprendidas e MR com evidência. O fluxo termina no MR; o merge é do
+fluxo `encerrar`.
 
 Deste fluxo: item `em-andamento` com branch `<id>` e plano aprovado (Fase `implementando`, `revisando`, `verificando`
 ou `retrabalho`) ou trilha trivial; MR aberto com thread não resolvida, CI vermelho ou conflito (Fase `pr-aberto`:
 retrabalho); a volta da codificação manual ("terminei"); a retomada da IA autopilot ("autopilot ft-nnn"). Na retomada,
 o Retomar do `status.md` (no trivial, o MR ou o último commit) diz o passo.
 
-**Manual**: só a geração do código-fonte é da pessoa. No "terminei", o fluxo segue do validar com as mesmas
-validações e, dali em diante, roda como na IA supervisionada (a pessoa decide e dá o sim).
+**Manual**: no "terminei", o fluxo segue do validar e, dali em diante, roda como na IA supervisionada.
 
-**IA autopilot**: a sessão trabalha na worktree `.sabia/local/wt/<id>`, pelas regras do [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md), e
-termina no MR aberto ou num "precisa da pessoa".
-
-Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.
+Outros passos incluem o `cadastro` e o `gravar`, e voltam.
 
 ## Entrada: desvios do fluxo
 

@@ -8,7 +8,7 @@ Os títulos que o Kiro lê ficam exatamente como abaixo, em inglês.
 
 ## `.config.kiro` (Kiro)
 
-Uma linha de JSON, criada pela `sa-desenvolver.iniciar.pasta`:
+Uma linha de JSON, criada pela `sa-desenvolver.iniciar.atribuicao`:
 
 ```json
 {"specId": "<uuid v4>", "workflowType": "requirements-first", "specType": "feature"}

@@ -9,25 +9,16 @@ Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Verificação
 `.sabia/config/agentes.json` (`equipes`, `prefixo_branch`, `formato_spec`, `elm`). Sem o `.sabia/sabia.md` →
 ofereça a `sa-setup.configurar` e pare.
 
-- **CI e validação verde.** A linha CI da seção Comandos do `.sabia/sabia.md` diz se o projeto tem CI e qual MCP lê o
-  pipeline. Com CI: vale o pipeline do último commit da branch, lido por esse MCP, e o baseline é o último pipeline
-  da branch base. Sem CI declarado, ou com o MCP fora do ar: vale a suíte completa rodada localmente pelos Comandos,
-  com a saída na Evidência do MR, e o baseline é a suíte rodada antes de mexer. Nos dois casos o teste que já estava
-  vermelho no baseline não conta; nenhum teste verde pode ficar vermelho. Onde um fluxo diz "CI verde", leia
-  "validação verde" por esta regra. Nenhum fluxo presume um CI que o `sabia.md` não declara.
-- **Autonomia da codificação** (linha Autonomia do `status.md`; na trivial, no loop do item): IA supervisionada, IA
-  autopilot ou manual, escolhida ao assumir e fixa até o fim da tarefa. Os três seguem os mesmos fluxos (`sa-desenvolver.iniciar`,
-  `sa-plano.plano`, `sa-plano.replanejar`, `sa-desenvolver.codificar`, `sa-desenvolver.encerrar`); muda só onde se
-  trabalha e quem decide. No manual, só a geração do código-fonte é da pessoa; o resto do fluxo segue igual.
-  Pedido de trocar no meio → diga isso e siga na autonomia atual.
-- **Trilha**: trivial (sem arquivo de spec, tudo no MR), rápida ou completo. Com artefatos afetados, nunca trivial.
-- **Onde se grava**: as linhas do `backlog.md` e do `sprint-<nn>.md` só por commit direto na branch base; código,
-  delta, design, tasks, `research.md`, `status.md` e `CT.csv` só na branch `<id>`, com MR. MR só para código.
-- **Branch**: atualiza por rebase na branch base (`git fetch` e `git rebase origin/<branch_base>`), publicada com
-  `git push --force-with-lease origin <branch>`, só a própria branch. Nunca merge da base na branch, rebase interativo nem
-  `--force`. Se o que entrou na base desde a última reconciliação é só `<planejamento>/` (triagem, refinamento, cadastro, sprint), não reconcilie: esses arquivos não tocam o código da fatia.
-- **ELM**: só com a chave `elm` do `agentes.json`; a skill só oferece a `sa-elm`, e a resposta não muda o fluxo.
-- Nunca invente dado de work item, regra ou valor.
+- **CI e validação verde** ("CI verde", nos fluxos, é isto). A linha CI dos Comandos do `.sabia/sabia.md` diz se há CI e
+  qual MCP o lê. Com CI: o pipeline do último commit da branch, e o baseline é o último da branch base. Sem CI
+  declarado, ou com o MCP fora do ar: a suíte completa local pelos Comandos, com a saída na Evidência do MR, e o baseline
+  é a suíte rodada antes de mexer. Vermelho do baseline não conta; nenhum teste verde pode ficar vermelho.
+- **Autonomia** (no `status.md`; na trivial, no loop do item): IA supervisionada, IA autopilot ou manual, escolhida ao
+  assumir e fixa até o fim. Os fluxos são os mesmos; muda onde se trabalha e quem decide. No manual, só a geração do
+  código-fonte é da pessoa. Pedido de trocar no meio → diga isso e siga na atual.
+- **Onde se grava**: o estado (`backlog.md`, linha da sprint) por commit direto na branch base; código e spec (delta,
+  design, tasks, `research.md`, `status.md`, `CT.csv`) só na branch `<id>`, com MR.
+- **Branch**: em dia por rebase, como no passo `sa-desenvolver.codificar.atualizar` e na trava `sem-force`.
 - Fim de cada fluxo: ofereça seguir na mesma sessão quando é a mesma tarefa; pedido sobre outra tarefa → sugira uma
   sessão nova, sem impor.
 
@@ -41,21 +32,16 @@ ofereça a `sa-setup.configurar` e pare.
 
 ## Subagentes
 
-- Só a sessão principal lança subagente; o subagente não lança outro. Ele é uma cópia do agente da sessão, de contexto
-  novo, e recebe só o papel: os fluxos de papel `sa-pesquisar.pesquisar`, `sa-revisar.revisar` e
-  `sa-verificar.verificar`, ou a tarefa de código (`sa-desenvolver.codificar.tarefa`), em toda autonomia. O pedido
-  leva a pasta de trabalho (na IA autopilot, a worktree).
-- `git status --porcelain` antes e depois de cada subagente: na pesquisa e na revisão, nada muda; na verificação, só o
-  `CT.csv`; na tarefa, só os arquivos dela. Mudou outro arquivo → não faça commit, mostre o `git status` e trate como
-  falha do subagente.
+- O subagente é uma cópia do agente da sessão, de contexto novo, e recebe só o papel (`sa-pesquisar.pesquisar`,
+  `sa-revisar.revisar`, `sa-verificar.verificar` ou `sa-desenvolver.codificar.tarefa`) e a pasta de trabalho (na IA
+  autopilot, a worktree). Quem lança e o que ele pode mudar: trava `um-nivel-de-subagente`. Mudou outro arquivo → não
+  faça commit, mostre o `git status` e trate como falha do subagente.
 - Sem a ferramenta de subagente: a pesquisa e a tarefa rodam na própria sessão, registradas em Desvios (Tipo
-  `subagente`); a revisão e a verificação param com `precisa da pessoa: sem subagente para <revisar | verificar>`
-  (trava `aceite-independente`).
+  `subagente`); a revisão e a verificação param com `precisa da pessoa: sem subagente para <revisar | verificar>`.
 
 ## Loop do item
 
-Em toda autonomia, a sessão principal registra o andamento em `.sabia/local/loop-<id>.json`, na raiz do projeto, só
-pelo CLI; nunca edite o arquivo.
+Em toda autonomia, a sessão principal registra o andamento só pelo CLI; nunca edite o `.sabia/local/loop-<id>.json`.
 
 - Antes de cada passo dos fluxos do item: `npx sabia loop iniciar <id> --fluxo <skill.fluxo> --passo <passo>`, com
   `--tarefa <N.M | R<n>>` no passo `tarefa` e `--subagente <fluxo de papel | sa-desenvolver.codificar.tarefa>` no
@@ -63,8 +49,7 @@ pelo CLI; nunca edite o arquivo.
 - Depois do passo: `npx sabia loop fechar <id>`, com `--saida "<chave>"` quando ele sai por uma chave de `saidas` da
   definição do fluxo (a chave exata) e `--fecho "<linha>"` com a última linha da revisão (`ANALISE: …`, `VEREDITO: …`) ou
   da verificação (`VERIFICACAO: …`).
-- Não se registram a entrada comum, o cadastro comum, o commit direto na branch base e as chamadas na mesma sessão
-  (a `sa-elm`, a `sa-especificar.archive`): ficam dentro do passo que os chama. No `sa-desenvolver.iniciar`, o registro
-  começa no passo `atribuicao`.
-- Erro (saída 1) → mostre a mensagem e corrija a chamada (o passo, a chave). O loop é apagado no
-  `sa-desenvolver.encerrar.worktree`, depois que o resumo dele foi gravado.
+- Não se registram a entrada, o cadastro, o commit na branch base e as chamadas na mesma sessão (a `sa-elm`, a
+  `sa-especificar.archive`): ficam dentro do passo que os chama. No `sa-desenvolver.iniciar`, o registro começa no passo
+  `atribuicao`; o loop é apagado no `sa-desenvolver.encerrar.worktree`.
+- Erro (saída 1) → mostre a mensagem e corrija a chamada (o passo, a chave).

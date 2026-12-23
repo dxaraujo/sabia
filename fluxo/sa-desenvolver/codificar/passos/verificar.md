@@ -24,7 +24,7 @@ A branch revisada, sem BLOQUEANTE aberto.
 
 ## Saída
 
-`ACEITO` → passo `licoes-aprendidas`.
+`ACEITO` → passo `mr`.
 
 ## Pare se
 

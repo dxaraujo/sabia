@@ -1,5 +1,5 @@
 ---
-{"resumo": "Sem horas lançadas, oferece lançar antes de concluir."}
+{"resumo": "Pergunta quantas horas lançar antes de concluir; zero segue."}
 ---
 ## Entrada
 
@@ -7,9 +7,8 @@ A tarefa.
 
 ## Faça
 
-`elm_horas(<id>)`. Mostre o total lançado. Sem horas lançadas → pergunte, dizendo o total: "a <DEV|ESP|ATD|REV> <n> do
-<id> tem 0 h lançadas. Deseja lançar antes de finalizar?". Com "sim", chame a `sa-elm.horas`,
-que volta para cá. Com "não", siga.
+`elm_horas(<id>)`. O "sim" de quem chamou já cobre as horas: mostre o total lançado e chame a `sa-elm.horas`, que pergunta
+quantas e em que dias e volta para cá. Nenhuma a lançar → siga.
 
 ## Saída
 

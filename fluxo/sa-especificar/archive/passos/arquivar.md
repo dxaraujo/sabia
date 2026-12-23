@@ -10,12 +10,12 @@ A fatia ou o bug `concluida`, o `formato_spec` e a chave `elm` do `agentes.json`
 1. **Nada a arquivar.** Sem pasta da spec (trilha trivial) ou sem delta → passo `devolver`.
 2. **Já feito.** Spec já em `openspec/changes/archive/`, ou com a linha Publicação no `status.md` → passo `publicar`.
 3. **Kiro.** A pasta fica em `.kiro/specs/<id>-<slug>/`, que é o vigente; nada se move → passo `publicar`.
-4. **OpenSpec.** Pelo commit direto na branch base (passo `gravar`), com o comando no lugar do Escrever dela, depois do
-   pull:
+4. **OpenSpec.** Pelo commit direto na branch base (passo `gravar`), com o comando do OpenSpec no lugar da escrita, depois do
+   `npx sabia gravar preparar`:
    - sem ELM: `openspec archive <id>-<slug> --yes`, que funde o delta na especificação vigente (`openspec/specs/`);
    - com ELM: `openspec archive <id>-<slug> --skip-specs --yes`, porque a especificação vigente é o DOORS.
 
-   Commit `ft-nnn archive`.
+   Commit `ft-nnn archive`, com a pasta de antes, a `openspec/changes/archive` e, sem ELM, a `openspec/specs`.
 
 ## Saída
 

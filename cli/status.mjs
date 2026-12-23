@@ -215,7 +215,7 @@ const listar = (raiz) => (d) => { try { return fs.readdirSync(path.join(raiz, d)
 
 /** O status.md do item: a worktree `.sabia/local/wt/<id>` (a branch pode não estar publicada), a branch
  *  `origin/<id>` (ou `origin/<prefixo>/<id>`) ou a pasta da spec na branch base (o projeto pode manter as specs nela até o merge). */
-function statusDaBranch(raiz, exec, id) {
+export function statusDaBranch(raiz, exec, id) {
   const nomes = [...new Set([id, id.toLowerCase()])];
   for (const rel of worktreesDe(id, listar(raiz))) {
     const wt = path.join(raiz, rel);

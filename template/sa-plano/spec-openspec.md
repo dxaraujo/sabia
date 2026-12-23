@@ -8,7 +8,7 @@ Pasta `openspec/changes/<id>-<slug>/`. A matriz e as regras comuns do design e d
 
 ## `.openspec.yaml` (OpenSpec)
 
-Os metadados da change, criados pela `sa-desenvolver.iniciar.pasta` (o mesmo que o `openspec new change` grava):
+Os metadados da change, criados pela `sa-desenvolver.iniciar.atribuicao` (o mesmo que o `openspec new change` grava):
 
 ```yaml
 schema: spec-driven

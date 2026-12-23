@@ -1,5 +1,19 @@
 # Mudanças
 
+## 3.1.6
+
+- **Menos texto para o agente ler**: assumir, planejar, codificar e encerrar uma fatia somavam 38.048 palavras de instrução, e agora
+  somam 27.974. Nenhuma trava nem saída de fluxo saiu.
+- **Dois comandos fazem o que era texto**: `sabia entrada` confere o item, o papel, a branch e a sprint, e `sabia gravar` faz o commit
+  pequeno na branch base. Os dois dizem o que perguntar à pessoa e o comando a rodar depois do "sim"; só publicam com ele.
+- **ELM só no início e no fim da tarefa**: ao assumir, "criar no ELM?"; ao concluir, "finalizar no ELM e lançar as horas?", e o sim também
+  grava um comentário com o resumo e o link do MR. As ofertas do meio do caminho saíram. O "não" passa direto e não se repete. Quem
+  revisa segue com a tarefa `REV`, numa pergunta só.
+- **Passos juntados**: no assumir, branch, pasta e push ficam na `atribuicao`; no codificar, lições aprendidas e as-built ficam no `mr`;
+  no encerrar, `conferir` fica no `concluir` e `seguir` no `worktree`; no plano, `validar` fica no `aprovar`. O id antigo continua aceito
+  no loop já aberto, nos desvios de toolkit e na ordem dos passos inseridos. A cópia de um passo que foi juntado a outro deixa de valer,
+  e o `sabia atualizar` avisa para onde levar o que ela mudou.
+
 ## 3.1.5
 
 - **Fluxo acumulado (CFD)** na tela Métricas do `sabia painel`, nos modos `scrum` e `kanban`: dia a dia, quantas fatias e bugs há em cada

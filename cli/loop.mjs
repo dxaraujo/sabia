@@ -6,7 +6,7 @@
 // da equipe para o item (código 3); o sa-desenvolver.encerrar, que é da pessoa, fica fora dele.
 import fs from "node:fs";
 import path from "node:path";
-import { carregar, partes, SUBAGENTE } from "./compilar.mjs";
+import { carregar, partes, passoDe, SUBAGENTE } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { ID_ITEM, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { AUTONOMIAS, raizDoPerfil } from "./perfil.mjs";
@@ -239,10 +239,10 @@ export function passosDoFluxo(m, projeto, q, aviso = () => {}) {
   });
   let falta = [...(ops.inserir || [])];
   while (falta.length) {  // em qualquer ordem, inclusive depois de outro inserido
-    const prontos = falta.filter((o) => passos.some((x) => x.id === o.depois));
+    const prontos = falta.filter((o) => passoDe(passos, o.depois));
     if (!prontos.length) { aviso(`${q}: inserir ${falta.map((o) => `${o.id} depois de ${o.depois}`).join(", ")}: o 'depois' não existe`); break; }
     for (const o of prontos) {
-      let i = passos.findIndex((x) => x.id === o.depois);
+      let i = passos.indexOf(passoDe(passos, o.depois));
       while (passos[i + 1]?.depois === o.depois) i++;
       passos.splice(i + 1, 0, { id: o.id, depois: o.depois, origem: "inserido", arq: doProjeto(o.id) });
     }
@@ -308,7 +308,7 @@ function contexto(id, o, exec) {
   const fw = o.framework ? path.resolve(o.framework) : frameworkDoProjeto(onde.raiz);
   const m = carregar(fw), resolvidos = {};
   const resolver = (q) => (q in resolvidos ? resolvidos[q] : (resolvidos[q] = passosDoFluxo(m, onde.raiz, q)));
-  const destino = (q, passo, saida) => resolver(q)?.passos.find((x) => x.id === passo)?.saidas?.[saida];
+  const destino = (q, passo, saida) => passoDe(resolver(q)?.passos ?? [], passo)?.saidas?.[saida];
   return { ...onde, m, resolver, destino, loop: lerLoop(onde.raiz, id) };
 }
 
@@ -331,7 +331,7 @@ export function iniciar(id, o = {}, { exec, agora = new Date() } = {}) {
   if (!o.passo) throw new Error("diga o passo: --passo <id do passo>");
   const r = c.resolver(o.fluxo);
   if (!r) throw new Error(`fluxo ${o.fluxo} não existe no Sabiá instalado (use skill.fluxo, ex.: sa-desenvolver.codificar)`);
-  const ativos = r.passos.filter((x) => x.origem !== "removido"), x = ativos.find((y) => y.id === o.passo);
+  const ativos = r.passos.filter((x) => x.origem !== "removido"), x = passoDe(ativos, o.passo);
   if (!x) throw new Error(`o passo ${o.passo} não é de ${r.q}${r.passos.some((y) => y.id === o.passo) ? " neste projeto (removido no .sabia/fluxo/)" : ""}: ${ativos.map((y) => y.id).join(", ")}`);
   const tarefa = o.tarefa ?? null;
   if (tarefa !== null && !TAREFA.test(tarefa)) throw new Error(`--tarefa "${tarefa}": o número da tarefa (N.M) ou R<n>`);
@@ -403,7 +403,7 @@ export function fechar(id, o = {}, { exec, agora = new Date() } = {}) {
   const q = o.fluxo ? c.resolver(o.fluxo)?.q ?? String(o.fluxo) : null;
   const aberto = cronologia(l).filter(({ f, p }) => p.fim === null && (!q || f.fluxo === q)).at(-1);
   if (!aberto) throw new Error(`${id} não tem passo aberto${q ? ` em ${q}` : ""}: abra com npx sabia loop iniciar`);
-  const { f, t, p } = aberto, x = c.resolver(f.fluxo)?.passos.find((y) => y.id === p.passo);
+  const { f, t, p } = aberto, x = passoDe(c.resolver(f.fluxo)?.passos ?? [], p.passo);
   const saida = o.saida ?? null, fecho = o.fecho ?? null;
   if (saida !== null) {
     const chaves = Object.keys(x?.saidas ?? {});

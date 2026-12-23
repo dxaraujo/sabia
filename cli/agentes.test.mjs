@@ -551,6 +551,14 @@ describe("Fluxos", () => {
     assert.ok(avisos.includes("configurado com o Sabiá 0.0.1"));
   });
 
+  test("cópia de um passo que foi juntado a outro: avisa para onde levar, não recusa; o inserir depois dele continua valendo", () => {
+    const c = ".sabia/fluxo/sa-desenvolver/codificar";
+    escrever({ [`${c}/passos/as-built.md`]: '---\n{"base": "000000000000"}\n---\n## Entrada\n', [`${c}/codificar.md`]: '---\n{"inserir": [{"id": "z", "depois": "licoes-aprendidas"}]}\n---\n', [`${c}/passos/z.md`]: "x" });
+    const e = gerar()["sa-desenvolvedor"].prompt;
+    assert.match(ultimo.avisos.join("\n"), /as-built\.md: este passo agora faz parte de sa-desenvolver\.codificar\.mr/);
+    assert.ok(e.includes("- passo `z` (inserido depois de"), "o inserido"); assert.ok(!e.includes("passo `as-built`: leia"));
+  });
+
   test("padrão do projeto só sobre o do Sabiá", () => {
     escrever({ ".sabia/template/casa/template-hf.md": '---\n{"base": "000000000000"}\n---\nHF\n' });
     assert.throws(() => g.gerar(projeto, { ...cfg, toolkits: casaTk() }, REPO), { message: new RegExp(esc(".sabia/template/casa/template-hf.md: não é template do Sabiá")) });

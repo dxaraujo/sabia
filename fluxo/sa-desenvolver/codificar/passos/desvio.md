@@ -11,11 +11,11 @@ A divergência achada na tarefa: esperado (o plano) × encontrado (o código, `a
 |---|---|---|
 | desvio leve (decisão técnica equivalente) | corrija, registre em Desvios do `status.md` (Tipo `plano`) e em Decisões técnicas do `design.md` | não |
 | melhoria ou trabalho fora do escopo | passo `cadastro`, linha nova com `obs` `origem ft-nnn` | não |
-| o código a mudar está num repositório fora da tabela do `status.md` | crie nele a branch `<id>` pela base da equipe (`sa-desenvolver.iniciar.branch`; na IA autopilot, com a worktree dele), acrescente a linha na tabela e registre em Desvios (Tipo `repositório`) | não |
+| o código a mudar está num repositório fora da tabela do `status.md` | crie nele a branch `<id>` pela base da equipe (`sa-desenvolver.iniciar.atribuicao`; na IA autopilot, com a worktree dele), acrescente a linha na tabela e registre em Desvios (Tipo `repositório`) | não |
 | regra sem decisão | Em aberto ao P.O. com `Bloqueia: tarefa N.M`; ofereça a `sa-entrevistar.entrevistar` (agente `sa-especificador`) | só essa tarefa |
 | texto do requisito aprovado precisa mudar | Em aberto ao especificador; a tarefa espera o texto novo, que a `sa-plano.replanejar` copia | só essa tarefa |
 | mudança arquitetural ou irreversível | pare e pergunte; decidido, `sa-plano.replanejar` | sim |
-| trilha trivial e o caso pede plano | troque a trilha para a rápida: a pasta e o `status.md` como no `sa-desenvolver.iniciar.pasta`, com o Desvio Tipo `trilha`, e siga pela `sa-plano.plano` | sim |
+| trilha trivial e o caso pede plano | troque a trilha para a rápida: a pasta e o `status.md` como no `sa-desenvolver.iniciar.atribuicao`, com o Desvio Tipo `trilha`, e siga pela `sa-plano.plano` | sim |
 
 ## Saída
 

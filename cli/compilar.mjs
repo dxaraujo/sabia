@@ -189,13 +189,17 @@ const padraoDir = (s) => (s === PASTA_REQUISITOS ? "sabia/references/template/re
 
 const fluxosDa = (m, s) => Object.values(m.fluxos).filter((f) => f.skill === s);
 
+/** O passo do fluxo pelo id ou por um apelido: o id antigo de um passo que foi juntado a ele (`apelidos`). Os ids antigos
+ *  seguem valendo nas customizações dos projetos, nos toolkits e no loop já aberto. */
+export const passoDe = (passos, id) => passos.find((x) => x.id === id) ?? passos.find((x) => x.apelidos?.includes(id));
+
 /** "sa-x.f" ou "sa-x.f.p" existe? Devolve o fluxo e o passo (ou null). */
 function resolverId(m, q) {
   const [s, f, p] = q.split(".");
   const fl = m.fluxos[`${s}.${f}`];
   if (!fl) return null;
   if (p === undefined) return { fl, passo: null };
-  const passo = fl.passos.find((x) => x.id === p);
+  const passo = passoDe(fl.passos, p);
   return passo ? { fl, passo } : null;
 }
 
@@ -286,6 +290,7 @@ export function validar(m) {
       ? mds(path.join(path.dirname(fl.arq), "passos")).map((f) => f.slice(0, -3)).filter((x) => !ids.includes(x)) : [];
     for (const o of orfaos) e(fl.arq, 2, `passo ${o} órfão (tem arquivo, não está na definição do fluxo)`);
     for (const t of d.travas_gerais || []) if (!m.travas[t]) e(fl.arq, 2, `trava ${t} fora do catálogo`);
+    for (const x of fl.passos) for (const a of x.apelidos ?? []) if (ids.includes(a) || fl.passos.some((y) => y !== x && y.apelidos?.includes(a))) e(fl.arq, 2, `apelido ${a} do passo ${x.id}: já é de outro passo`);
     if (fl.passos.some((x) => x.de === "entrada") && !fl.desvios?.length)
       e(fl.arq, 2, `passo entrada sem a seção "${DESVIOS}" no corpo da definição do fluxo (uma linha "- <estado> → <dona>" por desvio)`);
     for (const v of fl.desvios || []) {
@@ -566,15 +571,13 @@ const grafoMd = (fl) => [`# Grafo de ${fl.skill}.${fl.fluxo}`, "", "```", grafoA
 
 const NO_PROJETO = `## No projeto
 
-Antes de ler o arquivo de um passo (\`…/skills/<skill>/references/<fluxo>/<passo>.md\`, de qualquer skill), tente abrir
-direto \`.sabia/fluxo/<skill>/<fluxo>/passos/<passo>.md\` na raiz do projeto: se existir, vale ele; senão, o da skill.
-O mesmo para um padrão: \`.sabia/template/<skill>/<nome>.md\` no lugar de \`…/references/template/<nome>.md\`; o template de um tipo
-de artefato, \`.sabia/template/requisitos/template-<tipo>.md\`, no lugar do template em vigor do tipo (o do Sabiá ou o do toolkit). Abra pelo
-caminho; não liste a pasta (a busca não vê pastas ocultas). Com agente do Sabiá, o prompt lista também os passos inseridos
-e removidos nos fluxos de que ele é dono. Num passo ⇢, o desvio de toolkit sai pela skill dele: o agente dono a tem no
-prompt; sem agente, valem a seção **Desvios de toolkit** (desvio por passo) e a **Tipos com skill de toolkit** (desvio por
-tipo, com a skill, o fluxo e o template do tipo, arquivos do toolkit lidos pelo caminho, e os itens de critério de revisão que ele
-acrescenta à revisão) do \`.sabia/sabia.md\`.
+Antes de ler um passo (\`…/skills/<skill>/references/<fluxo>/<passo>.md\`, de qualquer skill), tente abrir direto
+\`.sabia/fluxo/<skill>/<fluxo>/passos/<passo>.md\` na raiz do projeto: se existir, vale ele. O mesmo para um template:
+\`.sabia/template/<skill>/<nome>.md\` e, no de um tipo de artefato, \`.sabia/template/requisitos/template-<tipo>.md\` (no lugar do
+Sabiá ou do toolkit). Abra pelo caminho: a busca não vê pastas ocultas. Com agente do Sabiá, o prompt lista também os
+passos inseridos e removidos e os desvios de toolkit (⇢), com a skill de cada um; sem agente, os desvios estão no
+\`.sabia/sabia.md\`, em **Desvios de toolkit** (por passo) e **Tipos com skill de toolkit** (por tipo: a skill, o fluxo, o
+template e os critérios de revisão que ele acrescenta), lidos pelo caminho.
 `;
 
 /** O SKILL.md compilado de uma skill de fluxo. */
@@ -583,6 +586,10 @@ function skillMd(m, s, fmYaml, h1, ctx) {
   const fls = fluxosDa(m, s);
   const out = [fmYaml.trimEnd(), "", h1, ""];
   if (m.regras[s]) out.push("## Regras", "", rebaixar(reescrever(semH1(m.regras[s].corpo).resto, m.regras[s].arq, ctx), 1).trimEnd(), "");
+  out.push("## Como seguir um fluxo", "", "Ao começar um passo, leia o arquivo dele (não os dos outros passos) e o que ele mandar ler. Nenhuma Saída casou (ou o",
+    "passo não tem Saídas) → o próximo da lista; depois do último, o fluxo termina.");
+  if (fls.some((fl) => fl.d.dono !== SUBAGENTE)) out.push("Sem o agente do fluxo, sugira à pessoa usá-lo; seguindo aqui, os passos inseridos e removidos pelo projeto não entram.");
+  out.push("");
   if (fls.length > 1) {
     out.push("## Fluxos", "", "| Fluxo | Quando |", "|---|---|");
     for (const fl of fls) out.push(`| [${fl.fluxo}](#${slug(`Fluxo ${fl.fluxo}`)}) | ${cel([].concat(fl.d.quando || []).join("; "))} |`);
@@ -596,9 +603,7 @@ function skillMd(m, s, fmYaml, h1, ctx) {
     if (fl.d.dono === SUBAGENTE) out.push("Agente: (subagente). Roda num subagente de contexto novo, a cópia do agente de quem chama, com esta skill:",
       "só a sessão principal o lança, e ele roda só este fluxo, não lança outro e devolve o resultado a quem o lançou. Sem a",
       "ferramenta de subagente, vale o Pare se do passo que chama.", "");
-    else out.push(`Agente: \`${fl.d.dono}\`. Sem ele, sugira à pessoa usá-lo; seguindo aqui, os passos inseridos e removidos pelo`,
-      "projeto não entram, e os desvios de toolkit (⇢) valem pelas seções **Desvios de toolkit** (desvio por passo) e",
-      "**Tipos com skill de toolkit** (desvio por tipo) do `.sabia/sabia.md`.", "");
+    else out.push(`Agente: \`${fl.d.dono}\`.`, "");
     if (resto.trim()) out.push(rebaixar(reescrever(resto, fl.arq, ctx), 1).trimEnd(), "");
     out.push("| # | Passo | Arquivo | Chama | Travas | Saídas |", "|---|---|---|---|---|---|");
     (fl.d.travas_gerais || []).forEach((t) => usadas.add(t));
@@ -622,8 +627,7 @@ function skillMd(m, s, fmYaml, h1, ctx) {
       out.push(`| ${i + 1} | \`${x.id}\`${temDesvio(x) ? ` ⇢${x.tipos?.length ? ` (${x.tipos.join(", ")})` : ""}` : ""}${x.subagente ? " ↳ subagente" : ""} | [${x.id}.md](${arq}) | ${cel(chama)} | ${cel((x.travas || []).join(", ") || "—")} | ${cel(saidas)} |`);
     });
     out.push("", `Grafo: [grafo.md](${base}/${s}/references/${fl.fluxo}/grafo.md)`);
-    out.push("", "Ao começar um passo, leia o arquivo dele (não os dos outros passos) e o que ele mandar ler. Nenhuma Saída casou (ou o passo não tem Saídas) → o",
-      `próximo da lista; depois do último passo, o fluxo termina. Travas do fluxo: ${(fl.d.travas_gerais || []).map((t) => `\`${t}\``).join(", ") || "—"}.`, "");
+    out.push("", `Travas do fluxo: ${(fl.d.travas_gerais || []).map((t) => `\`${t}\``).join(", ") || "—"}.`, "");
   }
   const ordem = Object.keys(m.travas).filter((t) => usadas.has(t));
   const comArquivo = fs.existsSync(path.join(m.fw, "skills", "sabia"));

@@ -283,7 +283,7 @@ test("prova F08: nas skills instaladas, quem cita <planejamento> diz uma vez com
   assert.ok(citam.length > 50, String(citam.length));
   for (const [f, t] of citam) assert.equal(t.split(LINHA_MARCADOR).length, 2, f);
   const commit = fs.readFileSync(path.join(dir, "sa-refinar/references/detalhar/commit-na-branch-base.md"), "utf8");
-  for (const x of ["npx sabia equipe", "git diff --cached --name-only", "planejamento de outra equipe", "git merge-base --is-ancestor", "origin/<integracao>"]) assert.ok(commit.replace(/\s+/g, " ").includes(x), x);
+  for (const x of ["npx sabia equipe", "npx sabia gravar preparar", "npx sabia gravar commit", "npx sabia gravar publicar", "npx sabia gravar voltar"]) assert.ok(commit.replace(/\s+/g, " ").includes(x), x);  // a equipe, a integração e o rebase: gravar.test.mjs
 });
 
 test("prova F09: quem lê as Regras aprendidas lê as da equipe e as do repositório, e a retrospectiva grava só as da equipe", () => {

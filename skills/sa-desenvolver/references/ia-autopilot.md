@@ -5,7 +5,7 @@ _Vale quando a linha Autonomia do `status.md` (na trivial, o loop do item) diz `
 A sessão do `sa-desenvolvedor` leva o item sozinha, do fim do `sa-desenvolver.iniciar` até o MR aberto. O
 `sa-desenvolver.iniciar` continua com a pessoa.
 
-- **Onde.** Na worktree `.sabia/local/wt/<id>`, criada no `sa-desenvolver.iniciar.branch`, com a branch `<id>`. A pessoa
+- **Onde.** Na worktree `.sabia/local/wt/<id>`, criada no `sa-desenvolver.iniciar.atribuicao`, com a branch `<id>`. A pessoa
   continua na branch base da pasta do projeto: nunca troque a branch dela. Rode todo comando pela worktree
   (`cd <pasta> && <comando>` ou `git -C <pasta> …`) e leia e grave os arquivos pelo caminho dela. O `npx sabia` acha
   a raiz do projeto de dentro da worktree.

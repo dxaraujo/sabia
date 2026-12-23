@@ -11,8 +11,7 @@
    {"id": "delta", "saidas": {"requisito sem texto aprovado": "texto-aprovado"}},
    {"id": "escrever", "saidas": {"o plano mostra que passa de G: vira épico": "→ sa-refinar.moldar"}},
    {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"completo com parte por escrever": "escrever", "achado corrige ou BLOQUEANTE aberto": "escrever", "BLOQUEANTE que depende do especificador ou do P.O.": "fim", "sem a ferramenta de subagente": "fim"}},
-   {"id": "validar", "saidas": {"openspec validate reprovou": "escrever", "validar_spec sem o CLI openspec": "fim"}},
-   {"id": "aprovar", "saidas": {"ajuste pedido por quem desenvolve": "escrever", "falta arquivo da matriz, ou sobra um fora dela": "escrever"}},
+   {"id": "aprovar", "apelidos": ["validar"], "saidas": {"openspec validate reprovou": "escrever", "validar_spec sem o CLI openspec": "fim", "ajuste pedido por quem desenvolve": "escrever", "falta arquivo da matriz, ou sobra um fora dela": "escrever"}},
    {"id": "seguir", "saidas": {"IA supervisionada ou IA autopilot": "→ sa-desenvolver.codificar", "manual: Retomar gravado, sessão encerrada até o 'terminei'": "fim", "sem o sim para seguir": "fim"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"}
@@ -29,7 +28,7 @@ Deste fluxo: item `em-andamento`, branch `<id>`, pasta da spec com `status.md`, 
 O manual segue as regras da IA supervisionada: a pessoa está presente. Na IA autopilot, o plano roda na worktree, e
 quem aprova é a recomendação, registrada em Desvios.
 
-Os passos `cadastro` e `gravar` são o cadastro comum e o commit direto na branch base: outros passos os incluem e voltam.
+Outros passos incluem o `cadastro` e o `gravar`, e voltam.
 
 ## Entrada: desvios do fluxo
 

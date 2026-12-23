@@ -13,7 +13,7 @@ O `research.md` e a ficha.
 3. Regra sem decisão → Em aberto ao P.O. e para só o que depende dela. Risco de negócio ligado a uma regra (ex.: volume de
    dados que passa a falhar) vai ao Em aberto do `status.md` para o P.O., além dos Riscos do `design.md`.
 4. Decisão arquitetural ou irreversível → pare e pergunte.
-5. Decisão que atravessa fatias vira ADR no MR (`sa-desenvolver.codificar.as-built`).
+5. Decisão que atravessa fatias vira ADR no MR (`sa-desenvolver.codificar.mr`).
 
 ## Pare se
 

@@ -13,9 +13,8 @@ O MR aprovado ou com mudanças pedidas (passo `veredito`) e os cadastros gravado
 2. Diga o próximo passo do autor: com aprovação e CI verde, o merge pela `sa-desenvolver.encerrar`; com mudanças
    pedidas, o retrabalho pela `sa-desenvolver.codificar`, no mesmo MR.
 3. Com ELM configurado, fora da autorrevisão (na autorrevisão, as horas vão na `DEV` do autor): a tarefa `DEV` é do autor e o ELM aceita um só dono lançando horas por tarefa. Sem `REV` sua
-   na linha do item, ofereça "deseja criar a tarefa REV da <id> no seu nome, na Sprint <nn>, para lançar as horas da
-   revisão do MR !<n>?" (`sa-elm.item`, tarefa `REV`); com ela, "deseja lançar horas na REV <n> do <id>?"
-   (`sa-elm.horas`).
+   na linha do item, pergunte uma vez "deseja lançar as horas da revisão do MR !<n> no ELM, numa tarefa REV da <id> no
+   seu nome?": sim → a `sa-elm.item` (tarefa `REV`) e a `sa-elm.horas`. Já tem a `REV` → só a pergunta das horas.
 4. Ofereça "seguir para a próxima?": outro MR à espera de revisão, ou o próprio trabalho pela `sa-status.painel`.
 
 ## Saída

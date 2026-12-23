@@ -16,7 +16,7 @@ A parte escrita (completo) ou o plano inteiro (rápida).
 ## Saída
 
 Completo com parte por escrever, ou achado `corrige` ou BLOQUEANTE aberto → passo `escrever`: nunca aprove o plano com
-BLOQUEANTE aberto. Senão → passo `validar`.
+BLOQUEANTE aberto. Senão → passo `aprovar`.
 
 ## Pare se
 

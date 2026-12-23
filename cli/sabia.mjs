@@ -15,6 +15,8 @@ import { frameworkDoProjeto, frameworkEmbutido, gravarInstalacao, INSTALACAO, le
 import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills, baseDe as baseDaCopia, copiaDe, ganchoDe, gerarProjeto, migrarCfg, tabelaDeEquipes } from "./agentes.mjs";
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipeDoCli, equipesDe, lerEquipes, planDe, sugerirPerfil } from "./equipes.mjs";
+import { entrada } from "./entrada.mjs";
+import { COMANDOS_GRAVAR } from "./gravar.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
 import { gravarModo, modoAMigrar, tipoDe } from "./modo.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
@@ -2349,6 +2351,13 @@ const USO = [
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +
     "      as sprints passadas abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas"],
+  ["sabia entrada", "a entrada comum de quem pega um item: os fatos dele (tipo, status, branch, spec, responsável) e o primeiro caso que casa (não registrado, terminal, impedido, papel, branch), com a pergunta a fazer (só lê)", "<id | número do EWM | DEV <n>> --fluxo <skill.fluxo> [--equipe <sigla>] [--projeto <pasta>] [--framework <pasta>]\n" +
+    "      sai com 0 (segue), 2 (há uma pergunta à pessoa) ou 3 (pare)"],
+  ["sabia gravar preparar", "leva a sessão à branch base da equipe e a põe em dia com o remoto, antes de o fluxo gravar; o que precisa do sim da pessoa sai como pergunta, com o comando do sim", "[<arquivos já escritos pelo fluxo>] [--trocar] [--rebase] [--publicar | --sem-publicar] [--id <id> | --equipe <sigla>] [--projeto <pasta>]\n" +
+    "      sai com 0 (pronto, com os próximos ids), 2 (há uma pergunta à pessoa) ou 3 (parou, de volta à branch anterior); nunca faz stash, reset --hard, --force nem merge"],
+  ["sabia gravar commit", "o commit direto na branch base, só dos arquivos ditos e nunca do planejamento de outra equipe", "\"<mensagem>\" [<arquivos>] (sem eles, o que já está no índice) [--ficar] (não volta à branch anterior) [--id <id> | --equipe <sigla>] [--projeto <pasta>]"],
+  ["sabia gravar publicar", "o push da branch base, com o sim da pessoa, e a volta à branch anterior", "[--rebase] [--ficar] [--id <id> | --equipe <sigla>] [--projeto <pasta>]"],
+  ["sabia gravar voltar", "a volta à branch anterior, com o commit local", "[--id <id> | --equipe <sigla>] [--projeto <pasta>]"],
   ["sabia loop iniciar", "abre o passo de um fluxo do item no .sabia/local/loop-<id>.json (só a sessão principal; o agente nunca edita o arquivo): tentativa nova na primeira vez, depois de uma tentativa encerrada, com o passo anterior interrompido ou com --retomar", "<id> --fluxo <skill.fluxo> --passo <passo> [--tarefa N.M|R<n>] [--subagente <skill.fluxo[.passo]>] [--autonomia \"IA supervisionada\"|\"IA autopilot\"|manual] [--retomar] [--projeto <pasta>]\n" +
     "      a autonomia é do fluxo, gravada na primeira vez: --autonomia vale sobre o status.md (a especificação sempre a passa); a Fase vem do status.md, a branch do git, o status do backlog.md e o disjuntor do acordos.json\n" +
     "      na IA autopilot do desenvolvimento, sai com 3 quando o disjuntor parou o item (teto de tentativas, ou o paralelo da máquina)"],
@@ -2398,7 +2407,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
   "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito"];
 
@@ -2458,7 +2467,7 @@ async function ateFechar(q) {
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
 const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
-  ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
+  "entrada", ...Object.keys(COMANDOS_GRAVAR).map((c) => `gravar ${c}`), ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -2600,6 +2609,8 @@ const COMANDOS = {
     ctx.log(r.texto);
     return r.codigo;
   }])),
+  entrada: (p, o) => { const r = entrada(p.join(" "), o, { exec: ctx.exec, hoje: diaDe(ctx) }); ctx.log(r.texto); return r.codigo; },
+  ...Object.fromEntries(Object.entries(COMANDOS_GRAVAR).map(([c, fn]) => [`gravar ${c}`, (p, o) => { const r = fn(p, o, { exec: ctx.exec }); ctx.log(r.texto); return r.codigo; }])),
   rota: ([arquivo], o) => {
     if (!arquivo && !o.fluxo && !o.mapa) throw new Error("diga o arquivo, o --fluxo ou o --mapa — veja: sabia rota -h");
     ctx.log(o.mapa ? rotaMapa(o) : o.fluxo ? rotaFluxo(o.fluxo, o) : rota(arquivo, o));
@@ -2612,10 +2623,10 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop", "reversa"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop", "reversa", "gravar"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
-  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
+  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : grupo === "gravar" ? "preparar" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `${grupo} ${sub}` : cmd}" — veja sabia -h`); return 1; }
   if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && grupo !== "migracao" ? grupo : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
@@ -2624,7 +2635,7 @@ export async function main(argv = process.argv.slice(2)) {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || cmd.startsWith("loop ") ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
+    return ["entrada", "equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || /^(loop|gravar) /.test(cmd) ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

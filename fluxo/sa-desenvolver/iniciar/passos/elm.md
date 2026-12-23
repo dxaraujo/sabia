@@ -7,8 +7,6 @@ A chave `elm` do `agentes.json`, o item com a branch já criada e a sprint abert
 
 ## Faça
 
-A pergunta é feita à pessoa, também na IA autopilot: o iniciar é com ela, e depois dele a IA autopilot não usa o ELM.
-
 1. Sem ELM (`elm` = `false`) → não pergunte; siga.
 2. Com ELM, depois da branch criada: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa DEV no seu nome e em
    andamento?" (cria o IB se falta, a tarefa `DEV` na iteração da sprint, atribui e assume). Com `id_no_commit` =

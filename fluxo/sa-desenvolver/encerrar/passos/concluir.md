@@ -1,27 +1,28 @@
 ---
-{"resumo": "concluida e concluida_em no backlog e na linha da sprint; na última fatia aberta do épico fatiado, o épico concluido; na rápida e no completo, a linha Execução do loop no status.md; tudo no mesmo commit."}
+{"resumo": "Confere o merge e grava na branch base, num commit: concluida e concluida_em no item e na tarefa, concluido no épico na última fatia, a linha Execução e, no kanban, as lições."}
 ---
 ## Entrada
 
-A data do merge e a linha do item no `backlog.md` da branch base.
+O MR depois do merge (deste fluxo ou feito por fora) e a linha do item no `backlog.md` da branch base.
 
 ## Faça
 
-1. Pelo passo `gravar`, commit `<FT> concluir`: no `backlog.md`, status `concluida` e `concluida_em` = data do merge;
-   na linha Item · `desenvolvimento` da sprint, `concluida_em` = a mesma data.
-2. Fatia ou bug com `pai` `ep-nn`: se o épico está `fatiado` e não resta nenhuma outra fatia ou bug dele aberto
-   (`nova`, `aceita`, `elegivel`, `em-andamento` ou `impedida`), grave também `concluido` e `concluida_em` na linha do épico, no
-   mesmo commit.
-3. Rápida e completo, no mesmo commit `<FT> concluir`, no `status.md` da pasta da spec (já na branch base, pelo merge):
-   a linha `| Execução | … |`, com o que `npx sabia loop resumo <id>` devolve, que traz também as voltas de revisão e o
-   tempo em revisão (da abertura do MR ao merge, as métricas de revisão do painel; sem o loop nesta máquina, a linha fica
-   fora) e, com mais de um repositório, o Estado `mesclado AAAA-MM-DD` de cada linha da tabela. Fica antes do archive,
-   que a leva junto.
-   Na migração (há `cobertura.md` no planejamento), rode `npx sabia reversa mapa --gravar` e leve o mapa no mesmo commit.
-4. **Lições.** No modo kanban não há retrospectiva: mostre cada lição do item com a regra proposta e pergunte sim ou não, uma a uma.
-   O sim vira uma linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), no mesmo
-   commit; o não fica só no `status.md` (na trivial, no MR). A regra que já existe não se repete.
+1. **Confira o merge**: estado `merged` pelo `gitlab_obter_mr`. Sem o MCP: `git fetch` e diff vazio entre
+   `origin/<branch_base>` e a branch nos arquivos da fatia. Com mais de um repositório, o de cada um, e a data do item é a
+   do último merge; trivial fora do principal → com o "sim", apague a branch de atribuição no principal.
+2. Pelo passo `gravar`, um commit `<FT> concluir` com:
+   - no `backlog.md`, status `concluida` e `concluida_em` = data do merge; na linha Item · `desenvolvimento`, a mesma data;
+   - o épico pai `fatiado` sem nenhuma outra fatia ou bug aberto → `concluido` e `concluida_em` na linha dele;
+   - na rápida e no completo, no `status.md` da pasta da spec, a linha `| Execução | … |` com o que `npx sabia loop
+     resumo <id>` devolve (sem o loop nesta máquina, fica fora) e o Estado `mesclado AAAA-MM-DD` de cada repositório.
+     Vai antes do archive, que a leva junto;
+   - na migração (há `cobertura.md` no planejamento), o mapa refeito: `npx sabia reversa mapa --gravar`;
+   - **no modo kanban, as lições**: mostre cada uma com a regra proposta e pergunte sim ou não, uma a uma. O sim vira
+     linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), sem repetir a que já
+     existe; o não fica no `status.md` (na trivial, no MR).
 
 ## Pare se
 
+- Não mergeado → mostre o estado.
+- Falta o MR de outro repositório → `falta o MR do <repositório>: !<iid> (<estado>)`: nem `concluida` nem archive.
 - A gravação na branch base parou → mostre o que gravaria; o resto segue na próxima sessão pela entrada (item mergeado).

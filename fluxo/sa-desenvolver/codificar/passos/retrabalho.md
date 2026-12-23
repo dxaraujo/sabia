@@ -14,8 +14,7 @@ mesclado não reabre: mudança nele pede uma branch `<id>` nova pela base e outr
 Sem MR aberto, ou MR sem thread aberta, CI verde, sem conflito e em dia com a base (quando o projeto é fast-forward
 ou semi-linear) → nada a fazer; siga.
 
-1. Grave Fase `retrabalho` no `status.md`. O passo `tarefa` não a troca; os passos `revisar` e `verificar` gravam
-   `revisando` e `verificando`, e o passo `mr`, a Fase `pr-aberto`.
+1. Grave Fase `retrabalho` no `status.md`; o passo `tarefa` não a troca.
 2. Leia as conversas abertas do MR (`gitlab_comentarios_mr(so_abertas=true)`): cada uma vem com o arquivo, a linha
    e o texto do revisor. Sem o MCP, a pessoa cola os comentários.
    Cada achado triado como `corrige` na `sa-revisar.mr`, e cada conversa aberta do revisor que pede mudança, vira uma
@@ -28,7 +27,6 @@ ou semi-linear) → nada a fazer; siga.
    commit do `status.md` e do `tasks.md` (o git não faz rebase com a árvore suja), o rebase do passo `atualizar` (com
    o "sim"), resolva e rode o backpressure do trecho, e publique
    com `--force-with-lease`. O rebase muda os commits: o GitLab pode zerar a aprovação, conforme o projeto.
-5. No fim, o mesmo MR é atualizado (passo `mr`).
 
 ## Saída
 

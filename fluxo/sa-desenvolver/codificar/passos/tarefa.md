@@ -26,9 +26,8 @@ A primeira tarefa não marcada do `tasks.md` (`N.M` ou `[R<n>]`); no trivial, a 
 7. **Backpressure**: compile e rode os testes do trecho tocado (Comandos do `.sabia/sabia.md`, na coluna do módulo de
    cada arquivo alterado; a tarefa que toca dois módulos, ou dois repositórios, roda as duas). Lint e cobertura não rodam
    por tarefa. Vermelho → corrija antes de devolver.
-8. Nunca enfraqueça, desabilite ou apague um teste para ficar verde. Sem commit, push, MR, `tasks.md` nem `status.md`.
-   O plano é o `design.md`: não o reapresente. Não fale com a pessoa: toda dúvida vai no retorno. Banco só em
-   consulta. Fora do escopo da tarefa (refatorar o vizinho, corrigir um defeito alheio, mudar o plano): não faça, anote.
+8. Nunca enfraqueça, desabilite ou apague um teste para ficar verde. Sem commit, push, MR, `tasks.md` nem `status.md`,
+   e sem falar com a pessoa: toda dúvida vai no retorno. Banco só em consulta. Fora do escopo da tarefa: não faça, anote.
 9. Falta algo para fazer a tarefa (tabela, coluna, regra, nome) → não invente: pare e devolva esperado × encontrado ×
    por que importa, com `arquivo:linha`.
 10. Devolva, curto: os arquivos tocados, com uma linha sobre cada um; o comando do backpressure com o resultado; o que
@@ -45,7 +44,6 @@ A primeira tarefa não marcada do `tasks.md` (`N.M` ou `[R<n>]`); no trivial, a 
     `sabia.md`; o id da tarefa do EWM só com `id_no_commit: true` no `acordos.json`).
     Com mais de um repositório, o código vai num commit no repositório dele, e a marca, num do principal.
 14. Refatoração preparatória só como tarefa do plano, em commit separado.
-15. **No manual**: este passo é da pessoa; o fluxo espera o "terminei".
 
 ## Saída
 

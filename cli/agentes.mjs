@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AGENTES_DO_PAPEL, ALIAS_PASSO, CATALOGO, carregar, COMANDOS_DA_ATUALIZACAO, errosDaAtualizacao, papeisDoFluxo, realocarLinks, SUBAGENTE } from "./compilar.mjs";
+import { AGENTES_DO_PAPEL, ALIAS_PASSO, CATALOGO, carregar, COMANDOS_DA_ATUALIZACAO, errosDaAtualizacao, papeisDoFluxo, passoDe, realocarLinks, SUBAGENTE } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
 import { conferirComandos, errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
@@ -67,7 +67,7 @@ function frente(texto, arquivo = "") {
 export const sha12 = (arquivo) => createHash("sha256").update(fs.readFileSync(arquivo)).digest("hex").slice(0, 12);
 
 /** O arquivo-fonte do passo no framework: passos/<id>.md, ou fluxo/<de>.md no passo compartilhado. */
-export const arqPasso = (fl, pid) => fl.passos.find((y) => y.id === pid)?.arq ?? path.join(path.dirname(fl.arq), "passos", `${pid}.md`);
+export const arqPasso = (fl, pid) => passoDe(fl.passos, pid)?.arq ?? path.join(path.dirname(fl.arq), "passos", `${pid}.md`);
 
 /** O passo do framework que o `passo` de um toolkit assume, pelo id (ou pelo id antigo do ALIAS_PASSO). */
 export const ganchoDe = (m, ext) => {
@@ -153,7 +153,7 @@ export function override(projeto, fw, fluxos, originais = {}) {
       const i = o.id, depois = o.depois;
       if (typeof i !== "string" || !ID.test(i) || ids.includes(i) || novos.filter((n) => n === i).length > 1) erros.push(`${q}: inserir ${i}: id inválido, repetido ou que já existe no fluxo`);
       else if (i === "grafo") erros.push(`${q}: inserir ${i}: id reservado (o grafo gerado do fluxo)`);  // o compilador gera references/<fluxo>/grafo.md
-      else if (![...ids, ...novos].includes(depois) || removidos.has(depois) || depois === i) erros.push(`${q}: inserir ${i} depois de ${depois}: o 'depois' não existe (ou foi removido)`);
+      else if (!passoDe(fl.passos, depois) && !novos.includes(depois) || removidos.has(depois) || depois === i) erros.push(`${q}: inserir ${i} depois de ${depois}: o 'depois' não existe (ou foi removido)`);
       else inseridos.set(i, depois);
     }
     const visto = new Set();
@@ -176,7 +176,8 @@ export function override(projeto, fw, fluxos, originais = {}) {
       else if (ids.includes(pid)) {
         comBase(f, arqPasso(fl, pid), `${q}.${pid}`);
         linhas.push(`- passo \`${pid}\`: leia \`${caminho}\` (no lugar do da skill)`);
-      } else if (inseridos.has(pid)) linhas.push(`- passo \`${pid}\` (inserido depois de \`${inseridos.get(pid)}\`): \`${caminho}\``);
+      } else if (passoDe(fl.passos, pid)) avisos.push(`${caminho}: este passo agora faz parte de ${q}.${passoDe(fl.passos, pid).id}, e a cópia não é mais lida: leve o que ela muda para uma cópia dele (npx sabia skills copiar ${q}.${passoDe(fl.passos, pid).id}) e apague esta`);
+      else if (inseridos.has(pid)) linhas.push(`- passo \`${pid}\` (inserido depois de \`${inseridos.get(pid)}\`): \`${caminho}\``);
       else erros.push(`${caminho}: não é passo de ${q} (passo novo → declare em \`inserir\` no ${nomeMestre})`);
     }
     const falta = [...inseridos.keys()].filter((i) => !existe(path.join(projeto, `.sabia/fluxo/${fl.skill}/${fl.fluxo}/passos/${i}.md`)));

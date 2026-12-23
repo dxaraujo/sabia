@@ -7,9 +7,8 @@ O `formato_spec` do `agentes.json` e o `<nnn>` e o `<slug>` da ficha, em minúsc
 
 ## Faça
 
-1. **Branch base.** Fora da branch base → anote a branch atual e pergunte "troco para `<branch_base>`?", como no
-   Base do `commit-na-branch-base` (árvore limpa: alteração que não é deste fluxo → avise e pare; nunca `stash`). Com o
-   "sim", a sessão fica na base até o passo `devolver`: as gravações deste fluxo não voltam à branch anterior.
+1. **Branch base.** `npx sabia gravar preparar --id <id>`, com a pergunta que ele pedir. A sessão fica na base até o
+   passo `devolver`: as gravações deste fluxo levam `--ficar`.
 2. **Caminho.** `formato_spec` = `kiro` → `.kiro/specs/<id>-<slug>/elm/`; `openspec` →
    `openspec/changes/<id>-<slug>/elm/`. Fatia `concluida` no OpenSpec: a pasta arquivada,
    `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/elm/`.

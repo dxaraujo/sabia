@@ -116,8 +116,8 @@ Fontes no fim deste arquivo.
 | `sa-atender` | `atender` | Sustentação: um fluxo para as seis categorias |
 | `sa-elm` | `regras` · `setup` · `item` · `finalizar` · `horas` · `importar-backlog` · `publicar` · `iteracao` · `conferir` · `lint` · `baixar` · `visualizar` | tudo o que fala com o IBM ELM (DOORS Next e EWM) |
 
-Arquivos comuns em [`fluxo/`](fluxo/): `entrada.md` (pré-condição do papel e da branch), `cadastro.md` (o único
-mecanismo de cadastro, que grava o tipo), `commit-na-branch-base.md` (commit pequeno de estado direto na branch base),
+Arquivos comuns em [`fluxo/`](fluxo/): `entrada.md` (a conferência do papel, do item e da branch, pelo `sabia entrada`), `cadastro.md` (o único
+mecanismo de cadastro, que grava o tipo), `commit-na-branch-base.md` (commit pequeno de estado direto na branch base, pelo `sabia gravar`),
 `travas.json` e `tipos.json` (catálogo fechado de artefatos). Templates dos documentos em [`template/`](template/).
 
 ## Agentes
@@ -275,7 +275,7 @@ Sem ELM configurado, nenhuma oferta aparece.
 | Momento | Fluxo | O quê |
 |---|---|---|
 | setup | `sa-elm.setup` | produz o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`; a `sa-setup` aplica |
-| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Entrada e Objetivo da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido |
+| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Entrada e Objetivo da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas e comentar o resumo com o link do MR, num sim só). O "não" passa direto e não se repete |
 | refinamento | `sa-elm.baixar` | o original do DOORS em `elm/` da fatia, com o commit de referência (original + versão de referência) |
 | depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
@@ -522,6 +522,11 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    - **`sabia projeto <rascunho.md>`**: planeja o projeto de escopo fechado inteiro. Confere o rascunho (tamanho, pai,
      release, ciclo), mostra o plano e, com `--gravar`, escreve o backlog, o roadmap, as fichas curtas e o cronograma com
      a linha de base, sem commit. Só quem tem `produto` grava. `--inicio` diz quando a primeira sprint ou semana começa.
+   - **`sabia entrada <id> --fluxo <skill.fluxo>`**: o que o agente confere antes de começar (o item, o status, o papel de quem
+     está na sessão, a branch, a spec e a sprint), com o primeiro impedimento, se houver. Só lê.
+   - **`sabia gravar preparar`, `commit`, `publicar` e `voltar`**: o commit pequeno na branch base, com o pull antes, o pull e o push
+     de novo quando o remoto andou, os próximos ids e a volta à branch de antes. Só publica com o "sim". Nos dois, a saída é 0
+     (pronto), 2 (há uma pergunta, com o comando a rodar depois do "sim") ou 3 (parou, com o motivo).
    - **`sabia metricas`**: as métricas da sprint e o histórico da equipe (vazão de cada sprint, média das três
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint, e `--cfd` acrescenta o fluxo acumulado, por dia. No modo `kanban`, só as de fluxo, por semana.

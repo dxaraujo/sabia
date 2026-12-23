@@ -321,7 +321,7 @@ test("desvio no repo: a tarefa da codificação por para e arquivos; HF, UC, REG
     assert.deepEqual(p(q).tipos, ["HF", "UC", "REG", "MSG", "EL", "RF", "RNF"], q);
   }
   assert.deepEqual(p("sa-especificar.reuniao.escrever").tipos, ["ATA"]);
-  assert.deepEqual(p("sa-desenvolver.codificar.as-built").tipos, ["ET"]);
+  assert.deepEqual(p("sa-desenvolver.codificar.mr").tipos, ["ET"]);
   assert.deepEqual(p("sa-verificar.verificar.casos").tipos, ["CT"]);
   assert.ok(!p("sa-refinar.detalhar.cenarios").tipos);
   assert.match(grafoAscii(m.fluxos["sa-prd.prd"]), /│ \d+ escrever ⇢ +│──▶ ⇢ por tipo: HF, UC, REG, MSG, EL, RF, RNF\n/);
@@ -352,8 +352,8 @@ function fwToolkit() {
     "skills/sa-setup/assets/agents/catalogo.json": { agentes: { "sa-especificador": { skills: ["sa-prd"] }, "sa-desenvolvedor": { skills: ["sa-desenvolver"] } } },
     "fluxo/sa-prd/prd/prd.md": mestre({ fluxo: "prd", dono: "sa-especificador", passos: [{ id: "escrever" }] }),
     "fluxo/sa-prd/prd/passos/escrever.md": passo("Escreve."),
-    "fluxo/sa-desenvolver/codificar/codificar.md": mestre({ fluxo: "codificar", dono: "sa-desenvolvedor", passos: [{ id: "as-built" }] }),
-    "fluxo/sa-desenvolver/codificar/passos/as-built.md": passo("As-built."),
+    "fluxo/sa-desenvolver/codificar/codificar.md": mestre({ fluxo: "codificar", dono: "sa-desenvolvedor", passos: [{ id: "mr", apelidos: ["as-built"] }] }),
+    "fluxo/sa-desenvolver/codificar/passos/mr.md": passo("As-built."),
     "template/sa-revisar/criterios-revisao.md": "---\n{\"resumo\": \"r\"}\n---\n| # | V | S |\n|---|---|---|\n| C2 | x | B |\n",
     "fluxo/tipos.json": { tipos: { HF: tipo(["sa-prd.prd.escrever"]), ATA: tipo(["sa-prd.prd.escrever"]), GL: tipo(["sa-prd.prd.escrever"], []),
       ET: tipo(["sa-desenvolver.codificar.as-built", "sa-prd.prd.escrever"]) } },

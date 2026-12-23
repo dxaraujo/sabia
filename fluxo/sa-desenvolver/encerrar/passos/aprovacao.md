@@ -7,11 +7,10 @@ O MR lido e o `equipe.json`.
 
 ## Faça
 
-1. **Aprovação**, em todo item e em qualquer trilha: o recomendado é uma aprovação vigente (no último commit) de
-   alguém com `desenvolvedor` no `equipe.json` e `usuario` ≠ autor do MR; ela não é obrigatória. Confira no GitLab: `gitlab_obter_mr(aprovacao=true)` devolve quem aprovou e a `fonte` — `api` é a aprovação do
-   GitLab; `reacao` é o 👍 no MR, a convenção onde o GitLab não tem o botão Aprovar (CE 10.x). Diga quem aprovou e a
-   fonte. Na `reacao`, 👍 com data anterior ao `atualizado_em` do MR → avise que pode ter entrado commit depois e
-   pergunte se a aprovação vale. Sem o MCP, ou MCP sem o parâmetro, a pessoa confirma quem aprovou.
+1. **Aprovação**, em todo item: a recomendada, não obrigatória, é a vigente (no último commit) de alguém com
+   `desenvolvedor` que não é o autor. `gitlab_obter_mr(aprovacao=true)` devolve quem aprovou e a `fonte`: `api` (o botão
+   Aprovar) ou `reacao` (o 👍 no MR, onde não há o botão). Diga os dois. 👍 anterior ao `atualizado_em` do MR → avise que
+   pode ter entrado commit depois e pergunte se vale. Sem o MCP, a pessoa confirma quem aprovou.
    Sem aprovação de outro desenvolvedor (`aprovado_por` vazio, ou só o autor) → recomende uma vez: "a revisão de
    outro desenvolvedor é recomendada (<dono no CODEOWNERS ou desenvolvedores do `equipe.json`>); deseja pedir antes
    do merge?". Com o "sim", diga quem pode revisar (`sa-revisar.mr`) e pare. Com o "não", o autor segue: a Evidência
@@ -27,7 +26,6 @@ O MR lido e o `equipe.json`.
    `mapa-migracao.md`) → rode `npx sabia reversa batimento` e mostre: a virada só fecha com toda regra, ou todo cenário, com prova, fora do
    projeto ou com exceção. A exceção é linha da tabela Exceções do mesmo arquivo, aceita por quem tem `produto`, com o motivo; ofereça
    registrá-la, nunca a decida.
-5. Falta algo → diga o que falta (quem pode revisar: o dono no `CODEOWNERS` e os desenvolvedores do `equipe.json`).
 
 ## Pare se
 

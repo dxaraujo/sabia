@@ -34,7 +34,7 @@ function framework() {
       { id: "revisar", chama: "sa-revisar.revisar", saidas: { "corrige: tarefas [R<n>]": "tarefa", "AMBIENTE sem o sim de seguir": "fim" } },
       { id: "verificar", chama: "sa-verificar.verificar", saidas: { "REJEITADO: o ❌ vira tarefa": "tarefa" } },
       { id: "rito", removivel: true },
-      { id: "mr", saidas: { "esperando a revisão": "fim" } }] }),
+      { id: "mr", apelidos: ["as-built"], saidas: { "esperando a revisão": "fim" } }] }),
     "fluxo/sa-plano/replanejar/replanejar.md": mestre({ fluxo: "replanejar", dono: "sa-desenvolvedor", passos: [{ id: "atualizar" }, { id: "revisar", chama: "sa-revisar.revisar", saidas: { "achado corrige: ajusta de novo": "atualizar" } }] }),
     "fluxo/sa-desenvolver/iniciar/iniciar.md": mestre({ fluxo: "iniciar", dono: "sa-desenvolvedor", passos: [{ id: "atribuicao" }, { id: "pasta" }] }),
     "fluxo/sa-desenvolver/encerrar/encerrar.md": mestre({ fluxo: "encerrar", dono: "sa-desenvolvedor", passos: [{ id: "merge", saidas: { "sem o sim ao merge": "fim" } }, { id: "conferir" }, { id: "worktree" }] }),
@@ -383,4 +383,14 @@ test("loop: o tempo em revisão e as voltas (D10) — o MR abre no primeiro mr d
   assert.match(linhaExecucao(loop([p("sa-desenvolver.codificar", "mr", t(10, 9), t(10, 10))])), /teto: — · 0 voltas de revisão \|$/);
   assert.deepEqual(revisaoDosItens([{ linha: x }, { linha: "| Execução | 1 tentativa · 0h10 · 0 reprovações · teto: — · 0 voltas de revisão · em revisão 2h30 |" }, { linha: "| Execução | 1 tentativa · 0h10 · 0 reprovações · teto: — |" }]),
     { itens: 2, p50_horas: 2.5, p85_horas: 28, voltas_media: 0.5, taxa_retrabalho: 50 });
+});
+
+test("loop: o id antigo de um passo que foi juntado a outro abre o passo novo, e o registro já aberto com ele fecha", () => {
+  const p = projeto(); fw = framework();
+  const o = { projeto: p, framework: fw, fluxo: "sa-desenvolver.codificar" };
+  iniciar("pab-ft-031", { ...o, passo: "as-built", autonomia: "manual" }, { agora: new Date("2026-03-02T10:00:00Z"), exec: () => ({ status: 1 }) });
+  const f = path.join(p, ".sabia/local/loop-pab-ft-031.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
+  assert.equal(l.fluxos[0].tentativas[0].passos[0].passo, "mr");
+  l.fluxos[0].tentativas[0].passos[0].passo = "as-built"; fs.writeFileSync(f, JSON.stringify(l));
+  assert.ok(!fechar("pab-ft-031", { ...o, saida: "esperando a revisão" }, { agora: new Date("2026-03-02T11:00:00Z"), exec: () => ({ status: 1 }) }).codigo);
 });

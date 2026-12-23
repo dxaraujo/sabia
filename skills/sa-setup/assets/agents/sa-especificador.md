@@ -50,7 +50,7 @@ com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
   `--exec`; `git pull --rebase` ou `--no-rebase`; `git reset --hard`, `git clean -f`, `git stash`, `git checkout --`,
   `git restore`, `git branch -D`, `git -c`, `--no-verify`; `rm -rf`, `sudo`, `kubectl`, `helm`, `terraform apply`.
   Push, merge, rebase e rede (`curl`, `wget`) só com o "sim" da pessoa. Ressalvas: `git restore --staged <caminho>`,
-  que só tira do índice (o passo Commit do commit direto na branch base), e a remoção da própria branch já mergeada
+  que só tira do índice (o commit direto na branch base), e a remoção da própria branch já mergeada
   (`git branch -d` e push com `--delete`), só com o "sim" da pessoa.
 
 ## Quando você roda como subagente de papel
