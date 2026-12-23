@@ -38,7 +38,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.6.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.7.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -113,7 +113,7 @@ sistema antigo nas regras da Fonte
 <tr><td><code>cobertura.md</code></td><td>Que regras cada item leva, as perguntas com dono e prazo, o que já existe e o que não vai</td><td>Quando uma decisão muda. É o arquivo das decisões</td></tr>
 <tr><td><code>molde-migracao.md</code></td><td>Os grupos e as categorias. A próxima migração pode partir dele</td><td>Raramente</td></tr>
 <tr><td><code>confronto.md</code></td><td>O que o destino já faz de cada regra, com o lugar e o commit</td><td>Quando se olha o destino de novo</td></tr>
-<tr><td><code>mapa-migracao.md</code></td><td>Cada regra, do lugar no legado até a prova no sistema novo</td><td>É gerado: não edite à mão</td></tr>
+<tr><td><code>mapa-migracao.md</code></td><td>Cada regra, do lugar no legado até a prova no sistema novo</td><td>Sozinho, em toda gravação do agente ou do painel</td></tr>
 <tr><td><code>extracao.json</code></td><td>Uma foto da extração, para saber depois o que mudou nela</td><td>Quando se aceita uma extração nova</td></tr>
 <tr><td><code>provas/&lt;id&gt;.md</code></td><td>As regras conferidas naquele item, com o resultado e a data</td><td>Na verificação de cada item</td></tr>
 </tbody></table></div><p class="tx">No Kanban, o trabalho em andamento de cada item fica no <code>kanban.md</code>, criado quando a equipe começa a puxar.</p>
@@ -169,7 +169,7 @@ Perguntas respondidas (1)
 <section id="desligar" class="sec-m"><div class="lead-sec"><h2>Provar e desligar o antigo</h2><p>Entregar um item e provar uma regra são coisas diferentes. O sistema antigo só sai do ar quando as regras estão provadas.</p></div>
 <ol style="max-width:80ch;padding-left:20px"><li>Na verificação de cada item, o resultado do sistema novo é comparado com o do legado, regra a regra, e gravado em <code>provas/</code>.</li>
 <li>A regra conta como provada quando o item dela está concluído e a prova mais recente não falhou.</li>
-<li>O gráfico Conferência com o legado, em Entregas, mostra quantas já foram provadas. Ele fica separado do burn-up.</li>
+<li>O gráfico Conferência com o legado, em Entregas e na aba Migração mostra quantas já foram provadas. Ele fica separado do burn-up.</li>
 <li>O item da virada não fecha enquanto faltar prova. A exceção precisa ser aceita por quem tem <code>produto</code>, com o motivo escrito.</li></ol><pre class="cod">$ npx sabia reversa batimento
 
 Conferência com o legado: 1 de 7 regras provadas
@@ -179,15 +179,20 @@ Conferência com o legado: 1 de 7 regras provadas
 ✗ sem destino (1): BIB-RES-03
 
 a virada não fecha enquanto houver ✗, salvo a exceção aceita por quem tem produto</pre>
+<h3>Os arquivos andam juntos</h3>
+<p class="tx">Cada fato fica num arquivo só, e o mapa é a soma deles. Toda gravação refaz o mapa no mesmo commit. O <code>npx sabia reversa sincronia</code> confere os arquivos entre si, com o backlog, o cronograma e as fichas, e diz o que acertar. O agente mostra esses pontos ao gravar e quando você pede “como está a migração”. É aviso: nada para por causa dele.</p>
+<h3>A aba Migração do painel</h3>
+<p class="tx">Mostra como os arquivos se ligam e o que não combina, onde está cada regra, o andamento por grupo e etapa, as perguntas com dono e prazo, o que não vai e a tabela de todas as regras, até a prova. Na troca de versão da linguagem ou do framework, a aba se chama Atualização.</p>
+<figure><img src="img/migracao-painel.png" width="1400" height="1360" alt="Aba Migração: a sequência extração, molde, confronto, cobertura, itens, provas e virada, com os pontos a acertar, a barra das regras por situação e o gráfico de conferência com o legado" loading="lazy" style="max-width:100%;height:auto"></figure>
 <h3>Para começar</h3>
 <ol style="max-width:80ch;padding-left:20px"><li>Rode o Reversa no repositório do legado.</li>
-<li>Deixe os dois repositórios lado a lado e instale o Sabiá 3.1.1 ou mais novo no de destino: <code>npx sabia@latest instalar</code>.</li>
+<li>Deixe os dois repositórios lado a lado e instale o Sabiá 3.7.0 ou mais novo no de destino: <code>npx sabia@latest instalar</code>.</li>
 <li>Peça “configurar o Sabiá” e informe a pasta da extração.</li>
 <li>No planejamento inicial, escolha <code>kanban</code> e <code>fechado</code>, com a meta e o prazo.</li>
 <li>Peça “planejar a migração do legado”.</li></ol>
 <div class="proxima"><a href="toolkits.html">Próxima: Toolkits</a></div>
 </section>
-  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.6.0, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.7.0, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>
