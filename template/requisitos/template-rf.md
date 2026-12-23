@@ -4,7 +4,7 @@
 # Requisito funcional (RF)
 
 Uma capacidade que o sistema deve ter, como o cliente ou o contrato a declara. O comportamento passo a passo fica na HF
-ou no UC. O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de `elm/`.
+ou no UC. O começo do arquivo é o do `sa-elm/elm-arquivo.md`.
 
 ```markdown
 O sistema deve <capacidade, com o objeto e os valores>.
@@ -14,9 +14,9 @@ O sistema deve <capacidade, com o objeto e os valores>.
 ```
 
 - **Frase:** "O sistema deve" e uma capacidade. Os itens só aparecem quando há condição ou limite.
-- **Um RF, uma capacidade.** Duas capacidades são dois RF, citados entre si pelo link.
+- **Um RF, uma capacidade.** Duas capacidades são dois RF, citados entre si pelo id.
 - **Verificável:** dá para dizer se o sistema atende, com os valores.
-- **Referência:** o link do artefato, sem prefixo, no item em que se aplica, só para baixo: REG, MSG e GL.
+- **Referência:** o id, no item em que se aplica, só para baixo: REG, MSG e GL.
 - **Fonte** obrigatória, em `sources` do frontmatter (`sa-elm/elm-arquivo.md`); no `prd.md`, na linha do bloco. Sem fonte, o
   requisito não entra: vai ao Em aberto.
 

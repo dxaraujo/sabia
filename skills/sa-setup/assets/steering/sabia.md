@@ -21,11 +21,11 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
 - Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab, o `usuario` do `.sabia/local/perfil.json`.
 - O estado (`backlog.md`, `sprint-<nn>.md` ou, no modo kanban, `kanban.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
   fatia e o `status.md`, na branch `<id>`.
-- Arquivo de `elm/` (o texto oficial do requisito) só muda pela `sa-especificar.elm`, no agente `sa-especificador`:
-  nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar o `elm/` → diga "editar o elm/ da ft-nnn" lá.
+- Requisito: em `<planejamento>/requisitos/`, o que falta aprovar ou codificar; em `docs/requisitos/`, o que o sistema faz hoje, só
+  para consulta. Só muda no agente `sa-especificador`, pela `sa-especificar.elm` ou pela `sa-prd`: nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar um requisito → diga "editar os requisitos da ft-nnn" lá.
   A especificação tem autonomia própria na ficha, como a codificação: IA supervisionada, IA autopilot ou manual.
 - Com a extração do Reversa (linha Documentação do legado): ela diz como o sistema é hoje e é só leitura. 🟢 é fato, 🟡
-  se confere no código, 🔴 vai à pessoa; o código e o `elm/` aprovado vencem a extração.
+  se confere no código, 🔴 vai à pessoa; o código e o requisito aprovado vencem a extração.
 - Nada inventado: sem fonte e sem a decisão de uma pessoa, fica em aberto. Nunca apague nem afrouxe teste.
 - Dado de cliente nunca vai para o git: fica em `.sabia/local/`.
 

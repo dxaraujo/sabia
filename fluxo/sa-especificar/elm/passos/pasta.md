@@ -1,30 +1,24 @@
 ---
-{"resumo": "Na branch base (troca com o sim e fica nela até o devolver), acha ou cria <spec>/<id>-<slug>/elm/ pelo formato_spec e diz, na retomada, onde cada arquivo está."}
+{"resumo": "Na branch base (troca com o sim e fica nela até o devolver), diz onde está cada requisito da ficha e o que falta em cada um."}
 ---
 ## Entrada
 
-O `formato_spec` do `agentes.json` e o `<nnn>` e o `<slug>` da ficha, em minúsculas.
+Os artefatos afetados da ficha.
 
 ## Faça
 
 1. **Branch base.** `npx sabia gravar preparar --id <id>`, com a pergunta que ele pedir. A sessão fica na base até o
    passo `devolver`: as gravações deste fluxo levam `--ficar`.
-2. **Caminho.** `formato_spec` = `kiro` → `.kiro/specs/<id>-<slug>/elm/`; `openspec` →
-   `openspec/changes/<id>-<slug>/elm/`. Fatia `concluida` no OpenSpec: a pasta arquivada,
-   `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/elm/`.
-3. **Criar.** A pasta da spec ainda não existe → ela nasce aqui só com `elm/`; a `sa-desenvolver.iniciar` a
-   reaproveita depois.
-4. **Retomada.** Para cada linha dos artefatos afetados com inclui, altera ou exclui, diga onde o arquivo está: sem arquivo ou sem
-   commit de referência → passo `baixar`; editado sem o `verified` → passo `conferir` antes de aprovar; aprovado →
+2. **Situação.** `npx sabia requisitos situacao <id>` lista cada requisito da ficha, o arquivo e o que falta: `sem arquivo`,
+   ou só em `docs/requisitos/` → passo `baixar`; em trabalho sem aprovação → passo `conferir` antes de aprovar; aprovado →
    nada a fazer.
 
 ## Saída
 
-A pasta existente e a situação de cada arquivo → passo `baixar`. Todos editados, algum sem aprovação → passo
-`conferir`. Todos aprovados → passo `devolver`. Fatia `concluida` com `Publicação: pendente` → passo `conferir`, só
-para o artefato que a publicação pulou.
+A situação de cada requisito → passo `baixar`. Todos editados, algum sem aprovação → passo `conferir`. Todos aprovados →
+passo `devolver`. Fatia `concluida` com `Publicação: pendente` → passo `conferir`, só para o requisito que a publicação
+pulou.
 
 ## Pare se
 
-- Sem `formato_spec` no `agentes.json` → "configure o formato da spec pela `sa-setup.configurar`" e pare.
 - Fora da branch base sem o "sim" à troca, ou com alteração que não é deste fluxo na árvore → diga o que falta e pare.

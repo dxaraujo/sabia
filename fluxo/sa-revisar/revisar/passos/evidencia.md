@@ -8,7 +8,7 @@ Os critérios de revisão, a entrada dela (passo `escopo`) e, na C, o C3 (passo 
 ## Faça
 
 - **L:** cruze item a item: cenário CT-nn → critério → tarefa; regra → origem. Confira que o texto dos requisitos no
-  delta é igual ao texto aprovado da ficha, do `prd.md` ou de `elm/`, sem reescrita. Abra os caminhos citados (L4).
+  delta é igual ao texto aprovado dos requisitos, sem reescrita. Abra os caminhos citados (L4).
 - **C:** comece por `git diff --stat` e leia o diff inteiro, de produção e de teste. Avalie os três eixos em
   separado (spec · padrões · segurança); um não compensa o outro. Procure
   teste removido ou enfraquecido (C4): `git diff --diff-filter=D --name-only`, `@Disabled`, `@Ignore`, `skip`,

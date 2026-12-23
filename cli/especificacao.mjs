@@ -3,7 +3,8 @@
 // grande). São avisos: orientam quem desenvolve e nunca seguram o item. Só lê.
 import fs from "node:fs";
 import path from "node:path";
-import { mesmoId, nomeDoId } from "./equipes.mjs";
+import { nomeDoId } from "./equipes.mjs";
+import { deDocs, doPlanejamento, requisitosDoItem } from "./requisitos.mjs";
 import { lerTexto, pastasDaSpec, semValor, tabela } from "./status.mjs";
 
 /** O texto de uma seção `## <titulo>`, sem os comentários; vazio se ela não existe. */
@@ -18,7 +19,7 @@ export function secaoDoTexto(texto, titulo) {
  *  referência <modificado_em | —>`. → [{ id, acao, versao }] (a versão `—` vira nulo); o `nenhum requisito` não entra. */
 export function artefatosAfetados(ficha) {
   const texto = ficha?.secoes?.find((x) => x.titulo.toLowerCase() === "artefatos afetados")?.texto ?? "";
-  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-(?:[A-Za-z0-9]{3,10}-)?[A-Za-z0-9]+(?:-\d+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
+  return texto.split("\n").map((l) => l.match(/^\s*[-*]\s*([A-Z]{2,3}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\s*·\s*(inclui|altera|exclui)\b(.*)$/)).filter(Boolean).map((m) => {
     const v = m[3].match(/versão de referência\s*(\S.*?)\s*$/)?.[1] ?? null;
     return { id: m[1], acao: m[2], versao: semValor(v) ? null : v };
   });
@@ -79,14 +80,16 @@ export function avisosDosArquivos(raiz, plan, itens, { comElm = false } = {}) {
   const donos = new Map();
   for (const i of lidos) for (const a of i.afetados) if (TOCAM.includes(a.acao)) { const k = a.id.toLowerCase(); donos.set(k, { id: a.id, itens: [...(donos.get(k)?.itens ?? []), i.id] }); }
   for (const { id, itens: quais } of donos.values()) if (quais.length > 1) for (const q of quais) aviso(q, "mesmo-requisito", `${id} também muda em ${quais.filter((x) => x !== q).join(", ")}`);
+  // o arquivo do requisito: no planejamento, em docs/requisitos/ ou no elm/ antigo do item
+  const todos = lidos.some((i) => i.afetados.length) ? { plan: doPlanejamento(raiz), docs: deDocs(raiz) } : null;
   for (const i of lidos) {
     if (!COMECAVEL.includes(i.status)) continue;
     const pastas = pastasDaSpec(raiz, i.id);
-    if (comElm && i.afetados.length) {
-      const doElm = pastas.flatMap(({ pasta }) => { try { return fs.readdirSync(path.join(raiz, pasta, "elm")).map((f) => [idDoArquivoElm(f)?.id, path.join(raiz, pasta, "elm", f)]); } catch { return []; } });
-      // o que sai do DOORS (exclui) não tem texto a aprovar
-      const falta = i.afetados.filter((a) => a.acao !== "exclui").filter((a) => { const arqs = doElm.filter(([id]) => id && mesmoId(id, a.id)); return !arqs.some(([, f]) => { try { return lerArquivoElm(lerTexto(f)).aprovado; } catch { return false; } }); });
-      if (falta.length) aviso(i.id, "requisito-sem-aprovacao", `${falta.map((a) => a.id).join(", ")} sem aprovação: precisa dela no merge`);
+    if (i.afetados.length) {
+      const reqs = requisitosDoItem(raiz, i.id, { afetados: i.afetados, todos });
+      // sem ELM, só o que já tem arquivo; o que sai (exclui) não tem texto a aprovar
+      const falta = i.afetados.filter((a) => a.acao !== "exclui").filter((a) => { const req = reqs.find((r) => r.id === a.id)?.req; return req?.onde === "planejamento" ? !req.aprovado : comElm && !(req?.onde === "item" && req.aprovado); });
+      if (falta.length) aviso(i.id, "requisito-sem-aprovacao", `${falta.map((a) => a.id).join(", ")} sem aprovação${comElm ? ": precisa dela no merge" : ""}`);
     }
     const perguntas = tabela(secaoDoTexto(i.texto, "Em aberto"), "Pergunta").filter((l) => !semValor(l.Pergunta) && l.Bloqueia !== "nada");
     if (perguntas.length) aviso(i.id, "pergunta-em-aberto", perguntas.length === 1 ? `pergunta em aberto${semValor(perguntas[0]["Para quem"]) ? "" : ` para ${perguntas[0]["Para quem"]}`}: ${perguntas[0].Pergunta}` : `${perguntas.length} perguntas em aberto na ficha`);

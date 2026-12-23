@@ -3,14 +3,14 @@
 ---
 ## Entrada
 
-A ficha, os artefatos afetados, o `elm/` e a trilha.
+A ficha, os requisitos afetados e a trilha.
 
 ## Faça
 
 1. Antes, pergunte à pessoa se tem pistas de onde olhar (módulo, classe, tela, tabela,
    requisito ou caso de uso relacionado), sem repetir o que a ficha já responde. Na IA autopilot, siga sem pistas.
 2. Lance a `sa-pesquisar.pesquisar` num subagente; sem a ferramenta de subagente, rode-a você mesmo, só em leitura, e
-   registre em Desvios. Leve a pasta de trabalho, o escopo (ficha, artefatos afetados, `elm/`), as pistas e
+   registre em Desvios. Leve a pasta de trabalho, o escopo (ficha, requisitos afetados), as pistas e
    3 a 7 perguntas: pesquisa curta na rápida, factual na completo.
    Com a extração do Reversa, peça também o que a `traceability/spec-impact-matrix.md` liga ao trecho tocado e os
    `adrs/` da área ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).

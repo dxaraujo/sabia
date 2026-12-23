@@ -25,7 +25,7 @@ worktree dela: limpa → siga; sem ela → `git worktree add .sabia/local/wt/<id
      nele: `git -C <pasta> switch -c …` ou `git -C <pasta> worktree add -b <branch> <raiz>/.sabia/local/wt/<id>/<repositório> …`,
      com `<raiz>` absoluta. O que não está na máquina → `npx sabia repos clonar <nome>` (com o "sim").
 3. **Pasta da spec**, só na rápida e no completo: `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`, com o id
-   completo e o slug da ficha em minúsculas (já existe por causa do `elm/` → reaproveite), com:
+   completo e o slug da ficha em minúsculas (já existe por causa do protótipo → reaproveite), com:
    - o `status.md`, pelo template `sa-desenvolver/status.md`: Trilha, Autonomia, Fase `—`, MR `—`, sem a linha
      Publicação, seções vazias e o Retomar `Feito: item assumido · Próximo: sa-plano.plano`. Com mais de um repositório
      no projeto, a tabela Repositórios, uma linha por repositório do item; com um só, sem a seção;

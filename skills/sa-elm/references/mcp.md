@@ -52,11 +52,11 @@ a `sa-elm.setup`.
 
 - **Ordem**: a de publicação do catálogo de tipos (cada um nasce com os ids que cita: MSG → GL → REG → UC → EL → HF → RF → RNF → ET). A
   referência só aponta para baixo, então nada é republicado para ganhar um id novo.
-- **Texto**: o corpo do arquivo de `elm/`, sem o frontmatter. Requisito já publicado citado com link para o arquivo
-  (`[REG-2087 <título>](2087-REG-<slug>.md)`) → `[REG-2087 <título>](2087)`; requisito novo citado → o id provisório
-  como texto, até ganhar o id. Os tipos
+- **Texto**: o que `npx sabia requisitos corpo <requisito>` imprime, já com os links; o requisito citado que ainda não tem número
+  vai como texto. Os tipos
   da coluna Embute do catálogo (as regras citadas por uma história de usuário) vão em `embutir`; o resto fica hyperlink.
-- **Depois de publicar**: `elm_ler_req(<id>)` devolve o `modificado_em` novo, que o próximo `altera` usa como versão de referência.
+- **Depois de publicar**: `elm_ler_req(<id>)` devolve o `modificado_em` novo; anote com `npx sabia requisitos
+  publicado <requisito> --elm <número> --visto <modificado_em>`.
 
 ## O que o MCP não grava (roteiro manual)
 

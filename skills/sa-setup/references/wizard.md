@@ -375,7 +375,7 @@ Nada customizado → a linha `| — | o Sabiá como vem | — | — | ➖ |`. Pa
 `●●●●●◉○○○` <o agente em uma frase: ex. "leva a fatia de elegível ao merge">
 
 **Já vem do catálogo:** <as skills do agente no `catalogo.json`> · principal e subagente de si mesmo · escrita
-**Papéis em subagente:** <`sa-desenvolvedor`: pesquisa, revisão, verificação e a tarefa de código | `sa-especificador`: pesquisa e, na IA autopilot da especificação, a edição de `elm/`> — numa cópia de contexto novo, com a skill do papel; o subagente não lança outro
+**Papéis em subagente:** <`sa-desenvolvedor`: pesquisa, revisão, verificação e a tarefa de código | `sa-especificador`: pesquisa e, na IA autopilot da especificação, a edição dos requisitos> — numa cópia de contexto novo, com a skill do papel; o subagente não lança outro
 
 | | # | Skill extra | Para quê · origem |
 |---|---|---|---|
@@ -420,7 +420,7 @@ skill, que vai também ao subagente que roda o passo. Toda opção aparece, marc
 | 2 | Subagente de papel (cópia do agente) | 🟢 só o papel recebido · 🔴 lançar outro subagente, merge, ELM, branch base · pesquisa e revisão: nada muda no `git status` · verificação: 🟢 Executar, curl na URL de teste e só o `CT.csv` · tarefa: só os arquivos dela | 📐 fixo |
 | 3 | IA autopilot do desenvolvimento (`sa-desenvolvedor`, na worktree `.sabia/local/wt/<id>`) | o mesmo fluxo · 🟢 a recomendação no lugar da pergunta, registrada em Desvios · 🟢 push da própria branch (com `--force-with-lease` depois do rebase), rebase dela na branch base, abrir ou atualizar o MR · 🔴 merge do MR, ELM, branch base e rede · parada → "precisa da pessoa" | 📐 fixo |
 | 4 | ELM | <🟢 leitura · 🟡 escrita na sessão principal, com a prévia · 🔴 nos subagentes e na IA autopilot (vira `ELM a fazer`) | ➖ sem ELM> | <🧩 | ➖> |
-| 5 | IA autopilot da especificação (`sa-especificador`) | a edição de `elm/` vai ao subagente · 🟡 a pessoa aprova | 📐 fixo |
+| 5 | IA autopilot da especificação (`sa-especificador`) | a edição dos requisitos vai ao subagente · 🟡 a pessoa aprova | 📐 fixo |
 | 6 | Executar · URL de teste | <por módulo: `<módulo>` `<comando>` · `<url>` (uma linha por módulo que sobe, ex.: 6 back-end, 6b front-end) | `<job e parâmetros>` · ➖> | <🔍 | 🙋> |
 | 7 | Backpressure | trecho tocado a cada alteração · suíte completa antes do MR · o pipeline, se o projeto declara CI | 📐 fixo |
 | 8 | Disjuntor da IA autopilot | `tentativas` · `horas` · `reprovacoes` (padrão 2) · `paralelo` (padrão 1: itens ao mesmo tempo nesta máquina, uma sessão cada) — no `acordos.json` (`sa-planejamento.inicial`) | 📐 |

@@ -16,7 +16,7 @@ O pedido de quem chamou: os critérios de revisão, o item `ft-nnn` e a parte do
 
 | Critérios de revisão | Entrada |
 |---|---|
-| L | Kiro: `requirements.md` (no bug, `bugfix.md`), `design.md` e `tasks.md`. OpenSpec: `proposal.md`, o delta `specs/<cap>/spec.md`, `tasks.md` e, no completo, `design.md`. Nos dois: a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` (Regras, Cenários CT-nn, Não muda, artefatos afetados, Decisões), o `prd.md` do épico na fatia com pai e, com ELM, os arquivos de `elm/` da pasta da spec; no completo, o `research.md` |
+| L | Kiro: `requirements.md` (no bug, `bugfix.md`), `design.md` e `tasks.md`. OpenSpec: `proposal.md`, o delta `specs/<cap>/spec.md`, `tasks.md` e, no completo, `design.md`. Nos dois: a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` (Regras, Cenários CT-nn, Não muda, artefatos afetados, Decisões), o `prd.md` do épico na fatia com pai e, com ELM, os requisitos da pasta da spec; no completo, o `research.md` |
 | C | `git diff origin/<branch_base>...HEAD` (com a pasta de trabalho recebida, `cd <pasta> && git diff origin/<branch_base>...HEAD`; no apoio ao `sa-revisar.mr`, `git diff origin/<branch_base>...origin/<branch>`), a mesma pasta da spec e a ficha. No apoio ao `sa-revisar.mr`, a branch não está na pasta: leia a spec, a ficha e os arquivos por `git show origin/<branch>:<caminho>`. Com o MR aberto, os campos O quê · Porquê · Evidência · Risco · Foco · Artefatos afetados. Na trivial, só o diff, a ficha e o MR |
 
    Com mais de um repositório no pedido, um diff por repositório (`cd <pasta dele> && git diff origin/<base dele>...<branch>`). Cite o arquivo com o

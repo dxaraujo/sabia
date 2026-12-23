@@ -17,7 +17,7 @@ Nesta ordem:
    pacote de fontes do cache do gerenciador e a inspeção do binário (em Java, `unzip -p` do `-sources.jar` e `javap -p -c`, os comandos que as Regras do fluxo liberam).
 5. **Dados**: MCP de banco só em leitura; guarde só a consulta e a contagem, nunca dado real.
 6. **Testes**: como rodar os da área (pelos Comandos do `.sabia/sabia.md`) e o que eles já cobrem.
-7. **Documentação**: a pasta da spec da fatia (delta e `elm/`), se houver; depois as specs do repositório
+7. **Documentação**: a pasta da spec da fatia e os requisitos dela, se houver; depois as specs do repositório
    (`openspec/specs` e `openspec/changes/archive`, ou `.kiro/specs`); depois o bundle (`elm_buscar_req_local`, só com
    ELM); por fim, o ELM ao vivo, em leitura. Sem bundle, registre em Não encontrado e siga.
 8. **Extração do Reversa** (só com a linha Documentação do legado no `.sabia/sabia.md`): comece por ela para achar onde

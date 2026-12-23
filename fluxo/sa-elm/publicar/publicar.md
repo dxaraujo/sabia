@@ -4,10 +4,9 @@
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "chama": "sa-elm.regras", "saidas": {"ELM não configurado (sa-elm.regras)": "fim", "sem a booleana desenvolvedor, especificador nem produto": "fim"}},
-   {"id": "fonte", "travas": ["aprovacao-no-documento"], "saidas": {"pasta elm/ vazia e sem ET": "devolver"}},
+   {"id": "fonte", "travas": ["aprovacao-no-documento"], "saidas": {"nada a subir e sem ET": "devolver"}},
    {"id": "conferir-versao"},
-   {"id": "publicar", "saidas": {"sem o sim": "devolver"}},
-   {"id": "trocar-ids"},
+   {"id": "publicar", "apelidos": ["trocar-ids"], "saidas": {"sem o sim": "devolver"}},
    {"id": "ligar"},
    {"id": "ata"},
    {"id": "marcar"},
@@ -15,9 +14,9 @@
    {"id": "devolver", "chama": "sa-elm.baixar"}
  ]}
 ---
-# Publicar — os arquivos aprovados de elm/ no DOORS, depois do merge
+# Publicar — os requisitos aprovados no DOORS, depois do merge
 
-Depois do merge, publica no DOORS os arquivos aprovados da pasta `elm/` da fatia. Confere a versão de cada
-artefato (mudou → avisa e pula), cria os novos, troca o id provisório pelo do ELM e grava `| Publicação | publicada
-<data> |` no `status.md`. Arquivo com `publicado: manual` no frontmatter (especificação feita direto no DOORS) não é
-reenviado. Ordem, embutidos e chamadas: [mcp.md](~/.sabia/framework/skills/sa-elm/references/mcp.md).
+Depois do merge, sobe ao DOORS os requisitos que a fatia mudou, já em `docs/requisitos/`. Confere a versão de cada um (mudou
+no DOORS → avisa e pula), cria os novos, anota o número e a versão no próprio arquivo e grava `| Publicação | publicada <data> |`
+no `status.md`. O que já está igual ao DOORS não é reenviado. Ordem, embutidos e chamadas:
+[mcp.md](~/.sabia/framework/skills/sa-elm/references/mcp.md).

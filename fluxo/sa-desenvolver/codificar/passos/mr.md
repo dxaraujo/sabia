@@ -19,11 +19,11 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
    o template do tipo, nessas seções. A publicação é do archive.
 4. **Texto do MR** pelo `.gitlab/merge_request_templates/Default.md` do projeto ou, sem ele, pelo template
    `sa-desenvolver/pr.md`, que diz o que vai em cada seção. Título `<ft-nnn> — <título>`.
-5. **`elm/`**, só com ELM: cada arquivo da fatia com `status: stable` e `verified`, na branch base, e nenhuma decisão
-   posterior (Desvios do `status.md`, Decisões da ficha) que mude a regra dele. Falta algo → o MR abre com o aviso no
-   topo ("`elm/` pendente: <ids> — <rascunho | desatualizado pela D-nn | fora da branch base>"), o Em aberto ganha a linha
-   ao especificador com `Bloqueia: merge`, e diga "editar o elm/ da <id>" no `sa-especificador`. Reaprovado → a
-   `sa-plano.replanejar` recopia o delta.
+5. **Requisitos**, por `npx sabia requisitos situacao <id>`: aprovados, na branch base, e nenhuma decisão posterior (Desvios do
+   `status.md`, Decisões da ficha) que mude a regra deles. Falta algo → o MR abre com o aviso no topo ("requisitos pendentes:
+   <ids> — <sem aprovação | desatualizado pela D-nn | fora da branch base>"), o Em aberto ganha a linha ao especificador (com ELM,
+   `Bloqueia: merge`), e diga "editar os requisitos da <id>" no `sa-especificador`. Reaprovado → a `sa-plano.replanejar` revê os
+   critérios.
 6. **Entrega**, nesta ordem: commit do que faltar, com a árvore limpa; push da branch (com o "sim"); `git fetch` e `git
    rev-parse HEAD` = `git rev-parse origin/<branch>`; o MR pelo `gitlabpr`: já existe (retrabalho) → atualize a
    descrição; senão `gitlab_criar_mr` (destino `<branch_base>`, `remover_origem: true`). Sem o MCP, a pessoa abre o MR

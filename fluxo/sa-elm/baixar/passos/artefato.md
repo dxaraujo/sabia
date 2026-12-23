@@ -12,4 +12,4 @@ A fatia e o id do requisito (`<sigla>-<id>`).
 
 ## Pare se
 
-- Nunca grave o arquivo em `elm/` aqui: quem grava e faz o commit de referência é a `sa-especificar.elm`.
+- Nunca grave o requisito aqui: quem grava e faz o commit de referência é a `sa-especificar.elm`.

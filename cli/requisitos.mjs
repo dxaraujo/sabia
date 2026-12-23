@@ -1,0 +1,344 @@
+// Os requisitos do projeto, um arquivo por requisito. Em `<planejamento>/requisitos/`, sem subpasta, o que falta aprovar
+// ou codificar; em `docs/requisitos/<funcionalidade>/`, o que o sistema faz hoje, só para consulta. Aqui fica o que é
+// mecânico: o id, a cópia de trabalho, a versão, o hash do texto aprovado, a situação e a ida para `docs/`. O texto quem
+// escreve é o agente; aprovar é da pessoa. O item no formato antigo (`elm/` na pasta da spec) continua sendo lido.
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { identidade } from "./acoes.mjs";
+import { equipeDoCli, equipesDe, ID_ITEM, mesmoId, nomeDoId, RESERVADAS } from "./equipes.mjs";
+import { artefatosAfetados, idDoArquivoElm, lerArquivoElm, secaoDoTexto } from "./especificacao.mjs";
+import { comFimDeLinha, lerTexto, pastasDaSpec, semValor, tabela } from "./status.mjs";
+
+export const DOCS = "docs/requisitos";
+export const TIPOS_REQ = { HF: "História de Usuário", UC: "Caso de Uso", REG: "Regra", MSG: "Mensagem", EL: "Leiaute", GL: "Termo", RF: "Requisito", RNF: "Requisito" };
+const SIGLAS = Object.keys(TIPOS_REQ).join("|");
+/** O id de um requisito: `REG-2101` (veio do ELM), `HF-emprestimo-04` (nasceu aqui e não muda) ou o provisório antigo. */
+export const ID_REQ = new RegExp(`^(?:${SIGLAS})-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$`);
+const CAMPOS = ["type", "title", "funcionalidade", "versao", "status", "verified", "elm", "base", "itens", "codigo", "sources"];
+const PRONTOS = ["concluida", "concluido"], FORA = ["cancelada", "cancelado"];
+
+const barra = (p) => p.split(path.sep).join("/");
+const listar = (d) => { try { return fs.readdirSync(d).sort(); } catch { return []; } };
+const igual = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+export const slugDe = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").split("-").slice(0, 5).join("-");
+
+/** O id e o slug do nome do arquivo: `REG-2101-validar-emprestimo.md`, `HF-emprestimo-04-renovar.md` ou, no `elm/`
+ *  antigo, `2101-REG-limite.md`. */
+export function idDoArquivo(nome) {
+  const m = String(nome).match(new RegExp(`^(${SIGLAS})-((?:[a-z][a-z0-9-]*?-)?\\d+)-(.+)\\.md$`));
+  return m ? { id: `${m[1]}-${m[2]}`, slug: m[3] } : idDoArquivoElm(nome);
+}
+
+// ---------- o arquivo ----------
+
+const lista = (v) => String(v ?? "").replace(/^\[|\]$/g, "").split(",").map((x) => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+const mapa = (v) => Object.fromEntries([...String(v ?? "").matchAll(/([a-z_]+):\s*([^,}]+)/gi)].map((m) => [m[1], m[2].trim()]));
+const yaml = (t) => (/[:#]\s|^[[\]{}"'*&!|>%@`,?-]|\s$|:$/.test(t) ? JSON.stringify(t) : t);
+const semAspas = (t) => { const v = String(t ?? "").trim(); if (/^".*"$/.test(v)) { try { return JSON.parse(v); } catch { /* aspas soltas */ } } return v.replace(/^'(.*)'$/, "$1") || null; };
+
+/** O arquivo em partes: os campos do começo como estão escritos (`fm`), e o corpo. Campo com mapa aninhado fica de fora. */
+export function partes(texto) {
+  const t = String(texto ?? ""), m = t.match(/^---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/), fm = {};
+  for (const l of (m?.[1] ?? "").split("\n")) { const c = l.match(/^([A-Za-z_]+):\s*(.*?)\s*$/); if (c) fm[c[1]] = c[2].replace(/\s+#\s.*$/, ""); }
+  return { fm, corpo: m ? t.slice(m[0].length) : t, temCabecalho: Boolean(m) };
+}
+export function montar(fm, corpo) {
+  const chaves = [...CAMPOS, ...Object.keys(fm).filter((k) => !CAMPOS.includes(k))].filter((k) => fm[k] != null && fm[k] !== "" && fm[k] !== "[]");
+  return `---\n${chaves.map((k) => `${k}: ${fm[k]}`).join("\n")}\n---\n${corpo.replace(/^\n+/, "").replace(/\s*$/, "\n")}`;
+}
+
+/** O texto sem o que não é conteúdo: o link vira só o id e o título, e o espaço de fim de linha sai. */
+const limpo = (t) => String(t).replace(new RegExp(`\\[((?:${SIGLAS}|ET)-[^\\]]+)\\]\\([^)]*\\)`, "g"), "$1").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+/** A marca do texto (título e corpo): mudou o texto, muda a marca. É a que a aprovação e a última versão do ELM guardam. */
+export const marca = (titulo, corpo) => crypto.createHash("sha256").update(`${titulo ?? ""}\n${limpo(corpo)}`).digest("hex").slice(0, 12);
+
+/** Os números das condições de uma regra (`| R1 | …`), na tabela da REG por contexto. */
+export const condicoesDe = (corpo) => [...new Set([...String(corpo).matchAll(/^\|\s*(R\d+)\s*\|/gm)].map((m) => m[1]))];
+
+/** Um requisito lido do disco. `onde`: planejamento · docs · item (o `elm/` antigo). */
+export function lerRequisito(raiz, rel, onde, extra = {}) {
+  const texto = lerTexto(path.join(raiz, rel)), { fm, corpo, temCabecalho } = partes(texto), nome = idDoArquivo(path.basename(rel));
+  if (!nome) return null;
+  const titulo = semAspas(fm.title), m = marca(titulo, corpo), v = mapa(fm.verified), elm = mapa(fm.elm);
+  const dito = semAspas(fm.status) === "stable" && v.by, aprovado = dito && (!v.hash || v.hash === m) ? { por: v.by.replace(/^human:/, ""), em: v.at ?? null } : null;
+  const numero = elm.id ?? nome.id.match(/^[A-Z]+-(\d+)$/)?.[1] ?? null;
+  return { id: nome.id, slug: nome.slug, titulo: titulo ?? nome.slug.replace(/-/g, " "), sigla: nome.id.split("-")[0], onde, caminho: barra(rel), temCabecalho,
+    funcionalidade: semAspas(fm.funcionalidade) ?? extra.funcionalidade ?? null, versao: semAspas(fm.versao), aprovado, mudouDepois: Boolean(dito && !aprovado), numero,
+    elm: { ...elm }, igualAoElm: Boolean(elm.hash && elm.hash === m), base: semAspas(fm.base), itens: [...new Set([...lista(fm.itens), ...(extra.itens ?? [])])], codigo: lista(fm.codigo), condicoes: condicoesDe(corpo), marca: m, fm, corpo, ...(extra.plan ? { plan: extra.plan } : {}) };
+}
+
+const ler = (raiz, rel, onde, extra) => { try { return lerRequisito(raiz, rel, onde, extra); } catch { return null; } };
+const planos = (raiz) => [...new Set(equipesDe(raiz).map((e) => e.planejamento))];
+export const doPlanejamento = (raiz, plans = planos(raiz)) => plans.flatMap((plan) => listar(path.join(raiz, plan, "requisitos")).filter((f) => f.endsWith(".md")).map((f) => ler(raiz, `${plan}/requisitos/${f}`, "planejamento", { plan })).filter(Boolean));
+export const deDocs = (raiz) => listar(path.join(raiz, DOCS)).flatMap((d) => listar(path.join(raiz, DOCS, d)).filter((f) => f.endsWith(".md")).map((f) => ler(raiz, `${DOCS}/${d}/${f}`, "docs", { funcionalidade: d })).filter(Boolean));
+/** Os arquivos do `elm/` da pasta da spec, o formato de antes: o item que já os tem termina neles. */
+export const doItemAntigo = (raiz, id) => pastasDaSpec(raiz, id).filter((p) => p.origem !== "worktree").flatMap(({ pasta }) => listar(path.join(raiz, pasta, "elm")).filter((f) => f.endsWith(".md")).map((f) => ler(raiz, `${pasta}/elm/${f}`, "item", { itens: [id] })).filter(Boolean));
+
+/** O requisito com aquele id, ou com aquele número do ELM (`HF-9001` acha a `HF-emprestimo-04` que subiu como 9001). */
+export const oMesmo = (r, id) => mesmoId(r.id, id) || igual(r.id, id) || Boolean(r.numero && igual(`${r.sigla}-${r.numero}`, id));
+
+function fichaDe(raiz, id, plans = planos(raiz)) {
+  for (const plan of plans) { const f = listar(path.join(raiz, plan, "fatias")).find((x) => x.endsWith(".md") && nomeDoId(x, id)); if (f) return { plan, caminho: `${plan}/fatias/${f}`, texto: lerTexto(path.join(raiz, plan, "fatias", f)) }; }
+  return null;
+}
+export const afetadosDaFicha = (texto) => artefatosAfetados({ secoes: [{ titulo: "Artefatos afetados", texto: secaoDoTexto(texto, "Artefatos afetados") }] });
+
+const semEpico = (itens) => itens.filter((i) => !/(^|-)ep-\d+$/i.test(i));
+
+/** Os requisitos de um item: os que ele muda, no planejamento ou no `elm/` antigo, e os da ficha que já estão em `docs/`
+ *  ou não têm arquivo. → [{ id, acao, req }] (`req` nulo: sem arquivo). */
+export function requisitosDoItem(raiz, id, { afetados = afetadosDaFicha(fichaDe(raiz, id)?.texto), todos = null } = {}) {
+  const t = todos ?? { plan: doPlanejamento(raiz), docs: deDocs(raiz) };
+  const meus = [...t.plan.filter((r) => r.itens.some((x) => mesmoId(x, id)) || afetados.some((a) => oMesmo(r, a.id))), ...doItemAntigo(raiz, id)], usados = new Set();
+  const out = afetados.map((a) => { const req = meus.find((r) => oMesmo(r, a.id)) ?? t.docs.find((r) => oMesmo(r, a.id)) ?? null; if (req) usados.add(req.caminho); return { id: a.id, acao: a.acao, versao: a.versao, req }; });
+  return [...out, ...meus.filter((r) => !usados.has(r.caminho)).map((req) => ({ id: req.id, acao: null, versao: null, req }))];
+}
+
+// ---------- a situação ----------
+
+const temElm = (raiz) => { try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); return Boolean(c.elm && typeof c.elm === "object"); } catch { return false; } };
+/** O status de cada fatia, bug e sustentação. O épico fica de fora: quem implementa o requisito é a fatia dele. */
+function statusDosItens(raiz) {
+  const out = new Map();
+  for (const plan of planos(raiz)) { try { for (const l of tabela(lerTexto(path.join(raiz, plan, "backlog.md")), "id")) if (l.tipo !== "épico") out.set(l.id.toLowerCase(), l.status || "nova"); } catch { /* equipe sem backlog */ } }
+  return out;
+}
+/** O texto de todos os CT.csv: o que a verificação aceitou, com o id do requisito que cada caso prova. */
+function casosAceitos(raiz) {
+  let t = "";
+  for (const d of [".kiro/specs", "openspec/changes", "openspec/changes/archive"]) for (const p of listar(path.join(raiz, d))) { try { t += `\n${lerTexto(path.join(raiz, d, p, "CT.csv"))}`; } catch { /* sem CT.csv */ } }
+  return t;
+}
+function cita(texto, r, condicao = null) {
+  return [r.id, ...(r.numero ? [`${r.sigla}-${r.numero}`] : [])].some((id) => new RegExp(`(?<![\\w-])${id}${condicao ? `/${condicao}(?!\\d)` : "(?![\\w-])"}`, "i").test(texto));
+}
+
+/** Onde cada requisito está e o que falta. O estado:
+ *  em-analise · aprovado · em-trabalho · implementado (falta provar) · provado. `falta_subir`: só com ELM e em `docs/`. */
+export function situacao(raiz, { alvo = null } = {}) {
+  const plan = doPlanejamento(raiz), docs = deDocs(raiz), st = statusDosItens(raiz), comElm = temElm(raiz), casos = casosAceitos(raiz);
+  const abertos = [...st].filter(([, s]) => !PRONTOS.includes(s) && !FORA.includes(s)).map(([id]) => id);
+  const antigos = abertos.flatMap((id) => doItemAntigo(raiz, id));
+  const linha = (r) => {
+    const vigente = r.onde === "docs" ? null : docs.find((d) => oMesmo(d, r.id)), emCurso = r.itens.filter((i) => st.get(i.toLowerCase()) === "em-andamento"), avisos = [];
+    if (r.mudouDepois) avisos.push("o texto mudou depois de aprovado");
+    if (!r.temCabecalho) avisos.push("sem os dados no começo do arquivo");
+    const provadas = r.condicoes.filter((c) => cita(casos, r, c)), provado = r.condicoes.length ? provadas.length === r.condicoes.length : cita(casos, r);
+    const prontos = r.onde !== "docs" && semEpico(r.itens).length > 0 && semEpico(r.itens).every((i) => PRONTOS.includes(st.get(i.toLowerCase())));
+    if (prontos) avisos.push("o item terminou: falta levar a docs (sabia requisitos mover)");
+    const estado = r.onde === "docs" ? (provado ? "provado" : "implementado") : prontos ? "implementado" : emCurso.length ? "em-trabalho" : r.aprovado ? "aprovado" : "em-analise";
+    return { id: r.id, titulo: r.titulo, funcionalidade: r.funcionalidade, onde: r.onde, caminho: r.caminho, versao: r.versao, versao_em_docs: vigente?.versao ?? null, estado, aprovado: r.aprovado, itens: r.itens, em_curso: emCurso,
+      condicoes: r.condicoes.length, provadas: provadas.length, falta_subir: comElm && r.onde === "docs" ? !r.igualAoElm : null, numero: r.numero, avisos };
+  };
+  const vistos = [...plan, ...antigos], linhas = [...vistos, ...docs.filter((d) => !vistos.some((r) => oMesmo(r, d.id)))].map(linha);
+  if (!alvo) return { com_elm: comElm, linhas };
+  if (ID_ITEM.test(alvo) && !RESERVADAS.slice(8).includes(alvo.split("-")[0].toUpperCase())) {
+    const doItem = requisitosDoItem(raiz, alvo, { todos: { plan, docs } });
+    return { com_elm: comElm, item: alvo, linhas: doItem.map(({ id, acao, req }) => (req ? { ...linha(req), acao } : { id, acao, estado: "sem-arquivo", avisos: [] })) };
+  }
+  if (ID_REQ.test(alvo)) return { com_elm: comElm, linhas: linhas.filter((l) => igual(l.id, alvo) || (l.numero && igual(`${l.id.split("-")[0]}-${l.numero}`, alvo))) };
+  return { com_elm: comElm, linhas: linhas.filter((l) => igual(l.funcionalidade ?? "", alvo)) };
+}
+
+const NO_TEXTO = { "em-analise": "em análise", aprovado: "aprovado, falta implementar", implementado: "implementado, falta provar", provado: "provado", "sem-arquivo": "sem arquivo" };
+export function estadoEmTexto(l) {
+  if (l.estado === "em-trabalho") return `em trabalho na ${l.em_curso.join(", ")}${l.aprovado ? "" : ", sem aprovação"}`;
+  return NO_TEXTO[l.estado] + (l.estado === "implementado" && l.provadas ? ` (${l.provadas} de ${l.condicoes} condições provadas)` : "");
+}
+export function textoDaSituacao(s, { alvo = null, caminhos = Boolean(alvo) } = {}) {
+  if (!s.linhas.length) return alvo ? `nenhum requisito para ${alvo}` : `nenhum requisito em ${DOCS}/ nem no planejamento`;
+  const tab = s.linhas.map((l) => [`${l.id} ${l.titulo ?? ""}`.trim(), l.versao ?? "—", [l.acao, estadoEmTexto(l), l.falta_subir && "falta subir ao ELM"].filter(Boolean).join(" · ")]);
+  const larg = [0, 1].map((i) => Math.max(...tab.map((l) => l[i].length), ["Requisito", "Versão"][i].length));
+  const out = [`Situação dos requisitos${alvo ? ` · ${alvo}` : ""}`, "", `${"Requisito".padEnd(larg[0])}  ${"Versão".padEnd(larg[1])}  Situação`];
+  s.linhas.forEach((l, i) => { out.push(`${tab[i][0].padEnd(larg[0])}  ${tab[i][1].padEnd(larg[1])}  ${tab[i][2]}`); if (caminhos && l.caminho) out.push(`  ${l.caminho}`); for (const a of l.avisos) out.push(`  ! ${a}`); });
+  return out.join("\n");
+}
+
+// ---------- o que grava (sem commit: o commit é do fluxo, pelo `sabia gravar`) ----------
+
+function gravar(raiz, rel, texto) {
+  const f = path.join(raiz, rel); let antes = null;
+  try { antes = fs.readFileSync(f, "utf8"); } catch { /* arquivo novo */ }
+  fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, comFimDeLinha(texto, antes));
+}
+const planDoItem = (raiz, o) => equipeDoCli(raiz, { equipe: o.equipe, id: o.item })?.planejamento ?? planos(raiz)[0];
+const funcionalidadeValida = (f) => { if (!f) return null; if (f === "_comum") return f; const s = slugDe(f); if (!s) throw new Error(`--funcionalidade "${f}": use um nome curto, como emprestimo`); return s; };
+const itemValido = (i) => { if (i && !ID_ITEM.test(i)) throw new Error(`--item "${i}": use o id do item, como bib-ft-031`); return i ?? null; };
+
+/** `requisitos novo REG "Validar empréstimo" --funcionalidade emprestimo --item bib-ft-031`: reserva o id e cria o arquivo. */
+export function novo(raiz, [tipo, titulo], o = {}) {
+  const sigla = String(tipo ?? "").toUpperCase(), func = funcionalidadeValida(o.funcionalidade), item = itemValido(o.item);
+  if (!TIPOS_REQ[sigla]) throw new Error(`diga o tipo: ${Object.keys(TIPOS_REQ).join(", ")}`);
+  if (!titulo) throw new Error('diga o título: sabia requisitos novo REG "Validar empréstimo" --funcionalidade emprestimo');
+  if (!func) throw new Error("diga a pasta de destino: --funcionalidade <nome> (ou _comum, para o que várias usam)");
+  const meio = func.replace(/^_/, ""), re = new RegExp(`^${sigla}-${meio}-(\\d+)$`), antigos = [...doPlanejamento(raiz), ...deDocs(raiz)];
+  const n = Math.max(0, ...antigos.map((r) => Number(r.id.match(re)?.[1] ?? 0))) + 1, id = `${sigla}-${meio}-${String(n).padStart(2, "0")}`;
+  const rel = `${planDoItem(raiz, o)}/requisitos/${id}-${slugDe(titulo)}.md`;
+  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", status: "draft", itens: item && `[${item}]` }, "\n"));
+  return { id, caminho: rel, texto: `${id}\n${rel}` };
+}
+
+function doBundle(raiz, id) {
+  const [sigla, n] = id.split("-"); if (!/^\d+$/.test(n ?? "")) return null;
+  for (const pa of listar(path.join(raiz, "docs/elm"))) {
+    let nomes = []; try { nomes = fs.readdirSync(path.join(raiz, "docs/elm", pa), { recursive: true }).map((f) => barra(String(f))); } catch { continue; }
+    const f = nomes.find((x) => new RegExp(`(^|/)${n}-${sigla}-[^/]*\\.md$`, "i").test(x)) ?? nomes.find((x) => new RegExp(`(^|/)${n}(-[^/]*)?\\.md$`).test(x));
+    if (f) { const { fm, corpo } = partes(lerTexto(path.join(raiz, "docs/elm", pa, f))); return { titulo: semAspas(fm.title), tipo: semAspas(fm.type), corpo, caminho: `docs/elm/${pa}/${f}` }; }
+  }
+  return null;
+}
+
+/** `requisitos abrir REG-2101 --item bib-ft-031`: a cópia de trabalho no planejamento, tirada de `docs/`; se o requisito
+ *  ainda não está lá, do texto do ELM (`--arquivo`, com a versão em `--visto`) ou da cópia baixada. */
+export function abrir(raiz, [id], o = {}) {
+  if (!ID_REQ.test(id ?? "")) throw new Error("diga o requisito: sabia requisitos abrir REG-2101 --item <id do item>");
+  const item = itemValido(o.item), plan = planDoItem(raiz, o), ja = doPlanejamento(raiz, [plan]).find((r) => oMesmo(r, id));
+  if (ja) {
+    const outros = ja.itens.filter((x) => !item || !mesmoId(x, item));
+    if (item && outros.length === ja.itens.length) gravar(raiz, ja.caminho, montar({ ...ja.fm, itens: `[${[...ja.itens, item].join(", ")}]` }, ja.corpo));
+    return { id: ja.id, caminho: ja.caminho, texto: `${ja.id} já está em trabalho${outros.length ? ` (também em ${outros.join(", ")})` : ""}\n${ja.caminho}` };
+  }
+  const itens = item ? `[${item}]` : null, d = deDocs(raiz).find((r) => oMesmo(r, id));
+  if (d && !o.arquivo) {
+    const rel = `${plan}/requisitos/${path.basename(d.caminho)}`;
+    gravar(raiz, rel, montar({ ...d.fm, title: yaml(d.titulo), funcionalidade: d.funcionalidade, versao: d.versao ?? "1.0", base: d.marca, itens }, d.corpo));
+    return { id: d.id, caminho: rel, texto: `${d.id}: cópia de ${d.caminho}\n${rel}` };
+  }
+  const b = doBundle(raiz, id), texto = o.arquivo ? partes(lerTexto(path.resolve(raiz, o.arquivo))) : null;
+  if (!texto && !b) throw new Error(`${id} não está em ${DOCS}/ nem na cópia do ELM: baixe o texto (sa-elm.baixar) e passe --arquivo <texto.md> --visto <modificado_em>, ou crie com sabia requisitos novo`);
+  const func = funcionalidadeValida(o.funcionalidade) ?? d?.funcionalidade;
+  if (!func) throw new Error(`${id} ainda não tem pasta em ${DOCS}/: diga --funcionalidade <nome> (ou _comum)`);
+  const titulo = o.titulo ?? semAspas(texto?.fm.title) ?? b?.titulo ?? d?.titulo; if (!titulo) throw new Error("diga o título do ELM: --titulo \"<título>\"");
+  const sigla = id.split("-")[0].toUpperCase(), corpo = `${limpo(texto?.corpo ?? b.corpo)}\n`, numero = d?.numero ?? id.match(/-(\d+)$/)[1], real = d?.id ?? `${sigla}-${numero}`, rel = `${plan}/requisitos/${real}-${slugDe(titulo)}.md`;
+  gravar(raiz, rel, montar({ type: b?.tipo ?? TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: d?.versao ?? "1.0", status: "stable", elm: `{id: ${numero}${o.visto ? `, visto_em: ${o.visto}` : ""}, hash: ${marca(titulo, corpo)}}`, base: d?.marca, itens, sources: d?.fm.sources ?? `[{id: ${real}}]` }, corpo));
+  return { id: real, caminho: rel, texto: `${real}: cópia ${texto ? "do texto do ELM" : `de ${b.caminho} (confira no ELM se o texto ainda é esse)`}\n${rel}` };
+}
+
+/** `requisitos aprovar REG-2101 …`: grava quem aprovou e a marca do texto. A versão sobe da que está em `docs/`: 1.0 →
+ *  2.0 quando o comportamento muda, 1.0 → 1.1 com `--so-texto`. Mudou depois, a aprovação deixa de valer sozinha. */
+export function aprovar(raiz, ids, o = {}, { hoje }) {
+  if (!ids.length) throw new Error("diga os requisitos: sabia requisitos aprovar REG-2101 HF-emprestimo-04");
+  const { usuario, motivo } = identidade(raiz, o.equipe);
+  if (!usuario?.especificador && !usuario?.produto) throw new Error(`requisito é aprovado por quem tem especificador ou produto${motivo ? ` (${motivo})` : ""}`);
+  const plan = doPlanejamento(raiz), docs = deDocs(raiz), itens = [...statusDosItens(raiz).keys()], out = [];
+  const achados = ids.map((id) => { const r = plan.find((x) => oMesmo(x, id)) ?? itens.flatMap((i) => doItemAntigo(raiz, i)).find((x) => oMesmo(x, id)); if (!r) throw new Error(`${id} não está em trabalho (${DOCS}/ só muda pelo item: sabia requisitos abrir ${id})`); return r; });
+  for (const r of achados) {
+    const vazio = !limpo(r.corpo); if (vazio) throw new Error(`${r.id} ainda não tem texto: ${r.caminho}`);
+    const d = docs.find((x) => oMesmo(x, r.id)), [a, b] = String(d?.versao ?? "1.0").split(".").map((x) => Number(x) || 0);
+    const versao = r.onde === "item" ? r.fm.versao : d ? (d.marca === r.marca ? d.versao : o.soTexto ? `${a}.${b + 1}` : `${a + 1}.0`) : r.elm.hash && !r.igualAoElm ? (o.soTexto ? "1.1" : "2.0") : "1.0";
+    const verified = `{by: ${r.onde === "item" ? "human:" : ""}${usuario.usuario}, at: ${hoje}, ${r.onde === "item" ? "" : `hash: ${r.marca}`}${o.semConferir ? `${r.onde === "item" ? "" : ", "}doors: nao-conferido` : ""}}`.replace(/, \}$/, "}");
+    gravar(raiz, r.caminho, montar({ ...r.fm, versao, status: "stable", verified }, r.corpo));
+    out.push(`${r.id}: aprovado por ${usuario.usuario}${versao ? `, versão ${versao}` : ""}\n  ${r.caminho}`);
+  }
+  return { texto: out.join("\n"), caminhos: achados.map((r) => r.caminho) };
+}
+
+/** `requisitos mover bib-ft-031`: o item terminou, e o que ele aprovou passa a ser o que o sistema faz. O requisito que
+ *  outro item ainda muda espera; o sem aprovação fica; o `exclui` sai de `docs/`. */
+export function mover(raiz, [id], o = {}) {
+  if (!ID_ITEM.test(id ?? "")) throw new Error("diga o item que terminou: sabia requisitos mover bib-ft-031");
+  const docs = deDocs(raiz), foram = [], ficaram = [], tocados = new Set(), padrao = funcionalidadeValida(o.funcionalidade), comElm = temElm(raiz), st = statusDosItens(raiz);
+  const tira = (rel) => { fs.rmSync(path.join(raiz, rel), { force: true }); tocados.add(rel); };
+  for (const { acao, req: r, versao } of requisitosDoItem(raiz, id)) {
+    if (!r || r.onde === "docs") { if (acao === "exclui" && r) { tira(r.caminho); foram.push(`${r.id}: saiu de docs${comElm ? "; no ELM, a exclusão é à mão" : ""}`); } continue; }
+    const outros = r.onde === "item" ? [] : semEpico(r.itens).filter((x) => !mesmoId(x, id) && !FORA.includes(st.get(x.toLowerCase())) && !PRONTOS.includes(st.get(x.toLowerCase()))), d = docs.find((x) => oMesmo(x, r.id));
+    if (outros.length) { ficaram.push(`${r.id}: ${outros.join(", ")} também muda este requisito; vai para docs quando terminar`); continue; }
+    if (acao === "exclui") { if (r.onde !== "item") tira(r.caminho); if (d) tira(d.caminho); foram.push(`${r.id}: excluído${comElm ? "; no ELM, a exclusão é à mão" : ""}`); continue; }
+    if (!r.aprovado) { ficaram.push(`${r.id}: ${r.mudouDepois ? "mudou depois de aprovado" : "sem aprovação"}; aprove e rode de novo`); continue; }
+    if (r.onde === "planejamento" && d && d.marca !== r.base && d.marca !== r.marca && !o.mesclado) { ficaram.push(`${r.id}: o texto em docs mudou depois da cópia; junte os dois, aprove e rode com --mesclado`); continue; }
+    const func = r.funcionalidade ?? d?.funcionalidade ?? padrao;
+    if (!func) { ficaram.push(`${r.id}: sem a pasta de destino; rode com --funcionalidade <nome>`); continue; }
+    const { base, itens, publicado, ...fm } = r.fm, rel = `${DOCS}/${func}/${r.id}-${r.slug}.md`;
+    if (r.onde === "item") { fm.verified = `{by: ${r.aprovado.por}, at: ${r.aprovado.em}, hash: ${r.marca}}`; fm.versao = d ? `${Number(String(d.versao ?? "1.0").split(".")[0]) + 1}.0` : "1.0"; if (/^\d+$/.test(r.numero ?? "")) fm.elm = `{id: ${r.numero}${semValor(versao) ? "" : `, visto_em: ${versao}`}${publicado ? `, hash: ${r.marca}` : ""}}`; }
+    gravar(raiz, rel, montar({ ...fm, title: yaml(r.titulo), funcionalidade: func }, r.corpo)); tocados.add(rel);
+    if (d && d.caminho !== rel) tira(d.caminho);
+    if (r.onde !== "item") tira(r.caminho);
+    foram.push(`${r.id}: ${rel}`);
+  }
+  const texto = [...(foram.length ? ["foram para docs:", ...foram.map((x) => `  ${x}`)] : []), ...(ficaram.length ? ["ficaram no planejamento:", ...ficaram.map((x) => `  ! ${x}`)] : [])];
+  return { foram, ficaram, caminhos: [...tocados], texto: texto.length ? [...texto, ...(tocados.size ? ["", `arquivos do commit: ${[...tocados].join(" ")}`] : [])].join("\n") : `${id} não muda requisito` };
+}
+
+/** `requisitos soltar bib-ft-031`: o item foi cancelado ou deixou o requisito. A cópia que ninguém mais usa sai. */
+export function soltar(raiz, [id]) {
+  if (!ID_ITEM.test(id ?? "")) throw new Error("diga o item: sabia requisitos soltar bib-ft-031");
+  const caminhos = [], linhas = [];
+  for (const r of doPlanejamento(raiz).filter((x) => x.itens.some((i) => mesmoId(i, id)))) {
+    const itens = r.itens.filter((i) => !mesmoId(i, id)); caminhos.push(r.caminho);
+    if (itens.length) { gravar(raiz, r.caminho, montar({ ...r.fm, itens: `[${itens.join(", ")}]` }, r.corpo)); linhas.push(`${r.id}: continua com ${itens.join(", ")}`); }
+    else { fs.rmSync(path.join(raiz, r.caminho)); linhas.push(`${r.id}: a cópia saiu do planejamento (o texto fica no git)`); }
+  }
+  return { caminhos, texto: linhas.length ? [...linhas, "", `arquivos do commit: ${caminhos.join(" ")}`].join("\n") : `${id} não tem requisito em trabalho` };
+}
+
+/** `requisitos corpo REG-2101`: o texto que sobe ao ELM, sem o cabeçalho e com o link nos requisitos que já têm número. */
+export function corpoParaElm(raiz, [id]) {
+  const docs = deDocs(raiz), todos = [...docs, ...doPlanejamento(raiz)], r = todos.find((x) => oMesmo(x, id ?? ""));
+  if (!r) throw new Error(`${id ?? "?"}: diga um requisito de ${DOCS}/ ou do planejamento`);
+  const com = todos.filter((x, i) => x.numero && x !== r && todos.findIndex((y) => y.id === x.id) === i);
+  let t = limpo(r.corpo);
+  for (const x of com) for (const nome of new Set([x.id, `${x.sigla}-${x.numero}`]))
+    t = t.replace(new RegExp(`(?<![\\w[-])${nome}(?:/(R\\d+))?(?![\\w-])(?: ${x.titulo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})?`, "g"), (_, c) => `[${x.sigla}-${x.numero} ${x.titulo}](${x.numero})${c ? ` ${c}` : ""}`);
+  const semNumero = [...new Set(todos.filter((x) => !x.numero && x.id !== r.id && cita(t, x)).map((x) => x.id))];
+  return { id: r.id, numero: r.numero, titulo: r.titulo, visto_em: r.elm.visto_em ?? null, sem_numero: semNumero, texto: t };
+}
+
+/** `requisitos publicado HF-emprestimo-04 --elm 9001 --visto <modificado_em>`: o texto daqui e o do ELM ficaram iguais. */
+export function publicado(raiz, [id], o = {}) {
+  const r = [...deDocs(raiz), ...doPlanejamento(raiz)].find((x) => oMesmo(x, id ?? ""));
+  if (!r) throw new Error(`${id ?? "?"} não está em ${DOCS}/ nem no planejamento`);
+  const n = o.elm ?? r.numero; if (!/^\d+$/.test(n ?? "")) throw new Error("diga o número do ELM: --elm <número>");
+  gravar(raiz, r.caminho, montar({ ...r.fm, elm: `{id: ${n}${o.visto ? `, visto_em: ${o.visto}` : ""}, hash: ${r.marca}}` }, r.corpo));
+  return { caminho: r.caminho, texto: `${r.id}: igual ao ELM (${n})\n${r.caminho}` };
+}
+
+/** Os cenários da ficha: [{ ct, titulo, passos }]. */
+const cenariosDe = (texto) => secaoDoTexto(texto, "Cenários").split(/^(?=\*\*CT-\d+)/m).map((b) => { const m = b.match(/^\*\*(CT-\d+)\s*·\s*(.+?)\*\*[^\n]*\n?([\s\S]*)$/); return m && { ct: m[1], titulo: m[2], passos: m[3].trim().split("\n").map((l) => l.trim()).filter(Boolean), texto: b }; }).filter(Boolean);
+
+/** `requisitos delta bib-ft-031`: só no OpenSpec, que exige o texto completo: monta `specs/<funcionalidade>/spec.md`. */
+export function delta(raiz, [id]) {
+  const ficha = fichaDe(raiz, id ?? ""); if (!ficha) throw new Error(`${id ?? "?"} não tem ficha`);
+  const pasta = pastasDaSpec(raiz, id).find((p) => p.pasta.includes("openspec/changes/") && p.origem !== "arquivada")?.pasta;
+  if (!pasta) throw new Error(`${id} não tem pasta em openspec/changes/: no Kiro, o requirements.md só cita o requisito`);
+  const cts = cenariosDe(ficha.texto), porFunc = new Map(), falta = [];
+  for (const { id: rid, acao, req: r } of requisitosDoItem(raiz, id, { afetados: afetadosDaFicha(ficha.texto) })) { if (!r) { falta.push(rid); continue; } const f = (r.funcionalidade ?? "geral").replace(/^_/, ""); porFunc.set(f, [...(porFunc.get(f) ?? []), { r, acao: acao ?? "altera" }]); }
+  const cenario = (c) => { const q = c.passos.filter((l) => /^(Dado|Quando)\b/i.test(l)), e = c.passos.filter((l) => /^Então\b/i.test(l)); return `#### Scenario: ${c.ct} ${c.titulo}\n- **WHEN** ${q.join("; ") || c.titulo}\n- **THEN** ${e.map((l) => l.replace(/^Então\s*/i, "")).join("; ") || "conforme o requisito"}`; };
+  const caminhos = [];
+  for (const [f, rs] of porFunc) {
+    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => cita(c.texto, r)); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${limpo(r.corpo)}\n\n${(meus.length ? meus : cts).map(cenario).join("\n\n")}`; };
+    const secoes = [["ADDED", "inclui"], ["MODIFIED", "altera"], ["REMOVED", "exclui"]].map(([t, a]) => [t, rs.filter((x) => x.acao === a)]).filter(([, l]) => l.length);
+    const rel = `${pasta}/specs/${f}/spec.md`; gravar(raiz, rel, `${secoes.map(([t, l]) => `## ${t} Requirements\n\n${l.map(bloco).join("\n\n")}`).join("\n\n")}\n`); caminhos.push(rel);
+  }
+  return { caminhos, falta, texto: [...caminhos, ...falta.map((x) => `! ${x} sem arquivo: fora do delta`)].join("\n") || `${id} não muda requisito` };
+}
+
+/** `requisitos migrar`: passa ao formato novo os arquivos do `elm/` das pastas de spec. O item que ainda não começou vai
+ *  ao planejamento; o concluído, a `docs/`; o em andamento termina no formato antigo. Sem `--gravar`, só mostra. */
+export function migrar(raiz, _, o = {}) {
+  const padrao = funcionalidadeValida(o.funcionalidade), docs = deDocs(raiz), plan = doPlanejamento(raiz), linhas = [], escrever = new Map();
+  const ordem = planos(raiz).flatMap((p) => { try { return tabela(lerTexto(path.join(raiz, p, "backlog.md")), "id").map((l) => ({ ...l, plan: p })); } catch { return []; } }).sort((a, b) => String(a.concluida_em ?? "").localeCompare(String(b.concluida_em ?? "")));
+  for (const it of ordem) for (const r of doItemAntigo(raiz, it.id)) {
+    const pronto = PRONTOS.includes(it.status), nome = `${r.id}-${r.slug}.md`;
+    if (FORA.includes(it.status)) continue;
+    if (it.status === "em-andamento" || it.status === "impedida") { linhas.push(`${r.id}: fica em ${r.caminho} (${it.id} termina no formato antigo)`); continue; }
+    if ([...plan, ...docs].some((x) => oMesmo(x, r.id))) { linhas.push(`${r.id}: já está no formato novo`); continue; }
+    if (pronto && !r.aprovado) { linhas.push(`! ${r.id}: ${it.id} terminou sem a aprovação dele; fica em ${r.caminho}`); continue; }
+    if (!r.funcionalidade && !padrao) { linhas.push(`! ${r.id} ${r.titulo}: diga a pasta com --funcionalidade <nome>`); continue; }
+    const func = r.funcionalidade ?? padrao, rel = pronto ? `${DOCS}/${func}/${nome}` : `${it.plan}/requisitos/${nome}`, { publicado: pub, ...fm } = r.fm;
+    if (r.aprovado) fm.verified = `{by: ${r.aprovado.por}, at: ${r.aprovado.em}, hash: ${r.marca}}`;
+    if (/^\d+$/.test(r.numero ?? "")) fm.elm = `{id: ${r.numero}${pub ? `, hash: ${r.marca}` : ""}}`;
+    escrever.set(rel, { texto: montar({ ...fm, title: yaml(r.titulo), funcionalidade: func, versao: "1.0", itens: pronto ? null : `[${it.id}]` }, r.corpo), sai: pronto ? null : r.caminho });
+    linhas.push(`${r.id}: ${r.caminho} → ${rel}`);
+  }
+  if (o.gravar) for (const [rel, { texto, sai }] of escrever) { gravar(raiz, rel, texto); if (sai) fs.rmSync(path.join(raiz, sai), { force: true }); }
+  return { caminhos: [...escrever.keys()], texto: linhas.length ? [...linhas, "", o.gravar ? `${escrever.size} arquivos gravados, sem commit` : `nada gravado: rode com --gravar para levar ${escrever.size}`].join("\n") : "nenhum arquivo em elm/ para passar ao formato novo" };
+}
+
+const raizDe = (o) => path.resolve(o.projeto || process.cwd());
+/** Os comandos `sabia requisitos <cmd>`. */
+export const COMANDOS_REQUISITOS = {
+  situacao: ([alvo], o) => { const s = situacao(raizDe(o), { alvo: alvo ?? null }); return { ...s, texto: textoDaSituacao(s, { alvo: alvo ?? null }) }; },
+  novo: (p, o) => novo(raizDe(o), p, o), abrir: (p, o) => abrir(raizDe(o), p, o), aprovar: (p, o, x) => aprovar(raizDe(o), p, o, x), mover: (p, o) => mover(raizDe(o), p, o), soltar: (p, o) => soltar(raizDe(o), p),
+  corpo: (p, o) => corpoParaElm(raizDe(o), p), publicado: (p, o) => publicado(raizDe(o), p, o), delta: (p, o) => delta(raizDe(o), p), migrar: (p, o) => migrar(raizDe(o), p, o),
+};

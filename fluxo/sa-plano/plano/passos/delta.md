@@ -1,21 +1,18 @@
 ---
-{"resumo": "Copia para o delta, sem reescrever, o texto completo de cada requisito tocado, com id, ação e versão de referência."}
+{"resumo": "Diz na spec quais requisitos a fatia muda, o que muda em cada um e os critérios de aceite, citando o arquivo; no OpenSpec, um comando monta a cópia completa que ele exige."}
 ---
 ## Entrada
 
-Os artefatos afetados da ficha (`<sigla>-<id>` · inclui | altera | exclui · versão de referência), os arquivos de `elm/` (com
-ELM) ou a especificação vigente com as regras aprovadas da ficha (sem ELM).
+Os artefatos afetados da ficha e os arquivos deles (`npx sabia requisitos situacao <id>`).
 
 ## Faça
 
-1. Para cada requisito tocado, copie o texto completo, sem reescrever, com `<sigla>-<id>`, a ação e a versão de referência.
-   Do arquivo de `elm/`, só o corpo, sem o frontmatter.
-   Fonte: com ELM, o arquivo de `elm/`; sem ELM, o vigente da especificação vigente com as regras aprovadas da ficha,
-   sem mudar o sentido.
-2. OpenSpec: `specs/<cap>/spec.md` com `## ADDED Requirements` (inclui), `## MODIFIED Requirements` (altera) e
-   `## REMOVED Requirements` (exclui, com Reason e Migration).
-3. Kiro: `requirements.md` (no bug da rápida, `bugfix.md`, seção Requisitos tocados) com o bloco completo de cada
-   requisito e a linha `**Ação:**`.
-4. O formato de cada um está no template do formato: `sa-plano/spec-openspec.md` ou `sa-plano/spec-kiro.md`.
-5. Delta já existe (sincronização da especificação manual) → mantenha o texto e só o ponha no arquivo da trilha.
-6. Quem desenvolve acha que o texto precisa mudar → Em aberto ao especificador; não edite.
+1. **O requisito mora no arquivo dele.** A spec cita o id e o caminho, diz em uma frase o que muda e traz os critérios; não
+   copia o texto.
+2. **Kiro:** `requirements.md` (no bug da rápida, `bugfix.md`, seção Requisitos tocados), pelo template `sa-plano/spec-kiro.md`.
+3. **OpenSpec:** o formato exige o texto completo no delta. `npx sabia requisitos delta <id>` monta
+   `specs/<funcionalidade>/spec.md`, com ADDED (inclui), MODIFIED (altera) e REMOVED (exclui). Não o edite à mão: mudou o
+   requisito, rode de novo. No REMOVED, complete o Reason e o Migration.
+4. **Sem requisito tocado** → os critérios saem direto dos cenários da ficha (no OpenSpec, um requisito por comportamento, no
+   formato do template `sa-plano/spec-openspec.md`).
+5. Quem desenvolve acha que o texto do requisito precisa mudar → Em aberto ao especificador; não edite.

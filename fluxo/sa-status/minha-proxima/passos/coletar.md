@@ -14,4 +14,4 @@ A coleta e a pessoa.
   atendimento).
 - Itens sustentação com ela como responsável.
 - Com `produto`: documentos esperando `Aprovado:` e decisão de investimento.
-- Com `especificador`: `elm/` sem aprovação e `Publicação: pendente`.
+- Com `especificador`: requisito sem aprovação e `Publicação: pendente`.

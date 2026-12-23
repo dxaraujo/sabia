@@ -29,7 +29,7 @@ liga ao CT-nn da ficha e da spec, que é o id marcado no teste automatizado. Ser
 
 ```
 "OBJETIVO:
-<o que o caso comprova>. Conforme cenário <h>.<n> da <sigla>-<id> · REG-<id> (CT-nn)
+<o que o caso comprova>. Conforme cenário <h>.<n> da <HF-id> · <REG-id>/R<n> (CT-nn)
 
 PRÉ-CONDIÇÕES:
 - <estado criado pela aplicação ou pelos fixtures>
@@ -51,7 +51,10 @@ EVIDÊNCIA (ft-<nnn>, <AAAA-MM-DD>):
 
 - Um passo, uma ação observável. Botões, campos, valores e mensagens entre aspas simples ('Inscrever',
   'Confirmada'). Sem caminho de arquivo nem classe: como chegar ao estado vem do plano.
-- RESULTADO ESPERADO repete o "Então" do cenário, palavra por palavra; nada que o cenário não diga.
+- OBJETIVO cita o id de cada condição provada (`REG-2101/R3`): é por ele que o `npx sabia requisitos situacao` sabe o que está
+  provado.
+- PASSOS e RESULTADO ESPERADO saem do cenário onde ele está escrito (na história, quando a ficha só a cita), com o "Então"
+  palavra por palavra; nada que o cenário não diga.
 - MASSA DE TESTE é sempre fictícia; sem dado → `—`.
 - Ordem das linhas: a do CT-nn, que segue as HF (ou UC) da ficha e, dentro de cada uma, caminho feliz, alternativos,
   variações, exceções e negativos, limites, perfis, navegação.

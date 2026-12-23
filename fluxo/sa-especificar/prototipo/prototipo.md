@@ -25,10 +25,10 @@ depende dele.
 
 ## Regras
 
-- **A pasta do protótipo.** Fatia ou bug: `prototipos/` dentro da pasta da spec, ao lado do `elm/` —
+- **A pasta do protótipo.** Fatia ou bug: `prototipos/` dentro da pasta da spec —
   `.kiro/specs/<id em minúsculas>-<slug>/prototipos/` (Kiro) ou `openspec/changes/<id em minúsculas>-<slug>/prototipos/`
   (OpenSpec), pelo `formato_spec` do `agentes.json`; a pasta da spec que ainda não existe nasce aqui, só com
-  `prototipos/`, e a `sa-desenvolver.iniciar` a reaproveita, como no `elm/`. As versões e as capturas do Playwright ficam
+  `prototipos/`, e a `sa-desenvolver.iniciar` a reaproveita. As versões e as capturas do Playwright ficam
   ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. O `<slug>` é o da ficha (o mesmo da
   `sa-desenvolver.iniciar`), nunca um tirado do título: dois slugs fariam duas pastas da spec. Épico (pitch ou PRD), que ainda não tem
   spec: `<planejamento>/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele, sem copiar.

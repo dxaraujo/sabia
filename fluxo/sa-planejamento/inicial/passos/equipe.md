@@ -12,8 +12,8 @@ Proponha `<planejamento>/equipe.json` (exemplo no template `sa-planejamento/equi
 
 - `usuario` = o usuário do GitLab: o autor do MR e o `@dono` no CODEOWNERS.
 - `elm_login` só se o `.sabia/sabia.md` tem a seção ELM (opcional; só a `sa-elm` lê).
-- `desenvolvedor`: puxa item para desenvolvimento e revisa MR (de preferência de outro autor). `especificador`: aprova os arquivos de
-  `elm/`; publicar no ELM o aprovado cabe a ele ou ao desenvolvedor que encerra. `produto`: decisão de investimento, ordena o backlog e aprova pitch e PRD. A ficha, qualquer pessoa da equipe aprova.
+- `desenvolvedor`: puxa item para desenvolvimento e revisa MR (de preferência de outro autor). `especificador`: aprova os
+  requisitos; publicar no ELM o aprovado cabe a ele ou ao desenvolvedor que encerra. `produto`: decisão de investimento, ordena o backlog e aprova pitch e PRD. A ficha, qualquer pessoa da equipe aprova.
 - `horas_semana` no time; `ausencias` = `[{"inicio": "AAAA-MM-DD", "fim": "AAAA-MM-DD"}]` (vazio: `[]`).
 - Quem sai do time fica `ativo: false` e nunca é apagado.
 

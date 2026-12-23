@@ -11,6 +11,6 @@ Siga os passos `sa-prd.prd.similares`, `sa-prd.prd.escrever` e `sa-prd.prd.valid
 negócio do validar, que lá vai ao `esclarecer`, aqui vai à `sa-entrevistar.entrevistar` ou à `sa-especificar.reuniao`;
 o protótipo, à `sa-especificar.prototipo`.
 
-- Os ids ficam estáveis; requisito novo ganha o próximo id provisório do `prd.md`.
+- Os ids ficam estáveis; requisito novo ganha o id do `npx sabia requisitos novo`, e o texto muda no arquivo dele.
 - Requisito que sai fica com `**Ação:** exclui`, e o id nunca é reaproveitado.
 - Grave a cada rodada pelo commit direto na branch base (passo `gravar`, commit `ep-nn prd v<N>: <o quê>`), e volte aqui.

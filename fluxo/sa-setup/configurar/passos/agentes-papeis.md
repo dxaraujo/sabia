@@ -19,7 +19,7 @@ sem agente.
 
 Os papéis rodam num subagente de contexto novo, cópia do agente da sessão com a skill do papel: a pesquisa
 (`sa-pesquisar.pesquisar`), a revisão (`sa-revisar.revisar`), a verificação (`sa-verificar.verificar`), a tarefa de
-código (`sa-desenvolver.codificar.tarefa`) e, na IA autopilot da especificação, a edição de `elm/`
+código (`sa-desenvolver.codificar.tarefa`) e, na IA autopilot da especificação, a edição dos requisitos
 (`sa-especificar.elm.editar`). Só a sessão principal lança subagente (trava `um-nivel-de-subagente`). A skill do
 toolkit que desvia um passo vai ao subagente que roda o passo; o toolkit não traz agente.
 

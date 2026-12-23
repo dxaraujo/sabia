@@ -3,8 +3,7 @@
 ---
 # Mensagem (MSG)
 
-Uma mensagem que o sistema mostra. O corpo é só o texto, palavra por palavra como aparece na tela. O mesmo corpo
-serve ao bloco do `prd.md` e ao arquivo de `elm/`.
+Uma mensagem que o sistema mostra. O corpo é só o texto, palavra por palavra como aparece na tela. O começo do arquivo é o do `sa-elm/elm-arquivo.md`.
 
 ```markdown
 Não há vagas nesta turma. Você entrou na lista de espera e será avisado se uma vaga abrir.

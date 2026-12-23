@@ -18,9 +18,9 @@ O MR lido e o `equipe.json`.
    (com o motivo, se a pessoa disser; no item urgente, "item urgente").
 2. Validação verde no último commit da branch: com CI declarado no `.sabia/sabia.md`, o pipeline, lido pelo MCP do
    CI; sem CI, a suíte completa verde na Evidência do MR (a saída do validar).
-3. Com ELM: todo arquivo de `elm/` da fatia com `status: stable` e `verified`, na branch base, e o delta igual a ele.
-   Arquivo em rascunho, desatualizado por decisão nova ou só na branch da fatia → não há merge: diga os ids e quem
-   aprova (os especificadores do `equipe.json`).
+3. **Requisitos**, por `npx sabia requisitos situacao <id>`, na branch base. Com ELM, todos aprovados e nenhum desatualizado por
+   decisão nova; falta algum → não há merge: diga os ids e quem aprova (os especificadores do `equipe.json`). Sem ELM, só
+   avise: o requisito sem aprovação fica no planejamento até alguém aprovar.
    Com mais de um repositório, os itens 1 e 2 são de cada MR, e o item 3 vale antes do merge de qualquer um.
 4. **Migração e atualização de versão.** O item é o da linha `**Virada:**` do `<planejamento>/cobertura.md` (na atualização de versão, do
    `mapa-migracao.md`) → rode `npx sabia reversa batimento` e mostre: a virada só fecha com toda regra, ou todo cenário, com prova, fora do
@@ -33,4 +33,4 @@ O MR lido e o `equipe.json`.
 - Sem outro revisor, e a Evidência do MR sem a revisão e a verificação do agente.
 - A pessoa pede a revisão antes do merge.
 - O item é a virada da migração, e o `npx sabia reversa batimento` aponta regra ou cenário sem prova.
-- Com ELM, arquivo de `elm/` da fatia sem aprovação ou fora da branch base.
+- Com ELM, requisito da fatia sem aprovação ou fora da branch base.

@@ -3,7 +3,7 @@
 ---
 # Especificação técnica (ET)
 
-Só onde o projeto mantém ET (`ET as-built: sim` na seção ELM do `.sabia/sabia.md`). Não tem arquivo em `elm/`: são
+Só onde o projeto mantém ET (`ET as-built: sim` na seção ELM do `.sabia/sabia.md`). Não tem arquivo próprio: são
 seções do `design.md` da fatia, que formam a ET publicada.
 
 Onde o projeto mantém ET, o as-built escreve essas seções a partir do código, nesta forma (no OpenSpec, tudo dentro
@@ -53,8 +53,8 @@ Relacionamentos: <TB_INSCRICAO> → <TB_TURMA> · N:1 · <ID_TURMA>
 - <decisão> — <motivo>; <consequência> (<ADR <sigla>-NNNN | local>)
 ````
 
-- **Atende:** o link normal para cada HF e UC dos artefatos afetados da fatia (a HF não cita a ET). Na fatia, a HF nova ainda tem
-  o id provisório (só texto); o `trocar-ids` põe o link no `design.md` quando ela ganha o id do DOORS. Cita REG e MSG
+- **Atende:** o link normal para cada HF e UC dos artefatos afetados da fatia (a HF não cita a ET). O requisito
+  ainda sem número no DOORS vai só com o id. Cita REG e MSG
   da mesma forma; a validação cita a REG que aplica.
 - Permissão e abrangência ficam na HF e na REG, não aqui. A DDL nova é um item BD do `tasks.md`; aqui entra a tabela
   como ficou.

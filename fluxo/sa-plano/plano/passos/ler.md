@@ -1,5 +1,5 @@
 ---
-{"resumo": "Lê status.md, ficha, elm/, prd.md do épico pai, Projeto do sabia.md, Regras aprendidas da equipe e do repositório e o steering de tecnologia e estrutura."}
+{"resumo": "Lê status.md, ficha, requisitos, prd.md do épico pai, Projeto do sabia.md, Regras aprendidas da equipe e do repositório e o steering de tecnologia e estrutura."}
 ---
 ## Entrada
 
@@ -12,7 +12,7 @@ Leia:
 1. o `status.md` (Trilha, Autonomia);
 2. a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` da branch base (`git show origin/<branch_base>:<caminho>`): Regras,
    Cenários `CT-nn`, artefatos afetados com a versão de referência, linha Aprovado, Não muda, Decisões;
-3. com ELM, os arquivos de `elm/` da pasta da spec;
+3. os requisitos da ficha, no caminho que o `npx sabia requisitos situacao <id>` mostra, e os que eles citam;
 4. o `prd.md` do épico pai, na fatia de épico;
 5. as Regras aprendidas da equipe do item, da branch base (`git show origin/<branch_base>:<planejamento>/regras-aprendidas.md`;
    sem o arquivo, não há), nunca as de outra equipe;

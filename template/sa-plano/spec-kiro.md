@@ -30,10 +30,10 @@ ft-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> 
 
 ## Requirements
 
-### Requirement 1: <sigla>-<id> <título>
-**Ação:** <inclui | altera | exclui> · **Versão de referência:** <data-hora ISO | —>
-**User Story:** Como <ator>, quero <…>, para <…>.
-<!-- HF: a User Story; REG, EL, GL: o corpo do tipo, completo. Requisito sem DOORS: só o título. -->
+### Requirement 1: <id> <título>
+**Ação:** <inclui | altera | exclui> · **Texto:** `<caminho do arquivo do requisito>`
+**O que muda:** <uma frase>
+<!-- o texto do requisito não é copiado. Comportamento sem requisito: só o título. -->
 
 #### Acceptance Criteria
 1. QUANDO <gatilho>, ENTÃO o <Sistema_X> DEVE <resultado> (CT-01)
@@ -76,9 +76,7 @@ Para toda entrada sem `condicaoDoDefeito`, o resultado é igual ao de antes da c
 
 ## Requisitos tocados
 
-### <sigla>-<id> <título>
-**Ação:** <altera | exclui>
-<texto completo do requisito, copiado do aprovado>
+- <id> <título> · <altera | exclui> · `<caminho do arquivo do requisito>` · <o que muda, em uma frase>
 ```
 
 Current, Expected e Unchanged vêm do Pedido e de Não muda da ficha. `## Requisitos tocados` só quando os artefatos afetados têm

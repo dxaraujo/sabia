@@ -7,6 +7,6 @@ A lista de artefatos.
 
 ## Faça
 
-Para cada `altera` e cada `exclui`, `elm_ler_req(<id>)` e compare o `modificado_em` atual com a versão de referência do
-Artefatos afetados. Diferente → avise (`⚠️ <sigla>-<id> mudou no DOORS depois da leitura`) e tire aquele artefato do lote. O
+Para cada `altera` e cada `exclui`, `elm_ler_req(<id>)` e compare o `modificado_em` atual com a versão de referência da
+ficha (ou o `visto_em` do arquivo). Diferente → avise (`⚠️ <sigla>-<id> mudou no DOORS depois da leitura`) e tire aquele artefato do lote. O
 resto segue.

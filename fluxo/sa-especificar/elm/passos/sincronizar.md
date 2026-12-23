@@ -1,28 +1,25 @@
 ---
-{"resumo": "Só no manual, na volta do 'alterei': baixa do DOORS os artefatos afetados para elm/, atualiza a versão de referência, grava o delta completo e marca publicado: manual no frontmatter."}
+{"resumo": "Só no manual, na volta do 'alterei': traz do DOORS o texto atual de cada requisito para a cópia de trabalho e anota que os dois estão iguais."}
 ---
 ## Entrada
 
-O "alterei ft-nnn" (nesta ou em outra sessão), a ficha com Especificação `manual` e os arquivos de `elm/` com commit de referência.
+O "alterei ft-nnn" (nesta ou em outra sessão), a ficha com Especificação `manual` e as cópias com commit de referência.
 
 ## Faça
 
-1. **Baixar.** Para cada artefato afetado, peça à `sa-elm.baixar` (modo artefato) o texto atual e o `modificado_em`
-   e regrave o arquivo de `elm/`: o diff contra o commit de referência mostra o que mudou.
-2. **Por ação.** Altera: atualize a versão de referência na linha dos artefatos afetados. Inclui: pergunte o id do ELM que o
-   especificador criou, baixe, renomeie para `<id do ELM>-<TIPO>-<slug>.md` e troque o id provisório nos artefatos afetados e no
-   `prd.md` do épico pai. Exclui: pergunte se foi para a lixeira do DOORS.
-3. **Delta.** Grave na pasta da spec o texto completo de cada requisito tocado: OpenSpec, `specs/<cap>/spec.md` com
-   ADDED · MODIFIED · REMOVED; Kiro, `requirements.md` (no bug, `bugfix.md`) com o bloco completo de cada requisito.
-4. **Publicado.** Em cada arquivo, `publicado: manual <AAAA-MM-DD>` no frontmatter, para a `sa-elm.publicar` não
-   reenviar.
-5. **Gravar.** Pelo commit direto na branch base (passo `gravar`, commit `ft-nnn elm: sincroniza <ids>`), e volte aqui.
+1. **Trazer.** Para cada artefato afetado, peça à `sa-elm.baixar` (modo artefato) o texto atual e o `modificado_em` e troque o
+   corpo e o título da cópia pelos lidos.
+2. **Por ação.** Altera: atualize a versão de referência na linha dos artefatos afetados. Inclui: pergunte o número que o
+   especificador criou no DOORS e traga o texto; o id daqui não muda. Exclui: pergunte se foi para a lixeira do DOORS.
+3. **Anotar.** `npx sabia requisitos publicado <requisito> --elm <número> --visto <modificado_em>`: com os dois iguais, a
+   `sa-elm.publicar` não reenvia.
+4. **Gravar.** Pelo commit direto na branch base (passo `gravar`, commit `ft-nnn requisitos: sincroniza <ids>`), e volte aqui.
 
 ## Saída
 
-Sincronizado → passo `aprovar`. O passo `conferir` não roda: o arquivo já é o DOORS.
+Sincronizado → passo `aprovar`. O passo `conferir` não roda: o texto já é o do DOORS.
 
 ## Pare se
 
 - A ficha não está em Especificação `manual` → "o 'alterei' é só da especificação manual" e pare.
-- Inclui sem o id do ELM → o arquivo fica com o id provisório e a pendência no Em aberto da ficha; siga com os outros.
+- Inclui sem o número do DOORS → a pendência vai ao Em aberto da ficha; siga com os outros.

@@ -8,9 +8,10 @@ O `prd.md` e o `equipe.json`. Pelo pedido "aprovar o PRD do ep-nn", este passo �
 ## Faça
 
 1. **Papel.** Só quem tem `produto` no `equipe.json` aprova.
-2. **Mostrar.** O `prd.md` e o Em aberto, com o que cada um bloqueia, e pergunte "aprova o PRD? (sim | ajuste: <o
+2. **Mostrar.** O `prd.md`, os requisitos que ele cita e o Em aberto, com o que cada um bloqueia, e pergunte "aprova o PRD? (sim | ajuste: <o
    quê>)". Em aberto não impede a aprovação: bloqueia só o que depende dele.
-3. **Sim.** `**Aprovado:** <usuario> · <AAAA-MM-DD>` no topo; o commit é o do passo `gravar` (`ep-nn aprovar PRD`).
+3. **Sim.** `**Aprovado:** <usuario> · <AAAA-MM-DD>` no topo; com o mesmo
+   sim, `npx sabia requisitos aprovar <os da tabela Requisitos>`; o commit é o do passo `gravar` (`ep-nn aprovar PRD`).
 4. **Ajuste** → passo `escrever`.
 
 ## Pare se

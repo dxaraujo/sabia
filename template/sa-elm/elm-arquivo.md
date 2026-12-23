@@ -1,44 +1,44 @@
 ---
-{"resumo": "Arquivo de artefato em elm/ da pasta da spec: frontmatter type · title · status · sources (verified na aprovação, publicado só no manual) e o corpo inteiro pelo template do tipo; o id vai no nome do arquivo."}
+{"resumo": "O arquivo de um requisito: os dados no começo (type, title, funcionalidade, versao, status, verified, elm, itens, codigo, sources) e o corpo inteiro pelo template do tipo; o id vai no nome do arquivo e não muda."}
 ---
 ```markdown
 ---
-type: <o tipo do DOORS para a sigla: História de Usuário | Regra | Leiaute | Mensagem | Caso de Uso | Termo | Requisito>
-title: <título do DOORS>
+type: <História de Usuário | Caso de Uso | Regra | Mensagem | Leiaute | Termo | Requisito>
+title: <título>
+funcionalidade: <emprestimo | _comum>
+versao: 2.0
 status: draft | stable
-verified: {by: human:<usuario>, at: <AAAA-MM-DD>}   # só com status: stable
-sources: [{id: D-<nn>}, {id: ata-<nn> [mm:ss]}, {id: <sigla>-<id>}]
-publicado: manual <AAAA-MM-DD>   # só na especificação manual
+verified: {by: ana.souza, at: 2026-12-23, hash: 9f2c41d07b3e}
+elm: {id: 2101, visto_em: 2026-12-20T14:03, hash: 41c07a9be210}
+itens: [ft-031]
+codigo: [src/emprestimo/ValidadorEmprestimo.java]
+sources: [{id: D-02}, {id: ata-03 [12:40]}]
 ---
-<o corpo inteiro do artefato, pelo template do tipo; no exclui, o original>
+<o corpo inteiro do requisito, pelo template do tipo>
 ```
 
-- **Caminho:** `<pasta da spec>/elm/`, com a pasta da spec `.kiro/specs/<id>-<slug>/` ou
-  `openspec/changes/<id>-<slug>/`. Só com ELM e só os artefatos afetados da ficha.
-- **Nome e id:** o id mora no nome do arquivo. Existente, `<id do ELM>-<TIPO>-<slug>.md` (ex.:
-  `2101-REG-limite-saque.md`, id `REG-2101`); novo, `<ep|ft><nn>-<nn>-<TIPO>-<slug>.md` (ex.:
-  `ep03-01-REG-limite-saque.md`, id provisório `REG-ep03-01`; na fatia de épico, o mesmo id do `prd.md`; com a chave `equipes`, o item leva a sigla da equipe: arquivo `cor-ft031-01-HF-<slug>.md`, id provisório `HF-cor-ft031-01`), renomeado
-  para `<id do ELM>-<TIPO>-<slug>.md` na publicação. `<slug>`: o título em kebab-case, sem acento, até 5 palavras; no
-  GL, o termo.
-- **type:** o tipo do DOORS da sigla, na configuração do ELM do projeto (`rm.artefatos`).
-- **title:** igual ao título do DOORS.
-- **status:** `stable` no commit de referência, sem `verified`: é o texto vigente, que ninguém aprovou neste fluxo. `draft` na
-  edição e no artefato novo. Na aprovação, por quem tem `especificador` ou `produto`, `stable` com o `verified`. Editado depois de
-  aprovado, volta a `draft` e perde o `verified`. Aprovação pendente é `draft` sem `verified`: o `verified` é sempre o
-  mapa `{by, at}`, nunca texto livre; aprovado sem a conferência com o DOORS, `{by, at, doors: nao-conferido}`.
-- **Validação formal:** HF, UC e REG têm a seção Validação formal no template do tipo (fluxos, numeração e
-  referências); ela roda a cada edição e antes da aprovação.
-- **Frontmatter é YAML válido:** valor com `: ` no meio quebra a leitura; confira antes de gravar.
-- **Sem resto de conversão:** sem `\*\*`, `\` solto numa linha nem negrito mal fechado vindos do DOORS.
-- **sources:** de onde veio: D-nn da tabela Decisões do documento do item, ATA com o minuto da fala, requisito pelo
-  id. No altera e no exclui, o próprio requisito.
-- **publicado:** só na especificação manual, quando o texto já está no DOORS; a publicação não reenvia.
-- **Ação e versão de referência** moram nos artefatos afetados da ficha (`<sigla>-<id> · inclui | altera | exclui · versão de referência`). A versão de referência é o `modificado_em` do DOORS no download; `—` no novo. A publicação compara e, se mudou, avisa e pula.
-- **Ao DOORS sobe só o corpo:** a publicação tira o frontmatter.
-- **Linhas seguidas** do mesmo bloco terminam com ` \`: sem isso, o ELM junta tudo numa linha.
-- **Corpo sem cabeçalho:** sem título `#` nem linhas de aprovação, tipo ou ação; começa no primeiro rótulo do template.
-- **Sem título Markdown no corpo:** as partes são rótulos em negrito (`**Narrativa:**`, `**1. <contexto>**`), para o
-  mesmo texto servir ao bloco do `prd.md`, ao delta (dentro do `### Requirement:`) e ao DOORS.
-- **Commit de referência:** o original, antes de qualquer edição; o git mostra a diferença contra ele.
-- **Um artefato, uma fatia:** duas fatias não têm o mesmo artefato em `elm/` ao mesmo tempo; a segunda espera a
-  primeira ficar cancelada ou com `Publicação: publicada`.
+- **Onde:** `<planejamento>/requisitos/`, sem subpasta, enquanto falta aprovar ou codificar; `docs/requisitos/<funcionalidade>/`
+  quando o item termina. Em `docs/` ninguém edita à mão.
+- **Nome e id:** `<id>-<slug>.md`, com o título em kebab-case, sem acento, até 5 palavras. O que veio do ELM, `REG-2101`; o que
+  nasceu aqui, `HF-emprestimo-04`. O id não muda, nem quando o requisito ganha número no ELM.
+- **Quem preenche:** o comando `npx sabia requisitos` grava todos os campos, menos `title`, `sources` e o `status: draft` de quem
+  edita. Não invente `versao`, `verified` nem `elm`.
+
+| Campo | Para quê |
+|---|---|
+| `funcionalidade` | a pasta de destino em `docs/requisitos/`; `_comum` para o que várias usam |
+| `versao` | sobe na aprovação: 1.0 → 2.0 quando o comportamento muda, 1.0 → 1.1 quando só o texto muda |
+| `verified` | quem aprovou e a marca do texto: mudou o texto, a aprovação deixa de valer |
+| `elm` | o número, a versão vista e a marca do texto que era igual lá; sem ele, ou com a marca diferente, falta subir |
+| `itens` | as fatias, os bugs e o épico que mexem nele agora; sai quando vai para `docs/` |
+| `codigo` | os arquivos que cumprem o requisito |
+| `sources` | de onde veio: D-nn das Decisões, ATA com o minuto, requisito, arquivo da extração |
+
+- **Citar outro requisito:** pelo id, com a condição quando é uma só (`REG-2101/R3`), e o título se ajudar. Sem link: o comando o
+  monta quando o texto sobe ao ELM.
+- **Corpo:** sem título `#` nem linha de aprovação; as partes são rótulos em negrito (`**Narrativa:**`), para o mesmo texto servir ao
+  delta e ao DOORS. Linhas seguidas do mesmo bloco terminam com ` \`: sem isso, o ELM junta tudo numa linha.
+- **YAML válido** no começo, e sem resto de conversão do DOORS no corpo (`\*\*`, `\` solto).
+- **Validação formal:** HF, UC e REG têm a seção no template do tipo; ela roda a cada edição e antes da aprovação.
+- **Formato antigo:** o item que já tem arquivos em `elm/` da pasta da spec termina neles, com `type`, `title`, `status`, `verified`
+  e `sources`.

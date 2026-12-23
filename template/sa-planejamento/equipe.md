@@ -16,6 +16,6 @@
 - `usuario` = usuário do GitLab: autor do MR, `@dono` no CODEOWNERS e o valor de
   responsável, relator e `Aprovado:`.
 - `elm_login` é opcional e só a `sa-elm` lê.
-- Booleanas: `desenvolvedor` (puxa para desenvolvimento, revisa MR, de preferência de outro autor) · `especificador` (aprova `elm/`,
+- Booleanas: `desenvolvedor` (puxa para desenvolvimento, revisa MR, de preferência de outro autor) · `especificador` (aprova os requisitos,
   publica no ELM) · `produto` (decisão de investimento, ordena, aprova pitch e PRD). Cadastro, triagem, aprovação da ficha e revisão humana: qualquer pessoa.
 - `ativo: false` = saiu do time; a pessoa nunca é apagada.

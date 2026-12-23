@@ -11,8 +11,8 @@ O resultado do passo `elm`.
    - `"doors"` — o GL do DOORS é o oficial; termo novo ou alterado entra nos artefatos afetados (`GL-<id>`) e vai ao
      DOORS. Só com ELM; recomendado com ELM, quando a PA tem GL (o passo `elm` diz).
    - `".sabia/glossario.md"` — o arquivo é o oficial, um só do repositório, com as colunas Termo · Definição · Evitar
-     · Fonte (o template `sa-entrevistar/glossario.md`); a entrevista grava nele, e nenhum artefato GL nasce em
-     `elm/`. Com ou sem ELM; recomendado sem ELM. Criado quando a pessoa escolhe.
+     · Fonte (o template `sa-entrevistar/glossario.md`); a entrevista grava nele, e nenhum requisito GL
+     nasce. Com ou sem ELM; recomendado sem ELM. Criado quando a pessoa escolhe.
    - `null` — o projeto não usa glossário.
    Glossário que já existe no repositório → ofereça apontar a chave para ele.
 2. ADRs em `.sabia/adr/` (chave `adr`, o padrão), `<sigla>-NNNN-<titulo>.md`, com a sigla da equipe que decidiu e NNNN = o maior da sigla + 1 (`pab-0007-banco-de-filas.md`), são opcionais e servem só para decisão que

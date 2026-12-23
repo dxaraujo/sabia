@@ -11,7 +11,7 @@ Os termos de negócio que apareceram na entrevista e a chave `glossario` do `age
   (`GL-<id> · altera` ou `inclui`) e vai ao texto oficial pela `sa-especificar.elm`.
 - **`glossario` = o arquivo** (ex.: `.sabia/glossario.md`), com ou sem ELM → grave o termo nele, pelo template
   `sa-entrevistar/glossario.md`: `Termo | Definição | Evitar | Fonte`. Um termo por conceito; sinônimos vão a Evitar.
-  Nunca crie GL em `elm/` nem nos artefatos afetados.
+  Nunca crie GL em requisito nem nos artefatos afetados.
 - **`glossario: null`** → o projeto não usa glossário: não registre termo.
 - Termo novo não é exigido.
 

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-MRs, `status.md`, pitch, PRD, fichas e `elm/`.
+MRs, `status.md`, pitch, PRD, fichas e requisitos.
 
 ## Faça
 
@@ -15,4 +15,4 @@ MRs, `status.md`, pitch, PRD, fichas e `elm/`.
 - Documento sem `Aprovado: <usuário> · <data>` no topo: `pitch.md` esperando decisão de investimento (`sa-refinar.moldar`), `prd.md`
   (`sa-prd.prd`) → quem tem `produto`; ficha (`sa-refinar.detalhar`) → qualquer pessoa da equipe, normalmente quem
   conduz o refinamento.
-- Arquivo de `elm/` sem aprovação → quem tem `especificador` (`sa-refinar.detalhar`).
+- Requisito sem aprovação → quem tem `especificador` (`sa-refinar.detalhar`).

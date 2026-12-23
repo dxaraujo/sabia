@@ -286,7 +286,7 @@ test("elm/: o id pelos dois formatos de nome, o frontmatter com os três estados
   // aprovado sem conferir o DOORS (conferir.md): o verified leva doors: nao-conferido e continua aprovado
   assert.deepEqual([lerArquivoElm("---\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01, doors: nao-conferido}\n---\nx").estado, lerArquivoElm("---\nstatus: stable\nverified: {by: human:bia.lima, at: 2026-12-01, doors: nao-conferido}\n---\nx").aprovado],
     ["aprovado", { por: "bia.lima", em: "2026-12-01" }]);
-  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md", 1))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "GL-ft031-01", acao: "inclui", versao: null }]);
+  assert.deepEqual(artefatosAfetados(lerFicha(modelo("sa-refinar/ficha.md", 1))), [{ id: "REG-2101", acao: "altera", versao: "2026-10-12T14:03" }, { id: "MSG-desconto-02", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- nenhum requisito\n- HF-12 · exclui\n- REG-9 · consulta · versão de referência —\n")), [{ id: "HF-12", acao: "exclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(lerFicha("# x\n\n## Artefatos afetados\n- HF-COR-FT031-01 · inclui · versão de referência —\n")), [{ id: "HF-COR-FT031-01", acao: "inclui", versao: null }]);
   assert.deepEqual(artefatosAfetados(undefined), []);
@@ -299,7 +299,7 @@ test("CT.csv: o separador ;, o campo entre aspas com quebra de linha e aspas dob
 });
 
 const ELM = (campos, corpo) => `---\n${campos}\n---\n${corpo}\n`;
-const FICHA_ELM = FICHA.replace("- GL-ft031-01 · inclui · versão de referência —", "- GL-ft031-01 · inclui · versão de referência —\n- HF-1880 · altera · versão de referência 2026-10-30T09:15\n- EL-0977 · exclui · versão de referência 2026-09-01T08:00");
+const FICHA_ELM = FICHA.replace("- MSG-desconto-02 · inclui · versão de referência —", "- GL-ft031-01 · inclui · versão de referência —\n- HF-1880 · altera · versão de referência 2026-10-30T09:15\n- EL-0977 · exclui · versão de referência 2026-09-01T08:00");
 const CT_CSV = "﻿Tipo;Resumo;Responsável;Descrição\nCaso de Teste;FT-031 CT-01 - Limita;caio.reis;\"OBJETIVO:\nLimitar <b>o</b> desconto\"\nCaso de Teste;FT-031 CT-02 - Não muda;caio.reis;\"x\"\n";
 // o elm/ na pasta do projeto (a branch base) e o plano na worktree do item, num projeto Kiro com ELM; as specs do
 // OpenSpec da FT-036 (aberta) e da FT-030 (arquivada)
@@ -378,12 +378,12 @@ test("página do item: as abas ELM e Spec com a contagem, as linhas, o conteúdo
   fs.writeFileSync(path.join(proj, WT, "research.md"), "# Research\n" + "x".repeat(LIMITE_ARQUIVO));
   const html = paginaItem(dadosDe(proj, "FT-031"), "tok");
   // as abas novas entre a Ficha e a Timeline, cada uma com a contagem de arquivos
-  assert.match(html, /data-aba="doc" aria-pressed="true">Ficha<\/button><button type="button" data-aba="elm" aria-pressed="false">ELM<b>5<\/b><\/button><button type="button" data-aba="spec" aria-pressed="false">Spec<b>7<\/b><\/button><button type="button" data-aba="comentarios" aria-pressed="false">Comentários<b>—<\/b><\/button><button type="button" data-aba="timeline"/);
+  assert.match(html, /data-aba="doc" aria-pressed="true">Ficha<\/button><button type="button" data-aba="elm" aria-pressed="false">Requisitos<b>5<\/b><\/button><button type="button" data-aba="spec" aria-pressed="false">Spec<b>7<\/b><\/button><button type="button" data-aba="comentarios" aria-pressed="false">Comentários<b>—<\/b><\/button><button type="button" data-aba="timeline"/);
   for (const pedaco of ['<div class="painel" data-painel="elm" hidden>', '<div class="painel" data-painel="spec" hidden>', '<dialog id="leitor" aria-labelledby="l-tit">', `<code>${KIRO}/elm/</code> · na pasta do projeto, na branch <code>develop</code>`, `<code>${WT}/</code> · na worktree do item`,
     "<span><b>5</b> arquivos</span>", "<b>1</b> aprovado</span>", "<b>1</b> vigente</span>", "<b>2</b> em rascunho</span>", "<b>1</b> sem arquivo</span>", "<span>Publicação: <b>pendente</b></span>",
     '<span class="arq-id">REG-2101</span><span class="arq-tit"><b>Limite de saque &#60;diário&#62;</b><small>2101-REG-limite-saque.md</small></span><span class="arq-acao altera">altera</span>', "Aprovado<small>Bia Lima · 01/12/2026</small>",
     '<span class="arq-acao inclui">inclui</span>', "Rascunho<small>falta a aprovação do especificador</small>", "Vigente<small>o original do commit de referência</small>",
-    '<div class="arq-l falta"><span class="arq-id">EL-0977</span><span class="arq-tit"><b>Está nos Artefatos afetados da ficha, sem arquivo em elm/</b>', '<span class="arq-acao exclui">exclui</span>', "Sem arquivo</span>",
+    '<div class="arq-l falta"><span class="arq-id">EL-0977</span><span class="arq-tit"><b>Está nos Artefatos afetados da ficha, ainda sem arquivo</b>', '<span class="arq-acao exclui">exclui</span>', "Sem arquivo</span>",
     '<span class="arq-id">MSG-ep03-02</span>', '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>', 'data-titulo="REG-2101 · Limite de saque &#60;diário&#62;" data-arquivo=".kiro/specs/ft-031-limitar/elm/2101-REG-limite-saque.md"',
     // o leitor do elm/: a linha de metadados no lugar do frontmatter e o corpo formatado
     '<template><p class="l-meta"><span>Tipo <b>Regra</b></span><span>Ação <b>altera</b></span><span>Versão de referência <b>12/10/2026 14:03</b></span><span>Fontes <b>D-01 · REG-2101</b></span></p><p><b>Regra:</b> O teto é de 10%<br>da parcela.</p>',

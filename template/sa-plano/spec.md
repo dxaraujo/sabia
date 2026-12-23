@@ -19,16 +19,15 @@ matriz abaixo, com o `status.md`.
 | completo | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" em cada parte | `proposal.md`, delta, `design.md`, `tasks.md` |
 
 Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
-`.openspec.yaml`; com ELM e artefatos afetados,
-`elm/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
+`.openspec.yaml`. O texto dos requisitos não fica aqui: mora em `<planejamento>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 
 **Os modelos de cada arquivo** estão no template do formato do `agentes.json` (`formato_spec`): o template
 `sa-plano/spec-kiro.md` ou o template `sa-plano/spec-openspec.md`. Leia só o do projeto.
 
 ## Tamanho
 
-A pasta da spec, sem o `elm/`, mira até 1.200 palavras na rápida e 2.500 no completo. O painel avisa quando passa; nada trava.
-Cada coisa mora num lugar só: o requisito no delta, o esperado no cenário `CT-nn`, a decisão no desenho, o comando na tarefa.
+A pasta da spec mira até 1.200 palavras na rápida e 2.500 no completo. O painel avisa quando passa; nada trava.
+Cada coisa mora num lugar só: o requisito no arquivo dele, o esperado no cenário `CT-nn`, a decisão no desenho, o comando na tarefa.
 Os outros citam pelo id.
 
 ## Regras comuns do `design.md`

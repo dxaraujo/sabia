@@ -5,12 +5,12 @@
 
 Os arquivos que o fluxo grava e a mensagem do commit. Vai direto na branch base:
 
-- tudo de `<planejamento>/` (linhas de estado, documentos, fichas, registros, ATAs, protótipos, arquivos da migração), menos as `provas/<id>.md`;
-- da pasta da spec, só `elm/` e `prototipos/`, e o `status.md` arquivado (Publicação);
+- tudo de `<planejamento>/` (linhas de estado, documentos, fichas, requisitos, registros, ATAs, protótipos, arquivos da migração), menos as `provas/<id>.md`;
+- `docs/requisitos/`, pelo `npx sabia requisitos`;
+- da pasta da spec, só `prototipos/` (e o `elm/` do formato antigo), e o `status.md` arquivado (Publicação);
 - as Regras aprendidas do `.sabia/sabia.md`, a pedido, e o bundle do ELM (`sa-elm.baixar`).
 
-O resto da spec, as `provas/<id>.md` e o código vão na branch `<id>`, com MR. A exceção é o delta da especificação
-manual, que a `sa-especificar.elm.sincronizar` grava aqui junto com o `elm/`.
+O resto da spec, as `provas/<id>.md` e o código vão na branch `<id>`, com MR.
 
 **A linha do trabalho** (Item · Trabalho) é a do arquivo que o `npx sabia equipe` diz em `trabalho`: no `scrum`, o
 `sprint-<nn>.md` aberto; no `kanban`, o `<planejamento>/kanban.md`, onde "sem sprint aberta" nunca se aplica. Ele nasce na
@@ -32,7 +32,7 @@ O comando faz o git e diz o que perguntar. `pergunte:` → faça a pergunta e, c
    `id_no_commit` do `acordos.json`.
 4. Mostre o commit e pergunte se publica. Sim → `npx sabia gravar publicar`; não → `npx sabia gravar voltar`, e o commit
    fica local. Os dois voltam à branch anterior. A `sa-especificar.elm` usa `--ficar` no commit e no publicar, e só
-   volta na `sa-especificar.elm.devolver` ou numa parada, para o `elm/` não sair da árvore.
+   volta na `sa-especificar.elm.devolver` ou numa parada.
 
 ## Saída
 

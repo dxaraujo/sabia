@@ -5,7 +5,7 @@
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"concluida com a spec por arquivar": "archive", "concluida com a spec já arquivada, ou trivial": "worktree", "MR já mergeado (auto-merge ou UI), todos eles no item em mais de um repositório": "concluir"}},
    {"id": "ler-mr", "saidas": {"conflito com a branch base: retrabalho": "→ sa-desenvolver.codificar", "uma linha da tabela sem MR": "→ sa-desenvolver.codificar", "fechado sem merge": "fim", "Draft: o autor ainda não pediu revisão": "fim"}},
-   {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"falta a validação verde": "fim", "sem outro revisor e sem a revisão e a verificação do agente na Evidência": "fim", "a pessoa pede a revisão antes do merge": "fim", "arquivo de elm/ sem aprovação ou fora da branch base": "fim", "a virada com regra ou cenário sem prova": "fim"}},
+   {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"falta a validação verde": "fim", "sem outro revisor e sem a revisão e a verificação do agente na Evidência": "fim", "a pessoa pede a revisão antes do merge": "fim", "requisito sem aprovação ou fora da branch base": "fim", "a virada com regra ou cenário sem prova": "fim"}},
    {"id": "merge", "saidas": {"sem o sim ao merge": "fim", "a branch está atrás da base num projeto fast-forward ou semi-linear: rebase no retrabalho": "→ sa-desenvolver.codificar"}},
    {"id": "concluir", "apelidos": ["conferir"], "saidas": {"não mergeado": "fim", "falta o MR de outro repositório": "fim", "a gravação na branch base parou": "fim"}},
    {"id": "finalizar", "chama": "sa-elm.finalizar"},

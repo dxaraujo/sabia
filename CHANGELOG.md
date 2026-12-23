@@ -1,5 +1,26 @@
 # Mudanças
 
+## 3.3.0
+
+Pede o `mcp-elm` 4.3.0.
+
+- **O requisito tem lugar fixo.** Em `<planejamento>/requisitos/`, o que falta aprovar ou codificar; em
+  `docs/requisitos/<funcionalidade>/`, o que o sistema faz hoje. Vai para `docs/` quando o item termina, mesmo que ainda não tenha subido
+  ao ELM. Vale com e sem ELM.
+- **Os dados ficam no começo do arquivo**: funcionalidade, versão, quem aprovou, número no ELM e itens que mexem nele. Mudou o
+  texto depois de aprovado, a aprovação cai sozinha. O id do requisito novo (`HF-emprestimo-04`) não muda mais.
+- **Regra por contexto**: um arquivo por assunto, com as condições numeradas numa tabela, citadas como `REG-2101/R3`. As regras pequenas
+  que já existem só são juntadas quando um item mexe nelas e alguém aprova.
+- **O texto é escrito uma vez só.** O PRD, a ficha e a spec citam o requisito, e a ficha cita o cenário que já está na história. No
+  OpenSpec, `sabia requisitos delta` monta a cópia que o formato exige.
+- **"Qual a situação dos requisitos?"**: `sabia requisitos situacao` e a `sa-status.requisitos` respondem pelo projeto, por funcionalidade, por
+  item ou por requisito, sem lista à parte.
+- **Comandos novos**: `sabia requisitos novo | abrir | aprovar | mover | soltar | corpo | publicado | delta | migrar`.
+- **A aba ELM do item virou Requisitos** e mostra também os que já estão em `docs/`.
+- **`mcp-elm` 4.3.0**: a busca local lê também `docs/requisitos/`, e o requisito repetido fica com o do projeto.
+- **Quem já usa**: o item em andamento termina no formato antigo (`elm/` da pasta da spec), e o PRD antigo continua valendo.
+  `sabia requisitos migrar` mostra o que passaria ao novo e só grava com `--gravar`.
+
 ## 3.2.0
 
 - **A DoR acabou.** O item fica `elegivel` quando alguém da equipe aprova a ficha. O checklist de 10 itens saiu da ficha, dos passos e do

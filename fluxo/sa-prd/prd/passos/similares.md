@@ -12,9 +12,9 @@ a ação recomendada:
 
 | Vigente | Ação | Id |
 |---|---|---|
-| nenhum | inclui | provisório `<sigla>-ep<nn>-<nn>` (ex.: `REG-ep03-01`), sequencial no `prd.md` |
-| o mesmo, e muda | altera | `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente) |
-| deixa de valer | exclui | `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente) |
+| nenhum | inclui | o que o `npx sabia requisitos novo` dá (ex.: `REG-emprestimo-04`) |
+| o mesmo, e muda | altera | o do arquivo em `docs/requisitos/`, ou `<sigla>-<id do ELM>` |
+| deixa de valer | exclui | o do arquivo em `docs/requisitos/`, ou `<sigla>-<id do ELM>` |
 | o mesmo, sem mudar | — (só citado) | `<sigla>-<id do ELM>` |
 
 - **Impacto.** Para cada altera e exclui, quem cita o requisito (a HF que embute a REG, a EL da tela) e se muda

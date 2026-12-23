@@ -7,7 +7,7 @@ O resultado das regras.
 
 ## Faça
 
-Sem ELM → diga que a especificação vigente fica no repositório (OpenSpec: `openspec/specs/`; Kiro: `.kiro/specs/`) e que
+Sem ELM → diga que o vigente fica em `docs/requisitos/` e que
 não há bundle, e devolva. `pa` incompleto (erro `config`) → mostre o campo e ofereça a `sa-elm.setup`.
 
 ## Saída

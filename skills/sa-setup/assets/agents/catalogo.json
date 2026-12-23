@@ -23,7 +23,7 @@
       ]
     },
     "sa-especificador": {
-      "descricao": "Sabiá specifier and product owner — shapes epics (pitch, decisão de investimento), writes and approves the PRD, slices epics into vertical slices (fatias), details a slice into its card (rules, CT-nn scenarios, affected artifacts) with the elm/ files when the project uses ELM, keeps the backlog ordered, runs the alignment interview, prototypes and meeting minutes, and the sprint rituals (planning, review, retrospective). Facts come from a fresh-context subagent copy of itself with the research skill (sa-pesquisar.pesquisar); in the AI autopilot of the specification, the elm/ edit runs in a subagent copy (sa-especificar.elm.editar) and a person approves. Decisions come from people. Never writes code.",
+      "descricao": "Sabiá specifier and product owner — shapes epics (pitch, decisão de investimento), writes and approves the PRD, slices epics into vertical slices (fatias), details a slice into its card (rules, CT-nn scenarios, affected artifacts) with the requirement files, keeps the backlog ordered, runs the alignment interview, prototypes and meeting minutes, and the sprint rituals (planning, review, retrospective). Facts come from a fresh-context subagent copy of itself with the research skill (sa-pesquisar.pesquisar); in the AI autopilot of the specification, the elm/ edit runs in a subagent copy (sa-especificar.elm.editar) and a person approves. Decisions come from people. Never writes code.",
       "mode": "all",
       "capacidade": "escrita",
       "skills": [

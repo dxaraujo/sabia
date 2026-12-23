@@ -45,12 +45,14 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 
 ## Delta OpenSpec — `specs/<cap>/spec.md`
 
+Com requisito na ficha, quem monta é o `npx sabia requisitos delta <id>`: não o escreva à mão. O modelo abaixo é o formato dele e
+serve à fatia que não toca requisito, com um `Requirement` por comportamento.
+
 ```markdown
 ## ADDED Requirements
 
 ### Requirement: <sigla>-<id> <título>
-<texto completo do requisito, copiado do aprovado>
-<!-- versão de referência: <data-hora ISO do DOORS | —> -->
+<texto completo do requisito>
 
 #### Scenario: CT-nn <título>
 - **WHEN** <gatilho>
@@ -70,12 +72,7 @@ Na rápida, que não tem `design.md`, as Decisões técnicas vão numa seção `
 
 - Operação pela ação dos artefatos afetados: `ADDED` = inclui · `MODIFIED` = altera · `REMOVED` = exclui. `RENAMED` não se usa:
   renomear é altera.
-- `<sigla>` ∈ HF · UC · REG · MSG · EL · GL · RF · RNF; `<id>` = id do ELM, ou o provisório `<ep|ft>nn-nn` no requisito novo (sem ELM, o
-  provisório é o definitivo).
-- `<cap>` em kebab-case; um requisito vive numa só. Requisito existente na especificação vigente mantém a `<cap>` de lá; o novo
-  usa o slug do épico pai, ou o da fatia sem pai.
-- O texto é copiado, sem reescrever, do arquivo aprovado de `elm/` (com ELM) ou da especificação vigente com as regras
-  aprovadas da ficha (sem ELM).
+- `<cap>` em kebab-case: a `funcionalidade` do requisito; sem requisito, o slug do épico pai, ou o da fatia sem pai.
 
 ## `design.md` (só no completo)
 

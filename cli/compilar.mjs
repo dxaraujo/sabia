@@ -632,7 +632,7 @@ function skillMd(m, s, fmYaml, h1, ctx) {
   const ordem = Object.keys(m.travas).filter((t) => usadas.has(t));
   const comArquivo = fs.existsSync(path.join(m.fw, "skills", "sabia"));
   const linhaTrava = (t) => (comArquivo ? `- [**${t}**](${base}/sabia/references/travas.md#${slug(t)}) — ${m.travas[t].curto ?? m.travas[t].texto}` : `- **${t}** — ${m.travas[t].texto}`);
-  if (ordem.length) out.push("## Travas", "", `Valem sobre o corpo de qualquer passo.${comArquivo ? ` Antes de push, rebase, merge, escrita no ELM ou num arquivo de \`elm/\`, e na dúvida, leia a regra inteira da trava em [travas.md](${base}/sabia/references/travas.md).` : ""}`, "",
+  if (ordem.length) out.push("## Travas", "", `Valem sobre o corpo de qualquer passo.${comArquivo ? ` Antes de push, rebase, merge, escrita no ELM ou num requisito, e na dúvida, leia a regra inteira da trava em [travas.md](${base}/sabia/references/travas.md).` : ""}`, "",
     ...ordem.map(linhaTrava), "");
   const padroes = [...(m.padroes[s] || []).map((p) => [s, p]), ...(s === "sabia" ? (m.padroes[PASTA_REQUISITOS] || []).map((p) => [PASTA_REQUISITOS, p]) : [])];
   const refs = mds(path.join(m.fw, "skills", s, "references"));
@@ -656,8 +656,8 @@ function tiposMd(m, ctx) {
     "Desviável diz os passos de Cria que são o ponto de desvio (⇢): neles, o toolkit que traz uma skill com o fluxo e o",
     "template do tipo (`tipos` no `toolkit.json`) escreve esse artefato; nos outros passos de Cria, o tipo é sempre do Sabiá. O corpo é o do",
     "template do tipo. Tipo **pendente** está declarado, mas ainda não tem template nem fluxo: não é criado nem publicado.",
-    "Em `elm/` (dentro da pasta da spec da fatia) vai um arquivo inteiro por artefato: `<id>` é o id do ELM no existente; no novo, o id provisório",
-    "`<epnn | ftnnn>-nn`, em minúsculas (com a sigla da equipe na frente: `cor-ft031-01`), renomeado para o id do ELM pela publicação, com o título igual. Sem ELM, o id provisório é o definitivo. `<slug>`: o",
+    "O requisito é um arquivo em `<planejamento>/requisitos/` e, quando o item termina, em `docs/requisitos/<funcionalidade>/`. `<id>`: o número",
+    "do ELM no que veio de lá (`REG-2101`); no que nasceu aqui, a funcionalidade e a sequência (`HF-emprestimo-04`), que não muda mais. `<slug>`: o",
     "título em kebab-case, sem acento, até 5 palavras.", "",
     "| Sigla | Nome | Arquivo | Cria | Template | ELM | Requisito | Desviável | Publica depois de | Embute |",
     "|---|---|---|---|---|---|---|---|---|---|"];

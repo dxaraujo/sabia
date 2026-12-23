@@ -1,5 +1,5 @@
 ---
-{"resumo": "Junta a fonte: os arquivos aprovados de elm/, a ET as-built do design.md e os artefatos afetados da ficha."}
+{"resumo": "Junta o que subir: os requisitos da fatia em docs/requisitos/ que ainda não estão iguais ao DOORS e a ET as-built do design.md."}
 ---
 ## Entrada
 
@@ -7,17 +7,14 @@ A fatia (`<id>-<slug>`).
 
 ## Faça
 
-1. A pasta `elm/` da spec da fatia: `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/elm/` ou
-   `.kiro/specs/<id>-<slug>/elm/`, um arquivo inteiro por artefato (HF, UC, REG, MSG, EL, GL, RF, RNF), cada um
-   com `status: stable` e o `verified` de quem tem `especificador` ou `produto`. Sem a aprovação → fora da prévia, listado como
-   pendente.
-2. Arquivo com `publicado: manual` no frontmatter → fora da prévia, conta como publicado.
-3. Onde a seção ELM do `sabia.md` diz `ET as-built: sim`, a ET sai das seções Components and Interfaces · Data
+1. `npx sabia requisitos situacao <id>`: sobem os que estão em `docs/requisitos/` com `falta subir ao ELM`. O que ainda está no
+   planejamento (outro item no mesmo requisito, sem aprovação, ou o fim do item que não rodou o `requisitos mover`) fica de
+   fora, listado como pendente com o motivo que o comando diz.
+2. Onde a seção ELM do `sabia.md` diz `ET as-built: sim`, a ET sai das seções Components and Interfaces · Data
    Models · Decisões técnicas do `design.md` da spec (OpenSpec: Decisions).
-4. A ação (`inclui` · `altera` · `exclui`) e a versão de referência de cada artefato vêm dos artefatos afetados da ficha
-   (`<planejamento>/fatias/ft-nnn-<slug>.md`).
+3. A ação (`inclui` · `altera` · `exclui`) vem dos artefatos afetados da ficha; a versão de referência, da ficha ou do `visto_em` do
+   arquivo.
 
 ## Pare se
 
-- Pasta `elm/` vazia e sem ET → nada a publicar: devolva, sem gravar a linha Publicação (linha ausente = nada a
-  publicar).
+- Nada a subir e sem ET → devolva, sem gravar a linha Publicação (linha ausente = nada a publicar).

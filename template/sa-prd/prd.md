@@ -1,5 +1,5 @@
 ---
-{"resumo": "PRD do épico (prd.md): Aprovado no topo, Problema, Objetivos e métricas, Atores, Requisitos (um bloco por requisito com Tipo e Ação), Fora do escopo, Decisões, Em aberto e Mudanças, com o checklist do validar."}
+{"resumo": "PRD do épico (prd.md): Aprovado no topo, Problema, Objetivos e métricas, Atores, Requisitos (a tabela dos que o épico muda, com o texto no arquivo de cada um), Fora do escopo, Decisões, Em aberto e Mudanças, com o checklist do validar."}
 ---
 ```markdown
 # PRD — ep-<nn> <título>
@@ -21,10 +21,10 @@
 
 ## Requisitos
 
-### <sigla>-<id> · <título>
-**Tipo:** HF | UC | REG | MSG | EL | GL | RF | RNF · **Ação:** inclui | altera | exclui · **Fonte:** D-<nn> | ata-<nn> [mm:ss] | <sigla>-<id>
-
-<corpo pelo template do tipo>
+| Requisito | Ação | O que muda | Fonte |
+|---|---|---|---|
+| HF-emprestimo-04 Renovar pelo site | inclui | o leitor renova sem ir ao balcão | D-02 |
+| REG-2101 Validar empréstimo | altera | o limite passa de 5 para 8 livros | ata-03 [12:40] |
 
 ## Fora do escopo
 
@@ -51,10 +51,9 @@
 
 - **Aprovado:** de quem tem `produto`, logo abaixo do título, gravado pela `sa-prd.prd` ou pelo Quadro Kanban. Mudança depois da aprovação tira a linha (volta a `—`),
   ganha uma linha em Mudanças e pede a aprovação de novo.
-- **Id do requisito:** existente = `<sigla>-<id do ELM>` (sem ELM, o id da especificação vigente); novo = provisório
-  `<sigla>-ep<nn>-<nn>` (ex.: `REG-ep03-01`; com a chave `equipes`, `REG-cor-ep03-01`), trocado pelo id do ELM na publicação da fatia. O id nunca é
-  reaproveitado; o que sai fica com Ação exclui.
-- **Requisito só citado** (o existente que não muda) vai no texto pelo id, sem bloco.
+- **Requisitos:** o texto de cada um mora no arquivo dele, em `<planejamento>/requisitos/`; aqui vão o id, o título, a ação
+  (inclui · altera · exclui), o que muda em uma frase e a fonte. O id não muda nem é reaproveitado. O existente que não muda não entra.
+- **PRD antigo**, com um bloco por requisito: continua valendo; o texto passa ao arquivo quando a fatia o abre.
 - **Decisões** continuam a numeração D-nn do `pitch.md`.
 - **Mudanças:** Versão = `v<N>`; Origem ∈ pedido · `ata-nn` · `protótipo v<N>` · `ft-nnn`. A aprovação de cada versão
   é a linha Aprovado do topo.
@@ -63,7 +62,7 @@
 ## Checklist
 
 - [ ] Todas as seções presentes; Problema, Objetivos e métricas, Atores e Requisitos preenchidos.
-- [ ] Todo requisito com id, Tipo e Ação.
+- [ ] Todo requisito da tabela com o arquivo dele, a ação e o que muda.
 - [ ] Nenhuma regra, valor ou ator sem fonte (D-nn, ATA, requisito vigente ou código).
 - [ ] Todo Em aberto com Para quem e Bloqueia.
 - [ ] EL só com Telas = `sim` e com o protótipo aprovado (D-nn `Protótipo v<N> aprovado`); UC só com Casos de uso = `sim`.

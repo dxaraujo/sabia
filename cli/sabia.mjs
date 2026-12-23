@@ -17,6 +17,7 @@ import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, ler
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipeDoCli, equipesDe, lerEquipes, planDe, sugerirPerfil } from "./equipes.mjs";
 import { entrada } from "./entrada.mjs";
 import { COMANDOS_GRAVAR } from "./gravar.mjs";
+import { COMANDOS_REQUISITOS } from "./requisitos.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
 import { gravarModo, modoAMigrar, tipoDe } from "./modo.mjs";
 import { ORIENTACAO, cfgComEquipe, cfgDe, conferirPas, converterPas, levantamento, moverAdrs, orientacao, verificar as verificarMigracao, virarChave } from "./migracao.mjs";
@@ -2335,7 +2336,7 @@ const USO = [
     "      grava (item novo, impedir, liberar, cancelar, sprint e backlog, prioridade e as transições sem agente: triagem,\n" +
     "      aprovações do pitch, do PRD e da ficha, assumir e concluir) com commit e push na branch base,\n" +
     "      para quem é do equipe.json pelo .sabia/local/perfil.json (sem ele, no terminal, o painel pergunta antes de abrir); fora da branch base ou com alteração pendente, só mostra\n" +
-    "      o clique no card abre a página do item (ficha, na fatia e no bug as abas ELM, Spec e Protótipos, com os arquivos do elm/, os\n" +
+    "      o clique no card abre a página do item (ficha, na fatia e no bug as abas Requisitos, Spec e Protótipos, com os requisitos que o item muda, os\n" +
     "      documentos da pasta da spec e as versões do protótipo com as capturas das telas num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
@@ -2351,6 +2352,16 @@ const USO = [
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +
     "      as sprints passadas abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas"],
+  ["sabia requisitos situacao", "onde cada requisito está: em análise, aprovado, em trabalho, implementado ou provado, e o que falta subir ao ELM (só lê)", "[<item> | <requisito> | <funcionalidade>] [--json] [--projeto <pasta>]"],
+  ["sabia requisitos novo", "reserva o id e cria o arquivo de um requisito novo em <planejamento>/requisitos/", "<HF|UC|REG|MSG|EL|GL|RF|RNF> \"<título>\" --funcionalidade <nome | _comum> [--item <id>] [--equipe <sigla>] [--projeto <pasta>]"],
+  ["sabia requisitos abrir", "a cópia de trabalho de um requisito que vai mudar, tirada de docs/requisitos/ ou do texto do ELM", "<requisito> --item <id> [--arquivo <texto.md>] [--visto <modificado_em>] [--titulo \"<título>\"] [--funcionalidade <nome>] [--projeto <pasta>]"],
+  ["sabia requisitos aprovar", "grava quem aprovou, a marca do texto e a versão (o comportamento mudou: 1.0 → 2.0)", "<requisito>… [--so-texto] (1.0 → 1.1) [--sem-conferir] (o ELM não respondeu) [--equipe <sigla>] [--projeto <pasta>]"],
+  ["sabia requisitos mover", "o item terminou: leva os requisitos dele a docs/requisitos/<funcionalidade>/, sem commit", "<item> [--funcionalidade <nome>] [--mesclado] [--projeto <pasta>]"],
+  ["sabia requisitos soltar", "o item foi cancelado: tira-o dos requisitos em trabalho; a cópia que ninguém mais usa sai", "<item> [--projeto <pasta>]"],
+  ["sabia requisitos corpo", "o texto que sobe ao ELM, sem o cabeçalho e com os links", "<requisito> [--json] [--projeto <pasta>]"],
+  ["sabia requisitos publicado", "anota no arquivo o número e a versão do ELM, depois de subir ou de trazer o texto", "<requisito> [--elm <número>] [--visto <modificado_em>] [--projeto <pasta>]"],
+  ["sabia requisitos delta", "só no OpenSpec: monta o specs/<funcionalidade>/spec.md do item com o texto completo", "<item> [--projeto <pasta>]"],
+  ["sabia requisitos migrar", "passa ao formato novo os requisitos que estão no elm/ das pastas de spec; sem --gravar, só mostra", "[--funcionalidade <nome>] [--gravar] [--projeto <pasta>]"],
   ["sabia entrada", "a entrada comum de quem pega um item: os fatos dele (tipo, status, branch, spec, responsável) e o primeiro caso que casa (não registrado, terminal, impedido, papel, branch), com a pergunta a fazer (só lê)", "<id | número do EWM | DEV <n>> --fluxo <skill.fluxo> [--equipe <sigla>] [--projeto <pasta>] [--framework <pasta>]\n" +
     "      sai com 0 (segue), 2 (há uma pergunta à pessoa) ou 3 (pare)"],
   ["sabia gravar preparar", "leva a sessão à branch base da equipe e a põe em dia com o remoto, antes de o fluxo gravar; o que precisa do sim da pessoa sai como pergunta, com o comando do sim", "[<arquivos já escritos pelo fluxo>] [--trocar] [--rebase] [--publicar | --sem-publicar] [--id <id> | --equipe <sigla>] [--projeto <pasta>]\n" +
@@ -2407,9 +2418,9 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar", "soTexto", "semConferir", "mesclado"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito", "funcionalidade", "item", "arquivo", "visto", "titulo", "elm"];
 
 const diaDe = (c) => (c.agora?.() ?? new Date()).toISOString().slice(0, 10);
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
@@ -2467,7 +2478,7 @@ async function ateFechar(q) {
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
 const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
-  "entrada", ...Object.keys(COMANDOS_GRAVAR).map((c) => `gravar ${c}`), ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
+  "entrada", ...Object.keys(COMANDOS_GRAVAR).map((c) => `gravar ${c}`), ...Object.keys(COMANDOS_REQUISITOS).map((c) => `requisitos ${c}`), ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
   atualizar: (_, o) => atualizar(o),
@@ -2610,6 +2621,7 @@ const COMANDOS = {
     return r.codigo;
   }])),
   entrada: (p, o) => { const r = entrada(p.join(" "), o, { exec: ctx.exec, hoje: diaDe(ctx) }); ctx.log(r.texto); return r.codigo; },
+  ...Object.fromEntries(Object.entries(COMANDOS_REQUISITOS).map(([c, fn]) => [`requisitos ${c}`, (p, o) => { const r = fn(p, o, { hoje: diaDe(ctx) }); if (o.json) return void ctx.log(JSON.stringify(r, null, 2)); if (c === "corpo" && r.sem_numero.length) ctx.tela.aviso(`${r.sem_numero.join(", ")} ainda sem número no ELM: vai como texto`); ctx.log(r.texto); }])),
   ...Object.fromEntries(Object.entries(COMANDOS_GRAVAR).map(([c, fn]) => [`gravar ${c}`, (p, o) => { const r = fn(p, o, { exec: ctx.exec }); ctx.log(r.texto); return r.codigo; }])),
   rota: ([arquivo], o) => {
     if (!arquivo && !o.fluxo && !o.mapa) throw new Error("diga o arquivo, o --fluxo ou o --mapa — veja: sabia rota -h");
@@ -2623,10 +2635,10 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop", "reversa", "gravar"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop", "reversa", "gravar", "requisitos"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
-  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : grupo === "gravar" ? "preparar" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
+  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : grupo === "gravar" ? "preparar" : grupo === "requisitos" ? "situacao" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `${grupo} ${sub}` : cmd}" — veja sabia -h`); return 1; }
   if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && grupo !== "migracao" ? grupo : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal

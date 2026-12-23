@@ -161,7 +161,7 @@ template/template-hf.md                template do tipo HF, idem
   (coluna Desviável do catálogo) e traz em `papeis` o papel de cada um (HF, UC, REG, MSG, EL, RF, RNF e ATA: `especificador` ou `produto`; ET: `desenvolvedor`; CT: `verificador`); sem ele, o
   CLI e o gerador recusam o toolkit, dizendo o papel que falta. O gerador põe no prompt de cada dono a linha **Tipos com skill de toolkit**: no passo, o
   tipo sai pela skill, que segue o fluxo com o template, quando há, pelo caminho na pasta instalada (`.sabia/toolkits/<nome>/`,
-  de leitura para todos os agentes), escrevendo no formato do Sabiá (no arquivo de `elm/`, o do `sa-elm/elm-arquivo.md`; no bloco do `prd.md`, o mesmo corpo,
+  de leitura para todos os agentes), escrevendo no formato do Sabiá (no requisito, o do `sa-elm/elm-arquivo.md`; no bloco do `prd.md`, o mesmo corpo,
   sem frontmatter; o corpo nunca tem título Markdown), e volta ao passo. O gerador imprime a seção
   que a setup grava no `sabia.md`: o fluxo, o template e a skill de cada tipo, e os itens de critério de revisão.
 - **Template do núcleo:** o toolkit não troca template do Sabiá. O tipo que não vai por `tipos`, e o tipo fora do passo de

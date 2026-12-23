@@ -3,8 +3,7 @@
 ---
 # História de usuário (HF)
 
-Um comportamento observável, com o valor para quem o usa. O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de
-`elm/` (no arquivo, o frontmatter do `sa-elm/elm-arquivo.md` vem antes).
+Um comportamento observável, com o valor para quem o usa. O começo do arquivo é o do `sa-elm/elm-arquivo.md`.
 
 ```markdown
 **Narrativa:**
@@ -68,13 +67,14 @@ FE01 · <condição>: <o que acontece>.
   se desmembra em HF mãe (acesso, abas, ordenação, paginação) e filhas.
 - Nenhum componente de tela, caminho de arquivo, classe ou SQL. Botões, campos e mensagens entre aspas; perfis e
   status em negrito.
-- **Regra:** citada uma vez, pelo link e sem prefixo, no passo em que é aplicada; não há tabela de regras no fim.
+- **Regra:** citada pelo id no passo em que é aplicada (`REG-2101`, ou `REG-2101/R3` para uma condição só), sem copiar o texto
+  dela; não há tabela de regras no fim.
 - **Desvio:** `(FA01)` ou `(FE01)` no passo em que acontece. O título do FA e do FE é só a condição, porque mais de um passo pode desviar para ele.
 - **Quebra de linha:** linhas seguidas do mesmo bloco terminam com ` \`; sem isso, o ELM junta tudo numa linha.
-- **Referência só para baixo:** REG, EL, MSG, GL e UC, nunca a ET. O que já existe no ELM leva link para o arquivo
-  dele (`[REG-2087 <título>](2087-REG-<slug>.md)`); o novo, só o id provisório (`REG-ep03-02`). Na publicação, a REG
+- **Referência só para baixo:** REG, EL, MSG, GL e UC, nunca a ET. Só o id e, se ajudar, o título. Na publicação, a REG
   entra em embed na história de usuário.
-- Os cenários não têm CT-nn: o CT-nn nasce na ficha da fatia, que diz qual cenário cobre.
+- **O cenário é escrito uma vez só, aqui.** O CT-nn nasce na ficha da fatia, que cita o cenário (`HF-emprestimo-04 1.2`) sem
+  copiar o texto.
 - Só dado fictício nos exemplos.
 
 ## Checklist
@@ -90,7 +90,7 @@ FE01 · <condição>: <o que acontece>.
 
 ## Validação formal
 
-Conferência mecânica, feita por você a cada edição e antes da aprovação, no bloco do `prd.md` e no arquivo de `elm/`.
+Conferência mecânica, feita por você a cada edição e antes da aprovação.
 Não é leitura por cima: monte a tabela pedida, linha por linha do arquivo, e só então responda cada item. Mostre o
 resultado na sessão (`item · ok | falha · linha`). Falha de forma, corrija e confira de novo. Falha que pede conteúdo
 (fluxo que falta, desvio sem gatilho, referência a algo que não existe) não se resolve inventando: vai ao Em aberto,
@@ -112,5 +112,5 @@ cobrem`) e a dos cenários (`número · Quando · Então · fluxo coberto`).
 - [ ] **Cobertura:** o fluxo básico e cada FA e FE têm pelo menos um cenário; cenário que não cobre fluxo nenhum é
   fluxo que falta ou cenário a mais.
 - [ ] **Menção em texto corrido** a fluxo, passo ou cenário aponta para o que existe.
-- [ ] **Referências:** toda REG, EL, MSG, GL, UC e HF citada existe (arquivo em `elm/`, vigente, ou id provisório
-  desta fatia ou épico), com o título igual ao do artefato; link para arquivo que existe; cada REG citada uma vez.
+- [ ] **Referências:** toda REG, EL, MSG, GL, UC e HF citada existe no planejamento, em
+  `docs/requisitos/` ou no ELM, com o título igual quando ele é citado.

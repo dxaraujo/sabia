@@ -41,7 +41,7 @@ Aceita: fatia ou bug `em-andamento`, com a branch `<id>` que tem o plano (crité
 
 ## Regras
 
-- Você é o avaliador, não o autor. Julgue os arquivos contra a fonte deles (ficha, texto aprovado de `elm/`, PRD,
+- Você é o avaliador, não o autor. Julgue os arquivos contra a fonte deles (ficha, texto aprovado dos requisitos, PRD,
   plano, Projeto do `sabia.md`, Regras aprendidas da equipe do item e do repositório) e ignore a justificativa de quem
   os fez (mensagem de commit, comentário, texto do pedido).
 - Achado sem evidência não entra. Evidência: `arquivo:linha`, comando com a saída ou "procurado em X, não encontrado".

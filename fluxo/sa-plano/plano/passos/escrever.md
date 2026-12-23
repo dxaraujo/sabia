@@ -17,8 +17,8 @@ O delta, os fatos da pesquisa, as decisões, a trilha (`status.md`), o tipo (fat
 
    Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `status.md` e, no completo, o `research.md`.
 2. Completo: uma parte por vez, com o passo `revisar` entre elas.
-3. **Sem repetir.** O requisito mora no delta, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nn` e o id, sem
-   copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da pasta, sem o `elm/`: até
+3. **Sem repetir.** O requisito mora no arquivo dele, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nn` e o id, sem
+   copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da pasta: até
    1.200 palavras na rápida e 2.500 no completo; passou, veja o que está repetido (o painel avisa, nada trava).
    `design.md`: os títulos do formato, Decisões técnicas e os critérios de pronto (Cenário `CT-nn` · Como executar · Onde
    verificar).

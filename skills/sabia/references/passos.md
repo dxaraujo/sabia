@@ -61,9 +61,8 @@ com o template do tipo, lidos pelo caminho na pasta do toolkit, ou, sem eles, as
 - **Como o agente sabe:** a linha **Tipos com skill de toolkit** do prompt do dono de cada passo de desvio (gerada do
   `agentes.json`), com a skill do toolkit ligada a ele — a skill traz em `papeis` o papel de cada dono, senão o CLI e o
   gerador recusam o toolkit; sem agente, a seção **Tipos com skill de toolkit** do `.sabia/sabia.md`.
-- **Contrato, na volta ao passo:** o arquivo pela coluna Arquivo do catálogo, no formato do Sabiá (no arquivo de
-  `elm/`: o frontmatter `type` · `title` · `status` · `sources` e o corpo pelo template do tipo; no bloco do `prd.md`,
-  o mesmo corpo, sem frontmatter). Fora dele → o dono completa no próprio passo e registra em Desvios do
+- **Contrato, na volta ao passo:** o arquivo pela coluna Arquivo do catálogo, no formato do Sabiá (no requisito,
+  o do `sa-elm/elm-arquivo.md`, com o corpo pelo template do tipo). Fora dele → o dono completa no próprio passo e registra em Desvios do
   `status.md`.
 - **Template do núcleo:** o toolkit não troca template do Sabiá. A cópia do projeto em
   `.sabia/template/requisitos/template-<tipo>.md` vale sobre o template em vigor do tipo, do Sabiá ou do toolkit.

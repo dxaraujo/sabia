@@ -12,8 +12,8 @@
 ---
 # Archive — a spec depois do merge
 
-Roda depois do merge do código. No OpenSpec, arquiva a spec da fatia; no Kiro, a deixa no lugar, porque o vigente
-são as specs em `.kiro/specs/`. Com ELM, quem encerra publica no DOORS os arquivos já aprovados, com o "sim" da escrita; sem o sim, grava
+Roda depois do merge do código. No OpenSpec, arquiva a spec da fatia; no Kiro, a deixa no lugar. O vigente é
+`docs/requisitos/`, que o `sa-desenvolver.encerrar.concluir` já atualizou. Com ELM, quem encerra publica no DOORS os requisitos já aprovados, com o "sim" da escrita; sem o sim, grava
 `Publicação: pendente` no `status.md`, e a `sa-status.painel` mostra a pendência. Nunca trava.
 
 ## Entrada: desvios do fluxo

@@ -17,7 +17,7 @@ de cada agente e nas skills:
 2. **Subagente de papel** (a cópia do agente que a sessão principal lança): roda só o papel recebido, não lança outro
    (trava `um-nivel-de-subagente`) e devolve o resultado. Quem lançou confere o `git status` antes e depois: na
    pesquisa e na revisão, nada muda; na verificação, só o `CT.csv` (roda a aplicação pelo Executar do `sabia.md`, com
-   curl só na URL de teste); na tarefa e na edição de `elm/`, só os arquivos dela. Sem merge, sem ELM, sem gravar na
+   curl só na URL de teste); na tarefa e na edição dos requisitos, só os arquivos dela. Sem merge, sem ELM, sem gravar na
    branch base.
 3. **ELM:** só com `elm` diferente de `false`. Leitura em todos; escrita só na sessão principal, com a prévia e o
    "sim"; nunca nos subagentes nem na IA autopilot.
@@ -29,7 +29,7 @@ de cada agente e nas skills:
    git da branch, das URLs de teste e das leituras do `gitlabpr` e do CI continuam bloqueados. O disjuntor do
    `acordos.json` limita cada item.
 5. **IA autopilot da especificação** (`sa-especificador`, regras do fluxo `sa-especificar.elm`): outro autopilot, com as regras
-   dele: a edição de `elm/` vai ao subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
+   dele: a edição dos requisitos vai ao subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
 
 ## Pare se
 

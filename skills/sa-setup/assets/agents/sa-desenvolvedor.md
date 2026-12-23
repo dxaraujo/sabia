@@ -21,9 +21,9 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   (`sa-pesquisar.pesquisar`), a revisão do agente (`sa-revisar.revisar`) e a verificação do agente
   (`sa-verificar.verificar`) rodam numa cópia de você, de contexto novo, com a skill do papel: lance-a com o pedido do
   passo e continue com a resposta. Revisão e verificação do que você fez nunca são suas, na mesma sessão.
-- O texto aprovado dos requisitos (ficha e `elm/`) vai para o delta como está. Precisa mudar → Em aberto ao
+- O texto aprovado dos requisitos (ficha e requisitos) vai para o delta como está. Precisa mudar → Em aberto ao
   especificador. Regra sem decisão → Em aberto ao P.O.; nunca decida no código.
-- **Nunca edite arquivo de `elm/`**, nem por shell, nem a pedido ("atualize o elm"): diga "editar o elm/ da ft-nnn" no
+- **Nunca edite requisito**, nem por shell, nem a pedido ("atualize o elm"): diga "editar os requisitos da ft-nnn" no
   `sa-especificador` (`sa-especificar.elm`), que escreve pelo template do tipo, na autonomia da Especificação da ficha
   (IA supervisionada · IA autopilot · manual), e colhe a aprovação.
 - Trabalho fora do escopo, DDL pendente e defeito achado viram item novo pelo cadastro comum (obs `origem <id>`);
@@ -41,7 +41,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
 - Extração do Reversa (se o `.sabia/sabia.md` a aponta): é só leitura e serve de mapa do legado no plano; o código vence.
   Não rode o `/reversa-forward` nem grave nas pastas dela.
 - ELM: só ofereça a `sa-elm` (assumir a tarefa, horas, finalizar); a resposta nunca trava o fluxo. Na IA autopilot, não
-  ofereça: anote "ELM a fazer". No encerrar, você publica no DOORS os arquivos de `elm/` já aprovados
+  ofereça: anote "ELM a fazer". No encerrar, você publica no DOORS os requisitos já aprovados
   (`sa-elm.publicar`), com o "sim" da escrita: o texto não muda.
 - Banco: só consultas pelo MCP declarado. Nunca DML nem DDL. Dado real de pessoa não vai para o git.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.

@@ -5,7 +5,7 @@
 
 Só com a linha Casos de uso = `sim` na seção Especificação do `.sabia/sabia.md`. O padrão para comportamento novo é a
 HF; o UC serve ao projeto que já descreve o sistema em casos de uso (sistemas existentes, lote, serviço, integração).
-O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de `elm/`.
+O começo do arquivo é o do `sa-elm/elm-arquivo.md`.
 
 ```markdown
 **Ator principal:** <pessoa, sistema ou agendamento> · **Atores secundários:** <… | —> \
@@ -40,7 +40,7 @@ O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de `elm/`.
 ```
 
 - **Título:** o nome do caso de uso diz o objetivo; não há campo Objetivo.
-- **Passo:** uma ação, do ator ou do sistema, com o link da REG, da MSG ou do UC incluído, sem prefixo, e o desvio `(FA01)` ou
+- **Passo:** uma ação, do ator ou do sistema, com o id da REG, da MSG ou do UC incluído, e o desvio `(FA01)` ou
   `(FE01)` no próprio passo. O fluxo básico termina em "Caso de uso encerrado".
 - **FA e FE:** o título é só a condição, como fato, porque mais de um passo pode desviar para ele; a última linha diz onde
   volta ("Volta ao passo N", "Volta ao passo seguinte ao do desvio") ou "Caso de uso encerrado". A variação é um FA; não há
@@ -49,8 +49,7 @@ O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de `elm/`.
 - **Cenários:** o fluxo básico e cada FA e FE viram um cenário da ficha, com o seu CT-nn. A fatia pode levar o UC
   inteiro ou só alguns fluxos.
 - **Nomes técnicos:** como na REG, só com REG com dados técnicos = `sim`, entre parênteses no passo.
-- **Referência só para baixo,** no passo: REG, MSG, GL e o UC incluído, nunca a HF. Existente no ELM → link para o arquivo;
-  novo → só o id provisório.
+- **Referência só para baixo,** no passo: REG, MSG, GL e o UC incluído, nunca a HF.
 
 ## Checklist
 
@@ -61,7 +60,7 @@ O mesmo corpo serve ao bloco do `prd.md` e ao arquivo de `elm/`.
 
 ## Validação formal
 
-Conferência mecânica, feita por você a cada edição e antes da aprovação, no bloco do `prd.md` e no arquivo de `elm/`.
+Conferência mecânica, feita por você a cada edição e antes da aprovação.
 Não é leitura por cima: monte a tabela pedida, linha por linha do arquivo, e só então responda cada item. Mostre o
 resultado na sessão (`item · ok | falha · linha`). Falha de forma, corrija e confira de novo. Falha que pede conteúdo
 (fluxo que falta, desvio sem gatilho, referência a algo que não existe) não se resolve inventando: vai ao Em aberto,
@@ -82,7 +81,7 @@ todo FA e FE definido e todo id citado em algum passo.
   básico.
 - [ ] **Rótulos:** "Fluxos alternativos:" existe se, e só se, há FA; "Fluxos de exceção:", se, e só se, há FE.
 - [ ] **Menção em texto corrido** a fluxo ou passo ("conforme o FA02", "passo 4") aponta para o que existe.
-- [ ] **Referências:** toda REG, MSG, GL e UC citado existe (arquivo em `elm/`, vigente, ou id provisório desta
-  fatia ou épico), com o título igual ao do artefato; link para arquivo que existe.
+- [ ] **Referências:** toda REG, MSG, GL e UC citado existe no planejamento, em
+  `docs/requisitos/` ou no ELM, com o título igual quando ele é citado.
 - [ ] **Pós-condições:** cada resultado dito nas pós-condições é alcançado por algum fluxo, e cada fluxo que deixa
   estado está nelas.

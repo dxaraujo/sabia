@@ -71,7 +71,7 @@ Então o desconto aplicado é de R$ 50,00
 
 ## Artefatos afetados
 - REG-2101 · altera · versão de referência 2026-10-12T14:03
-- GL-ft031-01 · inclui · versão de referência —
+- MSG-desconto-02 · inclui · versão de referência —
 
 ## Em aberto
 | Pergunta | Para quem | Bloqueia |
@@ -97,14 +97,14 @@ para a aprovação.
 | Aprovado | `<usuario> · AAAA-MM-DD` de qualquer pessoa do `equipe.json` (a da sessão, que disse o sim) · `—`; logo abaixo do título. Mudança em Pedido, Regras, Cenários, Não muda, Decisões ou artefato afetado novo volta a `—`; Especificação, versão de referência e Em aberto resolvido sem mudar regra não tiram | `sa-refinar.detalhar` · `sa-refinar.fatiar` · Quadro Kanban (aprovar e tirar a aprovação) |
 | Tipo | `fatia` · `bug` | o cadastro |
 | Pai | `ep-nn` · `—` | `sa-refinar.fatiar` · `sa-triar.triar` · Quadro Kanban (aceitar na triagem) |
-| Especificação | `IA supervisionada` · `IA autopilot` · `manual`; a recomendada é a `autonomia` do `.sabia/local/perfil.json` de quem conduz. A linha só existe com ELM e artefatos afetados com `inclui`, `altera` ou `exclui`. Fixa até o fim da especificação e independente da autonomia da codificação. No `IA autopilot`, só a edição de `elm/` vai a um subagente, sem perguntas (`sa-especificar.elm.editar`); a sessão principal grava e a pessoa aprova cada arquivo | `sa-refinar.detalhar` |
+| Especificação | `IA supervisionada` · `IA autopilot` · `manual`; a recomendada é a `autonomia` do `.sabia/local/perfil.json` de quem conduz. A linha só existe com artefatos afetados com `inclui`, `altera` ou `exclui`. Fixa até o fim da especificação e independente da autonomia da codificação. No `IA autopilot`, só a edição do texto vai a um subagente, sem perguntas (`sa-especificar.elm.editar`); a sessão principal grava e a pessoa aprova cada arquivo | `sa-refinar.detalhar` |
 | Pedido | fatia: o que se quer e para quê, em uma ou duas frases · Quem pediu · Requisito citado (opcional). bug: Passos · Atual · Esperado · Reproduzido (`sim` · `não` · `detalhe insuficiente`) · Requisito citado (opcional) | o cadastro · `sa-triar.triar` |
 | No sistema novo | só no item migrado, logo depois do Pedido: tabela `Regra \| Situação \| Onde`, com Situação ∈ `já existe` · `tem parte` · `faz diferente` · `não achada` · `a conferir` · `sem par` · `sem confronto`. Não vai ao backlog nem ao quadro | `sabia projeto` · `sa-refinar.detalhar` |
 | Não implementar | só no item migrado: tabela `Regra \| O que era \| Por que não vai`, as regras da mesma parte do legado que ficaram de fora. Nenhuma vira cenário nem código | `sabia projeto` |
 | Regras | `R<n> · <texto> · fonte: <D-nn \| <sigla>-<id>>` | `sa-refinar.detalhar` |
-| Cenários | `**CT-nn · <título>**` + Dado / Quando / Então, com o Então verificável e com valores. O `CT-nn` é sequencial na ficha; o teste e o `CT.csv` usam `ft-<nnn> CT-nn` | `sa-refinar.detalhar` |
+| Cenários | `**CT-nn · <título>**` + Dado / Quando / Então, com o Então verificável e com valores. O cenário que já está na história do requisito não é copiado: `**CT-nn · <título>** · HF-emprestimo-04 1.2`. O `CT-nn` é sequencial na ficha; o teste e o `CT.csv` usam `ft-<nnn> CT-nn` | `sa-refinar.detalhar` |
 | Não muda | lista do que não pode mudar (regressão) | `sa-refinar.detalhar` |
-| Artefatos afetados | uma linha por requisito tocado: `<sigla>-<id> · inclui \| altera \| exclui · versão de referência <modificado_em do DOORS \| —>`, com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF` e `<id>` = id do ELM ou provisório `<ep\|ft>nn-nn` (ex.: `REG-ep03-01`); versão `—` no requisito novo e sem ELM. Nenhum requisito tocado: a seção não aparece | `sa-refinar.detalhar` · `sa-refinar.fatiar` |
+| Artefatos afetados | uma linha por requisito tocado: `<sigla>-<id> · inclui \| altera \| exclui · versão de referência <modificado_em do DOORS \| —>`, com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF` e o id do arquivo do requisito (`REG-2101`, `HF-emprestimo-04`); versão `—` no requisito novo e sem ELM. Nenhum requisito tocado: a seção não aparece | `sa-refinar.detalhar` · `sa-refinar.fatiar` |
 | Em aberto | tabela `Pergunta \| Para quem \| Bloqueia`, com Bloqueia ∈ `esta fatia` · `CT-nn` · `<sigla>-<id>` · `nada` | `sa-refinar.detalhar` · `sa-entrevistar.entrevistar` |
 | Decisões | tabela `D-nn \| Decisão \| Por quê \| Quem \| Quando \| Fonte`; `D-nn` sequencial no arquivo; Quem = `<nome> (<papel>)` ou `suposição`; Quando = AAAA-MM-DD; Fonte ∈ `conversa` · `ata-nn [mm:ss]` · `e-mail` · `protótipo v<N>` | `sa-refinar.detalhar` · `sa-entrevistar.entrevistar` · `sa-especificar.reuniao` |
 

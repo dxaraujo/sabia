@@ -12,10 +12,10 @@ Ficha da fatia e do bug: o template `sa-refinar/ficha.md`. Pitch do épico: o te
 - Projeto com a extração do Reversa (linha Documentação do legado do `.sabia/sabia.md`): o vigente sai também dela,
   pelas regras do [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md); regra ou fluxo sem requisito no ELM entra nos artefatos afetados como `inclui`.
 - Qualquer pessoa conduz. Quem tem `produto` no `equipe.json` decide a decisão de investimento, ordena e aprova pitch,
-  PRD e fatias; quem tem `especificador` ou `produto` aprova os arquivos de `elm/`. Sem essa pessoa na sessão, mostre os nomes com a
+  PRD e fatias; quem tem `especificador` ou `produto` aprova os requisitos. Sem essa pessoa na sessão, mostre os nomes com a
   booleana e não grave a decisão. A ficha é aprovada por qualquer pessoa do `equipe.json`, a da sessão
   (`sa-refinar.detalhar.ficha`).
-- Linhas do `backlog.md`, pitch, ficha e arquivos de `elm/` vão por commit direto na branch base, com a
+- Linhas do `backlog.md`, pitch, ficha e requisitos vão por commit direto na branch base, com a
   aprovação no topo do próprio documento: `**Aprovado:** <usuario> · AAAA-MM-DD`. Qualquer mudança depois do
   Aprovado volta a linha para `**Aprovado:** —` até a nova aprovação; na ficha, valem as exceções do passo `ficha`.
 - Decisões vão na seção Decisões do documento (pitch antes da decisão de investir, PRD depois, ficha na fatia), sempre em tabela

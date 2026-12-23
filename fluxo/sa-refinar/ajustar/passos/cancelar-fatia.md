@@ -8,8 +8,8 @@ A fatia ou o bug e o motivo aprovados no passo `previa`.
 ## Faça
 
 1. Status `cancelada`, coluna `motivo` `<texto> · desde <hoje>`.
-2. A pasta da spec da fatia (com `elm/`), se existe na branch base, sai no mesmo commit (`git rm`), para não valer como
-   vigente nem prender artefato.
+2. No mesmo commit: `npx sabia requisitos soltar <id>`, que tira a fatia dos requisitos (a cópia que ninguém mais usa sai do
+   planejamento), e `git rm` da pasta da spec, se existe na branch base.
 3. Era a última fatia aberta do épico (aberta = não `concluida` nem `cancelada`)?
    - Com alguma `concluida`: o épico fica `concluido`, com `concluida_em` = hoje.
    - Sem nenhuma `concluida`: o épico fica `cancelado`, `motivo` `fatias canceladas · desde <hoje>`.

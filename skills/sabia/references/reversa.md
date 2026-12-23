@@ -19,8 +19,8 @@ Cada afirmação da extração traz a confiança:
 | 🟡 inferido | deduzido de padrão | pista: confira no código antes de citar; sem conferir, vai para Não encontrado ou Em aberto |
 | 🔴 lacuna | o código não diz | pergunta para a pessoa (`sa-entrevistar`); nunca vira regra sozinha |
 
-- **Precedência**: código → arquivo de `elm/` aprovado e DOORS → extração 🟢. A extração nunca é o texto oficial do
-  requisito: com ELM, o oficial é o `elm/` aprovado.
+- **Precedência**: código → requisito aprovado e DOORS → extração 🟢. A extração nunca é o texto oficial do
+  requisito: com ELM, o oficial é o requisito aprovado.
 - **Idade**: a extração é uma foto. Diga a data dela (o último commit que tocou a pasta) junto do que achou; se o
   código do trecho tocado tem commit mais novo, avise "a extração do Reversa é anterior a <n> commits neste trecho" e
   confira no código o que citar.

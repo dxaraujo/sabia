@@ -12,7 +12,7 @@
    {"id": "devolver"}
  ]}
 ---
-# Conferir — sprint × EWM ou elm/ × DOORS, só leitura
+# Conferir — sprint × EWM ou requisitos × DOORS, só leitura
 
-Só leitura. Compara as tarefas do `sprint-<nn>.md` com o EWM (modo tarefas), ou os arquivos de `elm/` da fatia
+Só leitura. Compara as tarefas do `sprint-<nn>.md` com o EWM (modo tarefas), ou os requisitos da fatia
 com o DOORS atual (modo artefatos). No modo migração, lê do EWM os títulos que o `sabia migracao verificar` pede. O EWM nunca decide o status do `backlog.md`.

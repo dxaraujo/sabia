@@ -11,16 +11,16 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
    `sa-pesquisar`, com o `prd.md` e a lista provisória, duas respostas: onde entra o gatilho do PRD e que módulos cada
    fatia toca. Os fatos voltam na resposta; nada é gravado. Confira o `git status` antes e depois: a pesquisa não muda
    nada. Sem a ferramenta de subagente, rode a `sa-pesquisar.pesquisar` você mesmo, só em leitura.
-2. **Tabela**, com ids provisórios:
+2. **Tabela**, com as fatias numeradas F1, F2:
 
    ```
    | F | Título (comportamento) | Artefatos afetados | Tam. | Depende de |
    |---|---|---|---|---|
-   | F1 | Bloquear a conta após 3 tentativas inválidas | HF-ep03-01 · inclui · REG-2101 · altera | M | — |
-   | F2 | Desbloquear sozinho após 30 minutos | REG-ep03-02 · inclui | P | F1 |
+   | F1 | Bloquear a conta após 3 tentativas inválidas | HF-acesso-01 · inclui · REG-2101 · altera | M | — |
+   | F2 | Desbloquear sozinho após 30 minutos | REG-acesso-02 · inclui | P | F1 |
    ```
 
-   Artefatos afetados: os requisitos do PRD que a fatia toca (`<sigla>-epnn-nn` no novo, `<sigla>-<id do ELM>` no existente), com
+   Artefatos afetados: os requisitos do PRD que a fatia toca, com
    `inclui` · `altera` · `exclui`.
 3. **Boa fatia.**
    - Vertical: atravessa entrada → regra → dado → saída. A primeira é a mais fina que prova o caminho inteiro, do
@@ -31,7 +31,7 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
    - Independente quando der: dependência só quando uma precisa do que a outra entrega.
 4. **Cobertura.** Todo requisito do PRD fica em pelo menos uma fatia; todo cenário do PRD, em exatamente uma.
 5. **Mesmo artefato.** Duas fatias que alteram o mesmo artefato existente ficam em sequência (Depende de), e o mesmo
-   vale contra fatia aberta de outro épico que já tem esse artefato em `elm/`.
+   vale contra fatia aberta de outro épico que já o mudou em `<planejamento>/requisitos/`.
 
 ## Saída
 

@@ -13,4 +13,4 @@
 **Não confundir com:** <a mesma palavra com outro sentido, e o termo certo para ele>   <!-- só se houver -->
 ```
 
-- Um termo por conceito, no singular. O slug do arquivo de `elm/` é o termo em kebab-case.
+- Um termo por conceito, no singular. O slug do arquivo é o termo em kebab-case.
