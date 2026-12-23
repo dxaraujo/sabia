@@ -152,10 +152,10 @@ function textoDaTrava(presos, { copias, oficiais, itens }) {
 }
 
 /** Põe o `em_alteracao` dos oficiais em dia com quem está com cada um. → os caminhos que mudaram. Com várias equipes, só mexe
- *  na marca dos itens da equipe em uso: o backlog das outras, visto desta branch base, pode estar velho. */
-export function acertarMarcas(raiz) {
+ *  na marca dos itens da equipe do `item` (um id dela): o backlog das outras, visto desta branch base, pode estar velho. */
+export function acertarMarcas(raiz, item = null) {
   if (!fs.existsSync(path.join(raiz, OFICIAL))) return [];
-  const t = tudo(raiz), tr = trava(raiz, t), out = [], minha = equipesDe(raiz).length > 1 ? equipeDoCli(raiz)?.sigla?.toLowerCase() : null;
+  const t = tudo(raiz), tr = trava(raiz, t), out = [], minha = item && equipesDe(raiz).length > 1 ? partesDoId(item)?.sigla?.toLowerCase() ?? null : null;
   const daMinha = (id) => !minha || id.toLowerCase().startsWith(`${minha}-`);
   for (const r of t.oficiais) { const com = [...(minha ? (semAspas(r.fm.em_alteracao) ?? "").split(" ").filter((id) => id && !daMinha(id)) : []), ...tr.de(r).filter(daMinha)].join(" ") || null; if (com !== (semAspas(r.fm.em_alteracao) ?? null)) { gravar(raiz, r.caminho, montar({ ...r.fm, em_alteracao: com }, r.corpo)); out.push(r.caminho); } }
   return out;
@@ -472,7 +472,7 @@ export function abrir(raiz, [id], o = {}, { hoje } = {}) {
   const d = t.oficiais.find((r) => oMesmo(r, id)), c = noElm(raiz).find((r) => oMesmo(r, id)), outros = tr.de(d ?? c ?? { id, sigla: id.split("-")[0].toUpperCase(), numero: id.match(/-(\d+)$/)?.[1] }).filter((i) => !mesmoId(i, item));
   if (ativo && outros.length) throw recusa(item, outros.map((com) => ({ r: d ?? c ?? { id, titulo: "" }, com })), x, TRAVADA);
   const pasta = pastaDoItem(raiz, item, o), desde = ativo ? hoje : null, aviso = outros.length ? [`! está com a ${outros.join(", ")}: ${ehEpico(item) ? "este vai ao oficial depois do MR dela" : `a ${item} só começa depois do MR dela`}`] : [];
-  const fim = (r, rel, de) => { const cs = [rel, ...acertarMarcas(raiz)]; return { id: r, caminho: rel, caminhos: cs, texto: [`${r}: cópia ${de}`, rel, ...aviso].join("\n") }; };
+  const fim = (r, rel, de) => { const cs = [rel, ...acertarMarcas(raiz, item)]; return { id: r, caminho: rel, caminhos: cs, texto: [`${r}: cópia ${de}`, rel, ...aviso].join("\n") }; };
   if (d && !o.arquivo) { const rel = `${pasta}/${path.basename(d.caminho)}`; gravar(raiz, rel, montar(daCopia(d, { desde }), d.corpo)); return fim(d.id, rel, `de ${d.caminho}`); }
   const sigla = id.split("-")[0].toUpperCase(), numero = d?.numero ?? c?.numero ?? id.match(/^[A-Za-z]+-(\d+)$/)?.[1] ?? null, b = numero && !o.arquivo ? copiaDoElm(raiz).de(sigla, numero) : null, texto = o.arquivo ? partes(lerTexto(path.resolve(raiz, o.arquivo))) : null;
   if (!texto && !b) throw new Error(`${id} não está em ${OFICIAL}/${temElm(raiz) ? " nem na pasta local do ELM: baixe o texto (sa-elm.baixar) e passe --arquivo <texto.md> --visto <modificado_em>" : ""}, ou crie com sabia requisitos novo`);
@@ -572,7 +572,7 @@ export function levar(raiz, [id], o = {}, { hoje }) {
   // o épico aprovado que esperava esta fatia
   const espera = epico ? [] : [...new Set(t.copias.filter((c) => c.onde === "epico" && c.aprovado && prdAprovado(raiz, path.posix.dirname(c.caminho)) && foram.some((f) => f.startsWith(`${c.id}:`))).map((c) => c.item))];
   const seguiram = espera.map((e) => { const r = levar(raiz, [e], {}, { hoje }); r.caminhos.forEach((c) => tocados.add(c)); return `do ${e}, que esperava:\n${[...r.foram, ...r.ficaram.map((x) => `! ${x}`)].map((x) => `  ${x}`).join("\n")}`; });
-  for (const c of acertarMarcas(raiz)) tocados.add(c);
+  for (const c of acertarMarcas(raiz, id)) tocados.add(c);
   const texto = [...(foram.length ? [`foram ao oficial${epico ? ", aprovados, falta implementar" : ", implementados"}:`, ...foram.map((x) => `  ${x}`)] : []), ...(ficaram.length ? ["ficaram:", ...ficaram.map((x) => `  ! ${x}`)] : []), ...seguiram];
   return { foram, ficaram, caminhos: [...tocados], texto: texto.length ? [...texto, ...(tocados.size ? ["", doCommit([...tocados])] : [])].join("\n") : `${item} não muda requisito` };
 }
@@ -582,7 +582,7 @@ export function soltar(raiz, [id, ...quais]) {
   const item = itemValido(id); if (!item) throw new Error("diga o item: sabia requisitos soltar bib-ft-031");
   const t = tudo(raiz), sai = t.copias.filter((r) => mesmoId(r.item, item) && (!quais.length || quais.some((q) => oMesmo(r, q)))), citados = afetadosDaFicha(fichaDe(raiz, item)?.texto);
   for (const r of sai) apagar(raiz, r.caminho);
-  const sobra = t.oficiais.filter((r) => r.situacao === "aprovado" && (ehEpico(item) ? mesmoId(r.epico, item) : citados.some((a) => oMesmo(r, a.id)) || sai.some((s) => mesmoId(s.id, r.id)))).map((r) => r.id), caminhos = [...sai.map((r) => r.caminho), ...acertarMarcas(raiz)];
+  const sobra = t.oficiais.filter((r) => r.situacao === "aprovado" && (ehEpico(item) ? mesmoId(r.epico, item) : citados.some((a) => oMesmo(r, a.id)) || sai.some((s) => mesmoId(s.id, r.id)))).map((r) => r.id), caminhos = [...sai.map((r) => r.caminho), ...acertarMarcas(raiz, id)];
   const linhas = [...sai.map((r) => `${r.id}: a cópia saiu (o texto fica no git)`), ...(sobra.length ? [`continuam no oficial, aprovados e sem implementar: ${sobra.join(", ")}`, `se ninguém mais vai implementar, com o "sim": npx sabia requisitos desfazer ${sobra.join(" ")}`] : [])];
   return { caminhos, sobra, texto: linhas.length ? [...linhas, ...(caminhos.length ? ["", doCommit(caminhos)] : [])].join("\n") : `${item} não tem requisito` };
 }
@@ -713,7 +713,7 @@ export function requisitosDaAcao(raiz, acao, { hoje, equipe = null }) {
   if (acao.tipo === "aprovar-prd" && meus.length) { const comTexto = meus.filter((r) => !r.aprovado && limpo(r.corpo)); if (comTexto.length) soma(aprovar(raiz, comTexto.map((r) => r.id), { item: id, equipe }, { hoje })); avisos.push(...soma(levar(raiz, [id], { equipe }, { hoje })).ficaram); }
   else if (acao.tipo === "concluir" && !ehEpico(id) && itensDoBacklog(raiz).get(id)?.tipo !== "sustentação") avisos.push(...soma(levar(raiz, [id], { equipe }, { hoje })).ficaram);
   else if (acao.tipo === "cancelar" || acao.tipo === "nao-investir") { const r = soma(soltar(raiz, [id])); if (r.sobra.length) avisos.push(`${r.sobra.join(", ")}: aprovado e sem fatia; se ninguém vai implementar, peça "desfazer os requisitos do ${id}"`); }
-  caminhos.push(...acertarMarcas(raiz));
+  caminhos.push(...acertarMarcas(raiz, equipe && `${equipe}-ft-0`));
   return { caminhos: [...new Set(caminhos)], avisos };
 }
 

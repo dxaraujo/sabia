@@ -29,6 +29,7 @@
 - **Sem a ferramenta de subagente, nada para:** a revisão e a verificação rodam na própria sessão, e o MR diz que não foram independentes.
 - **Troca de branch sem pergunta** quando não há nada por gravar. Com alteração que não é do fluxo na árvore, continua parando.
 - **As lições do Kanban** saem na mesma pergunta do merge.
+- **`sabia gravar publicar` sem commit novo** diz que não há nada a publicar, em vez de "publicado".
 - **Documento que falta não para o trabalho:** sem a ficha ou sem cenários, o plano e a verificação os tiram do pedido e dizem isso. Codificar sem o
   plano leva ao plano, em vez de parar. O autor que revisa o próprio MR recebe a recomendação e segue.
 - **A fatia nasce sem aprovação** ao dividir o épico: quem a aprova é o refinamento, que a deixa elegível.

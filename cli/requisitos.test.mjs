@@ -296,3 +296,10 @@ test("os documentos antigos: achados pelo nome e pelo título, e trazidos com a 
   assert.deepEqual(C.antigos([], o).documentos, [{ caminho: "docs/manual/RN-007 Multa.md", tipo: "REG" }, { caminho: "docs/manual/cadastro.md", tipo: "UC" }]); assert.match(C.situacao([], o).texto, /fora do padrão: 2 documentos parecem requisitos, em docs\/manual/);
   const n = C.novo(["REG", "Multa"], { ...o, funcionalidade: "multa", arquivo: "docs/manual/RN-007 Multa.md" }); assert.match(le(p, n.caminho), /sources: \[\{id: docs\/manual\/RN-007 Multa\.md\}\]\n---\nCobra por dia\.\n$/);
 });
+
+test("com várias equipes, a marca do item de outra equipe não muda, porque o backlog dela pode estar velho nesta branch", () => {
+  const eqs = JSON.stringify({ equipes: ["bib", "aco"].map((sigla) => ({ sigla, nome: sigla, planejamento: `.sabia/planejamento/${sigla}`, branch_base: `develop-${sigla}` })), ids_com_sigla: true, alvos: ["kiro"] });
+  const p = projeto("marcas-de-duas", { ".sabia/config/agentes.json": eqs, [D]: doc("em_alteracao: aco-ft-003\n"), ...Object.fromEntries(["bib", "aco"].map((e) => [`.sabia/planejamento/${e}/backlog.md`, backlog([`${e}-ft-003`, "elegivel"])])) });
+  assert.deepEqual(acertarMarcas(p, "bib-ft-001"), []); assert.match(le(p, D), /em_alteracao: aco-ft-003/);
+  assert.equal(acertarMarcas(p, "aco-ft-003").length, 1); assert.ok(!/em_alteracao/.test(le(p, D)));
+});

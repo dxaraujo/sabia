@@ -164,7 +164,7 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   const mapa = pedidos.some((p) => cobre([c.eq.planejamento], p)) ? refazerMapa(c.raiz, c.eq.planejamento, { hoje: new Date().toISOString().slice(0, 10), equipe: c.eq.sigla }) : null;
   if (mapa && !cobre(pedidos, mapa)) { pedidos.push(mapa); if (!arquivos.length) c.git("add", "--", mapa); }
   // a marca de quem está com cada requisito segue o backlog: acerta-se aqui e vai no mesmo commit
-  for (const f of [...acertarMarcas(c.raiz), ...marcasSoltas(c)]) if (!cobre(pedidos, f)) { pedidos.push(f); if (!arquivos.length) c.git("add", "--", f); }
+  for (const f of [...acertarMarcas(c.raiz, `${c.eq.sigla}-ft-0`), ...marcasSoltas(c)]) if (!cobre(pedidos, f)) { pedidos.push(f); if (!arquivos.length) c.git("add", "--", f); }
   // o que o `sabia requisitos` mudou no oficial e não veio na lista: fica fora do commit, e quem grava precisa saber
   const foraDaLista = c.git("status", "--porcelain", "--untracked-files=all", "--no-renames", "--", OFICIAL).texto.split("\n").filter(Boolean).map((l) => l.slice(3).replace(/^"|"$/g, "")).filter((f) => !cobre(pedidos, f));
   const add = !arquivos.length ? { ok: true } : c.git("add", "-A", "--", ...pedidos);
@@ -191,6 +191,7 @@ const voltarSePode = (c, o) => (o.ficar ? null : voltar(c));
 export function publicar(o = {}, { exec } = {}) {
   const c = contexto(o, exec);
   if (c.atual() !== c.base) return parou(`a sessão está na ${c.atual() || "HEAD solta"}, não na ${c.base}`);
+  if (c.git("rev-parse", "-q", "--verify", c.remota).ok && !contar(c).frente) return parou(`nada a publicar: a ${c.base} não tem commit novo; o que mudou se grava antes com npx sabia gravar commit`);
   let emCima = false;
   const push = () => c.git("push", "--quiet", "origin", `HEAD:refs/heads/${c.base}`);
   const feito = () => pronto(`publicado na ${c.base}${emCima ? " (o remoto tinha andado: o commit foi posto em cima dele)" : ""}`, o.ficar ? null : voltar(c));
