@@ -105,7 +105,7 @@ Fontes no fim deste arquivo.
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
 | `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn`, artefatos afetados e o texto dos requisitos); fatiamento do PRD; ajuste do item pronto |
 | `sa-prd` | `prd` · `mudanca` | PRD do épico depois da decisão de investir, aprovado pelo produto no próprio documento |
-| `sa-especificar` | `elm` · `prototipo` · `reuniao` · `archive` | requisitos da fatia, protótipo de tela, ATA de reunião e archive da spec depois do merge |
+| `sa-especificar` | `elm` · `prototipo` · `reuniao` · `archive` · `documentar` | requisitos da fatia, protótipo de tela, ATA de reunião, archive da spec depois do merge e os requisitos do que o sistema já faz |
 | `sa-entrevistar` | `entrevistar` | alinhamento em rodadas de até 5 perguntas, cada uma com recomendação |
 | `sa-planejamento` | `inicial` · `sprint` · `review` · `retrospectiva` | equipe, acordos e roadmap; a sprint pela vazão, com a capacidade prevista gravada; a review (feedback de cada entrega, novas ideias e necessidades, repriorização do backlog, Histórico de Entregas e Métricas da sprint); a retrospectiva (pontos, agrupamento, votação, ações e lições aprendidas que viram Regras aprendidas) |
 | `sa-desenvolver` | `iniciar` · `codificar` · `encerrar` | assume a tarefa num passo (tamanho, trilha e autonomia), codifica com TDD e backpressure até o MR, faz o merge e fecha |
@@ -263,6 +263,14 @@ Com ELM, a situação compara cada requisito com a cópia baixada e diz a idade 
 no ELM ou mudou nos dois lados. "Sincronize com o ELM" (`sa-elm.sincronizar`) atualiza a cópia, mostra o que está diferente e faz só o que
 for aprovado: sobe, traz ou junta os dois textos. `npx sabia requisitos diferenca <requisito>` mostra o que mudou em cada lado desde a
 última vez que eram iguais. O texto do ELM que desce com mudança de regra vem com a lista do código ligado a ele.
+
+### Documentar o que já existe
+
+Em sistema antigo ou sem documentação, peça "documente a funcionalidade empréstimo" (`sa-especificar.documentar`). O agente lê o código, a
+extração do Reversa e os documentos antigos daquela funcionalidade, escreve as histórias, as regras por assunto, as mensagens e os termos,
+cada condição com a origem e o código ligado, e leva a você só o que não deu para confirmar. O aprovado vai direto a `docs/requisitos/`,
+porque o código já existe. É uma funcionalidade por vez, e só quando alguém pede. `npx sabia requisitos antigos` lista os documentos de
+`docs/` que parecem requisito e estão fora do padrão.
 
 Depois do merge, com ELM, a `sa-elm.publicar` sobe os requisitos ao DOORS conferindo a versão de referência, ou o
 archive grava "Publicação: pendente". Publica quem encerra (desenvolvedor), o especificador ou quem tem `produto`, só

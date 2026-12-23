@@ -234,3 +234,22 @@ test("trazer é de quem tem especificador ou produto, e avisa quando há cópia 
   const p = projeto("tr2", arqs), o = { projeto: p }; C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" });
   assert.match(C.trazer(["REG-2101"], { ...o, arquivo: "elm.md" }, HOJE).texto, /bib-ft-031 tem uma cópia em trabalho/); assert.match(le(p, D), /title: Validar\n[\s\S]*visto_em: 2026-11-09T08:00:00Z/);
 });
+
+test("documentar o que já existe: sem item, do rascunho aprovado direto a docs, com o código ligado", () => {
+  const p = projeto("documentar", { "src/Multa.java": "class M {}" }, { elm: false }), o = { projeto: p };
+  const a = C.novo(["REG", "Multa por atraso"], { ...o, funcionalidade: "multa" }), b = C.novo(["MSG", "Livro em atraso"], { ...o, funcionalidade: "multa" });
+  for (const x of [a, b]) fs.appendFileSync(path.join(p, x.caminho), "| R1 | atraso | cobra |\n"); C.ligar([a.id, "src/Multa.java"], o);
+  assert.throws(() => C.mover([a.id, "REG-9"], o), /REG-9 não está no planejamento/); assert.match(C.mover([a.id], o).texto, /sem aprovação/);
+  C.aprovar([a.id, b.id], o, HOJE); assert.equal(C.mover([a.id, b.id], o).foram.length, 2);
+  assert.match(le(p, "docs/requisitos/multa/REG-multa-01-multa-por-atraso.md"), /codigo: \[src\/Multa\.java\]/); assert.equal(situacao(p).linhas.length, 2);
+  // o que está num item aberto não vai antes dele
+  const c = C.novo(["REG", "Outra"], { ...o, funcionalidade: "multa", item: "bib-ft-001" }); fs.appendFileSync(path.join(p, c.caminho), "x\n"); C.aprovar([c.id], o, HOJE); assert.match(C.mover([c.id], o).texto, /bib-ft-001 também muda/);
+});
+
+test("os documentos antigos: achados pelo nome e pelo título, e trazidos com a origem", () => {
+  const p = projeto("antigos", { "docs/manual/RN-007 Multa.md": "# RN-007 Multa\n\nCobra por dia.\n", "docs/manual/cadastro.md": "# Caso de uso: cadastrar leitor\n", "docs/arquitetura.md": "# Arquitetura\n\nas regras de negócio ficam no domínio\n", "docs/requisitos/solto.md": "x\n", "docs/requisitos/multa/README.md": "x\n", "docs/elm/bib/1/2101-REG-x.md": "# Regra de negócio\n", "docs/requisitos/multa/REG-7-certo.md": doc() }), o = { projeto: p };
+  assert.deepEqual(C.antigos([], o).documentos, [{ caminho: "docs/manual/RN-007 Multa.md", tipo: "REG" }, { caminho: "docs/manual/cadastro.md", tipo: "UC" }, { caminho: "docs/requisitos/solto.md", tipo: null }]);
+  assert.match(C.situacao([], o).texto, /fora do padrão: 3 documentos parecem requisitos, em docs\/manual, docs\/requisitos/);
+  const n = C.novo(["REG", "Multa"], { ...o, funcionalidade: "multa", arquivo: "docs/manual/RN-007 Multa.md" });
+  assert.match(le(p, n.caminho), /sources: \[\{id: docs\/manual\/RN-007 Multa\.md\}\]\n---\nCobra por dia\.\n$/);
+});

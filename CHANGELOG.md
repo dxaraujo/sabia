@@ -1,5 +1,15 @@
 # Mudanças
 
+## 3.6.0
+
+- **"Documente a funcionalidade empréstimo"** (`sa-especificar.documentar`): para sistema antigo ou sem documentação, uma funcionalidade por
+  vez. O agente lê o código, a extração do Reversa e os documentos antigos, escreve os requisitos com a origem de cada condição e o
+  código ligado, e pergunta só o que não deu para confirmar. O aprovado vai direto a `docs/requisitos/`, sem item no backlog.
+- **Projeto que veio do Reversa:** as regras são reunidas por assunto, e as conferidas no código se aprovam de uma vez.
+- **Documentos antigos:** a situação dos requisitos avisa quantos estão fora do padrão, `sabia requisitos antigos` lista quais, e
+  `sabia requisitos novo --arquivo` traz o texto com a origem anotada.
+- **`sabia requisitos mover`** aceita também os requisitos aprovados, sem item, para o que documenta código que já existe.
+
 ## 3.5.0
 
 - **A situação dos requisitos compara com o ELM**, pela cópia baixada e com a idade dela: igual, falta subir, mais novo no projeto,

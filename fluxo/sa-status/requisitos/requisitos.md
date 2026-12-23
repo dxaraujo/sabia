@@ -4,7 +4,7 @@
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "mostrar"},
-   {"id": "oferecer", "saidas": {"nada a fazer ou sem o sim": "fim", "aprovar ou editar o de um item": "→ sa-especificar.elm", "sincronizar com o ELM": "→ sa-elm.sincronizar"}}
+   {"id": "oferecer", "saidas": {"nada a fazer ou sem o sim": "fim", "aprovar ou editar o de um item": "→ sa-especificar.elm", "documentar ou organizar": "→ sa-especificar.documentar", "sincronizar com o ELM": "→ sa-elm.sincronizar"}}
  ]}
 ---
 # Requisitos — a situação de cada um

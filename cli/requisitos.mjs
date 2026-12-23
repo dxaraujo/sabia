@@ -86,6 +86,7 @@ function fichaDe(raiz, id, plans = planos(raiz)) {
 }
 export const afetadosDaFicha = (texto) => artefatosAfetados({ secoes: [{ titulo: "Artefatos afetados", texto: secaoDoTexto(texto, "Artefatos afetados") }] });
 
+const ehItem = (x) => ID_ITEM.test(x) && !RESERVADAS.slice(8).includes(x.split("-")[0].toUpperCase());
 const semEpico = (itens) => itens.filter((i) => !/(^|-)ep-\d+$/i.test(i));
 
 /** Os requisitos de um item: os que ele muda, no planejamento ou no `elm/` antigo, e os da ficha que já estão em `docs/`
@@ -174,6 +175,30 @@ export function conferir(raiz, [id], o = {}, { exec }) {
     ...bloco("FORA da ficha, ligados ao que mudou (leia o texto e diga se o comportamento mudou):", ligados.filter((l) => !l.na_ficha).map((l) => `${linha(l)}\n    ${l.caminho}`)), ...bloco("na ficha:", ligados.filter((l) => l.na_ficha).map(linha)),
     ...bloco("na ficha, sem código ligado entre os que mudaram:", semMudanca.length ? [`  ${semMudanca.join(", ")}`] : []), ...bloco("sem requisito ligado:", soltos.map((f) => `  ${f}`)), ...bloco("vínculo a refazer depois do merge:", religar.map((c) => `  ${c}`))].join("\n");
   return { item: id, mudou, ligados: ligados.map((l) => ({ ...l, arquivos: l.arquivos.map((m) => m.arquivo) })), sem_requisito: soltos, na_ficha_sem_mudanca: semMudanca, religar, avisos, texto };
+}
+
+// ---------- os documentos antigos ----------
+
+const NOME_ANTIGO = /^(?:\d+[-_ ]+)?(HF|UC|REG|RN|MSG|EL|RF|RNF|US|HU)(?:[-_ ]?\d+|[-_ ])/i, TITULO_ANTIGO = /^#{1,2}\s+(?:(HF|UC|REG|RN|MSG|RF|RNF|US|HU)[-_ ]?\d+|(hist[óo]rias? de usu[áa]rio|casos? de uso|regras? de neg[óo]cio|requisitos? (?:n[ãa]o[- ])?funciona(?:l|is))\b)/im;
+const SIGLA_DE = { RN: "REG", US: "HF", HU: "HF" };
+const pelaFrase = (f) => (/hist/i.test(f) ? "HF" : /caso/i.test(f) ? "UC" : /regra/i.test(f) ? "REG" : /n[ãa]o/i.test(f) ? "RNF" : "RF");
+/** Os documentos de `docs/` que parecem requisito e estão fora de `docs/requisitos/`, ou lá dentro sem o id no nome. É
+ *  palpite pelo nome e pelo título: quem diz o que cada um é, é a pessoa. → [{ caminho, tipo }] */
+export function foraDoPadrao(raiz) {
+  const out = [];
+  const anda = (rel, nivel) => {
+    for (const e of (() => { try { return fs.readdirSync(path.join(raiz, rel), { withFileTypes: true }); } catch { return []; } })()) {
+      const f = `${rel}/${e.name}`; if (e.name.startsWith(".") || ["docs/elm", "docs/adr"].includes(f) || e.name === "node_modules") continue;
+      if (e.isDirectory()) { if (nivel < 6) anda(f, nivel + 1); continue; }
+      if (!e.name.endsWith(".md") || /^(readme|index|log)\.md$/i.test(e.name)) continue;
+      const meu = f.startsWith(`${DOCS}/`); if (meu && idDoArquivo(e.name) && f.split("/").length === 4) continue;
+      const t = (() => { try { return lerTexto(path.join(raiz, f)); } catch { return ""; } })(), { fm } = partes(t);
+      const n = e.name.match(NOME_ANTIGO)?.[1]?.toUpperCase(), h = t.slice(0, 2000).match(TITULO_ANTIGO), peloTipo = Object.entries(TIPOS_REQ).find(([, v]) => igual(v, semAspas(fm.type) ?? ""))?.[0];
+      const achado = peloTipo ?? n ?? h?.[1]?.toUpperCase() ?? (h?.[2] ? pelaFrase(h[2]) : null);
+      if (achado || meu) out.push({ caminho: f, tipo: SIGLA_DE[achado] ?? achado ?? null });
+    }
+  };
+  anda("docs", 0); return out;
 }
 
 // ---------- a comparação com o ELM ----------
@@ -288,8 +313,8 @@ export function situacao(raiz, { alvo = null, hoje = null } = {}) {
   };
   const vistos = [...plan, ...antigos], linhas = [...vistos, ...docs.filter((d) => !vistos.some((r) => oMesmo(r, d.id)))].map(linha);
   const geral = { com_elm: comElm, copia_do_elm_dias: copia?.dias ?? null };
-  if (!alvo) return { ...geral, linhas };
-  if (ID_ITEM.test(alvo) && !RESERVADAS.slice(8).includes(alvo.split("-")[0].toUpperCase())) {
+  if (!alvo) return { ...geral, linhas, fora_do_padrao: foraDoPadrao(raiz) };
+  if (ehItem(alvo)) {
     const doItem = requisitosDoItem(raiz, alvo, { todos: { plan, docs } });
     return { ...geral, item: alvo, linhas: doItem.map(({ id, acao, req }) => (req ? { ...linha(req), acao } : { id, acao, estado: "sem-arquivo", avisos: [] })) };
   }
@@ -303,11 +328,14 @@ export function estadoEmTexto(l) {
   return NO_TEXTO[l.estado] + (l.estado === "implementado" && l.provadas ? ` (${l.provadas} de ${l.condicoes} condições provadas)` : "");
 }
 export function textoDaSituacao(s, { alvo = null, caminhos = Boolean(alvo) } = {}) {
-  if (!s.linhas.length) return alvo ? `nenhum requisito para ${alvo}` : `nenhum requisito em ${DOCS}/ nem no planejamento`;
+  const fora = s.fora_do_padrao ?? [], pastas = [...new Set(fora.map((f) => path.posix.dirname(f.caminho)))];
+  const aviso = fora.length ? `fora do padrão: ${fora.length} documento${fora.length === 1 ? " parece requisito" : "s parecem requisitos"}, em ${pastas.slice(0, 3).join(", ")}${pastas.length > 3 ? ` e mais ${pastas.length - 3} pastas` : ""} (sabia requisitos antigos)` : null;
+  if (!s.linhas.length) return [alvo ? `nenhum requisito para ${alvo}` : `nenhum requisito em ${DOCS}/ nem no planejamento`, aviso].filter(Boolean).join("\n");
   const tab = s.linhas.map((l) => [`${l.id} ${l.titulo ?? ""}`.trim(), l.versao ?? "—", [l.acao, estadoEmTexto(l), l.sem_codigo && "sem código ligado", CONTRA_O_ELM[l.contra_o_elm]].filter(Boolean).join(" · ")]);
   const larg = [0, 1].map((i) => Math.max(...tab.map((l) => l[i].length), ["Requisito", "Versão"][i].length));
   const out = [`Situação dos requisitos${alvo ? ` · ${alvo}` : ""}${s.copia_do_elm_dias != null ? `   (cópia do ELM de ${s.copia_do_elm_dias === 0 ? "hoje" : s.copia_do_elm_dias === 1 ? "ontem" : `${s.copia_do_elm_dias} dias atrás`})` : ""}`, "", `${"Requisito".padEnd(larg[0])}  ${"Versão".padEnd(larg[1])}  Situação`];
   s.linhas.forEach((l, i) => { out.push(`${tab[i][0].padEnd(larg[0])}  ${tab[i][1].padEnd(larg[1])}  ${tab[i][2]}`); if (caminhos && l.caminho) out.push(`  ${l.caminho}`); for (const a of l.avisos) out.push(`  ! ${a}`); });
+  if (aviso) out.push("", aviso);
   return out.join("\n");
 }
 
@@ -330,8 +358,8 @@ export function novo(raiz, [tipo, titulo], o = {}) {
   if (!func) throw new Error("diga a pasta de destino: --funcionalidade <nome> (ou _comum, para o que várias usam)");
   const meio = func.replace(/^_/, ""), re = new RegExp(`^${sigla}-${meio}-(\\d+)$`), antigos = [...doPlanejamento(raiz), ...deDocs(raiz)];
   const n = Math.max(0, ...antigos.map((r) => Number(r.id.match(re)?.[1] ?? 0))) + 1, id = `${sigla}-${meio}-${String(n).padStart(2, "0")}`;
-  const rel = `${planDoItem(raiz, o)}/requisitos/${id}-${slugDe(titulo)}.md`;
-  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", status: "draft", itens: item && `[${item}]` }, "\n"));
+  const rel = `${planDoItem(raiz, o)}/requisitos/${id}-${slugDe(titulo)}.md`, veio = o.arquivo ? doProjeto(raiz, o.arquivo) : null;
+  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", status: "draft", itens: item && `[${item}]`, sources: veio && `[{id: ${yaml(veio)}}]` }, veio ? partes(lerTexto(path.resolve(raiz, o.arquivo))).corpo.replace(/^\s*#\s[^\n]*\n/, "") : "\n"));
   return { id, caminho: rel, texto: `${id}\n${rel}` };
 }
 
@@ -384,11 +412,15 @@ export function aprovar(raiz, ids, o = {}, { hoje }) {
 
 /** `requisitos mover bib-ft-031`: o item terminou, e o que ele aprovou passa a ser o que o sistema faz. O requisito que
  *  outro item ainda muda espera; o sem aprovação fica; o `exclui` sai de `docs/`. */
-export function mover(raiz, [id], o = {}) {
-  if (!ID_ITEM.test(id ?? "")) throw new Error("diga o item que terminou: sabia requisitos mover bib-ft-031");
+export function mover(raiz, ids, o = {}) {
+  // o que documenta código que já existe não tem item: vai a docs pelo próprio id, assim que alguém aprova
+  const soltos = ids.length > 0 && ids.every((x) => ID_REQ.test(x) && !ehItem(x)), id = soltos ? null : ids[0];
+  if (!soltos && !ehItem(id ?? "")) throw new Error("diga o item que terminou (sabia requisitos mover bib-ft-031) ou os requisitos aprovados que documentam o que já existe");
+  const doPlan = soltos ? doPlanejamento(raiz) : [], falta = soltos ? ids.filter((x) => !doPlan.some((r) => oMesmo(r, x))) : [];
+  if (falta.length) throw new Error(`${falta.join(", ")} não está no planejamento`);
   const docs = deDocs(raiz), foram = [], ficaram = [], tocados = new Set(), padrao = funcionalidadeValida(o.funcionalidade), comElm = temElm(raiz), st = statusDosItens(raiz);
   const tira = (rel) => { fs.rmSync(path.join(raiz, rel), { force: true }); tocados.add(rel); };
-  for (const { acao, req: r, versao } of requisitosDoItem(raiz, id)) {
+  for (const { acao, req: r, versao } of soltos ? ids.map((x) => ({ acao: null, req: doPlan.find((r) => oMesmo(r, x)) })) : requisitosDoItem(raiz, id)) {
     if (!r || r.onde === "docs") { if (acao === "exclui" && r) { tira(r.caminho); foram.push(`${r.id}: saiu de docs${comElm ? "; no ELM, a exclusão é à mão" : ""}`); } continue; }
     const outros = r.onde === "item" ? [] : semEpico(r.itens).filter((x) => !mesmoId(x, id) && !FORA.includes(st.get(x.toLowerCase())) && !PRONTOS.includes(st.get(x.toLowerCase()))), d = docs.find((x) => oMesmo(x, r.id));
     if (outros.length) { ficaram.push(`${r.id}: ${outros.join(", ")} também muda este requisito; vai para docs quando terminar`); continue; }
@@ -490,5 +522,6 @@ export const COMANDOS_REQUISITOS = {
   novo: (p, o) => novo(raizDe(o), p, o), abrir: (p, o) => abrir(raizDe(o), p, o), aprovar: (p, o, x) => aprovar(raizDe(o), p, o, x), mover: (p, o) => mover(raizDe(o), p, o), soltar: (p, o) => soltar(raizDe(o), p),
   de: (p, o) => deCodigo(raizDe(o), p), ligar: (p, o) => ligar(raizDe(o), p, o), conferir: (p, o, x) => conferir(raizDe(o), p, o, x),
   diferenca: (p, o, x) => diferenca(raizDe(o), p, o, x), trazer: (p, o, x) => trazer(raizDe(o), p, o, x),
+  antigos: (_, o) => { const l = foraDoPadrao(raizDe(o)); return { documentos: l, texto: l.map((d) => `${(d.tipo ?? "?").padEnd(4)} ${d.caminho}`).join("\n") || "nenhum documento fora do padrão em docs/" }; },
   corpo: (p, o) => corpoParaElm(raizDe(o), p), publicado: (p, o) => publicado(raizDe(o), p, o), delta: (p, o) => delta(raizDe(o), p), migrar: (p, o) => migrar(raizDe(o), p, o),
 };
