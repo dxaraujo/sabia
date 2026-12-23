@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.8.2 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.8.3 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -58,8 +58,10 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
     <h3>O quadro</h3>
     <figure class="fig"><img src="img/kanban-quadro.png" width="1760" height="980" alt="Quadro Kanban da versão 2.1.37, com as raias Backlog, Nova, Pronta para puxar, Em andamento, Concluída e Impedido, e cards com bolinhas de aviso" loading="lazy"><figcaption>Captura da versão 2.1.37: os cards, os avisos e os filtros seguem assim. Hoje as duas primeiras raias são Product Backlog e Sprint Backlog, há o grupo Épico, as abas das telas e o botão + Novo item, e o WIP não aparece mais no cabeçalho do Em andamento.</figcaption></figure>
     <ul>
-      <li><b>Raias:</b> Product Backlog (o que ainda não entrou na sprint escolhida; o card diz a situação: Nova, Aceita, Elegível), Sprint Backlog (o item da sprint ainda <code>nova</code>), o grupo Épico (A moldar, Em especificação e Fatiado), Aceita, Elegível, o grupo Em andamento, Concluída, Impedido e Cancelada.</li>
-      <li><b>Grupos:</b> o Épico e o Em andamento recolhem e expandem pela seta, cada um por conta própria. O Épico abre recolhido.</li>
+      <li><b>Raias:</b> Product Backlog (o que ainda não entrou na sprint escolhida; o card diz a situação: Nova, Aceita, Elegível), Sprint Backlog (o item da sprint ainda <code>nova</code>), o grupo Especificação (Aceita, Em especificação e, com Telas = <code>sim</code>, Em prototipação), Elegível, o grupo Em andamento, Concluída, Impedido e Cancelada.</li>
+      <li><b>Grupos:</b> Especificação e Em andamento abrem recolhidos, numa raia só, com a etapa em cada card. A seta expande cada um, e a escolha fica no navegador.</li>
+      <li><b>Especificação e protótipo:</b> as duas raias saem da tarefa em curso na sprint, e não do status, que segue <code>aceita</code>. Com as duas em curso, o card fica em Em prototipação e diz quem está com cada uma. A aprovação da ficha, com os requisitos e o protótipo no mesmo “sim”, leva o item a Elegível.</li>
+      <li><b>Épicos:</b> ficam numa vista própria, ao lado de Quadro e Lista, pela etapa deles: A moldar, Em especificação (a do PRD), Fatiado e Concluída. No quadro das fatias, do épico só entra a tarefa: em curso, em Em especificação ou Em prototipação; terminada, em Concluída.</li>
       <li><b>Modo <code>kanban</code>:</b> sem sprint, as raias Product Backlog e Sprint Backlog somem; o item novo fica em Nova, e cada card na raia da situação dele. A ordem é a do <code>backlog.md</code>, e não há review nem retrospectiva.</li>
       <li><b>Sprint:</b> o combo da barra lista as sprints, da atual para a primeira. As ações do quadro valem só na sprint aberta.</li>
       <li><b>Card:</b> id e tipo (a cor é do tipo: fatia, bug, épico, sustentação), título, o nome da pessoa (do <code>equipe.json</code>), tamanho, idade, lead time, MR, pai, IB, trilha, autonomia e as tarefas do EWM. O clique no card abre a página do item.</li>
@@ -100,6 +102,7 @@ npx sabia painel --rede              # escuta na rede local, na porta 4780, e mo
  <tr><td>Investir no épico (A moldar → Em especificação) ou não investir</td><td>a Decisão e o Aprovado no <code>pitch.md</code>; o épico vai para <code>em-especificacao</code> ou fica cancelado</td><td rowspan="4">quem tem <code>produto</code></td></tr>
  <tr><td>Aprovar o PRD</td><td>o Aprovado no topo do <code>prd.md</code>; destrava o fatiamento</td></tr>
  <tr><td>Aprovar a ficha (Aceita → Elegível)</td><td>o Aprovado na ficha; o item fica <code>elegivel</code></td></tr>
+ <tr><td>Abrir a tarefa de protótipo (Aceita → Em prototipação) ou encerrá-la</td><td>a tarefa <code>prototipação</code> na sprint, com o responsável e as datas; o status do item não muda</td><td>qualquer pessoa da equipe</td></tr>
  <tr><td>Tirar a aprovação da ficha (Elegível → Aceita)</td><td>a ficha volta a <code>Aprovado: —</code> e o item a <code>aceita</code>, com o porquê na <code>obs</code></td></tr>
  <tr><td>Assumir o atendimento</td><td>a sustentação <code>nova</code> vai para <code>em-andamento</code>, com o responsável no backlog, no registro e na tarefa de atendimento</td><td>qualquer pessoa da equipe, dentro da reserva de capacidade; estourada, quem tem <code>produto</code></td></tr>
  <tr><td>Assumir a especificação do épico</td><td>o responsável no backlog e na tarefa de especificação</td><td>qualquer pessoa da equipe</td></tr>
@@ -170,14 +173,14 @@ npx sabia metricas --cfd                        # com o fluxo acumulado, por dia
     <h3>As colunas do projeto</h3>
     <figure class="fig"><img src="img/kanban-colunas.png" width="1760" height="620" alt="Menu de uma coluna com Renomear, Mover e Ocultar, e a barra que avisa das colunas alteradas com o botão Copiar JSON" loading="lazy"><figcaption>Depois de mexer nas colunas, o quadro oferece o JSON para gravar no projeto. Captura da versão 2.1.37, sem o botão da cor da raia.</figcaption></figure>
     <ul>
-      <li>Arraste uma raia pelo cabeçalho para mudar a ordem, dê dois cliques no nome para renomear, ou use o menu dos três pontos (renomear, mover, ocultar). Os dois grupos também mudam de nome.</li>
-      <li>Cada raia ou grupo pode ter uma cor, de uma lista fixa, pelo botão de cor do cabeçalho. Só os dois grupos vêm com cor.</li>
+      <li>Arraste uma raia pelo cabeçalho para mudar a ordem, dê dois cliques no nome para renomear, ou use o menu dos três pontos (renomear, mover, ocultar). Os grupos também mudam de nome.</li>
+      <li>Cada raia ou grupo pode ter uma cor, de uma lista fixa, pelo botão de cor do cabeçalho. Só os grupos vêm com cor.</li>
       <li>A mudança vale só no seu navegador até você gravar. O botão <b>Copiar JSON</b>, que só aparece com coluna alterada, copia a configuração; cole em <code>.sabia/config/kanban.json</code> e faça o commit, e ela passa a valer para o time.</li>
       <li>Sem esse arquivo, o quadro usa as colunas padrão do Sabiá.</li>
     </ul>
     <pre class="cod">{
   "grupo": "Em andamento",
-  "grupo_epico": "Épico",
+  "grupo_especificacao": "Especificação",
   "cores": { "elegivel": "verde", "impedida": "laranja" },
   "colunas": [
     { "id": "backlog", "nome": "Product Backlog" },
@@ -189,7 +192,7 @@ npx sabia metricas --cfd                        # com o fluxo acumulado, por dia
     { "id": "concluida", "nome": "Concluída" }
   ]
 }</pre>
-    <p class="phnote">Os <code>id</code> são do Sabiá; o projeto escolhe a ordem, o nome, a cor e o que oculta. Em <code>cores</code>, a chave é o id da coluna, <code>epico</code> ou <code>em-andamento</code>. A coluna que faltar no arquivo entra depois da que a antecede no padrão, e as de cada grupo (o Épico e o Em andamento) ficam sempre juntas.</p>
+    <p class="phnote">Os <code>id</code> são do Sabiá; o projeto escolhe a ordem, o nome, a cor e o que oculta. Em <code>cores</code>, a chave é o id da coluna, <code>especificacao</code> ou <code>em-andamento</code>. A coluna que faltar no arquivo entra depois da que a antecede no padrão, e as de cada grupo (Especificação e Em andamento) ficam sempre juntas.</p>
 
     <h3>Temas</h3>
     <figure class="fig"><img src="img/kanban-sabia-escuro.png" width="1760" height="980" alt="O quadro na paleta Sabiá, modo escuro, com o cabeçalho de cada card na cor do tipo" loading="lazy"><figcaption>A paleta Sabiá no modo escuro: o cabeçalho do card leva a cor do tipo. Captura da versão 2.1.37.</figcaption></figure>
@@ -206,7 +209,7 @@ npx sabia metricas --cfd                        # com o fluxo acumulado, por dia
  <tr><td>ordem, nome, cor e colunas ocultas; nome dos grupos</td><td><code>.sabia/config/kanban.json</code></td></tr>
     </tbody></table></div>
     <div class="proxima"><a href="migracao.html">Próxima: Migração do legado</a></div></section>
-  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.2, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.3, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>

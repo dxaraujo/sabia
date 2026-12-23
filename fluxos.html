@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxos · Sabiá</title>
-<meta name="description" content="Os fluxos do Sabiá 3.8.2, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
+<meta name="description" content="Os fluxos do Sabiá 3.8.3, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.8.2 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.8.3 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -91,7 +91,7 @@
                 ▼
   ┌────────────────────────────┐
   │ 2 ler                      │──▶ ↓ validar  (volta da codificação manual ('terminei'))
-  └─────────────┬──────────────┘    ■ fim  (rápida ou completo sem o plano)
+  └─────────────┬──────────────┘    ⇒ passa a sa-plano.plano  (rápida ou completo sem o plano)
                 ▼
   ┌────────────────────────────┐
   │ 3 preparar                 │──▶ ■ fim  (árvore suja ou pull --ff-only falhou)
@@ -130,7 +130,7 @@
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 9 atualizar                │──▶ ↓ validar  (rebase sem o sim: segue com o aviso)
+  │ 9 atualizar                │──▶ ↓ validar  (a pessoa não quer o rebase: segue com o aviso)
   └─────────────┬──────────────┘    ■ fim  (conflito que não fecha)
                                     ■ fim  (push recusado)
                 ▼
@@ -148,7 +148,6 @@
                                     ⇒ passa a sa-plano.plano  (volta-plano na trivial: troca para a rápida)
                                     ■ fim  (BLOQUEANTE que depende do especificador ou do P.O.)
                                     ■ fim  (AMBIENTE sem o sim de seguir)
-                                    ■ fim  (sem a ferramenta de subagente)
                 ▼
   ┌────────────────────────────┐
   │ 12 verificar               │──▶ ⇄ chama sa-verificar.verificar
@@ -156,12 +155,11 @@
                                     ↓ mr  (ACEITO)
                                     ↑ volta a tarefa  (REJEITADO: o ❌ vira tarefa)
                                     ■ fim  (AMBIENTE sem o sim de seguir)
-                                    ■ fim  (sem a ferramenta de subagente)
                 ▼
   ┌────────────────────────────┐
   │ 13 mr ⇢                    │──▶ ⇢ por tipo: ET
   └─────────────┬──────────────┘    ■ fim  (um dos MRs não abriu)
-                                    ■ fim  (push sem o sim)
+                                    ■ fim  (a pessoa pediu para não publicar)
                                     ■ fim  (remoto diferente do local)
                 ▼
   ┌────────────────────────────┐
@@ -198,7 +196,6 @@
   └─────────────┬──────────────┘    ■ fim  (falta a validação verde)
                                     ■ fim  (sem outro revisor e sem a revisão e a verificação do agen…)
                                     ■ fim  (a pessoa pede a revisão antes do merge)
-                                    ■ fim  (requisito sem aprovação ou fora da branch base)
                                     ■ fim  (a virada com regra ou cenário sem prova)
                 ▼
   ┌────────────────────────────┐
@@ -233,14 +230,13 @@
   └─────────────┬──────────────┘    ↓ cadastro  (pedido em texto ou defeito sem id)
                 ▼
   ┌────────────────────────────┐
-  │ 2 conferir                 │──▶ ⇒ passa a sa-refinar.detalhar  (aceita sem o sim de quem puxa: refinar antes)
-  └─────────────┬──────────────┘    ■ fim  (fora da sprint sem prioridade crítica)
-                                    ■ fim  (requisito a mudar está com outra fatia)
-                                    ■ fim  (registro só local sem o push)
+  │ 2 conferir                 │──▶ ■ fim  (requisito a mudar está com outra fatia)
+  └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
   │ 3 assumir                  │──▶ ⇒ passa a sa-refinar.moldar  (maior que G: vira épico, sem branch)
-  └─────────────┬──────────────┘    ■ fim  (escolhas sem a confirmação de quem pega)
+  └─────────────┬──────────────┘    ⇒ passa a sa-refinar.detalhar  (aceita, e quem pega prefere refinar antes)
+                                    ■ fim  (escolhas sem a confirmação de quem pega)
                 ▼
   ┌────────────────────────────┐
   │ 4 atribuicao               │──▶ ■ fim  (outra pessoa pegou o item)
@@ -261,7 +257,7 @@
   │ 6 seguir                   │──▶ ⇒ passa a sa-plano.plano  (trilha rápida ou completo)
   └─────────────┬──────────────┘    ⇒ passa a sa-desenvolver.codificar  (IA supervisionada ou IA autopilot, trilha trivial)
                                     ■ fim  (manual, trilha trivial: sessão encerrada até o 'terminei')
-                                    ■ fim  (sem o sim para seguir)
+                                    ■ fim  (a pessoa pede para parar aqui)
                 ▼
   ┌────────────────────────────┐
   │ 7 cadastro                 │──▶ ⇒ passa a sa-triar.triar  (cadastrado: a triagem vem antes do desenvolvimento)
@@ -439,7 +435,7 @@
   ┌────────────────────────┐
   │ 7 seguir               │──▶ ⇒ passa a sa-triar.triar  (sim: seguir para a triagem)
   └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-elm.item"><summary><code>sa-elm.item</code> <span>10 passos</span><small>o sim a "criar o item de backlog no ELM" (só o IB, sem linha na sprint nem tarefa) na triagem, no cadastro ou no refinamento; o sim a "deseja incluir &lt;id&gt; no ELM na Sprint &lt;nn&gt;, com a tarefa &lt;DEV|ESP|ATD&gt; no seu nome?" ao assumir um trabalho (DEV, ESP ou ATD); criar o item no ELM; criar a tarefa no EWM; criar o IB dos itens sem IB; ler o WI 4567; comentar na minha tarefa; anexar na tarefa</small></summary>
+  <details class="fluxo" id="sa-elm.item"><summary><code>sa-elm.item</code> <span>10 passos</span><small>o sim a "criar o item de backlog no ELM" (só o IB, sem linha na sprint nem tarefa) na triagem ou no refinamento; o sim a "deseja incluir &lt;id&gt; no ELM na Sprint &lt;nn&gt;, com a tarefa &lt;DEV|ESP|ATD&gt; no seu nome?" ao assumir um trabalho (DEV, ESP ou ATD); criar o item no ELM; criar a tarefa no EWM; criar o IB dos itens sem IB; ler o WI 4567; comentar na minha tarefa; anexar na tarefa</small></summary>
   <pre class="cod grafo">sa-elm.item   dono sa-desenvolvedor   travas sim-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────┐
@@ -451,7 +447,7 @@
               ▼
   ┌────────────────────────┐
   │ 2 ib                   │──▶ ↓ devolver  (sem o sim)
-  └───────────┬────────────┘    ↓ gravar-ids  (só o IB (oferta da triagem, do cadastro ou do refinamento))
+  └───────────┬────────────┘    ↓ gravar-ids  (só o IB (oferta da triagem ou do refinamento))
               ▼
   ┌────────────────────────┐
   │ 3 linha-no-sprint      │──▶ ↓ gravar-ids  (sem sprint aberta)
@@ -529,7 +525,7 @@
   ┌────────────────────────┐
   │ 6 encerrar             │──▶ ⇒ passa a sa-triar.triar  (sim: seguir para a triagem)
   └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-elm.publicar"><summary><code>sa-elm.publicar</code> <span>9 passos</span><small>o sim a "publicar no DOORS?" na sa-especificar.archive, depois do merge; publicar no DOORS; publicar a ft-031; publicações pendentes; subir os requisitos da fatia</small></summary>
+  <details class="fluxo" id="sa-elm.publicar"><summary><code>sa-elm.publicar</code> <span>9 passos</span><small>chamada pela sa-especificar.archive, depois do merge; publicar no DOORS; publicar a ft-031; publicações pendentes; subir os requisitos da fatia</small></summary>
   <pre class="cod grafo">sa-elm.publicar   dono sa-especificador   travas sim-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────┐
@@ -667,7 +663,7 @@
   ┌────────────────────────┐
   │ 14 devolver            │
   └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-elm.visualizar"><summary><code>sa-elm.visualizar</code> <span>4 passos</span><small>gera a visualização do bundle; quero explorar o bundle; o sim a indexar agora? na sa-elm.baixar</small></summary>
+  <details class="fluxo" id="sa-elm.visualizar"><summary><code>sa-elm.visualizar</code> <span>4 passos</span><small>gera a visualização do bundle; quero explorar o bundle</small></summary>
   <pre class="cod grafo">sa-elm.visualizar   dono sa-especificador   travas elm-pela-sa-elm
 
   ┌────────────────────────┐
@@ -861,7 +857,7 @@
   ┌────────────────────────┐
   │ 7 devolver             │──▶ ↑ volta a escopo  (outra funcionalidade)
   └────────────────────────┘    ⇒ passa a sa-elm.sincronizar  (com os requisitos no ELM e o sim de subir)</pre></details>
-  <details class="fluxo" id="sa-especificar.prototipo"><summary><code>sa-especificar.prototipo</code> <span>6 passos</span><small>opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto; gerar o protótipo do ep-03; gera a v2 com o ajuste do cliente; tenho o protótipo do ep-03; o cliente respondeu a v2; o cliente aprovou o protótipo</small></summary>
+  <details class="fluxo" id="sa-especificar.prototipo"><summary><code>sa-especificar.prototipo</code> <span>6 passos</span><small>opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto; gerar o protótipo do ep-03; gerar o protótipo da ft-031; criar a base de protótipos; gera a v2 com o ajuste do cliente; tenho o protótipo do ep-03; o cliente respondeu a v2; o cliente aprovou o protótipo</small></summary>
   <pre class="cod grafo">sa-especificar.prototipo   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
   ┌────────────────────────┐
@@ -870,8 +866,8 @@
                                 ↓ registrar  (arquivos já na pasta (feitos fora))
               ▼
   ┌────────────────────────┐
-  │ 2 gerar                │──▶ ■ fim  (o documento do item não diz o que a tela resolve)
-  └───────────┬────────────┘
+  │ 2 gerar                │──▶ ↓ gravar  (a base de protótipos)
+  └───────────┬────────────┘    ■ fim  (o documento do item não diz o que a tela resolve)
               ▼
   ┌────────────────────────┐
   │ 3 registrar            │──▶ ↓ devolver  (nenhum arquivo novo e nenhuma versão aguardando o cliente)
@@ -1185,7 +1181,7 @@
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 2 ler                      │──▶ ■ fim  (sem ficha na branch base)
+  │ 2 ler                      │
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
@@ -1213,10 +1209,8 @@
   ┌────────────────────────────┐
   │ 8 revisar                  │──▶ ⇄ chama sa-revisar.revisar
   └─────────────┬──────────────┘    🔒 um-nivel-de-subagente
-                                    ↑ volta a escrever  (completo com parte por escrever)
                                     ↑ volta a escrever  (achado corrige ou BLOQUEANTE aberto)
                                     ■ fim  (BLOQUEANTE que depende do especificador ou do P.O.)
-                                    ■ fim  (sem a ferramenta de subagente)
                 ▼
   ┌────────────────────────────┐
   │ 9 aprovar                  │──▶ ↑ volta a escrever  (openspec validate reprovou)
@@ -1227,7 +1221,7 @@
   ┌────────────────────────────┐
   │ 10 seguir                  │──▶ ⇒ passa a sa-desenvolver.codificar  (IA supervisionada ou IA autopilot)
   └─────────────┬──────────────┘    ■ fim  (manual: Retomar gravado, sessão encerrada até o 'terminei')
-                                    ■ fim  (sem o sim para seguir)
+                                    ■ fim  (a pessoa pede para parar aqui)
                 ▼
   ┌────────────────────────────┐
   │ 11 cadastro                │
@@ -1251,7 +1245,6 @@
   │ 3 revisar                  │──▶ ⇄ chama sa-revisar.revisar
   └─────────────┬──────────────┘    🔒 um-nivel-de-subagente
                                     ↑ volta a atualizar  (achado corrige: ajusta de novo)
-                                    ■ fim  (sem a ferramenta de subagente)
                 ▼
   ┌────────────────────────────┐
   │ 4 validar                  │──▶ ↑ volta a atualizar  (openspec validate reprovou)
@@ -1774,7 +1767,7 @@
                                   ↓ escrever  (comentar)
                ▼
   ┌──────────────────────────┐
-  │ 2 escrever               │──▶ ■ fim  (sem o texto ou sem o sim)
+  │ 2 escrever               │──▶ ■ fim  (sem o texto)
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
@@ -2241,7 +2234,7 @@
               ▼
   ┌────────────────────────┐
   │ 2 roteiro              │──▶ ■ fim  (sem a seção Verificação de aceite no .sabia/sabia.md)
-  └───────────┬────────────┘    ■ fim  (sem cenário na ficha nem na spec)
+  └───────────┬────────────┘    ■ fim  (sem cenário e sem pedido de onde tirá-lo)
               ▼
   ┌────────────────────────┐
   │ 3 ambiente             │──▶ ↓ resultado  (a aplicação não sobe por ambiente: todos os cenários ⚠️)
@@ -2264,7 +2257,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.2, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.3, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>
