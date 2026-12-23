@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxos · Sabiá</title>
-<meta name="description" content="Os fluxos do Sabiá 3.1.5, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
+<meta name="description" content="Os fluxos do Sabiá 3.1.6, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -17,7 +17,7 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.1.5 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.1.6 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -82,7 +82,7 @@
 </section>
 
 <section id="sa-desenvolver"><div class="lead-sec"><h2>sa-desenvolver</h2><p>3 fluxos · dono <code>sa-desenvolvedor</code></p></div>
-  <details class="fluxo" id="sa-desenvolver.codificar"><summary><code>sa-desenvolver.codificar</code> <span>18 passos</span><small>codificar a fatia com TDD e backpressure em camadas, uma tarefa por subagente, revisão do agente (sa-revisar.revisar), verificação do agente (sa-verificar.verificar), lições aprendidas e MR; retomar, corrigir os achados do MR, seguir depois da codificação manual ou retomar a IA autopilot; implementa a ft-031; retoma a ft-031; corrige os achados do MR; terminei; abre o MR; autopilot ft-031</small></summary>
+  <details class="fluxo" id="sa-desenvolver.codificar"><summary><code>sa-desenvolver.codificar</code> <span>16 passos</span><small>codificar a fatia com TDD até o MR; retomar, corrigir os achados do MR, seguir depois da codificação manual ou retomar a IA autopilot; implementa a ft-031; retoma a ft-031; corrige os achados do MR; terminei; abre o MR; autopilot ft-031</small></summary>
   <pre class="cod grafo">sa-desenvolver.codificar   dono sa-desenvolvedor   travas sim-da-pessoa, backpressure, sem-force, elm-pela-sa-elm, elm-pelo-especificador, elm-aprovado-no-merge
 
   ┌────────────────────────────┐
@@ -153,47 +153,39 @@
   ┌────────────────────────────┐
   │ 12 verificar               │──▶ ⇄ chama sa-verificar.verificar
   └─────────────┬──────────────┘    🔒 aceite-independente, um-nivel-de-subagente
-                                    ↓ licoes-aprendidas  (ACEITO)
+                                    ↓ mr  (ACEITO)
                                     ↑ volta a tarefa  (REJEITADO: o ❌ vira tarefa)
                                     ■ fim  (AMBIENTE sem o sim de seguir)
                                     ■ fim  (sem a ferramenta de subagente)
                 ▼
   ┌────────────────────────────┐
-  │ 13 licoes-aprendidas       │
-  └─────────────┬──────────────┘
-                ▼
-  ┌────────────────────────────┐
-  │ 14 as-built ⇢              │──▶ ⇢ por tipo: ET
-  └─────────────┬──────────────┘
-                ▼
-  ┌────────────────────────────┐
-  │ 15 mr                      │──▶ ■ fim  (um dos MRs não abriu)
-  └─────────────┬──────────────┘    ■ fim  (push sem o sim)
+  │ 13 mr ⇢                    │──▶ ⇢ por tipo: ET
+  └─────────────┬──────────────┘    ■ fim  (um dos MRs não abriu)
+                                    ■ fim  (push sem o sim)
                                     ■ fim  (remoto diferente do local)
                 ▼
   ┌────────────────────────────┐
-  │ 16 avisar                  │──▶ ⇄ chama sa-elm.horas
-  └─────────────┬──────────────┘    🔒 revisao-independente
-                                    ⇒ passa a sa-desenvolver.encerrar  (MR já aprovado e CI verde)
+  │ 14 avisar                  │──▶ 🔒 revisao-independente
+  └─────────────┬──────────────┘    ⇒ passa a sa-desenvolver.encerrar  (MR já aprovado e CI verde)
                                     ⇒ passa a sa-desenvolver.encerrar  (seguir para o merge sem aprovação, com o CI verde)
                                     ■ fim  (esperando a revisão)
                                     ■ fim  (IA autopilot: MR aberto, resumo à pessoa)
                 ▼
   ┌────────────────────────────┐
-  │ 17 cadastro                │
+  │ 15 cadastro                │
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 18 gravar                  │
+  │ 16 gravar                  │
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-desenvolver.encerrar"><summary><code>sa-desenvolver.encerrar</code> <span>11 passos</span><small>MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec, worktree e o resumo do loop do item; mergeia a ft-031; o MR da ft-031 foi aprovado; MR mergeado; fecha a ft-031</small></summary>
+  <details class="fluxo" id="sa-desenvolver.encerrar"><summary><code>sa-desenvolver.encerrar</code> <span>9 passos</span><small>MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec, worktree e o resumo do loop do item; mergeia a ft-031; o MR da ft-031 foi aprovado; MR mergeado; fecha a ft-031</small></summary>
   <pre class="cod grafo">sa-desenvolver.encerrar   dono sa-desenvolvedor   travas sim-da-pessoa, sem-force, elm-pela-sa-elm, elm-aprovado-no-merge
 
   ┌────────────────────────────┐
   │ 1 entrada [desenvolvedor]  │──▶ ↪ desvios do fluxo (diga e pare): sa-desenvolver.codificar · sa-revisar.mr
   └─────────────┬──────────────┘    ↓ archive  (concluida com a spec por arquivar)
                                     ↓ worktree  (concluida com a spec já arquivada, ou trivial)
-                                    ↓ conferir  (MR já mergeado (auto-merge ou UI), todos eles no item em …)
+                                    ↓ concluir  (MR já mergeado (auto-merge ou UI), todos eles no item em …)
                 ▼
   ┌────────────────────────────┐
   │ 2 ler-mr                   │──▶ ⇒ passa a sa-desenvolver.codificar  (conflito com a branch base: retrabalho)
@@ -214,33 +206,26 @@
   └─────────────┬──────────────┘    ⇒ passa a sa-desenvolver.codificar  (a branch está atrás da base num projeto fast-forward ou s…)
                 ▼
   ┌────────────────────────────┐
-  │ 5 conferir                 │──▶ ■ fim  (não mergeado)
+  │ 5 concluir                 │──▶ ■ fim  (não mergeado)
   └─────────────┬──────────────┘    ■ fim  (falta o MR de outro repositório)
+                                    ■ fim  (a gravação na branch base parou)
                 ▼
   ┌────────────────────────────┐
-  │ 6 concluir                 │──▶ ■ fim  (a gravação na branch base parou)
+  │ 6 finalizar                │──▶ ⇄ chama sa-elm.finalizar
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 7 finalizar                │──▶ ⇄ chama sa-elm.finalizar
+  │ 7 archive                  │──▶ ⇄ chama sa-especificar.archive
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 8 archive                  │──▶ ⇄ chama sa-especificar.archive
-  └─────────────┬──────────────┘
-                ▼
-  ┌────────────────────────────┐
-  │ 9 worktree                 │
-  └─────────────┬──────────────┘
-                ▼
-  ┌────────────────────────────┐
-  │ 10 seguir                  │──▶ ⇒ passa a sa-desenvolver.iniciar  (seguir para a próxima)
+  │ 8 worktree                 │──▶ ⇒ passa a sa-desenvolver.iniciar  (seguir para a próxima)
   └─────────────┬──────────────┘    ■ fim  (sem o sim)
                 ▼
   ┌────────────────────────────┐
-  │ 11 gravar                  │
+  │ 9 gravar                   │
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-desenvolver.iniciar"><summary><code>sa-desenvolver.iniciar</code> <span>11 passos</span><small>assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha e autonomia num passo só, atribuição na branch base, branch &lt;id&gt; (ou a worktree da IA autopilot) e pasta da spec; vamos trabalhar na ft-031; pegar a ft-031; próxima; corrigir o defeito 4567; puxar o topo da sprint</small></summary>
+  <details class="fluxo" id="sa-desenvolver.iniciar"><summary><code>sa-desenvolver.iniciar</code> <span>8 passos</span><small>assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha, autonomia, atribuição, branch e pasta da spec; vamos trabalhar na ft-031; pegar a ft-031; próxima; corrigir o defeito 4567; puxar o topo da sprint</small></summary>
   <pre class="cod grafo">sa-desenvolver.iniciar   dono sa-desenvolvedor   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────────┐
@@ -261,36 +246,29 @@
   ┌────────────────────────────┐
   │ 4 atribuicao               │──▶ ■ fim  (outra pessoa pegou o item)
   └─────────────┬──────────────┘    ■ fim  (a gravação na branch base parou)
-                ▼
-  ┌────────────────────────────┐
-  │ 5 branch                   │──▶ ■ fim  (um repositório com a árvore suja)
-  └─────────────┬──────────────┘    ■ fim  (a branch existe no remoto com outro dono)
+                                    ■ fim  (um repositório com a árvore suja)
+                                    ■ fim  (a branch existe no remoto com outro dono)
                                     ■ fim  (a worktree está suja ou em outra branch)
+                                    ■ fim  (a pasta tem o status.md de outra branch)
+                                    ■ fim  (OpenSpec sem a pasta openspec/)
+                                    ↓ elm  (o push falhou: segue com a branch local)
                 ▼
   ┌────────────────────────────┐
-  │ 6 pasta                    │──▶ ■ fim  (a pasta tem o status.md de outra branch)
-  └─────────────┬──────────────┘    ■ fim  (OpenSpec sem a pasta openspec/)
-                ▼
-  ┌────────────────────────────┐
-  │ 7 push                     │──▶ ↓ elm  (o push falhou: segue com a branch local)
+  │ 5 elm                      │──▶ ⇄ chama sa-elm.item
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 8 elm                      │──▶ ⇄ chama sa-elm.item
-  └─────────────┬──────────────┘
-                ▼
-  ┌────────────────────────────┐
-  │ 9 seguir                   │──▶ ⇒ passa a sa-plano.plano  (trilha rápida ou completo)
+  │ 6 seguir                   │──▶ ⇒ passa a sa-plano.plano  (trilha rápida ou completo)
   └─────────────┬──────────────┘    ⇒ passa a sa-desenvolver.codificar  (IA supervisionada ou IA autopilot, trilha trivial)
                                     ■ fim  (manual, trilha trivial: sessão encerrada até o 'terminei')
                                     ■ fim  (sem o sim para seguir)
                 ▼
   ┌────────────────────────────┐
-  │ 10 cadastro                │──▶ ⇒ passa a sa-triar.triar  (cadastrado: a triagem vem antes do desenvolvimento)
+  │ 7 cadastro                 │──▶ ⇒ passa a sa-triar.triar  (cadastrado: a triagem vem antes do desenvolvimento)
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 11 gravar                  │
+  │ 8 gravar                   │
   └────────────────────────────┘</pre></details>
 </section>
 
@@ -362,7 +340,7 @@
   ┌────────────────────────┐
   │ 7 devolver             │
   └────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-elm.finalizar"><summary><code>sa-elm.finalizar</code> <span>9 passos</span><small>o sim a "deseja finalizar a &lt;DEV|ESP|ATD&gt; &lt;n&gt; do &lt;id&gt; no ELM?" ao concluir um trabalho; finalizar a tarefa no ELM; concluir a DEV 123; cancelar no EWM; o item foi cancelado, cancela o IB</small></summary>
+  <details class="fluxo" id="sa-elm.finalizar"><summary><code>sa-elm.finalizar</code> <span>9 passos</span><small>o sim a "deseja finalizar a &lt;DEV|ESP|ATD&gt; &lt;n&gt; do &lt;id&gt; no ELM e lançar as horas?" ao concluir um trabalho; finalizar a tarefa no ELM; concluir a DEV 123; cancelar no EWM; o item foi cancelado, cancela o IB</small></summary>
   <pre class="cod grafo">sa-elm.finalizar   dono sa-desenvolvedor   travas sim-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────┐
@@ -1135,7 +1113,7 @@
 </section>
 
 <section id="sa-plano"><div class="lead-sec"><h2>sa-plano</h2><p>2 fluxos · dono <code>sa-desenvolvedor</code></p></div>
-  <details class="fluxo" id="sa-plano.plano"><summary><code>sa-plano.plano</code> <span>13 passos</span><small>planejar a fatia nas trilhas rápida e completo: pesquisa (research.md), decisões técnicas, delta com o texto aprovado copiado e design e tasks pela matriz trilha × formato (Kiro ou OpenSpec); planeja a ft-031; gera a spec; cria as tasks</small></summary>
+  <details class="fluxo" id="sa-plano.plano"><summary><code>sa-plano.plano</code> <span>12 passos</span><small>planejar a fatia nas trilhas rápida e completo: pesquisa (research.md), decisões técnicas, delta com o texto aprovado copiado e design e tasks pela matriz trilha × formato (Kiro ou OpenSpec); planeja a ft-031; gera a spec; cria as tasks</small></summary>
   <pre class="cod grafo">sa-plano.plano   dono sa-desenvolvedor   travas sim-da-pessoa, decisao-da-pessoa, elm-pelo-especificador, elm-pela-sa-elm
 
   ┌────────────────────────────┐
@@ -1177,24 +1155,22 @@
                                     ■ fim  (sem a ferramenta de subagente)
                 ▼
   ┌────────────────────────────┐
-  │ 9 validar                  │──▶ ↑ volta a escrever  (openspec validate reprovou)
+  │ 9 aprovar                  │──▶ ↑ volta a escrever  (openspec validate reprovou)
   └─────────────┬──────────────┘    ■ fim  (validar_spec sem o CLI openspec)
+                                    ↑ volta a escrever  (ajuste pedido por quem desenvolve)
+                                    ↑ volta a escrever  (falta arquivo da matriz, ou sobra um fora dela)
                 ▼
   ┌────────────────────────────┐
-  │ 10 aprovar                 │──▶ ↑ volta a escrever  (ajuste pedido por quem desenvolve)
-  └─────────────┬──────────────┘    ↑ volta a escrever  (falta arquivo da matriz, ou sobra um fora dela)
-                ▼
-  ┌────────────────────────────┐
-  │ 11 seguir                  │──▶ ⇒ passa a sa-desenvolver.codificar  (IA supervisionada ou IA autopilot)
+  │ 10 seguir                  │──▶ ⇒ passa a sa-desenvolver.codificar  (IA supervisionada ou IA autopilot)
   └─────────────┬──────────────┘    ■ fim  (manual: Retomar gravado, sessão encerrada até o 'terminei')
                                     ■ fim  (sem o sim para seguir)
                 ▼
   ┌────────────────────────────┐
-  │ 12 cadastro                │
+  │ 11 cadastro                │
   └─────────────┬──────────────┘
                 ▼
   ┌────────────────────────────┐
-  │ 13 gravar                  │
+  │ 12 gravar                  │
   └────────────────────────────┘</pre></details>
   <details class="fluxo" id="sa-plano.replanejar"><summary><code>sa-plano.replanejar</code> <span>5 passos</span><small>o plano aprovado não serve: divergência arquitetural, achado volta-plano ou texto novo aprovado pelo especificador; muda só o que mudou e devolve à codificação; replaneja; o plano não serve</small></summary>
   <pre class="cod grafo">sa-plano.replanejar   dono sa-desenvolvedor   travas sim-da-pessoa, decisao-da-pessoa, elm-pelo-especificador
@@ -1744,7 +1720,7 @@
   ┌──────────────────────────┐
   │ 3 commit-na-branch-base  │
   └──────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-status.fechar-sessao"><summary><code>sa-status.fechar-sessao</code> <span>7 passos</span><small>ao encerrar uma sessão num item: Retomar, tasks.md, horas (sa-elm), commit com ok e a frase de retomada; fechar a sessão; encerrar por hoje</small></summary>
+  <details class="fluxo" id="sa-status.fechar-sessao"><summary><code>sa-status.fechar-sessao</code> <span>6 passos</span><small>ao encerrar uma sessão num item: Retomar, tasks.md, commit com ok e a frase de retomada; fechar a sessão; encerrar por hoje</small></summary>
   <pre class="cod grafo">sa-status.fechar-sessao   dono sa-desenvolvedor   travas sim-da-pessoa, sem-force, elm-pela-sa-elm
 
   ┌──────────────────────────┐
@@ -1760,19 +1736,15 @@
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 4 horas                  │──▶ ⇄ chama sa-elm.horas
+  │ 4 commit                 │──▶ ↓ retomada  (na branch &lt;id&gt;, ou sem o ok)
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 5 commit                 │──▶ ↓ retomada  (na branch &lt;id&gt;, ou sem o ok)
+  │ 5 commit-na-branch-base  │
   └────────────┬─────────────┘
                ▼
   ┌──────────────────────────┐
-  │ 6 commit-na-branch-base  │
-  └────────────┬─────────────┘
-               ▼
-  ┌──────────────────────────┐
-  │ 7 retomada               │
+  │ 6 retomada               │
   └──────────────────────────┘</pre></details>
   <details class="fluxo" id="sa-status.item"><summary><code>sa-status.item</code> <span>11 passos</span><small>consulta do item: recebe '&lt;id&gt;' (EP, FT, AT…, ib ou tarefa do EWM), mostra o estado e diz a skill.fluxo dona, com 'seguir agora?'; &lt;id&gt;; vamos trabalhar na ft-031; pegar a at-012; retomar a ft-031</small></summary>
   <pre class="cod grafo">sa-status.item   dono sa-desenvolvedor   travas elm-pela-sa-elm
@@ -2221,7 +2193,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.1.5, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.1.6, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>

@@ -11,14 +11,14 @@
 <link rel="stylesheet" href="sabia.css">
 <link rel="stylesheet" href="extra.css">
 <link rel="stylesheet" href="tema.css">
-<link rel="stylesheet" href="skills-mapa.css?v=3.1.5">
+<link rel="stylesheet" href="skills-mapa.css?v=3.1.6">
 <script src="tema.js"></script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.1.5 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.1.6 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
@@ -176,26 +176,25 @@ mudança pedida é a tarefa única.
 <section id="ids">
   <div class="lead-sec"><h2>Ids, chamadas e passagens</h2><p>Todo passo tem um id <code>skill.fluxo.passo</code>, como <code>sa-desenvolver.codificar.tarefa</code>. Os fluxos se ligam de dois jeitos: <b>chama</b>, que volta ao passo, e <b>passa a</b>, que termina o fluxo.</p></div>
   <figure class="diag">
-   <svg viewBox="0 0 1000 330" role="img" aria-labelledby="d2t"><title id="d2t">O fluxo sa-desenvolver.codificar resumido em nove passos: os desvios do fluxo na entrada, a volta da codificação manual, as chamadas à revisão e à verificação, as voltas à tarefa e a passagem ao encerrar</title>
+   <svg viewBox="0 0 1000 330" role="img" aria-labelledby="d2t"><title id="d2t">O fluxo sa-desenvolver.codificar resumido em oito passos: os desvios do fluxo na entrada, a volta da codificação manual, as chamadas à revisão e à verificação, as voltas à tarefa e a passagem ao encerrar</title>
     <rect class="cx" x="6" y="150" width="100" height="58" rx="12"/><text class="m" x="56" y="176" text-anchor="middle">entrada</text><text class="s" x="56" y="195" text-anchor="middle">papel e branch</text>
     <rect x="117" y="150" width="100" height="58" rx="12" style="fill:var(--navy)"/><text style="fill:var(--on-navy)" class="m w" x="167" y="176" text-anchor="middle">ler</text><text style="fill:var(--on-navy)" class="s w" x="167" y="195" text-anchor="middle">status.md</text>
     <rect x="228" y="150" width="100" height="58" rx="12" style="fill:var(--brand)"/><text style="fill:var(--on-brand)" class="m w" x="278" y="176" text-anchor="middle">tarefa ⇢</text><text style="fill:var(--on-brand)" class="s w" x="278" y="195" text-anchor="middle">TDD, subagente</text>
     <rect x="339" y="150" width="100" height="58" rx="12" style="fill:var(--green)"/><text style="fill:var(--on-green)" class="m w" x="389" y="176" text-anchor="middle">validar</text><text style="fill:var(--on-green)" class="s w" x="389" y="195" text-anchor="middle">backpressure</text>
     <rect x="450" y="150" width="100" height="58" rx="12" style="fill:var(--cyan)"/><text style="fill:var(--on-cyan)" class="m w" x="500" y="176" text-anchor="middle">revisar</text><text style="fill:var(--on-cyan)" class="s w" x="500" y="195" text-anchor="middle">subagente</text>
     <rect x="561" y="150" width="100" height="58" rx="12" style="fill:var(--teal)"/><text style="fill:var(--on-teal)" class="m w" x="611" y="176" text-anchor="middle">verificar</text><text style="fill:var(--on-teal)" class="s w" x="611" y="195" text-anchor="middle">subagente</text>
-    <rect x="672" y="150" width="100" height="58" rx="12" style="fill:var(--brand)"/><text style="fill:var(--on-brand)" class="m w" x="722" y="176" text-anchor="middle">as-built ⇢</text><text style="fill:var(--on-brand)" class="s w" x="722" y="195" text-anchor="middle">ET no design</text>
-    <rect x="783" y="150" width="100" height="58" rx="12" style="fill:var(--orange)"/><text style="fill:var(--on-orange)" class="m w" x="833" y="176" text-anchor="middle">mr</text><text style="fill:var(--on-orange)" class="s w" x="833" y="195" text-anchor="middle">abre o MR</text>
-    <rect x="894" y="150" width="100" height="58" rx="12" style="fill:var(--orange)"/><text style="fill:var(--on-orange)" class="m w" x="944" y="176" text-anchor="middle">avisar</text><text style="fill:var(--on-orange)" class="s w" x="944" y="195" text-anchor="middle">espera revisão</text>
-    <path class="seta" d="M106 179H115"/><path class="seta" d="M217 179H226"/><path class="seta" d="M328 179H337"/><path class="seta" d="M439 179H448"/><path class="seta" d="M550 179H559"/><path class="seta" d="M661 179H670"/><path class="seta" d="M772 179H781"/><path class="seta" d="M883 179H892"/>
+    <rect x="672" y="150" width="100" height="58" rx="12" style="fill:var(--brand)"/><text style="fill:var(--on-brand)" class="m w" x="722" y="176" text-anchor="middle">mr ⇢</text><text style="fill:var(--on-brand)" class="s w" x="722" y="195" text-anchor="middle">lições, ET e MR</text>
+    <rect x="783" y="150" width="100" height="58" rx="12" style="fill:var(--orange)"/><text style="fill:var(--on-orange)" class="m w" x="833" y="176" text-anchor="middle">avisar</text><text style="fill:var(--on-orange)" class="s w" x="833" y="195" text-anchor="middle">espera revisão</text>
+    <path class="seta" d="M106 179H115"/><path class="seta" d="M217 179H226"/><path class="seta" d="M328 179H337"/><path class="seta" d="M439 179H448"/><path class="seta" d="M550 179H559"/><path class="seta" d="M661 179H670"/><path class="seta" d="M772 179H781"/>
     <path class="seta" d="M167 150 C167 60 389 60 389 148"/><text class="s lb" x="278" y="68" text-anchor="middle">volta do manual ("terminei") → validar</text>
     <path class="seta ret" d="M262 150 C252 112 302 112 294 148"/><text class="s lb" x="278" y="108" text-anchor="middle">ainda há tarefa</text>
-    <text class="m lb" x="500" y="140" text-anchor="middle">sa-revisar.revisar</text><text class="m lb" x="611" y="124" text-anchor="middle">sa-verificar.verificar</text><text class="m lb" x="944" y="140" text-anchor="middle">sa-elm.horas</text>
+    <text class="m lb" x="500" y="140" text-anchor="middle">sa-revisar.revisar</text><text class="m lb" x="611" y="124" text-anchor="middle">sa-verificar.verificar</text>
     <path class="seta ret" d="M500 208 C500 256 290 256 284 211"/><path class="seta ret" d="M611 208 C611 284 276 284 270 211"/>
     <text class="s lb" x="450" y="300" text-anchor="middle">corrige [R&lt;n&gt;] · REJEITADO → volta à tarefa</text>
     <path class="seta sai" d="M56 208V268"/><text class="m" x="6" y="288">↪ sa-desenvolver.iniciar · …</text><text class="s" x="6" y="306">desvios do fluxo: diz a dona e para</text>
-    <path class="seta sai" d="M944 208V268"/><text class="m" x="994" y="288" text-anchor="end">→ sa-desenvolver.encerrar</text><text class="s" x="994" y="306" text-anchor="end">passa a: o fluxo termina</text>
+    <path class="seta sai" d="M833 208V268"/><text class="m" x="883" y="288" text-anchor="end">→ sa-desenvolver.encerrar</text><text class="s" x="883" y="306" text-anchor="end">passa a: o fluxo termina</text>
    </svg>
-   <figcaption>Nove dos 18 passos do fluxo; os outros (<code>preparar</code>, <code>retrabalho</code>, <code>desvio</code>, <code>banco</code>, <code>sem-progresso</code>, <code>atualizar</code>, <code>licoes-aprendidas</code>, <code>cadastro</code>, <code>gravar</code>) ficam no <code>grafo.md</code>. Sem Saídas, o passo segue para o próximo da lista. A saída <code>"→ id"</code> é uma passagem: o fluxo termina e diz a próxima; <code>volta-plano</code> no <code>revisar</code> passa a <code>sa-plano.replanejar</code>. Na entrada, o estado que é de outro fluxo casa uma linha dos desvios do fluxo: o agente diz a dona e para. O <code>⇢</code> marca o passo que um toolkit pode assumir: <code>tarefa</code> pelo <code>para</code> e pelos arquivos, <code>as-built</code> pelo tipo <code>ET</code>. A <code>tarefa</code>, a revisão e a verificação rodam cada uma num subagente de contexto novo, cópia do <code>sa-desenvolvedor</code>.</figcaption>
+   <figcaption>Oito dos 16 passos do fluxo; os outros (<code>preparar</code>, <code>retrabalho</code>, <code>desvio</code>, <code>banco</code>, <code>sem-progresso</code>, <code>atualizar</code>, <code>cadastro</code>, <code>gravar</code>) ficam no <code>grafo.md</code>. Sem Saídas, o passo segue para o próximo da lista. A saída <code>"→ id"</code> é uma passagem: o fluxo termina e diz a próxima; <code>volta-plano</code> no <code>revisar</code> passa a <code>sa-plano.replanejar</code>. Na entrada, o estado que é de outro fluxo casa uma linha dos desvios do fluxo: o agente diz a dona e para. O <code>⇢</code> marca o passo que um toolkit pode assumir: <code>tarefa</code> pelo <code>para</code> e pelos arquivos, <code>mr</code> pelo tipo <code>ET</code>. A <code>tarefa</code>, a revisão e a verificação rodam cada uma num subagente de contexto novo, cópia do <code>sa-desenvolvedor</code>.</figcaption>
   </figure>
   <div class="scroll"><table><thead><tr><th>Ligação</th><th>Na definição do fluxo</th><th>O que o agente faz</th></tr></thead><tbody>
    <tr><td><b>chama, em linha</b></td><td><code>"chama": "sa-entrevistar.entrevistar"</code> no <code>sa-refinar.detalhar</code>: mesmo dono, ou o agente tem a skill no <code>catalogo.json</code> (<code>sa-elm.horas</code> no <code>sa-desenvolvedor</code>)</td><td>Roda o fluxo chamado ele mesmo e volta ao passo.</td></tr>
@@ -267,7 +266,7 @@ mudança pedida é a tarefa única.
    <tr><td><code>RF</code></td><td>Requisito funcional</td><td><code>elm/&lt;id&gt;-RF-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
    <tr><td><code>RNF</code></td><td>Requisito não funcional</td><td><code>elm/&lt;id&gt;-RNF-&lt;slug&gt;.md</code> · bloco do <code>prd.md</code></td></tr>
    <tr><td><code>GL</code></td><td>Termo de glossário</td><td><code>elm/&lt;id&gt;-GL-&lt;termo&gt;.md</code> · bloco do <code>prd.md</code></td><td>os mesmos</td><td>não</td></tr>
-   <tr><td><code>ET</code></td><td>Especificação técnica, as-built</td><td>seções Components and Interfaces · Data Models · Decisões técnicas do <code>design.md</code></td><td><code>sa-desenvolver.codificar.as-built</code></td><td>sim</td><td>DOORS</td></tr>
+   <tr><td><code>ET</code></td><td>Especificação técnica, as-built</td><td>seções Components and Interfaces · Data Models · Decisões técnicas do <code>design.md</code></td><td><code>sa-desenvolver.codificar.mr</code></td><td>sim</td><td>DOORS</td></tr>
    <tr><td><code>CT</code></td><td>Caso de teste</td><td>cenário <code>CT-nn</code> na ficha e na spec · linha do <code>CT.csv</code></td><td><code>sa-refinar.detalhar.cenarios</code><br><code>sa-verificar.verificar.casos</code></td><td><code>casos</code></td><td>— (fora do ELM)</td></tr>
    <tr><td><code>ATA</code></td><td>Ata de reunião</td><td><code>atas/&lt;sigla&gt;-ata-&lt;nn&gt;-&lt;AAAA-MM-DD&gt;-&lt;assunto&gt;.md</code></td><td><code>sa-especificar.reuniao.escrever</code></td><td>sim</td><td>DOORS (não é requisito)</td></tr>
   </tbody></table></div>
@@ -437,7 +436,7 @@ Fluxo `sa-planejamento.review`:
   <div class="lead-sec"><h2>sabia rota: ver o fluxo resolvido</h2><p>O CLI mostra o fluxo como ele vale <b>neste projeto</b>, com o override e os desvios de toolkit.</p></div>
   <div class="duas">
    <div class="bloco"><h3><code>sabia rota --fluxo sa-desenvolver.codificar</code></h3>
-<pre class="cod">fluxo     sa-desenvolver.codificar    dono sa-desenvolvedor  Sabiá 3.1.5
+<pre class="cod">fluxo     sa-desenvolver.codificar    dono sa-desenvolvedor  Sabiá 3.1.6
 travas    sim-da-pessoa, backpressure, sem-force, elm-pela-sa-elm, elm-pelo-especificador, elm-aprovado-no-merge
 desvio ⇢  tarefa: **/*JobConfig.java  → batch-job            toolkit spring-batch 1.4.0
 
@@ -448,9 +447,9 @@ desvio ⇢  tarefa: **/*JobConfig.java  → batch-job            toolkit spring-
 5   tarefa ⇢           Sabiá   —                       toolkit-sem-commit, um-nivel-de-subagente   ainda há tarefa → tarefa; …
 10  validar            Sabiá   —                       —                                           vermelho novo: tarefa nova → tarefa; …
 11  revisar            Sabiá   sa-revisar.revisar      um-nivel-de-subagente                       …; volta-plano → passa a sa-plano.replanejar; …
-12  verificar          Sabiá   sa-verificar.verificar  aceite-independente, um-nivel-de-subagente  ACEITO → licoes-aprendidas; …
-14  as-built ⇢         Sabiá   —                       —                                           —
-16  avisar             Sabiá   sa-elm.horas            revisao-independente                        MR já aprovado e CI verde → passa a sa-desenvolver.encerrar; …
+12  verificar          Sabiá   sa-verificar.verificar  aceite-independente, um-nivel-de-subagente  ACEITO → mr; …
+13  mr ⇢               Sabiá   —                       —                                           um dos MRs não abriu → fim; …
+14  avisar             Sabiá   —                       revisao-independente                        MR já aprovado e CI verde → passa a sa-desenvolver.encerrar; …
 …
 
   ┌────────────────────────────┐
@@ -465,7 +464,7 @@ stateDiagram-v2
   ler --> validar: volta da codificação manual ('terminei')
   …</pre></div>
    <div class="bloco"><h3><code>sabia rota --fluxo sa-planejamento.review</code></h3>
-<pre class="cod">fluxo   sa-planejamento.review  dono sa-especificador  Sabiá 3.1.5
+<pre class="cod">fluxo   sa-planejamento.review  dono sa-especificador  Sabiá 3.1.6
 travas  sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
 #   passo                  origem                            chama
@@ -483,9 +482,9 @@ travas  sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
   </div>
   <div class="proxima"><a href="index.html">Voltar ao início</a></div>
 </section>
-  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.1.5, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.1.6, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
-<script src="skills-dados.js?v=3.1.5"></script>
-<script src="skills-mapa.js?v=3.1.5"></script>
+<script src="skills-dados.js?v=3.1.6"></script>
+<script src="skills-mapa.js?v=3.1.6"></script>
 </body>
 </html>
