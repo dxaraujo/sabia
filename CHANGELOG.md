@@ -1,5 +1,21 @@
 # Mudanças
 
+## 3.1.3
+
+Correções da **atualização de versão** (`sa-planejamento.atualizacao`), achadas ao levar um sistema de exemplo de Java 17 e Spring Boot 2.7 a
+Java 25 e Spring Boot 3.5:
+
+- **`sabia reversa batimento` confere também a atualização de versão**, pelos cenários do `mapa-migracao.md`. Antes, ele recusava o projeto sem a
+  extração do Reversa, e a virada pedia justamente esse comando.
+- **A linha `**Virada:**` do rascunho vale na atualização**: o `sabia projeto` cria o `mapa-migracao.md` com ela. Onde ela não serve, ele avisa,
+  em vez de ignorá-la calado.
+- **`sabia reversa mapa`** diz, na atualização de versão, que o mapa é escrito à mão, em vez de pedir o `cobertura.md`.
+- **Cenário sem item segura a virada**: antes, ele sumia da conta.
+- **O bug criado pelo `sabia projeto`** nasce com a Entrada de bug (passos, atual, esperado, reproduzido).
+- **Aplicar a receita e ajustar são uma fatia só**, com a receita num commit próprio: só com ela, o sistema costuma não compilar. A biblioteca a
+  converter vem antes.
+- As decisões por confirmar vão à tabela Perguntas do rascunho e, dela, à ficha. Os ids dos cenários entram na ficha ao detalhar a conferência.
+
 ## 3.1.2
 
 - **O `sabia atualizar` faz o commit no fim**, com a mensagem `sabia: atualizar para versão x.x.x`, só do que ele mesmo mudou e

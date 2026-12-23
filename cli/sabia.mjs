@@ -2295,7 +2295,7 @@ const USO = [
     "      --por: \"processo no destino\" · \"processo na origem\" · \"arquivos no destino\" · \"arquivos na origem\"\n" +
     "      --molde: outro molde, como o da migração anterior; sai com 1 se há casa vazia sem resposta ou regra sem casa"],
   ["sabia reversa mapa", "o mapa de-para: cada regra com o lugar no legado, a decisão, o item, o lugar no sistema novo, a prova e o estado", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]   (--gravar escreve o mapa-migracao.md, sem commit)"],
-  ["sabia reversa batimento", "a conferência final com o legado: quantas regras estão provadas, por casa do molde, e quais faltam", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]   (sai com 1 se falta prova; --gravar refaz o mapa)"],
+  ["sabia reversa batimento", "a conferência final com o legado, ou com a versão anterior na atualização de versão: quantas regras ou cenários estão provados, por grupo, e quais faltam", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]   (sai com 1 se falta prova; --gravar refaz o mapa, na migração pelo Reversa)"],
   ["sabia reversa atualizar", "o Reversa mudou: compara a extração de hoje com a que o projeto usou e diz o que mudou e em quais itens", "[<pasta>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +
     "      --gravar troca a foto e refaz o mapa, sem commit; a prova da regra que mudou deixa de valer"],
   ["sabia reversa devolver", "o que o projeto descobriu sobre a extração (respostas, diferenças, regras que faltavam), em Markdown, para levar ao Reversa (só lê)", "[<pasta>] [--projeto <pasta>] [--equipe <sigla>]"],

@@ -6,7 +6,7 @@ import path from "node:path";
 import { COLUNAS_NOVAS, comRastro, editarTabela } from "./acoes.mjs";
 import { cronogramaDoProjeto, lerDepende, textoDoCronograma } from "./cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
-import { fotoDaExtracao, FOTO, mapaDoProjeto, MAPA, textoDaFoto } from "./mapa.mjs";
+import { fotoDaExtracao, FOTO, mapaDoProjeto, MAPA, textoDaFoto, mapaDaAtualizacao } from "./mapa.mjs";
 import { tipoDe } from "./modo.mjs";
 import { gradeDe, lerMolde } from "./molde.mjs";
 import { avisosDaCobertura, coberturaDe, errosDaCobertura, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, SITUACOES, textoDaCobertura } from "./reversa.mjs";
@@ -128,7 +128,12 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const novos = r.itens.filter((i) => !linhas.some((l) => mesmoId(l.id, i.ref))), semFonte = novos.filter((i) => i.tipo !== "épico" && !i.fonte).map((i) => i.ref), semRelease = r.itens.filter((i) => i.tipo !== "épico" && !i.release && !r.itens.find((e) => i.pai && k_(e.ref) === k_(i.pai))?.release && semValor(linhas.find((l) => mesmoId(l.id, i.ref))?.release)).map((i) => i.ref);
   // a ficha do item que já existia é da equipe: as perguntas dele vão à mão
   const revistasComPergunta = r.itens.filter((i) => !novos.includes(i) && r.perguntas.some((p) => p.segura.some((s) => k_(s) === k_(i.ref)))).map((i) => `leve ao Em aberto da ficha de ${i.ref} as perguntas que o seguram`);
-  const avisos = [semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, ...revistasComPergunta, ext && !r.virada && "sem a linha **Virada:** (o item que desliga o legado): nada impede fechar o projeto com regra sem prova", ...(grade?.grandes ?? []).map((g) => `a casa ${g.casa} tem ${g.regras} regras: divida-a em mais de um épico`), semRelease.length && `sem release: ${semRelease.join(", ")}`, ...(cob ? avisosDaCobertura(cob) : [])].filter(Boolean);
+  // na atualização de versão não há extração: a virada fica no mapa dos cenários, que nasce aqui, vazio
+  const atualiza = !ext && ler("atualizacao.md") != null;
+  const daVirada = ext ? !r.virada && "sem a linha **Virada:** (o item que desliga o legado): nada impede fechar o projeto com regra sem prova"
+    : atualiza ? !r.virada && "sem a linha **Virada:** (a última conferência): nada impede fechar a atualização com cenário sem prova"
+    : r.virada && "a linha **Virada:** foi ignorada: ela só vale na migração pelo Reversa ou na atualização de versão (com o atualizacao.md no planejamento)";
+  const avisos = [semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, ...revistasComPergunta, daVirada, ...(grade?.grandes ?? []).map((g) => `a casa ${g.casa} tem ${g.regras} regras: divida-a em mais de um épico`), semRelease.length && `sem release: ${semRelease.join(", ")}`, ...(cob ? avisosDaCobertura(cob) : [])].filter(Boolean);
   const conta = (t) => novos.filter((i) => i.tipo === t).length;
   const out = { erros: cron.erros, avisos, ids: Object.fromEntries(r.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma: cron, resumo: { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: r.itens.length - novos.length, releases: r.releases.length }, ...(cob ? { cobertura: resumoDaCobertura(cob) } : {}), arquivos: [], gravou: false };
   if (cron.erros.length || !gravar) return out;
@@ -152,11 +157,12 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
     // o que o sistema novo já faz de cada regra: só na ficha, nunca no backlog nem no quadro
     const destino = ext?.destino && doLegado.length ? `\n## No sistema novo\n${ext.destino.em ? `Pelo confronto de ${ext.destino.em}; confira no código antes de detalhar.` : "Confira no código antes de detalhar."}\n\n| Regra | Situação | Onde |\n|---|---|---|\n${doLegado.map((id) => { const d = regraDe.get(id)?.destino; return `| ${id} | ${d ? SITUACOES[d.situacao] : "sem confronto"} | ${cel(d?.onde || "—")} |\n`; }).join("")}` : "";
     const aberto = duvidas.length ? `\n## Em aberto\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n${duvidas.map((p) => `| ${cel(p.pergunta + daFonte(p))} | ${cel(p.dono)} | esta fatia${p.ate ? `, até ${p.ate.split("-").reverse().join("/")}` : ""} |\n`).join("")}` : "";
-    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n**Pedido:** ${i.titulo} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n${paridade}${politica}${destino}${naoFazer}${aberto}`;
+    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Entrada\n${i.tipo === "bug" ? `**Passos:** — · **Atual:** ${i.titulo} · **Esperado:** — · **Reproduzido:** detalhe insuficiente` : `**Pedido:** ${i.titulo}`} · **Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n${paridade}${politica}${destino}${naoFazer}${aberto}`;
   }
   // o confronto e o molde feitos nesta conversa passam a ser do projeto
   const guarda = (f, nome) => { if (!f || !f.replace(/^\.\//, "").startsWith(".sabia/local/")) return f; arquivos[nome] = lerTexto(path.resolve(raiz, f)); return `${plan}/${nome}`; };
   if (cob) arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto: guarda(r.confronto, "confronto.md"), molde: guarda(arqMolde, "molde-migracao.md"), politica: r.politica, virada: r.virada && idDe(r.virada), existe: r.existe, itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })), perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map((f) => ({ ...f, em: f.em || hoje, por: f.por || quem })) });
+  if (atualiza && r.virada && ler(MAPA) == null) arquivos[MAPA] = mapaDaAtualizacao(idDe(r.virada));
   if (cob) arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje }));
   for (const f of Object.keys(arquivos)) if (f.startsWith("fatias/") && fs.existsSync(path.join(raiz, plan, f))) throw new Error(`${plan}/${f} já existe`);
   for (const [f, t] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(raiz, plan, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, plan, f), t); }

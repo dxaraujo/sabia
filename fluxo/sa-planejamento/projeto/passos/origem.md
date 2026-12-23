@@ -9,6 +9,10 @@ Um documento ou PRD, uma lista ou planilha, ou os itens abertos do `backlog.md` 
 pasta que a pessoa disser) → passo `origem-reversa`. Um documento do projeto novo, se há, complementa a extração: leia-o
 por aqui antes.
 
+**Atualização de versão** (veio da `sa-planejamento.atualizacao`): a fonte é a seção Saltos do `<planejamento>/atualizacao.md`, já
+aprovada. Não refaça o inventário: cada salto é um épico, com as fatias dele, e siga ao passo `itens`. Decisão que ainda espera
+confirmação vira linha da tabela Perguntas do rascunho, com o dono e as fatias que ela segura.
+
 ## Faça
 
 1. Leia a fonte **inteira**. Grande demais para uma leitura: por partes, sem pular.

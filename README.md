@@ -323,7 +323,8 @@ faltavam, num texto para levar ao Reversa. O `npx sabia reversa anterior` mostra
 
 Subir a linguagem, o framework ou o servidor do mesmo sistema é outra migração: peça "atualizar o Java". A
 `sa-planejamento.atualizacao` levanta o que muda, leva as decisões à pessoa e divide o trabalho em saltos que terminam com o sistema no
-ar. O antes é retratado em cenários, e o depois se confere contra eles, com o mesmo gráfico e a mesma trava. O que procurar e os
+ar. O antes é retratado em cenários, e o depois se confere contra eles, com o mesmo gráfico, o mesmo
+`npx sabia reversa batimento` e a mesma trava da virada. O que procurar e os
 comandos vêm do toolkit da stack (campo `atualizacao`).
 
 ## Planilha

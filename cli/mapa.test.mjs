@@ -8,7 +8,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
-import { atualizarDaExtracao, batimentoDoProjeto, conferenciaDe, lerMapa, licoesDaAnterior, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, viradaPresa } from "./mapa.mjs";
+import { atualizarDaExtracao, batimentoDoProjeto, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, viradaPresa } from "./mapa.mjs";
 import { gradeDe, lerMolde, MODOS, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
 import { projetoDoRascunho } from "./projeto.mjs";
 import { lerExtracao } from "./reversa.mjs";
@@ -157,15 +157,33 @@ test("a atualização de versão: o mapa à mão, com cenários, conta e segura 
   const p = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-versao-")), d = path.join(p, PLAN); pastas.push(p); fs.mkdirSync(path.join(d, "provas"), { recursive: true });
   const linha = (id, item) => `| ${id} | responde igual | \`antes/${id}.json\` | migra | Java 21 | ${item} | | | planejada |\n`;
   fs.writeFileSync(path.join(d, "mapa-migracao.md"), `# Mapa da atualização\n\n**Conta:** cenários\n**Virada:** bib-ft-009\n\n| Regra | O que diz | No legado | Decisão | Grupo e categoria | Item | No sistema novo | Prova | Estado |\n|---|---|---|---|---|---|---|---|---|\n${linha("CEN-01", "bib-ft-004")}${linha("CEN-02", "bib-ft-004")}${linha("CEN-01B", "bib-ft-009")}`);
-  const backlog = [{ id: "bib-ft-004", tipo: "fatia", status: "concluida", concluida_em: "2027-01-10" }, { id: "bib-ft-009", tipo: "fatia", status: "em-andamento" }], preso = () => viradaPresa(p, PLAN, "bib-ft-009", backlog, "2027-02-01");
-  assert.match(preso(), /3 cenários sem prova .*Entregas/);
-  const prova = (de, ids, resultado = "igual") => fs.writeFileSync(path.join(d, `provas/${de}.md`), `| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n| ${ids} | \`S\` | CT-01 | ${resultado} | 2027-01-10 |\n`);
+  const backlog = [{ id: "bib-ft-004", tipo: "fatia", status: "concluida", concluida_em: "2026-01-10" }, { id: "bib-ft-009", tipo: "fatia", status: "em-andamento" }], preso = () => viradaPresa(p, PLAN, "bib-ft-009", backlog, "2027-02-01");
+  assert.match(preso(), /3 cenários sem prova .*sabia reversa batimento/);
+  const prova = (de, ids, resultado = "igual") => fs.writeFileSync(path.join(d, `provas/${de}.md`), `| Regra | Onde | Prova | Resultado | Em |\n|---|---|---|---|---|\n| ${ids} | \`S\` | CT-01 | ${resultado} | 2026-01-10 |\n`);
   prova("bib-ft-004", "CEN-01..02");
   const c = conferenciaDe({ raiz: p, plan: PLAN, backlog, hoje: "2027-02-01" });
   assert.deepEqual([c.conta, c.provadas, c.total, c.faltam.map((f) => f.id)], ["cenário", 2, 3, ["CEN-01B"]]);
   // o comportamento que mudou sem ninguém aceitar segura o salto
   prova("bib-ft-009", "CEN-01B", "falhou"); assert.match(preso(), /1 cenário sem prova \(CEN-01B\)/);
+  // o batimento é o mesmo comando, sem extração: por grupo, com a virada contada como feita, e o cenário sem item aparece
+  const bat = () => batimentoDoProjeto({ projeto: p, hoje: "2027-02-01" }), M = path.join(d, "mapa-migracao.md"), cheio = fs.readFileSync(M, "utf8"), cli = () => spawnSync(process.execPath, [fileURLToPath(new URL("./sabia.mjs", import.meta.url)), "reversa", "batimento"], { cwd: p, encoding: "utf8" });
+  fs.mkdirSync(path.join(p, ".sabia/config"), { recursive: true });
+  fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "bib", nome: "bib", planejamento: PLAN, branch_base: "main" }], ids_com_sigla: true }));
+  fs.writeFileSync(path.join(d, "backlog.md"), "| id | título | tipo | status | concluida_em |\n|---|---|---|---|---|\n| bib-ft-004 | a | fatia | concluida | 2026-01-10 |\n| bib-ft-009 | b | fatia | em-andamento | |\n");
+  assert.deepEqual([bat().provadas, bat().total, bat().pronto], [2, 3, false]);
+  assert.match(textoDoBatimento(bat()), /Conferência com a versão anterior: 2 de 3 cenários provados\n\nJava 21 +2 de 3\n\n✗ conferida e falhou \(1\): CEN-01B[^]*Exceções do mapa-migracao\.md/);
   prova("bib-ft-009", "CEN-01B"); assert.equal(preso(), null);
+  assert.equal(bat().pronto, true);
+  // com a virada por começar, os cenários dela são de item aberto, e não entrega sem prova
+  const B = path.join(d, "backlog.md"), emCurso = fs.readFileSync(B, "utf8"); fs.writeFileSync(B, emCurso.replace("em-andamento", "aceita"));
+  assert.deepEqual([bat().pronto, bat().faltam.map((f) => f.porque)], [false, ["item aberto"]]); fs.writeFileSync(B, emCurso);
+  const r = cli(); assert.deepEqual([r.status, /todo cenário está provado/.test(r.stdout)], [0, true], r.stderr);
+  fs.writeFileSync(M, cheio + linha("CEN-03", ""));
+  assert.throws(() => mapaDoProjeto({ projeto: p, gravar: true }), /escrito à mão/); assert.equal(fs.readFileSync(M, "utf8"), cheio + linha("CEN-03", ""));
+  assert.match(textoDoBatimento(bat()), /sem item que o confira \(1\): CEN-03/); assert.match(preso(), /CEN-03/); assert.equal(cli().status, 1);
+  // o mapa ainda vazio, como nasce no plano, também segura
+  fs.writeFileSync(M, mapaDaAtualizacao("bib-ft-009"));
+  assert.match(preso(), /ainda não tem cenário/); assert.match(textoDoBatimento(bat()), /ainda não tem cenário/); assert.equal(bat().pronto, false);
 });
 
 test("os exemplos do pacote são inventados: nenhum id de regra de projeto real", () => {

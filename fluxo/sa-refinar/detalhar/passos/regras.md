@@ -18,6 +18,9 @@ A linha e a ficha da fatia ou do bug (Entrada, e Objetivo e artefatos afetados n
 5. Com a seção **No sistema novo** na ficha (item migrado), confira cada linha dela no código de hoje, pela `sa-pesquisar`, e
    corrija a Situação e o Onde. Tudo `já existe` → mostre à pessoa: o item vira só a conferência com o legado, ou sai do
    projeto. O tamanho é o do que falta.
+6. **Conferência da atualização de versão** (o item está na coluna Item do `<planejamento>/mapa-migracao.md` que conta cenários): cada linha
+   dele vira uma regra com o id na frente, `R<n> · CEN-01 · <o que diz> · fonte: mapa-migracao.md`. A linha sem item, ou item de conferência
+   sem linha, volta à pessoa: cenário que ninguém confere segura a virada.
 
 ## Saída
 

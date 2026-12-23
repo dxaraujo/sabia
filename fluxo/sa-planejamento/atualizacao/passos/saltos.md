@@ -11,14 +11,16 @@ O diagnóstico e as decisões.
    Uma troca grande por salto: a linguagem, o framework e o servidor não mudam juntos sem motivo.
 2. Cada salto é um **épico**, com estas fatias (na mudança pequena, as do meio se juntam):
    - **Retratar o antes**, só no primeiro: os cenários que dizem que o sistema continua fazendo o mesmo, com a resposta de hoje
-     guardada (testes, chamadas, arquivos de saída, tempo). É aqui que nasce o `mapa-migracao.md`, um cenário por linha.
-     Trecho crítico sem teste ganha o teste antes de qualquer mudança.
-   - **Ensaiar e aplicar**: o comando `ensaiar`, o ok da pessoa ao que ele mostra, e só então o `aplicar`, num commit só dele, sem
-     mudança feita à mão junto.
-   - **Ajustar o que sobrou**: o que a receita não faz e as decisões, em commits próprios.
+     guardada (testes, chamadas, arquivos de saída, tempo). É esta fatia que preenche o `mapa-migracao.md`, um cenário por linha, cada um
+     com a fatia de conferência que o prova. Trecho crítico sem teste ganha o teste antes de qualquer mudança.
+   - **Converter a biblioteca** que a decisão mandou converter, antes da fatia que muda a versão: sem ela, o código novo não compila.
+   - **Aplicar e ajustar**, na mesma fatia, porque só com a receita o sistema costuma não compilar nem subir: o comando `ensaiar`, o ok da
+     pessoa ao que ele mostra, e só então o `aplicar`, num commit só dele, sem mudança feita à mão junto; depois, em commits próprios, o
+     que a receita não faz e as decisões. As checagens valem no fim da fatia. Passou de G → divida pelos ajustes, com as partes na mesma
+     branch de integração, nunca separando a receita do que a faz compilar.
    - **Conferir**: os mesmos cenários na versão nova. Diferença que ninguém aceitou é bug e segura o salto.
-3. O primeiro item de um salto depende da conferência do anterior. O último item da atualização é o da linha `**Virada:**`: ele
-   não fecha com cenário sem prova.
+3. O primeiro item de um salto depende da conferência do anterior. O último item da atualização é a virada: vai na linha
+   `**Virada:**` do rascunho do projeto, e ele não fecha com cenário sem prova.
 4. Nada de melhoria no caminho: o que a versão nova permite fazer melhor vira item, para depois.
 5. Escreva a seção Saltos do `atualizacao.md` e peça o ok de quem tem `produto`.
 

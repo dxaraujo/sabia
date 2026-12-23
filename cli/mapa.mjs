@@ -49,7 +49,9 @@ const planoDe = (raiz, equipe) => equipeDoCli(raiz, { equipe })?.planejamento ??
 /** O mapa inteiro, pela extração: { linhas, erros, avisos, contas, modulos, dados, arquivo, texto }. A regra 🟡 ou 🔴 que ninguém
  *  levou fica "a confirmar" e não entra na conta. */
 export function mapaDoProjeto({ projeto = ".", equipe = null, pasta = null, hoje = new Date().toISOString().slice(0, 10), gravar = false }) {
-  const raiz = path.resolve(projeto), plan = planoDe(raiz, equipe), ler = lerDe(raiz, plan), c = coberturaDoProjeto({ projeto: raiz, equipe, pasta }), { extracao: ext, partes: p, linhas: backlog } = c;
+  const raiz = path.resolve(projeto), plan = planoDe(raiz, equipe), ler = lerDe(raiz, plan);
+  if (ler("cobertura.md") == null && ehDeCenarios(ler(MAPA))) throw new Error(`o ${plan}/${MAPA} é o da atualização de versão, escrito à mão: não há extração de onde refazê-lo. O que falta provar: sabia reversa batimento`);
+  const c = coberturaDoProjeto({ projeto: raiz, equipe, pasta }), { extracao: ext, partes: p, linhas: backlog } = c;
   const conhecidos = new Set(ext.regras.map((r) => r.id)), abre = leitorDeIds(new Set([...conhecidos, ...ext.apelidos.keys()]), ext.apelidos), conj = (xs, f) => { const m = new Map(); for (const x of xs) for (const id of abre(f(x))) if (conhecidos.has(id) && !m.has(id)) m.set(id, x); return m; };
   const fora = conj(p.fora, (x) => x.regras), existe = conj(p.existe, (x) => x.regras), excecao = conj(p.excecoes, (x) => x.regras), foto = fotoGravada(ler), prova = ultimas(lerProvas(raiz, plan), abre, { foto });
   const moldeTxt = p.molde ? (() => { try { return lerTexto(path.resolve(raiz, p.molde)); } catch { return null; } })() : ler("molde-migracao.md"), casa = moldeTxt ? classificar(ext, lerMolde(moldeTxt)).de : new Map();
@@ -78,49 +80,73 @@ export function lerMapa(texto) {
   return tabela(texto, "Regra").filter((l) => limpo(l.Regra) && "O que diz" in l).map((l) => ({ id: limpo(l.Regra), texto: limpo(l["O que diz"]), legado: limpo(l["No legado"]), decisao: limpo(l["Decisão"]), casa: limpo(l["Grupo e categoria"]), itens: limpo(l.Item).split(/,\s*/).filter(Boolean), destino: limpo(l["No sistema novo"]), prova: limpo(l.Prova), estado: limpo(l.Estado) }));
 }
 
+/** O mapa da atualização de versão, escrito à mão: conta cenários, e não regras de uma extração. */
+const ehDeCenarios = (texto) => /^\*\*Conta:\*\*[ \t]*cen[áa]rios/im.test(texto ?? "");
+
+/** O mapa da atualização de versão no começo: a virada e a tabela vazia, que a fatia que retrata o antes preenche. */
+export const mapaDaAtualizacao = (virada) => `# Mapa da atualização\n\n**Conta:** cenários\n**Virada:** ${virada}\n\n| ${COLUNAS.join(" | ")} |\n${"|---".repeat(COLUNAS.length)}|\n`;
+
 /** A conferência de hoje pelo mapa gravado, com as provas e o backlog atuais: cada regra que precisa de prova (a que está num item
  *  vivo ou já existe) com o estado. null sem o mapa. */
 export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), backlog, periodos = null, hoje, releaseDe = {} }) {
   const { ler } = fonte, mapa = lerMapa(ler(MAPA));
   if (!mapa?.length) return null;
   const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = provasDe(fonte), foto = fotoGravada(ler), porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
-  const texto = ler(MAPA), cenarios = /^\*\*Conta:\*\*[ \t]*cen[áa]rios/im.test(texto), excecoes = new Set(tabela(ler("cobertura.md") ?? texto, "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));
+  const texto = ler(MAPA), cenarios = ehDeCenarios(texto), excecoes = new Set(tabela(ler("cobertura.md") ?? texto, "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));
   const precisam = mapa.map((l) => ({ ...l, linhas: l.itens.map((i) => porId.get(i.toLowerCase())).filter((x) => x && !/^cancelad/.test(x.status)) })).filter((l) => l.linhas.length || /^já existe/.test(l.decisao));
   const em = (dia) => { const u = ultimas(provas, abre, { foto, dia }); return new Set(precisam.filter((l) => { const p = u.get(l.id); return p && p.resultado !== "falhou" && l.linhas.every((i) => FEITO.has(i.status) && (!ehData(i.concluida_em) || i.concluida_em <= dia)); }).map((l) => l.id)); };
   const agora = em(hoje), u = ultimas(provas, abre, { foto }), pct = (n) => (precisam.length ? Math.round(1000 * n / precisam.length) / 10 : 0), porRelease = new Map();
   const faltam = precisam.filter((l) => !agora.has(l.id) && !excecoes.has(l.id)).map((l) => ({ id: l.id, texto: l.texto, casa: l.casa, itens: l.itens, porque: u.get(l.id)?.resultado === "falhou" ? "falhou" : l.linhas.some((i) => !FEITO.has(i.status)) ? "item aberto" : "sem prova" }));
   for (const l of precisam) { const r = l.linhas.map((i) => releaseDe[i.id] ?? releaseDe[i.id.toLowerCase()]).find(Boolean); if (r) { const x = porRelease.get(r) ?? { release: r, provadas: 0, total: 0 }; x.total++; if (agora.has(l.id)) x.provadas++; porRelease.set(r, x); } }
+  const casas = new Map();
+  for (const l of precisam) { const k = l.casa || "sem casa", x = casas.get(k) ?? { casa: k, provadas: 0, total: 0 }; x.total++; if (agora.has(l.id)) x.provadas++; casas.set(k, x); }
+  // no mapa à mão, o cenário sem item vivo não é de ninguém: conta como sem destino, em vez de sumir da conta
+  const orfao = (l) => cenarios && !precisam.some((p) => p.id === l.id) && !/^não vai/.test(l.decisao) && !excecoes.has(l.id);
   let antes = new Set();
   const pontos = (periodos ?? []).filter((p) => p.inicio <= hoje).map((p, k) => { const dia = p.fim < hoje ? p.fim : hoje, s = em(dia), x = { k, em: dia, provadas: s.size, pct: pct(s.size), caiu: [...antes].filter((id) => !s.has(id)).length }; antes = s; return x; });
-  return { conta: cenarios ? "cenário" : "regra", total: precisam.length, provadas: agora.size, pct: pct(agora.size), excecoes: faltaCom(precisam, agora, excecoes), semDestino: mapa.filter((l) => l.estado === "sem destino").map((l) => l.id), faltam, pontos, releases: [...porRelease.values()].sort((a, b) => a.release.localeCompare(b.release, "pt", { numeric: true })) };
+  return { conta: cenarios ? "cenário" : "regra", total: precisam.length, provadas: agora.size, pct: pct(agora.size), excecoes: faltaCom(precisam, agora, excecoes), semDestino: mapa.filter((l) => l.estado === "sem destino" || orfao(l)).map((l) => l.id), casas: [...casas.values()], faltam, pontos, releases: [...porRelease.values()].sort((a, b) => a.release.localeCompare(b.release, "pt", { numeric: true })) };
 }
 const faltaCom = (precisam, agora, excecoes) => precisam.filter((l) => !agora.has(l.id) && excecoes.has(l.id)).length;
 
 /** O batimento final: refaz o mapa e confere. → a conferência, com `casas`, `virada` e `pronto` (tudo provado, fora ou aceito). */
 export function batimentoDoProjeto({ projeto = ".", equipe = null, pasta = null, hoje = new Date().toISOString().slice(0, 10), gravar = false }) {
-  const raiz = path.resolve(projeto), plan = planoDe(raiz, equipe), m = mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar }), precisam = m.linhas.filter((l) => l.itens.length || l.decisao === "já existe"), casas = new Map();
+  const raiz = path.resolve(projeto), plan = planoDe(raiz, equipe), ler = lerDe(raiz, plan);
+  if (ler("cobertura.md") == null && ehDeCenarios(ler(MAPA))) {
+    // o item da virada é a última conferência: é nele que se roda isto, com ele em andamento. Por começar, é um item aberto
+    const virada = viradaDe(ler(MAPA)), linhas = tabela(ler("backlog.md") ?? "", "id"), emCurso = linhas.filter((l) => l.status === "em-andamento" && virada?.split(/,\s*/).some((x) => mesmoId(l.id, x))).map((l) => l.id).join(", ");
+    const backlog = comViradaFeita(linhas, emCurso, hoje);
+    const c = conferenciaDe({ raiz, plan, backlog, hoje }) ?? { conta: "cenário", total: 0, provadas: 0, excecoes: 0, casas: [], faltam: [], semDestino: [] };
+    return { ...c, arquivo: `${plan}/${MAPA}`, virada, pronto: c.total > 0 && !c.faltam.length && !c.semDestino.length, avisos: [], plan };
+  }
+  const m = mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar }), precisam = m.linhas.filter((l) => l.itens.length || l.decisao === "já existe"), casas = new Map();
   for (const l of precisam) { const k = [l.grupo, l.categoria].filter(Boolean).join(" · ") || "sem casa", x = casas.get(k) ?? { casa: k, provadas: 0, total: 0 }; x.total++; if (l.estado === "provada") x.provadas++; casas.set(k, x); }
   const faltam = precisam.filter((l) => l.estado !== "provada" && !l.excecao).map((l) => ({ ...l, porque: l.falhou ? "falhou" : l.estado === "planejada" ? "item aberto" : "sem prova" })), semDestino = m.linhas.filter((l) => l.estado === "sem destino").map((l) => l.id);
-  return { arquivo: m.arquivo, contas: m.contas, total: precisam.length, provadas: precisam.filter((l) => l.estado === "provada").length, excecoes: precisam.filter((l) => l.estado !== "provada" && l.excecao).length, casas: [...casas.values()], faltam, semDestino, virada: m.cobertura.partes.virada, pronto: !faltam.length && !semDestino.length, avisos: m.avisos, plan };
+  return { conta: "regra", arquivo: m.arquivo, contas: m.contas, total: precisam.length, provadas: precisam.filter((l) => l.estado === "provada").length, excecoes: precisam.filter((l) => l.estado !== "provada" && l.excecao).length, casas: [...casas.values()], faltam, semDestino, virada: m.cobertura.partes.virada, pronto: !faltam.length && !semDestino.length, avisos: m.avisos, plan };
 }
 
 export function textoDoBatimento(b) {
+  const cen = b.conta === "cenário";
+  if (cen && !b.total && !b.semDestino.length) return `Conferência com a versão anterior: o ${MAPA} ainda não tem cenário. A fatia que retrata o antes escreve um por linha\n\na virada não fecha sem cenário provado`;
   const larg = Math.max(...b.casas.map((c) => c.casa.length), 4), por = (q) => b.faltam.filter((f) => f.porque === q), bloco = (t, xs) => (xs.length ? ["", `✗ ${t} (${xs.length}): ${compacta(xs.map((x) => x.id))}`] : []);
-  return [`Conferência com o legado: ${b.provadas} de ${plural(b.total, "regra provada", "regras provadas")}${b.excecoes ? ` · ${plural(b.excecoes, "exceção aceita", "exceções aceitas")}` : ""}`, "", ...b.casas.map((c) => `${c.casa.padEnd(larg)}  ${String(c.provadas).padStart(4)} de ${c.total}`),
-    ...bloco("conferida e falhou", por("falhou")), ...bloco("entregue sem prova", por("sem prova")), ...bloco("em item ainda aberto", por("item aberto")), ...(b.semDestino.length ? ["", `✗ sem destino (${b.semDestino.length}): ${compacta(b.semDestino)}`] : []),
-    "", b.pronto ? "✓ a virada pode fechar: toda regra está provada, fora do projeto ou com exceção aceita" : "a virada não fecha enquanto houver ✗, salvo a exceção aceita por quem tem produto (tabela Exceções do cobertura.md)"].join("\n");
+  return [`${cen ? "Conferência com a versão anterior" : "Conferência com o legado"}: ${b.provadas} de ${cen ? plural(b.total, "cenário provado", "cenários provados") : plural(b.total, "regra provada", "regras provadas")}${b.excecoes ? ` · ${plural(b.excecoes, "exceção aceita", "exceções aceitas")}` : ""}`, "", ...b.casas.map((c) => `${c.casa.padEnd(larg)}  ${String(c.provadas).padStart(4)} de ${c.total}`),
+    ...bloco("conferida e falhou", por("falhou")), ...bloco(cen ? "sem prova" : "entregue sem prova", por("sem prova")), ...bloco("em item ainda aberto", por("item aberto")), ...(b.semDestino.length ? ["", `✗ ${cen ? "sem item que o confira" : "sem destino"} (${b.semDestino.length}): ${compacta(b.semDestino)}`] : []),
+    "", b.pronto ? `✓ a virada pode fechar: ${cen ? "todo cenário está provado" : "toda regra está provada"}, fora do projeto ou com exceção aceita` : `a virada não fecha enquanto houver ✗, salvo a exceção aceita por quem tem produto (tabela Exceções do ${cen ? MAPA : "cobertura.md"})`].join("\n");
 }
+
+const viradaDe = (texto) => limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(texto ?? "")?.[1]) || null;
+
+const comViradaFeita = (backlog, id, hoje) => backlog.map((l) => (id && String(id).split(/,\s*/).some((x) => mesmoId(l.id, x)) && !FEITO.has(l.status) ? { ...l, status: "concluida", concluida_em: hoje } : l));
 
 /** Este item é a virada, e ainda falta prova? → o texto do que falta, ou null. Lê o mapa gravado. */
 export function viradaPresa(raiz, plan, id, backlog, hoje) {
   // na atualização de versão não há cobertura.md: a linha da virada está no próprio mapa
-  const ler = lerDe(raiz, plan), cob = ler("cobertura.md") ?? ler(MAPA), v = cob && limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(cob)?.[1]);
+  const ler = lerDe(raiz, plan), cob = ler("cobertura.md") ?? ler(MAPA), v = viradaDe(cob);
   if (!v || !v.split(/,\s*/).some((x) => mesmoId(x, id))) return null;
   // a própria virada não cobre regra; se cobrir, a prova dela vem antes de fechar
-  const c = conferenciaDe({ raiz, plan, backlog: backlog.map((l) => (mesmoId(l.id, id) ? { ...l, status: "concluida", concluida_em: hoje } : l)), hoje });
-  if (!c) return `falta o ${MAPA}: rode sabia reversa mapa --gravar`;
+  const c = conferenciaDe({ raiz, plan, backlog: comViradaFeita(backlog, id, hoje), hoje });
+  if (!c) return ehDeCenarios(cob) ? `o ${MAPA} ainda não tem cenário: a fatia que retrata o antes escreve um por linha` : `falta o ${MAPA}: rode sabia reversa mapa --gravar`;
   const n = c.faltam.length + c.semDestino.length;
-  return n ? `${c.conta === "cenário" ? plural(n, "cenário sem prova", "cenários sem prova") : plural(n, "regra do legado sem prova", "regras do legado sem prova")} (${compacta([...c.faltam.map((f) => f.id), ...c.semDestino].slice(0, 6))}${n > 6 ? "…" : ""}): veja ${c.conta === "cenário" ? "Entregas, no sabia painel" : "sabia reversa batimento"}` : null;
+  return n ? `${c.conta === "cenário" ? plural(n, "cenário sem prova", "cenários sem prova") : plural(n, "regra do legado sem prova", "regras do legado sem prova")} (${compacta([...c.faltam.map((f) => f.id), ...c.semDestino].slice(0, 6))}${n > 6 ? "…" : ""}): veja sabia reversa batimento` : null;
 }
 
 /** A foto da extração que o projeto usou: { em, regras: { id: { t, c, d } }, perguntas: { id: { t, r } }, mudou: { id: data },

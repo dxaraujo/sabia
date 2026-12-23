@@ -76,7 +76,7 @@ baixa; a que não tem id ganha um pela ordem (`emprestimo/R3`).
 | `reversa grade` | grupo × categoria do molde, com as casas vazias e as regras sem casa |
 | `reversa cobertura` | toda regra 🟢 tem destino, e toda pergunta tem dono |
 | `reversa mapa` | cada regra com o legado, a decisão, o item, o sistema novo, a prova e o estado; `--gravar` escreve o `mapa-migracao.md` |
-| `reversa batimento` | quantas regras estão provadas e quais faltam; segura a virada |
+| `reversa batimento` | quantas regras estão provadas e quais faltam; segura a virada. Na atualização de versão, os cenários do `mapa-migracao.md` |
 | `reversa atualizar` | o que mudou na extração desde a foto (`extracao.json`) e em quais itens |
 | `reversa devolver` | o que o projeto descobriu, em texto, para a pessoa levar ao Reversa |
 | `reversa anterior` | o que o mapa de outra migração ensina a esta |

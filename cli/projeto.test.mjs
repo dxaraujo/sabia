@@ -78,6 +78,22 @@ for (const modo of ["scrum", "kanban"])
     assert.throws(() => x.roda(), /já foi planejado/);
   });
 
+test("a atualização de versão: a virada vai ao mapa dos cenários, a pergunta vai à ficha sem extração, e o bug nasce com a Entrada de bug", () => {
+  const texto = RASCUNHO.replace("## Releases", "**Virada:** F8\n\n## Perguntas\n\n| Pergunta | Dono | Segura | Fonte |\n|---|---|---|---|\n| A barra no fim continua? | ana.souza | F2 | decisões |\n\n## Releases").replace("| F7 | fatia | Migrar", "| F7 | bug | Migrar");
+  // fora da atualização e da migração, a linha não vale, e isso é dito
+  const fora = projeto({ modo: "kanban" }); fora.g(".sabia/local/projeto.md", texto);
+  assert.match(fora.roda({ gravar: true }).avisos.join("\n"), /Virada:\*\* foi ignorada/);
+  assert.ok(!fs.existsSync(path.join(fora.p, PLAN, "mapa-migracao.md")));
+  const x = projeto({ modo: "kanban" }); x.g(".sabia/local/projeto.md", texto); x.g(`${PLAN}/atualizacao.md`, "# Atualização de versão\n");
+  const r = x.roda({ gravar: true }), ficha = (ref) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.startsWith(r.ids[ref]))}`);
+  assert.ok(!r.avisos.some((a) => /Virada/.test(a)) && r.arquivos.includes(`${PLAN}/mapa-migracao.md`));
+  assert.match(x.le("mapa-migracao.md"), new RegExp(`\\*\\*Conta:\\*\\* cenários\n\\*\\*Virada:\\*\\* ${r.ids.F8}\n`));
+  assert.match(ficha("F2"), /## Em aberto[^]*A barra no fim continua\?/);
+  assert.match(ficha("F7"), /\*\*Passos:\*\* — · \*\*Atual:\*\* Migrar o histórico · \*\*Esperado:\*\* — · \*\*Reproduzido:\*\* detalhe insuficiente · \*\*Quem pediu:\*\* ana\.souza · \*\*Fonte:\*\*/);
+  const y = projeto({ modo: "kanban" }); y.g(`${PLAN}/atualizacao.md`, "# A\n");
+  assert.match(y.roda().avisos.join("\n"), /sem a linha \*\*Virada:\*\* \(a última conferência\)/);
+});
+
 test("o rascunho com erro diz cada um e não grava; o ciclo e quem não tem o perfil também", () => {
   const x = projeto(), muda = (de, para) => x.g(".sabia/local/projeto.md", RASCUNHO.replace(de, para)), erros = () => x.roda({ gravar: true }).erros.join("\n");
   for (const [de, para, erro] of [["| M | E1 | | | 2.1", "| GG | E1 | | | 2.1", /F1: o tamanho é P, M ou G/], ["| F2 | fatia", "| F1 | fatia", /F1 aparece duas vezes/], ["| E1 | | F1 | 2.2", "| E9 | | F1 | 2.2", /F2: o pai E9 não existe/], ["| R2.1 | | 3 |", "| R2 | | 3 |", /E2: a R2 tem sub-releases/], ["| R2.1 | | 3 |", "| R7 | | 3 |", /a release R7 não existe/], ["| E2, F7 |", "| E2, F99 |", /F8 depende de F99, que não existe/], ["| | | 2.1 |", "| | F3 | 2.1 |", /ciclo: /], ["| F1 | fatia", "| ft-900 | fatia", /ft-900 não está no backlog/]]) {

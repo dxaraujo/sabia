@@ -30,7 +30,8 @@
 - **Depende de**: as referências que precisam terminar antes, separadas por vírgula.
 - **Fonte**: de onde o item saiu (seção, página, linha da planilha). Vai para a ficha.
 
-Na migração pela extração do Reversa, o rascunho leva mais estas partes:
+Duas partes servem também fora do Reversa: **Perguntas**, em qualquer projeto, e **Virada**, na atualização de versão. Na migração pela extração do
+Reversa, o rascunho leva todas estas:
 
 ```markdown
 **Extração:** ../legado/_reversa_sdd
@@ -64,11 +65,13 @@ Na migração pela extração do Reversa, o rascunho leva mais estas partes:
 - **Molde**: os grupos e as categorias (template `sa-planejamento/molde-migracao.md`). Sem a linha, vale o de `.sabia/local/` ou o
   do planejamento. Com ele, regra sem casa e casa vazia sem resposta barram a gravação.
 - **Quando discordam**: o que vale quando o legado diz uma coisa e a norma ou o sistema novo diz outra. É obrigatória, e vai à ficha.
-- **Virada**: o item que desliga o legado. Ele não fecha enquanto houver regra sem prova.
+- **Virada**: o item que desliga o legado ou, na atualização de versão, a última conferência. Ele não fecha enquanto houver regra ou cenário
+  sem prova. Na atualização, o `sabia projeto` a grava no `mapa-migracao.md`, que nasce vazio.
 - **Já existe**: as regras que o sistema novo já cumpre por inteiro, com onde. Não viram item.
 - **Fonte** dos itens: os ids das regras, separados por vírgula, com intervalo (`BIB-EMP-01..03`); a unit vai na frente
   quando o id se repete ou não é de regra (`emprestimo/RF-01`).
-- **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. A lacuna 🔴 com o dono e as fatias que ela segura; vai ao Em aberto da ficha de cada uma.
+- **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. O que falta decidir (no Reversa, a lacuna 🔴), com o dono e as fatias que
+  segura; vai ao Em aberto da ficha de cada uma.
 - **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa. As colunas `Em` e `Aprovado por` são opcionais aqui: sem
   elas, valem o dia e quem gravou. Vão à ficha do item vizinho, como Não implementar.
 - Ao gravar, o que cada item cobre, as perguntas, o que já existe e o que não vai ficam no `<planejamento>/cobertura.md`, que o
