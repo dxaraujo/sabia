@@ -23,13 +23,15 @@ export function lerProvas(raiz, plan) { return provasDe(fonteLocal(raiz, plan));
 /** Quem lê o planejamento: o disco aqui; no painel de todas as equipes, o remoto (`remotoDe`). */
 export const fonteLocal = (raiz, plan) => ({ ler: lerDe(raiz, plan), listar: (dir) => { try { return fs.readdirSync(path.join(raiz, plan, dir)).map((f) => `${dir}/${f}`); } catch { return []; } } });
 function provasDe({ ler, listar }) {
-  return listar(PROVAS).map((f) => path.posix.basename(f)).filter((f) => f.endsWith(".md")).sort().flatMap((f) => tabela(ler(`${PROVAS}/${f}`) ?? "", "Regra").filter((l) => limpo(l.Regra)).map((l) => ({ de: f.replace(/\.md$/, ""), regras: limpo(l.Regra), onde: limpo(l.Onde), prova: limpo(l.Prova), resultado: resultadoDe(l.Resultado), texto: limpo(l.Resultado), em: limpo(l.Em) })));
+  return listar(PROVAS).map((f) => path.posix.basename(f)).filter((f) => f.endsWith(".md")).sort().flatMap((f) => tabela(ler(`${PROVAS}/${f}`) ?? "", "Regra").filter((l) => limpo(l.Regra)).map((l, k) => ({ de: f.replace(/\.md$/, ""), linha: `${f.replace(/\.md$/, "")}:${k + 1}`, regras: limpo(l.Regra), onde: limpo(l.Onde), prova: limpo(l.Prova), resultado: resultadoDe(l.Resultado), texto: limpo(l.Resultado), em: limpo(l.Em) })));
 }
 
-/** A última prova de cada regra até `dia`. A de antes da última mudança da regra na extração (`mudou`) não vale. */
-function ultimas(provas, abre, { mudou = {}, dia = "9999" } = {}) {
+/** A última prova de cada regra até `dia`. A de antes da última mudança da regra na extração (`foto.mudou`) não vale, nem a do
+ *  mesmo dia que já estava lá quando ela mudou (`foto.vencidas`). */
+function ultimas(provas, abre, { foto = null, dia = "9999" } = {}) {
+  const mudou = foto?.mudou ?? {}, vencidas = foto?.vencidas ?? {};
   const out = new Map();
-  for (const p of provas) if (ehData(p.em) && p.em <= dia && p.prova) for (const id of abre(p.regras)) if (!(mudou[id] > p.em) && !(out.get(id)?.em > p.em)) out.set(id, p);
+  for (const p of provas) if (ehData(p.em) && p.em <= dia && p.prova) for (const id of abre(p.regras)) if (!(mudou[id] > p.em) && !(mudou[id] === p.em && vencidas[id]?.includes(p.linha)) && !(out.get(id)?.em > p.em)) out.set(id, p);
   return out;
 }
 
@@ -49,7 +51,7 @@ const planoDe = (raiz, equipe) => equipeDoCli(raiz, { equipe })?.planejamento ??
 export function mapaDoProjeto({ projeto = ".", equipe = null, pasta = null, hoje = new Date().toISOString().slice(0, 10), gravar = false }) {
   const raiz = path.resolve(projeto), plan = planoDe(raiz, equipe), ler = lerDe(raiz, plan), c = coberturaDoProjeto({ projeto: raiz, equipe, pasta }), { extracao: ext, partes: p, linhas: backlog } = c;
   const conhecidos = new Set(ext.regras.map((r) => r.id)), abre = leitorDeIds(new Set([...conhecidos, ...ext.apelidos.keys()]), ext.apelidos), conj = (xs, f) => { const m = new Map(); for (const x of xs) for (const id of abre(f(x))) if (conhecidos.has(id) && !m.has(id)) m.set(id, x); return m; };
-  const fora = conj(p.fora, (x) => x.regras), existe = conj(p.existe, (x) => x.regras), excecao = conj(p.excecoes, (x) => x.regras), mudou = fotoGravada(ler)?.mudou ?? {}, prova = ultimas(lerProvas(raiz, plan), abre, { mudou });
+  const fora = conj(p.fora, (x) => x.regras), existe = conj(p.existe, (x) => x.regras), excecao = conj(p.excecoes, (x) => x.regras), foto = fotoGravada(ler), prova = ultimas(lerProvas(raiz, plan), abre, { foto });
   const moldeTxt = p.molde ? (() => { try { return lerTexto(path.resolve(raiz, p.molde)); } catch { return null; } })() : ler("molde-migracao.md"), casa = moldeTxt ? classificar(ext, lerMolde(moldeTxt)).de : new Map();
   const deQuem = new Map();
   for (const [item, ids] of Object.entries(c.porItem)) { const l = backlog.find((x) => mesmoId(x.id, item)); if (l) for (const id of ids) deQuem.set(id, [...(deQuem.get(id) ?? []), l]); }
@@ -81,11 +83,11 @@ export function lerMapa(texto) {
 export function conferenciaDe({ raiz, plan, fonte = fonteLocal(raiz, plan), backlog, periodos = null, hoje, releaseDe = {} }) {
   const { ler } = fonte, mapa = lerMapa(ler(MAPA));
   if (!mapa?.length) return null;
-  const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = provasDe(fonte), mudou = fotoGravada(ler)?.mudou ?? {}, porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
+  const abre = leitorDeIds(new Set(mapa.map((l) => l.id))), provas = provasDe(fonte), foto = fotoGravada(ler), porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
   const texto = ler(MAPA), cenarios = /^\*\*Conta:\*\*[ \t]*cen[áa]rios/im.test(texto), excecoes = new Set(tabela(ler("cobertura.md") ?? texto, "Exceção").filter((l) => limpo(l["Aceita por"])).flatMap((l) => [...abre(limpo(l["Exceção"]))]));
   const precisam = mapa.map((l) => ({ ...l, linhas: l.itens.map((i) => porId.get(i.toLowerCase())).filter((x) => x && !/^cancelad/.test(x.status)) })).filter((l) => l.linhas.length || /^já existe/.test(l.decisao));
-  const em = (dia) => { const u = ultimas(provas, abre, { mudou, dia }); return new Set(precisam.filter((l) => { const p = u.get(l.id); return p && p.resultado !== "falhou" && l.linhas.every((i) => FEITO.has(i.status) && (!ehData(i.concluida_em) || i.concluida_em <= dia)); }).map((l) => l.id)); };
-  const agora = em(hoje), u = ultimas(provas, abre, { mudou }), pct = (n) => (precisam.length ? Math.round(1000 * n / precisam.length) / 10 : 0), porRelease = new Map();
+  const em = (dia) => { const u = ultimas(provas, abre, { foto, dia }); return new Set(precisam.filter((l) => { const p = u.get(l.id); return p && p.resultado !== "falhou" && l.linhas.every((i) => FEITO.has(i.status) && (!ehData(i.concluida_em) || i.concluida_em <= dia)); }).map((l) => l.id)); };
+  const agora = em(hoje), u = ultimas(provas, abre, { foto }), pct = (n) => (precisam.length ? Math.round(1000 * n / precisam.length) / 10 : 0), porRelease = new Map();
   const faltam = precisam.filter((l) => !agora.has(l.id) && !excecoes.has(l.id)).map((l) => ({ id: l.id, texto: l.texto, casa: l.casa, itens: l.itens, porque: u.get(l.id)?.resultado === "falhou" ? "falhou" : l.linhas.some((i) => !FEITO.has(i.status)) ? "item aberto" : "sem prova" }));
   for (const l of precisam) { const r = l.linhas.map((i) => releaseDe[i.id] ?? releaseDe[i.id.toLowerCase()]).find(Boolean); if (r) { const x = porRelease.get(r) ?? { release: r, provadas: 0, total: 0 }; x.total++; if (agora.has(l.id)) x.provadas++; porRelease.set(r, x); } }
   let antes = new Set();
@@ -121,9 +123,10 @@ export function viradaPresa(raiz, plan, id, backlog, hoje) {
   return n ? `${c.conta === "cenário" ? plural(n, "cenário sem prova", "cenários sem prova") : plural(n, "regra do legado sem prova", "regras do legado sem prova")} (${compacta([...c.faltam.map((f) => f.id), ...c.semDestino].slice(0, 6))}${n > 6 ? "…" : ""}): veja ${c.conta === "cenário" ? "Entregas, no sabia painel" : "sabia reversa batimento"}` : null;
 }
 
-/** A foto da extração que o projeto usou: { em, regras: { id: { t, c, d } }, perguntas: { id: { t, r } }, mudou: { id: data } }. */
-export const fotoDaExtracao = (ext, { hoje, mudou = {} }) => ({ em: hoje, regras: Object.fromEntries(ext.regras.filter((r) => !r.riscada).map((r) => [r.id, { t: r.texto, c: r.cor ?? "", d: r.decisao ? `${r.decisao.tipo}${r.decisao.aberta ? " pendente" : ""}` : "", u: r.unit ?? "" }])), perguntas: Object.fromEntries(ext.perguntas.map((p) => [p.id, { t: p.texto ?? "", r: p.respondida ? p.resposta || "respondida" : "" }])), mudou });
-export const textoDaFoto = (f) => { const linhas = (o) => Object.entries(o).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n"); return `{\n  "em": ${JSON.stringify(f.em)},\n  "regras": {\n${linhas(f.regras)}\n  },\n  "perguntas": {\n${linhas(f.perguntas)}\n  },\n  "mudou": {\n${linhas(f.mudou)}\n  }\n}\n`; };
+/** A foto da extração que o projeto usou: { em, regras: { id: { t, c, d } }, perguntas: { id: { t, r } }, mudou: { id: data },
+ *  vencidas: { id: [arquivo:linha] } }, as provas do dia da mudança que já estavam lá. */
+export const fotoDaExtracao = (ext, { hoje, mudou = {}, vencidas = {} }) => ({ em: hoje, regras: Object.fromEntries(ext.regras.filter((r) => !r.riscada).map((r) => [r.id, { t: r.texto, c: r.cor ?? "", d: r.decisao ? `${r.decisao.tipo}${r.decisao.aberta ? " pendente" : ""}` : "", u: r.unit ?? "" }])), perguntas: Object.fromEntries(ext.perguntas.map((p) => [p.id, { t: p.texto ?? "", r: p.respondida ? p.resposta || "respondida" : "" }])), mudou, vencidas });
+export const textoDaFoto = (f) => { const linhas = (o) => Object.entries(o).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n"); return `{\n  "em": ${JSON.stringify(f.em)},\n  "regras": {\n${linhas(f.regras)}\n  },\n  "perguntas": {\n${linhas(f.perguntas)}\n  },\n  "mudou": {\n${linhas(f.mudou)}\n  },\n  "vencidas": {\n${linhas(f.vencidas ?? {})}\n  }\n}\n`; };
 
 /** O que mudou na extração desde a foto. A regra sem id próprio muda de número quando outra entra antes dela: pelo texto igual, é
  *  a mesma, e sai em `renumeradas`. */
@@ -151,14 +154,16 @@ export function atualizarDaExtracao({ projeto = ".", equipe = null, pasta = null
   const out = { ...d, renumeradas: [...d.renumeradas].map(([a, b]) => ({ de: a, para: b })), mudaram: d.mudaram.map((x) => ({ ...x, itens: de(x.id) })), retiradas: d.retiradas.map((x) => ({ ...x, itens: de(x.id) })), decisoes: d.decisoes.map((x) => ({ ...x, itens: de(x.id) })),
     respondidas: d.respondidas.map((x) => ({ ...x, seguram: c.partes.perguntas.filter((p) => abre(p.fonte).has(x.id)).flatMap((p) => p.segura) })), nada: ![d.novas, d.mudaram, d.retiradas, d.decisoes, d.respondidas, d.perguntas].some((x) => x.length) && !d.renumeradas.size, gravou: false, arquivos: [] };
   if (!gravar || out.nada) return out;
-  const mudou = { ...Object.fromEntries(Object.entries(foto.mudou ?? {}).map(([id, em]) => [d.renumeradas.get(id) ?? id, em])), ...Object.fromEntries(d.mudaram.map((x) => [x.id, hoje])) }, grava = (f, t) => { fs.writeFileSync(path.join(raiz, plan, f), t); out.arquivos.push(`${plan}/${f}`); };
+  const mudou = { ...Object.fromEntries(Object.entries(foto.mudou ?? {}).map(([id, em]) => [d.renumeradas.get(id) ?? id, em])), ...Object.fromEntries(d.mudaram.map((x) => [x.id, hoje])) }, doDia = lerProvas(raiz, plan).filter((p) => p.em === hoje), grava = (f, t) => { fs.writeFileSync(path.join(raiz, plan, f), t); out.arquivos.push(`${plan}/${f}`); };
+  const vencidas = { ...Object.fromEntries(Object.entries(foto.vencidas ?? {}).map(([id, v]) => [d.renumeradas.get(id) ?? id, v])), ...Object.fromEntries(d.mudaram.map((x) => [x.id, doDia.filter((p) => abre(p.regras).has(velho.get(x.id) ?? x.id)).map((p) => p.linha)])) };
+  for (const id of Object.keys(vencidas)) if (!vencidas[id].length) delete vencidas[id];
   if (d.renumeradas.size) {
     // troca de uma vez, para R3→R4 e R4→R5 não se pisarem; o intervalo se abre
     const troca = (t) => t.replace(/((?:[\p{L}\d_.-]+\/)+)R(\d+)(?:\s*\.\.\.?\s*R?(\d+))?(?![\w-])/gu, (m, u, a, b) => { const ids = Array.from({ length: Number(b ?? a) - Number(a) + 1 }, (_, i) => `${u}R${Number(a) + i}`); return ids.some((x) => d.renumeradas.has(x)) ? ids.map((x) => d.renumeradas.get(x) ?? x).join(", ") : m; });
     const md = (dir) => { try { return fs.readdirSync(path.join(raiz, plan, dir)).filter((f) => f.endsWith(".md")).map((f) => path.posix.join(dir, f)); } catch { return []; } };
     for (const f of ["cobertura.md", "molde-migracao.md", "confronto.md", ...md(PROVAS), ...md("fatias")]) { const t = ler(f); if (t != null && troca(t) !== t) grava(f, troca(t)); }
   }
-  grava(FOTO, textoDaFoto(fotoDaExtracao(c.extracao, { hoje, mudou })));
+  grava(FOTO, textoDaFoto(fotoDaExtracao(c.extracao, { hoje, mudou, vencidas })));
   mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar: true });
   return { ...out, arquivos: [...out.arquivos, `${plan}/${MAPA}`], gravou: true };
 }

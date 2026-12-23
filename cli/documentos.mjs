@@ -9,7 +9,7 @@ import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.m
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "./metricas.mjs";
 import { burnupDoProjeto, periodosDoProjeto, releasesComPrazo } from "./burnup.mjs";
 import { conferenciaDe } from "./mapa.mjs";
-import { caminhoCritico, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, itensDaRede, lerCronograma, redeDe } from "./cronograma.mjs";
+import { caminhoCritico, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, itensDaRede, lerCronograma, redeDe, ultimoUtil } from "./cronograma.mjs";
 import { tipoDe } from "./modo.mjs";
 import { licoesDoCiclo, lerSecao } from "./cerimonia.mjs";
 import { lerRoadmap, releasesDosItens, roadmapDaEquipe } from "./roadmap.mjs";
@@ -245,7 +245,7 @@ function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
   const xs = itensDaRede(backlog), rede = redeDe(xs), card = new Map(itens.map((c) => [c.id, c]));
   if (!xs.some((x) => x.depende.length) && !cron) return null;
   const c = caminhoCritico(xs, rede, (x) => dias[x.tamanho] ?? dias.M), avisos = [...rede.erros.map((e) => e.texto), ...rede.avisos, ...conferirCronograma(cron, xs, rede, hoje)];
-  return { avisos, velho: conferirCronograma(cron, xs, rede, hoje).length > 0, ciclo: !c, cronograma: cron ? { fim: cron.periodos.at(-1)?.fim ?? null } : null, fechado, critico: c?.caminho.length ? { itens: c.caminho.length, dias: c.total, fim: fimEmDias(hoje, c.total) } : null,
+  return { avisos, velho: conferirCronograma(cron, xs, rede, hoje).length > 0, ciclo: !c, cronograma: cron ? { fim: cron.periodos.length ? ultimoUtil(cron.periodos.at(-1).fim) : null } : null, fechado, critico: c?.caminho.length ? { itens: c.caminho.length, dias: c.total, fim: fimEmDias(hoje, c.total) } : null,
     itens: xs.filter((x) => rede.deps.has(x.id)).map((x) => { const q = c?.itens.get(x.id); return { id: x.id, titulo: x.titulo, status: x.status, tamanho: x.tamanho, release: card.get(x.id)?.release ?? null, concluida: x.status === "concluida", deps: rede.deps.get(x.id), folga: q?.folga ?? null, critico: q?.critico ?? false, periodo: cron?.onde.get(x.id.toLowerCase())?.nome ?? null }; }) };
 }
 

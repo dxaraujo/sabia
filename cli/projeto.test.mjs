@@ -123,9 +123,9 @@ test("--abrir traz os atrasados antes dos previstos e quem espera; --efeito diz 
   assert.ok(dois.previstos.every((i) => i.espera.length));
   const ef = (o) => cronogramaDoProjeto({ projeto: x.p, agora, inicio: "2027-01-04", ...o }).efeito, muitos = ef({ efeito: "G", release: "R1" });
   // oito itens a dois por sprint: o nono abre a quinta; tirar um só não fecha a quarta
-  assert.deepEqual([muitos.sem, muitos.com, muitos.cabe], ["2027-02-28", "2027-03-14", true]);
+  assert.deepEqual([muitos.sem, muitos.com, muitos.cabe], ["2027-02-26", "2027-03-12", true]);
   const ult = tabela(x.le("backlog.md"), "id").at(-1).id, tira = ef({ efeito: ult });
-  assert.deepEqual([tira.item, tira.sem, tira.com], [ult, "2027-02-28", "2027-02-28"]);
+  assert.deepEqual([tira.item, tira.sem, tira.com], [ult, "2027-02-26", "2027-02-26"]);
   for (const [o, e] of [[{ efeito: "FT-999" }, /tamanho do item novo/], [{ efeito: "M", release: "R2" }, /tem sub-releases/]]) assert.throws(() => ef(o), e);
 });
 
@@ -141,4 +141,23 @@ test("sabia projeto: a linha de comando grava com o perfil de quem tem produto e
   assert.match(t, /frn-ft-001[^]*✓ 11 arquivos gravados, sem commit/);
   x.g(".sabia/local/projeto.md", RASCUNHO.replace("| M | E1", "| X | E1")); fs.rmSync(path.join(x.p, PLAN, "cronograma.md"));
   assert.equal(roda(".sabia/local/projeto.md")[0], 1);
+});
+
+test("o prazo no meio da semana: a entrega vai até a sexta, e a saída não culpa a precedência que caberia", () => {
+  const kb = (prazo, mais = {}) => projeto({ acordos: { modo: "kanban", prazo, ...mais } }), base = kb(null).roda().cronograma, dia = (d) => new Date(`${d}T00:00:00Z`).getUTCDay(), menos = (d, n) => new Date(Date.parse(d) - n * 864e5).toISOString().slice(0, 10);
+  assert.deepEqual([dia(base.plano.fim), dia(base.plano.periodos.at(-1).fim)], [5, 0]);
+  assert.deepEqual([kb(base.plano.fim).roda().cronograma.cabe, kb(menos(base.plano.fim, 1)).roda().cronograma.cabe], [true, false]);
+  // a sequência acaba dentro da última semana possível: com o prazo no dia em que ela acaba, falta só a semana fechar
+  const r = kb(base.plano.critico.fim).roda(), s = r.cronograma.saidas;
+  assert.ok(dia(base.plano.critico.fim) !== 5 && s.vazao === null && s.inteiro > base.plano.critico.fim, JSON.stringify([base.plano.critico.fim, s]));
+  assert.match(textoDoProjeto(r), /mais vazão não basta: o plano conta a semana inteira, e a do prazo só termina em/);
+});
+
+test("sem --inicio, o plano que ainda não começou parte da data gravada; depois que começa, de hoje", () => {
+  const x = projeto(); x.roda({ gravar: true });
+  const ef = (o = {}) => cronogramaDoProjeto({ projeto: x.p, agora, efeito: "P", release: "R1", ...o }).efeito, refaz = () => cronogramaDoProjeto({ projeto: x.p, agora });
+  assert.deepEqual(ef(), ef({ inicio: "2027-01-04" })); assert.deepEqual(refaz().mudancas, []);
+  assert.ok(ef({ inicio: "2026-12-22" }).sem < ef().sem);
+  x.g(`${PLAN}/backlog.md`, x.le("backlog.md").replace("| aceita |", "| em-andamento |"));
+  assert.ok(refaz().plano.periodos[0].inicio <= "2026-12-22");
 });

@@ -176,3 +176,12 @@ test("os exemplos do pacote são inventados: nenhum id de regra de projeto real"
     for (const m of fs.readFileSync(path.join(raiz, f), "utf8").matchAll(/(?<![\w-])([A-Z][A-Z\d]+)-[A-Z]{2,}-\d+\b/g)) if (!inventados.has(m[1]) && !/-(FT|EP|OP|ATA)-/.test(m[0])) fora.push(`${f}: ${m[0]}`);
   assert.deepEqual(fora, []);
 });
+
+test("a prova do mesmo dia em que a regra mudou: a que já estava lá cai, a refeita depois vale, e outra mudança não a ressuscita", () => {
+  const x = pasta(), dia = "2027-02-10", velha = `| EMP-02 | \`P:1\` | CT-01 | igual | ${dia} |\n`, muda = (t) => x.g("legado/_reversa_sdd/emprestimo/requirements.md", EXT["emprestimo/requirements.md"].replace("quatorze dias", t)), grava = (hoje) => atualizarDaExtracao({ projeto: x.p, hoje, gravar: true });
+  const provada = (hoje = dia) => !conferenciaDe({ raiz: x.p, plan: PLAN, backlog: x.backlog(), hoje }).faltam.some((f) => f.id === "EMP-02");
+  x.entrega("F1", dia, velha); assert.equal(provada(), true);
+  muda("vinte dias"); grava(dia); assert.equal(provada(), false);
+  x.g("legado/_reversa_sdd/multa/requirements.md", EXT["multa/requirements.md"].replace("um real", "dois reais")); grava("2027-02-12"); assert.equal(provada("2027-02-12"), false);
+  x.prova(x.id("F1"), velha + velha.replace("CT-01", "CT-02")); assert.equal(provada("2027-02-12"), true);
+});

@@ -2219,13 +2219,14 @@ const USO = [
     "      --propor monta o primeiro plano; --refazer redistribui o que falta e mostra o que muda. Nenhum grava sem --gravar\n" +
     "      --abrir mostra o que entra na sprint ou semana de hoje (ou na de --inicio): os atrasados primeiro, os previstos e quem ainda espera\n" +
     "      --efeito diz o que um item faz com o fim do projeto: o tamanho de um item novo, com a release dele, ou o id de um que já está no backlog\n" +
+    "      --inicio: de quando o plano parte (padrão: a data do plano gravado que ainda não começou, ou hoje)\n" +
     "      --gravar escreve o cronograma.md, sem commit; a linha de base, o plano aprovado no início, só troca com --nova-base, por quem tem produto\n" +
     "      a vazão e a duração por tamanho são as medidas (3 sprints ou 4 semanas fechadas); antes disso, a vazao_inicial e o dias_por_tamanho do acordos.json"],
   ["sabia projeto", "planeja o projeto de escopo fechado inteiro, de um rascunho: os épicos, as fatias, as releases, o cronograma e a linha de base", "<rascunho.md> [--inicio <data>] [--gravar] [--json] [--projeto <pasta>] [--equipe <sigla>] (padrão: a ativa)\n" +
     "      o rascunho tem duas tabelas: Release | Dentro de | Objetivos e Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte\n" +
     "      a Ref é provisória (E1, F1) ou o id de um item que já está no backlog; quem monta o rascunho com você é a sa-planejamento.projeto\n" +
     "      sem --gravar, mostra o plano, o caminho crítico, se cabe no prazo e o que faria caber; com ele, escreve tudo, sem commit (só quem tem produto)\n" +
-    "      --inicio: quando a primeira sprint ou semana começa (padrão: hoje)\n" +
+    "      --inicio: quando a primeira sprint ou semana começa (padrão: a do plano gravado que ainda não começou, ou hoje)\n" +
     "      com a linha **Extração:** <pasta>, o projeto sai do Reversa: exige toda regra 🟢 num item, no \"já existe\" ou no \"não vai\", e toda lacuna 🔴 com dono"],
   ["sabia planilha", "o projeto numa planilha .xlsx, para enviar: os itens, o cronograma, as releases, as perguntas e, na migração, o mapa e a conferência", "[<arquivo.xlsx>] [--json] [--projeto <pasta>] [--equipe <sigla>]   (padrão: .sabia/local/planilha-<data>.xlsx)"],
   ["sabia planilha ler", "a planilha que voltou preenchida: mostra o que muda (resposta, dono e prazo das perguntas, prioridade e release dos itens, confirmação do \"não vai\")", "<arquivo.xlsx> [--gravar] [--conflito planilha|projeto] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +

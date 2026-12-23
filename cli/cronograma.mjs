@@ -156,20 +156,25 @@ export function planejar({ itens, ciclos, hoje, releases = [], prev = null, acor
   const D = distribuir(vazao);
   if (D.resto.length) return { ...base, erros: [`não coube em ${per.length} períodos: ${D.resto.slice(0, 5).map((x) => x.id).join(", ")}`] };
   const periodos = per.slice(0, D.ultimo + 1).map((p, k) => ({ ...p, itens: D.em[k] }));
-  return { ...base, periodos, onde: new Map(periodos.flatMap((p) => p.itens.map((id) => [id, p]))), critico: { dias: critico.total, caminho: critico.caminho, fim: critico.caminho.length ? fimEmDias(hoje, critico.total) : null, itens: critico.itens }, fim: periodos.at(-1)?.fim ?? null,
+  return { ...base, periodos, onde: new Map(periodos.flatMap((p) => p.itens.map((id) => [id, p]))), critico: { dias: critico.total, caminho: critico.caminho, fim: critico.caminho.length ? fimEmDias(hoje, critico.total) : null, itens: critico.itens }, fim: periodos.length ? ultimoUtil(periodos.at(-1).fim) : null,
     // com vazão sem limite, o fim seria outro? Se não, quem manda é a precedência
     manda: !abertos.length ? null : critico.caminho.length && distribuir(Infinity).ultimo === D.ultimo ? "precedência" : "capacidade" };
 }
 
+/** O último dia útil até `dia`: o período acaba no domingo, mas a entrega sai até a sexta. */
+export const ultimoUtil = (dia) => { const s = new Date(`${dia}T00:00:00Z`).getUTCDay(); return s === 6 ? mais(dia, -1) : s === 0 ? mais(dia, -2) : dia; };
+
 /** O plano que não cabe no prazo: o que resolveria. → { vazao: a menor que cabe (nulo: nem com mais vazão, a sequência não
- *  deixa), data: o fim do plano, itens: os que ficam depois do prazo, que sairiam do escopo }. `com` planeja com outra vazão. */
+ *  deixa), data: o fim do plano, itens: os que ficam depois do prazo, que sairiam do escopo, inteiro: sem vazão que caiba, o fim do
+ *  período em que a sequência acaba, quando ela sozinha caberia (o prazo cai no meio dele) }. `com` planeja com outra vazão. */
 export function saidasDe(plano, prazo, com) {
   const cabe = (v) => { const p = com(v); return !p.erros.length && p.fim <= prazo; };
   // de meio em meio item, até a vazão que põe tudo no primeiro período
   let a = Math.floor(plano.vazao * 2), b = Math.max(a + 1, 2 * plano.periodos.reduce((n, p) => n + p.itens.length, 0));
   const teto = cabe(b / 2);
   while (teto && b - a > 1) { const m = Math.floor((a + b) / 2); if (cabe(m / 2)) b = m; else a = m; }
-  return { vazao: teto ? b / 2 : null, data: plano.fim, itens: plano.periodos.filter((p) => p.fim > prazo).flatMap((p) => p.itens) };
+  const curto = teto || !(plano.critico.fim == null || plano.critico.fim <= prazo) ? null : com(b / 2);
+  return { vazao: teto ? b / 2 : null, inteiro: curto?.fim ?? null, data: plano.fim, itens: plano.periodos.filter((p) => ultimoUtil(p.fim) > prazo).flatMap((p) => p.itens) };
 }
 
 /** O que abre no período que contém `dia` (ou no primeiro depois dele): { periodo, atrasados, previstos }, cada item com
@@ -276,6 +281,9 @@ export function cronogramaDoProjeto({ projeto = ".", equipe = null, agora = new 
   if (abrir && !lido) throw new Error(`${arquivo} não existe ainda: use --propor`);
   if (abrir) return { ...cabeca, erros: [], avisos: rede.avisos, plano: null, mudancas: [], abrir: aAbrir(lido, itens, rede, inicio ?? hoje) };
   let acordos = null; try { acordos = JSON.parse(ler("acordos.json")); } catch { /* sem acordos, valem os padrões */ }
+  // o plano gravado que ainda não começou guarda a data dele: sem --inicio, vale ela, e não hoje
+  const comecou = itens.some((x) => x.status === "em-andamento" || CONCLUIDO.has(x.status)), marcado = lido?.periodos[0]?.inicio;
+  inicio ??= !comecou && marcado > hoje ? marcado : null;
   const existem = trabalhoDe(raiz, hoje, plan), comeca = inicio && inicio > hoje ? inicio : hoje;
   // a equipe do scrum que ainda não abriu sprint: a primeira começa no `inicio` (ou hoje), com o timebox do acordo
   const ciclos = existem.length ? existem : [{ chave: `${(inicio ?? hoje).slice(0, 4)}/Sprint 01`, inicio: inicio ?? hoje, fim: mais(inicio ?? hoje, 7 * (acordos?.timebox_semanas || 2) - 1), itens: [] }];
@@ -324,7 +332,7 @@ export function textoDoCronograma(r) {
   out.push(`fim do plano: ${br(P.fim)}${r.prazo ? ` · prazo ${br(r.prazo)}: ${r.cabe ? "cabe" : "não cabe"}` : ""} · quem manda no fim é a ${P.manda}${P.manda === "precedência" ? " (mais gente não antecipa)" : " (mais vazão antecipa)"}`);
   if (r.saidas) {
     const s = r.saidas;
-    out.push("para caber no prazo, uma destas:", s.vazao ? `   vazão de ${n(s.vazao)} por ${P.unidade} (hoje ${n(P.vazao)})` : "   mais vazão não resolve: a sequência de precedências passa do prazo sozinha", `   prazo em ${br(s.data)}`, `   tirar do escopo o que fica depois do prazo: ${s.itens.join(", ")}`);
+    out.push("para caber no prazo, uma destas:", s.vazao ? `   vazão de ${n(s.vazao)} por ${P.unidade} (hoje ${n(P.vazao)})` : s.inteiro ? `   mais vazão não basta: o plano conta a ${P.unidade} inteira, e a do prazo só termina em ${br(s.inteiro)}` : "   mais vazão não resolve: a sequência de precedências passa do prazo sozinha", `   prazo em ${br(s.data)}`, `   tirar do escopo o que fica depois do prazo: ${s.itens.join(", ")}`);
   }
   if (r.lido) out.push(r.mudancas.length ? `${r.mudancas.length} ${r.mudancas.length === 1 ? "item muda" : "itens mudam"} de período; a linha de base fica` : "nada muda no cronograma gravado");
   out.push(r.gravou ? `✓ gravado em ${r.arquivo} (sem commit)` : "nada foi gravado: use --gravar");

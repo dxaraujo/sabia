@@ -1,5 +1,13 @@
 # Mudanças
 
+## 3.1.1
+
+- **Prazo no meio da semana ou da sprint**: o fim do plano é o último dia útil do período, e não mais o domingo; o prazo na sexta
+  cabe. Quando a sequência caberia e só o período inteiro não cabe, o `sabia projeto` diz isso, em vez de culpar as precedências.
+- **A prova do mesmo dia em que a regra mudou no Reversa** deixa de valer, como a dos dias anteriores. A refeita depois, numa linha nova,
+  vale.
+- **`sabia cronograma` sem `--inicio`**: o plano gravado que ainda não começou parte da data dele, e não de hoje.
+
 ## 3.1.0
 
 - **Modo da equipe** no `acordos.json`: `kanban` (sem sprint, review nem retrospectiva, com o trabalho no `kanban.md`) ou
