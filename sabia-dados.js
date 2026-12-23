@@ -90,7 +90,7 @@ const S={
  detalhar:{x:490,y1:290,y2:298,g:"pill",lab:"above",nome:"Detalhar",sk:"sa-refinar.detalhar",
   papel:"quem especifica, com o Dev (e o QA); o bug sem requisito tocado, o Dev sozinho",agente:"sa-especificador",tarefa:"—",
   faz:["Refinamento conjunto: regras e exemplos pela sa-entrevistar; rodada curta no bug e no P, Example Mapping no M e no G","Cenários CT-nn: Dado · Quando · Então, com o Então verificável","Artefatos afetados: busca no vigente (specs arquivadas, depois o bundle), mostra o que achou e pergunta se há outro; a resposta vira Decisão, com quem respondeu","Uma linha por requisito tocado: <sigla>-<id> · inclui | altera | exclui · versão de referência","Com a extração do Reversa, regra ou fluxo do legado sem requisito no ELM entra como inclui","Id do requisito novo: <sigla>-<EPnn|FTnnn>-nn, provisório até a publicação; sem ELM, definitivo","Dúvida grande: investigação técnica (sa-pesquisar), protótipo ou reunião; regra sem fonte: Em aberto, que bloqueia só o que depende dela","Muitas regras: dividir pela sa-refinar.ajustar; mais que G sem corte: vira épico"],
-  arq:[".sabia/planejamento/fatias/<sigla>-ft-<nnn>-<slug>.md: Entrada · Objetivo · Regras · Cenários · Não muda · Artefatos afetados · Em aberto · Decisões · DoR"],
+  arq:[".sabia/planejamento/fatias/<sigla>-ft-<nnn>-<slug>.md: Pedido · Regras · Cenários · Não muda · Artefatos afetados · Em aberto · Decisões"],
   elm:["Versão de referência do bundle, com a idade dele dita; com mais de 7 dias, pergunta se atualiza antes da busca (sa-elm.baixar)","Sem bundle, ou se a busca local não bastou: “busco no ELM?”; sem o aceite, registra que o ELM não foi consultado"]},
  elm:{x:560,y1:290,y2:298,g:"pill",lab:"above",dy:-26,nome:"Texto do ELM",sk:"sa-especificar.elm",
   papel:"quem tem especificador ou produto, dono da especificação",agente:"sa-especificador",tarefa:"ESP, se quiser criar no ELM",
@@ -277,8 +277,8 @@ const EXTRA=[
  {id:"prd_mud",f:"fatiar",t:"prd",kind:"loop",lines:["epico"],bend:1,lab:"conceito do PRD que muda: sa-prd.mudanca (versão nova em Mudanças e nova aprovação do produto)",short:"mudança do PRD ↺"},
  {id:"det_ep",f:"detalhar",t:"moldar",kind:"xfer",lines:["hitl","afk"],toLine:"epico",tname:"Moldar (épico)",lab:"mais que G sem corte: vira épico (<sigla>-ep-nn a-moldar; a FT fica cancelada · virou <sigla>-ep-nn)",short:"mais que G: vira épico"},
  {id:"det_aj",f:"detalhar",t:"backlog",kind:"loop",lines:["hitl","afk"],bend:-1,lab:"muitas regras: dividir pela sa-refinar.ajustar ('veio de <sigla>-ft-nnn')",short:"dividir ↺"},
- {id:"ficha_rep",f:"gficha",t:"detalhar",kind:"loop",lines:["hitl","afk"],bend:-1,lab:"DoR incompleta ou ficha sem aprovação: fica aceita",short:"aceita ↺"},
- {id:"ini_det",f:"iniciar",t:"detalhar",kind:"loop",lines:["hitl","afk"],bend:-1,lab:"aceita, sem ficha elegível: mostra a DoR e oferece a sa-refinar.detalhar",short:"aceita: refinar ↺"},
+ {id:"ficha_rep",f:"gficha",t:"detalhar",kind:"loop",lines:["hitl","afk"],bend:-1,lab:"ficha sem aprovação: fica aceita",short:"aceita ↺"},
+ {id:"ini_det",f:"iniciar",t:"detalhar",kind:"loop",lines:["hitl","afk"],bend:-1,lab:"aceita, sem ficha aprovada: diz o que falta e oferece a sa-refinar.detalhar",short:"aceita: refinar ↺"},
  {id:"ini_ep",f:"iniciar",t:"moldar",kind:"xfer",lines:["hitl","afk"],toLine:"epico",tname:"Moldar (épico)",lab:"maior que G ao assumir: vira épico, sem branch",short:"maior que G: épico"},
  {id:"ini_fora",f:"iniciar",t:"durante",kind:"xfer",lines:["hitl","afk"],toLine:"sprint",tname:"Seleção (produto)",lab:"fora da sprint sem prioridade crítica: o reabastecimento é do P.O. (sa-planejamento.sprint)",short:"fora da sprint: reabastecer"},
  {id:"cod_rep",f:"codificar",t:"plano",kind:"loop",lines:["hitl"],bend:-1,lab:"desvio arquitetural ou texto novo aprovado: sa-plano.replanejar, que muda só o que mudou",short:"replanejar ↺"},
@@ -358,7 +358,7 @@ const TREE=[
    {d:"sprints/2026/",c:[{f:"sprint-03.md",b:"git",w:"sa-planejamento.sprint; a linha que falta, a skill que puxa",q:"no planejamento, na puxada, na review e na retro",o:"Cabeçalho com a chave 2026/Sprint 03 e as datas, a meta, a reserva de capacidade e a capacidade prevista; Itens: Item · Trabalho (especificação | desenvolvimento | atendimento) · Responsável · Tarefas (DEV · ESP · ATD · REV) · iniciada_em · concluida_em (início e fim de cada tarefa); ## Review, ## Retro e ## Métricas. Sem situação própria: o status do item fica só no backlog.md.",st:"planejar",line:"sprint"}]},
    {d:"epicos/cor-ep-04-<slug>/",c:[{f:"pitch.md",b:"git",w:"sa-refinar.moldar",q:"no shaping",o:"Uma página: problema · limite de investimento · esboço da solução · riscos · fora do escopo · Decisões · Em aberto · Decisão. Ao investir ou ao cancelar, **Aprovado:** <usuario> · <data> no topo; ao cancelar, a pasta fica.",st:"moldar",line:"epico"},
     {f:"prd.md",b:"git",w:"sa-prd.prd · sa-prd.mudanca",q:"a partir da decisão de investir",o:"Objetivos · métricas · requisitos com id (um bloco por requisito, com Tipo, Fonte e Ação) · fora do escopo · Decisões · Em aberto · Mudanças. Aprovado pelo produto no topo.",st:"prd",line:"epico"}]},
-   {d:"fatias/",c:[{f:"cor-ft-031-<slug>.md",b:"git",w:"cadastro cria; sa-refinar.fatiar e sa-refinar.detalhar completam",q:"no cadastro, no fatiamento e no refinamento",o:"A ficha: Aprovado no topo; Tipo · Pai · Especificação; Entrada · Objetivo · Regras · Cenários (CT-nn) · Não muda · Artefatos afetados (<sigla>-<id> · inclui | altera | exclui · versão de referência) · Em aberto · Decisões · DoR.",st:"detalhar",line:"hitl"}]},
+   {d:"fatias/",c:[{f:"cor-ft-031-<slug>.md",b:"git",w:"cadastro cria; sa-refinar.fatiar e sa-refinar.detalhar completam",q:"no cadastro, no fatiamento e no refinamento",o:"A ficha: Aprovado no topo; Tipo · Pai · Especificação; Entrada · Objetivo · Regras · Cenários (CT-nn) · Não muda · Artefatos afetados (<sigla>-<id> · inclui | altera | exclui · versão de referência) · Em aberto · Decisões.",st:"detalhar",line:"hitl"}]},
    {d:"prototipos/",c:[{f:"<id>-<slug>/v<N>/",b:"git",w:"sa-especificar.prototipo",q:"dúvida de tela, a pedido",o:"As versões do protótipo do épico, só com dado fictício; os da fatia e do bug ficam em prototipos/ da pasta da spec, ao lado do elm/, com as capturas do Playwright. A aprovação do cliente é um D-nn com quem, data, versão e evidência.",st:"entrevistar",line:"epico"}]},
    {d:"atas/",c:[{f:"cor-ata-<nn>-<AAAA-MM-DD>-<assunto>.md",b:"git",w:"sa-especificar.reuniao",q:"opcional, depois de uma reunião",o:"A ATA aprovada por quem conduziu, escrita só do que a transcrição diz; as decisões vão às Decisões do documento do item.",st:"entrevistar",line:"epico"}]},
    {d:"sustentacao/",c:[{f:"cor-at-012-<slug>.md",b:"git",w:"cadastro cria; sa-atender completa",q:"por item de Sustentação",o:"O registro: Categoria · Origem · Pedido por · Prazo · Responsável; Pedido, Atividade, Resposta, Horas e Lições aprendidas. Sem dado de cliente.",st:"atd3",line:"atd"}]}
@@ -405,7 +405,7 @@ const GATES=[
 
 const PHASES={
  hitl:[
-  {f:"elegivel",sub:"ficha aprovada, DoR completa",st:"gficha"},
+  {f:"elegivel",sub:"ficha aprovada",st:"gficha"},
   {f:"em-andamento",sub:"atribuição na branch base, branch <id>",st:"iniciar"},
   {f:"—",sub:"plano (rápida e completo)",st:"plano",skip:c=>c.tr==="trivial"?"trivial: sem plano":null},
   {f:"implementando",sub:"TDD e backpressure",st:"codificar"},
@@ -414,7 +414,7 @@ const PHASES={
   {f:"pr-aberto",sub:"MR; em-revisao é derivado",st:"mr"},
   {f:"concluida",sub:"merge pelo autor",st:"merge"}],
  afk:[
-  {f:"elegivel",sub:"ficha aprovada, DoR completa",st:"gficha"},
+  {f:"elegivel",sub:"ficha aprovada",st:"gficha"},
   {f:"em-andamento",sub:"atribuição; worktree .sabia/local/wt/<id>",st:"iniciar"},
   {f:"—",sub:"plano na worktree, pela recomendação",st:"pl_a",skip:c=>c.tr==="trivial"?"trivial: sem plano":null},
   {f:"implementando",sub:"TDD na worktree",st:"cod_a"},
