@@ -341,7 +341,7 @@ voltar preenchidas: o `npx sabia planilha ler <arquivo>` mostra o que muda e só
   MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
   (2.3.0 ou mais novo, para o MR de outro repositório) que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
   `GITLAB_API_TOKEN` (e `GITLAB_CA_BUNDLE`, opcional); sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
-  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.2.1 ou mais novo: o `pa` com `ccm.equipes` não abre antes da 4.2.0, e a sigla com número ou mais de 5 caracteres, antes da 4.2.1), que também consulta o bundle local. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
+  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.2.2, que conecta sem travar em rede com IPv6 que não roteia; o `pa` com `ccm.equipes` não abre antes da 4.2.0, nem a sigla com número ou mais de 5 caracteres, antes da 4.2.1), que também consulta o bundle local. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na
   ferramenta com o nome `elk`, defina `ELK_USER`, `ELK_PASSWORD` e `ELK_URL_PROD` (opcionais: `ELK_URL_HOMOL`,
   `ELK_URL_DEV`, `ES_URL_<AMBIENTE>` e `ELK_CA_BUNDLE`), grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende
@@ -526,7 +526,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
 
 O `npx sabia atualizar` faz tudo o que dá sem perguntar: as skills, os MCPs, o `agentes.json` no formato da versão
 nova (as chaves dos agentes que saíram passam ao `sa-desenvolvedor`), os agentes e as seções geradas do `sabia.md`. No
-fim, ele lista em "Fica com você" só o que não conseguiu resolver. Atualizar um toolkit também regenera os agentes.
+fim, faz o commit (`sabia: atualizar para versão x.x.x`) só do que ele mesmo mudou, sem push, e lista em "Fica com você" só
+o que não conseguiu resolver. O que você já tinha alterado fica fora do commit. Com algo já no `git add`, um merge ou rebase
+pela metade, um gancho do repositório que recusa, ou com `--sem-commit`, ele não faz o commit e diz o que levar. Atualizar um toolkit também regenera os agentes.
 
 Não use o `/upgrade-agent` (nem `kiro-cli agent upgrade`) nos agentes `sa-*`: quem os gera é o `npx sabia
 atualizar` (ou a setup).

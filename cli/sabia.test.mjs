@@ -1758,6 +1758,69 @@ test("atualizar migra o agentes.json sem perguntar, regenera os agentes e o sabi
   assert.equal(lerInstalacao(proj).versao, "1.3.0");
 });
 
+test("atualizar faz o commit só do que ele mesmo mudou: o que a pessoa já tinha alterado fica fora; com o índice ocupado, merge no meio, gancho que recusa ou --sem-commit, só orienta", async () => {
+  const cfg = { alvos: ["opencode"], equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: true };
+  const proj = projeto({ ".sabia/config/agentes.json": cfg, "src/a b.txt": "a", "solto.txt": "x" });
+  s.ctx.exec = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: "utf8", ...o });
+  s.ctx.gerarAgentes = () => ({ avisos: [], tabelaTipos: [], tocados: [] });
+  const g = (...a) => { const x = spawnSync("git", a, { cwd: proj, encoding: "utf8" }); assert.equal(x.status, 0, x.stderr); return x.stdout.trim(); };
+  g("init", "-q", "-b", "main"); g("config", "user.name", "t"); g("config", "user.email", "t@t"); g("config", "commit.gpgsign", "false"); g("config", "core.hooksPath", ".git/hooks");
+  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true, semMcp: true });
+  g("add", "-A"); g("commit", "-qm", "inicio");
+  const commits = () => Number(g("rev-list", "--count", "HEAD"));
+  // a pessoa tem um arquivo alterado e um novo: ficam fora, e continuam como estavam; o arquivo que saiu do framework entra
+  escrever(proj, { "src/a b.txt": "da pessoa", "novo.txt": "da pessoa" });
+  await s.atualizar({ projeto: proj, fonte: framework("fw2", "1.2.0", ["sabia", "sa-setup"]), sim: true, semMcp: true });
+  assert.equal(commits(), 2);
+  assert.equal(g("log", "-1", "--format=%s%b"), "sabia: atualizar para versão 1.2.0");
+  assert.deepEqual(g("status", "--porcelain", "-uall").split("\n").sort(), ['?? novo.txt', 'M "src/a b.txt"']);
+  const nomes = g("show", "--name-status", "--format=", "HEAD");
+  assert.match(nomes, /M\t\.sabia\/instalacao\.json/);
+  assert.match(nomes, /D\t\.agents\/skills\/sa-desenvolver\/SKILL\.md/);
+  assert.match(saida.at(-1), /→ commit [0-9a-f]+ \(\d+ arquivos\): sabia: atualizar para versão 1\.2\.0 — sem push/);
+  assert.ok(!/faça o commit|fora do commit/.test(saida.at(-1)));
+  // nada mudou: nenhum commit
+  await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), semMcp: true });
+  assert.equal(commits(), 2);
+  assert.match(saida.at(-1), /^já na última versão \(1\.2\.0\)$/);
+  // o arquivo da pessoa que o atualizar também muda fica fora, e isso é dito
+  escrever(proj, { ".sabia/config/agentes.json": { ...cfg, sabia: "1.2.0", nota: "da pessoa" } });
+  await s.atualizar({ projeto: proj, fonte: framework("fw3", "1.3.0", ["sabia", "sa-setup"]), sim: true, semMcp: true });
+  assert.equal(commits(), 3);
+  assert.match(saida.at(-1), /fora do commit, porque você já os tinha alterado: \.sabia\/config\/agentes\.json/);
+  g("add", "-A"); g("commit", "-qm", "da pessoa");
+  // o índice ocupado, o merge no meio e o --sem-commit: a orientação de sempre, e o índice como estava
+  const semCommit = async (v, re, o = {}) => {
+    const n = commits();
+    await s.atualizar({ projeto: proj, fonte: framework(`fw-${v}`, v, ["sabia", "sa-setup"]), sim: true, semMcp: true, ...o });
+    assert.equal(commits(), n);
+    assert.match(saida.at(-1), re);
+    assert.match(saida.at(-1), /→ faça o commit do que mudou/);
+  };
+  escrever(proj, { "solto.txt": "y" }); g("add", "solto.txt");
+  await semCommit("1.4.0", /sem commit: já havia mudança sua preparada/);
+  assert.equal(g("diff", "--cached", "--name-only"), "solto.txt");
+  g("add", "-A"); g("commit", "-qm", "da pessoa 2");
+  escrever(proj, { ".git/MERGE_HEAD": g("rev-parse", "HEAD") });
+  await semCommit("1.5.0", /sem commit: há um merge ou rebase pela metade/);
+  fs.rmSync(path.join(proj, ".git/MERGE_HEAD"));
+  g("add", "-A"); g("commit", "-qm", "da pessoa 3");
+  await semCommit("1.6.0", /^Pronto\.\n +→ faça o commit/, { semCommit: true });
+  g("add", "-A"); g("commit", "-qm", "da pessoa 4");
+  // o gerador recusou: a atualização está pela metade
+  s.ctx.gerarAgentes = () => { throw new Error("override inválido"); };
+  await semCommit("1.7.0", /sem commit: os agentes não foram regenerados/);
+  s.ctx.gerarAgentes = () => ({ avisos: [], tabelaTipos: [], tocados: [] });
+  g("add", "-A"); g("commit", "-qm", "da pessoa 5");
+  // o gancho do repositório recusa: nada fica preparado
+  if (process.platform !== "win32") {
+    escrever(proj, { ".git/hooks/pre-commit": "#!/bin/sh\necho 'fora do padrão' >&2\nexit 1\n" });
+    fs.chmodSync(path.join(proj, ".git/hooks/pre-commit"), 0o755);
+    await semCommit("1.8.0", /sem commit: o git recusou \(fora do padrão\)/);
+    assert.equal(g("diff", "--cached", "--name-only"), "");
+  }
+});
+
 test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a ação escolhida; em pipe ou com listar, a tabela", async () => {
   const indice = escrever(path.join(raiz, "indice-m"), { "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }] } });
   toolkit(path.join(indice, "batch-alfa"));

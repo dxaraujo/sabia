@@ -800,8 +800,59 @@ function regenerarProjeto(raiz, fw, versao, { previa = false } = {}) {
     return { linhas: [...m.linhas.map((l) => `.sabia/config/agentes.json: ${l}`), ...tocados], pendencias: r.avisos ?? [], tocados };
   } catch (e) {
     fs.writeFileSync(f, antes);
-    return { linhas: [], pendencias: [`o gerador dos agentes recusou (agentes.json restaurado, as skills e os MCPs ficaram atualizados): ${e.message.split("\n")[0]} — corrija e rode de novo o sabia atualizar`], tocados: [] };
+    return { linhas: [], pendencias: [`o gerador dos agentes recusou (agentes.json restaurado, as skills e os MCPs ficaram atualizados): ${e.message.split("\n")[0]} — corrija e rode de novo o sabia atualizar`], tocados: [], recusou: true };
   } finally { process.chdir(cwd); }
+}
+
+/** O que o git vê mudado no projeto: caminho → o estado e o resumo do conteúdo. `indice`: já há algo preparado para commit;
+ *  `meio`: há merge, rebase ou coisa parecida pela metade. Sem git, nulo. */
+function mudadosNoGit(raiz) {
+  const g = (...a) => ctx.exec("git", ["-C", raiz, ...a], { maxBuffer: 64 * 1024 * 1024 });
+  const s = g("status", "--porcelain", "-z", "-uall", "--no-renames"), pasta = g("rev-parse", "--absolute-git-dir");
+  if (s.status !== 0 || pasta.status !== 0) return null;
+  const mapa = new Map();
+  let indice = false;
+  for (const l of (s.stdout ?? "").split("\0").filter(Boolean)) {
+    const estado = l.slice(0, 2), arq = l.slice(3), f = path.join(raiz, arq);
+    if (estado !== "??" && estado !== " M" && estado !== " D" && estado !== " T") indice = true;
+    let e; try { e = fs.lstatSync(f); } catch { /* apagado */ }
+    mapa.set(arq, `${estado} ${!e ? "" : e.isSymbolicLink() ? fs.readlinkSync(f) : e.isFile() ? createHash("sha256").update(fs.readFileSync(f)).digest("hex") : "pasta"}`);
+  }
+  const dir = (pasta.stdout ?? "").trim();
+  const meio = Boolean(dir) && ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"].some((x) => fs.existsSync(path.join(dir, x)));
+  return { mapa, indice, meio };
+}
+
+/** O commit do que o atualizar mudou desde `antes`, e só disso: o que a pessoa já tinha alterado fica fora. Nunca faz push.
+ *  → nulo sem git ou sem mudança; {sha, arquivos, fora} com o commit feito; {motivo, fora} quando não dá. */
+function commitDoAtualizar(raiz, antes, versao, recusou = false) {
+  const depois = antes && mudadosNoGit(raiz);
+  if (!depois) return null;
+  const mudou = [...depois.mapa].filter(([f, e]) => antes.mapa.get(f) !== e).map(([f]) => f);
+  const fora = mudou.filter((f) => antes.mapa.has(f)), arquivos = mudou.filter((f) => !antes.mapa.has(f));
+  if (!mudou.length) return null;
+  if (recusou) return { motivo: "os agentes não foram regenerados; corrija primeiro o que está abaixo", fora };
+  if (antes.indice) return { motivo: "já havia mudança sua preparada para commit (git add)", fora };
+  if (antes.meio) return { motivo: "há um merge ou rebase pela metade", fora };
+  if (!arquivos.length) return { motivo: "tudo o que mudou já estava alterado por você", fora };
+  const g = (args, o = {}) => ctx.exec("git", ["-C", raiz, ...args], o);
+  const lista = ["--pathspec-from-file=-", "--pathspec-file-nul"], input = arquivos.join("\0");
+  const passos = [() => g(["--literal-pathspecs", "add", "-A", ...lista], { input }), () => g(["commit", "-q", "-m", `sabia: atualizar para versão ${versao}`])];
+  for (const passo of passos) {
+    const r = passo();
+    if (r.status === 0) continue;
+    g(["reset", "-q"]);  // o índice estava vazio: volta a ficar
+    const erro = `${r.stderr || r.stdout || r.error?.message || ""}`.trim().split("\n")[0];
+    return { motivo: `o git recusou${erro ? ` (${erro})` : ""}`, fora };
+  }
+  return { sha: g(["rev-parse", "--short", "HEAD"]).stdout.trim(), arquivos, fora };
+}
+
+/** As linhas do fim sobre o commit; sem commit, `orientacao` é a de fazê-lo à mão. */
+function linhaDoCommit(c, versao, orientacao) {
+  const fora = c?.fora?.length ? `\n   → fora do commit, porque você já os tinha alterado: ${c.fora.join(", ")}` : "";
+  if (c?.sha) return `\n   → commit ${c.sha} (${qt(c.arquivos.length, "arquivo")}): sabia: atualizar para versão ${versao} — sem push${fora}`;
+  return `${c?.motivo ? `\n   → sem commit: ${c.motivo}` : ""}${orientacao}`;
 }
 
 export async function atualizar(opcoes = {}) {
@@ -819,13 +870,15 @@ export async function atualizar(opcoes = {}) {
   const p = planejar(raiz, inst, novo, alvos, opcoes);
   const cfgMuda = regenerarProjeto(raiz, novo.pasta, novo.versao, { previa: true }).linhas;
   if (!cfgNovo && !novosAlvos.length && inst.versao === novo.versao && inst.compilador === VERSAO && nadaMuda(p) && !cfgMuda.length) {
+    const antes = opcoes.semCommit ? null : mudadosNoGit(raiz);
     const mig = aplicarMigracao(raiz, null);
     for (const l of mig) ctx.tela.passo(l);
     for (const l of [...await aplicarModo(raiz, opcoes), ...aplicarReleases(raiz)]) ctx.tela.passo(l);
     // as skills em dia, mas os agentes e o sabia.md podem ter ficado para trás (gerados por outra versão, editados à mão)
     const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
     for (const l of g.linhas) ctx.tela.passo(l);
-    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias(g.pendencias)}`);
+    const c = commitDoAtualizar(raiz, antes, novo.versao, g.recusou);
+    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${c ? linhaDoCommit(c, novo.versao, "\n   → faça o commit do que mudou (git status)") : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias(g.pendencias)}`);
   }
   if (cfgNovo) ctx.tela.nota(colunas([["equipe", `${cfgNovo.equipes[0].sigla} (ids_com_sigla false: os ids antigos continuam, os novos nascem com a sigla)`], ["ADRs", "para .sabia/adr/"], ...converterPas(raiz, cfgNovo, { gravar: false }).map((a) => ["ELM", `${a}: time, backlog e iterações em ccm.equipes.${cfgNovo.equipes[0].sigla}`]), ["orientação", `${ORIENTACAO}, sem trocar nada`]]), "Migração para o Sabiá 3");
   const temCfg = fs.existsSync(path.join(raiz, ".sabia", "config", "agentes.json"));
@@ -834,6 +887,7 @@ export async function atualizar(opcoes = {}) {
     ...cfgMuda.map((l, i) => [i ? "" : "agentes.json", l]),
     ...(temCfg ? [["agentes", `regenerados para ${alvos.join(" e ")}, com o .sabia/sabia.md`]] : [])]), "Resumo");
   await confirmar(opcoes, "Atualizar?", true, `sabia atualizar${novosAlvos.length ? ` -a ${novosAlvos.join(",")}` : ""}`);
+  const antes = opcoes.semCommit ? null : mudadosNoGit(raiz);  // depois do sim e antes de gravar
   const mantidos = aplicar(raiz, inst, novo, p, alvos, opcoes);
   for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
@@ -843,7 +897,8 @@ export async function atualizar(opcoes = {}) {
   for (const l of [...modos, ...releases]) ctx.tela.passo(l);
   const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
   for (const l of g.linhas) ctx.tela.passo(l);
-  ctx.tela.fechar(`Pronto.\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${releases.length ? ", o backlog.md e o roadmap.md das equipes (a release de cada item)" : ""}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
+  const orientacaoDoCommit = `\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${releases.length ? ", o backlog.md e o roadmap.md das equipes (a release de cada item)" : ""}`;
+  ctx.tela.fechar(`Pronto.${linhaDoCommit(commitDoAtualizar(raiz, antes, novo.versao, g.recusou), novo.versao, orientacaoDoCommit)}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias(g.pendencias)}`);
 }
 
 /** O que o atualizar não resolve sozinho: só isso fica para a pessoa. */
@@ -2186,7 +2241,7 @@ const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
 // [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
 const USO = [
   ["sabia instalar", "na raiz do projeto: as skills compiladas em .agents/skills/ e os MCPs do Kiro e do opencode, só no projeto sem o Sabiá (já instalado: diz a versão e a mais recente e manda ao sabia atualizar; os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
-  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills, versões dos MCPs, o agentes.json no formato novo, os agentes e as seções geradas do sabia.md, sem perguntar (só o que não resolve fica para a pessoa); com -a, acrescenta a ferramenta; no projeto do Sabiá 2, cadastra a equipe com a sigla, move os ADRs para .sabia/adr/, passa o pa do ELM para ccm.equipes.<sigla> e gera a orientação .sabia/migracao-v3.md (não troca id, não reescreve histórico)", `[-a kiro,opencode] [-y] [--sigla <sigla>] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
+  ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills, versões dos MCPs, o agentes.json no formato novo, os agentes e as seções geradas do sabia.md, sem perguntar (só o que não resolve fica para a pessoa); com -a, acrescenta a ferramenta; no projeto do Sabiá 2, cadastra a equipe com a sigla, move os ADRs para .sabia/adr/, passa o pa do ELM para ccm.equipes.<sigla> e gera a orientação .sabia/migracao-v3.md (não troca id, não reescreve histórico); no fim, faz o commit só do que ele mesmo mudou, sem push", `[-a kiro,opencode] [-y] [--sigla <sigla>] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp] [--sem-commit]`],
   ["sabia desinstalar", "tira o Sabiá do projeto (com -a, só os MCPs daquela ferramenta); --global, a instalação antiga na pasta do usuário", "[-a kiro,opencode] [-y] [--projeto <pasta>] [--forcar] [--global]"],
   ["sabia toolkits", "no terminal, o menu dos toolkits (listar, instalar, atualizar, remover, índice); em pipe, a lista", "[listar|ls] [--json] [--indice <url-git|pasta>]   (listar, ls ou --json: só a lista)"],
   ["sabia toolkits instalar", "instala no projeto: baixa, liga e regenera os agentes", `[${TK} …] [-y] [--indice <url-git|pasta>]   (apelido i; sem nome, no projeto: as versões dele; fora de um projeto, só baixa)`],
@@ -2301,6 +2356,7 @@ const OPCOES = [
   ["[-a", "  -a, --alvo      as ferramentas (kiro, opencode); sem ela, as do projeto ou as detectadas"],
   ["[-y]", "  -y, --sim       sem perguntas: as ferramentas detectadas e todo confirm vale como sim (sem terminal, é obrigatório)"],
   ["[--forcar]", "  --forcar        sobrescreve ou apaga o que não foi instalado pelo Sabiá ou foi alterado à mão (sem ela, a cópia alterada fica: ✎)"],
+  ["[--sem-commit]", "  --sem-commit    não faz o commit do que o atualizar mudou"],
   ["[--sem-mcp]", "  --sem-mcp       não mexe nos MCPs (.kiro/settings/mcp.json, opencode.json)"],
   ["[--global]", "  --global        a instalação antiga na pasta do usuário: o power do Kiro, ~/.config/opencode/skills e os MCPs do opencode"],
 ];
@@ -2325,7 +2381,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
   "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito"];
 

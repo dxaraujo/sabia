@@ -1,5 +1,14 @@
 # Mudanças
 
+## 3.1.2
+
+- **O `sabia atualizar` faz o commit no fim**, com a mensagem `sabia: atualizar para versão x.x.x`, só do que ele mesmo mudou e
+  sem push. O que a pessoa já tinha alterado fica fora, e ele diz quais arquivos. Não faz o commit, e orienta como antes, quando já
+  há algo no `git add`, um merge ou rebase pela metade, um gancho que recusa, agentes que não puderam ser regenerados ou
+  `--sem-commit`.
+- **`mcp-elm` 4.2.2**: a conexão com o ELM tenta o IPv4 antes do IPv6 e desiste em 10 s, em vez de travar 60 s numa rede em que o IPv6
+  não roteia. O `sabia atualizar` leva a versão aos MCPs do projeto.
+
 ## 3.1.1
 
 - **Prazo no meio da semana ou da sprint**: o fim do plano é o último dia útil do período, e não mais o domingo; o prazo na sexta
