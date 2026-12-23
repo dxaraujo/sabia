@@ -1,4 +1,4 @@
-/* dados do mapa, tirados dos fluxos do Sabiá 3.8.1 (fluxo/, template/ e skills/ do repositório) */
+/* dados do mapa, tirados dos fluxos do Sabiá 3.8.2 (fluxo/, template/ e skills/ do repositório) */
 (function(){
 "use strict";
 const LINES={
@@ -381,7 +381,7 @@ const TREE=[
    {f:"research.md",b:"git",w:"sa-plano (fatos da pesquisa num subagente)",q:"no plano",o:"Fatos com arquivo:linha, em até ~150 linhas.",st:"plano",line:"hitl"},
    {f:"requirements.md · bugfix.md · design.md · tasks.md",b:"git",w:"sa-plano · sa-plano.replanejar",q:"rápida e completo",o:"O delta com o texto completo de cada requisito tocado, copiado sem reescrever; o design (as-built onde há ET: Components and Interfaces · Data Models · Decisões técnicas) e as tarefas.",st:"plano",line:"hitl"},
    {f:"CT.csv",b:"git",w:"só a sa-verificar.verificar",q:"rápida e completo",o:"Tipo;Resumo;Responsável;Descrição, uma linha por cenário ✅, ligada ao CT-nn da ficha e da spec, que é a marca do teste automatizado.",st:"verif",line:"hitl"},
-   {f:"(elm/, formato antigo)",b:"git",w:"só a sa-especificar.elm (aprova quem tem especificador ou produto)",q:"só no item aberto antes da 3.8.1",o:"O texto dos requisitos até a 3.2.0. O item que já a tem termina nela; os outros usam <planejamento>/requisitos/.",st:"elm",line:"hitl"}]},
+   {f:"(elm/, formato antigo)",b:"git",w:"só a sa-especificar.elm (aprova quem tem especificador ou produto)",q:"só no item aberto antes da 3.8.2",o:"O texto dos requisitos até a 3.2.0. O item que já a tem termina nela; os outros usam <planejamento>/requisitos/.",st:"elm",line:"hitl"}]},
   {d:"agents/",c:[{f:"sa-*.json",b:"gen",w:"gerador da sa-setup",q:"“regenerar os agentes”",o:"Os 2 agentes (sa-desenvolvedor, sa-especificador) no formato do motor v3, com a capacidade escrita; toolkit não tem agente."}]},
   {d:"steering/",c:[{f:"sabia.md",b:"gen",w:"sa-setup",q:"sempre carregado",o:"Ponteiro para o .sabia/sabia.md."},{f:"projeto.md",b:"gen",w:"sa-setup",q:"quando o projeto já tem AGENTS.md ou CLAUDE.md",o:"Ponteiro, sempre carregado, para os arquivos de entrada que o projeto já tem; o conteúdo não é copiado nem alterado."}]}
  ]},
