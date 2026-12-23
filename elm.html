@@ -30,11 +30,11 @@
       <li>Tipos do catálogo fechado: HF, UC (com Casos de uso = <code>sim</code>), REG, MSG, EL (com Telas = <code>sim</code>), GL, RF, RNF e ET as-built, onde o projeto mantém ET; a ATA sobe se a pessoa quiser</li>
       <li>No refinamento, cada requisito que a fatia muda ganha uma cópia de trabalho em <code>&lt;planejamento&gt;/requisitos/</code>; o texto atual vem de <code>docs/requisitos/</code> ou da <code>sa-elm.baixar</code>, num commit de referência, e o diff mostra só o que mudou. Sem acesso ao ELM, o bundle pode servir de original provisório, com a data dele, e a aprovação espera a conferência com o DOORS</li>
       <li>Só o <code>sa-especificador</code> cria e altera requisito, pela <code>sa-prd</code> e pela <code>sa-especificar.elm</code>, pela autonomia da linha Especificação da ficha: IA supervisionada, IA autopilot ou manual (o especificador altera no DOORS e a skill sincroniza no “alterei”). Outro agente registra o que precisa mudar no Em aberto</li>
-      <li>O arquivo sai sempre no modelo do Sabiá (o template do tipo). O existente fora do modelo é avisado e adequado antes da mudança, num commit só da forma (<code>FT-nnn elm: formata</code>), sem mudar regra, valor nem ator; o formato do ELM só fica por decisão explícita do especificador, gravada nas Decisões da ficha</li>
+      <li>O arquivo sai sempre no modelo do Sabiá (o template do tipo). O existente fora do modelo é avisado e adequado antes da mudança, num commit só da forma, sem mudar regra, valor nem ator; o formato do ELM só fica por decisão explícita do especificador, gravada nas Decisões da ficha</li>
       <li>HF, UC e REG passam pela validação formal do template a cada edição e antes da aprovação: ids <code>FAnn</code> e <code>FEnn</code>, numeração, fluxos citados e definidos, cenários, cobertura e referências. O que pede conteúdo vai ao Em aberto, sem inventar</li>
-      <li>Aprova quem tem <code>especificador</code> ou <code>produto</code>, arquivo por arquivo: <code>status: stable</code> e <code>verified: {by, at}</code>; aprovado sem a conferência com o DOORS, o <code>verified</code> leva <code>doors: nao-conferido</code>. Sem todos aprovados e na branch base, o plano não começa e não há merge</li>
+      <li>Aprova quem tem <code>especificador</code> ou <code>produto</code>, requisito por requisito (<code>npx sabia requisitos aprovar</code>); mudou o texto depois, a aprovação cai sozinha. O plano começa com aviso se falta aprovação; o merge espera</li>
       <li>Depois do merge, a <code>sa-elm.publicar</code>, de quem encerra (desenvolvedor), do especificador ou de quem tem <code>produto</code>, confere a versão (mudou → avisa, pula, e o artefato volta ao especificador), cria os novos e anota no arquivo o número e a versão do ELM; o id do projeto não muda. Quem publica não muda o texto</li>
-      <li>Sobe só o corpo, sem o frontmatter; o que o especificador já alterou direto no DOORS não é reenviado</li>
+      <li>Sobe só o corpo, sem os dados do começo do arquivo; o que o especificador já alterou direto no DOORS não é reenviado</li>
       <li>Exclusão: o MCP não apaga; vira roteiro manual no DOORS Next</li></ul></div>
      <div class="sys" style="--c:var(--blue)"><h3>EWM</h3><p class="sub">trabalho · tarefas DEV · ESP · ATD · REV</p><ul>
       <li>Ao assumir, depois da branch criada, a oferta é nominal: “deseja incluir cor-ft-031 no ELM na Sprint 12, com a tarefa DEV no seu nome?”. O sim cria o IB <code>[&lt;id&gt;] &lt;título&gt;</code>, se falta, e a tarefa do trabalho na iteração da sprint, assumida pela pessoa (<code>sa-elm.item</code>)</li>
@@ -49,7 +49,7 @@
       <li>Sem ELM, tudo igual, menos a publicação: o requisito vai para <code>docs/requisitos/</code> quando o item termina</li>
       <li>Casos de teste: cenários <code>CT-nn</code> na ficha e na spec, marcados no teste automatizado, e o <code>CT.csv</code> da verificação; o ETM fica fora</li>
       <li>Bundle: cópia de leitura do DOORS, que só a <code>sa-elm.baixar</code> escreve e ninguém edita</li>
-      <li>Busca do vigente: specs arquivadas → bundle → ELM ao vivo, só leitura</li></ul></div>
+      <li>Busca do vigente: <code>docs/requisitos/</code> → bundle → ELM ao vivo, só leitura</li></ul></div>
     </div>
     <div class="ewmtree" aria-label="Requisitos de uma fatia"><span class="m">requisitos em trabalho · com ou sem ELM</span>
 <span class="c1">.sabia/planejamento/cor/requisitos/</span>
