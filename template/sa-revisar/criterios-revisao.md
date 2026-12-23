@@ -64,7 +64,7 @@ avaliados em separado e relatados em tabelas próprias: um não compensa nem esc
 | C4 | Oráculo protegido: nenhum teste removido, desabilitado, ignorado, com assert vazio, enfraquecido ou tautológico; nenhuma exceção engolida. Expectativa de teste existente alterada só com a decisão registrada no plano | BLOQUEANTE |
 | C5 | Reexecução segura: rodar de novo não duplica nem corrompe (chave, situação gravada, transação) | BLOQUEANTE |
 | C6 | As tarefas `[x]` do `tasks.md` têm código no diff | BLOQUEANTE |
-| C7 | Os artefatos afetados do MR é o da ficha, e o diff não muda comportamento de requisito fora dele (diverge: destino `volta-spec`) | IMPORTANTE |
+| C7 | O diff não muda comportamento de requisito fora da ficha: `npx sabia requisitos conferir <id>` diz quais estão ligados ao código que mudou; leia o texto de cada um. Mudou sem estar na ficha, ou comportamento novo sem requisito: destino `volta-spec`, com o texto proposto. Os artefatos afetados do MR são os da ficha | IMPORTANTE |
 | C8 | Escopo: nada além da fatia (funcionalidade não pedida, arquivo fora do design, refatoração oportunista) | IMPORTANTE |
 | C20 | Onde há `CT.csv` (rápida e completo, no MR), ele segue o padrão do CT em vigor (o do Sabiá, ou o do toolkit que desvia o CT): uma linha por cenário ✅, os blocos da Descrição na ordem e o RESULTADO ESPERADO igual ao "Então" | IMPORTANTE |
 

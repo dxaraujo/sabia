@@ -18,9 +18,11 @@ A ficha, os requisitos afetados e a trilha.
 3. Use os fatos no plano, com `arquivo:linha`. No completo, grave no `research.md`, pelo template `sa-plano/research.md`, só o
    que mudou ou sustenta uma decisão, e faça commit. Na rápida não há `research.md`: o fato entra onde é usado (o análogo na
    tarefa, a causa raiz e a restrição no desenho).
-4. Divergência entre documento e código: fora dos artefatos afetados → passo `cadastro` (`obs` `origem ft-nnn`); dentro dos artefatos afetados →
-   Em aberto ao especificador, porque o texto aprovado pode precisar mudar. Requisito ou caso de uso afetado que não
-   está nos artefatos afetados também vai ao Em aberto do especificador.
+4. **Requisito que o código já cumpre:** `npx sabia requisitos de <arquivos que o plano vai mudar>`. Leia o
+   que não está na ficha: a mudança altera o que o texto diz → conte à pessoa ("este código cumpre a REG-2101, que não está na
+   ficha") e leve ao Em aberto do especificador; senão, siga sem perguntar.
+5. Divergência entre documento e código: fora dos artefatos afetados → passo `cadastro` (`obs` `origem ft-nnn`); dentro dos artefatos afetados →
+   Em aberto ao especificador, porque o texto aprovado pode precisar mudar.
 
 ## Saída
 

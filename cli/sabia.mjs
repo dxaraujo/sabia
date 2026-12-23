@@ -2358,6 +2358,9 @@ const USO = [
   ["sabia requisitos aprovar", "grava quem aprovou, a marca do texto e a versão (o comportamento mudou: 1.0 → 2.0)", "<requisito>… [--so-texto] (1.0 → 1.1) [--sem-conferir] (o ELM não respondeu) [--equipe <sigla>] [--projeto <pasta>]"],
   ["sabia requisitos mover", "o item terminou: leva os requisitos dele a docs/requisitos/<funcionalidade>/, sem commit", "<item> [--funcionalidade <nome>] [--mesclado] [--projeto <pasta>]"],
   ["sabia requisitos soltar", "o item foi cancelado: tira-o dos requisitos em trabalho; a cópia que ninguém mais usa sai", "<item> [--projeto <pasta>]"],
+  ["sabia requisitos de", "os requisitos que um código cumpre, pelo campo codigo (só lê)", "<arquivo ou pasta>… [--json] [--projeto <pasta>]"],
+  ["sabia requisitos ligar", "anota no requisito o código que o cumpre; o texto e a aprovação não mudam", "<requisito> <arquivo>… [--tirar <arquivo,…>] [--projeto <pasta>]"],
+  ["sabia requisitos conferir", "o código que o item mudou contra os requisitos ligados e a ficha: o que está fora dela aparece primeiro (só lê)", "<item> [--json] [--projeto <pasta>]"],
   ["sabia requisitos corpo", "o texto que sobe ao ELM, sem o cabeçalho e com os links", "<requisito> [--json] [--projeto <pasta>]"],
   ["sabia requisitos publicado", "anota no arquivo o número e a versão do ELM, depois de subir ou de trazer o texto", "<requisito> [--elm <número>] [--visto <modificado_em>] [--projeto <pasta>]"],
   ["sabia requisitos delta", "só no OpenSpec: monta o specs/<funcionalidade>/spec.md do item com o texto completo", "<item> [--projeto <pasta>]"],
@@ -2420,7 +2423,7 @@ const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alv
 
 const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar", "soTexto", "semConferir", "mesclado"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
-  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito", "funcionalidade", "item", "arquivo", "visto", "titulo", "elm"];
+  "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito", "funcionalidade", "item", "arquivo", "visto", "titulo", "elm", "tirar"];
 
 const diaDe = (c) => (c.agora?.() ?? new Date()).toISOString().slice(0, 10);
 const dataValida = (d) => { if (d != null && (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) throw new Error("--inicio é uma data: AAAA-MM-DD"); };
@@ -2621,7 +2624,7 @@ const COMANDOS = {
     return r.codigo;
   }])),
   entrada: (p, o) => { const r = entrada(p.join(" "), o, { exec: ctx.exec, hoje: diaDe(ctx) }); ctx.log(r.texto); return r.codigo; },
-  ...Object.fromEntries(Object.entries(COMANDOS_REQUISITOS).map(([c, fn]) => [`requisitos ${c}`, (p, o) => { const r = fn(p, o, { hoje: diaDe(ctx) }); if (o.json) return void ctx.log(JSON.stringify(r, null, 2)); if (c === "corpo" && r.sem_numero.length) ctx.tela.aviso(`${r.sem_numero.join(", ")} ainda sem número no ELM: vai como texto`); ctx.log(r.texto); }])),
+  ...Object.fromEntries(Object.entries(COMANDOS_REQUISITOS).map(([c, fn]) => [`requisitos ${c}`, (p, o) => { const r = fn(p, o, { hoje: diaDe(ctx), exec: ctx.exec }); if (o.json) return void ctx.log(JSON.stringify(r, null, 2)); if (c === "corpo" && r.sem_numero.length) ctx.tela.aviso(`${r.sem_numero.join(", ")} ainda sem número no ELM: vai como texto`); ctx.log(r.texto); }])),
   ...Object.fromEntries(Object.entries(COMANDOS_GRAVAR).map(([c, fn]) => [`gravar ${c}`, (p, o) => { const r = fn(p, o, { exec: ctx.exec }); ctx.log(r.texto); return r.codigo; }])),
   rota: ([arquivo], o) => {
     if (!arquivo && !o.fluxo && !o.mapa) throw new Error("diga o arquivo, o --fluxo ou o --mapa — veja: sabia rota -h");

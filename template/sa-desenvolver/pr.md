@@ -33,7 +33,7 @@ ft-<nnn> — <título>
 <só no item em mais de um repositório: uma linha por MR, `<repositório>: <url>` · Spec: <link da pasta na branch do principal>; num só, tire a seção>
 
 ## Artefatos afetados
-<<sigla>-<id> · inclui | altera | exclui, como na ficha; sem requisito tocado, tire a seção>
+<<sigla>-<id> · inclui | altera | exclui, como na ficha · <arquivos que o cumprem>; sem requisito tocado, tire a seção>
 
 ## Lições aprendidas
 <só na trilha trivial: lição · regra proposta | —>

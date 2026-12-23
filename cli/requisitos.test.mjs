@@ -3,6 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { COMANDOS_REQUISITOS as C, estadoEmTexto, idDoArquivo, marca, montar, partes, situacao } from "./requisitos.mjs";
 import { avisosDosArquivos } from "./especificacao.mjs";
@@ -157,4 +158,50 @@ test("o aviso do cartão lê o planejamento, com ELM e sem ele", () => {
   assert.match(avisosDosArquivos(com, PLAN, it, { comElm: true }).get("bib-ft-001")[0].mensagem, /precisa dela no merge/);
   assert.equal(avisosDosArquivos(sem, PLAN, it).get("bib-ft-001")[0].mensagem, "REG-2101 sem aprovação");
   C.aprovar(["REG-2101"], { projeto: sem }, HOJE); assert.equal(avisosDosArquivos(sem, PLAN, it).size, 0);
+});
+
+const X = { hoje: "2026-12-23", exec: (c, a, o = {}) => spawnSync(c, a, { encoding: "utf8", ...o }) };
+function comGit(p) {
+  const g = (...a) => { const r = X.exec("git", ["-C", p, "-c", "user.name=T", "-c", "user.email=t@exemplo", "-c", "commit.gpgsign=false", ...a]); assert.equal(r.status, 0, r.stderr); return r.stdout; };
+  g("init", "-q", "-b", "develop"); g("add", "-A"); g("commit", "-qm", "base"); return g;
+}
+
+test("o código liga ao requisito: de, ligar e o vínculo quebrado", () => {
+  const D = "docs/requisitos/emprestimo/REG-2101-validar-emprestimo.md";
+  const p = projeto("codigo", { [D]: doc(), "src/emprestimo/Validador.java": "class V {}", "src/Outro.java": "class O {}", [`${PLAN}/backlog.md`]: backlog(["bib-ft-031", "em-andamento"]) }), o = { projeto: p };
+  assert.equal(situacao(p).linhas[0].sem_codigo, true); assert.match(C.situacao([], o).texto, /sem código ligado/);
+  assert.throws(() => C.ligar(["REG-2101", "src/Nada.java"], o), /não existe/); assert.throws(() => C.ligar(["REG-2101", "../fora.java"], o), /dentro do projeto/);
+  C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" });
+  assert.equal(C.ligar(["REG-2101", path.join(p, "src/emprestimo/Validador.java")], o).caminhos.length, 2, "na cópia e em docs");
+  assert.match(le(p, D), /codigo: \[src\/emprestimo\/Validador\.java\]/); assert.ok(situacao(p).linhas[0].aprovado, "a aprovação continua");
+  assert.deepEqual(C.de(["src/emprestimo"], o).linhas.map((l) => [l.id, l.itens]), [["REG-2101", ["bib-ft-031"]]]);
+  assert.match(C.de(["src/Outro.java"], o).texto, /sem requisito ligado: src\/Outro\.java/);
+  fs.renameSync(path.join(p, "src/emprestimo/Validador.java"), path.join(p, "src/emprestimo/Novo.java"));
+  assert.match(C.situacao(["REG-2101"], o).texto, /não existe mais: src\/emprestimo\/Validador\.java/);
+  C.ligar(["REG-2101", "src/emprestimo/Novo.java"], { ...o, tirar: "src/emprestimo/Validador.java" });
+  assert.deepEqual(situacao(p).linhas[0].codigo, ["src/emprestimo/Novo.java"]); assert.equal(situacao(p).linhas[0].avisos.length, 0);
+});
+
+test("conferir: o requisito fora da ficha aparece antes do MR; mudança em teste e em documento não conta", () => {
+  const D = "docs/requisitos/emprestimo/REG-2101-validar-emprestimo.md", H = "docs/requisitos/emprestimo/HF-emprestimo-01-emprestar.md";
+  const p = projeto("conferir", { [D]: doc("codigo: [src/Validador.java]\n"), [H]: doc("codigo: [src/Tela.java]\n", "x\n", "Emprestar"), "src/Validador.java": "class V {\n  int limite = 5;\n  int prazo = 14;\n  int renovacoes = 2;\n}\n", "src/Tela.java": "class T {}\n", "src/Solto.java": "class S {}\n",
+    [`${PLAN}/backlog.md`]: backlog(["bib-ft-031", "em-andamento"], ["bib-ft-032", "aceita"]), [`${PLAN}/fatias/bib-ft-031-limite.md`]: ficha("bib-ft-031", "- HF-emprestimo-01 · altera · versão de referência —") }), o = { projeto: p };
+  const g = comGit(p); assert.match(C.conferir(["bib-ft-032"], o, X).texto, /não tem branch/);
+  g("switch", "-qc", "feature/bib-ft-031-limite");
+  g("mv", "src/Validador.java", "src/Limite.java"); fs.writeFileSync(path.join(p, "src/Limite.java"), le(p, "src/Limite.java").replace("5", "8")); g("commit", "-qam", "limite");
+  fs.appendFileSync(path.join(p, "src/Solto.java"), "// x\n"); fs.mkdirSync(path.join(p, "src/test")); fs.writeFileSync(path.join(p, "src/test/LimiteTest.java"), "x"); fs.writeFileSync(path.join(p, "LEIA.md"), "x");
+  const r = C.conferir(["bib-ft-031"], o, X);
+  assert.deepEqual(r.ligados.map((l) => [l.id, l.na_ficha, l.arquivos]), [["REG-2101", false, ["src/Limite.java"]]]);
+  assert.deepEqual([r.sem_requisito, r.na_ficha_sem_mudanca], [["src/Solto.java"], ["HF-emprestimo-01"]]);
+  assert.deepEqual(r.religar, ["npx sabia requisitos ligar REG-2101 src/Limite.java --tirar src/Validador.java"]); assert.match(r.texto, /2 arquivos de código mudaram \(e 1 de teste\)/);
+  // de fora da branch, vale o que ela já tem
+  g("stash", "-qu"); g("switch", "-q", "develop"); assert.deepEqual(C.conferir(["bib-ft-031"], o, X).sem_requisito, []);
+});
+
+test("o código de outro repositório leva o caminho dele", () => {
+  const p = projeto("repos", { "docs/requisitos/emprestimo/REG-2101-validar-emprestimo.md": doc("codigo: [repos/tela/src/Emprestimo.tsx]\n") });
+  const c = JSON.parse(cfg(false)); c.repositorios = [{ nome: "api", caminho: ".", remoto: "git@exemplo:bib/api.git", principal: true }, { nome: "tela", caminho: "repos/tela", remoto: "git@exemplo:bib/tela.git" }];
+  fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify(c));
+  assert.equal(situacao(p).linhas[0].avisos.length, 0, "repositório que esta máquina não tem não é vínculo quebrado");
+  fs.mkdirSync(path.join(p, "repos/tela/src"), { recursive: true }); assert.equal(situacao(p).linhas[0].avisos.length, 1);
 });

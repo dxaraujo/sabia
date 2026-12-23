@@ -28,6 +28,8 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
 - **Regra por contexto.** A REG é um assunto inteiro, com as condições numeradas. O item mexe em várias REG pequenas do mesmo
   assunto → proponha juntá-las numa só, dizendo quais saem, e só junte com o "sim" do especificador; nunca junte as que o
   item não toca.
+- **Texto que veio do código.** O Em aberto traz a alteração pronta, escrita na codificação ou na revisão → use-a, mostre o diff e
+  peça a aprovação; não refaça a entrevista.
 - **Citar, não copiar.** A HF e o UC citam a regra no passo (`REG-2101`, ou `REG-2101/R3` para uma condição) e nunca repetem
   o texto dela.
 - **Altera em requisito existente: adequação ao modelo.** Antes da mudança, em toda sessão de edição e não só na

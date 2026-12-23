@@ -8,7 +8,8 @@ Regras e cenários dos passos anteriores, o Requisito citado do Pedido e, na fat
 
 ## Faça
 
-1. **Busque antes de perguntar**, a partir das Regras, dos Cenários e do Requisito citado, nesta ordem: o que está mudando agora
+1. **Busque antes de perguntar**, pelo assunto, pelos termos e pela funcionalidade (`npx sabia requisitos situacao
+   <funcionalidade>` lista os dela), a partir das Regras, dos Cenários e do Requisito citado, nesta ordem: o que está mudando agora
    (`<planejamento>/requisitos/`), o vigente (`docs/requisitos/`) e, com ELM, a cópia baixada (`docs/elm/<pa>/`), pelas tools
    `elm_*_local`, que leem as duas últimas. O mesmo requisito nas duas: vale o de `docs/requisitos/`. O do planejamento é mudança em
    andamento: diga de qual item. Projeto que ainda não tem o requisito em `docs/requisitos/` → procure também nas specs antigas

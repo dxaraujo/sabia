@@ -243,6 +243,20 @@ trabalham na mesma cópia, que só vai para `docs/` quando os dois terminam. O q
 implementado ou provado (toda condição com caso de teste aceito), e o que falta subir ao ELM. Ninguém mantém lista à parte: a
 resposta sai dos arquivos. No agente, é "qual a situação dos requisitos?".
 
+### O requisito e o código
+
+O campo `codigo` do requisito guarda os arquivos que o cumprem. O agente o preenche no fim de cada item e o usa em três momentos, para
+a mudança não escapar mesmo quando a ficha não citou o requisito:
+
+| Momento | O que o agente faz |
+|---|---|
+| refinamento | procura pelo assunto, pelos termos e pela funcionalidade, e mostra o que achou |
+| plano | `npx sabia requisitos de <arquivos>`: "este código cumpre a REG-2101, que não está na ficha" |
+| antes do MR, também no bug e na trivial | `npx sabia requisitos conferir <id>` cruza o que mudou com os requisitos; o agente lê o diff e escreve a alteração pronta, e a pessoa só confere e aprova |
+
+Nada disso trava, e sem nada achado não há pergunta. Arquivo renomeado ou apagado aparece como vínculo quebrado, com o comando que
+o refaz (`npx sabia requisitos ligar`). O arquivo de outro repositório leva o caminho dele na frente (`repos/tela/src/…`).
+
 Depois do merge, com ELM, a `sa-elm.publicar` sobe os requisitos ao DOORS conferindo a versão de referência, ou o
 archive grava "Publicação: pendente". Publica quem encerra (desenvolvedor), o especificador ou quem tem `produto`, só
 requisito já aprovado. O item que já tem arquivos em `elm/` da pasta da spec termina no formato antigo; `npx sabia requisitos

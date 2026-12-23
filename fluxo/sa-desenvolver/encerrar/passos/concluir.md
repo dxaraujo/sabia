@@ -16,7 +16,8 @@ O MR depois do merge (deste fluxo ou feito por fora) e a linha do item no `backl
    - na rápida e no completo, no `status.md` da pasta da spec, a linha `| Execução | … |` com o que `npx sabia loop
      resumo <id>` devolve (sem o loop nesta máquina, fica fora) e o Estado `mesclado AAAA-MM-DD` de cada repositório.
      Vai antes do archive, que a leva junto;
-   - **os requisitos**: `npx sabia requisitos mover <id>` leva a `docs/requisitos/` o que a fatia aprovou, porque agora é o que
+   - **os requisitos**: `npx sabia requisitos ligar <requisito> <arquivos>` com os da seção Artefatos afetados do MR, e o vínculo a
+     refazer que o `conferir` mostrou. Depois, `npx sabia requisitos mover <id>` leva a `docs/requisitos/` o que a fatia aprovou, porque agora é o que
      o sistema faz, mesmo que ainda não tenha subido ao ELM. Mostre o que ficou e por quê (outro item no mesmo requisito, sem
      aprovação); os arquivos que ele lista entram neste commit;
    - na migração (há `cobertura.md` no planejamento), o mapa refeito: `npx sabia reversa mapa --gravar`;

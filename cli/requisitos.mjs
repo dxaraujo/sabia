@@ -6,8 +6,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { identidade } from "./acoes.mjs";
-import { equipeDoCli, equipesDe, ID_ITEM, mesmoId, nomeDoId, RESERVADAS } from "./equipes.mjs";
+import { AGENTES_JSON, branchDoId, equipeDoCli, equipesDe, ID_ITEM, mesmoId, nomeDoId, RESERVADAS } from "./equipes.mjs";
 import { artefatosAfetados, idDoArquivoElm, lerArquivoElm, secaoDoTexto } from "./especificacao.mjs";
+import { baseEm, lerRepositorios } from "./repositorios.mjs";
 import { comFimDeLinha, lerTexto, pastasDaSpec, semValor, tabela } from "./status.mjs";
 
 export const DOCS = "docs/requisitos";
@@ -95,6 +96,85 @@ export function requisitosDoItem(raiz, id, { afetados = afetadosDaFicha(fichaDe(
   return [...out, ...meus.filter((r) => !usados.has(r.caminho)).map((req) => ({ id: req.id, acao: null, versao: null, req }))];
 }
 
+// ---------- a ligação com o código ----------
+// O campo `codigo` guarda os arquivos que cumprem o requisito, vistos da raiz do projeto; o de outro repositório leva na
+// frente o caminho dele (`repos/tela/src/Emprestimo.tsx`), como no plano.
+
+const SEM_CODIGO = ["GL", "MSG", "RNF"];
+const doProjeto = (raiz, arq) => barra(path.normalize(path.isAbsolute(arq) ? path.relative(raiz, arq) : arq)).replace(/\/$/, "");
+function repositoriosDe(raiz) { let cfg = {}; try { cfg = JSON.parse(lerTexto(path.join(raiz, AGENTES_JSON))); } catch { /* sem configuração */ } const l = lerRepositorios(cfg, raiz); return l.length ? l : [{ nome: null, caminho: "", principal: true, pasta: raiz }]; }
+/** O arquivo existe? Nulo quando ele é de um repositório que esta máquina não tem. */
+function existe(raiz, repos, arq) {
+  const r = repos.find((x) => !x.principal && (arq === x.caminho || arq.startsWith(`${x.caminho}/`)));
+  if (!r) return fs.existsSync(path.join(raiz, arq));
+  return fs.existsSync(r.pasta) ? fs.existsSync(path.join(r.pasta, arq.slice(r.caminho.length + 1))) : null;
+}
+const dentro = (a, b) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+/** Todos os requisitos, uma vez cada: o que está em trabalho vale sobre o de `docs/`, e soma o código dos dois. */
+function umaVez(raiz) {
+  const docs = deDocs(raiz), plan = doPlanejamento(raiz);
+  return [...plan.map((r) => ({ ...r, codigo: [...new Set([...r.codigo, ...(docs.find((d) => oMesmo(d, r.id))?.codigo ?? [])])] })), ...docs.filter((d) => !plan.some((r) => oMesmo(r, d.id)))];
+}
+
+/** `requisitos de src/emprestimo/Validador.java`: os requisitos que aquele código cumpre. */
+export function deCodigo(raiz, arquivos) {
+  if (!arquivos.length) throw new Error("diga os arquivos ou pastas: sabia requisitos de src/emprestimo/Validador.java");
+  const todos = umaVez(raiz), alvos = arquivos.map((a) => doProjeto(raiz, a));
+  const linhas = todos.map((r) => ({ id: r.id, titulo: r.titulo, onde: r.onde, itens: r.itens, caminho: r.caminho, arquivos: r.codigo.filter((c) => alvos.some((a) => dentro(c, a))) })).filter((l) => l.arquivos.length);
+  const sem = alvos.filter((a) => !linhas.some((l) => l.arquivos.some((c) => dentro(c, a))));
+  const texto = [...linhas.flatMap((l) => [`${l.id} ${l.titulo}${l.itens.length ? ` · em trabalho na ${l.itens.join(", ")}` : ""}`, `  ${l.caminho}`, ...l.arquivos.map((a) => `  código: ${a}`)]), ...(sem.length ? [`sem requisito ligado: ${sem.join(", ")}`] : [])];
+  return { linhas, sem_requisito: sem, texto: texto.join("\n") };
+}
+
+/** `requisitos ligar REG-2101 src/A.java [--tirar src/B.java]`: anota o código que cumpre o requisito, na cópia de trabalho
+ *  e em `docs/`. Só o campo `codigo` muda: o texto, a versão e a aprovação ficam como estão. */
+export function ligar(raiz, [id, ...arquivos], o = {}) {
+  const todos = [...doPlanejamento(raiz), ...deDocs(raiz)].filter((r) => oMesmo(r, id ?? "")), sair = lista(o.tirar).map((a) => doProjeto(raiz, a)), novos = arquivos.map((a) => doProjeto(raiz, a)), repos = repositoriosDe(raiz);
+  if (!todos.length) throw new Error(`${id ?? "?"}: diga um requisito de ${DOCS}/ ou do planejamento`);
+  if (!novos.length && !sair.length) throw new Error("diga os arquivos: sabia requisitos ligar REG-2101 src/emprestimo/Validador.java");
+  for (const a of novos) if (a.startsWith("..") || a.includes(",")) throw new Error(`${a}: use um caminho de dentro do projeto, sem vírgula`); else if (existe(raiz, repos, a) === false) throw new Error(`${a} não existe`);
+  const caminhos = [];
+  for (const r of todos) {
+    const codigo = [...new Set([...r.codigo.filter((c) => !sair.includes(c)), ...novos])];
+    if (codigo.join() === r.codigo.join()) continue;
+    gravar(raiz, r.caminho, montar({ ...r.fm, codigo: codigo.length ? `[${codigo.join(", ")}]` : null }, r.corpo)); caminhos.push(r.caminho);
+  }
+  return { caminhos, texto: caminhos.length ? [`${todos[0].id}: código ligado`, `arquivos do commit: ${caminhos.join(" ")}`].join("\n") : `${todos[0].id}: já estava ligado` };
+}
+
+const FORA_DO_CODIGO = /^(\.sabia|\.kiro|\.agents|\.opencode|openspec|docs\/(requisitos|elm))\/|\.md$/i;
+const E_TESTE = /(^|\/)(tests?|__tests__|e2e|cypress)\/|[._-](test|spec)s?\.[a-z]+$|(Tests?|IT)\.(java|kt|cs)$/i;
+/** `requisitos conferir bib-ft-031`: o que mudou no código do item contra os requisitos ligados e a ficha. Só junta os
+ *  fatos: dizer se o comportamento mudou é de quem lê o diff. Nada aqui trava. */
+export function conferir(raiz, [id], o = {}, { exec }) {
+  if (!ID_ITEM.test(id ?? "")) throw new Error("diga o item: sabia requisitos conferir bib-ft-031");
+  const eq = equipeDoCli(raiz, { equipe: o.equipe, id }), mudou = [], avisos = [];
+  for (const rep of repositoriosDe(raiz)) {
+    if (!fs.existsSync(rep.pasta)) continue;
+    const git = (...a) => { const r = exec("git", ["-C", rep.pasta, "-c", "core.quotePath=false", ...a]); return r?.status === 0 ? String(r.stdout ?? "").replace(/\s+$/, "") : null; };
+    const base = [`origin/${baseEm(eq, rep)}`, baseEm(eq, rep)].find((b) => git("rev-parse", "-q", "--verify", b) != null), atual = git("branch", "--show-current");
+    const refs = (git("for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes/origin") ?? "").split("\n"), minha = branchDoId(atual ?? "", id) ? "" : refs.find((r) => branchDoId(r.replace(/^origin\//, ""), id));
+    if (!base || minha === undefined) { if (rep.principal) avisos.push(`${id} não tem branch: nada a comparar`); continue; }
+    // na branch do item, com o que ainda não foi gravado; de fora dela, o que ela já tem
+    const de = git("merge-base", base, minha || "HEAD"), saida = [git("diff", "--name-status", "-M", de, ...(minha ? [minha] : [])), ...(minha ? [] : [(git("ls-files", "--others", "--exclude-standard") ?? "").split("\n").filter(Boolean).map((f) => `A\t${f}`).join("\n")])];
+    for (const l of saida.filter(Boolean).join("\n").split("\n").filter(Boolean)) {
+      const [tipo, a, b] = l.split("\t"), f = b ?? a; if (FORA_DO_CODIGO.test(f)) continue;
+      const com = (x) => (rep.principal ? x : `${rep.caminho}/${x}`);
+      mudou.push({ arquivo: com(f), antes: tipo[0] === "R" ? com(a) : null, apagado: tipo[0] === "D", teste: E_TESTE.test(f) });
+    }
+  }
+  const codigo = mudou.filter((m) => !m.teste), todos = umaVez(raiz), daFicha = requisitosDoItem(raiz, id), naFicha = (r) => daFicha.some((x) => oMesmo(r, x.id));
+  const ligados = todos.map((r) => ({ id: r.id, titulo: r.titulo, caminho: r.caminho, na_ficha: naFicha(r), arquivos: codigo.filter((m) => r.codigo.some((c) => dentro(c, m.antes ?? m.arquivo))) })).filter((l) => l.arquivos.length);
+  const soltos = codigo.filter((m) => !m.apagado && !ligados.some((l) => l.arquivos.includes(m))).map((m) => m.arquivo);
+  const semMudanca = daFicha.filter((x) => !ligados.some((l) => oMesmo({ ...l, sigla: l.id.split("-")[0] }, x.id) || (x.req && l.id === x.req.id))).map((x) => x.id);
+  const religar = todos.flatMap((r) => codigo.filter((m) => (m.antes || m.apagado) && r.codigo.includes(m.antes ?? m.arquivo)).map((m) => `npx sabia requisitos ligar ${r.id}${m.antes ? ` ${m.arquivo}` : ""} --tirar ${m.antes ?? m.arquivo}`));
+  const linha = (l) => `  ${l.id} ${l.titulo} · ${l.arquivos.map((m) => m.arquivo).join(", ")}`, bloco = (t, l) => (l.length ? [t, ...l] : []);
+  const texto = [...avisos, `${id}: ${codigo.length} arquivo${codigo.length === 1 ? "" : "s"} de código mudaram${mudou.length > codigo.length ? ` (e ${mudou.length - codigo.length} de teste)` : ""}`,
+    ...bloco("FORA da ficha, ligados ao que mudou (leia o texto e diga se o comportamento mudou):", ligados.filter((l) => !l.na_ficha).map((l) => `${linha(l)}\n    ${l.caminho}`)), ...bloco("na ficha:", ligados.filter((l) => l.na_ficha).map(linha)),
+    ...bloco("na ficha, sem código ligado entre os que mudaram:", semMudanca.length ? [`  ${semMudanca.join(", ")}`] : []), ...bloco("sem requisito ligado:", soltos.map((f) => `  ${f}`)), ...bloco("vínculo a refazer depois do merge:", religar.map((c) => `  ${c}`))].join("\n");
+  return { item: id, mudou, ligados: ligados.map((l) => ({ ...l, arquivos: l.arquivos.map((m) => m.arquivo) })), sem_requisito: soltos, na_ficha_sem_mudanca: semMudanca, religar, avisos, texto };
+}
+
 // ---------- a situação ----------
 
 const temElm = (raiz) => { try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); return Boolean(c.elm && typeof c.elm === "object"); } catch { return false; } };
@@ -117,19 +197,21 @@ function cita(texto, r, condicao = null) {
 /** Onde cada requisito está e o que falta. O estado:
  *  em-analise · aprovado · em-trabalho · implementado (falta provar) · provado. `falta_subir`: só com ELM e em `docs/`. */
 export function situacao(raiz, { alvo = null } = {}) {
-  const plan = doPlanejamento(raiz), docs = deDocs(raiz), st = statusDosItens(raiz), comElm = temElm(raiz), casos = casosAceitos(raiz);
+  const plan = doPlanejamento(raiz), docs = deDocs(raiz), st = statusDosItens(raiz), comElm = temElm(raiz), casos = casosAceitos(raiz), repos = repositoriosDe(raiz);
   const abertos = [...st].filter(([, s]) => !PRONTOS.includes(s) && !FORA.includes(s)).map(([id]) => id);
   const antigos = abertos.flatMap((id) => doItemAntigo(raiz, id));
   const linha = (r) => {
     const vigente = r.onde === "docs" ? null : docs.find((d) => oMesmo(d, r.id)), emCurso = r.itens.filter((i) => st.get(i.toLowerCase()) === "em-andamento"), avisos = [];
     if (r.mudouDepois) avisos.push("o texto mudou depois de aprovado");
     if (!r.temCabecalho) avisos.push("sem os dados no começo do arquivo");
+    const sumiu = r.codigo.filter((c) => existe(raiz, repos, c) === false);
+    if (sumiu.length) avisos.push(`o código ligado não existe mais: ${sumiu.join(", ")} (sabia requisitos ligar ${r.id} <novo> --tirar <antigo>)`);
     const provadas = r.condicoes.filter((c) => cita(casos, r, c)), provado = r.condicoes.length ? provadas.length === r.condicoes.length : cita(casos, r);
     const prontos = r.onde !== "docs" && semEpico(r.itens).length > 0 && semEpico(r.itens).every((i) => PRONTOS.includes(st.get(i.toLowerCase())));
     if (prontos) avisos.push("o item terminou: falta levar a docs (sabia requisitos mover)");
     const estado = r.onde === "docs" ? (provado ? "provado" : "implementado") : prontos ? "implementado" : emCurso.length ? "em-trabalho" : r.aprovado ? "aprovado" : "em-analise";
     return { id: r.id, titulo: r.titulo, funcionalidade: r.funcionalidade, onde: r.onde, caminho: r.caminho, versao: r.versao, versao_em_docs: vigente?.versao ?? null, estado, aprovado: r.aprovado, itens: r.itens, em_curso: emCurso,
-      condicoes: r.condicoes.length, provadas: provadas.length, falta_subir: comElm && r.onde === "docs" ? !r.igualAoElm : null, numero: r.numero, avisos };
+      condicoes: r.condicoes.length, provadas: provadas.length, falta_subir: comElm && r.onde === "docs" ? !r.igualAoElm : null, numero: r.numero, codigo: r.codigo, sem_codigo: r.onde === "docs" && !r.codigo.length && !SEM_CODIGO.includes(r.sigla), avisos };
   };
   const vistos = [...plan, ...antigos], linhas = [...vistos, ...docs.filter((d) => !vistos.some((r) => oMesmo(r, d.id)))].map(linha);
   if (!alvo) return { com_elm: comElm, linhas };
@@ -148,7 +230,7 @@ export function estadoEmTexto(l) {
 }
 export function textoDaSituacao(s, { alvo = null, caminhos = Boolean(alvo) } = {}) {
   if (!s.linhas.length) return alvo ? `nenhum requisito para ${alvo}` : `nenhum requisito em ${DOCS}/ nem no planejamento`;
-  const tab = s.linhas.map((l) => [`${l.id} ${l.titulo ?? ""}`.trim(), l.versao ?? "—", [l.acao, estadoEmTexto(l), l.falta_subir && "falta subir ao ELM"].filter(Boolean).join(" · ")]);
+  const tab = s.linhas.map((l) => [`${l.id} ${l.titulo ?? ""}`.trim(), l.versao ?? "—", [l.acao, estadoEmTexto(l), l.sem_codigo && "sem código ligado", l.falta_subir && "falta subir ao ELM"].filter(Boolean).join(" · ")]);
   const larg = [0, 1].map((i) => Math.max(...tab.map((l) => l[i].length), ["Requisito", "Versão"][i].length));
   const out = [`Situação dos requisitos${alvo ? ` · ${alvo}` : ""}`, "", `${"Requisito".padEnd(larg[0])}  ${"Versão".padEnd(larg[1])}  Situação`];
   s.linhas.forEach((l, i) => { out.push(`${tab[i][0].padEnd(larg[0])}  ${tab[i][1].padEnd(larg[1])}  ${tab[i][2]}`); if (caminhos && l.caminho) out.push(`  ${l.caminho}`); for (const a of l.avisos) out.push(`  ! ${a}`); });
@@ -340,5 +422,6 @@ const raizDe = (o) => path.resolve(o.projeto || process.cwd());
 export const COMANDOS_REQUISITOS = {
   situacao: ([alvo], o) => { const s = situacao(raizDe(o), { alvo: alvo ?? null }); return { ...s, texto: textoDaSituacao(s, { alvo: alvo ?? null }) }; },
   novo: (p, o) => novo(raizDe(o), p, o), abrir: (p, o) => abrir(raizDe(o), p, o), aprovar: (p, o, x) => aprovar(raizDe(o), p, o, x), mover: (p, o) => mover(raizDe(o), p, o), soltar: (p, o) => soltar(raizDe(o), p),
+  de: (p, o) => deCodigo(raizDe(o), p), ligar: (p, o) => ligar(raizDe(o), p, o), conferir: (p, o, x) => conferir(raizDe(o), p, o, x),
   corpo: (p, o) => corpoParaElm(raizDe(o), p), publicado: (p, o) => publicado(raizDe(o), p, o), delta: (p, o) => delta(raizDe(o), p), migrar: (p, o) => migrar(raizDe(o), p, o),
 };

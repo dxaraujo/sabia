@@ -1,5 +1,15 @@
 # Mudanças
 
+## 3.4.0
+
+- **O requisito sabe qual código o cumpre.** O campo `codigo` guarda os arquivos, e o agente o preenche no fim de cada item.
+- **A mudança de regra não escapa mais por falta de citação na ficha.** O agente procura no refinamento, no plano (`sabia requisitos
+  de <arquivos>`) e antes do MR (`sabia requisitos conferir <item>`), também no bug e na trivial. O requisito ligado ao código que
+  mudou e fora da ficha aparece primeiro; o agente escreve a alteração pronta, e a pessoa confere e aprova. Nada trava.
+- **`sabia requisitos ligar`** anota ou troca o código de um requisito, sem mexer no texto nem na aprovação.
+- **A situação dos requisitos** mostra o que está sem código ligado e o vínculo quebrado (arquivo renomeado ou apagado).
+- **O critério C7 da revisão** passa a conferir isso pelo comando, e não só pelos requisitos que a ficha citou.
+
 ## 3.3.0
 
 Pede o `mcp-elm` 4.3.0.
