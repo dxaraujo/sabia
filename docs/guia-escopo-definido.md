@@ -1,7 +1,7 @@
 # Guia: projeto de escopo fechado no Kanban do Sabiá
 
 Como o mercado acompanha uma migração, uma reescrita ou uma release fechada com burn-up e previsão, e como isso
-funciona no Sabiá. É o texto de referência da Fase 4 do [plano](plano-simplificacao.md).
+funciona no Sabiá.
 
 ## 1. Dois tipos de trabalho, um quadro só
 

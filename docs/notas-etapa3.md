@@ -4,8 +4,7 @@ Passagem para outra sessão ou outro agente. Leia isto inteiro antes de mexer. R
 
 ## Contexto
 
-- Projeto: o framework Sabiá (`~/Pessoal/sabia`). O roteiro está em `docs/plano-simplificacao.md`. As decisões D1–D22
-  ficam no topo dele, e a Etapa 3 começa perto da linha 267.
+- Projeto: o framework Sabiá (`~/Pessoal/sabia`). O roteiro e as decisões D1–D22 ficam fora do repositório.
 - Roteiro de versões: Etapa 1 → 3.0.12, 2 → 3.0.13, 3 → 3.1.0, 4 → 3.2.0, 5 → 3.2.1, 6 → 3.3.0, 7 → 3.3.1, 8 → 3.3.2.
 - Os commits são só locais: nada foi enviado ao remoto. Não faça push sem o usuário pedir.
 - Regras do repositório:
