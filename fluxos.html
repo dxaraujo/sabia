@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fluxos · Sabiá</title>
-<meta name="description" content="Os fluxos do Sabiá 3.8.0, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
+<meta name="description" content="Os fluxos do Sabiá 3.8.1, cada um com o grafo gerado do mestre: passos, chamadas, travas e saídas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;600&display=swap">
@@ -17,14 +17,14 @@
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá</span></a>
-    <span class="ver">3.8.0 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
+    <span class="ver">3.8.1 · Kiro e opencode</span><span class="dev">Em desenvolvimento</span>
     <span class="autor">Desenvolvido por <b>Daniel Xavier Araújo</b></span>
     <a class="gh" href="https://github.com/dxaraujo/sabia">GitHub</a>
   </div>
   <nav class="tabs" aria-label="Páginas">
     <a href="index.html">Início</a><a href="como-comecar.html">Como começar</a><a href="como-funciona.html">Como funciona</a><a href="fluxos.html" aria-current="page">Fluxos</a><a href="papeis.html">Papéis e agentes</a><a href="arquivos.html">Arquivos</a><a href="ciclo.html">Ciclo da fatia</a><a href="kanban.html">Quadro Kanban</a><a href="migracao.html">Migração do legado</a><a href="toolkits.html">Toolkits</a><a href="elm.html">IBM ELM</a><a href="aprovacoes.html">Aprovações e travas</a><a href="glossario.html">Termos e glossário</a><a href="arquitetura.html">Arquitetura</a>
   </nav>
-  <header class="sign page"><h1>Fluxos</h1><p class="lead">Os 55 fluxos das 15 skills do Sabiá, cada um com o grafo que o compilador gera do mestre. É o mesmo arquivo que a skill instalada traz em <code>references/&lt;fluxo&gt;/grafo.md</code> e o que o <code>sabia rota --fluxo</code> mostra, já com o que o projeto mudou.</p>
+  <header class="sign page"><h1>Fluxos</h1><p class="lead">Os 58 fluxos das 15 skills do Sabiá, cada um com o grafo que o compilador gera do mestre. É o mesmo arquivo que a skill instalada traz em <code>references/&lt;fluxo&gt;/grafo.md</code> e o que o <code>sabia rota --fluxo</code> mostra, já com o que o projeto mudou.</p>
   <nav class="indice" aria-label="Skills"><a href="#sa-atender">sa-atender</a><a href="#sa-desenvolver">sa-desenvolver</a><a href="#sa-elm">sa-elm</a><a href="#sa-entrevistar">sa-entrevistar</a><a href="#sa-especificar">sa-especificar</a><a href="#sa-pesquisar">sa-pesquisar</a><a href="#sa-planejamento">sa-planejamento</a><a href="#sa-plano">sa-plano</a><a href="#sa-prd">sa-prd</a><a href="#sa-refinar">sa-refinar</a><a href="#sa-revisar">sa-revisar</a><a href="#sa-setup">sa-setup</a><a href="#sa-status">sa-status</a><a href="#sa-triar">sa-triar</a><a href="#sa-verificar">sa-verificar</a></nav>
   <div class="bands" aria-hidden="true"><i></i><i></i><i></i></div></header>
 
@@ -272,7 +272,7 @@
   └────────────────────────────┘</pre></details>
 </section>
 
-<section id="sa-elm"><div class="lead-sec"><h2>sa-elm</h2><p>12 fluxos · dono <code>sa-especificador</code>, <code>sa-desenvolvedor</code></p></div>
+<section id="sa-elm"><div class="lead-sec"><h2>sa-elm</h2><p>13 fluxos · dono <code>sa-especificador</code>, <code>sa-desenvolvedor</code></p></div>
   <details class="fluxo" id="sa-elm.baixar"><summary><code>sa-elm.baixar</code> <span>8 passos</span><small>baixar o bundle; atualiza o bundle; baixa os requisitos; o bundle está desatualizado; a sa-especificar.elm pede o original de um requisito (modo artefato)</small></summary>
   <pre class="cod grafo">sa-elm.baixar   dono sa-especificador   travas elm-pela-sa-elm
 
@@ -685,6 +685,36 @@
   ┌────────────────────────┐
   │ 4 saida                │
   └────────────────────────┘</pre></details>
+  <details class="fluxo" id="sa-elm.sincronizar"><summary><code>sa-elm.sincronizar</code> <span>7 passos</span><small>comparar os requisitos do projeto com o DOORS e acertar o que a pessoa aprovar, nos dois sentidos; sincronize com o ELM; sincroniza os requisitos do empréstimo; o que está diferente do ELM</small></summary>
+  <pre class="cod grafo">sa-elm.sincronizar   dono sa-especificador   travas sim-da-pessoa, elm-pela-sa-elm, aprovacao-no-documento
+
+  ┌────────────────────────┐
+  │ 1 inicio               │──▶ ⇄ chama sa-elm.regras
+  └───────────┬────────────┘    ■ fim  (ELM não configurado (sa-elm.regras))
+              ▼
+  ┌────────────────────────┐
+  │ 2 copia                │──▶ ⇄ chama sa-elm.baixar
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 3 comparar             │──▶ ↓ devolver  (tudo igual)
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 4 decidir              │──▶ ↓ devolver  (nenhum sim)
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 5 acertar              │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 6 gravar               │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 7 devolver             │
+  └────────────────────────┘</pre></details>
 </section>
 
 <section id="sa-entrevistar"><div class="lead-sec"><h2>sa-entrevistar</h2><p>1 fluxo · dono <code>sa-especificador</code></p></div>
@@ -720,7 +750,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<section id="sa-especificar"><div class="lead-sec"><h2>sa-especificar</h2><p>4 fluxos · dono <code>sa-desenvolvedor</code>, <code>sa-especificador</code></p></div>
+<section id="sa-especificar"><div class="lead-sec"><h2>sa-especificar</h2><p>5 fluxos · dono <code>sa-desenvolvedor</code>, <code>sa-especificador</code></p></div>
   <details class="fluxo" id="sa-especificar.archive"><summary><code>sa-especificar.archive</code> <span>5 passos</span><small>depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com os requisitos no ELM, pergunta se os sobe ao DOORS; chamado pela sa-desenvolver.encerrar ou direto; archive da ft-031</small></summary>
   <pre class="cod grafo">sa-especificar.archive   dono sa-desenvolvedor   travas sim-da-pessoa, elm-pela-sa-elm
 
@@ -801,6 +831,36 @@
   ┌────────────────────────────┐
   │ 11 devolver                │──▶ ⇄ chama sa-elm.finalizar
   └────────────────────────────┘</pre></details>
+  <details class="fluxo" id="sa-especificar.documentar"><summary><code>sa-especificar.documentar</code> <span>7 passos</span><small>escrever os requisitos do que o sistema já faz, uma funcionalidade por vez, a partir do código, da extração do Reversa ou de documentos antigos, sem item no backlog; documente a funcionalidade empréstimo; documentar o que já existe; organizar os documentos antigos de requisitos</small></summary>
+  <pre class="cod grafo">sa-especificar.documentar   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, aprovacao-no-documento, elm-pela-sa-elm
+
+  ┌────────────────────────┐
+  │ 1 escopo               │──▶ ⇒ passa a sa-triar.triar  (a pessoa quer mudar o comportamento, não só documentar)
+  └───────────┬────────────┘    ■ fim  (sem especificador nem produto na sessão, e a pessoa não q…)
+              ▼
+  ┌────────────────────────┐
+  │ 2 levantar             │──▶ ⇄ chama sa-pesquisar.pesquisar
+  └───────────┬────────────┘    🔒 um-nivel-de-subagente
+              ▼
+  ┌────────────────────────┐
+  │ 3 escrever             │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 4 duvidas              │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 5 aprovar              │──▶ ↑ volta a escrever  (ajuste pedido)
+  └───────────┬────────────┘    ↓ gravar  (nada aprovado)
+              ▼
+  ┌────────────────────────┐
+  │ 6 gravar               │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 7 devolver             │──▶ ↑ volta a escopo  (outra funcionalidade)
+  └────────────────────────┘    ⇒ passa a sa-elm.sincronizar  (com os requisitos no ELM e o sim de subir)</pre></details>
   <details class="fluxo" id="sa-especificar.prototipo"><summary><code>sa-especificar.prototipo</code> <span>6 passos</span><small>opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto; gerar o protótipo do ep-03; gera a v2 com o ajuste do cliente; tenho o protótipo do ep-03; o cliente respondeu a v2; o cliente aprovou o protótipo</small></summary>
   <pre class="cod grafo">sa-especificar.prototipo   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
@@ -885,7 +945,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<section id="sa-planejamento"><div class="lead-sec"><h2>sa-planejamento</h2><p>5 fluxos · dono <code>sa-especificador</code></p></div>
+<section id="sa-planejamento"><div class="lead-sec"><h2>sa-planejamento</h2><p>6 fluxos · dono <code>sa-especificador</code></p></div>
   <details class="fluxo" id="sa-planejamento.atualizacao"><summary><code>sa-planejamento.atualizacao</code> <span>5 passos</span><small>trocar a versão da linguagem, do framework ou do servidor no mesmo sistema: diagnóstico, decisões, saltos em ordem e a conferência do antes com o depois; atualizar o Java; migrar de versão; subir o framework</small></summary>
   <pre class="cod grafo">sa-planejamento.atualizacao   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa
 
@@ -1704,7 +1764,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<section id="sa-status"><div class="lead-sec"><h2>sa-status</h2><p>9 fluxos · dono <code>sa-desenvolvedor</code></p></div>
+<section id="sa-status"><div class="lead-sec"><h2>sa-status</h2><p>10 fluxos · dono <code>sa-desenvolvedor</code></p></div>
   <details class="fluxo" id="sa-status.comentar"><summary><code>sa-status.comentar</code> <span>3 passos</span><small>comentar um item (fatia, bug, épico ou sustentação): o comentário fica no documento do item, com a data, a hora e quem comentou; comentar na ft-031: falta o layout do arquivo; anota um comentário no ep-04; deixa um comentário no at-012; quais os comentários da ft-031?</small></summary>
   <pre class="cod grafo">sa-status.comentar   dono sa-desenvolvedor   travas sim-da-pessoa
 
@@ -2066,6 +2126,18 @@
   ┌──────────────────────────┐
   │ 8 seguir                 │──▶ ⇄ chama sa-elm.finalizar
   └──────────────────────────┘</pre></details>
+  <details class="fluxo" id="sa-status.requisitos"><summary><code>sa-status.requisitos</code> <span>2 passos</span><small>a situação dos requisitos do projeto, de uma funcionalidade, de um item ou de um só: o que está em desenvolvimento e com quem, o que falta implementar ou aprovar, o implementado e o que falta subir ao ELM; qual a situação dos requisitos; situação dos requisitos do empréstimo; o que falta aprovar; o que falta subir ao ELM; como está a REG-2101</small></summary>
+  <pre class="cod grafo">sa-status.requisitos   dono sa-especificador   travas elm-pela-sa-elm
+
+  ┌────────────────────────┐
+  │ 1 mostrar              │
+  └───────────┬────────────┘
+              ▼
+  ┌────────────────────────┐
+  │ 2 oferecer             │──▶ ■ fim  (nada a fazer ou sem o sim)
+  └────────────────────────┘    ⇒ passa a sa-especificar.elm  (aprovar ou editar o de um item)
+                                ⇒ passa a sa-especificar.documentar  (documentar ou organizar)
+                                ⇒ passa a sa-elm.sincronizar  (sincronizar com o ELM)</pre></details>
 </section>
 
 <section id="sa-triar"><div class="lead-sec"><h2>sa-triar</h2><p>2 fluxos · dono <code>sa-especificador</code></p></div>
@@ -2192,7 +2264,7 @@
   └────────────────────────┘</pre></details>
 </section>
 
-<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.0, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
+<div class="proxima"><a href="papeis.html">Próxima: Papéis e agentes</a></div>  <footer class="site"><svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 175 185" class="ave" aria-hidden="true"><polygon points="56,57 70,42 90,38 104,46 106,62 84,74 57,70" style="fill:var(--cyan);stroke:var(--cyan)" stroke-width=".6" stroke-linejoin="round"/><polygon points="84,74 106,62 118,74 116,92 92,94" style="fill:var(--lime);stroke:var(--lime)" stroke-width=".6" stroke-linejoin="round"/><polygon points="57,70 84,74 92,94 86,122 70,112 60,92" style="fill:var(--brand);stroke:var(--brand)" stroke-width=".6" stroke-linejoin="round"/><polygon points="92,94 116,92 134,108 112,124 86,122" style="fill:var(--navy);stroke:var(--navy)" stroke-width=".6" stroke-linejoin="round"/><polygon points="86,122 112,124 132,152 118,170 94,146" style="fill:var(--green);stroke:var(--green)" stroke-width=".6" stroke-linejoin="round"/><polygon points="134,108 150,128 150,154 132,152 112,124" style="fill:var(--orange);stroke:var(--orange)" stroke-width=".6" stroke-linejoin="round"/><polygon points="132,152 150,154 180,196 164,198" style="fill:var(--teal);stroke:var(--teal)" stroke-width=".6" stroke-linejoin="round"/><polygon points="36,64 56,57 57,70" fill="#1B1F1C"/><circle cx="82" cy="54" r="4.6" fill="#0E1210"/><circle cx="83.6" cy="52.4" r="1.4" fill="#fff"/></svg><span>Sabiá 3.8.1, para Kiro e opencode, licença MIT. Desenvolvido por Daniel Xavier Araújo. Ids, nomes e exemplos são ilustrativos.</span></footer>
 </div>
 </body>
 </html>
