@@ -76,7 +76,7 @@ export function simular(E, hoje) {
       livre.set(dev, u.fim); u.dev = dev; u.revisor = devs.find((x) => x.usuario !== dev).usuario;
     }
   });
-  // em aberto: um acima do SLE, um com o MR aberto, um impedido, um elegível, um em especificação e um aceito
+  // em aberto: um acima do SLE, um com o MR aberto, um impedido, um elegível, um em especificação e um em prototipação
   const [velha, comMr, travada, pronta, emEsp, aceita] = abertos, ontem = uteis(hoje, -1);
   const comEsp = (u, fim, tam) => { u.tamanho = tam; u.espFim = fim; u.espIni = uteis(fim, -2); };
   velha.status = "em-andamento"; velha.ini = uteis(hoje, -11); velha.dev = devs[0].usuario; velha.fase = "implementando"; comEsp(velha, uteis(hoje, -12), "G");
@@ -84,7 +84,7 @@ export function simular(E, hoje) {
   travada.status = "impedida"; comEsp(travada, uteis(hoje, -9), "M"); travada.motivo = `ambiente de homologação sem acesso · por externo: infraestrutura · desde ${mais(hoje, -9)} · de elegivel`;
   pronta.status = "elegivel"; comEsp(pronta, uteis(hoje, -3), "P");
   emEsp.status = "aceita"; emEsp.tamanho = "M"; emEsp.espIni = ontem;
-  aceita.status = "aceita"; aceita.tamanho = "M";
+  aceita.status = "aceita"; aceita.tamanho = "M"; aceita.protoIni = ontem; aceita.protoQuem = devs[1].usuario;
   bugs[5].status = "em-andamento"; bugs[5].ini = ontem; bugs[5].dev = devs[2].usuario; bugs[5].tamanho = "P"; bugs[5].urgente = true;
   bugs[6].status = "nova"; soltas.forEach((s) => { s.status = "nova"; });
   // os épicos: a especificação antes da primeira fatia; a conclusão com a última
@@ -153,6 +153,7 @@ function tarefasDe(P) {
   for (const e of P.epicos) if (e.espIni) out.push({ id: e.id, trabalho: "especificação", quem: P.esp.usuario, ini: e.espIni, fim: e.espFim });
   for (const u of P.unidades) {
     if (u.espIni) out.push({ id: u.id, trabalho: "especificação", quem: P.esp.usuario, ini: u.espIni, fim: u.espFim ?? null });
+    if (u.protoIni) out.push({ id: u.id, trabalho: "prototipação", quem: u.protoQuem, ini: u.protoIni, fim: null });
     if (u.ini || u.status === "elegivel") out.push({ id: u.id, trabalho: "desenvolvimento", quem: u.dev ?? null, ini: u.ini ?? null, fim: u.fim ?? null });
   }
   for (const s of P.sust) if (s.ini) out.push({ id: s.id, trabalho: "atendimento", quem: s.dev, ini: s.ini, fim: s.fim ?? null });
@@ -484,7 +485,7 @@ function sabiaMd(P) {
     "Resumo do fluxo": secoes["Resumo do fluxo"].replace("(`backlog.md`, `sprint-<nn>.md`)", KB ? "(`backlog.md`, `kanban.md`)" : "(`backlog.md`, `sprint-<nn>.md`)"),
     Equipes: `${ate("Equipes")}\n\n${grade(["Sigla", "Equipe", "Pasta (`<planejamento>`)", "Branch base", "Id"], [[`\`${E.sigla}\``, E.nome, `\`${PLAN}\``, "`main`", `\`${E.sigla}-ft-nnn\``]])}`,
     Projeto: grade(["Item", "Valor", "Fonte"], [["Tipos", modulos.length > 1 ? "`backend · frontend · dados`" : "`backend · dados`", "`README.md`"], ["Stack", `\`${E.stack}\``, "`README.md`"], ["Módulos", modulos.map(([m]) => `\`${m}\``).join(" · "), "`README.md`"], ["Regras críticas", `\`${maiuscula(E.ata.regra)}\``, "`ata-01`"]]),
-    "Especificação": grade(["Item", "Valor"], [["Formato da spec", "`openspec — openspec/changes/<id>-<slug>/`"], ["Validação da spec", "`só a revisão (sa-revisar.revisar)`"], ["REG com dados técnicos", "`não`"], ["Telas", "`não`"], ["Casos de uso", "`não`"], ["Documentação do legado", "`não há`"], ["Glossário · ADRs", "`.sabia/glossario.md` · `.sabia/adr/`"]]),
+    "Especificação": grade(["Item", "Valor"], [["Formato da spec", "`openspec — openspec/changes/<id>-<slug>/`"], ["Validação da spec", "`só a revisão (sa-revisar.revisar)`"], ["REG com dados técnicos", "`não`"], ["Telas", "`sim`"], ["Casos de uso", "`não`"], ["Documentação do legado", "`não há`"], ["Glossário · ADRs", "`.sabia/glossario.md` · `.sabia/adr/`"]]),
     Comandos: `Base do backpressure em camadas: o trecho tocado a cada alteração e a suíte completa antes do MR.\n\n**CI:** \`não há\`\n\n${grade(["Ação", ...cab], [com("Dependências", "deps"), com("Compilar", "comp"), com("Testes", "teste"), com("Teste do trecho (`{alvo}`)", "alvo"), com("Lint", "lint"), com("Cobertura (gate)", "cob")])}`,
     "Verificação de aceite": grade(["Item", ...cab], [com("Executar", "exec"), com("URL de teste", "url")]),
     "Sustentação": secoes["Sustentação"].replace(/^(\| `(\w\w)` \|.*\| )— \|$/gm, (l, ini, k) => `${ini}${E.sustentacao.find((x) => x[0] === k)?.[1] ?? "—"} |`),
