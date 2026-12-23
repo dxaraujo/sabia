@@ -67,7 +67,7 @@ FE01 · <condição>: <o que acontece>.
   se desmembra em HF mãe (acesso, abas, ordenação, paginação) e filhas.
 - Nenhum componente de tela, caminho de arquivo, classe ou SQL. Botões, campos e mensagens entre aspas; perfis e
   status em negrito.
-- **Regra:** citada pelo id no passo em que é aplicada (`REG-2101`, ou `REG-2101/R3` para uma condição só), sem copiar o texto
+- **Regra:** citada pelo id no passo em que é aplicada (`REG-2101`, sempre a regra inteira), sem copiar o texto
   dela; não há tabela de regras no fim.
 - **Desvio:** `(FA01)` ou `(FE01)` no passo em que acontece. O título do FA e do FE é só a condição, porque mais de um passo pode desviar para ele.
 - **Quebra de linha:** linhas seguidas do mesmo bloco terminam com ` \`; sem isso, o ELM junta tudo numa linha.
@@ -112,5 +112,5 @@ cobrem`) e a dos cenários (`número · Quando · Então · fluxo coberto`).
 - [ ] **Cobertura:** o fluxo básico e cada FA e FE têm pelo menos um cenário; cenário que não cobre fluxo nenhum é
   fluxo que falta ou cenário a mais.
 - [ ] **Menção em texto corrido** a fluxo, passo ou cenário aponta para o que existe.
-- [ ] **Referências:** toda REG, EL, MSG, GL, UC e HF citada existe no planejamento, em
-  `docs/requisitos/` ou no ELM, com o título igual quando ele é citado.
+- [ ] **Referências:** toda REG, EL, MSG, GL, UC e HF citada existe no projeto
+  (`npx sabia requisitos situacao`) ou no ELM, com o título igual quando ele é citado.

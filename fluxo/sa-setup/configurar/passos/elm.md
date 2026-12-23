@@ -1,17 +1,16 @@
 ---
-{"resumo": "Pergunta 'usa ELM?' e, com sim, chama a sa-elm.setup e guarda os dados que ela devolve."}
+{"resumo": "No fim, com o Sabiá já configurado, pergunta se a pessoa deseja configurar o ELM agora."}
 ---
 ## Entrada
 
-O modo (inicial ou atualização) e, se vieram, os dados de uma `sa-elm.setup` direta.
+O Sabiá configurado e gravado.
 
 ## Faça
 
-1. Dados já trazidos pela `sa-elm.setup` (passo `inicio`) → use-os, sem perguntar de novo.
-2. Senão, pergunte "usa ELM?". Com sim, chame a `sa-elm.setup`. Ela grava o `pa` e devolve: a chave `elm` do
-   `agentes.json` (`{pa, bundle}`) e o texto da seção ELM do `sabia.md`.
-3. Com não, ou se a `sa-elm.setup` voltar sem ELM → `elm: false`. O fluxo funciona igual; só não há a seção ELM.
-4. Guarde os dados: os passos `sabia-md` e `agentes` os aplicam.
+- **ELM ainda não configurado** (`elm: false`) → pergunte: "Deseja configurar o ELM? É opcional: ele guarda os itens de trabalho, os
+  requisitos ou os dois. Dá para fazer depois, com \"configure o ELM\"." Com sim → a `sa-elm.setup`, que grava tudo o que é dela e volta
+  aqui. Com não → siga; nada mais muda.
+- **Já configurado** → não pergunte: diga numa linha o que está ligado e que "configure o ELM" o muda.
 
 ## Pare se
 

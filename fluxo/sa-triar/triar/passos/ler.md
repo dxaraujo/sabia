@@ -11,7 +11,7 @@ pela entrada comum. Na volta do passo `encaminhar`, o próximo item.
 | Entrada | Como ler |
 |---|---|
 | pedido em texto | o próprio pedido |
-| número do EWM | ofereça "o pedido cita o WI <n>. Deseja que eu leia o WI <n> no ELM?" (`sa-elm.item`, ler WI). Sem ELM ou sem o "sim": peça à pessoa o título, a descrição e o comportamento esperado. Defeito → bug; Item de Backlog → fatia; o número vai na coluna `ib` |
+| número do EWM | ofereça "o pedido cita o WI <n>. Deseja que eu leia o WI <n> no ELM?" (`sa-elm.item`, ler WI). Sem os itens de trabalho no ELM ou sem o "sim": peça à pessoa o título, a descrição e o comportamento esperado. Defeito → bug; Item de Backlog → fatia; o número vai na coluna `ib` |
 | id do `backlog.md` | a linha e o corpo: a ficha `<planejamento>/fatias/ft-nnn-<slug>.md` ou o registro `<planejamento>/sustentacao/<ID>-<slug>.md` |
 | nada | a fila: as linhas `nova` de fatia e bug, na ordem do `backlog.md`, com a `obs` `falta:` visível. A pessoa escolhe um item ou "uma a uma" (a fila na ordem) |
 

@@ -1,5 +1,28 @@
 # Mudanças
 
+## 3.8.0
+
+Pede o `mcp-elm` 4.4.0. Vale por esta seção o que as versões 3.3 a 3.7 diziam sobre o lugar dos requisitos.
+
+- **Um lugar oficial para os requisitos:** `.sabia/planejamento/requisitos/<funcionalidade>/`, um só para todas as equipes, com e sem ELM.
+  `docs/requisitos/` deixa de existir.
+- **O mesmo fluxo para toda fatia:** com o PRD aprovado, os requisitos do épico vão ao oficial como "falta implementar"; a fatia copia
+  para `fatias/<id>/requisitos/` os que vai mudar e devolve todos juntos com o MR mesclado. Na fatia fora de épico, o requisito novo nasce na
+  pasta dela.
+- **Um requisito, uma fatia por vez:** a fatia reserva os que vai mudar ao começar, e a segunda espera. Ao dividir o épico, cada requisito vai
+  a uma fatia só ou ganha um "depende de". Terminou, foi cancelada ou voltou ao backlog, libera sozinho.
+- **Com os requisitos no ELM,** o implementado sobe no archive, com o "sim", e sai do projeto. O código ligado e as fatias ficam no
+  `codigo.json`.
+- **Cancelar depois do PRD aprovado:** o requisito novo sai do oficial e o alterado volta ao texto anterior, com o "sim".
+- **A regra é citada inteira** (`REG-2101`), nunca uma condição dela. Cada requisito mostra as fatias que o alteraram, em ordem.
+- **Configurar o ELM ficou à parte:** a `sa-setup` pergunta no fim se você deseja configurá-lo, e "configure o ELM" o faz a qualquer hora. As
+  perguntas são separadas: itens de trabalho no ELM, requisitos no ELM, pasta local e qual pasta. Dá para usar só uma das partes. Projeto já
+  configurado continua com as duas.
+- **Subaba Requisitos mais simples** no painel: a situação, com quem está, as fatias que alteraram e quantas fatias estão sem requisito.
+- **O menu do `sabia` mostra só o que a pessoa usa.** Os comandos dos agentes e do painel continuam, fora da lista, e `sabia <comando> -h` explica
+  qualquer um.
+- **Comandos dos requisitos:** entram `reservar`, `levar`, `desfazer` e `vigente`; sai o `mover`.
+
 ## 3.7.0
 
 - **Os arquivos da migração em sincronia:** o `mapa-migracao.md` se refaz sozinho em toda gravação na branch base, do agente

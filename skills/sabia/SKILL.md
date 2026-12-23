@@ -10,7 +10,7 @@ metadata:
 # Sabiá — guia e roteador do fluxo
 
 Alinhar antes e verificar depois. O agente escreve muito código rápido; o que limita o resultado é o alinhamento antes
-e a verificação depois. O que o sistema faz hoje está em `docs/requisitos/` e, com ELM, também no DOORS. Este guia não grava nada: explica e manda cada pedido para a
+e a verificação depois. Os requisitos ficam em `.sabia/planejamento/requisitos/` e, se o projeto quiser, no DOORS depois de implementados. Este guia não grava nada: explica e manda cada pedido para a
 skill certa (tabela [O que dizer](#o-que-dizer)).
 
 Configuração do projeto: `.sabia/sabia.md` (gerado pela `sa-setup`). Sem ele, comece por "configurar o Sabiá".
@@ -121,8 +121,8 @@ trabalho. Codificação e especificação têm autonomias independentes, cada um
   "autopilot `<id>`". As regras ficam em `sa-desenvolver` (seção IA autopilot).
 - **Um item por sessão.** Cada item é uma sessão própria: mais de um item na IA autopilot são mais de uma sessão, ao
   mesmo tempo, até o `paralelo` do disjuntor.
-- **Especificação** (só com ELM, ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo
-  Especificação da ficha): IA supervisionada, IA autopilot ou manual (o especificador altera direto no DOORS e avisa
+- **Especificação** (ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo
+  Especificação da ficha): IA supervisionada, IA autopilot ou manual (só com os requisitos no ELM: o especificador altera direto no DOORS e avisa
   "alterei"; a skill sincroniza). É outro autopilot, do `sa-especificador`, com as regras do fluxo `sa-especificar.elm`: na IA
   autopilot, a edição dos requisitos vai a um subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
 - **Loop do item:** em toda autonomia, a sessão registra cada passo no `.sabia/local/loop-<id>.json` só pelo CLI
@@ -149,9 +149,9 @@ trabalho. Codificação e especificação têm autonomias independentes, cada um
 6. **Estado em disco** — o estado vive no `status.md` e no plano. Na mesma tarefa, segue na mesma
    sessão; para outra tarefa, sugere sessão nova.
 7. **Autonomia gradual** — por item, escolhida por quem desenvolve, com disjuntor.
-8. **Requisito num lugar só** — a ficha, o PRD e a spec citam o requisito; o texto mora no arquivo dele. Em
-   `<planejamento>/requisitos/`, o que falta aprovar ou codificar; em `docs/requisitos/`, o que o sistema faz hoje. Vai para lá
-   quando o item termina e, com ELM, sobe ao DOORS conferindo a versão.
+8. **Requisito num lugar só** — a ficha, o PRD e a spec citam o requisito; o texto mora no arquivo dele, no
+   oficial. O épico aprovado o leva para lá, a fatia trabalha numa cópia e a devolve com o MR mesclado, e um requisito fica com uma
+   fatia por vez. Com os requisitos no ELM, o implementado sobe ao DOORS e sai do projeto.
 9. **Aprendizado composto** — a lição nasce na seção Lições aprendidas do `status.md` ou do registro de Sustentação. Na retrospectiva do
    ciclo, as escolhidas entram nas Regras aprendidas da equipe.
 10. **Leia o código** — o MR traz o quê, o porquê, a evidência, o risco, o foco e os artefatos afetados. Nada é mergeado sem uma
@@ -163,8 +163,8 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 
 | Quero… | Skill |
 |---|---|
-| instalar ou atualizar o Sabiá no projeto, os agentes, o formato da spec, "usa ELM?" · acrescentar outra equipe · customizar ou descustomizar um passo ou template · instalar, atualizar ou remover toolkit | `sa-setup` (`sa-setup.configurar` · `sa-setup.equipe` · `sa-setup.customizar` · `sa-setup.toolkits`) |
-| onde parei · minha próxima, o que eu faço agora · o estado de `<id>` · pendências (publicação pendente, itens no mesmo requisito) · lições aprendidas para a retrospectiva · fechar a sessão · impedir, liberar, cancelar em andamento ou devolver um item ao backlog · a situação dos requisitos · comentar um item · meu perfil nesta máquina, trocar de equipe | `sa-status` (`sa-status.painel` · `sa-status.item` · `sa-status.minha-proxima` · `sa-status.pendencias` · `sa-status.requisitos` · `sa-status.licoes-aprendidas` · `sa-status.fechar-sessao` · `sa-status.situacao` · `sa-status.comentar` · `sa-status.perfil`) |
+| instalar ou atualizar o Sabiá no projeto, os agentes, o formato da spec · acrescentar outra equipe · customizar ou descustomizar um passo ou template · instalar, atualizar ou remover toolkit | `sa-setup` (`sa-setup.configurar` · `sa-setup.equipe` · `sa-setup.customizar` · `sa-setup.toolkits`) |
+| onde parei · minha próxima, o que eu faço agora · o estado de `<id>` · pendências (publicação pendente, fatia que espera outra pelo mesmo requisito) · lições aprendidas para a retrospectiva · fechar a sessão · impedir, liberar, cancelar em andamento ou devolver um item ao backlog · a situação dos requisitos · comentar um item · meu perfil nesta máquina, trocar de equipe | `sa-status` (`sa-status.painel` · `sa-status.item` · `sa-status.minha-proxima` · `sa-status.pendencias` · `sa-status.requisitos` · `sa-status.licoes-aprendidas` · `sa-status.fechar-sessao` · `sa-status.situacao` · `sa-status.comentar` · `sa-status.perfil`) |
 | registrar uma demanda sem triar · triar a fila das linhas `nova` | `sa-triar` (`sa-triar.cadastrar` · `sa-triar.triar`) |
 | ideia nova, pitch, decisão de investimento · refinamento conjunto, ficha, artefatos afetados e requisitos da fatia · fatiar o épico · editar, dividir ou cancelar um item pronto | `sa-refinar` (`sa-refinar.moldar` · `sa-refinar.detalhar` · `sa-refinar.fatiar` · `sa-refinar.ajustar`) |
 | escrever o PRD do épico depois da decisão de investir, ou mudar o PRD | `sa-prd` (`sa-prd.prd`) |
@@ -189,8 +189,8 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.kiro/agents/` · `.opencode/agents/` | os 2 agentes gerados (`sa-desenvolvedor` e `sa-especificador`) |
 | `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · release · depende de · relator · ib · tags · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `cronograma.md` (só no escopo fechado: em que sprint ou semana cada item entra, e a linha de base), `cobertura.md` (só no projeto que saiu do Reversa: que regras do legado cada item cobre e as que não vão) e, com ele, `molde-migracao.md`, `confronto.md`, `extracao.json` e `mapa-migracao.md`, `provas/<id>.md` (migração e troca de versão), `atualizacao.md` (só na troca de versão), `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec), `atas/`, `sustentacao/<ID>-<slug>.md` |
 | spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, os arquivos da trilha, `CT.csv`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
-| requisitos | `<planejamento>/requisitos/`: o que falta aprovar ou codificar, sem subpasta. `docs/requisitos/<funcionalidade>/`: o que o sistema faz hoje, de todas as equipes, só para consulta; `_comum/`, o que várias funcionalidades usam. `npx sabia requisitos situacao` diz onde está cada um |
-| glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com ELM), o `.sabia/glossario.md` (com ou sem ELM; sem GL nos requisitos) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`, ex.: `docs/elm/<pa>/`) é cópia local e nunca é editado |
+| requisitos | O oficial: `.sabia/planejamento/requisitos/<funcionalidade>/`, de todas as equipes, só para consulta; `_comum/`, o que várias funcionalidades usam; `codigo.json`, só com os requisitos no ELM, a ficha dos que já moram lá. As cópias: `requisitos/` na pasta do épico, até o PRD ser aprovado, e `<planejamento>/fatias/<id>/requisitos/`, até o MR. `npx sabia requisitos situacao` diz onde está cada um |
+| glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com os requisitos no ELM), o `.sabia/glossario.md` (sem GL nos requisitos) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`) é a pasta local dos requisitos do ELM: uma só, opcional e nunca editada |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
 | `.sabia/local/` (fora do git) | `perfil.json` (quem está nesta máquina, as equipes, a ativa e a autonomia preferida), worktrees da IA autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.json` (o loop do item, gravado só pelo `npx sabia loop`), `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |
 
@@ -203,7 +203,7 @@ quando ele ganha número no ELM.
 
 | Tipo | Onde nasce |
 |---|---|
-| HF · UC · REG · MSG · EL · GL · RF · RNF | um arquivo por requisito em `<planejamento>/requisitos/`, no PRD (`sa-prd.prd`) ou no refinamento (`sa-refinar.detalhar`). EL só com Telas = sim; UC só com Casos de uso = sim |
+| HF · UC · REG · MSG · EL · GL · RF · RNF | um arquivo por requisito, na pasta do épico pelo PRD (`sa-prd.prd`) ou na da fatia pelo refinamento (`sa-refinar.detalhar`); vai ao oficial com o PRD aprovado ou o MR mesclado. EL só com Telas = sim; UC só com Casos de uso = sim |
 | ET | só as-built, publicada na finalização do desenvolvimento, nos projetos que mantêm ET |
 | CT | cenários `CT-nn` na ficha; o `CT.csv` é escrito só pela `sa-verificar.verificar` (pela skill do toolkit, quando o CT desvia), e cada linha liga ao `CT-nn` marcado no teste automatizado |
 | ATA | opcional, pela `sa-especificar.reuniao`; a decisão vale com quem e quando |

@@ -29,9 +29,10 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
    - Cabe em G. Nem fina demais: "o que dá para demonstrar quando ela terminar?" — nada visível → junte com a
      vizinha.
    - Independente quando der: dependência só quando uma precisa do que a outra entrega.
-4. **Cobertura.** Todo requisito do PRD fica em pelo menos uma fatia; todo cenário do PRD, em exatamente uma.
-5. **Mesmo artefato.** Duas fatias que alteram o mesmo artefato existente ficam em sequência (Depende de), e o mesmo
-   vale contra fatia aberta de outro épico que já o mudou em `<planejamento>/requisitos/`.
+4. **Cobertura.** Todo requisito do PRD fica numa fatia; todo cenário do PRD, em exatamente uma.
+5. **Um requisito, uma fatia.** Um requisito fica com uma fatia por vez: corte para cada um cair numa só. Quando não dá, ligue as
+   duas com Depende de, e a segunda parte do texto que a primeira deixou. Vale também contra fatia aberta de outro épico
+   (`npx sabia requisitos situacao` diz com quem está).
 
 ## Saída
 

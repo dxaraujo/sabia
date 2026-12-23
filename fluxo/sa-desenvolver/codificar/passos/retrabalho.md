@@ -15,8 +15,7 @@ Sem MR aberto, ou MR sem thread aberta, CI verde, sem conflito e em dia com a ba
 ou semi-linear) → nada a fazer; siga.
 
 1. Grave Fase `retrabalho` no `status.md`; o passo `tarefa` não a troca.
-2. Leia as conversas abertas do MR (`gitlab_comentarios_mr(so_abertas=true)`): cada uma vem com o arquivo, a linha
-   e o texto do revisor. Sem o MCP, a pessoa cola os comentários.
+2. Leia as conversas abertas do MR (`gitlab_comentarios_mr(so_abertas=true)`). Sem o MCP, a pessoa cola os comentários.
    Cada achado triado como `corrige` na `sa-revisar.mr`, e cada conversa aberta do revisor que pede mudança, vira uma
    tarefa `[R<n>]` no `tasks.md`; no trivial, corrija direto. A conversa do revisor com destino `volta-plano` →
    `sa-plano.replanejar`; com `volta-spec` → Em aberto ao especificador (`MR !<iid>: <a conversa>` · Bloqueia: MR).

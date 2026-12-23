@@ -41,7 +41,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
 - Extração do Reversa (se o `.sabia/sabia.md` a aponta): é só leitura e serve de mapa do legado no plano; o código vence.
   Não rode o `/reversa-forward` nem grave nas pastas dela.
 - ELM: só ofereça a `sa-elm` (assumir a tarefa, horas, finalizar); a resposta nunca trava o fluxo. Na IA autopilot, não
-  ofereça: anote "ELM a fazer". No encerrar, você publica no DOORS os requisitos já aprovados
+  ofereça: anote "ELM a fazer". No encerrar, com os requisitos no ELM, você sobe ao DOORS os que a fatia implementou
   (`sa-elm.publicar`), com o "sim" da escrita: o texto não muda.
 - Banco: só consultas pelo MCP declarado. Nunca DML nem DDL. Dado real de pessoa não vai para o git.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.

@@ -10,8 +10,8 @@ Tudo o que os passos anteriores montaram.
 1. Monte do modelo [sabia.md](~/.sabia/framework/skills/sa-setup/assets/steering/sabia.md), sem `<…>` sobrando (o `<planejamento>` fica: é o marcador da pasta da equipe), com
    estas seções, fechadas: Resumo do fluxo · Equipes (a tabela que o gerador imprime) · Repositórios (idem, só com mais
    de um) · Especificação · Verificação de aceite · Sustentação (a tabela do modelo como está; em atualização, com os
-   exemplos que a equipe já escreveu) · ELM (o texto da
-   `sa-elm.setup`, só com ELM) · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas
+   exemplos que a equipe já escreveu) · ELM (na atualização,
+   como está no disco; quem a escreve é a `sa-elm.setup`) · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas
    (`- <regra> · origem <ft-nnn | at-nnn…> · AAAA-MM-DD`).
 2. Em atualização, monte do modelo, não do antigo, e preserve a seção Regras aprendidas como está no disco (do título
    até a próxima `## `): são as do repositório. As da equipe, no `<planejamento>/regras-aprendidas.md`, não são desta skill.

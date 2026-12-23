@@ -16,7 +16,8 @@
 ---
 # Publicar — os requisitos aprovados no DOORS, depois do merge
 
-Depois do merge, sobe ao DOORS os requisitos que a fatia mudou, já em `docs/requisitos/`. Confere a versão de cada um (mudou
-no DOORS → avisa e pula), cria os novos, anota o número e a versão no próprio arquivo e grava `| Publicação | publicada <data> |`
+Depois do merge, sobe ao DOORS os requisitos que a fatia implementou, já no oficial (`.sabia/planejamento/requisitos/`). O que subiu
+sai do projeto: o texto passa a morar no DOORS, e o `codigo.json` do oficial guarda o número, a versão, o código ligado e as fatias. Confere a versão de cada um (mudou
+no DOORS → avisa e pula), cria os novos, anota e grava `| Publicação | publicada <data> |`
 no `status.md`. O que já está igual ao DOORS não é reenviado. Ordem, embutidos e chamadas:
 [mcp.md](~/.sabia/framework/skills/sa-elm/references/mcp.md).

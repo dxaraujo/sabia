@@ -1,10 +1,10 @@
 ---
-{"resumo": "Entrada do configurar: inicial, atualização ou aplicar os dados de uma sa-elm.setup; sempre na sessão sem agente."}
+{"resumo": "Entrada do configurar: inicial ou atualização; sempre na sessão sem agente."}
 ---
 ## Entrada
 
 Um pedido: "configurar o Sabiá" (inicial), "atualizar a configuração do Sabiá", "regenerar os agentes", "ligar o
-toolkit", ou a passagem da `sa-elm.setup` chamada direto, com os dados do ELM para aplicar.
+toolkit". "Configure o ELM" é da `sa-elm.setup`.
 
 ## Faça
 
@@ -20,8 +20,6 @@ toolkit", ou a passagem da `sa-elm.setup` chamada direto, com os dados do ELM pa
 5. **Sabiá 2:** o `.sabia/config/agentes.json` existe sem a chave `equipes` → diga que o projeto ainda é do Sabiá 2 e
    que a migração é do CLI: `npx sabia atualizar` na raiz, que pede a sigla, cadastra a equipe e gera a
    `.sabia/migracao-v3.md`; depois, volte a "atualizar a configuração do Sabiá". Pare.
-6. Veio da `sa-elm.setup` → guarde os dados (chave `elm`, texto da seção ELM): o passo `elm` os usa sem
-   chamar de novo.
 
 ## Saída
 

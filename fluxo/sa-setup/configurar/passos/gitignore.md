@@ -1,5 +1,5 @@
 ---
-{"resumo": "Põe .sabia/local/ (com o perfil.json de cada pessoa) e o explorar.html do bundle fora do git."}
+{"resumo": "Põe .sabia/local/ (com o perfil.json de cada pessoa) fora do git."}
 ---
 ## Entrada
 
@@ -9,7 +9,7 @@ O `.gitignore`.
 
 Acrescente as linhas que faltam:
 
-`.sabia/local/` e, com ELM, `<bundle>/explorar.html`. Com `repositorios`, o caminho de cada um que fica dentro desta
+`.sabia/local/`. Com `repositorios`, o caminho de cada um que fica dentro desta
 pasta (`/repos/frontend/`): cada um tem o seu git. O `.sabia/local/` guarda o `perfil.json` de cada pessoa, que nunca
 vai para o git.
 

@@ -81,7 +81,7 @@ todo FA e FE definido e todo id citado em algum passo.
   básico.
 - [ ] **Rótulos:** "Fluxos alternativos:" existe se, e só se, há FA; "Fluxos de exceção:", se, e só se, há FE.
 - [ ] **Menção em texto corrido** a fluxo ou passo ("conforme o FA02", "passo 4") aponta para o que existe.
-- [ ] **Referências:** toda REG, MSG, GL e UC citado existe no planejamento, em
-  `docs/requisitos/` ou no ELM, com o título igual quando ele é citado.
+- [ ] **Referências:** toda REG, MSG, GL e UC citado existe no projeto
+  (`npx sabia requisitos situacao`) ou no ELM, com o título igual quando ele é citado.
 - [ ] **Pós-condições:** cada resultado dito nas pós-condições é alcançado por algum fluxo, e cada fluxo que deixa
   estado está nelas.

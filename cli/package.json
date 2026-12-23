@@ -1,6 +1,6 @@
 {
   "name": "sabia",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "Instala, atualiza e desinstala o Sabiá no projeto, para o Kiro e o opencode (o framework vem no pacote e é compilado nas skills em .agents/skills/, com os MCPs de cada ferramenta), cuida dos toolkits e explica a rota dos fluxos (sabia rota). O sabia painel abre o quadro do projeto, com a página de cada item e o agente num terminal nela.",
   "type": "module",
   "bin": {

@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O `catalogo.json` e os dados do passo `elm`.
+O `catalogo.json` e, na atualização, a chave `elm` gravada.
 
 ## Faça
 

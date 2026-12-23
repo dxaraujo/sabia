@@ -2258,7 +2258,7 @@ function validarSkillsDoProjeto(pastas, o) {
 }
 const FONTE = "[--versao X] [--fonte <pasta|url-git>[@ref]]";
 const TK = "<nome>[@versao] | <url-git|pasta>[@ref][#subpasta]";
-// [uso, o que faz, opções]: a ajuda geral mostra as duas primeiras; `<cmd> -h`, as linhas do comando com as opções
+// [uso, o que faz, opções]: o `<cmd> -h` de todo comando, também dos que ficam fora do menu
 const USO = [
   ["sabia instalar", "na raiz do projeto: as skills compiladas em .agents/skills/ e os MCPs do Kiro e do opencode, só no projeto sem o Sabiá (já instalado: diz a versão e a mais recente e manda ao sabia atualizar; os toolkits ficam no sabia toolkits)", `[-a kiro,opencode] [-y] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp]`],
   ["sabia atualizar", "leva o Sabiá do projeto à versão deste sabia: skills, versões dos MCPs, o agentes.json no formato novo, os agentes e as seções geradas do sabia.md, sem perguntar (só o que não resolve fica para a pessoa); com -a, acrescenta a ferramenta; no projeto do Sabiá 2, cadastra a equipe com a sigla, move os ADRs para .sabia/adr/, passa o pa do ELM para ccm.equipes.<sigla> e gera a orientação .sabia/migracao-v3.md (não troca id, não reescreve histórico); no fim, faz o commit só do que ele mesmo mudou, sem push", `[-a kiro,opencode] [-y] [--sigla <sigla>] [--projeto <pasta>] ${FONTE} [--forcar] [--sem-mcp] [--sem-commit]`],
@@ -2354,22 +2354,25 @@ const USO = [
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +
     "      na retrospectiva o time entra pelo link da rede: os pontos e os votos de cada um ficam ocultos até o apresentador liberar\n" +
     "      as sprints passadas abrem só para leitura, pelo seletor Sprint ou pelos atalhos da aba Entregas"],
-  ["sabia requisitos situacao", "onde cada requisito está: em análise, aprovado, em trabalho, implementado ou provado, e o que falta subir ao ELM (só lê)", "[<item> | <requisito> | <funcionalidade>] [--json] [--projeto <pasta>]"],
-  ["sabia requisitos novo", "reserva o id e cria o arquivo de um requisito novo em <planejamento>/requisitos/", "<HF|UC|REG|MSG|EL|GL|RF|RNF> \"<título>\" --funcionalidade <nome | _comum> [--item <id>] [--arquivo <documento antigo.md>] [--equipe <sigla>] [--projeto <pasta>]"],
-  ["sabia requisitos abrir", "a cópia de trabalho de um requisito que vai mudar, tirada de docs/requisitos/ ou do texto do ELM", "<requisito> --item <id> [--arquivo <texto.md>] [--visto <modificado_em>] [--titulo \"<título>\"] [--funcionalidade <nome>] [--projeto <pasta>]"],
-  ["sabia requisitos aprovar", "grava quem aprovou, a marca do texto e a versão (o comportamento mudou: 1.0 → 2.0)", "<requisito>… [--so-texto] (1.0 → 1.1) [--sem-conferir] (o ELM não respondeu) [--equipe <sigla>] [--projeto <pasta>]"],
-  ["sabia requisitos mover", "o item terminou: leva os requisitos dele a docs/requisitos/<funcionalidade>/, sem commit; com os requisitos no lugar do item, os que documentam código que já existe", "<item | requisito…> [--funcionalidade <nome>] [--mesclado] [--projeto <pasta>]"],
-  ["sabia requisitos soltar", "o item foi cancelado: tira-o dos requisitos em trabalho; a cópia que ninguém mais usa sai", "<item> [--projeto <pasta>]"],
+  ["sabia requisitos situacao", "a situação de cada requisito (em desenvolvimento, falta implementar, falta aprovar, implementado), com quem está, as fatias que o alteraram e o que falta subir ao ELM (só lê)", "[<item> | <requisito> | <funcionalidade>] [--json] [--projeto <pasta>]"],
+  ["sabia requisitos novo", "reserva o id e cria o arquivo de um requisito novo na pasta do item; sem --item, direto no oficial, a aprovar", "<HF|UC|REG|MSG|EL|GL|RF|RNF> \"<título>\" --funcionalidade <nome | _comum> [--item <épico | fatia>] [--arquivo <documento antigo.md>] [--equipe <sigla>] [--projeto <pasta>]"],
+  ["sabia requisitos abrir", "copia para a pasta do item o requisito que ele vai mudar, tirado do oficial ou do texto do ELM; com outra fatia, não abre", "<requisito> --item <id> [--arquivo <texto.md>] [--visto <modificado_em>] [--titulo \"<título>\"] [--funcionalidade <nome>] [--projeto <pasta>]"],
+  ["sabia requisitos reservar", "a fatia vai começar: copia os requisitos da ficha e os reserva para ela; se algum está com outra fatia, para e diz qual", "<fatia> [--projeto <pasta>]"],
+  ["sabia requisitos aprovar", "grava quem aprovou, a marca do texto e a versão (o comportamento mudou: 1.0 → 2.0)", "<item | requisito…> [--item <id>] [--so-texto] (1.0 → 1.1) [--implementado] (documenta o que o sistema já faz) [--mesclado] (o oficial mudou depois da cópia, e os dois foram juntados) [--sem-conferir] (o ELM não respondeu) [--equipe <sigla>] [--projeto <pasta>]"],
+  ["sabia requisitos levar", "leva os requisitos do item ao oficial, sem commit: os do épico com o PRD aprovado, os da fatia com o MR mesclado", "<item> [--funcionalidade <nome>] [--projeto <pasta>]"],
+  ["sabia requisitos soltar", "o item foi cancelado ou deixou o requisito: a cópia dele sai, o oficial fica", "<item> [<requisito>…] [--projeto <pasta>]"],
+  ["sabia requisitos desfazer", "ninguém vai implementar o que foi aprovado: o novo sai do oficial, e o alterado volta ao texto anterior", "<épico | requisito…> [--projeto <pasta>]"],
+  ["sabia requisitos vigente", "o texto que o sistema cumpre hoje, mesmo com outro já aprovado e ainda sem implementar (só lê)", "<requisito> [--projeto <pasta>]"],
   ["sabia requisitos de", "os requisitos que um código cumpre, pelo campo codigo (só lê)", "<arquivo ou pasta>… [--json] [--projeto <pasta>]"],
-  ["sabia requisitos ligar", "anota no requisito o código que o cumpre; o texto e a aprovação não mudam", "<requisito> <arquivo>… [--tirar <arquivo,…>] [--projeto <pasta>]"],
+  ["sabia requisitos ligar", "anota no requisito o código que o cumpre; o texto e a aprovação não mudam", "<requisito> <arquivo>… [--tirar <arquivo,…>] [--titulo \"<título>\"] (o que só está no ELM) [--projeto <pasta>]"],
   ["sabia requisitos conferir", "o código que o item mudou contra os requisitos ligados e a ficha: o que está fora dela aparece primeiro (só lê)", "<item> [--json] [--projeto <pasta>]"],
   ["sabia requisitos diferenca", "o que mudou no projeto e o que mudou no ELM desde a última vez que eram iguais (só lê)", "<requisito> [--arquivo <texto do ELM.md>] [--projeto <pasta>]"],
-  ["sabia requisitos trazer", "o texto do ELM passa a ser o de docs/requisitos/; com --juntado, o que a pessoa escolheu dos dois lados", "<requisito> [--arquivo <texto do ELM.md> --visto <modificado_em>] [--juntado <texto.md>] [--so-texto] [--projeto <pasta>]"],
+  ["sabia requisitos trazer", "o texto do ELM passa a ser o oficial; com --juntado, o que a pessoa escolheu dos dois lados", "<requisito> [--arquivo <texto do ELM.md> --visto <modificado_em>] [--juntado <texto.md>] [--so-texto] [--projeto <pasta>]"],
   ["sabia requisitos antigos", "os documentos de docs/ que parecem requisito e estão fora do padrão (só lê)", "[--json] [--projeto <pasta>]"],
   ["sabia requisitos corpo", "o texto que sobe ao ELM, sem o cabeçalho e com os links", "<requisito> [--json] [--projeto <pasta>]"],
-  ["sabia requisitos publicado", "anota no arquivo o número e a versão do ELM, depois de subir ou de trazer o texto", "<requisito> [--elm <número>] [--visto <modificado_em>] [--projeto <pasta>]"],
+  ["sabia requisitos publicado", "depois de subir ao ELM: anota o número e a versão, e o implementado sai do projeto (o código ligado fica no codigo.json)", "<requisito> [--item <id>] (a cópia dele, na especificação manual) [--elm <número>] [--visto <modificado_em>] [--projeto <pasta>]"],
   ["sabia requisitos delta", "só no OpenSpec: monta o specs/<funcionalidade>/spec.md do item com o texto completo", "<item> [--projeto <pasta>]"],
-  ["sabia requisitos migrar", "passa ao formato novo os requisitos que estão no elm/ das pastas de spec; sem --gravar, só mostra", "[--funcionalidade <nome>] [--gravar] [--projeto <pasta>]"],
+  ["sabia requisitos migrar", "passa ao formato novo os requisitos que estão no elm/ das pastas de spec, da 3.1; sem --gravar, só mostra", "[--funcionalidade <nome>] [--gravar] [--projeto <pasta>]"],
   ["sabia entrada", "a entrada comum de quem pega um item: os fatos dele (tipo, status, branch, spec, responsável) e o primeiro caso que casa (não registrado, terminal, impedido, papel, branch), com a pergunta a fazer (só lê)", "<id | número do EWM | DEV <n>> --fluxo <skill.fluxo> [--equipe <sigla>] [--projeto <pasta>] [--framework <pasta>]\n" +
     "      sai com 0 (segue), 2 (há uma pergunta à pessoa) ou 3 (pare)"],
   ["sabia gravar preparar", "leva a sessão à branch base da equipe e a põe em dia com o remoto, antes de o fluxo gravar; o que precisa do sim da pessoa sai como pergunta, com o comando do sim", "[<arquivos já escritos pelo fluxo>] [--trocar] [--rebase] [--publicar | --sem-publicar] [--id <id> | --equipe <sigla>] [--projeto <pasta>]\n" +
@@ -2396,6 +2399,19 @@ const USO = [
     "      [--projeto <pasta>] (padrão: a atual) [--framework <pasta>] (padrão: o do pacote, na versão instalada)"],
 ];
 
+// o menu (`sabia`, `sabia -h`): só o que a pessoa chama; o resto é dos agentes e do painel, e responde ao `<cmd> -h`
+const MENU = [
+  ["instalar", "instala o Sabiá neste projeto"],
+  ["atualizar", "leva o Sabiá do projeto a esta versão"],
+  ["desinstalar", "tira o Sabiá do projeto"],
+  ["toolkits", "instala, atualiza ou remove toolkits"],
+  ["painel", "abre o painel da equipe no navegador"],
+  ["roadmap", "abre o acompanhamento de todas as equipes"],
+  ["planilha", "grava o projeto numa planilha .xlsx"],
+  ["planilha ler", "lê a planilha que voltou preenchida"],
+  ["migracao verificar", "confere a migração do Sabiá 2"],
+];
+
 // [a flag como aparece no USO, a linha]: o `<cmd> -h` mostra só as que o comando aceita
 const OPCOES = [
   ["[-a", "  -a, --alvo      as ferramentas (kiro, opencode); sem ela, as do projeto ou as detectadas"],
@@ -2408,7 +2424,7 @@ const OPCOES = [
 
 const AJUDA = `sabia ${VERSAO} — instala o Sabiá no projeto, para o Kiro e o opencode, e os toolkits dele
 
-${USO.map(([u, o]) => `  ${u.padEnd(27)}${o}`).join("\n")}
+${MENU.map(([c, o]) => `  ${`sabia ${c}`.padEnd(27)}${o}`).join("\n")}
   -y sem perguntas · -h ajuda do comando · -v versão
 
 No projeto: as skills em .agents/skills/, os MCPs em .kiro/settings/mcp.json e
@@ -2426,7 +2442,7 @@ function ajudaDe(prefixo) {
 
 const CURTAS = { "-y": "--sim", "-h": "--ajuda", "-v": "--version", "-a": "--alvo", "-t": "--toolkits" };
 
-const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar", "soTexto", "semConferir", "mesclado"];
+const BOOLEANAS = ["sim", "forcar", "semMcp", "global", "mapa", "ajuda", "version", "json", "gravar", "semCommit", "rede", "md", "cfd", "todas", "retomar", "parecidas", "juntar", "validar", "propor", "refazer", "novaBase", "abrir", "trocar", "rebase", "publicar", "semPublicar", "ficar", "soTexto", "semConferir", "mesclado", "implementado"];
 const COM_VALOR = ["alvo", "toolkits", "versao", "fonte", "indice", "fluxo", "projeto", "framework", "config", "porta", "sprint", "equipe", "id", "sigla", "nome", "base", "integracao", "usuario", "equipes", "ativa", "autonomia",
   "passo", "tarefa", "subagente", "saida", "fecho", "inicio", "efeito", "release", "unit", "confronto", "por", "molde", "conflito", "funcionalidade", "item", "arquivo", "visto", "titulo", "elm", "tirar", "juntado"];
 

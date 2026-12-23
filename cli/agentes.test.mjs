@@ -248,7 +248,7 @@ describe("Agentes", () => {
   test("glossário como escolha do projeto (F05): o GL do DOORS só com ELM, o arquivo do repositório, ou nenhum", () => {
     assert.ok(gerar({ glossario: "doors" })["sa-especificador"].prompt.includes("glossário (`o GL do DOORS`)"));
     assert.ok(gerar({ glossario: ".sabia/glossario.md" })["sa-especificador"].prompt.includes("glossário (`.sabia/glossario.md`)"));
-    assert.throws(() => g.gerar(projeto, { ...cfg, elm: false, glossario: "doors" }, REPO), /glossario "doors": só com ELM/);
+    assert.throws(() => g.gerar(projeto, { ...cfg, elm: false, glossario: "doors" }, REPO), /glossario "doors": só com os requisitos no ELM/);
     for (const ruim of ["/abs/glossario.md", "../fora.md", "glossario", 3]) assert.throws(() => g.gerar(projeto, { ...cfg, glossario: ruim }, REPO), /glossario '.*': use "doors"/, String(ruim));
     assert.doesNotThrow(() => g.gerar(projeto, { ...cfg, elm: false, glossario: ".sabia/glossario.md" }, REPO));
   });

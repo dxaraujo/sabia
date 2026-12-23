@@ -8,7 +8,7 @@ com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
 - Épico `a-moldar` → `sa-refinar.moldar` (pitch Shape Up e decisão de investimento). Investir → `sa-prd.prd`. PRD aprovado →
   `sa-refinar.fatiar`. Mudar o PRD → `sa-prd.mudanca`, e as fatias atingidas passam pela `sa-refinar.ajustar`.
 - Diga que gravou ou registrou algo só depois de escrever o arquivo, e cite o caminho ou o commit.
-- Fatia ou bug `aceita` → `sa-refinar.detalhar` (regras, cenários CT-nn, artefatos afetados e, com ELM, os requisitos
+- Fatia ou bug `aceita` → `sa-refinar.detalhar` (regras, cenários CT-nn, artefatos afetados e os requisitos
   pela `sa-especificar.elm`) até `elegivel`. Ordenar, dividir, juntar ou cancelar → `sa-refinar.ajustar`.
 - **Toda mudança em requisito é pela `sa-especificar.elm`**, com os passos dela e pela autonomia da linha
   Especificação da ficha (IA supervisionada · IA autopilot · manual, fixa até o fim, como na codificação), venha o

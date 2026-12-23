@@ -9,9 +9,8 @@ O item `em-andamento` com a pessoa (passo `assumir`).
 
 A pessoa faz o trabalho; a IA ajuda quando ela pede.
 
-1. **Regras vigentes**, em leitura local: specs arquivadas → especificação vigente → bundle do ELM. Com ELM, sem bundle ou com
-   bundle desatualizado (critério da `sa-elm.regras`; mostre a data) → ofereça a `sa-elm.baixar`.
-   Sem ELM, não ofereça.
+1. **Regras vigentes**, em leitura local: o oficial (`npx sabia requisitos situacao`) → specs arquivadas → pasta local do ELM, se há uma. Ela está
+   desatualizada (critério da `sa-elm.regras`; mostre a data) → ofereça a `sa-elm.baixar`.
 2. **Código:** pela `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia deste agente, com a skill
    `sa-pesquisar`, com o pedido e um escopo fechado (termos ou arquivos e um limite de leitura). Ela devolve fatos com
    `arquivo:linha`; o resumo vai na Atividade. Confira o `git status` antes e depois: a pesquisa não muda nada. Sem a

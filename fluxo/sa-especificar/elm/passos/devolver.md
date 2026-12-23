@@ -7,7 +7,7 @@ O `npx sabia requisitos situacao <id>`, o `backlog.md` e o `sprint-<nn>.md` aber
 
 ## Faça
 
-1. **Resumo.** Aprovados · pendentes de aprovação · mudados também por outro item (qual) · pendentes de mescla.
+1. **Resumo.** Aprovados · pendentes de aprovação · com outra fatia (qual, e que esta espera o MR dela) · pendentes de mescla.
 2. **Em andamento.** Fatia `em-andamento` com texto aprovado de novo → avise o responsável (coluna responsável do
    `backlog.md`) que a `sa-plano.replanejar` reveja os critérios.
 3. **Concluida.** Fatia `concluida` com `Publicação: pendente` e a mescla aprovada → ofereça a `sa-elm.publicar`.

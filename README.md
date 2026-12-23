@@ -6,7 +6,7 @@ O agente escreve muito código e rápido. O que limita o resultado é o alinhame
 conduz cada demanda por sete disciplinas — triagem, refinamento, planejamento, especificação, desenvolvimento,
 revisão e aceite, sustentação — com Kanban e WIP, Shape Up no épico, refinamento conjunto na fatia, TDD e MR revisado por
 outro desenvolvedor. Do Sabiá fica só o que dá produtividade ou preserva o rastreio de requisitos; o resto segue o
-mercado. O que o sistema faz hoje fica em `docs/requisitos/`; com IBM ELM, também no DOORS Next.
+mercado. Os requisitos ficam no projeto e, com IBM ELM, podem morar no DOORS Next depois de implementados.
 
 Desenvolvido por Daniel Xavier Araújo.
 
@@ -100,7 +100,7 @@ Fontes no fim deste arquivo.
 | Skill | Fluxos | Função |
 |---|---|---|
 | `sabia` | — | guia e roteador: disciplinas, papéis, aprovações, autonomia e qual skill usar |
-| `sa-setup` | `configurar` · `equipe` · `customizar` · `toolkits` | configura o projeto na sessão sem agente: alvos, comandos, branch base, formato da spec, "usa ELM?", toolkits e os 2 agentes; acrescenta outra equipe; customiza um passo ou template; instala, atualiza e remove toolkit |
+| `sa-setup` | `configurar` · `equipe` · `customizar` · `toolkits` | configura o projeto na sessão sem agente: alvos, comandos, branch base, formato da spec, toolkits e os 2 agentes; no fim, oferece configurar o ELM; acrescenta outra equipe; customiza um passo ou template; instala, atualiza e remove toolkit |
 | `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
 | `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn`, artefatos afetados e o texto dos requisitos); fatiamento do PRD; ajuste do item pronto |
@@ -227,23 +227,22 @@ que muda; no OpenSpec, que exige o texto completo, o `npx sabia requisitos delta
 
 ## Os requisitos
 
-Um arquivo por requisito, em um de dois lugares:
+Um arquivo por requisito. O oficial é um só, para todas as equipes, e quem vai mudar um requisito trabalha numa cópia:
 
-| Pasta | O que responde | Quem mexe |
+| Pasta | O que tem | Até quando |
 |---|---|---|
-| `<planejamento>/requisitos/` | o que falta aprovar ou codificar | a equipe, durante o trabalho |
-| `<planejamento>/`, só na migração a partir do Reversa | `cobertura.md` (o destino de cada regra do legado), `molde-migracao.md` (os grupos em que elas se dividem), `confronto.md` (o que o sistema novo já faz, se ele já existe), `extracao.json` (a foto da extração), `mapa-migracao.md` (cada regra com o item, o lugar novo e a prova) e `provas/<id>.md` (o que cada item provou). O `sabia projeto` grava os cinco primeiros, e a verificação do item, as provas: ninguém os preenche à mão |
-| `<planejamento>/`, só na troca de versão | `atualizacao.md` (o plano, escrito pela `sa-planejamento.atualizacao`), `mapa-migracao.md` (os cenários) e `provas/` |
-| `docs/requisitos/<funcionalidade>/` | o que o sistema faz hoje | ninguém à mão: vai para lá quando o item termina |
+| `.sabia/planejamento/requisitos/<funcionalidade>/` | o oficial | sempre; com os requisitos no ELM, até subir para lá |
+| `epicos/<id>-<slug>/requisitos/` | os que o PRD cria ou muda | o PRD ser aprovado |
+| `fatias/<id>/requisitos/` | a cópia dos que a fatia cria ou muda | o MR ser aprovado e mesclado |
 
-O requisito que vai mudar sai de `docs/` como cópia, e a de `docs/` continua valendo até o merge. Dois itens no mesmo requisito
-trabalham na mesma cópia, que só vai para `docs/` quando os dois terminam. O que nasce no projeto ganha um id que não muda
-(`HF-emprestimo-04`); o número do ELM entra num campo do arquivo. A regra é um assunto inteiro, com as condições numeradas
-(`REG-2101/R3`), e a história a cita em vez de copiá-la.
+1. **O épico escreve.** Com o PRD aprovado, os requisitos vão ao oficial como "aprovado, falta implementar", sem esperar as fatias.
+2. **A fatia copia do oficial** ao começar, e o oficial mostra com quem está. Texto mudado durante o código pede um novo ok.
+3. **O MR mesclado devolve tudo junto**, como "implementado". A fatia fora de épico segue igual: o requisito novo nasce na pasta dela.
+4. **Um requisito fica com uma fatia por vez.** A segunda que precisar mudá-lo espera a primeira terminar; citar não conta.
 
-`npx sabia requisitos situacao [<funcionalidade> | <item> | <requisito>]` diz onde está cada um: em análise, aprovado, em trabalho,
-implementado ou provado (toda condição com caso de teste aceito), e o que falta subir ao ELM. Ninguém mantém lista à parte: a
-resposta sai dos arquivos. No agente, é "qual a situação dos requisitos?".
+O id não muda (`HF-emprestimo-04`); o número do ELM entra num campo do arquivo. A regra é um assunto inteiro, e a história a cita pelo
+id (`REG-2101`) em vez de copiá-la. Pergunte ao agente "qual a situação dos requisitos?" ou abra a aba Backlog, Requisitos, do painel:
+em análise, falta implementar, em desenvolvimento ou implementado, com as fatias que alteraram cada um.
 
 ### O requisito e o código
 
@@ -261,23 +260,23 @@ o refaz (`npx sabia requisitos ligar`). O arquivo de outro repositório leva o c
 
 ### O requisito e o ELM
 
-Com ELM, a situação compara cada requisito com a cópia baixada e diz a idade dela: igual, falta subir, mais novo no projeto, mais novo
-no ELM ou mudou nos dois lados. "Sincronize com o ELM" (`sa-elm.sincronizar`) atualiza a cópia, mostra o que está diferente e faz só o que
-for aprovado: sobe, traz ou junta os dois textos. `npx sabia requisitos diferenca <requisito>` mostra o que mudou em cada lado desde a
-última vez que eram iguais. O texto do ELM que desce com mudança de regra vem com a lista do código ligado a ele.
+Com os requisitos no ELM, o implementado sobe no archive, com o "sim" da pessoa, e sai do projeto; sem o "sim", espera como "falta subir ao
+ELM". O `codigo.json` do oficial guarda o número, a versão, o código ligado e as fatias do que já subiu. A próxima fatia que mudar o
+requisito traz o texto de lá. A busca segue a ordem: projeto, pasta local do ELM (se a equipe escolheu ter uma) e ELM.
+
+"Sincronize com o ELM" (`sa-elm.sincronizar`) mostra o que está diferente nos dois lados e faz só o que for aprovado: sobe, traz ou junta os
+dois textos. O texto do ELM que desce com mudança de regra vem com a lista do código ligado a ele. Sobe quem encerra (desenvolvedor), o
+especificador ou quem tem `produto`, só requisito já aprovado.
 
 ### Documentar o que já existe
 
 Em sistema antigo ou sem documentação, peça "documente a funcionalidade empréstimo" (`sa-especificar.documentar`). O agente lê o código, a
 extração do Reversa e os documentos antigos daquela funcionalidade, escreve as histórias, as regras por assunto, as mensagens e os termos,
-cada condição com a origem e o código ligado, e leva a você só o que não deu para confirmar. O aprovado vai direto a `docs/requisitos/`,
-porque o código já existe. É uma funcionalidade por vez, e só quando alguém pede. `npx sabia requisitos antigos` lista os documentos de
-`docs/` que parecem requisito e estão fora do padrão.
+cada condição com a origem e o código ligado, e leva a você só o que não deu para confirmar. O aprovado vai direto ao oficial, como implementado,
+porque o código já existe. É uma funcionalidade por vez, e só quando alguém pede. A situação dos requisitos diz quantos documentos de
+`docs/` parecem requisito e estão fora do padrão.
 
-Depois do merge, com ELM, a `sa-elm.publicar` sobe os requisitos ao DOORS conferindo a versão de referência, ou o
-archive grava "Publicação: pendente". Publica quem encerra (desenvolvedor), o especificador ou quem tem `produto`, só
-requisito já aprovado. O item que já tem arquivos em `elm/` da pasta da spec termina no formato antigo; `npx sabia requisitos
-migrar` mostra o que dá para passar ao novo e só grava com `--gravar`.
+O item que já tem arquivos em `elm/` da pasta da spec termina no formato antigo.
 
 ## O que a setup instala no projeto
 
@@ -293,10 +292,10 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/`, `requisitos/`, `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/` (a ficha e, em `<id>/requisitos/`, os requisitos que a fatia muda), `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`, `requisitos/` até a aprovação), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `<planejamento>/`, só na migração a partir do Reversa | `cobertura.md` (o destino de cada regra do legado), `molde-migracao.md` (os grupos em que elas se dividem), `confronto.md` (o que o sistema novo já faz, se ele já existe), `extracao.json` (a foto da extração), `mapa-migracao.md` (cada regra com o item, o lugar novo e a prova) e `provas/<id>.md` (o que cada item provou). O `sabia projeto` grava os cinco primeiros, e a verificação do item, as provas: ninguém os preenche à mão |
 | `<planejamento>/`, só na troca de versão | `atualizacao.md` (o plano, escrito pela `sa-planejamento.atualizacao`), `mapa-migracao.md` (os cenários) e `provas/` |
-| `docs/requisitos/<funcionalidade>/` | os requisitos vigentes, de todas as equipes; nasce quando o primeiro item termina |
+| `.sabia/planejamento/requisitos/<funcionalidade>/` | os requisitos oficiais, de todas as equipes |
 | `.sabia/adr/` · `.sabia/glossario.md` | os ADRs, `<sigla>-NNNN-<titulo>.md`, e o glossário, quando ele é o arquivo e não o DOORS |
 | `.sabia/local/` (fora do git) | o `perfil.json` de quem usa a máquina (o usuário do GitLab, as equipes, a ativa e a autonomia preferida, pela `sa-status.perfil` ou o `npx sabia perfil`), as worktrees da IA autopilot (`wt/<id>`), o `loop-<id>.json` de cada item (gravado só pelo `npx sabia loop`), o caminho dos repositórios nesta máquina (`repositorios.json`), transcrições e dados de cliente |
 
@@ -324,19 +323,26 @@ Contrato em [`skills/sa-setup/references/toolkits.md`](skills/sa-setup/reference
 ## IBM ELM
 
 Opcional. Tudo o que fala com o ELM é da `sa-elm`; as outras skills só oferecem e nunca param o fluxo por causa dele.
-Sem ELM configurado, nenhuma oferta aparece.
+São duas partes, e cada projeto liga uma, as duas ou nenhuma:
+
+| Itens de trabalho | Requisitos | Como funciona |
+|---|---|---|
+| sim | sim | tarefas, horas e sprint no EWM; requisitos no DOORS depois de implementados |
+| sim | não | tarefas, horas e sprint no EWM; requisitos no projeto |
+| não | sim | requisitos no DOORS; nenhuma oferta de tarefa, hora ou sprint |
+| não | não | sem ELM, e nenhuma oferta aparece |
 
 | Momento | Fluxo | O quê |
 |---|---|---|
-| setup | `sa-elm.setup` | produz o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`; a `sa-setup` aplica |
+| no fim da setup, ou depois, com "configure o ELM" | `sa-elm.setup` | pergunta se os itens de trabalho ficam no ELM, se os requisitos ficam e se a equipe quer uma pasta local; grava o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`, e regenera os agentes |
 | assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Pedido da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas e comentar o resumo com o link do MR, num sim só). O "não" passa direto e não se repete |
-| refinamento | `sa-elm.baixar` | o texto atual do DOORS para a cópia de trabalho do requisito, com o commit de referência |
-| depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula), cria os novos e troca o id provisório pelo do ELM |
+| refinamento | `sa-elm.baixar` | o texto atual do DOORS para a cópia da fatia, com a versão de referência |
+| depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula) e cria os novos; o que subiu sai do projeto |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
 
 Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `UC` caso de uso, `RF` e `RNF` requisito funcional e não funcional, `REG` regra de negócio, `MSG` mensagem, `EL` especificação de layout
 (só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nn` na
-ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo: id provisório `<sigla>-<ep|ft>-nn` até a publicação. O MCP
+ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo ganha um id que não muda (`HF-emprestimo-04`). O MCP
 `mcp-elm` lê o `pa` em `.sabia/config/elm/`, um só para todas as equipes, com o time, a categoria, o backlog e as iterações
 de cada uma em `ccm.equipes.<sigla>` (o `npx sabia atualizar` converte o do Sabiá 2); tools, retornos e erros em
 [`skills/sa-elm/references/mcp.md`](skills/sa-elm/references/mcp.md).
@@ -405,7 +411,7 @@ voltar preenchidas: o `npx sabia planilha ler <arquivo>` mostra o que muda e só
   MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
   (2.3.0 ou mais novo, para o MR de outro repositório) que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
   `GITLAB_API_TOKEN` (e `GITLAB_CA_BUNDLE`, opcional); sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
-  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.3.0, que consulta também o `docs/requisitos/`; o `pa` com `ccm.equipes` não abre antes da 4.2.0, nem a sigla com número ou mais de 5 caracteres, antes da 4.2.1), que também consulta o bundle local. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
+  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.4.0, que aceita só os itens de trabalho ou só os requisitos e consulta também os requisitos do projeto; o `pa` com `ccm.equipes` não abre antes da 4.2.0, nem a sigla com número ou mais de 5 caracteres, antes da 4.2.1), que também consulta a pasta local do ELM. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na
   ferramenta com o nome `elk`, defina `ELK_USER`, `ELK_PASSWORD` e `ELK_URL_PROD` (opcionais: `ELK_URL_HOMOL`,
   `ELK_URL_DEV`, `ES_URL_<AMBIENTE>` e `ELK_CA_BUNDLE`), grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende
@@ -439,12 +445,10 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    orientação para o agente trocar os ids, sem trocar nada; com `-y`, `--sigla <sigla>`), `npx sabia migracao verificar` (no fim da
    migração: diz cada lugar ainda sem a sigla e, com `--gravar` e tudo certo, vira a chave `ids_com_sigla`), `sabia desinstalar` (com
    `-a`, só os MCPs de uma ferramenta; `--global` tira a instalação antiga da pasta do usuário: o power do Kiro e
-   `~/.config/opencode/skills`), `npx sabia loop` (o loop do item em `.sabia/local/loop-<id>.json`: `iniciar`,
-   `fechar`, `mostrar [--json]`, `resumo` e `apagar`; só a sessão do agente o grava, e o `mostrar` é para quem quer ver
-   onde o item está) e `sabia toolkits` — no
+   `~/.config/opencode/skills`) e `sabia toolkits` — no
    terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
    script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice público, com as receitas do ECC, vem no Sabiá; o da sua casa, configure com
-   `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra todos; o que
+   `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra o que a pessoa usa, e o resto quem chama são os agentes e o painel; o que
    falta na linha de comando vira pergunta no terminal, e `-y` responde sem perguntas, em script ou CI). As skills do
    repositório são a fonte, e o que roda é a compilação: não copie `skills/` deste repositório para o projeto. Para ver por onde um arquivo passa (o passo com desvio, o dono, o toolkit e as
    travas): `sabia rota <arquivo>`, ou `sabia rota <spec>/tasks.md#2.1` (pelos arquivos que a tarefa cita; sem casar,
@@ -487,8 +491,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      épico pai, na fatia), numa bandeirinha: cheia na release em curso, vazada nas que vêm depois. O filtro **Release ▾** escolhe uma ou mais releases, ou os
      itens sem release. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
      fatias; na sustentação, o registro), na fatia e no bug as abas **Requisitos** (os que o item muda:
-     o id, a ação e a versão de referência dos Artefatos afetados da ficha, e se está aprovado, em rascunho ou já em
-     `docs/`; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
+     o id, a ação e a versão de referência dos Artefatos afetados da ficha, e a situação; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
      projeto ou na worktree do item: pesquisa, proposta, requisitos, deltas, design, tarefas, status e o `CT.csv`),
      cada uma só quando há o que mostrar e com um leitor que abre o arquivo formatado (só leitura; acima de 200 KB,
      o leitor manda abrir no editor), a timeline, as tarefas com o responsável da que está em execução e o botão

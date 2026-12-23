@@ -21,8 +21,8 @@ A ficha, os requisitos afetados e a trilha.
 4. **Requisito que o código já cumpre:** `npx sabia requisitos de <arquivos que o plano vai mudar>`. Leia o
    que não está na ficha: a mudança altera o que o texto diz → conte à pessoa ("este código cumpre a REG-2101, que não está na
    ficha") e leve ao Em aberto do especificador; senão, siga sem perguntar.
-5. Divergência entre documento e código: fora dos artefatos afetados → passo `cadastro` (`obs` `origem ft-nnn`); dentro dos artefatos afetados →
-   Em aberto ao especificador, porque o texto aprovado pode precisar mudar.
+5. Divergência entre o código e o texto que vale hoje (`npx sabia requisitos vigente <requisito>`): fora dos artefatos afetados → passo
+   `cadastro` (`obs` `origem ft-nnn`); dentro → Em aberto ao especificador.
 
 ## Saída
 
@@ -30,6 +30,5 @@ Os fatos → passo `decisoes`.
 
 ## Pare se
 
-- Não achou o ponto de entrada do comportamento: pistas da pessoa → mostre o Não encontrado, pergunte e pesquise de
-  novo com elas.
-- Não achou o ponto de entrada, na IA autopilot → `precisa da pessoa (IA autopilot): pistas de onde olhar`.
+- Não achou o ponto de entrada do comportamento → mostre o Não encontrado, peça pistas e pesquise de novo com elas; na IA
+  autopilot, `precisa da pessoa (IA autopilot): pistas de onde olhar`.

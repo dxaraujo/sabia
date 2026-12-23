@@ -14,7 +14,9 @@ O commit publicado na branch base, ou local, sem o "sim" do push.
    - já existe → o commit precisa chegar a ela, e às bases das outras equipes; quem leva é a pessoa, pela integração.
 3. Diga que quem é da equipe nova a acrescenta ao próprio perfil dizendo "trabalhar na equipe `<sigla>`"
    (`sa-status.perfil`), que também a deixa como a ativa.
-4. Ofereça montar a equipe e os acordos dela (`sa-planejamento.inicial`, no agente `sa-especificador`, com a branch base
+4. Com os itens de trabalho no ELM, avise numa linha: "para incluir a `<sigla>` no ELM, diga *incluir a equipe no ELM*
+   (`sa-elm.setup`); até lá, os itens dela ficam sem ELM".
+5. Ofereça montar a equipe e os acordos dela (`sa-planejamento.inicial`, no agente `sa-especificador`, com a branch base
    nova), onde ela escolhe o modo (`kanban` ou `scrum`) e o escopo.
 
 ## Saída

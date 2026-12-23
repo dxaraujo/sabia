@@ -1,5 +1,5 @@
 ---
-{"resumo": "Só no manual, na volta do 'alterei': traz do DOORS o texto atual de cada requisito para a cópia de trabalho e anota que os dois estão iguais."}
+{"resumo": "Só no manual, na volta do 'alterei': traz do DOORS o texto atual de cada requisito para a cópia da fatia e anota que os dois estão iguais."}
 ---
 ## Entrada
 
@@ -11,7 +11,7 @@ O "alterei ft-nnn" (nesta ou em outra sessão), a ficha com Especificação `man
    corpo e o título da cópia pelos lidos.
 2. **Por ação.** Altera: atualize a versão de referência na linha dos artefatos afetados. Inclui: pergunte o número que o
    especificador criou no DOORS e traga o texto; o id daqui não muda. Exclui: pergunte se foi para a lixeira do DOORS.
-3. **Anotar.** `npx sabia requisitos publicado <requisito> --elm <número> --visto <modificado_em>`: com os dois iguais, a
+3. **Anotar.** `npx sabia requisitos publicado <requisito> --item <id> --elm <número> --visto <modificado_em>`: com os dois iguais, a
    `sa-elm.publicar` não reenvia.
 4. **Gravar.** Pelo commit direto na branch base (passo `gravar`, commit `ft-nnn requisitos: sincroniza <ids>`), e volte aqui.
 

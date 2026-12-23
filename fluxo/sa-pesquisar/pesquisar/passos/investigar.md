@@ -1,5 +1,5 @@
 ---
-{"resumo": "Investiga na ordem: estrutura, fluxo atual, análogos, reaproveitamento, dados, testes e documentação (spec da fatia → specs → bundle → ELM ao vivo), com a extração do Reversa como mapa quando o projeto a tem."}
+{"resumo": "Investiga na ordem: estrutura, fluxo atual, análogos, reaproveitamento, dados, testes e documentação (spec da fatia → requisitos → specs → ELM), com a extração do Reversa como mapa quando o projeto a tem."}
 ---
 ## Entrada
 
@@ -18,9 +18,9 @@ Nesta ordem:
 5. **Dados**: MCP de banco só em leitura; guarde só a consulta e a contagem, nunca dado real.
 6. **Testes**: como rodar os da área (pelos Comandos do `.sabia/sabia.md`) e o que eles já cobrem.
 7. **Documentação**: a pasta da spec da fatia e os requisitos dela, se houver; `npx sabia requisitos de <arquivos achados>`, o que
-   aquele código cumpre, e `docs/requisitos/`; depois as specs do repositório
-   (`openspec/specs` e `openspec/changes/archive`, ou `.kiro/specs`); depois o bundle (`elm_buscar_req_local`, só com
-   ELM); por fim, o ELM ao vivo, em leitura. Sem bundle, registre em Não encontrado e siga.
+   aquele código cumpre, e o oficial (`.sabia/planejamento/requisitos/`); depois as specs do repositório
+   (`openspec/specs` e `openspec/changes/archive`, ou `.kiro/specs`); e, com os requisitos no ELM, a pasta local deles
+   (`elm_buscar_req_local`, se há uma) e o ELM ao vivo, em leitura.
 8. **Extração do Reversa** (só com a linha Documentação do legado no `.sabia/sabia.md`): comece por ela para achar onde
    olhar, pela `traceability/code-spec-matrix.md` e pela pasta da unit que ela aponta (`requirements.md`, `design.md`), e depois confirme no código. Só o 🟢
    conferido entra como fato; o 🟡 e o 🔴 vão para Não encontrado, ditos como vieram. Diga a data da extração. Regras e arquivos: [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md).

@@ -3,14 +3,14 @@
 // dele (a capacidade da sprint atual e as métricas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o fluxo dele. O arquivo que falta
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
-import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
+import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, elmDe, equipeDoCli, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "./metricas.mjs";
 import { burnupDoProjeto, periodosDoProjeto, releasesComPrazo } from "./burnup.mjs";
 import { cfdDe } from "./cfd.mjs";
 import { conferenciaDe } from "./mapa.mjs";
-import { CONTRA_O_ELM, estadoEmTexto, situacao as situacaoDosRequisitos } from "./requisitos.mjs";
+import { situacao as situacaoDosRequisitos } from "./requisitos.mjs";
 import { migracaoDoProjeto } from "./sincronia.mjs";
 import { caminhoCritico, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, itensDaRede, lerCronograma, redeDe, ultimoUtil } from "./cronograma.mjs";
 import { tipoDe } from "./modo.mjs";
@@ -229,7 +229,7 @@ function projetoDe(raiz, sabia, cfg, ler, base = null) {
   const ci = com.match(/^\*\*CI:\*\*\s*(.+?)\s*$/m)?.[1]?.replace(/^`(.*)`$/, "$1") ?? null;
   const texto = (x) => (typeof x === "string" && x.trim() ? x.trim() : null), openspec = cfg?.formato_spec === "openspec";
   const config = !cfg ? null : { formato_spec: openspec ? "OpenSpec" : "Kiro", pasta_spec: openspec ? "openspec/changes" : ".kiro/specs", validar_spec: cfg.validar_spec === true, branch_base: base, prefixo_branch: cfg.prefixo_branch && typeof cfg.prefixo_branch === "object" ? { fatia: texto(cfg.prefixo_branch.fatia), bug: texto(cfg.prefixo_branch.bug), urgente: texto(cfg.prefixo_branch.urgente) } : null,
-    alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: cfg.elm && typeof cfg.elm === "object" ? { pa: texto(cfg.elm.pa) } : null };
+    alvos: Array.isArray(cfg.alvos) ? cfg.alvos.map(String) : [], sabia: texto(cfg.sabia), elm: elmDe(cfg) };
   const arquivos = (d) => { try { return fs.readdirSync(path.join(raiz, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).sort().map((f) => f.split(path.sep)); } catch { return []; } };
   const frente = (f) => { try { const o = JSON.parse((ler(f) ?? "").match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
   const ids = (x) => (Array.isArray(x) ? x.map((i) => (typeof i === "string" ? i : i?.id)).filter((i) => typeof i === "string") : []);
@@ -252,11 +252,12 @@ function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
     itens: xs.filter((x) => rede.deps.has(x.id)).map((x) => { const q = c?.itens.get(x.id); return { id: x.id, titulo: x.titulo, status: x.status, tamanho: x.tamanho, release: card.get(x.id)?.release ?? null, concluida: x.status === "concluida", deps: rede.deps.get(x.id), folga: q?.folga ?? null, critico: q?.critico ?? false, periodo: cron?.onde.get(x.id.toLowerCase())?.nome ?? null }; }) };
 }
 
-/** Os requisitos com o lugar e o estado de cada um (o `sabia requisitos situacao`), para a subaba do Backlog. */
+/** Os requisitos com a situação e as fatias de cada um (o `sabia requisitos situacao`), para a subaba do Backlog. */
 function requisitosDe(raiz, hoje) {
   try {
     const s = situacaoDosRequisitos(raiz, { hoje });
-    return { com_elm: s.com_elm, copia_do_elm_dias: s.copia_do_elm_dias, fora: s.fora_do_padrao.length, linhas: s.linhas.map((l) => ({ id: l.id, titulo: l.titulo, funcionalidade: l.funcionalidade, versao: l.versao, onde: l.onde, caminho: l.caminho, estado: estadoEmTexto(l), nivel: l.estado, itens: l.itens, elm: l.contra_o_elm ? CONTRA_O_ELM[l.contra_o_elm] ?? null : null, codigo: l.codigo.length, avisos: l.avisos })) };
+    return { com_elm: s.com_elm, copia_do_elm_dias: s.copia_do_elm_dias, no_elm: s.no_elm, fora: s.fora_do_padrao.length, fatias_sem: s.fatias_sem,
+      linhas: s.linhas.map((l) => ({ id: l.id, titulo: l.titulo, funcionalidade: l.funcionalidade, versao: l.versao, estado: l.estado, subir: l.falta_subir, com: l.com, espera: l.espera, historico: l.historico, avisos: l.avisos })) };
   } catch { return null; }
 }
 
@@ -275,7 +276,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   // no kanban, as lições viram regra no fim do item (no .sabia/sabia.md): não há retro nem lição à espera
   const regras = [...(KB ? [] : regrasAprendidas(ler(ARQUIVOS.regras))), ...regrasAprendidas(sabia, { repositorio: true })], licoes = sprint ? licoesDoCiclo(raiz, sprint, itens, PLAN).filter((l) => !l.ja_esta) : [];
   const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null, execucoes: execucoesDe(raiz, backlog) }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
-  const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, ...metricasDe(semanasDoKanban(sprints[0], hoje), backlog, { sle, reservaPct: null }), duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(cfg?.elm && typeof cfg.elm === "object");
+  const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, ...metricasDe(semanasDoKanban(sprints[0], hoje), backlog, { sle, reservaPct: null }), duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(elmDe(cfg)?.itens);
   if (metricas) metricas.cfd = cfdDe(raiz, { plan: PLAN, base: eqCli?.branch_base ?? null, atual: ler(ARQUIVOS.backlog), hoje, exec });
   // o roadmap com a previsão (o Monte Carlo); e, para a tela Entregas, o burn-up do projeto (escopo fechado) ou as
   // releases com o Fim declarado (escopo aberto)

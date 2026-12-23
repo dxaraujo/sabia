@@ -1326,6 +1326,9 @@ test("painel: a linha de comando — ajuda sem executar, o erro quando não há 
   assert.match(logs.at(-1), /^uso:\n {2}sabia painel — as páginas do time num endereço só[\s\S]*\n    \[--projeto <pasta>\] \[--equipe <sigla>\] \[--porta <n>\]/);
   assert.equal((await rodar([])).codigo, 0);
   assert.match(logs.at(-1), /sabia painel/);
+  // o menu só tem o que a pessoa chama; o que é dos agentes e do painel fica fora, e o -h dele continua
+  assert.doesNotMatch(logs.at(-1), /sabia (requisitos|loop|gravar|entrada|reversa|status|metricas|tags|rota|skills|agentes|cronograma|projeto|equipe)/);
+  for (const c of ["requisitos", "loop", "entrada", "rota"]) { assert.equal((await rodar([c, "-h"])).codigo, 0); assert.match(logs.at(-1), new RegExp(`^uso:\\n {2}sabia ${c}`)); }
   assert.doesNotMatch(logs.at(-1), /sabia (kanban|review|retrospective)/);
   for (const antigo of ["kanban", "review", "retrospective"]) assert.equal((await rodar([antigo, "--projeto", raiz])).codigo, 1);
   const sem = await rodar(["painel", "--projeto", raiz]);

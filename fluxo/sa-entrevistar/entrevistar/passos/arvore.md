@@ -13,7 +13,7 @@ O item e o documento (Decisões, Em aberto) e a ATA do item, se existir.
    → fora de escopo. Ordene para que a resposta de cima mude as de baixo.
 3. **Pistas.** Com a pessoa presente, pergunte antes da busca o que ela já sabe (telas, regras, ids, sistemas).
 4. **Fatos.** O que tem fonte, responda sozinho com a `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia
-   deste agente, com a skill `sa-pesquisar`: o vigente (specs arquivadas → bundle → ELM ao vivo), o código, os ADRs e o
+   deste agente, com a skill `sa-pesquisar`: o vigente (o oficial dos requisitos → specs arquivadas → pasta local do ELM → ELM ao vivo), o código, os ADRs e o
    GL ou o glossário. Confira o `git status` antes e depois: a pesquisa não muda nada. Sem a ferramenta de subagente, ou
    já num subagente (que não lança outro), rode a `sa-pesquisar.pesquisar` você mesmo, só em leitura. Fato encontrado
    vira Decisão com a fonte e não ocupa a pessoa. Com a extração do Reversa, o `questions.md` e o `gaps.md` do trecho tocado

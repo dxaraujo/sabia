@@ -34,7 +34,8 @@ const ancoras = (texto) => new Set([...texto.matchAll(/^#+ (.+)$/gm)].map((m) =>
  *  resolve no uso, e todo arquivo compilado que o cita ganha a linha que diz como. */
 export const MARCADOR = "<planejamento>";
 export const LINHA_MARCADOR = `_\`${MARCADOR}\` é a pasta de planejamento da equipe ativa: rode \`npx sabia equipe\` (com \`--id <id>\`, se há item) e use a que ele devolve. Se ele disser que esta máquina não tem o \`.sabia/local/perfil.json\`, rode antes a \`sa-status.perfil\`._`;
-/** Os únicos arquivos da fonte com o caminho literal: os da setup, que criam e configuram a pasta da primeira equipe. */
+/** Os únicos arquivos da fonte com o caminho literal: os da setup, que criam e configuram a pasta da primeira equipe. O oficial dos
+ * requisitos (`requisitos/`) é um só para todas as equipes e pode ser citado em qualquer lugar. */
 const CRIAM_A_PASTA = new Set(["fluxo/sa-setup/configurar/passos/agentes.md", "fluxo/sa-setup/configurar/passos/pasta-produto.md",
   "fluxo/sa-setup/regras.md", "skills/sa-setup/references/agentes.md", "skills/sa-setup/references/wizard.md"]);
 
@@ -391,7 +392,7 @@ export function validar(m) {
 
   for (const f of ["fluxo", "template", "skills"].flatMap((d) => mdsDaArvore(path.join(m.fw, d)))) {
     if (CRIAM_A_PASTA.has(rel(f).split(path.sep).join("/"))) continue;
-    ler(f).split("\n").forEach((l, i) => { if (l.includes(PLANEJAMENTO)) e(f, i + 1, `caminho literal ${PLANEJAMENTO} → ${MARCADOR} (a pasta é a da equipe ativa)`); });
+    ler(f).split("\n").forEach((l, i) => { if (l.replaceAll(`${PLANEJAMENTO}/requisitos`, "").includes(PLANEJAMENTO)) e(f, i + 1, `caminho literal ${PLANEJAMENTO} → ${MARCADOR} (a pasta é a da equipe ativa)`); });
   }
 
   const passoRx = /\bpassos? ((?:`[a-z][a-z-]*`(?:, | e | ou )?)+)/g;
@@ -656,7 +657,7 @@ function tiposMd(m, ctx) {
     "Desviável diz os passos de Cria que são o ponto de desvio (⇢): neles, o toolkit que traz uma skill com o fluxo e o",
     "template do tipo (`tipos` no `toolkit.json`) escreve esse artefato; nos outros passos de Cria, o tipo é sempre do Sabiá. O corpo é o do",
     "template do tipo. Tipo **pendente** está declarado, mas ainda não tem template nem fluxo: não é criado nem publicado.",
-    "O requisito é um arquivo em `<planejamento>/requisitos/` e, quando o item termina, em `docs/requisitos/<funcionalidade>/`. `<id>`: o número",
+    "O requisito é um arquivo: o oficial em `" + PLANEJAMENTO + "/requisitos/<funcionalidade>/`, e a cópia de quem o muda em `requisitos/`, na pasta do épico ou da fatia. `<id>`: o número",
     "do ELM no que veio de lá (`REG-2101`); no que nasceu aqui, a funcionalidade e a sequência (`HF-emprestimo-04`), que não muda mais. `<slug>`: o",
     "título em kebab-case, sem acento, até 5 palavras.", "",
     "| Sigla | Nome | Arquivo | Cria | Template | ELM | Requisito | Desviável | Publica depois de | Embute |",

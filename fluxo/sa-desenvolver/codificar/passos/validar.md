@@ -18,9 +18,8 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
 3. **Spec**, só no OpenSpec com `validar_spec` e fora da trilha trivial:
    `openspec validate <id>-<slug> --type change --strict --no-interactive`. Reprovada → o ajuste (tarefa sem
    checkbox, delta mexido no replanejar) vira tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`.
-4. Mostre a evidência: o comando e o resultado. "Passou" sem a saída não vale.
-5. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`; no manual, vai a
-   quem codificou, que avisa de novo.
+4. Mostre a evidência: o comando e a saída.
+5. Vermelho novo (verde no baseline) → tarefa nova no fim do `tasks.md` e volta ao passo `tarefa`.
 6. Falha de ambiente (não do código) → registre `⚠️ ambiente: <o que faltou>` no Retomar; a pessoa decide se
    segue (na IA autopilot, `precisa da pessoa: ambiente`).
 

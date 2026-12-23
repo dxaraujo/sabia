@@ -19,12 +19,12 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
 4. **Texto do MR** pelo `.gitlab/merge_request_templates/Default.md` do projeto ou, sem ele, pelo template
    `sa-desenvolver/pr.md`, que diz o que vai em cada seção. Título `<ft-nnn> — <título>`.
 5. **O código mudou algum requisito?** Em toda trilha, também na trivial: rode `npx sabia requisitos conferir <id>` e leia o diff do
-   que ele lista. Já previsto na ficha, ou só mudança interna → nada, nem pergunte. Requisito que diz outra coisa, ou
-   comportamento sem requisito → Em aberto do especificador, com o texto pronto para ele só conferir e aprovar (`REG-2101/R3: "já tem 5
+   que ele lista. Previsto na ficha, ou só mudança interna → nem pergunte. Requisito que diz outra coisa, ou
+   comportamento sem requisito → Em aberto do especificador, com o texto pronto para ele aprovar (`REG-2101: "já tem 5
    livros" → "já tem 8 livros"`). Na seção Artefatos afetados do MR, cada requisito leva os arquivos que o cumprem.
 6. **Aprovação**, por `npx sabia requisitos situacao <id>`: aprovados, na branch base, e nenhuma decisão posterior que mude a
    regra. Falta algo → o MR abre com o aviso no topo ("requisitos pendentes: <ids> — <sem aprovação | desatualizado | fora da
-   branch base>"), com linha no Em aberto (com ELM, `Bloqueia: merge`), e diga "editar os requisitos da <id>" no
+   branch base>"), com linha no Em aberto (`Bloqueia: merge`), e diga "editar os requisitos da <id>" no
    `sa-especificador`. Reaprovado → a `sa-plano.replanejar` revê os critérios.
 7. **Entrega**, nesta ordem: commit do que faltar, com a árvore limpa; push da branch (com o "sim"); `git fetch` e `git
    rev-parse HEAD` = `git rev-parse origin/<branch>`; o MR pelo `gitlabpr`: já existe (retrabalho) → atualize a
@@ -43,5 +43,5 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
 ## Pare se
 
 - Um dos MRs não abriu → grave os que abriram na tabela e diga qual falta: a próxima entrada abre só ele.
-- Push sem o "sim" → não há MR: pare com o título e o texto prontos.
+- Push sem o "sim" → pare com o título e o texto prontos.
 - Remoto diferente do local → diga o que falta.

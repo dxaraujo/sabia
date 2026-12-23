@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDoCfg, branchBaseDe } from "./equipes.mjs";
+import { elmDe, ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDoCfg, branchBaseDe } from "./equipes.mjs";
 import { spawnSync } from "node:child_process";
 import { atualizarBase } from "./acoes.mjs";
 import { migrarCfg, validarCfg } from "./agentes.mjs";
@@ -296,4 +296,11 @@ test("sigla com número e até 10 caracteres: o id no texto, no nome do arquivo 
   assert.equal(proximoId(["cobranca20-ft-031"], "ft", { sigla: "cobranca20", ids_com_sigla: true }), "cobranca20-ft-032");
   const m = migrarCfg({ equipes: [{ ...UMA.equipes[0], sigla: "PAB" }], ids_com_sigla: true }, null);
   assert.deepEqual([m.cfg.equipes[0].sigla, m.linhas], ["pab", ["equipes: sigla PAB → pab (só em minúsculas)"]]);
+});
+
+test("elmDe: sem a chave não há ELM; sem itens nem requisitos, as duas partes; false desliga só a sua", () => {
+  assert.equal(elmDe({ elm: false }), null); assert.equal(elmDe({}), null);
+  assert.deepEqual(elmDe({ elm: { pa: "bib", bundle: "x" } }), { pa: "bib", bundle: "x", itens: true, requisitos: true });
+  assert.deepEqual(elmDe({ elm: { pa: "bib", itens: true, requisitos: false } }), { pa: "bib", bundle: null, itens: true, requisitos: false });
+  assert.deepEqual(elmDe({ elm: { pa: "bib", itens: false } }), { pa: "bib", bundle: null, itens: false, requisitos: true });
 });

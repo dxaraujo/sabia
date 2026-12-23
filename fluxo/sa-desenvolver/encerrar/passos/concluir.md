@@ -1,5 +1,5 @@
 ---
-{"resumo": "Confere o merge e grava na branch base, num commit: concluida e concluida_em no item e na tarefa, concluido no épico na última fatia, os requisitos levados a docs/requisitos/, a linha Execução e, no kanban, as lições."}
+{"resumo": "Confere o merge e grava na branch base, num commit: concluida e concluida_em no item e na tarefa, concluido no épico na última fatia, os requisitos levados ao oficial, a linha Execução e, no kanban, as lições."}
 ---
 ## Entrada
 
@@ -17,9 +17,8 @@ O MR depois do merge (deste fluxo ou feito por fora) e a linha do item no `backl
      resumo <id>` devolve (sem o loop nesta máquina, fica fora) e o Estado `mesclado AAAA-MM-DD` de cada repositório.
      Vai antes do archive, que a leva junto;
    - **os requisitos**: `npx sabia requisitos ligar <requisito> <arquivos>` com os da seção Artefatos afetados do MR, e o vínculo a
-     refazer que o `conferir` mostrou. Depois, `npx sabia requisitos mover <id>` leva a `docs/requisitos/` o que a fatia aprovou (o que o sistema faz
-     agora), mesmo sem ter subido ao ELM. Mostre o que ficou e por quê; os arquivos listados entram neste
-     commit;
+     refazer que o `conferir` mostrou. Com o `backlog.md` já em `concluida`, `npx sabia requisitos levar <id>` leva todos ao oficial como
+     implementados e os libera. Mostre o que ficou e por quê; os arquivos listados entram neste commit;
    - na migração (há `cobertura.md` no planejamento), regra do legado que a extração não tinha vira
      linha nas Descobertas dele (`Descoberta | Onde | Item`);
    - **no modo kanban, as lições**: mostre cada uma com a regra proposta e pergunte sim ou não, uma a uma. O sim vira

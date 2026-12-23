@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O `pa` montado e as respostas dos passos `et` e `gl`.
+O `pa` montado e as respostas dos passos `et`, `gl` e `pasta-local`.
 
 ## Faça
 

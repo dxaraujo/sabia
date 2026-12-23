@@ -84,17 +84,23 @@ const ENTREGAS = [["F1", 58, [["EMP-01, EMP-05", "`LimiteService.podeLevar`", "C
   ["F4", 19, [["MUL-01..03", "`MultaService.calcular`", "CT-01, comparado com o legado", "igual"], ["MUL-04", "`MultaService.teto`", "CT-02", "a multa passou de trinta reais no atraso de 40 dias"]]],
   ["F6", 6, []]];
 
-/** Os requisitos: três já entregues, em docs/, e um que a fatia em andamento está escrevendo. */
+/** Os requisitos nas quatro situações: implementados por uma ou mais fatias, com a fatia em andamento, aprovados à espera
+ *  de fatia e um ainda a aprovar. */
 function requisitosDoExemplo(raiz, hoje, id, ler, por) {
-  const o = (x = {}) => ({ projeto: raiz, ...x }), quem = { hoje, exec: spawnSync }, faz = (c, p, x) => COMANDOS_REQUISITOS[c](p, o(x), quem);
-  const condicoes = (rs) => `# Regra\n\n${grade(["Condição", "O que diz"], rs.map((t, k) => [`R${k + 1}`, t]))}\n`;
-  for (const [ref, titulo, pasta, rs, codigo] of [["F1", "Quem pode levar livro", "emprestimo", ["O leitor leva até três livros por vez", "O professor leva até cinco", "Com multa em aberto, não leva"], "LimiteService"], ["F2", "Prazo de devolução", "emprestimo", ["São quatorze dias", "O dia fechado passa ao próximo aberto"], "PrazoService"], ["F4", "Cálculo da multa", "multa", ["Um real por dia de atraso", "Domingo e feriado não contam", "Para em trinta reais"], "MultaService"], ["F5", "Perdão da multa", "multa", ["Só o chefe do setor perdoa", "O motivo fica gravado"], null]]) {
-    const r = faz("novo", ["REG", titulo], { funcionalidade: pasta, item: id(ref) }), arq = r.caminho ?? r.arquivo, fm = /^---\n[^]*?\n---\n/.exec(ler(arq))[0];
-    por(arq, `${fm}\n${condicoes(rs)}`);
-    if (!codigo) continue;
-    const src = `src/main/java/biblioteca/${codigo}.java`; por(src, `package biblioteca;\n\npublic class ${codigo} {\n}\n`);
-    faz("aprovar", [r.id], { "sem-conferir": true, semConferir: true }); faz("ligar", [r.id, src]); faz("mover", [id(ref)]);
+  const quem = { hoje, exec: spawnSync }, faz = (c, p, x = {}) => COMANDOS_REQUISITOS[c](p, { projeto: raiz, semConferir: true, ...x }, quem);
+  const escreve = (arq, titulo, rs) => { const fm = /^---\n[^]*?\n---\n/.exec(ler(arq))[0]; por(arq, `${fm}# ${titulo}\n\n${rs.map((t) => `- ${t}.`).join("\n")}\n`); };
+  const novo = (sigla, titulo, funcionalidade, rs, x = {}) => { const r = faz("novo", [sigla, titulo], { funcionalidade, ...x }); escreve(r.caminho, titulo, rs); return r; };
+  const codigo = (reqs, classe) => { const src = `src/main/java/biblioteca/${classe}.java`; por(src, `package biblioteca;\n\npublic class ${classe} {\n}\n`); for (const r of reqs) faz("ligar", [r, src]); };
+  for (const [ref, funcionalidade, classe, ...reqs] of [["F1", "emprestimo", "LimiteService", ["REG", "Quem pode levar livro", ["O leitor leva até três livros por vez", "O professor leva até cinco", "Com multa em aberto, não leva"]], ["MSG", "Limite atingido", ["Você já está com o limite de livros"]]],
+    ["F2", "emprestimo", "PrazoService", ["REG", "Prazo de devolução", ["São quatorze dias", "O dia fechado passa ao próximo aberto"]]], ["F4", "multa", "MultaService", ["REG", "Cálculo da multa", ["Um real por dia de atraso", "Domingo e feriado não contam", "Para em trinta reais"]]]]) {
+    const rs = reqs.map(([s, t, rs_]) => novo(s, t, funcionalidade, rs_, { item: id(ref) }).id); faz("aprovar", [id(ref)]); codigo(rs, classe); faz("levar", [id(ref)]);
   }
+  // a mesma regra, mudada depois por outra fatia
+  const c = faz("abrir", ["REG-emprestimo-01"], { item: id("F6") }); escreve(c.caminho, "Quem pode levar livro", ["O leitor leva até três livros por vez", "O professor leva até cinco", "Com multa em aberto, não leva nem renova"]); faz("aprovar", [id("F6")]); faz("levar", [id("F6")]);
+  // os que esperam uma fatia, e o que ainda falta aprovar
+  const prontos = [novo("REG", "Perdão da multa", "multa", ["Só o chefe do setor perdoa", "O motivo fica gravado"]), novo("REG", "Fila de reserva", "reserva", ["A fila é por ordem de chegada"]), novo("HF", "Reservar um livro emprestado", "reserva", ["O leitor pede a reserva no balcão ou por telefone"])]; faz("aprovar", prontos.map((r) => r.id));
+  novo("MSG", "Livro disponível", "reserva", ["O livro que você reservou está no balcão até {data}"]);
+  faz("abrir", ["REG-multa-01"], { item: id("F5") }); faz("abrir", ["REG-multa-02"], { item: id("F5") });
 }
 
 export function gerarMigracao(raiz, remoto, { hoje }) {

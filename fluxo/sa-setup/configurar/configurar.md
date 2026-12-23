@@ -1,6 +1,6 @@
 ---
 {"fluxo": "configurar", "dono": "sa-especificador",
- "quando": ["instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, \"usa ELM?\", pasta do produto e os 2 agentes", "configurar o Sabiá", "atualizar a configuração do Sabiá", "acrescentar um repositório ao projeto", "regenerar os agentes", "ligar o toolkit", "aplicar os dados da sa-elm.setup"],
+ "quando": ["instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, pasta do produto e os 2 agentes", "configurar o Sabiá", "atualizar a configuração do Sabiá", "acrescentar um repositório ao projeto", "regenerar os agentes", "ligar o toolkit"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*, sem git e sem o sim para o git init, ou projeto do Sabiá 2 (o npx sabia atualizar vem antes)": "fim"}},
@@ -12,7 +12,6 @@
    {"id": "banco"},
    {"id": "formato-spec", "saidas": {"OpenSpec escolhido sem o CLI instalado": "formato-spec"}},
    {"id": "pasta-produto"},
-   {"id": "elm", "chama": "sa-elm.setup"},
    {"id": "glossario"},
    {"id": "especificacao"},
    {"id": "navegador"},
@@ -32,15 +31,16 @@
    {"id": "gitignore"},
    {"id": "conferir"},
    {"id": "commit"},
-   {"id": "proximo", "saidas": {"sim, seguir para o planejamento": "→ sa-planejamento.inicial", "veio só aplicar os dados de uma sa-elm.setup": "fim"}}
+   {"id": "elm", "chama": "sa-elm.setup"},
+   {"id": "proximo", "saidas": {"sim, seguir para o planejamento": "→ sa-planejamento.inicial"}}
  ]}
 ---
 # Configurar — instalar ou atualizar o Sabiá no projeto
 
 Instalação e atualização numa sequência só, também numa pasta vazia (o **projeto do zero**: a setup entrevista
 produto e stack, e o esqueleto do código é o primeiro item do backlog): com `.sabia/config/agentes.json` no projeto, cada passo mostra o que
-está gravado e só pergunta o que muda. Pergunta "usa ELM?" e, com sim, chama a `sa-elm.setup` e aplica os dados que
-ela devolve. Decide o `formato_spec` (Kiro ou OpenSpec) e, no OpenSpec, se o CLI `openspec` valida a spec
+está gravado e só pergunta o que muda. O ELM não entra aqui: no fim, com tudo gravado, a pergunta é "deseja
+configurar o ELM?", e com o "sim" começa a `sa-elm.setup`. Decide o `formato_spec` (Kiro ou OpenSpec) e, no OpenSpec, se o CLI `openspec` valida a spec
 (`validar_spec`), grava o `.sabia/sabia.md` com seções fechadas (Projeto e Comandos por mescla), cria os arquivos de orientação do
 agente que faltam (`product.md`, `tech.md` e `structure.md` no Kiro, `AGENTS.md` no opencode) e gera os
 2 agentes (`sa-desenvolvedor` e `sa-especificador`, cada um principal e subagente de si mesmo: a pesquisa, a

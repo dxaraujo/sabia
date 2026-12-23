@@ -20,6 +20,7 @@ import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, t
 import { itensDaRede, lerDepende, redeDe } from "./cronograma.mjs";
 import { MAPA, viradaPresa } from "./mapa.mjs";
 import { refazerMapa } from "./sincronia.mjs";
+import { arquivosDosRequisitos, requisitosDaAcao } from "./requisitos.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 
 // as seis categorias da Sustentação (a série do id)
@@ -732,6 +733,12 @@ export function executar(raiz, acao, { exec, usuario, agora, equipe = null }) {
     let velho = null; try { velho = fs.readFileSync(path.join(raiz, arqMapa), "utf8"); } catch { /* ainda sem o mapa */ }
     if (refazerMapa(raiz, plano, { hoje: agora.toISOString().slice(0, 10), equipe: eq?.sigla })) { antes[arqMapa] = velho; caminhos.push(arqMapa); }
   }
+  // os requisitos acompanham a mudança no mesmo commit: o PRD aprovado e o MR mesclado os levam ao oficial, o cancelamento solta
+  const guarda = (f) => { if (!(f in antes)) try { antes[f] = fs.readFileSync(path.join(raiz, f), "utf8"); } catch { antes[f] = null; } };
+  for (const f of arquivosDosRequisitos(raiz)) guarda(f);
+  let dosReq = { caminhos: [], avisos: [] }; try { dosReq = requisitosDaAcao(raiz, acao, { hoje: agora.toISOString().slice(0, 10), equipe }); } catch (e) { desfaz(); throw e; }
+  m.avisos.push(...dosReq.avisos);
+  for (const f of dosReq.caminhos) { if (!(f in antes)) antes[f] = null; if (!caminhos.includes(f)) caminhos.push(f); }
   const add = git("add", "--", ...caminhos), commit = add.status === 0 ? git("commit", "--quiet", "-m", m.commit) : add;
   if (commit.status !== 0) { desfaz(); throw new Error(`git commit: ${falha(commit)}`); }
   const push = git("push", "--quiet");

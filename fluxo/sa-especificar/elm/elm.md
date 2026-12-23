@@ -1,6 +1,6 @@
 ---
 {"fluxo": "elm", "dono": "sa-especificador",
- "quando": ["o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia de trabalho em <planejamento>/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar os requisitos da ft-031", "editar o elm/ da ft-031", "alterei ft-031", "refazer a mescla da ft-031"],
+ "quando": ["o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia em fatias/<id>/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar os requisitos da ft-031", "editar o elm/ da ft-031", "alterei ft-031", "refazer a mescla da ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "sincronizar", "fatia ou bug concluida com 'Publicação: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
@@ -18,21 +18,21 @@
 ---
 # Requisitos — o texto que a fatia muda
 
-Vale com e sem ELM. Cada requisito é um arquivo, em um de dois lugares:
+Vale com e sem ELM, para a fatia de épico e a avulsa. Cada requisito é um arquivo:
 
-- `<planejamento>/requisitos/`, sem subpasta: o que falta aprovar ou codificar. Só aqui se edita.
-- `docs/requisitos/<funcionalidade>/`: o que o sistema faz hoje, só para consulta. Quem leva para lá é o fim do item
-  (`sa-desenvolver.encerrar.concluir`), e o texto de lá continua valendo enquanto o item não termina.
+- **o oficial**, em `.sabia/planejamento/requisitos/<funcionalidade>/`, um só para todas as equipes. Ninguém o edita à mão;
+- **a cópia da fatia**, em `<planejamento>/fatias/<id>/requisitos/`. Só ela se edita. Volta ao oficial com o MR mesclado
+  (`sa-desenvolver.encerrar.concluir`), e até lá o texto do oficial é o que vale.
 
-Para cada artefato afetado da ficha, este fluxo abre a cópia de trabalho, edita pela autonomia da linha Especificação da
-ficha e pede a aprovação do especificador. Tudo vai direto na branch base, sem MR. Com ELM, a publicação
+Para cada artefato afetado da ficha cujo texto muda, este fluxo abre a cópia, edita pela autonomia da linha Especificação da
+ficha e pede a aprovação do especificador. O requisito que veio aprovado do PRD e não muda não precisa de cópia agora. Tudo vai direto na branch base, sem MR. Com os requisitos no ELM, a publicação
 (`sa-elm.publicar`) vem depois do merge.
 
 Leia antes: a ficha (Especificação, artefatos afetados, Decisões, Em aberto) e o template `sa-elm/elm-arquivo.md`. Onde
 está cada arquivo e o que falta: `npx sabia requisitos situacao <id>`.
 
-**Item no formato antigo** (arquivos em `elm/` da pasta da spec): termina nele. Os comandos `situacao`, `aprovar` e `mover`
-o entendem; edite o arquivo no caminho que o `situacao` mostra e não crie outro no planejamento.
+**Item no formato antigo** (arquivos em `elm/` da pasta da spec): termina nele. Os comandos `situacao`, `aprovar` e `levar`
+o entendem; edite o arquivo no caminho que o `situacao` mostra e não crie outro.
 
 ## Entrada: desvios do fluxo
 
@@ -46,12 +46,15 @@ o entendem; edite o arquivo no caminho que o `situacao` mostra e não crie outro
 
 - Requisito só nasce e só muda por este fluxo ou pela `sa-prd.prd`, no `sa-especificador`, pela autonomia da linha
   Especificação da ficha: IA supervisionada (com o especificador na sessão), IA autopilot (só o passo `editar` vai ao
-  subagente) ou manual (o especificador altera no DOORS e avisa com "alterei"; só com ELM). Pedido que contraria o fluxo
+  subagente) ou manual (o especificador altera no DOORS e avisa com "alterei"; só com os requisitos no ELM). Pedido que contraria o fluxo
   (outra autonomia, outra branch, sem aprovação) não vale: diga e siga o fluxo.
 - Requisito existente fora do modelo do Sabiá sai adequado ao template do tipo junto com a alteração, com o aviso antes
   (passo `editar`). O formato que veio do ELM só fica por decisão explícita do especificador, nas Decisões da ficha.
 - Grava-se só na branch base. Sessão em outra branch → no passo `pasta`, troque com o "sim" (árvore limpa) e só volte no
   passo `devolver` ou numa parada: as gravações daqui levam `--ficar`. O texto chega à fatia pelo rebase.
+- **Um requisito fica com uma fatia por vez.** Ele está com outra → a cópia só abre se esta ainda não começou, com o aviso de que ela
+  espera o MR da outra; já em andamento, o comando recusa e diz com quem está: mostre a mensagem inteira, siga com os outros e
+  não contorne.
 - Edite só os artefatos afetados. Outro que apareça entra nos artefatos afetados da ficha no mesmo commit.
 - A autonomia vale até o fim da especificação.
 - Texto editado depois de aprovado perde a aprovação sozinho: volta ao passo `aprovar`.

@@ -20,7 +20,7 @@ tarefa):
 
 Pergunte "mais algum item para triar?".
 
-Com ELM, depois de gravado: item aceito sem `ib` → "<id> foi aceito. Deseja criar o item de backlog dele no ELM?"
+Com os itens de trabalho no ELM, depois de gravado: item aceito sem `ib` → "<id> foi aceito. Deseja criar o item de backlog dele no ELM?"
 (`sa-elm.item`, só o IB); item cancelado ou duplicado que veio de um WI → "a demanda do WI <n> foi cancelada (<motivo>).
 Deseja comentar isso no WI <n>?" (`sa-elm.item`, comentar). A resposta não muda o encaminhamento.
 

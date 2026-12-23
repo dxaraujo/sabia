@@ -3,7 +3,7 @@
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
-import { arquivadaDoId, branchDoId, equipeDoCli, equipesDe, idDoNome, nomeDoId, planDe } from "./equipes.mjs";
+import { arquivadaDoId, branchDoId, elmDe, equipeDoCli, equipesDe, idDoNome, nomeDoId, planDe } from "./equipes.mjs";
 import os from "node:os";
 import path from "node:path";
 import { avisosDoImpedimento, conferente, porDe } from "./impedimentos.mjs";
@@ -428,7 +428,7 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   const loopDe = (id) => { try { return lerLoop(raiz, id); } catch { return null; } };
 
   // os avisos que saem da ficha e da pasta da spec
-  let comElm = false; try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); comElm = Boolean(c.elm && typeof c.elm === "object"); } catch { /* sem agentes.json legível */ }
+  let comElm = false; try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); comElm = Boolean(elmDe(c)?.requisitos); } catch { /* sem agentes.json legível */ }
   const doArquivo = avisosDosArquivos(raiz, plan, backlog.map((l) => { const status = statusColuna(l.status); return { id: l.id, tipo: l.tipo, status, trilha: status === "em-andamento" ? mdDe(l.id)?.trilha ?? null : null }; }), { comElm });
 
   // os cards: o backlog inteiro, mais as linhas da sprint que não estão nele; `na_sprint` separa a sprint

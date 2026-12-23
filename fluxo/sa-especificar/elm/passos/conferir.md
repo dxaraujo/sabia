@@ -1,21 +1,24 @@
 ---
-{"resumo": "Com ELM, antes de aprovar e em toda retomada, compara a versão atual do DOORS com a que a cópia viu; mudou, o especificador escolhe mesclar ou seguir."}
+{"resumo": "Antes de aprovar e em toda retomada, confere se o oficial ou o DOORS mudou depois da cópia; mudou, o especificador escolhe mesclar ou seguir."}
 ---
 ## Entrada
 
-As cópias de altera e exclui com número do ELM. Na fatia `concluida` com `Publicação: pendente`, só o requisito que a
+As cópias de altera. Na fatia `concluida` com `Publicação: pendente`, só o requisito que a
 publicação pulou.
 
 ## Faça
 
-Sem ELM → siga.
+**O oficial mudou depois da cópia** (o `npx sabia requisitos situacao <id>` avisa: outra fatia terminou antes) → junte as duas mudanças na
+cópia, mostre o resultado, e a aprovação leva `--mesclado`.
+
+Sem os requisitos no ELM → siga. Com eles, para cada cópia com número de lá:
 
 1. **Comparar.** Peça à `sa-elm.baixar` a versão atual de cada um, sem gravar, e compare o `modificado_em` com a versão de
    referência da ficha (ou o `visto_em` do arquivo).
 2. **Mudou.** Mostre o que mudou no DOORS e pergunte "mesclar ou seguir?".
    - **Mesclar:** junte as duas mudanças na cópia, em `status: draft`, com a nova versão de referência na ficha e no `visto_em`
-     do arquivo (passo `gravar`, commit `ft-nnn requisitos: mescla <ids>`). Na fatia `concluida`, a cópia sai antes de `docs/` pelo
-     `npx sabia requisitos abrir`.
+     do arquivo (passo `gravar`, commit `ft-nnn requisitos: mescla <ids>`). Na fatia `concluida`, a cópia sai antes do oficial pelo
+     `npx sabia requisitos abrir <requisito> --item <id>`.
    - **Seguir:** nada muda; a `sa-elm.publicar` vai avisar e pular esse requisito.
 3. **Igual.** Siga. O original provisório conferido sai do Em aberto da ficha.
 

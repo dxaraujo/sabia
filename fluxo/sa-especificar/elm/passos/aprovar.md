@@ -20,9 +20,9 @@ Os requisitos editados ou sincronizados e o `equipe.json`.
    o do primeiro subagente) → dois diffs: o
    da adequação (`git diff <commit de referência> <commit da adequação> -- <arquivo>`), dito como só forma e com o que
    foi ao Em aberto, e o da mudança (`git diff <commit da adequação> -- <arquivo>`).
-4. **Sim.** `npx sabia requisitos aprovar <requisito>…`, só com os que tiveram o sim; `--so-texto` quando o comportamento não
+4. **Sim.** `npx sabia requisitos aprovar <requisito>… --item <id>`, só com os que tiveram o sim; `--so-texto` quando o comportamento não
    muda (a versão vai de 1.0 a 1.1, e não a 2.0). Quando todos os da sessão responderam, o commit é o do passo `gravar`
-   (`ft-nnn requisitos: aprova <ids>`).
+   (`ft-nnn requisitos: aprova <ids>`). Fatia já `concluida` (a volta da mescla) → no mesmo commit, `npx sabia requisitos levar <id>`.
 5. **Ajuste.** O pedido volta ao passo `editar`.
 
 ## Pare se

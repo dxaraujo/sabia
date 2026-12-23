@@ -145,7 +145,7 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
   const pr = d.projeto;
   assert.deepEqual([pr.modulos, pr.ci, pr.comandos.map((l) => `${l.acao}: ${l.valores.map((v) => v ?? "").join(" | ")}`)], [["api", "web"], "não há", ["Testes: npm test | npm run test:web", "Executar: npm run dev | ", "URL de teste: http://localhost:8080 | ", "Compilar: npm run build | "]]);
   // a configuração é a do agentes.json: nada além do nome da tool de consulta dos agentes (uma vez só)
-  assert.deepEqual(pr.config, { formato_spec: "OpenSpec", pasta_spec: "openspec/changes", validar_spec: true, branch_base: "main", prefixo_branch: null, alvos: ["kiro", "opencode"], sabia: "2.2.0", elm: { pa: "cobranca" } });
+  assert.deepEqual(pr.config, { formato_spec: "OpenSpec", pasta_spec: "openspec/changes", validar_spec: true, branch_base: "main", prefixo_branch: null, alvos: ["kiro", "opencode"], sabia: "2.2.0", elm: { pa: "cobranca", bundle: null, itens: true, requisitos: true } });
   // as personalizações: o `<fluxo>.md` com o que insere e remove, o passo trocado (tem a base), o passo novo e o template trocado
   assert.deepEqual(pr.mudancas, [{ nome: "sa-desenvolver.codificar · o fluxo", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/codificar.md", forma: "insere seguranca · remove licoes", resumo: null },
     { nome: "sa-desenvolver.codificar · passo mr", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/mr.md", forma: "trocado", resumo: "inclui o checklist de segurança" },

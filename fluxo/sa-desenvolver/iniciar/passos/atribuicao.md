@@ -15,7 +15,8 @@ worktree dela: limpa → siga; sem ela → `git worktree add .sabia/local/wt/<id
 
 1. **Atribuição.** Pelo passo `gravar`, commit `<FT> iniciar`: no `backlog.md`, status `em-andamento`, responsável =
    `usuario` e o tamanho corrigido; na linha Item · `desenvolvimento` da sprint, o Responsável e `iniciada_em` = hoje (a
-   data que já está fica; sem a linha, no item urgente, acrescente-a). Já `em-andamento` com você → não regrave.
+   data que já está fica; sem a linha, no item urgente, acrescente-a). No mesmo commit, `npx sabia requisitos reservar <id>`, depois do
+   `gravar preparar`: copia do oficial para `fatias/<id>/requisitos/` os que a ficha muda e os reserva. Já `em-andamento` com você → não regrave.
 2. **Branch**, com o nome confirmado no `assumir`, a partir de `origin/<branch_base>` (sem remoto, da base local):
    - supervisionada e manual: `git fetch` e `git switch -c <branch> origin/<branch_base>`;
    - IA autopilot: `git worktree add -b <branch> .sabia/local/wt/<id> origin/<branch_base>`; a pasta do projeto nunca
@@ -39,6 +40,7 @@ worktree dela: limpa → siga; sem ela → `git worktree add .sabia/local/wt/<id
 ## Pare se
 
 - Outra pessoa pegou o item: depois do `gravar preparar`, a linha já está com outro responsável → mostre quem.
+- O `reservar` recusou → mostre a mensagem inteira e não grave nada.
 - A gravação na branch base parou.
 - Um repositório com a árvore suja → mostre qual, sem criar a branch nos outros.
 - A branch existe no remoto com outro dono → mostre de quem é.

@@ -51,7 +51,7 @@
 
 - **Aprovado:** de quem tem `produto`, logo abaixo do título, gravado pela `sa-prd.prd` ou pelo Quadro Kanban. Mudança depois da aprovação tira a linha (volta a `—`),
   ganha uma linha em Mudanças e pede a aprovação de novo.
-- **Requisitos:** o texto de cada um mora no arquivo dele, em `<planejamento>/requisitos/`; aqui vão o id, o título, a ação
+- **Requisitos:** o texto de cada um mora no arquivo dele, em `requisitos/`, ao lado deste PRD, e vai ao oficial com a aprovação; aqui vão o id, o título, a ação
   (inclui · altera · exclui), o que muda em uma frase e a fonte. O id não muda nem é reaproveitado. O existente que não muda não entra.
 - **PRD antigo**, com um bloco por requisito: continua valendo; o texto passa ao arquivo quando a fatia o abre.
 - **Decisões** continuam a numeração D-nn do `pitch.md`.

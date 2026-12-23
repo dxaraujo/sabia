@@ -16,8 +16,7 @@ A tabela aprovada e ordenada no passo `perguntar`.
    `npx sabia reversa cobertura`; as linhas da seção No sistema novo vão com elas para a ficha de cada uma.
 2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: Tipo `fatia`, Pai `ep-nn`, Pedido (o que a fatia entrega e para quê), artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (citados pela história, sem copiar o texto; os `CT-nn` se numeram no detalhar) e
    `**Aprovado:** <usuario> · AAAA-MM-DD` de quem deu o ok.
-   Para cada requisito dela, `npx sabia requisitos abrir <requisito> --item <ft-nnn>`: soma a fatia ao arquivo, que só vai para
-   `docs/requisitos/` quando a última que mexe nele termina.
+   Os requisitos já estão no oficial desde a aprovação do PRD: a ficha os cita, e a cópia só nasce quando a fatia começa.
 3. **Épico** → status `fatiado`; na linha `ep-nn · especificação` da sprint aberta, `concluida_em` = hoje (a tarefa de
    especificação do épico termina aqui; sem a linha, nada a gravar).
 4. Tudo num commit: `backlog: fatiamento ep-nn`.

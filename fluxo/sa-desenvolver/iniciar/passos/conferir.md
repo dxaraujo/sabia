@@ -1,5 +1,5 @@
 ---
-{"resumo": "Confere sprint ou urgente, ficha aprovada, WIP e o registro publicado na branch base antes de assumir."}
+{"resumo": "Confere sprint ou urgente, ficha aprovada, WIP, se os requisitos estão livres e o registro publicado na branch base antes de assumir."}
 ---
 ## Entrada
 
@@ -16,16 +16,17 @@ O item da entrada comum (fatia ou bug, sem branch `<id>` publicada ou com a bran
 2. **Ficha.** Status `elegivel` → segue. Status `aceita` (a ficha ainda não foi aprovada) → diga o que falta nela e
    ofereça a `sa-refinar.detalhar`. Só siga com o "sim" de quem puxa.
    **Precedência.** A coluna `depende de` do item tem alguém que ainda não terminou → "<id> espera <ids>": mostre o status de
-   cada um e só siga com o "sim" de quem puxa.
-3. **WIP.** Conte o WIP pela chave `wip` do `acordos.json` com os valores de status (`em-andamento`, contando o impedido que veio
-   de `em-andamento`; `em-revisao` é derivado do MR aberto) e os MRs parados. Acima do limite → mostre e recomende destravar antes (revisar um MR). Não trava; o item urgente pode passar o WIP em 1.
-4. **Mesmo requisito.** Um `<sigla>-<id>` com `altera` ou `exclui` nos artefatos afetados está também nos de outro item em
-   aberto → avise ("<id do outro> também muda `<sigla>-<id>`") e siga. Com ELM, a publicação confere se o texto mudou no DOORS.
+   cada um e só siga com o "sim".
+3. **WIP.** Conte pela chave `wip` do `acordos.json` (`em-andamento`, com o impedido que veio dele; `em-revisao` vem do MR aberto) e os
+   MRs parados. Acima do limite → mostre e recomende destravar antes (revisar um MR). Não trava; o item urgente pode passar o WIP em 1.
+4. **Requisito com outra fatia.** O `npx sabia requisitos situacao <id>` mostra um que esta muda em desenvolvimento em outra → ela não
+   começa: diga com quem está e ofereça outro item. O só citado não segura nada.
 5. **Registro publicado.** `git fetch` e confira que a linha do item e a ficha estão em `origin/<branch_base>`. Só no local →
    peça antes o push pelo passo `gravar`. Sem remoto, vale a branch base local.
 
 ## Pare se
 
 - Fora da sprint sem prioridade `crítica` (só no `scrum`).
-- `aceita` sem o "sim" de quem puxa: refinar antes (a saída leva ao refinamento).
+- `aceita` sem o "sim" de quem puxa.
+- Requisito a mudar com outra fatia: libera com o MR dela mesclado, ou se ela for cancelada ou voltar ao backlog.
 - Registro só local sem o push.

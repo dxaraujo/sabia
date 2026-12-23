@@ -14,7 +14,7 @@ Os achados (passo `criterios-revisao`).
 | corrige | thread no MR; ajuste pequeno vai como suggested change, que o autor aplica |
 | adia | cadastro de um bug ou fatia com `origem ft-nnn` na `obs` (passo `cadastro`) |
 | volta-plano | thread para o autor, que segue pela `sa-plano.replanejar` |
-| volta-spec | thread; o autor registra em Em aberto do `status.md` a pergunta ao especificador, que decide (com ELM, ajusta o requisito pela `sa-especificar.elm`; sem ELM, a decisão entra nas Decisões da ficha) e a `sa-plano.replanejar` revê os critérios |
+| volta-spec | thread; o autor registra em Em aberto do `status.md` a pergunta ao especificador, que decide e ajusta o requisito pela `sa-especificar.elm` e a `sa-plano.replanejar` revê os critérios |
 | descarta | o motivo vai na thread |
 
 2. BLOQUEANTE só sai por `corrige` ou por `descarta` com o motivo.

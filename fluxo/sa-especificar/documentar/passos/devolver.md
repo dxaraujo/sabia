@@ -7,6 +7,6 @@ O commit.
 
 ## Faça
 
-Mostre `📚 <funcionalidade> · em docs <n> · em análise <n> · dúvidas <n>` e o que ainda falta documentar, se já se sabe. Com o mapa do
-Reversa, diga que a cobertura e as provas continuam como estavam: documentar não prova. Com ELM, pergunte "subir os <n> ao ELM?". Ofereça a
+Mostre `📚 <funcionalidade> · implementados <n> · falta aprovar <n> · dúvidas <n>` e o que ainda falta documentar, se já se sabe. Com o mapa do
+Reversa, diga que a cobertura e as provas continuam como estavam: documentar não prova. Com os requisitos no ELM, pergunte "subir os <n> ao ELM?". Ofereça a
 próxima funcionalidade, sem insistir.

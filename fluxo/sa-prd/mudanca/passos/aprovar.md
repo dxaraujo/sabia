@@ -8,8 +8,8 @@ edição terminou; não → passo `editar`.
 
 ## Faça
 
-Igual ao `sa-prd.prd.aprovar`: só quem tem `produto` aprova. Sim → `**Aprovado:** <usuario> · <AAAA-MM-DD>` no topo; o
-commit é o do passo `gravar` (`ep-nn aprovar PRD v<N>`). Ajuste → passo `editar`.
+Igual ao `sa-prd.prd.aprovar`: só quem tem `produto` aprova. Sim → `**Aprovado:** <usuario> · <AAAA-MM-DD>` no topo, e os
+requisitos da pasta do épico vão ao oficial com os mesmos comandos; o commit é o do passo `gravar` (`ep-nn aprovar PRD v<N>`). Ajuste → passo `editar`.
 
 **Tarefa de especificação.** No mesmo commit, abra a tarefa pela regra do template `sa-planejamento/sprint.md`: na linha
 `ep-nn · especificação` da sprint aberta, `iniciada_em` = hoje, só se está vazia. A linha nasce se falta; sem sprint

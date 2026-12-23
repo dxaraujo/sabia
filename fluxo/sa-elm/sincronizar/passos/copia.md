@@ -9,7 +9,8 @@ O alvo do pedido.
 
 - Um requisito só → `elm_ler_req(<número>)`, e grave o que veio num arquivo de `.sabia/local/`; ele entra com `--arquivo` nos comandos
   dos próximos passos.
-- Uma funcionalidade ou tudo → a `sa-elm.baixar`, no modo bundle, sem perguntar: o pedido já é este, e ela só lê do ELM.
+- Uma funcionalidade ou tudo, sem pasta local → o mesmo, um por um, só dos que têm número no ELM.
+- Uma funcionalidade ou tudo, com pasta local → a `sa-elm.baixar`, no modo bundle, sem perguntar: o pedido já é este, e ela só lê do ELM.
 
 ## Pare se
 

@@ -65,6 +65,6 @@ Valem em todos os fluxos da skill.
 - **Previsão pela vazão**: itens de desenvolvimento concluídos por sprint, sem pontos. A meta é o compromisso; a
   seleção é previsão. Item previsto que não terminou não é falha: volta na virada do próximo planejamento.
 - **Item maior que G** é épico: não entra como desenvolvimento; vai ao refinamento (`sa-refinar.moldar`).
-- **ELM fora do rito**: com a seção ELM no `.sabia/sabia.md`, a iteração (`sa-elm.iteracao`) e o cancelamento da
-  tarefa do item que sai da sprint (`sa-elm.finalizar`) são só oferecidos. A resposta nunca trava o fluxo. Sem ELM,
+- **ELM fora do rito**: com os itens de trabalho no ELM, a iteração (`sa-elm.iteracao`) e o cancelamento da
+  tarefa do item que sai da sprint (`sa-elm.finalizar`) são só oferecidos. A resposta nunca trava o fluxo. Sem eles lá,
   nenhuma oferta aparece.

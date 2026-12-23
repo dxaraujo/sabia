@@ -11,6 +11,7 @@ import path from "node:path";
 import { AGENTES_JSON, equipeDoCli, integracaoDe, lerEquipes, proximoId } from "./equipes.mjs";
 import { raizDoPerfil } from "./perfil.mjs";
 import { refazerMapa, sincroniaDoProjeto } from "./sincronia.mjs";
+import { OFICIAL, acertarMarcas } from "./requisitos.mjs";
 import { lerTexto, tabela } from "./status.mjs";
 
 export const PERGUNTA = 2, PAROU = 3;
@@ -148,10 +149,12 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   // na migração, o mapa é calculado dos outros arquivos: refaz-se aqui e vai no mesmo commit
   const mapa = pedidos.some((p) => cobre([c.eq.planejamento], p)) ? refazerMapa(c.raiz, c.eq.planejamento, { hoje: new Date().toISOString().slice(0, 10), equipe: c.eq.sigla }) : null;
   if (mapa && !cobre(pedidos, mapa)) { pedidos.push(mapa); if (!arquivos.length) c.git("add", "--", mapa); }
+  // a marca de quem está com cada requisito segue o backlog: acerta-se aqui e vai no mesmo commit
+  for (const f of acertarMarcas(c.raiz)) if (!cobre(pedidos, f)) { pedidos.push(f); if (!arquivos.length) c.git("add", "--", f); }
   const add = !arquivos.length ? { ok: true } : c.git("add", "-A", "--", ...pedidos);
   if (!add.ok) return parou(`git add: ${add.erro}`);
   const vai = c.git("diff", "--cached", "--name-only", "--no-renames", "--", ...pedidos).texto.split("\n").filter(Boolean);
-  const alheio = vai.filter((f) => outras.some((e) => cobre([e.planejamento], f) && !(c.eq.planejamento.startsWith(`${e.planejamento}/`) && cobre([c.eq.planejamento], f))));
+  const alheio = vai.filter((f) => !cobre([OFICIAL], f) && outras.some((e) => cobre([e.planejamento], f) && !(c.eq.planejamento.startsWith(`${e.planejamento}/`) && cobre([c.eq.planejamento], f))));
   if (alheio.length) { c.git("reset", "--quiet", "--", ...alheio); return parou("arquivo do planejamento de outra equipe, que se grava na base dela, por um pedido próprio", ...alheio); }
   if (!vai.length) return pronto("nada a gravar: esses arquivos já estão no git como estão", voltarSePode(c, o));
   const r = c.git("commit", "--quiet", "-m", mensagem, "--only", "--", ...vai);

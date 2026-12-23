@@ -9,13 +9,13 @@ Regras e cenários dos passos anteriores, o Requisito citado do Pedido e, na fat
 ## Faça
 
 1. **Busque antes de perguntar**, pelo assunto, pelos termos e pela funcionalidade (`npx sabia requisitos situacao
-   <funcionalidade>` lista os dela), a partir das Regras, dos Cenários e do Requisito citado, nesta ordem: o que está mudando agora
-   (`<planejamento>/requisitos/`), o vigente (`docs/requisitos/`) e, com ELM, a cópia baixada (`docs/elm/<pa>/`), pelas tools
-   `elm_*_local`, que leem as duas últimas. O mesmo requisito nas duas: vale o de `docs/requisitos/`. O do planejamento é mudança em
-   andamento: diga de qual item. Projeto que ainda não tem o requisito em `docs/requisitos/` → procure também nas specs antigas
-   (`openspec/specs/`, `.kiro/specs/`); o achado entra pelo `npx sabia requisitos abrir` com `--arquivo`. Diga a idade da cópia do ELM ("de <n> dias atrás"); com mais de 7 dias, pergunte antes da
+   <funcionalidade>` lista os dela), a partir das Regras, dos Cenários e do Requisito citado, nesta ordem: o oficial
+   (`.sabia/planejamento/requisitos/`) e, com os requisitos no ELM, a pasta local deles (`elm.bundle` do `agentes.json`, se há uma) e o
+   próprio ELM. As tools `elm_*_local` leem o oficial e a pasta local; o mesmo requisito nos dois: vale o oficial. Está com uma
+   fatia em desenvolvimento → diga qual e o que ela muda. Projeto que ainda não tem o requisito → procure também nas specs antigas
+   (`openspec/specs/`, `.kiro/specs/`); o achado entra pelo `npx sabia requisitos novo` com `--arquivo`. Diga a idade da pasta local ("de <n> dias atrás"); com mais de 7 dias, pergunte antes da
    busca se a pessoa quer atualizá-la (`sa-elm.baixar`): classificar pela cópia velha pode duplicar o requisito no DOORS.
-2. **Sem bundle, ou a busca local não bastou:** pergunte "busco no ELM? é mais demorado". Sem o aceite, não busque; siga com o
+2. **Sem pasta local, ou a busca nela não bastou** (só com os requisitos no ELM)**:** pergunte "busco no ELM? é mais demorado". Sem o aceite, não busque; siga com o
    que achou e registre que o ELM não foi consultado.
 3. **Classifique**: `inclui` — regra, mensagem, termo ou comportamento que não existe no vigente; `altera` — regra da
    ficha que muda, contradiz ou restringe o texto vigente, ou caso de uso cujo fluxo muda; `exclui` — o requisito deixa de valer.
@@ -23,9 +23,11 @@ Regras e cenários dos passos anteriores, o Requisito citado do Pedido e, na fat
    com `<sigla>` ∈ `HF` · `UC` · `REG` · `MSG` · `EL` · `GL` · `RF` · `RNF`. `GL` só com `glossario: "doors"`; com o
    glossário em arquivo, o termo vai a ele e não entra aqui.
    - Existente: o id do arquivo (`REG-2101`, `HF-emprestimo-04`); a versão é o `modificado_em` do DOORS (`visto_em` do arquivo ou
-     a da cópia baixada), e `—` sem ELM.
+     a da cópia baixada), e `—` sem os requisitos no ELM.
    - Novo: `npx sabia requisitos novo <TIPO> "<título>" --funcionalidade <nome> --item <id>` reserva o id, que não muda mais; versão
-     `—`. Na fatia de épico, o arquivo já nasceu com o PRD.
+     `—`. Na fatia de épico, ele já está no oficial, aprovado com o PRD: só cite; a cópia nasce quando a fatia começa.
+   - Bug em que só o código está errado: o requisito não muda, então é citado no Pedido e não entra aqui. Para saber o texto que
+     vale hoje, `npx sabia requisitos vigente <requisito>`: o oficial pode já trazer o que um épico aprovou e ninguém implementou.
 5. **Mostre e pergunte uma vez só.** Diga os termos pesquisados e:
    - **Achou:** a tabela Requisito · Por que apareceu · Proposta, e pergunte "Existe outro artefato que possa ser afetado por
      essa regra e não está nesta lista?".

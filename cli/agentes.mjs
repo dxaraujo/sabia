@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { AGENTES_DO_PAPEL, ALIAS_PASSO, CATALOGO, carregar, COMANDOS_DA_ATUALIZACAO, errosDaAtualizacao, papeisDoFluxo, passoDe, realocarLinks, SUBAGENTE } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
-import { errosDeEquipes, lerEquipes } from "./equipes.mjs";
+import { elmDe, errosDeEquipes, lerEquipes } from "./equipes.mjs";
 import { conferirComandos, errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
@@ -391,12 +391,13 @@ export function validarCfg(cfg, catalogo) {
   if (typeof validar !== "boolean") erros.push(`validar_spec '${validar}': use true ou false`);
   else if (validar && cfg.formato_spec !== "openspec") erros.push("validar_spec: só com formato_spec openspec (o Kiro não tem validador de spec em linha de comando)");
   const elm = cfg.elm ?? false;
-  if (elm !== false && !(ehObjeto(elm) && Object.keys(elm).every((k) => ["pa", "bundle", "regras"].includes(k))))
-    erros.push('elm: false ou {"pa", "bundle"}');
+  if (elm !== false && !(ehObjeto(elm) && Object.keys(elm).every((k) => ["pa", "bundle", "regras", "itens", "requisitos"].includes(k)) && ["itens", "requisitos"].every((k) => elm[k] === undefined || typeof elm[k] === "boolean")))
+    erros.push('elm: false ou {"pa", "itens": true | false, "requisitos": true | false, "bundle"}');
+  else if (ehObjeto(elm) && elm.itens === false && elm.requisitos === false) erros.push("elm: sem os itens de trabalho e sem os requisitos, use false");
   else if (ehObjeto(elm) && tem(elm, "regras")) avisos.push("elm.regras: chave descontinuada, ignorada (as tools do ELM ficam no padrão do harness); tire-a do agentes.json");
   // o glossário é escolha do projeto: o GL do DOORS (só com ELM), um arquivo do repositório, ou nenhum
   const gl = cfg.glossario;
-  if (gl === "doors") { if (elm === false) erros.push('glossario "doors": só com ELM (a chave elm); sem ELM, use ".sabia/glossario.md" ou null'); }
+  if (gl === "doors") { if (!elmDe(cfg)?.requisitos) erros.push('glossario "doors": só com os requisitos no ELM (a chave elm); sem eles, use ".sabia/glossario.md" ou null'); }
   else if (gl !== undefined && gl !== null && !(typeof gl === "string" && gl.endsWith(".md") && !path.isAbsolute(gl) && !gl.split(/[\\/]/).includes("..")))
     erros.push(`glossario '${gl}': use "doors" (o GL do DOORS, com ELM), o arquivo do repositório (ex.: ".sabia/glossario.md") ou null`);
   for (const [n, a] of Object.entries(cfg.agentes ?? {})) {

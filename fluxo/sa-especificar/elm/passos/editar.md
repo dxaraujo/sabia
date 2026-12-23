@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-As cópias em `<planejamento>/requisitos/` com commit de referência (ou novas), a ficha (Regras, Cenários, Decisões, Em aberto) e a linha
+As cópias em `fatias/<id>/requisitos/` com commit de referência (ou novas), a ficha (Regras, Cenários, Decisões, Em aberto) e a linha
 Especificação da ficha.
 
 ## Faça
@@ -22,16 +22,15 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   requisitos do item; o que não tem fonte volta como Em aberto, com a recomendação. Ele não fala com o ELM nem com a
   pessoa, não grava a ficha, não faz commit e não grava na branch base: devolve os arquivos editados, o que foi só forma,
   o resultado da Validação formal e o Em aberto. A sessão principal confere, grava e segue.
-- **Manual** (só com ELM). Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei ft-nnn`" e encerre. Original fora do modelo →
+- **Manual** (só com os requisitos no ELM). Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei ft-nnn`" e encerre. Original fora do modelo →
   diga também quais; a adequação, no manual, é do especificador, no DOORS.
-- **Exclui.** O texto fica como veio; a ação exclui fica na linha dos artefatos afetados da ficha.
+- **Exclui.** Não há cópia a editar: a ação exclui fica na linha dos artefatos afetados da ficha.
 - **Regra por contexto.** A REG é um assunto inteiro, com as condições numeradas. O item mexe em várias REG pequenas do mesmo
   assunto → proponha juntá-las numa só, dizendo quais saem, e só junte com o "sim" do especificador; nunca junte as que o
   item não toca.
 - **Texto que veio do código.** O Em aberto traz a alteração pronta, escrita na codificação ou na revisão → use-a, mostre o diff e
   peça a aprovação; não refaça a entrevista.
-- **Citar, não copiar.** A HF e o UC citam a regra no passo (`REG-2101`, ou `REG-2101/R3` para uma condição) e nunca repetem
-  o texto dela.
+- **Citar, não copiar.** A HF e o UC citam a regra no passo, sempre inteira (`REG-2101`), e nunca repetem o texto dela.
 - **Altera em requisito existente: adequação ao modelo.** Antes da mudança, em toda sessão de edição e não só na
   primeira, confira o arquivo pelo template do tipo (rótulos, ordem e Checklist) e pelo `sa-elm/elm-arquivo.md`. Fora do
   modelo (rótulos de outro padrão, fluxo sem FA e FE citados no passo, `\*\*` e `\` soltos da conversão do DOORS) → avise

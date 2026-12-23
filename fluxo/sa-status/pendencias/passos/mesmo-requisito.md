@@ -1,5 +1,5 @@
 ---
-{"resumo": "Itens em aberto que mudam o mesmo requisito: mostra os dois."}
+{"resumo": "Itens em aberto que mudam o mesmo requisito: mostra os dois e quem espera."}
 ---
 ## Entrada
 
@@ -7,4 +7,4 @@ A coleta (`sa-status.painel.mesmo-requisito`).
 
 ## Faça
 
-Mostre o requisito e os itens que o mudam. É aviso: quem desenvolve combina a ordem com o outro responsável, se for o caso.
+Mostre o requisito, a fatia que está com ele e a que espera o MR dela. Nenhuma começou → sugira a ordem (`depende de`).

@@ -50,11 +50,14 @@ ou com várias equipes. O resto vale para todas:
 `backlog` e `iteracoes` são gravados pelo MCP (`elm_backlog` e `elm_iteracao`), com `equipe = <sigla>`. Equipe nova num `pa`
 que já existe: só os blocos 1 e 8 (passo `equipe` da `sa-elm.setup`).
 
+**Só a parte ligada.** Itens de trabalho no ELM → o `ccm`, com os blocos 1 a 6 e o 8. Requisitos no ELM → o `rm`, com o bloco 7. O `pa` de
+uma parte só fica sem a outra chave, e os cartões contam só os blocos que valem.
+
 ## 0. Credencial e project areas
 
 `elm_status(projeto)` (sem `pa`, `faltando` vem preenchido: normal). Erro `credencial` → peça as
-variáveis `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` no `env` do MCP e pare. Pergunte um trecho do nome da PA do EWM e se
-o DOORS Next usa o mesmo nome (ou qual) → `elm_setup_descobrir(ccm, rm)`. Mostre as PAs achadas e confirme. Não há
+variáveis `ELM_SERVER`, `ELM_USER` e `ELM_PASSWORD` no `env` do MCP e pare. Pergunte um trecho do nome da PA da
+parte ligada (com as duas, se o DOORS Next usa o mesmo nome do EWM ou qual) → `elm_setup_descobrir(ccm, rm)`. Mostre as PAs achadas e confirme. Não há
 bloco do ETM: os casos de teste ficam no `CT.csv`.
 
 ## 1. Time e categoria
@@ -122,9 +125,8 @@ confirme). Os dois viram uma linha `✔ Bloco 6 — …` no começo do bloco 7.
 
 Para cada sigla com ELM `DOORS` do catálogo de tipos (HF · UC · REG · MSG · EL · GL · RF · RNF · ATA; a ET fica para o passo `et`), pergunte
 o tipo de artefato (lista `rm.tipos`) e a pasta (lista `rm.pastas`), com a recomendada pelo nome. Projeto sem uma
-delas → a sigla fica de fora. `EL` só com Telas = sim na seção Especificação do `sabia.md`. `RF` e `RNF` podem apontar para o mesmo tipo e a mesma pasta do DOORS. **Bundle**
-(`rm.download`): procure no repositório pastas com `index.md` de `okf_version`; senão sugira `docs/elm/<pa>` e
-pergunte.
+delas → a sigla fica de fora. `EL` só com Telas = sim na seção Especificação do `sabia.md`. `RF` e `RNF` podem apontar para o mesmo tipo e a mesma pasta do DOORS. A pasta
+local (`rm.download`) é do passo `pasta-local`.
 
 ## 8. Backlog do produto
 

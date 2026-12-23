@@ -8,8 +8,9 @@ A fatia ou o bug e o motivo aprovados no passo `previa`.
 ## Faça
 
 1. Status `cancelada`, coluna `motivo` `<texto> · desde <hoje>`.
-2. No mesmo commit: `npx sabia requisitos soltar <id>`, que tira a fatia dos requisitos (a cópia que ninguém mais usa sai do
-   planejamento), e `git rm` da pasta da spec, se existe na branch base.
+2. No mesmo commit: `npx sabia requisitos soltar <id>`, que apaga a cópia dela e libera os requisitos, e `git rm` da pasta da spec, se
+   existe na branch base. O comando lista os que continuam aprovados no oficial e ninguém implementou → pergunte se outra fatia vai
+   fazê-los; não vai, com o "sim", `npx sabia requisitos desfazer <requisitos>`.
 3. Era a última fatia aberta do épico (aberta = não `concluida` nem `cancelada`)?
    - Com alguma `concluida`: o épico fica `concluido`, com `concluida_em` = hoje.
    - Sem nenhuma `concluida`: o épico fica `cancelado`, `motivo` `fatias canceladas · desde <hoje>`.

@@ -11,6 +11,9 @@ O fluxo que incluiu as regras.
 2. Leia a chave `elm` do `.sabia/config/agentes.json`. `elm: false`, sem o
    `.sabia/config/elm/pa_<nome>.json` do `elm.pa` ou sem o MCP `elm` nesta sessão → o resultado é "ELM não
    configurado": diga isso em uma linha.
+   **As duas partes.** `"itens": false` → os itens de trabalho não estão no ELM: criar, finalizar, horas, iteração, importar e conferir
+   com o EWM não valem. `"requisitos": false` → publicar, baixar, sincronizar, lint e visualizar não valem. O fluxo pedido é da
+   parte desligada → o resultado é "ELM não configurado", e diga que "configure o ELM" a liga.
 3. O MCP respondeu erro `config` → mostre o campo que falta e ofereça a `sa-elm.setup` (na sessão sem agente). O
    resultado também é "ELM não configurado".
 4. **Equipe.** O time, a categoria, o backlog e as iterações são de cada equipe, em `ccm.equipes.<sigla>` do `pa`. A

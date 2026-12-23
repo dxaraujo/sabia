@@ -21,7 +21,7 @@ A sigla, o nome, a branch base e a de integração, se há.
 
 ## Saída
 
-Tudo no índice, com a mensagem de commit que o CLI mostrou (no passo da gravação, o commit vai sem dizer os arquivos) → passo `elm`.
+Tudo no índice, com a mensagem de commit que o CLI mostrou (no passo da gravação, o commit vai sem dizer os arquivos) → passo `commit-na-branch-base`.
 
 ## Pare se
 

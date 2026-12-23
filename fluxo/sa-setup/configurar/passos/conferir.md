@@ -18,7 +18,7 @@ Rode e mostre o cartão W9 com o status de cada um:
 5. Kiro nos alvos e `kiro-cli` disponível → `kiro-cli agent validate --path .kiro/agents/<agente>.json` para cada um
    e `kiro-cli agent list`: os 2 fixos, sem os agentes antigos. Confira também que o workspace é confiável e que as
    ferramentas que varrem a raiz excluem `.sabia/local/`.
-6. Com ELM: `elm_status(projeto=<raiz>)` → válido.
+6. Com ELM já configurado: `elm_status(projeto=<raiz>)` → válido.
 7. OpenSpec → `openspec list` acha a raiz `openspec/`; com `validar_spec`, `openspec validate --all --no-interactive`
    roda (spec antiga reprovada é ⚠️, não ❌: a validação vale para as fatias novas).
 8. Com `repositorios`: `npx sabia repos` mostra cada um nesta máquina, com o remoto certo. O que falta fica ⏸️.

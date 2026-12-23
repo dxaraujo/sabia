@@ -70,6 +70,11 @@ export const CSS_TELAS = `
 .tela .tag-b{cursor:pointer}
 .tela .filtro-d[aria-pressed="true"]{background:var(--title);color:var(--card)}
 .tela .filtro-d .ponto{width:8px;height:8px}
+.tela .passo{white-space:nowrap}
+.tela .passo small{display:inline;color:var(--muted)}
+.tela .reqs-t td small{color:var(--muted)}
+.tela .seta{margin:0 8px;color:var(--muted)}
+.tela .so-busca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tela tr[data-tipo] td{--tipo:inherit}
 .tela :is(td,.filtro-d) .t{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px;background:var(--tipo)}
 .tela .filtro-d .t{margin-right:0}
@@ -323,7 +328,7 @@ export function telasCliente() {
   // a chave da sprint sem o ano, quando todas são do mesmo
   const umAno = new Set((M ? M.sprints : []).map((s) => s.chave.slice(0, 4))).size <= 1, curta = (c) => (umAno ? c.replace(/^\d{4}\//, "") : c);
   // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e a ata aberta e a subaba da tela Backlog
-  let sprintM = null, docAberto = null, subBacklog = "itens", vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "quadro" ? "quadro" : "gantt"; } catch { return "gantt"; } })();
+  let sprintM = null, docAberto = null, subBacklog = "itens", filtroReq = null, vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "quadro" ? "quadro" : "gantt"; } catch { return "gantt"; } })();
 
   // a grade de 12 colunas da tela: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham
   const g = (...cels) => '<div class="g">' + cels.filter((c) => c && c[1]).map(([span, html]) => '<div class="c' + span + '">' + html + "</div>").join("") + "</div>";
@@ -671,11 +676,22 @@ export function telasCliente() {
       const glossario = () => '<article class="doc"><header><code>' + esc(G.arquivo) + "</code></header><h1>Glossário</h1>" + (G.termos.length ? "<table><thead><tr><th>Termo</th><th>Definição</th><th>Evitar</th><th>Fonte</th></tr></thead><tbody>"
         + G.termos.map((t) => '<tr><td class="tit">' + md(t.termo) + "</td><td>" + md(t.definicao) + "</td><td>" + (t.evitar ? md(t.evitar) : "—") + '</td><td class="nw">' + (t.fonte ? md(t.fonte) : "—") + "</td></tr>").join("") + "</tbody></table>"
         : "<p>O glossário ainda não tem termo: a <code>sa-entrevistar</code> acrescenta.</p>") + "</article>";
-      // os requisitos: onde cada um está e o que falta, como no `sabia requisitos situacao`
-      const RQ = DOC.requisitos, NIVEL = { provado: "ok", implementado: "atencao", "em-trabalho": "em-curso", aprovado: "em-curso" };
-      const requisitos = () => ((RQ.linhas.length ? '<div class="barra-i"><input class="busca" type="search" data-filtra=".reqs-t tbody tr" placeholder="Buscar requisito, funcionalidade ou item" aria-label="Buscar requisitos"><span class="conta" data-conta></span></div>' + bloco("Requisitos", RQ.linhas.length, "<code>docs/requisitos/</code> é o que o sistema faz hoje; no planejamento fica o que falta aprovar ou codificar", '<table class="reqs-t"><thead><tr><th>Requisito</th><th>Título</th><th>Funcionalidade</th><th>Versão</th><th>Situação</th><th>Itens</th><th>Código</th>' + (RQ.com_elm ? "<th>ELM</th>" : "") + "</tr></thead><tbody>"
-        + RQ.linhas.map((l) => '<tr><td class="id nw">' + esc(l.id) + '</td><td class="tit">' + esc(l.titulo || "—") + l.avisos.map((a) => "<small>" + ponto("atencao") + " " + md(a) + "</small>").join("") + "</td><td>" + esc(l.funcionalidade || "—") + "</td><td>" + esc(l.versao || "—") + "</td><td>" + ponto(NIVEL[l.nivel] || "neutro") + " " + md(l.estado) + '</td><td class="id">' + (l.itens.map((x) => elo(x)).join(", ") || "—") + "</td><td>" + (l.codigo ? pl(l.codigo, "arquivo", "arquivos") : "—") + "</td>" + (RQ.com_elm ? "<td>" + esc(l.elm || "—") + "</td>" : "") + "</tr>").join("") + "</tbody></table>") : "")
-        + (RQ.fora ? '<p class="frase">' + ponto("neutro") + " " + pl(RQ.fora, "documento de <code>docs/</code> parece requisito e está", "documentos de <code>docs/</code> parecem requisito e estão") + " fora do padrão. Para trazer, peça: “documente a funcionalidade …”.</p>" : "") + (RQ.com_elm && RQ.copia_do_elm_dias > 7 ? '<p class="frase">' + ponto("atencao") + " A cópia do ELM tem " + RQ.copia_do_elm_dias + " dias: a comparação pode estar velha.</p>" : "") || nada("Nenhum requisito ainda: a <code>sa-especificar.elm</code> cria o primeiro junto com a fatia."));
+      // os requisitos (`requisitos/`): os totais são os filtros, e cada linha diz a situação e as fatias que o alteraram, em ordem
+      const RQ = DOC.requisitos, SIT = [["em-desenvolvimento", "Em desenvolvimento", "em desenvolvimento", "atencao"], ["aprovado", "Falta implementar", "falta implementar", "em-curso"], ["em-analise", "Falta aprovar", "falta aprovar", "neutro"], ["implementado", "Implementados", "implementado", "ok"]];
+      const requisitos = () => {
+        const L = SIT.flatMap(([k]) => RQ.linhas.filter((l) => l.estado === k)), sobe = RQ.linhas.filter((l) => l.subir).length, semReq = filtroReq === "sem", fs = RQ.fatias_sem;
+        const chip = ([k, rot, n, cor]) => '<button type="button" class="filtro-d" data-req="' + k + '" aria-pressed="' + (filtroReq === k) + '">' + (cor ? ponto(cor) : "") + rot + " " + n + "</button>";
+        const chips = [...SIT.map(([k, rot, , cor]) => [k, rot, L.filter((l) => l.estado === k).length, cor]), ...(RQ.com_elm ? [["subir", "Falta subir ao ELM", sobe]] : []), ["sem", "Fatias sem requisito", fs.length, "critico"]].map(chip).join("");
+        const passo = (h) => '<span class="passo">' + elo(h.item) + " <small>" + (h.em ? dia(h.em) : "agora") + "</small></span>", seta = '<span class="seta" aria-hidden="true">→</span>';
+        const linha = (l) => { const [, , nome, cor] = SIT.find(([k]) => k === l.estado), passos = [...l.historico.filter((h) => !l.com.includes(h.item)), ...l.com.map((item) => ({ item }))];
+          return '<tr data-sit="' + l.estado + '" data-subir="' + l.subir + '"><td class="id nw">' + esc(l.id) + '</td><td class="tit">' + esc(l.titulo || "—") + l.avisos.map((a) => "<small>" + ponto("atencao") + " " + md(a) + "</small>").join("") + "</td><td>" + esc(l.versao || "—") + '</td><td class="nw">' + ponto(cor) + nome + (l.subir ? ", falta subir ao ELM" : "")
+            + l.espera.map((e) => "<br><small>" + elo(e) + " espera para começar</small>").join("") + "</td><td>" + (passos.map(passo).join(seta) || "—") + '<span class="so-busca">' + esc(l.funcionalidade || "") + "</span></td></tr>"; };
+        const tab = semReq ? '<table class="reqs-t"><thead><tr><th>Fatia</th><th>Título</th><th>Situação</th></tr></thead><tbody>' + fs.map((f) => '<tr><td class="id nw">' + elo(f.id) + '</td><td class="tit">' + esc(f.titulo || "—") + "</td><td>" + esc(situacao(f)) + "</td></tr>").join("") + "</tbody></table>"
+          : '<table class="reqs-t"><thead><tr><th>Requisito</th><th>Título</th><th>Versão</th><th>Situação</th><th>Fatias que alteraram, em ordem</th></tr></thead><tbody>' + L.map(linha).join("") + "</tbody></table>";
+        return '<div class="filtros" role="group" aria-label="Filtrar requisitos"><input class="busca" type="search" data-filtra=".reqs-t tbody tr" placeholder="Buscar requisito ou fatia" aria-label="Buscar requisitos">' + chips + '<span class="conta" data-conta aria-live="polite"></span></div>'
+          + ((semReq ? fs.length : L.length) ? '<div class="bloco reqs-b">' + tab + "</div>" : nada(semReq ? "Toda fatia em aberto tem requisito ligado." : "Nenhum requisito ainda: nascem com o PRD ou com a fatia, pela <code>sa-prd.prd</code> e pela <code>sa-especificar.elm</code>."))
+          + (RQ.fora ? '<p class="frase">' + ponto("neutro") + " " + pl(RQ.fora, "documento de <code>docs/</code> parece requisito", "documentos de <code>docs/</code> parecem requisito") + ". Para trazer, peça: “documente a funcionalidade …”.</p>" : "");
+      };
       // as subabas: os itens do backlog, as atas, os requisitos e o glossário (no DOORS, quando o sabia.md diz que ele fica lá e não há o arquivo)
       const noDoors = !G && ((DOC.sabia && DOC.sabia.especificacao) || []).some((l) => /^gloss/i.test(l.item) && /doors/i.test(l.valor));
       const SUB = [["itens", "Itens", String(Q.itens.length)], ["atas", "Atas", String(I.atas.length)], ["requisitos", "Requisitos", RQ ? String(RQ.linhas.length) : "0"], ["glossario", "Glossário", G ? String(G.termos.length) : noDoors ? "no DOORS" : "0"]];
@@ -743,7 +759,7 @@ export function telasCliente() {
         tile("Formato de spec", esc(K.formato_spec), "<code>" + esc(K.pasta_spec) + "/&lt;id&gt;-…</code>" + (K.validar_spec ? " · com validação" : ""), { texto: true }),
         tile("Branch base", K.branch_base ? esc(K.branch_base) : "—", "o planejamento vai direto nela" + (K.prefixo_branch ? " · branch da fatia <code>" + esc(K.prefixo_branch.fatia || "sem prefixo") + "</code> · do bug <code>" + esc(K.prefixo_branch.bug || "sem prefixo") + "</code> · da correção urgente <code>" + esc(K.prefixo_branch.urgente || "sem prefixo") + "</code>" : ""), { texto: true }),
         tile("Agentes", K.alvos.length ? K.alvos.map((a) => esc(alvo(a))).join(" · ") : "—", "os 2 agentes fixos" + (K.sabia ? " · gerados com o Sabiá " + esc(K.sabia) : ""), { texto: true }),
-        tile("ELM", K.elm ? "ligado" : "desligado", K.elm ? (K.elm.pa ? "pa_" + esc(K.elm.pa) + " · " : "") + "DOORS Next e EWM" : "requisitos e tarefas só no repositório", { texto: true })])
+        tile("ELM", K.elm ? "ligado" : "desligado", K.elm ? (K.elm.pa ? "pa_" + esc(K.elm.pa) + " · " : "") + [K.elm.requisitos && "requisitos", K.elm.itens && "itens de trabalho"].filter(Boolean).join(" e ") : "requisitos e tarefas só no repositório", { texto: true })])
         : nada("Sem o <code>" + esc(DOC.arquivos.agentes) + "</code>: a <code>sa-setup</code> grava as escolhas do projeto.");
       const comandos = P.comandos.length || P.ci ? "<table>" + (varios ? "<thead><tr><th></th>" + P.modulos.map((m) => "<th>" + esc(m) + "</th>").join("") + "</tr></thead>" : "") + "<tbody>"
         + P.comandos.map((l) => '<tr><td class="tit">' + md(l.acao) + "</td>" + (varios ? P.modulos.map((_, k) => "<td>" + cod(l.valores[k]) + "</td>").join("") : "<td>" + cod(l.valores.find(Boolean)) + "</td>") + "</tr>").join("")
@@ -788,9 +804,9 @@ export function telasCliente() {
     // `tag:<tag>` na busca filtra pela tag (várias somam: o item com qualquer delas); o resto é o texto
     const partes = campo.value.trim().toLowerCase().split(/\s+/).filter(Boolean), comTag = partes.filter((p) => p.startsWith("tag:")).map((p) => p.slice(4)).filter(Boolean);
     const q = partes.filter((p) => !p.startsWith("tag:")).join(" "), ls = [...telas.querySelectorAll(campo.dataset.filtra)], conta = telas.querySelector("[data-conta]");
-    const on = [...telas.querySelectorAll('.filtro-d[aria-pressed="true"]')].map((b) => b.dataset.f), tipos = on.filter((f) => f.startsWith("tipo:")).map((f) => f.slice(5));
+    const on = [...telas.querySelectorAll('.filtro-d[aria-pressed="true"]')].map((b) => b.dataset.f || "req"), tipos = on.filter((f) => f.startsWith("tipo:")).map((f) => f.slice(5));
     const passa = (l) => (!on.includes("aberto") || l.dataset.aberto === "true") && (!on.includes("fechado") || l.dataset.aberto === "false") && (!on.includes("urgente") || l.dataset.urgente === "true") && (!tipos.length || tipos.includes(l.dataset.tipo))
-      && (!comTag.length || (l.dataset.tags || "").split(" ").some((x) => comTag.includes(x)));
+      && (!l.dataset.sit || !filtroReq || filtroReq === l.dataset.sit || (filtroReq === "subir" && l.dataset.subir === "true")) && (!comTag.length || (l.dataset.tags || "").split(" ").some((x) => comTag.includes(x)));
     let vis = 0;
     for (const l of ls) { l.hidden = (Boolean(q) && !l.textContent.toLowerCase().includes(q)) || !passa(l); if (!l.hidden) vis++; }
     if (conta) conta.textContent = q || comTag.length || on.length ? " · " + vis + " de " + ls.length + " no filtro" : "";
@@ -873,6 +889,9 @@ export function telasCliente() {
     if (vr) { vistaR = vr.dataset.vistaR; try { localStorage.setItem("sabia-roadmap", vistaR); } catch {} ir(); return; }
     const sb = e.target.closest && e.target.closest(".sub-abas button[data-sub]");
     if (sb) { subBacklog = sb.dataset.sub; ir(); return; }
+    // os totais dos requisitos: um por vez; o das fatias sem requisito troca a tabela
+    const rq = e.target.closest && e.target.closest("[data-req]");
+    if (rq) { const k = rq.dataset.req, busca = telas.querySelector(".busca[data-filtra]").value; filtroReq = filtroReq === k ? null : k; ir(); const c = telas.querySelector(".busca[data-filtra]"); c.value = busca; filtrar(c); telas.querySelector('[data-req="' + k + '"]').focus(); return; }
     const f = e.target.closest && e.target.closest(".filtro-d"), campo = telas.querySelector(".busca[data-filtra]");
     // o chip da tag na tabela do backlog filtra por ela
     const tb = e.target.closest && e.target.closest(".tag-b");

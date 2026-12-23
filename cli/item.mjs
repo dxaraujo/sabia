@@ -7,10 +7,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
-import { ID_FONTE, ID_ITEM, branchDoId, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
+import { ID_FONTE, ID_ITEM, branchDoId, elmDe, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { lerCronograma } from "./cronograma.mjs";
 import { artefatosAfetados, idDoArquivoElm, lerArquivoElm } from "./especificacao.mjs";
-import { oMesmo, requisitosDoItem } from "./requisitos.mjs";
+import { OFICIAL, oMesmo, requisitosDoItem } from "./requisitos.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { SITUACOES, celulas, pastasDaSpec, semValor, statusDoProjeto, tabela, lerTexto, trabalhoDe } from "./status.mjs";
@@ -236,12 +236,12 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
     doElm.set(f, { id: nome?.id ?? null, titulo: fm.titulo ?? nome?.slug.replace(/-/g, " ") ?? f, arquivo: f, caminho: `${p.pasta}/elm/${f}`, origem: p.origem, acao: af?.acao ?? null, versao: af?.versao ?? null,
       estado: fm.estado, status: fm.status, aprovado: fm.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: fm.publicado, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : corpo });
   }
-  // os do formato de agora: em trabalho no planejamento e, depois do merge, em docs/requisitos/
-  const novos = requisitosDoItem(raiz, card.id, { afetados }).filter(({ req }) => req && req.onde !== "item");
+  // os do formato de agora: a cópia na pasta do item e, sem ela, o oficial
+  const novos = requisitosDoItem(raiz, card.id, { afetados }).filter(({ req }) => req && !["item", "elm"].includes(req.onde));
   for (const { req: r } of novos) {
     const a = ler(r.caminho), arquivo = path.basename(r.caminho); if (!a) continue;
     const af = afetados.find((x) => oMesmo(r, x.id)), fm = lerArquivoElm(a.texto ?? a.comeco);
-    doElm.set(arquivo, { id: af?.id ?? r.id, titulo: r.titulo, arquivo, caminho: r.caminho, origem: "projeto", acao: af?.acao ?? null, versao: af?.versao ?? null, estado: r.onde === "docs" ? "em-docs" : r.aprovado ? "aprovado" : fm.status === "stable" && !r.mudouDepois ? "vigente" : "rascunho",
+    doElm.set(arquivo, { id: af?.id ?? r.id, titulo: r.titulo, arquivo, caminho: r.caminho, origem: "projeto", acao: af?.acao ?? null, versao: af?.versao ?? null, estado: r.onde === "oficial" ? "oficial" : r.aprovado ? "aprovado" : fm.status === "stable" && !r.mudouDepois ? "vigente" : "rascunho",
       status: fm.status, aprovado: r.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: r.igualAoElm ? `ELM ${r.numero}${r.elm.visto_em ? ` · ${r.elm.visto_em}` : ""}` : null, versao_req: r.versao, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : r.corpo });
   }
   // na ordem da ficha, com o "sem arquivo" no lugar dele; depois, os arquivos que a ficha não cita
@@ -251,7 +251,7 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
   // a Publicação é a do status.md da spec (`pendente` até a sa-elm.publicar, depois do merge)
   const publicacao = tabela(daSpec.get("status.md")?.texto ?? "", "Campo").find((x) => x.Campo === "Publicação")?.Valor;
   const elm = tem || (comElm && afetados.length) ? { pastas: [...usadas(linhas.filter((x) => x.arquivo), "/elm"), ...[...new Set(novos.map(({ req }) => path.posix.dirname(req.caminho)))].map((caminho) => ({ caminho, origem: "projeto" }))], arquivos: linhas, publicacao: semValor(publicacao) ? null : publicacao,
-    resumo: { arquivos: linhas.filter((x) => x.arquivo).length, aprovados: conta("aprovado") + conta("em-docs"), vigentes: conta("vigente"), rascunho: conta("rascunho"), sem_arquivo: conta("sem-arquivo") } } : null;
+    resumo: { arquivos: linhas.filter((x) => x.arquivo).length, aprovados: conta("aprovado") + conta("oficial"), vigentes: conta("vigente"), rascunho: conta("rascunho"), sem_arquivo: conta("sem-arquivo") } } : null;
   return { elm, spec };
 }
 
@@ -396,7 +396,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   // a branch da pasta do projeto: fora da base, o quadro lê o estado dela e deixa de gravar
   const git = (...a) => { try { const r = exec("git", ["-C", raiz, ...a]); return r.status === 0 ? String(r.stdout ?? "").trim() : null; } catch { return null; } };
   let base = null, comElm = false;
-  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = eq?.branch_base ?? null; comElm = Boolean(cfg.elm && typeof cfg.elm === "object"); } catch { /* sem agentes.json */ }
+  try { const cfg = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); base = eq?.branch_base ?? null; comElm = Boolean(elmDe(cfg)?.requisitos); } catch { /* sem agentes.json */ }
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   const pasta = { branch, base, na_base: !base || !branch || branch === base };
   const term = local ? { disponivel: false, motivo: "nao-verificado", ...terminal } : { disponivel: false, motivo: "rede" };
@@ -872,7 +872,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const ESTADO = {
     aprovado: (a) => `${pt("ok")}Aprovado<small>${esc(nome(a.aprovado.por))} · ${dataBr(a.aprovado.em)}</small>`, vigente: () => `${pt("neutro")}Vigente<small>o original do commit de referência</small>`,
     rascunho: () => `${pt("atencao")}Rascunho<small>falta a aprovação do especificador</small>`, "sem-status": (a) => `${pt("neutro")}Sem status${a.status ? `<small>status: ${esc(a.status)}</small>` : ""}`, "sem-arquivo": () => `${pt("critico")}Sem arquivo`,
-    "em-docs": (a) => `${pt("ok")}Em docs${a.versao_req ? `<small>versão ${esc(a.versao_req)}</small>` : ""}`,
+    oficial: (a) => `${pt("ok")}Oficial${a.versao_req ? `<small>versão ${esc(a.versao_req)}</small>` : ""}`,
   };
   const acaoDe = (a) => (a.acao ? `<span class="arq-acao ${esc(a.acao)}">${esc(a.acao)}</span>` : '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>');
   const linhaElm = (a) => {
@@ -888,7 +888,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
     ${d.elm.pastas.length ? deOnde(d.elm.pastas) : '<p class="arq-de">Nenhum dos requisitos da ficha tem arquivo ainda.</p>'}
     <p class="arq-resumo"><span><b>${re.arquivos}</b> ${re.arquivos === 1 ? "arquivo" : "arquivos"}</span><span>${pt("ok")}<b>${re.aprovados}</b> ${re.aprovados === 1 ? "aprovado" : "aprovados"}</span>${re.vigentes ? `<span>${pt("neutro")}<b>${re.vigentes}</b> ${re.vigentes === 1 ? "vigente" : "vigentes"}</span>` : ""}<span>${pt("atencao")}<b>${re.rascunho}</b> em rascunho</span><span>${pt("critico")}<b>${re.sem_arquivo}</b> sem arquivo</span>${d.elm.publicacao ? `<span>Publicação: <b>${esc(d.elm.publicacao)}</b></span>` : ""}</p>
     <div class="arq-lista">${d.elm.arquivos.map(linhaElm).join("")}</div>
-    <p class="arq-pe">Só leitura · o texto oficial que o item muda: a ação e a versão de referência vêm dos Artefatos afetados da ficha; muda pela <code>sa-especificar.elm</code>, vai para <code>docs/requisitos/</code> depois do merge e, com ELM, sobe pela <code>sa-elm.publicar</code></p>
+    <p class="arq-pe">Só leitura · o texto oficial que o item muda: a ação e a versão de referência vêm dos Artefatos afetados da ficha; muda pela <code>sa-especificar.elm</code>, volta ao oficial, <code>${OFICIAL}/</code>, com o MR mesclado e, com os requisitos no ELM, sobe pela <code>sa-elm.publicar</code></p>
   </section></div>`;
   const tabelaCsv = (texto) => { const { cab, linhas } = lerCsv(texto), cel = (x) => esc(x).replace(/\n/g, "<br>"); return cab.length ? `<table><thead><tr>${cab.map((x) => `<th>${cel(x)}</th>`).join("")}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((x) => `<td>${cel(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""; };
   const linhaSpec = (a) => linhaArq(a, `<span class="arq-tit"><b>${esc(a.nome)}</b><small>${esc(a.arquivo)}${a.linhas != null ? ` · ${plural(a.linhas, "linha", "linhas")}` : a.grande ? ` · ${kb(a.bytes)}` : ""}${variasPastas(d.spec.pastas) ? ` · ${a.origem === "worktree" ? "worktree" : a.origem === "arquivada" ? "arquivada" : "pasta do projeto"}` : ""}</small></span><span class="arq-est">${a.resumo ? esc(a.resumo) : ""}</span>`,

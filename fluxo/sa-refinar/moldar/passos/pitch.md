@@ -1,5 +1,5 @@
 ---
-{"resumo": "Escreve o pitch.md de uma página na pasta do épico, com as perguntas pela sa-entrevistar e o vigente do bundle; regra sem fonte fica em aberto."}
+{"resumo": "Escreve o pitch.md de uma página na pasta do épico, com as perguntas pela sa-entrevistar e o vigente; regra sem fonte fica em aberto."}
 ---
 ## Entrada
 
@@ -14,8 +14,8 @@ O épico `a-moldar` (linha e `obs`; o `veio de ft-nnn` traz a ficha de origem) e
    `decisao`).
 3. **Perguntas** pela `sa-entrevistar.entrevistar`: até 5 por rodada, cada uma com a recomendação; os fatos do código
    ela busca pela `sa-pesquisar`. Regra sem fonte fica em Em aberto.
-4. **Vigente**: specs arquivadas, depois o bundle (`docs/elm/<pa>/`). Sem bundle, ofereça a `sa-elm.baixar`. Bundle
-   desatualizado, pelo critério da `sa-elm.regras`: mostre a data e pergunte se baixa. A
+4. **Vigente**: o oficial (`npx sabia requisitos situacao`), as specs arquivadas e, com os requisitos no ELM, a pasta local deles. Pasta
+   desatualizada, pelo critério da `sa-elm.regras`: mostre a data e pergunte se baixa. A
    resposta não trava o pitch.
 5. **Dúvida que só o cliente resolve**: ofereça a `sa-especificar.prototipo`, que devolve aqui.
 6. **Quem moldou**: na `obs` da linha do épico, `refinamento por <usuario> em <hoje>`, com o `usuario` do

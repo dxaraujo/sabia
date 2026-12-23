@@ -4,9 +4,9 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"pedido em texto ou defeito sem id": "cadastro"}},
-   {"id": "conferir", "saidas": {"aceita sem o sim de quem puxa: refinar antes": "→ sa-refinar.detalhar", "fora da sprint sem prioridade crítica": "fim", "registro só local sem o push": "fim"}},
+   {"id": "conferir", "saidas": {"aceita sem o sim de quem puxa: refinar antes": "→ sa-refinar.detalhar", "fora da sprint sem prioridade crítica": "fim", "requisito a mudar está com outra fatia": "fim", "registro só local sem o push": "fim"}},
    {"id": "assumir", "saidas": {"maior que G: vira épico, sem branch": "→ sa-refinar.moldar", "escolhas sem a confirmação de quem pega": "fim"}},
-   {"id": "atribuicao", "apelidos": ["branch", "pasta", "push"], "saidas": {"outra pessoa pegou o item": "fim", "a gravação na branch base parou": "fim", "um repositório com a árvore suja": "fim", "a branch existe no remoto com outro dono": "fim", "a worktree está suja ou em outra branch": "fim", "a pasta tem o status.md de outra branch": "fim", "OpenSpec sem a pasta openspec/": "fim", "o push falhou: segue com a branch local": "elm"}},
+   {"id": "atribuicao", "apelidos": ["branch", "pasta", "push"], "saidas": {"outra pessoa pegou o item": "fim", "um requisito está com outra fatia": "fim", "a gravação na branch base parou": "fim", "um repositório com a árvore suja": "fim", "a branch existe no remoto com outro dono": "fim", "a worktree está suja ou em outra branch": "fim", "a pasta tem o status.md de outra branch": "fim", "OpenSpec sem a pasta openspec/": "fim", "o push falhou: segue com a branch local": "elm"}},
    {"id": "elm", "chama": "sa-elm.item"},
    {"id": "seguir", "saidas": {"trilha rápida ou completo": "→ sa-plano.plano", "IA supervisionada ou IA autopilot, trilha trivial": "→ sa-desenvolver.codificar", "manual, trilha trivial: sessão encerrada até o 'terminei'": "fim", "sem o sim para seguir": "fim"}},
    {"id": "cadastro", "de": "cadastro", "saidas": {"cadastrado: a triagem vem antes do desenvolvimento": "→ sa-triar.triar"}},

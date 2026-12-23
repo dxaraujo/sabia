@@ -28,7 +28,7 @@ test("avisos: dois itens em aberto no mesmo requisito, dos dois lados; concluíd
     [`${PLAN}/fatias/bib-ft-003-c.md`]: ficha("bib-ft-003", "- REG-2101 · altera · versão de referência —"),
   });
   const m = avisosDosArquivos(p, PLAN, [it("bib-ft-001", "aceita"), it("bib-ft-002", "em-andamento"), it("bib-ft-003", "concluida")]);
-  assert.deepEqual(m.get("bib-ft-001"), [{ tipo: "mesmo-requisito", mensagem: "REG-2101 também muda em bib-ft-002" }]);
+  assert.deepEqual(m.get("bib-ft-001"), [{ tipo: "mesmo-requisito", mensagem: "espera a bib-ft-002, que está com a REG-2101" }]);
   assert.deepEqual(tipos(m, "bib-ft-002"), ["mesmo-requisito"]);
   assert.equal(m.has("bib-ft-003"), false);
 });

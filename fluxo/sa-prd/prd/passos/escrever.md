@@ -1,5 +1,5 @@
 ---
-{"resumo": "Escreve o prd.md e o texto de cada requisito no arquivo dele, em <planejamento>/requisitos/, pelo template do tipo; o PRD cita."}
+{"resumo": "Escreve o prd.md e o texto de cada requisito no arquivo dele, em requisitos/ da pasta do épico, pelo template do tipo; o PRD cita."}
 ---
 ## Entrada
 
@@ -11,14 +11,16 @@ O `prd.md`, as decisões e a ação de cada requisito (passo `similares`) e a se
 Tipo com skill de toolkit no seu prompt (sem agente: a seção Tipos com skill de toolkit do `.sabia/sabia.md`) → o
 arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, confira-o pelo formato abaixo.
 
-Proporcional ao tamanho. O texto de cada requisito mora no arquivo dele, em `<planejamento>/requisitos/`; o PRD só o cita, numa
+Proporcional ao tamanho. O texto de cada requisito mora no arquivo dele, em `requisitos/`, ao lado do `prd.md`; o PRD só o cita, numa
 linha da tabela Requisitos (template `sa-prd/prd.md`):
 
 - **inclui:** `npx sabia requisitos novo <TIPO> "<título>" --funcionalidade <nome> --item <ep-nn>` cria o arquivo e dá o id, que não
   muda mais.
-- **altera e exclui:** `npx sabia requisitos abrir <requisito> --item <ep-nn>` traz a cópia de trabalho; com ELM, confira antes a
-  versão atual pela `sa-elm.baixar`. No altera, o arquivo fica com o texto inteiro no estado depois; no exclui, como veio, e o
-  motivo vai na tabela.
+- **altera:** `npx sabia requisitos abrir <requisito> --item <ep-nn>` copia o oficial para a pasta do épico; com os requisitos no ELM,
+  confira antes a versão atual pela `sa-elm.baixar`. O arquivo fica com o texto inteiro no estado depois.
+- **exclui:** nada se abre. O motivo vai na tabela, e o requisito sai do oficial com o MR da fatia que o tira.
+- **Requisitos prontos num documento** (do cliente, de um edital): cadastre todos de uma vez, cada um no arquivo dele, com o
+  `--arquivo <documento>` do `novo` anotando a origem.
 
 O tipo GL só com `glossario: "doors"`; com o glossário em arquivo, o termo novo vai a ele pela entrevista, e não vira
 requisito.

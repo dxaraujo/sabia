@@ -10,8 +10,9 @@ A fatia, o bug ou a sustentação `em-andamento` (ou impedida que veio de `em-an
 1. Pergunte o motivo numa linha, se falta.
 2. Prévia:
    - linha do `backlog.md`: status `cancelada`, `motivo` `<motivo> · desde <hoje>`;
-   - fatia ou bug, no mesmo commit: `npx sabia requisitos soltar <id>` (a cópia que ninguém mais usa sai do planejamento) e
-     `git rm` da pasta da spec, se existe na branch base;
+   - fatia ou bug, no mesmo commit: `npx sabia requisitos soltar <id>` (a cópia dela sai, e os requisitos ficam livres) e
+     `git rm` da pasta da spec, se existe na branch base. Dos que continuam aprovados e ninguém implementou, pergunte se outra fatia
+     vai fazê-los; não vai → com o "sim", `npx sabia requisitos desfazer <requisitos>`;
    - era a última fatia aberta do épico (aberta = não `concluida` nem `cancelada`)? Com alguma `concluida`: o épico
      fica `concluido`, com `concluida_em` = hoje. Sem nenhuma: `cancelado`, `motivo` `fatias canceladas · desde <hoje>`;
    - sustentação: a Resposta do registro diz "cancelado: <motivo>".

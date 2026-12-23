@@ -15,6 +15,6 @@ A sessão sem agente.
 
 ## Saída
 
-Tudo certo → passo `montar-pa`. Faltou algum → passo `devolver`, com `elm: false`.
+Tudo certo → passo `montar-pa`. Faltou algum → passo `devolver`: nada muda na configuração.
 
-O que falta vira `elm: false` e a `sa-setup` segue.
+Diga o que falta e que "configure o ELM" retoma daqui.

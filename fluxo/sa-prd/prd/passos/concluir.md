@@ -10,7 +10,7 @@ O `prd.md` aprovado e gravado.
 1. **Tarefa.** Com tarefa `ESP` na linha do `sprint-<nn>.md`, "deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM e lançar as horas?"; sim → `sa-elm.finalizar`.
    A resposta não muda o fluxo.
 2. **Próximo.** "Seguir para o fatiamento?" (`sa-refinar.fatiar`) na mesma sessão. O épico fica `em-especificacao`
-   até a `sa-refinar.fatiar` gravar `fatiado`. Os requisitos sobem ao DOORS pelas fatias, não daqui.
+   até a `sa-refinar.fatiar` gravar `fatiado`. Os requisitos sobem ao DOORS depois de implementados, não daqui.
 
 ## Saída
 

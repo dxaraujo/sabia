@@ -8,9 +8,9 @@ import { SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 
 export const PLANEJAMENTO = ".sabia/planejamento";
 export const AGENTES_JSON = ".sabia/config/agentes.json";
-/** As séries de id e de artefato do Sabiá: nenhuma sigla de equipe pode ser uma delas. */
+/** As séries de id e de artefato do Sabiá, e a pasta dos requisitos: nenhuma sigla de equipe pode ser uma delas. */
 export const RESERVADAS = ["EP", "FT", "AT", "IM", "BD", "IN", "OP", "EX", "ATA", "CT", "ADR", "GL", "HF", "UC", "REG", "MSG", "EL",
-  "RF", "RNF", "ET", "DEV", "ESP", "ATD", "REV"];
+  "RF", "RNF", "ET", "DEV", "ESP", "ATD", "REV", "REQUISITOS"];
 /** A sigla da equipe: de 3 a 10 letras e números, sempre em minúsculas. */
 const SIGLA = /^[a-z0-9]{3,10}$/;
 const FONTE_ID = "(?:([A-Za-z0-9]{3,10})-)?([A-Za-z]{2,3})-(\\d{1,5})";
@@ -72,6 +72,13 @@ export function proximoId(ids, serie, { sigla = null, ids_com_sigla = false } = 
 export function partesDoId(id) {
   const m = String(id ?? "").match(ID_ITEM);
   return m ? { sigla: m[1]?.toLowerCase() ?? null, serie: m[2].toLowerCase(), numero: Number(m[3]) } : null;
+}
+
+/** O que o projeto usa do ELM: os itens de trabalho e os requisitos são duas escolhas. O projeto configurado antes delas
+ *  (sem as chaves) tem as duas. → { pa, bundle, itens, requisitos }, ou nulo sem ELM. */
+export function elmDe(cfg) {
+  const e = cfg?.elm; if (e === null || typeof e !== "object" || Array.isArray(e)) return null;
+  return { pa: e.pa ?? null, bundle: e.bundle ?? null, itens: e.itens !== false, requisitos: e.requisitos !== false };
 }
 
 /** O agentes.json sem `equipes` é do Sabiá 2: o CLI recusa e manda migrar. */

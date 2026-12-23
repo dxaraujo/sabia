@@ -25,7 +25,8 @@ Valem em todos os fluxos da skill.
   para decisão de investimento e aprovações de pitch e PRD; `especificador` para aprovar os requisitos; `desenvolvedor` ou `especificador` para a `sa-elm.publicar`; cadastro, triagem,
   aprovação da ficha e revisão humana, qualquer pessoa. Quem tem `produto` é o dono da documentação e da
   especificação: pode também o que cabe ao `especificador`, e não o que cabe ao `desenvolvedor`.
-- **Sem ELM** (sem a seção ELM no `.sabia/sabia.md`): publicação pendente, horas e Tarefas não aparecem.
+- **O ELM é em duas partes** (chave `elm` do `agentes.json`): sem os itens de trabalho nele, horas e Tarefas não aparecem; sem os
+  requisitos nele, a publicação pendente não aparece.
 - **Nunca invente** dado de item: o que não está no `backlog.md`, nos `sprint-<nn>.md`, no `kanban.md`, no `status.md`, no MR ou no
   loop (`npx sabia loop mostrar <id> --json`, de `.sabia/local/loop-<id>.json`) não existe para a skill.
 - **Encadeamento**: seguir pela skill dona na mesma sessão só quando é a mesma tarefa; outra tarefa → a frase para a

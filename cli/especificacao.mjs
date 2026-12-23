@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { nomeDoId } from "./equipes.mjs";
-import { deDocs, doPlanejamento, requisitosDoItem } from "./requisitos.mjs";
+import { asCopias, doOficial, requisitosDoItem } from "./requisitos.mjs";
 import { lerTexto, pastasDaSpec, semValor, tabela } from "./status.mjs";
 
 /** O texto de uma seção `## <titulo>`, sem os comentários; vazio se ela não existe. */
@@ -79,16 +79,16 @@ export function avisosDosArquivos(raiz, plan, itens, { comElm = false } = {}) {
   // dois itens em aberto que mudam o mesmo requisito
   const donos = new Map();
   for (const i of lidos) for (const a of i.afetados) if (TOCAM.includes(a.acao)) { const k = a.id.toLowerCase(); donos.set(k, { id: a.id, itens: [...(donos.get(k)?.itens ?? []), i.id] }); }
-  for (const { id, itens: quais } of donos.values()) if (quais.length > 1) for (const q of quais) aviso(q, "mesmo-requisito", `${id} também muda em ${quais.filter((x) => x !== q).join(", ")}`);
-  // o arquivo do requisito: no planejamento, em docs/requisitos/ ou no elm/ antigo do item
-  const todos = lidos.some((i) => i.afetados.length) ? { plan: doPlanejamento(raiz), docs: deDocs(raiz) } : null;
+  for (const { id, itens: quais } of donos.values()) if (quais.length > 1) for (const q of quais) { const com = quais.filter((x) => x !== q && lidos.find((l) => l.id === x).status === "em-andamento"), eu = lidos.find((l) => l.id === q).status === "em-andamento"; aviso(q, "mesmo-requisito", com.length && !eu ? `espera a ${com.join(", ")}, que está com a ${id}` : `${id} também muda em ${quais.filter((x) => x !== q).join(", ")}`); };
+  // o arquivo do requisito: a cópia do item, o oficial ou o elm/ da 3.1
+  const todos = lidos.some((i) => i.afetados.length) ? { copias: asCopias(raiz), oficiais: doOficial(raiz) } : null;
   for (const i of lidos) {
     if (!COMECAVEL.includes(i.status)) continue;
     const pastas = pastasDaSpec(raiz, i.id);
     if (i.afetados.length) {
       const reqs = requisitosDoItem(raiz, i.id, { afetados: i.afetados, todos });
       // sem ELM, só o que já tem arquivo; o que sai (exclui) não tem texto a aprovar
-      const falta = i.afetados.filter((a) => a.acao !== "exclui").filter((a) => { const req = reqs.find((r) => r.id === a.id)?.req; return req?.onde === "planejamento" ? !req.aprovado : comElm && !(req?.onde === "item" && req.aprovado); });
+      const falta = i.afetados.filter((a) => a.acao !== "exclui").filter((a) => { const req = reqs.find((r) => r.id === a.id)?.req; return req && !["elm", "item"].includes(req.onde) ? !req.aprovado : comElm && !req?.aprovado; });
       if (falta.length) aviso(i.id, "requisito-sem-aprovacao", `${falta.map((a) => a.id).join(", ")} sem aprovação${comElm ? ": precisa dela no merge" : ""}`);
     }
     const perguntas = tabela(secaoDoTexto(i.texto, "Em aberto"), "Pergunta").filter((l) => !semValor(l.Pergunta) && l.Bloqueia !== "nada");

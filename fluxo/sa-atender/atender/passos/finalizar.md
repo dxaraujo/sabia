@@ -15,7 +15,7 @@
 4. O commit sai no passo `desdobramentos`.
 5. Item com `origem ft-nnn` (ex.: a DDL de uma fatia) → avise que a `ft-nnn` pode seguir; quem desenvolve tira o
    `<ID>` do Em aberto do `status.md` dela.
-6. Com ELM configurado: "deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM e lançar as horas?" → `sa-elm.finalizar`. Qualquer resposta
+6. Com os itens de trabalho no ELM: "deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM e lançar as horas?" → `sa-elm.finalizar`. Qualquer resposta
    segue.
 
 ## Saída

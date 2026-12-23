@@ -7,8 +7,8 @@ As fatias aprovadas no passo `previa`, todas antes de `em-andamento`.
 
 ## Faça
 
-1. A primeira na ordem absorve as outras: Regras, Cenários (renumerados na série dela), artefatos afetados; no campo
-   `itens` dos requisitos, o id dela no lugar do das outras.
+1. A primeira na ordem absorve as outras: Regras, Cenários (renumerados na série dela), artefatos afetados; as
+   cópias de `fatias/<id>/requisitos/` das outras vão para a pasta dela (`git mv`).
 2. As absorvidas ficam `cancelada`, com `virou ft-nnn` na `obs`.
 3. A ficha que absorveu volta para `**Aprovado:** —`; o tamanho se atualiza (maior que G → não
    junte: diga e volte à prévia).

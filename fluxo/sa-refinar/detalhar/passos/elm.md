@@ -17,20 +17,20 @@ partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
    - **Autonomia**, fixa até o fim da especificação e independente da autonomia da codificação; mostre a recomendada
      (a `autonomia` do `.sabia/local/perfil.json`) e as outras: `IA supervisionada` (o agente edita e o especificador
      aprova cada arquivo) · `IA autopilot` (só a edição vai a um subagente, sem perguntas, e o especificador aprova cada
-     arquivo) · `manual` (o especificador altera direto no DOORS; só com ELM).
+     arquivo) · `manual` (o especificador altera direto no DOORS; só com os requisitos no ELM).
    - **Sprint**: com sprint aberta sem a linha da especificação, "acrescento a linha de especificação na sprint?".
-   - **ELM**, quando o projeto tem: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
+   - **ELM**, com os itens de trabalho nele: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
    Grave `Especificação: <autonomia>` no cabeçalho da ficha só com a resposta explícita.
-2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e as respostas de sprint e ELM. Ela abre a cópia
-   de cada requisito em `<planejamento>/requisitos/`, avisa quando outro item muda o mesmo e grava o commit de referência,
-   direto na branch base.
+2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e as respostas de sprint e ELM. Ela abre em
+   `fatias/<id>/requisitos/` a cópia de cada requisito cujo texto muda, avisa quando outra fatia está com ele e grava o commit de
+   referência, direto na branch base.
    - IA supervisionada ou IA autopilot: edita, e o especificador aprova cada arquivo inteiro.
    - Manual: o especificador altera direto no DOORS, e a skill encerra a especificação nesta sessão; na volta
      (`alterei`), ela sincroniza e segue para a aprovação.
-3. **Volta**: a `sa-especificar.elm` devolve os arquivos aprovados e os pendentes, e os que outro item também muda.
-   Isso é aviso: a fatia segue, e o painel o mostra.
+3. **Volta**: a `sa-especificar.elm` devolve os arquivos aprovados e os pendentes, e os que estão com outra
+   fatia: o refinamento segue, e o desenvolvimento só começa depois do MR dela.
 4. **Sem o especificador na sessão**: os artefatos afetados ficam gravados, e a ficha segue para a aprovação com
-   o aviso. Com ELM, a aprovação só é exigida no merge.
+   o aviso. A aprovação só é exigida no merge.
 
 ## Saída
 

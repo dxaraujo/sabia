@@ -8,7 +8,8 @@ pule.
 
 ## Faça
 
-Monte a seção `ELM a fazer`, só pela leitura dos arquivos (nenhuma chamada ao ELM), cada linha com a frase pronta:
+Monte a seção `ELM a fazer`, só pela leitura dos arquivos (nenhuma chamada ao ELM), cada linha com a frase pronta. As de item e
+tarefa, com os itens de trabalho no ELM; as de requisito, com os requisitos nele:
 
 - item `em-andamento` sem tarefa na coluna Tarefas da linha dele → "deseja incluir <id> no ELM na Sprint <nn>?";
 - item aceito ou fatia aprovada sem `ib` → "deseja criar o IB do <id> no ELM?";
@@ -16,8 +17,8 @@ Monte a seção `ELM a fazer`, só pela leitura dos arquivos (nenhuma chamada ao
   <tarefa> <n> do <id>?";
 - requisito sem aprovação de fatia com MR aberto (`npx sabia requisitos situacao`) → "<requisito> da <id> sem aprovação: o merge
   espera";
-- requisito em `docs/requisitos/` com `falta subir ao ELM` → "deseja publicar <requisito> no DOORS?";
-- bundle com mais de 7 dias → "deseja atualizar o bundle do ELM?";
+- requisito com `falta subir ao ELM` → "deseja publicar <requisito> no DOORS?";
+- pasta local do ELM com mais de 7 dias → "deseja atualizar a pasta local do ELM?";
 - linha `ELM a fazer: <a oferta>` no Em aberto do `status.md` (a IA autopilot não oferece: anota) → a oferta, para o
   responsável.
 

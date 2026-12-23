@@ -23,7 +23,7 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
   `em-andamento` e `em-revisao`.
 - **`sle`** (opcional): o prazo esperado, `percentual` e `dias` (ex.: 85% dos itens em até 5 dias). Acima de `dias`, o
   item em andamento vira aviso crítico no painel e no Kanban.
-- **`alertas`** (opcional): `mr_parado_dias` (padrão 1), `impedimento_dias` (padrão 7) e, só com ELM,
+- **`alertas`** (opcional): `mr_parado_dias` (padrão 1), `impedimento_dias` (padrão 7) e, só com os requisitos no ELM,
   `publicacao_pendente_dias` (padrão 3): depois de quantos dias da conclusão a publicação pendente no DOORS vira aviso
   crítico e sobe no painel.
 - **`dod`**: CI verde · aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória) · Evidência no MR · Artefatos afetados no MR · Lições aprendidas no `status.md`.

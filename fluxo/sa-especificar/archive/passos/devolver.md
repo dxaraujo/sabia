@@ -8,7 +8,7 @@ O resultado dos passos `arquivar` e `publicar`.
 ## Faça
 
 Mostre: arquivado (caminho) ou mantido no lugar (Kiro) ou nada a arquivar, e a Publicação (`publicada <data>`,
-`pendente` com os especificadores, ou sem ELM).
+`pendente` com os especificadores, ou sem os requisitos no ELM).
 
 ## Saída
 

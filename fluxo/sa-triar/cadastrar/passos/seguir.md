@@ -11,7 +11,7 @@ Mostre "cadastrado `<id>` · `<tipo>` · `<status>`". Fatia ou bug `nova` → of
 na mesma sessão). Sustentação: já está na fila da `sa-atender.atender`. Épico: a fila é da `sa-refinar.moldar`.
 Sem triar agora, pergunte "mais algum item para registrar?".
 
-Com ELM e item sem `ib`: "<id> foi registrado. Deseja criar o item de backlog dele no ELM agora, ou só na triagem?"
+Com os itens de trabalho no ELM e item sem `ib`: "<id> foi registrado. Deseja criar o item de backlog dele no ELM agora, ou só na triagem?"
 (`sa-elm.item`, só o IB).
 
 ## Saída

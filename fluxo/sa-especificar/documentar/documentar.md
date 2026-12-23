@@ -9,14 +9,15 @@
    {"id": "duvidas"},
    {"id": "aprovar", "saidas": {"ajuste pedido": "escrever", "nada aprovado": "gravar"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
-   {"id": "devolver", "saidas": {"outra funcionalidade": "escopo", "com ELM e o sim de subir": "→ sa-elm.sincronizar"}}
+   {"id": "devolver", "saidas": {"outra funcionalidade": "escopo", "com os requisitos no ELM e o sim de subir": "→ sa-elm.sincronizar"}}
  ]}
 ---
 # Documentar — os requisitos do que já existe
 
 Para sistema antigo ou sem documentação. Só quando alguém pede, **uma funcionalidade por vez**. O agente lê o que o sistema faz hoje e
 escreve as histórias, as regras por contexto, as mensagens e os termos, já com o código ligado; a pessoa confere e aprova. O código já
-existe, então o aprovado vai direto a `docs/requisitos/<funcionalidade>/`, sem passar por item nenhum.
+existe, então o requisito nasce direto no oficial, `.sabia/planejamento/requisitos/<funcionalidade>/`, e a aprovação já o deixa como
+implementado, sem passar por item nenhum.
 
 **Regras deste fluxo**
 

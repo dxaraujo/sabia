@@ -1,5 +1,5 @@
 ---
-{"resumo": "Com ELM e algo a publicar, quem encerra (desenvolvedor, especificador ou produto) publica no DOORS os requisitos já aprovados (sa-elm.publicar), com o sim da escrita; senão, grava 'Publicação: pendente' no status.md."}
+{"resumo": "Com os requisitos no ELM e algo a publicar, quem encerra (desenvolvedor, especificador ou produto) publica no DOORS os requisitos já aprovados (sa-elm.publicar), com o sim da escrita; senão, grava 'Publicação: pendente' no status.md."}
 ---
 ## Entrada
 
@@ -8,10 +8,11 @@ o `equipe.json`.
 
 ## Faça
 
-1. **Sem ELM** (sem a chave `elm` no `agentes.json`, ou com `elm: false`) → passo `devolver`.
-2. **O que publicar.** Os requisitos da fatia em `docs/requisitos/` com `falta subir ao ELM` e, com `ET as-built: sim`, a ET
-   as-built do `design.md`. O que ficou no planejamento → avise e deixe de fora.
-3. **Já publicado.** Tudo igual ao ELM (especificação manual) e nada mais a publicar → a linha `| Publicação | publicada
+1. **Requisitos fora do ELM** (sem a chave `elm` no `agentes.json`, com `elm: false` ou `"requisitos": false` nela) → passo `devolver`.
+2. **O que publicar.** Os requisitos da fatia no oficial com `falta subir ao ELM` e, com `ET as-built: sim`, a ET
+   as-built do `design.md`. O que ficou na pasta da fatia → avise e deixe de fora.
+3. **Já publicado.** Tudo igual ao ELM (especificação manual) e nada mais a publicar → `npx sabia requisitos publicado <requisito>` em cada
+   um, que o tira do projeto, e a linha `| Publicação | publicada
    <AAAA-MM-DD> |` no `status.md`, pelo commit direto na branch base (passo `gravar`, commit `ft-nnn publicação`), sem a
    `sa-elm.publicar`.
 4. **Publicar.** A publicação não é opcional: depois do merge, o que foi aprovado deve ir ao DOORS, senão o vigente lá

@@ -7,6 +7,8 @@ O `pa` em `ccm.equipes` e a sigla da equipe nova, que já está no `npx sabia eq
 
 ## Faça
 
+Sem os itens de trabalho no ELM → nada a incluir: os requisitos são de todas as equipes. Diga isso e vá ao passo `devolver`.
+
 1. `elm_status(projeto)`: válido, com as equipes que já estão no `pa`. Erro `credencial` → diga o que preencher.
 2. Bloco 1 do [pa.md](~/.sabia/framework/skills/sa-elm/references/pa.md): `elm_setup_descobrir` com o nome da PA do EWM e a pessoa escolhe o time e a
    categoria desta equipe.
@@ -18,7 +20,7 @@ O `pa` em `ccm.equipes` e a sigla da equipe nova, que já está no `npx sabia eq
 
 ## Saída
 
-A equipe no `pa` → passo `devolver`. Sem o MCP ou a credencial → passo `devolver`, e a equipe fica sem ELM até rodar de novo.
+A equipe no `pa` → passo `gravar`, commit `elm: equipe <sigla>`. Sem o MCP ou a credencial → passo `devolver`, e a equipe fica sem ELM até rodar de novo.
 
 ## Pare se
 

@@ -51,8 +51,7 @@ EVIDÊNCIA (ft-<nnn>, <AAAA-MM-DD>):
 
 - Um passo, uma ação observável. Botões, campos, valores e mensagens entre aspas simples ('Inscrever',
   'Confirmada'). Sem caminho de arquivo nem classe: como chegar ao estado vem do plano.
-- OBJETIVO cita o id de cada condição provada (`REG-2101/R3`): é por ele que o `npx sabia requisitos situacao` sabe o que está
-  provado.
+- OBJETIVO cita o id do requisito que o caso confere (`REG-2101`).
 - PASSOS e RESULTADO ESPERADO saem do cenário onde ele está escrito (na história, quando a ficha só a cita), com o "Então"
   palavra por palavra; nada que o cenário não diga.
 - MASSA DE TESTE é sempre fictícia; sem dado → `—`.

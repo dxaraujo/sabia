@@ -1,6 +1,6 @@
 ---
 {"fluxo": "archive", "dono": "sa-desenvolvedor",
- "quando": ["depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com ELM, pergunta se publica no DOORS; chamado pela sa-desenvolver.encerrar ou direto", "archive da ft-031"],
+ "quando": ["depois do merge do código: arquiva a spec da fatia ou do bug (OpenSpec) ou a deixa no lugar (Kiro) e, com os requisitos no ELM, pergunta se os sobe ao DOORS; chamado pela sa-desenvolver.encerrar ou direto", "archive da ft-031"],
  "travas_gerais": ["sim-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"fatia ou bug concluida, com o MR do item mergeado": "arquivar"}},
@@ -12,9 +12,11 @@
 ---
 # Archive — a spec depois do merge
 
-Roda depois do merge do código. No OpenSpec, arquiva a spec da fatia; no Kiro, a deixa no lugar. O vigente é
-`docs/requisitos/`, que o `sa-desenvolver.encerrar.concluir` já atualizou. Com ELM, quem encerra publica no DOORS os requisitos já aprovados, com o "sim" da escrita; sem o sim, grava
-`Publicação: pendente` no `status.md`, e a `sa-status.painel` mostra a pendência. Nunca trava.
+Roda depois do merge do código. No OpenSpec, arquiva a spec da fatia; no Kiro, a deixa no lugar. O oficial é
+`.sabia/planejamento/requisitos/`, que o `sa-desenvolver.encerrar.concluir` já atualizou, e sem os requisitos no ELM nada mais
+acontece com eles. Com eles no ELM, quem encerra sobe ao DOORS os que a fatia implementou, com o "sim" da escrita: o que subiu sai do
+projeto, e o texto passa a morar lá. Sem o "sim", ficam no oficial como `falta subir ao ELM`, com `Publicação: pendente` no `status.md`,
+e a `sa-status.painel` mostra a pendência. Nunca trava.
 
 ## Entrada: desvios do fluxo
 

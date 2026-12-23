@@ -21,8 +21,9 @@
 Depois da decisão de investir no `pitch.md`, o `prd.md` nasce em `<planejamento>/epicos/ep-nn-<slug>/`, ao lado do pitch, direto
 na branch base. Entender (fatos pela `sa-pesquisar.pesquisar`) → esclarecer (`sa-entrevistar.entrevistar`) → similares →
 escrever → validar (o checklist) → aprovação do P.O. gravada no topo do `prd.md` → "seguir para o fatiamento?"
-(`sa-refinar.fatiar`). Sem MR e sem publicar: os requisitos sobem ao DOORS pelas fatias (`sa-especificar.elm` e
-`sa-especificar.archive`). Assumir a especificação do épico e a aprovação do P.O. também se registram pelo Quadro
+(`sa-refinar.fatiar`). Sem MR. Os requisitos são escritos em `requisitos/`, na pasta do épico; com o PRD aprovado, vão logo ao
+oficial, `.sabia/planejamento/requisitos/<funcionalidade>/`, como aprovados que falta implementar. Ao DOORS, só depois de
+implementados (`sa-especificar.archive`). Assumir a especificação do épico e a aprovação do P.O. também se registram pelo Quadro
 Kanban (`sabia painel`), com as mesmas regras dos passos `assumir` e `aprovar`.
 
 ## Entrada: desvios do fluxo

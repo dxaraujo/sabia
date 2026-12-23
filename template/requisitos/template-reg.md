@@ -1,10 +1,10 @@
 ---
-{"resumo": "Corpo da regra de negócio (REG): um assunto inteiro por arquivo, com quando se aplica, quando não se aplica e a tabela das condições numeradas (R1, R2…), citadas como REG-2101/R3."}
+{"resumo": "Corpo da regra de negócio (REG): um assunto inteiro por arquivo, com quando se aplica, quando não se aplica e a tabela das condições numeradas (R1, R2…); a citação é sempre da regra inteira, REG-2101."}
 ---
 # Regra de negócio (REG)
 
-Um assunto inteiro: tudo o que o sistema confere, calcula ou decide naquele momento. Cada condição tem um número fixo, citado
-como `REG-2101/R3` na história, no teste e no código.
+Um assunto inteiro: tudo o que o sistema confere, calcula ou decide naquele momento. As condições são
+numeradas para a leitura; a história, o teste e o código citam sempre a regra inteira (`REG-2101`).
 
 ```markdown
 **Quando se aplica:** ao confirmar o empréstimo, no balcão ou no site. \
@@ -80,6 +80,6 @@ Monte primeiro a tabela da regra: `R<n> · linha · condição · resultado · v
   ditos: "até 40" e "acima de 40", nunca dois casos com o 40).
 - [ ] **Nomes técnicos:** só entre parênteses e só com REG com dados técnicos = `sim`; o mesmo campo escrito igual
   em todo o texto.
-- [ ] **Referências:** toda REG, MSG e GL citada existe no planejamento, em `docs/requisitos/`
+- [ ] **Referências:** toda REG, MSG e GL citada existe no projeto (`npx sabia requisitos situacao`)
   ou no ELM, com o título igual quando ele é citado; a regra não cita a si mesma.
 - [ ] **Fonte:** cada id de `sources` existe (D-nn na tabela Decisões do documento do item, ATA, requisito).

@@ -19,7 +19,7 @@ matriz abaixo, com o `status.md`.
 | completo | `requirements.md` → `design.md` → `tasks.md`, com "quer revisar agora?" em cada parte | `proposal.md`, delta, `design.md`, `tasks.md` |
 
 Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
-`.openspec.yaml`. O texto dos requisitos não fica aqui: mora em `<planejamento>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
+`.openspec.yaml`. O texto dos requisitos não fica aqui: mora em `<planejamento>/fatias/<id>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 
 **Os modelos de cada arquivo** estão no template do formato do `agentes.json` (`formato_spec`): o template
 `sa-plano/spec-kiro.md` ou o template `sa-plano/spec-openspec.md`. Leia só o do projeto.

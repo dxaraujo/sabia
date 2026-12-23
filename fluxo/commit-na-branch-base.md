@@ -6,9 +6,9 @@
 Os arquivos que o fluxo grava e a mensagem do commit. Vai direto na branch base:
 
 - tudo de `<planejamento>/` (linhas de estado, documentos, fichas, requisitos, registros, ATAs, protótipos, arquivos da migração), menos as `provas/<id>.md`;
-- `docs/requisitos/`, pelo `npx sabia requisitos`;
+- o oficial dos requisitos, `.sabia/planejamento/requisitos/`, só pelo `npx sabia requisitos`;
 - da pasta da spec, só `prototipos/` (e o `elm/` do formato antigo), e o `status.md` arquivado (Publicação);
-- as Regras aprendidas do `.sabia/sabia.md`, a pedido, e o bundle do ELM (`sa-elm.baixar`).
+- as Regras aprendidas do `.sabia/sabia.md`, a pedido, e a pasta local do ELM (`sa-elm.baixar`).
 
 O resto da spec, as `provas/<id>.md` e o código vão na branch `<id>`, com MR.
 
