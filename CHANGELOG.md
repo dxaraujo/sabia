@@ -1,5 +1,12 @@
 # Mudanças
 
+## 3.1.4
+
+- **As categorias da Sustentação são fixas no Sabiá**: `AT`, `IM`, `BD`, `IN`, `OP` e `EX`, com a mesma descrição em todo projeto. A setup
+  não pergunta mais por elas.
+- **Os exemplos são da equipe**: ficam na coluna Exemplos do projeto da seção Sustentação do `sabia.md`. O `sabia atualizar` refaz a
+  tabela e mantém os que já estavam escritos.
+
 ## 3.1.3
 
 Correções da **atualização de versão** (`sa-planejamento.atualizacao`), achadas ao levar um sistema de exemplo de Java 17 e Spring Boot 2.7 a

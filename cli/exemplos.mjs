@@ -515,7 +515,7 @@ function sabiaMd(P) {
     "Especificação": grade(["Item", "Valor"], [["Formato da spec", "`openspec — openspec/changes/<id>-<slug>/`"], ["Validação da spec", "`só a revisão (sa-revisar.revisar)`"], ["REG com dados técnicos", "`não`"], ["Telas", "`não`"], ["Casos de uso", "`não`"], ["Documentação do legado", "`não há`"], ["Glossário · ADRs", "`.sabia/glossario.md` · `.sabia/adr/`"]]),
     Comandos: `Base do backpressure em camadas: o trecho tocado a cada alteração e a suíte completa antes do MR.\n\n**CI:** \`não há\`\n\n${grade(["Ação", ...cab], [com("Dependências", "deps"), com("Compilar", "comp"), com("Testes", "teste"), com("Teste do trecho (`{alvo}`)", "alvo"), com("Lint", "lint"), com("Cobertura (gate)", "cob")])}`,
     "Verificação de aceite": grade(["Item", ...cab], [com("Executar", "exec"), com("URL de teste", "url")]),
-    "Sustentação": `Trabalho sem mudança no repositório. O que muda código ou configuração é fatia ou bug.\n\n${grade(["Categoria", "Descrição", "Exemplo"], Object.entries(CATEGORIAS).map(([k, v]) => [`\`${k}\``, `${v}: trabalho desse tipo a pedido`, E.sustentacao.find((s) => s[0] === k)?.[1] ?? "—"]))}`,
+    "Sustentação": secoes["Sustentação"].replace(/^(\| `(\w\w)` \|.*\| )— \|$/gm, (l, ini, k) => `${ini}${E.sustentacao.find((x) => x[0] === k)?.[1] ?? "—"} |`),
     "Desvios de toolkit": "Nenhum: o projeto não usa toolkit.",
     "Regras aprendidas": `As do repositório: valem para todas as equipes, e só mudam com o "sim" de uma pessoa.${KB ? " No modo kanban, a lição de cada item vira regra aqui, no fim dele." : ` As da equipe ficam no \`${PLAN}/regras-aprendidas.md\`.`}\n\n${regras}`,
   };

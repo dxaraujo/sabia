@@ -81,7 +81,7 @@ quando você confere tudo numa tela só.
 | 1 | Projeto | tipo, stack, módulos e regras críticas (`## Projeto` do `.sabia/sabia.md`) |
 | 2 | Comandos | compilar, testar, lint e cobertura, rodados uma vez (`## Comandos` do `.sabia/sabia.md`) |
 | 3 | Git, GitLab e banco | branch base, MR, consulta ao banco |
-| 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário, Sustentação |
+| 4 | Especificação e ELM | formato da spec e validação dela, pasta do produto, ELM, glossário |
 | 5 | Skills | o que o projeto já sabe fazer (toolkits) |
 | 6 | Agentes | os extras de cada um dos 2 agentes |
 | 7 | Regras e autonomia | capacidade e regras dos agentes, verificação de aceite e backpressure |
@@ -299,18 +299,8 @@ só); a tabela `## Comandos` grava uma coluna por módulo. Com mais de um reposi
 | 8 | Casos de uso | <não ⭐ | sim (o que o projeto já descreve em UC; o novo, em HF)> | 📐 |
 | 9 | Playwright (opcional) | <sim ⭐ — o `sa-especificador` gera e confere o protótipo, o `sa-desenvolvedor` exercita as telas na verificação | não — protótipo feito fora | ➖ sem front-end nem telas> | <🙋 | ➖> |
 
-### Sustentação
-| # | Categoria | Descrição | Exemplo |
-|---|---|---|---|
-| 1 | `AT` atendimento | <…> | <…> |
-| 2 | `IM` implantação | <…> | <…> |
-| 3 | `BD` banco de dados | <…> | <…> |
-| 4 | `IN` infra | <…> | <…> |
-| 5 | `OP` operação | <…> | <…> |
-| 6 | `EX` apoio a outros times | <…> | <…> |
-
 > ❓ **Está certo?**
-> `ok` aceita tudo · `<n>: <valor>` muda a linha <n> · `S<n>: <descrição> · <exemplo>` muda uma categoria
+> `ok` aceita tudo · `<n>: <valor>` muda a linha <n>
 ```
 
 "Usa ELM" é perguntado antes do cartão, numa mensagem só (`> ❓ **Usa ELM?**`). Com sim, a `sa-elm.setup` roda com os

@@ -16,7 +16,6 @@
    {"id": "glossario"},
    {"id": "especificacao"},
    {"id": "navegador"},
-   {"id": "sustentacao"},
    {"id": "toolkits"},
    {"id": "agentes-papeis"},
    {"id": "agentes-regras"},

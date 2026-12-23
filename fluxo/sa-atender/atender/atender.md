@@ -26,7 +26,7 @@ concluir com a Resposta também se fazem pelo Quadro Kanban (`sabia painel`), co
 Entra um id (`AT-`, `IM-`, `BD-`, `IN-`, `OP-` ou `ex-nnn`) ou um pedido em texto. Pedido em texto, ou id que não
 existe, vai para o passo `registrar`. O estado vai por commit direto na branch base (passo `commit-na-branch-base`).
 
-Leia antes o `.sabia/sabia.md` (seção Sustentação: Categoria · Descrição · Exemplo). Sem ele, ofereça a
+Leia antes o `.sabia/sabia.md` (seção Sustentação: Categoria · Descrição · Exemplos do projeto). Sem ele, ofereça a
 `sa-setup.configurar` e pare.
 
 Aceita: item de Sustentação `nova` ou `em-andamento`.

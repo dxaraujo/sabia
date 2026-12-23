@@ -8,7 +8,7 @@ Um pedido em texto, ou um id que não existe no `backlog.md` (passo `entrada`).
 ## Faça
 
 1. **Categoria.** A pessoa confirma a categoria (AT · IM · BD · IN · OP · EX), pela seção Sustentação do `sabia.md`
-   (Categoria · Descrição · Exemplo), com a sua recomendação. Ela vem antes de gravar porque o id nasce da série
+   (Categoria · Descrição · Exemplos do projeto), com a sua recomendação. Ela vem antes de gravar porque o id nasce da série
    dela (`<sigla>-nnn`) e nunca muda. Pedido que muda o código ou o comportamento do sistema não é Sustentação:
    registre como bug ou fatia pelo cadastro comum (passo `cadastro`), que segue para a `sa-triar.triar`, e pare.
 2. **Prioridade.** `crítica` (urgente pela política do `acordos.json`) ou vazio.

@@ -806,6 +806,22 @@ test("toolkits: sem subcomando e sem terminal lista; apelidos ls, i, rm e toolki
   assert.equal(r.erro, 'sabia: comando desconhecido "toolkits baixar" — veja sabia -h');
 });
 
+test("sabia.md: a Sustentação volta às categorias fixas e guarda os exemplos da equipe", () => {
+  const modelo = fs.readFileSync(new URL("../skills/sa-setup/assets/steering/sabia.md", import.meta.url), "utf8");
+  // a tabela antiga: descrição editada, uma categoria a menos, uma inventada, um exemplo do modelo sem preencher e um texto depois
+  const antigo = "# P\n\n## Sustentação\n\nTexto velho.\n\n| Categoria | Descrição | Exemplo |\n|---|---|---|\n| `AT` | só chamado | segunda via \\| boleto |\n| `BD` | banco | <…> |\n| `XX` | outra | y |\n| `EX` | apoio | — |\n\nNota da equipe.\n\n## ELM\n\nx\n";
+  const novo = s.comSustentacao(antigo, modelo);
+  assert.match(novo, /^\| Categoria \| Descrição \| Exemplos do projeto \|$/m);
+  assert.deepEqual([...novo.matchAll(/^\| `(\w\w)` \|/gm)].map((m) => m[1]), ["AT", "IM", "BD", "IN", "OP", "EX"]);
+  assert.match(novo, /^\| `AT` \| atendimento: .* \| segunda via \\\| boleto \|$/m);
+  assert.match(novo, /^\| `BD` \| banco de dados: .* \| — \|$/m);
+  assert.ok(!/só chamado|Texto velho|`XX`|\| --- \|/.test(novo));
+  assert.match(novo, /\n\nNota da equipe\.\n\n## ELM\n\nx\n$/);
+  assert.equal(s.comSustentacao(novo, modelo), novo);  // de novo, nada muda
+  assert.equal(s.comSustentacao("# P\n\n## ELM\n", modelo), "# P\n\n## ELM\n");  // sem a seção, fica como está
+  assert.match(s.comSustentacao("## Sustentação\n\n| Categoria | Exemplo |\n|---|---|\n| `OP` | reprocessar |", modelo), /\| `OP` \| operação: .* \| reprocessar \|\n/);  // a última seção
+});
+
 test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e volta atrás se o gerador recusa", async () => {
   const indice = indiceDe([{ nome: "alfa", versao: "1.2.0", fonte: { caminho: "./alfa" } }]);
   toolkit(path.join(indice, "alfa"), { nome: "alfa", versao: "1.2.0", skills: [

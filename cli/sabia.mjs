@@ -794,9 +794,9 @@ function regenerarProjeto(raiz, fw, versao, { previa = false } = {}) {
     process.chdir(raiz);  // as pastas dos toolkits no agentes.json são relativas à raiz
     const r = ctx.gerarAgentes({ projeto: raiz, framework: fw, gravar: true });
     const md = path.join(raiz, ".sabia", "sabia.md"), mdAntes = fs.existsSync(md) ? fs.readFileSync(md, "utf8") : null;
-    atualizarSabiaMd(m.cfg, r.tabelaTipos ?? []);
+    atualizarSabiaMd(m.cfg, r.tabelaTipos ?? [], fw);
     const mdMudou = mdAntes !== null && fs.readFileSync(md, "utf8") !== mdAntes;
-    const tocados = [...(r.tocados ?? []).map((l) => l.replace(raiz + path.sep, "")), ...(mdMudou ? [".sabia/sabia.md: as seções geradas (Equipes, Repositórios, Desvios de toolkit, Tipos)"] : [])];
+    const tocados = [...(r.tocados ?? []).map((l) => l.replace(raiz + path.sep, "")), ...(mdMudou ? [".sabia/sabia.md: as seções geradas (Equipes, Repositórios, Sustentação, Desvios de toolkit, Tipos)"] : [])];
     return { linhas: [...m.linhas.map((l) => `.sabia/config/agentes.json: ${l}`), ...tocados], pendencias: r.avisos ?? [], tocados };
   } catch (e) {
     fs.writeFileSync(f, antes);
@@ -1478,12 +1478,26 @@ const corpo = (md, titulo, texto) => md.replace(new RegExp(`(## ${titulo}\\n\\n)
 /** As tabelas Equipes e Repositórios do sabia.md, do agentes.json. */
 const comEquipesERepos = (md, cfg) => { const repos = tabelaDeRepositorios(cfg); md = corpo(md, "Equipes", tabelaDeEquipes(cfg).join("\n")); return repos.length ? corpo(md, "Repositórios", repos.join("\n")) : md; };
 
+/** A seção Sustentação com as categorias fixas do modelo; do projeto ficam só os exemplos de cada uma e o que estiver
+ *  fora da tabela. Aceita a tabela antiga (coluna Exemplo), com a descrição editada ou sem alguma categoria. */
+export const comSustentacao = (md, modelo) => {
+  const secaoDe = (t) => t.match(/^## Sustentação\n[\s\S]*?(?=\n## |(?![\s\S]))/m)?.[0], atual = secaoDe(md), fixa = secaoDe(modelo);
+  if (!atual || !fixa) return md;
+  const linhas = (t) => t.split("\n").filter((l) => l.startsWith("|")), celulas = (l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+  const [cab, ...resto] = linhas(atual).map(celulas), col = (cab ?? []).findIndex((c) => /^Exemplos?( do projeto)?$/.test(c));
+  const exemplo = new Map(resto.map((c) => [c[0], col < 0 ? "" : c[col] ?? ""]).filter(([, x]) => x && x !== "—" && !/^(<.*>|:?-+:?)$/.test(x)));
+  const intro = fixa.slice(0, fixa.indexOf("\n|")).trimEnd(), nova = linhas(fixa).map((l) => { const c = celulas(l), x = exemplo.get(c[0]); return x ? `| ${c[0]} | ${c[1]} | ${x} |` : l; });
+  const depois = atual.includes("\n|") ? atual.slice(atual.lastIndexOf("\n|") + 1).split("\n").slice(1).join("\n").trim() : "";
+  return md.replace(atual, () => `${intro}\n\n${nova.join("\n")}${depois ? `\n\n${depois}` : ""}\n`);
+};
+
 /** A linha "Gerado pela `sa-setup` (Sabiá x.y.z) em AAAA-MM-DD" com a versão do agentes.json; a data muda só quando a versão muda. */
 const comVersaoNoCabecalho = (md, versao) => (versao ? md.replace(/^(> Gerado pela `sa-setup` \(Sabiá )([^)]+)(\) em )(\d{4}-\d{2}-\d{2})/m,
   (l, a, v, b) => (v === versao ? l : `${a}${versao}${b}${new Date().toISOString().slice(0, 10)}`)) : md);
 
-/** As seções geradas do sabia.md: as tabelas de equipes, de repositórios e de desvios vêm do agentes.json e a de tipos, do gerador. */
-function atualizarSabiaMd(cfg, tabelaTipos = []) {
+/** As seções geradas do sabia.md: as tabelas de equipes, de repositórios e de desvios vêm do agentes.json a de tipos, do gerador e as
+ *  categorias da Sustentação, do modelo do framework. */
+function atualizarSabiaMd(cfg, tabelaTipos = [], fw = null) {
   const f = path.join(process.cwd(), ".sabia", "sabia.md");
   if (!fs.existsSync(f)) return;
   // um passo de toolkit que não está mais em toolkits (o validar do gerador acusa) não entra na tabela
@@ -1496,6 +1510,8 @@ function atualizarSabiaMd(cfg, tabelaTipos = []) {
   const cru = fs.readFileSync(f, "utf8");
   let md = lerTexto(f);
   md = comEquipesERepos(md, cfg);
+  const modelo = fw && path.join(fw, "skills", "sa-setup", "assets", "steering", "sabia.md");
+  if (modelo && fs.existsSync(modelo)) md = comSustentacao(md, lerTexto(modelo));
   md = comVersaoNoCabecalho(md, cfg.sabia);
   md = corpo(md, "Desvios de toolkit", desvios.length ? ["| Passo | Toolkit | Para | Skill |", "|---|---|---|---|", ...desvios].join("\n") : "Nenhum.");
   fs.writeFileSync(f, comFimDeLinha(corpo(md, "Tipos com skill de toolkit", tipos || "Nenhum."), cru));

@@ -120,15 +120,16 @@ colunas, e espera cada URL responder.
 ## Sustentação
 
 Trabalho sem mudança no repositório. O que muda código ou configuração é fatia ou bug.
+As categorias são fixas no Sabiá, e o `sabia atualizar` as refaz: a equipe só escreve na coluna Exemplos do projeto.
 
-| Categoria | Descrição | Exemplo |
+| Categoria | Descrição | Exemplos do projeto |
 |---|---|---|
-| `AT` | <atendimento: chamado ou pedido do cliente — consulta, extração, explicação> | <…> |
-| `IM` | <implantação: preparar e acompanhar a subida de versão> | <…> |
-| `BD` | <banco de dados: script de correção ou carga, conferência de base> | <…> |
-| `IN` | <infra: ambiente, acesso, certificado, pedido a outra equipe> | <…> |
-| `OP` | <operação: rotina de produção, reprocessar job, incidente sem mudança de código> | <…> |
-| `EX` | <apoio a outros times> | <…> |
+| `AT` | atendimento: chamado ou pedido do cliente, como consulta, extração ou explicação | — |
+| `IM` | implantação: preparar e acompanhar a subida de versão | — |
+| `BD` | banco de dados: script de correção ou carga, conferência de base | — |
+| `IN` | infra: ambiente, acesso, certificado, pedido a outra equipe | — |
+| `OP` | operação: rotina de produção, reprocessar job, incidente sem mudança de código | — |
+| `EX` | apoio a outros times: ajuda que não vira código deste projeto | — |
 
 ## ELM
 
