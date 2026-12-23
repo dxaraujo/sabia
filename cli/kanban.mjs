@@ -7,7 +7,7 @@ import http from "node:http";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto } from "./status.mjs";
-import { CSS_TELAS, telasCliente } from "./telas.mjs";
+import { CSS_TELAS, telasCliente, telasDe } from "./telas.mjs";
 import { CSS_GANTT, scriptDoGantt } from "./gantt.mjs";
 import { CSS_GRAFO, scriptDoGrafo } from "./grafo.mjs";
 import { ID_FONTE } from "./equipes.mjs";
@@ -249,7 +249,7 @@ select:hover{background:var(--suave-h)}
 
 /* a lista: uma tabela por sprint, da aberta para a primeira, e a do backlog */
 .lista{flex:1;min-width:0;overflow:auto;padding:12px 20px 20px}
-.bloco{max-width:1400px;margin:0 auto 14px;border-radius:var(--r);background:var(--raia)}
+.bloco{margin:0 0 14px;border-radius:var(--r);background:var(--raia)}
 .bloco summary svg{align-self:center;color:var(--title);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .bloco:not([open]) summary svg{transform:rotate(-90deg)}
 .bloco summary{display:flex;align-items:baseline;gap:10px;padding:10px 14px;list-style:none}
@@ -1067,7 +1067,8 @@ export function paginaHtml(status, token = "") {
 <script>(${clienteTransicoes})()</script>
 <script>(${cliente})()</script>
 <script>const ID_FONTE = ${JSON.stringify(ID_FONTE)};</script>
-<script>(${telasCliente})()</script>
+<script>${telasDe}
+(${telasCliente})()</script>
 </body>
 </html>`;
 }

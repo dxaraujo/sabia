@@ -60,7 +60,7 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   assert.deepEqual(d.equipe.map((m) => [m.usuario, m.ativo, m.desenvolvedor, m.produto, m.horas_semana, m.ausencias.length, m.elm_login]), [["ana", true, true, false, 40, 1, null], ["eva", false, false, false, null, 0, null]]);
   // a capacidade da sprint atual: os ativos, as horas por papel, a ausência que cai na sprint e quem decide (ninguém tem produto)
   assert.deepEqual(d.capacidade, { ativos: 1, inativos: 1, horas: { total: 40, desenvolvimento: 40, "especificação": 0, produto: 0 }, ausencias: [{ nome: "Ana Souza", usuario: "ana", inicio: "2026-11-18", fim: "2026-11-19", dias: 2 }], dias_ausentes: 2, decide: [] });
-  assert.deepEqual(telasDe(d), [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog"], ["projeto", "Projeto"]]);
+  assert.deepEqual(telasDe(d), [["entregas", "Entregas"], ["equipe", "Equipe"], ["backlog", "Backlog"], ["regras", "Lições aprendidas"], ["acordos", "Acordos"], ["projeto", "Projeto"]]);
   assert.deepEqual([d.acordos.valores.timebox_semanas, d.acordos.medido.sle, d.acordos.duracao_por_tamanho], [2, { dias: 5, alvo: 85, medidos: 1, dentro: 1, pct: 100 }, { M: { itens: 1, mediana: 2, p85: 2 } }]);
   assert.deepEqual(d.entregas, []);
   // sem roadmap.md não há a tela; as métricas existem com a primeira sprint, com o SLE e o lead time dela
@@ -75,8 +75,8 @@ test("documentos: cada tela só existe com o arquivo dela; a equipe, os acordos 
   assert.match(html, /<div class="lista" id="telas"><\/div>/);
   assert.match(html, /function telasCliente\(\)/);
   // a aba Backlog (o endereço antigo #documentos leva a ela), com as subabas Itens, Atas e Glossário
-  assert.match(html, /\["backlog", "Backlog", "Backlog", "indice"\]/);
-  assert.match(html, /=== "documentos" \? "backlog"/);
+  assert.match(html, /\["backlog", "Backlog"\]/);
+  assert.match(html, /documentos: "backlog", metricas: "entregas"/);
   assert.match(html, /\["itens", "Itens", [^\]]*\], \["atas", "Atas", [^\]]*\], \["requisitos", "Requisitos", [^\]]*\], \["glossario", "Glossário"/);
   // o + Novo item: o tipo em botões, quem pediu, o urgente com o porquê, o IB, o épico pai, a origem, o bug e a sustentação
   for (const campo of ['role="radiogroup" aria-label="Tipo"', 'data-q="externo"', 'name="urgente"', 'name="porque"', 'name="ib"', 'name="pai"', 'name="origem"', 'name="esperado"', 'name="passos"', 'name="prazo"', 'name="origem_pedido"', "pedido como urgente"])
@@ -151,7 +151,7 @@ test("documentos: as métricas pelas sprints fechadas, o índice dos documentos 
     { nome: "sa-desenvolver.codificar · passo mr", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/mr.md", forma: "trocado", resumo: "inclui o checklist de segurança" },
     { nome: "sa-desenvolver.codificar · passo seguranca", arquivo: ".sabia/fluxo/sa-desenvolver/codificar/passos/seguranca.md", forma: "novo", resumo: "confere o checklist do time" },
     { nome: "template sa-refinar/ficha.md", arquivo: ".sabia/template/sa-refinar/ficha.md", forma: "trocado", resumo: null }]);
-  assert.deepEqual(telasDe(d).map(([id]) => id), ["equipe", "acordos", "metricas", "backlog", "projeto"]);
+  assert.deepEqual(telasDe(d).map(([id]) => id), ["entregas", "equipe", "backlog", "acordos", "projeto"]);
   // o glossário que o agentes.json desliga (null) ou aponta para fora do projeto não é lido
   fs.writeFileSync(path.join(p, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: false, glossario: null }));
   const semElm = documentosDoProjeto(p, itens, { agora });

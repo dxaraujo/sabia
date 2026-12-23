@@ -74,8 +74,8 @@ function grafo() {
     }
     const C = P.critico, geral = () => (C ? "<b>Caminho crítico: " + pl(C.itens, "item", "itens") + ", " + pl(C.dias, "dia", "dias") + " de trabalho em sequência.</b> Sozinho, terminaria em " + dia(C.fim) + ": o projeto não acaba antes disso. " : "Nenhum item aberto espera outro. ") + "Clique num item para ver o que ele espera e o que ele segura.";
     const abertas = [...new Set(P.itens.filter((i) => ligados.has(i.id) && !i.concluida).map((i) => i.release).filter(Boolean))].sort();
-    caixa.innerHTML = '<header><h2>Precedência dos itens</h2><span>quem precisa terminar antes de quem</span><div class="dir">' + (abertas.length > 1 ? '<label class="campo">Release <select data-gf-r><option value="">todas</option>' + abertas.map((r) => "<option>" + esc(r) + "</option>").join("") + "</select></label>" : "")
-      + (C ? '<button type="button" class="btn gf-bt" data-gf-c aria-pressed="false">Só o caminho crítico</button>' : "") + (P.itens.some((i) => i.concluida && ligados.has(i.id)) ? '<button type="button" class="btn gf-bt" data-gf-t aria-pressed="false">Mostrar tudo que já foi feito</button>' : "") + '</div></header><div data-gf-d></div><p class="frase" data-gf-f aria-live="polite"></p>';
+    caixa.innerHTML = '<div class="gf-f">' + (abertas.length > 1 ? '<label class="campo">Release <select data-gf-r><option value="">todas</option>' + abertas.map((r) => "<option>" + esc(r) + "</option>").join("") + "</select></label>" : "")
+      + (C ? '<button type="button" class="btn gf-bt" data-gf-c aria-pressed="false">Só o caminho crítico</button>' : "") + (P.itens.some((i) => i.concluida && ligados.has(i.id)) ? '<button type="button" class="btn gf-bt" data-gf-t aria-pressed="false">Mostrar tudo que já foi feito</button>' : "") + '</div><div data-gf-d></div><p class="frase" data-gf-f aria-live="polite"></p>';
     const area = caixa.querySelector("[data-gf-d]"), fala = caixa.querySelector("[data-gf-f]");
     const refaz = () => { sel = null; area.innerHTML = desenho(); fala.innerHTML = geral(); };
     refaz();

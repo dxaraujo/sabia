@@ -1,5 +1,5 @@
 // `sabia painel`: o comando único das páginas do time. Um servidor só, numa porta só: o quadro Kanban (com as telas
-// do projeto — Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog e Projeto — e a página de cada item) em `/`, a review em `/review/` e a
+// do projeto — Entregas, Roadmap, Equipe, Backlog, Lições aprendidas, Acordos e Projeto — e a página de cada item) em `/`, a review em `/review/` e a
 // retrospectiva em `/retrospectiva/`. As duas cerimônias nascem paradas: só começam no botão Iniciar, de quem abriu o
 // painel, na máquina dele; a equipe no modo kanban não tem nenhuma das duas; as sprints passadas abrem sem isso, só para leitura. Com várias equipes, tudo isso é de uma
 // equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id. O roadmap de

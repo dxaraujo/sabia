@@ -1,5 +1,18 @@
 # Mudanças
 
+## 3.8.1
+
+- **O painel na ordem do trabalho:** Quadro, Entregas, Roadmap, Equipe, Backlog, Lições aprendidas, Acordos e Projeto, todas na mesma largura.
+- **Entregas e Métricas viraram uma tela só:** o ritmo, o tempo de um item, os requisitos (no escopo fechado), onde o trabalho está parando e cada
+  sprint, ou semana no `kanban`, com a meta, o previsto e as entregas. O endereço `#metricas` leva a ela; `sabia metricas` continua igual.
+- **Roadmap responde se vamos terminar no prazo:** o burn-up, a previsão, a precedência dos itens e a conferência com o legado passaram para lá.
+  No escopo aberto, a pergunta é quantos itens cabem até o Fim da release.
+- **A precedência entre as releases é a do `roadmap.md`,** no campo `Depende de`, no escopo aberto e no fechado. A precedência dos itens não cria
+  mais seta: quando o arquivo não a diz, ou diz ao contrário, vira aviso com o que escrever. No
+  projeto que já tem precedências, o `sabia atualizar` preenche o campo.
+- **No escopo fechado, o `sabia projeto` preenche o `Depende de`** das releases pelas precedências dos itens, e avisa o requisito já escrito que
+  ficou sem item, e por isso sem release.
+
 ## 3.8.0
 
 Pede o `mcp-elm` 4.4.0. Vale por esta seção o que as versões 3.3 a 3.7 diziam sobre o lugar dos requisitos.

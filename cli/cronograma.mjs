@@ -229,23 +229,86 @@ export function planejadoNoDia(plano, d) {
   return um(u + (v - u) * (Date.parse(d) - Date.parse(a)) / (Date.parse(b) - Date.parse(a)));
 }
 
-/** As setas entre releases, tiradas das precedências dos itens e do campo `Depende de` da release: [{ de, para, itens:
- *  [[id, espera]] }], sem as que outra sequência já diz; e os círculos (uma espera a outra e vice-versa), que viram aviso. */
+/** Os nomes das releases que uma release espera, por qualquer caminho, pelo campo `Depende de`: o da release vale para as
+ *  sub-releases dela, e esperar uma release é esperar também as subs. `releases`: [{ release, dentro_de, depende }]. */
+export function esperasDasReleases(releases) {
+  const nomes = new Map(releases.map((r) => [k_(r.release), r])), feitas = new Map();
+  const de = (r) => {
+    if (feitas.has(r.release)) return feitas.get(r.release);
+    const out = new Set(), fila = [r]; feitas.set(r.release, out);
+    for (let x; (x = fila.shift());) {
+      const pai = x.dentro_de && nomes.get(k_(x.dentro_de));
+      for (const n of [...(x.depende ?? []), ...(pai?.depende ?? [])]) {
+        const d = nomes.get(k_(n));
+        for (const y of d ? [d, ...releases.filter((s) => s.dentro_de && k_(s.dentro_de) === k_(d.release))] : []) if (!out.has(y.release)) { out.add(y.release); fila.push(y); }
+      }
+    }
+    return out;
+  };
+  for (const r of releases) de(r);
+  return feitas;
+}
+
+/** As setas entre releases, em qualquer escopo: as do campo `Depende de` do roadmap.md, a fonte da precedência entre elas:
+ *  [{ de, para, itens: [[id, espera]] }], com os itens que explicam cada uma, sem as que outra sequência já diz. A
+ *  precedência dos itens não cria seta: o que o arquivo não diz, ou diz ao contrário, vira aviso. */
 export function setasDe(itens, rede, releases = []) {
-  const rel = new Map(itens.map((x) => [x.id, x.release])), nomes = new Map(releases.map((r) => [k_(r.release), r])), ar = new Map(), avisos = [];
-  const liga = (a, b, par) => { if (!a || !b || a === b) return; const c = JSON.stringify([a, b]); if (!ar.has(c)) ar.set(c, []); if (par) ar.get(c).push(par); };
-  for (const [id, ds] of rede.deps) for (const d of ds) liga(rel.get(d), rel.get(id), [d, id]);
-  for (const r of releases) for (const n of r.depende ?? []) { const p = nomes.get(k_(n)); if (!p) avisos.push(`${r.release}: Depende de ${n}, que não existe no roadmap.md`); else liga(p.release, r.release, null); }
-  const es = [...ar.keys()].map((c) => JSON.parse(c)), alcanca = (a, b, v = new Set([a])) => es.some(([x, y]) => x === a && (y === b || (!v.has(y) && (v.add(y), alcanca(y, b, v)))));
-  const circulo = es.filter(([a, b]) => alcanca(b, a)), vistos = new Set();
-  for (const [a, b] of circulo) {
-    const c = [a, b].sort().join(" e ");
-    if (vistos.has(c)) continue; vistos.add(c);
-    const ids = [...(ar.get(JSON.stringify([a, b])) ?? []), ...(ar.get(JSON.stringify([b, a])) ?? [])].map(([d, x]) => `${x} espera ${d}`);
-    avisos.push(`${c} esperam uma pela outra${ids.length ? `: ${ids.slice(0, 4).join("; ")}` : ""}`);
+  const nomes = new Map(releases.map((r) => [k_(r.release), r.release])), item = new Map(itens.map((x) => [x.id, x])), pares = new Map(), avisos = [], es = [];
+  for (const [id, ds] of rede.deps) for (const d of ds) {
+    const a = item.get(d)?.release, b = item.get(id)?.release;
+    if (!a || !b || a === b) continue;
+    const c = JSON.stringify([a, b]); pares.set(c, [...(pares.get(c) ?? []), [d, id]]);
   }
-  const setas = es.filter(([a, b]) => !es.some(([x, y]) => x === a && y !== b && !alcanca(y, a) && alcanca(y, b))).map(([de, para]) => ({ de, para, itens: ar.get(JSON.stringify([de, para])) }));
+  for (const r of releases) for (const n of r.depende ?? []) {
+    const d = nomes.get(k_(n));
+    if (!d) avisos.push(`${r.release}: Depende de ${n}, que não existe no roadmap.md`);
+    else if (d !== r.release && !es.some(([a, b]) => a === d && b === r.release)) es.push([d, r.release]);
+  }
+  const espera = esperasDasReleases(releases), tem = (a, b) => espera.get(b)?.has(a) ?? false, vistos = new Set();
+  for (const [a, b] of es) if (tem(b, a)) { const c = [a, b].sort().join(" e "); if (!vistos.has(c)) { vistos.add(c); avisos.push(`${c} esperam uma pela outra no roadmap.md`); } }
+  // a precedência dos itens contra o arquivo: um aviso por release
+  const falta = new Map();
+  for (const [c, ps] of pares) {
+    const [a, b] = JSON.parse(c), abertos = ps.filter(([, x]) => !TERMINAL.has(item.get(x).status));
+    if (!abertos.length || !nomes.has(k_(a)) || !nomes.has(k_(b)) || tem(a, b)) continue;
+    if (tem(b, a) || pares.has(JSON.stringify([b, a]))) avisos.push(`${b} tem item que espera a ${a}, contra a ordem das releases: ${abertos.slice(0, 4).map(([d, x]) => `${x} espera ${d}`).join("; ")}`);
+    else falta.set(b, [...(falta.get(b) ?? []), [a, abertos[0]]]);
+  }
+  const pelosItens = falta.size ? dependeDasReleases(releases.map((r) => r.release), [...pares.keys()].map((c) => JSON.parse(c))) : null;
+  for (const [b, fs_] of falta) {
+    const diretas = fs_.filter(([a]) => pelosItens.get(b)?.includes(a)), quais = diretas.length ? diretas : fs_;
+    avisos.push(`${b}: pelos itens, espera ${quais.map(([a]) => a).join(" e ")} (${quais.slice(0, 3).map(([, [d, x]]) => `${x} espera ${d}`).join("; ")}), e o roadmap.md não diz. Preencha o Depende de da release`);
+  }
+  // sai a seta que outra sequência já diz
+  const setas = es.filter(([a, b]) => !es.some(([x, y]) => y === b && x !== a && tem(a, x) && !tem(x, a))).map(([de, para]) => ({ de, para, itens: pares.get(JSON.stringify([de, para])) ?? [] }));
   return { setas, avisos };
+}
+
+/** O `Depende de` de cada release nova, tirado das precedências dos itens: só as releases que vêm antes, e sem as que outra
+ *  já diz. `ordem`: os nomes; `pares`: [[release esperada, release que espera]]. → Map(nome → [nomes]) */
+export function dependeDasReleases(ordem, pares) {
+  const pos = new Map(ordem.map((n, k) => [n, k])), out = new Map();
+  for (const n of ordem) {
+    const ds = [...new Set(pares.filter(([a, b]) => b === n && pos.has(a) && pos.get(a) < pos.get(n)).map(([a]) => a))];
+    const alcanca = (de, alvo) => (out.get(de) ?? []).some((x) => x === alvo || alcanca(x, alvo));
+    out.set(n, ds.filter((d) => !ds.some((x) => x !== d && alcanca(x, d))).sort((a, b) => pos.get(a) - pos.get(b)));
+  }
+  return out;
+}
+
+/** O roadmap.md de antes da 3.8.1, sem nenhum `Depende de`: o campo de cada release, pelas precedências dos itens.
+ *  `itens`: os da rede, com a `release`. → { texto, postos: [[release, [nomes]]] } ou nulo, sem o que preencher. */
+export function preencherDependes(texto, releases, itens) {
+  if (!releases.length || releases.some((r) => r.depende?.length)) return null;
+  const rel = new Map(itens.map((x) => [x.id, x.release])), pares = [...redeDe(itens).deps].flatMap(([id, ds]) => ds.map((d) => [rel.get(d), rel.get(id)])).filter(([a, b]) => a && b && a !== b);
+  const postos = [...dependeDasReleases(releases.map((r) => r.release), pares)].filter(([, ds]) => ds.length), por = new Map(postos.map(([r, ds]) => [k_(r), ds]));
+  if (!postos.length) return null;
+  let atual = null;
+  const linhas = texto.split("\n").flatMap((l) => {
+    const h = l.match(/^##\s+(.+?)\s*$/); if (h) atual = k_(h[1]);
+    return /^\|\s*Objetivos\s*\|/i.test(l) && por.has(atual) ? [l, `| Depende de | ${por.get(atual).join(", ")} |`] : [l];
+  });
+  return { texto: linhas.join("\n"), postos };
 }
 
 /** O dia em que o caminho crítico do que falta termina, sozinho: a previsão nunca fica antes dele. `linhas`, as do

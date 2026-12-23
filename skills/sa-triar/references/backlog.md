@@ -72,8 +72,8 @@ A elegível que perde a aprovação da ficha volta a `aceita`. O item que sai da
 
 O item com alguém em aberto na coluna **espera**: o quadro mostra "espera ft-030", e o status não muda. Não é
 `impedida`, que é bloqueio de fora. Quem ele espera foi cancelado → a precedência deixa de contar, e o painel avisa
-para rever. `npx sabia cronograma --validar` confere a coluna inteira. No escopo `fechado`, dela saem o caminho crítico,
-o `cronograma.md` (o template `sa-planejamento/cronograma.md`) e as setas entre as releases.
+para rever. `npx sabia cronograma --validar` confere a coluna inteira. No escopo `fechado`, dela saem o caminho crítico
+e o `cronograma.md` (o template `sa-planejamento/cronograma.md`). A ordem entre as releases é a do `roadmap.md`.
 
 ## Coluna `motivo`
 

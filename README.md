@@ -47,7 +47,7 @@ Dois campos independentes no `acordos.json` de cada equipe, perguntados no plane
 | `modo` | `kanban` | sem sprint, review nem retrospectiva: a equipe puxa pela ordem do backlog, com vaga no WIP; o trabalho fica no `kanban.md`; as métricas são por semana; a lição aceita no fim do item vai direto às Regras aprendidas do `.sabia/sabia.md` |
 | | `scrum` (o Scrum do Sabiá) | com sprint, review e retrospectiva; as métricas e a previsão são por sprint fechada |
 | `escopo` | `aberto` | o backlog cresce sem fim marcado |
-| | `fechado` | o trabalho é conhecido desde o início, com uma `meta` e, se houver, um `prazo`; item novo, bug e retrabalho ainda podem entrar; a tela Entregas mostra o burn-up do projeto até 100% |
+| | `fechado` | o trabalho é conhecido desde o início, com uma `meta` e, se houver, um `prazo`; item novo, bug e retrabalho ainda podem entrar; a tela Roadmap mostra o burn-up do projeto até 100% |
 
 A release de cada item é a coluna `release` do `backlog.md`: mudar a coluna leva o item à outra release, sem editar o
 `roadmap.md`. No escopo `aberto`, o início e o fim da release são declarados; no `fechado`, calculados pelos itens.
@@ -504,30 +504,32 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      rebase não fecha, ele é desfeito, nada é gravado e a página diz o erro.
      O terminal do item depende do [`node-pty`](https://github.com/microsoft/node-pty), instalado por você
      (`npm i -g node-pty`); o Sabiá não o instala, e a página diz o que falta.
-   - **Equipe**, **Acordos**, **Entregas**, **Roadmap**, **Métricas**, **Lições aprendidas**, **Backlog** e **Projeto**: as
+   - **Entregas**, **Roadmap**, **Equipe**, **Backlog**, **Lições aprendidas**, **Acordos** e **Projeto**: as
      telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela, e cada tela começa pela
      linha da fonte (o arquivo e quem o altera). Equipe: a capacidade da sprint atual (pessoas, horas por semana, as
      ausências que caem na sprint e quem decide), um cartão por pessoa e a linha do tempo das ausências. Acordos: os
      limites do fluxo contra o quadro de agora (timebox, WIP, SLE e reserva de capacidade), a definição de pronto e os
-     tamanhos com a mediana medida. Entregas: no escopo fechado, o
-     burn-up do projeto (o percentual feito até 100%, o planejado pela linha de base, a previsão e o prazo) e, abaixo, a
-     **precedência dos itens**: o desenho de quem espera quem, com a folga de cada um e o caminho crítico em destaque, por
-     release ou inteiro; o clique num item mostra o que ele espera e o que ele segura. No aberto, a previsão da release com o Fim
-     declarado; e, com os filtros por release e por tipo, um bloco por sprint, a mais nova aberta, com o atalho para a review, a retrospectiva e as métricas dela. Roadmap, em **Calendário** (o padrão) ou **Quadro**: no
-     Calendário, uma linha por release e sub-release, com a parte feita, as datas, as setas de quem espera quem, o hoje, o prazo do projeto e, no escopo
-     aberto, o farol; a coluna dos nomes fica parada, os meses rolam de lado, e o clique no nome abre os itens. A release
-     dividida é um colchete com a soma das sub-releases. No Quadro, uma coluna por release com os itens dela, os
-     concluídos recolhidos, e a coluna dos itens sem release. Métricas, o cálculo da `sabia metricas`: o histórico (a vazão média e o
-     previsto contra o feito das três últimas sprints fechadas, a vazão por sprint, com uma bolinha dizendo se a meta foi atingida),
-     o fluxo acumulado (quantas fatias e bugs há em cada etapa, dia a dia, pelo histórico do `backlog.md` no git; a faixa que engorda é
-     onde o trabalho está parando) e, da sprint escolhida, o lead time, o SLE e as entregas; no `kanban`, o mesmo painel por semana. Lições aprendidas: as Regras aprendidas, com as da última
+     tamanhos com a mediana medida. 
+     Entregas, **o que já entregamos e em que ritmo**: os itens por sprint, o tempo de um item e o previsto contra o feito (no
+     `kanban`, por semana, e o que volta da revisão); no escopo fechado, os requisitos implementados, os aprovados que
+     faltam implementar e os que falta aprovar; **onde o trabalho está parando**, com o que está pronto para começar, em
+     andamento e impedido, dia a dia, pelo histórico do `backlog.md` no git; e, com os filtros por release e por tipo, uma linha por
+     sprint, com a meta, os trabalhos feitos de previstos e, aberta, as entregas com o tempo de cada uma e o atalho para a
+     review e a retrospectiva.
+     Roadmap, **vamos terminar no prazo**: no escopo fechado, quanto está feito, quando termina, o ritmo contra o que o prazo pede e o
+     burn-up (o percentual feito até 100%, o planejado pela linha de base, a previsão e o prazo); no aberto, por release com o Fim
+     declarado, quantos itens cabem até a data, quantos há nela e quando terminam. Depois, as releases em **Calendário** (o padrão) ou
+     **Quadro**. No Calendário, uma linha por release e sub-release, com a parte feita, as datas, as setas do `Depende de` do
+     `roadmap.md`, o hoje, o prazo do projeto e, no escopo aberto, o farol; o clique no nome abre os itens. No Quadro, uma coluna por
+     release com os itens dela, e a dos itens sem release. No fim, recolhido, **quem espera quem**: a precedência dos itens, com a
+     folga de cada um e o caminho crítico em destaque. Lições aprendidas: as Regras aprendidas, com as da última
      retrospectiva marcadas, e as lições à espera da próxima. Backlog: a subaba Itens, com o `backlog.md` inteiro (busca, filtros
      por situação, urgente e tipo, `tag:<tag>` na busca, as tags e os documentos de cada item: o link leva à página dele, o que falta aparece
      apagado, e a release), e as subabas Atas (aprovação, participantes, decisões e encaminhamentos) e Glossário. Projeto: a ficha do `.sabia/config/agentes.json` (formato de spec, branch
      base, agentes e ELM), os comandos do `.sabia/sabia.md`, as personalizações do
      fluxo.
    - **No modo `kanban`**: o quadro não tem as raias Product Backlog e Sprint Backlog, a tela Equipe mostra as ausências
-     das próximas 2 semanas, Entregas e Métricas contam por semana, e não há Review nem Retrospectiva.
+     das próximas 2 semanas, Entregas conta por semana, e não há Review nem Retrospectiva.
    - **Várias equipes**: o seletor do topo troca de equipe; cada uma tem o endereço dela (`/<sigla>/`), com o quadro, as telas e
      as cerimônias. `sabia painel --equipe <sigla>` abre direto na equipe; sem ele, a página inicial pergunta qual, num
      combo box com a `ativa` do perfil já marcada. O quadro grava só na

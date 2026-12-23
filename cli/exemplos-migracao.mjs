@@ -9,6 +9,8 @@ import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
 import { projetoDoRascunho } from "./projeto.mjs";
 import { COMANDOS_REQUISITOS } from "./requisitos.mjs";
 import { refazerMapa } from "./sincronia.mjs";
+import { tabela } from "./status.mjs";
+import { historicoDoBacklog } from "./exemplos-historico.mjs";
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), "sabia.mjs"), VERSAO = JSON.parse(fs.readFileSync(path.join(path.dirname(CLI), "package.json"), "utf8")).version;
 const mais = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), util = (d) => { let x = d; while ([0, 6].includes(new Date(x).getUTCDay())) x = mais(x, -1); return x; };
@@ -136,6 +138,8 @@ export function gerarMigracao(raiz, remoto, { hoje }) {
   por(`${SDD}/reserva/requirements.md`, requisitos(UNITS.reserva, { 2: "A reserva vale cinco dias depois da devolução" }));
   por("README.md", `# Biblioteca Municipal\n\nProjeto de exemplo do Sabiá: a **migração de um sistema em COBOL** a partir de uma extração do Reversa, em Kanban de escopo fechado, no meio do caminho. Os dados são inventados. Gerado pelo \`cli/exemplos.mjs\`.\n\n- O painel, na aba Migração: \`npx sabia painel\`\n- O que não combina entre os arquivos: \`npx sabia reversa sincronia\`\n- O que falta provar antes de desligar o antigo: \`npx sabia reversa batimento\`\n`);
   fs.mkdirSync(path.dirname(remoto), { recursive: true }); execFileSync("git", ["init", "-q", "--bare", "-b", "main", remoto]);
+  // cada item fica pronto dez dias antes de começar; o que ainda não começou, desde a semana passada
+  historicoDoBacklog(raiz, `${PLAN}/backlog.md`, tabela(ler(`${PLAN}/backlog.md`), "id").filter((l) => ["fatia", "bug"].includes(l.tipo)).map((l) => { const t = trabalho.find((x) => x[0] === l.id); return { id: l.id, titulo: l["título"], tipo: l.tipo, entrou: inicio, pronto: t ? mais(t[4], -10) : l.status === "elegivel" ? mais(hoje, -7) : null, ini: t?.[4], fim: t?.[5] || null }; }), { inicio, hoje });
   rodar("remote", "add", "origin", remoto); rodar("add", "-A"); rodar("commit", "-q", "-m", "Biblioteca Municipal: projeto de exemplo do Sabiá (migração)"); rodar("push", "-q", "-u", "origin", "main"); rodar("remote", "set-head", "origin", "main");
   return raiz;
 }

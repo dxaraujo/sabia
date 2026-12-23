@@ -4,13 +4,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { COLUNAS_NOVAS, comRastro, editarTabela } from "./acoes.mjs";
-import { cronogramaDoProjeto, lerDepende, textoDoCronograma } from "./cronograma.mjs";
+import { cronogramaDoProjeto, dependeDasReleases, itensDaRede, lerDepende, redeDe, textoDoCronograma } from "./cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import { fotoDaExtracao, FOTO, mapaDoProjeto, MAPA, textoDaFoto, mapaDaAtualizacao } from "./mapa.mjs";
 import { tipoDe } from "./modo.mjs";
 import { gradeDe, lerMolde } from "./molde.mjs";
 import { avisosDaCobertura, coberturaDe, errosDaCobertura, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, SITUACOES, textoDaCobertura } from "./reversa.mjs";
 import { lerRoadmap } from "./roadmap.mjs";
+import { situacao as situacaoDosRequisitos } from "./requisitos.mjs";
 import { lerTexto, semValor, tabela } from "./status.mjs";
 
 const k_ = (x) => String(x).toLowerCase(), limpo = (x) => (semValor(x) ? "" : String(x).replace(/\s+/g, " ").trim());
@@ -18,6 +19,11 @@ const TIPOS = new Set(["épico", "fatia", "bug"]), TERMINAL = new Set(["concluid
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const slugDe = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
 const CABECALHO = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
+
+/** Os requisitos já escritos que ainda não estão prontos nem em nenhuma fatia. */
+function requisitosAbertos(raiz, hoje) {
+  try { return situacaoDosRequisitos(raiz, { hoje }).linhas.filter((l) => l.estado !== "implementado" && !l.com.length && !l.historico.length).map((l) => l.id); } catch { return []; }
+}
 
 /** O rascunho lido: { releases: [{ release, dentro_de, objetivos }], itens: [{ ref, tipo, titulo, tamanho, pai, release,
  *  depende, fonte }], extracao, confronto, existe: [{ regras, onde }],
@@ -122,7 +128,10 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
     for (const l of ls) if (l.tipo === "épico" && pais.has(l.id) && !TERMINAL.has(l.status)) l.status = "fatiado";
     return [...ls, ...novas];
   }, COLUNAS_NOVAS);
-  const secao = (x) => `## ${x.release}\n\n| Campo | Valor |\n|---|---|\n${x.dentro_de ? `| Dentro de | ${nomeR.get(k_(x.dentro_de))} |\n` : ""}| Objetivos | ${x.objetivos} |\n| Concluída em | |\n`;
+  // a precedência entre as releases novas sai da dos itens: a release do item é a dele ou a do épico pai
+  const doBack = tabela(backlog, "id"), relDe = new Map(doBack.map((l) => [l.id, limpo(l.release) || limpo(doBack.find((e) => !semValor(l.pai) && mesmoId(e.id, l.pai))?.release)]));
+  const pares = [...redeDe(itensDaRede(doBack)).deps].flatMap(([id, ds]) => ds.map((d) => [relDe.get(d), relDe.get(id)])).filter(([a, b]) => a && b && a !== b), esperas = dependeDasReleases([...nomeR.values()], pares);
+  const secao = (x) => `## ${x.release}\n\n| Campo | Valor |\n|---|---|\n${x.dentro_de ? `| Dentro de | ${nomeR.get(k_(x.dentro_de))} |\n` : ""}| Objetivos | ${x.objetivos} |\n${esperas.get(x.release)?.length ? `| Depende de | ${esperas.get(x.release).join(", ")} |\n` : ""}| Concluída em | |\n`;
   const roadmap = r.releases.length ? `${(roadAntes ?? "# Roadmap\n").trimEnd()}\n\n${r.releases.map(secao).join("\n")}` : roadAntes;
   const cron = cronogramaDoProjeto({ projeto: raiz, equipe, agora, inicio, textos: { "backlog.md": backlog, "roadmap.md": roadmap } });
   const novos = r.itens.filter((i) => !linhas.some((l) => mesmoId(l.id, i.ref))), semFonte = novos.filter((i) => i.tipo !== "épico" && !i.fonte).map((i) => i.ref), semRelease = r.itens.filter((i) => i.tipo !== "épico" && !i.release && !r.itens.find((e) => i.pai && k_(e.ref) === k_(i.pai))?.release && semValor(linhas.find((l) => mesmoId(l.id, i.ref))?.release)).map((i) => i.ref);
@@ -133,7 +142,10 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const daVirada = ext ? !r.virada && "sem a linha **Virada:** (o item que desliga o legado): nada impede fechar o projeto com regra sem prova"
     : atualiza ? !r.virada && "sem a linha **Virada:** (a última conferência): nada impede fechar a atualização com cenário sem prova"
     : r.virada && "a linha **Virada:** foi ignorada: ela só vale na migração pelo Reversa ou na atualização de versão (com o atualizacao.md no planejamento)";
-  const avisos = [semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, ...revistasComPergunta, daVirada, ...(grade?.grandes ?? []).map((g) => `a casa ${g.casa} tem ${g.regras} regras: divida-a em mais de um épico`), semRelease.length && `sem release: ${semRelease.join(", ")}`, ...(cob ? avisosDaCobertura(cob) : [])].filter(Boolean);
+  // o requisito já escrito que nenhum item leva: a Fonte cita o id dele, ou uma fatia já mexeu nele
+  const citados = r.itens.map((i) => ` ${i.fonte} ${i.titulo} `.toLowerCase()).join(" "), cita = (id) => new RegExp(`(^|[^a-z0-9-])${k_(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9-])`).test(citados);
+  const reqFora = ext ? [] : requisitosAbertos(raiz, hoje).filter((id) => !cita(id));
+  const avisos = [reqFora.length && `${plural(reqFora.length, "requisito já escrito", "requisitos já escritos")} sem item, e por isso sem release: ${reqFora.slice(0, 12).join(", ")}${reqFora.length > 12 ? ` e mais ${reqFora.length - 12}` : ""}`, semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, ...revistasComPergunta, daVirada, ...(grade?.grandes ?? []).map((g) => `a casa ${g.casa} tem ${g.regras} regras: divida-a em mais de um épico`), semRelease.length && `sem release: ${semRelease.join(", ")}`, ...(cob ? avisosDaCobertura(cob) : [])].filter(Boolean);
   const conta = (t) => novos.filter((i) => i.tipo === t).length;
   const out = { erros: cron.erros, avisos, ids: Object.fromEntries(r.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma: cron, resumo: { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: r.itens.length - novos.length, releases: r.releases.length }, ...(cob ? { cobertura: resumoDaCobertura(cob) } : {}), arquivos: [], gravou: false };
   if (cron.erros.length || !gravar) return out;

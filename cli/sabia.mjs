@@ -26,7 +26,7 @@ import { metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
 import { statusDoProjeto, lerTexto, comFimDeLinha, trabalhoDe } from "./status.mjs";
 import { abrirPainel } from "./painel.mjs";
 import { executar, identidade, releasesParaColuna, usuarioDaMaquina } from "./acoes.mjs";
-import { cronogramaDoProjeto, textoDoCronograma } from "./cronograma.mjs";
+import { cronogramaDoProjeto, preencherDependes, textoDoCronograma } from "./cronograma.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
 import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, lerMapa, licoesDaAnterior, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa } from "./mapa.mjs";
@@ -34,7 +34,7 @@ import { gradeDe, lerMolde, sugestoesDe, textoDaGrade, textoDasSugestoes } from 
 import { gerarPlanilha, lerPlanilha, textoDaVolta } from "./planilha.mjs";
 import { sincroniaDoProjeto, textoDaSincronia } from "./sincronia.mjs";
 import { coberturaDoProjeto, lerExtracao, pastaDaExtracao, textoDoInventario } from "./reversa.mjs";
-import { roadmapDoProjeto } from "./roadmap.mjs";
+import { itensDoBacklog, lerRoadmap, releasesDosItens, roadmapDoProjeto } from "./roadmap.mjs";
 import { abrirAcompanhamento, dadosDoAcompanhamento } from "./acompanhamento.mjs";
 import { paresParecidos, tagsEmUso, tagsParecidas, normalizarTag, usoDaTag } from "./tags.mjs";
 import { COMANDOS_LOOP, passosDoFluxo } from "./loop.mjs";
@@ -771,12 +771,21 @@ function aplicarReleases(raiz) {
   for (const e of eqs) {
     const arq = (f) => path.join(raiz, e.planejamento, f), R = arq("roadmap.md"), B = arq("backlog.md");
     if (!fs.existsSync(R) || !fs.existsSync(B)) continue;
+    // depois das listas, o Depende de das releases, pelas precedências dos itens
+    const dependes = () => {
+      const lido = lerRoadmap(lerTexto(R)), itens = itensDoBacklog(lerTexto(B)), de = releasesDosItens(lido, itens).de;
+      const d = preencherDependes(lerTexto(R), lido.releases, itens.map((x) => ({ ...x, release: de.get(x.id.toLowerCase()) ?? null })));
+      if (!d) return;
+      fs.writeFileSync(R, comFimDeLinha(d.texto, fs.readFileSync(R, "utf8")));
+      out.push(`${e.planejamento}/roadmap.md: o Depende de das releases, pelas precedências dos itens (${d.postos.map(([r, ds]) => `${r} espera ${ds.join(" e ")}`).join("; ")}): confira`);
+    };
     const m = releasesParaColuna(lerTexto(R), lerTexto(B));
-    if (!m) continue;
+    if (!m) { dependes(); continue; }
     for (const [f, t] of [[R, m.roadmap], [B, m.backlog]]) fs.writeFileSync(f, comFimDeLinha(t, fs.readFileSync(f, "utf8")));
     for (const x of m.por) out.push(`${e.planejamento}/backlog.md: release ${x.release} em ${x.ids.length} ${x.ids.length === 1 ? "item" : "itens"} (${x.ids.slice(0, 4).join(", ")}${x.ids.length > 4 ? "…" : ""})`);
     for (const x of m.tags) out.push(`${e.planejamento}/roadmap.md: a ${x.release} não tem mais tags (eram ${x.tags.join(", ")}); as dos itens ficam`);
     if (m.ficou.length) out.push(`${e.planejamento}/roadmap.md: ${m.ficou.join(", ")} ficou na lista, sem release no backlog: confira`);
+    dependes();
   }
   return out;
 }
@@ -2342,13 +2351,13 @@ const USO = [
     "      documentos da pasta da spec e as versões do protótipo com as capturas das telas num leitor, só leitura, timeline e o botão do próximo passo, que abre o agente num terminal\n" +
     "      na página, só na própria máquina); o terminal usa o node-pty instalado por você (npm i -g node-pty), achado no\n" +
     "      projeto, no npm global ou na pasta da variável SABIA_NODE_PTY\n" +
-    "      as abas Equipe, Acordos, Entregas, Roadmap, Métricas, Lições aprendidas, Backlog (itens, atas e glossário) e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
+    "      as abas Entregas, Roadmap, Equipe, Backlog (itens, atas, requisitos e glossário), Lições aprendidas, Acordos e Projeto só mostram, e cada uma aparece quando o projeto tem\n" +
     "      o arquivo dela: a equipe com a capacidade da sprint atual e as ausências, os acordos contra o quadro de agora (WIP, SLE, reserva de capacidade),\n" +
-    "      o histórico de entregas por sprint, o roadmap com o avanço, o prazo e a previsão de cada release, as métricas (o cálculo da `sabia metricas`: o histórico, o fluxo acumulado e a sprint escolhida),\n" +
+    "      as entregas (o ritmo, onde o trabalho está parando e cada sprint), o roadmap com o avanço, o prazo e a previsão do projeto ou de cada release,\n" +
     "      as Regras aprendidas (as da equipe e as do repositório) e as lições à espera, o índice dos documentos (cada item leva à página dele) com o leitor das atas e do glossário, e o projeto\n" +
     "      (a configuração do .sabia/config, os comandos do .sabia/sabia.md, e as personalizações do fluxo)\n" +
     "      com várias equipes, cada uma em /<sigla>/ (o seletor do topo troca; com --equipe abre direto nela, sem ele a página inicial pergunta qual, com a ativa do perfil marcada), gravando só na base dela; o roadmap de todas é o `sabia roadmap`\n" +
-    "      no modo kanban (modo no acordos.json) não há sprint, review nem retrospectiva: as telas contam por semana, e com o escopo fechado a aba Entregas traz o burn-up do projeto\n" +
+    "      no modo kanban (modo no acordos.json) não há sprint, review nem retrospectiva: as telas contam por semana, e com o escopo fechado a aba Roadmap traz o burn-up do projeto\n" +
     "      Review e Retrospectiva, só no modo scrum (no ⋯ ao lado do seletor Sprint, no quadro): só começam no botão Iniciar, de quem abriu o painel, na máquina dele; ele é o apresentador\n" +
     "      e libera as etapas; o sprint-<nn>.md só muda no botão Publicar, na última etapa (pede a mensagem, grava a seção e faz o commit e o push)\n" +
     "      na review só o apresentador registra (o feedback de cada entrega, as novas ideias e a repriorização do backlog, de quem tem produto);\n" +

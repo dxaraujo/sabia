@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Um documento ou PRD, uma lista ou planilha, ou os itens abertos do `backlog.md` (de aberto para fechado).
+Um documento ou PRD, uma lista ou planilha, os requisitos já escritos em `.sabia/planejamento/requisitos/`, ou os itens abertos do `backlog.md` (de aberto para fechado).
 
 **Troca de um sistema antigo que tem a extração do Reversa** (a linha Documentação do legado do `.sabia/sabia.md`, ou a
 pasta que a pessoa disser) → passo `origem-reversa`. Um documento do projeto novo, se há, complementa a extração: leia-o
@@ -26,7 +26,9 @@ confirmação vira linha da tabela Perguntas do rascunho, com o dono e as fatias
 
 3. Separe o que o texto deixa em aberto ou se contradiz: cada ponto é uma pergunta com recomendação, numa rodada só. O
    que ninguém sabe responder agora fica anotado, com o dono, e não vira item inventado.
-4. Numa lista ou planilha, cada linha é um item, e a coluna de dependência, se há, vira o Depende de.
+4. Com os requisitos já escritos, o inventário é um requisito por linha, com o id na Fonte. Cada um acaba num item, e o item
+   numa release: o `sabia projeto` avisa o que ficou de fora.
+5. Numa lista ou planilha, cada linha é um item, e a coluna de dependência, se há, vira o Depende de.
 
 ## Saída
 

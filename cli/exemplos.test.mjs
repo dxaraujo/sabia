@@ -37,7 +37,7 @@ function cliente(estado) {
   vm.runInContext(scriptDoGantt(), janela);
   vm.runInContext(scriptDoGrafo(), janela);
   janela.sabiaGantt.ligar = () => {};
-  vm.runInContext(`(${telasCliente})()`, janela);
+  vm.runInContext(`${telasDe}\n(${telasCliente})()`, janela);
   return (aba) => { location.hash = `#${aba}`; ouvintes.hashchange(); return nos["#telas"].innerHTML; };
 }
 
@@ -58,17 +58,20 @@ for (const [nome, modo, escopo] of TIPOS)
       for (const f of fechadas) assert.match(fs.readFileSync(em(nome, PLAN, "sprints", f), "utf8"), /## Review\n\n- [^]*## Retro\n\n- [^]*## Métricas\n\n- Medida em/);
     }
     const ir = cliente(st), telas = Object.fromEntries(telasDe(st.documentos).map(([id]) => [id, ir(id)]));
-    assert.deepEqual(Object.keys(telas), ["equipe", "acordos", "entregas", "roadmap", "metricas", "regras", "backlog", "projeto"]);
+    assert.deepEqual(Object.keys(telas), ["entregas", "roadmap", "equipe", "backlog", "regras", "acordos", "projeto"]);
     for (const [id, html] of Object.entries(telas)) {
       assert.ok(html.length > 500, `${id}: vazia`);
       assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, id);
     }
-    // o burn-up do projeto, em Entregas, só no escopo fechado
-    assert.equal(/class="burnup"/.test(telas.entregas), escopo === "fechado");
-    assert.ok(!/class="burnup"/.test(telas.roadmap));
-    // as precedências e o cronograma, só no fechado: o grafo, as setas, o período de cada item e o planejado pela linha de base
+    // o burn-up do projeto, no Roadmap, só no escopo fechado
+    assert.equal(/data-burnup/.test(telas.roadmap), escopo === "fechado");
+    assert.ok(!/data-burnup/.test(telas.entregas));
+    // as precedências e o cronograma, só no fechado: o grafo, o período de cada item e o planejado pela linha de base
     const fechado = escopo === "fechado", X = d.precedencias;
-    assert.deepEqual([/data-grafo/.test(telas.entregas), /data-setas=/.test(telas.roadmap), /Planejado para/.test(telas.roadmap), Boolean(X), fs.existsSync(em(nome, PLAN, "cronograma.md"))], Array(5).fill(fechado));
+    // as setas entre as releases são as do roadmap.md, nos dois escopos
+    assert.deepEqual(d.roadmap.setas.map((s) => `${s.de}>${s.para}`).sort(), ["R1>R2", "R2>R3", "R3.1>R3.2"]);
+    assert.match(telas.roadmap, /data-setas=/);
+    assert.deepEqual([/data-grafo/.test(telas.roadmap), /Planejado para/.test(telas.roadmap), Boolean(X), fs.existsSync(em(nome, PLAN, "cronograma.md"))], Array(4).fill(fechado));
     if (fechado) {
       assert.deepEqual([X.avisos, X.ciclo], [[], false]);
       assert.ok(X.critico.itens > 5 && X.itens.filter((i) => !i.concluida).every((i) => i.periodo && i.folga >= 0));
@@ -77,11 +80,13 @@ for (const [nome, modo, escopo] of TIPOS)
       const c = lerCronograma(fs.readFileSync(em(nome, PLAN, "cronograma.md"), "utf8")), ini = (i) => c.onde.get(i)?.inicio;
       for (const i of X.itens) for (const q of i.deps) if (ini(i.id) && ini(q)) assert.ok(ini(q) <= ini(i.id), `${i.id} antes de ${q}`);
     }
-    // as Métricas: o painel por sprint ou por semana, sem a dispersão, o envelhecimento nem a previsão
-    assert.match(telas.metricas, new RegExp(`Vazão por ${kanban ? "semana" : "sprint"}`));
-    assert.doesNotMatch(telas.metricas, kanban ? /sprint(?!-metricas)|Reserva|No prazo|Monte Carlo/i : /semana de|Monte Carlo/);
-    assert.doesNotMatch(telas.metricas, /Dispersão|Envelhecimento|Fluxo e previsão/);
-    assert.equal(/class="meta-b/.test(telas.metricas), !kanban);
+    // Entregas: o ritmo e a lista por sprint ou por semana, a barra dos requisitos só no fechado; as Métricas não são mais aba
+    assert.match(telas.entregas, new RegExp(kanban ? "Semana a semana" : "Sprint a sprint"));
+    assert.deepEqual([/Previsto × feito/.test(telas.entregas), /Volta da revisão/.test(telas.entregas)], [!kanban, kanban]);
+    if (kanban) assert.doesNotMatch(telas.entregas.replace(/<[^>]+>/g, " "), /sprint|reservad/i);
+    assert.equal(/class="requisitos-b"/.test(telas.entregas), fechado && d.requisitos.linhas.length + d.requisitos.no_elm > 0);
+    assert.equal(ir("metricas"), telas.entregas);
+    assert.match(telas.roadmap, fechado ? /Vamos terminar no prazo/ : /Vamos cumprir a release/);
     // no kanban, cada linha concluída do kanban.md está numa semana só
     if (kanban) assert.equal(d.metricas.sprints.reduce((q, s) => q + s.resumo.concluidas, 0), fs.readFileSync(path.join(projeto, PLAN, "kanban.md"), "utf8").split("\n").filter((l) => /^\| [a-z]+-/.test(l) && (l.match(/\d{4}-\d\d-\d\d/g) ?? []).length === 2).length);
     // o topo diz o tipo do projeto, e a tela Projeto explica

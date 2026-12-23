@@ -20,6 +20,8 @@ coluna `release` de um item muda também na página dele, no painel.
   separados por ` · `). No escopo `aberto`, também o Início e o Fim (`AAAA-MM-DD`): sem o Fim, a release fica sem previsão,
   e avise a pessoa. No `fechado`, não pergunte as datas: elas saem dos itens. Mudar uma data é editar o campo: sem
   histórico no arquivo (o commit guarda o que era).
+- **Precedência**: a release que só termina depois de outra leva `Depende de` com o nome dela, nos dois escopos. Proponha pela
+  coluna `depende de` dos itens e pelos avisos do `sabia roadmap`; quem tem `produto` confirma.
 - **Itens**: a coluna `release` do `backlog.md`, com o nome da release. Proponha os itens sem release, na ordem de valor e
   risco (a maior incerteza mais cedo). No épico, a coluna vale para as fatias que não têm a própria; ao mudar o épico de
   release, pergunte se as fatias abertas vão junto. O item concluído fica na release em que saiu. O backlog sem a coluna

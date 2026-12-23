@@ -257,7 +257,7 @@ function requisitosDe(raiz, hoje) {
   try {
     const s = situacaoDosRequisitos(raiz, { hoje });
     return { com_elm: s.com_elm, copia_do_elm_dias: s.copia_do_elm_dias, no_elm: s.no_elm, fora: s.fora_do_padrao.length, fatias_sem: s.fatias_sem,
-      linhas: s.linhas.map((l) => ({ id: l.id, titulo: l.titulo, funcionalidade: l.funcionalidade, versao: l.versao, estado: l.estado, subir: l.falta_subir, com: l.com, espera: l.espera, historico: l.historico, avisos: l.avisos })) };
+      linhas: s.linhas.map((l) => ({ id: l.id, titulo: l.titulo, funcionalidade: l.funcionalidade, versao: l.versao, estado: l.estado, aprovado: Boolean(l.aprovado), subir: l.falta_subir, com: l.com, espera: l.espera, historico: l.historico, avisos: l.avisos })) };
   } catch { return null; }
 }
 
@@ -278,7 +278,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   const fluxo = fluxoDe(sprints, backlog, hoje, { aPartirDe: ac?.previsao?.a_partir_de ?? null, execucoes: execucoesDe(raiz, backlog) }), ms = KB ? null : metricasDe(sprints, backlog, { sle, reservaPct, ler });
   const temBacklog = ler(ARQUIVOS.backlog) != null, metricas = KB ? (temBacklog ? { modo, fluxo, ...metricasDe(semanasDoKanban(sprints[0], hoje), backlog, { sle, reservaPct: null }), duracao_por_tamanho: fluxo.duracao_por_tamanho } : null) : ms && { modo, fluxo, ...ms }, comElm = Boolean(elmDe(cfg)?.itens);
   if (metricas) metricas.cfd = cfdDe(raiz, { plan: PLAN, base: eqCli?.branch_base ?? null, atual: ler(ARQUIVOS.backlog), hoje, exec });
-  // o roadmap com a previsão (o Monte Carlo); e, para a tela Entregas, o burn-up do projeto (escopo fechado) ou as
+  // o roadmap com a previsão (o Monte Carlo); e, para a tela Roadmap, o burn-up do projeto (escopo fechado) ou as
   // releases com o Fim declarado (escopo aberto)
   const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado";
   // o card traz a release já resolvida; aqui vale a gravada na coluna, para os avisos dizerem a que não existe

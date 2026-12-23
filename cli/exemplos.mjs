@@ -11,6 +11,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { EXEMPLOS } from "./exemplos-dados.mjs";
 import { baseDe, cronogramaDoProjeto, escreverCronograma, planejar } from "./cronograma.mjs";
+import { historicoDoBacklog } from "./exemplos-historico.mjs";
 import { gerarMigracao } from "./exemplos-migracao.mjs";
 import { gerarVarias } from "./exemplos-varias.mjs";
 import { MINIMO, fluxoDe, metricasDoProjeto, secaoMetricas, semanaDe, sorteio } from "./metricas.mjs";
@@ -133,10 +134,10 @@ export function simular(E, hoje) {
   const fimR1 = [epicos[0].fim, epicos[1].fim].sort().at(-1), fechouR1 = uteis(fimR1, 1), inicioR2 = mais(semanaDe(fechouR1), 7), fimR2 = mais(semanaDe(hoje), 7 * E.fimR2 + 4);
   const releases = [
     { nome: "R1", objetivos: E.releases[0], inicio, fim: mais(semanaDe(fechouR1), 4), concluida: fechouR1, itens: [epicos[0], epicos[1]] },
-    { nome: "R2", objetivos: E.releases[1], inicio: inicioR2, fim: fimR2, itens: [epicos[2], epicos[3]] },
-    { nome: "R3", objetivos: `${E.releases[2]} · ${E.releases[3]}`, inicio: mais(fimR2, 3), fim: mais(fimR2, 84) },
+    { nome: "R2", depende: "R1", objetivos: E.releases[1], inicio: inicioR2, fim: fimR2, itens: [epicos[2], epicos[3]] },
+    { nome: "R3", depende: "R2", objetivos: `${E.releases[2]} · ${E.releases[3]}`, inicio: mais(fimR2, 3), fim: mais(fimR2, 84) },
     { nome: "R3.1", dentro: "R3", objetivos: E.releases[2], inicio: mais(fimR2, 3), fim: mais(fimR2, 42), itens: [epicos[4]] },
-    { nome: "R3.2", dentro: "R3", objetivos: E.releases[3], inicio: mais(fimR2, 45), fim: mais(fimR2, 84), itens: [epicos[5]] }];
+    { nome: "R3.2", dentro: "R3", depende: "R3.1", objetivos: E.releases[3], inicio: mais(fimR2, 45), fim: mais(fimR2, 84), itens: [epicos[5]] }];
   // no escopo fechado, tudo o que se faz está numa release; no aberto, os bugs e os pedidos soltos ficam fora
   if (E.escopo === "fechado") { for (const b of bugs) (b.fim && b.fim <= fechouR1 ? releases[0] : releases[1]).itens.push(b); releases[3].itens.push(...soltas); }
   // a coluna `release` do backlog: a do épico e a de cada fatia dele
@@ -202,7 +203,7 @@ function equipeDe(P) {
   return { $schema: `${SCHEMAS}/equipe.schema.json`, membros: [m(P.po, false, false, true, 20), m(P.esp, false, true, false, 30, [{ inicio: antes, fim: mais(antes, 4) }]), m(a, true, false, false, 40), m(b, true, false, false, 40, [{ inicio: fora, fim: uteis(fora, 4) }]), m(c, true, true, false, 40), m(P.saiu, true, false, false, 40, [], false)] };
 }
 
-const roadmapMd = (P) => `# Roadmap\n\n${P.releases.map((r) => `## ${r.nome}\n\n${grade(["Campo", "Valor"], [...(r.dentro ? [["Dentro de", r.dentro]] : []), ["Objetivos", r.objetivos], ...(r.inicio ? [["Início", r.inicio], ["Fim", r.fim]] : []), ["Concluída em", r.concluida]])}`).join("\n\n")}\n`;
+const roadmapMd = (P) => `# Roadmap\n\n${P.releases.map((r) => `## ${r.nome}\n\n${grade(["Campo", "Valor"], [...(r.dentro ? [["Dentro de", r.dentro]] : []), ["Objetivos", r.objetivos], ...(r.depende ? [["Depende de", r.depende]] : []), ...(r.inicio ? [["Início", r.inicio], ["Fim", r.fim]] : []), ["Concluída em", r.concluida]])}`).join("\n\n")}\n`;
 
 const DECISOES = "| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|---|---|---|---|---|", EM_ABERTO = "| Pergunta | Para quem | Bloqueia |\n|---|---|---|";
 
@@ -213,7 +214,7 @@ function fichaMd(P, u) {
   const comReg = u.tipo === "fatia" && refinada && u.ep, grande = u.tamanho === "M" || u.tamanho === "G";
   // só as seções do tamanho do item, e nenhuma vazia
   const secoes = [["Pedido", pedido], ["Regras", comReg && grande && `- R1 · ${maiuscula(u.efeito)} · fonte: D-01`], ["Cenários", refinada && cenario], ["Não muda", refinada && "- O que as outras telas já fazem com estes dados."],
-    ["Artefatos afetados", comReg && `- ${u.reg} · inclui · versão de referência —`], ["Em aberto", P.soltas[0] === u && `${EM_ABERTO}\n| Quem aprova o texto? | ${P.po.usuario} | esta fatia |`],
+    ["Artefatos afetados", (comReg || temRequisito(P, u)) && `- ${u.reg} · inclui · versão de referência —`], ["Em aberto", P.soltas[0] === u && `${EM_ABERTO}\n| Quem aprova o texto? | ${P.po.usuario} | esta fatia |`],
     ["Decisões", comReg && grande && `${DECISOES}\n| D-01 | ${maiuscula(u.efeito)} | é o que o épico promete | ${P.po.nome} (P.O.) | ${u.espFim} | conversa |`]];
   return `# ${u.id} · ${u.titulo}\n\n**Aprovado:** ${aprovada}\n**Tipo:** ${u.tipo} · **Pai:** ${u.ep?.id ?? "—"}\n\n${secoes.filter(([, x]) => x).map(([t, x]) => `## ${t}\n${x}\n`).join("\n")}`;
 }
@@ -385,6 +386,10 @@ Feito: ${feito ? "tudo · Próximo: —" : u.fase === "pr-aberto" ? "MR aberto �
 `,
   };
 }
+/** A fatia que já tem o requisito escrito: no último épico, só as primeiras. */
+const ultimoDividido = (P) => P.E.escopo === "fechado" && P.epicos.filter((e) => e.fatiado).at(-1);
+const temRequisito = (P, u) => Boolean(u.reg && u.ep.fatiado && (u.fim || u.ep !== ultimoDividido(P) || /-0[1-3]$/.test(u.reg)));
+const requisitoMd = (P, u, emAnalise) => `---\ntype: Regra\ntitle: ${u.titulo}\nfuncionalidade: ${u.ep.slug}\nversao: 1.0\n${u.fim ? "situacao: implementado\n" : emAnalise ? "situacao: em-analise\n" : "situacao: aprovado\n"}status: ${emAnalise && !u.fim ? "draft" : `stable\nverified: {by: ${P.po.usuario}, at: ${u.ep.fatiado}}`}${u.fim ? `\nalterado_por: [${u.id} 1.0 ${u.fim}]` : ""}\n---\n# ${u.titulo}\n\n- ${maiuscula(u.efeito)}.\n- Com ${u.dado}, quando ${u.quando}, ${u.entao}.\n`;
 const requisito = (u) => `### Requirement: ${u.reg} ${u.titulo}\n${maiuscula(u.efeito)}. O sistema SHALL garantir: ${u.entao}.\n\n#### Scenario: CT-01 ${u.titulo}\n- **WHEN** ${u.quando}, com ${u.dado}\n- **THEN** ${u.entao}`;
 
 /** Um `sprint-<nn>.md` sem a seção Métricas, que entra depois, calculada. */
@@ -566,6 +571,8 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
   pl(`atas/${E.sigla}-ata-01-${ata.data}-${slug(ata.assunto)}.md`, ataMd(P, ata));
   for (const e of P.epicos) { pl(`epicos/${e.id}-${e.slug}/pitch.md`, pitchMd(P, e)); if (e.fatiado || e.status === "em-especificacao") pl(`epicos/${e.id}-${e.slug}/prd.md`, prdMd(P, e, ata)); }
   for (const u of P.unidades) pl(`fatias/${u.id}-${u.slug}.md`, fichaMd(P, u));
+  // os requisitos oficiais: os das fatias prontas, implementados; os dos épicos já aprovados, à espera; os do último, sem aprovação
+  for (const u of P.unidades.filter((x) => temRequisito(P, x))) pl(`requisitos/${u.ep.slug}/${u.reg}-${u.slug}.md`, requisitoMd(P, u, u.ep === ultimoDividido(P)));
   for (const s of P.sust) pl(`sustentacao/${s.id}-${s.slug}.md`, registroMd(P, s));
   // as specs entregues, no arquivo do OpenSpec, e a especificação vigente, que elas somam
   const vigente = new Map();
@@ -594,6 +601,8 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
   gravar("README.md", readmeMd(raiz, P, agora));
   fs.mkdirSync(path.dirname(remoto), { recursive: true });
   execFileSync("git", ["init", "-q", "--bare", "-b", "main", remoto]);
+  historicoDoBacklog(raiz, `${PLAN}/backlog.md`, P.unidades.filter((u) => u.status !== "nova").map((u) => ({ id: u.id, titulo: u.titulo, tipo: u.tipo, entrou: u.entrou, pronto: u.tipo === "bug" ? u.entrou : u.espFim, ini: u.ini, fim: u.fim,
+    parou: u.status === "impedida" ? [[mais(hoje, -9), null]] : u === solta ? [[uteis(u.espIni, -6), uteis(u.espIni, -2)]] : [] })), { inicio: P.inicio, hoje });
   git("remote", "add", "origin", remoto); git("add", "-A"); git("commit", "-q", "-m", `${E.nome}: projeto de exemplo do Sabiá (${E.modo}, escopo ${E.escopo})`); git("push", "-q", "-u", "origin", "main");
   // a branch de cada fatia em andamento, publicada, com a spec e o status.md
   for (const u of P.unidades.filter((x) => x.fase)) {

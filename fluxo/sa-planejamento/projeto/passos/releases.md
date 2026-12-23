@@ -12,7 +12,9 @@ O rascunho com os itens e as precedências.
 2. Dê a release de cada épico; a fatia só leva a coluna quando sai em outra. Quem o item espera não pode estar numa
    release depois da dele.
 3. Release grande demais para acompanhar se divide em sub-releases (`Dentro de`): o item vai na sub-release.
-4. Sem Início e Fim: no escopo `fechado`, as datas saem dos itens.
+4. Todo item sai daqui com release: o que o `sabia projeto` avisar sem release, coloque numa delas antes de gravar.
+5. Sem Início, Fim nem Depende de: no escopo `fechado`, as datas saem do cronograma dos itens, e a ordem entre as releases,
+   das precedências deles. O `sabia projeto` monta o `roadmap.md` com isso.
 
 A decisão é de quem tem `produto`.
 

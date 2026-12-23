@@ -1,5 +1,5 @@
 // O fluxo acumulado (CFD): quantas fatias e bugs havia em cada etapa, dia a dia, pelo histórico do `backlog.md` no git
-// (`sabia metricas --cfd` e a tela Métricas do `sabia painel`). Ninguém preenche nada, e o que o git não tem não se inventa:
+// (`sabia metricas --cfd` e a tela Entregas do `sabia painel`). Ninguém preenche nada, e o que o git não tem não se inventa:
 // o gráfico começa onde o histórico começa. Só lê.
 import path from "node:path";
 import { statusColuna, tabela } from "./status.mjs";

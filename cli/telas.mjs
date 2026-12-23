@@ -1,4 +1,4 @@
-// As telas de documentação da página do quadro (`sabia painel`) (Equipe, Acordos, Entregas, Roadmap, Métricas, Regras
+// As telas de documentação da página do quadro (`sabia painel`) (Entregas, Roadmap, Equipe, Backlog, Lições
 // aprendidas, Backlog e Projeto) e as abas que trocam entre elas e o quadro. Tudo aqui só mostra: os dados vêm de
 // `documentos.mjs`, embutidos em `documentos` no JSON da página. Sem eles (ou sem nenhum arquivo), as abas não aparecem
 // e a página é só o quadro. O desenho veio do protótipo kanban-documentos (v1, já apagado): a linha da fonte no
@@ -11,15 +11,14 @@ export const CSS_TELAS = `
 .bom-s{--cor:var(--bom)}
 .abas{display:flex;align-items:center;gap:2px;padding:0 20px;overflow-x:auto;box-shadow:inset 0 -1px 0 var(--suave)}
 .abas a{padding:8px 12px 9px;border-radius:var(--r-sm) var(--r-sm) 0 0;font:500 13px/18px var(--body);color:var(--title);text-decoration:none;white-space:nowrap}
-.abas a.n2{color:var(--muted);font-weight:400}
 .abas i{flex:none;width:1px;height:16px;margin:0 8px;background:var(--suave-h)}
 .abas a:hover{background:var(--suave)}
 .abas a[aria-current="page"]{color:var(--title);font-weight:600;box-shadow:inset 0 -3px 0 var(--aba-ativa)}
 :root:not([data-tela="quadro"]) :is(#ciclo,.barra,#quadro,#lista){display:none!important}
 :root[data-tela="quadro"] #telas{display:none}
 #telas{padding-top:16px}
-/* a tela: um contêiner só, centrado, com teto de 1560px; as calhas de 20px são as do quadro (o padding do #telas) */
-.tela{max-width:1560px;margin:0 auto}
+/* a tela: a largura toda, com as calhas de 20px do quadro (o padding do #telas), iguais em todas as abas */
+.tela{margin:0}
 /* o resto vale só dentro da tela: as páginas da review e da retrospectiva levam este CSS pelas abas e têm o painel,
    os cartões e os selos delas */
 .tela .bloco{max-width:none;margin-inline:0}
@@ -100,11 +99,6 @@ export const CSS_TELAS = `
 .tela .med.cheio i{background:var(--atencao)}
 .tela .med.estourado i{background:var(--critico)}
 .tela .estado{display:flex;align-items:baseline;gap:6px;font:600 12px/16px var(--body);color:var(--title)}
-.tela .trab{display:grid;gap:8px;margin-top:8px;padding:10px 14px 12px;border-radius:8px;background:var(--card);box-shadow:var(--sombra)}
-.tela .trab-l{display:grid;grid-template-columns:128px minmax(80px,1fr) 80px 110px;gap:12px;align-items:center;font-size:13px;line-height:18px}
-.tela .trab-l b{font-weight:500;color:var(--title)}
-.tela .trab-n{text-align:right;color:var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tela .cab-l,.tela .cab-l .trab-n{font-size:12px;font-weight:600;color:var(--muted)}
 .tela .pilha{display:flex;gap:2px;height:14px}
 .tela :has(>.expl){align-self:stretch}
 .tela .expl{box-sizing:border-box;height:100%;padding:14px 16px;background:var(--card);box-shadow:var(--sombra)}
@@ -112,6 +106,7 @@ export const CSS_TELAS = `
 .tela .expl p{font-size:14px;line-height:21px}
 .tela .burnup{position:relative;margin-top:6px}
 .tela .burnup svg{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:720px){.tela .burnup{overflow-x:auto}.tela .burnup>svg{min-width:640px}}
 .tela .burnup text{font:400 12px var(--body);fill:var(--muted)}
 .tela .burnup text.f{font-weight:600;fill:var(--title)}
 .tela .burnup .fala{paint-order:stroke;stroke:var(--card);stroke-width:5px}
@@ -133,6 +128,43 @@ export const CSS_TELAS = `
 .tela .burnup-l{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:12px;line-height:18px;color:var(--ink)}
 .tela .burnup-l span{display:inline-flex;align-items:center;gap:6px}
 .tela .burnup-l svg{flex:none}
+.tela .requisitos-b{display:flex;gap:2px;height:16px;margin:4px 0 12px;border-radius:5px;overflow:hidden}
+.tela .requisitos-l{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;font-size:13px;line-height:20px}
+.tela .requisitos-l span{display:inline-flex;align-items:baseline;gap:7px}
+.tela .requisitos-l i{flex:none;width:10px;height:10px;border-radius:3px}
+.tela .requisitos-l small{font-size:12px;color:var(--muted)}
+.tela :is(.requisitos-b,.requisitos-l) i.r1{background:var(--brand)}
+.tela :is(.requisitos-b,.requisitos-l) i.r2{background:color-mix(in srgb,var(--brand) 42%,var(--card))}
+.tela :is(.requisitos-b,.requisitos-l) i.r3{background:color-mix(in srgb,var(--muted) 26%,var(--card))}
+/* as entregas, período a período: o nome, as datas, a meta, a barra do que foi feito e a conta */
+.tela .barra-i h2{font-size:15px;line-height:20px}
+.tela .barra-i .leg{margin-left:auto;font-size:12px;color:var(--muted)}
+.tela .barra-i .leg .q{margin-left:14px}
+.tela .ent>summary{display:grid;grid-template-columns:16px 84px 104px minmax(0,1fr) minmax(120px,260px) 64px;gap:12px;align-items:center}
+.tela .ent.sem-meta>summary{grid-template-columns:16px 130px minmax(0,1fr) minmax(120px,260px) 64px}
+.tela .ent>summary h2{white-space:nowrap}
+.tela .ent .mt{display:flex;align-items:center;gap:8px;min-width:0}
+.tela .ent .mt>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tela .ent .q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tela .ent .q b{color:var(--title)}
+.tela .ent .nums{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0;padding:12px 16px 0;font-size:13px;line-height:20px;color:var(--muted)}
+.tela .ent .nums b{font-weight:600;color:var(--title)}
+.tela .ent .nums b.nok{color:color-mix(in srgb,var(--critico) 78%,var(--title))}
+.tela .ent .notas li{position:relative;padding-right:76px}
+.tela .ent .notas em{position:absolute;right:0;top:0;font-style:normal;font-size:12px;color:var(--muted)}
+.tela .antigas>summary{padding:8px 14px 14px;font:600 13px/20px var(--body);color:var(--brand);cursor:pointer;list-style:none}
+.tela .antigas>summary::-webkit-details-marker{display:none}
+.tela .antigas[open]>summary{margin-bottom:6px}
+.tela .espera>summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;cursor:pointer;list-style:none;font-size:13px;color:var(--muted)}
+.tela .espera>summary::-webkit-details-marker{display:none}
+.tela .espera>summary h2{font-size:14px;line-height:20px}
+.tela .espera>summary b{color:var(--title)}
+.tela .espera>summary .i{width:16px;height:16px;transform:rotate(-90deg)}
+.tela .espera[open]>summary .i{transform:none}
+.tela .espera[open]>summary{margin-bottom:10px}
+.tela .espera .gf-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.tela .espera .gf-f:empty{display:none}
+.tela .burnup .frase{margin-bottom:10px}
 .tela .cfd path{stroke:var(--card);stroke-width:1.5;stroke-linejoin:round}
 .tela .cfd-l{display:flex;flex-wrap:wrap;gap:4px 6px;margin:8px 0 0}
 .tela .cfd-l button{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 8px;border:0;border-radius:var(--r-sm);background:none;font:400 12px/18px var(--body);color:var(--ink)}
@@ -151,7 +183,7 @@ export const CSS_TELAS = `
 .tela .pilha i{display:block;min-width:4px;border-radius:3px}
 .tela :is(.pilha,.leg) .p{background:var(--blue)}
 .tela :is(.pilha,.leg) .d{background:color-mix(in srgb,var(--blue) 42%,var(--card))}
-.tela :is(.pilha,.leg) .a{background:var(--suave-h)}
+.tela :is(.pilha,.leg) .a{background:color-mix(in srgb,var(--muted) 45%,var(--card))}
 .tela .leg{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-weight:500}
 .tela .leg i{width:10px;height:10px;border-radius:3px}
 .tela .leg i:not(:first-child){margin-left:8px}
@@ -286,7 +318,7 @@ export const CSS_TELAS = `
 .tela .doc table{margin-top:4px}
 .tela .doc :is(td,th){padding-left:0}
 @media (max-width:820px){.abas{padding-inline:12px}.tela .leitor{grid-template-columns:1fr}.tela .tempo-l{grid-template-columns:96px 1fr}}
-@media (max-width:720px){.tela .trab-l{grid-template-columns:1fr 1fr}.tela .trab-l :is(.pilha,.leg){grid-column:1/-1;order:3}}
+@media (max-width:900px){.tela .barra-i .leg{margin-left:0}.tela :is(.ent,.ent.sem-meta)>summary{grid-template-columns:16px auto minmax(0,1fr) auto}.tela .ent .q{grid-column:4;grid-row:1}.tela .ent .mt{grid-column:2/-1;grid-row:2}.tela .ent .mt>span:last-child{white-space:normal}.tela .ent .mt:empty{display:none}.tela .ent .vb{grid-column:2/-1;grid-row:3}}
 `;
 
 /** O cliente das telas: desenha as abas e, a cada troca (o `#<tela>` do endereço), a tela pedida. O quadro é a tela
@@ -327,36 +359,38 @@ export function telasCliente() {
   const situacao = (c) => (Q.situacoes || {})[c.status] || (Q.colunas.find((x) => x.id === c.coluna) || {}).nome || (c.status || "").replace(/-/g, " ").replace(/^./, (x) => x.toUpperCase());
   // a chave da sprint sem o ano, quando todas são do mesmo
   const umAno = new Set((M ? M.sprints : []).map((s) => s.chave.slice(0, 4))).size <= 1, curta = (c) => (umAno ? c.replace(/^\d{4}\//, "") : c);
-  // a sprint das entregas na tela Métricas (a escolhida ou a mais nova com entrega) e a ata aberta e a subaba da tela Backlog
-  let sprintM = null, docAberto = null, subBacklog = "itens", filtroReq = null, vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "quadro" ? "quadro" : "gantt"; } catch { return "gantt"; } })();
+  // a ata aberta, a subaba e o filtro dos requisitos da tela Backlog e a vista do Roadmap
+  let docAberto = null, subBacklog = "itens", filtroReq = null, vistaR = (() => { try { return localStorage.getItem("sabia-roadmap") === "quadro" ? "quadro" : "gantt"; } catch { return "gantt"; } })();
 
   // a grade de 12 colunas da tela: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham
   const g = (...cels) => '<div class="g">' + cels.filter((c) => c && c[1]).map(([span, html]) => '<div class="c' + span + '">' + html + "</div>").join("") + "</div>";
   const lista = (pares) => '<dl class="lista-def">' + pares.filter((p) => p && p[1] != null && p[1] !== "").map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("") + "</dl>";
   const dd = (x) => (x ? dia(x) : "—"), naFila = (c) => (c.entrou_em && !["concluida", "cancelada"].includes(c.status) ? dias(c.entrou_em, DOC.hoje) : null);
-  // o farol do prazo nos cartões de Entregas
+  // o farol do prazo nos cartões do Roadmap
   const PRAZO = { verde: ["ok", "no prazo"], amarelo: ["atencao", "no limite do prazo"], vermelho: ["critico", "depois do prazo"] };
-  const peq = (q, a, b) => q + " <small>" + (q === 1 ? a : b) + "</small>";
-  // a release do escopo aberto com o Fim declarado: o que falta, quanto cabe e quando termina
-  const releaseComPrazo = (r) => painel(r.release + " vai até " + dataBr(r.fim), (r.objetivos || []).map(md).join(" · "), [
-    tile("Faltam na release", peq(r.falta, "item", "itens"), r.feitos + " de " + r.total + " feitos"),
-    tile("Cabem até o fim", peq(r.cabem, "item ou mais", "itens ou mais"), "com 85% de chance · " + pl(r.periodos, r.unidade, r.unidade + "s")),
-    tile("Termina até", dataBr(r.p85), "com 85% de chance · mais provável em torno de " + dia(r.p50), { estado: PRAZO[r.farol] })]);
-  // o projeto de escopo fechado: os números, o burn-up até 100% e a frase do ritmo
+  const peq = (q, a, b) => q + " <small>" + (q === 1 ? a : b) + "</small>", numeros = (tiles) => '<section class="painel"><div class="tiles">' + tiles.filter(Boolean).join("") + "</div></section>";
+  // a release do escopo aberto com o Fim declarado. O que cabe vem primeiro: só depende do ritmo que a equipe já teve; o
+  // "termina até" conta com os itens de hoje, e no escopo aberto eles mudam
+  const releaseComPrazo = (r) => numeros([
+    tile("Cabem na " + esc(r.release) + " até " + dia(r.fim), peq(r.cabem, "item ou mais", "itens ou mais"), "com 85% de chance · " + pl(r.periodos, r.unidade, r.unidade + "s")),
+    tile("Na " + esc(r.release) + " hoje", peq(r.falta, "item a fazer", "itens a fazer"), r.feitos + " de " + r.total + " feitos"),
+    tile("Termina até", dataBr(r.p85), "com 85% de chance, se nada mais entrar", { estado: [PRAZO[r.farol][0], PRAZO[r.farol][1] + " (" + dia(r.fim) + ")"] })]);
+  // o projeto de escopo fechado: quanto está feito, quando termina, o ritmo contra o que o prazo pede e o burn-up até 100%
   function projetoFechado(B) {
     if (!B.total) return nada("O backlog ainda não tem fatia nem bug: o burn-up aparece quando o projeto for dividido em itens.");
-    const U = B.unidade, us = (q) => pl(q, U, U + "s"), V = B.previsao, Z = B.prazo, A = B.ate_prazo, venceu = Z && Z < DOC.hoje;
-    const tiles = [tile("Feito", B.pontos.at(-1).pct < 1 || B.falta ? Math.floor(100 * B.feitos / B.total) + "%" : "100%", B.feitos + " de " + pl(B.total, "item", "itens") + " · " + B.base + " no plano inicial" + (B.depois > 0 ? " e " + B.depois + " a mais desde então" : B.depois < 0 ? " e " + -B.depois + " a menos desde então" : "")),
-      tile("Falta", peq(B.falta, "item", "itens"), B.media != null ? "ritmo atual: " + n(B.media) + " por " + U : "sem " + U + " fechada ainda")];
+    const U = B.unidade, V = B.previsao, Z = B.prazo, A = B.ate_prazo, venceu = Z && Z < DOC.hoje;
+    const tiles = [tile("Feito", B.falta ? Math.floor(100 * B.feitos / B.total) + "%" : "100%", B.feitos + " de " + pl(B.total, "item", "itens") + (B.falta ? " · " + (B.falta === 1 ? "falta 1" : "faltam " + B.falta) : ""))];
     if (!B.falta) tiles.push(tile("Terminou em", B.concluido_em ? dataBr(B.concluido_em) : "—", Z ? "prazo: " + dataBr(Z) : "", Z && B.concluido_em ? { estado: B.concluido_em <= Z ? PRAZO.verde : PRAZO.vermelho } : null));
-    else tiles.push(V ? tile("Termina até", dataBr(V.p85), "com 85% de chance · mais provável em torno de " + dia(V.p50), Z ? { estado: [PRAZO[B.farol][0], PRAZO[B.farol][1] + " (" + dia(Z) + ")"] } : null) : tile("Termina até", "—", "ainda há poucas " + U + "s fechadas para prever"));
-    if (A && A.pct != null) tiles.push(venceu ? tile("Prazo", dataBr(Z), "já passou", { estado: PRAZO.vermelho }) : tile("Até o prazo chegamos a", A.pct + "%", "com 85% de chance · " + us(A.periodos) + " até " + dia(Z)));
-    let frase = "";
-    if (B.falta && venceu) frase = "<b>O prazo venceu em " + dataBr(Z) + " e " + (B.falta === 1 ? "falta 1 item" : "faltam " + B.falta + " itens") + ".</b>";
-    else if (V && B.precisa != null) frase = (B.farol === "vermelho" ? "<b>Para cumprir o prazo é preciso entregar " + pl(B.precisa, "item", "itens") + " por " + U + "; a equipe entrega " + n(B.media) + ".</b> Mantido o ritmo, cerca de " + pl(B.falta - A.itens, "item fica", "itens ficam") + " para depois de " + dia(Z) + "."
-      : "<b>O prazo pede " + pl(B.precisa, "item", "itens") + " por " + U + "; a equipe entrega " + n(B.media) + ".</b> Mantido o ritmo, " + (B.farol === "verde" ? "o projeto termina antes de " : "o projeto termina perto de ") + dia(Z) + (B.farol === "verde" ? "." : ", sem folga."));
+    else {
+      tiles.push(V ? tile("Termina até", dataBr(V.p85), "com 85% de chance, se nada mais entrar", Z ? { estado: [PRAZO[B.farol][0], PRAZO[B.farol][1] + " (" + dia(Z) + ")"] } : null) : tile("Termina até", "—", "ainda há poucas " + U + "s fechadas para prever"));
+      const pede = V && B.precisa != null && !venceu, sobra = pede && A && B.farol === "vermelho" ? Math.max(1, B.falta - A.itens) : 0;
+      tiles.push(tile("Ritmo", B.media == null ? "—" : n(B.media) + " <small>" + (B.media === 1 ? "item" : "itens") + " por " + U + "</small>",
+        B.media == null ? "sem " + U + " fechada ainda" : !pede ? "média desde o início" : B.farol === "vermelho" ? "mantido o ritmo, cerca de " + pl(sobra, "item fica", "itens ficam") + " para depois do prazo" : B.farol === "verde" ? "mantido o ritmo, termina antes do prazo" : "mantido o ritmo, termina perto do prazo, sem folga",
+        pede ? { estado: [PRAZO[B.farol][0], "o prazo pede " + n(B.precisa)] } : null));
+    }
+    const frase = B.falta && venceu ? '<p class="frase"><b>O prazo venceu em ' + dataBr(Z) + " e " + (B.falta === 1 ? "falta 1 item" : "faltam " + B.falta + " itens") + ".</b></p>" : "";
     const sem = B.sem_fatias.length ? '<p class="frase">' + ponto("atencao") + " " + (B.sem_fatias.length === 1 ? "O épico " : "Os épicos ") + B.sem_fatias.map((x) => elo(x)).join(", ") + (B.sem_fatias.length === 1 ? " ainda não tem fatias e não entra" : " ainda não têm fatias e não entram") + " na conta.</p>" : "";
-    return '<section class="painel"><div class="tiles">' + tiles.join("") + '</div></section><section class="grafico"><header><h2>Burn-up do projeto</h2><span>quanto do projeto está pronto, por ' + U + "</span></header>" + burnup(B) + (frase ? '<p class="frase">' + frase + "</p>" : "") + sem + "</section>";
+    return numeros(tiles) + '<section class="grafico"><header><h2>Burn-up do projeto</h2><span>quanto está pronto e quando chega a 100%</span></header>' + burnup(B) + frase + sem + "</section>";
   }
   // a migração: as regras do legado já provadas no sistema novo. Não entra na previsão: a conferência costuma fechar em lote
   function conferencia(C) {
@@ -376,10 +410,13 @@ export function telasCliente() {
     const [a, u] = L[k - 1], [b, v] = L[k];
     return u + (v - u) * dias(a, d) / dias(a, b);
   };
-  function burnup(B, { nome = "Burn-up do projeto", qual = "burnup", feito = "feito" } = {}) {
-    const W = 1180, H = 380, E = 48, D = 24, TP = 34, BX = 44, per = B.periodos, ini = per[0].inicio, fim = per.at(-1).fim, hoje = DOC.hoje, r1 = (x) => Math.round(x * 10) / 10;
+  // os gráficos saem na largura da tela e com a mesma altura: o texto não cresce na tela larga. A troca de largura redesenha
+  const larguraG = () => Math.max(640, (telas.clientWidth || 1252) - 72), ALTURA_G = 250, refazer = {};
+  function burnup(B, { nome = "Burn-up do projeto", qual = "burnup", feito = "feito", larg = 0 } = {}) {
+    refazer[qual] = (w) => burnup(B, { nome, qual, feito, larg: w });
+    const W = larg || larguraG(), H = ALTURA_G, E = 48, D = 24, TP = 34, BX = 44, per = B.periodos, ini = per[0].inicio, fim = per.at(-1).fim, hoje = DOC.hoje, r1 = (x) => Math.round(x * 10) / 10;
     const X = (d) => r1(E + (W - E - D) * Math.max(0, Math.min(1, dias(ini, d) / Math.max(1, dias(ini, fim))))), Y = (v) => r1(TP + (H - TP - BX) * (1 - v / 100));
-    const A = B.pontos.at(-1), xh = X(hoje), pts = B.pontos.map((p) => [X(p.em), Y(p.pct)]), V = B.previsao, xz = B.prazo ? X(B.prazo) : null, passo = Math.ceil(per.length / 22), txt = Math.floor(A.pct) + "% " + feito;
+    const A = B.pontos.at(-1), xh = X(hoje), pts = B.pontos.map((p) => [X(p.em), Y(p.pct)]), V = B.previsao, xz = B.prazo ? X(B.prazo) : null, passo = Math.ceil(per.length / Math.max(6, Math.floor(W / 54))), txt = Math.floor(A.pct) + "% " + feito;
     let s = [0, 25, 50, 75, 100].map((q) => '<line class="' + (q === 100 ? "cem" : "grade") + '" x1="' + E + '" x2="' + (W - D) + '" y1="' + Y(q) + '" y2="' + Y(q) + '"/><text x="' + (E - 8) + '" y="' + (Y(q) + 4) + '" text-anchor="end">' + q + "%</text>").join("");
     s += per.map((p, k) => (k % passo ? "" : '<text' + (k === B.atual ? ' class="f"' : "") + ' x="' + r1((X(p.inicio) + X(p.fim)) / 2) + '" y="' + (H - 22) + '" text-anchor="middle">' + esc(p.nome) + (B.unidade === "sprint" && k && p.inicio.slice(0, 4) !== per[k - passo].inicio.slice(0, 4) ? "/" + p.inicio.slice(2, 4) : "") + "</text>")).join("");
     s += '<text x="' + (W - D) + '" y="' + (H - 4) + '" text-anchor="end">' + (B.unidade === "semana" ? "semana de (segunda-feira)" : "sprint") + "</text>";
@@ -406,16 +443,27 @@ export function telasCliente() {
     if (leg.length === 1) leg.pop();
     return '<div class="burnup" data-burnup="' + qual + '"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + nome + ": " + txt + (V ? ", término previsto até " + dataBr(V.p85) + " com 85% de chance" : "") + '">' + s + "</svg></div>" + (leg.length ? '<p class="burnup-l">' + leg.map(([a, b]) => "<span>" + a + b + "</span>").join("") + "</p>" : "");
   }
-  // o fluxo acumulado: as etapas empilhadas, dia a dia; a janela e as faixas escondidas ficam nesta máquina
+  // onde o trabalho está parando: o que está pronto para começar, em andamento e impedido, dia a dia. A fila (nova e aceita) e a
+  // concluída ficam fora: no escopo aberto a fila só cresce, e quanto falta não é pergunta deste gráfico. A janela e as faixas
+  // escondidas ficam nesta máquina
   const CFD = M && M.cfd, JANELAS = [["30", "30 dias"], ["90", "3 meses"], ["0", "Tudo"]];
   let cfdJ = "90", cfdFora = [];
   try { const v = JSON.parse(localStorage.getItem("sabia-cfd") || "{}"); if (JANELAS.some(([k]) => k === v.j)) cfdJ = v.j; if (Array.isArray(v.fora)) cfdFora = v.fora; } catch {}
   const somaDia = (d, q) => new Date(Date.parse(d + "T00:00:00Z") + q * 864e5).toISOString().slice(0, 10);
   // os dias da janela, com a data; e as faixas à vista, de baixo para cima
   const cfdDias = () => { const q = Number(cfdJ), corte = q ? Math.max(0, CFD.dias.length - q) : 0; return CFD.dias.slice(corte).map((v, k) => ({ em: somaDia(CFD.inicio, corte + k), v })); };
-  const cfdFaixas = () => CFD.etapas.map((e, k) => ({ ...e, k })).filter((e) => !cfdFora.includes(e.chave));
+  const PARANDO = CFD ? CFD.etapas.map((e, k) => ({ ...e, k })).filter((e) => ["impedida", "em-andamento", "elegivel"].includes(e.chave)) : [];
+  if (PARANDO.every((e) => cfdFora.includes(e.chave))) cfdFora = [];
+  const cfdFaixas = () => PARANDO.filter((e) => !cfdFora.includes(e.chave));
+  // a leitura de hoje e há quantos dias seguidos há impedimento (não diz de qual item: o histórico só tem a contagem)
+  function falaDoCurso() {
+    const de = (c) => PARANDO.find((e) => e.chave === c).k, u = CFD.dias.at(-1), imp = u[de("impedida")];
+    let d = 0;
+    while (d < CFD.dias.length && CFD.dias.at(-1 - d)[de("impedida")]) d++;
+    return "<b>Hoje: " + u[de("em-andamento")] + " em andamento, " + pl(imp, "impedido", "impedidos") + " e " + pl(u[de("elegivel")], "pronto", "prontos") + " para começar.</b>" + (d > 1 ? " Há " + d + " dias seguidos existe item impedido." : "");
+  }
   function cfd() {
-    const P = cfdDias(), F = cfdFaixas(), W = 1180, H = 380, E = 48, D = 24, TP = 14, BX = 30, r1 = (x) => Math.round(x * 10) / 10, soma = (v) => F.reduce((s, f) => s + v[f.k], 0);
+    const P = cfdDias(), F = cfdFaixas(), W = larguraG(), H = ALTURA_G, E = 48, D = 24, TP = 14, BX = 30, r1 = (x) => Math.round(x * 10) / 10, soma = (v) => F.reduce((s, f) => s + v[f.k], 0);
     const topo = Math.max(1, ...P.map((p) => soma(p.v))), passoY = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((x) => topo / x <= 5) || 2000, max = Math.ceil(topo / passoY) * passoY;
     const X = (k) => r1(E + (W - E - D) * k / (P.length - 1)), Y = (v) => r1(TP + (H - TP - BX) * (1 - v / max));
     let s = "";
@@ -432,12 +480,26 @@ export function telasCliente() {
     const meia = (W - E - D) / (P.length - 1) / 2;
     s += '<line class="mira" y1="' + TP + '" y2="' + Y(0) + '"/>' + P.map((p, k) => { const a = Math.max(E, X(k) - meia), b = Math.min(W - D, X(k) + meia); return '<rect class="alvo" data-k="' + k + '" data-cx="' + X(k) + '" x="' + r1(a) + '" y="' + TP + '" width="' + r1(b - a) + '" height="' + (H - TP - BX) + '"/>'; }).join("");
     const u = P.at(-1), semanas = P.filter((p, k) => k === P.length - 1 || new Date(p.em + "T00:00:00Z").getUTCDay() === 1).reverse(), alto = [...F].reverse();
-    return '<section class="grafico"><header><h2>Fluxo acumulado</h2><span>quantas fatias e bugs há em cada etapa, dia a dia; a faixa que engorda é onde o trabalho está parando</span><div class="dir"><div class="seg" role="group" aria-label="Período do gráfico">'
+    return '<section class="grafico"><header><h2>Onde o trabalho está parando</h2><span>fatias e bugs prontos para começar, em andamento e impedidos, dia a dia</span><div class="dir"><div class="seg" role="group" aria-label="Período do gráfico">'
       + JANELAS.map(([k, nome]) => '<button type="button" data-cfd-j="' + k + '" aria-pressed="' + (k === cfdJ) + '">' + nome + "</button>").join("") + "</div></div></header>"
-      + (P.length < 2 ? "" : '<div class="burnup cfd" data-cfd><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Fluxo acumulado de ' + dataBr(P[0].em) + " a hoje. Hoje: " + CFD.etapas.map((e, k) => esc(e.nome) + " " + u.v[k]).join(", ") + '">' + s + "</svg></div>"
-        + '<div class="cfd-l" role="group" aria-label="Etapas: o clique esconde ou mostra">' + CFD.etapas.map((e, k) => '<button type="button" data-cfd-e="' + e.chave + '" aria-pressed="' + !cfdFora.includes(e.chave) + '"><i style="background:var(--cfd' + k + ')"></i>' + esc(e.nome) + "</button>").reverse().join("") + "</div>")
-      + (CFD.aviso ? '<p class="frase">' + esc(CFD.aviso) + "</p>" : "")
+      + (P.length < 2 ? "" : '<div class="burnup cfd" data-cfd><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Trabalho em curso de ' + dataBr(P[0].em) + " a hoje. Hoje: " + PARANDO.map((e) => esc(e.nome) + " " + u.v[e.k]).join(", ") + '">' + s + "</svg></div>"
+        + '<div class="cfd-l" role="group" aria-label="Etapas: o clique esconde ou mostra">' + PARANDO.map((e) => '<button type="button" data-cfd-e="' + e.chave + '" aria-pressed="' + !cfdFora.includes(e.chave) + '"><i style="background:var(--cfd' + e.k + ')"></i>' + esc(e.nome) + "</button>").reverse().join("") + "</div>")
+      + '<p class="frase">' + falaDoCurso() + "</p>" + (CFD.aviso ? '<p class="frase">' + esc(CFD.aviso) + "</p>" : "")
       + (P.length < 2 ? "" : '<details class="cfd-t"><summary>Ver os números, por semana</summary><table><thead><tr><th>Dia</th>' + alto.map((f) => "<th>" + esc(f.nome) + "</th>").join("") + "</tr></thead><tbody>" + semanas.map((p) => "<tr><td>" + dataBr(p.em) + "</td>" + alto.map((f) => "<td>" + p.v[f.k] + "</td>").join("") + "</tr>").join("") + "</tbody></table></details>") + "</section>";
+  }
+  // os requisitos já escritos: implementados (o que subiu ao ELM conta aqui), aprovados sem implementar e sem aprovação. Só no
+  // escopo fechado: no aberto eles vão surgindo, e o percentual cairia sem a equipe ter piorado
+  function barraDeRequisitos() {
+    const RQ = DOC.requisitos;
+    if (DOC.escopo !== "fechado" || !RQ || !(RQ.linhas.length + RQ.no_elm)) return "";
+    const q = [RQ.no_elm, 0, 0];
+    for (const l of RQ.linhas) q[l.estado === "implementado" ? 0 : l.estado === "aprovado" || (l.estado === "em-desenvolvimento" && l.aprovado) ? 1 : 2]++;
+    // os três percentuais somam 100: a sobra do arredondamento vai para as maiores frações
+    const T = q[0] + q[1] + q[2], cru = q.map((x) => 100 * x / T), pct = cru.map(Math.floor);
+    for (const k of [0, 1, 2].sort((a, b) => cru[b] % 1 - cru[a] % 1).slice(0, 100 - pct[0] - pct[1] - pct[2])) pct[k]++;
+    const NOMES_R = ["implementados", "aprovados, falta implementar", "falta aprovar"], sem = RQ.fatias_sem.length;
+    return '<section class="grafico"><header><h2>Requisitos</h2><span>' + pl(T, "escrito", "escritos") + " até hoje" + (sem ? " · " + pl(sem, "fatia ainda sem requisito", "fatias ainda sem requisito") : "") + '</span><div class="dir"><a href="#backlog" data-ver-req>ver a lista</a></div></header><div class="requisitos-b" role="img" aria-label="'
+      + NOMES_R.map((x, k) => pct[k] + "% " + x).join("; ") + '">' + q.map((x, k) => (x ? '<i class="r' + (k + 1) + '" style="flex:' + x + '"></i>' : "")).join("") + '</div><p class="requisitos-l">' + NOMES_R.map((x, k) => '<span><i class="r' + (k + 1) + '"></i><b>' + pct[k] + "%</b> " + x + " <small>" + q[k] + "</small></span>").join("") + "</p></section>";
   }
   const TELA = {
     equipe() {
@@ -525,37 +587,60 @@ export function telasCliente() {
         + g([12, tiles.length ? painel("Fluxo", "os limites contra o quadro de agora" + (SP ? " · sprint atual, " + esc(SP.chave) : ""), tiles) : ""], ...tem.map((b, k) => [spans[k], b]));
     },
     entregas() {
-      const S = DOC.entregas || [], B = DOC.burnup, U = KB ? "semana" : "sprint", us = (q) => pl(q, U, U + "s");
-      const de = [KB ? "<code>" + esc(DOC.arquivos.backlog) + "</code> (a <code>concluida_em</code> dos itens)" : "<code>" + esc(DOC.arquivos.entregas) + "</code>" + (B ? " e, o burn-up, o <code>" + esc(DOC.arquivos.backlog) + "</code>" : ""), KB ? "ninguém: é calculado, uma seção por semana" : "<code>sa-planejamento.review</code> (passo historico)",
-        B ? "100% são as fatias e os bugs do backlog, sem os cancelados. A sustentação fica fora. Quando entra item, o percentual cai." : ""];
-      const PR = DOC.precedencias, topo = (B ? projetoFechado(B) : (DOC.com_prazo || []).map(releaseComPrazo).join("")) + (DOC.conferencia ? conferencia(DOC.conferencia) : "")
-        + (PR && PR.avisos.length ? '<ul class="velhas">' + PR.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + (PR.velho ? "<li>" + ponto("neutro") + "<span>O cronograma ficou para trás: peça ao agente para refazer, ou rode <code>npx sabia cronograma --refazer</code>.</span></li>" : "") + "</ul>" : "")
-        + (PR && !PR.ciclo && PR.itens.some((i) => i.deps.length) ? '<section class="grafico" data-grafo></section>' : "");
-      const feito = B && B.total ? "<b>" + B.feitos + " de " + pl(B.total, "item feito", "itens feitos") + "</b>" + (DOC.meta ? " · " + esc(DOC.meta) : "") : "";
-      if (!S.length) return cab(feito || (KB ? "nenhuma entrega ainda" : "nenhuma sprint no histórico"), ...de) + topo + nada(KB ? "Nenhum item concluído ainda: cada item concluído entra na semana da <code>concluida_em</code>." : "O histórico ainda não tem sprint: a <code>sa-planejamento.review</code> grava a primeira.");
+      // o que foi entregue e o ritmo, por sprint ou, no kanban, por semana. O histórico é da review; os números são os da
+      // `sabia metricas`; quando termina fica no Roadmap
+      const S = DOC.entregas || [], U = KB ? "semana" : "sprint", us = (q) => pl(q, U, U + "s"), F = M && M.fluxo, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
+      const de = [KB ? "<code>" + esc(DOC.arquivos.backlog) + "</code> e <code>kanban.md</code>" : "<code>" + esc(DOC.arquivos.entregas) + "</code>, <code>sprints/**/sprint-&lt;nn&gt;.md</code> e <code>backlog.md</code>", KB ? "ninguém: é calculado, uma seção por semana" : "<code>sa-planejamento.review</code> (o histórico); os números são calculados (<code>sabia metricas</code>)"];
+      // cada período junta as entregas dele e os números: a sprint pela chave, a semana pelo início; a sprint aberta fica no quadro
+      const chaveDe = (s) => (KB ? s.inicio : s.chave), por = new Map(), soma = (m) => m.vazao.desenvolvimento + m.vazao.atendimento + m.vazao["especificação"];
+      for (const s of S) por.set(chaveDe(s), { chave: s.chave, inicio: s.inicio, fim: s.fim, meta: s.meta, resultado: s.resultado, grupos: s.grupos, m: null });
+      for (const m of M ? M.sprints : []) {
+        const p = por.get(chaveDe(m));
+        if (p) p.m = m;
+        else if (!m.aberta && (!KB || soma(m))) por.set(chaveDe(m), { chave: m.chave, inicio: m.inicio, fim: m.fim, meta: m.meta, resultado: m.meta_medida && m.meta_medida.resultado, grupos: [], m });
+      }
+      const P = [...por.entries()].sort(([a], [b]) => String(b).localeCompare(String(a))).map(([, p]) => p), maior = Math.max(1, ...P.map((p) => (p.m ? soma(p.m) : 0)));
+      // o tempo de cada item, do primeiro início à conclusão, com os dias de cada trabalho na dica
+      const TEMPO = new Map((M ? M.sprints : []).flatMap((m) => m.entregas).filter((e) => !e.aberto && e.lead_time != null).map((e) => [e.id, e]));
+      const tempo = (i) => { const e = [i.id, ...i.refs].map((x) => TEMPO.get(x)).find(Boolean);
+        return e ? '<em title="' + esc([e.tamanho && "tamanho " + e.tamanho, ...["especificação", "desenvolvimento", "atendimento"].filter((t) => e.dias[t] != null).map((t) => t + ": " + emDias(e.dias[t]))].filter(Boolean).join(" · ")) + '">' + (e.lead_time < 1 ? "no dia" : emDias(e.lead_time)) + "</em>" : ""; };
       const ref = (r) => elo(r), SELO = [[/^Novidades/i, "nov"], [/^Corre/i, "cor"], [/^Atendimentos/i, "ate"], [/^Épicos/i, "epi"]], selo = (t) => (SELO.find(([r]) => r.test(t)) || [0, "nov"])[1];
       // novidade e correção: o título do que mudou em negrito, a frase e as referências; atendimento e épico: o id e o título
       // a release da entrega: a do id dela ou a da primeira referência que tem release
       const RD = DOC.release_de || {}, relDe = (i) => [i.id, ...i.refs].filter(Boolean).map((r) => RD[String(r).toLowerCase()]).find(Boolean) || "";
-      const item = (i) => '<li data-r="' + esc(relDe(i)) + '">' + (i.frase || i.refs.length ? "<b>" + md(i.titulo) + "</b>" + (i.frase ? " — " + md(i.frase) : "") + (i.refs.length ? " <small>" + i.refs.map(ref).join(" · ") + "</small>" : "")
+      const item = (i) => '<li data-r="' + esc(relDe(i)) + '">' + tempo(i) + (i.frase || i.refs.length ? "<b>" + md(i.titulo) + "</b>" + (i.frase ? " — " + md(i.frase) : "") + (i.refs.length ? " <small>" + i.refs.map(ref).join(" · ") + "</small>" : "")
         : (i.id ? ref(i.id) + " · " : "") + md(i.titulo) + (i.nota ? " <small>" + md(i.nota) + "</small>" : "")) + "</li>";
       const grupo = (gr) => '<h3><span class="selo" data-p="' + selo(gr.titulo) + '">' + esc(gr.titulo) + '</span></h3><ul data-g="' + esc(gr.titulo) + '">' + gr.itens.map(item).join("") + "</ul>";
-      const u = S[0], doGrupo = S.flatMap((s) => s.grupos), RS = [...new Set(doGrupo.flatMap((gr) => gr.itens.map(relDe)).filter(Boolean))].sort(), GS = [...new Set(doGrupo.map((gr) => gr.titulo))];
+      const seg = (cls, q, nome) => (q ? '<i class="' + cls + '" style="flex:' + q + '" title="' + nome + ": " + q + '"></i>' : "");
+      const linha = (p, k) => {
+        const m = p.m, r = m && m.resumo, L = r && r.lead_medio.desenvolvimento, estourou = m && m.reserva != null && r.atendimento.linhas > m.reserva, datas = p.inicio && p.fim ? dia(p.inicio) + " → " + dia(p.fim) : "", ok = p.resultado === "atingida", v = m && m.vazao;
+        const nums = m ? [!KB && p.resultado ? 'Meta <b class="' + (ok ? "ok" : "nok") + '">' + esc(p.resultado) + "</b>" : "", !KB && r.linhas ? "Terminou <b>" + r.concluidas + " de " + r.linhas + "</b> " + (r.linhas === 1 ? "trabalho" : "trabalhos") : "", L != null ? "Tempo médio de um item <b>" + emDias(L) + "</b>" : "",
+          r.sle ? "Dentro do combinado" + (sle ? " (até " + pl(sle.dias, "dia", "dias") + ")" : "") + " <b>" + r.sle.dentro + " de " + r.sle.medidos + "</b>" : "", !KB && m.reserva != null ? "Atendimento <b" + (estourou ? ' class="nok"' : "") + ">" + r.atendimento.linhas + " de " + m.reserva + "</b> " + (m.reserva === 1 ? "reservado" : "reservados") : ""].filter(Boolean) : [];
+        return '<details class="bloco ent' + (KB ? " sem-meta" : "") + '"' + (k ? "" : " open") + "><summary>" + SETA + "<h2>" + esc(KB ? datas || p.chave : curta(p.chave)) + "</h2>" + (KB ? "" : '<span class="n">' + datas + "</span>")
+          + '<span class="mt">' + (p.meta ? (p.resultado ? '<span class="ponto ' + (ok ? "ok" : "critico") + '" role="img" aria-label="meta ' + esc(p.resultado) + '" title="Meta ' + esc(p.resultado) + '"></span>' : "") + "<span>" + md(p.meta) + "</span>" : "") + "</span>"
+          + '<span class="vb">' + (v && soma(m) ? '<span class="pilha" style="width:' + Math.round(100 * soma(m) / maior) + '%">' + seg("p", v.desenvolvimento, "desenvolvimento") + seg("a", v["especificação"], "especificação") + seg("d", v.atendimento, "atendimento") + "</span>" : "") + "</span>"
+          + '<span class="q"' + (v ? ' title="desenvolvimento ' + v.desenvolvimento + " + especificação " + v["especificação"] + " · atendimento " + v.atendimento + ' fora da conta"' : "") + ">" + (v ? "<b>" + v.planejavel + "</b>" + (!KB && m.prevista != null ? " de " + m.prevista : "") : "") + "</span></summary>"
+          + '<div class="rola">' + (nums.length ? '<p class="nums">' + nums.map((x) => "<span>" + x + "</span>").join("") + "</p>" : "") + '<div class="notas">' + (p.grupos.map(grupo).join("") || '<p class="geral">Nenhuma entrega registrada nesta ' + U + ".</p>")
+          + (KB ? "" : '<p class="elos"><a href="' + BASE + "/review/?sprint=" + encodeURIComponent(p.chave) + '">Review desta sprint</a> · <a href="' + BASE + "/retrospectiva/?sprint=" + encodeURIComponent(p.chave) + '">Retrospectiva desta sprint</a></p>') + "</div></div></details>";
+      };
+      // os números: o ritmo, o tempo de um item e, no scrum, o previsto contra o feito; no kanban, o que volta da revisão
+      const CT = F && F.cycle_time, PF = M && M.previsto_feito, RV = F && F.revisao, grande = (q, um, muitos) => n(q) + " <small>" + (q === 1 ? um : muitos) + "</small>";
+      const topo = F ? numeros([tile("Entregas", F.media == null ? "—" : grande(F.media, "item por " + U, "itens por " + U), F.media == null ? "sem " + U + " fechada ainda" : "fatias e bugs, média desde o início"),
+        tile("Tempo de um item", CT.itens ? grande(CT.p85, "dia ou menos", "dias ou menos") : "—", CT.itens ? "85% dos " + pl(CT.itens, "item", "itens") + " · metade sai em " + CT.p50 : "nenhum item concluído ainda"),
+        KB ? (RV && RV.itens ? tile("Volta da revisão", n(RV.taxa_retrabalho) + "%", "dos " + pl(RV.itens, "item", "itens") + " com MR voltaram ao menos uma vez") : "") : tile("Previsto × feito", PF.pct != null ? PF.pct + "%" : "—", PF.sprints.length ? PF.feita + " feitos de " + PF.prevista + " previstos · " + (PF.sprints.length === 1 ? "a última sprint" : "as " + PF.sprints.length + " últimas") : "sem sprint fechada com a previsão")]) : "";
+      const doGrupo = P.flatMap((p) => p.grupos), RS = [...new Set(doGrupo.flatMap((gr) => gr.itens.map(relDe)).filter(Boolean))].sort(), GS = [...new Set(doGrupo.map((gr) => gr.titulo))], VISTAS = 6;
       const escolha = (rot, campo, todos, xs) => (xs.length > 1 ? '<label class="campo">' + rot + ' <select data-entregas="' + campo + '"><option value="">' + todos + "</option>" + xs.map((x) => "<option>" + esc(x) + "</option>").join("") + "</select></label>" : "");
-      const filtro = RS.length > 1 || GS.length > 1 ? '<div class="barra-i">' + escolha("Entregas da release", "r", "todas", RS) + escolha("Tipo", "g", "todos", GS) + '<span class="conta" data-conta-e>' + us(S.length) + " com entrega</span></div>" : "";
-      // todas as sprints na mesma página, a mais nova aberta; cada uma com os atalhos da review, da retrospectiva e das métricas dela
-      if (KB) return cab(feito || "<b>" + pl(S.length, "semana", "semanas") + "</b> com entrega · " + pl(S.reduce((q, s) => q + s.grupos.reduce((a, gr) => a + gr.itens.length, 0), 0), "item concluído", "itens concluídos"), ...de)
-        + topo + filtro + S.map((s, k) => bloco(s.chave, dia(s.inicio) + " → " + dia(s.fim), "", '<div class="notas">' + s.grupos.map(grupo).join("") + "</div>", k === 0)).join("");
-      return cab(feito || "<b>" + pl(S.length, "sprint", "sprints") + "</b> no histórico · a mais nova, " + esc(u.chave) + (u.resultado ? ": meta <b>" + esc(u.resultado) + "</b>" : ""), ...de)
-        + topo + filtro + S.map((s, k) => bloco(s.chave, s.inicio ? dia(s.inicio) + " → " + dia(s.fim) : "", s.meta ? "Meta: " + md(s.meta) + (s.resultado ? ' — <b class="' + (s.resultado === "atingida" ? "ok" : "nok") + '">' + s.resultado + "</b>" : "") : "",
-          '<div class="notas">' + (s.grupos.map(grupo).join("") || '<p class="geral">Nenhuma entrega registrada nesta sprint.</p>')
-          + '<p class="elos"><a href="' + BASE + '/review/?sprint=' + encodeURIComponent(s.chave) + '">Review desta sprint</a> · <a href="' + BASE + '/retrospectiva/?sprint=' + encodeURIComponent(s.chave) + '">Retrospectiva desta sprint</a>'
-          + (M && M.sprints.some((x) => x.chave === s.chave) ? ' · <a href="#metricas" data-sprint="' + esc(s.chave) + '">Métricas</a>' : "") + "</p></div>", k === 0)).join("");
+      const barra = '<div class="barra-i"><h2>' + (KB ? "Semana a semana" : "Sprint a sprint") + "</h2>" + escolha("Release", "r", "todas", RS) + escolha("Tipo", "g", "todos", GS) + '<span class="conta" data-conta-e aria-live="polite"></span>'
+        + (M ? '<span class="leg"><i class="p"></i>desenvolvimento<i class="a"></i>especificação<i class="d"></i>atendimento<span class="q">trabalhos feitos' + (KB ? "" : " de previstos") + "</span></span>" : "") + "</div>";
+      const lista = P.length ? barra + P.slice(0, VISTAS).map(linha).join("") + (P.length > VISTAS ? '<details class="antigas"><summary>' + (P.length === VISTAS + 1 ? "Ver a mais antiga" : "Ver as " + (P.length - VISTAS) + " mais antigas") + "</summary>" + P.slice(VISTAS).map((p, k) => linha(p, k + VISTAS)).join("") + "</details>" : "")
+        : nada(KB ? "Nenhum item concluído ainda: cada item concluído entra na semana da <code>concluida_em</code>." : "Nenhuma sprint fechada ainda: a <code>sa-planejamento.review</code> grava as entregas da primeira.");
+      return cab("<b>O que já entregamos, e em que ritmo?</b>" + (P.length ? " · " + us(P.length) + (KB ? " com entrega" : " no histórico") : ""), ...de) + topo + barraDeRequisitos() + (CFD ? cfd() : "") + lista;
     },
     roadmap() {
-      const RM = DOC.roadmap, R = RM.releases, FORA = RM.sem_release || [], F = DOC.escopo === "fechado", FEITO = ["concluida", "concluido"];
+      // "vamos terminar no prazo?": os números, o burn-up (escopo fechado) e o calendário das releases; no fim, quem espera quem
+      const B = DOC.burnup, PR = DOC.precedencias, RM = DOC.roadmap || { releases: [], avisos: [], setas: [] }, R = RM.releases, FORA = RM.sem_release || [], F = DOC.escopo === "fechado", FEITO = ["concluida", "concluido"];
       const de = ["<code>" + esc(DOC.arquivos.roadmap) + "</code> (os objetivos" + (F ? "" : ", as datas") + " e a conclusão) e a coluna <code>release</code> do <code>backlog.md</code> (os itens)", "<code>sa-planejamento.inicial</code> (as releases) e a página do item (a release dele), por quem tem produto",
-        F ? "No escopo fechado, o início e o fim de cada release são calculados pelas datas dos itens dela: as reais e, do que falta, as do <code>cronograma.md</code>. As setas saem da coluna <code>depende de</code>." : "No escopo aberto, o início e o fim são declarados; só a release com Fim tem previsão."];
+        F ? "100% são as fatias e os bugs do backlog, sem os cancelados; a sustentação fica fora, e quando entra item o percentual cai. O início e o fim de cada release são calculados pelas datas dos itens dela: as reais e, do que falta, as do <code>cronograma.md</code>. As setas saem da coluna <code>depende de</code>." : "No escopo aberto, o início e o fim são declarados; só a release com Fim tem previsão. Não há burn-up nem percentual: os itens vão surgindo, e falta o total."];
       const avisos = RM.avisos.length ? '<ul class="velhas">' + RM.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + "</ul>" : "";
       const feito = (x) => FEITO.includes(x.status), folhas = R.flatMap((r) => (r.subs && r.subs.length ? r.subs : [r])), conta = (f) => folhas.filter(f).length;
       const sit = (x) => (feito(x) ? "concluído" + (x.concluida_em ? " em " + dia(x.concluida_em) : "") : situacao(x));
@@ -568,9 +653,15 @@ export function telasCliente() {
       const detalhe = (r) => (r.itens.length ? '<div class="rola">' + tab(ordem(r.itens)) + "</div>" : "") + porDividir(r).map((e) => "<p>" + elo(e.id) + " · " + esc(e.titulo) + " ainda não foi dividido em itens. Os que nascerem dele já vêm com a release dele.</p>").join("")
         + r.outros.map((x) => "<p>" + md(x) + "</p>").join("") + (r.itens.length || porDividir(r).length || r.outros.length ? "" : '<p class="geral">Nenhum item nesta release: preencha a coluna <code>release</code> do item no backlog.</p>');
       const atr = conta((r) => r.prazo === "atrasada"), risco = conta((r) => r.prazo === "em risco"), feitas = R.filter((r) => r.concluida_em).length;
-      const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (feitas ? " · " + pl(feitas, "concluída", "concluídas") : "") + (atr ? " · " + pl(atr, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+      const alertas = (atr ? " · " + pl(atr, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
+      const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (feitas ? " · " + pl(feitas, "concluída", "concluídas") : "") + alertas;
+      const doPlano = (PR && PR.avisos.length ? '<ul class="velhas">' + PR.avisos.map((a) => "<li>" + ponto("atencao") + "<span>" + md(a) + "</span></li>").join("") + (PR.velho ? "<li>" + ponto("neutro") + "<span>O cronograma ficou para trás: peça ao agente para refazer, ou rode <code>npx sabia cronograma --refazer</code>.</span></li>" : "") + "</ul>" : "");
+      const pergunta = B && B.total ? "<b>" + (DOC.prazo ? "Vamos terminar no prazo?" : "Quando terminamos?") + "</b>" + (DOC.meta ? " · " + esc(DOC.meta) : "") : (DOC.com_prazo || []).length ? "<b>Vamos cumprir a release?</b>" + (DOC.com_prazo.length === 1 && (DOC.com_prazo[0].objetivos || []).length ? " · " + DOC.com_prazo[0].objetivos.map(md).join(" · ") : "") : "";
+      const frase = pergunta ? pergunta + alertas : resumo;
+      const topo = (B ? projetoFechado(B) : (DOC.com_prazo || []).map(releaseComPrazo).join("")) + (DOC.conferencia ? conferencia(DOC.conferencia) : "");
+      const espera = PR && !PR.ciclo && PR.itens.some((i) => i.deps.length) ? '<details class="grafico espera"><summary>' + SETA + "<h2>Quem espera quem</h2><span>" + (PR.critico && PR.critico.itens ? "caminho crítico: <b>" + pl(PR.critico.itens, "item", "itens em sequência") + "</b>" + (PR.critico.fim ? ", até " + dia(PR.critico.fim) + ", sem folga" : "") : "a ordem entre os itens") + "</span></summary><div data-grafo></div></details>" : "";
       const fora = FORA.length ? bloco("Sem release", FORA.length, "preencha a coluna <code>release</code> do item no backlog", tab(FORA), R.length < 1) : "";
-      if (!R.length) return cab(resumo, ...de) + avisos + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
+      if (!R.length) return cab(frase, ...de) + avisos + doPlano + topo + espera + (fora || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
       const cartao = (x) => '<li data-tipo="' + esc(x.tipo) + '"><small>' + elo(x.id) + "</small>" + esc(x.titulo || "sem título") + "<em>" + esc([sit(x), feito(x) ? "" : x.responsavel].filter(Boolean).join(" · ")) + "</em></li>";
       const coluna = (nome, datas, obj, xs, eps, r) => { const fe = xs.filter(feito), ab = xs.filter((x) => !feito(x)), f = r && !r.concluida_em ? (r.previsao && { verde: "ok", amarelo: "atencao", vermelho: "critico" }[r.previsao.farol]) || (r.prazo === "atrasada" ? "critico" : "") : "";
         return '<section class="q-c"><header><h3>' + esc(nome) + (f ? ponto(f) : "") + "</h3><p>" + datas + '</p><p class="o">' + esc(obj) + "</p>" + (r && xs.length ? med(Math.round(100 * fe.length / xs.length)) + "<p>" + fe.length + " de " + pl(xs.length, "item", "itens") + "</p>" : "") + "</header><ul>" + ab.map(cartao).join("")
@@ -578,52 +669,8 @@ export function telasCliente() {
       const quadro = () => '<div class="q-rel" tabindex="0" role="region" aria-label="Itens por release">' + folhas.map((r) => coluna(r.release, r.concluida_em ? "concluída em " + dia(r.concluida_em) : r.inicio && r.fim ? dia(r.inicio) + " → " + dia(r.fim) : "sem datas", r.objetivos.join(" · "), r.itens, porDividir(r), r)).join("")
         + (FORA.length ? coluna("Sem release", "coluna release vazia", "", FORA, []) : "") + "</div>";
       const grupos = [{ releases: R, prazo: DOC.prazo, setas: RM.setas }], cal = vistaR !== "quadro", botao = (v, t) => '<button type="button" data-vista-r="' + v + '" aria-pressed="' + (vistaR === v) + '">' + t + "</button>";
-      return cab(resumo, ...de) + avisos + '<section class="grafico"><header><h2>Releases</h2><span>' + (F ? "início e fim calculados pelas datas dos itens" : "início e fim declarados por uma pessoa") + '</span><div class="dir">' + (cal ? window.sabiaGantt.legenda(grupos) : "")
-        + '<div class="seg" role="group" aria-label="Vista do roadmap">' + botao("gantt", "Calendário") + botao("quadro", "Quadro") + "</div></div></header>" + (cal ? window.sabiaGantt.html(grupos, { hoje: RM.hoje, periodos: RM.periodos || [], detalhe }) : quadro()) + "</section>" + (cal ? fora : "");
-    },
-    metricas() {
-      // por sprint ou, no modo kanban, por semana (as mesmas contas, com as linhas do kanban.md pela semana da conclusão);
-      // a previsão fica em Entregas e no Roadmap
-      const F = M.fluxo, rot = (s) => (KB ? "semana de " + dia(s.inicio) : curta(s.chave)), U = KB ? "semana" : "sprint", CICLO = KB ? "Semana" : "Sprint";
-      const V = M.vazao_media, PF = M.previsto_feito, sle = DOC.acordos && DOC.acordos.valores.sle && DOC.acordos.valores.sle.dias != null ? DOC.acordos.valores.sle : null;
-      // o histórico: a vazão média e o previsto contra o feito das três últimas sprints fechadas, e a vazão de cada sprint fechada (as oito mais novas)
-      const fechadas = M.sprints.filter((s) => !s.aberta).slice(0, 8), soma = (s) => s.vazao.desenvolvimento + s.vazao.atendimento + s.vazao["especificação"], maior = Math.max(1, ...fechadas.map(soma));
-      const seg = (cls, q, nome) => (q ? '<i class="' + cls + '" style="flex:' + q + '" title="' + nome + ": " + q + '"></i>' : "");
-      // as metas medidas pela review (a primeira linha da ## Métricas de cada sprint fechada): uma bolinha ao lado do nome, cheia
-      // na atingida e vazada na não atingida; o porquê fica no arquivo da sprint
-      const metas = fechadas.filter((s) => s.meta_medida), bolinha = (s) => { const r = s.meta_medida && s.meta_medida.resultado; return r ? '<i class="meta-b' + (r === "atingida" ? "" : " nao") + '" role="img" aria-label="meta ' + esc(r) + '" title="Meta ' + esc(r) + '"></i>' : ""; };
-      const vazao = '<div class="trab"><div class="trab-l cab-l"><span>' + CICLO + '</span><span class="leg"><i class="p"></i>desenvolvimento<i class="d"></i>atendimento<i class="a"></i>especificação' + (metas.length ? '<span class="metas"><i class="meta-b"></i>meta atingida<i class="meta-b nao"></i>meta não atingida</span>' : "") + '</span><span class="trab-n">' + (KB ? "" : "prevista") + '</span><span class="trab-n">feita</span></div>'
-        + (fechadas.map((s) => '<div class="trab-l"><b>' + esc(KB ? dia(s.inicio) : curta(s.chave)) + bolinha(s) + '</b><span class="pilha" style="width:' + Math.round(100 * soma(s) / maior) + '%">' + seg("p", s.vazao.desenvolvimento, "desenvolvimento") + seg("d", s.vazao.atendimento, "atendimento") + seg("a", s.vazao["especificação"], "especificação")
-          + '</span><span class="trab-n">' + (KB ? "" : n(s.prevista)) + '</span><span class="trab-n" title="desenvolvimento ' + s.vazao.desenvolvimento + " + especificação " + s.vazao["especificação"] + " · atendimento " + s.vazao.atendimento + ' fora da vazão">' + s.vazao.planejavel + "</span></div>").join("") || nada("Nenhuma " + U + " fechada ainda.")) + "</div>";
-      // a última sprint fechada: a conclusão das linhas e o atendimento contra a reserva (a mesma conta da ## Métricas)
-      const u = fechadas[0], ru = u && u.resumo, estourou = u && u.reserva != null && ru.atendimento.linhas > u.reserva;
-      const CT = F.cycle_time, historico = KB ? painel("Histórico da equipe", "semanas fechadas", [
-        tile("Itens entregues", n(F.media) + " <small>por semana</small>", "fatias e bugs concluídos, desde o início"),
-        u ? tile("Última semana", F.periodos.length ? pl(F.periodos.at(-1).vazao, "item", "itens").replace(/ (.+)/, " <small>$1</small>") : "—", "de " + dia(u.inicio) + " a " + dia(u.fim)) : "",
-        tile("Lead time típico", CT.itens ? pl(CT.p50, "dia", "dias").replace(/ (.+)/, " <small>$1</small>") : "—", CT.itens ? "metade dos " + CT.itens + " itens saiu em até esse tempo" : "nenhum item concluído ainda")].filter(Boolean)) : painel("Histórico da equipe", "sprints fechadas", [
-        tile("Vazão média", n(V.planejavel) + " <small>" + (V.planejavel === 1 ? "linha" : "linhas") + " por sprint</small>", V.sprints.length ? "desenvolvimento e especificação, sem o atendimento · " + (V.sprints.length === 1 ? "a última sprint fechada" : "média das " + V.sprints.length + " últimas") + (M.capacidade_85 ? "" : " · base do próximo planejamento") : "sem sprint fechada ainda"),
-        tile("Previsto × feito", PF.pct != null ? PF.pct + "%" : "—", PF.sprints.length ? "vazão prevista somada: " + PF.prevista + " · feita: " + PF.feita + " · " + (PF.sprints.length === 1 ? "a última sprint fechada" : "as " + PF.sprints.length + " últimas") : "sem sprint fechada com a vazão prevista"),
-        ru && ru.linhas ? tile("Conclusão", ru.pct_conclusao + "%", ru.concluidas + " de " + pl(ru.linhas, "linha", "linhas") + " · no prazo " + ru.no_prazo + " · depois " + ru.depois + " · em aberto " + ru.abertas + " · " + esc(curta(u.chave))) : "",
-        u && u.reserva != null ? tile("Reserva consumida", ru.atendimento.linhas + " <small>de " + pl(u.reserva, "item", "itens") + "</small>", (u.reserva && estourou ? "o atendimento usou " + n(Math.round(10 * ru.atendimento.linhas / u.reserva) / 10) + "× a reserva" : "atendimento na sprint") + " · " + esc(curta(u.chave)),
-          { estado: estourou ? ["critico", "estourada"] : ["bom-s", "dentro da reserva"] }) : ""].filter(Boolean));
-      // a sprint escolhida: o lead time e o SLE são dela, como na `sabia metricas`, e as entregas são as da seção ## Métricas
-      const S = M.sprints.find((s) => s.chave === sprintM) || M.sprints.find((s) => s.entregas.length) || M.sprints[0], r = S.resumo, L = r.lead_medio, comAtend = S.entregas.some((e) => e.dias.atendimento != null);
-      const escolha = '<div class="barra-i"><label class="campo">' + CICLO + ' <select id="sprint-metricas">' + M.sprints.map((s) => '<option value="' + esc(s.chave) + '"' + (s === S ? " selected" : "") + ">" + esc(KB ? rot(s) : s.chave) + (s.aberta ? " (atual)" : "") + "</option>").join("")
-        + '</select></label><span class="conta">só os blocos abaixo mudam com a ' + U + '</span></div>';
-      const daSprint = painel("Números da " + U, (KB ? "" : esc(S.chave) + " · ") + dia(S.inicio) + " → " + dia(S.fim), [
-        // o desenvolvimento do item inteiro (do primeiro início, especificação ou desenvolvimento, à conclusão); sem item concluído, diz
-        tile("Lead time médio", L.desenvolvimento == null ? "— <small>nenhum item concluído</small>" : n(L.desenvolvimento) + " <small>" + (L.desenvolvimento === 1 ? "dia" : "dias") + " · desenvolvimento</small>",
-          "do primeiro início à conclusão do item · atendimento " + (L.atendimento == null ? "nenhum concluído" : L.atendimento === 0 ? "no mesmo dia" : emDias(L.atendimento))),
-        sle ? tile("SLE · até " + pl(sle.dias, "dia", "dias"), r.sle ? r.sle.pct + "%" : "—", r.sle ? r.sle.dentro + " de " + pl(r.sle.medidos, "item", "itens") + (sle.percentual != null ? " · alvo " + esc(sle.percentual) + "%" : "") : "sem item medido nesta " + U,
-          { estado: r.sle && sle.percentual != null ? (r.sle.pct >= sle.percentual ? ["bom-s", "dentro do alvo"] : ["atencao", "abaixo do alvo"]) : null }) : ""].filter(Boolean));
-      const entregas = bloco("Entregas da " + U, KB ? rot(S) : S.chave, (KB ? "" : "a seção <code>## Métricas</code> do ") + "<code>" + esc(S.arquivo.split("/").pop()) + "</code>", S.entregas.length
-        ? "<table><thead><tr><th>Item</th><th>Tipo</th><th>Tam.</th><th>Especificação</th><th>Desenvolvimento</th>" + (comAtend ? "<th>Atendimento</th>" : "") + "<th>Lead time</th>" + (KB ? "" : "<th>No prazo</th>") + "</tr></thead><tbody>"
-          + S.entregas.map((e) => '<tr><td class="id">' + elo(e.id) + "</td><td>" + esc(e.tipo || "—") + "</td><td>" + esc(e.tamanho || "—") + "</td><td>" + emDias(e.dias["especificação"]) + "</td><td>" + emDias(e.dias.desenvolvimento) + "</td>" + (comAtend ? "<td>" + emDias(e.dias.atendimento) + "</td>" : "")
-            + "<td>" + emDias(e.lead_time) + "</td>" + (KB ? "" : "<td>" + (e.aberto ? '<span class="geral">em aberto</span>' : e.no_prazo ? "sim" : "não") + "</td>") + "</tr>").join("") + "</tbody></table>"
-        : nada("Nenhuma tarefa concluída nesta " + U + " ainda."));
-      const resumo = KB ? "<b>" + n(F.media) + "</b> itens por semana, em média" : u ? [esc(curta(u.chave)) + " fechada" + (u.meta_medida ? " com meta <b>" + esc(u.meta_medida.resultado) + "</b>" : ""), u.prevista != null ? "vazão " + u.vazao.planejavel + " de " + u.prevista + " prevista" : "", estourou ? "reserva <b>estourada</b>" : ""].filter(Boolean).join(" · ") : "nenhuma sprint fechada ainda";
-      return cab(resumo, (KB ? "<code>kanban.md</code>" : "<code>sprints/**/sprint-&lt;nn&gt;.md</code>") + " + <code>backlog.md</code>", "ninguém: é calculado (<code>sabia metricas</code>)")
-        + g([12, historico], [12, bloco("Vazão por " + U, "", "", vazao)], [12, CFD ? cfd() : ""], [12, escolha], [4, daSprint], [8, entregas]);
+      return cab(frase, ...de) + avisos + doPlano + topo + '<section class="grafico"><header><h2>Releases</h2><span>' + (F ? "início e fim calculados pelas datas dos itens" : "início e fim declarados por uma pessoa") + '</span><div class="dir">' + (cal ? window.sabiaGantt.legenda(grupos) : "")
+        + '<div class="seg" role="group" aria-label="Vista do roadmap">' + botao("gantt", "Calendário") + botao("quadro", "Quadro") + "</div></div></header>" + (cal ? window.sabiaGantt.html(grupos, { hoje: RM.hoje, periodos: RM.periodos || [], detalhe }) : quadro()) + "</section>" + espera + (cal ? fora : "");
     },
     regras() {
       const R = DOC.regras, RT = DOC.retro, CR = (DOC.sabia && DOC.sabia.regras_criticas) || [], ultima = R.regras.map((r) => r.desde).filter(Boolean).sort().at(-1), todas = !ultima || R.regras.every((r) => r.desde === ultima), novas = todas ? 0 : R.regras.filter((r) => r.desde === ultima).length;
@@ -775,28 +822,30 @@ export function telasCliente() {
         + g(...tipo.map((x) => [F ? 4 : 6, x]), [12, ficha], [espec ? 7 : 12, bloco("Comandos", P.comandos.length + (P.ci ? 1 : 0), "o que os agentes rodam", comandos)], [5, espec], [12, mudancas]);
     },
   };
-  // as abas, na ordem: [id, nome na aba, título da tela, a chave do dado]; depois do traço, as de consulta
-  const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["migracao", DOC.migracao && DOC.migracao.tipo === "atualização" ? "Atualização" : "Migração", DOC.migracao && DOC.migracao.tipo === "atualização" ? "Atualização da linguagem ou do framework" : "Migração do legado"], null,
-    ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "Backlog", "indice"], ["projeto", "Projeto"]].filter((a) => !a || a[0] === "quadro" || DOC[a[3] || a[0]] || (a[0] === "entregas" && (DOC.burnup || DOC.conferencia)));
-  const NOMES = ABAS.filter(Boolean), titulo = (id) => { const a = NOMES.find(([x]) => x === id); return a[2] || a[1]; }, corte = ABAS.indexOf(null);
+  // as abas, na ordem do trabalho: [id, nome na aba, título da tela]; a `telasDe` diz quais o projeto tem
+  const ABAS = [["quadro", "Quadro", "Quadro Kanban"], ...telasDe(DOC).map(([id, nome]) => [id, nome, id !== "migracao" ? nome : DOC.migracao.tipo === "atualização" ? "Atualização da linguagem ou do framework" : "Migração do legado"])];
+  const titulo = (id) => ABAS.find(([x]) => x === id)[2];
   const abas = $("#abas"), telas = $("#telas"), onde = $("#onde");
   // a review e a retrospectiva são páginas próprias do painel: abrem pelo ⋯ da sprint, no quadro
-  abas.innerHTML = ABAS.map((a, k) => (a ? '<a href="#' + a[0] + '"' + (k > corte ? ' class="n2"' : "") + ">" + esc(a[1]) + "</a>" : k > 1 && k < ABAS.length - 1 ? "<i></i>" : "")).join("");
+  abas.innerHTML = ABAS.map((a) => '<a href="#' + a[0] + '">' + esc(a[1]) + "</a>").join("");
   abas.hidden = false;
   let atual = null;
   function ir() {
-    // #documentos é o endereço antigo da aba Backlog
-    const pedida = location.hash.slice(1) === "documentos" ? "backlog" : location.hash.slice(1), id = NOMES.some(([x]) => x === pedida) ? pedida : "quadro", rolagem = id === atual ? telas.scrollTop : 0;
+    // #documentos e #metricas são endereços antigos: a aba Backlog e a Entregas, que ficou com as métricas
+    const hash = location.hash.slice(1), pedida = { documentos: "backlog", metricas: "entregas" }[hash] || hash, id = ABAS.some(([x]) => x === pedida) ? pedida : "quadro", rolagem = id === atual ? telas.scrollTop : 0;
     atual = id;
     raiz.dataset.tela = id;
     for (const a of abas.querySelectorAll("a")) { if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
     onde.firstChild.textContent = titulo(id);
     tituloAtual = titulo(id);
     telas.innerHTML = id === "quadro" ? "" : '<section class="tela" data-t="' + id + '" aria-label="' + esc(titulo(id)) + '">' + TELA[id]() + "</section>";
+    ajustarGraficos();
     telas.scrollTop = rolagem;
     if (id === "roadmap" && window.sabiaGantt) window.sabiaGantt.ligar(telas);
+    // o grafo das precedências fica recolhido e só se desenha ao abrir
     const gf = telas.querySelector("[data-grafo]");
-    if (gf && window.sabiaGrafo) window.sabiaGrafo.ligar(gf, DOC.precedencias, { pl, dia, elo: (x) => elo(x), situacao });
+    if (gf && window.sabiaGrafo) gf.closest("details").addEventListener("toggle", () => window.sabiaGrafo.ligar(gf, DOC.precedencias, { pl, dia, elo: (x) => elo(x), situacao }), { once: true });
+    if (id === "entregas" && telas.querySelector("[data-conta-e]")) filtrarEntregas();
   }
   // o filtro de uma tela: esconde as linhas (`data-filtra`) sem o texto e diz quantas ficaram
   // os botões de filtro (tela Backlog) somam à busca: a situação (aberto, fechado, urgente) e o tipo; dois de tipo valem um ou outro
@@ -812,13 +861,12 @@ export function telasCliente() {
     if (conta) conta.textContent = q || comTag.length || on.length ? " · " + vis + " de " + ls.length + " no filtro" : "";
   }
   telas.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.filtra) filtrar(e.target); });
-  // a sprint das entregas, na tela Métricas: o seletor dela e o atalho da tela Entregas
-  telas.addEventListener("change", (e) => { if (e.target.id === "sprint-metricas") { sprintM = e.target.value; ir(); } else if (e.target.dataset && e.target.dataset.entregas) filtrarEntregas(); });
+  telas.addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.entregas) filtrarEntregas(); });
   // o filtro da tela Entregas: a release e o tipo somam; a sprint ou a semana sem entrega no filtro some
   function filtrarEntregas() {
     const v = Object.fromEntries([...telas.querySelectorAll("[data-entregas]")].map((x) => [x.dataset.entregas, x.value])), ligado = Boolean(v.r || v.g);
     let blocos = 0, itens = 0;
-    for (const b of telas.querySelectorAll(".bloco")) {
+    for (const b of telas.querySelectorAll(".ent")) {
       let vis = 0;
       for (const ul of b.querySelectorAll("ul[data-g]")) {
         let q = 0;
@@ -831,8 +879,21 @@ export function telasCliente() {
       itens += vis;
     }
     const U = KB ? "semana" : "sprint";
-    telas.querySelector("[data-conta-e]").textContent = pl(blocos, U, U + "s") + " com entrega" + (ligado ? " · " + pl(itens, "item", "itens") + " no filtro" : "");
+    // com o filtro ligado, as antigas também aparecem
+    const velhas = telas.querySelector(".antigas");
+    if (velhas && ligado) velhas.open = true;
+    telas.querySelector("[data-conta-e]").textContent = ligado ? pl(itens, "item", "itens") + " em " + pl(blocos, U, U + "s") : "";
   }
+  // o gráfico que não saiu na largura da caixa dele (a coluna da aba Migração, a janela que mudou) é redesenhado
+  function ajustarGraficos() {
+    const troca = (gr, html) => { const t = document.createElement("div"); t.innerHTML = html; const novo = t.querySelector(".burnup"); if (novo) gr.replaceWith(novo); };
+    for (const gr of telas.querySelectorAll("[data-burnup],[data-cfd]")) {
+      const w = Math.max(640, Math.round(gr.clientWidth || 0));
+      if (!gr.clientWidth || !gr.querySelector("svg") || Math.abs(larguraDe(gr) - w) < 4) continue;
+      if (gr.dataset.burnup) troca(gr, refazer[gr.dataset.burnup](w)); else troca(gr, cfd());
+    }
+  }
+  const larguraDe = (gr) => gr.querySelector("svg").viewBox.baseVal.width;
   // a dica do burn-up: o período debaixo do ponteiro
   telas.addEventListener("pointermove", (e) => {
     for (const gr of telas.querySelectorAll("[data-burnup]")) dicaDo(gr, DOC[gr.dataset.burnup], e);
@@ -844,11 +905,11 @@ export function telasCliente() {
     const alvo = gr.contains(e.target) && e.target.closest(".alvo"), mira = gr.querySelector(".mira");
     let d = gr.querySelector(".burnup-d");
     if (!alvo) { if (d) d.remove(); mira.style.opacity = 0; return; }
-    const p = cfdDias()[Number(alvo.dataset.k)], cx = Number(alvo.dataset.cx), x = cx * gr.clientWidth / 1180;
+    const p = cfdDias()[Number(alvo.dataset.k)], cx = Number(alvo.dataset.cx), W = larguraDe(gr), x = cx * gr.querySelector("svg").getBoundingClientRect().width / W;
     mira.setAttribute("x1", cx); mira.setAttribute("x2", cx); mira.style.opacity = 1;
     if (!d) { d = document.createElement("div"); d.className = "burnup-d"; gr.append(d); }
     d.innerHTML = "<b>" + dataBr(p.em) + "</b>" + cfdFaixas().reverse().map((f) => '<i style="background:var(--cfd' + f.k + ')"></i>' + esc(f.nome) + ": " + p.v[f.k]).join("<br>");
-    d.style.left = Math.max(0, Math.min(gr.clientWidth - d.offsetWidth, cx > 800 ? x - d.offsetWidth - 14 : x + 14)) + "px";
+    d.style.left = Math.max(0, Math.min(gr.clientWidth - d.offsetWidth, cx > W * 0.68 ? x - d.offsetWidth - 14 : x + 14)) + "px";
   });
   telas.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-cfd-j],[data-cfd-e]");
@@ -876,12 +937,13 @@ export function telasCliente() {
     mira.setAttribute("x1", cx); mira.setAttribute("x2", cx); mira.style.opacity = 1;
     if (!d) { d = document.createElement("div"); d.className = "burnup-d"; gr.append(d); }
     d.innerHTML = "<b>" + esc(B.periodos[k].longo) + "</b>" + [conf ? "Conferido: " + n(p.pct) + "% (" + p.provadas + " de " + (B.conta === "cenário" ? pl(B.total, "cenário", "cenários") : pl(B.total, "regra", "regras")) + ")" : p ? "Feito: " + n(p.pct) + "% (" + p.feitos + " de " + p.escopo + ")" : "", b != null ? "Planejado: " + Math.round(b) + "%" : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? "Entrou 1 item" : "Entraram " + p.entraram + " itens") : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? "Saiu 1 item" : "Saíram " + -p.entraram + " itens") : ""].filter(Boolean).join("<br>");
-    const x = cx * gr.clientWidth / 1180;
-    d.style.left = (cx > 800 ? x - d.offsetWidth - 14 : x + 14) + "px";
+    const W = larguraDe(gr), x = cx * gr.querySelector("svg").getBoundingClientRect().width / W;
+    d.style.left = (cx > W * 0.68 ? x - d.offsetWidth - 14 : x + 14) + "px";
   }
   telas.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a[data-sprint]"), b = e.target.closest && e.target.closest(".arvore button[data-doc]");
-    if (a) sprintM = a.dataset.sprint;
+    const b = e.target.closest && e.target.closest(".arvore button[data-doc]");
+    // o "ver a lista" dos requisitos abre a subaba deles
+    if (e.target.closest && e.target.closest("[data-ver-req]")) subBacklog = "requisitos";
     // a árvore das atas (tela Backlog) troca a ata desenhada ao lado
     if (b) { docAberto = b.dataset.doc; ir(); }
     // as subabas do Backlog: itens, atas e glossário
@@ -901,10 +963,15 @@ export function telasCliente() {
     for (const d of telas.querySelectorAll(".fonte-btn[open]")) if (!d.contains(e.target)) d.open = false;
   });
   addEventListener("hashchange", ir);
+  // a janela mudou de largura: só os gráficos se redesenham; o que está aberto ou filtrado fica como está
+  let espera = null;
+  addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(ajustarGraficos, 150); });
   ir();
 }
 
-/** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas que o cliente monta, para as páginas da
- *  review e da retrospectiva mostrarem as abas do painel. */
-export const telasDe = (doc) => [["equipe", "Equipe"], ["acordos", "Acordos"], ["entregas", "Entregas"], ["roadmap", "Roadmap"], ["migracao", doc?.migracao?.tipo === "atualização" ? "Atualização" : "Migração"], ["metricas", "Métricas"], ["regras", "Lições aprendidas"], ["backlog", "Backlog", "indice"], ["projeto", "Projeto"]]
-  .filter(([id, , chave]) => doc?.[chave || id]).map(([id, nome]) => [id, nome]);
+/** As telas que o projeto tem, na ordem das abas (`[id, nome]`): as mesmas no painel e nas páginas da review e da
+ *  retrospectiva. Vai também no texto da página, com o cliente. */
+export function telasDe(doc) {
+  const tem = { entregas: doc?.entregas || doc?.metricas, roadmap: doc?.roadmap || doc?.burnup || doc?.conferencia, backlog: doc?.indice };
+  return [["entregas", "Entregas"], ["roadmap", "Roadmap"], ["migracao", doc?.migracao?.tipo === "atualização" ? "Atualização" : "Migração"], ["equipe", "Equipe"], ["backlog", "Backlog"], ["regras", "Lições aprendidas"], ["acordos", "Acordos"], ["projeto", "Projeto"]].filter(([id]) => (id in tem ? tem[id] : doc?.[id]));
+}

@@ -18,6 +18,7 @@
 | Campo | Valor |
 |---|---|
 | Objetivos | cobrança automática |
+| Depende de | R1 |
 | Início | 2027-03-01 |
 | Fim | 2027-04-30 |
 | Concluída em | |
@@ -38,6 +39,7 @@
 |---|---|
 | Dentro de | R2 |
 | Objetivos | cobrança por pix |
+| Depende de | R2.1 |
 | Início | 2027-04-01 |
 | Fim | 2027-04-30 |
 | Concluída em | |
@@ -55,8 +57,10 @@
   Sabiá não deduz a release pelo número. Um nível só, logo depois da release; as datas dentro do período dela. Na
   release com sub-releases, o item vai numa delas. Ela soma o avanço das sub-releases, fica com a previsão da última e só
   conclui depois de todas.
-- `Depende de` (campo opcional, os nomes das releases separados por vírgula): só para a espera que nenhum item explica. As
-  outras saem da coluna `depende de` do `backlog.md`, e o Calendário as desenha como setas.
+- `Depende de` (opcional, os nomes das releases separados por vírgula): a release só termina depois dessas. É daqui, nos dois
+  escopos, que saem as setas do Calendário; o da release vale para as sub-releases dela. No escopo `fechado`, o `sabia projeto`
+  o preenche pelas precedências dos itens. Item que espera outro de uma release que o campo não diz, ou de uma posterior,
+  vira aviso.
 - Não há a previsão no arquivo: o painel a calcula por Monte Carlo, sorteando a vazão de fatias e bugs dos períodos
   passados (as sprints fechadas no modo `scrum`, as semanas no `kanban`), com as releases em sequência. A data é a de 85%
   de chance (P85), com a faixa P50 a P95; a sustentação fica fora. Precisa de 3 sprints ou 4 semanas de histórico. No

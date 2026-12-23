@@ -1,7 +1,7 @@
 // node --test   (nesta pasta) — as precedências, o caminho crítico conferido à mão, a distribuição e o cronograma.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baseDe, caminhoCritico, duracoesDe, escreverCronograma, fimEmDias, lerCronograma, lerDepende, mudancasDe, planejadoNoDia, planejar, planoDoBurnup, redeDe, setasDe } from "./cronograma.mjs";
+import { baseDe, caminhoCritico, dependeDasReleases, duracoesDe, escreverCronograma, fimEmDias, lerCronograma, lerDepende, mudancasDe, planejadoNoDia, planejar, planoDoBurnup, preencherDependes, redeDe, setasDe } from "./cronograma.mjs";
 
 const it = (id, tamanho = "M", depende = "", o = {}) => ({ id, titulo: id, tipo: "fatia", status: "aceita", tamanho, pai: null, release: "R1", depende: lerDepende(depende), ...o });
 const D = { P: 1, M: 2, G: 3 }, dias = (x) => D[x.tamanho] ?? 2;
@@ -84,11 +84,23 @@ test("cronograma.md: grava, lê de volta, diz o que mudou e dá o planejado do b
   assert.equal(planoDoBurnup("2026-01-01"), null);
 });
 
-test("setas entre releases: saem dos itens, sem a que outra sequência já diz; o círculo vira aviso", () => {
+test("setas entre releases: saem do Depende de do roadmap.md, sem a que outra sequência já diz; os itens só avisam", () => {
   const r = (id, release, dep = "") => it(id, "M", dep, { release }), s = (xs, rs = []) => setasDe(xs, redeDe(xs), rs);
-  assert.deepEqual(s([r("A", "R1"), r("B", "R2", "A"), r("C", "R3", "B, A")]).setas, [{ de: "R1", para: "R2", itens: [["A", "B"]] }, { de: "R2", para: "R3", itens: [["B", "C"]] }]);
-  const c = s([r("A", "R2"), r("B", "R3", "A"), r("C", "R3"), r("D", "R2", "C")]);
-  assert.deepEqual([c.setas.length, c.avisos], [2, ["R2 e R3 esperam uma pela outra: B espera A; D espera C"]]);
+  const R = (release, depende = [], dentro_de = null) => ({ release, depende, dentro_de }), seq = [R("R1"), R("R2", ["R1"]), R("R3", ["R2", "R1"])];
+  const a = s([r("A", "R1"), r("B", "R2", "A"), r("C", "R3", "B, A")], seq);
+  assert.deepEqual([a.avisos, a.setas], [[], [{ de: "R1", para: "R2", itens: [["A", "B"]] }, { de: "R2", para: "R3", itens: [["B", "C"]] }]]);
+  // o arquivo não diz: sem seta, e o aviso diz o que escrever; o da release vale para a sub-release
+  const n = s([r("A", "R1"), r("B", "R2", "A")], [R("R1"), R("R2")]);
+  assert.deepEqual([n.setas, n.avisos], [[], ["R2: pelos itens, espera R1 (B espera A), e o roadmap.md não diz. Preencha o Depende de da release"]]);
+  assert.deepEqual(s([r("A", "R1"), r("B", "R2.1", "A")], [R("R1"), R("R2", ["R1"]), R("R2.1", [], "R2")]).avisos, []);
+  // o arquivo antigo, sem nenhum Depende de: o atualizar o preenche uma vez só
+  const velho = "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | o |\n\n## R2\n\n| Campo | Valor |\n|---|---|\n| Objetivos | p |\n| Fim | |\n", xs = [r("A", "R1"), r("B", "R2", "A")];
+  assert.match(preencherDependes(velho, [R("R1"), R("R2")], xs).texto, /\| Objetivos \| p \|\n\| Depende de \| R1 \|\n\| Fim/);
+  assert.equal(preencherDependes(velho, seq, xs), null);
+  assert.deepEqual([...dependeDasReleases(["R1", "R2", "R3"], [["R1", "R2"], ["R2", "R3"], ["R1", "R3"], ["R3", "R1"]])], [["R1", []], ["R2", ["R1"]], ["R3", ["R2"]]]);
+  const c = s([r("A", "R2"), r("B", "R3", "A"), r("C", "R3"), r("D", "R2", "C")], [R("R2"), R("R3", ["R2"])]);
+  assert.deepEqual([c.setas.length, c.avisos], [1, ["R2 tem item que espera a R3, contra a ordem das releases: D espera C"]]);
+  assert.deepEqual(s([], [R("R1", ["R2"]), R("R2", ["R1"])]).avisos, ["R1 e R2 esperam uma pela outra no roadmap.md"]);
   const d = s([], [{ release: "R1" }, { release: "R2", depende: ["r1", "R9"] }]);
   assert.deepEqual([d.setas, d.avisos], [[{ de: "R1", para: "R2", itens: [] }], ["R2: Depende de R9, que não existe no roadmap.md"]]);
 });
