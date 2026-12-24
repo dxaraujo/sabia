@@ -488,19 +488,20 @@ function yaml(d, ind = 0) {
   return Object.entries(d).flatMap(([k, v]) => {
     const chave = " ".repeat(ind) + JSON.stringify(k);
     if (ehObjeto(v)) return [`${chave}:`, ...yaml(v, ind + 2)];
+    if (Array.isArray(v) && v.some(ehObjeto)) return [`${chave}:`, ...v.map((x) => `${" ".repeat(ind + 2)}- { ${Object.entries(x).map(([c, y]) => `${JSON.stringify(c)}: ${JSON.stringify(y)}`).join(", ")} }`)];
     if (Array.isArray(v)) return [`${chave}: [${v.map((x) => JSON.stringify(x)).join(", ")}]`];
     return [`${chave}: ${JSON.stringify(v)}`];
   });
 }
 
-/** .opencode/agents/<nome>.md: mode e o mínimo de permission (task só para a própria cópia e os subagentes do projeto,
- *  e skill), com o prompt no corpo. */
+/** .opencode/agents/<nome>.md: mode e o mínimo de permissions (subagent só para a própria cópia e os subagentes do
+ *  projeto, e skill), com o prompt no corpo. No formato da V2, a última regra que casa vence: o `*` vem antes da exceção. */
 export function opencode(a) {
-  const p = {};
-  p.task = a.subagentes.length ? { "*": "deny", ...Object.fromEntries(a.subagentes.map((s) => [s, "allow"])) } : "deny";
-  p.skill = { "*": "deny", ...Object.fromEntries([...a.skills, ...a.skills_projeto.map(nomeSkill)].map((s) => [s, "allow"])) };
-  p.external_directory = { "*": "ask", "~/.sabia/*": "allow" };
-  const fr = { description: a.description, mode: a.mode, ...(a.modelo ? { model: a.modelo } : {}), permission: p };
+  const regras = (action, geral, liberados) => [["*", geral], ...unicos(liberados).map((r) => [r, "allow"])].map(([resource, effect]) => ({ action, resource, effect }));
+  const permissions = [...regras("subagent", "deny", a.subagentes),
+    ...regras("skill", "deny", [...a.skills, ...a.skills_projeto.map(nomeSkill)]),
+    ...regras("external_directory", "ask", ["~/.sabia/*"])];
+  const fr = { description: a.description, mode: a.mode, ...(a.modelo ? { model: a.modelo } : {}), permissions };
   return `---\n${yaml(fr).join("\n")}\n---\n\n${a.prompt}`;
 }
 
@@ -671,7 +672,9 @@ export function skillsDoOpencode(projeto, cfg) {
   } else {
     let j = {};
     if (existe(f)) try { j = JSON.parse(ler(f)); } catch (e) { throw new Error(`opencode.json: ${e.message}`); }
-    const fora = (Array.isArray(j.skills) ? j.skills : []).filter((p) => typeof p !== "string" || !p.startsWith(PREFIXO_TK));
+    // a V1 separava paths e urls; na V2 é uma lista só
+    const atuais = Array.isArray(j.skills) ? j.skills : [...(j.skills?.paths ?? []), ...(j.skills?.urls ?? [])];
+    const fora = atuais.filter((p) => typeof p !== "string" || !p.startsWith(PREFIXO_TK));
     const lista = [...fora.filter((p) => !pastas.includes(p)), ...pastas];
     const novo = { ...(existe(f) ? {} : { $schema: "https://opencode.ai/config.json" }), ...j };
     if (lista.length) novo.skills = lista; else delete novo.skills;

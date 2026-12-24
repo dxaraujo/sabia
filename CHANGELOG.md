@@ -1,5 +1,14 @@
 # Mudanças
 
+## 3.8.4
+
+- **opencode no formato da V2.** Os MCPs saem em `mcp.servers`, e os agentes, com `permissions` (`subagent` no lugar de `task`), em vez do
+  formato da V1, que o schema do opencode marca como descontinuado.
+- **`sabia atualizar` converte o `opencode.json` da V1:** todos os servidores vão para `mcp.servers`, `enabled: false` vira `disabled: true`,
+  `enabled: true` sai, e o `timeout` e o `oauth` passam aos nomes novos. O arquivo com comentários não é reescrito: sai um aviso. O opencode 1
+  não lê o formato novo: atualize-o antes.
+- **Pastas de skills:** o `skills` da V1 (`paths` e `urls`) vira a lista da V2. Antes, o gerador de agentes o apagava.
+
 ## 3.8.3
 
 - **Tarefa de prototipação.** `prototipação` é um trabalho próprio na sprint e no kanban, com responsável e datas, para quem faz só o protótipo. Conta na vazão. No ELM, as horas vão na tarefa ESP.

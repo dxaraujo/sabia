@@ -25,7 +25,7 @@ Roda na **sessão sem agente** da ferramenta (Kiro ou opencode, sem agente `sa-*
   `.opencode/agents/`, as `instructions` do `opencode.json`, `.gitlab/merge_request_templates/Default.md` (só se não
   existir), `.gitignore` e, só os que faltam, `.kiro/steering/product.md`, `tech.md`, `structure.md`
   e o `AGENTS.md` da raiz (passo `steering`). Numa pasta sem git, o `git init` e o `git remote add origin`, com o sim. Com o sim do passo `navegador`, o servidor
-  `playwright` em `.kiro/settings/mcp.json` e na chave `mcp` do `opencode.json`, por mescla.
+  `playwright` em `.kiro/settings/mcp.json` e em `mcp.servers` do `opencode.json`, por mescla.
 - **Onde não escreve:** `.sabia/config/elm/` (é da `sa-elm.setup`), `.sabia/local/`, `CODEOWNERS` (só sugere),
   `equipe.json` e `acordos.json` (são da `sa-planejamento.inicial`). Nunca copie skills à mão: as do Sabiá são
   compiladas em `.agents/skills/` pelo `sabia instalar` e pelo `sabia atualizar`; as dos toolkits, o `sabia toolkits` copia para

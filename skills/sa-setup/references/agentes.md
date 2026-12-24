@@ -86,7 +86,7 @@ Os agentes que saíram (`sa-autopilot`, `sa-pesquisador`, `sa-revisor`, `sa-veri
 - **Kiro:** `.kiro/agents/sa-<nome>.json`, só com nomes de capability em `tools`: `read`, `write`, `shell`,
   `subagent` e `@gitlabpr`, `@elm` (com ELM) e os MCPs do projeto.
   Só no motor v3 (a IDE ou `kiro-cli chat --agent-engine v3`).
-- **opencode:** `.opencode/agents/sa-<nome>.md`, com `mode: all` e `permission` mínima: `task` com os subagentes,
+- **opencode:** `.opencode/agents/sa-<nome>.md`, com `mode: all` e `permissions` mínimas: `subagent` com os subagentes,
   `skill` com as skills dele e `external_directory` com `~/.sabia/*` liberado. MCPs e shell ficam no padrão do
   opencode.
 - O que liberar para perguntar menos está nos guias [harness-kiro.md](harness-kiro.md) e

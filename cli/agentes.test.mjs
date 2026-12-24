@@ -22,12 +22,15 @@ const subconjunto = (a, b) => [...a].every((x) => b.has(x));
 /** O frontmatter que o _yaml grava (chaves e escalares em JSON, mapas por indentação) de volta em objeto. */
 function frente(md) {
   const raiz = {}, pilha = [[-1, raiz]];
+  let lista;
   for (const l of md.split("---\n")[1].split("\n")) {
     if (!l.trim()) continue;
+    if (l.startsWith("  - ")) { lista.push(JSON.parse(l.slice(4))); continue; }
     const ind = l.length - l.trimStart().length;
     while (pilha.at(-1)[0] >= ind) pilha.pop();
     const [, k, resto] = l.trim().match(/^("(?:[^"\\]|\\.)*")\s*:?\s*(.*)$/s);
     const alvo = pilha.at(-1)[1], chave = JSON.parse(k);
+    if (chave === "permissions") { lista = alvo[chave] = []; continue; }
     if (resto) alvo[chave] = JSON.parse(resto);
     else { alvo[chave] = {}; pilha.push([ind, alvo[chave]]); }
   }
@@ -65,7 +68,15 @@ function gerar(mudar = {}) {
   assert.deepEqual(Object.values(ultimo.agentes).flatMap((a) => g.problemas(a, projeto)), []);
   return ultimo.agentes;
 }
-const perm = (a) => frente(g.opencode(a)).permission;
+/** As regras em {action: {resource: effect}}; a geral (`*`) vem antes das exceções, porque a última que casa vence. */
+const perm = (a) => {
+  const out = {};
+  for (const { action, resource, effect } of frente(g.opencode(a)).permissions) {
+    if (!out[action]) assert.equal(resource, "*", action);
+    (out[action] ??= {})[resource] = effect;
+  }
+  return out;
+};
 const base = (rel) => crypto.createHash("sha256").update(fs.readFileSync(path.join(REPO, rel))).digest("hex").slice(0, 12);
 
 function escrever(arquivos) {
@@ -126,15 +137,16 @@ describe("Agentes", () => {
       assert.ok(k.resources.includes("file://.kiro/steering/sabia.md"));
       for (const s of PERFIS.agentes[nome].skills) {
         assert.ok(k.resources.includes(`skill://.agents/skills/${s}/SKILL.md`));
-        assert.equal(o.permission.skill[s], "allow");
+        assert.equal(perm(a).skill[s], "allow");
       }
-      assert.deepEqual(Object.keys(o.permission).filter((x) => !["task", "skill", "external_directory"].includes(x)), [], nome);
+      assert.deepEqual(Object.keys(perm(a)), ["subagent", "skill", "external_directory"], nome);
+      assert.equal(o.permission, undefined, nome);  // o formato da V1
       // os dois escrevem, rodam na sessão e como subagente de si mesmos (pesquisa, revisão, verificação, a tarefa)
       assert.equal(a.capacidade, "escrita");
       assert.equal(o.mode, "all");
       assert.deepEqual(g.kiro(a).tools.filter((t) => !t.startsWith("@")), ["read", "write", "shell", "subagent"], nome);
-      assert.deepEqual(o.permission.task, { "*": "deny", [nome]: "allow" }, nome);
-      assert.equal(o.permission.edit, undefined, nome);
+      assert.deepEqual(perm(a).subagent, { "*": "deny", [nome]: "allow" }, nome);
+      assert.equal(perm(a).edit, undefined, nome);
     }
     // as skills de papel nos dois (a pesquisa) e no desenvolvedor (a revisão e a verificação)
     for (const s of ["sa-pesquisar", "sa-revisar", "sa-verificar"]) assert.ok(agentes["sa-desenvolvedor"].skills.includes(s), s);
@@ -233,8 +245,8 @@ describe("Agentes", () => {
     const k = g.kiro(e), o = frente(g.opencode(e));
     assert.equal(k.includeMcpJson, true);
     assert.ok(k.tools.includes("@banco/consultar"));
-    assert.deepEqual(o.permission.task, { "*": "deny", "sa-especificador": "allow", dba: "allow" });
-    assert.equal(o.permission.skill.java, "allow");
+    assert.deepEqual(perm(e).subagent, { "*": "deny", "sa-especificador": "allow", dba: "allow" });
+    assert.equal(perm(e).skill.java, "allow");
     assert.ok(e.prompt.includes("Skills do projeto ligadas a você: `java`"));
     assert.ok(e.prompt.includes("`dba` (consultas)"));
     assert.deepEqual([k.model, o.model], ["m1", "m1"]);
@@ -472,6 +484,10 @@ describe("Toolkits", () => {
     assert.deepEqual(JSON.parse(g.skillsDoOpencode(projeto, {}).arquivos[path.join(projeto, "opencode.json")]), { instructions: [".sabia/sabia.md"], skills: ["./time"] });
     fs.rmSync(path.join(projeto, "opencode.json"));
     assert.deepEqual(g.skillsDoOpencode(projeto, {}).arquivos, {});
+    // o skills da V1 (paths e urls) vira a lista da V2
+    fs.writeFileSync(path.join(projeto, "opencode.json"), JSON.stringify({ skills: { paths: ["./time"], urls: ["https://x/skills/"] } }));
+    assert.deepEqual(JSON.parse(g.skillsDoOpencode(projeto, {}).arquivos[path.join(projeto, "opencode.json")]), { skills: ["./time", "https://x/skills/"] });
+    fs.rmSync(path.join(projeto, "opencode.json"));
     // JSONC: o Sabiá não reescreve, avisa
     fs.writeFileSync(path.join(projeto, "opencode.jsonc"), "{}");
     assert.match(g.skillsDoOpencode(projeto, cfg).avisos[0], /opencode\.jsonc: acrescente/);

@@ -84,7 +84,7 @@ test("instala no projeto para o opencode e o Kiro: nada do framework no projeto,
   assert.deepEqual(inst.mcp, { opencode: ["elm"], kiro: ["elm"] });
   assert.deepEqual(kiroMcp(), { elm: { command: "uvx", args: ["mcp-elm@latest"], env: ELM } });
   assert.deepEqual(lerJ(path.join(proj, "opencode.json")), { $schema: "https://opencode.ai/config.json",
-    mcp: { elm: { type: "local", command: ["uvx", "mcp-elm@latest"], environment: ELM } } });
+    mcp: { servers: { elm: { type: "local", command: ["uvx", "mcp-elm@latest"], environment: ELM } } } });
   // nada na pasta do usuário: nem skill, nem power, nem MCP global
   assert.ok(!fs.existsSync(skillGlobal("sa-setup")) && !chamadas.some((c) => /^(opencode mcp|kiro-cli powers)/.test(c)));
   await assert.rejects(s.atualizar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "cursor" }), /ferramenta desconhecida: cursor \(use kiro, opencode\)/);
@@ -112,6 +112,38 @@ test("MCPs: o que a pessoa acrescentou fica; a versão do framework entra; o JSO
   assert.deepEqual(lerInstalacao(proj).mcp, { kiro: ["gitlabpr"], opencode: [] });
 });
 
+test("MCPs: o opencode.json da V1 passa ao formato da V2; o com comentários só avisa; desinstalar tira do arquivo ainda na V1", async () => {
+  const local = (x, mais = {}) => ({ type: "local", command: [x], ...mais });
+  const proj = projeto({ "opencode.json": { model: "a/b", mcp: { elm: { type: "local", command: ["uvx", "mcp-elm@4.0.1"], enabled: true },
+    ligado: local("l", { enabled: true }), parado: local("p", { enabled: false, timeout: 9000 }), dobro: local("v1"), so: { enabled: false },
+    web: { type: "remote", url: "https://x", oauth: { clientId: "c", scope: "s" } }, timeout: { startup: 5 }, servers: { dobro: local("v2"), misto: local("m", { enabled: false }) } } } });
+  const fw = framework("fw", "1.1.0", undefined, { elm: "mcp-elm@4.0.2" });
+  await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode" });
+  assert.match(saida.find((x) => x.startsWith("[Resumo]")), /\nopencode +MCPs no formato da V2 \(mcp\.servers\) · opencode\.json\n +MCP elm: mcp-elm@4\.0\.1 → mcp-elm@4\.0\.2/);
+  const oc = lerJ(path.join(proj, "opencode.json"));
+  assert.equal(oc.model, "a/b");
+  assert.deepEqual(oc.mcp, { so: { enabled: false }, timeout: { startup: 5 }, servers: {
+    elm: { type: "local", command: ["uvx", "mcp-elm@4.0.2"], environment: ELM }, ligado: local("l"),
+    parado: local("p", { timeout: { catalog: 9000, execution: 9000 }, disabled: true }), dobro: local("v2"),
+    web: { type: "remote", url: "https://x", oauth: { client_id: "c", scope: "s" } }, misto: local("m", { disabled: true }) } });
+  saida = [];
+  await s.atualizar({ projeto: proj, fonte: fw });
+  assert.ok(!saida.some((x) => /formato da V2/.test(x)));  // já convertido: nada a fazer
+  // com comentários: não é reescrito, e a dica não vira mudança
+  const jsonc = '{\n  // meus\n  "mcp": { "elm": { "type": "local", "command": ["uvx", "mcp-elm@4.0.2"], "environment": { "UV_SYSTEM_CERTS": "true" } } }\n}\n';
+  fs.rmSync(path.join(proj, "opencode.json"));
+  escrever(proj, { "opencode.jsonc": jsonc });
+  const [m] = [s.planoMcp(proj, "opencode", { elm: { command: "uvx", args: ["mcp-elm@4.0.2"], env: ELM } })];
+  assert.equal(m.texto, null);
+  assert.equal(m.aviso, null);
+  assert.match(m.dica, /opencode\.jsonc está no formato da V1 do opencode e tem comentários/);
+  // desinstalar não converte: só tira o que é do Sabiá
+  fs.rmSync(path.join(proj, "opencode.jsonc"));
+  escrever(proj, { "opencode.json": { mcp: { elm: local("e"), meu: local("x", { enabled: true }) } } });
+  const d = s.planoMcp(proj, "opencode", {}, { criados: ["elm"], tirarTudo: true });
+  assert.deepEqual(JSON.parse(d.texto).mcp, { meu: local("x", { enabled: true }) });
+});
+
 test("MCPs: a lista que a pessoa escreveu numa linha continua numa linha; o diff mostra só o que o Sabiá mudou", async () => {
   const kiro = '{\n  "mcpServers": {\n    "sqlcl": {\n      "command": "sql",\n      "args": ["-mcp"]\n    }\n  }\n}\n';
   const proj = projeto({ ".kiro/settings/mcp.json": kiro });
@@ -133,7 +165,7 @@ test("atualizar leva a nova versão dos MCPs ao Kiro e ao opencode; a alterada �
   assert.match(resumo, /\n +✎ \.agents\/skills\/sa-desenvolver alterada à mão — mantida \(--forcar sobrescreve\)/);
   assert.match(resumo, /\nkiro +MCP gitlabpr: mcp-gitlabpr@2\.1\.0 → mcp-gitlabpr@2\.2\.0 · \.kiro\/settings\/mcp\.json\nopencode +MCP gitlabpr: mcp-gitlabpr@2\.1\.0 → mcp-gitlabpr@2\.2\.0 · opencode\.json/);
   assert.deepEqual(kiroMcp().gitlabpr.args, ["mcp-gitlabpr@2.2.0"]);
-  assert.deepEqual(lerJ(path.join(proj, "opencode.json")).mcp.gitlabpr.command, ["uvx", "mcp-gitlabpr@2.2.0"]);
+  assert.deepEqual(lerJ(path.join(proj, "opencode.json")).mcp.servers.gitlabpr.command, ["uvx", "mcp-gitlabpr@2.2.0"]);
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.2.0");
   assert.equal(fs.readFileSync(skill("sa-desenvolver"), "utf8"), "mexi");
   assert.equal(lerInstalacao(proj).versao, "1.2.0");
@@ -213,7 +245,7 @@ test("desinstalar: -a tira só os MCPs daquela ferramenta; sem -a, as skills, a 
   assert.match(saida.find((x) => x.startsWith("[Sai]")), /✗ 3 skills em \.agents\/skills\/\n✗ opencode: MCP elm\n✗ \.sabia\/instalacao\.json/);
   await s.desinstalar({ projeto: proj, sim: true });
   assert.ok(!fs.existsSync(skill("sa-setup")) && fs.existsSync(skill("minha")));
-  assert.deepEqual(lerJ(path.join(proj, "opencode.json")).mcp, { meu: { type: "local", command: ["x"] } });
+  assert.deepEqual(lerJ(path.join(proj, "opencode.json")).mcp, { servers: { meu: { type: "local", command: ["x"] } } });
   assert.ok(!lerInstalacao(proj));
   saida = [];
   await s.desinstalar({ projeto: proj, sim: true });
@@ -1737,7 +1769,7 @@ test("atualizar -a acrescenta a ferramenta: as de antes ficam; quem tira é o de
   await s.atualizar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true });
   assert.deepEqual(lerInstalacao(proj).alvos, ["kiro", "opencode"]);
   assert.deepEqual(lerInstalacao(proj).mcp, { kiro: ["elm"], opencode: ["elm"] });
-  assert.ok(lerJ(path.join(proj, "opencode.json")).mcp.elm);
+  assert.ok(lerJ(path.join(proj, "opencode.json")).mcp.servers.elm);
   await s.atualizar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "kiro", sim: true });
   assert.deepEqual(lerInstalacao(proj).alvos, ["kiro", "opencode"]);
   await s.desinstalar({ projeto: proj, alvo: "opencode", sim: true });

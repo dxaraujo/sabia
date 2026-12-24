@@ -449,14 +449,44 @@ function tirarMcpDoOpencode(nome) {
 
 // ---------- MCPs no projeto ----------
 
+const OAUTH_V2 = { clientId: "client_id", clientSecret: "client_secret", callbackPort: "callback_port", redirectUri: "redirect_uri" };
+
+/** Um servidor MCP do opencode no formato da V2: `enabled` vira `disabled` (o ligado não precisa de nenhum), o `timeout`
+ * em número, os dois prazos dele, e o `oauth`, os nomes com `_`. O que já está na V2 vence. */
+function servidorV2({ enabled, ...s }) {
+  if (enabled === false && s.disabled === undefined) s.disabled = true;
+  if (typeof s.timeout === "number") s.timeout = { catalog: s.timeout, execution: s.timeout };
+  if (s.oauth && typeof s.oauth === "object") {
+    const o = {};
+    for (const [k, v] of Object.entries(s.oauth)) if (!(OAUTH_V2[k] in s.oauth)) o[OAUTH_V2[k] ?? k] = v;
+    s.oauth = o;
+  }
+  return s;
+}
+
+/** O `mcp` do opencode.json no formato da V2: os servidores soltos na chave (V1) vão para `mcp.servers`, onde o que já
+ * está vence. Diz se mudou. A entrada sem `type` (só o `enabled`) a V2 ignora: fica como está. */
+function mcpParaV2(j) {
+  const antes = JSON.stringify(j.mcp), v1 = {};
+  for (const [nome, x] of Object.entries(j.mcp ?? {}))
+    if (typeof x?.type === "string") { v1[nome] = x; delete j.mcp[nome]; }
+  const juntos = { ...v1, ...j.mcp?.servers };
+  if (!Object.keys(juntos).length) return false;
+  j.mcp.servers = Object.fromEntries(Object.entries(juntos).map(([n, x]) => [n, x && typeof x === "object" ? servidorV2(x) : x]));
+  return JSON.stringify(j.mcp) !== antes;
+}
+
 /** Onde cada ferramenta lê os MCPs do projeto e como fica nela um servidor do mcp.json do framework. */
 const MCP_DO_ALVO = {
   kiro: { arquivos: [".kiro/settings/mcp.json"], env: "env",
     secao: (j) => (j.mcpServers ??= {}),
+    lugares: (j) => [j.mcpServers],
     formato: (s) => ({ command: s.command, args: s.args ?? [], ...(s.env ? { env: s.env } : {}) }),
     comando: (x) => [x.command, ...(x.args ?? [])] },
   opencode: { arquivos: ["opencode.json", "opencode.jsonc"], env: "environment", novo: { $schema: "https://opencode.ai/config.json" },
-    secao: (j) => (j.mcp?.servers && typeof j.mcp.servers === "object" ? j.mcp.servers : (j.mcp ??= {})),
+    converter: mcpParaV2,
+    secao: (j) => ((j.mcp ??= {}).servers ??= {}),
+    lugares: (j) => [j.mcp?.servers, j.mcp],  // para tirar: o arquivo pode ainda estar na V1
     formato: (s) => ({ type: "local", command: [s.command, ...(s.args ?? [])], ...(s.env ? { environment: s.env } : {}) }),
     comando: (x) => (Array.isArray(x.command) ? x.command : [x.command, ...(x.args ?? [])]) },
 };
@@ -467,7 +497,8 @@ const relativo = (raiz, f) => path.relative(raiz, f).split(path.sep).join("/");
  * Os MCPs do framework no arquivo que o alvo lê no projeto. O que falta entra; o que já está recebe o comando e o env
  * do framework (o que a pessoa acrescentou fica: outras chaves e variáveis); com `tirarTudo`, ou quando saiu do
  * framework, o que o Sabiá criou (`criados`) sai. Arquivo com comentários (JSONC) não é reescrito: só a troca de
- * versão, texto a texto; o resto vira aviso. Devolve { alvo, arq, texto (null: nada a gravar), linhas, criados, aviso }.
+ * versão, texto a texto; o resto vira aviso. O opencode.json da V1 passa ao formato da V2 (com comentários, só a `dica`).
+ * Devolve { alvo, arq, texto (null: nada a gravar), linhas, criados, aviso, dica }.
  */
 export function planoMcp(raiz, alvo, servidores, { criados = [], tirarTudo = false } = {}) {
   const d = MCP_DO_ALVO[alvo];
@@ -476,7 +507,10 @@ export function planoMcp(raiz, alvo, servidores, { criados = [], tirarTudo = fal
   const original = existente ? fs.readFileSync(arq, "utf8") : null;
   let j;
   try { j = original === null ? { ...d.novo } : JSON.parse(semComentarios(original)); } catch (e) { throw new Error(`${relativo(raiz, arq)}: ${e.message}`); }
-  const sec = d.secao(j), linhas = [], fica = [], trocas = [];
+  const comentado = original !== null && temComentario(original);
+  const convertido = !tirarTudo && !!d.converter?.(j);
+  const lugares = (tirarTudo ? d.lugares(j) : [d.secao(j)]).filter((x) => x && typeof x === "object");
+  const sec = lugares[0] ?? {}, linhas = convertido && !comentado ? ["MCPs no formato da V2 (mcp.servers)"] : [], fica = [], trocas = [];
   let estrutural = false;
   for (const [nome, s] of Object.entries(tirarTudo ? {} : servidores)) {
     const novo = d.formato(s), atual = sec[nome];
@@ -501,10 +535,11 @@ export function planoMcp(raiz, alvo, servidores, { criados = [], tirarTudo = fal
     sec[nome] = junto;
   }
   for (const nome of criados.filter((n) => tirarTudo || !(n in servidores)))
-    if (nome in sec) { delete sec[nome]; estrutural = true; linhas.push(`✗ MCP ${nome}`); }
-  const r = { alvo, arq, texto: null, linhas, criados: fica, aviso: null };
+    for (const x of lugares) if (nome in x) { delete x[nome]; estrutural = true; linhas.push(`✗ MCP ${nome}`); break; }
+  const r = { alvo, arq, texto: null, linhas, criados: fica, aviso: null,
+    dica: convertido && comentado ? `${relativo(raiz, arq)} está no formato da V1 do opencode e tem comentários: passe os MCPs para mcp.servers à mão (https://opencode.ai/docs/migrate-v1)` : null };
   if (!linhas.length) return r;
-  if (original !== null && temComentario(original)) {
+  if (comentado) {
     let t = original;
     const unica = ([a]) => t.split(JSON.stringify(a)).length === 2;
     if (!estrutural && trocas.every(unica)) {
@@ -692,7 +727,7 @@ export async function instalar(opcoes = {}) {
   ctx.tela.nota(colunas(resumoDoPlano(p, inst, novo, alvos, opcoes)), "Resumo");
   await confirmar(opcoes, "Instalar?", true, `sabia instalar -a ${alvos.join(",")}`);
   const mantidos = aplicar(raiz, inst, novo, p, alvos, opcoes);
-  for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
+  for (const m of p.mcps) for (const x of [m.aviso, m.dica]) if (x) ctx.tela.aviso(x);
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   ctx.tela.fechar(`Pronto.${opcoes.semMcp ? " (MCPs não mexidos: --sem-mcp)" : ""}\n${COMMIT}\n` +
     '   → no Kiro ou no opencode, na raiz do projeto, peça "configurar o Sabiá"\n' +
@@ -902,7 +937,7 @@ export async function atualizar(opcoes = {}) {
   await confirmar(opcoes, "Atualizar?", true, `sabia atualizar${novosAlvos.length ? ` -a ${novosAlvos.join(",")}` : ""}`);
   const antes = opcoes.semCommit ? null : mudadosNoGit(raiz);  // depois do sim e antes de gravar
   const mantidos = aplicar(raiz, inst, novo, p, alvos, opcoes);
-  for (const m of p.mcps) if (m.aviso) ctx.tela.aviso(m.aviso);
+  for (const m of p.mcps) for (const x of [m.aviso, m.dica]) if (x) ctx.tela.aviso(x);
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   const linhas = aplicarMigracao(raiz, cfgNovo), mig = linhas.filter((l) => l.startsWith(ORIENTACAO)), comPa = linhas.some((l) => l.startsWith(".sabia/config/elm/"));
   for (const l of linhas) ctx.tela.passo(l);

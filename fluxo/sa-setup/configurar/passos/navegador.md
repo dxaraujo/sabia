@@ -16,8 +16,8 @@ Os tipos do passo `projeto` e a linha Telas do passo `especificacao`.
 3. **Com o sim**, monte (gravado com o "ok" do W8, no passo `sabia-md`), por mescla, sem reescrever o arquivo:
    - Kiro → `.kiro/settings/mcp.json`, em `mcpServers`:
      `"playwright": {"command": "npx", "args": ["-y", "@playwright/mcp@0.0.86", "--isolated", "--headless", "--output-dir", ".sabia/local/playwright"]}`;
-   - opencode → `opencode.json`, em `mcp`:
-     `"playwright": {"type": "local", "command": ["npx", "-y", "@playwright/mcp@0.0.86", "--isolated", "--headless", "--output-dir", ".sabia/local/playwright"], "enabled": true}`;
+   - opencode → `opencode.json`, em `mcp.servers`:
+     `"playwright": {"type": "local", "command": ["npx", "-y", "@playwright/mcp@0.0.86", "--isolated", "--headless", "--output-dir", ".sabia/local/playwright"]}`;
    - nos agentes: `"playwright"` em `agentes.sa-especificador.mcp` e `agentes.sa-desenvolvedor.mcp` do `agentes.json`
      (servidor inteiro: ele só abre o navegador).
 4. **O navegador:** o MCP usa o Chrome da máquina. Sem o Chrome, diga o comando, que a pessoa roda uma vez:

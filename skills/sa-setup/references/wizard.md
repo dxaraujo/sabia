@@ -458,7 +458,7 @@ skill, que vai também ao subagente que roda o passo. Toda opção aparece, marc
 | `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
 | `.opencode/agents/sa-*.md`, os 2 (opencode) | <criar | alterar — diff abaixo> <· apagar os antigos: `<sa-autopilot · sa-pesquisador · sa-revisor · sa-verificador>`> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
-| `playwright` em `.kiro/settings/mcp.json` (Kiro) · na chave `mcp` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
+| `playwright` em `.kiro/settings/mcp.json` (Kiro) · em `mcp.servers` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
 | `openspec/` (`openspec init --tools none`, OpenSpec) | <criar | ➖ já existe> |
 | `.gitlab/merge_request_templates/Default.md` | <criar | ➖ já existe> |

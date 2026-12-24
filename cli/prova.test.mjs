@@ -98,7 +98,7 @@ test("prova: o framework compilado no projeto tem o catálogo e o grafo de cada 
   const m = carregar(REPO);
   const mcp = JSON.parse(fs.readFileSync(path.join(REPO, "mcp.json"), "utf8")).mcpServers;
   const kiro = JSON.parse(fs.readFileSync(path.join(base(), ".kiro/settings/mcp.json"), "utf8")).mcpServers;
-  const oc = JSON.parse(fs.readFileSync(path.join(base(), "opencode.json"), "utf8")).mcp;
+  const oc = JSON.parse(fs.readFileSync(path.join(base(), "opencode.json"), "utf8")).mcp.servers;
   for (const [n, sv] of Object.entries(mcp)) {
     assert.deepEqual(kiro[n].args, sv.args, n);
     assert.deepEqual(oc[n].command, [sv.command, ...sv.args], n);
