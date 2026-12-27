@@ -10,7 +10,7 @@ A sprint, o `backlog.md` da branch base e as entregas da review.
 1. As entregas são as da review: a fatia, o bug e o atendimento cujo trabalho principal tem `concluida_em` na sprint e
    status concluído no `backlog.md`, e o épico que ficou `concluido` no ciclo.
 2. Para cada fatia e bug, proponha uma frase do que muda para quem usa. A fonte é o título do item e a seção "O quê"
-   do MR (o campo `MR` do `status.md` da spec, em `.kiro/specs/<id>-…/`, `openspec/changes/<id>-…/` ou no archive; na
+   do MR (o `mr` do `status.json` da spec, em `.kiro/specs/<id>-…/`, `openspec/changes/<id>-…/` ou no archive; na
    trilha trivial, o MR lido no GitLab). Sem MR legível, a linha sai só com o título e o id: não invente.
 3. Monte a seção da sprint pelo template `sa-planejamento/historico-de-entregas.md`: **Novidades** (fatias),
    **Correções** (bugs), **Atendimentos** (só id e título: dado de cliente não vai ao git) e **Épicos concluídos**

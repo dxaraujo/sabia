@@ -1,6 +1,6 @@
 ---
 {"fluxo": "plano", "dono": "sa-desenvolvedor",
- "quando": ["planejar a fatia nas trilhas rápida e completo: pesquisa, decisões técnicas, delta com o texto aprovado copiado e design e tasks pela matriz trilha × formato (Kiro ou OpenSpec)", "planeja a ft-031", "gera a spec", "cria as tasks"],
+ "quando": ["planejar a fatia nas trilhas rápida e completo: pesquisa, decisões técnicas, delta que cita os requisitos e design e tasks pela matriz trilha × formato (Kiro ou OpenSpec)", "planeja a cor-ft-031", "gera a spec", "cria as tasks"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pelo-especificador", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
@@ -11,7 +11,7 @@
    {"id": "delta"},
    {"id": "escrever", "saidas": {"o plano mostra que passa de G: vira épico": "→ sa-refinar.moldar"}},
    {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"achado corrige ou BLOQUEANTE aberto": "escrever", "BLOQUEANTE que depende do especificador ou do P.O.": "fim"}},
-   {"id": "aprovar", "apelidos": ["validar"], "saidas": {"openspec validate reprovou": "escrever", "validar_spec sem o CLI openspec": "fim", "ajuste pedido por quem desenvolve": "escrever", "falta arquivo da matriz, ou sobra um fora dela": "escrever"}},
+   {"id": "aprovar", "saidas": {"openspec validate reprovou": "escrever", "validar_spec sem o CLI openspec": "fim", "ajuste pedido por quem desenvolve": "escrever", "falta arquivo da matriz, ou sobra um fora dela": "escrever"}},
    {"id": "seguir", "saidas": {"IA supervisionada ou IA autopilot": "→ sa-desenvolver.codificar", "manual: Retomar gravado, sessão encerrada até o 'terminei'": "fim", "a pessoa pede para parar aqui": "fim"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"}
@@ -20,11 +20,11 @@
 # Plano — decidir o como antes de codar
 
 O plano da fatia nas trilhas rápida e completo; o trivial não passa por aqui. Junta os fatos pela `sa-pesquisar.pesquisar`, num subagente (no completo, o
-que pesa numa decisão fica no `research.md`), toma as decisões técnicas, copia o texto aprovado para o delta (sem reescrever) e escreve
+que pesa numa decisão fica no `research.md`), toma as decisões técnicas, cita no delta os requisitos que a fatia muda e escreve
 design e tasks pela matriz trilha × formato; no OpenSpec com `validar_spec`, o `openspec validate` confere a spec
 antes da aprovação. Quem desenvolve aprova o próprio plano. Modelos: o template `sa-plano/spec.md` (a matriz), o do formato (`sa-plano/spec-kiro.md` ou `sa-plano/spec-openspec.md`) e, no completo, o template `sa-plano/research.md`.
 
-Deste fluxo: item `em-andamento`, branch `<id>`, pasta da spec com `status.md`, trilha rápida ou completo e Fase `—`.
+Deste fluxo: item `em-andamento`, branch `<id>`, pasta da spec com `status.json`, trilha rápida ou completo e Fase `—`.
 O manual segue as regras da IA supervisionada: a pessoa está presente. Na IA autopilot, o plano roda na worktree, e
 quem aprova é a recomendação, registrada em Desvios.
 

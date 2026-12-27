@@ -1,12 +1,12 @@
 ---
 {"fluxo": "iniciar", "dono": "sa-desenvolvedor",
- "quando": ["assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha, autonomia, atribuição, branch e pasta da spec", "vamos trabalhar na ft-031", "pegar a ft-031", "próxima", "corrigir o defeito 4567", "puxar o topo da sprint"],
+ "quando": ["assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha, autonomia, atribuição, branch e pasta da spec", "vamos trabalhar na cor-ft-031", "pegar a cor-ft-031", "próxima", "corrigir o defeito 4567", "puxar o topo da sprint"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"pedido em texto ou defeito sem id": "cadastro"}},
    {"id": "conferir", "saidas": {"requisito a mudar está com outra fatia": "fim"}},
    {"id": "assumir", "saidas": {"maior que G: vira épico, sem branch": "→ sa-refinar.moldar", "aceita, e quem pega prefere refinar antes": "→ sa-refinar.detalhar", "escolhas sem a confirmação de quem pega": "fim"}},
-   {"id": "atribuicao", "apelidos": ["branch", "pasta", "push"], "saidas": {"outra pessoa pegou o item": "fim", "um requisito está com outra fatia": "fim", "a gravação na branch base parou": "fim", "um repositório com a árvore suja": "fim", "a branch existe no remoto com outro dono": "fim", "a worktree está suja ou em outra branch": "fim", "a pasta tem o status.md de outra branch": "fim", "OpenSpec sem a pasta openspec/": "fim", "o push falhou: segue com a branch local": "elm"}},
+   {"id": "atribuicao", "saidas": {"outra pessoa pegou o item": "fim", "um requisito está com outra fatia": "fim", "a gravação na branch base parou": "fim", "um repositório com a árvore suja": "fim", "a branch existe no remoto com outro dono": "fim", "a worktree está suja ou em outra branch": "fim", "a pasta tem o status.json de outra branch": "fim", "OpenSpec sem a pasta openspec/": "fim", "o push falhou: segue com a branch local": "elm"}},
    {"id": "elm", "chama": "sa-elm.item"},
    {"id": "seguir", "saidas": {"trilha rápida ou completo": "→ sa-plano.plano", "IA supervisionada ou IA autopilot, trilha trivial": "→ sa-desenvolver.codificar", "manual, trilha trivial: sessão encerrada até o 'terminei'": "fim", "a pessoa pede para parar aqui": "fim"}},
    {"id": "cadastro", "de": "cadastro", "saidas": {"cadastrado: a triagem vem antes do desenvolvimento": "→ sa-triar.triar"}},

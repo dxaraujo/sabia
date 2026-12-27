@@ -42,5 +42,7 @@
 - **Parte da extração**: a unit, o arquivo (da origem ou do destino, conforme o modo) ou os ids das regras. Vale a linha mais
   específica: a regra, depois o arquivo, depois a unit.
 - **Casa vazia**: a casa sem regra nenhuma precisa de resposta. `Renovação · *` responde o grupo inteiro.
+- **Casas**: ao gravar, o molde ganha a tabela `Casa | Grupo | Categoria`, com um id por casa (`CASA-01`), que a ficha cita. Não a escreva: o
+  `sabia projeto` e o `sabia atualizar` a mantêm, e o id de uma casa não muda.
 - Na conversa ele fica em `.sabia/local/molde-migracao.md`; o `sabia projeto --gravar` o leva para
   `<planejamento>/molde-migracao.md`. A migração seguinte parte dele: `npx sabia reversa grade --molde <arquivo>`.

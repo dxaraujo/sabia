@@ -6,7 +6,7 @@
    {"id": "inicio"},
    {"id": "publicacao-pendente"},
    {"id": "elm-a-fazer"},
-   {"id": "mesmo-requisito", "apelidos": ["trava-de-artefato"]},
+   {"id": "mesmo-requisito"},
    {"id": "acordos-invalido"},
    {"id": "commit-sem-id"},
    {"id": "ct-sem-teste"},

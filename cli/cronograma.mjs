@@ -18,7 +18,7 @@ const util = (d) => ![0, 6].includes(new Date(d + "T00:00:00Z").getUTCDay());
 const um = (x) => Math.round(x * 10) / 10, k_ = (id) => String(id).toLowerCase();
 const CONCLUIDO = new Set(["concluida", "concluido"]), CANCELADO = new Set(["cancelada", "cancelado"]), TERMINAL = new Set([...CONCLUIDO, ...CANCELADO]), CONTA = new Set(["fatia", "bug"]);
 /** Os dias úteis de cada tamanho até haver histórico (o `dias_por_tamanho` do acordos.json troca). */
-export const DIAS = { P: 1, M: 2, G: 3 };
+const DIAS = { P: 1, M: 2, G: 3 };
 const TETO = 260; // períodos à frente
 
 /** Os ids da célula `depende de`, separados por vírgula. */
@@ -167,7 +167,7 @@ export const ultimoUtil = (dia) => { const s = new Date(`${dia}T00:00:00Z`).getU
 /** O plano que não cabe no prazo: o que resolveria. → { vazao: a menor que cabe (nulo: nem com mais vazão, a sequência não
  *  deixa), data: o fim do plano, itens: os que ficam depois do prazo, que sairiam do escopo, inteiro: sem vazão que caiba, o fim do
  *  período em que a sequência acaba, quando ela sozinha caberia (o prazo cai no meio dele) }. `com` planeja com outra vazão. */
-export function saidasDe(plano, prazo, com) {
+function saidasDe(plano, prazo, com) {
   const cabe = (v) => { const p = com(v); return !p.erros.length && p.fim <= prazo; };
   // de meio em meio item, até a vazão que põe tudo no primeiro período
   let a = Math.floor(plano.vazao * 2), b = Math.max(a + 1, 2 * plano.periodos.reduce((n, p) => n + p.itens.length, 0));
@@ -179,7 +179,7 @@ export function saidasDe(plano, prazo, com) {
 
 /** O que abre no período que contém `dia` (ou no primeiro depois dele): { periodo, atrasados, previstos }, cada item com
  *  { id, titulo, tamanho, status, espera }. Atrasado é o que devia ter terminado antes e ainda não começou. */
-export function aAbrir(lido, itens, rede, dia) {
+function aAbrir(lido, itens, rede, dia) {
   const p = lido?.periodos.find((x) => x.fim >= dia);
   if (!lido) return null;
   const vale = itens.filter((x) => rede.deps.has(x.id) && !TERMINAL.has(x.status) && x.status !== "em-andamento"), de = (x) => ({ id: x.id, titulo: x.titulo, tamanho: x.tamanho, status: x.status, espera: rede.espera.get(x.id) ?? [] });
@@ -231,7 +231,7 @@ export function planejadoNoDia(plano, d) {
 
 /** Os nomes das releases que uma release espera, por qualquer caminho, pelo campo `Depende de`: o da release vale para as
  *  sub-releases dela, e esperar uma release é esperar também as subs. `releases`: [{ release, dentro_de, depende }]. */
-export function esperasDasReleases(releases) {
+function esperasDasReleases(releases) {
   const nomes = new Map(releases.map((r) => [k_(r.release), r])), feitas = new Map();
   const de = (r) => {
     if (feitas.has(r.release)) return feitas.get(r.release);
@@ -294,21 +294,6 @@ export function dependeDasReleases(ordem, pares) {
     out.set(n, ds.filter((d) => !ds.some((x) => x !== d && alcanca(x, d))).sort((a, b) => pos.get(a) - pos.get(b)));
   }
   return out;
-}
-
-/** O roadmap.md de antes da 3.8.1, sem nenhum `Depende de`: o campo de cada release, pelas precedências dos itens.
- *  `itens`: os da rede, com a `release`. → { texto, postos: [[release, [nomes]]] } ou nulo, sem o que preencher. */
-export function preencherDependes(texto, releases, itens) {
-  if (!releases.length || releases.some((r) => r.depende?.length)) return null;
-  const rel = new Map(itens.map((x) => [x.id, x.release])), pares = [...redeDe(itens).deps].flatMap(([id, ds]) => ds.map((d) => [rel.get(d), rel.get(id)])).filter(([a, b]) => a && b && a !== b);
-  const postos = [...dependeDasReleases(releases.map((r) => r.release), pares)].filter(([, ds]) => ds.length), por = new Map(postos.map(([r, ds]) => [k_(r), ds]));
-  if (!postos.length) return null;
-  let atual = null;
-  const linhas = texto.split("\n").flatMap((l) => {
-    const h = l.match(/^##\s+(.+?)\s*$/); if (h) atual = k_(h[1]);
-    return /^\|\s*Objetivos\s*\|/i.test(l) && por.has(atual) ? [l, `| Depende de | ${por.get(atual).join(", ")} |`] : [l];
-  });
-  return { texto: linhas.join("\n"), postos };
 }
 
 /** O dia em que o caminho crítico do que falta termina, sozinho: a previsão nunca fica antes dele. `linhas`, as do

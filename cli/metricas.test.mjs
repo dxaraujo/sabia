@@ -15,12 +15,12 @@ const sprint = (nn, de, ate, cabecalho, linhas) => `# 2026/Sprint ${nn} · ${de}
 function projeto(nome, comAcordos = true) {
   const p = path.join(raiz, nome), arquivos = {
     ".sabia/planejamento/backlog.md": "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
-      + item("FT-001", "fatia", "concluida", "P") + item("FT-002", "fatia", "concluida", "M") + item("FT-003", "fatia", "concluida", "M") + item("FT-004", "fatia", "em-andamento", "G") + item("FT-005", "bug", "concluida", "P") + item("AT-001", "sustentação", "concluida", ""),
-    ".sabia/planejamento/sprints/2026/sprint-01.md": sprint("01", "2026-10-26", "2026-11-06", "", [["FT-001", "desenvolvimento", "ana", "", "2026-10-26", "2026-10-28"], ["FT-002", "desenvolvimento", "ana", "", "2026-10-28", "2026-11-03"], ["AT-001", "atendimento", "bia", "", "2026-10-27", "2026-10-28"]]),
+      + item("pab-ft-001", "fatia", "concluida", "P") + item("pab-ft-002", "fatia", "concluida", "M") + item("pab-ft-003", "fatia", "concluida", "M") + item("pab-ft-004", "fatia", "em-andamento", "G") + item("pab-ft-005", "bug", "concluida", "P") + item("pab-at-001", "sustentação", "concluida", ""),
+    ".sabia/planejamento/sprints/2026/sprint-01.md": sprint("01", "2026-10-26", "2026-11-06", "", [["pab-ft-001", "desenvolvimento", "ana", "", "2026-10-26", "2026-10-28"], ["pab-ft-002", "desenvolvimento", "ana", "", "2026-10-28", "2026-11-03"], ["pab-at-001", "atendimento", "bia", "", "2026-10-27", "2026-10-28"]]),
     ".sabia/planejamento/sprints/2026/sprint-02.md": sprint("02", "2026-11-09", "2026-11-20", "**Reserva de capacidade:** 2\n**Capacidade:** vazão prevista 3 · migrados 0 · sobra 3\n",
-      [["FT-003", "especificação", "bia", "", "2026-11-09", "2026-11-10"], ["FT-003", "desenvolvimento", "ana", "", "2026-11-10", "2026-11-14"], ["FT-005", "desenvolvimento", "ana", "", "2026-11-16", "2026-11-24"], ["FT-004", "desenvolvimento", "bia", "", "2026-11-12", ""]]),
+      [["pab-ft-003", "especificação", "bia", "", "2026-11-09", "2026-11-10"], ["pab-ft-003", "desenvolvimento", "ana", "", "2026-11-10", "2026-11-14"], ["pab-ft-005", "desenvolvimento", "ana", "", "2026-11-16", "2026-11-24"], ["pab-ft-004", "desenvolvimento", "bia", "", "2026-11-12", ""]]),
   };
-  if (comAcordos) arquivos[".sabia/planejamento/acordos.json"] = JSON.stringify({ sle: { percentual: 85, dias: 5 }, reserva_capacidade_pct: 20 });
+  arquivos[".sabia/planejamento/acordos.json"] = JSON.stringify({ modo: "scrum", ...(comAcordos && { sle: { percentual: 85, dias: 5 }, reserva_capacidade_pct: 20 }) });
   for (const [f, c] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), c); }
   return p;
 }
@@ -30,9 +30,9 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
   assert.deepEqual([m.versao, m.projeto, m.sprint.chave, m.sprint.capacidade, m.sprint.reserva], [1, "sprint", "2026/Sprint 02", { prevista: 3, migrados: 0, sobra: 3 }, 2]);
   assert.deepEqual(m.sprint.resumo.vazao, { planejavel: 3, desenvolvimento: 2, atendimento: 0, "especificação": 1, "prototipação": 0 });
   assert.deepEqual(m.sprint.entregas, [
-    { id: "FT-003", tipo: "fatia", tamanho: "M", dias: { "especificação": 1, "prototipação": null, desenvolvimento: 4, atendimento: null }, lead_time: 5, aberto: false, no_prazo: true },
-    { id: "FT-005", tipo: "bug", tamanho: "P", dias: { "especificação": null, "prototipação": null, desenvolvimento: 8, atendimento: null }, lead_time: 8, aberto: false, no_prazo: false },
-  ]);  // a FT-004, sem linha concluída, não é entrega
+    { id: "pab-ft-003", tipo: "fatia", tamanho: "M", dias: { "especificação": 1, "prototipação": null, desenvolvimento: 4, atendimento: null }, lead_time: 5, aberto: false, no_prazo: true },
+    { id: "pab-ft-005", tipo: "bug", tamanho: "P", dias: { "especificação": null, "prototipação": null, desenvolvimento: 8, atendimento: null }, lead_time: 8, aberto: false, no_prazo: false },
+  ]);  // a pab-ft-004, sem linha concluída, não é entrega
   assert.deepEqual(secaoMetricas(m), [
     "- Medida em: 2026-11-21",
     "- Conclusão: 3 de 4 linhas (75%) · no prazo 2 · depois 1 · em aberto 1",
@@ -43,8 +43,8 @@ test("métricas: a sprint com a vazão contra a prevista, as entregas com os dia
     "",
     "| Entrega | Tipo | Tam. | Especificação (d) | Desenvolvimento (d) | Atendimento (d) | Lead time (d) | No prazo |",
     "|---|---|---|---|---|---|---|---|",
-    "| FT-003 | fatia | M | 1 | 4 |  | 5 | sim |",
-    "| FT-005 | bug | P |  | 8 |  | 8 | não |",
+    "| pab-ft-003 | fatia | M | 1 | 4 |  | 5 | sim |",
+    "| pab-ft-005 | bug | P |  | 8 |  | 8 | não |",
   ]);
   // a sprint pedida pela chave; sem capacidade no cabeçalho, sem a prevista; sem acordos, sem SLE; sem reserva, sem a linha
   const m1 = metricasDoProjeto({ projeto: projeto("antiga", false), agora, chave: "2026/Sprint 01" });
@@ -62,7 +62,7 @@ test("métricas: o histórico pelas sprints — a vazão de cada uma, a média d
   const p = projeto("historico"), h = metricasDoProjeto({ projeto: p, agora }).historico;
   assert.deepEqual(h.sprints.map((s) => [s.chave, s.aberta, s.prevista, s.vazao.desenvolvimento, s.vazao.atendimento, s.lead_medio]), [["2026/Sprint 02", false, 3, 2, 0, 6.5], ["2026/Sprint 01", false, null, 2, 1, 4]]);
   assert.deepEqual(h.vazao_media, { sprints: ["2026/Sprint 02", "2026/Sprint 01"], planejavel: 2.5, "especificação": 0.5, "prototipação": 0, desenvolvimento: 2, atendimento: 0.5 });
-  // o item inteiro, do primeiro início (especificação ou desenvolvimento) à conclusão: P 2 e 8 dias; M 6 e 5 (a FT-003
+  // o item inteiro, do primeiro início (especificação ou desenvolvimento) à conclusão: P 2 e 8 dias; M 6 e 5 (a pab-ft-003
   // começou na especificação, em 09/11) — mediana e percentil 85 pelo posto mais próximo
   assert.deepEqual(h.duracao_por_tamanho, { M: { itens: 2, mediana: 5, p85: 6 }, P: { itens: 2, mediana: 2, p85: 8 } });
   // a sprint aberta não entra na média

@@ -18,4 +18,4 @@ refaz na próxima vez). Ok e ordem → passo `gravar`.
 
 ## Pare se
 
-- `prd.md` sem a linha Aprovado (em mudança) → diga "o PRD está em mudança: `sa-prd.mudanca`" e pare sem gravar.
+- Ficha do épico sem `prd` (PRD em mudança) → diga "o PRD está em mudança: `sa-prd.mudanca`" e pare sem gravar.

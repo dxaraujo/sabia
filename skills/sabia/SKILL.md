@@ -4,7 +4,6 @@ description: "Sabiá guide and router for the agent workflow (Kiro and opencode)
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.1.0"
 ---
 
 # Sabiá — guia e roteador do fluxo
@@ -58,13 +57,12 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   `ft-nnn`; sustentação → `<categoria>-nnn` (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`). Fatia e bug têm `pai` `ep-nn`
   ou vazio. O próximo id é o maior da série no `backlog.md` + 1, lido depois do pull, e nunca muda: "vira épico" cria
   a linha `ep-nn` com a obs `veio de ft-nnn`, e a FT fica `cancelada · virou ep-nn`.
-- **Sigla no id.** Com a chave `equipes` do `agentes.json`, todo id nasce com a sigla da equipe na frente:
+- **Sigla no id.** Todo id nasce com a sigla da equipe na frente (a chave `equipes` do `agentes.json`):
   `<sigla>-<série>-<n>` (`cor-ft-031`, `cor-ep-04`, `cor-at-012`). Nos fluxos, `ft-nnn`, `ep-nn` e `<id>` são sempre o
-  id completo. Com `ids_com_sigla: false` (o projeto que veio do Sabiá 2 e ainda migra), a numeração continua a dos
-  ids antigos (`ft-031` → `pab-ft-032`); com `true`, conta só os da sigla. Tudo o que nasce do id leva o id completo:
-  ficha e registro `<id>-<slug>.md`, branch `<prefixo><id>-<slug>` e pasta da spec `<id>-<slug>` em minúsculas, worktree
+  id completo. Tudo o que nasce do id leva o id completo:
+  ficha e registro `<id>-<slug>.json`, branch `<prefixo><id>-<slug>` e pasta da spec `<id>-<slug>` em minúsculas, worktree
   `.sabia/local/wt/<id>`, commit e MR, a marca `<id> CT-nn` no teste, os títulos no EWM, as atas
-  `<sigla>-ata-<nn>` e a `origem <id>`. Sem a chave `equipes` (Sabiá 2), o id é sem sigla, como antes.
+  `<sigla>-ata-<nn>` e a `origem <id>`.
 - **Várias equipes e vários repositórios.** Opcionais. Várias equipes: cada uma com sigla, pasta de planejamento e
   branch base ([varias-equipes.md](references/varias-equipes.md)). Vários repositórios: um principal, com o `.sabia/` e as specs, e
   um MR por repositório que o item toca ([varios-repositorios.md](references/varios-repositorios.md)).
@@ -86,20 +84,20 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   No OpenSpec com `validar_spec`, o `openspec validate` reprova o plano antes da aprovação; o Kiro não tem validador.
 - **Sustentação.** A categoria é confirmada antes de gravar a triagem e não se recategoriza depois. Quem atende puxa
   dentro da reserva de capacidade. A IA auxilia, e a pessoa declara o item resolvido (`sa-atender.atender`).
-- **Estado na branch base.** As linhas do `backlog.md` e do `sprint-<nn>.md` (no modo kanban, do `kanban.md`) vão num commit pequeno, direto na branch base. Os documentos de planejamento (`pitch.md`, `prd.md`, ficha, requisitos) também vão
+- **Estado na branch base.** As linhas do `backlog.md` e do `sprint-<nn>.md` (no modo kanban, do `kanban.md`) vão num commit pequeno, direto na branch base. Os documentos de planejamento (`pitch.md`, `prd.md`, fichas, requisitos) também vão
   direto na branch base. MR só existe para código.
 
 ## Aprovações
 
 | Quem | Aprova | Onde fica |
 |---|---|---|
-| `produto` (o P.O.) | decisão de investimento, pitch e PRD | `Aprovado: <usuário> · <data>` no topo do documento; o que está em aberto bloqueia só o que depende dele |
-| qualquer pessoa do `equipe.json` | a ficha (aprovada, o item fica `elegivel`) | `Aprovado: <usuário> · <data>` no topo da ficha, de quem está na sessão |
+| `produto` (o P.O.) | decisão de investimento, pitch e PRD | `investimento` e `prd`, na ficha do épico; o que está em aberto bloqueia só o que depende dele |
+| qualquer pessoa do `equipe.json` | a ficha (aprovada, o item fica `elegivel`) | `aprovado_por` e `aprovado_em` na ficha, de quem está na sessão |
 | `especificador` | o texto de cada requisito; a publicação depois do merge (`sa-elm.publicar`) é dele ou do desenvolvedor que encerra | `verified` no começo do arquivo, pelo `npx sabia requisitos aprovar` |
 | um `desenvolvedor`, de preferência ≠ autor | o MR (o CODEOWNERS indica o dono), com o CI verde e a evidência do verificador; a revisão de outro desenvolvedor é recomendada, não obrigatória: o autor pode aprovar e fazer o merge, dizendo no MR | o MR: o botão Aprovar ou, em GitLab sem ele, o 👍 do revisor |
 | qualquer pessoa | a revisão humana, conforme o risco (`sa-verificar.revisao-humana`) | o MR |
 
-O autor faz o merge com o CI verde, de preferência depois da aprovação de outro desenvolvedor, sempre com squash: os commits da fatia entram na base como um só (no
+O autor faz o merge com o CI verde, de preferência depois da aprovação de outro desenvolvedor (o que falta aparece em vermelho, e quem aceita seguir fica nos Desvios), sempre com squash: os commits da fatia entram na base como um só (no
 projeto com Fast-forward merge, sem commit de merge). Durante o desenvolvimento, a branch se reconcilia com a base por
 rebase e se publica com `--force-with-lease`; base que só mudou `<planejamento>/` não pede reconciliação.
 
@@ -108,7 +106,7 @@ rebase e se publica com `--force-with-lease`; base que só mudou `<planejamento>
 Autonomia de trabalho: IA supervisionada, IA autopilot ou manual, escolhida antes de começar e fixa até o fim daquele
 trabalho. Codificação e especificação têm autonomias independentes, cada uma no seu agente.
 
-- **Codificação** (ao assumir, na `sa-desenvolver.iniciar`; campo Autonomia do `status.md`, e na trivial o loop do
+- **Codificação** (ao assumir, na `sa-desenvolver.iniciar`; `autonomia` do `status.json`, e na trivial o loop do
   item): os três modos seguem os mesmos fluxos (`sa-desenvolver.iniciar`, `sa-plano.plano`, `sa-plano.replanejar`,
   `sa-desenvolver.codificar`, `sa-desenvolver.encerrar`) no `sa-desenvolvedor`. Muda só onde se trabalha e quem decide.
   IA supervisionada: na branch da pessoa, e a pessoa decide. Manual: só a geração do código-fonte é da pessoa; no
@@ -121,14 +119,14 @@ trabalho. Codificação e especificação têm autonomias independentes, cada um
   "autopilot `<id>`". As regras ficam em `sa-desenvolver` (seção IA autopilot).
 - **Um item por sessão.** Cada item é uma sessão própria: mais de um item na IA autopilot são mais de uma sessão, ao
   mesmo tempo, até o `paralelo` do disjuntor.
-- **Especificação** (ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; campo
-  Especificação da ficha): IA supervisionada, IA autopilot ou manual (só com os requisitos no ELM: o especificador altera direto no DOORS e avisa
+- **Especificação** (ao detalhar a fatia com artefatos afetados, na `sa-refinar.detalhar`; `especificacao`
+  da ficha): IA supervisionada, IA autopilot ou manual (só com os requisitos no ELM: o especificador altera direto no DOORS e avisa
   "alterei"; a skill sincroniza). É outro autopilot, do `sa-especificador`, com as regras do fluxo `sa-especificar.elm`: na IA
   autopilot, a edição dos requisitos vai a um subagente (`sa-especificar.elm.editar`) e a pessoa aprova.
 - **Loop do item:** em toda autonomia, a sessão registra cada passo no `.sabia/local/loop-<id>.json` só pelo CLI
   (`npx sabia loop iniciar`, `fechar`, `mostrar`), com o vocabulário que já existe: o status do `backlog.md`, a Fase do
-  `status.md`, os ids de fluxo e de passo, as chaves das saídas e o fecho da revisão e da verificação. No
-  `sa-desenvolver.encerrar`, o resumo vai para a linha Execução do `status.md` (ou para a mensagem do squash, na
+  `status.json`, os ids de fluxo e de passo, as chaves das saídas e o fecho da revisão e da verificação. No
+  `sa-desenvolver.encerrar`, o resumo vai para a `execucao` do `status.json` (ou para a mensagem do squash, na
   trivial), e o loop é apagado.
 - **Disjuntor** (chave `disjuntor` do `acordos.json`), só na IA autopilot: `tentativas`, `horas` (soma das durações
   dos passos), `reprovacoes` (reprovações seguidas da revisão ou da verificação, padrão 2) e `paralelo` (itens na IA
@@ -146,13 +144,13 @@ trabalho. Codificação e especificação têm autonomias independentes, cada um
 5. **Gerador ≠ avaliador** — a revisão do agente (`sa-revisar.revisar`) tem três eixos: spec · padrões · segurança. O
    aceite é da verificação (`sa-verificar.verificar`). As duas rodam num subagente de contexto novo, nunca na sessão
    que escreveu o código.
-6. **Estado em disco** — o estado vive no `status.md` e no plano. Na mesma tarefa, segue na mesma
+6. **Estado em disco** — o estado vive no `status.json` e no plano. Na mesma tarefa, segue na mesma
    sessão; para outra tarefa, sugere sessão nova.
 7. **Autonomia gradual** — por item, escolhida por quem desenvolve, com disjuntor.
 8. **Requisito num lugar só** — a ficha, o PRD e a spec citam o requisito; o texto mora no arquivo dele, no
    oficial. O épico aprovado o leva para lá, a fatia trabalha numa cópia e a devolve com o MR mesclado, e um requisito fica com uma
    fatia por vez. Com os requisitos no ELM, o implementado sobe ao DOORS e sai do projeto.
-9. **Aprendizado composto** — a lição nasce na seção Lições aprendidas do `status.md` ou do registro de Sustentação. Na retrospectiva do
+9. **Aprendizado composto** — a lição nasce nas `licoes_aprendidas` do `status.json` ou do registro de Sustentação. Na retrospectiva do
    ciclo, as escolhidas entram nas Regras aprendidas da equipe.
 10. **Leia o código** — o MR traz o quê, o porquê, a evidência, o risco, o foco e os artefatos afetados. Nada é mergeado sem uma
     aprovação humana.
@@ -163,21 +161,21 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 
 | Quero… | Skill |
 |---|---|
-| instalar ou atualizar o Sabiá no projeto, os agentes, o formato da spec · acrescentar outra equipe · customizar ou descustomizar um passo ou template · instalar, atualizar ou remover toolkit | `sa-setup` (`sa-setup.configurar` · `sa-setup.equipe` · `sa-setup.customizar` · `sa-setup.toolkits`) |
+| configurar o Sabiá no projeto, os agentes, o formato da spec · resolver o que a atualização deixou · acrescentar outra equipe · customizar ou descustomizar um passo ou template · instalar, atualizar ou remover toolkit | `sa-setup` (`sa-setup.configurar` · `sa-setup.atualizar` · `sa-setup.equipe` · `sa-setup.customizar` · `sa-setup.toolkits`) |
 | onde parei · minha próxima, o que eu faço agora · o estado de `<id>` · pendências (publicação pendente, fatia que espera outra pelo mesmo requisito) · lições aprendidas para a retrospectiva · fechar a sessão · impedir, liberar, cancelar em andamento ou devolver um item ao backlog · a situação dos requisitos · comentar um item · meu perfil nesta máquina, trocar de equipe | `sa-status` (`sa-status.painel` · `sa-status.item` · `sa-status.minha-proxima` · `sa-status.pendencias` · `sa-status.requisitos` · `sa-status.licoes-aprendidas` · `sa-status.fechar-sessao` · `sa-status.situacao` · `sa-status.comentar` · `sa-status.perfil`) |
 | registrar uma demanda sem triar · triar a fila das linhas `nova` | `sa-triar` (`sa-triar.cadastrar` · `sa-triar.triar`) |
 | ideia nova, pitch, decisão de investimento · refinamento conjunto, ficha, artefatos afetados e requisitos da fatia · fatiar o épico · editar, dividir ou cancelar um item pronto | `sa-refinar` (`sa-refinar.moldar` · `sa-refinar.detalhar` · `sa-refinar.fatiar` · `sa-refinar.ajustar`) |
-| escrever o PRD do épico depois da decisão de investir, ou mudar o PRD | `sa-prd` (`sa-prd.prd`) |
+| escrever o PRD do épico depois da decisão de investir, ou mudar o PRD | `sa-prd` (`sa-prd.prd` · `sa-prd.mudanca`) |
 | os requisitos da fatia · protótipo de tela e aprovação do cliente · ATA de reunião (transcrição em `.sabia/local/reunioes/`) · archive da spec depois do merge · "documente a funcionalidade empréstimo" (os requisitos do que já existe) | `sa-especificar` (`sa-especificar.elm` · `sa-especificar.prototipo` · `sa-especificar.reuniao` · `sa-especificar.archive` · `sa-especificar.documentar`) |
 | alinhar decisões em rodadas | `sa-entrevistar` (`sa-entrevistar.entrevistar`) |
-| planejamento inicial (`equipe.json`, `acordos.json`) · projeto de escopo fechado inteiro, de um documento às sprints · atualização de versão · planejar a sprint, reabastecer, virada · review · retrospectiva com curadoria das Regras aprendidas | `sa-planejamento` (`sa-planejamento.inicial` · `sa-planejamento.projeto` · `sa-planejamento.sprint` · `sa-planejamento.review` · `sa-planejamento.retrospectiva`) |
+| planejamento inicial (`equipe.json`, `acordos.json`) · projeto de escopo fechado inteiro, de um documento às sprints · atualização de versão · planejar a sprint, reabastecer, virada · review · retrospectiva com curadoria das Regras aprendidas | `sa-planejamento` (`sa-planejamento.inicial` · `sa-planejamento.projeto` · `sa-planejamento.atualizacao` · `sa-planejamento.sprint` · `sa-planejamento.review` · `sa-planejamento.retrospectiva`) |
 | puxar, começar ou retomar, com trilha e autonomia · implementar e abrir o MR · mergear e fechar | `sa-desenvolver` (`sa-desenvolver.iniciar` · `sa-desenvolver.codificar` · `sa-desenvolver.encerrar`); autopilot é uma autonomia da `sa-desenvolver` |
 | entender o código e devolver fatos, sem gravar | `sa-pesquisar` (`sa-pesquisar.pesquisar`) |
 | design e tasks da fatia (no completo, com `research.md`), com os requisitos citados na spec · replanejar | `sa-plano` (`sa-plano.plano` · `sa-plano.replanejar`) |
 | revisão do agente ou revisão do plano · revisar o MR de outro autor | `sa-revisar` (`sa-revisar.revisar` · `sa-revisar.mr`) |
 | aceite de ponta a ponta, com a evidência no MR e o `CT.csv` · revisão humana | `sa-verificar` (`sa-verificar.verificar` · `sa-verificar.revisao-humana`) |
 | atender um item de Sustentação (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`) | `sa-atender` (`sa-atender.atender`) |
-| criar o item ou a tarefa no ELM · finalizar ou cancelar a tarefa · lançar horas e relatórios · publicar no DOORS · bundle ou original de um requisito · visualização · "confere com o EWM" e "o DOORS mudou?" · "sincronize com o ELM" · importar do EWM · iteração · lint · configurar o ELM | `sa-elm` (`sa-elm.item` · `sa-elm.finalizar` · `sa-elm.horas` · `sa-elm.publicar` · `sa-elm.baixar` · `sa-elm.visualizar` · `sa-elm.conferir` · `sa-elm.importar-backlog` · `sa-elm.iteracao` · `sa-elm.lint` · `sa-elm.setup`) |
+| criar o item ou a tarefa no ELM · finalizar ou cancelar a tarefa · lançar horas e relatórios · publicar no DOORS · bundle ou original de um requisito · visualização · "confere com o EWM" e "o DOORS mudou?" · "sincronize com o ELM" · importar do EWM · iteração · lint · configurar o ELM | `sa-elm` (`sa-elm.item` · `sa-elm.finalizar` · `sa-elm.horas` · `sa-elm.publicar` · `sa-elm.baixar` · `sa-elm.visualizar` · `sa-elm.conferir` · `sa-elm.sincronizar` · `sa-elm.importar-backlog` · `sa-elm.iteracao` · `sa-elm.lint` · `sa-elm.setup`) |
 | explicar o fluxo, as fases, os papéis, as regras, várias equipes e vários repositórios | `sabia` (este guia) |
 
 ## Onde as coisas moram
@@ -187,8 +185,8 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.sabia/sabia.md` | Resumo do fluxo · Equipes · Repositórios (com mais de um) · Projeto · Especificação · Comandos · Verificação de aceite · Sustentação · ELM · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas (as do repositório) |
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
 | `.kiro/agents/` · `.opencode/agents/` | os 2 agentes gerados (`sa-desenvolvedor` e `sa-especificador`) |
-| `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · release · depende de · relator · ib · tags · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `cronograma.md` (só no escopo fechado: em que sprint ou semana cada item entra, e a linha de base), `cobertura.md` (só no projeto que saiu do Reversa: que regras do legado cada item cobre e as que não vão) e, com ele, `molde-migracao.md`, `confronto.md`, `extracao.json` e `mapa-migracao.md`, `provas/<id>.md` (migração e troca de versão), `atualizacao.md` (só na troca de versão), `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.md`, `epicos/ep-nn-<slug>/` (`pitch.md`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec), `atas/`, `sustentacao/<ID>-<slug>.md` |
-| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.md`, os arquivos da trilha, `CT.csv`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
+| `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · release · depende de · relator · ib · tags · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `cronograma.md` (só no escopo fechado: em que sprint ou semana cada item entra, e a linha de base), `cobertura.md` (só no projeto que saiu do Reversa: que regras do legado cada item cobre e as que não vão) e, com ele, `molde-migracao.md`, `confronto.md`, `extracao.json` e `mapa-migracao.md`, `provas/<id>.md` (migração e troca de versão), `atualizacao.md` (só na troca de versão), `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.json`, `epicos/ep-nn-<slug>/` (`pitch.md`; a ficha do épico, `ep-nn-<slug>.json`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec), `atas/`, `sustentacao/<ID>-<slug>.json` |
+| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.json`, os arquivos da trilha, `CT.csv`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
 | requisitos | O oficial: `.sabia/planejamento/requisitos/<funcionalidade>/`, de todas as equipes, só para consulta; `_comum/`, o que várias funcionalidades usam; `codigo.json`, só com os requisitos no ELM, a ficha dos que já moram lá. As cópias: `requisitos/` na pasta do épico, até o PRD ser aprovado, e `<planejamento>/fatias/<id>/requisitos/`, até o MR. `npx sabia requisitos situacao` diz onde está cada um |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com os requisitos no ELM), o `.sabia/glossario.md` (sem GL nos requisitos) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`) é a pasta local dos requisitos do ELM: uma só, opcional e nunca editada |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |

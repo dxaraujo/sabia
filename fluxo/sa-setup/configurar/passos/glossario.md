@@ -14,5 +14,5 @@ A pasta do produto e, na atualização, as chaves `glossario` e `adr` gravadas.
    Glossário que já existe no repositório → ofereça apontar a chave para ele. O que está em `"doors"` fica: quem o muda é a
    `sa-elm.setup`.
 2. ADRs em `.sabia/adr/` (chave `adr`, o padrão), `<sigla>-NNNN-<titulo>.md`, com a sigla da equipe que decidiu e NNNN = o maior da sigla + 1 (`pab-0007-banco-de-filas.md`), são opcionais e servem só para decisão que
-   atravessa fatias. O projeto que já tem ADRs em outra pasta (ex.: `docs/adr/`) → a chave aponta para ela até a
-   migração movê-los. Recusou → `adr: null`.
+   atravessa fatias. O projeto que já tem ADRs em outra pasta (ex.: `docs/adr/`) → a chave aponta para ela.
+   Recusou → `adr: null`.

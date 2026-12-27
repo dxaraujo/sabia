@@ -17,4 +17,4 @@ A fatia (`<id>-<slug>`).
 
 ## Pare se
 
-- Nada a subir e sem ET → devolva, sem gravar a linha Publicação (linha ausente = nada a publicar).
+- Nada a subir e sem ET → devolva, sem gravar a `publicacao` (sem o campo = nada a publicar).

@@ -1,6 +1,6 @@
 ---
 {"fluxo": "prototipo", "dono": "sa-especificador",
- "quando": ["opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele no documento do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto", "gerar o protótipo do ep-03", "gerar o protótipo da ft-031", "criar a base de protótipos", "gera a v2 com o ajuste do cliente", "tenho o protótipo do ep-03", "o cliente respondeu a v2", "o cliente aprovou o protótipo"],
+ "quando": ["opcional, para dúvida grande de tela no shaping, no refinamento ou no PRD: gerar o protótipo em HTML (conferido e capturado pelo Playwright, se ligado), registrar a versão vN que o cliente vê (só dado fictício) e a resposta dele na ficha do item; chamado pela sa-refinar.moldar, pela sa-refinar.detalhar, pela sa-prd.prd e pela sa-prd.mudanca, ou direto", "gerar o protótipo do cor-ep-03", "gerar o protótipo da cor-ft-031", "criar a base de protótipos", "gera a v2 com o ajuste do cliente", "tenho o protótipo do cor-ep-03", "o cliente respondeu a v2", "o cliente aprovou o protótipo"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"resposta do cliente a uma versão já registrada": "aprovacao", "arquivos já na pasta (feitos fora)": "registrar"}},
@@ -8,15 +8,15 @@
    {"id": "registrar", "saidas": {"nenhum arquivo novo e nenhuma versão aguardando o cliente": "devolver", "dado real no protótipo": "fim"}},
    {"id": "aprovacao", "travas": ["aprovacao-do-cliente"], "saidas": {"ajuste com a versão nova já na pasta": "registrar", "aguardando: nada a gravar": "devolver"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
-   {"id": "devolver", "saidas": {"ajuste pedido e a pessoa quer gerar a versão nova agora": "gerar", "aprovado com regra nova da versão": "→ sa-refinar.detalhar", "aprovado e a EL muda num prd.md já aprovado": "→ sa-prd.mudanca"}}
+   {"id": "devolver", "saidas": {"ajuste pedido e a pessoa quer gerar a versão nova agora": "gerar", "aprovado com regra nova da versão": "→ sa-refinar.detalhar", "aprovado e a EL muda num PRD já aprovado": "→ sa-prd.mudanca"}}
  ]}
 ---
 # Protótipo — a versão que o cliente vê
 
 Opcional. Gera o protótipo em HTML a partir do documento do item (com o Playwright ligado, conferido no navegador e
 capturado tela a tela) ou recebe o feito fora, e registra a versão `v<N>` que o cliente vê, um conjunto de arquivos só com dado fictício, em
-`<pasta do protótipo>/v<N>/`, e grava a resposta do cliente no documento do item: o `pitch.md`
-(épico em `a-moldar`), o `prd.md` (épico depois da decisão de investir) ou a ficha (fatia ou bug). Não condiciona o PRD: só a EL
+`<pasta do protótipo>/v<N>/`, e grava a resposta do cliente na ficha do item: a do épico ou
+a da fatia e do bug. Não condiciona o PRD: só a EL
 depende dele.
 
 ## Entrada: desvios do fluxo

@@ -4,19 +4,29 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { acertarRelator, acertarTamanhos, conferirFontes, conferirPlanejamento, problemasNovos } from "./conferencia.mjs";
+import { acertarArquivos } from "./atualizacao/index.mjs";
+import { acertarTamanhos } from "./atualizacao/acordos.mjs";
+import { separar } from "./atualizacao/epicos.mjs";
+import { acertarRelator, colunasDeId } from "./atualizacao/planejamento.mjs";
+import { conferirFontes, conferirPlanejamento, numerarMigracao, problemasNovos } from "./conferencia.mjs";
 
 const COLS = ["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "depende de", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"];
 const BASE = { id: "bib-ft-001", "título": "Reservar livro", tipo: "fatia", status: "nova", relator: "ana", entrou_em: "2026-10-01" };
 const tab = (...ls) => `# Backlog\n\n| ${COLS.join(" | ")} |\n|${"---|".repeat(COLS.length)}\n${ls.map((l) => `| ${COLS.map((c) => ({ ...BASE, ...l })[c] ?? "").join(" | ")} |\n`).join("")}`;
 const ACORDOS = { modo: "scrum", escopo: "aberto", timebox_semanas: 2, reserva_capacidade_pct: 20 };
 const fontes = (ls, mais = {}) => ({ backlog: tab(...ls), equipe: JSON.stringify({ membros: [{ usuario: "ana", nome: "Ana" }, { usuario: "bia", nome: "Bia" }] }), acordos: JSON.stringify(ACORDOS),
-  roadmap: "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Início | 2026-10-01 |\n", fichas: ["bib-ft-001-reservar-livro.md"], registros: ["bib-at-001-extrair.md"], ...mais });
+  roadmap: "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Início | 2026-10-01 |\n", fichas: ["bib-ft-001-reservar-livro.json"], registros: ["bib-at-001-extrair.json"], ...mais });
+const ficha = (mais = {}) => JSON.stringify({ id: "bib-ft-001", titulo: "Reservar livro", tipo: "fatia", pedido: "x", ...mais });
+const registro = (mais = {}) => JSON.stringify({ id: "bib-at-001", titulo: "Reservar livro", pedido: "x", ...mais });
 const campos = (ls, mais) => conferirFontes(fontes(ls, mais)).map((p) => [p.campo, p.trava]);
 
 test("conferência: o planejamento dentro das regras não tem nada a dizer", () => {
   assert.deepEqual(campos([{}, { id: "bib-at-001", tipo: "sustentação", status: "em-andamento", "responsável": "bia", relator: "externo: Cadastro" },
     { id: "bib-ep-01", tipo: "épico", status: "concluido", concluida_em: "2026-10-20", release: "R1" }]), []);
+});
+
+test("conferência: o backlog sem uma das colunas trava, também sem nenhum item", () => {
+  assert.deepEqual(conferirFontes({ ...fontes([]), backlog: tab().replace("| tags ", "") }).map((p) => [p.campo, p.motivo, p.trava]), [["colunas", "falta a coluna tags: rode npx sabia atualizar", true]]);
 });
 
 test("conferência: no item aberto o que falta trava; no encerrado é aviso", () => {
@@ -53,22 +63,26 @@ test("conferência: os limites dos acordos; no kanban, a sprint e a reserva não
   assert.deepEqual(de({ modo: "outro" }), ["modo"]);
 });
 
+/** O agentes.json com a equipe, que a atualização lê. */
+const projeto = (raiz) => { fs.mkdirSync(path.join(raiz, ".sabia/config"), { recursive: true }); fs.writeFileSync(path.join(raiz, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "bib", nome: "Biblioteca", planejamento: ".sabia/planejamento", branch_base: "main" }] })); };
+
 test("conferência: só o que é novo conta contra quem grava", () => {
   const velho = { relator: "" }, novo = { id: "bib-at-001", tipo: "sustentação", relator: "" };
   assert.deepEqual(problemasNovos(fontes([velho]), fontes([velho, novo])).map((p) => p.item), ["bib-at-001"]);
 });
 
-test("conferência: com --gravar, quem pediu vira quem cadastrou; sem o rastro, fica para a pessoa", () => {
+test("atualização: quem pediu vira quem cadastrou; sem o rastro, fica para a pessoa", () => {
   const ls = [{ relator: "", obs: "origem lint · cadastro por ana em 2026-10-01" }, { id: "bib-at-001", tipo: "sustentação", relator: "" }];
   assert.deepEqual(acertarRelator(tab(...ls)).acertos, [{ id: "bib-ft-001", relator: "ana" }]);
-  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-conferir-")), plan = path.join(raiz, "p"), f = fontes(ls);
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-conferir-")), plan = path.join(raiz, ".sabia/planejamento"), f = fontes(ls);
   try {
     for (const d of ["fatias", "sustentacao"]) fs.mkdirSync(path.join(plan, d), { recursive: true });
-    for (const [n, t] of [["backlog.md", f.backlog], ["equipe.json", f.equipe], ["acordos.json", f.acordos], ["roadmap.md", f.roadmap], [`fatias/${f.fichas[0]}`, ""], [`sustentacao/${f.registros[0]}`, ""]]) fs.writeFileSync(path.join(plan, n), t);
-    const eq = { sigla: "bib", planejamento: "p" };
+    for (const [n, t] of [["backlog.md", f.backlog], ["equipe.json", f.equipe], ["acordos.json", f.acordos], ["roadmap.md", f.roadmap], [`fatias/${f.fichas[0]}`, ficha()], [`sustentacao/${f.registros[0]}`, registro()]]) fs.writeFileSync(path.join(plan, n), t);
+    const eq = { sigla: "bib", planejamento: ".sabia/planejamento" };
     assert.equal(conferirPlanejamento(raiz, eq).pendencias.length, 2); assert.equal(fs.readFileSync(path.join(plan, "backlog.md"), "utf8"), f.backlog);
-    const r = conferirPlanejamento(raiz, eq, { gravar: true });
-    assert.deepEqual([r.gravado, r.certo, r.pendencias.map((p) => p.item)], [true, false, ["bib-at-001"]]);
+    projeto(raiz); acertarArquivos(raiz);
+    const r = conferirPlanejamento(raiz, eq);
+    assert.deepEqual([r.certo, r.pendencias.map((p) => p.item)], [false, ["bib-at-001"]]);
   } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
 });
 
@@ -137,4 +151,121 @@ test("conferência: as sprints e o kanban.md; na sprint que passou, o item e a p
   assert.deepEqual(de(sprint("01", [], "# Sprint 1")), [[null, true]]); assert.deepEqual(de(sprint("01", [], "# 2026/Sprint 01 · 2026-10-14 → 2026-10-01")), [[null, true]]);
   const kanban = sprint("01", [fora]).texto, noKanban = JSON.stringify({ modo: "kanban", escopo: "aberto" });
   assert.deepEqual(motivos([{}], { acordos: noKanban, kanban }), [["kanban.md", "Item", true], ["kanban.md", "Responsável", true]]);
+});
+
+const dosDocumentos = (linha, ...docs) => motivos([linha], { registros: ["bib-at-001-extrair.json"], documentos: docs.map(([tipo, arquivo, texto]) => ({ tipo, arquivo, texto })) }).map(([, c, t]) => [c, t]);
+const F = "fatias/bib-ft-001-reservar-livro.json";
+
+test("conferência: a ficha em JSON segue o schema; no item encerrado, só avisa", () => {
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha()]), []);
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, "{"]), [[null, true]]);
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha({ dor: [], regras: [{ numero: 1, texto: "x" }] })]).sort(), [["dor", true], ["regras[1].fonte", true]]);
+  const cancelada = { status: "cancelada", motivo: "saiu do escopo" };
+  assert.deepEqual(dosDocumentos(cancelada, ["ficha", F, "{"]), [[null, false]]);
+  // o que não é JSON não é lido: a ficha trava, o status só avisa
+  assert.deepEqual(dosDocumentos({}, ["ficha", F.replace(".json", ".md"), "# x"], ["status", ".kiro/specs/bib-ft-001-x/status.md", "# x"]), [[null, true], [null, false]].sort((a, b) => b[1] - a[1]));
+});
+
+test("conferência: a ficha contra o backlog e a equipe; o título e o pai só avisam", () => {
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha({ id: "bib-ft-002" })]), [["id", true]]);
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha({ titulo: "Outro" })]), [["titulo", false]]);
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha({ pai: "bib-ep-01" })]), [["pai", false]]);
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha({ aprovado_por: "caio", aprovado_em: "2026-10-05" })]), [["aprovado_por", true]]);
+  assert.deepEqual(dosDocumentos({}, ["ficha", F, ficha({ regras: [1, 1].map((numero) => ({ numero, texto: "x", fonte: "y" })) })]), [["regras", true]]);
+});
+
+test("atualização: a ficha em Markdown vira JSON; conferir não mexe nela", () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-conferir-")), plan = path.join(raiz, ".sabia/planejamento"), f = fontes([{}]), eq = { sigla: "bib", planejamento: ".sabia/planejamento" };
+  try {
+    fs.mkdirSync(path.join(plan, "fatias"), { recursive: true });
+    for (const [n, t] of [["backlog.md", f.backlog], ["equipe.json", f.equipe], ["acordos.json", f.acordos], ["roadmap.md", f.roadmap], ["fatias/bib-ft-001-reservar-livro.md", "# bib-ft-001 · Reservar livro\n\n## Pedido\nReservar\n"]]) fs.writeFileSync(path.join(plan, n), t);
+    const antes = conferirPlanejamento(raiz, eq, { gravar: true });
+    assert.deepEqual([antes.gravado, antes.certo, fs.readdirSync(path.join(plan, "fatias"))], [false, false, ["bib-ft-001-reservar-livro.md"]]);
+    projeto(raiz); acertarArquivos(raiz);
+    assert.deepEqual([conferirPlanejamento(raiz, eq).certo, fs.readdirSync(path.join(plan, "fatias"))], [true, ["bib-ft-001-reservar-livro.json"]]);
+    assert.deepEqual(acertarArquivos(raiz), []);
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test("conferência: a ficha do item migrado que diverge da cobertura, ou cita o que não existe, só avisa", () => {
+  const migracao = { itens: [{ item: "bib-ft-001", fonte: "BIB-EMP-01..02" }], regras: new Set(["BIB-EMP-01", "BIB-EMP-02", "BIB-EMP-03"]), ids: new Set(["PER-01"]) };
+  const de = (mais) => motivos([{}], { documentos: [{ tipo: "ficha", arquivo: F, texto: ficha(mais) }], migracao }).map(([, , t]) => t), diz = (mais) => conferirFontes({ ...fontes([{}]), documentos: [{ tipo: "ficha", arquivo: F, texto: ficha(mais) }], migracao }).map((p) => p.motivo);
+  assert.deepEqual(diz({ pedido: "x\n\nFonte: BIB-EMP-01..02", em_aberto: [{ pergunta: "PER-01" }] }), []);
+  // sem a Fonte, a ficha não diz o que leva: só a regra de outro item é divergência
+  assert.deepEqual(diz({}), []);
+  assert.deepEqual(diz({ regras: [{ numero: 1, texto: "x", fonte: "BIB-EMP-03, D-01" }] }), ["cita BIB-EMP-03, que a cobertura não dá a este item"]);
+  assert.deepEqual(diz({ pedido: "x\n\nFonte: BIB-EMP-01", em_aberto: [{ pergunta: "PER-09" }] }), ["a cobertura dá BIB-EMP-02 a este item, e a ficha não cita", "cita o que não existe: PER-09"]);
+  assert.deepEqual(de({ pedido: "x\n\nFonte: BIB-EMP-01", em_aberto: [{ pergunta: "PER-09" }] }), [false, false]);
+});
+
+test("atualização: o cobertura.md ganha o lugar do id das perguntas e das descobertas, sem perder o que elas dizem", () => {
+  const novo = colunasDeId("# C\n\n| Pergunta | Dono | Resposta |\n|:--|---|---|\n| B \\| C? | bia | sim |\n\n| Descoberta | Onde | Item |\n|---|---|---|\n| idoso | `e.cob:9` | pab-ft-001 |\n");
+  assert.equal(novo, "# C\n\n| Pergunta | Dono | Resposta | Id |\n|:--|---|---|---|\n| B \\| C? | bia | sim |  |\n\n| Descoberta | O que diz | Onde | Item |\n|---|---|---|---|\n|  | idoso | `e.cob:9` | pab-ft-001 |\n");
+  assert.equal(colunasDeId(novo), null);
+});
+
+test("migração: as perguntas e as casas do molde ganham id, que não muda quando entra outra", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-migracao-")), le = (f) => fs.readFileSync(path.join(dir, f), "utf8"), por = (f, t) => fs.writeFileSync(path.join(dir, f), t);
+  try {
+    por("cobertura.md", "# C\n\n## Perguntas\n\n| Pergunta | Dono | Resposta | Id |\n|---|---|---|---|\n| A? | ana |  | |\n| B \\| C? | bia | sim | |\n");
+    por("molde-migracao.md", "# M\n\n| Grupo | Depende de | Leva |\n|---|---|---|\n| Empréstimo | | tudo |\n\n| Categoria | Depende de | O que entra |\n|---|---|---|\n| Pedido | | x |\n| Cálculo | | y |\n");
+    assert.deepEqual(numerarMigracao(dir), ["as perguntas do cobertura.md com id", "as casas do molde com id"]);
+    numerarMigracao(dir, { gravar: true });
+    assert.match(le("cobertura.md"), /\| A\? \| ana \|  \| PER-01 \|\n\| B \\\| C\? \| bia \| sim \| PER-02 \|/);
+    assert.match(le("molde-migracao.md"), /\| CASA-01 \| Empréstimo \| Pedido \|\n\| CASA-02 \| Empréstimo \| Cálculo \|\n$/);
+    assert.deepEqual(numerarMigracao(dir, { gravar: true }), []);
+    // a linha nova entra antes das outras e leva o próximo número
+    por("cobertura.md", le("cobertura.md").replace("| A? |", "| Nova? | ana | | |\n| A? |")); por("molde-migracao.md", le("molde-migracao.md").replace("| Empréstimo | | tudo |", "| Acervo | | tudo |\n| Empréstimo | | tudo |"));
+    numerarMigracao(dir, { gravar: true });
+    assert.match(le("cobertura.md"), /\| Nova\? \| ana \|  \| PER-03 \|\n\| A\? \| ana \|  \| PER-01 \|/);
+    assert.match(le("molde-migracao.md"), /\| CASA-02 \| Empréstimo \| Cálculo \|\n\| CASA-03 \| Acervo \| Pedido \|\n\| CASA-04 \| Acervo \| Cálculo \|/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+const EP = { id: "bib-ep-01", "título": "Prazos", tipo: "épico", status: "em-especificacao" }, PASTA = "epicos/bib-ep-01-prazos", PITCH = `${PASTA}/pitch.md`, PRD = `${PASTA}/prd.md`, FICHA_EP = `${PASTA}/bib-ep-01-prazos.json`;
+const doEpico = (tipo, arquivo, texto, mais = {}) => conferirFontes({ ...fontes([{ ...EP, ...mais }]), documentos: [{ tipo, arquivo, texto }] }).map((p) => [p.campo, p.trava]);
+
+test("conferência: a ficha do épico pelo schema; o pitch e o PRD são texto livre, e só avisam o que é da ficha", () => {
+  const ficha = (mais) => doEpico("epico", FICHA_EP, JSON.stringify({ id: "bib-ep-01", titulo: "Prazos", ...mais }));
+  assert.deepEqual(ficha({ limite_de_investimento: "3 semanas", investimento: { decisao: "investir", por: "ana", em: "2026-10-05" }, prd: { aprovado_por: "ana", aprovado_em: "2026-10-07" },
+    requisitos: [{ requisito: "REG-2101", acao: "altera", o_que_muda: "x", fonte: "D-01" }], mudancas: [{ versao: 1, data: "2026-10-05", o_que_mudou: "primeira versão", origem: "pedido" }], decisoes: [{ numero: 1, decisao: "a" }] }), []);
+  // mudar o pitch depois de investir tira quem aprovou, e a decisão fica
+  assert.deepEqual(ficha({ investimento: { decisao: "investir" } }), []);
+  for (const mal of [{ investimento: { decisao: "cancelar", por: "ana", em: "2026-10-05" } }, { investimento: { decisao: "investir", por: "ana" } }, { investimento: { decisao: "investir", motivo: "x" } }, { prd: { aprovado_por: "ana" } }, { requisitos: [{ requisito: "x", acao: "altera" }] }, { problema: "x" }]) assert.ok(ficha(mal).some(([, trava]) => trava), JSON.stringify(mal));
+  assert.deepEqual(ficha({ investimento: { decisao: "investir", por: "caio", em: "2026-10-05" }, prd: { aprovado_por: "caio", aprovado_em: "2026-10-05" } }), [["investimento", true], ["prd", true]]);
+  assert.deepEqual(ficha({ decisoes: [{ numero: 1, decisao: "a" }, { numero: 1, decisao: "b" }], mudancas: [{ versao: 1, o_que_mudou: "a" }, { versao: 1, o_que_mudou: "b" }] }), [["decisoes", true], ["mudancas", true]]);
+  assert.deepEqual([doEpico("epico", FICHA_EP, null), doEpico("epico", FICHA_EP, null, { status: "cancelado", motivo: "saiu" })], [[[null, true]], [[null, false]]]);
+  assert.deepEqual([doEpico("pitch", PITCH, "# Qualquer título\n\n## Uma seção minha\nx\n"), doEpico("prd", PRD, "# bib-ep-01 · Prazos\n\n**Aprovado:** ana · 2026-10-05\n\n## Mudanças\nx\n")], [[], [["secoes", false]]]);
+});
+
+test("atualização: o que é estruturado sai do pitch e do PRD e vai à ficha do épico; de novo, nada", () => {
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-epico-")), plan = path.join(raiz, ".sabia/planejamento"), f = fontes([EP]), le = (n) => fs.readFileSync(path.join(plan, n), "utf8"), poe = (n, t) => fs.writeFileSync(path.join(plan, n), t);
+  try {
+    fs.mkdirSync(path.join(plan, PASTA), { recursive: true });
+    for (const [n, t] of [["backlog.md", f.backlog], ["equipe.json", f.equipe], ["acordos.json", f.acordos], ["roadmap.md", f.roadmap]]) poe(n, t);
+    poe(PITCH, "# bib-ep-01 · Prazos\n\n**Aprovado:** ana · 2026-10-05\n\ntexto solto\n\n## Problema\nx\n```\n## Decisão\n```\n\n## Limite de investimento\n3 semanas\n\n## Decisões\n| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|---|---|---|---|---|\n| D-01 | a | — | Ana | 2026-10-04 | conversa |\n\n## Em aberto\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n| a? | ana | nada |\n\n## Decisão\nDecisão: investir\n\n## Comentários\n### 2026-10-05 10:00 · bia\noi\n");
+    poe(PRD, "# PRD — bib-ep-01 Prazos\n**Aprovado:** ana · 2026-10-07 · anuência de bia\n\n## Problema\n\nx\n\n## Requisitos\n\n| Requisito | Ação | O que muda | Fonte |\n|---|---|---|---|\n| REG-2101 Validar | altera | o limite | D-01 |\n\n## Decisões\n\n| D-nn | Decisão |\n|---|---|\n| D-02 | b |\n\n## Em aberto\n\n| Pergunta | Para quem |\n|---|---|\n\n## Mudanças\n\n| Versão | Data | O que mudou | Origem |\n|---|---|---|---|\n| v1 | 2026-10-06 | primeira versão | pedido |\n");
+    projeto(raiz);
+    const linhas = acertarArquivos(raiz).flatMap((a) => a.linhas); assert.equal(linhas.length, 2); assert.match(linhas[0], /1 épico com ficha/); assert.match(linhas[1], /prd\.md: do Aprovado, ficou só ana em 2026-10-07: "ana · 2026-10-07 · anuência de bia"/);
+    const { $schema, ...ficha } = JSON.parse(le(FICHA_EP));
+    assert.deepEqual(ficha, { id: "bib-ep-01", titulo: "Prazos", limite_de_investimento: "3 semanas", investimento: { decisao: "investir", por: "ana", em: "2026-10-05" }, prd: { aprovado_por: "ana", aprovado_em: "2026-10-07" },
+      requisitos: [{ requisito: "REG-2101", acao: "altera", o_que_muda: "Validar: o limite", fonte: "D-01" }], mudancas: [{ versao: 1, data: "2026-10-06", o_que_mudou: "primeira versão", origem: "pedido" }],
+      decisoes: [{ numero: 1, decisao: "a", quem: "Ana", quando: "2026-10-04", fonte: "conversa" }, { numero: 2, decisao: "b" }], em_aberto: [{ pergunta: "a?", para_quem: "ana" }], comentarios: [{ autor: "bia", quando: "2026-10-05 10:00", texto: "oi" }] });
+    assert.deepEqual([le(PITCH), le(PRD)], ["# bib-ep-01 · Prazos\n\ntexto solto\n\n## Problema\nx\n```\n## Decisão\n```\n", "# bib-ep-01 · Prazos\n\n## Problema\n\nx\n"]);
+    assert.deepEqual([acertarArquivos(raiz), conferirPlanejamento(raiz, { sigla: "bib", planejamento: ".sabia/planejamento" }).pendencias.filter((p) => p.arquivo.includes("epicos"))], [[], []]);
+    // o texto que volta ao pitch se junta à ficha; o valor que ela já tem fica, e o que não se lê continua no pitch, com aviso
+    poe(PITCH, `${le(PITCH)}\n## Limite de investimento\n9 semanas\n\n## Decisões\nnenhuma por ora\n\n## Comentários\n### 2026-10-06 09:00 · ana\nok\n`);
+    const de = acertarArquivos(raiz).flatMap((a) => a.linhas).join("\n"), agora = JSON.parse(le(FICHA_EP));
+    assert.match(de, /a seção Decisões não está na forma que se lê/); assert.match(de, /vale o da ficha, e saiu daqui "9 semanas"/);
+    assert.deepEqual([agora.limite_de_investimento, agora.decisoes.length, agora.comentarios.length, /## Decisões\nnenhuma por ora/.test(le(PITCH))], ["3 semanas", 2, 2, true]);
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test("atualização: a decisão que o pitch antigo não escrevia vem do status do épico; o cancelado leva o motivo", () => {
+  const de = (texto, linha) => { const s = separar("pitch", texto, { linha }); return [s.ficha, s.avisos.length]; }, topo = "# bib-ep-01 · Prazos\n\n**Aprovado:** ana · 2026-10-05\n";
+  assert.deepEqual(de(topo, { status: "fatiado" }), [{ investimento: { decisao: "investir", por: "ana", em: "2026-10-05" } }, 0]);
+  assert.deepEqual(de(topo, { status: "a-moldar" }), [{}, 1]);
+  assert.deepEqual(de(`${topo}\n## Decisão\nDecisão: cancelar · sem verba\n`, { status: "cancelado" })[0].investimento.motivo, "sem verba");
+  assert.deepEqual(de(`${topo}\n## Decisão\nDecisão: cancelar\n`, { status: "cancelado", motivo: "não investir: caro · desde 2026-10-05" })[0].investimento.motivo, "caro");
+  assert.deepEqual(de("# bib-ep-01 · Prazos\n\n**Aprovado:** —\n\n## Decisão\n", { status: "a-moldar" }), [{}, 0]);
 });

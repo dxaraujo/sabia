@@ -8,4 +8,4 @@ O backlog e os registros em `<planejamento>/sustentacao/`.
 ## Faça
 
 Itens tipo sustentação `nova` ou `em-andamento`, por categoria (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`), com o
-Prazo do cabeçalho do registro. Prazo `—` fica fora do "vencendo".
+`prazo` do registro. Sem o `prazo`, fica fora do "vencendo".

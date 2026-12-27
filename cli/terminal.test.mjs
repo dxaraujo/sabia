@@ -25,18 +25,18 @@ function escrever(base, arquivos) {
 }
 
 test("comandos: a tabela por CLI e modo, em lista e sem shell; o que não é da tabela é recusado", () => {
-  const c = (cli, modo) => comandoDe({ cli, modo, agente: "sa-desenvolvedor", prompt: "retoma a FT-031" });
-  assert.deepEqual(c("kiro", "tui").args, ["chat", "--tui", "--agent-engine", "v3", "--trust-workspace", "--agent", "sa-desenvolvedor", "retoma a FT-031"]);
-  assert.deepEqual(c("kiro", "simples").args, ["chat", "--agent-engine", "v3", "--trust-workspace", "--agent", "sa-desenvolvedor", "retoma a FT-031"]);
-  assert.deepEqual(c("opencode", "simples").args, ["mini", "--agent", "sa-desenvolvedor", "--prompt", "retoma a FT-031"]);
-  assert.deepEqual(c("opencode", "tui").args, ["--standalone", "--prompt", "retoma a FT-031"]);
+  const c = (cli, modo) => comandoDe({ cli, modo, agente: "sa-desenvolvedor", prompt: "retoma a pab-ft-031" });
+  assert.deepEqual(c("kiro", "tui").args, ["chat", "--tui", "--agent-engine", "v3", "--trust-workspace", "--agent", "sa-desenvolvedor", "retoma a pab-ft-031"]);
+  assert.deepEqual(c("kiro", "simples").args, ["chat", "--agent-engine", "v3", "--trust-workspace", "--agent", "sa-desenvolvedor", "retoma a pab-ft-031"]);
+  assert.deepEqual(c("opencode", "simples").args, ["mini", "--agent", "sa-desenvolvedor", "--prompt", "retoma a pab-ft-031"]);
+  assert.deepEqual(c("opencode", "tui").args, ["--standalone", "--prompt", "retoma a pab-ft-031"]);
   assert.deepEqual(c("opencode", "tui").env, { OPENCODE_CONFIG_CONTENT: '{"default_agent":"sa-desenvolvedor"}' });
   assert.equal(c("kiro", "tui").arquivo, "kiro-cli");
-  assert.equal(c("kiro", "tui").mostra, 'kiro-cli chat --tui --agent-engine v3 --trust-workspace --agent sa-desenvolvedor "retoma a FT-031"');
-  assert.equal(c("opencode", "tui").mostra, `OPENCODE_CONFIG_CONTENT='{"default_agent":"sa-desenvolvedor"}' opencode --standalone --prompt "retoma a FT-031"`);
-  assert.equal(comandoDe({ cli: "opencode", modo: "simples", agente: "sa-especificador", prompt: "triar a FT-038", arquivo: "/Applications/OpenCode.app/Contents/Resources/opencode-cli" }).arquivo, "/Applications/OpenCode.app/Contents/Resources/opencode-cli");
+  assert.equal(c("kiro", "tui").mostra, 'kiro-cli chat --tui --agent-engine v3 --trust-workspace --agent sa-desenvolvedor "retoma a pab-ft-031"');
+  assert.equal(c("opencode", "tui").mostra, `OPENCODE_CONFIG_CONTENT='{"default_agent":"sa-desenvolvedor"}' opencode --standalone --prompt "retoma a pab-ft-031"`);
+  assert.equal(comandoDe({ cli: "opencode", modo: "simples", agente: "sa-especificador", prompt: "triar a pab-ft-038", arquivo: "/Applications/OpenCode.app/Contents/Resources/opencode-cli" }).arquivo, "/Applications/OpenCode.app/Contents/Resources/opencode-cli");
   // sem modo, vale o padrão da CLI (TUI nas duas); nenhuma linha libera as permissões do agente: o Kiro só confia na pasta
-  assert.equal(comandoDe({ cli: "kiro", agente: "sa-desenvolvedor", prompt: "FT-031" }).modo, MODO_PADRAO.kiro);
+  assert.equal(comandoDe({ cli: "kiro", agente: "sa-desenvolvedor", prompt: "pab-ft-031" }).modo, MODO_PADRAO.kiro);
   assert.deepEqual([MODO_PADRAO, ESCOLHER_MODO], [{ kiro: "tui", opencode: "tui" }, false]);
   for (const cli of Object.keys(COMANDOS)) for (const m of MODOS) assert.ok(!c(cli, m).args.some((a) => a !== "--trust-workspace" && /trust|auto/.test(a)), `${cli} ${m}`);
   for (const m of MODOS) assert.ok(c("kiro", m).args.includes("--trust-workspace"), m);
@@ -45,7 +45,7 @@ test("comandos: a tabela por CLI e modo, em lista e sem shell; o que não é da 
   assert.throws(() => c("bash", "tui"), /CLI desconhecida/);
   assert.throws(() => c("kiro", "constructor"), /modo desconhecido/);
   assert.throws(() => comandoDe({ cli: "kiro", modo: "tui", agente: "sa-desenvolvedor; rm -rf /", prompt: "x" }), /agente inválido/);
-  for (const ruim of ["FT-031; rm -rf /", "$(id)", "`id`", "a\nb", "--trust-all-tools", ""]) if (!/^[\p{L}\p{N} !-]+$/u.test(ruim)) assert.throws(() => comandoDe({ cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: ruim }), /prompt inválido/);
+  for (const ruim of ["pab-ft-031; rm -rf /", "$(id)", "`id`", "a\nb", "--trust-all-tools", ""]) if (!/^[\p{L}\p{N} !-]+$/u.test(ruim)) assert.throws(() => comandoDe({ cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: ruim }), /prompt inválido/);
 });
 
 test("CLIs do projeto: os alvos do agentes.json, com o comando achado e os agentes gerados", () => {
@@ -114,11 +114,11 @@ test("node-pty: o spawn-helper sem o bit de execução ganha o chmod, e só ele"
 // ---------- pelo servidor do quadro ----------
 
 const BACKLOG = "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
-  + "| FT-036 | Total no rodapé | fatia | elegivel | | P | | | bia | | | | 2026-11-20 | |\n"
-  + "| FT-038 | Exportar em PDF | fatia | nova | | | | | bia | | | | 2026-11-30 | |\n"
-  + "| FT-030 | Calcular | fatia | concluida | | M | caio | | bia | | | | 2026-10-28 | 2026-11-18 |\n";
+  + "| pab-ft-036 | Total no rodapé | fatia | elegivel | | P | | | bia | | | | 2026-11-20 | |\n"
+  + "| pab-ft-038 | Exportar em PDF | fatia | nova | | | | | bia | | | | 2026-11-30 | |\n"
+  + "| pab-ft-030 | Calcular | fatia | concluida | | M | caio | | bia | | | | 2026-10-28 | 2026-11-18 |\n";
 const EQUIPE = { membros: [{ nome: "Bia Lima", usuario: "bia", especificador: true }, { nome: "Caio Reis", usuario: "caio", desenvolvedor: true }] };
-const projeto = (nome) => escrever(path.join(raiz, nome), { ".sabia/planejamento/backlog.md": BACKLOG, ".sabia/planejamento/equipe.json": EQUIPE, ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, alvos: ["kiro", "opencode"] } });
+const projeto = (nome) => escrever(path.join(raiz, nome), { ".sabia/planejamento/backlog.md": BACKLOG, ".sabia/planejamento/equipe.json": EQUIPE, ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], alvos: ["kiro", "opencode"] } });
 const execDe = (email) => (cmd, args) => {
   if (cmd !== "git") return { status: 1, stdout: "" };
   const a = args.slice(2);
@@ -159,48 +159,48 @@ test("terminal: o comando sai do estado do item — o pedido só diz o caso, a C
   const { q, pty, proj, post } = await quadro("t-abrir");
   try {
     // sem o token da página, nada; id fora do backlog e caso que não é do item, recusados
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }, {}))[0], 403);
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }, { "x-sabia-token": q.token, origin: "http://outro.exemplo" }))[0], 403);
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }, { "x-sabia-token": q.token }))[0], 403);  // sem Origem
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" }, {}))[0], 403);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" }, { "x-sabia-token": q.token, origin: "http://outro.exemplo" }))[0], 403);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" }, { "x-sabia-token": q.token }))[0], 403);  // sem Origem
     // DNS rebinding: a página de fora leria o token e mandaria a Origem igual ao Host, mas o Host não é o deste servidor
-    const rebind = await new Promise((resolve) => { const r = http.request({ host: "127.0.0.1", port: q.porta, path: "/terminal/abrir", method: "POST", headers: { host: `outro.exemplo:${q.porta}`, origin: `http://outro.exemplo:${q.porta}`, "x-sabia-token": q.token, "content-type": "application/json" } }, (res) => { res.resume(); resolve(res.statusCode); }); r.end(JSON.stringify({ id: "FT-036", caso: "puxar", cli: "kiro" })); });
+    const rebind = await new Promise((resolve) => { const r = http.request({ host: "127.0.0.1", port: q.porta, path: "/terminal/abrir", method: "POST", headers: { host: `outro.exemplo:${q.porta}`, origin: `http://outro.exemplo:${q.porta}`, "x-sabia-token": q.token, "content-type": "application/json" } }, (res) => { res.resume(); resolve(res.statusCode); }); r.end(JSON.stringify({ id: "pab-ft-036", caso: "puxar", cli: "kiro" })); });
     assert.equal(rebind, 403);
-    assert.deepEqual(await post("/terminal/abrir", { id: "FT-999", caso: "puxar", cli: "kiro" }), [404, { erro: "item não encontrado" }]);
+    assert.deepEqual(await post("/terminal/abrir", { id: "pab-ft-999", caso: "puxar", cli: "kiro" }), [404, { erro: "item não encontrado" }]);
     assert.deepEqual(await post("/terminal/abrir", { id: "../x", caso: "puxar", cli: "kiro" }), [404, { erro: "item não encontrado" }]);
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "triar", cli: "kiro" }))[0], 400);
-    assert.equal((await post("/terminal/abrir", { id: "FT-030", caso: "terminal", cli: "kiro" }))[0], 400);  // item encerrado não tem passo
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "bash" }))[0], 400);
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro", modo: "root" }))[0], 400);
-    assert.equal((await post("/terminal/outra", { id: "FT-036" }))[0], 404);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "triar", cli: "kiro" }))[0], 400);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-030", caso: "terminal", cli: "kiro" }))[0], 400);  // item encerrado não tem passo
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "bash" }))[0], 400);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro", modo: "root" }))[0], 400);
+    assert.equal((await post("/terminal/outra", { id: "pab-ft-036" }))[0], 404);
     assert.equal(pty.procs.length, 0);
     // um campo de comando no pedido não vale nada: o que roda é o da tabela, para o passo do item; sem o seletor, o modo
     // pedido também não vale: abre no padrão da CLI
-    const [st, r] = await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro", modo: "simples", cols: 9999, rows: 1, comando: "rm -rf /", prompt: "outra coisa", agente: "root" });
+    const [st, r] = await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro", modo: "simples", cols: 9999, rows: 1, comando: "rm -rf /", prompt: "outra coisa", agente: "root" });
     assert.equal(st, 200);
-    assert.equal(r.comando, 'kiro-cli chat --tui --agent-engine v3 --trust-workspace --agent sa-desenvolvedor "pegar a FT-036"');
+    assert.equal(r.comando, 'kiro-cli chat --tui --agent-engine v3 --trust-workspace --agent sa-desenvolvedor "pegar a pab-ft-036"');
     assert.match(r.bilhete, /^[0-9a-f-]{36}$/);
     const p = pty.procs[0];
-    assert.deepEqual([p.arquivo, p.args], ["kiro-cli", ["chat", "--tui", "--agent-engine", "v3", "--trust-workspace", "--agent", "sa-desenvolvedor", "pegar a FT-036"]]);
+    assert.deepEqual([p.arquivo, p.args], ["kiro-cli", ["chat", "--tui", "--agent-engine", "v3", "--trust-workspace", "--agent", "sa-desenvolvedor", "pegar a pab-ft-036"]]);
     assert.deepEqual([p.opts.cwd, p.opts.cols, p.opts.rows, p.opts.env.TERM, p.opts.env.COLORTERM], [path.resolve(proj), 400, 5, "xterm-256color", "truecolor"]);
     // o item já tem sessão: abrir de novo devolve a mesma, sem outro processo; a página diz a sessão
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "opencode" }))[1].reanexou, true);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "opencode" }))[1].reanexou, true);
     assert.equal(pty.procs.length, 1);
-    assert.equal((await (await fetch(q.url + "item/FT-036/dados.json")).json()).terminal.sessao.ativa, true);
+    assert.equal((await (await fetch(q.url + "item/pab-ft-036/dados.json")).json()).terminal.sessao.ativa, true);
     // o opencode usa o comando achado na máquina e leva o agente pela configuração em linha
-    assert.equal((await post("/terminal/abrir", { id: "FT-038", caso: "consultar", cli: "opencode", modo: "tui" }))[0], 200);
-    assert.deepEqual([pty.procs[1].arquivo, pty.procs[1].args, pty.procs[1].opts.env.OPENCODE_CONFIG_CONTENT], ["/x/opencode", ["--standalone", "--prompt", "FT-038"], '{"default_agent":"sa-desenvolvedor"}']);
-    assert.deepEqual(await post("/terminal/abrir", { id: "FT-030", anexar: true }), [404, { erro: "o item não tem terminal aberto" }]);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-038", caso: "consultar", cli: "opencode", modo: "tui" }))[0], 200);
+    assert.deepEqual([pty.procs[1].arquivo, pty.procs[1].args, pty.procs[1].opts.env.OPENCODE_CONFIG_CONTENT], ["/x/opencode", ["--standalone", "--prompt", "pab-ft-038"], '{"default_agent":"sa-desenvolvedor"}']);
+    assert.deepEqual(await post("/terminal/abrir", { id: "pab-ft-030", anexar: true }), [404, { erro: "o item não tem terminal aberto" }]);
   } finally { q.fechar(); await q.fechou; }
 });
 
 test("terminal: quem não pode disparar o passo é recusado no servidor, não só no botão", async () => {
   const { q, pty, post } = await quadro("t-papel", { email: "bia@x" });  // a Bia é especificadora: não puxa para desenvolvimento
   try {
-    const [st, r] = await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" });
+    const [st, r] = await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" });
     assert.equal(st, 409);
     assert.match(r.erro, /não é desenvolvedor/);
-    assert.equal((await post("/terminal/abrir", { id: "FT-038", caso: "triar", cli: "kiro" }))[0], 200);  // triar cabe a ela
-    assert.deepEqual(pty.procs.map((p) => p.args.at(-1)), ["triar a FT-038"]);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-038", caso: "triar", cli: "kiro" }))[0], 200);  // triar cabe a ela
+    assert.deepEqual(pty.procs.map((p) => p.args.at(-1)), ["triar a pab-ft-038"]);
   } finally { q.fechar(); await q.fechou; }
 });
 
@@ -208,7 +208,7 @@ test("terminal: o WebSocket só abre com a Origem e o Host do servidor e um bilh
   let hora = Date.now();
   const { q, pty, post } = await quadro("t-ws", { relogio: () => hora });
   try {
-    const bilhete = async () => (await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }))[1].bilhete;
+    const bilhete = async () => (await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" }))[1].bilhete;
     assert.equal((await ligar(q, await bilhete(), { origin: undefined })).codigo, 403);            // sem Origem
     assert.equal((await ligar(q, await bilhete(), { origin: "http://outro.exemplo" })).codigo, 403);  // Origem de fora
     assert.equal((await ligar(q, await bilhete(), { headers: { host: `outro.exemplo:${q.porta}` }, origin: `http://outro.exemplo:${q.porta}` })).codigo, 403);  // DNS rebinding
@@ -242,20 +242,20 @@ test("terminal: o WebSocket só abre com a Origem e o Host do servidor e um bilh
     c.ws.send(JSON.stringify({ t: "fim" }));
     await ate(() => c.msgs.some((m) => m.t === "saiu"));
     assert.ok(p.morto);
-    assert.equal((await (await fetch(q.url + "item/FT-036/dados.json")).json()).terminal.sessao.ativa, false);
+    assert.equal((await (await fetch(q.url + "item/pab-ft-036/dados.json")).json()).terminal.sessao.ativa, false);
     // a página sai do item: a sessão encerrada vai embora, e a volta ao item não reanexa a saída do agente que acabou
     c.ws.close();
-    await ate(async () => !(await (await fetch(q.url + "item/FT-036/dados.json")).json()).terminal.sessao);
-    assert.deepEqual(await post("/terminal/abrir", { id: "FT-036", anexar: true }), [404, { erro: "o item não tem terminal aberto" }]);
+    await ate(async () => !(await (await fetch(q.url + "item/pab-ft-036/dados.json")).json()).terminal.sessao);
+    assert.deepEqual(await post("/terminal/abrir", { id: "pab-ft-036", anexar: true }), [404, { erro: "o item não tem terminal aberto" }]);
     // a sessão encerrada dá lugar a outra
-    assert.equal((await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }))[1].reanexou, false);
+    assert.equal((await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" }))[1].reanexou, false);
     assert.equal(pty.procs.length, 2);
   } finally { q.fechar(); await q.fechou; }
 });
 
 test("terminal: fechar o quadro encerra os processos e desliga os sockets; no máximo quatro sessões", async () => {
   const { q, pty, post } = await quadro("t-fechar");
-  const b = (await post("/terminal/abrir", { id: "FT-036", caso: "puxar", cli: "kiro" }))[1].bilhete;
+  const b = (await post("/terminal/abrir", { id: "pab-ft-036", caso: "puxar", cli: "kiro" }))[1].bilhete;
   const c = await ligar(q, b);
   let fechou = false;
   c.ws.on("close", () => { fechou = true; });
@@ -266,11 +266,11 @@ test("terminal: fechar o quadro encerra os processos e desliga os sockets; no m�
   // o limite: a quinta sessão viva é recusada
   const { ligarTerminal } = await import("./terminal.mjs");
   const outro = ptyFalso(), t = ligarTerminal({ projeto: raiz, exec: () => ({ status: 1, stdout: "" }), detectar: outro.detectar, clis: CLIS });
-  for (const n of [1, 2, 3, 4]) await t.abrir({ id: `FT-00${n}`, cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: `FT-00${n}`, fluxo: "sa-status.item" });
-  await assert.rejects(t.abrir({ id: "FT-005", cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: "FT-005", fluxo: "sa-status.item" }), /já há 4 terminais/);
-  t.encerrar("FT-001");
-  await ate(() => !t.sessaoDe("FT-001"));  // encerrada e sem página que a mostre: sai da lista
-  await t.abrir({ id: "FT-005", cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: "FT-005", fluxo: "sa-status.item" });
+  for (const n of [1, 2, 3, 4]) await t.abrir({ id: `pab-ft-00${n}`, cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: `pab-ft-00${n}`, fluxo: "sa-status.item" });
+  await assert.rejects(t.abrir({ id: "pab-ft-005", cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: "pab-ft-005", fluxo: "sa-status.item" }), /já há 4 terminais/);
+  t.encerrar("pab-ft-001");
+  await ate(() => !t.sessaoDe("pab-ft-001"));  // encerrada e sem página que a mostre: sai da lista
+  await t.abrir({ id: "pab-ft-005", cli: "kiro", modo: "tui", agente: "sa-desenvolvedor", prompt: "pab-ft-005", fluxo: "sa-status.item" });
   t.fechar();
 });
 
@@ -281,17 +281,17 @@ test("terminal: pela rede a página só mostra — sem terminal, e o pedido de a
   const q = await abrirQuadro({ projeto: proj, exec: execDe("caio@x"), log: () => {}, rede: true, agora: new Date("2026-12-02T12:00:00Z"), terminal: { detectar: pty.detectar, clis: CLIS } });
   try {
     const url = `http://${ip}:${q.porta}`;
-    const d = await (await fetch(`${url}/item/FT-036/dados.json`)).json();
+    const d = await (await fetch(`${url}/item/pab-ft-036/dados.json`)).json();
     assert.deepEqual([d.local, d.terminal.disponivel, d.terminal.motivo, d.passo.dispara.ok, d.passo.dispara.motivo, d.clis], [false, false, "rede", false, "rede", []]);
-    const html = await (await fetch(`${url}/item/FT-036`)).text();
+    const html = await (await fetch(`${url}/item/pab-ft-036`)).text();
     assert.match(html, /Pela rede, a página só mostra/);
     assert.ok(!html.includes("/vendor/xterm.js") && !html.includes('id="term"'));
-    const r = await fetch(`${url}/terminal/abrir`, { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": q.token, origin: url }, body: JSON.stringify({ id: "FT-036", caso: "puxar", cli: "kiro" }) });
+    const r = await fetch(`${url}/terminal/abrir`, { method: "POST", headers: { "content-type": "application/json", "x-sabia-token": q.token, origin: url }, body: JSON.stringify({ id: "pab-ft-036", caso: "puxar", cli: "kiro" }) });
     assert.equal(r.status, 403);
     assert.equal((await ligar({ porta: q.porta }, "x", { origin: `http://${ip}:${q.porta}`, headers: { host: `${ip}:${q.porta}` } })).codigo, 403);
     assert.equal(pty.procs.length, 0);
     // na própria máquina, o mesmo servidor segue com o terminal
-    assert.equal((await (await fetch(`${q.url}item/FT-036/dados.json`)).json()).terminal.disponivel, true);
+    assert.equal((await (await fetch(`${q.url}item/pab-ft-036/dados.json`)).json()).terminal.disponivel, true);
   } finally { q.fechar(); await q.fechou; }
 });
 
@@ -303,8 +303,8 @@ test("terminal: um PTY de verdade, quando a máquina tem o node-pty", async (t) 
   const { ligarTerminal } = await import("./terminal.mjs");
   const term = ligarTerminal({ projeto: raiz, exec, comando: () => ({ arquivo: process.execPath, args: ["-e", "console.log('ola do pty', process.stdout.columns)"], env: {}, mostra: "node", modo: "simples" }), clis: CLIS });
   try {
-    await term.abrir({ id: "FT-001", cli: "kiro", modo: "simples", agente: "sa-desenvolvedor", prompt: "FT-001", fluxo: "sa-status.item", cols: 77, rows: 20 });
-    assert.equal(term.sessaoDe("FT-001").ativa, true);
-    await ate(() => !term.sessaoDe("FT-001"), 8000);  // o processo saiu e ninguém olhava: a sessão foi descartada
+    await term.abrir({ id: "pab-ft-001", cli: "kiro", modo: "simples", agente: "sa-desenvolvedor", prompt: "pab-ft-001", fluxo: "sa-status.item", cols: 77, rows: 20 });
+    assert.equal(term.sessaoDe("pab-ft-001").ativa, true);
+    await ate(() => !term.sessaoDe("pab-ft-001"), 8000);  // o processo saiu e ninguém olhava: a sessão foi descartada
   } finally { term.fechar(); }
 });

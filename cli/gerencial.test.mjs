@@ -7,9 +7,9 @@ import { acompanhamentoDaEquipe, paradosDe } from "./gerencial.mjs";
 const mais = (d, q) => new Date(Date.parse(d) + q * 864e5).toISOString().slice(0, 10);
 // kanban desde 05/10 (segunda): 2 itens por semana, na quarta e na quinta, por 10 semanas; hoje, quarta 16/12
 const hoje = "2026-12-16", INI = "2026-10-05";
-const feitos = Array.from({ length: 10 }, (_, k) => [2, 3].map((d) => mais(INI, 7 * k + d))).flat().map((concluida_em, k) => ({ id: `FT-${100 + k}`, tipo: "fatia", status: "concluida", entrou_em: INI, concluida_em }));
-const abertos = Array.from({ length: 10 }, (_, k) => ({ id: `FT-${200 + k}`, tipo: "fatia", status: "nova", entrou_em: k < 8 ? INI : "2026-12-10" }));
-const itens = [...feitos, ...abertos, { id: "AT-1", tipo: "sustentação", status: "concluida", entrou_em: "2026-12-01", concluida_em: "2026-12-02" }, { id: "EP-1", tipo: "épico", status: "fatiado", entrou_em: INI }];
+const feitos = Array.from({ length: 10 }, (_, k) => [2, 3].map((d) => mais(INI, 7 * k + d))).flat().map((concluida_em, k) => ({ id: `pab-ft-${100 + k}`, tipo: "fatia", status: "concluida", entrou_em: INI, concluida_em }));
+const abertos = Array.from({ length: 10 }, (_, k) => ({ id: `pab-ft-${200 + k}`, tipo: "fatia", status: "nova", entrou_em: k < 8 ? INI : "2026-12-10" }));
+const itens = [...feitos, ...abertos, { id: "pab-at-1", tipo: "sustentação", status: "concluida", entrou_em: "2026-12-01", concluida_em: "2026-12-02" }, { id: "pab-ep-1", tipo: "épico", status: "fatiado", entrou_em: INI }];
 const ciclos = [{ kanban: true, itens: feitos.map((x) => ({ Item: x.id, Trabalho: "desenvolvimento", iniciada_em: mais(x.concluida_em, -1), concluida_em: x.concluida_em })) }];
 
 test("acompanhamento: os itens do período, os do anterior e os novos, sem a sustentação e sem o épico", () => {
@@ -40,7 +40,7 @@ test("acompanhamento no escopo fechado: o percentual, o planejado, a previsão e
   const reta = planoDoBurnup(INI, { prazo: "2027-02-15" });
   assert.deepEqual([planejadoNoDia(null, hoje), planejadoNoDia(reta, "2027-03-01"), planejadoNoDia(reta, "2026-01-01")], [null, 100, 0]);
   // uma sequência longa que falta segura a previsão: 10 itens G em fila, a partir de hoje, são 30 dias úteis
-  const fila = itens.map((x) => (/^FT-20/.test(x.id) ? { ...x, tamanho: "G", "depende de": x.id === "FT-200" ? "" : `FT-${Number(x.id.slice(3)) - 1}` } : x));
+  const fila = itens.map((x) => (/^pab-ft-20/.test(x.id) ? { ...x, tamanho: "G", "depende de": x.id === "pab-ft-200" ? "" : `pab-ft-${Number(x.id.slice(7)) - 1}` } : x));
   assert.equal(acompanhamentoDaEquipe({ itens: fila, ciclos, hoje, fechado: true }).previsao.p85, "2027-01-26");
 });
 

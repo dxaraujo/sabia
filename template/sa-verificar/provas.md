@@ -13,9 +13,11 @@
 | BIB-NEG-01 | `PrazoService.renovar` | CT-04, falha se a renovação passar do teto | igual | 2026-11-12 |
 ```
 
-- **Regra**: os ids da Conferência com o legado da ficha, com vírgula ou intervalo.
+- **Regra**: os ids das regras do item no `cobertura.md`, com vírgula ou intervalo.
 - **Onde**: o lugar no sistema novo. Vai ao mapa de-para no lugar do que o confronto dizia.
-- **Prova**: o cenário ou a comparação que a mostrou. Sem prova, a linha não conta.
+- **Prova**: começa pelo cenário (`CT-nn`) que a mostrou, e ele precisa existir no item: nos `cenarios` da ficha ou na pasta da spec. Sem
+  cenário, ou com um que não existe, a linha não conta.
 - **Resultado**: `igual` · `diferença aceita: <qual e quem aceitou>` · qualquer outra coisa é falha, e diz o que deu.
-- Nova conferência é linha nova: vale a mais recente. A que falhou tira o "provada" da regra e vira bug.
-- As regras do Já existe do `cobertura.md` se provam em `<planejamento>/provas/ja-existe.md`, na verificação do item da virada.
+- Nova conferência é linha nova: vale a mais recente. A falha só sai com outro teste, que também cita o cenário. A que falhou tira o "provada" da regra e vira bug.
+- As regras do Já existe do `cobertura.md` se provam em `<planejamento>/provas/ja-existe.md`, na verificação do item da virada, com cenários
+  desse item.

@@ -3,11 +3,12 @@
 // dele (a capacidade da sprint atual e as métricas), lido e arrumado para a página desenhar ao lado do quadro. Só lê: quem muda cada arquivo é o fluxo dele. O arquivo que falta
 // deixa a tela de fora (`null`).
 import fs from "node:fs";
+import { arquivoDoStatus, fichaDoEpico, lerDoc } from "./ficha.mjs";
 import { ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, elmDe, equipeDoCli, nomeDoId, planDe, equipesDe } from "./equipes.mjs";
 import path from "node:path";
 import { pastasDaSpec, tabela, semValor, lerTexto, trabalhoDe } from "./status.mjs";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "./metricas.mjs";
-import { burnupDoProjeto, periodosDoProjeto, releasesComPrazo } from "./burnup.mjs";
+import { burnupDoProjeto, crescimentoDe, periodosDoProjeto, releasesComPrazo } from "./burnup.mjs";
 import { cfdDe } from "./cfd.mjs";
 import { conferenciaDe } from "./mapa.mjs";
 import { situacao as situacaoDosRequisitos } from "./requisitos.mjs";
@@ -115,7 +116,7 @@ function metricasDe(sprints, backlog, { sle, reservaPct, ler = () => null }) {
 
 /** As semanas do modo kanban (de segunda a domingo), no formato das sprints, da mais nova à primeira conclusão: as linhas
  *  do `kanban.md` pela semana da `concluida_em`; as abertas ficam na semana atual. Sem nada concluído, só a atual. */
-export function semanasDoKanban(ciclo, hoje) {
+function semanasDoKanban(ciclo, hoje) {
   const atual = semanaDe(hoje), mais = (d, q) => new Date(Date.parse(d) + q * 864e5).toISOString().slice(0, 10), fins = ciclo.itens.map((x) => x.concluida_em).filter(ehData), out = [];
   for (let w = fins.length ? semanaDe(fins.sort()[0]) : atual; w <= atual; w = mais(w, 7)) {
     const fim = mais(w, 6), aberta = w === atual;
@@ -128,7 +129,7 @@ export function semanasDoKanban(ciclo, hoje) {
 /** As entregas do modo kanban, sem a review: derivadas do backlog, uma seção por semana (a mais nova primeiro) com os
  *  itens concluídos nela pela `concluida_em`, nos grupos da review (Novidades, Correções, Atendimentos, Épicos). No
  *  formato do `entregasDoHistorico`. */
-export function entregasDoBacklog(backlog) {
+function entregasDoBacklog(backlog) {
   const GRUPO = { fatia: "Novidades", bug: "Correções", "sustentação": "Atendimentos", "épico": "Épicos" }, ORDEM = Object.values(GRUPO), semanas = new Map();
   for (const l of backlog) {
     if (!ehId(l.id) || !ehData(l.concluida_em) || !GRUPO[l.tipo]) continue;
@@ -158,7 +159,7 @@ export function capacidadeDe(membros, sprint) {
 }
 
 /** O índice dos documentos: de cada item, quais existem na pasta do projeto (o conteúdo é da página do item) e qual
- *  falta para a etapa dele; as atas e o glossário. O plano e o `status.md` vivem na branch do item até o merge: aqui
+ *  falta para a etapa dele; as atas e o glossário. O plano e o `status.json` vivem na branch do item até o merge: aqui
  *  só aparecem quando estão na pasta (ou na worktree do item), e a falta deles não é apontada. */
 function indiceDe(raiz, itens, cfg, ler, PLAN) {
   const ARQUIVOS = arquivosDe(PLAN);
@@ -171,30 +172,29 @@ function indiceDe(raiz, itens, cfg, ler, PLAN) {
     const acha = (l) => l.find((f) => nomeDoId(f, c.id)), docs = [], falta = [], aberto = !TERMINAIS.includes(c.status);
     const doc = (nome, existe, cobra = aberto) => { if (existe) docs.push(nome); else if (cobra) falta.push(nome); };
     if (c.tipo === "épico") {
-      const d = acha(epicos), prd = d ? ler(`${PLAN}/epicos/${d}/prd.md`) : null, [quem, quando] = (prd?.match(/^\*\*Aprovado:\*\*\s*(.*)$/m)?.[1] ?? "").split(" · ").map((x) => x.trim());
-      // a decisão de investimento, como o pitch a guarda (`Decisão: investir` ou `Decisão: cancelar · <motivo>`)
-      const decisao = (d ? ler(`${PLAN}/epicos/${d}/pitch.md`) : null)?.match(/^Decisão:\s*(investir|cancelar)\b/m)?.[1] ?? null;
+      const d = acha(epicos), prd = Boolean(d && tem(PLAN, "epicos", d, "prd.md"));
+      let ficha = {}; try { if (d) ficha = lerDoc(path.join(raiz, fichaDoEpico(`${PLAN}/epicos/${d}`))); } catch { /* sem a ficha */ }
       // o épico a moldar ainda não deve o PRD (impedido, vale a etapa de onde veio)
       doc("Pitch", Boolean(d && tem(PLAN, "epicos", d, "pitch.md")));
-      doc("PRD", prd != null, aberto && (c.status === "impedida" ? c.motivo?.de ?? null : c.status) !== "a-moldar");
-      return { id: c.id, docs, falta, fatias: itens.filter((x) => x.pai === c.id && x.status !== "cancelada").length, prd_aprovado: prd == null ? null : !semValor(quem) && ehData(quando), decisao };
+      doc("PRD", prd, aberto && (c.status === "impedida" ? c.motivo?.de ?? null : c.status) !== "a-moldar");
+      return { id: c.id, docs, falta, fatias: itens.filter((x) => x.pai === c.id && x.status !== "cancelada").length, prd_aprovado: prd ? Boolean(ficha.prd) : null, decisao: ficha.investimento?.decisao ?? null };
     }
     if (c.tipo === "sustentação") doc("Registro", Boolean(acha(sust)));
     else if (c.tipo === "fatia" || c.tipo === "bug") {
       doc("Ficha", Boolean(acha(fatias)));
       const pastas = pastasDaSpec(raiz, c.id, dirsUmaVez).map((p) => p.pasta);
       doc("Plano", pastas.some((p) => PLANO.some((f) => tem(p, f))), false);
-      doc("Status", pastas.some((p) => tem(p, "status.md")), false);
+      doc("Status", pastas.some((p) => arquivoDoStatus(path.join(raiz, p))), false);
     }
     return { id: c.id, docs, falta, fatias: null, prd_aprovado: null, decisao: null };
   };
-  // a ata aprovada: `<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a sigla no Sabiá 2), com o título e a aprovação de quem conduziu no frontmatter
+  // a ata aprovada: `<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md`, com o título e a aprovação de quem conduziu no frontmatter
   // (`status: stable` e `verified`), o item, os participantes (só o nome), as Decisões (a decisão é copiada, com o
   // mesmo D-nn, para o documento do item) e os Encaminhamentos
   const texto1 = (x) => (semValor(x) ? null : x);
   const atas = dirs(ARQUIVOS.atas).map((f) => [f, f.match(ATA_NO_NOME)]).filter(([, m]) => m).map(([f, m]) => {
     const t = ler(`${ARQUIVOS.atas}/${f}`) ?? "", fm = t.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "", v = fm.match(/^verified:\s*\{\s*by:\s*(?:human:)?([^,}\s]+)\s*,\s*at:\s*(\d{4}-\d{2}-\d{2})\s*\}/m);
-    return { id: m[1].toLowerCase(), data: m[2], titulo: t.match(/^title:\s*(?:(?:[A-Za-z0-9]{3,10}-)?ata\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/im)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
+    return { id: m[1].toLowerCase(), data: m[2], titulo: t.match(/^title:\s*(?:ata\s*-\s*)?(?:\d{4}-\d{2}-\d{2}\s+)?(.+?)\s*$/im)?.[1] ?? m[3].replace(/-/g, " "), ...(() => { const its = [...(t.match(/\*\*Item:\*\*([^*\n]*)/)?.[1] ?? "").matchAll(new RegExp(ID_NO_TEXTO.source, "g"))].map((x) => x[0]); return { item: its[0] ?? null, itens: its }; })(),
       aprovada: v && /^status:\s*stable\s*$/m.test(fm) ? { por: v[1], em: v[2] } : null,
       participantes: tabela(lerSecao(t, "Participantes").join("\n"), "Nome").map((l) => texto1(l.Nome)).filter(Boolean),
       decisoes: tabela(lerSecao(t, "Decisões").join("\n"), "D-nn").filter((l) => /^D-\d+$/.test(l["D-nn"] ?? "")).map((l) => ({ id: l["D-nn"], item: texto1(l.Item), decisao: l["Decisão"] ?? "", quem: texto1(l.Quem) })),
@@ -282,8 +282,8 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   // releases com o Fim declarado (escopo aberto)
   const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado";
   // o card traz a release já resolvida; aqui vale a gravada na coluna, para os avisos dizerem a que não existe
-  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), cron = fechado ? lerCronograma(ler(`${PLAN}/cronograma.md`)) : null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo, planejado: cron?.onde });
-  const prev = temBacklog ? previsaoDe(sprints, backlog, hoje, { aPartirDe }) : null, burnup = fechado && temBacklog ? burnupDoProjeto({ itens: backlog, ciclos: sprints, hoje, prazo: tipo.prazo, prev, base: cron?.base, piso: fimDoCritico(backlog, sprints, hoje, { acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }) : null;
+  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), cron = fechado ? lerCronograma(ler(`${PLAN}/cronograma.md`)) : null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo, planejado: cron?.onde, crescimento: fechado ? crescimentoDe(backlog, cron?.base, hoje) : 0 });
+  const prev = temBacklog ? previsaoDe(sprints, backlog, hoje, { aPartirDe }) : null, burnup = fechado && temBacklog ? burnupDoProjeto({ itens: backlog, ciclos: sprints, hoje, prazo: tipo.prazo, prev, base: cron?.base, piso: (xs) => fimDoCritico(xs, sprints, hoje, { acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }) : null;
   // na migração, as regras do legado já provadas, nos mesmos períodos do burn-up
   const releaseDe = Object.fromEntries(road == null ? [] : releasesDosItens(lerRoadmap(road), naRelease).de), periodos = burnup?.periodos ?? periodosDoProjeto(sprints, backlog, hoje, hoje);
   const conf = temBacklog ? conferenciaDe({ raiz, plan: PLAN, backlog, periodos, hoje, releaseDe }) : null;

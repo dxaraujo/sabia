@@ -51,7 +51,7 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 
 | D-nn | Item | Decisão | Por quê | Quem | Quando | Fonte |
 |---|---|---|---|---|---|---|
-| D-07 | ft-031 | <a decisão, como foi dita> | <por quê, numa frase \| —> | Ana Souza (P.O.) | <data da reunião> | ata-<nn> [18:05] |
+| D-07 | cor-ft-031 | <a decisão, como foi dita> | <por quê, numa frase \| —> | Ana Souza (P.O.) | <data da reunião> | ata-<nn> [18:05] |
 
 ## Em aberto
 
@@ -65,8 +65,8 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 ```
 
 - **Arquivo:** rascunho em `.sabia/local/reunioes/`, ao lado da transcrição, com `<nn>` = `—`; aprovada, vai para
-  `<planejamento>/atas/<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md` (sem a chave `equipes`, sem a sigla), com
-  `<nn>` = a maior da sigla na pasta + 1 (com `ids_com_sigla: false`, contando as antigas sem sigla) e `<assunto>` em
+  `<planejamento>/atas/<sigla>-ata-<nn>-<AAAA-MM-DD>-<assunto>.md`, com
+  `<nn>` = a maior da sigla na pasta + 1 e `<assunto>` em
   kebab-case, sem acento, até 5 palavras.
 - **status:** `draft` na escrita; `stable` com o `verified` de quem conduziu a reunião (não é a aprovação de
   produto). Aprovada, a ATA não muda. Ao DOORS sobe só o corpo.
@@ -79,7 +79,7 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
   em parte é complemento. **Responsável:** o especificador da funcionalidade; sem como saber, "A definir", resolvido
   na aprovação.
 - **Decisões:** só as ditas pelo P.O. ou pelo representante do cliente; uma linha por decisão e item, com o D-nn que
-  é o próximo livre na seção Decisões do documento daquele item, para onde a decisão é copiada (a decisão que vale
+  é o próximo livre nas decisões da ficha daquele item, para onde a decisão é copiada (a decisão que vale
   para o épico e para a fatia são duas linhas, cada uma com o seu D-nn). Decisão ambígua vai ao Em aberto.
 - **Encaminhamentos:** uma pessoa e uma data por item. Sem prazo dito, o item vai ao Em aberto ("prazo de <ação>?").
   Termo novo → Encaminhamentos.

@@ -1,7 +1,6 @@
 // `sabia entrada`: a entrada comum de quem pega um item, no lugar do texto que o agente seguia. Lê o backlog da branch
 // base publicada e diz, nesta ordem, o primeiro caso que casa: não registrado, terminal, impedido, papel, branch. O que
 // só o fluxo sabe (os desvios dele) o agente confere com os fatos impressos. Só lê: nunca grava nem troca de branch.
-import fs from "node:fs";
 import path from "node:path";
 import { carregar } from "./compilar.mjs";
 import { branchDoId, equipeDoCli, ID_ITEM, mesmoId } from "./equipes.mjs";
@@ -10,7 +9,7 @@ import { lerPerfil, PERFIL, raizDoPerfil } from "./perfil.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { lerMotivo, lerTexto, pastasDaSpec, semValor, statusDaBranch, tabela, trabalhoDe } from "./status.mjs";
 
-export const SEGUE = 0, PERGUNTA = 2, PAROU = 3;
+const SEGUE = 0, PERGUNTA = 2, PAROU = 3;
 const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"];
 const vale = (x) => (semValor(x) ? null : x);
 
@@ -29,6 +28,7 @@ export function entrada(pedido, o = {}, { exec, hoje = new Date().toISOString().
   const dir = path.resolve(o.projeto || process.cwd()), raiz = raizDoPerfil(dir), fluxo = doFluxo(raiz, o);
   const git = (onde, ...a) => { const r = exec("git", ["-C", onde, "-c", "core.quotePath=false", ...a], { env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }); return { ok: r?.status === 0, texto: String(r?.stdout ?? "").replace(/\s+$/, "") }; };
   const id = ID_ITEM.test(pedido) ? pedido : null, eq = equipeDoCli(raiz, { equipe: o.equipe, id }), plan = eq.planejamento;
+  if (/^(?:ep|ft|at|im|bd|in|op|ex)-\d+$/i.test(pedido)) throw new Error(`falta a sigla da equipe no id: use ${eq.sigla}-${pedido.toLowerCase()}`);
   const fatos = [], fim = (codigo, ...l) => ({ codigo, texto: [...fatos, ...l.filter(Boolean)].join("\n") });
 
   // o backlog como está na branch base: o do remoto, quando a cópia local ficou para trás
@@ -67,7 +67,7 @@ export function entrada(pedido, o = {}, { exec, hoje = new Date().toISOString().
     const [spec] = pastasDaSpec(raiz, l.id);
     if (md) fatos.push(`spec: ${pastasDaSpec(raiz, l.id)[0]?.pasta ?? "na branch"} · trilha ${md.trilha ?? "—"} · Fase ${md.fase ?? "—"} · autonomia ${md.autonomia ?? "—"}${md.mr ? ` · MR ${md.mr.iid ? `!${md.mr.iid} ` : ""}${md.mr.url} (o estado dele vem do GitLab)` : ""}`);
     else if (spec) fatos.push(`spec: ${spec.pasta}${spec.origem === "arquivada" ? " (já arquivada)" : ""}`);
-    else if (branch) fatos.push("spec: sem status.md (trilha trivial, ou a pasta ainda não foi criada)");
+    else if (branch) fatos.push("spec: sem status.json (trilha trivial, ou a pasta ainda não foi criada)");
   }
   if (noCiclo.length) fatos.push(`${ciclos[0].kanban ? "kanban.md" : ciclos[0].chave}: ${noCiclo.map((x) => `${x.Trabalho}${vale(x["Responsável"]) ? ` de ${x["Responsável"]}` : ""}${vale(x.Tarefas) ? ` (${x.Tarefas})` : ""}`).join(" · ")}`);
   else fatos.push(ciclos[0]?.kanban ? "kanban.md: sem linha" : ciclos[0] ? `${ciclos[0].chave}: fora dela` : "sprint: nenhuma");

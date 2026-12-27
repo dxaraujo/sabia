@@ -1,5 +1,5 @@
 ---
-{"resumo": "Junta status, obs, linha da sprint, branch e dono, status.md, MR, loop, publicação e trava."}
+{"resumo": "Junta status, obs, linha da sprint, branch e dono, status.json, MR, loop, publicação e trava."}
 ---
 ## Entrada
 
@@ -7,7 +7,7 @@ O item identificado.
 
 ## Faça
 
-Junte o status e a `obs` do `backlog.md`, a linha da sprint aberta, a branch `<id>` e o dono dela, o `status.md`
+Junte o status e a `obs` do `backlog.md`, a linha da sprint aberta, a branch `<id>` e o dono dela, o `status.json`
 (Fase, Retomar), o MR pelo `gitlabpr`, o loop (`npx sabia loop mostrar <id> --json`, como no
 `sa-status.painel.execucao`), a Publicação e o outro item no mesmo requisito
 (`sa-status.painel.mesmo-requisito`). Depois, o primeiro passo de caso que casar decide a dona.

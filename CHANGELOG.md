@@ -1,5 +1,46 @@
 # Mudanças
 
+## 3.9.2
+
+- **O Sabiá só lê o formato da própria versão.** Saíram do CLI, do painel, das skills, dos templates e dos schemas tudo o que lia ou explicava
+  formato antigo. No projeto de outra versão, o painel e os comandos param e mandam atualizar.
+- **`sabia atualizar` leva de qualquer versão direto à última.** Antes de mudar, mostra os impactos e pede o sim. O que ele não resolve sozinho
+  aparece em "Fica com você", e "resolver as pendências da atualização" (`sa-setup.atualizar`) acerta com a pessoa.
+- **Saíram:** o `--versao` do `instalar` e do `atualizar` (use `npx sabia@<versão>`), o `desinstalar --global`, o `requisitos migrar`, o
+  `migracao verificar` e a chave `ids_com_sigla`.
+- **O id vale só completo**, com a sigla da equipe: `cor-ft-031`. Para `ft-031`, o `sabia entrada` responde qual é o certo.
+- **A ficha, o status e o registro da sustentação são JSON**, cada um com o seu schema em `schemas/` (`fatias/<id>-<slug>.json`, `status.json` e
+  `sustentacao/<id>-<slug>.json`). O campo sem conteúdo não aparece. O `sabia atualizar` converte os `.md` e diz o que não coube: a DoR sai, a
+  Entrada e o Objetivo viram o Pedido, e a Fase e o tipo de desvio fora da lista passam para os de hoje. A branch de um
+  item em andamento também precisa ser atualizada: traga a branch base e rode o `sabia atualizar` nela.
+- **`sabia planejamento conferir` confere o conteúdo** das fichas, dos registros e dos status: o schema, o id, o tipo, quem aprovou e quem comentou. O
+  título, o épico e o responsável diferentes do backlog só avisam. No item encerrado, tudo é aviso.
+- **A ficha do item migrado só cita:** saem o No sistema novo e o Não implementar, e entram os ids das regras, da casa do molde (`CASA-01`) e da pergunta
+  (`PER-01`). O texto fica no `cobertura.md`, no `confronto.md` e no mapa. A ficha que diverge da cobertura ou cita o que não existe avisa, sem travar.
+- **O épico ganha uma ficha em JSON**, `epicos/<id>-<slug>/<id>-<slug>.json`: o limite e a decisão de investimento, a aprovação do PRD, os requisitos, as
+  decisões (uma numeração só no épico), o Em aberto, as mudanças do PRD e os comentários. O `pitch.md` e o `prd.md` ficam só com o texto, sem seção
+  de nome cobrado. O `sabia atualizar` leva à ficha o que estava neles; o que ele não consegue ler fica no texto, com aviso. O `sabia planejamento
+  conferir` confere a ficha, e avisa quando o texto traz algo que é dela.
+- **`sabia loop resumo --json`** devolve a execução no formato do `status.json`.
+- **Escopo fechado: por que a data mudou e o que fazer.** A previsão soma o crescimento do escopo desde a linha de base. A tela Roadmap lista o que
+  entrou e o que saiu, com quem e por quê, e, quando a previsão passa do prazo, os itens que sairiam do escopo para caber. Quem cancela fica
+  na `obs` do item.
+- **A verificação do bug repete os passos da ficha**, um a um, e prova que o erro não acontece mais.
+- **O cenário que só cita o requisito** (`HF-emprestimo-04 1.2`) aparece na página do item.
+- **Migração: a prova cita um cenário que existe no item**, na ficha ou na spec. A frase solta deixa de contar e de encobrir uma falha, no mapa, no
+  batimento e na virada. O cenário tirado do pedido, na trivial, passa a ser escrito na ficha.
+- **A descoberta tem id** (`DES-01`), entra no mapa e no batimento e pede prova. O `sabia atualizar` põe o id nas que já existem.
+- **O número da regra sem id é fixo:** fica guardado no `extracao.json`. Regra nova não muda mais o das outras, e o da retirada não volta.
+- **A virada não trava mais:** ela mostra um farol e o que falta, do mais grave para o menos. Quem segue assim aceita o desvio, no painel ou por
+  `sabia reversa batimento --aceitar`, e fica registrado quem aceitou, quando, o que sabia que faltava e o motivo. O comando sai sempre com 0.
+- **O merge sem CI verde ou sem revisão nenhuma avisa em vermelho**, em vez de parar o encerrar. Quem aceita seguir fica nos Desvios (tipo `aprovação`), com
+  o que faltava e o motivo. O que o GitLab do projeto exige continua valendo.
+- **A reserva de capacidade estourada avisa:** qualquer pessoa da equipe puxa o atendimento assim mesmo, e a decisão fica na `obs`.
+- **Avisos, sem travar:** na cobertura e na sincronia, a regra que o confronto ainda não
+  comparou e o "já existe" sem quem aprovou.
+- **O "já existe" guarda quando e quem aprovou**, como o "não vai", e o mapa ganha a coluna Situação no confronto.
+- **Atualização de versão: `cenarios.md`** no lugar do `mapa-migracao.md` preenchido à mão. O `sabia atualizar` renomeia.
+
 ## 3.9.1
 
 - **Os `tamanhos` dos acordos são números:** P em horas, M e G em dias (`{"P": 4, "M": 1, "G": 3}`), no lugar do texto livre. O `sabia atualizar`

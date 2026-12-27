@@ -222,6 +222,25 @@ export function repetidas(regras) {
   });
 }
 
+/** O número das regras sem id de uma unit, fixo desde a foto: a de texto igual, ou quase igual, fica com o que tinha; a nova ganha o
+ *  seguinte ao maior já usado, e o número da retirada não volta. → { de: Map(regra → número), ultimo } */
+function numerosFixos(u, rs, foto) {
+  const base = `${u}/R`, livres = new Map(Object.entries(foto.regras ?? {}).filter(([id]) => id.startsWith(base) && /^\d+$/.test(id.slice(base.length))).map(([id, r]) => [Number(id.slice(base.length)), r.t]));
+  const palavras = (t) => new Set(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]{4,}/g) ?? []), de = new Map();
+  let ultimo = Math.max(foto.ultimos?.[u] ?? 0, ...livres.keys());
+  const pega = (r, n) => { de.set(r, n); livres.delete(n); };
+  for (const r of rs) { const n = [...livres].find(([, t]) => t === r.texto)?.[0]; if (n) pega(r, n); }
+  const pares = rs.filter((r) => !de.has(r)).flatMap((r) => { const p = palavras(r.texto); return [...livres].map(([n, t]) => { const q = palavras(t), c = [...p].filter((x) => q.has(x)).length; return [r, n, c >= 3 ? 2 * c / (p.size + q.size) : 0]; }); }).filter((x) => x[2] >= 0.8).sort((a, b) => b[2] - a[2]);
+  for (const [r, n] of pares) if (!de.has(r) && livres.has(n)) pega(r, n);
+  for (const r of rs) if (!de.has(r)) de.set(r, ++ultimo);
+  return { de, ultimo };
+}
+
+/** A foto gravada (extracao.json) do projeto, se ela é a da extração em `pasta`; senão, null. */
+export function fotoDaPasta(raiz, plan, pasta) {
+  try { return path.resolve(pastaDaExtracao(raiz, lerPartes(lerTexto(path.join(raiz, plan, "cobertura.md"))).extracao)) === path.resolve(pasta) ? JSON.parse(lerTexto(path.join(raiz, plan, "extracao.json"))) : null; } catch { return null; }
+}
+
 /** A pasta da extração: a que veio, a da linha Documentação do legado do sabia.md ou a do `.reversa/state.json`. Aceita a
  *  pasta dos arquivos ou a que tem o `.reversa/`. */
 export function pastaDaExtracao(raiz, pedida = null) {
@@ -325,7 +344,7 @@ function naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, compar
  *  catálogo (`business-rules.md`) e numa unit é uma só, com a confiança mais baixa das duas; a linha da unit sem id próprio que
  *  cita a do catálogo não conta outra vez, e a sem id nem citação ganha um (`<unit>/R1`). Com o confronto (o arquivo que veio,
  *  ou o confronto*.md e cruzamento*.md da raiz da extração), cada regra leva `destino`: a situação no sistema novo. */
-export function lerExtracao(pasta, { confronto = null, raiz = "." } = {}) {
+export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null } = {}) {
   const ler = (...f) => { try { return lerTexto(path.join(pasta, ...f)); } catch { return null; } };
   const nomesDasUnits = arquivosDe(pasta, (n) => n === "requirements.md", 2).map((f) => path.relative(pasta, path.dirname(f)).split(path.sep).join("/")).filter((u) => u && !u.split("/").some((p) => NAO_E_UNIT.has(p)));
   if (!nomesDasUnits.length && ler("business-rules.md") == null) throw new Error(`${pasta} não tem units (pastas com requirements.md) nem business-rules.md: não é uma extração do Reversa completa`);
@@ -345,17 +364,19 @@ export function lerExtracao(pasta, { confronto = null, raiz = "." } = {}) {
   const vistos = new Map();
   for (const [u, rs] of daUnit) for (const r of rs) if (r.id && !catalogo.has(r.id)) (vistos.get(r.id) ?? vistos.set(r.id, new Map()).get(r.id)).set(u, r.texto);
   const repetido = (id) => { const m = vistos.get(id); return m && m.size > 1 && new Set(m.values()).size > 1; };
-  const units = [];
+  const units = [], ultimos = {};
   for (const [u, rs] of daUnit) {
     const arq = `${u}/requirements.md`, texto = ler(u, "requirements.md") ?? "";
     let n = 0;
+    const semId = rs.filter((r) => !r.id && !r.citados.some((c) => catalogo.has(c))), fixos = foto && numerosFixos(u, semId, foto);
     for (const r of rs) {
       const citados = r.citados.filter((c) => catalogo.has(c));
       if (!r.id) { n++; if (citados.length) { for (const c of citados) regras.get(c).unit ??= u; continue; } }
-      const id = !r.id ? `${u}/R${n}` : repetido(r.id) ? `${u}/${r.id}` : r.id;
+      const id = !r.id ? `${u}/R${fixos ? fixos.de.get(r) : n}` : repetido(r.id) ? `${u}/${r.id}` : r.id;
       poe(id, r, u, arq);
       if (citados.length) apelidos.set(id, citados);
     }
+    if (fixos?.ultimo || semId.length) ultimos[u] = fixos ? fixos.ultimo : n;
     const unit = { nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(texto)?.[1] ?? u), requisitos: [], divergencias: [], perguntas: [] };
     for (const l of linhasDe(texto)) if (l.cels) {
       const cab = nomes(l.cab), id = ID.exec(limpo(l.cels[0]).replace(/~/g, ""))?.[0], req = cab.findIndex((c) => /^(requisito|requirement)$/.test(c));
@@ -403,7 +424,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = "." } = {}) {
   if (destino?.semLegenda.length) avisos.push(`marcas do confronto sem legenda, e as regras delas ficam sem situação: ${destino.semLegenda.join(", ")} (diga no próprio arquivo o que valem: a tabela Marca | Significado)`);
   const sem = [...regras.values()].filter((r) => !r.cor && !r.riscada).map((r) => r.id);
   if (sem.length) avisos.push(`${plural(sem.length, "regra", "regras")} sem a confiança escrita, ${sem.length === 1 ? "cobrada" : "cobradas"} como 🟢: ${compacta(sem)}`);
-  return { pasta, em: dataDoGit(pasta, "."), destino: destino && { arquivo: destino.arquivo, em: destino.em, repo: destino.repo, commit: destino.commit }, decidida: Boolean(dec), naoLido: naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado: destino?.arquivo, perguntas }), units, regras: [...regras.values()], perguntas, divergencias: { units: units.flatMap((u) => u.divergencias), confianca: confiancas }, descartadas: [...new Set(descartadas)], apelidos, avisos };
+  return { pasta, em: dataDoGit(pasta, "."), destino: destino && { arquivo: destino.arquivo, em: destino.em, repo: destino.repo, commit: destino.commit }, decidida: Boolean(dec), naoLido: naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado: destino?.arquivo, perguntas }), units, regras: [...regras.values()], ultimos, perguntas, divergencias: { units: units.flatMap((u) => u.divergencias), confianca: confiancas }, descartadas: [...new Set(descartadas)], apelidos, avisos };
 }
 
 /** O que precisa de dono: a regra 🔴 e a pergunta sem resposta que não é só 🟡 ou 🟢. */
@@ -440,6 +461,7 @@ export function coberturaDe(ext, { itens = [], fora = [], existe = [], perguntas
   return { total: verdes.length, cobertas: verdes.filter((r) => nosItens.has(r.id)).length, existem: verdes.filter((r) => !nosItens.has(r.id) && pronta.has(r.id)).length, fora: verdes.filter((r) => !nosItens.has(r.id) && !pronta.has(r.id) && naoVai.has(r.id)).length,
     // o item que refaz o que o destino já faz, e o "já existe" que o confronto não confirma
     refaz: [...porItem].map(([item, ids]) => ({ item, ids: ids.filter((id) => regras.get(id).destino?.situacao === "existe") })).filter((x) => x.ids.length), semProva: [...pronta].filter((id) => regras.get(id)?.destino && regras.get(id).destino.situacao !== "existe"), faltam: verdes.filter(aberta),
+    semConfronto: ext.destino ? ext.regras.filter((r) => !r.riscada && !r.destino && !naoVai.has(r.id)).map((r) => r.id) : [],
     inferidas: ext.regras.filter((r) => !r.riscada && r.cor === "🟡" && aberta(r)), lacunasTotal: lac.length, lacunas: lac.filter((l) => ![l.id, ...(l.migracao ? l.citados : [])].some((id) => comDono.has(id) || naoVai.has(id))), desconhecidos: [...desconhecidos], porItem };
 }
 
@@ -451,25 +473,37 @@ export const errosDaCobertura = (c) => [
   ...c.lacunas.length ? [`${plural(c.lacunas.length, "lacuna 🔴", "lacunas 🔴")} sem pergunta com dono:\n${porUnit(c.lacunas).map((l) => `    ${l}`).join("\n")}`] : [],
 ];
 export const avisosDaCobertura = (c) => [...(c.desconhecidos.length ? [`a Fonte cita o que a extração não tem: ${compacta(c.desconhecidos)}`] : []), ...(c.inferidas.length ? [`${plural(c.inferidas.length, "regra 🟡", "regras 🟡")} sem item (confira no código): ${compacta(c.inferidas.map((r) => r.id))}`] : []),
-  ...c.refaz.map((x) => `${x.item} leva o que o confronto dá como pronto no destino: ${compacta(x.ids)}`), ...(c.semProva.length ? [`"já existe" que o confronto não confirma: ${compacta(c.semProva)}`] : [])];
+  ...c.refaz.map((x) => `${x.item} leva o que o confronto dá como pronto no destino: ${compacta(x.ids)}`), ...(c.semProva.length ? [`"já existe" que o confronto não confirma: ${compacta(c.semProva)}`] : []),
+  ...(c.semConfronto.length ? [`${plural(c.semConfronto.length, "regra ainda não comparada", "regras ainda não comparadas")} com o sistema novo: ${compacta(c.semConfronto)}`] : [])];
 export const resumoDaCobertura = (c) => `cobertura do legado: ${c.cobertas} de ${plural(c.total, "regra 🟢", "regras 🟢")} em itens${c.existem ? ` · ${c.existem} já ${c.existem === 1 ? "existe" : "existem"} no destino` : ""}${c.fora ? ` · ${c.fora} não ${c.fora === 1 ? "vai" : "vão"}` : ""} · ${c.lacunasTotal - c.lacunas.length} de ${plural(c.lacunasTotal, "lacuna 🔴", "lacunas 🔴")} com dono`;
 
 /** O cobertura.md do planejamento: a extração, o que vale quando os dois sistemas discordam, o item da virada, o que cada item
  *  cobre, as perguntas com o prazo, o que já existe, o que não vai e, depois, as exceções e as descobertas. */
 export const textoDaCobertura = ({ extracao, em, confronto = null, politica = null, virada = null, molde = null, itens, perguntas, existe = [], fora }) => {
   const cel = (x) => String(x ?? "").replace(/(?<!\\)\|/g, "\\|"), tab = (cols, ls) => `| ${cols.join(" | ")} |\n${"|---".repeat(cols.length)}|\n${ls.map((l) => `| ${l.map(cel).join(" | ")} |\n`).join("")}`;
-  return `# Cobertura do legado\n\n**Extração:** ${extracao}${em ? ` · de ${em}` : ""}\n${confronto ? `**Confronto:** ${confronto}\n` : ""}${politica ? `**Quando discordam:** ${politica}\n` : ""}${virada ? `**Virada:** ${virada}\n` : ""}${molde ? `**Molde:** ${molde}\n` : ""}\n## Itens\n\n${tab(["Item", "Fonte"], itens.map((i) => [i.item, i.texto]))}\n## Perguntas\n\n${tab(["Pergunta", "Dono", "Até", "Segura", "Fonte", "Resposta"], perguntas.map((p) => [p.pergunta, p.dono, p.ate, p.segura.join(", "), p.fonte, p.resposta]))}\n## Já existe\n\n${tab(["Já existe", "Onde"], existe.map((f) => [f.regras, f.onde]))}\n## Não vai\n\n${tab(["Não vai", "Motivo", "Em", "Aprovado por"], fora.map((f) => [f.regras, f.motivo, f.em, f.por]))}`;
+  return `# Cobertura do legado\n\n**Extração:** ${extracao}${em ? ` · de ${em}` : ""}\n${confronto ? `**Confronto:** ${confronto}\n` : ""}${politica ? `**Quando discordam:** ${politica}\n` : ""}${virada ? `**Virada:** ${virada}\n` : ""}${molde ? `**Molde:** ${molde}\n` : ""}\n## Itens\n\n${tab(["Item", "Fonte"], itens.map((i) => [i.item, i.texto]))}\n## Perguntas\n\n${tab(["Pergunta", "Dono", "Até", "Segura", "Fonte", "Resposta", "Id"], perguntas.map((p, k) => [p.pergunta, p.dono, p.ate, p.segura.join(", "), p.fonte, p.resposta, idsDasPerguntas(perguntas.map((x) => ({ Id: x.id })))[k]]))}\n## Já existe\n\n${tab(["Já existe", "Onde", "Em", "Aprovado por"], existe.map((f) => [f.regras, f.onde, f.em, f.por]))}\n## Não vai\n\n${tab(["Não vai", "Motivo", "Em", "Aprovado por"], fora.map((f) => [f.regras, f.motivo, f.em, f.por]))}`;
 };
 
+/** As Descobertas do cobertura.md, cada uma com o id dela (DES-01): o gravado, ou o próximo livre na linha que ainda não tem. */
+export function descobertasDe(texto) {
+  const ls = tabela(texto, "Descoberta").filter((l) => limpo(l["O que diz"])), temId = (l) => /^DES-\d+$/i.test(limpo(l.Descoberta));
+  let n = Math.max(0, ...ls.filter(temId).map((l) => Number(limpo(l.Descoberta).slice(4))));
+  return ls.map((l) => ({ id: temId(l) ? limpo(l.Descoberta).toUpperCase() : `DES-${String(++n).padStart(2, "0")}`, texto: limpo(l["O que diz"]), onde: limpo(l.Onde), item: limpo(l.Item) }));
+}
+/** Os ids das Perguntas do cobertura.md (PER-01), na ordem das linhas: o gravado, ou o próximo livre na linha que ainda não tem. */
+export function idsDasPerguntas(ls) {
+  let n = Math.max(0, ...ls.map((l) => Number(/^PER-(\d+)$/i.exec(limpo(l.Id))?.[1] ?? 0)));
+  return ls.map((l) => (/^PER-\d+$/i.test(limpo(l.Id)) ? limpo(l.Id).toUpperCase() : `PER-${String(++n).padStart(2, "0")}`));
+}
 /** As partes que o rascunho e o cobertura.md têm em comum. */
 export const lerPartes = (texto) => ({
   politica: limpo(/^\*\*Quando discordam:\*\*[ \t]*(.*)$/m.exec(texto)?.[1]) || null, virada: limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(texto)?.[1]) || null, molde: limpo(/^\*\*Molde:\*\*[ \t]*(.*)$/m.exec(texto)?.[1]) || null,
   excecoes: tabela(texto, "Exceção").filter((l) => limpo(l["Exceção"])).map((l) => ({ regras: limpo(l["Exceção"]), motivo: limpo(l.Motivo), por: limpo(l["Aceita por"]), em: limpo(l.Em) })),
-  descobertas: tabela(texto, "Descoberta").filter((l) => limpo(l.Descoberta)).map((l) => ({ texto: limpo(l.Descoberta), onde: limpo(l.Onde), item: limpo(l.Item) })),
+  descobertas: descobertasDe(texto),
   extracao: limpo(/^\*\*Extração:\*\*\s*(.+?)(?:\s+·.*)?$/m.exec(texto)?.[1]) || null,
   confronto: limpo(/^\*\*Confronto:\*\*\s*(.+?)(?:\s+·.*)?$/m.exec(texto)?.[1]) || null,
-  existe: tabela(texto, "Já existe").filter((l) => limpo(l["Já existe"])).map((l) => ({ regras: limpo(l["Já existe"]), onde: limpo(l.Onde) })),
-  perguntas: tabela(texto, "Pergunta").filter((l) => limpo(l.Pergunta)).map((l) => ({ pergunta: limpo(l.Pergunta), dono: limpo(l.Dono), segura: limpo(l.Segura).split(/[,;]\s*/).filter((x) => x && !semValor(x)), fonte: limpo(l.Fonte), ate: semValor(l["Até"]) ? "" : limpo(l["Até"]), resposta: semValor(l.Resposta) ? "" : limpo(l.Resposta) })),
+  existe: tabela(texto, "Já existe").filter((l) => limpo(l["Já existe"])).map((l) => ({ regras: limpo(l["Já existe"]), onde: limpo(l.Onde), em: limpo(l.Em), por: limpo(l["Aprovado por"]) })),
+  perguntas: tabela(texto, "Pergunta").filter((l) => limpo(l.Pergunta)).map((l, k, ls) => ({ id: idsDasPerguntas(ls)[k], pergunta: limpo(l.Pergunta), dono: limpo(l.Dono), segura: limpo(l.Segura).split(/[,;]\s*/).filter((x) => x && !semValor(x)), fonte: limpo(l.Fonte), ate: semValor(l["Até"]) ? "" : limpo(l["Até"]), resposta: semValor(l.Resposta) ? "" : limpo(l.Resposta) })),
   fora: tabela(texto, "Não vai").filter((l) => limpo(l["Não vai"])).map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), em: limpo(l.Em), por: limpo(l["Aprovado por"]) })),
 });
 
@@ -484,7 +518,15 @@ export function coberturaDoProjeto({ projeto = ".", equipe = null, pasta = null 
     if (!vale) avisos.push(`${i.item} ${l ? "foi cancelado" : "não está no backlog"}: o que ele cobria volta a faltar`);
     return vale;
   });
-  const ext = lerExtracao(pastaDaExtracao(raiz, pasta ?? p.extracao), { confronto: p.confronto && path.resolve(raiz, p.confronto), raiz }), c = coberturaDe(ext, { itens, existe: p.existe.map((x) => x.regras), fora: p.fora.map((f) => f.regras), perguntas: p.perguntas.map((x) => x.fonte) });
+  const sdd = pastaDaExtracao(raiz, pasta ?? p.extracao), ext = lerExtracao(sdd, { confronto: p.confronto && path.resolve(raiz, p.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) }), c = coberturaDe(ext, { itens, existe: p.existe.map((x) => x.regras), fora: p.fora.map((f) => f.regras), perguntas: p.perguntas.map((x) => x.fonte) });
+  // a descoberta é regra como as outras: o item dela a cobre, e ela pede prova
+  for (const d of p.descobertas) {
+    const donos = d.item.split(/,\s*/).filter((x) => linhas.some((l) => mesmoId(l.id, x) && !/^cancelad[ao]$/.test(l.status)));
+    if (!donos.length) avisos.push(`${d.id}, uma descoberta, está sem item que a leve`);
+    for (const x of donos) { const k = [...c.porItem.keys()].find((y) => mesmoId(y, x)) ?? x; c.porItem.set(k, [...(c.porItem.get(k) ?? []), d.id]); }
+  }
+  const semDono = p.existe.filter((x) => !x.por).map((x) => x.regras);
+  if (semDono.length) avisos.push(`"já existe" sem quem aprovou: ${semDono.join(", ")}`);
   return { arquivo, extracao: ext, partes: p, linhas, ...c, porItem: Object.fromEntries(c.porItem), erros: errosDaCobertura(c), avisos: [...avisos, ...avisosDaCobertura(c)], texto: resumoDaCobertura(c) };
 }
 

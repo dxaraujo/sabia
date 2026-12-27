@@ -13,5 +13,5 @@
 ---
 # Fechar a sessão
 
-Ao encerrar uma sessão num item: Retomar no `status.md` (ou Atividade no registro) → `tasks.md` → commit com o "ok" → "seguir para a próxima?" ou a frase de retomada. Grava só com o "ok", como a
+Ao encerrar uma sessão num item: Retomar no `status.json` (ou Atividade no registro) → `tasks.md` → commit com o "ok" → "seguir para a próxima?" ou a frase de retomada. Grava só com o "ok", como a
 `sa-status.perfil`, a `sa-status.situacao` e a `sa-status.comentar` (regras da skill).

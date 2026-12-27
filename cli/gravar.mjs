@@ -72,13 +72,16 @@ export function juntarAcrescimos(texto) {
   return onde ? null : out.join("\n");
 }
 
+/** O JSON em que a junção das duas pontas deixou de ser JSON vale como conflito: quem decide é a pessoa. */
+const inteiro = (f, t) => { if (t == null || !f.endsWith(".json")) return t; try { JSON.parse(t); return t; } catch { return null; } };
+
 /** Os commits locais para cima do remoto, sem commit de merge. Devolve null se deu, ou o motivo (e a base fica como estava). */
 function rebase(c) {
   let r = c.git("-c", "merge.conflictStyle=diff3", "rebase", c.remota);
   while (!r.ok) {
     const arquivos = c.git("diff", "--name-only", "--diff-filter=U").texto.split("\n").filter(Boolean);
     if (!arquivos.length) { c.git("rebase", "--abort"); return `o rebase não fechou: ${r.erro}`; }
-    const novos = arquivos.map((f) => { try { return [f, juntarAcrescimos(fs.readFileSync(path.join(c.raiz, f), "utf8"))]; } catch { return [f, null]; } });
+    const novos = arquivos.map((f) => { try { return [f, inteiro(f, juntarAcrescimos(fs.readFileSync(path.join(c.raiz, f), "utf8")))]; } catch { return [f, null]; } });
     if (novos.some(([, t]) => t == null)) { c.git("rebase", "--abort"); return `as duas pontas mudaram o mesmo trecho de ${novos.filter(([, t]) => t == null).map(([f]) => f).join(", ")}: a branch base ficou como estava, e a pessoa decide`; }
     for (const [f, t] of novos) fs.writeFileSync(path.join(c.raiz, f), t);
     c.git("add", "--", ...arquivos);
@@ -125,15 +128,14 @@ function emDia(c, o, repetir) {
 function proximos(c) {
   try {
     const ids = tabela(lerTexto(path.join(c.raiz, c.eq.planejamento, "backlog.md")), "id").map((l) => l.id);
-    const { ids_com_sigla } = lerEquipes(JSON.parse(lerTexto(path.join(c.raiz, AGENTES_JSON))));
-    return `próximos ids: ${["ep", "ft", "at", "im", "bd", "in", "op", "ex"].map((s) => proximoId(ids, s, { sigla: c.eq.sigla, ids_com_sigla })).join(" · ")}`;
+    return `próximos ids: ${["ep", "ft", "at", "im", "bd", "in", "op", "ex"].map((s) => proximoId(ids, s, c.eq.sigla)).join(" · ")}`;
   } catch { return null; }
 }
 
 export function preparar(arquivos, o = {}, { exec } = {}) {
   const c = contexto(o, exec), pedidos = arquivos.map(limpo), atual = c.atual();
   const repetir = ["preparar", ...arquivos.map(aspas)].join(" ") + alvo(o);
-  if (c.naWorktree) return parou("na worktree da IA autopilot não se grava na branch base: anote em Em aberto do status.md o que gravaria (`cadastrar: <tipo> · <título> · origem <id>` ou a linha) e siga");
+  if (c.naWorktree) return parou("na worktree da IA autopilot não se grava na branch base: anote em Em aberto do status.json o que gravaria (`cadastrar: <tipo> · <título> · origem <id>` ou a linha) e siga");
   if (!atual) return parou("o repositório está sem branch (HEAD solta, ou um rebase no meio)");
   if (atual !== c.base) {
     const outros = c.git("status", "--porcelain").texto.split("\n").filter(Boolean).map((l) => l.slice(3).split(" -> ").at(-1).replace(/^"|"$/g, "")).filter((f) => !cobre(pedidos, f));
@@ -156,14 +158,14 @@ function marcasSoltas(c) {
 export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   const c = contexto(o, exec), pedidos = arquivos.length ? arquivos.map(limpo) : c.git("diff", "--cached", "--name-only", "--no-renames").texto.split("\n").filter(Boolean);
   if (!mensagem || !pedidos.length) throw new Error('diga a mensagem e os arquivos: sabia gravar commit "<mensagem>" <arquivos>');
-  if (c.naWorktree) return parou("na worktree da IA autopilot não se grava na branch base: anote em Em aberto do status.md");
+  if (c.naWorktree) return parou("na worktree da IA autopilot não se grava na branch base: anote em Em aberto do status.json");
   if (c.atual() !== c.base) return parou(`a sessão está na ${c.atual() || "HEAD solta"}, não na ${c.base}: rode antes npx sabia gravar preparar`);
   if (pedidos.some((p) => p === "." || p.startsWith("..") || path.isAbsolute(p))) throw new Error("diga cada arquivo do fluxo, com o caminho a partir da raiz do projeto (nunca a pasta toda)");
   // o planejamento de outra equipe se grava na base dela; a exceção é a equipe nova, que ainda não está no git
   const outras = lerEquipes(JSON.parse(lerTexto(path.join(c.raiz, AGENTES_JSON)))).equipes.filter((e) => e.sigla !== c.eq.sigla && c.git("cat-file", "-e", `HEAD:${e.planejamento}/backlog.md`).ok);
   // as regras do backlog.md valem também para quem escreve no arquivo à mão: só para o que este commit traz de novo
   if (pedidos.some((p) => cobre([c.eq.planejamento], p))) {
-    const novos = problemasNovos(fontesDoGit(c.git, c.eq.planejamento), fontesDaPasta(c.raiz, c.eq.planejamento));
+    const novos = problemasNovos(fontesDoGit(c.git, c.eq.planejamento, "HEAD", c.raiz), fontesDaPasta(c.raiz, c.eq.planejamento));
     if (novos.length) return parou("o planejamento não segue as regras: corrija e grave de novo", ...novos.map((p) => `  ${linhaDoProblema(p)}`));
   }
   // na migração, o mapa é calculado dos outros arquivos: refaz-se aqui e vai no mesmo commit

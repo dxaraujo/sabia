@@ -11,12 +11,13 @@
 // O seletor Sprint do topo abre as sprints passadas só para leitura (`?sprint=<chave>`): o que a seção delas guarda.
 // Servidor node:http sem dependências, como o do quadro; com --rede, escuta na rede local para o time abrir o link.
 import fs from "node:fs";
+import { arquivoDoStatus, ehDocumento, lerDoc } from "./ficha.mjs";
 import { ID_FONTE, arquivadaDoId, equipeDoCli, integracaoDe, nomeDoId, planDe } from "./equipes.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { statusDoProjeto, sprintsDe, tabela, semValor, lerTexto, comFimDeLinha } from "./status.mjs";
 import { modoDe } from "./modo.mjs";
-import { usuarioDaMaquina, prepararLote, atualizarBase } from "./acoes.mjs";
+import { prepararLote, atualizarBase } from "./acoes.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
 import { numerosDaSprint, resumoDaSprint } from "./metricas.mjs";
 import { CSS, tema, AVE, SOL, LUA, PALETA, CERTO, esc } from "./kanban.mjs";
@@ -50,7 +51,7 @@ export const ETAPAS = [
     dica: "Quem apresenta marca Sim ou Não em cada lição: só as marcadas Sim são gravadas. Depois, publica." },
 ];
 // as etapas da review: nada é oculto e só quem apresenta registra; a etapa diz o que se registra agora
-export const ETAPAS_REVIEW = [
+const ETAPAS_REVIEW = [
   { id: "feedback", nome: "Feedback", dica: "Quem apresenta registra o feedback de cada entrega; os demais acompanham na página." },
   { id: "ideias", nome: "Novas ideias e necessidades", liberar: "Ir às novas ideias e necessidades", confirma: "O feedback das entregas foi registrado. Agora entram as novas ideias e necessidades.",
     dica: "Quem apresenta registra as novas ideias e necessidades: cada uma entra no backlog como item novo, para a triagem depois." },
@@ -90,7 +91,7 @@ const plural = (n) => `${n} voto${n === 1 ? "" : "s"}`;
 const TERMINAIS_OK = ["concluida", "concluido"];
 const norma = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-/** As Lições aprendidas dos itens concluídos da sprint, candidatas a Regra aprendida: da tabela Lição do `status.md`
+/** As Lições aprendidas dos itens concluídos da sprint, candidatas a Regra aprendida: da tabela Lição do `status.json`
  *  da fatia (Kiro `.kiro/specs/<id>-…/`, OpenSpec `openspec/changes/<id>-…/` ou o archive) e do registro de
  *  Sustentação. O texto do ponto é a regra proposta (sem ela, a lição); `ja_esta` marca a que já é Regra aprendida da
  *  equipe (`regras-aprendidas.md`) ou do repositório (`.sabia/sabia.md`). A lição do MR da trilha trivial não é lida aqui. */
@@ -104,16 +105,15 @@ export function licoesDoCiclo(raiz, sprint, itens, plan = planDe(raiz)) {
     const item = itens.find((c) => c.id === id);
     if (!item || !TERMINAIS_OK.includes(item.status)) continue;
     const doId = (d) => nomeDoId(d, id), arquivos = [
-      ...dirs(".kiro/specs").filter(doId).map((d) => path.join(".kiro/specs", d, "status.md")),
-      ...dirs("openspec/changes").filter(doId).map((d) => path.join("openspec/changes", d, "status.md")),
-      ...dirs("openspec/changes/archive").filter((d) => arquivadaDoId(d, id)).map((d) => path.join("openspec/changes/archive", d, "status.md")),
+      ...dirs(".kiro/specs").filter(doId).map((d) => path.join(".kiro/specs", d)),
+      ...dirs("openspec/changes").filter(doId).map((d) => path.join("openspec/changes", d)),
+      ...dirs("openspec/changes/archive").filter((d) => arquivadaDoId(d, id)).map((d) => path.join("openspec/changes/archive", d)),
       ...dirs(`${plan}/sustentacao`).filter(doId).map((d) => path.join(plan, "sustentacao", d)),
-    ];
-    for (const arq of arquivos) for (const l of tabela(ler(path.join(raiz, arq)), "Lição")) {
-      if (semValor(l["Lição"])) continue;
-      const proposta = l["Regra proposta"], temRegra = !semValor(proposta) && !/^—/.test(proposta.trim());
-      const texto = limpo(temRegra ? proposta : l["Lição"]);
-      if (texto && !out.some((x) => x.origem === id && x.texto === texto)) out.push({ origem: id, texto, detalhe: temRegra ? limpo(l["Lição"], 400) : null, ja_esta: regras.includes(norma(texto)) });
+    ].map((x) => (ehDocumento(x) ? path.join(raiz, x) : arquivoDoStatus(path.join(raiz, x)))).filter(Boolean);
+    for (const arq of arquivos) for (const l of lerDoc(arq).licoes_aprendidas ?? []) {
+      const proposta = l.regra_proposta, temRegra = !semValor(proposta) && !/^—/.test(proposta.trim());
+      const texto = limpo(temRegra ? proposta : l.licao);
+      if (texto && !out.some((x) => x.origem === id && x.texto === texto)) out.push({ origem: id, texto, detalhe: temRegra ? limpo(l.licao, 400) : null, ja_esta: regras.includes(norma(texto)) });
     }
   }
   return out;
@@ -131,7 +131,7 @@ export function juntarLicoes(estado, licoes) {
 }
 
 /** Se a máquina pode publicar (commit e push): quem está nela é da equipe e o projeto está na branch base. */
-export function podePublicar(raiz, exec, usuario, equipe = null) {
+function podePublicar(raiz, exec, usuario, equipe = null) {
   if (!usuario) return { ok: false, motivo: FORA_DA_EQUIPE };
   const atual = exec("git", ["-C", raiz, "rev-parse", "--abbrev-ref", "HEAD"]);
   if (atual.status !== 0) return { ok: false, motivo: "a pasta não é um repositório git" };
@@ -478,13 +478,13 @@ export function aplicar(estado, acao, dados, agora = Date.now(), { apresentador 
 }
 
 /** O texto do `sprint-<nn>.md` com a seção da cerimônia como está na página; as outras seções não mudam. */
-export function comASecao(dados, estado, texto) {
+function comASecao(dados, estado, texto) {
   // na review sem repriorização nova, fica a linha Backlog já gravada; as métricas têm a seção delas (## Métricas)
   return trocarSecao(texto, dados.secao, linhasDaSecao(dados, estado), dados.modo === "review" && !mudouBacklog(estado) ? /^- Backlog:/ : null);
 }
 
 /** A mensagem de commit que a página propõe: a do fluxo, `<AAAA>/Sprint <nn>: retrospectiva` (ou `review`). */
-export const mensagemPadrao = (dados) => `${dados.sprint.chave}: ${MODOS[dados.modo].commit}`;
+const mensagemPadrao = (dados) => `${dados.sprint.chave}: ${MODOS[dados.modo].commit}`;
 
 /** Publicar: só aqui o `sprint-<nn>.md` muda. Depois do `git pull --rebase` (`atualizarBase`), grava a seção como está na página e faz
  *  o commit só do que a página mudou, com a mensagem que a pessoa confirmou, e o push na branch base. `acoes` são as
@@ -1095,11 +1095,11 @@ ${retro ? `<dialog id="modal-grupo" aria-labelledby="grupo-h"><form method="dial
 
 /** As abas do painel nas páginas da cerimônia: o quadro e as telas dele (`telas`, `[id, nome]`) e, por último, a
  *  cerimônia aberta, que não é aba do quadro: abre pelo ⋯ da sprint. */
-export const abasDoPainel = (modo, telas = [], base = "") => `<nav class="abas" aria-label="Telas"><a href="${esc(base)}/">Quadro</a>${telas.map(([id, nome]) => `<a href="${esc(base)}/#${esc(id)}">${esc(nome)}</a>`).join("")}<i></i><a href="${esc(base)}/${MODOS[modo].caminho}/" aria-current="page">${MODOS[modo].titulo}</a></nav>`;
+const abasDoPainel = (modo, telas = [], base = "") => `<nav class="abas" aria-label="Telas"><a href="${esc(base)}/">Quadro</a>${telas.map(([id, nome]) => `<a href="${esc(base)}/#${esc(id)}">${esc(nome)}</a>`).join("")}<i></i><a href="${esc(base)}/${MODOS[modo].caminho}/" aria-current="page">${MODOS[modo].titulo}</a></nav>`;
 
 /** A página de antes de começar: a cerimônia só começa no botão, de quem abriu o painel, na máquina dele. As sprints
  *  passadas abrem daqui, só para leitura. `erro` é o que impede (sem sprint, por exemplo). */
-export function paginaInicio({ modo, dados = null, erro = null, local = false, token = "", sabia = "", projeto = "", telas = [], base = "" }) {
+function paginaInicio({ modo, dados = null, erro = null, local = false, token = "", sabia = "", projeto = "", telas = [], base = "" }) {
   const m = MODOS[modo], passadas = (dados?.sprints ?? []).filter((s) => s.chave !== dados.atual);
   return `<!doctype html>
 <html lang="pt-BR" data-sobria="sobria-sabia" data-tela="quadro">

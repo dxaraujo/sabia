@@ -1,4 +1,7 @@
 // node --test   (nesta pasta)
+import { gravarInventario, hashes, lerInventario, resumoDe } from "./copias.mjs";
+import { completarColunas } from "./atualizacao/planejamento.mjs";
+import { acertarExemplos } from "./atualizacao/projeto.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -8,7 +11,6 @@ import { afterEach, beforeEach, test } from "node:test";
 import * as s from "./sabia.mjs";
 import { frameworkDoProjeto, lerInstalacao } from "./framework.mjs";
 import { statusDoProjeto } from "./status.mjs";
-import { paginaHtml } from "./kanban.mjs";
 import { abrirPainel as abrirQuadro } from "./painel.mjs";
 import { editarTabela, preparar, executar, usuarioDaMaquina, podeGravar, trabalhoNaSprint } from "./acoes.mjs";
 import { SEM_PERFIL } from "./perfil.mjs";
@@ -48,6 +50,7 @@ beforeEach(() => {
     escolhas.push(p);
     return respostas.length ? respostas.shift() : p.multi ? p.opcoes.filter((o) => o.marcado).map((o) => o.valor) : p.opcoes[0].valor;
   };
+  s.ctx.conferirVersao = () => {};  // os frameworks de mentira têm versões próprias
   s.ctx.escolherUm = async (p) => { escolhas.push(p); return respostas.length ? respostas.shift() : p.opcoes.at(-1).valor; };
   s.ctx.perguntar = async (texto) => { saida.push(`? ${texto}`); return respostas.length ? respostas.shift() : ""; };
   s.ctx.confirmar = async (texto, padrao) => { saida.push(`? ${texto}`); return respostas.length ? respostas.shift() : padrao; };
@@ -119,7 +122,7 @@ test("MCPs: o opencode.json da V1 passa ao formato da V2; o com comentários só
     web: { type: "remote", url: "https://x", oauth: { clientId: "c", scope: "s" } }, timeout: { startup: 5 }, servers: { dobro: local("v2"), misto: local("m", { enabled: false }) } } } });
   const fw = framework("fw", "1.1.0", undefined, { elm: "mcp-elm@4.0.2" });
   await s.instalar({ projeto: proj, fonte: fw, alvo: "opencode" });
-  assert.match(saida.find((x) => x.startsWith("[Resumo]")), /\nopencode +MCPs no formato da V2 \(mcp\.servers\) · opencode\.json\n +MCP elm: mcp-elm@4\.0\.1 → mcp-elm@4\.0\.2/);
+  assert.match(saida.find((x) => x.startsWith("[Resumo]")), /\nopencode +no formato da V2 do opencode · opencode\.json\n +MCP elm: mcp-elm@4\.0\.1 → mcp-elm@4\.0\.2/);
   const oc = lerJ(path.join(proj, "opencode.json"));
   assert.equal(oc.model, "a/b");
   assert.deepEqual(oc.mcp, { so: { enabled: false }, timeout: { startup: 5 }, servers: {
@@ -202,7 +205,7 @@ test("skill de fluxo é compilada com os links do projeto: os passos gerados ent
   assert.match(md, /## Fluxo codificar/);
   assert.match(md, /\]\(references\/codificar\/tarefa\.md\)/);  // padrão Agent Skills: relativo à raiz da skill
   const inst = lerInstalacao(proj);
-  assert.equal(inst.skills[".agents/skills/sa-desenvolver"], s.resumoDe(s.hashes(dir)));
+  assert.equal(inst.skills[".agents/skills/sa-desenvolver"], resumoDe(hashes(dir)));
   assert.equal(inst.compilador, JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8")).version);
   fs.appendFileSync(path.join(dir, "references/codificar/tarefa.md"), "editado\n");
   escrever(fw, { "fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"resumo": "Uma tarefa."}\n---\n## Entrada\n\n## Faça\n\nCiclo novo.\n\n## Saída\n' });
@@ -252,19 +255,26 @@ test("desinstalar: -a tira só os MCPs daquela ferramenta; sem -a, as skills, a 
   assert.ok(saida.includes("nada a desinstalar: o Sabiá não está neste projeto"));
 });
 
-test("a instalação antiga na pasta do usuário: o instalar avisa e o desinstalar --global a tira", async () => {
-  escrever(home, { ".config/opencode/skills/sa-setup/SKILL.md": "sa-setup 1.0.0", ".config/opencode/opencode.json": { mcp: { servers: { elm: {}, meu: {} } } } });
-  s.gravarInventario({ versao: 1, framework: { versao: "1.0.0" }, toolkits: {}, alvos: {
-    opencode: { copias: { "~/.config/opencode/skills/sa-setup": s.hashes(path.dirname(skillGlobal("sa-setup"))) }, mcp: ["elm"] }, kiro: { power: "sabia" } } });
-  const proj = projeto();
-  await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true });
-  assert.ok(saida.some((x) => /o Sabiá também está na pasta do usuário \(opencode, kiro\): as skills sairiam em dobro — tire com: sabia desinstalar --global/.test(x)));
-  await s.desinstalar({ global: true, sim: true });
-  assert.ok(!fs.existsSync(skillGlobal("sa-setup")));
-  assert.deepEqual(lerJ(path.join(home, ".config/opencode/opencode.json")).mcp.servers, { meu: {} });
+test("o Sabiá antigo na pasta do usuário: com -y só avisa; no terminal, o atualizar pergunta e tira", async () => {
+  const oc = path.join(home, ".config/opencode/opencode.json");
+  escrever(home, { ".config/opencode/skills/sa-setup/SKILL.md": "sa-setup 1.0.0", ".config/opencode/skills/sa-prd/SKILL.md": "mudada", ".config/opencode/opencode.json": { mcp: { servers: { elm: {}, meu: {} } } } });
+  const hash = hashes(path.dirname(skillGlobal("sa-setup")));
+  gravarInventario({ versao: 1, framework: { versao: "1.0.0" }, toolkits: {}, alvos: { kiro: { power: "sabia" },
+    opencode: { copias: { "~/.config/opencode/skills/sa-setup": hash, "~/.config/opencode/skills/sa-prd": hash }, mcp: ["elm"] } } });
+  const proj = projeto(), fonte = framework("fw", "1.1.0");
+  await s.instalar({ projeto: proj, fonte, alvo: "opencode", sim: true });
+  assert.ok(saida.some((x) => /Há um Sabiá antigo na pasta do usuário \(kiro, opencode\).*rode npx sabia atualizar no terminal, sem o -y/.test(x)), String(saida));
+  assert.ok(fs.existsSync(skillGlobal("sa-setup")));
+  const antes = [s.ctx.interativo, s.ctx.confirmar], perguntas = [];
+  s.ctx.interativo = true; s.ctx.confirmar = async (t) => { perguntas.push(t); return true; };
+  try { await s.atualizar({ projeto: proj, fonte }); } finally { [s.ctx.interativo, s.ctx.confirmar] = antes; }
+  assert.match(perguntas.at(-1), /Tirar\? O projeto que ainda está no Sabiá 2 precisa dele/);
+  assert.deepEqual([fs.existsSync(skillGlobal("sa-setup")), fs.existsSync(skillGlobal("sa-prd")), fs.existsSync(skill("sa-setup"))], [false, true, true]);
+  assert.deepEqual(lerJ(oc).mcp.servers, { meu: {} });
   assert.ok(chamadas.includes("kiro-cli powers uninstall sabia"));
-  assert.deepEqual(s.lerInventario().alvos, {});
-  assert.ok(fs.existsSync(skill("sa-setup")));  // o do projeto fica
+  // a skill mudada à mão fica, e com ela o registro
+  assert.ok(saida.some((x) => /skill mudada à mão, fica: ~\/\.config\/opencode\/skills\/sa-prd/.test(x)));
+  assert.deepEqual(Object.keys(lerInventario().alvos), ["opencode"]);
 });
 
 test("o framework do projeto é o que vem com o CLI da versão instalada, sem cópia no projeto; de outra versão, diz qual usar", () => {
@@ -274,7 +284,9 @@ test("o framework do projeto é o que vem com o CLI da versão instalada, sem c�
   assert.equal(fw, REPO);
   assert.ok(!fs.existsSync(path.join(proj, ".sabia/framework")));
   escrever(proj, { ".sabia/instalacao.json": { versao: "0.0.1", alvos: [], skills: {}, mcp: {} } });
-  assert.throws(() => frameworkDoProjeto(proj), /o projeto usa o Sabiá 0\.0\.1 .* npx sabia@0\.0\.1/);
+  assert.throws(() => frameworkDoProjeto(proj), /formato do Sabiá 0\.0\.1, .* rode npx sabia atualizar/);
+  escrever(proj, { ".sabia/instalacao.json": { versao: "99.0.0", alvos: [], skills: {}, mcp: {} } });
+  assert.throws(() => frameworkDoProjeto(proj), /mais novo que este .* npx sabia@99\.0\.0/);
   assert.throws(() => frameworkDoProjeto(path.join(raiz, "nada")), /o Sabiá não está neste projeto .* npx sabia instalar/);
 });
 
@@ -291,14 +303,13 @@ function toolkit(base, mudar = {}) {
     "agentes/job.md": "job",
     "toolkit.json": { nome: "batch-alfa", versao: "1.0.0", descricao: "toolkit fictício", autor: { nome: "Ana Exemplo", area: "Equipe Alfa" },
       "tipos-de-projeto": ["batch"],
-      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job", agente: "batch-job" } }],
-      agentes: [{ nome: "batch-job", descricao: "codifica um job", prompt: "agentes/job.md", skills: ["skills/batch/SKILL.md"] }], ...mudar },
+      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } }], ...mudar },
   });
 }
 
 /** Roda `fn` dentro de um projeto novo, com o gerador trocado por um que só registra a chamada. */
 async function emProjeto(fn, cfg = {}, nome = "projeto") {
-  const proj = escrever(path.join(raiz, nome), { ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: false, ...cfg } });
+  const proj = escrever(path.join(raiz, nome), { ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ...cfg } });
   const cwd = process.cwd(), gerar = s.ctx.gerarAgentes;
   s.ctx.gerarAgentes = (o) => { chamadas.push(JSON.stringify(o)); return { avisos: [], tabelaTipos: [] }; };
   process.chdir(proj);
@@ -314,13 +325,6 @@ test("valida o toolkit: nome, caminhos presos à pasta e referências", () => {
   assert.match(erros({ nome: "sa-batch" }), /nome inválido/);
   assert.match(erros({ skills: [{ caminho: "../fora/SKILL.md", papeis: ["desenvolvedor"] }] }), /fora da pasta/);
   assert.match(erros({ skills: [{ caminho: "skills/nao/SKILL.md", papeis: ["desenvolvedor"] }] }), /não existe/);
-  // agentes e passo.agente saíram na 3.0.2: aviso de descontinuado, nunca erro (o toolkit antigo ainda instala)
-  const avisos = (mudar) => { const a = []; assert.deepEqual(s.validarToolkit(toolkit(path.join(raiz, Math.random().toString(36).slice(2)), mudar), null, null, a), []); return a; };
-  assert.deepEqual(avisos({ agentes: [{ nome: "sa-job", descricao: "x", prompt: "/etc/x.md" }] }), [
-    "passo de skills/batch/SKILL.md: passo.agente (batch-job) descontinuado na 3.0.2, ignorado: a skill vai ao subagente da tarefa",
-    "agentes: descontinuados na 3.0.2, ignorados (a skill do passo vai ao subagente da tarefa); tire-os do toolkit.json"]);
-  assert.deepEqual(avisos({ agentes: [] }), ["passo de skills/batch/SKILL.md: passo.agente (batch-job) descontinuado na 3.0.2, ignorado: a skill vai ao subagente da tarefa"]);
-  assert.deepEqual(avisos({ agentes: undefined, skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } }] }), []);
   assert.match(erros({ customiza: { toolkit: "batch-alfa" } }), /customiza/);
   assert.equal(erros({ customiza: { toolkit: "spring-alfa", versao: "1.0.0" } }), "");
   assert.match(erros({ autor: undefined }), /falta o campo autor/);
@@ -378,7 +382,7 @@ test("customização: cópia modificada da base, listada abaixo dela e recusada 
 });
 
 test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, liga e regenera; atualizar troca a versão sem desfazer escolhas; remover limpa", async () => {
-  const dois = { skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor", "especificador"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } }], agentes: undefined };
+  const dois = { skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor", "especificador"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "job" } }] };
   const fonte = toolkit(path.join(raiz, "fonte/batch-alfa"), dois);
   const indice = escrever(path.join(raiz, "indice"), { "index.json": { nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "../fonte/batch-alfa".replace("../fonte/", "./") } }] } });
   fs.cpSync(fonte, path.join(indice, "batch-alfa"), { recursive: true });
@@ -398,7 +402,7 @@ test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, lig
     assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [id("1.0.0")]);
     assert.match(chamadas.at(-1), /"gravar":true/);
     assert.deepEqual(s.listarToolkits({ indice }).map((l) => [l[0], l[2], l[3], l[4]]), [["batch-alfa", "1.0.0", "1.0.0", "1.0.0"]]);
-    assert.deepEqual(s.lerInventario().toolkits["batch-alfa"].versoes["1.0.0"].projetos, [fs.realpathSync(proj)]);
+    assert.deepEqual(lerInventario().toolkits["batch-alfa"].versoes["1.0.0"].projetos, [fs.realpathSync(proj)]);
 
     saida = [];
     await s.instalarToolkits(["batch-alfa"], { indice, sim: true });
@@ -411,7 +415,7 @@ test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, lig
     // a pessoa tirou a skill do especificador; a versão nova traz outra skill (do pesquisador: os dois) e não pode devolver a que saiu
     c.agentes["sa-especificador"].skills = [];
     fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify(c));
-    toolkit(path.join(indice, "batch-alfa"), { versao: "1.1.0", agentes: undefined, skills: [...dois.skills, { caminho: "skills/nova/SKILL.md", papeis: ["pesquisador"] }] });
+    toolkit(path.join(indice, "batch-alfa"), { versao: "1.1.0", skills: [...dois.skills, { caminho: "skills/nova/SKILL.md", papeis: ["pesquisador"] }] });
     escrever(path.join(indice, "batch-alfa"), { "skills/nova/SKILL.md": "nova" });
     fs.writeFileSync(path.join(indice, "index.json"), JSON.stringify({ nome: "idx", toolkits: [{ nome: "batch-alfa", versao: "1.1.0", fonte: { caminho: "./batch-alfa" } }] }));
     await s.atualizarToolkits([], { indice });  // uma tabela e um confirm (padrão S)
@@ -432,7 +436,7 @@ test("toolkit no projeto: instalar baixa para o cache, copia para o projeto, lig
     assert.deepEqual([c.toolkits, c.passos, c.agentes["sa-desenvolvedor"].skills], [{}, [], []]);
     assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa")));
     assert.ok(!fs.existsSync(path.join(proj, ".sabia/toolkits/batch-alfa")) && !fs.existsSync(path.join(proj, ".agents/skills/batch")) && !fs.existsSync(path.join(proj, ".agents/skills/nova")));
-    assert.deepEqual(s.lerInventario().toolkits, {});
+    assert.deepEqual(lerInventario().toolkits, {});
   });
 });
 
@@ -441,7 +445,7 @@ test("toolkits que trazem a mesma skill dividem a cópia em .agents/skills/; a s
     { nome: "ecc-c", versao: "1.0.0", fonte: { caminho: "./c" } }]);
   const comum = { caminho: "skills/comum/SKILL.md", papeis: ["desenvolvedor"] };
   for (const [n, p, so] of [["ecc-a", "a", "sa"], ["ecc-b", "b", "sb"], ["ecc-c", "c", "minha"]]) {
-    toolkit(path.join(indice, p), { nome: n, skills: [comum, { caminho: `skills/${so}/SKILL.md`, papeis: ["especificador"] }], agentes: undefined });
+    toolkit(path.join(indice, p), { nome: n, skills: [comum, { caminho: `skills/${so}/SKILL.md`, papeis: ["especificador"] }] });
     escrever(path.join(indice, p), { "skills/comum/SKILL.md": "comum", [`skills/${so}/SKILL.md`]: so });
   }
   await emProjeto(async (proj) => {
@@ -521,15 +525,14 @@ test("toolkit: quem clona já tem tudo (a cópia vem com o git); o opencode lê 
     // o clone: a máquina não tem o toolkit no cache, e nada falta — a cópia está no projeto
     const c = cfgDe(proj);
     fs.rmSync(path.join(home, ".sabia/toolkits"), { recursive: true });
-    const inv = s.lerInventario(); inv.toolkits = {}; s.gravarInventario(inv);
+    const inv = lerInventario(); inv.toolkits = {}; gravarInventario(inv);
     saida = [];
     await s.instalarToolkits([], { indice, sim: true });
     assert.ok(saida.includes("Os toolkits deste projeto já estão nele (batch-alfa): vêm com o git."));
     assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa")));
     assert.deepEqual(cfgDe(proj).toolkits, c.toolkits);
-    fs.mkdirSync(path.dirname(copia), { recursive: true }); fs.writeFileSync(copia, "batch");  // cópia de um Sabiá anterior
     await s.removerToolkits(["batch-alfa"], { sim: true });
-    assert.ok(!fs.existsSync(copia));
+    assert.ok(!fs.existsSync(path.join(proj, ".agents/skills/batch")));
   }, { alvos: ["opencode"] });
   // fora de um projeto, remover avisa quem ainda usa
   await s.baixarToolkit("batch-alfa", { indice });
@@ -543,27 +546,9 @@ test("toolkit: quem clona já tem tudo (a cópia vem com o git); o opencode lê 
 test("toolkit já registrado no inventário sem a lista de versões continua instalável", async () => {
   const indice = indiceDe([{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }]);
   toolkit(path.join(indice, "batch-alfa"));
-  const inv = s.lerInventario(); inv.toolkits["batch-alfa"] = { versao: "0.9.0", alvos: {} }; s.gravarInventario(inv);
+  const inv = lerInventario(); inv.toolkits["batch-alfa"] = { versao: "0.9.0" }; gravarInventario(inv);
   assert.deepEqual(await s.baixarToolkit("batch-alfa", { indice }), { nome: "batch-alfa", versao: "1.0.0" });
-  assert.ok(s.lerInventario().toolkits["batch-alfa"].versoes["1.0.0"]);
-});
-
-test("projeto de um Sabiá anterior (pasta do usuário, com ou sem versão): instalar e atualizar trazem o toolkit para o projeto", async () => {
-  const indice = indiceDe([{ nome: "batch-alfa", versao: "1.0.0", fonte: { caminho: "./batch-alfa" } }]);
-  toolkit(path.join(indice, "batch-alfa"));
-  const antigo = (versao) => ({ toolkits: { "batch-alfa": { pasta: "~/.sabia/toolkits/batch-alfa", versao } }, passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }],
-    agentes: { "sa-desenvolvedor": { skills: ["skill://~/.sabia/toolkits/batch-alfa/skills/batch/SKILL.md"] } } });
-  const certo = "skill://.agents/skills/batch/SKILL.md";
-  for (const [i, faz] of [["instalar", () => s.instalarToolkits(["batch-alfa"], { indice, sim: true })], ["atualizar", () => s.atualizarToolkits([], { indice, sim: true })]]) {
-    await emProjeto(async (proj) => {
-      await faz();
-      const c = cfgDe(proj);
-      assert.equal(c.toolkits["batch-alfa"].pasta, ".sabia/toolkits/batch-alfa", i);
-      assert.ok(fs.existsSync(path.join(proj, ".agents/skills/batch/SKILL.md")), i);
-      assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, [certo], i);
-      assert.deepEqual(c.passos, [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true }], i);
-    }, antigo("0.9.0"), `projeto-${i}`);
-  }
+  assert.ok(lerInventario().toolkits["batch-alfa"].versoes["1.0.0"]);
 });
 
 test("detecção do toolkit: basta um dos termos em `contem`", async () => {
@@ -590,7 +575,7 @@ test("remover a última versão não apaga o que mais houver na pasta do toolkit
   await s.removerToolkits(["batch-alfa"], { sim: true });
   assert.ok(!fs.existsSync(path.join(home, ".sabia/toolkits/batch-alfa/1.0.0")));
   assert.equal(fs.readFileSync(path.join(home, ".sabia/toolkits/batch-alfa/outra/coisa.md"), "utf8"), "fica");
-  assert.ok(!s.lerInventario().toolkits["batch-alfa"]);
+  assert.ok(!lerInventario().toolkits["batch-alfa"]);
 });
 
 test("toolkit sem acesso ao índice: usa a maior versão baixada e avisa; recusado continua recusado", async () => {
@@ -604,14 +589,13 @@ test("toolkit sem acesso ao índice: usa a maior versão baixada e avisa; recusa
   });
 });
 
-test("o passo do toolkit pelo id: só em passo do Sabiá com gancho de desvio; o id antigo da tarefa vale como alias", () => {
+test("o passo do toolkit pelo id: só em passo do Sabiá com gancho de desvio", () => {
   const fm = (d) => `---\n${JSON.stringify(d)}\n---\n`;
   const repo = escrever(path.join(raiz, "fw-gancho"), {
     "fluxo/sa-desenvolver/codificar/codificar.md": fm({ fluxo: "codificar", dono: "sa-desenvolvedor", passos: [{ id: "tarefa", desvio: true }, { id: "validar" }] }) + "# Codificar\n",
     "fluxo/sa-desenvolver/codificar/passos/tarefa.md": fm({ resumo: "t" }), "fluxo/sa-desenvolver/codificar/passos/validar.md": fm({ resumo: "v" }) });
-  const comPasso = (passo) => ({ skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo, para: "job de batch", agente: "batch-job" } }] });
+  const comPasso = (passo) => ({ skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"], passo: { passo, para: "job de batch" } }] });
   assert.deepEqual(s.validarToolkit(toolkit(path.join(raiz, "ok"), comPasso("sa-desenvolver.codificar.tarefa")), "batch-alfa", repo), []);
-  assert.deepEqual(s.validarToolkit(toolkit(path.join(raiz, "alias"), comPasso("sa-codificar.codificar.tarefa")), "batch-alfa", repo), []);
   assert.match(s.validarToolkit(toolkit(path.join(raiz, "a"), comPasso("sa-desenvolver.codificar.validar")), null, repo).join(), /não aceita desvio/);
   assert.match(s.validarToolkit(toolkit(path.join(raiz, "b"), comPasso("sa-desenvolver.codificar.nada")), null, repo).join(), /não existe/);
   assert.deepEqual(s.validarToolkit(toolkit(path.join(raiz, "c"), comPasso("sa-desenvolver.codificar.nada"))), []);  // sem framework: fica para a setup
@@ -693,8 +677,7 @@ test("receita com subpasta: as skills de um repositório com vários toolkits, c
   const receita = escrever(path.join(raiz, "receita-sub"), {
     "toolkit.json": { nome: "batch-alfa", versao: "1.0.0", descricao: "receita", autor: { nome: "Ana Exemplo", area: "Equipe Alfa" }, "tipos-de-projeto": ["batch"],
       skills_de: { url: conteudo, ref: "batch-1.0.0", sha, subpasta: "batch" },
-      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"] }],
-      agentes: [{ nome: "batch-job", descricao: "codifica um job", prompt: "skills/batch/agents/job.md", skills: ["skills/batch/SKILL.md"] }] } });
+      skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"] }] } });
   await s.baixarToolkit(receita, {});
   const v = path.join(home, ".sabia/toolkits/batch-alfa/1.0.0/skills/batch");
   assert.deepEqual(["SKILL.md", "agents/job.md", "references/fluxo.md"].map((f) => fs.readFileSync(path.join(v, f), "utf8")), ["batch", "job", "fluxo"]);
@@ -789,8 +772,8 @@ test("instalar: a skill alterada à mão aparece com ✎ no resumo e fica; --for
   await s.atualizar({ projeto: proj, fonte: framework("fw2", "1.2.0", ["sabia", "sa-setup"]), semMcp: true });
   assert.match(saida.find((x) => x.startsWith("[Resumo]")), /\n +✎ \.agents\/skills\/sa-setup alterada à mão — mantida \(--forcar sobrescreve\)/);
   assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "mexi");
-  await s.atualizar({ projeto: proj, fonte: fw, semMcp: true, forcar: true });
-  assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.1.0");
+  await s.atualizar({ projeto: proj, fonte: framework("fw3", "1.3.0", ["sabia", "sa-setup"]), semMcp: true, forcar: true });
+  assert.equal(fs.readFileSync(skill("sa-setup"), "utf8"), "sa-setup 1.3.0");
 });
 
 test("toolkits: sem subcomando e sem terminal lista; apelidos ls, i, rm e toolkit; idempotente; --json; o baixar saiu", async () => {
@@ -842,7 +825,10 @@ test("sabia.md: a Sustentação volta às categorias fixas e guarda os exemplos 
   const modelo = fs.readFileSync(new URL("../skills/sa-setup/assets/steering/sabia.md", import.meta.url), "utf8");
   // a tabela antiga: descrição editada, uma categoria a menos, uma inventada, um exemplo do modelo sem preencher e um texto depois
   const antigo = "# P\n\n## Sustentação\n\nTexto velho.\n\n| Categoria | Descrição | Exemplo |\n|---|---|---|\n| `AT` | só chamado | segunda via \\| boleto |\n| `BD` | banco | <…> |\n| `XX` | outra | y |\n| `EX` | apoio | — |\n\nNota da equipe.\n\n## ELM\n\nx\n";
-  const novo = s.comSustentacao(antigo, modelo);
+  // o nome antigo da coluna é a atualização que troca
+  const p = projeto({ ".sabia/sabia.md": antigo });
+  assert.deepEqual([acertarExemplos(p), acertarExemplos(p)], [true, false]);
+  const novo = s.comSustentacao(fs.readFileSync(path.join(p, ".sabia/sabia.md"), "utf8"), modelo);
   assert.match(novo, /^\| Categoria \| Descrição \| Exemplos do projeto \|$/m);
   assert.deepEqual([...novo.matchAll(/^\| `(\w\w)` \|/gm)].map((m) => m[1]), ["AT", "IM", "BD", "IN", "OP", "EX"]);
   assert.match(novo, /^\| `AT` \| atendimento: .* \| segunda via \\\| boleto \|$/m);
@@ -851,14 +837,14 @@ test("sabia.md: a Sustentação volta às categorias fixas e guarda os exemplos 
   assert.match(novo, /\n\nNota da equipe\.\n\n## ELM\n\nx\n$/);
   assert.equal(s.comSustentacao(novo, modelo), novo);  // de novo, nada muda
   assert.equal(s.comSustentacao("# P\n\n## ELM\n", modelo), "# P\n\n## ELM\n");  // sem a seção, fica como está
-  assert.match(s.comSustentacao("## Sustentação\n\n| Categoria | Exemplo |\n|---|---|\n| `OP` | reprocessar |", modelo), /\| `OP` \| operação: .* \| reprocessar \|\n/);  // a última seção
+  assert.match(s.comSustentacao("## Sustentação\n\n| Categoria | Exemplos do projeto |\n|---|---|\n| `OP` | reprocessar |", modelo), /\| `OP` \| operação: .* \| reprocessar \|\n/);  // a última seção
 });
 
 test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e volta atrás se o gerador recusa", async () => {
   const indice = indiceDe([{ nome: "alfa", versao: "1.2.0", fonte: { caminho: "./alfa" } }]);
   toolkit(path.join(indice, "alfa"), { nome: "alfa", versao: "1.2.0", skills: [
-    { caminho: "skills/job/SKILL.md", papeis: ["desenvolvedor", "revisor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "criar job", agente: "alfa-job" } },
-    { caminho: "skills/teste/SKILL.md", papeis: ["verificador"] }], agentes: [{ nome: "alfa-job", descricao: "codifica um job", prompt: "agentes/job.md", skills: ["skills/job/SKILL.md"] }] });
+    { caminho: "skills/job/SKILL.md", papeis: ["desenvolvedor", "revisor"], passo: { passo: "sa-desenvolver.codificar.tarefa", para: "criar job" } },
+    { caminho: "skills/teste/SKILL.md", papeis: ["verificador"] }] });
   escrever(path.join(indice, "alfa"), { "skills/job/SKILL.md": "job", "skills/teste/SKILL.md": "teste" });
   await emProjeto(async (proj) => {
     escrever(proj, { ".sabia/sabia.md": "## Equipes\n\nIntro.\n\nSegundo parágrafo.\n\n| velha |\n\n## Desvios de toolkit\n\nIntro.\n\nNenhum.\n\n## Tipos com skill de toolkit\n\nIntro.\n\nNenhum.\n\n## Regras aprendidas\n\n- r\n" });
@@ -870,11 +856,10 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     assert.equal(c.toolkits.alfa.fonte.indice, true);
     assert.equal(c.toolkits.alfa.fonte.url, path.join(indice, "alfa"));
     assert.ok(!JSON.stringify(c.toolkits).includes(`"${indice}"`));
-    // o agente do passo saiu na 3.0.2: o passo liga só a skill; desenvolvedor, revisor e verificador vão ao sa-desenvolvedor
+    // desenvolvedor, revisor e verificador vão ao sa-desenvolvedor
     assert.deepEqual(c.passos, [{ toolkit: "alfa", skill: "skills/job/SKILL.md" }]);
     assert.deepEqual(c.agentes["sa-desenvolvedor"].skills, ["skill://.agents/skills/job/SKILL.md", "skill://.agents/skills/teste/SKILL.md"]);
     assert.deepEqual(Object.keys(c.agentes), ["sa-desenvolvedor"]);
-    assert.ok(saida.some((x) => /alfa: passo de skills\/job\/SKILL\.md: passo\.agente \(alfa-job\) descontinuado na 3\.0\.2/.test(x)), String(saida));
     const md = fs.readFileSync(path.join(proj, ".sabia/sabia.md"), "utf8");
     // a tabela Desvios de toolkit sem a coluna Agente, e nunca "undefined" numa célula
     assert.match(md, /Intro\.\n\n\| Passo \| Toolkit \| Para \| Skill \|\n\|---\|---\|---\|---\|\n\| `sa-desenvolver\.codificar\.tarefa` \| `alfa` 1\.2\.0 \| criar job \| `job` \|\n\n## Tipos/);
@@ -895,11 +880,11 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
     await assert.rejects(s.instalarToolkits(["alfa@1.2.0"], { indice, sim: true }), /restaurado:\nrecusado/);
     assert.equal(fs.readFileSync(path.join(proj, ".agents/skills/job/SKILL.md"), "utf8"), "editada");
     fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), antes);
-    // removido o toolkit, o agente dele sai dos alvos; o agente do próprio projeto fica
-    escrever(proj, { ".kiro/agents/alfa-job.json": "{}", ".opencode/agents/alfa-job.md": "x", ".kiro/agents/meu.json": "{}" });
+    // removido o toolkit, as skills dele saem; o agente do próprio projeto fica
+    escrever(proj, { ".kiro/agents/meu.json": "{}" });
     s.ctx.gerarAgentes = () => ({ avisos: [], tabelaTipos: [] });
     await s.removerToolkits(["alfa"], { sim: true });
-    assert.ok(!fs.existsSync(path.join(proj, ".kiro/agents/alfa-job.json")) && !fs.existsSync(path.join(proj, ".opencode/agents/alfa-job.md")));
+    assert.ok(!cfgDe(proj).toolkits.alfa && !fs.existsSync(path.join(proj, ".agents/skills/job")));
     assert.ok(fs.existsSync(path.join(proj, ".kiro/agents/meu.json")));
   });
 });
@@ -907,12 +892,13 @@ test("toolkits no projeto: instalar liga pelo manifesto, escreve o sabia.md e vo
 test("status: JSON estável com sprint, sem responsável, não iniciados, em andamento e MRs pelo GitLab", async () => {
   const proj = escrever(path.join(raiz, "st"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-      + "| FT-001 | Um | fatia | elegivel |  | P |  |  | a |  |  |  |  |\n| FT-002 | Dois | fatia | em-andamento |  | M | ana |  | a |  |  |  |  |\n| FT-003 | Três | fatia | concluida |  | M | ana |  | a |  |  |  | 2026-11-02 |\n| FT-004 | Quatro | fatia | em-andamento |  | M | bia |  | a |  |  |  |  |\n",
-    ".sabia/planejamento/sprints/2026/sprint-02.md": "# 2026/Sprint 02 · 2026-11-01 → 2026-11-13\n\n**Meta:** Entregar\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | desenvolvimento | — | — | | |\n| FT-002 | desenvolvimento | ana | — | 2026-11-01 | |\n| FT-003 | desenvolvimento | — | — | | |\n| FT-004 | desenvolvimento | bia | — | | |\n",
+      + "| pab-ft-001 | Um | fatia | elegivel |  | P |  |  | a |  |  |  |  |\n| pab-ft-002 | Dois | fatia | em-andamento |  | M | ana |  | a |  |  |  |  |\n| pab-ft-003 | Três | fatia | concluida |  | M | ana |  | a |  |  |  | 2026-11-02 |\n| pab-ft-004 | Quatro | fatia | em-andamento |  | M | bia |  | a |  |  |  |  |\n",
+    ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", escopo: "aberto" }),
+    ".sabia/planejamento/sprints/2026/sprint-02.md": "# 2026/Sprint 02 · 2026-11-01 → 2026-11-13\n\n**Meta:** Entregar\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-001 | desenvolvimento | — | — | | |\n| pab-ft-002 | desenvolvimento | ana | — | 2026-11-01 | |\n| pab-ft-003 | desenvolvimento | — | — | | |\n| pab-ft-004 | desenvolvimento | bia | — | | |\n",
     ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-10-01 → 2026-10-13\n",
-    // o status.md das branches: o da FT-002 tem Fase — (fica em em-andamento); o da FT-004, pr-aberto (em-revisao, GitLab ou não)
-    ".sabia/local/wt/ft-002/.kiro/specs/ft-002-duas/status.md": "# Status\n\n| Campo | Valor |\n|---|---|\n| Fase | — |\n",
-    ".sabia/local/wt/ft-004/.kiro/specs/ft-004-quatro/status.md": "# Status\n\n| Campo | Valor |\n|---|---|\n| Fase | pr-aberto |\n| MR | !99 https://gl.exemplo/time/app/-/merge_requests/99 |\n",
+    // o status.json das branches: o da pab-ft-002 tem Fase — (fica em em-andamento); o da pab-ft-004, pr-aberto (em-revisao, GitLab ou não)
+    ".sabia/local/wt/pab-ft-002/.kiro/specs/pab-ft-002-duas/status.json": JSON.stringify({ id: "pab-ft-002", titulo: "Status" }),
+    ".sabia/local/wt/pab-ft-004/.kiro/specs/pab-ft-004-quatro/status.json": JSON.stringify({ id: "pab-ft-004", titulo: "Status", fase: "pr-aberto", mr: { iid: 99, url: "https://gl.exemplo/time/app/-/merge_requests/99" } }),
   });
   const agora = new Date("2026-11-09T12:00:00Z");
   delete process.env.GITLAB_API_URL;
@@ -922,14 +908,14 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   assert.match(r.sabia, /^\d+\.\d+\.\d+/);  // a versão do Sabiá que gerou
   assert.deepEqual(r.sprint, { chave: "2026/Sprint 02", inicio: "2026-11-01", fim: "2026-11-13", meta: "Entregar", reserva: null, aberta: true });
   assert.deepEqual(r.por_status, { elegivel: 1, "em-andamento": 2, concluida: 1 });
-  assert.deepEqual(r.sem_responsavel, [{ id: "FT-001", titulo: "Um", trabalho: "desenvolvimento", status: "elegivel" }]);
-  assert.deepEqual(r.nao_iniciados, [{ id: "FT-001", titulo: "Um", status: "elegivel" }]);
+  assert.deepEqual(r.sem_responsavel, [{ id: "pab-ft-001", titulo: "Um", trabalho: "desenvolvimento", status: "elegivel" }]);
+  assert.deepEqual(r.nao_iniciados, [{ id: "pab-ft-001", titulo: "Um", status: "elegivel" }]);
   assert.deepEqual(r.em_andamento, [
-    { id: "FT-002", titulo: "Dois", responsavel: "ana", iniciada_em: "2026-11-01", idade_dias: 8 },
-    { id: "FT-004", titulo: "Quatro", responsavel: "bia", iniciada_em: null, idade_dias: null }]);
+    { id: "pab-ft-002", titulo: "Dois", responsavel: "ana", iniciada_em: "2026-11-01", idade_dias: 8 },
+    { id: "pab-ft-004", titulo: "Quatro", responsavel: "bia", iniciada_em: null, idade_dias: null }]);
   assert.deepEqual(r.mrs_aguardando, { disponivel: false, motivo: "defina GITLAB_API_URL e GITLAB_API_TOKEN", itens: [] });
   // o quadro: as colunas padrão do framework (os status do backlog e, no lugar do em-andamento, as fases) e um card
-  // por item do backlog, na coluna dele; a pr-aberto da FT-004 vem do status.md (o GitLab não está disponível)
+  // por item do backlog, na coluna dele; a pr-aberto da pab-ft-004 vem do status.json (o GitLab não está disponível)
   assert.deepEqual(r.quadro.config, { arquivo: ".sabia/config/kanban.json", do_projeto: false, erro: null });
   assert.equal(r.quadro.grupo, "Em andamento");
   assert.deepEqual([r.quadro.grupo_epico, r.quadro.cores, r.quadro.cores_padrao, r.quadro.situacoes], ["Épico", {}, { epico: "azul", especificacao: "azul", "em-andamento": "azul" }, { nova: "Nova", aceita: "Aceita", elegivel: "Elegível" }]);
@@ -940,29 +926,29 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo === "epico").map((c) => c.nome), ["A moldar", "Em especificação", "Fatiado"]);
   assert.deepEqual(r.quadro.colunas.filter((c) => c.grupo === "andamento").map((c) => c.nome), ["Iniciada", "Em desenvolvimento", "Revisão do agente", "Verificação do agente", "Aguardando aprovação do MR", "Retrabalho", "Aguardando encerramento"]);
   assert.equal(r.quadro.itens.length, 4);
-  const c2 = r.quadro.itens.find((c) => c.id === "FT-002");
+  const c2 = r.quadro.itens.find((c) => c.id === "pab-ft-002");
   assert.equal(c2.status, "em-andamento");
-  assert.equal(c2.coluna, "iniciada");  // Fase — no status.md
+  assert.equal(c2.coluna, "iniciada");  // Fase — no status.json
   assert.equal(c2.responsavel, "ana");
   assert.equal(c2.fase, null);
   assert.equal(c2.na_sprint, true);
   // as sprints, da aberta para a primeira, com as linhas de cada uma; os nomes vêm do equipe.json (aqui, sem ele)
   assert.deepEqual(r.quadro.sprints.map((x) => x.chave), ["2026/Sprint 02", "2026/Sprint 01"]);
   // cada linha é uma tarefa, com o início e o fim dela; a idade do item parte do início do trabalho principal
-  assert.deepEqual(r.quadro.sprints[0].itens[1], { id: "FT-002", trabalho: "desenvolvimento", responsavel: "ana", tarefas: null, iniciada_em: "2026-11-01", concluida_em: null, lead_time_dias: null });
+  assert.deepEqual(r.quadro.sprints[0].itens[1], { id: "pab-ft-002", trabalho: "desenvolvimento", responsavel: "ana", tarefas: null, iniciada_em: "2026-11-01", concluida_em: null, lead_time_dias: null });
   assert.equal(c2.iniciada_em, "2026-11-01");
   assert.equal(c2.idade_dias, 8);
   assert.deepEqual(r.quadro.pessoas, {});
-  const c4 = r.quadro.itens.find((c) => c.id === "FT-004");
-  assert.equal(c4.coluna, "pr-aberto");  // Fase pr-aberto no status.md
+  const c4 = r.quadro.itens.find((c) => c.id === "pab-ft-004");
+  assert.equal(c4.coluna, "pr-aberto");  // Fase pr-aberto no status.json
   assert.deepEqual(c4.mr, { iid: 99, url: "https://gl.exemplo/time/app/-/merge_requests/99" });
-  assert.deepEqual(r.quadro.itens.find((c) => c.id === "FT-001").avisos, [{ tipo: "sem-responsavel", nivel: "atencao", mensagem: "sem responsável na sprint (desenvolvimento)" }]);
-  assert.equal(r.quadro.itens.find((c) => c.id === "FT-003").lead_time_dias, null);
+  assert.deepEqual(r.quadro.itens.find((c) => c.id === "pab-ft-001").avisos, [{ tipo: "sem-responsavel", nivel: "atencao", mensagem: "sem responsável na sprint (desenvolvimento)" }]);
+  assert.equal(r.quadro.itens.find((c) => c.id === "pab-ft-003").lead_time_dias, null);
   assert.deepEqual(r.quadro.wip, []);
   assert.deepEqual(r.quadro.alertas, []);
   // toolkit do agentes.json que não está nesta máquina vira alerta crítico
   fs.mkdirSync(path.join(proj, ".sabia/config"), { recursive: true });
-  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: true, toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
+  fs.writeFileSync(path.join(proj, ".sabia/config/agentes.json"), JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }], toolkits: { java: { pasta: "~/.sabia/toolkits/java/9.9.9", versao: "9.9.9" } } }));
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.alertas,
     [{ tipo: "toolkit", nivel: "critico", mensagem: "toolkit java 9.9.9 sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente \"trazer os toolkits para o projeto\" (ou rode sabia toolkits instalar no projeto)" }]);
   fs.rmSync(path.join(proj, ".sabia/config/agentes.json"));
@@ -976,52 +962,52 @@ test("status: JSON estável com sprint, sem responsável, não iniciados, em and
   try {
     const vistos = [];
     const exec = (cmd, args, o = {}) => { vistos.push({ cmd, args, o });
-      return cmd === "git" ? { status: 0, stdout: "git@gl.exemplo:time/app.git\n" } : { status: 0, stdout: JSON.stringify([{ iid: 7, title: "T", author: { username: "ana" }, source_branch: "ft-002", web_url: "u", created_at: "c", updated_at: "2026-11-09T09:00:00Z", draft: false }]) }; };
+      return cmd === "git" ? { status: 0, stdout: "git@gl.exemplo:time/app.git\n" } : { status: 0, stdout: JSON.stringify([{ iid: 7, title: "T", author: { username: "ana" }, source_branch: "pab-ft-002", web_url: "u", created_at: "c", updated_at: "2026-11-09T09:00:00Z", draft: false }]) }; };
     r = statusDoProjeto({ projeto: proj, exec, agora });
-    assert.deepEqual(r.mrs_aguardando, { disponivel: true, motivo: null, itens: [{ iid: 7, titulo: "T", autor: "ana", branch: "ft-002", url: "u", criado_em: "c", atualizado_em: "2026-11-09T09:00:00Z", rascunho: false }] });
+    assert.deepEqual(r.mrs_aguardando, { disponivel: true, motivo: null, itens: [{ iid: 7, titulo: "T", autor: "ana", branch: "pab-ft-002", url: "u", criado_em: "c", atualizado_em: "2026-11-09T09:00:00Z", rascunho: false }] });
     assert.ok(vistos[1].args.at(-1).startsWith("https://gl.exemplo/api/v4/projects/time%2Fapp/merge_requests"));
     assert.ok(!vistos[1].args.join(" ").includes("segredo") && vistos[1].o.input.includes("segredo"));
-    // FT-002 (Fase —): o MR aberto da branch a leva para pr-aberto; na FT-004 o status.md manda
-    assert.equal(r.quadro.itens.find((c) => c.id === "FT-002").coluna, "pr-aberto");
-    assert.deepEqual(r.quadro.itens.find((c) => c.id === "FT-002").mr, { iid: 7, url: "u" });
-    assert.equal(r.quadro.itens.find((c) => c.id === "FT-004").coluna, "pr-aberto");
-    assert.deepEqual(r.quadro.itens.find((c) => c.id === "FT-002").avisos, []);
+    // pab-ft-002 (Fase —): o MR aberto da branch a leva para pr-aberto; na pab-ft-004 o status.json manda
+    assert.equal(r.quadro.itens.find((c) => c.id === "pab-ft-002").coluna, "pr-aberto");
+    assert.deepEqual(r.quadro.itens.find((c) => c.id === "pab-ft-002").mr, { iid: 7, url: "u" });
+    assert.equal(r.quadro.itens.find((c) => c.id === "pab-ft-004").coluna, "pr-aberto");
+    assert.deepEqual(r.quadro.itens.find((c) => c.id === "pab-ft-002").avisos, []);
     // MR parado (atualizado há 2 dias) → o aviso do marco de um dia
     const execParado = (cmd, args, o = {}) => (cmd === "git" ? { status: 0, stdout: "git@gl.exemplo:time/app.git\n" }
-      : { status: 0, stdout: JSON.stringify([{ iid: 7, title: "T", author: { username: "ana" }, source_branch: "ft-002", web_url: "u", created_at: "c", updated_at: "2026-11-07T09:00:00Z", draft: false }]) });
+      : { status: 0, stdout: JSON.stringify([{ iid: 7, title: "T", author: { username: "ana" }, source_branch: "pab-ft-002", web_url: "u", created_at: "c", updated_at: "2026-11-07T09:00:00Z", draft: false }]) });
     r = statusDoProjeto({ projeto: proj, exec: execParado, agora });
-    assert.deepEqual(r.quadro.itens.find((c) => c.id === "FT-002").avisos, [{ tipo: "mr-parado", nivel: "atencao", mensagem: "MR !7 parado: sem atualização há 2 dias" }]);
+    assert.deepEqual(r.quadro.itens.find((c) => c.id === "pab-ft-002").avisos, [{ tipo: "mr-parado", nivel: "atencao", mensagem: "MR !7 parado: sem atualização há 2 dias" }]);
     r = statusDoProjeto({ projeto: proj, exec: (c) => (c === "git" ? { status: 0, stdout: "https://gl.exemplo/time/app.git" } : { status: 22, stderr: "401" }), agora });
     assert.deepEqual(r.mrs_aguardando, { disponivel: false, motivo: "GitLab: 401", itens: [] });
   } finally { delete process.env.GITLAB_API_URL; delete process.env.GITLAB_API_TOKEN; }
   assert.throws(() => statusDoProjeto({ projeto: raiz, exec: s.ctx.exec }), /backlog\.md não existe/);
 });
 
-test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos acordos e o kanban.json do projeto", async () => {
+test("status: quadro lê acordos (WIP/SLE), o status.json da branch, os avisos dos acordos e o kanban.json do projeto", async () => {
   const proj = escrever(path.join(raiz, "st-q"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-      + "| FT-001 | Um | fatia | em-andamento |  | M | ana |  | a |  |  |  |  |  |\n"
-      + "| AT-001 | Contas | sustentação | em-andamento |  |  |  |  | a |  |  |  |  |  |\n"
-      + "| FT-002 | Dois | bug | em-andamento | crítica | P | bia |  | a |  |  |  |  |  |\n"
-      + "| FT-003 | Três | fatia | impedida |  | P |  |  | a |  | fornecedor sem prazo · por externo: fornecedor · desde 2026-10-20 · até 2026-11-01 · de elegivel |  |  |  |\n"
-      + "| FT-005 | Cinco | bug | impedida |  | P | bia |  | a |  | ambiente fora · por externo: infra · desde 2026-11-08 · de em-andamento |  |  |  |\n"
-      + "| EP-02 | Outro | épico | impedido |  |  |  |  | a |  |  |  |  |  |\n"
-      + "| FT-004 | Quatro | fatia | nova |  |  |  |  | a |  |  | falta: qual tela · para ana |  |  |\n"
-      + "| EP-01 | Épico | épico | concluido |  |  |  |  | a |  |  |  |  | 2026-10-11 |\n",
-    ".sabia/planejamento/acordos.json": JSON.stringify({ timebox_semanas: 2, wip: { "em-andamento": 1, "em-revisao": 2 }, sle: { percentual: 85, dias: 5 } }),
-    ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n**Meta:** Entregar\n\n**Reserva de capacidade:** 0 itens (0%)\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | desenvolvimento | ana | — | 2026-10-20 | |\n| AT-001 | atendimento | — | — | | |\n| EP-01 | especificação | bia | — | 2026-10-01 | 2026-10-11 |\n",
-    // a worktree do item, com o status.md da spec: a Fase dá a coluna e o Em aberto que bloqueia vira aviso
-    ".sabia/local/wt/ft-001/.kiro/specs/ft-001-um/status.md": "# Status\n\n| Campo | Valor |\n|---|---|\n| Fase | retrabalho |\n| MR | !12 https://gl.exemplo/time/app/-/merge_requests/12 |\n| Trilha | completo |\n| Autonomia | IA supervisionada |\n\n## Em aberto\n\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n| Qual o limite? | P.O. | MR |\n| E a cor? | P.O. | nada |\n",
-    // o loop da FT-002 na IA autopilot, parado pelo teto de reprovações; o da AT-001 (fora da IA autopilot) não avisa
-    ".sabia/local/loop-ft-002.json": JSON.stringify({ id: "FT-002", pasta: ".sabia/local/wt/ft-002", branch: "ft-002", status: "em-andamento", fase: "revisando",
+      + "| pab-ft-001 | Um | fatia | em-andamento |  | M | ana |  | a |  |  |  |  |  |\n"
+      + "| pab-at-001 | Contas | sustentação | em-andamento |  |  |  |  | a |  |  |  |  |  |\n"
+      + "| pab-ft-002 | Dois | bug | em-andamento | crítica | P | bia |  | a |  |  |  |  |  |\n"
+      + "| pab-ft-003 | Três | fatia | impedida |  | P |  |  | a |  | fornecedor sem prazo · por externo: fornecedor · desde 2026-10-20 · até 2026-11-01 · de elegivel |  |  |  |\n"
+      + "| pab-ft-005 | Cinco | bug | impedida |  | P | bia |  | a |  | ambiente fora · por externo: infra · desde 2026-11-08 · de em-andamento |  |  |  |\n"
+      + "| pab-ep-02 | Outro | épico | impedido |  |  |  |  | a |  |  |  |  |  |\n"
+      + "| pab-ft-004 | Quatro | fatia | nova |  |  |  |  | a |  |  | falta: qual tela · para ana |  |  |\n"
+      + "| pab-ep-01 | Épico | épico | concluido |  |  |  |  | a |  |  |  |  | 2026-10-11 |\n",
+    ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", timebox_semanas: 2, wip: { "em-andamento": 1, "em-revisao": 2 }, sle: { percentual: 85, dias: 5 } }),
+    ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n**Meta:** Entregar\n\n**Reserva de capacidade:** 0 itens (0%)\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-001 | desenvolvimento | ana | — | 2026-10-20 | |\n| pab-at-001 | atendimento | — | — | | |\n| pab-ep-01 | especificação | bia | — | 2026-10-01 | 2026-10-11 |\n",
+    // a worktree do item, com o status.json da spec: a Fase dá a coluna e o Em aberto que bloqueia vira aviso
+    ".sabia/local/wt/pab-ft-001/.kiro/specs/pab-ft-001-um/status.json": JSON.stringify({ id: "pab-ft-001", titulo: "Status", trilha: "completo", autonomia: "IA supervisionada", fase: "retrabalho", mr: { iid: 12, url: "https://gl.exemplo/time/app/-/merge_requests/12" }, em_aberto: [{ pergunta: "Qual o limite?", para_quem: "P.O.", bloqueia: "MR" }, { pergunta: "E a cor?", para_quem: "P.O." }] }),
+    // o loop da pab-ft-002 na IA autopilot, parado pelo teto de reprovações; o da pab-at-001 (fora da IA autopilot) não avisa
+    ".sabia/local/loop-pab-ft-002.json": JSON.stringify({ id: "pab-ft-002", pasta: ".sabia/local/wt/pab-ft-002", branch: "pab-ft-002", status: "em-andamento", fase: "revisando",
       disjuntor: { tentativas: 3, horas: 4, reprovacoes: 2, paralelo: 1 }, fluxos: [{ fluxo: "sa-desenvolver.codificar", autonomia: "IA autopilot", tentativas: [{ n: 1, retomada: false, teto: "reprovacoes", passos: [
         { passo: "revisar", tarefa: null, fase: "revisando", subagente: "sa-revisar.revisar", inicio: "2026-11-09T08:00:00-03:00", fim: "2026-11-09T08:30:00-03:00", saida: null, fecho: "VEREDITO: REVISAR" }] }] }] }),
   });
   delete process.env.GITLAB_API_URL;
   const agora = new Date("2026-11-09T12:00:00Z");
   const r = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora });
-  // o WIP conta só fatia e bug, pelas colunas de cada status: a FT-002 em andamento mais a FT-005, impedida que veio de
-  // em-andamento (o impedido segue ocupando a capacidade), e a FT-001 com o MR em revisão
+  // o WIP conta só fatia e bug, pelas colunas de cada status: a pab-ft-002 em andamento mais a pab-ft-005, impedida que veio de
+  // em-andamento (o impedido segue ocupando a capacidade), e a pab-ft-001 com o MR em revisão
   assert.deepEqual(r.quadro.wip, [
     { status: "em-andamento", nome: "Em andamento", colunas: ["iniciada", "implementando", "revisando", "verificando"], atual: 2, limite: 1 },
     { status: "em-revisao", nome: "MR em revisão", colunas: ["pr-aberto", "retrabalho"], atual: 1, limite: 2 }]);
@@ -1032,7 +1018,7 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
     { tipo: "wip", nivel: "critico", mensagem: "WIP estourado em Em andamento: 2 de 1" },
     { tipo: "reserva", nivel: "atencao", mensagem: "reserva de capacidade estourada: 1 de 0 itens de atendimento" }]);
   const de = (id) => r.quadro.itens.find((c) => c.id === id), tipos = (id) => de(id).avisos.map((a) => `${a.nivel}:${a.tipo}`);
-  const c1 = de("FT-001");
+  const c1 = de("pab-ft-001");
   assert.equal(c1.coluna, "retrabalho");
   assert.equal(c1.fase, "retrabalho");
   assert.equal(c1.trilha, "completo");
@@ -1043,35 +1029,35 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
     { tipo: "bloqueio", nivel: "critico", mensagem: "em aberto bloqueia MR: Qual o limite? (para P.O.)" },
     { tipo: "retrabalho", nivel: "atencao", mensagem: "retrabalho: o dono retoma no mesmo MR" }]);
   // urgente (prioridade crítica), parado na IA autopilot (o loop) e em andamento fora da sprint
-  assert.deepEqual(tipos("FT-002"), ["critico:urgente", "critico:parado", "atencao:fora-da-sprint"]);
-  assert.equal(de("FT-002").avisos[1].mensagem, "parado em sa-desenvolver.codificar.revisar: teto de reprovações");
-  assert.deepEqual([de("FT-002").autonomia, de("FT-002").loop], ["IA autopilot", { rodando: false, parado: true }]);
-  assert.equal(de("FT-001").loop, undefined);
-  assert.equal(de("FT-002").na_sprint, false);
+  assert.deepEqual(tipos("pab-ft-002"), ["critico:urgente", "critico:parado", "atencao:fora-da-sprint"]);
+  assert.equal(de("pab-ft-002").avisos[1].mensagem, "parado em sa-desenvolver.codificar.revisar: teto de reprovações");
+  assert.deepEqual([de("pab-ft-002").autonomia, de("pab-ft-002").loop], ["IA autopilot", { rodando: false, parado: true }]);
+  assert.equal(de("pab-ft-001").loop, undefined);
+  assert.equal(de("pab-ft-002").na_sprint, false);
   // impedida: a coluna motivo dá o que impede, quem, desde quando, até quando e o status anterior; acima do limite dos
   // acordos (7 dias, o padrão) o aviso é crítico, e a data "até" vencida avisa que pode liberar
-  assert.equal(de("FT-003").coluna, "impedida");
-  assert.deepEqual(de("FT-003").motivo, { texto: "fornecedor sem prazo", por: "externo: fornecedor", desde: "2026-10-20", ate: "2026-11-01", de: "elegivel" });
-  assert.equal(de("FT-003").impedida_dias, 20);
-  assert.deepEqual(de("FT-003").avisos, [
+  assert.equal(de("pab-ft-003").coluna, "impedida");
+  assert.deepEqual(de("pab-ft-003").motivo, { texto: "fornecedor sem prazo", por: "externo: fornecedor", desde: "2026-10-20", ate: "2026-11-01", de: "elegivel" });
+  assert.equal(de("pab-ft-003").impedida_dias, 20);
+  assert.deepEqual(de("pab-ft-003").avisos, [
     { tipo: "impedimento", nivel: "critico", mensagem: "impedida há 20 dias: fornecedor sem prazo" },
     { tipo: "impedimento-vencido", nivel: "atencao", mensagem: "impedimento com a data vencida em 2026-11-01: pode ser liberado" }]);
-  assert.deepEqual(tipos("FT-005"), []);  // impedida há 1 dia: sem aviso
-  assert.equal(de("FT-005").motivo.de, "em-andamento");
+  assert.deepEqual(tipos("pab-ft-005"), []);  // impedida há 1 dia: sem aviso
+  assert.equal(de("pab-ft-005").motivo.de, "em-andamento");
   // o épico impedido cai na mesma coluna; sem a coluna motivo, o aviso
-  assert.equal(de("EP-02").coluna, "impedida");
-  assert.deepEqual(tipos("EP-02"), ["atencao:impedimento"]);
-  assert.deepEqual(de("FT-004").avisos, [{ tipo: "falta-informacao", nivel: "atencao", mensagem: "falta: qual tela" }]);
-  const c2 = de("AT-001");
+  assert.equal(de("pab-ep-02").coluna, "impedida");
+  assert.deepEqual(tipos("pab-ep-02"), ["atencao:impedimento"]);
+  assert.deepEqual(de("pab-ft-004").avisos, [{ tipo: "falta-informacao", nivel: "atencao", mensagem: "falta: qual tela" }]);
+  const c2 = de("pab-at-001");
   assert.equal(c2.tipo, "sustentação");
   assert.equal(c2.coluna, "iniciada");
   assert.equal(c2.idade_dias, null);  // sem iniciada_em
-  assert.deepEqual(tipos("AT-001"), ["atencao:sem-responsavel"]);
+  assert.deepEqual(tipos("pab-at-001"), ["atencao:sem-responsavel"]);
   // o épico concluido cai na coluna concluida, com o lead time
-  assert.equal(de("EP-01").coluna, "concluida");
-  assert.equal(de("EP-01").lead_time_dias, 10);
-  assert.equal(r.quadro.sprints[0].itens.find((x) => x.id === "EP-01").lead_time_dias, 10);  // o lead time da tarefa
-  assert.equal(de("FT-002").idade_dias, null);  // em andamento sem linha na sprint: a tarefa não tem data
+  assert.equal(de("pab-ep-01").coluna, "concluida");
+  assert.equal(de("pab-ep-01").lead_time_dias, 10);
+  assert.equal(r.quadro.sprints[0].itens.find((x) => x.id === "pab-ep-01").lead_time_dias, 10);  // o lead time da tarefa
+  assert.equal(de("pab-ft-002").idade_dias, null);  // em andamento sem linha na sprint: a tarefa não tem data
   // o kanban.json do projeto: ordem, nome, oculta e cores; id desconhecido sai, a coluna que falta entra depois da que a antecede no padrão (sem ela, no fim) e as
   // de cada grupo (o em andamento e o épico) ficam juntas, na ordem em que o projeto as pôs. Das cores, só entra a da
   // lista, de raia que existe e fora do padrão
@@ -1091,18 +1077,20 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   // os nomes das pessoas pelo usuario do equipe.json
   escrever(proj, { ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana" }] }) });
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.pessoas, { ana: "Ana Souza" });
-  // a release de cada card e a lista do filtro, pelo roadmap.md
-  escrever(proj, { ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n\n### Itens\n- EP-01\n" });
+  // a release de cada card, pela coluna do backlog, e a lista do filtro, pelo roadmap.md
+  const B = path.join(proj, ".sabia/planejamento/backlog.md");
+  fs.writeFileSync(B, completarColunas(fs.readFileSync(B, "utf8")).texto.replace(/^(\| pab-ep-01 \|(?:[^|]*\|){7}) *\|/m, "$1 R1 |"));
+  escrever(proj, { ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n" });
   const comRel = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro;
   assert.deepEqual(comRel.releases, [{ release: "R1", dentro_de: null, objetivos: ["a"], inicio: "2026-01-05", fim: "2026-02-27", concluida_em: null }]);
-  assert.equal(comRel.itens.find((c) => c.id === "EP-01").release, "R1");
-  assert.equal(comRel.itens.find((c) => c.id === "FT-002").release ?? null, comRel.itens.find((c) => c.id === "FT-002").pai === "EP-01" ? "R1" : null);
+  assert.equal(comRel.itens.find((c) => c.id === "pab-ep-01").release, "R1");
+  assert.equal(comRel.itens.find((c) => c.id === "pab-ft-002").release ?? null, comRel.itens.find((c) => c.id === "pab-ft-002").pai === "pab-ep-01" ? "R1" : null);
   fs.rmSync(path.join(proj, ".sabia/planejamento/roadmap.md"));
   assert.equal(ruim.alertas[0].tipo, "config");
   // sem acordos.json: WIP vazio e sem SLE
   // o limite do MR parado e do impedimento vem dos alertas; sem eles, o padrão
   assert.deepEqual(r.quadro.limites, { mr_parado_dias: 1, impedimento_dias: 7, publicacao_pendente_dias: 3 });
-  escrever(proj, { ".sabia/planejamento/acordos.json": JSON.stringify({ alertas: { mr_parado_dias: 3 } }) });
+  escrever(proj, { ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", alertas: { mr_parado_dias: 3 } }) });
   assert.deepEqual(statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.limites, { mr_parado_dias: 3, impedimento_dias: 7, publicacao_pendente_dias: 3 });
   // JSON inválido: sem WIP nem SLE, com o alerta
   escrever(proj, { ".sabia/planejamento/acordos.json": "{ wip: " });
@@ -1113,28 +1101,29 @@ test("status: quadro lê acordos (WIP/SLE), o status.md da branch, os avisos dos
   const s2 = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora });
   assert.deepEqual(s2.quadro.wip, []);
   assert.equal(s2.quadro.sle, null);
-  assert.ok(!s2.quadro.itens.find((c) => c.id === "FT-001").avisos.some((a) => a.tipo === "sle"));
+  assert.ok(!s2.quadro.itens.find((c) => c.id === "pab-ft-001").avisos.some((a) => a.tipo === "sle"));
 });
 
 test("status: a spec na branch base, sem branch do item", async () => {
   // a spec pode viver na branch base (o projeto a grava nela até o merge), sem branch do item
   const proj = escrever(path.join(raiz, "st-fase"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-      + "| FT-004 | Quatro | fatia | em-andamento |  | M | bia |  | a |  |  |  |  |\n",
-    ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n**Meta:** Entregar\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-004 | desenvolvimento | bia | — | | |\n",
+      + "| pab-ft-004 | Quatro | fatia | em-andamento |  | M | bia |  | a |  |  |  |  |\n",
+    ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", escopo: "aberto" }),
+    ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n**Meta:** Entregar\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-004 | desenvolvimento | bia | — | | |\n",
   });
   const git = { "origin/HEAD": { status: 0, stdout: "origin/main\n" }, HEAD: { status: 0, stdout: "abc\n" } };
   const exec = (cmd, args = []) => {
     if (cmd !== "git") return { status: 1 };
     // ["-C", raiz, rev-parse|ls-tree|show, ...]: a branch do item não existe; a spec só está na base
     if (args[2] === "rev-parse") return git[args[5]] ?? { status: 1 };
-    if (args[2] === "ls-tree") return /ft-004/i.test(args[5] ?? "") ? { status: 1 } : { status: 0, stdout: ".kiro/specs/ft-004-quatro/status.md\n" };
-    if (args[2] === "show") return { status: 0, stdout: "# Status\n\n| Campo | Valor |\n|---|---|\n| Fase | pr-aberto |\n| MR | !215 https://gl.exemplo/app/-/merge_requests/215 |\n" };
+    if (args[2] === "ls-tree") return /pab-ft-004/i.test(args[5] ?? "") ? { status: 1 } : { status: 0, stdout: ".kiro/specs/pab-ft-004-quatro/status.json\n" };
+    if (args[2] === "show") return { status: 0, stdout: JSON.stringify({ id: "pab-ft-004", titulo: "Quatro", fase: "pr-aberto", mr: { iid: 215, url: "https://gl.exemplo/app/-/merge_requests/215" } }) };
     return { status: 1 };
   };
   delete process.env.GITLAB_API_URL;
   const r = statusDoProjeto({ projeto: proj, exec, agora: new Date("2026-11-09T12:00:00Z") });
-  const c = r.quadro.itens.find((x) => x.id === "FT-004");
+  const c = r.quadro.itens.find((x) => x.id === "pab-ft-004");
   // a spec só chega à branch base pelo merge: Fase pr-aberto sem branch do item é MR mesclado, à espera da
   // sa-desenvolver.encerrar; sai do WIP e não vira concluída sozinho
   assert.equal(c.fase, "pr-aberto");
@@ -1149,16 +1138,16 @@ test("status: a spec na branch base, sem branch do item", async () => {
 test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servidor lê o projeto a cada carga e fecha", async () => {
   const proj = escrever(path.join(raiz, "st-k"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n"
-      + "| FT-001 | Um | fatia | em-andamento |  | M | ana |  | a |  |  |  |  |\n"
-      + "| FT-002 | Dois | fatia | elegivel |  | M |  |  | a |  |  |  |  |\n"
-      + "| FT-004 | Quatro | fatia | em-andamento |  | M | bia |  | a |  |  |  |  |\n"
-      + "| EP-01 | Epic | épico | em-especificacao |  |  | bia |  | a |  |  |  |  |\n"
-      + "| AT-001 | Contas | sustentação | em-andamento |  |  |  |  | a |  |  |  |  |\n",
-    ".sabia/planejamento/acordos.json": JSON.stringify({ timebox_semanas: 2, wip: { "em-andamento": 1, "em-revisao": 2 }, sle: { percentual: 85, dias: 5 } }),
-    ".sabia/planejamento/sprints/2026/sprint-02.md": "# 2026/Sprint 02 · 2026-11-09 → 2026-11-20\n\n**Meta:** Entregar\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | desenvolvimento | ana | — | 2026-11-08 | |\n| FT-002 | desenvolvimento | — | — | | |\n| FT-004 | desenvolvimento | bia | — | | |\n| EP-01 | especificação | bia | — | | |\n| AT-001 | atendimento | — | — | | |\n",
-    // a situação do FT-001 vem do status.md da worktree (Fase implementando → Em desenvolvimento, ainda que haja MR aberto);
-    // a FT-004 não tem status.md: o MR aberto no GitLab a coloca em Em Revisão
-    ".sabia/local/wt/ft-001/.kiro/specs/ft-001-um/status.md": "# FT-001\n\n| Campo | Valor |\n|---|---|\n| Fase | implementando |\n| MR | !12 https://gl.exemplo/time/app/-/merge_requests/12 |\n| Trilha | completo |\n| Autonomia | IA supervisionada |\n",
+      + "| pab-ft-001 | Um | fatia | em-andamento |  | M | ana |  | a |  |  |  |  |\n"
+      + "| pab-ft-002 | Dois | fatia | elegivel |  | M |  |  | a |  |  |  |  |\n"
+      + "| pab-ft-004 | Quatro | fatia | em-andamento |  | M | bia |  | a |  |  |  |  |\n"
+      + "| pab-ep-01 | Epic | épico | em-especificacao |  |  | bia |  | a |  |  |  |  |\n"
+      + "| pab-at-001 | Contas | sustentação | em-andamento |  |  |  |  | a |  |  |  |  |\n",
+    ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", timebox_semanas: 2, wip: { "em-andamento": 1, "em-revisao": 2 }, sle: { percentual: 85, dias: 5 } }),
+    ".sabia/planejamento/sprints/2026/sprint-02.md": "# 2026/Sprint 02 · 2026-11-09 → 2026-11-20\n\n**Meta:** Entregar\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-001 | desenvolvimento | ana | — | 2026-11-08 | |\n| pab-ft-002 | desenvolvimento | — | — | | |\n| pab-ft-004 | desenvolvimento | bia | — | | |\n| pab-ep-01 | especificação | bia | — | | |\n| pab-at-001 | atendimento | — | — | | |\n",
+    // a situação do pab-ft-001 vem do status.json da worktree (Fase implementando → Em desenvolvimento, ainda que haja MR aberto);
+    // a pab-ft-004 não tem status.json: o MR aberto no GitLab a coloca em Em Revisão
+    ".sabia/local/wt/pab-ft-001/.kiro/specs/pab-ft-001-um/status.json": JSON.stringify({ id: "pab-ft-001", titulo: "pab-ft-001", trilha: "completo", autonomia: "IA supervisionada", fase: "implementando", mr: { iid: 12, url: "https://gl.exemplo/time/app/-/merge_requests/12" } }),
   });
   const agora = new Date("2026-11-10T12:00:00Z");
   process.env.GITLAB_API_URL = "https://gl.exemplo/"; process.env.GITLAB_API_TOKEN = "segredo";
@@ -1167,8 +1156,8 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
     const exec = (cmd) => cmd === "git"
       ? { status: 0, stdout: "git@gl.exemplo:time/app.git\n" }
       : { status: 0, stdout: JSON.stringify([
-        { iid: 12, title: "T", author: { username: "ana" }, source_branch: "ft-001", web_url: "https://gl.exemplo/time/app/-/merge_requests/12", created_at: "2026-11-07T09:00:00Z", updated_at: "2026-11-08T09:00:00Z", draft: false },
-        { iid: 13, title: "T2", author: { username: "bia" }, source_branch: "ft-004", web_url: "https://gl.exemplo/time/app/-/merge_requests/13", created_at: "2026-11-10T08:00:00Z", updated_at: "2026-11-10T09:00:00Z", draft: false },
+        { iid: 12, title: "T", author: { username: "ana" }, source_branch: "pab-ft-001", web_url: "https://gl.exemplo/time/app/-/merge_requests/12", created_at: "2026-11-07T09:00:00Z", updated_at: "2026-11-08T09:00:00Z", draft: false },
+        { iid: 13, title: "T2", author: { username: "bia" }, source_branch: "pab-ft-004", web_url: "https://gl.exemplo/time/app/-/merge_requests/13", created_at: "2026-11-10T08:00:00Z", updated_at: "2026-11-10T09:00:00Z", draft: false },
       ]) };
     q = await abrirQuadro({ projeto: proj, exec, log: (x) => logs.push(String(x)), agora });
     assert.match(logs.at(-1), /^Painel do projeto st-k: o quadro Kanban, a review e a retrospectiva \(Ctrl\+C encerra\):\n\n {2}http:\/\/127\.0\.0\.1:\d+\/\n$/);  // a URL sozinha na linha
@@ -1184,11 +1173,11 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
     assert.equal(embutido.quadro.itens.length, 5);
     assert.deepEqual(embutido.quadro.sprints.map((x) => `${x.chave} ${x.itens.length}`), ["2026/Sprint 02 5"]);  // o combo das sprints
     const de = (id) => embutido.quadro.itens.find((c) => c.id === id);
-    assert.equal(de("FT-001").coluna, "implementando");  // a Fase do status.md manda, mesmo com MR aberto
-    assert.equal(de("FT-004").coluna, "pr-aberto");  // sem status.md: o MR aberto no GitLab
-    assert.equal(de("AT-001").coluna, "iniciada");
-    assert.equal(de("EP-01").coluna, "em-especificacao");
-    assert.deepEqual(de("FT-001").avisos, [{ tipo: "mr-parado", nivel: "atencao", mensagem: "MR !12 parado: sem atualização há 2 dias" }]);
+    assert.equal(de("pab-ft-001").coluna, "implementando");  // a Fase do status.json manda, mesmo com MR aberto
+    assert.equal(de("pab-ft-004").coluna, "pr-aberto");  // sem status.json: o MR aberto no GitLab
+    assert.equal(de("pab-at-001").coluna, "iniciada");
+    assert.equal(de("pab-ep-01").coluna, "em-especificacao");
+    assert.deepEqual(de("pab-ft-001").avisos, [{ tipo: "mr-parado", nivel: "atencao", mensagem: "MR !12 parado: sem atualização há 2 dias" }]);
     assert.deepEqual(embutido.quadro.wip.map((w) => `${w.status} ${w.atual}/${w.limite}`), ["em-andamento 1/1", "em-revisao 1/2"]);
     // os outros caminhos: o JSON cru, o 404 e o método
     const dados = await (await fetch(q.url + "dados.json")).json();
@@ -1205,7 +1194,7 @@ test("kanban: a página leva o tema, a versão e o JSON da sabia status; o servi
     // gravar exige o token da página: sem ele, o pedido é recusado
     assert.equal((await fetch(q.url + "acao", { method: "POST", body: "{}" })).status, 403);
     assert.equal((await fetch(q.url + "acao", { method: "POST", headers: { "x-sabia-token": q.token, origin: "http://outro.exemplo" }, body: "{}" })).status, 403);
-    const recusa = await fetch(q.url + "acao", { method: "POST", headers: { "x-sabia-token": q.token }, body: JSON.stringify({ tipo: "impedir", id: "FT-001", motivo: "x" }) });
+    const recusa = await fetch(q.url + "acao", { method: "POST", headers: { "x-sabia-token": q.token }, body: JSON.stringify({ tipo: "impedir", id: "pab-ft-001", motivo: "x" }) });
     assert.equal(recusa.status, 400);  // com o token, a regra responde: sem o perfil, ninguém está no quadro
     assert.match((await recusa.json()).erro, /não tem o \.sabia\/local\/perfil\.json/);
     assert.equal((await fetch(q.url + "outro")).status, 404);
@@ -1229,15 +1218,16 @@ test("kanban que grava: impedir, liberar, cancelar, sprint ↔ backlog, concluir
   const CAB = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
   const proj = escrever(path.join(raiz, "kb-acoes"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB
-      + "| EP-01 | Épico | épico | fatiado | | | | | a | | | | 2026-10-01 | |\n"
-      + "| FT-001 | Um | fatia | em-andamento | | M | ana | EP-01 | a | | | | 2026-10-02 | |\n"
-      + "| FT-002 | Dois | fatia | elegivel | | P | | EP-01 | a | | | | 2026-10-03 | |\n"
-      + "| FT-003 | Três | bug | aceita | | P | | | a | | | nota | 2026-10-04 | |\n"
-      + "| FT-004 | Quatro | fatia | | | | | | a | | | | 2026-10-05 | |\n",
+      + "| pab-ep-01 | Épico | épico | fatiado | | | | | a | | | | 2026-10-01 | |\n"
+      + "| pab-ft-001 | Um | fatia | em-andamento | | M | ana | pab-ep-01 | a | | | | 2026-10-02 | |\n"
+      + "| pab-ft-002 | Dois | fatia | elegivel | | P | | pab-ep-01 | a | | | | 2026-10-03 | |\n"
+      + "| pab-ft-003 | Três | bug | aceita | | P | | | a | | | nota | 2026-10-04 | |\n"
+      + "| pab-ft-004 | Quatro | fatia | | | | | | a | | | | 2026-10-05 | |\n",
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana", produto: false, ativo: true }, { nome: "Bia Lima", usuario: "bia", produto: true, ativo: true }] }),
-    ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| FT-001 | especificação | bia | | 2026-11-02 | 2026-11-03 |\n| FT-001 | desenvolvimento | ana | DEV 77 | 2026-11-04 | |\n| FT-002 | desenvolvimento | — | | | |\n\n## Review\n",
+    ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", escopo: "aberto" }),
+    ".sabia/planejamento/sprints/2026/sprint-01.md": "# 2026/Sprint 01 · 2026-11-02 → 2026-11-13\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-001 | especificação | bia | | 2026-11-02 | 2026-11-03 |\n| pab-ft-001 | desenvolvimento | ana | DEV 77 | 2026-11-04 | |\n| pab-ft-002 | desenvolvimento | — | | | |\n\n## Review\n",
     ".sabia/sabia.md": "# Sabiá\n\n## Regras aprendidas\n\nUma por linha.\n\n<!-- Nenhuma regra ainda. -->\n\n## Outra\n",
-    ".kiro/specs/ft-001-um/status.md": "x",
+    ".kiro/specs/pab-ft-001-um/status.json": JSON.stringify({ id: "pab-ft-001", titulo: "x" }),
   });
   const agora = new Date("2026-11-09T12:00:00Z"), ana = { usuario: "ana", produto: false }, bia = { usuario: "bia", produto: true };
   const bk = (m) => m.arquivos[".sabia/planejamento/backlog.md"], sp = (m) => m.arquivos[".sabia/planejamento/sprints/2026/sprint-01.md"];
@@ -1247,79 +1237,80 @@ test("kanban que grava: impedir, liberar, cancelar, sprint ↔ backlog, concluir
   const original = fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8");
   assert.equal(editarTabela(original, "id", () => {}), original);
   // quem pode: produto, ou o responsável da tarefa em curso
-  assert.throws(() => preparar(proj, { tipo: "impedir", id: "FT-002", motivo: "x" }, { usuario: ana, agora }), /de quem tem produto/);
-  assert.throws(() => preparar(proj, { tipo: "impedir", id: "FT-001", motivo: "x" }, { usuario: null, agora }), /equipe\.json/);
-  assert.throws(() => preparar(proj, { tipo: "impedir", id: "FT-001", motivo: " " }, { usuario: ana, agora }), /diga o motivo/);
+  assert.throws(() => preparar(proj, { tipo: "impedir", id: "pab-ft-002", motivo: "x" }, { usuario: ana, agora }), /de quem tem produto/);
+  assert.throws(() => preparar(proj, { tipo: "impedir", id: "pab-ft-001", motivo: "x" }, { usuario: null, agora }), /equipe\.json/);
+  assert.throws(() => preparar(proj, { tipo: "impedir", id: "pab-ft-001", motivo: " " }, { usuario: ana, agora }), /diga o motivo/);
   // impedir: o status, e o motivo com quem, desde, até e o status anterior; o texto da pessoa não quebra a tabela
-  let m = preparar(proj, { tipo: "impedir", id: "FT-001", motivo: "ambiente | fora\ndo ar", por: "externo: infra", ate: "2026-11-20" }, { usuario: ana, agora });
-  assert.equal(linha(bk(m), "FT-001"), "| FT-001 | Um | fatia | impedida |  | M | ana | EP-01 | a |  | ambiente fora do ar · por externo: infra · desde 2026-11-09 · até 2026-11-20 · de em-andamento |  | 2026-10-02 |  |");
-  assert.equal(linha(bk(m), "FT-002"), linha(original, "FT-002"));  // as outras linhas ficam como estavam
-  assert.equal(m.commit, "FT-001 impedir");
+  let m = preparar(proj, { tipo: "impedir", id: "pab-ft-001", motivo: "ambiente | fora\ndo ar", por: "externo: infra", ate: "2026-11-20" }, { usuario: ana, agora });
+  assert.equal(linha(bk(m), "pab-ft-001"), "| pab-ft-001 | Um | fatia | impedida |  | M | ana | pab-ep-01 | a |  | ambiente fora do ar · por externo: infra · desde 2026-11-09 · até 2026-11-20 · de em-andamento |  | 2026-10-02 |  |");
+  assert.equal(linha(bk(m), "pab-ft-002"), linha(original, "pab-ft-002"));  // as outras linhas ficam como estavam
+  assert.equal(m.commit, "pab-ft-001 impedir");
   aplicar(m);
   // devolver o impedido ao backlog: as tarefas abertas saem da sprint, o rastro vai para a obs e o "de" acompanha
-  m = preparar(proj, { tipo: "para-backlog", id: "FT-001" }, { usuario: bia, agora });
-  assert.ok(!sp(m).includes("| FT-001 | desenvolvimento") && sp(m).includes("| FT-001 | especificação | bia | | 2026-11-02 | 2026-11-03 |"));
-  assert.match(linha(bk(m), "FT-001"), /de elegivel \| saiu da 2026\/Sprint 01 em 2026-11-09 \(desenvolvimento · iniciada em 2026-11-04 · DEV 77\) \|/);
+  m = preparar(proj, { tipo: "para-backlog", id: "pab-ft-001" }, { usuario: bia, agora });
+  assert.ok(!sp(m).includes("| pab-ft-001 | desenvolvimento") && sp(m).includes("| pab-ft-001 | especificação | bia | | 2026-11-02 | 2026-11-03 |"));
+  assert.match(linha(bk(m), "pab-ft-001"), /de elegivel \| saiu da 2026\/Sprint 01 em 2026-11-09 \(desenvolvimento · iniciada em 2026-11-04 · DEV 77\) \|/);
   assert.deepEqual(m.avisos, ["com ELM, cancele a tarefa do item pela sa-elm.finalizar"]);
   // liberar: volta ao status anterior, o motivo sai e o período fica na obs
-  m = preparar(proj, { tipo: "liberar", id: "FT-001" }, { usuario: ana, agora: new Date("2026-11-12T12:00:00Z") });
-  assert.equal(linha(bk(m), "FT-001"), "| FT-001 | Um | fatia | em-andamento |  | M | ana | EP-01 | a |  |  | impedida 2026-11-09 a 2026-11-12: ambiente fora do ar | 2026-10-02 |  |");
+  m = preparar(proj, { tipo: "liberar", id: "pab-ft-001" }, { usuario: ana, agora: new Date("2026-11-12T12:00:00Z") });
+  assert.equal(linha(bk(m), "pab-ft-001"), "| pab-ft-001 | Um | fatia | em-andamento |  | M | ana | pab-ep-01 | a |  |  | impedida 2026-11-09 a 2026-11-12: ambiente fora do ar | 2026-10-02 |  |");
   aplicar(m);
   // cancelar um item em andamento: a pasta da spec sai da branch base, e o aviso diz o que a pessoa fecha à parte
-  m = preparar(proj, { tipo: "cancelar", id: "FT-001", motivo: "desistimos" }, { usuario: ana, agora });
-  assert.deepEqual(m.remover, [path.join(".kiro/specs", "ft-001-um")]);
+  m = preparar(proj, { tipo: "cancelar", id: "pab-ft-001", motivo: "desistimos" }, { usuario: ana, agora });
+  assert.deepEqual(m.remover, [path.join(".kiro/specs", "pab-ft-001-um")]);
   assert.match(m.avisos[0], /feche o MR/);
+  assert.match(linha(bk(m), "pab-ft-001"), /desistimos · desde 2026-11-09 \| .*cancelamento por ana em 2026-11-09 \|/);
   // concluir pelo quadro é só de desenvolvedor e só com o MR mesclado (os casos estão no acoes.test.mjs)
-  assert.throws(() => preparar(proj, { tipo: "concluir", id: "FT-001" }, { usuario: ana, agora }), /de quem é desenvolvedor/);
-  assert.throws(() => preparar(proj, { tipo: "concluir", id: "FT-001" }, { usuario: { ...ana, desenvolvedor: true }, agora, mesclados: {} }), /ainda não foi mesclado/);
-  assert.throws(() => preparar(proj, { tipo: "voar", id: "FT-001" }, { usuario: ana, agora }), /ação desconhecida/);
+  assert.throws(() => preparar(proj, { tipo: "concluir", id: "pab-ft-001" }, { usuario: ana, agora }), /de quem é desenvolvedor/);
+  assert.throws(() => preparar(proj, { tipo: "concluir", id: "pab-ft-001" }, { usuario: { ...ana, desenvolvedor: true }, agora, mesclados: {} }), /ainda não foi mesclado/);
+  assert.throws(() => preparar(proj, { tipo: "voar", id: "pab-ft-001" }, { usuario: ana, agora }), /ação desconhecida/);
   // o item concluído com algo por fechar segue em Aguardando encerramento, e o card diz o que falta; sem pendência, vai a Concluída
-  escrever(proj, { ".sabia/planejamento/backlog.md": fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8").replace("| FT-001 | Um | fatia | em-andamento |", "| FT-001 | Um | fatia | concluida |"),
-    ".kiro/specs/ft-001-um/status.md": "| Campo | Valor |\n|---|---|\n| Fase | pr-aberto |\n| Publicação | pendente |\n", ".sabia/local/wt/ft-001/x": "x" });
-  let fech = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.itens.find((c) => c.id === "FT-001");
+  escrever(proj, { ".sabia/planejamento/backlog.md": fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8").replace("| pab-ft-001 | Um | fatia | em-andamento |", "| pab-ft-001 | Um | fatia | concluida |"),
+    ".kiro/specs/pab-ft-001-um/status.json": JSON.stringify({ id: "pab-ft-001", fase: "pr-aberto", publicacao: "pendente", titulo: "x" }), ".sabia/local/wt/pab-ft-001/x": "x" });
+  let fech = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.itens.find((c) => c.id === "pab-ft-001");
   assert.equal(fech.coluna, "encerramento");
   assert.deepEqual(fech.falta, ["publicar no ELM (sa-elm.publicar)", "remover a worktree (sa-desenvolver.encerrar)"]);
   assert.deepEqual(fech.avisos.map((a) => a.mensagem), ["falta publicar no ELM (sa-elm.publicar)", "falta remover a worktree (sa-desenvolver.encerrar)"]);
   fs.rmSync(path.join(proj, ".sabia/local/wt"), { recursive: true });
-  escrever(proj, { ".kiro/specs/ft-001-um/status.md": "| Campo | Valor |\n|---|---|\n| Publicação | publicada 2026-11-09 |\n" });
-  fech = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.itens.find((c) => c.id === "FT-001");
+  escrever(proj, { ".kiro/specs/pab-ft-001-um/status.json": JSON.stringify({ id: "pab-ft-001", publicacao: "publicada 2026-11-09", titulo: "x" }) });
+  fech = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.itens.find((c) => c.id === "pab-ft-001");
   assert.equal(fech.coluna, "concluida");
   assert.deepEqual(fech.avisos, []);
   // levar para a sprint (só produto) e devolver a que não começou
-  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "FT-003" }, { usuario: ana, agora }), /de quem tem produto/);
-  m = preparar(proj, { tipo: "para-sprint", id: "FT-003", responsavel: "ana" }, { usuario: bia, agora });
-  assert.ok(sp(m).includes("| FT-003 | especificação | ana |  |  |  |\n\n## Review"));  // aceita: a tarefa é de especificação
+  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "pab-ft-003" }, { usuario: ana, agora }), /de quem tem produto/);
+  m = preparar(proj, { tipo: "para-sprint", id: "pab-ft-003", responsavel: "ana" }, { usuario: bia, agora });
+  assert.ok(sp(m).includes("| pab-ft-003 | especificação | ana |  |  |  |\n\n## Review"));  // aceita: a tarefa é de especificação
   assert.equal(m.commit, "2026/Sprint 01: reabastecimento");
-  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "FT-002" }, { usuario: bia, agora }), /já tem a tarefa de desenvolvimento/);
+  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "pab-ft-002" }, { usuario: bia, agora }), /já tem a tarefa de desenvolvimento/);
   // o que entra na sprint é o que o planejamento aceita; o item sem status vale como nova no quadro e não entra
-  const semStatus = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.itens.find((c) => c.id === "FT-004");
+  const semStatus = statusDoProjeto({ projeto: proj, exec: s.ctx.exec, agora }).quadro.itens.find((c) => c.id === "pab-ft-004");
   assert.equal(semStatus.coluna, "nova");
   assert.deepEqual(semStatus.avisos.map((a) => a.tipo), ["sem-status"]);
-  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "FT-004" }, { usuario: bia, agora }), /não entra na sprint/);
-  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "EP-01" }, { usuario: bia, agora }), /épico fatiado\) não entra na sprint/);
+  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "pab-ft-004" }, { usuario: bia, agora }), /não entra na sprint/);
+  assert.throws(() => preparar(proj, { tipo: "para-sprint", id: "pab-ep-01" }, { usuario: bia, agora }), /épico fatiado\) não entra na sprint/);
   assert.deepEqual([["fatia", "elegivel"], ["bug", "aceita"], ["fatia", "nova"], ["épico", "a-moldar"], ["épico", "em-especificacao"], ["épico", "fatiado"], ["sustentação", "nova"], ["sustentação", "em-andamento"], ["fatia", "em-andamento"], ["fatia", "impedida"]]
     .map(([tipo, status]) => trabalhoNaSprint({ tipo, status })), ["desenvolvimento", "especificação", null, "especificação", "especificação", null, "atendimento", "atendimento", null, null]);
   // cancelar a última fatia aberta: a pasta da spec sai e o épico fecha (havia uma concluída)
-  m = preparar(proj, { tipo: "cancelar", id: "FT-002", motivo: "fora do escopo" }, { usuario: bia, agora });
-  assert.match(linha(bk(m), "FT-002"), /\| cancelada \|.*\| fora do escopo · desde 2026-11-09 \|/);
-  assert.match(linha(bk(m), "EP-01"), /\| concluido \|.*\| 2026-11-09 \|$/);
-  assert.deepEqual(m.remover, []);  // a FT-002 não tem pasta de spec
-  assert.throws(() => preparar(proj, { tipo: "cancelar", id: "FT-001", motivo: "x" }, { usuario: bia, agora }), /FT-001 está concluida/);
+  m = preparar(proj, { tipo: "cancelar", id: "pab-ft-002", motivo: "fora do escopo" }, { usuario: bia, agora });
+  assert.match(linha(bk(m), "pab-ft-002"), /\| cancelada \|.*\| fora do escopo · desde 2026-11-09 \|/);
+  assert.match(linha(bk(m), "pab-ep-01"), /\| concluido \|.*\| 2026-11-09 \|$/);
+  assert.deepEqual(m.remover, []);  // a pab-ft-002 não tem pasta de spec
+  assert.throws(() => preparar(proj, { tipo: "cancelar", id: "pab-ft-001", motivo: "x" }, { usuario: bia, agora }), /pab-ft-001 está concluida/);
 });
 
 test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com push", () => {
   const CAB = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
   const proj = escrever(path.join(raiz, "kb-git"), {
-    ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB + "| FT-001 | Um | fatia | aceita | | | | | a | | | | | |\n| FT-002 | Dois | fatia | aceita | | | | | a | | | | | |\n| FT-003 | Três | fatia | aceita | | | | | a | | | | | |\n",
+    ".sabia/planejamento/backlog.md": "# Backlog\n\n" + CAB + "| pab-ft-001 | Um | fatia | aceita | | | | | a | | | | | |\n| pab-ft-002 | Dois | fatia | aceita | | | | | a | | | | | |\n| pab-ft-003 | Três | fatia | aceita | | | | | a | | | | | |\n",
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Bia Lima", usuario: "bia.lima", produto: true, ativo: true }, { nome: "Saiu", usuario: "saiu", produto: true, ativo: false }] }),
-    ".sabia/config/agentes.json": JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false }),
+    ".sabia/config/agentes.json": JSON.stringify({ equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }] }),
   });
   const agora = new Date("2026-11-09T12:00:00Z"), bia = { usuario: "bia.lima", nome: "Bia Lima", produto: true, desenvolvedor: false, especificador: false };
-  const ids = (t) => t.split("\n").filter((l) => /^\| FT-/.test(l)).map((l) => l.slice(2, 8));
+  const ids = (t) => t.split("\n").filter((l) => /^\| pab-ft-/.test(l)).map((l) => l.slice(2, 12));
   const bk = (m) => m.arquivos[".sabia/planejamento/backlog.md"];
-  assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { usuario: bia, agora }))), ["FT-003", "FT-001", "FT-002"]);
-  assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "FT-001", depois: "FT-002" }, { usuario: bia, agora }))), ["FT-002", "FT-001", "FT-003"]);
-  assert.throws(() => preparar(proj, { tipo: "ordenar", id: "FT-001", antes: "FT-001" }, { usuario: bia, agora }), /não serve de referência/);
+  assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "pab-ft-003", antes: "pab-ft-001" }, { usuario: bia, agora }))), ["pab-ft-003", "pab-ft-001", "pab-ft-002"]);
+  assert.deepEqual(ids(bk(preparar(proj, { tipo: "ordenar", id: "pab-ft-001", depois: "pab-ft-002" }, { usuario: bia, agora }))), ["pab-ft-002", "pab-ft-001", "pab-ft-003"]);
+  assert.throws(() => preparar(proj, { tipo: "ordenar", id: "pab-ft-001", antes: "pab-ft-001" }, { usuario: bia, agora }), /não serve de referência/);
   // quem está no quadro: o usuario do perfil desta máquina, entre os ativos do equipe.json; sem o perfil, ninguém
   const cfg = () => () => ({ status: 1, stdout: "" }), perfil = (usuario) => escrever(proj, { ".sabia/local/perfil.json": JSON.stringify({ usuario, equipes: ["pab"], ativa: "pab", autonomia: "manual" }) });
   assert.equal(usuarioDaMaquina(proj, cfg()), null);
@@ -1333,22 +1324,22 @@ test("kanban que grava: a ordem do backlog, quem está no quadro e o commit com 
   assert.deepEqual(usuarioDaMaquina(proj, cfg()), bia);
   // só grava na branch base, com a árvore limpa
   const git = (respostas, vistos = []) => (cmd, args) => { const a = args.slice(2); vistos.push(a.join(" ")); const r = respostas[a[0]]; return typeof r === "function" ? r(a) : r ?? { status: 0, stdout: "" }; };
-  assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch ft-001; o quadro da equipe pab grava só na develop" });
+  assert.deepEqual(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "pab-ft-001\n" } }), bia), { ok: false, motivo: "o projeto está na branch pab-ft-001; o quadro da equipe pab grava só na develop" });
   assert.equal(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "develop\n" }, status: { status: 0, stdout: " M x\n" } }), bia).ok, false);
   assert.equal(podeGravar(proj, git({ "rev-parse": { status: 0, stdout: "develop\n" } }), null).ok, false);
   // executar: pull, grava, add só dos arquivos da mudança, commit e push
   const antes = fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8"), base = { "rev-parse": { status: 0, stdout: "develop\n" } };
   let vistos = [];
-  const r = executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git(base, vistos), usuario: bia, agora });
+  const r = executar(proj, { tipo: "ordenar", id: "pab-ft-003", antes: "pab-ft-001" }, { exec: git(base, vistos), usuario: bia, agora });
   assert.deepEqual(r, { commit: "backlog: ordem", avisos: [] });
   assert.deepEqual(vistos, ["rev-parse --abbrev-ref HEAD", "status --porcelain", "pull --rebase", "add -- .sabia/planejamento/backlog.md", "commit --quiet -m backlog: ordem", "push --quiet"]);
-  assert.deepEqual(ids(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8")), ["FT-003", "FT-001", "FT-002"]);
+  assert.deepEqual(ids(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8")), ["pab-ft-003", "pab-ft-001", "pab-ft-002"]);
   fs.writeFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), antes);
   // o commit falhou: os arquivos voltam ao que eram; só o push falhou: o commit fica e o erro diz
-  assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, commit: { status: 1, stderr: "hook recusou" } }), usuario: bia, agora }), /git commit: hook recusou/);
+  assert.throws(() => executar(proj, { tipo: "ordenar", id: "pab-ft-003", antes: "pab-ft-001" }, { exec: git({ ...base, commit: { status: 1, stderr: "hook recusou" } }), usuario: bia, agora }), /git commit: hook recusou/);
   assert.equal(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8"), antes);
-  assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, push: { status: 1, stderr: "rejected" } }), usuario: bia, agora }), /ficou só nesta máquina; o push falhou: rejected/);
-  assert.throws(() => executar(proj, { tipo: "ordenar", id: "FT-003", antes: "FT-001" }, { exec: git({ ...base, pull: { status: 1, stderr: "divergiu" } }, vistos = []), usuario: bia, agora }), /git pull --rebase: divergiu/);
+  assert.throws(() => executar(proj, { tipo: "ordenar", id: "pab-ft-003", antes: "pab-ft-001" }, { exec: git({ ...base, push: { status: 1, stderr: "rejected" } }), usuario: bia, agora }), /ficou só nesta máquina; o push falhou: rejected/);
+  assert.throws(() => executar(proj, { tipo: "ordenar", id: "pab-ft-003", antes: "pab-ft-001" }, { exec: git({ ...base, pull: { status: 1, stderr: "divergiu" } }, vistos = []), usuario: bia, agora }), /git pull --rebase: divergiu/);
   // o pull que não fecha (conflito) desfaz o rebase: a branch base fica como estava, e nada é gravado
   assert.deepEqual(vistos, ["rev-parse --abbrev-ref HEAD", "status --porcelain", "pull --rebase", "rebase --abort"]);
 });
@@ -1419,15 +1410,12 @@ function cenarioRota() {
     "fluxo/sa-revisar/revisar/revisar.md": mestre({ fluxo: "revisar", dono: "subagente", passos: [{ id: "ler" }] }),
     "fluxo/sa-revisar/hitl/hitl.md": mestre({ fluxo: "hitl", dono: "sa-desenvolvedor", passos: [{ id: "aprovar-pr", saidas: { pronto: "→ sa-desenvolver.codificar.pr" } }] }),
   });
-  escrever(path.join(home, ".sabia/toolkits/batch-alfa"), {
-    "toolkit.json": { nome: "batch-alfa", versao: "1.0.0",
-      skills: [{ caminho: "skills/batch/SKILL.md", passo: { passo: "sa-desenvolver.codificar.tarefa", para: "tarefa de job", arquivos: ["src/*.java", "**/*JobConfig.java"], agente: "batch-job" } },
-        { caminho: "skills/sql/SKILL.md", passo: { passo: "sa-desenvolver.codificar.revisar", para: "sql", arquivos: ["**/*.sql"] } }],  // passo sem gancho
-      agentes: [{ nome: "batch-job", prompt: "agentes/job.md", skills: ["skills/batch/SKILL.md", "skills/java/SKILL.md"] }] },
-  });
   const projeto = escrever(path.join(raiz, "proj"), {
-    ".sabia/config/agentes.json": { toolkits: { "batch-alfa": { pasta: "~/.sabia/toolkits/batch-alfa", versao: "1.0.0" } },
-      passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: true },
+    ".sabia/toolkits/batch-alfa/toolkit.json": { nome: "batch-alfa", versao: "1.0.0",
+      skills: [{ caminho: "skills/batch/SKILL.md", passo: { passo: "sa-desenvolver.codificar.tarefa", para: "tarefa de job", arquivos: ["src/*.java", "**/*JobConfig.java"] } },
+        { caminho: "skills/sql/SKILL.md", passo: { passo: "sa-desenvolver.codificar.revisar", para: "sql", arquivos: ["**/*.sql"] } }] },  // passo sem gancho
+    ".sabia/config/agentes.json": { toolkits: { "batch-alfa": { pasta: ".sabia/toolkits/batch-alfa", versao: "1.0.0" } },
+      passos: [{ toolkit: "batch-alfa", skill: "skills/batch/SKILL.md" },
         { toolkit: "batch-alfa", skill: "skills/sql/SKILL.md" }] },
     ".sabia/fluxo/sa-desenvolver/codificar/codificar.md": '---\n{"inserir": [{"id": "fim2", "depois": "metricas"}, {"id": "metricas", "depois": "revisar"}], "remover": ["rito"]}\n---\n',
     ".sabia/fluxo/sa-desenvolver/codificar/passos/tarefa.md": '---\n{"base": "3f9a1c0b7e21"}\n---\n## Entrada\n',
@@ -1452,7 +1440,6 @@ test("rota de um arquivo: o desvio que casa, o dono, o motivo e as travas; sem c
   const com = s.rota(path.join(o.projeto, "src/main/java/x/ImportarPedidosJobConfig.java"), o);
   assert.match(com, /^passo +sa-desenvolver\.codificar\.tarefa +\.sabia\/fluxo\/sa-desenvolver\/codificar\/passos\/tarefa\.md \(projeto\)$/m);
   assert.match(com, /^dono +sa-desenvolvedor +\.opencode\/agents\/sa-desenvolvedor\.md$/m);
-  // o agente de toolkit saiu na 3.0.2: o desvio é a skill, mesmo com o passo.agente no toolkit.json
   assert.match(com, /^desvio +skill batch +toolkit batch-alfa 1\.0\.0$/m);
   assert.match(com, /^motivo +casou \*\*\/\*JobConfig\.java$/m);
   assert.match(com, /^skills +sa-desenvolver, batch$/m);
@@ -1475,7 +1462,7 @@ test("rota de um arquivo: o desvio que casa, o dono, o motivo e as travas; sem c
 
 test("rota: toolkit instalado com o passo sem o id avisa o que fazer e não desvia", () => {
   const o = cenarioRota(), logs = [];
-  const tk = path.join(home, ".sabia/toolkits/batch-alfa/toolkit.json"), man = JSON.parse(fs.readFileSync(tk, "utf8"));
+  const tk = path.join(o.projeto, ".sabia/toolkits/batch-alfa/toolkit.json"), man = JSON.parse(fs.readFileSync(tk, "utf8"));
   delete man.skills[0].passo.passo;
   fs.writeFileSync(tk, JSON.stringify(man));
   s.ctx.log = (x) => logs.push(x);
@@ -1487,7 +1474,7 @@ test("rota: toolkit instalado com o passo sem o id avisa o que fazer e não desv
 
 test("rota de uma tarefa do tasks.md: casa pelos arquivos que ela cita; sem casar, o texto dela e os para", () => {
   const o = cenarioRota();
-  const tasks = path.join(escrever(path.join(raiz, "spec"), { "tasks.md": ["# Implementation Plan: FT-001 x", "", "## Tasks", "",
+  const tasks = path.join(escrever(path.join(raiz, "spec"), { "tasks.md": ["# Implementation Plan: pab-ft-001 x", "", "## Tasks", "",
     "- [ ] 1. Job de importação", "  - [ ] 1.1 Teste em `src/main/java/x/ImportarPedidosJobConfigTest.java` (vermelho)",
     "  - [ ] 1.2 Implementar `src/main/java/x/ImportarPedidosJobConfig.java` (verde)", "  - Pronto quando: `mvn test` verde",
     "- [x] 2. DTO do pedido", "  - [ ] 2.1 Criar `src/main/java/x/PedidoDto.java`", ""].join("\n") }), "tasks.md");
@@ -1739,7 +1726,7 @@ test("mcp.json: cada MCP numa versão fixa, nunca @latest", () => {
 test("schemas: cada um mora em schemas/, com o $id apontando para o próprio arquivo no repositório", () => {
   for (const nome of ["toolkit", "index", "equipe", "acordos", "loop", "perfil"])
     assert.equal(JSON.parse(fs.readFileSync(path.join(REPO, "schemas", `${nome}.schema.json`), "utf8")).$id, `https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/${nome}.schema.json`, nome);
-  assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "equipe.schema.json", "index.schema.json", "loop.schema.json", "perfil.schema.json", "toolkit.schema.json"]);
+  assert.deepEqual(fs.readdirSync(path.join(REPO, "schemas")).sort(), ["acordos.schema.json", "epico.schema.json", "equipe.schema.json", "ficha.schema.json", "index.schema.json", "loop.schema.json", "perfil.schema.json", "registro.schema.json", "status.schema.json", "toolkit.schema.json"]);
 });
 
 test("instalar com o Sabiá já no projeto não instala nada: diz a versão instalada e a mais recente e manda ao atualizar", async () => {
@@ -1777,7 +1764,7 @@ test("atualizar -a acrescenta a ferramenta: as de antes ficam; quem tira é o de
 });
 
 test("atualizar migra o agentes.json sem perguntar, regenera os agentes e o sabia.md com o framework novo e só deixa à pessoa o que não resolve", async () => {
-  const proj = projeto({ ".sabia/config/agentes.json": { alvos: ["opencode"], sabia: "1.1.0", equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true,
+  const proj = projeto({ ".sabia/config/agentes.json": { alvos: ["opencode"], sabia: "1.1.0", equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }],
     agentes: { "sa-desenvolvedor": { skills: ["skill://a"] }, "sa-revisor": { skills: ["skill://b"], mcp: ["x/y"] }, "sa-autopilot": { modelo: "m" } },
     passos: [{ toolkit: "tk", skill: "skills/s/SKILL.md", agente: true }] } });
   await s.instalar({ projeto: proj, fonte: framework("fw", "1.1.0"), alvo: "opencode", sim: true, semMcp: true });
@@ -1810,7 +1797,7 @@ test("atualizar migra o agentes.json sem perguntar, regenera os agentes e o sabi
 });
 
 test("atualizar faz o commit só do que ele mesmo mudou: o que a pessoa já tinha alterado fica fora; com o índice ocupado, merge no meio, gancho que recusa ou --sem-commit, só orienta", async () => {
-  const cfg = { alvos: ["opencode"], equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "main" }], ids_com_sigla: true };
+  const cfg = { alvos: ["opencode"], equipes: [{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "main" }] };
   const proj = projeto({ ".sabia/config/agentes.json": cfg, "src/a b.txt": "a", "solto.txt": "x" });
   s.ctx.exec = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: "utf8", ...o });
   s.ctx.gerarAgentes = () => ({ avisos: [], tabelaTipos: [], tocados: [] });
@@ -1860,7 +1847,7 @@ test("atualizar faz o commit só do que ele mesmo mudou: o que a pessoa já tinh
   g("add", "-A"); g("commit", "-qm", "da pessoa 4");
   // várias equipes: a base que ficou com o Sabiá de antes é dita; a que já recebeu a atualização, não
   const eq = (sigla) => ({ sigla, nome: sigla, planejamento: `.sabia/planejamento/${sigla}`, branch_base: `develop-${sigla}` }), agora_ = JSON.parse(fs.readFileSync(path.join(proj, ".sabia/config/agentes.json"), "utf8"));
-  escrever(proj, { ".sabia/config/agentes.json": { ...agora_, equipes: [eq("cob"), eq("cat")], ids_com_sigla: true, integracao: "main" } });
+  escrever(proj, { ".sabia/config/agentes.json": { ...agora_, equipes: [eq("cob"), eq("cat")], integracao: "main" } });
   g("add", "-A"); g("commit", "-qm", "duas equipes"); g("branch", "develop-cob"); g("branch", "develop-cat");
   await s.atualizar({ projeto: proj, fonte: framework("fw-1.6.1", "1.6.1", ["sabia", "sa-setup"]), sim: true, semMcp: true });
   assert.match(saida.at(-1), /Fica com você:[^]*a atualização está só na main: leve-a a develop-cob \(1\.6\.0\) e develop-cat \(1\.6\.0\), onde as equipes trabalham/);
@@ -1911,7 +1898,7 @@ test("sabia toolkits no terminal: o menu mostra a lista num quadro e chama a aç
   assert.ok(logs.some((x) => x.includes("DESCRIÇÃO")));
 });
 
-test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a equipe, os ADRs em .sabia/adr/ e a orientação; de novo, só a orientação", async () => {
+test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a equipe, os ADRs em .sabia/adr/ e os ids trocados; de novo, nada", async () => {
   const cfg2 = { produto: ".sabia/planejamento", branch_base: "develop", adr: "docs/adr", alvos: ["kiro"] };
   const proj = projeto({ ".sabia/config/agentes.json": cfg2, ".sabia/planejamento/backlog.md": "# B\n| id | título | tipo | status |\n|---|---|---|---|\n| FT-031 | x | fatia | nova |\n",
     "docs/adr/0007-filas.md": "# 0007\n", ".sabia/config/elm/pa_alfa.json": { ccm: { nome: "Alfa", time: { id: "_T", categoria: { id: "_C" } }, backlog: { id: "_B" } } } });
@@ -1922,37 +1909,37 @@ test("F06 atualizar no projeto do Sabiá 2: a sigla é obrigatória; com ela, a 
   await assert.rejects(s.atualizar({ projeto: proj, fonte: framework("fw2", "1.2.0"), sim: true, semMcp: true }), /a sigla da equipe é obrigatória .*--sigla <sigla> -y/);
   respostas = [""];
   await assert.rejects(s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), semMcp: true }), /sem a sigla, a migração não segue — nada foi alterado/);
-  assert.deepEqual([cfgDisco().equipes, fs.existsSync(path.join(proj, ".sabia/migracao-v3.md")), lerInstalacao(proj).versao], [undefined, false, "1.1.0"]);
+  assert.deepEqual([cfgDisco().equipes, lerInstalacao(proj).versao], [undefined, "1.1.0"]);
   assert.ok(pa().time && !pa().equipes);  // sem a sigla, o pa também não muda
   await assert.rejects(s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), sim: true, sigla: "ft", semMcp: true }), /sigla 'ft'/);
   // com a sigla
   saida = [];
   await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), sim: true, sigla: "PAB", semMcp: true });
-  assert.deepEqual([cfgDisco().equipes, cfgDisco().ids_com_sigla, cfgDisco().adr, cfgDisco().produto], [[{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], false, ".sabia/adr", undefined]);
-  assert.ok(fs.existsSync(path.join(proj, ".sabia/adr/0007-filas.md")) && !fs.existsSync(path.join(proj, "docs/adr/0007-filas.md")));
-  assert.match(fs.readFileSync(path.join(proj, ".sabia/migracao-v3.md"), "utf8"), /\| FT-031 \| pab-ft-031 \|/);
+  assert.deepEqual([cfgDisco().equipes, cfgDisco().adr, cfgDisco().produto], [[{ sigla: "pab", nome: "pab", planejamento: ".sabia/planejamento", branch_base: "develop" }], ".sabia/adr", undefined]);
+  assert.ok(fs.existsSync(path.join(proj, ".sabia/adr/pab-0007-filas.md")) && !fs.existsSync(path.join(proj, "docs/adr/0007-filas.md")));
+  assert.match(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8"), /^\| pab-ft-031 \| x \|/m);
   assert.ok(saida.some((x) => x.startsWith("[Migração para o Sabiá 3]") && x.includes("ccm.equipes.pab")));
   assert.deepEqual(pa(), { nome: "Alfa", equipes: { pab: { time: { id: "_T", categoria: { id: "_C" } }, backlog: { id: "_B" } } } });  // F12
   assert.ok(!chamadas.some((c) => /push|filter-repo|filter-branch|rebase/.test(c)), chamadas.join("\n"));
-  // de novo, sem pergunta: refaz só a orientação
-  fs.rmSync(path.join(proj, ".sabia/migracao-v3.md"));
+  // de novo, sem pergunta nem mudança
+  const antes = fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8");
   saida = [];
   await s.atualizar({ projeto: proj, fonte: path.join(raiz, "fw2"), semMcp: true });
-  assert.ok(fs.existsSync(path.join(proj, ".sabia/migracao-v3.md")) && !saida.some((x) => x.startsWith("? Sigla")));
+  assert.ok(fs.readFileSync(path.join(proj, ".sabia/planejamento/backlog.md"), "utf8") === antes && !saida.some((x) => x.startsWith("? Sigla") || /com a sigla/.test(x)));
 });
 
 test("F06 D1: sem a chave equipes, os comandos do projeto recusam e mandam rodar o sabia atualizar", async () => {
   const proj = projeto({ ".sabia/config/agentes.json": { produto: ".sabia/planejamento", branch_base: "develop" } });
-  for (const argv of [["status"], ["equipe"], ["agentes", "gerar"], ["metricas"]]) {
+  for (const argv of [["status"], ["equipe"], ["metricas"]]) {
     const r = await rodar([...argv, "--projeto", proj]);
-    assert.deepEqual([r.codigo, /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/.test(r.erro)], [1, true], argv.join(" "));
+    assert.deepEqual([r.codigo, /equipes: uma lista com uma equipe ou mais \(sem ela, rode npx sabia atualizar\)/.test(r.erro)], [1, true], argv.join(" "));
   }
 });
 
 test("tags: lista as do backlog com a contagem e os pares parecidos; --parecidas confere as novas", async () => {
   const proj = escrever(path.join(raiz, "tags"), {
     ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | tags | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
-      + "| FT-001 | Um | fatia | nova |  |  |  |  | a |  | pagamento, legado |  |  |  |\n| FT-002 | Dois | fatia | nova |  |  |  |  | a |  | pagamento |  |  |  |\n| FT-003 | Três | bug | concluida |  |  |  |  | a |  | pagamneto |  |  |  |\n",
+      + "| pab-ft-001 | Um | fatia | nova |  |  |  |  | a |  | pagamento, legado |  |  |  |\n| pab-ft-002 | Dois | fatia | nova |  |  |  |  | a |  | pagamento |  |  |  |\n| pab-ft-003 | Três | bug | concluida |  |  |  |  | a |  | pagamneto |  |  |  |\n",
   });
   assert.equal((await rodar(["tags", "--projeto", proj])).codigo, 0);
   assert.equal(logs.at(-1), `${"pagamento".padEnd(30)} 2 itens\n${"legado".padEnd(30)} 1 item\n${"pagamneto".padEnd(30)} 1 item\n\nparecem a mesma (sabia tags --juntar <de> <para>):\n  pagamneto → pagamento`);
@@ -1963,19 +1950,36 @@ test("tags: lista as do backlog com a contagem e os pares parecidos; --parecidas
   assert.match((await rodar(["tags", "--projeto", proj, "--juntar", "x"])).erro, /use: sabia tags --juntar <de> <para>/);
 });
 
-test("roadmap: o JSON da equipe com a previsão; o formato antigo vem com o aviso; sem roadmap.md, nulo", async () => {
+test("roadmap: o JSON da equipe com a previsão; sem roadmap.md, nulo", async () => {
   const proj = escrever(path.join(raiz, "roadmap"), {
-    ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
-      + "| FT-001 | Um | fatia | nova |  |  |  |  | a |  |  |  |  |\n",
-    ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a · b |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n\n### Itens\n- FT-001\n",
+    ".sabia/planejamento/backlog.md": "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | relator | ib | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+      + "| pab-ft-001 | Um | fatia | nova |  |  |  |  | R1 | a |  |  |  |  |\n",
+    ".sabia/planejamento/roadmap.md": "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | a · b |\n| Início | 2026-01-05 |\n| Fim | 2026-02-27 |\n| Concluída em | |\n",
   });
   assert.equal((await rodar(["roadmap", "--json", "--projeto", proj])).codigo, 0);
   const r = JSON.parse(logs.at(-1)).roadmap;
-  assert.deepEqual([r.formato, r.releases[0].objetivos, r.releases[0].itens[0].titulo, r.releases[0].previsao], ["novo", ["a", "b"], "Um", null]);
-  fs.writeFileSync(path.join(proj, ".sabia/planejamento/roadmap.md"), "# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n| R1 | a | FT-001 | |\n");
-  assert.equal((await rodar(["roadmap", "--json", "--projeto", proj])).codigo, 0);
-  assert.match(JSON.parse(logs.at(-1)).roadmap.avisos[0], /formato antigo/);
+  assert.deepEqual([r.releases[0].objetivos, r.releases[0].itens[0].titulo, r.releases[0].previsao], [["a", "b"], "Um", null]);
   fs.rmSync(path.join(proj, ".sabia/planejamento/roadmap.md"));
   assert.equal((await rodar(["roadmap", "--json", "--projeto", proj])).codigo, 0);
   assert.equal(JSON.parse(logs.at(-1)).roadmap, null);
+});
+
+test("o projeto de outra versão: todo comando para e diz o que rodar; só instalar, atualizar, desinstalar e a ajuda seguem", async () => {
+  const proj = projeto({ ".sabia/instalacao.json": { versao: "3.9.1", alvos: ["opencode"], skills: {}, mcp: {} } }), erros = [], original = console.error;
+  console.error = (x) => erros.push(x);
+  try {
+    for (const cmd of [["status"], ["painel"], ["planejamento", "conferir"], ["gravar", "commit"], ["loop", "mostrar"], ["toolkits", "listar"], ["roadmap"]]) {
+      erros.length = 0;
+      assert.equal(await s.main([...cmd, "--projeto", proj]), 1, cmd.join(" "));
+      assert.match(erros.join("\n"), /formato do Sabiá 3\.9\.1, e este é o .*: rode npx sabia atualizar/, cmd.join(" "));
+    }
+    assert.equal(await s.main(["status", "-h"]), 0);
+    // o mais novo que o CLI não volta atrás
+    escrever(proj, { ".sabia/instalacao.json": { versao: "99.0.0", alvos: ["opencode"], skills: {}, mcp: {} } });
+    await assert.rejects(s.atualizar({ projeto: proj, sim: true, semMcp: true }), /npx sabia@99\.0\.0/);
+  } finally { console.error = original; }
+});
+
+test("--fonte de outra versão é recusado: as skills e os arquivos ficariam em formatos diferentes", () => {
+  assert.throws(() => s.conferirVersao({ versao: "3.8.0", fonte: "/x/sabia" }), /tem o Sabiá 3\.8\.0, e este é o .*npx sabia@3\.8\.0/);
 });

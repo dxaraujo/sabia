@@ -1,6 +1,6 @@
 ---
 {"fluxo": "verificar", "dono": "subagente",
- "quando": ["aceite contra a spec, num subagente: lançado pela sa-desenvolver.codificar antes do MR, pela sa-verificar.revisao-humana ou pela sessão principal no pedido direto", "verifica a ft-031", "testa a fatia", "executa os cenários", "teste de aceitação"],
+ "quando": ["aceite contra a spec, num subagente: lançado pela sa-desenvolver.codificar antes do MR, pela sa-verificar.revisao-humana ou pela sessão principal no pedido direto", "verifica a cor-ft-031", "testa a fatia", "executa os cenários", "teste de aceitação"],
  "travas_gerais": ["aceite-independente", "decisao-da-pessoa", "um-nivel-de-subagente"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "fatia"},
@@ -49,7 +49,7 @@ trabalho que quem chamou indicou (uma worktree).
   teste dela, como um usuário real. `curl` e `wget` só nas URLs de teste; nada de rede fora delas.
 - Nunca use produção nem dado real de pessoa. Os dados nascem pela própria aplicação ou pelos fixtures do projeto;
   banco só em consulta, pelo MCP de banco.
-- Você só escreve o `CT.csv` da pasta da spec (trilhas rápida e completo) e, no item migrado, `<planejamento>/provas/`. Não altere código, `status.md` nem a branch
+- Você só escreve o `CT.csv` da pasta da spec (trilhas rápida e completo) e, no item migrado, `<planejamento>/provas/` e os `cenarios` da ficha, só para o cenário que ela não tinha. Não altere código, `status.json` nem a branch
   base e não faça commit: quem chamou leva a evidência ao MR e faz os cadastros.
 - Evidência com dado real não sai da máquina: no relatório vai só um resumo, sem identificar pessoas.
 - Leia e procure com as ferramentas de leitura e busca do agente. Shell só para git em leitura, para os comandos

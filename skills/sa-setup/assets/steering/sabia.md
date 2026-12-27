@@ -20,7 +20,7 @@ desenvolvedor que não é o autor (recomendado, não obrigatório) e lido por um
   A `sa-setup` e a `sa-elm.setup` rodam na sessão sem agente.
 - Papéis são booleanas no `<planejamento>/equipe.json` (`desenvolvedor` · `especificador` · `produto`). A identidade é o usuário do GitLab, o `usuario` do `.sabia/local/perfil.json`.
 - O estado (`backlog.md`, `sprint-<nn>.md` ou, no modo kanban, `kanban.md`) e os documentos de planejamento vão direto na branch base; o código, a spec da
-  fatia e o `status.md`, na branch `<id>`.
+  fatia e o `status.json`, na branch `<id>`.
 - Requisito: o oficial fica em `.sabia/planejamento/requisitos/<funcionalidade>/`, um só para todas as equipes, só para consulta. Quem o
   vai mudar trabalha numa cópia, em `requisitos/` na pasta do épico ou da fatia, e um requisito fica com uma fatia por vez. Só muda no agente `sa-especificador`, pela `sa-especificar.elm` ou pela `sa-prd`: nenhum outro agente, nem a sessão sem agente, o edita. Pedido de mudar um requisito → diga "editar os requisitos da ft-nnn" lá.
   A especificação tem autonomia própria na ficha, como a codificação: IA supervisionada, IA autopilot ou manual.

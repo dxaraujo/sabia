@@ -7,7 +7,7 @@ import path from "node:path";
 import { lerEquipes } from "./equipes.mjs";
 
 /** O caminho de cada repositório nesta máquina, fora do git: {"<nome>": "<pasta>"}. */
-export const LOCAL = ".sabia/local/repositorios.json";
+const LOCAL = ".sabia/local/repositorios.json";
 const NOME = /^[a-z0-9][a-z0-9._-]*$/, CHAVES = ["nome", "caminho", "remoto", "principal"];
 const ehObjeto = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const texto = (x) => typeof x === "string" && x.trim() !== "";

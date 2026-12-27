@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/status.schema.json",
+  "title": "Estado do desenvolvimento da fatia e do bug",
+  "description": "O status.json na pasta da spec, na branch do item. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece.",
+  "type": "object",
+  "required": [
+    "id",
+    "titulo",
+    "trilha",
+    "autonomia"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]{3,10}-)?ft-\\d{1,5}$",
+      "x-banco": [
+        "ITEM.SG_SERIE",
+        "ITEM.NU_ITEM"
+      ],
+      "description": "O id do item, em minúsculas."
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-banco": "ITEM.TE_TITULO",
+      "description": "O título do item, o mesmo do backlog.md."
+    },
+    "trilha": {
+      "enum": [
+        "rapida",
+        "completo"
+      ],
+      "x-banco": "DOCUMENTO.CS_TRILHA",
+      "description": "A trilha trivial não tem status.json."
+    },
+    "autonomia": {
+      "enum": [
+        "IA supervisionada",
+        "IA autopilot",
+        "manual"
+      ],
+      "x-banco": "DOCUMENTO.CS_AUTONOMIA",
+      "description": "Quem codifica; não muda depois de escolhida."
+    },
+    "fase": {
+      "enum": [
+        "implementando",
+        "revisando",
+        "verificando",
+        "pr-aberto",
+        "retrabalho"
+      ],
+      "x-banco": "DOCUMENTO.CS_FASE",
+      "description": "Sem a chave até o plano ser aprovado."
+    },
+    "publicacao": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(pendente|publicada \\d{4}-\\d{2}-\\d{2})$",
+      "x-banco": "DOCUMENTO.TE_PUBLICACAO",
+      "description": "Só com ELM, depois do merge."
+    },
+    "mr": {
+      "type": "object",
+      "required": [
+        "iid",
+        "url"
+      ],
+      "additionalProperties": false,
+      "x-banco": "a criar",
+      "description": "O MR do repositório principal.",
+      "properties": {
+        "iid": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "O número do MR."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "O endereço."
+        }
+      }
+    },
+    "repositorios": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "Os repositórios que o item toca, quando a equipe tem mais de um.",
+      "items": {
+        "type": "object",
+        "required": [
+          "nome",
+          "branch"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O nome no agentes.json.",
+            "x-banco": "a criar"
+          },
+          "principal": {
+            "type": "boolean",
+            "x-banco": "a criar"
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A branch do item.",
+            "x-banco": "a criar"
+          },
+          "iid": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "O número do MR.",
+            "x-banco": "a criar"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O endereço do MR.",
+            "x-banco": "a criar"
+          },
+          "estado": {
+            "enum": [
+              "aberto",
+              "mesclado",
+              "fechado"
+            ],
+            "x-banco": "a criar"
+          },
+          "mesclado_em": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "O dia.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "execucao": {
+      "type": "object",
+      "required": [
+        "tentativas",
+        "minutos",
+        "reprovacoes"
+      ],
+      "additionalProperties": false,
+      "x-banco": "a criar",
+      "description": "O resumo do loop, gravado no encerrar.",
+      "properties": {
+        "tentativas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minutos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reprovacoes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "teto": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A chave do disjuntor que parou o item."
+        },
+        "voltas_de_revisao": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minutos_em_revisao": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "desvios": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "O que saiu do plano.",
+      "items": {
+        "type": "object",
+        "required": [
+          "data",
+          "tipo",
+          "o_que"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "O dia.",
+            "x-banco": "a criar"
+          },
+          "tipo": {
+            "enum": [
+              "plano",
+              "trilha",
+              "atribuição",
+              "repositório",
+              "subagente",
+              "recomendação",
+              "disjuntor",
+              "jenkins",
+              "protótipo",
+              "aprovação"
+            ],
+            "x-banco": "a criar"
+          },
+          "o_que": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O que mudou.",
+            "x-banco": "a criar"
+          },
+          "decisao": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O que se decidiu.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "em_aberto": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "EM_ABERTO",
+      "description": "As perguntas do desenvolvimento sem resposta.",
+      "items": {
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_PERGUNTA",
+            "description": "A pergunta sem resposta."
+          },
+          "para_quem": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_PARA_QUEM",
+            "description": "O usuario, ou o papel, de quem responde."
+          },
+          "bloqueia": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_BLOQUEIA",
+            "description": "O que a pergunta segura; sem a chave, nada."
+          }
+        }
+      }
+    },
+    "licoes_aprendidas": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "As lições, para a retrospectiva.",
+      "items": {
+        "type": "object",
+        "required": [
+          "licao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "licao": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O que se aprendeu.",
+            "x-banco": "a criar"
+          },
+          "origem": {
+            "type": "string",
+            "minLength": 1,
+            "description": "tarefa N.M, MR !<n> ou CT-nn.",
+            "x-banco": "a criar"
+          },
+          "regra_proposta": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A regra que a equipe passaria a seguir.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "retomar": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_RETOMAR",
+      "description": "O que foi feito e o próximo passo exato."
+    }
+  }
+}

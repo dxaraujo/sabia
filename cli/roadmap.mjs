@@ -1,19 +1,17 @@
-// O roadmap da equipe: o `roadmap.md` lido (o formato de agora, uma seção por release, e o antigo, a tabela
-// `Release | Objetivo | Épicos | Previsão`, com aviso) e o que se calcula dele com o backlog e as sprints: o avanço de
+// O roadmap da equipe: o `roadmap.md` lido (uma seção por release) e o que se calcula dele com o backlog e as sprints: o avanço de
 // cada release, o estado da barra, o prazo (atrasada, em risco) e a previsão pela vazão. Nada disso se grava: o
 // arquivo só guarda o que a pessoa decide (objetivos, datas, a conclusão). Os itens de uma release são os que a citam na
 // coluna `release` do backlog.md. No escopo fechado, o início e o fim da release são calculados pelos itens dela.
 import path from "node:path";
-import { ID_ITEM, equipeDoCli, planDe } from "./equipes.mjs";
+import { equipeDoCli, planDe } from "./equipes.mjs";
 import { celulas, lerTexto, semValor, statusColuna, tabela, trabalhoDe } from "./status.mjs";
-import { periodosDoProjeto } from "./burnup.mjs";
+import { comCrescimento, crescimentoDe, periodosDoProjeto } from "./burnup.mjs";
 import { lerCronograma, lerDepende, redeDe, setasDe } from "./cronograma.mjs";
 import { farolDe, previsaoDe } from "./metricas.mjs";
 import { aPartirDe, tipoDe } from "./modo.mjs";
 import { normalizarTags } from "./tags.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "") && !Number.isNaN(Date.parse(x));
-const ehId = (x) => ID_ITEM.test(x ?? "");
 const maisDias = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const TERMINAL = new Set(["concluida", "concluido", "cancelada", "cancelado"]), CANCELADO = new Set(["cancelada", "cancelado"]), CONCLUIDO = new Set(["concluida", "concluido"]);
 const valor = (x) => { const v = String(x ?? "").trim(); return semValor(v) ? null : v; };
@@ -36,40 +34,25 @@ export function prazoDaRelease(r, hoje) {
   return r.previsao?.data && r.previsao.data > r.fim ? "em risco" : null;
 }
 
-/** O texto do `roadmap.md` em releases, sem o que o backlog sabe: → { formato, releases: [{ release, dentro_de,
- *  objetivos, tags, inicio, fim, concluida_em, itens: [id], previsao_escrita }], avisos }, na ordem do arquivo. O
- *  formato de agora: `## <release>`, a tabela `Campo | Valor` (Dentro de, Objetivos, Tags, Início, Fim, Concluída em)
- *  e a lista `### Itens`. A sub-release é a seção com `Dentro de` (o nome da release dela): um nível só, logo depois
- *  da release; a release com sub-releases não tem itens próprios. O antigo continua lido, sem sub-release e sem tags. */
+/** O texto do `roadmap.md` em releases, sem o que o backlog sabe: → { releases: [{ release, dentro_de, depende, objetivos,
+ *  inicio, fim, concluida_em }], avisos }, na ordem do arquivo. Cada uma é `## <release>` e a tabela `Campo | Valor` (Dentro de,
+ *  Objetivos, Depende de, Início, Fim, Concluída em). A sub-release é a seção com `Dentro de` (o nome da release dela): um nível
+ *  só, logo depois da release; na release com sub-releases, os itens vão numa delas. */
 export function lerRoadmap(texto, { fechado = false } = {}) {
-  const t = String(texto ?? ""), avisos = [];
-  const antiga = tabela(t, "Release");
-  if (antiga.length || !/^## /m.test(t)) {
-    const releases = antiga.filter((l) => !semValor(l.Release)).map((l) => {
-      const partes = (l["Épicos"] ?? "").split(" · ").map((x) => x.trim()).filter(Boolean);
-      return { release: l.Release, dentro_de: null, tags: [], objetivos: valor(l.Objetivo) ? [l.Objetivo.trim()] : [], inicio: null, fim: null, concluida_em: null, itens: partes.filter(ehId), outros: partes.filter((x) => !ehId(x)), previsao_escrita: valor(l["Previsão"]) };
-    });
-    if (releases.length) avisos.push("o roadmap.md está no formato antigo (Release | Objetivo | Épicos | Previsão): a sa-planejamento.inicial converte, com o Início e o Fim de cada release");
-    return { formato: releases.length ? "antigo" : "vazio", releases, avisos };
-  }
-  const releases = [];
-  let r = null, naLista = false;
-  for (const l of t.split("\n")) {
-    const h2 = l.match(/^## (.+?)\s*$/), h3 = l.match(/^### (.+?)\s*$/);
-    if (h2) { r = { release: h2[1], dentro_de: null, depende: [], tags: [], objetivos: [], inicio: null, fim: null, concluida_em: null, itens: [], outros: [], previsao_escrita: null }; releases.push(r); naLista = false; continue; }
-    if (!r) continue;
-    if (h3) { naLista = /^itens$/i.test(h3[1]); continue; }
-    if (naLista) { const m = l.match(/^\s*[-*]\s+(.+?)\s*$/); if (m) { const id = m[1].split(/\s/)[0].replace(/[`*]/g, ""); if (ehId(id)) r.itens.push(id); else r.outros.push(m[1]); } continue; }
-    if (!l.trim().startsWith("|")) continue;
+  const releases = [], avisos = [];
+  let r = null;
+  for (const l of String(texto ?? "").split("\n")) {
+    const h2 = l.match(/^## (.+?)\s*$/);
+    if (h2) { r = { release: h2[1], dentro_de: null, depende: [], objetivos: [], inicio: null, fim: null, concluida_em: null }; releases.push(r); continue; }
+    if (!r || !l.trim().startsWith("|")) continue;
     const [campo, v] = celulas(l);
     const c = String(campo ?? "").toLowerCase();
     if (c === "dentro de") r.dentro_de = valor(v);
     else if (c === "depende de") r.depende = lerDepende(v);
-    else if (c === "tags") r.tags = normalizarTags(semValor(v) ? "" : v);
-    else if (c === "objetivos" || c === "objetivo") r.objetivos = String(v ?? "").split(" · ").map((x) => x.trim()).filter((x) => x && !semValor(x));
-    else if (c === "início" || c === "inicio") r.inicio = ehData(v) ? v : null;
+    else if (c === "objetivos") r.objetivos = String(v ?? "").split(" · ").map((x) => x.trim()).filter((x) => x && !semValor(x));
+    else if (c === "início") r.inicio = ehData(v) ? v : null;
     else if (c === "fim") r.fim = ehData(v) ? v : null;
-    else if (c === "concluída em" || c === "concluida em") r.concluida_em = ehData(v) ? v : null;
+    else if (c === "concluída em") r.concluida_em = ehData(v) ? v : null;
   }
   // a sub-release: o Dentro de aponta para uma release (não para uma sub-release, nem para ela mesma, nem para o que não
   // existe; aí ela é lida como release). Fica logo depois da release dela, ou das irmãs
@@ -89,7 +72,6 @@ export function lerRoadmap(texto, { fechado = false } = {}) {
   for (const x of releases) {
     const subs = releases.filter((s) => s.dentro_de === x.release);
     if (!subs.length) continue;
-    if (x.itens.length) { avisos.push(`${x.release} tem sub-releases: os itens dela (${x.itens.join(", ")}) vão para uma sub-release; até lá, ficam sem release`); x.itens = []; }
     for (const s of subs) if (!fechado && s.inicio && s.fim && x.inicio && x.fim && (s.inicio < x.inicio || s.fim > x.fim)) avisos.push(`${s.release}: as datas (${s.inicio} a ${s.fim}) saem do período da ${x.release} (${x.inicio} a ${x.fim})`);
   }
   for (const x of releases) {
@@ -97,25 +79,18 @@ export function lerRoadmap(texto, { fechado = false } = {}) {
     if (falta.length) avisos.push(`${x.release} sem ${falta.join(", ")}`);
     else if (!fechado && x.inicio > x.fim) avisos.push(`${x.release}: o Início (${x.inicio}) depois do Fim (${x.fim})`);
   }
-  if (releases.some((x) => x.itens.length)) avisos.push("os itens das releases ainda estão nas listas ### Itens: o sabia atualizar os passa para a coluna release do backlog.md");
-  return { formato: "novo", releases, avisos };
+  return { releases, avisos };
 }
 
-/** A release de cada item: a coluna `release` do backlog; sem ela, a lista `### Itens` (o formato até a 3.0); sem
- *  nenhuma, a do épico pai. `lido`, o do `lerRoadmap`; `itens`, { id, pai, release }. → { de: Map(id minúsculo → release),
- *  avisos }. A release que não existe e a que tem sub-releases viram aviso, e o item fica sem release. */
+/** A release de cada item: a coluna `release` do backlog; sem ela, a do épico pai. `lido`, o do `lerRoadmap`; `itens`,
+ *  { id, pai, release }. → { de: Map(id minúsculo → release), avisos }. A release que não existe e a que tem sub-releases viram
+ *  aviso, e o item fica sem release. */
 export function releasesDosItens(lido, itens = []) {
-  const de = new Map(), avisos = [], nomes = new Map((lido?.releases ?? []).map((r) => [r.release.toLowerCase(), r])), comSubs = new Set((lido?.releases ?? []).map((r) => r.dentro_de).filter(Boolean)), lista = new Map(), ruins = new Map();
-  for (const r of lido?.releases ?? []) for (const id of r.itens) {
-    const k = id.toLowerCase();
-    if (lista.has(k)) avisos.push(`${id} está em ${lista.get(k)} e em ${r.release}: um item fica numa release só (vale ${lista.get(k)})`);
-    else lista.set(k, r.release);
-  }
+  const de = new Map(), avisos = [], nomes = new Map((lido?.releases ?? []).map((r) => [r.release.toLowerCase(), r])), comSubs = new Set((lido?.releases ?? []).map((r) => r.dentro_de).filter(Boolean)), ruins = new Map();
   for (const c of itens) {
     const k = c.id.toLowerCase(), r = c.release ? nomes.get(c.release.toLowerCase()) : null;
     if (c.release && (!r || comSubs.has(r.release))) { const m = !r ? `a release ${c.release} não existe no roadmap.md` : `a ${r.release} tem sub-releases, e o item vai numa delas`; ruins.set(m, [...(ruins.get(m) ?? []), c.id]); }
     else if (r) de.set(k, r.release);
-    else if (lista.has(k)) de.set(k, lista.get(k));
   }
   for (const [m, ids] of ruins) avisos.push(`${ids.slice(0, 5).join(", ")}${ids.length > 5 ? ` e mais ${ids.length - 5}` : ""}: ${m}`);
   for (const c of itens) { const k = c.id.toLowerCase(); if (!de.has(k) && !c.release && c.pai && de.has(c.pai.toLowerCase())) de.set(k, de.get(c.pai.toLowerCase())); }
@@ -127,10 +102,10 @@ export function releasesDosItens(lido, itens = []) {
  *  tipo, status, pai, release, tags, responsavel, iniciada_em, concluida_em). No escopo aberto, a release sem o Fim
  *  declarado, ou com épico por dividir, fica sem previsão. Com `fechado`, o Início e o Fim saem dos itens (`calculada`):
  *  o real e, do que falta, o da previsão; e quem tem farol é o projeto, não a release. `planejado`
- *  (o `onde` do cronograma.md): o período de cada item, de onde sai o Fim calculado quando todos os que faltam têm um. As
- *  `setas` são as das releases que esperam outra. */
-export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, fechado = false, prazo = null, planejado = null } = {}) {
-  const lido = lerRoadmap(texto, { fechado }), achadas = releasesDosItens(lido, itens), avisos = [...lido.avisos, ...achadas.avisos], doBacklog = new Set(itens.map((c) => c.id.toLowerCase()));
+ *  (o `onde` do cronograma.md): o período de cada item, de onde sai o Fim calculado quando todos os que faltam têm um. `crescimento`, o do
+ *  escopo fechado (`crescimentoDe`), entra na previsão. As `setas` são as das releases que esperam outra. */
+export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, fechado = false, prazo = null, planejado = null, crescimento = 0 } = {}) {
+  const lido = lerRoadmap(texto, { fechado }), achadas = releasesDosItens(lido, itens), avisos = [...lido.avisos, ...achadas.avisos];
   const vivas = (id) => itens.filter((c) => c.pai && c.pai.toLowerCase() === id.toLowerCase() && !CANCELADO.has(c.status));
   // o início real do item: o do card ou o primeiro `iniciada_em` do desenvolvimento ou do atendimento dele
   const comecou = new Map();
@@ -143,7 +118,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   const prev = previsaoDe(sprints, itens, hoje, { rodadas, aPartirDe }), mc = prev?.mc ?? null, U = prev?.unidade === "sprint" ? ["sprint", "sprints"] : ["semana", "semanas"];
   const usadas = prev ? prev.periodos.filter((p) => !p.fora).length : 0;
   const lida = prev && { unidade: prev.unidade, periodos: usadas, amostras: prev.amostras, media: Math.round(10 * prev.amostras.reduce((a, b) => a + b, 0) / Math.max(1, prev.amostras.length)) / 10, pouco: prev.pouco, curto: prev.curto };
-  const quando = (n) => { const w = mc.periodos(n), f = prev.calendario.fimEm; return { p50: f(w.p50), p85: f(w.p85), p95: f(w.p95) }; };
+  const quando = (n) => { const w = mc.periodos(comCrescimento(n, crescimento)), f = prev.calendario.fimEm; return { p50: f(w.p50), p85: f(w.p85), p95: f(w.p95) }; };
   if (lido.releases.length) {
     avisos.push(...(prev?.avisos ?? []));
     if (!prev) avisos.push("sem sprint fechada ou semana fechada com entrega: a previsão sai depois da primeira");
@@ -160,8 +135,6 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     // o épico não é entrega: conta pelas fatias. O que ainda não tem nenhuma está por dividir, e pesa a mediana
     const epicos = dela.filter((c) => c.tipo === "épico").map((c) => { const fs = vivas(c.id), por_dividir = !fs.length && !TERMINAL.has(c.status);
       return { id: c.id, titulo: c.titulo ?? null, status: c.status ?? null, fatias: fs.length, concluidas: fs.filter((x) => CONCLUIDO.has(x.status)).length, por_dividir, unidades: por_dividir ? mediana : 0 }; });
-    // o id da lista antiga que o backlog não tem
-    const outros = [...r.outros, ...r.itens.filter((id) => !doBacklog.has(id.toLowerCase()))];
     const feitos = its.filter((x) => CONCLUIDO.has(x.status)).length, restam = [...its, ...epicos].reduce((s, x) => s + x.unidades, 0), estimado = epicos.some((x) => x.por_dividir), antes = acumulado;
     if (!r.concluida_em) { acumulado += restam; aproximada ||= estimado; }
     let previsao = null, { inicio, fim } = r;
@@ -186,7 +159,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       }
       if (inicio && fim && inicio > fim) inicio = fim;
     }
-    const x = { release: r.release, dentro_de: r.dentro_de, objetivos: r.objetivos, inicio, fim, calculada: fechado, concluida_em: r.concluida_em, previsao_escrita: r.previsao_escrita, outros, itens: its, epicos, total: its.length, feitos, previsao };
+    const x = { release: r.release, dentro_de: r.dentro_de, objetivos: r.objetivos, inicio, fim, calculada: fechado, concluida_em: r.concluida_em, itens: its, epicos, total: its.length, feitos, previsao };
     if (!r.concluida_em && its.length && feitos === its.length && !estimado) avisos.push(`${r.release}: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial`);
     return { ...x, estado: estadoDaRelease(x, hoje), prazo: prazoDaRelease(x, hoje) };
   });
@@ -215,7 +188,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     else if (!r.concluida_em && !abertas.length) avisos.push(`${r.release}: todas as sub-releases concluídas; quem tem produto conclui a ${r.release} pela sa-planejamento.inicial`);
   }
   // a release em curso: a primeira não concluída; a seguinte, a seguir. Dentro dela, a primeira sub-release aberta
-  const atual = topo.findIndex((r) => !r.concluida_em && !(r.total && r.feitos === r.total && lido.formato === "antigo"));
+  const atual = topo.findIndex((r) => !r.concluida_em);
   topo.forEach((r, k) => {
     r.marca = r.concluida_em ? "concluída" : k === atual ? "em curso" : k === atual + 1 ? "a seguir" : null;
     const sa = r.subs.findIndex((s) => !s.concluida_em);
@@ -228,7 +201,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   const limite = maisDias([maisDias(hoje, 35), prazo, ...topo.flatMap((r) => [r, ...r.subs]).flatMap((r) => [r.fim, r.previsao?.p85])].filter(ehData).sort().at(-1), 7);
   const comRelease = itens.map((c) => ({ ...c, release: achadas.de.get(c.id.toLowerCase()) ?? null })), st = setasDe(comRelease, redeDe(comRelease), lido.releases);
   avisos.push(...st.avisos);
-  return { formato: lido.formato, releases: topo, setas: st.setas, sem_release, vazao: lida, avisos, hoje, periodos: periodosDoProjeto(sprints, itens.filter((x) => x.tipo === "fatia" || x.tipo === "bug"), hoje, limite) };
+  return { releases: topo, setas: st.setas, sem_release, vazao: lida, avisos, hoje, periodos: periodosDoProjeto(sprints, itens.filter((x) => x.tipo === "fatia" || x.tipo === "bug"), hoje, limite) };
 }
 
 /** Os itens do backlog como o roadmap os lê (o que o card do quadro traz e o roadmap usa). */
@@ -240,7 +213,7 @@ export const itensDoBacklog = (texto) => tabela(texto ?? "", "id").map((l) => ({
 export function roadmapDoProjeto({ projeto = ".", agora = new Date(), equipe = null } = {}) {
   const raiz = path.resolve(projeto), eq = equipeDoCli(raiz, { equipe }), plan = eq?.planejamento ?? planDe(raiz), hoje = agora.toISOString().slice(0, 10);
   const ler = (f) => { try { return lerTexto(path.join(raiz, plan, f)); } catch { return null; } };
-  const texto = ler("roadmap.md");
+  const texto = ler("roadmap.md"), cron = lerCronograma(ler("cronograma.md")), fechado = tipoDe(raiz, plan).escopo === "fechado";
   return { versao: 1, projeto: path.basename(raiz), ...(eq ? { equipe: eq.sigla } : {}), gerado_em: agora.toISOString(),
-    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje, aPartirDe: aPartirDe(ler("acordos.json")), fechado: tipoDe(raiz, plan).escopo === "fechado", prazo: tipoDe(raiz, plan).prazo, planejado: lerCronograma(ler("cronograma.md"))?.onde }) };
+    roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(ler("backlog.md")), sprints: trabalhoDe(raiz, hoje, plan), hoje, aPartirDe: aPartirDe(ler("acordos.json")), fechado, prazo: tipoDe(raiz, plan).prazo, planejado: cron?.onde, crescimento: fechado ? crescimentoDe(tabela(ler("backlog.md") ?? "", "id"), cron?.base, hoje) : 0 }) };
 }

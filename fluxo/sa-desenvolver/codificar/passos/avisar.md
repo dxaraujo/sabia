@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O MR aberto e o `status.md`.
+O MR aberto e o `status.json`.
 
 ## Faça
 

@@ -21,7 +21,7 @@ function escrever(base, arquivos) {
 
 const passo = (resumo, corpo = "Faça a coisa.") => `---\n{"resumo": "${resumo}"}\n---\n## Entrada\n\nx\n\n## Faça\n\n${corpo}\n\n## Saída\n\ny\n`;
 const mestre = (d, corpo = "# Título\n\nEntrada geral.\n\n## Regras\n\n- Uma regra.\n") => `---\n${JSON.stringify(d)}\n---\n${corpo}`;
-const skill = (nome, h1 = `# ${nome} — Teste`) => `---\nname: ${nome}\nmetadata:\n  version: "1.0.0"\n---\n\n${h1}\n`;
+const skill = (nome, h1 = `# ${nome} — Teste`) => `---\nname: ${nome}\nmetadata:\n  author: "Ana"\n---\n\n${h1}\n`;
 
 /** Um framework mínimo: sa-a (1 fluxo, 2 passos, template), sa-b (2 fluxos), sabia (sem fluxo). */
 function fixture(extra = {}) {
@@ -35,7 +35,7 @@ function fixture(extra = {}) {
     "skills/sa-a/SKILL.md": skill("sa-a"),
     "skills/sa-a/references/proc.md": "# Proc\n\nVeja [b](../../sa-b/SKILL.md) e [fim](#proc).\n",
     "skills/sa-b/SKILL.md": skill("sa-b"),
-    "skills/sabia/SKILL.md": "---\nname: sabia\nmetadata:\n  version: \"1.0.0\"\n---\n# Sabiá\n\nSem fluxo: [proc](../sa-a/references/proc.md).\n",
+    "skills/sabia/SKILL.md": "---\nname: sabia\nmetadata:\n  author: \"Ana\"\n---\n# Sabiá\n\nSem fluxo: [proc](../sa-a/references/proc.md).\n",
     "fluxo/travas.json": { travas: { "sim-da-pessoa": { curto: "só com sim", texto: "só com sim, sempre", liberavel_por: [] } } },
     "fluxo/sa-a/a/a.md": mestre({ fluxo: "a", dono: "sa-um", travas_gerais: ["sim-da-pessoa"], passos: [
       { id: "ini", desvio: true }, { id: "rev", chama: "sa-b.x", saidas: { "voltou": "ini", "pronto": "→ sa-b.y" } }] }),
@@ -313,7 +313,7 @@ test("o repo real compila nos dois alvos e todo link da saída resolve", () => {
   }
 });
 
-test("desvio no repo: a tarefa da codificação por para e arquivos; HF, UC, REG, MSG, EL, RF e RNF no PRD e em elm/; ATA na reunião; ET no as-built; CT no CT.csv", () => {
+test("desvio no repo: a tarefa da codificação por para e arquivos; HF, UC, REG, MSG, EL, RF e RNF no PRD e em requisitos/; ATA na reunião; ET no as-built; CT no CT.csv", () => {
   const m = carregar(REPO), p = (q) => { const [s, f, id] = q.split("."); return m.fluxos[`${s}.${f}`].passos.find((x) => x.id === id); };
   assert.equal(p("sa-desenvolver.codificar.tarefa").desvio, true);
   for (const q of ["sa-prd.prd.escrever", "sa-especificar.elm.editar"]) {
@@ -352,11 +352,11 @@ function fwToolkit() {
     "skills/sa-setup/assets/agents/catalogo.json": { agentes: { "sa-especificador": { skills: ["sa-prd"] }, "sa-desenvolvedor": { skills: ["sa-desenvolver"] } } },
     "fluxo/sa-prd/prd/prd.md": mestre({ fluxo: "prd", dono: "sa-especificador", passos: [{ id: "escrever" }] }),
     "fluxo/sa-prd/prd/passos/escrever.md": passo("Escreve."),
-    "fluxo/sa-desenvolver/codificar/codificar.md": mestre({ fluxo: "codificar", dono: "sa-desenvolvedor", passos: [{ id: "mr", apelidos: ["as-built"] }] }),
+    "fluxo/sa-desenvolver/codificar/codificar.md": mestre({ fluxo: "codificar", dono: "sa-desenvolvedor", passos: [{ id: "mr" }] }),
     "fluxo/sa-desenvolver/codificar/passos/mr.md": passo("As-built."),
     "template/sa-revisar/criterios-revisao.md": "---\n{\"resumo\": \"r\"}\n---\n| # | V | S |\n|---|---|---|\n| C2 | x | B |\n",
     "fluxo/tipos.json": { tipos: { HF: tipo(["sa-prd.prd.escrever"]), ATA: tipo(["sa-prd.prd.escrever"]), GL: tipo(["sa-prd.prd.escrever"], []),
-      ET: tipo(["sa-desenvolver.codificar.as-built", "sa-prd.prd.escrever"]) } },
+      ET: tipo(["sa-desenvolver.codificar.mr", "sa-prd.prd.escrever"]) } },
   });
 }
 
@@ -376,7 +376,7 @@ test("toolkit: tipo → skill do toolkit com fluxo e template da pasta; recusa t
   // só a skill, com as references dentro: aceito
   assert.equal(erros({ tipos: { HF: { skill: hf.skill } } }), "");
   // a skill do tipo traz em papeis o papel do agente dono de cada passo de desvio (sa-especificador: especificador ou produto)
-  assert.match(erros({ tipos: { ET: { skill: hf.skill } } }), /tipo ET: a skill skills\/casa\/SKILL\.md não traz o papel desenvolvedor em papeis \(dono do passo de desvio sa-desenvolver\.codificar\.as-built\)/);
+  assert.match(erros({ tipos: { ET: { skill: hf.skill } } }), /tipo ET: a skill skills\/casa\/SKILL\.md não traz o papel desenvolvedor em papeis \(dono do passo de desvio sa-desenvolver\.codificar\.mr\)/);
   assert.doesNotMatch(erros({ tipos: { ET: { skill: hf.skill } } }), /papel especificador/);
   assert.equal(erros({ tipos: { ET: { skill: hf.skill } }, skills: [{ caminho: hf.skill, papeis: ["desenvolvedor", "produto"] }] }), "");
   assert.equal(erros({ skills: [{ caminho: hf.skill, papeis: ["produto"] }] }), "");
@@ -391,7 +391,8 @@ test("toolkit: tipo → skill do toolkit com fluxo e template da pasta; recusa t
 test("package.json#files leva todo módulo local que o sabia.mjs importa", () => {
   const pkg = JSON.parse(fs.readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   const src = fs.readFileSync(new URL("./sabia.mjs", import.meta.url), "utf8");
-  for (const [, f] of src.matchAll(/from "\.\/([^"]+)"/g)) assert.ok(pkg.files.includes(f), f);
+  const vai = (f) => pkg.files.includes(f) || pkg.files.includes(`${path.posix.dirname(f)}/*.mjs`);
+  for (const [, f] of src.matchAll(/from "\.\/([^"]+)"/g)) assert.ok(vai(f), f);
 });
 
 test("a fonte com CRLF (o clone no Windows) valida como a com LF", () => {

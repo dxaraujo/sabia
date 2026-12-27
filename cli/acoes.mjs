@@ -5,20 +5,21 @@
 // atendimento, com a resposta; a fatia ou o bug com o MR mesclado). Cada uma grava o que o fluxo dono grava, no mesmo
 // formato; o que produz conteúdo (pitch, PRD, ficha, plano, código) segue no agente. Do encerramento, o botão só
 // registra a conclusão: o archive, a publicação e a worktree continuam na `sa-desenvolver.encerrar`.
-// Cada ação altera os `.md` do projeto e vai num commit direto na branch base, com push, como o
+// Cada ação altera os arquivos do planejamento e vai num commit direto na branch base, com push, como o
 // `fluxo/commit-na-branch-base.md`: só na branch base, com a árvore limpa, depois do pull.
 // A página da review usa as mesmas regras em lote (`prepararLote`): a nova ordem do backlog e os cancelamentos entram
 // no commit do Publicar dela.
 import fs from "node:fs";
 import { ID_FONTE, equipeDoCli, equipesDe, integracaoDe, mesmoId, nomeDoId, partesDoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
 import path from "node:path";
+import { abrir, ehDocumento, fichaDoEpico, serializar } from "./ficha.mjs";
 import { FORA_DA_EQUIPE, SEM_PERFIL, lerPerfil } from "./perfil.mjs";
 import { conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
 import { celulas, semValor, lerMotivo, tabela, trabalhoDe, statusDoProjeto, lerTexto, comFimDeLinha, KANBAN_VAZIO, comTelas } from "./status.mjs";
 import { celulaDeTags, conferirTags, normalizarTag, normalizarTags, tagsEmUso, textoDasPendentes, trocarTag } from "./tags.mjs";
 import { itensDaRede, lerDepende, redeDe } from "./cronograma.mjs";
-import { MAPA, viradaPresa } from "./mapa.mjs";
+import { comDesvioDaVirada, MAPA, sabiaNaVirada, situacaoDaVirada } from "./mapa.mjs";
 import { refazerMapa } from "./sincronia.mjs";
 import { arquivosDosRequisitos, requisitosDaAcao } from "./requisitos.mjs";
 import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
@@ -26,60 +27,29 @@ import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 // as seis categorias da Sustentação (a série do id)
 const CATEGORIAS = ["AT", "IM", "BD", "IN", "OP", "EX"];
 const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"], IMPEDIDOS = ["impedida", "impedido"];
-const PRINCIPAL = { fatia: "desenvolvimento", bug: "desenvolvimento", "sustentação": "atendimento", "épico": "especificação" };
 // o texto da pessoa vai para dentro de uma célula de tabela: sem barra vertical, sem quebra de linha e sem o
 // separador das partes do motivo
 const limpo = (x, max = 300) => String(x ?? "").replace(/[|\r\n]+/g, " ").replace(/ · /g, " - ").replace(/\s+/g, " ").trim().slice(0, max);
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
+const umaLinha = (x, max) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const junta = (...partes) => partes.filter(Boolean).join(" · ");
 
 // ---------- os documentos do item (ficha, pitch, PRD, registro): o pouco que as transições leem e gravam neles ----------
 
-const achaDoc = (raiz, dir, id, PLAN) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, id)).sort()[0] ?? null : null; };
-/** Os caminhos dos documentos do item, pelo id: { ficha } (fatia e bug), { pitch, prd } (épico) ou { registro }
+const achaDoc = (raiz, dir, id, PLAN) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, id) && (dir === "epicos" || ehDocumento(f))).sort()[0] ?? null : null; };
+/** Os caminhos dos documentos do item, pelo id: { ficha } (fatia e bug), { epico, pitch, prd } (épico) ou { registro }
  *  (sustentação). O arquivo pode ainda não existir (o PRD, antes de investir). */
-export function arquivosDoItem(raiz, item, PLAN = planDe(raiz)) {
-  if (item.tipo === "épico") { const d = achaDoc(raiz, "epicos", item.id, PLAN); return d ? { pitch: `${PLAN}/epicos/${d}/pitch.md`, prd: `${PLAN}/epicos/${d}/prd.md` } : {}; }
+function arquivosDoItem(raiz, item, PLAN = planDe(raiz)) {
+  if (item.tipo === "épico") { const d = achaDoc(raiz, "epicos", item.id, PLAN); return d ? { epico: fichaDoEpico(`${PLAN}/epicos/${d}`), pitch: `${PLAN}/epicos/${d}/pitch.md`, prd: `${PLAN}/epicos/${d}/prd.md` } : {}; }
   if (item.tipo === "sustentação") { const f = achaDoc(raiz, "sustentacao", item.id, PLAN); return f ? { registro: `${PLAN}/sustentacao/${f}` } : {}; }
   const f = achaDoc(raiz, "fatias", item.id, PLAN);
   return f ? { ficha: `${PLAN}/fatias/${f}` } : {};
 }
-const aprovadoDe = (t) => { const v = t.match(/^\*\*Aprovado:\*\*[ \t]*(.*)$/m)?.[1].trim(); return v && !semValor(v) ? v : null; };
-// a linha Aprovado fica logo abaixo do título; nasce ali se o documento não a tem
-const comAprovado = (t, valor) => (/^\*\*Aprovado:\*\*.*$/m.test(t) ? t.replace(/^\*\*Aprovado:\*\*.*$/m, () => `**Aprovado:** ${valor}`) : /^# .*$/m.test(t) ? t.replace(/^# .*$/m, (l) => `${l}\n\n**Aprovado:** ${valor}`) : `**Aprovado:** ${valor}\n\n${t}`);
-/** O documento que guarda os comentários do item: a ficha (fatia e bug), o registro (sustentação) ou o pitch (épico). */
-export const DOC_DOS_COMENTARIOS = { fatia: "ficha", bug: "ficha", "sustentação": "registro", "épico": "pitch" };
-/** Os comentários do item, lidos da seção `## Comentários` do documento dele: um `### AAAA-MM-DD HH:MM · <usuario>`
- *  por comentário, com o texto embaixo. → [{ data, hora, usuario, texto }], na ordem do arquivo (o mais antigo primeiro). */
-export function lerComentarios(texto) {
-  const s = secaoDe(String(texto ?? ""), "Comentários"), out = [];
-  if (!s) return out;
-  for (const l of s.ls.slice(s.i + 1, s.j)) {
-    const m = l.match(/^###\s+(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\s+·\s+(.+?)\s*$/);
-    if (m) out.push({ data: m[1], hora: m[2], usuario: m[3], linhas: [] });
-    else out.at(-1)?.linhas.push(l);
-  }
-  return out.map(({ linhas, ...c }) => ({ ...c, texto: linhas.join("\n").trim() }));
-}
+/** O documento que guarda os comentários do item: a ficha (fatia e bug), o registro (sustentação) ou a ficha do épico. */
+export const DOC_DOS_COMENTARIOS = { fatia: "ficha", bug: "ficha", "sustentação": "registro", "épico": "epico" };
 // a data e a hora do comentário, no relógio da máquina de quem comenta
 const dataHora = (d) => { const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
-const secaoDe = (t, titulo) => {
-  const ls = t.split("\n"), i = ls.findIndex((l) => l.trim() === `## ${titulo}`);
-  if (i < 0) return null;
-  let j = i + 1;
-  while (j < ls.length && !/^## /.test(ls[j])) j++;
-  return { ls, i, j, texto: ls.slice(i + 1, j).join("\n").trim() };
-};
-// troca o corpo da seção (ela nasce no fim se falta)
-const comSecao = (t, titulo, corpo) => {
-  const s = secaoDe(t, titulo);
-  if (!s) return `${t.replace(/\n*$/, "")}\n\n## ${titulo}\n${corpo}\n`;
-  return [...s.ls.slice(0, s.i + 1), corpo, "", ...s.ls.slice(s.j)].join("\n");
-};
-// o Pai no cabeçalho da ficha (`**Tipo:** fatia · **Pai:** pab-ep-03`)
-const comPai = (t, pai) => t.replace(/^\*\*Tipo:\*\*.*$/m, (l) => (/\*\*Pai:\*\*/.test(l) ? l.replace(/(\*\*Pai:\*\*\s*)[^·]*?(\s*·|$)/, (_, a, b) => `${a}${pai || "—"}${b}`)
-  : pai ? l.replace(/^(\*\*Tipo:\*\*\s*[^·]*?)(\s*·.*)?$/, (_, a, b) => `${a} · **Pai:** ${pai}${b ?? ""}`) : l));
 // quem fez cada etapa do item e quando, na `obs`: `cadastro | triagem | refinamento por <usuario> em AAAA-MM-DD`. A
 // etapa refeita troca a anotação anterior: fica a última
 export const comRastro = (obs, etapa, usuario, hoje) => junta(...(semValor(obs) ? [] : obs.split(" · ").filter((x) => !x.startsWith(`${etapa} por `))), `${etapa} por ${usuario} em ${hoje}`);
@@ -99,12 +69,8 @@ export function trabalhoNaSprint(item) {
 
 /** Edita a primeira tabela cujo cabeçalho começa com `coluna`: `fn` recebe as linhas como objetos (pelo nome da
  *  coluna) e pode alterá-las ou devolver outra lista. Só a linha que mudou é reescrita; as outras ficam como estão.
- *  `novas` ({ coluna: [depois de qual, na ordem de preferência] }) acrescenta a coluna que a tabela antiga não tem, só quando alguma linha a preenche:
- *  aí o cabeçalho, o separador e todas as linhas ganham a célula. */
-// as colunas que o backlog antigo não tem entram na primeira gravação que as usa, cada uma depois da dela
-export const COLUNAS_NOVAS = { novas: { release: ["pai"], "depende de": ["release", "pai"], tags: ["ib"] } };
-
-export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {}) {
+ *  O valor numa coluna que a tabela não tem lança: não se perde calado. */
+export function editarTabela(texto, coluna, fn) {
   const ls = texto.split("\n"), i = ls.findIndex((l) => l.trim().startsWith("|") && celulas(l)[0] === coluna);
   if (i < 0) throw new Error(`tabela ${coluna} não encontrada`);
   const cab = celulas(ls[i]);
@@ -112,41 +78,10 @@ export function editarTabela(texto, coluna, fn, { novas: colunasNovas = {} } = {
   while (j < ls.length && ls[j].trim().startsWith("|")) j++;
   const linhas = ls.slice(i + 2, j).map((l) => { const o = Object.fromEntries(celulas(l).map((v, k) => [cab[k], v])); return Object.defineProperties(o, { _texto: { value: l }, _antes: { value: JSON.stringify(o) } }); });
   const novas = fn(linhas, cab) ?? linhas;
-  const faltam = Object.keys(colunasNovas).filter((c) => !cab.includes(c) && novas.some((o) => o[c]));
-  if (faltam.length) {
-    const nova = [...cab];
-    for (const c of faltam) { const k = nova.indexOf(colunasNovas[c].find((x) => nova.includes(x))); nova.splice(k < 0 ? nova.length : k + 1, 0, c); }
-    return [...ls.slice(0, i), `| ${nova.join(" | ")} |`, `|${nova.map(() => "---").join("|")}|`, ...novas.map((o) => `| ${nova.map((c) => o[c] ?? "").join(" | ")} |`), ...ls.slice(j)].join("\n");
-  }
+  const fora = [...new Set(novas.flatMap((o) => Object.keys(o).filter((c) => o[c] && !cab.includes(c))))];
+  if (fora.length) throw new Error(`a tabela ${coluna} não tem a coluna ${fora.join(", ")}: rode npx sabia atualizar`);
   const escrita = novas.map((o) => (o._texto && JSON.stringify(o) === o._antes ? o._texto : `| ${cab.map((c) => o[c] ?? "").join(" | ")} |`));
   return [...ls.slice(0, i + 2), ...escrita, ...ls.slice(j)].join("\n");
-}
-
-/** Os itens das releases passam das listas `### Itens` do roadmap.md para a coluna `release` do backlog.md (a fatia sem
- *  release própria recebe a do épico), e as listas e o campo Tags saem do roadmap. O que a lista cita e o backlog não tem
- *  fica nela. Puro, para o `sabia atualizar`. → { roadmap, backlog, por: [{ release, ids }], tags: [{ release, tags }],
- *  ficou: [ids e textos] } ou nulo quando não há o que passar. */
-export function releasesParaColuna(roadmap, backlog) {
-  const lido = lerRoadmap(roadmap), tags = lido.releases.filter((r) => r.tags.length).map((r) => ({ release: r.release, tags: r.tags }));
-  // as listas como estão escritas: a da release com sub-releases o `lerRoadmap` esvazia, e ela não pode sumir daqui
-  const temLista = /^### itens\s*$/im.test(roadmap), temTags = /^\|\s*tags\s*\|/im.test(roadmap);
-  if (lido.formato !== "novo" || (!temLista && !temTags)) return null;
-  const linhas = tabela(backlog, "id"), { de } = releasesDosItens(lido, linhas.map((l) => ({ id: l.id, pai: semValor(l.pai) ? null : l.pai, release: semValor(l.release) ? null : l.release })));
-  const mudam = new Map(linhas.filter((l) => semValor(l.release) && de.has(l.id.toLowerCase())).map((l) => [l.id, de.get(l.id.toLowerCase())]));
-  const novo = mudam.size ? editarTabela(backlog, "id", (ls) => { for (const l of ls) if (mudam.has(l.id)) l.release = mudam.get(l.id); }, COLUNAS_NOVAS) : backlog;
-  const passou = new Set(tabela(novo, "id").filter((l) => !semValor(l.release)).map((l) => l.id.toLowerCase())), ficou = [], out = [];
-  let lista = null;
-  const fecha = () => { if (lista?.resto.length) out.push(lista.titulo, ...lista.resto, ""); lista = null; };
-  for (const l of roadmap.split("\n")) {
-    if (/^### itens\s*$/i.test(l)) { fecha(); lista = { titulo: l, resto: [] }; continue; }
-    if (lista && /^#{1,3} /.test(l)) fecha();
-    if (lista) { if (l.trim()) { const id = l.replace(/^\s*[-*]\s+/, "").split(/\s/)[0].replace(/[`*]/g, ""); if (!passou.has(id.toLowerCase())) { lista.resto.push(l); ficou.push(l.replace(/^\s*[-*]\s+/, "").trim()); } } continue; }
-    if (/^\|\s*tags\s*\|/i.test(l)) continue;
-    out.push(l);
-  }
-  fecha();
-  const por = lido.releases.map((r) => ({ release: r.release, ids: [...mudam].filter(([, x]) => x === r.release).map(([id]) => id) })).filter((x) => x.ids.length);
-  return { roadmap: out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n*$/, "\n"), backlog: novo, por, tags, ficou };
 }
 
 /** Quem está no quadro: o `usuario` do perfil desta máquina (`.sabia/local/perfil.json`), procurado no `equipe.json`.
@@ -278,21 +213,22 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const marca = !urgente ? "" : usuario.produto ? `urgente: ${porque}` : `pedido como urgente por ${usuario.usuario}: ${porque}`;
     // o próximo id da série, contando os cancelados, com a sigla da equipe
     const eqId = equipeDoCli(raiz, { equipe });
-    const id = proximoId(itens.map((l) => l.id), serie, eqId ? { sigla: eqId.sigla, ids_com_sigla: siglaDe(raiz).ids_com_sigla } : siglaDe(raiz));
+    const id = proximoId(itens.map((l) => l.id), serie, eqId?.sigla ?? siglaDe(raiz));
     const slug = titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 5).join("-") || "item";
     const obs = comRastro(junta(origem && `origem ${origem}`, marca), "cadastro", usuario.usuario, hoje);
     // as tags: a nova parecida com uma já gravada só entra confirmada (tags_novas_confirmadas)
     const conf = conferirTags(acao.tags, emUso(), acao.tags_novas_confirmadas);
     if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
     // a fatia e o bug com pai nascem na release do épico
-    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, release: (pai && releaseDe(pai)) || "", relator, ib, tags: celulaDeTags(conf.tags), obs, entrou_em: hoje }], COLUNAS_NOVAS);
+    const nova = editarTabela(backlog, "id", (ls) => [...ls, { id, "título": titulo, tipo, status: tipo === "épico" ? "a-moldar" : "nova", prioridade: urgente && usuario.produto ? "crítica" : "", pai, release: (pai && releaseDe(pai)) || "", relator, ib, tags: celulaDeTags(conf.tags), obs, entrou_em: hoje }]);
     const arquivos = { [BACKLOG]: nova }, esperado = limpo(acao.esperado, 300), passos = limpo(acao.passos, 300), deOnde = limpo(acao.origem_pedido, 120);
     if (tipo !== "bug" && (esperado || passos)) throw new Error("esperado e passos são do bug");
     if (tipo !== "sustentação" && deOnde) throw new Error("a origem do pedido é da sustentação");
-    const cabFicha = (t) => `**Tipo:** ${t}${pai ? ` · **Pai:** ${pai}` : ""}`;
-    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("fatia")}\n\n## Pedido\n${pedido}\n**Quem pediu:** ${relator}\n`;
-    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n${cabFicha("bug")}\n\n## Pedido\n**Passos:** ${passos || "—"} · **Atual:** ${pedido} · **Esperado:** ${esperado || "—"} · **Reproduzido:** detalhe insuficiente · **Quem pediu:** ${relator}\n`;
-    else if (tipo === "sustentação") arquivos[`${PLAN}/sustentacao/${id}-${slug}.md`] = `# ${id} · ${titulo}\n\n**Categoria:** ${serie} · **Origem:** ${deOnde || "—"} · **Pedido por:** ${relator} · **Prazo:** ${prazo || "—"} · **Responsável:** —\n\n## Pedido\n${pedido}\n\n## Critério de pronto\n\n## Atividade\n\n## Resposta\n\n## Horas\n| Data | Horas |\n|---|---|\n`;
+    // o `passos` do quadro é uma linha só: "1. abrir 2. salvar" vira um passo por número
+    const lista = passos.split(/(?:^|\s)\d+[.)]\s+/).map((x) => x.trim()).filter(Boolean), cab = { id, titulo, tipo, pai };
+    if (tipo === "fatia") arquivos[`${PLAN}/fatias/${id}-${slug}.json`] = serializar("ficha", { ...cab, pedido });
+    else if (tipo === "bug") arquivos[`${PLAN}/fatias/${id}-${slug}.json`] = serializar("ficha", { ...cab, passos: lista, atual: pedido, esperado, reproduzido: "detalhe insuficiente" });
+    else if (tipo === "sustentação") arquivos[`${PLAN}/sustentacao/${id}-${slug}.json`] = serializar("registro", { id, titulo, origem: deOnde, pedido_por: relator, prazo, pedido });
     for (const f of Object.keys(arquivos)) if (f !== BACKLOG && fs.existsSync(path.join(raiz, f))) throw new Error(`${f} já existe`);
     const aviso = tipo === "sustentação" ? `${id} já está na fila da sa-atender` : tipo === "épico" ? `${id} entra a moldar: o pitch é da sa-refinar.moldar` : `${id} entra como nova: a triagem é da sa-triar`;
     const avisoUrg = !urgente ? [] : usuario.produto ? [`${id} entra urgente (prioridade crítica): a política do acordos.json deixa puxar acima do WIP`] : [`${id} entra pedido como urgente: quem tem produto confirma na triagem`];
@@ -307,7 +243,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (!emUso().some((x) => x.tag === de)) throw new Error(`nenhum item usa a tag ${de}`);
     if (sonda) return SONDA;
     const n = itens.filter((l) => normalizarTags(l.tags).includes(de)).length;
-    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); }, COLUNAS_NOVAS);
+    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (normalizarTags(l.tags).includes(de)) l.tags = celulaDeTags(trocarTag(l.tags, de, para)); });
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${de} → ${para}`, avisos: [`${n} ${n === 1 ? "item trocou" : "itens trocaram"} ${de} por ${para}`] };
   }
   const item = itens.find((l) => mesmoId(l.id, acao.id));
@@ -319,7 +255,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (sonda) return SONDA;
     const conf = conferirTags(acao.tags, emUso(), acao.confirmadas);
     if (conf.pendentes.length) throw new Error(textoDasPendentes(conf.pendentes));
-    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id).tags = celulaDeTags(conf.tags); }, COLUNAS_NOVAS);
+    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id).tags = celulaDeTags(conf.tags); });
     if (nova === backlog || celulaDeTags(conf.tags) === celulaDeTags(item.tags)) throw new Error("nada mudou");
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: tags ${item.id}`, avisos: [] };
   }
@@ -337,7 +273,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const juntos = item.tipo === "épico" ? itens.filter((l) => l.pai && mesmoId(l.pai, item.id) && !TERMINAIS.includes(l.status) && releaseDe(l.id) === antes).map((l) => l.id) : [];
     // a fatia concluída do épico fica onde foi entregue: grava a release dela antes de a do épico mudar
     const ficam = item.tipo === "épico" && antes ? itens.filter((l) => l.pai && mesmoId(l.pai, item.id) && semValor(l.release) && !juntos.includes(l.id) && releaseDe(l.id) === antes).map((l) => l.id) : [];
-    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (l.id === item.id || juntos.includes(l.id)) l.release = para; else if (ficam.includes(l.id)) l.release = antes; }, COLUNAS_NOVAS);
+    const nova = editarTabela(backlog, "id", (ls) => { for (const l of ls) if (l.id === item.id || juntos.includes(l.id)) l.release = para; else if (ficam.includes(l.id)) l.release = antes; });
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: ${item.id} ${para ? `na release ${para}` : "sem release"}`, avisos: juntos.length ? [`${juntos.join(", ")} ${juntos.length === 1 ? "foi" : "foram"} junto`] : [] };
   }
   // depende: quem precisa terminar antes deste item (a lista inteira, no lugar da que havia). De quem tem produto ou
@@ -352,7 +288,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (ids.join() === lerDepende(item["depende de"]).join()) throw new Error("nada mudou");
     const erro = redeDe(itensDaRede(itens.map((l) => (l.id === item.id ? { ...l, "depende de": ids.join(", ") } : l)))).erros.find((e) => (e.ciclo ? !antes.some((x) => x.startsWith("ciclo")) || e.ciclo.includes(item.id) : e.id === item.id));
     if (erro) throw new Error(erro.texto);
-    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id)["depende de"] = ids.join(", "); }, COLUNAS_NOVAS);
+    const nova = editarTabela(backlog, "id", (ls) => { ls.find((l) => l.id === item.id)["depende de"] = ids.join(", "); });
     return { arquivos: { [BACKLOG]: nova }, remover: [], commit: `backlog: ${item.id} ${ids.length ? `depende de ${ids.join(", ")}` : "sem precedência"}`, avisos: fs.existsSync(path.join(raiz, PLAN, "cronograma.md")) ? ["confira o cronograma: npx sabia cronograma --refazer"] : [] };
   }
   // o ciclo onde a tarefa grava: a sprint aberta (scrum) ou o kanban.md (kanban)
@@ -387,6 +323,8 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
   const docs = arquivosDoItem(raiz, item, PLAN);
   const doc = (k) => (docs[k] && (textos[docs[k]] !== undefined || fs.existsSync(path.join(raiz, docs[k]))) ? ler(docs[k]) : null);
   const gravaDoc = (k, texto) => { out.arquivos[docs[k]] = texto; };
+  // as fichas e o registro, em JSON: muda só os campos ditos (o vazio sai do arquivo)
+  const mudaDoc = (k, campos) => { const atual = abrir(docs[k], doc(k)); gravaDoc(k, serializar(k, { ...atual, ...(typeof campos === "function" ? campos(atual) : campos) })); };
   // a tarefa do item na sprint aberta ou no kanban.md, pela regra do template sa-planejamento/sprint.md: a linha aberta
   // do trabalho (nasce se falta) passa por `fn`; sem sprint aberta, a tarefa segue sem datas. O kanban.md nasce vazio
   const lerCiclo = () => out.arquivos[sprint.arquivo] ?? (sprint.kanban && !fs.existsSync(path.join(raiz, sprint.arquivo)) && textos[sprint.arquivo] === undefined ? KANBAN_VAZIO : ler(sprint.arquivo));
@@ -402,10 +340,13 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     });
     if (nova !== original) out.arquivos[sprint.arquivo] = nova;
   };
-  const pitchSemDecisao = () => { const p = epico && item.status === "a-moldar" ? doc("pitch") : null; return p !== null && !secaoDe(p, "Decisão")?.texto ? p : null; };
-  // não investir: a decisão de investimento negativa, no pitch e na linha do épico (sa-refinar.moldar, passo decisao)
-  const naoInvestir = (pitch, motivo) => {
-    gravaDoc("pitch", comSecao(comAprovado(pitch, `${usuario.usuario} · ${hoje}`), "Decisão", `Decisão: cancelar · ${motivo}`));
+  // a ficha do épico, quando há pitch escrito: sem ele não há o que decidir
+  const doEpico = () => (doc("pitch") === null ? null : abrir(docs.epico, doc("epico") ?? semFicha()));
+  const semFicha = () => { throw new Error(`o ${item.id} não tem a ficha (${docs.epico.split("/").at(-1)}): rode npx sabia atualizar`); };
+  const investe = (decisao, motivo) => mudaDoc("epico", { investimento: { decisao, por: usuario.usuario, em: hoje, ...(motivo ? { motivo } : {}) } });
+  // não investir: a decisão de investimento negativa, na ficha e na linha do épico (sa-refinar.moldar, passo decisao)
+  const naoInvestir = (motivo) => {
+    investe("cancelar", motivo);
     naLinha((l) => { l.status = "cancelado"; l.motivo = junta(`não investir: ${motivo}`, `desde ${hoje}`); });
     out.commit = `${item.id} cancelar`;
   };
@@ -435,7 +376,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (!por && !(triagem && ate)) throw new Error(triagem ? "diga quem impede ou, para adiar, até quando" : "diga quem impede (área, pessoa ou item)");
     naLinha((l) => { l.motivo = junta(motivo, por && `por ${por}`, `desde ${hoje}`, ate && `até ${ate}`, `de ${l.status}`); l.status = epico ? "impedido" : "impedida"; if (triagem && !por) l.obs = comRastro(l.obs, "triagem", usuario.usuario, hoje); });
     out.commit = triagem && !por ? `backlog: triagem ${item.id}` : `${item.id} impedir`;
-    if (item.status === "em-andamento") out.avisos.push(item.tipo === "sustentação" ? "anote o impedimento na Atividade do registro" : "branch, MR e tarefa do EWM ficam como estão; anote o impedimento no Retomar do status.md");
+    if (item.status === "em-andamento") out.avisos.push(item.tipo === "sustentação" ? "anote o impedimento na Atividade do registro" : "branch, MR e tarefa do EWM ficam como estão; anote o impedimento no Retomar do status.json");
   } else if (acao.tipo === "liberar") {
     exige(false);
     if (!impedido) throw new Error(`${item.id} não está impedido`);
@@ -454,13 +395,13 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     const motivo = dup ? `duplicada de ${dup}` : limpo(acao.motivo);
     if (!motivo) throw new Error("diga o motivo do cancelamento");
     if (epico && itens.some((l) => l.pai === item.id && !TERMINAIS.includes(l.status))) throw new Error(`${item.id} tem fatias abertas: cancele o épico pela sa-refinar.ajustar`);
-    // o épico a moldar com o pitch sem decisão: cancelar é não investir, e a decisão vai também ao pitch
-    const pitch = usuario.produto ? pitchSemDecisao() : null;
-    if (pitch !== null) naoInvestir(pitch, motivo);
+    // o épico a moldar com o pitch sem decisão: cancelar é não investir, e a decisão vai também à ficha
+    const moldado = epico && item.status === "a-moldar" && usuario.produto ? doEpico() : null;
+    if (moldado && !moldado.investimento) naoInvestir(motivo);
     else naLinha((l, ls) => { l.status = epico ? "cancelado" : "cancelada"; l.motivo = junta(motivo, `desde ${hoje}`); fecharEpico(ls); });
-    if (triagem) naLinha((l) => { l.obs = comRastro(l.obs, "triagem", usuario.usuario, hoje); });
+    naLinha((l) => { l.obs = comRastro(l.obs, triagem ? "triagem" : "cancelamento", usuario.usuario, hoje); });
     // a sustentação cancelada diz o porquê na Resposta do registro
-    if (sustentacao && doc("registro") !== null) gravaDoc("registro", comSecao(doc("registro"), "Resposta", `cancelado: ${motivo}`));
+    if (sustentacao && doc("registro") !== null) mudaDoc("registro", { resposta: `cancelado: ${motivo}` });
     // a pasta da spec sai da branch base, para não valer como vigente nem prender artefato
     for (const base of [".kiro/specs", "openspec/changes"]) {
       const dir = path.join(raiz, base);
@@ -515,7 +456,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (!["P", "M", "G"].includes(tamanho)) throw new Error("escolha o tamanho: P, M ou G (maior que G é épico)");
     if (pai && !itens.some((l) => l.id === pai && l.tipo === "épico" && !TERMINAIS.includes(l.status))) throw new Error(`${pai} não é um épico aberto`);
     naLinha((l) => { l.status = "aceita"; l.tamanho = tamanho; l.prioridade = acao.prioridade === "crítica" ? "crítica" : ""; l.pai = pai; l.obs = comRastro(semFalta(l.obs), "triagem", usuario.usuario, hoje); });
-    if (doc("ficha") !== null && comPai(doc("ficha"), pai) !== doc("ficha")) gravaDoc("ficha", comPai(doc("ficha"), pai));
+    if (doc("ficha") !== null && (abrir(docs.ficha, doc("ficha")).pai ?? "") !== pai) mudaDoc("ficha", { pai });
     out.commit = `backlog: triagem ${item.id}`;
     out.avisos.push("a ficha (regras e cenários) é da sa-refinar.detalhar");
   } else if (acao.tipo === "pedir-informacao") {
@@ -531,13 +472,12 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     // a decisão de investimento (sa-refinar.moldar, passo decisao): de quem tem produto, com o pitch escrito
     soCom("produto", "tem produto");
     if (!epico || item.status !== "a-moldar") throw new Error(`${item.id} não é um épico a moldar`);
-    const pitch = doc("pitch");
-    if (pitch === null) throw new Error("o épico ainda não tem pitch.md: o pitch é da sa-refinar.moldar");
-    const ja = secaoDe(pitch, "Decisão")?.texto;
-    if (ja) throw new Error(`o pitch já tem a decisão (${ja.split("\n")[0]})`);
+    const ficha = doEpico();
+    if (ficha === null) throw new Error("o épico ainda não tem pitch.md: o pitch é da sa-refinar.moldar");
+    if (ficha.investimento) throw new Error(`o épico já tem a decisão (${ficha.investimento.decisao})`);
     if (sonda) return SONDA;
     if (acao.tipo === "investir") {
-      gravaDoc("pitch", comSecao(comAprovado(pitch, `${usuario.usuario} · ${hoje}`), "Decisão", "Decisão: investir"));
+      investe("investir");
       naLinha((l) => { l.status = "em-especificacao"; });
       naTarefa("especificação", (l) => { if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; });
       out.commit = `${item.id} investir`;
@@ -546,18 +486,18 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       const motivo = limpo(acao.motivo);
       if (!motivo) throw new Error("diga por que não investir");
       if (itens.some((l) => l.pai === item.id && !TERMINAIS.includes(l.status))) throw new Error(`${item.id} tem fatias abertas: cancele o épico pela sa-refinar.ajustar`);
-      naoInvestir(pitch, motivo);
+      naoInvestir(motivo);
     }
   } else if (acao.tipo === "aprovar-prd") {
-    // a aprovação do PRD (sa-prd.prd, passo aprovar): o Aprovado no topo; o status não muda, destrava o fatiamento
+    // a aprovação do PRD (sa-prd.prd, passo aprovar), na ficha; o status não muda, destrava o fatiamento
     soCom("produto", "tem produto");
     if (!epico || item.status !== "em-especificacao") throw new Error(`${item.id} não é um épico em especificação`);
-    const prd = doc("prd");
-    if (prd === null) throw new Error("o épico ainda não tem prd.md: o PRD é da sa-prd.prd");
-    if (aprovadoDe(prd)) throw new Error(`o PRD já está aprovado (${aprovadoDe(prd)})`);
-    if (doc("pitch") !== null && !/^Decisão: investir/.test(secaoDe(doc("pitch"), "Decisão")?.texto ?? "")) throw new Error("o pitch não diz \"Decisão: investir\"");
+    if (doc("prd") === null) throw new Error("o épico ainda não tem prd.md: o PRD é da sa-prd.prd");
+    const ficha = abrir(docs.epico, doc("epico") ?? semFicha());
+    if (ficha.prd) throw new Error(`o PRD já está aprovado (${ficha.prd.aprovado_por} · ${ficha.prd.aprovado_em})`);
+    if (ficha.investimento?.decisao !== "investir") throw new Error("a ficha do épico não diz que é para investir");
     if (sonda) return SONDA;
-    gravaDoc("prd", comAprovado(prd, `${usuario.usuario} · ${hoje}`));
+    mudaDoc("epico", { prd: { aprovado_por: usuario.usuario, aprovado_em: hoje } });
     out.commit = `${item.id} aprovar PRD`;
     out.avisos.push("o fatiamento é da sa-refinar.fatiar");
   } else if (acao.tipo === "aprovar-ficha") {
@@ -565,10 +505,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     // O conteúdo é de quem aprova, qualquer pessoa da equipe
     daEquipe();
     if (!fb || item.status !== "aceita") throw new Error(`${item.id} não é uma fatia ou um bug aceita`);
-    const ficha = doc("ficha");
-    if (ficha === null) throw new Error("o item ainda não tem ficha");
+    if (doc("ficha") === null) throw new Error("o item ainda não tem ficha");
     if (sonda) return SONDA;
-    gravaDoc("ficha", comAprovado(ficha, `${usuario.usuario} · ${hoje}`));
+    mudaDoc("ficha", { aprovado_por: usuario.usuario, aprovado_em: hoje });
     naLinha((l) => { l.status = "elegivel"; });
     naTarefa("especificação", (l) => { if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; l.concluida_em = hoje; }, false);
     out.commit = `backlog: refinamento ${item.id}`;
@@ -580,7 +519,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     if (sonda) return SONDA;
     const motivo = limpo(acao.motivo);
     if (!motivo) throw new Error("diga por que a aprovação sai");
-    if (doc("ficha") !== null) gravaDoc("ficha", comAprovado(doc("ficha"), "—"));
+    if (doc("ficha") !== null) mudaDoc("ficha", { aprovado_por: null, aprovado_em: null });
     naLinha((l) => { l.status = "aceita"; comObs(l, `aprovação retirada em ${hoje}: ${motivo}`); });
     out.commit = `backlog: refinamento ${item.id}`;
     if (abertas.some((x) => x.Trabalho === "desenvolvimento")) if (!sprint.kanban) out.avisos.push("a tarefa de desenvolvimento segue na sprint: devolva o item ao backlog se ele não entra mais");
@@ -610,10 +549,9 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       // estourada, quem tem produto decide
       const consumida = (sprint?.itens ?? []).filter((x) => x.Trabalho === "atendimento").length;
       const cabe = !sprint?.aberta || sprint.reserva == null || linhas.some((x) => x.Trabalho === "atendimento") || item.prioridade === "crítica" || consumida < sprint.reserva;
-      if (!cabe && !usuario.produto) throw new Error(`a reserva de capacidade da ${sprint.chave} estourou (${consumida} de ${sprint.reserva}): quem tem produto decide`);
-      if (sonda) return SONDA;
-      naLinha((l) => { l.status = "em-andamento"; l["responsável"] = usuario.usuario; if (!cabe) comObs(l, `reserva de capacidade estourada: puxar assim mesmo (${usuario.usuario}, ${hoje})`); });
-      if (doc("registro") !== null) gravaDoc("registro", doc("registro").replace(/(\*\*Responsável:\*\*[ \t]*)[^·\n]*/, (_, a) => `${a}${usuario.usuario}`));
+      if (sonda) return cabe ? SONDA : { ...SONDA, alerta: { farol: "amarelo", titulo: "Reserva de capacidade estourada", linhas: [`${sprint.chave}: ${consumida} de ${sprint.reserva} no atendimento, sem contar este`], botao: "Aceito puxar assim mesmo" } };
+      naLinha((l) => { l.status = "em-andamento"; l["responsável"] = usuario.usuario; if (!cabe) comObs(l, `reserva de capacidade estourada, ${consumida} de ${sprint.reserva}: puxar assim mesmo (${usuario.usuario}, ${hoje})`); });
+      if (doc("registro") !== null) mudaDoc("registro", { responsavel: usuario.usuario });
       naTarefa("atendimento", (l) => { l["Responsável"] = usuario.usuario; if (!ehData(l.iniciada_em)) l.iniciada_em = hoje; });
       out.commit = `${item.id} iniciar`;
       out.avisos.push("com ELM, a tarefa ATD é pela sa-elm.item");
@@ -638,20 +576,27 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
       // a resposta vai para o corpo do registro: sem título de seção no meio
       const resposta = String(acao.resposta ?? "").replace(/\r/g, "").replace(/^#+[ \t]*/gm, "").trim().slice(0, 4000);
       if (!resposta) throw new Error("escreva a resposta enviada, sem dado que identifique pessoas");
-      gravaDoc("registro", comSecao(doc("registro"), "Resposta", resposta));
+      mudaDoc("registro", { resposta });
       naLinha((l) => { l.status = "concluida"; l.concluida_em = hoje; });
       naTarefa("atendimento", (l) => { l.concluida_em = hoje; }, false);
       const origem = [item.obs?.match(new RegExp(`origem (${ID_FONTE})`))?.[1]].find((x) => partesDoId(x)?.serie === "ft");
-      if (origem) out.avisos.push(`a ${origem} pode seguir: quem desenvolve tira o ${item.id} do Em aberto do status.md dela`);
+      if (origem) out.avisos.push(`a ${origem} pode seguir: quem desenvolve tira o ${item.id} do Em aberto do status dela`);
       out.avisos.push("com ELM, finalize a tarefa pela sa-elm.finalizar");
     } else if (fb) {
       // concluir com o MR mesclado (sa-desenvolver.encerrar, passo concluir): só o registro da conclusão
       soCom("desenvolvedor", "é desenvolvedor");
       const mr = mesclados?.[item.id];
       if (!mr) throw new Error(mesclados ? "o MR do item ainda não foi mesclado: a conclusão vem depois do merge" : "não deu para conferir o MR do item");
-      const presa = viradaPresa(raiz, PLAN, item.id, tabela(ler(`${PLAN}/backlog.md`) ?? "", "id"), hoje);
-      if (presa) throw new Error(`a virada não fecha ainda: ${presa}`);
-      if (sonda) return SONDA;
+      const v = situacaoDaVirada(raiz, PLAN, item.id, tabela(ler(`${PLAN}/backlog.md`) ?? "", "id"), hoje), desvio = v && v.farol !== "verde";
+      if (sonda) return desvio ? { ...SONDA, alerta: { farol: v.farol, titulo: v.titulo, linhas: v.linhas, botao: v.botao, motivo: true, visto: sabiaNaVirada(v) } } : SONDA;
+      if (desvio) {
+        // a virada nunca é impedida: fica anotado quem aceitou, quando e o que a janela mostrava
+        const agoraFalta = sabiaNaVirada(v), visto = umaLinha(acao.visto, 20000);
+        const sabia = visto === agoraFalta ? visto : `${visto || "a lista não foi mostrada"}; ao gravar: ${agoraFalta}`;
+        out.arquivos[v.arquivo] = comDesvioDaVirada(ler(v.arquivo), { id: item.id, em: hoje, por: usuario.usuario, farol: v.farol, sabia, motivo: umaLinha(acao.motivo, 300) });
+        naLinha((l) => comObs(l, `virada com farol ${v.farol}, desvio aceito por ${usuario.usuario} em ${hoje}`));
+        out.avisos.push(`${v.titulo}: o desvio ficou registrado no ${v.arquivo.split("/").at(-1)}`);
+      }
       const data = ehData(mr.em) ? mr.em : hoje;
       naLinha((l, ls) => { l.status = "concluida"; l.concluida_em = data; fecharEpico(ls, data); });
       naTarefa("desenvolvimento", (l) => { l.concluida_em = data; }, false);
@@ -659,16 +604,15 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
     } else throw new Error("o épico se conclui com a última fatia");
     out.commit = `${item.id} concluir`;
   } else if (acao.tipo === "comentar") {
-    // o comentário é do item, não da tarefa: vai para o fim da seção Comentários do documento dele, em qualquer status
+    // o comentário é do item, não da tarefa: vai para o fim dos comentários do documento dele, em qualquer status
     daEquipe();
-    const k = DOC_DOS_COMENTARIOS[item.tipo], atual = k ? doc(k) : null;
-    if (atual === null) throw new Error(epico ? "o épico ainda não tem pitch: o comentário entra depois do moldar" : `${item.id} não tem ${k ?? "documento"} em ${PLAN}/`);
+    const k = DOC_DOS_COMENTARIOS[item.tipo];
+    if (!k || doc(k) === null) throw new Error(epico ? "o épico ainda não tem ficha: o comentário entra depois do moldar" : `${item.id} não tem ${k ?? "documento"} em ${PLAN}/`);
     if (sonda) return SONDA;
     // sem título no meio (o `###` é a marca do comentário) e sem comentário HTML, que a página não mostra
     const texto = String(acao.texto ?? "").replace(/\r\n?/g, "\n").replace(/<!--[\s\S]*?-->/g, "").replace(/^[ \t]*#+[ \t]*/gm, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 2000);
     if (!texto) throw new Error("escreva o comentário");
-    const s = secaoDe(atual, "Comentários");
-    gravaDoc(k, comSecao(atual, "Comentários", [s?.texto, `### ${dataHora(agora)} · ${usuario.usuario}\n${texto}`].filter(Boolean).join("\n\n")));
+    mudaDoc(k, (d) => ({ comentarios: [...(d.comentarios ?? []), { autor: usuario.usuario, quando: dataHora(agora), texto }] }));
     out.commit = `${item.id} comentário`;
   } else throw new Error("ação desconhecida");
 
@@ -678,7 +622,7 @@ export function preparar(raiz, acao, { usuario, agora = new Date(), textos = {},
 }
 
 // O rótulo de cada ação do item, e as que só aparecem quando valem (as outras aparecem desligadas, com o motivo)
-export const ROTULOS = {
+const ROTULOS = {
   aceitar: "Aceitar na triagem", "pedir-informacao": "Pedir informação", investir: "Investir no épico", "nao-investir": "Não investir", "aprovar-prd": "Aprovar o PRD",
   "aprovar-ficha": "Aprovar a ficha", "desaprovar-ficha": "Tirar a aprovação da ficha", assumir: "Assumir", concluir: "Concluir",
   prototipar: "Abrir a tarefa de protótipo", "encerrar-prototipo": "Encerrar o protótipo",
@@ -708,10 +652,10 @@ export function transicoesDe(raiz, item, { usuario, agora = new Date(), mesclado
     : nova && t === "impedir" ? "Adiar ou impedir" : nova && t === "cancelar" ? "Recusar ou marcar duplicado" : ROTULOS[t]);
   const out = [];
   for (const tipo of tipos) {
-    let motivo = null;
-    try { preparar(raiz, { tipo, id: item.id, sonda: true }, { usuario, agora, mesclados, memo, equipe }); } catch (e) { motivo = e.message; }
+    let motivo = null, alerta = null;
+    try { alerta = preparar(raiz, { tipo, id: item.id, sonda: true }, { usuario, agora, mesclados, memo, equipe }).alerta; } catch (e) { motivo = e.message; }
     if (motivo && SO_SE_VALE.includes(tipo)) continue;
-    out.push({ tipo, rotulo: rotulo(tipo), ok: !motivo, motivo });
+    out.push({ tipo, rotulo: rotulo(tipo), ok: !motivo, motivo, ...(alerta && { alerta }) });
   }
   // o épico a moldar com o pitch por decidir: cancelar é o Não investir
   return out.some((t) => t.tipo === "nao-investir" && t.ok) ? out.filter((t) => t.tipo !== "cancelar") : out;

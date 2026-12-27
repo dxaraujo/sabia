@@ -3,8 +3,7 @@
 ---
 ## Entrada
 
-Pedido direto: "confere com o EWM" (modo tarefas) ou "o DOORS mudou?" (modo artefatos); na migração do
-Sabiá 2, "confere os títulos da migração no EWM" (modo migração).
+Pedido direto: "confere com o EWM" (modo tarefas) ou "o DOORS mudou?" (modo artefatos).
 
 ## Faça
 
@@ -12,4 +11,4 @@ Inclua as regras (`sa-elm.regras`). Modo artefatos sem a fatia → pergunte qual
 
 ## Saída
 
-Modo tarefas → passo `tarefas`. Modo artefatos → passo `artefatos`. Modo migração → passo `titulos`. ELM não configurado → fim.
+Modo tarefas → passo `tarefas`. Modo artefatos → passo `artefatos`. ELM não configurado → fim.

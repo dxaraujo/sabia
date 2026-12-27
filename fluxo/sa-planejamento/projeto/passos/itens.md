@@ -29,11 +29,11 @@ O inventário confirmado.
   fundação → dados → regras → telas → virada.
 - As tabelas Perguntas, Já existe e Não vai do template: o que já existe leva o lugar no sistema novo, e cada pergunta com o dono e as fatias que ela segura.
   O prazo da pergunta sai do cronograma: a véspera do período da primeira fatia que ela segura.
-- A fatia que cita regra já sai com a Conferência com o legado na ficha: não crie item só de "testar paridade", salvo um antes
+- A ficha da fatia cita os ids das regras, a casa do molde e as perguntas que a seguram, e a verificação dela já compara com o legado: não crie item só de "testar paridade", salvo um antes
   da virada, que confere o Já existe. Regra que diz o que o sistema não faz pede um cenário que falha se ele fizer.
 - Corte de escopo é linha do Não vai, com o motivo e quem aprovou, nunca item apagado em silêncio.
 
-- O que o sistema novo já faz de cada regra sai sozinho na ficha (seção No sistema novo). Não o ponha no título, nas tags
+- O que o sistema novo já faz de cada regra fica no `confronto.md` e no `mapa-migracao.md`. Não o ponha no título, nas tags
   nem na obs: o backlog e o quadro não mostram isso.
 
 ## Saída

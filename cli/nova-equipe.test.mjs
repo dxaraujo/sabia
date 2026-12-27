@@ -33,10 +33,10 @@ beforeEach(() => {
   Object.assign(s.ctx, { exec: real, interativo: false, log: diz, gerarAgentes: () => ({ avisos: [], tabelaTipos: [] }), perguntar: async () => respostas.shift() ?? "", confirmar: async () => true,
     tela: { abrir: diz, fechar: diz, passo: diz, aviso: diz, cancelar: diz, nota: (t) => diz(t) } });
   escrever({
-    ".sabia/config/agentes.json": { alvos: ["opencode"], formato_spec: "kiro", elm: false, equipes: [{ sigla: "cor", nome: "Core", planejamento: PLAN, branch_base: "develop-cor" }], ids_com_sigla: true },
+    ".sabia/config/agentes.json": { alvos: ["opencode"], formato_spec: "kiro", elm: false, equipes: [{ sigla: "cor", nome: "Core", planejamento: PLAN, branch_base: "develop-cor" }] },
     ".sabia/sabia.md": "# P\n\n## Equipes\n\nIntro.\n\n| velha |\n\n## Projeto\n\nx\n",
     [`${PLAN}/backlog.md`]: "# Backlog\n\n| id | título |\n|---|---|\n| cor-ft-031 | Bloquear |\n",
-    [`${PLAN}/fatias/cor-ft-031-bloquear.md`]: "# cor-ft-031 · Bloquear\n",
+    [`${PLAN}/fatias/cor-ft-031-bloquear.json`]: JSON.stringify({ id: "cor-ft-031", titulo: "Bloquear", pedido: "x", tipo: "fatia" }),
     "app.txt": "x\n",
   });
   git("init", "-q", "-b", "develop-cor"); commit("inicial");
@@ -72,7 +72,7 @@ test("F10 a segunda equipe: o planejamento da primeira desce pelo git mv, a past
   assert.match(saida.at(-1), /git commit -m "equipes: pag entra; planejamento da cor em \.sabia\/planejamento\/cor"\n.*git push\n.*refs\/heads\/develop-pag/);
   // o histórico segue o arquivo movido
   git("commit", "-qm", "equipes");
-  assert.match(git("log", "--follow", "--format=%s", "--", `${PLAN}/cor/fatias/cor-ft-031-bloquear.md`), /equipes\ninicial/);
+  assert.match(git("log", "--follow", "--format=%s", "--", `${PLAN}/cor/fatias/cor-ft-031-bloquear.json`), /equipes\ninicial/);
   // a terceira não move ninguém
   assert.equal(await adicionar("cad", "--base", "develop-cad", "-y"), 0, erros.join());
   assert.deepEqual(cfg().equipes.map((e) => e.planejamento), [`${PLAN}/cor`, `${PLAN}/pag`, `${PLAN}/cad`]);
@@ -93,7 +93,7 @@ test("F10 a sigla com o nome de uma subpasta do planejamento também se move, e 
   assert.ok(tem(`${PLAN}/atas/atas/atas-ata-01-2026-12-01-x.md`) && tem(`${PLAN}/atas/epicos`) && tem(`${PLAN}/atas/backlog.md`));
 });
 
-test("F10 recusa sem mudar nada: migração pendente, sigla, base, alteração sem commit e mistura de pastas", async () => {
+test("F10 recusa sem mudar nada: sigla, base, alteração sem commit e mistura de pastas", async () => {
   await recusa(/diga a sigla/);
   await recusa(/já está no projeto/, "COR", "--base", "b", "-y");
   await recusa(/sigla 'ata' é uma série do Sabiá/, "ata", "--base", "b", "-y");
@@ -106,10 +106,8 @@ test("F10 recusa sem mudar nada: migração pendente, sigla, base, alteração s
   await recusa(/mudança no índice/, "pag", "--base", "b", "-y");
   escrever({ [`${PLAN}/pag/backlog.md`]: "x" }); commit();
   await recusa(/mistura o planejamento da cor com subpastas de equipe \(pag\)/, "pag", "--base", "b", "-y");
-  git("rm", "-rq", `${PLAN}/pag`); escrever({ ".sabia/config/agentes.json": { ...cfg(), ids_com_sigla: false } }); commit();
-  await recusa(/conclua a \.sabia\/migracao-v3\.md/, "pag", "--base", "b", "-y");
+  git("rm", "-rq", `${PLAN}/pag`); commit();
   // com duas equipes, arquivo solto entre as pastas
-  escrever({ ".sabia/config/agentes.json": { ...cfg(), ids_com_sigla: true } }); commit();
   assert.equal(await adicionar("pag", "--base", "develop-pag", "-y"), 0, erros.join());
   escrever({ [`${PLAN}/solto.md`]: "x" }); commit();
   await recusa(/não é pasta de equipe \(solto\.md\)/, "cad", "--base", "b", "-y");
@@ -125,7 +123,7 @@ test("F10 o gerador que recusa não deixa rastro, antes nem depois de mover", as
 });
 
 test("F10 no terminal pergunta o que falta; avisa da branch errada, do caminho antigo e do link que quebra", async () => {
-  escrever({ "docs/guia.md": `veja ${PLAN}/backlog.md\n`, [`${PLAN}/fatias/cor-ft-032-x.md`]: "[a](../../../app.txt) [b](../backlog.md)\n" }); commit();
+  escrever({ "docs/guia.md": `veja ${PLAN}/backlog.md\n`, [`${PLAN}/epicos/cor-ep-01-x/pitch.md`]: "[a](../../../../app.txt) [b](../../backlog.md)\n" }); commit();
   git("switch", "-qc", "outra");
   s.ctx.interativo = true; respostas = ["Pagamentos", "develop-pag", ""];
   assert.equal(await adicionar("pag"), 0, erros.join());
@@ -133,5 +131,5 @@ test("F10 no terminal pergunta o que falta; avisa da branch errada, do caminho a
   const t = saida.join("\n");
   assert.match(t, /você está em outra: este commit é da branch base \(develop-cor\)/);
   assert.match(t, /citam \.sabia\/planejamento\/ e não são trocados \(revise\): docs\/guia\.md\n/);
-  assert.match(t, /quebra ao descer um nível \(revise\): \.sabia\/planejamento\/cor\/fatias\/cor-ft-032-x\.md\n/);
+  assert.match(t, /quebra ao descer um nível \(revise\): \.sabia\/planejamento\/cor\/epicos\/cor-ep-01-x\/pitch\.md\n/);
 });

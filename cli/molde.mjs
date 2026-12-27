@@ -21,7 +21,26 @@ export function lerMolde(texto) {
     vazias: tabela(texto, "Casa vazia").filter((l) => limpo(l["Casa vazia"])).map((l) => { const [grupo, categoria] = limpo(l["Casa vazia"]).split(/\s+·\s+/); return { grupo, categoria: categoria ?? "", resposta: limpo(l.Resposta) }; }) };
 }
 
-export function errosDoMolde(m) {
+/** As casas do molde com o id de cada uma: [{ id: "CASA-01", grupo, categoria }]. A que ainda não tem ganha o próximo livre. */
+export function casasDoMolde(texto) {
+  const m = lerMolde(texto), out = tabela(texto, "Casa").filter((l) => /^CASA-\d+$/i.test(limpo(l.Casa))).map((l) => ({ id: limpo(l.Casa).toUpperCase(), grupo: limpo(l.Grupo), categoria: limpo(l.Categoria) }));
+  let n = Math.max(0, ...out.map((c) => Number(c.id.slice(5))));
+  for (const g of m.grupos) for (const c of m.categorias) if (!out.some((x) => k_(x.grupo) === k_(g.nome) && k_(x.categoria) === k_(c.nome))) out.push({ id: `CASA-${String(++n).padStart(2, "0")}`, grupo: g.nome, categoria: c.nome });
+  return out;
+}
+/** O molde com a tabela Casas em dia; null se já está. */
+export function comIdNasCasas(texto) {
+  const casas = casasDoMolde(texto), cel = (x) => x.replace(/(?<!\\)\|/g, "\\|");
+  if (!casas.length || tabela(texto, "Casa").length === casas.length) return null;
+  const linhas = `| Casa | Grupo | Categoria |\n|---|---|---|\n${casas.map((c) => `| ${c.id} | ${cel(c.grupo)} | ${cel(c.categoria)} |\n`).join("")}`;
+  const ls = texto.split("\n"), i = ls.findIndex((l) => /^\|\s*Casa\s*\|/.test(l));
+  if (i < 0) return `${texto.trimEnd()}\n\n## Casas\n\n${linhas}`;
+  let f = i; while (ls[f + 1]?.trim().startsWith("|")) f++;
+  ls.splice(i, f - i + 1, ...linhas.trimEnd().split("\n"));
+  return ls.join("\n");
+}
+
+function errosDoMolde(m) {
   const erros = [], tem = (xs, n) => xs.some((x) => k_(x.nome) === k_(n));
   if (!modoDe(m.modo)) erros.push(`Agrupar por: ${m.modo ?? "falta"} (é um destes: ${Object.keys(MODOS).join(" · ")})`);
   for (const [nome, xs] of [["grupo", m.grupos], ["categoria", m.categorias]]) {

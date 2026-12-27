@@ -1,6 +1,6 @@
 ---
 {"fluxo": "detalhar", "dono": "sa-especificador",
- "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn, artefatos afetados e o texto dos requisitos, até elegível", "refinar a ft-031", "detalhar a ft-031", "refinamento conjunto", "ficha da ft-031", "alterei ft-031"],
+ "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn, artefatos afetados e o texto dos requisitos, até elegível", "refinar a cor-ft-031", "detalhar a cor-ft-031", "refinamento conjunto", "ficha da cor-ft-031", "alterei cor-ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "aprovacao-do-cliente", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "elm"}},

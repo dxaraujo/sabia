@@ -7,7 +7,7 @@ Os arquivos que o fluxo grava e a mensagem do commit. Vai direto na branch base:
 
 - tudo de `<planejamento>/` (linhas de estado, documentos, fichas, requisitos, registros, ATAs, protótipos, arquivos da migração), menos as `provas/<id>.md`;
 - o oficial dos requisitos, `.sabia/planejamento/requisitos/`, só pelo `npx sabia requisitos`;
-- da pasta da spec, só `prototipos/` (e o `elm/` do formato antigo), e o `status.md` arquivado (Publicação);
+- da pasta da spec, só `prototipos/`, e o `status.json` arquivado (Publicação);
 - as Regras aprendidas do `.sabia/sabia.md`, a pedido, e a pasta local do ELM (`sa-elm.baixar`).
 
 O resto da spec, as `provas/<id>.md` e o código vão na branch `<id>`, com MR.
@@ -18,7 +18,7 @@ primeira linha, pelo template `sa-planejamento/kanban.md`.
 
 ## Faça
 
-Na IA autopilot (numa worktree) e no subagente, não grave: anote em Em aberto do `status.md` `cadastrar: <tipo> ·
+Na IA autopilot (numa worktree) e no subagente, não grave: anote em Em aberto do `status.json` `cadastrar: <tipo> ·
 <título> · origem <id>` (ou a linha que gravaria) e volte; o resumo devolve isso à pessoa.
 
 O comando faz o git e diz o que perguntar. `pergunte:` → faça a pergunta e, com o "sim", rode a linha `com o sim`;

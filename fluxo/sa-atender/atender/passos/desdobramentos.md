@@ -10,7 +10,7 @@ O item `concluida` ou `cancelada`, sem commit ainda (passo `finalizar`).
 1. Pergunte "algum desdobramento?".
    - Nada → siga para o commit.
    - Defeito, mudança ou outro item de Sustentação → cadastro comum (passo `cadastro`) com `origem <ID>` na `obs`.
-2. Lição, se houver, numa linha da seção Lições aprendidas do registro: lição · regra proposta. A resposta que se repete também
+2. Lição, se houver, um item nas `licoes_aprendidas` do registro: lição · regra proposta. A resposta que se repete também
    vira lição. As lições aprendidas vão para a curadoria na `sa-planejamento.retrospectiva` (agente `sa-especificador`).
    No modo kanban não há retrospectiva: mostre as lições do item numa tabela numerada, com a regra proposta, e pergunte uma vez quais viram regra (os números | nenhuma).
    A escolhida vira uma linha nas Regras aprendidas do `.sabia/sabia.md` (`- <regra> · origem <id> · AAAA-MM-DD`), no mesmo

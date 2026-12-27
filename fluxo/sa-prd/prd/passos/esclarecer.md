@@ -1,20 +1,20 @@
 ---
-{"resumo": "Roda a sa-entrevistar.entrevistar sobre o épico, gravando em Decisões e Em aberto do prd.md; com transcrição de reunião, oferece a sa-especificar.reuniao."}
+{"resumo": "Roda a sa-entrevistar.entrevistar sobre o épico, gravando nas decisões e no Em aberto da ficha do épico; com transcrição de reunião, oferece a sa-especificar.reuniao."}
 ---
 ## Entrada
 
-Os fatos do passo `entender` e o `prd.md`.
+Os fatos do passo `entender` , o `prd.md` e a ficha do épico.
 
 ## Faça
 
 1. **Reunião.** Há transcrição do épico em `.sabia/local/reunioes/` sem ATA → ofereça a `sa-especificar.reuniao`
    (opcional) antes da entrevista.
-2. **Entrevista.** `sa-entrevistar.entrevistar` sobre o épico, com o `prd.md` como documento: as decisões vão à
-   tabela Decisões e o que fica sem resposta ao Em aberto.
+2. **Entrevista.** `sa-entrevistar.entrevistar` sobre o épico, com a ficha do épico como documento: as decisões vão a
+   `decisoes`, e o que fica sem resposta, a `em_aberto`.
 
 ## Saída
 
-Decisões e Em aberto no `prd.md` → passo `similares`.
+Decisões e Em aberto na ficha → passo `similares`.
 
 ## Pare se
 

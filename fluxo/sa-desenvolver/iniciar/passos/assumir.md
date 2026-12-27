@@ -9,13 +9,13 @@ O item conferido e os avisos do passo `conferir`, a ficha (Regras, Cenários `CT
 ## Faça
 
 **Volta da virada** (branch `<id>` publicada): tamanho, trilha e autonomia são os já escolhidos (Trilha e Autonomia do
-`status.md`; no trivial, a do loop do item, `npx sabia loop mostrar <id> --json`, e sem ele nesta máquina, confirme
+`status.json`; no trivial, a do loop do item, `npx sabia loop mostrar <id> --json`, e sem ele nesta máquina, confirme
 só a autonomia): mostre e siga.
 
 Senão, leia o código do trecho tocado e mostre, de uma vez, os avisos do `conferir` e as escolhas abaixo com a recomendação; quem pega confirma ou
 corrige:
 
-1. **Tamanho**: o triado (`P` = horas · `M` ≈ 1 dia · `G` = 2–3 dias, chave `tamanhos` do `acordos.json`). O corrigido
+1. **Tamanho**: o triado (`P` em horas, `M` e `G` em dias: a chave `tamanhos` do `acordos.json`). O corrigido
    vai à linha do `backlog.md` no commit da atribuição.
    - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nasce a linha `ep-nn` (tipo `épico`, status
      `a-moldar`, `obs` `veio de ft-nnn`) e a FT fica `cancelada` com `obs` `virou ep-nn`, num commit só. Com os itens no ELM,
@@ -31,7 +31,7 @@ corrige:
    - `IA supervisionada` — o `sa-desenvolvedor` na sessão da pessoa;
    - `IA autopilot` — a sessão segue sozinha na worktree `.sabia/local/wt/<id>` até o MR aberto, pela recomendação de
      cada passo, e para com "precisa da pessoa" no que não pode decidir; a pessoa fica livre na branch base;
-   - `manual` — só a geração do código-fonte é da pessoa; `status.md`, branch e plano seguem como sempre.
+   - `manual` — só a geração do código-fonte é da pessoa; `status.json`, branch e plano seguem como sempre.
 4. **Branch**: o nome sugerido, `<prefixo><id>-<slug>`, com o id completo (com a sigla) em minúsculas e o prefixo
    do tipo do item no `prefixo_branch` do `agentes.json`: `fatia`, `bug` ou, no bug de prioridade `crítica`,
    `urgente` (ex.: `feature/cor-ft-031-…`, `bugfix/cor-ft-032-…` e `hotfix/cor-ft-033-…`). A urgente

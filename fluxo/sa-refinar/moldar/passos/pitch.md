@@ -1,19 +1,19 @@
 ---
-{"resumo": "Escreve o pitch.md de uma página na pasta do épico, com as perguntas pela sa-entrevistar e o vigente; regra sem fonte fica em aberto."}
+{"resumo": "Escreve o pitch.md de uma página e a ficha do épico na pasta dele, com as perguntas pela sa-entrevistar e o vigente; regra sem fonte fica em aberto."}
 ---
 ## Entrada
 
-O épico `a-moldar` (linha e `obs`; o `veio de ft-nnn` traz a ficha de origem) e o `pitch.md`, se já existe.
+O épico `a-moldar` (linha e `obs`; o `veio de ft-nnn` traz a ficha de origem) e o `pitch.md` e a ficha do épico, se já existem.
 
 ## Faça
 
 1. **Pasta.** `<planejamento>/epicos/ep-nn-<slug>/` nasce aqui, com o `pitch.md` pelo template
-   `sa-refinar/pitch.md` e a linha `**Aprovado:** —` no topo. Na retomada, siga do que já está escrito.
-2. **Seções**, em uma página: Problema · Limite de investimento (`<n> semanas`) · Esboço da solução · Riscos · Fora do escopo ·
-   Decisões (as tomadas antes da decisão de investir) · Em aberto (pergunta · para quem · bloqueia) · Decisão (vazia até o passo
-   `decisao`).
+   `sa-refinar/pitch.md` e a ficha `ep-nn-<slug>.json` pelo template `sa-refinar/epico.md`. Na retomada, siga do que já está escrito.
+2. **O texto**, no pitch, em uma página: Problema · Esboço da solução · Riscos · Fora do escopo. **O estruturado**, na ficha: o
+   `limite_de_investimento` (`<n> semanas`), as `decisoes` e o `em_aberto`; o `investimento` só nasce no passo `decisao`. O que não tem conteúdo não
+   aparece.
 3. **Perguntas** pela `sa-entrevistar.entrevistar`: até 5 por rodada, cada uma com a recomendação; os fatos do código
-   ela busca pela `sa-pesquisar`. Regra sem fonte fica em Em aberto.
+   ela busca pela `sa-pesquisar`. Regra sem fonte fica no `em_aberto` da ficha.
 4. **Vigente**: o oficial (`npx sabia requisitos situacao`), as specs arquivadas e, com os requisitos no ELM, a pasta local deles. Pasta
    desatualizada, pelo critério da `sa-elm.regras`: mostre a data e pergunte se baixa. A
    resposta não trava o pitch.
@@ -23,7 +23,7 @@ O épico `a-moldar` (linha e `obs`; o `veio de ft-nnn` traz a ficha de origem) e
 
 ## Saída
 
-O `pitch.md` escrito → passo `decisao`. A gravação vem depois da decisão, num commit só; sem decisão nesta sessão,
-o pitch grava sozinho (`ep-nn pitch`).
+O `pitch.md` e a ficha escritos → passo `decisao`. A gravação vem depois da decisão, num commit só; sem decisão nesta sessão,
+os dois gravam sozinhos (`ep-nn pitch`).
 
 Pergunta sem resposta fica em Em aberto.

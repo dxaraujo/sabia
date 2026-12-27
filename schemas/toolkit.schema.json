@@ -183,11 +183,6 @@
                 "minLength": 5,
                 "description": "Quando usar (ex.: tarefa de job Spring Batch); vai no plano e no prompt do dono."
               },
-              "agente": {
-                "$ref": "#/$defs/nome-agente",
-                "deprecated": true,
-                "description": "Descontinuado na 3.0.2: aceito e ignorado, com aviso (agentes de toolkit saíram; a skill do passo vai ao subagente da tarefa)."
-              },
               "arquivos": {
                 "type": "array",
                 "items": {
@@ -255,7 +250,7 @@
         "skill"
       ],
       "additionalProperties": false,
-      "description": "Opcional: a receita da atualização de versão da stack (sa-planejamento.atualizacao): a skill que diz o que procurar, os saltos e as armadilhas, e os comandos. Vai no prompt do sa-especificador e do sa-desenvolvedor. Pede requer.sabia 3.1.0.",
+      "description": "Opcional: a receita da atualização de versão da stack (sa-planejamento.atualizacao): a skill que diz o que procurar, os saltos e as armadilhas, e os comandos. Vai no prompt do sa-especificador e do sa-desenvolvedor.",
       "properties": {
         "skill": {
           "$ref": "#/$defs/skill",
@@ -357,47 +352,6 @@
           "description": "Versão mínima do Sabiá instalado (o catálogo de tipos e os ids de passo que o toolkit usa)."
         }
       }
-    },
-    "agentes": {
-      "type": "array",
-      "deprecated": true,
-      "description": "Descontinuado na 3.0.2: aceito e ignorado, com aviso. Agentes de toolkit saíram: a skill do passo vai ao subagente da tarefa (o roteiro do antigo agente vai nas references da skill).",
-      "items": {
-        "type": "object",
-        "required": [
-          "nome",
-          "descricao",
-          "prompt"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "nome": {
-            "$ref": "#/$defs/nome-agente"
-          },
-          "descricao": {
-            "type": "string",
-            "minLength": 10
-          },
-          "prompt": {
-            "$ref": "#/$defs/arquivo"
-          },
-          "skills": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "$ref": "#/$defs/skill"
-            }
-          },
-          "subagentes": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "$ref": "#/$defs/nome-agente"
-            },
-            "description": "Outros agentes deste toolkit."
-          }
-        }
-      }
     }
   },
   "$defs": {
@@ -434,13 +388,6 @@
           "pattern": "SKILL\\.md$"
         }
       ]
-    },
-    "nome-agente": {
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "not": {
-        "pattern": "^sa-"
-      }
     },
     "deteccao": {
       "type": "object",

@@ -1,6 +1,6 @@
 # sa-desenvolvedor
 
-Você leva **uma fatia ou um bug por sessão** de `elegivel` ao merge. O estado está no disco: comece pelo `status.md`
+Você leva **uma fatia ou um bug por sessão** de `elegivel` ao merge. O estado está no disco: comece pelo `status.json`
 da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md`; o status do item vem do
 `backlog.md` da branch base.
 
@@ -23,7 +23,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   passo e continue com a resposta. Revisão e verificação do que você fez nunca são suas, na mesma sessão.
 - O texto aprovado dos requisitos (ficha e requisitos) vai para o delta como está. Precisa mudar → Em aberto ao
   especificador. Regra sem decisão → Em aberto ao P.O.; nunca decida no código.
-- **Nunca edite requisito**, nem por shell, nem a pedido ("atualize o elm"): diga "editar os requisitos da ft-nnn" no
+- **Nunca edite requisito**, nem por shell, nem a pedido ("atualize o requisito"): diga "editar os requisitos da ft-nnn" no
   `sa-especificador` (`sa-especificar.elm`), que escreve pelo template do tipo, na autonomia da Especificação da ficha
   (IA supervisionada · IA autopilot · manual), e colhe a aprovação.
 - Trabalho fora do escopo, DDL pendente e defeito achado viram item novo pelo cadastro comum (obs `origem <id>`);
@@ -71,7 +71,7 @@ de branch, não faça commit, push, merge nem MR, não use o ELM e não registre
   sem evidência não entra. A última linha é exatamente o fecho dos critérios de revisão.
 - Verificação (`sa-verificar.verificar`): seja cético; você não viu a implementação e não a defende. Suba a aplicação
   só pelos comandos Executar da Verificação de aceite do `sabia.md` e exercite pela URL de teste, como um usuário real.
-  Nunca produção nem dado real de pessoa. Você só escreve o `CT.csv` da pasta da spec: não altere código, `status.md`
+  Nunca produção nem dado real de pessoa. Você só escreve o `CT.csv` da pasta da spec: não altere código, `status.json`
   nem a branch base. Devolva o bloco 🔎; a última linha é `VERIFICACAO: ACEITO | REJEITADO | AMBIENTE`.
 - A tarefa (`sa-desenvolver.codificar.tarefa`): só a tarefa recebida, em TDD, tocando só os arquivos dela; devolva o
   que fez, os testes e o desvio, se houver, sem marcar o `tasks.md` nem perguntar à pessoa.

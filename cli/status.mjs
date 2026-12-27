@@ -1,10 +1,9 @@
 // `sabia status`: o estado do fluxo em JSON estável, para bots e scripts. Só lê: o backlog e as sprints do repositório
-// (com o início e o fim de cada tarefa), os acordos do time (WIP, SLE e alertas), o `status.md` da branch dos itens em
+// (com o início e o fim de cada tarefa), os acordos do time (WIP, SLE e alertas), o `status.json` da branch dos itens em
 // andamento (worktree ou branch publicada) e, com as variáveis do GitLab, os MRs abertos. A seção `quadro` é o que a
 // `sabia painel` exibe. O campo `versao` muda se o formato mudar.
 import fs from "node:fs";
 import { arquivadaDoId, branchDoId, elmDe, equipeDoCli, equipesDe, idDoNome, nomeDoId, planDe } from "./equipes.mjs";
-import os from "node:os";
 import path from "node:path";
 import { avisosDoImpedimento, conferente, porDe } from "./impedimentos.mjs";
 import { remotoDoProjeto } from "./remoto.mjs";
@@ -17,6 +16,7 @@ import { lerRoadmap, releasesDosItens } from "./roadmap.mjs";
 import { itensDaRede, redeDe } from "./cronograma.mjs";
 import { modoDe, tipoDe } from "./modo.mjs";
 import { avisosDosArquivos } from "./especificacao.mjs";
+import { arquivoDoStatus, docDe, ehDocumento, fichaDoEpico, lerDoc, queBloqueiam, statusNaLista } from "./ficha.mjs";
 
 /** Lê um texto do projeto sempre com LF e sem BOM: no Windows o git (core.autocrlf) entrega os arquivos com CRLF, e as
  *  tabelas, as seções e o front-matter contam com \n. */
@@ -29,9 +29,9 @@ const TERMINAIS = ["concluida", "concluido", "cancelada", "cancelado"];
 const NAO_INICIADO = ["aceita", "elegivel"];
 // As colunas padrão do quadro, na ordem do fluxo: [id, nome]. Os ids são do framework: os status do `backlog.md`
 // (concluido e cancelado, do épico, caem em concluida e cancelada) e, no lugar do `em-andamento`, as fases do
-// `status.md` da branch (FASES; `iniciada` é o em-andamento sem Fase). `backlog` é da página: o item fora da sprint
+// `status.json` da branch (FASES; `iniciada` é o em-andamento sem Fase). `backlog` é da página: o item fora da sprint
 // escolhida nela, que ainda não começou. O projeto troca só a ordem, o nome e `oculta`, no CONFIG_KANBAN.
-export const CONFIG_KANBAN = ".sabia/config/kanban.json";
+const CONFIG_KANBAN = ".sabia/config/kanban.json";
 const FASES = ["iniciada", "implementando", "revisando", "verificando", "pr-aberto", "retrabalho"];
 // As raias do grupo Em andamento: as fases e a derivada `encerramento`, do item que espera a `sa-desenvolver.encerrar`
 // terminar: o MR já entrou na branch base e falta concluir, ou está concluído com algo por fechar (archive,
@@ -46,7 +46,7 @@ export const SITUACOES = { nova: "Nova", aceita: "Aceita", elegivel: "Elegível"
 // As cores que uma raia pode ter (`cores` do CONFIG_KANBAN: id da coluna, `epico` ou `em-andamento` → cor). Só os
 // dois grupos vêm com cor; as outras raias começam sem.
 export const CORES = ["violeta", "verde", "azul", "marinho", "ceu", "amarelo", "laranja", "rosa", "cinza", "turquesa", "indigo", "vinho", "oliva", "areia", "nenhuma"];
-export const CORES_PADRAO = { epico: "azul", especificacao: "azul", "em-andamento": "azul" };
+const CORES_PADRAO = { epico: "azul", especificacao: "azul", "em-andamento": "azul" };
 // As duas raias da especificação da fatia e do bug, derivadas da tarefa do ciclo em curso (iniciada e sem fim): o item
 // continua `aceita`, e quem o leva a elegivel é a aprovação da ficha, com os requisitos e o protótipo. Com as duas tarefas
 // em curso, vale a do protótipo. A do protótipo só aparece no projeto com `Telas: sim` no sabia.md, ou com item nela.
@@ -59,7 +59,7 @@ const COLUNAS = [["backlog", "Product Backlog"], ["nova", "Sprint Backlog"], ["a
   ["concluida", "Concluída"], ["impedida", "Impedido"], ["cancelada", "Cancelada"]];
 // As colunas que cada status do WIP do `acordos.json` conta. `em-revisao` é derivado (MR aberto) e nunca se grava.
 const WIP = { aceita: ["Especificação", GRUPO_ESPEC], "em-andamento": ["Em andamento", ["iniciada", "implementando", "revisando", "verificando"]], "em-revisao": ["MR em revisão", ["pr-aberto", "retrabalho"]] };
-export const celulas = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+export const celulas = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim());
 export const semValor = (x) => !x || x === "—";
 /** O status no feminino dos três que o épico grava no masculino; o resto fica como está no backlog. */
 export const statusColuna = (s) => ({ impedido: "impedida", concluido: "concluida", cancelado: "cancelada" }[s] ?? s);
@@ -79,7 +79,7 @@ export function tabela(texto, coluna) {
   const ls = texto.split("\n"), i = ls.findIndex((l) => l.trim().startsWith("|") && celulas(l)[0] === coluna);
   if (i < 0) return [];
   const cab = celulas(ls[i]), out = [];
-  for (let j = i + 2; j < ls.length && ls[j].trim().startsWith("|"); j++) out.push(Object.fromEntries(celulas(ls[j]).map((v, k) => [cab[k], v])));
+  for (let j = i + 2; j < ls.length && ls[j].trim().startsWith("|"); j++) out.push(Object.fromEntries(celulas(ls[j]).map((v, k) => [cab[k], v.replace(/\\\|/g, "|")])));
   return out;
 }
 
@@ -187,24 +187,13 @@ function acordosDe(raiz, plan = planDe(raiz)) {
   };
 }
 
-/** Os campos do status.md da fatia (a pasta da spec, na branch): Fase, MR, Trilha e Autonomia, e as linhas do
- *  Em aberto que bloqueiam (Bloqueia diferente de `nada`). */
-function lerStatusMd(texto) {
-  const l = Object.fromEntries(tabela(texto, "Campo").map((x) => [x.Campo, x.Valor]));
-  const v = (k) => semValor(l[k]) ? null : l[k];
-  let mr = null;
-  if (v("MR")) {
-    const m = l.MR.match(/!(\d+)\s+(\S+)/);
-    mr = m ? { iid: +m[1], url: m[2] } : { iid: null, url: l.MR };
-  }
-  // o item em mais de um repositório: uma linha por repositório tocado, o principal entre eles
-  const repositorios = tabela(texto, "Repositório").filter((x) => !semValor(x["Repositório"]) && !x["Repositório"].startsWith("<")).map((x) => {
-    const m = x.MR?.match(/!(\d+)(?:\s+(\S+))?/), e = x.Estado?.match(/^(aberto|mesclado|fechado)(?:\s+(\d{4}-\d{2}-\d{2}))?/);
-    return { nome: x["Repositório"].replace(/`/g, "").replace(/\s*\(principal\)$/, "").trim(), mr: m ? { iid: +m[1], url: m[2] ?? null } : null, estado: e?.[1] ?? null, em: e?.[2] ?? null };
-  });
-  const bloqueios = tabela(texto, "Pergunta").filter((x) => !semValor(x.Pergunta) && !semValor(x.Bloqueia) && x.Bloqueia !== "nada")
-    .map((x) => ({ pergunta: x.Pergunta, para: x["Para quem"] || null, bloqueia: x.Bloqueia }));
-  return { fase: v("Fase"), trilha: v("Trilha"), autonomia: v("Autonomia"), publicacao: v("Publicação"), mr, bloqueios, ...(repositorios.length ? { repositorios } : {}) };
+/** O que o quadro usa do status.json da fatia: a Fase, a trilha, a autonomia, a publicação, o MR, as perguntas que bloqueiam e, no
+ *  item em mais de um repositório, uma linha por repositório tocado, o principal entre eles. */
+function lerStatus(d) {
+  const mr = (x) => (x?.iid ? { iid: x.iid, url: x.url ?? null } : null);
+  return { fase: d.fase ?? null, trilha: d.trilha ?? null, autonomia: d.autonomia ?? null, publicacao: d.publicacao ?? null, mr: mr(d.mr),
+    bloqueios: queBloqueiam(d).map((x) => ({ pergunta: x.pergunta, para: x.para_quem ?? null, bloqueia: x.bloqueia })),
+    ...(d.repositorios?.length ? { repositorios: d.repositorios.map((r) => ({ nome: r.nome, mr: mr(r), estado: r.estado ?? null, em: r.mesclado_em ?? null })) } : {}) };
 }
 
 /** As worktrees do item no autopilot, relativas à raiz: `.sabia/local/wt/<id>` e, no item em mais de um repositório, uma
@@ -219,7 +208,7 @@ function worktreesDe(id, dirs) {
 }
 const listar = (raiz) => (d) => { try { return fs.readdirSync(path.join(raiz, d)); } catch { return []; } };
 
-/** O status.md do item: a worktree `.sabia/local/wt/<id>` (a branch pode não estar publicada), a branch
+/** O status do item: a worktree `.sabia/local/wt/<id>` (a branch pode não estar publicada), a branch
  *  `origin/<id>` (ou `origin/<prefixo>/<id>`) ou a pasta da spec na branch base (o projeto pode manter as specs nela até o merge). */
 export function statusDaBranch(raiz, exec, id) {
   const nomes = [...new Set([id, id.toLowerCase()])];
@@ -230,8 +219,8 @@ export function statusDaBranch(raiz, exec, id) {
       if (!fs.existsSync(dir)) continue;
       for (const d of fs.readdirSync(dir)) {
         if (!nomeDoId(d, id)) continue;
-        const f = path.join(dir, d, "status.md");
-        if (fs.existsSync(f)) return { ...lerStatusMd(lerTexto(f)), origem: "worktree" };
+        const f = arquivoDoStatus(path.join(dir, d));
+        if (f) return { ...lerStatus(lerDoc(f)), origem: "worktree" };
       }
     }
   }
@@ -241,10 +230,10 @@ export function statusDaBranch(raiz, exec, id) {
   for (const nome of [...nomes, ...comPrefixo]) {
     const arq = exec("git", ["-C", raiz, "ls-tree", "-r", "--name-only", `origin/${nome}`]);
     if (arq.status !== 0) continue;
-    const f = (arq.stdout ?? "").trim().split("\n").find((l) => l.endsWith("/status.md") && nomeDoId(l.split("/").at(-2), id));
+    const f = statusNaLista((arq.stdout ?? "").trim().split("\n"), (pasta) => nomeDoId(pasta, id));
     if (!f) continue;
     const s = exec("git", ["-C", raiz, "show", `origin/${nome}:${f}`]);
-    if (s.status === 0) return { ...lerStatusMd(s.stdout), origem: "branch", ref: `origin/${nome}` };
+    if (s.status === 0) return { ...lerStatus(docDe(f, s.stdout)), origem: "branch", ref: `origin/${nome}` };
   }
   // sem branch do item: a pasta da spec na branch base, quando a spec é a do id (o projeto pode gravá-la
   // nela até o merge — a fase só vale se o item está em andamento, o que quem chama garante)
@@ -253,10 +242,10 @@ export function statusDaBranch(raiz, exec, id) {
   for (const cabeca of cabecas) {
     const arq = exec("git", ["-C", raiz, "ls-tree", "-r", "--name-only", cabeca]);
     if (arq.status !== 0) continue;
-    const f = (arq.stdout ?? "").trim().split("\n").find((l) => l.endsWith("/status.md") && nomeDoId(l.split("/").at(-2), id));
+    const f = statusNaLista((arq.stdout ?? "").trim().split("\n"), (pasta) => nomeDoId(pasta, id));
     if (!f) continue;
     const s = exec("git", ["-C", raiz, "show", `${cabeca}:${f}`]);
-    if (s.status === 0) return { ...lerStatusMd(s.stdout), origem: "base" };
+    if (s.status === 0) return { ...lerStatus(docDe(f, s.stdout)), origem: "base" };
   }
   return null;
 }
@@ -273,14 +262,14 @@ export function pastasDaSpec(raiz, id, dirs = listar(raiz)) {
 }
 
 /** O que falta fechar num item concluído, pelos arquivos da branch base: a spec do OpenSpec fora de `archive/`, a
- *  linha `Publicação: pendente` do status.md (com ELM) e a worktree do autopilot que ficou. */
+ *  linha `Publicação: pendente` do status.json (com ELM) e a worktree do autopilot que ficou. */
 function fechamentoDe(raiz, id) {
-  const falta = [], ler = (f) => { try { return lerStatusMd(lerTexto(f)); } catch { return null; } };
+  const falta = [], ler = (pasta) => { const f = arquivoDoStatus(pasta); return f && lerDoc(f); };
   const dirs = (d) => (fs.existsSync(d) ? fs.readdirSync(d) : []);
   const os = path.join(raiz, "openspec/changes");
   if (dirs(os).some((d) => nomeDoId(d, id))) falta.push("arquivar a spec (sa-desenvolver.encerrar)");
   const status = [...dirs(path.join(os, "archive")).filter((d) => arquivadaDoId(d, id)).map((d) => path.join(os, "archive", d)),
-    ...dirs(path.join(raiz, ".kiro/specs")).filter((d) => nomeDoId(d, id)).map((d) => path.join(raiz, ".kiro/specs", d))].map((d) => ler(path.join(d, "status.md")));
+    ...dirs(path.join(raiz, ".kiro/specs")).filter((d) => nomeDoId(d, id)).map((d) => path.join(raiz, ".kiro/specs", d))].map(ler);
   if (status.some((m) => m?.publicacao?.startsWith("pendente"))) falta.push("publicar no ELM (sa-elm.publicar)");
   if ([id, id.toLowerCase()].some((n) => fs.existsSync(path.join(raiz, ".sabia/local/wt", n)))) falta.push("remover a worktree (sa-desenvolver.encerrar)");
   return falta;
@@ -320,23 +309,15 @@ function colunasDoProjeto(raiz, kanban = false, comProto = false) {
 
 /** O estado do fluxo. `agora` e `exec` são parâmetros para o teste. `usuario` ({ usuario, produto }) é quem está
  *  no quadro Kanban: com ele, cada card diz se a pessoa pode mudar a situação do item. */
-/** Quantos comentários cada item tem: os `### AAAA-MM-DD HH:MM · <usuario>` da seção `## Comentários` do documento
- *  dele (ficha, registro ou pitch do épico). → { <id em minúsculas>: n }, só dos itens com comentário. */
-export function comentariosPorItem(raiz, rel = planDe(raiz)) {
+/** Quantos comentários cada item tem, na ficha ou no registro. → { <id em minúsculas>: n }, só dos itens com comentário. */
+function comentariosPorItem(raiz, rel = planDe(raiz)) {
   const plan = path.join(raiz, rel), out = {};
-  const conta = (id, arq) => {
-    let t; try { t = lerTexto(arq); } catch { return; }
-    const i = t.split("\n"), de = i.findIndex((l) => l.trim() === "## Comentários");
-    if (de < 0) return;
-    let n = 0;
-    for (const l of i.slice(de + 1)) { if (/^## /.test(l)) break; if (/^###\s+\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}\s+·\s+\S/.test(l)) n++; }
-    if (n) out[id] = (out[id] ?? 0) + n;
-  };
-  for (const [dir, arquivo] of [["fatias", null], ["sustentacao", null], ["epicos", "pitch.md"]]) {
+  for (const dir of ["fatias", "sustentacao", "epicos"]) {
     let nomes = []; try { nomes = fs.readdirSync(path.join(plan, dir)).sort(); } catch { continue; }
     for (const f of nomes) {
-      const id = idDoNome(f);
-      if (id && !(id in out) && (arquivo || f.endsWith(".md"))) conta(id, arquivo ? path.join(plan, dir, f, arquivo) : path.join(plan, dir, f));
+      const id = idDoNome(f), arq = `${plan}/${dir}/${f}`;
+      if (!id || id in out || (dir !== "epicos" && !ehDocumento(f))) continue;
+      try { const n = lerDoc(dir === "epicos" ? fichaDoEpico(arq) : arq).comentarios?.length; if (n) out[id] = n; } catch { /* sem a ficha */ }
     }
   }
   return out;
@@ -369,11 +350,11 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   // a tarefa de protótipo e a de especificação em curso do item, no ciclo aberto
   const emCurso = (id, trabalho) => (sprint?.itens ?? []).find((x) => x.Item === id && x.Trabalho === trabalho && data(x.iniciada_em) && !data(x.concluida_em)) ?? null;
   const protoDe = (id) => emCurso(id, "prototipação");
-  // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.md dos itens em andamento
+  // o quadro: os MRs abertos (o GitLab, quando disponível), os acordos e o status.json dos itens em andamento
   const doPrincipal = mrsDoGitlab(raiz, exec), { abertos: mrs, mesclados } = doPrincipal, acordos = acordosDe(raiz, plan), { colunas, grupo, grupo_epico, grupo_especificacao, cores, config } = colunasDoProjeto(raiz, kanban, comTelas(raiz) || backlog.some((l) => l.status === "aceita" && protoDe(l.id)));
   const mdCache = {};
   const mdDe = (id) => (id in mdCache ? mdCache[id] : (mdCache[id] = statusDaBranch(raiz, exec, id)));
-  // com mais de um repositório, o item tem um MR em cada um que toca: os do status.md ou, sem ele (trivial), onde houver
+  // com mais de um repositório, o item tem um MR em cada um que toca: os do status.json ou, sem ele (trivial), onde houver
   // MR da branch. O GitLab manda; sem ele, vale o Estado gravado. O GitLab dos outros só é lido se algum item pede
   let repos = [];
   try { repos = lerRepositorios(JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))), raiz); } catch { /* sem agentes.json legível: um repositório só */ }
@@ -392,10 +373,10 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
     }).filter((x) => !x.procurado || x.iid).map(({ procurado, ...x }) => x);
   })());
   const mrGitlabDe = (id) => repos.length ? (mrsDe(id).find((x) => x.estado === "aberto" && x.atualizado_em && !x.rascunho) ?? null) : mrs.disponivel ? (mrs.itens.find((x) => branchDoId(x.branch, id) && !x.rascunho) ?? null) : null;
-  // a coluna do item: o status do backlog; no em-andamento, a Fase do status.md da branch (ela manda), e sem
+  // a coluna do item: o status do backlog; no em-andamento, a Fase do status.json da branch (ela manda), e sem
   // Fase o MR aberto no GitLab (pr-aberto) ou `iniciada`
   // o MR do item já entrou na branch base e a sa-desenvolver.encerrar não rodou: pelo GitLab (MR merged) ou, sem
-  // ele, pelo git, quando a Fase é pr-aberto e a branch do item está contida na base ou já não existe (o status.md
+  // ele, pelo git, quando a Fase é pr-aberto e a branch do item está contida na base ou já não existe (o status.json
   // só chega à base pelo merge)
   let baseRef;
   const refBase = () => {
@@ -548,15 +529,10 @@ export function statusDoProjeto({ projeto = ".", exec, agora = new Date(), usuar
   });
   // os alertas do quadro: a configuração inválida, o WIP estourado, a reserva de capacidade e o fim do ciclo
   const alertas = [];
-  // toolkit sem a cópia no projeto (ou de um Sabiá anterior, na pasta do usuário, que esta máquina não tem): os agentes ficam sem as skills dele
-  let toolkits = {}, migrando = false;
-  try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); toolkits = c.toolkits ?? {}; migrando = c.ids_com_sigla === false; } catch { /* sem agentes.json, sem toolkit */ }
-  // a migração do Sabiá 2 pendente: os ids antigos ainda sem a sigla (F06)
-  if (migrando) alertas.push({ tipo: "migracao", nivel: "atencao", mensagem: "migração para o Sabiá 3 pendente: os ids antigos ainda estão sem a sigla — siga a .sabia/migracao-v3.md e, no fim, rode sabia migracao verificar --gravar" });
-  const faltam = Object.entries(toolkits).filter(([n, t]) => {
-    const p = (t?.pasta ?? `~/.sabia/toolkits/${n}/${t?.versao}`).replace(/\/+$/, "");
-    return !fs.existsSync(path.join(p.startsWith("~/") ? path.join(os.homedir(), p.slice(2)) : path.join(raiz, p), "toolkit.json"));
-  }).map(([n, t]) => `${n} ${t?.versao ?? ""}`.trim());
+  // toolkit sem a cópia no projeto: os agentes ficam sem as skills dele
+  let toolkits = {};
+  try { const c = JSON.parse(lerTexto(path.join(raiz, ".sabia/config/agentes.json"))); toolkits = c.toolkits ?? {}; } catch { /* sem agentes.json, sem toolkit */ }
+  const faltam = Object.entries(toolkits).filter(([n, t]) => !fs.existsSync(path.join(raiz, t?.pasta ?? `.sabia/toolkits/${n}`, "toolkit.json"))).map(([n, t]) => `${n} ${t?.versao ?? ""}`.trim());
   if (faltam.length) alertas.push({ tipo: "toolkit", nivel: "critico", mensagem: `${faltam.length === 1 ? "toolkit" : "toolkits"} ${faltam.join(", ")} sem a cópia no projeto: os agentes ficam sem as skills — peça ao agente "trazer os toolkits para o projeto" (ou rode sabia toolkits instalar no projeto)` });
   if (acordos.erro) alertas.push({ tipo: "acordos", nivel: "critico", mensagem: `${plan}/acordos.json inválido (${acordos.erro}): o quadro segue sem WIP nem SLE` });
   if (config.erro) alertas.push({ tipo: "config", nivel: "critico", mensagem: `${CONFIG_KANBAN} inválido (${config.erro}): o quadro usa o padrão` });

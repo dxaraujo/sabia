@@ -13,5 +13,5 @@ A coleta e a pessoa.
 - Linhas da sprint aberta com Responsável igual à pessoa e item não terminal (especificação, prototipação,
   desenvolvimento, atendimento).
 - Itens sustentação com ela como responsável.
-- Com `produto`: documentos esperando `Aprovado:` e decisão de investimento.
-- Com `especificador`: requisito sem aprovação e `Publicação: pendente`.
+- Com `produto`: épicos esperando a decisão de investimento ou a aprovação do PRD.
+- Com `especificador`: requisito sem aprovação e `publicacao: pendente`.

@@ -18,8 +18,8 @@ a ação recomendada:
 | o mesmo, sem mudar | — (só citado) | `<sigla>-<id do ELM>` |
 
 - **Impacto.** Para cada altera e exclui, quem cita o requisito (a HF que embute a REG, a EL da tela) e se muda
-  também: muda → linha própria; não muda → só citado no texto.
-- A decisão da pessoa vai à tabela Decisões do `prd.md`.
+  também: muda → entra na tabela com a ação dele; não muda → só citado no texto.
+- A decisão da pessoa vai às `decisoes` da ficha do épico.
 - **Em desenvolvimento.** O `npx sabia requisitos situacao` diz que uma fatia está com o requisito → conte à pessoa qual e o que ela
   muda: o texto do épico parte do dela, e só vai ao oficial depois do MR dela.
 - A versão de referência não fica no PRD: entra nos artefatos afetados da ficha, no detalhar.
@@ -30,4 +30,4 @@ A ação e o id de cada requisito → passo `escrever`.
 
 ## Pare se
 
-Nenhum caso próprio deste passo: requisito que surgir depois volta aqui antes de virar bloco.
+Nenhum caso próprio deste passo: requisito que surgir depois volta aqui antes de entrar na ficha.

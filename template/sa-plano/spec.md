@@ -7,7 +7,7 @@ A pasta da spec é `.kiro/specs/<id>-<slug>/` (Kiro) ou `openspec/changes/<id>-<
 `formato_spec` do `agentes.json`. O texto é no idioma do projeto; os títulos que a ferramenta valida ficam
 exatamente como abaixo (em inglês, no Kiro e no OpenSpec). Seção sem conteúdo não aparece, salvo o título que a
 ferramenta exige. Plano curto: quem aprova lê tudo numa sentada, e nada se repete entre os arquivos. Não existe arquivo `plano.md`: o plano é a spec da
-matriz abaixo, com o `status.md`.
+matriz abaixo, com o `status.json`.
 
 ## Matriz trilha × formato
 
@@ -18,7 +18,7 @@ matriz abaixo, com o `status.md`.
 | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md`, delta MODIFIED, `tasks.md` |
 | completo | `requirements.md` → `design.md` → `tasks.md`, numa passada, com a revisão do agente no fim | `proposal.md`, delta, `design.md`, `tasks.md` |
 
-Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
+Rápida e completo têm também `status.json` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
 `.openspec.yaml`. O texto dos requisitos não fica aqui: mora em `<planejamento>/fatias/<id>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 
 **Os modelos de cada arquivo** estão no template do formato do `agentes.json` (`formato_spec`): o template

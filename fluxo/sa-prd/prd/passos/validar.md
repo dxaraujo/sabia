@@ -1,13 +1,13 @@
 ---
-{"resumo": "Sem perguntar, aplica o checklist do template prd.md e a Validação formal do template de cada tipo."}
+{"resumo": "Sem perguntar, aplica o checklist do template prd.md, confere a ficha do épico e a Validação formal do template de cada tipo."}
 ---
 ## Entrada
 
-O `prd.md` escrito.
+O `prd.md` e a ficha do épico escritos.
 
 ## Faça
 
-1. **Checklist.** Sem perguntar, aplique o Checklist do template `sa-prd/prd.md`: seções preenchidas, todo
+1. **Checklist.** Sem perguntar, aplique o Checklist do template `sa-prd/prd.md` e rode `npx sabia planejamento conferir`: seções preenchidas, todo
    requisito com id e ação, nenhuma regra sem fonte e todo em aberto com Bloqueia. Cada arquivo de HF, UC e REG passa
    também pela Validação formal do template do tipo (fluxos, numeração e referências), item por item, com o
    resultado mostrado na sessão.

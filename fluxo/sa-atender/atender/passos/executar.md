@@ -24,7 +24,7 @@ A pessoa faz o trabalho; a IA ajuda quando ela pede.
    contagem, o caminho e um resumo anônimo.
 8. Regra que ninguém decidiu fica em aberto ao P.O., na Atividade, e para só o que depende dela. Especificador, P.O.
    ou o time entram quando a pessoa chama.
-9. Cada avanço vira uma linha da Atividade: `AAAA-MM-DD · feito · próximo`.
+9. Cada avanço vira um item da `atividade`: `data`, `feito` e `proximo`.
 
 ## Saída
 

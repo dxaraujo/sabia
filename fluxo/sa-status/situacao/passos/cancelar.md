@@ -9,7 +9,8 @@ A fatia, o bug ou a sustentação `em-andamento` (ou impedida que veio de `em-an
 
 1. Pergunte o motivo numa linha, se falta.
 2. Prévia:
-   - linha do `backlog.md`: status `cancelada`, `motivo` `<motivo> · desde <hoje>`;
+   - linha do `backlog.md`: status `cancelada`, `motivo` `<motivo> · desde <hoje>`, e a `obs` ganha
+     `cancelamento por <usuario> em <hoje>`;
    - fatia ou bug, no mesmo commit: `npx sabia requisitos soltar <id>` (a cópia dela sai, e os requisitos ficam livres) e
      `git rm` da pasta da spec, se existe na branch base. Os que continuam aprovados e ninguém
      implementou saem com ela (`npx sabia requisitos desfazer <requisitos>`): liste-os na prévia, para a pessoa tirar os que outra

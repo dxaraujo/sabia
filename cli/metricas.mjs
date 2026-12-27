@@ -4,10 +4,9 @@
 // fechada, a média das três últimas (a base da capacidade do próximo planejamento) e a duração por tamanho (P, M, G).
 // Nada é guardado à parte: o histórico é sempre derivado das sprints. A página da retrospectiva usa os mesmos números.
 import { cfdDe } from "./cfd.mjs";
-import fs from "node:fs";
+import { arquivoDoStatus, lerDoc } from "./ficha.mjs";
 import path from "node:path";
 import { tabela, semValor, lerTexto, trabalhoDe, pastasDaSpec } from "./status.mjs";
-import { revisaoDaExecucao } from "./loop.mjs";
 import { modoDe, escopoDe } from "./modo.mjs";
 import { equipeDoCli, equipesDe, planDe } from "./equipes.mjs";
 
@@ -20,7 +19,7 @@ const PLANEJAVEIS = ["desenvolvimento", "especificação", "prototipação"];
  *  os dias do primeiro início das linhas de especificação e de desenvolvimento dele (em qualquer sprint de `todas`)
  *  até a conclusão do desenvolvimento. É o tempo que a tarefa levou, a base do lead time, do SLE e da duração por
  *  tamanho. */
-export function desenvolvimentoDosItens(linhas, todas) {
+function desenvolvimentoDosItens(linhas, todas) {
   const tudo = todas.flatMap((s) => s.itens);
   return linhas.filter((x) => x.Trabalho === "desenvolvimento" && ehData(x.concluida_em)).flatMap((x) => {
     const inicio = tudo.filter((y) => y.Item === x.Item && PLANEJAVEIS.includes(y.Trabalho) && ehData(y.iniciada_em)).map((y) => y.iniciada_em).sort()[0];
@@ -201,28 +200,27 @@ export function farolDe(previsao, fim) {
   return previsao.p85 && previsao.p85 <= fim ? "verde" : previsao.p50 <= fim ? "amarelo" : "vermelho";
 }
 
-/** O tempo em revisão e o retrabalho (D10, indicativos): das linhas Execução dos itens concluídos ({ id, linha }), as
- *  que têm MR. → { itens, p50_horas, p85_horas, voltas_media, taxa_retrabalho } (a taxa: % com pelo menos uma volta)
+/** O tempo em revisão e o retrabalho (D10, indicativos): da Execução dos itens concluídos, as que têm MR. → { itens, p50_horas, p85_horas, voltas_media, taxa_retrabalho } (a taxa: % com pelo menos uma volta)
  *  ou nulo sem nenhuma. */
 export function revisaoDosItens(execucoes) {
-  const r = execucoes.map((e) => revisaoDaExecucao(e.linha)).filter(Boolean);
+  const r = execucoes.filter((e) => e.voltas_de_revisao !== undefined).map((e) => ({ voltas: e.voltas_de_revisao, horas: e.minutos_em_revisao === undefined ? null : e.minutos_em_revisao / 60 }));
   if (!r.length) return null;
   const h = r.map((x) => x.horas).filter((x) => x != null), um = (x) => (x == null ? null : Math.round(x * 10) / 10);
   return { itens: r.length, p50_horas: um(percentil(h, 50)), p85_horas: um(percentil(h, 85)), voltas_media: media(r.map((x) => x.voltas)),
     taxa_retrabalho: Math.round(100 * r.filter((x) => x.voltas > 0).length / r.length) };
 }
 
-/** As linhas Execução dos itens concluídos do backlog, pelo `status.md` da spec na branch base (a do projeto ou a
- *  arquivada do OpenSpec). A trivial (sem status.md) fica fora. → [{ id, linha }]. */
+/** A Execução dos itens concluídos do backlog, pelo `status.json` da spec na branch base (a do projeto ou a
+ *  arquivada do OpenSpec). A trivial (sem status.json) fica fora. */
 export function execucoesDe(raiz, backlog) {
   const out = [];
   for (const l of backlog) {
     if (!["concluida", "concluido"].includes(l.status) || !l.id) continue;
     for (const { pasta, origem } of pastasDaSpec(raiz, l.id)) {
       if (origem === "worktree") continue;
-      let t = ""; try { t = lerTexto(path.join(raiz, pasta, "status.md")); } catch { continue; }
-      const linha = t.split("\n").find((x) => /^\|\s*Execução\s*\|/.test(x));
-      if (linha) { out.push({ id: l.id, linha }); break; }
+      const f = arquivoDoStatus(path.join(raiz, pasta)); if (!f) continue;
+      const { execucao } = lerDoc(f);
+      if (execucao) { out.push(execucao); break; }
     }
   }
   return out;
@@ -245,7 +243,7 @@ export function fluxoDe(ciclos, backlog, hoje, { aPartirDe = null, rodadas = 100
 
 /** A idade dos itens em andamento: as linhas de desenvolvimento sem `concluida_em`, do primeiro início do item (nas
  *  linhas planejáveis) até hoje. → [{ id, dias, status }], o mais velho primeiro. */
-export function envelhecimentoDe(ciclos, backlog, hoje) {
+function envelhecimentoDe(ciclos, backlog, hoje) {
   const tudo = ciclos.flatMap((c) => c.itens), st = new Map(backlog.map((l) => [String(l.id ?? "").toLowerCase(), l.status])), visto = new Set(), out = [];
   for (const x of tudo) {
     if (x.Trabalho !== "desenvolvimento" || ehData(x.concluida_em) || visto.has(x.Item)) continue;

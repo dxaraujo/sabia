@@ -3,7 +3,7 @@
  "quando": ["acrescentar outra equipe ao projeto, com a pasta de planejamento, a branch base e a sigla dela: o agente comanda e o CLI executa", "adicionar a equipe …", "segunda equipe no projeto", "mais de uma equipe neste repositório"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa"],
  "passos": [
-   {"id": "inicio", "saidas": {"dentro de um agente sa-*, migração do Sabiá 2 pendente ou a equipe já existe": "fim", "sem .sabia/config/agentes.json": "→ sa-setup.configurar"}},
+   {"id": "inicio", "saidas": {"dentro de um agente sa-* ou a equipe já existe": "fim", "sem .sabia/config/agentes.json": "→ sa-setup.configurar"}},
    {"id": "dados"},
    {"id": "adicionar", "saidas": {"o CLI recusou": "dados", "alteração sem commit ou arquivos soltos": "fim"}},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},

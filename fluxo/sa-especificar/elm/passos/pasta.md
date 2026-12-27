@@ -16,7 +16,7 @@ Os artefatos afetados da ficha.
 ## Saída
 
 A situação de cada requisito → passo `baixar`. Todos editados, algum sem aprovação → passo `conferir`. Todos aprovados →
-passo `devolver`. Fatia `concluida` com `Publicação: pendente` → passo `conferir`, só para o requisito que a publicação
+passo `devolver`. Fatia `concluida` com `publicacao: pendente` → passo `conferir`, só para o requisito que a publicação
 pulou.
 
 ## Pare se

@@ -1,15 +1,17 @@
 // A página do item do quadro Kanban (`/item/<id>`): a ficha (ou os documentos do épico, ou o registro da sustentação),
-// os arquivos do `elm/` e os documentos da pasta da spec (fatia e bug, com um leitor para cada arquivo), a timeline,
+// os arquivos dos requisitos e os documentos da pasta da spec (fatia e bug, com um leitor para cada arquivo), a timeline,
 // a barra com as tarefas e o botão do próximo passo, que abre o agente num terminal na própria página.
 // Só lê o projeto; o que grava segue pelo `/acao` do quadro (liberar), e o terminal fica no `terminal.mjs`.
 import fs from "node:fs";
+import { TELA, comentariosDe, docDe, ehDocumento, fichaDoEpico, lerDoc, nomeCt, nomeDecisao, queBloqueiam, statusEmTexto, uma } from "./ficha.mjs";
+import { lerPartes } from "./reversa.mjs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { DOC_DOS_COMENTARIOS, lerComentarios, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
+import { DOC_DOS_COMENTARIOS, podeGravar, preparar, trabalhoNaSprint, transicoesDe } from "./acoes.mjs";
 import { AVE, CERTO, CSS, LUA, PALETA, SOL, esc, tema } from "./kanban.mjs";
 import { ID_FONTE, ID_ITEM, branchDoId, elmDe, equipeDoCli, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { lerCronograma } from "./cronograma.mjs";
-import { artefatosAfetados, idDoArquivoElm, lerArquivoElm } from "./especificacao.mjs";
+import { artefatosAfetados } from "./especificacao.mjs";
 import { OFICIAL, oMesmo, requisitosDoItem } from "./requisitos.mjs";
 import { proximoPasso } from "./passo.mjs";
 import { FORA_DA_EQUIPE } from "./perfil.mjs";
@@ -19,7 +21,7 @@ import { scriptDasTags, usoDaTag } from "./tags.mjs";
 import { clienteTransicoes } from "./transicoes.mjs";
 import { COMANDOS, ESCOLHER_MODO, MODOS, MODO_PADRAO, comandoDe, ligarTerminal } from "./terminal.mjs";
 
-export { ID_ITEM, artefatosAfetados, idDoArquivoElm, lerArquivoElm };
+export { ID_ITEM, artefatosAfetados };
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? "");
 const dataBr = (d) => (ehData(d) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d ?? "—");
 const dias = (a, b) => Math.floor((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -35,9 +37,9 @@ export function emLinha(texto, ids = null) {
 }
 
 /** Markdown do corpo de uma seção para HTML: parágrafos, listas (com caixa de marcar), tabelas, `###` e blocos de
- *  código. O que não reconhece vira parágrafo: nunca falha. Com `documento` (o leitor dos arquivos da spec e do
- *  `elm/`, que são arquivos inteiros): os títulos de `#` a `######`, a lista numerada, a linha `---` e o ` \` do fim
- *  da linha (a quebra que o `elm/` usa), que sai do texto. */
+ *  código. O que não reconhece vira parágrafo: nunca falha. Com `documento` (o leitor dos arquivos da spec e dos
+ *  requisitos, que são arquivos inteiros): os títulos de `#` a `######`, a lista numerada, a linha `---` e o ` \` do fim
+ *  da linha (a quebra que o ELM usa), que sai do texto. */
 export function mdParaHtml(texto, ids = null, { documento = false } = {}) {
   const ls = String(texto ?? "").replace(/<!--[\s\S]*?-->/g, "").split("\n"), out = [];
   const ehTitulo = (l) => (documento ? /^#{1,6}\s/ : /^#{3,}\s/).test(l), ehLista = (l) => /^\s*[-*]\s/.test(l), ehNumerada = (l) => documento && /^\s*\d{1,3}[.)]\s+\S/.test(l);
@@ -87,62 +89,49 @@ export function mdParaHtml(texto, ids = null, { documento = false } = {}) {
   return out.join("\n");
 }
 
-/** Um documento do Sabiá (ficha, pitch, PRD, registro): o título, os campos do cabeçalho (`**Campo:** valor`), o
- *  Aprovado e as seções `##`. → { titulo, campos, aprovado, secoes: [{ titulo, texto }] }. */
+/** O pitch e o PRD, em Markdown livre: o título e as seções `##`; o texto antes da primeira fica sem título. */
 export function lerDocumento(texto) {
-  const ls = String(texto ?? "").split("\n"), secoes = [], campos = {};
-  let titulo = null, atual = null;
-  for (const l of ls) {
-    if (!titulo && !atual && /^#\s/.test(l)) { titulo = l.replace(/^#\s*/, "").trim(); continue; }
-    if (/^##\s/.test(l)) { atual = { titulo: l.replace(/^##\s*/, "").trim(), linhas: [] }; secoes.push(atual); continue; }
-    if (atual) atual.linhas.push(l);
-    else for (const m of l.matchAll(/\*\*([^*:]+):\*\*\s*([^·]*?)(?=\s*·\s*\*\*|\s*·\s*$|$)/g)) campos[m[1].trim()] = m[2].trim();
+  const secoes = [{ titulo: "", linhas: [] }];
+  let titulo = null, codigo = false;
+  for (const l of String(texto ?? "").replace(/<!--[\s\S]*?-->/g, "").split("\n")) {
+    if (/^\s*```/.test(l)) codigo = !codigo;
+    if (!codigo && titulo === null && /^#\s/.test(l)) titulo = l.replace(/^#\s*/, "").trim();
+    else if (!codigo && /^##\s/.test(l)) secoes.push({ titulo: l.replace(/^##\s*/, "").trim(), linhas: [] });
+    else secoes.at(-1).linhas.push(l);
   }
-  // o Aprovado é `<usuario> · AAAA-MM-DD[ · anuência de <usuario>]`: o campo acima para no primeiro `·`
-  let aprovado;
-  const ap = ls.find((l) => /^\*\*Aprovado:\*\*/.test(l));
-  if (ap !== undefined) {
-    const [usuario, data, resto] = ap.replace(/^\*\*Aprovado:\*\*\s*/, "").split(" · ").map((x) => x.trim());
-    aprovado = !semValor(usuario) && ehData(data) ? { usuario, data, anuencia: resto?.match(/anuência de (\S+)/)?.[1] ?? null } : null;
-    delete campos.Aprovado;
-  }
-  return { titulo, campos, aprovado, secoes: secoes.map((s) => ({ titulo: s.titulo, texto: s.linhas.join("\n").replace(/<!--[\s\S]*?-->/g, "").trim() })) };
+  return { titulo, secoes: secoes.map((s) => ({ titulo: s.titulo, texto: s.linhas.join("\n").trim() })).filter((s) => s.titulo || s.texto) };
 }
 
-/** A ficha da fatia e do bug: o documento e, lidos das seções, as regras, os cenários, o Em aberto e as Decisões.
- *  Seção fora do template fica só como texto; a DoR das fichas antigas não é mais lida. */
-export function lerFicha(texto) {
-  const doc = semDor(lerDocumento(texto)), sec = (t) => doc.secoes.find((s) => s.titulo.toLowerCase() === t.toLowerCase())?.texto ?? "";
-  const regras = sec("Regras").split("\n").map((l) => l.match(/^\s*[-*]\s*(R\d+)\s*·\s*(.*?)(?:\s*·\s*fonte:\s*(.*))?$/)).filter(Boolean).map((m) => ({ n: m[1], texto: m[2].trim(), fonte: m[3]?.trim() ?? null }));
-  const cenarios = [];
-  for (const l of sec("Cenários").split("\n")) {
-    const c = l.match(/^\*\*(CT-\d+)\s*·\s*(.*?)\*\*\s*$/);
-    if (c) { cenarios.push({ n: c[1], titulo: c[2].trim(), dado: null, quando: null, entao: null }); continue; }
-    const atual = cenarios.at(-1), p = l.match(/^\s*(Dado|Quando|Então|E)\s+(.*)$/);
-    if (!atual || !p) continue;
-    const k = { Dado: "dado", Quando: "quando", "Então": "entao" }[p[1]] ?? atual._ultimo;
-    if (!k) continue;
-    atual[k] = atual[k] ? `${atual[k]} e ${p[2].trim()}` : p[2].trim();
-    Object.defineProperty(atual, "_ultimo", { value: k, enumerable: false, writable: true });
-  }
-  return { ...doc, regras, cenarios, em_aberto: tabelaDe(sec("Em aberto"), "Pergunta"), decisoes: tabelaDe(sec("Decisões"), "D-nn") };
+/** A pergunta que a ficha só cita (PER-01), com o texto dela no cobertura.md, para a tela. */
+function comPerguntas(raiz, PLAN, doc) {
+  const f = path.join(raiz, PLAN, "cobertura.md");
+  if (!doc.em_aberto?.some((x) => /^PER-\d+$/.test(x.pergunta)) || !fs.existsSync(f)) return doc;
+  const de = new Map(lerPartes(lerTexto(f)).perguntas.map((p) => [p.id, p.pergunta]));
+  return { ...doc, em_aberto: doc.em_aberto.map((x) => (de.has(x.pergunta) ? { ...x, pergunta: `${x.pergunta} · ${de.get(x.pergunta)}` } : x)) };
 }
-
-const semDor = (doc) => ({ ...doc, secoes: doc.secoes.filter((x) => x.titulo !== "DoR") });
-const tabelaDe = (texto, coluna) => tabela(texto, coluna).filter((l) => !semValor(l[coluna]));
-
-/** Os documentos do item, lidos da pasta do projeto: a ficha (fatia e bug), o pitch e o PRD (épico) ou o registro
- *  (sustentação). → [{ tipo, nome, arquivo, ...lerFicha }]. */
+/** As fichas e o registro, em JSON: o que a página mostra e os campos que ela usa em separado. */
+function lerDoItem(tipo, doc) {
+  return { ...TELA[tipo](doc), comentarios: comentariosDe(doc), decisoes: (doc.decisoes ?? []).map((x) => ({ ...x, nome: nomeDecisao(x.numero) })),
+    ...(tipo === "ficha" ? { regras: doc.regras ?? [], cenarios: doc.cenarios ?? [], em_aberto: doc.em_aberto ?? [], artefatos_afetados: doc.artefatos_afetados ?? [] } : tipo === "registro" ? { atividade: doc.atividade ?? [] } : {}) };
+}
+/** Os documentos do épico, da pasta dele: o pitch, o PRD e a ficha. A aprovação dos dois é a que está na ficha. */
+function documentosDoEpico(raiz, pasta) {
+  const tem = (f) => fs.existsSync(path.join(raiz, f)), ficha = fichaDoEpico(pasta), d = tem(ficha) ? lerDoc(path.join(raiz, ficha)) : {}, i = d.investimento;
+  const texto = (tipo, nome, por, em) => { const arquivo = `${pasta}/${tipo}.md`; return tem(arquivo) ? [{ tipo, nome, arquivo, aprovado: por ? { usuario: por, data: em } : null, ...lerDocumento(lerTexto(path.join(raiz, arquivo))) }] : []; };
+  return [...texto("pitch", "Pitch", i?.por, i?.em), ...texto("prd", "PRD", d.prd?.aprovado_por, d.prd?.aprovado_em), ...(tem(ficha) ? [{ tipo: "epico", nome: "Ficha", arquivo: ficha, ...lerDoItem("epico", d) }] : [])];
+}
+/** Os documentos do item, lidos da pasta do projeto: a ficha (fatia e bug), o pitch, o PRD e a ficha (épico) ou o registro
+ *  (sustentação). → [{ tipo, nome, arquivo, titulo, campos, aprovado, secoes, comentarios, decisoes, … }]. */
 export function documentosDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
-  const acha = (dir) => { const d = path.join(raiz, PLAN, dir); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => nomeDoId(f, card.id)).sort()[0] ?? null : null; };
-  const ler = (tipo, nome, rel) => { const f = path.join(raiz, PLAN, rel); return fs.existsSync(f) ? [{ tipo, nome, arquivo: `${PLAN}/${rel}`, ...lerFicha(lerTexto(f)) }] : []; };
-  if (card.tipo === "épico") { const d = acha("epicos"); return d ? [...ler("pitch", "Pitch", `epicos/${d}/pitch.md`), ...ler("prd", "PRD", `epicos/${d}/prd.md`)] : []; }
-  if (card.tipo === "sustentação") { const f = acha("sustentacao"); return f ? ler("registro", "Registro", `sustentacao/${f}`) : []; }
-  const f = acha("fatias");
-  return f ? ler("ficha", "Ficha", `fatias/${f}`) : [];
+  const acha = (dir) => { const d = path.join(raiz, PLAN, dir); const f = fs.existsSync(d) && fs.readdirSync(d).filter((x) => nomeDoId(x, card.id) && (dir === "epicos" || ehDocumento(x))).sort()[0]; return f ? `${PLAN}/${dir}/${f}` : null; };
+  if (card.tipo === "épico") { const d = acha("epicos"); return d ? documentosDoEpico(raiz, d) : []; }
+  const [tipo, nome, dir] = card.tipo === "sustentação" ? ["registro", "Registro", "sustentacao"] : ["ficha", "Ficha", "fatias"], arquivo = acha(dir);
+  if (!arquivo) return [];
+  const doc = lerDoc(path.join(raiz, arquivo));
+  return [{ tipo, nome, arquivo, ...lerDoItem(tipo, tipo === "ficha" ? comPerguntas(raiz, PLAN, doc) : doc) }];
 }
 
-// ---------- os arquivos do elm/ e da spec ----------
+// ---------- os arquivos dos requisitos e da spec ----------
 
 // acima disto o arquivo não vai embutido na página: a linha aparece e o leitor manda abrir no editor
 export const LIMITE_ARQUIVO = 200 * 1024;
@@ -166,7 +155,7 @@ export function lerCsv(texto) {
 }
 
 // o nome de cada documento da spec (template `sa-plano/spec.md`), na ordem em que o fluxo os escreve
-const DOCS_SPEC = [["research.md", "Pesquisa"], ["proposal.md", "Proposta"], ["requirements.md", "Requisitos"], ["bugfix.md", "Bugfix"], ["design.md", "Design"], ["tasks.md", "Tarefas"], ["status.md", "Status"]];
+const DOCS_SPEC = [["research.md", "Pesquisa"], ["proposal.md", "Proposta"], ["requirements.md", "Requisitos"], ["bugfix.md", "Bugfix"], ["design.md", "Design"], ["tasks.md", "Tarefas"], ["status.json", "Status"]];
 
 /** O que só o próprio arquivo diz, sem interpretar: no `tasks.md`, as caixas marcadas de um total; no `CT.csv`, os
  *  casos (e, havendo a coluna Resultado, quantos de cada). Nos outros, nada. */
@@ -180,12 +169,10 @@ function resumoDoArquivo(arquivo, texto) {
   return null;
 }
 
-/** O `elm/` e os documentos da pasta da spec de uma fatia ou de um bug, só do que está em arquivo dentro da pasta do
- *  projeto (o caminho real de cada arquivo é conferido; o link para fora não é lido). As pastas são as do
- *  `pastasDaSpec`. No `elm/` vale primeiro a pasta do projeto (ele é gravado na branch base) e, na spec, a worktree
- *  do item (o plano vive na branch dele); o mesmo arquivo em duas pastas entra uma vez. `comElm`: o projeto tem a
- *  chave `elm` no `agentes.json`; sem ela e sem arquivo em `elm/`, os Artefatos afetados não viram "sem arquivo".
- *  → { elm, spec }, cada um nulo quando não há o que mostrar. */
+/** Os requisitos que uma fatia ou um bug muda e os documentos da pasta da spec, só do que está em arquivo dentro da pasta do projeto (o caminho
+ *  real de cada arquivo é conferido; o link para fora não é lido). As pastas da spec são as do `pastasDaSpec`, a worktree do item primeiro (o plano
+ *  vive na branch dele); o mesmo arquivo em duas pastas entra uma vez. `comElm`: o projeto tem a chave `elm` no `agentes.json`; sem ela e sem
+ *  arquivo, os Artefatos afetados não viram "sem arquivo". → { elm, spec }, cada um nulo quando não há o que mostrar. */
 export function especificacaoDe(raiz, card, documentos = [], { comElm = false } = {}) {
   if (card.tipo !== "fatia" && card.tipo !== "bug") return { elm: null, spec: null };
   let real = raiz;
@@ -209,13 +196,14 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
   const linhasDe = (t) => (t ? t.replace(/\n$/, "").split("\n").length : null);
 
   // a spec: os .md da raiz da pasta, os deltas do OpenSpec (specs/**/spec.md) e o CT.csv
-  const daSpec = new Map();
+  const daSpec = new Map(); let publicacao = null;
   for (const p of pastas) {
-    const raizDela = listar(p.pasta), nomes = [...raizDela.filter((f) => /\.md$/i.test(f)), ...listar(`${p.pasta}/specs`, true).filter((f) => /(^|\/)spec\.md$/.test(f)).map((f) => `specs/${f}`), ...raizDela.filter((f) => /^ct\.csv$/i.test(f))];
+    const raizDela = listar(p.pasta), nomes = [...raizDela.filter((f) => /\.md$/i.test(f) || f === "status.json"), ...listar(`${p.pasta}/specs`, true).filter((f) => /(^|\/)spec\.md$/.test(f)).map((f) => `specs/${f}`), ...raizDela.filter((f) => /^ct\.csv$/i.test(f))];
     for (const f of nomes) {
       if (daSpec.has(f)) continue;
       const a = ler(`${p.pasta}/${f}`), delta = f.match(/^specs\/(.+)\/spec\.md$/);
       if (!a) continue;
+      if (f === "status.json" && a.texto != null) { const d = docDe(f, a.texto); publicacao = d.publicacao ?? null; a.texto = statusEmTexto(d); }
       daSpec.set(f, { nome: delta ? `Delta · ${delta[1]}` : /^ct\.csv$/i.test(f) ? "Casos de teste" : DOCS_SPEC.find(([n]) => n === f)?.[1] ?? f.replace(/\.md$/i, ""), arquivo: f, caminho: `${p.pasta}/${f}`, origem: p.origem,
         formato: /\.csv$/i.test(f) ? "csv" : "md", linhas: /\.csv$/i.test(f) ? null : linhasDe(a.texto), resumo: a.texto == null ? null : resumoDoArquivo(f, a.texto), bytes: a.bytes, grande: a.grande, texto: a.texto });
     }
@@ -223,34 +211,23 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
   // a ordem: a do fluxo, com os deltas depois dos requisitos, o que o projeto pôs a mais e, no fim, o CT.csv
   const ordem = (x) => { const k = DOCS_SPEC.findIndex(([n]) => n === x.arquivo); return x.formato === "csv" ? 99 : x.arquivo.startsWith("specs/") ? 3.5 : k < 0 ? 50 : k; };
   const arquivos = [...daSpec.values()].sort((a, b) => ordem(a) - ordem(b) || a.arquivo.localeCompare(b.arquivo));
-  const usadas = (lista, sufixo = "") => pastas.filter((p) => lista.some((x) => x.caminho.startsWith(`${p.pasta}/`))).map((p) => ({ caminho: p.pasta + sufixo, origem: p.origem }));
+  const usadas = (lista) => pastas.filter((p) => lista.some((x) => x.caminho.startsWith(`${p.pasta}/`))).map((p) => ({ caminho: p.pasta, origem: p.origem }));
   const spec = arquivos.length ? { pastas: usadas(arquivos), arquivos } : null;
 
-  // o elm/: um arquivo por artefato, com a ação e a versão de referência que moram nos Artefatos afetados da ficha
-  const afetados = artefatosAfetados(documentos.find((x) => x.tipo === "ficha")), doElm = new Map(), peso = { projeto: 0, arquivada: 1, worktree: 2 };
-  for (const p of [...pastas].sort((a, b) => peso[a.origem] - peso[b.origem])) for (const f of listar(`${p.pasta}/elm`).filter((x) => /\.md$/i.test(x))) {
-    if (doElm.has(f)) continue;
-    const a = ler(`${p.pasta}/elm/${f}`);
-    if (!a) continue;
-    const { corpo, ...fm } = lerArquivoElm(a.texto ?? a.comeco), nome = idDoArquivoElm(f), af = nome && afetados.find((x) => mesmoId(x.id, nome.id));
-    doElm.set(f, { id: nome?.id ?? null, titulo: fm.titulo ?? nome?.slug.replace(/-/g, " ") ?? f, arquivo: f, caminho: `${p.pasta}/elm/${f}`, origem: p.origem, acao: af?.acao ?? null, versao: af?.versao ?? null,
-      estado: fm.estado, status: fm.status, aprovado: fm.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: fm.publicado, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : corpo });
-  }
-  // os do formato de agora: a cópia na pasta do item e, sem ela, o oficial
-  const novos = requisitosDoItem(raiz, card.id, { afetados }).filter(({ req }) => req && !["item", "elm"].includes(req.onde));
-  for (const { req: r } of novos) {
-    const a = ler(r.caminho), arquivo = path.basename(r.caminho); if (!a) continue;
-    const af = afetados.find((x) => oMesmo(r, x.id)), fm = lerArquivoElm(a.texto ?? a.comeco);
-    doElm.set(arquivo, { id: af?.id ?? r.id, titulo: r.titulo, arquivo, caminho: r.caminho, origem: "projeto", acao: af?.acao ?? null, versao: af?.versao ?? null, estado: r.onde === "oficial" ? "oficial" : r.aprovado ? "aprovado" : fm.status === "stable" && !r.mudouDepois ? "vigente" : "rascunho",
-      status: fm.status, aprovado: r.aprovado, tipo: fm.tipo, fontes: fm.fontes, publicado: r.igualAoElm ? `ELM ${r.numero}${r.elm.visto_em ? ` · ${r.elm.visto_em}` : ""}` : null, versao_req: r.versao, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : r.corpo });
+  // os requisitos: a cópia na pasta do item e, sem ela, o oficial, com a ação e a versão de referência que moram na ficha
+  const afetados = artefatosAfetados(documentos.find((x) => x.tipo === "ficha")), soltos = [];
+  for (const { req: r } of requisitosDoItem(raiz, card.id, { afetados }).filter(({ req }) => req && req.onde !== "elm")) {
+    const a = ler(r.caminho); if (!a) continue;
+    const af = afetados.find((x) => oMesmo(r, x.id));
+    soltos.push({ id: af?.id ?? r.id, titulo: r.titulo, arquivo: path.basename(r.caminho), caminho: r.caminho, acao: af?.acao ?? null, versao: af?.versao ?? null, estado: r.onde === "oficial" ? "oficial" : r.aprovado ? "aprovado" : r.status === "stable" && !r.mudouDepois ? "vigente" : "rascunho",
+      status: r.status, aprovado: r.aprovado, tipo: r.tipo, fontes: r.fontes, publicado: r.igualAoElm ? `ELM ${r.numero}${r.elm.visto_em ? ` · ${r.elm.visto_em}` : ""}` : null, versao_req: r.versao, bytes: a.bytes, grande: a.grande, texto: a.grande ? null : r.corpo });
   }
   // na ordem da ficha, com o "sem arquivo" no lugar dele; depois, os arquivos que a ficha não cita
-  const soltos = [...doElm.values()], tem = soltos.length > 0;
-  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => mesmoId(x.id, af.id)); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, origem: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
+  const tem = soltos.length > 0;
+  const daFicha = afetados.map((af) => { const k = soltos.findIndex((x) => mesmoId(x.id, af.id)); return k >= 0 ? soltos.splice(k, 1)[0] : { id: af.id, titulo: null, arquivo: null, caminho: null, acao: af.acao, versao: af.versao, estado: "sem-arquivo" }; });
   const linhas = [...daFicha, ...soltos], conta = (e) => linhas.filter((x) => x.estado === e).length;
-  // a Publicação é a do status.md da spec (`pendente` até a sa-elm.publicar, depois do merge)
-  const publicacao = tabela(daSpec.get("status.md")?.texto ?? "", "Campo").find((x) => x.Campo === "Publicação")?.Valor;
-  const elm = tem || (comElm && afetados.length) ? { pastas: [...usadas(linhas.filter((x) => x.arquivo), "/elm"), ...[...new Set(novos.map(({ req }) => path.posix.dirname(req.caminho)))].map((caminho) => ({ caminho, origem: "projeto" }))], arquivos: linhas, publicacao: semValor(publicacao) ? null : publicacao,
+  // a Publicação é a do status.json da spec (`pendente` até a sa-elm.publicar, depois do merge)
+  const elm = tem || (comElm && afetados.length) ? { pastas: [...new Set(linhas.filter((x) => x.arquivo).map((x) => path.posix.dirname(x.caminho)))].map((caminho) => ({ caminho, origem: "projeto" })), arquivos: linhas, publicacao,
     resumo: { arquivos: linhas.filter((x) => x.arquivo).length, aprovados: conta("aprovado") + conta("oficial"), vigentes: conta("vigente"), rascunho: conta("rascunho"), sem_arquivo: conta("sem-arquivo") } } : null;
   return { elm, spec };
 }
@@ -258,14 +235,14 @@ export function especificacaoDe(raiz, card, documentos = [], { comElm = false } 
 // ---------- os protótipos ----------
 
 // o que o painel mostra de um protótipo: a imagem no leitor; o HTML e o PDF abrem numa aba, isolados (sandbox)
-export const TIPO_PROTOTIPO = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", pdf: "application/pdf" };
+const TIPO_PROTOTIPO = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", pdf: "application/pdf" };
 const EH_IMAGEM = /\.(png|jpe?g|gif|webp)$/i;
 
 /** As versões do protótipo de um item, só do que está em arquivo dentro do projeto: na fatia e no bug, `prototipos/` da
  *  pasta da spec (as do `pastasDaSpec`, a primeira que tem cada arquivo); no épico, `prototipos/<id>-*` da pasta de
  *  planejamento da equipe.
  *  Os arquivos soltos (fora de `v<N>/`) são a versão em preparo. → { pastas, versoes: [{ versao, arquivos }] } ou nulo. */
-export function prototiposDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
+function prototiposDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
   let real = raiz;
   try { real = fs.realpathSync(raiz); } catch { /* a raiz como veio */ }
   const dentro = (rel) => { try { const f = fs.realpathSync(path.join(real, rel)); return f.startsWith(real + path.sep) ? f : null; } catch { return null; } };
@@ -290,7 +267,7 @@ export function prototiposDe(raiz, card, PLAN = planDe(raiz, { id: card.id })) {
 
 /** O arquivo de protótipo que a página pede (`/item/<id>/arquivo?c=<caminho>`): só um da lista do item, conferido de novo
  *  pelo caminho real dentro do projeto. → { corpo: Buffer, tipo, cabecalhos } ou nulo. */
-export function arquivoDoPrototipo(raiz, prototipos, caminho) {
+function arquivoDoPrototipo(raiz, prototipos, caminho) {
   const a = prototipos?.versoes.flatMap((v) => v.arquivos).find((x) => x.caminho === caminho);
   if (!a) return null;
   let real = raiz;
@@ -306,11 +283,11 @@ export function arquivoDoPrototipo(raiz, prototipos, caminho) {
 
 // ---------- a timeline ----------
 
-/** Quem fez cada etapa do item e quando, lido da `obs` (`cadastro | triagem | refinamento por <usuario> em
- *  AAAA-MM-DD`). → { cadastro, triagem, refinamento }, cada um { quem, data } ou nulo. */
+/** Quem fez cada etapa do item e quando, lido da `obs` (`cadastro | triagem | refinamento | cancelamento por
+ *  <usuario> em AAAA-MM-DD`). → { cadastro, triagem, refinamento, cancelamento }, cada um { quem, data } ou nulo. */
 export function rastroDe(obs) {
-  const r = { cadastro: null, triagem: null, refinamento: null };
-  for (const o of String(obs ?? "").split(" · ")) { const m = o.trim().match(/^(cadastro|triagem|refinamento) por (.+) em (\d{4}-\d{2}-\d{2})$/); if (m) r[m[1]] = { quem: m[2].trim(), data: m[3] }; }
+  const r = { cadastro: null, triagem: null, refinamento: null, cancelamento: null };
+  for (const o of String(obs ?? "").split(" · ")) { const m = o.trim().match(/^(cadastro|triagem|refinamento|cancelamento) por (.+) em (\d{4}-\d{2}-\d{2})$/); if (m) r[m[1]] = { quem: m[2].trim(), data: m[3] }; }
   return r;
 }
 
@@ -335,7 +312,7 @@ export function timelineDe({ linha, card, sprints, documentos }) {
     } else if ((m = o.match(/^saiu da (.+?) em (\d{4}-\d{2}-\d{2})(?:\s*\((.*)\))?$/))) ev(m[2], null, `saiu da **${m[1]}**`, "backlog.md", m[3] ?? null);
   }
   const mv = card.motivo;
-  if (mv?.desde) ev(mv.desde, null, card.status === "impedida" ? "item **impedido**" : "item **cancelado**", "backlog.md", [mv.texto, mv.por && `por ${mv.por}`, mv.ate && `até ${dataBr(mv.ate)}`].filter(Boolean).join(" · ") || null);
+  if (mv?.desde) ev(mv.desde, card.status === "impedida" ? null : rastro.cancelamento?.quem, card.status === "impedida" ? "item **impedido**" : "item **cancelado**", "backlog.md", [mv.texto, mv.por && `por ${mv.por}`, mv.ate && `até ${dataBr(mv.ate)}`].filter(Boolean).join(" · ") || null);
   for (const sp of [...sprints].reverse()) {
     const arq = path.basename(sp.arquivo ?? "sprint.md"), minhas = sp.itens.filter((x) => x.Item === card.id);
     for (const x of minhas) {
@@ -347,13 +324,10 @@ export function timelineDe({ linha, card, sprints, documentos }) {
   }
   for (const d of documentos) {
     const nome = { ficha: "a ficha", pitch: "o pitch", prd: "o PRD", registro: "o registro" }[d.tipo], arq = path.basename(d.arquivo);
-    if (d.aprovado) ev(d.aprovado.data, d.aprovado.usuario, `aprovou ${nome}`, arq, d.aprovado.anuencia ? `anuência de ${d.aprovado.anuencia}` : null);
-    for (const x of d.decisoes) ev(x.Quando, (x.Quem ?? "").replace(/\s*\(.*\)\s*$/, ""), `decidiu **${x["D-nn"]}**: ${x["Decisão"] ?? ""}`, arq, semValor(x["Por quê"]) ? null : x["Por quê"]);
-    for (const c of lerComentarios(`## Comentários\n${d.secoes.find((s) => s.titulo === "Comentários")?.texto ?? ""}`)) ev(c.data, c.usuario, "comentou", arq, c.texto.split("\n")[0].slice(0, 160));
-    if (d.tipo === "registro") for (const l of (d.secoes.find((s) => s.titulo === "Atividade")?.texto ?? "").split("\n")) {
-      const m = l.match(/^\s*[-*]\s*(\d{4}-\d{2}-\d{2})\s*·\s*(.*)$/);
-      if (m) ev(m[1], null, m[2].replace(/\s*·\s*próximo:.*$/, ""), arq, m[2].match(/próximo:\s*(.*)$/)?.[1]?.replace(/^—$/, "") || null);
-    }
+    if (d.aprovado) ev(d.aprovado.data, d.aprovado.usuario, `aprovou ${nome}`, arq, null);
+    for (const x of d.decisoes ?? []) ev(x.quando, (x.quem ?? "").replace(/\s*\(.*\)\s*$/, ""), `decidiu **${x.nome}**: ${uma(x.decisao)}`, arq, semValor(x.por_que) ? null : uma(x.por_que));
+    for (const c of d.comentarios ?? []) ev(c.data, c.usuario, "comentou", arq, c.texto.split("\n")[0].slice(0, 160));
+    for (const a of d.atividade ?? []) ev(a.data, null, uma(a.feito), arq, uma(a.proximo) || null);
   }
   if (ehData(linha.concluida_em)) ev(linha.concluida_em, null, `item **concluído**${card.lead_time_dias != null ? ` · lead time ${plural(card.lead_time_dias, "dia", "dias")}` : ""}`, "backlog.md");
   const porDia = new Map();
@@ -405,9 +379,9 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
   // as ações sem agente que o item aceita agora (as do quadro), com o motivo das que estão desligadas
   const mesclados = Object.fromEntries(st.quadro.itens.filter((c) => c.mesclado).map((c) => [c.id, c.mesclado]));
   const transicoes = local && usuario ? transicoesDe(raiz, card, { usuario, agora, mesclados, equipe: eq?.sigla ?? null }) : [];
-  // os comentários do item (a seção Comentários do documento dele) e se quem abriu a página pode comentar agora
+  // os comentários do item (os do documento dele) e se quem abriu a página pode comentar agora
   const docCom = documentos.find((x) => x.tipo === DOC_DOS_COMENTARIOS[card.tipo]);
-  const comentarios = docCom ? lerComentarios(lerTexto(path.join(raiz, docCom.arquivo))) : [];
+  const comentarios = docCom?.comentarios ?? [];
   let comenta = { ok: false, motivo: local ? FORA_DA_EQUIPE : "pela rede, a página só mostra" };
   if (local && usuario) try { preparar(raiz, { tipo: "comentar", id, sonda: true }, { usuario, agora, equipe: eq?.sigla ?? null }); comenta = { ok: true, motivo: null }; } catch (e) { comenta = { ok: false, motivo: e.message }; }
   // o comando de cada CLI e modo, para a página mostrar antes de abrir e para copiar sem o terminal
@@ -438,7 +412,7 @@ export function itemDoProjeto({ projeto = ".", id, exec, agora = new Date(), usu
 
 // ---------- a página ----------
 
-export const CSS_ITEM = `
+const CSS_ITEM = `
 /* a página do item: uma coluna de leitura (o documento numa folha só, ou a timeline) com a barra de fatos ao lado,
    o próximo passo no cabeçalho e o terminal embaixo; tudo alinhado a um contêiner centralizado */
 :root{--item-max:1560px;--item-lado:max(20px,calc((100% - var(--item-max))/2));--fio:color-mix(in srgb,var(--muted) 20%,transparent)}
@@ -799,7 +773,7 @@ const MOTIVO_PTY = {
 };
 
 /** A página do item: HTML montado no servidor, com os dados em <script id="dados"> para o pouco que roda no navegador
- *  (abas, o leitor, diálogos e o terminal). O conteúdo dos arquivos do `elm/` e da spec vai formatado aqui, num
+ *  (abas, o leitor, diálogos e o terminal). O conteúdo dos arquivos dos requisitos e da spec vai formatado aqui, num
  *  <template> por arquivo. O xterm.js só entra quando o terminal está disponível. */
 export function paginaItem(d, token = "") {
   const c = d.item, ids = new Set(d.ids), nome = (u) => d.pessoas[u] ?? u;
@@ -838,19 +812,19 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
 
   // os documentos
   // uma folha por documento: a faixa do Aprovado e as seções com conteúdo
-  const sec = (titulo, corpo) => `<section class="sec"><h2>${esc(titulo)}</h2><div class="sec-c">${corpo}</div></section>`;
+  const sec = (titulo, corpo) => `<section class="sec">${titulo ? `<h2>${esc(titulo)}</h2>` : ""}<div class="sec-c">${corpo}</div></section>`;
   const secao = (doc, s) => {
     const t = s.titulo.toLowerCase();
     if (!s.texto) return null;
-    if (t === "regras" && doc.regras.length) return sec(s.titulo, doc.regras.map((r) => `<div class="regra"><span class="n">${esc(r.n)}</span><span>${emLinha(r.texto, ids)}</span><span class="fonte">${r.fonte ? `fonte: ${esc(r.fonte)}` : ""}</span></div>`).join(""));
-    if (t === "cenários" && doc.cenarios.length) return sec(s.titulo, doc.cenarios.map((x) => `<div class="ct"><h3><span class="n">${esc(x.n)}</span>${emLinha(x.titulo)}</h3>${[["Dado", x.dado], ["Quando", x.quando], ["Então", x.entao]].filter(([, v]) => v).map(([k, v]) => `<p><b>${k}</b> ${emLinha(v)}</p>`).join("")}</div>`).join(""));
+    if (t === "regras" && doc.regras?.length) return sec(s.titulo, doc.regras.map((r) => `<div class="regra"><span class="n">R${r.numero}</span><span>${emLinha(uma(r.texto), ids)}</span><span class="fonte">${r.fonte ? `fonte: ${esc(uma(r.fonte))}` : ""}</span></div>`).join(""));
+    if (t === "cenários" && doc.cenarios?.length) return sec(s.titulo, doc.cenarios.map((x) => `<div class="ct"><h3><span class="n">${nomeCt(x.numero)}</span>${emLinha(uma(x.titulo))}</h3>${[["Dado", x.dado], ["Quando", x.quando], ["Então", x.entao], ["O cenário está em", x.requisito]].filter(([, v]) => v).map(([k, v]) => `<p><b>${k}</b> ${emLinha(uma(v))}</p>`).join("")}</div>`).join(""));
     const h = mdParaHtml(s.texto, ids);
     return h ? sec(s.titulo, h) : null;
   };
   const documento = (doc) => {
-    const ap = doc.aprovado, campos = Object.entries(doc.campos);
-    const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}${ap.anuencia ? ` · anuência de ${esc(nome(ap.anuencia))}` : ""}</span>` : ""}${campos.length ? `<span class="campos">${campos.filter(([, v]) => !semValor(v)).map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${d.planejamento}/`, ""))}</span>`;
-    const feitas = doc.secoes.filter((s) => s.titulo !== "Comentários").map((s) => secao(doc, s)).filter(Boolean);
+    const ap = doc.aprovado, campos = Object.entries(doc.campos ?? {});
+    const topo = `<span class="selo${ap ? " ok" : ""}">${ap ? "Aprovado" : ap === null ? "Sem aprovação" : esc(doc.nome)}</span>${ap ? `<span><b>${esc(nome(ap.usuario))}</b> · ${dataBr(ap.data)}</span>` : ""}${campos.length ? `<span class="campos">${campos.map(([k, v]) => `<span>${esc(k)} <b>${emLinha(v, ids)}</b></span>`).join("")}</span>` : ""}<span class="arq">${esc(doc.arquivo.replace(`${d.planejamento}/`, ""))}</span>`;
+    const feitas = doc.secoes.map((s) => secao(doc, s)).filter(Boolean);
     return `<article class="doc"><header class="doc-topo">${topo}</header>${feitas.join("\n")}</article>`;
   };
   const NOME_SITU = (f) => (f.status === "em-andamento" ? d.colunas[f.coluna] ?? f.coluna : d.colunas[f.status] ?? f.status);
@@ -871,12 +845,12 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   const linhaArq = (a, celulas, tituloLeitor, corpo) => `<button type="button" class="arq-l" data-ler data-titulo="${esc(tituloLeitor)}" data-arquivo="${esc(a.caminho)}">${celulas}<span class="arq-abre" aria-hidden="true">⤢</span></button><template>${corpo}</template>`;
   const ESTADO = {
     aprovado: (a) => `${pt("ok")}Aprovado<small>${esc(nome(a.aprovado.por))} · ${dataBr(a.aprovado.em)}</small>`, vigente: () => `${pt("neutro")}Vigente<small>o original do commit de referência</small>`,
-    rascunho: () => `${pt("atencao")}Rascunho<small>falta a aprovação do especificador</small>`, "sem-status": (a) => `${pt("neutro")}Sem status${a.status ? `<small>status: ${esc(a.status)}</small>` : ""}`, "sem-arquivo": () => `${pt("critico")}Sem arquivo`,
+    rascunho: () => `${pt("atencao")}Rascunho<small>falta a aprovação do especificador</small>`, "sem-arquivo": () => `${pt("critico")}Sem arquivo`,
     oficial: (a) => `${pt("ok")}Oficial${a.versao_req ? `<small>versão ${esc(a.versao_req)}</small>` : ""}`,
   };
   const acaoDe = (a) => (a.acao ? `<span class="arq-acao ${esc(a.acao)}">${esc(a.acao)}</span>` : '<span class="arq-acao sem" title="Fora dos Artefatos afetados da ficha">—</span>');
   const linhaElm = (a) => {
-    const cels = `<span class="arq-id">${esc(a.id ?? "—")}</span><span class="arq-tit"><b>${a.arquivo ? esc(a.titulo) : "Está nos Artefatos afetados da ficha, ainda sem arquivo"}</b><small>${a.arquivo ? esc(a.arquivo) + (variasPastas(d.elm.pastas) ? ` · ${a.origem === "worktree" ? "worktree" : a.origem === "arquivada" ? "arquivada" : "pasta do projeto"}` : "") : "nasce pela sa-especificar.elm"}</small></span>${acaoDe(a)}<span class="arq-est">${ESTADO[a.estado](a)}</span>`;
+    const cels = `<span class="arq-id">${esc(a.id ?? "—")}</span><span class="arq-tit"><b>${a.arquivo ? esc(a.titulo) : "Está nos Artefatos afetados da ficha, ainda sem arquivo"}</b><small>${a.arquivo ? esc(a.arquivo) : "nasce pela sa-especificar.elm"}</small></span>${acaoDe(a)}<span class="arq-est">${ESTADO[a.estado](a)}</span>`;
     if (!a.arquivo) return `<div class="arq-l falta">${cels}<span></span></div>`;
     // o frontmatter não entra no corpo: vira a linha de metadados
     const meta = [["Tipo", a.tipo], ["Ação", a.acao], ["Versão", a.versao_req], ["Versão de referência", a.acao && !(a.versao_req && !a.versao) ? versaoBr(a.versao) : null], ["Fontes", a.fontes.join(" · ")], ["Publicado", a.publicado]].filter(([, v]) => v).map(([k, v]) => `<span>${k} <b>${esc(v)}</b></span>`).join("");
@@ -920,7 +894,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   // os comentários: do mais novo para o mais antigo, com a caixa de escrever em cima; grava pelo /acao, como o quadro
   const podeComentar = grava && d.comenta.ok, porque = !grava ? `O quadro não grava agora: ${d.gravacao?.motivo ?? "sem permissão"}.` : d.comenta.motivo;
   const coms = `<div class="coms" data-painel="comentarios" hidden>
-    <form id="comentar"><label for="comentario">Comentar em ${esc(c.id)}</label><textarea id="comentario" name="texto" rows="3" maxlength="2000" placeholder="O comentário fica ${c.tipo === "épico" ? "no pitch do épico" : c.tipo === "sustentação" ? "no registro do atendimento" : "na ficha do item"}, com o seu usuário, a data e a hora."${podeComentar ? " required" : " disabled"}></textarea>
+    <form id="comentar"><label for="comentario">Comentar em ${esc(c.id)}</label><textarea id="comentario" name="texto" rows="3" maxlength="2000" placeholder="O comentário fica ${c.tipo === "épico" ? "na ficha do épico" : c.tipo === "sustentação" ? "no registro do atendimento" : "na ficha do item"}, com o seu usuário, a data e a hora."${podeComentar ? " required" : " disabled"}></textarea>
     <div class="coms-pe">${podeComentar ? `<span>Vai num commit na branch base, com push.</span>` : `<span>${esc(porque)}</span>`}<p class="erro" role="alert" hidden></p><button type="submit" class="btn pri"${podeComentar ? "" : " disabled"}>Comentar</button></div></form>
     ${d.comentarios.length ? `<ol>${[...d.comentarios].reverse().map((x) => `<li>${av(x.usuario)}<div><p class="quem"><b>${esc(nome(x.usuario))}</b><time datetime="${esc(x.data)}T${esc(x.hora)}">${dataBr(x.data)} às ${esc(x.hora)}</time></p><div class="sec-c">${mdParaHtml(x.texto, ids)}</div></div></li>`).join("")}</ol>` : '<p class="vazio">Sem comentários neste item.</p>'}</div>`;
 
@@ -966,7 +940,7 @@ ${p.alternativas.length ? `<div id="alternativas" popover role="menu" aria-label
   ${bloco("Quem fez", [["Cadastro", feito(rastro.cadastro)], ["Triagem", feito(rastro.triagem)], ["Refinamento", feito(rastro.refinamento)]])}
   ${c.status === "em-andamento" && (c.tipo === "fatia" || c.tipo === "bug") ? bloco("Desenvolvimento", [["Fase", esc(c.fase ?? "—")], ["Trilha", esc(c.trilha ?? "—")], ["Autonomia", esc(c.autonomia ?? "—")], ...(mrs ? [["MRs", `${c.mrs.filter((x) => x.estado === "mesclado").length} de ${mrs.length} mesclados`], ...mrs] : [[c.mrs?.length ? `MR ${esc(c.mrs[0].repositorio)}` : "MR", mr ?? "—"]])]) : ""}
   ${ficha ? bloco("Ficha", [["Aprovado", ficha.aprovado ? `${esc(nome(ficha.aprovado.usuario))} · ${dataBr(ficha.aprovado.data).slice(0, 5)}` : "—"], ["Cenários", String(ficha.cenarios.length)],
-    ["Em aberto que bloqueia", String(ficha.em_aberto.filter((x) => !semValor(x.Bloqueia) && x.Bloqueia !== "nada").length)]]) : ""}
+    ["Em aberto que bloqueia", String(queBloqueiam(ficha).length)]]) : ""}
   ${c.tipo === "épico" ? bloco("Documentos", ["pitch", "prd"].map((t) => { const x = d.documentos.find((y) => y.tipo === t); return [t === "prd" ? "PRD" : "Pitch", !x ? "não existe" : x.aprovado ? `aprovado · ${dataBr(x.aprovado.data).slice(0, 5)}` : "sem aprovação"]; })) : ""}
 </aside>`;
 
@@ -1033,7 +1007,7 @@ ${comTerminal ? '<script src="/vendor/xterm.js"></script><script src="/vendor/ad
 </html>`;
 }
 
-// O pouco que roda no navegador: as abas, o leitor dos arquivos do elm/ e da spec, o diálogo do disparo (CLI, modo, aviso da branch), o liberar pelo /acao, o
+// O pouco que roda no navegador: as abas, o leitor dos arquivos dos requisitos e da spec, o diálogo do disparo (CLI, modo, aviso da branch), o liberar pelo /acao, o
 // "como habilitar o terminal" e o terminal (xterm.js ligado ao PTY por WebSocket).
 function clienteItem() {
   const $ = (s) => document.querySelector(s), D = JSON.parse($("#dados").textContent), TOKEN = $('meta[name="sabia-token"]')?.content ?? "";
@@ -1095,7 +1069,7 @@ function clienteItem() {
   const dataBr = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? "") ? d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : d ?? "");
   const fechar = () => modal.close();
 
-  // comentar: o texto vai para a seção Comentários do documento do item, pelo /acao
+  // comentar: o texto vai para os comentários do documento do item, pelo /acao
   $("#comentar")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target, b = f.querySelector('button[type="submit"]'), erro = f.querySelector(".erro"), texto = f.elements.texto.value.trim();
@@ -1238,7 +1212,7 @@ function clienteItem() {
   // as ações sem agente: o mesmo diálogo do quadro
   document.querySelectorAll("[data-transicao]").forEach((b) => b.addEventListener("click", () => {
     const t = D.transicoes.find((x) => x.tipo === b.dataset.transicao);
-    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, base: D.base, hoje: D.hoje, rotulo: t.rotulo, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
+    window.sabiaTransicao(t.tipo, D.item, { token: TOKEN, base: D.base, hoje: D.hoje, rotulo: t.rotulo, alerta: t.alerta, pessoas: D.pessoas, epicos: D.epicos, sprint: D.sprint, trabalho: D.trabalho, usuario: D.usuario,
       nomeDe: (s) => (s === "em-andamento" ? D.grupo : D.colunas[s] ?? s) });
   }));
   $("#habilitar")?.addEventListener("click", abrirHabilitar);

@@ -16,10 +16,11 @@ Os resultados por cenário (passo `executar`) e a trilha da fatia.
 3. Responsável = o `usuario` do `.sabia/local/perfil.json`, a pessoa da sessão principal que lançou a verificação. O `<id> CT-nn` do
    Resumo é a mesma marca do teste automatizado.
 
-4. **Item migrado** (a ficha tem a Conferência com o legado, ou cita cenários `CEN-nn` da atualização de versão), em qualquer trilha: escreva `<planejamento>/provas/<id>.md` pelo template
-   `sa-verificar/provas.md`, uma linha para as regras que cada cenário provou, com o lugar no sistema novo. ✅ é `igual`, ou
+4. **Item migrado** (o id está no `cobertura.md`, ou a ficha cita cenários `CEN-nn` da atualização de versão), em qualquer trilha: escreva `<planejamento>/provas/<id>.md` pelo template
+   `sa-verificar/provas.md`, uma linha para as regras que cada cenário provou, com o lugar no sistema novo. A prova cita o `CT-nn`, que precisa estar na ficha ou
+   na pasta da spec: o cenário tirado do pedido (na trivial, por exemplo) entra antes nos `cenarios` da ficha, senão a prova não conta. ✅ é `igual`, ou
    `diferença aceita` se a pessoa já aceitou; ❌ vai com o que deu. Regra da ficha sem nenhum cenário: diga no bloco 🔎, em Fora
-   dos cenários. As regras do Já existe, conferidas no item da virada, vão em `<planejamento>/provas/ja-existe.md`, no mesmo formato. Os arquivos vão
+   dos cenários. As regras do Já existe, conferidas no item da virada, vão em `<planejamento>/provas/ja-existe.md`, no mesmo formato, com os cenários desse item. Os arquivos vão
    no commit do `CT.csv`, na branch do item. Na revisão humana, não.
 
 ## Saída

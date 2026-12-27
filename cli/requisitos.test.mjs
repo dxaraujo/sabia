@@ -15,11 +15,12 @@ after(() => fs.rmSync(raiz, { recursive: true, force: true }));
 const PLAN = ".sabia/planejamento", OF = `${PLAN}/requisitos`, X = { hoje: "2026-12-23", exec: (c, a, o = {}) => spawnSync(c, a, { encoding: "utf8", ...o }) };
 const C = Object.fromEntries(Object.entries(R).map(([k, f]) => [k, (p, o, x = X) => f(p, o, x)]));
 const CORPO = "**Quando se aplica:** ao confirmar o empréstimo.\n\nO leitor devolve o livro em 14 dias.\n\nLeitor inativo não leva livro. MSG-2138\n", MUDADO = CORPO.replace("14 dias", "21 dias");
-const cfg = (elm) => JSON.stringify({ equipes: [{ sigla: "bib", nome: "Biblioteca", planejamento: PLAN, branch_base: "develop" }], ids_com_sigla: true, alvos: ["kiro"], ...(elm ? { elm: { pa: "bib", bundle: "docs/elm/bib/", ...(typeof elm === "object" ? elm : {}) } } : {}) });
+const cfg = (elm) => JSON.stringify({ equipes: [{ sigla: "bib", nome: "Biblioteca", planejamento: PLAN, branch_base: "develop" }], alvos: ["kiro"], ...(elm ? { elm: { pa: "bib", bundle: "docs/elm/bib/", ...(typeof elm === "object" ? elm : {}) } } : {}) });
 const backlog = (...ls) => `| id | tipo | título | status | responsável | concluida_em |\n|---|---|---|---|---|---|\n${ls.map(([id, st, em]) => `| ${id} | ${/-ep-/.test(id) ? "épico" : "fatia"} | Item | ${st} | bia | ${em ?? "—"} |`).join("\n")}\n`;
-const ficha = (id, afetados) => `# ${id} · Item\n\n**Tipo:** fatia\n\n## Pedido\nx\n\n## Cenários\n**CT-01 · Oitavo livro**\nDado um leitor com 7 livros (REG-2101)\nQuando pede mais um\nEntão o empréstimo é aceito\n\n## Artefatos afetados\n${afetados}\n`;
+const ficha = (id, ...afetados) => JSON.stringify({ id, titulo: "Item", tipo: "fatia", pedido: "x", cenarios: [{ numero: 1, titulo: "Oitavo livro", dado: "um leitor com 7 livros (REG-2101)", quando: "pede mais um", entao: "o empréstimo é aceito" }],
+  artefatos_afetados: afetados.map((a) => { const [requisito, acao, versao] = a.split(" "); return { requisito, acao, versao }; }) });
 const doc = (extra = "", corpo = CORPO, titulo = "Validar empréstimo") => `---\ntype: Regra\ntitle: ${titulo}\nfuncionalidade: emprestimo\nversao: 1.0\nsituacao: implementado\nstatus: stable\nverified: {by: ana, at: 2026-01-02, hash: ${marca(titulo, corpo)}}\n${extra}---\n${corpo}`;
-const PRD = (ok) => `# PRD\n\n**Aprovado:** ${ok ? "bia · 2026-12-20" : "—"}\n`;
+const FICHA_EP = `${PLAN}/epicos/bib-ep-02-prazos/bib-ep-02-prazos.json`, PRD = (ok) => JSON.stringify({ id: "bib-ep-02", titulo: "Prazos", ...(ok ? { prd: { aprovado_por: "bia", aprovado_em: "2026-12-20" } } : {}) });
 const D = `${OF}/emprestimo/REG-2101-validar-emprestimo.md`, naFatia = (id, f = "REG-2101-validar-emprestimo.md") => `${PLAN}/fatias/${id}/requisitos/${f}`, noEpico = (f) => `${PLAN}/epicos/bib-ep-02-prazos/requisitos/${f}`;
 function projeto(nome, arquivos, { elm = true, papel = { especificador: true } } = {}) {
   const p = path.join(raiz, nome);
@@ -36,8 +37,8 @@ function comGit(p) {
   g("init", "-q", "-b", "develop"); g("add", "-A"); g("commit", "-qm", "base"); return g;
 }
 
-test("o id no nome do arquivo: do ELM, da funcionalidade e o do elm/ da 3.1", () => {
-  assert.deepEqual(["REG-2101-limite-5-livros.md", "HF-conta-corrente-04-renovar-2-vezes.md", "2101-REG-limite.md", "notas.md"].map((f) => idDoArquivo(f)?.id ?? null), ["REG-2101", "HF-conta-corrente-04", "REG-2101", null]);
+test("o id no nome do arquivo: do ELM e da funcionalidade", () => {
+  assert.deepEqual(["REG-2101-limite-5-livros.md", "HF-conta-corrente-04-renovar-2-vezes.md", "2101-REG-limite.md", "notas.md"].map((f) => idDoArquivo(f)?.id ?? null), ["REG-2101", "HF-conta-corrente-04", null, null]);
 });
 
 test("a marca é do conteúdo: link e espaço não mudam; o texto e o título, sim", () => {
@@ -46,12 +47,12 @@ test("a marca é do conteúdo: link e espaço não mudam; o texto e o título, s
 });
 
 test("pelo épico: em análise → PRD aprovado, no oficial → a fatia copia e reserva → MR, implementado", () => {
-  const p = projeto("epico", { [`${PLAN}/epicos/bib-ep-02-prazos/prd.md`]: PRD(false), [`${PLAN}/fatias/bib-ft-031-prazo.md`]: ficha("bib-ft-031", "- REG-emprestimo-01 · inclui · versão de referência —") }, { elm: false }), o = { projeto: p };
+  const p = projeto("epico", { [FICHA_EP]: PRD(false), [`${PLAN}/fatias/bib-ft-031-prazo.json`]: ficha("bib-ft-031", "REG-emprestimo-01 inclui") }, { elm: false }), o = { projeto: p };
   status(p, ["bib-ep-02", "em-especificacao"], ["bib-ft-031", "elegivel"]);
   const { id, caminho } = C.novo(["REG", "Prazo de devolução"], { ...o, funcionalidade: "emprestimo", item: "bib-ep-02" }), nome = "REG-emprestimo-01-prazo-de-devolucao.md", O = `${OF}/emprestimo/${nome}`;
   assert.equal(caminho, noEpico(nome)); fs.appendFileSync(path.join(p, caminho), CORPO); assert.equal(estados(p)[id], "em-analise");
   assert.throws(() => C.levar(["bib-ep-02"], o), /PRD do bib-ep-02 ainda não foi aprovado/);
-  escreve(p, `${PLAN}/epicos/bib-ep-02-prazos/prd.md`, PRD(true)); assert.match(C.levar(["bib-ep-02"], o).texto, /ficaram:[\s\S]*sem aprovação/);
+  escreve(p, FICHA_EP, PRD(true)); assert.match(C.levar(["bib-ep-02"], o).texto, /ficaram:[\s\S]*sem aprovação/);
   C.aprovar(["bib-ep-02"], o); const l = C.levar(["bib-ep-02"], o);
   assert.deepEqual(l.caminhos.sort(), [O, caminho].sort()); assert.ok(!tem(p, `${PLAN}/epicos/bib-ep-02-prazos/requisitos`)); assert.match(le(p, O), /situacao: aprovado\n[\s\S]*epico: bib-ep-02/); assert.equal(estadoEmTexto(situacao(p).linhas[0]), "aprovado, falta implementar");
   assert.match(C.reservar(["bib-ft-031"], o).texto, /pode começar[\s\S]*copiado do oficial/); status(p, ["bib-ep-02", "fatiado"], ["bib-ft-031", "em-andamento"]);
@@ -63,7 +64,7 @@ test("pelo épico: em análise → PRD aprovado, no oficial → a fatia copia e 
 });
 
 test("a cópia editada antes de a fatia começar: a situação avisa que falta aprovar, mesmo com o oficial aprovado", () => {
-  const p = projeto("copia-antes", { [D]: doc().replace("situacao: implementado", "situacao: aprovado"), [`${PLAN}/fatias/bib-ft-031-p.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —") }, { elm: false }), o = { projeto: p };
+  const p = projeto("copia-antes", { [D]: doc().replace("situacao: implementado", "situacao: aprovado"), [`${PLAN}/fatias/bib-ft-031-p.json`]: ficha("bib-ft-031", "REG-2101 altera") }, { elm: false }), o = { projeto: p };
   status(p, ["bib-ft-031", "aceita"]); C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" }); troca(p, naFatia("bib-ft-031"), "14 dias", "21 dias");
   const l = situacao(p, { alvo: "bib-ft-031" }).linhas[0]; assert.deepEqual(l.avisos, ["o texto da bib-ft-031 mudou depois de aprovado"]);
   const t = C.situacao(["bib-ft-031"], o).texto; assert.equal(t.split(naFatia("bib-ft-031")).length, 2, "o caminho sai uma vez");
@@ -72,7 +73,7 @@ test("a cópia editada antes de a fatia começar: a situação avisa que falta a
 });
 
 test("a fatia muda o texto só na cópia: o oficial fica igual até o MR, e a versão sobe uma vez", () => {
-  const p = projeto("fatia", { [D]: doc("alterado_por: [bib-ft-004 1.0 2026-10-02]\n"), [`${PLAN}/fatias/bib-ft-031-p.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —") }, { elm: false }), o = { projeto: p }, W = naFatia("bib-ft-031");
+  const p = projeto("fatia", { [D]: doc("alterado_por: [bib-ft-004 1.0 2026-10-02]\n"), [`${PLAN}/fatias/bib-ft-031-p.json`]: ficha("bib-ft-031", "REG-2101 altera") }, { elm: false }), o = { projeto: p }, W = naFatia("bib-ft-031");
   status(p, ["bib-ft-031", "em-andamento"]); assert.equal(C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" }).caminho, W);
   troca(p, W, "14 dias", "21 dias"); assert.ok(le(p, D).includes("14 dias"));
   assert.deepEqual(situacao(p).linhas[0].avisos, ["o texto da bib-ft-031 mudou depois de aprovado"]);
@@ -83,8 +84,8 @@ test("a fatia muda o texto só na cópia: o oficial fica igual até o MR, e a ve
 });
 
 test("a trava: a segunda fatia não começa, e se solta quando a primeira termina, é cancelada ou volta ao backlog", () => {
-  const f = Object.fromEntries(["031", "040"].map((n) => [`${PLAN}/fatias/bib-ft-${n}-x.md`, ficha(`bib-ft-${n}`, "- REG-2101 · altera · versão de referência —")]));
-  const p = projeto("trava", { [D]: doc(), ...f, [`${PLAN}/fatias/bib-ft-050-c.md`]: ficha("bib-ft-050", "nenhum requisito") }, { elm: false }), o = { projeto: p };
+  const f = Object.fromEntries(["031", "040"].map((n) => [`${PLAN}/fatias/bib-ft-${n}-x.json`, ficha(`bib-ft-${n}`, "REG-2101 altera")]));
+  const p = projeto("trava", { [D]: doc(), ...f, [`${PLAN}/fatias/bib-ft-050-c.json`]: ficha("bib-ft-050") }, { elm: false }), o = { projeto: p };
   status(p, ["bib-ft-031", "elegivel"], ["bib-ft-040", "elegivel"], ["bib-ft-050", "elegivel"]); C.reservar(["bib-ft-031"], o); status(p, ["bib-ft-031", "em-andamento"], ["bib-ft-040", "elegivel"], ["bib-ft-050", "elegivel"]);
   troca(p, naFatia("bib-ft-031"), "14 dias", "21 dias");
   assert.throws(() => C.reservar(["bib-ft-040"], o), (e) => /✗ A bib-ft-040 ainda não pode começar/.test(e.message) && /está com a bib-ft-031/.test(e.message) && /bia · em andamento desde 23\/12 · muda 14 dias → 21 dias/.test(e.message) && /Libera quando o MR da bib-ft-031 for mesclado/.test(e.message));
@@ -97,19 +98,19 @@ test("a trava: a segunda fatia não começa, e se solta quando a primeira termin
 });
 
 test("impedida no meio continua com o requisito; impedida antes de começar, não", () => {
-  const p = projeto("impedida", { [D]: doc(), [`${PLAN}/fatias/bib-ft-031-x.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —") }, { elm: false });
+  const p = projeto("impedida", { [D]: doc(), [`${PLAN}/fatias/bib-ft-031-x.json`]: ficha("bib-ft-031", "REG-2101 altera") }, { elm: false });
   for (const [de, com] of [["em-andamento", ["bib-ft-031"]], ["elegivel", []]]) { escreve(p, `${PLAN}/backlog.md`, `| id | tipo | título | status | motivo |\n|---|---|---|---|---|\n| bib-ft-031 | fatia | I | impedida | falta acesso · de ${de} |\n`); assert.deepEqual(situacao(p).linhas[0].com, com); }
 });
 
 test("duas equipes: a pasta oficial é uma só, e a trava vê a fatia da outra", () => {
   const eq = (s) => ({ sigla: s, nome: s, planejamento: `${PLAN}/${s}`, branch_base: "develop" }), linha = (id, st) => `| id | tipo | título | status |\n|---|---|---|---|\n| ${id} | fatia | I | ${st} |\n`;
-  const p = projeto("equipes", { ".sabia/config/agentes.json": JSON.stringify({ equipes: [eq("bib"), eq("cat")], ids_com_sigla: true, alvos: ["kiro"] }), [D]: doc(), [`${PLAN}/bib/backlog.md`]: linha("bib-ft-001", "em-andamento"), [`${PLAN}/cat/backlog.md`]: linha("cat-ft-001", "elegivel"),
-    [`${PLAN}/bib/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —"), [`${PLAN}/cat/fatias/cat-ft-001-a.md`]: ficha("cat-ft-001", "- REG-2101 · altera · versão de referência —") });
+  const p = projeto("equipes", { ".sabia/config/agentes.json": JSON.stringify({ equipes: [eq("bib"), eq("cat")], alvos: ["kiro"] }), [D]: doc(), [`${PLAN}/bib/backlog.md`]: linha("bib-ft-001", "em-andamento"), [`${PLAN}/cat/backlog.md`]: linha("cat-ft-001", "elegivel"),
+    [`${PLAN}/bib/fatias/bib-ft-001-a.json`]: ficha("bib-ft-001", "REG-2101 altera"), [`${PLAN}/cat/fatias/cat-ft-001-a.json`]: ficha("cat-ft-001", "REG-2101 altera") });
   assert.throws(() => C.reservar(["cat-ft-001"], { projeto: p }), /está com a bib-ft-001/);
 });
 
 test("PRD aprovado que muda um requisito reservado: os outros vão, esse espera o MR e vai junto, ou pede para juntar", () => {
-  const p = projeto("espera", { [D]: doc(), [`${PLAN}/epicos/bib-ep-02-prazos/prd.md`]: PRD(true), [`${PLAN}/fatias/bib-ft-031-x.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —") }, { elm: false }), o = { projeto: p };
+  const p = projeto("espera", { [D]: doc(), [FICHA_EP]: PRD(true), [`${PLAN}/fatias/bib-ft-031-x.json`]: ficha("bib-ft-031", "REG-2101 altera") }, { elm: false }), o = { projeto: p };
   status(p, ["bib-ep-02", "em-especificacao"], ["bib-ft-031", "em-andamento"]); C.abrir(["REG-2101"], { ...o, item: "bib-ft-031" });
   assert.match(C.abrir(["REG-2101"], { ...o, item: "bib-ep-02" }).texto, /vai ao oficial depois do MR/); troca(p, noEpico("REG-2101-validar-emprestimo.md"), "14 dias", "30 dias");
   const n = C.novo(["MSG", "Prazo novo"], { ...o, funcionalidade: "emprestimo", item: "bib-ep-02" }); fs.appendFileSync(path.join(p, n.caminho), "O prazo mudou.\n"); C.aprovar(["bib-ep-02"], o);
@@ -134,7 +135,7 @@ test("o oficial mudou depois da cópia: não sobrescreve; aprovar com --mesclado
 });
 
 test("cancelar: a cópia sai, e desfazer tira o novo e devolve o alterado ao texto que o sistema cumpre", () => {
-  const p = projeto("desfazer", { [D]: doc(), [`${PLAN}/epicos/bib-ep-02-prazos/prd.md`]: PRD(true) }, { elm: false }), o = { projeto: p }, g = comGit(p); status(p, ["bib-ep-02", "fatiado"], ["bib-ft-031", "em-andamento"]);
+  const p = projeto("desfazer", { [D]: doc(), [FICHA_EP]: PRD(true) }, { elm: false }), o = { projeto: p }, g = comGit(p); status(p, ["bib-ep-02", "fatiado"], ["bib-ft-031", "em-andamento"]);
   C.abrir(["REG-2101"], { ...o, item: "bib-ep-02" }); troca(p, noEpico("REG-2101-validar-emprestimo.md"), "14 dias", "21 dias");
   const n = C.novo(["REG", "Outra"], { ...o, funcionalidade: "emprestimo", item: "bib-ep-02" }); fs.appendFileSync(path.join(p, n.caminho), "x\n"); C.aprovar(["bib-ep-02"], o); C.levar(["bib-ep-02"], o); g("add", "-A"); g("commit", "-qm", "prd");
   assert.match(C.vigente(["REG-2101"], o).texto, /versão 1\.0[\s\S]*14 dias/); assert.match(C.vigente([n.id], o).texto, /ainda não foi implementado/);
@@ -145,16 +146,16 @@ test("cancelar: a cópia sai, e desfazer tira o novo e devolve o alterado ao tex
 });
 
 test("prontos num documento: direto no oficial, a aprovar; documentar o sistema: --implementado", () => {
-  const p = projeto("prontos", { "src/Multa.java": "class M {}", [`${PLAN}/backlog.md`]: backlog(["bib-ft-001", "aceita"], ["bib-ft-002", "elegivel"], ["bib-ft-003", "concluida"]), [`${PLAN}/fatias/bib-ft-002-x.md`]: ficha("bib-ft-002", "nenhum requisito") }, { elm: false }), o = { projeto: p, funcionalidade: "multa" };
+  const p = projeto("prontos", { "src/Multa.java": "class M {}", [`${PLAN}/backlog.md`]: backlog(["bib-ft-001", "aceita"], ["bib-ft-002", "elegivel"], ["bib-ft-003", "concluida"]), [`${PLAN}/fatias/bib-ft-002-x.json`]: JSON.stringify({ ...JSON.parse(ficha("bib-ft-002")), aprovado_por: "bia", aprovado_em: "2026-10-02" }) }, { elm: false }), o = { projeto: p, funcionalidade: "multa" };
   const a = C.novo(["REG", "Multa por atraso"], o), b = C.novo(["hf", "Pagar: no balcão"], o); assert.equal(partes(le(p, b.caminho)).fm.title, '"Pagar: no balcão"');
   assert.throws(() => C.aprovar([a.id], o), /ainda não tem texto/); for (const x of [a, b]) fs.appendFileSync(path.join(p, x.caminho), "texto\n");
   C.ligar([a.id, "src/Multa.java"], o); C.aprovar([a.id], { ...o, implementado: true }); C.aprovar([b.id], o); assert.deepEqual(estados(p), { [a.id]: "implementado", [b.id]: "aprovado" });
-  assert.deepEqual(situacao(p).fatias_sem.map((f) => f.id), ["bib-ft-001"], "a que diz nenhum requisito já respondeu");
+  assert.deepEqual(situacao(p).fatias_sem.map((f) => f.id), ["bib-ft-001"], "a aprovada sem requisito já respondeu");
   const q = projeto("sem-papel", { [a.caminho]: le(p, a.caminho).replace("status: stable", "status: draft") }, { papel: { desenvolvedor: true } }); assert.throws(() => C.aprovar([a.id], { projeto: q }), /especificador ou produto/);
 });
 
 test("exclui: sai do oficial com o MR", () => {
-  const p = projeto("exclui", { [D]: doc(), [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · exclui · versão de referência —") }), o = { projeto: p };
+  const p = projeto("exclui", { [D]: doc(), [`${PLAN}/fatias/bib-ft-001-a.json`]: ficha("bib-ft-001", "REG-2101 exclui") }), o = { projeto: p };
   status(p, ["bib-ft-001", "elegivel"]); assert.match(C.reservar(["bib-ft-001"], o).texto, /sai do oficial com o MR/); status(p, ["bib-ft-001", "concluida"]);
   assert.match(C.levar(["bib-ft-001"], o).texto, /excluído; no ELM, a exclusão é à mão/); assert.ok(!tem(p, D)); assert.equal(situacao(p).linhas.length, 0);
 });
@@ -191,18 +192,8 @@ test("o corpo que sobe: sem cabeçalho, com o link no que tem número", () => {
   assert.equal(r.texto, "1. Valida. [REG-2101 Validar empréstimo](2101)\n2. Registra. [REG-2101 Validar empréstimo](2101)\n3. Avisa. MSG-emprestimo-01"); assert.deepEqual(r.sem_numero, ["MSG-emprestimo-01"]);
 });
 
-test("o item da 3.1 (elm/): termina no formato dele, vai ao oficial no fim, e o migrar leva o que não começou", () => {
-  const E = ".kiro/specs/bib-ft-001-a/elm/2101-REG-validar.md", antigo = `---\ntype: Regra\ntitle: Validar\nstatus: draft\n---\n${CORPO}`, sub = antigo.replace("status: draft", "status: stable\npublicado: 2026-10-01");
-  const p = projeto("antigo", { [E]: antigo, ".kiro/specs/bib-ft-002-b/elm/2102-REG-prazo.md": antigo, ".kiro/specs/bib-ft-003-c/elm/2103-REG-x.md": sub, [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência 2026-01-01T10:00") }), o = { projeto: p };
-  status(p, ["bib-ft-001", "em-andamento"], ["bib-ft-002", "elegivel"], ["bib-ft-003", "concluida"]); assert.equal(situacao(p, { alvo: "bib-ft-001" }).linhas[0].caminho, E); assert.equal(estados(p)["REG-2101"], "em-desenvolvimento");
-  const seco = C.migrar([], { ...o, funcionalidade: "emprestimo" }), novoP = naFatia("bib-ft-002", "REG-2102-prazo.md"); assert.match(seco.texto, /termina no formato antigo[\s\S]*REG-2103: já está no ELM[\s\S]*nada gravado/); assert.deepEqual(seco.caminhos, [novoP]); assert.ok(!tem(p, novoP));
-  C.migrar([], { ...o, funcionalidade: "emprestimo", gravar: true }); assert.ok(tem(p, novoP) && !tem(p, ".kiro/specs/bib-ft-002-b/elm/2102-REG-prazo.md"));
-  C.aprovar(["REG-2101"], o); assert.match(le(p, E), /verified: \{by: human:bia, at: 2026-12-23\}/); status(p, ["bib-ft-001", "concluida"]);
-  assert.match(C.levar(["bib-ft-001"], o).texto, /--funcionalidade/); C.levar(["bib-ft-001"], { ...o, funcionalidade: "emprestimo" }); assert.match(le(p, `${OF}/emprestimo/REG-2101-validar.md`), /situacao: implementado/);
-});
-
 test("delta do OpenSpec: título dentro do requisito não corta o texto", () => {
-  const p = projeto("delta-titulo", { [D]: doc().replace(/\n---\n/, "\n---\n# Limite de livros\n\n## Detalhe\n\n"), "openspec/changes/bib-ft-001-a/proposal.md": "x", [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —") });
+  const p = projeto("delta-titulo", { [D]: doc().replace(/\n---\n/, "\n---\n# Limite de livros\n\n## Detalhe\n\n"), "openspec/changes/bib-ft-001-a/proposal.md": "x", [`${PLAN}/fatias/bib-ft-001-a.json`]: ficha("bib-ft-001", "REG-2101 altera") });
   C.delta(["bib-ft-001"], { projeto: p });
   const t = fs.readFileSync(path.join(p, "openspec/changes/bib-ft-001-a/specs/emprestimo/spec.md"), "utf8");
   assert.doesNotMatch(t, /^# /m); assert.match(t, /^\*\*Detalhe\*\*$/m);
@@ -210,7 +201,7 @@ test("delta do OpenSpec: título dentro do requisito não corta o texto", () => 
 });
 
 test("delta do OpenSpec: o texto completo e o cenário que cita o requisito", () => {
-  const p = projeto("delta", { [D]: doc(), "openspec/changes/bib-ft-001-a/proposal.md": "x", [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —\n- REG-5 · altera · versão de referência —") });
+  const p = projeto("delta", { [D]: doc(), "openspec/changes/bib-ft-001-a/proposal.md": "x", [`${PLAN}/fatias/bib-ft-001-a.json`]: ficha("bib-ft-001", "REG-2101 altera", "REG-5 altera") });
   const r = C.delta(["bib-ft-001"], { projeto: p }); assert.deepEqual([r.caminhos, r.falta], [["openspec/changes/bib-ft-001-a/specs/emprestimo/spec.md"], ["REG-5"]]);
   // sem título no corpo e com o MUST: é o que o `openspec validate --strict` cobra
   assert.match(le(p, r.caminhos[0]), /### Requirement: REG-2101[^\n]*\nO sistema cumpre \(MUST\) o texto abaixo\./); assert.doesNotMatch(le(p, r.caminhos[0]), /^# /m);
@@ -218,15 +209,15 @@ test("delta do OpenSpec: o texto completo e o cenário que cita o requisito", ()
 });
 
 test("o aviso do cartão: sem aprovação, com ELM e sem ele, e a espera pela outra fatia", () => {
-  const f = { [naFatia("bib-ft-001", "REG-2101-v.md")]: montar({ title: "Validar", status: "draft" }, CORPO), [`${PLAN}/fatias/bib-ft-001-a.md`]: ficha("bib-ft-001", "- REG-2101 · altera · versão de referência —") }, it = [{ id: "bib-ft-001", tipo: "fatia", status: "elegivel", trilha: null }];
-  const com = projeto("aviso", f), sem = projeto("aviso-sem", { ...f, [`${PLAN}/fatias/bib-ft-002-b.md`]: ficha("bib-ft-002", "- REG-2101 · altera · versão de referência —") }, { elm: false });
+  const f = { [naFatia("bib-ft-001", "REG-2101-v.md")]: montar({ title: "Validar", status: "draft" }, CORPO), [`${PLAN}/fatias/bib-ft-001-a.json`]: ficha("bib-ft-001", "REG-2101 altera") }, it = [{ id: "bib-ft-001", tipo: "fatia", status: "elegivel", trilha: null }];
+  const com = projeto("aviso", f), sem = projeto("aviso-sem", { ...f, [`${PLAN}/fatias/bib-ft-002-b.json`]: ficha("bib-ft-002", "REG-2101 altera") }, { elm: false });
   assert.match(avisosDosArquivos(com, PLAN, it, { comElm: true }).get("bib-ft-001")[0].mensagem, /precisa dela para subir ao ELM/); assert.equal(avisosDosArquivos(sem, PLAN, it).get("bib-ft-001")[0].mensagem, "REG-2101 sem aprovação");
   C.aprovar(["bib-ft-001"], { projeto: sem }); assert.equal(avisosDosArquivos(sem, PLAN, it).size, 0);
   assert.match(avisosDosArquivos(sem, PLAN, [...it, { id: "bib-ft-002", tipo: "fatia", status: "em-andamento" }]).get("bib-ft-001")[0].mensagem, /espera a bib-ft-002, que está com a REG-2101/);
 });
 
 test("pelo painel: aprovar o PRD aprova e leva; concluir leva; cancelar solta e avisa o que sobrou", () => {
-  const p = projeto("painel", { [`${PLAN}/epicos/bib-ep-02-prazos/prd.md`]: PRD(true) }, { elm: false, papel: { produto: true } }), o = { projeto: p }, faz = (tipo, id) => requisitosDaAcao(p, { tipo, id }, X); status(p, ["bib-ep-02", "em-especificacao"], ["bib-ft-001", "em-andamento"], ["bib-ft-002", "em-andamento"]);
+  const p = projeto("painel", { [FICHA_EP]: PRD(true) }, { elm: false, papel: { produto: true } }), o = { projeto: p }, faz = (tipo, id) => requisitosDaAcao(p, { tipo, id }, X); status(p, ["bib-ep-02", "em-especificacao"], ["bib-ft-001", "em-andamento"], ["bib-ft-002", "em-andamento"]);
   const ids = ["A", "B"].map((t) => { const n = C.novo(["REG", t], { ...o, funcionalidade: "x", item: "bib-ep-02" }); fs.appendFileSync(path.join(p, n.caminho), "texto\n"); return n.id; });
   assert.equal(faz("aprovar-prd", "bib-ep-02").avisos.length, 0); assert.deepEqual(Object.values(estados(p)), ["aprovado", "aprovado"]); C.abrir([ids[0]], { ...o, item: "bib-ft-001" }); C.abrir([ids[1]], { ...o, item: "bib-ft-002" });
   status(p, ["bib-ep-02", "fatiado"], ["bib-ft-001", "concluida"], ["bib-ft-002", "cancelada"]); faz("concluir", "bib-ft-001"); assert.match(faz("cancelar", "bib-ft-002").avisos[0], /REG-x-02: aprovado e sem fatia/); assert.deepEqual(estados(p), { [ids[0]]: "implementado", [ids[1]]: "aprovado" });
@@ -243,7 +234,7 @@ test("o código liga ao requisito: de, ligar e o vínculo quebrado", () => {
 });
 
 test("o que só está no ELM: ligar cria a ficha dele no codigo.json; a cópia da fatia, na especificação manual, anota a versão e fica", () => {
-  const p = projeto("so-no-elm", { "src/Prazo.java": "class Prazo {}\n", [`${PLAN}/fatias/bib-ft-031-p.md`]: ficha("bib-ft-031", "- REG-2101 · altera · versão de referência —"), [naFatia("bib-ft-031")]: doc("elm: {id: 2101, visto_em: 2026-10-12T14:03, hash: 0}\nbase: elm\n") }), o = { projeto: p };
+  const p = projeto("so-no-elm", { "src/Prazo.java": "class Prazo {}\n", [`${PLAN}/fatias/bib-ft-031-p.json`]: ficha("bib-ft-031", "REG-2101 altera"), [naFatia("bib-ft-031")]: doc("elm: {id: 2101, visto_em: 2026-10-12T14:03, hash: 0}\nbase: elm\n") }), o = { projeto: p };
   status(p, ["bib-ft-031", "em-andamento"]);
   assert.throws(() => C.ligar(["REG-2150", "src/Prazo.java"], o), /--titulo/);
   C.ligar(["REG-2150", "src/Prazo.java"], { ...o, titulo: "Multa por atraso", funcionalidade: "emprestimo" });
@@ -256,7 +247,7 @@ test("o que só está no ELM: ligar cria a ficha dele no codigo.json; a cópia d
 
 test("conferir: o requisito fora da ficha aparece antes do MR; mudança em teste e em documento não conta", () => {
   const p = projeto("conferir", { [D]: doc("codigo: [src/Validador.java]\n"), [`${OF}/emprestimo/HF-emprestimo-01-emprestar.md`]: doc("codigo: [src/Tela.java]\n", "x\n", "Emprestar"), "src/Validador.java": "class V {\n  int limite = 5;\n  int prazo = 14;\n  int renovacoes = 2;\n}\n", "src/Tela.java": "class T {}\n", "src/Solto.java": "class S {}\n",
-    [`${PLAN}/backlog.md`]: backlog(["bib-ft-031", "em-andamento"], ["bib-ft-032", "aceita"]), [`${PLAN}/fatias/bib-ft-031-limite.md`]: ficha("bib-ft-031", "- HF-emprestimo-01 · altera · versão de referência —") }), o = { projeto: p };
+    [`${PLAN}/backlog.md`]: backlog(["bib-ft-031", "em-andamento"], ["bib-ft-032", "aceita"]), [`${PLAN}/fatias/bib-ft-031-limite.json`]: ficha("bib-ft-031", "HF-emprestimo-01 altera") }), o = { projeto: p };
   const g = comGit(p); assert.match(C.conferir(["bib-ft-032"], o).texto, /não tem branch/); g("switch", "-qc", "feature/bib-ft-031-limite");
   g("mv", "src/Validador.java", "src/Limite.java"); fs.writeFileSync(path.join(p, "src/Limite.java"), le(p, "src/Limite.java").replace("5", "8")); g("commit", "-qam", "limite");
   fs.appendFileSync(path.join(p, "src/Solto.java"), "// x\n"); escreve(p, "src/test/LimiteTest.java", "x"); escreve(p, "LEIA.md", "x");
@@ -298,7 +289,7 @@ test("os documentos antigos: achados pelo nome e pelo título, e trazidos com a 
 });
 
 test("com várias equipes, a marca do item de outra equipe não muda, porque o backlog dela pode estar velho nesta branch", () => {
-  const eqs = JSON.stringify({ equipes: ["bib", "aco"].map((sigla) => ({ sigla, nome: sigla, planejamento: `.sabia/planejamento/${sigla}`, branch_base: `develop-${sigla}` })), ids_com_sigla: true, alvos: ["kiro"] });
+  const eqs = JSON.stringify({ equipes: ["bib", "aco"].map((sigla) => ({ sigla, nome: sigla, planejamento: `.sabia/planejamento/${sigla}`, branch_base: `develop-${sigla}` })), alvos: ["kiro"] });
   const p = projeto("marcas-de-duas", { ".sabia/config/agentes.json": eqs, [D]: doc("em_alteracao: aco-ft-003\n"), ...Object.fromEntries(["bib", "aco"].map((e) => [`.sabia/planejamento/${e}/backlog.md`, backlog([`${e}-ft-003`, "elegivel"])])) });
   assert.deepEqual(acertarMarcas(p, "bib-ft-001"), []); assert.match(le(p, D), /em_alteracao: aco-ft-003/);
   assert.equal(acertarMarcas(p, "aco-ft-003").length, 1); assert.ok(!/em_alteracao/.test(le(p, D)));

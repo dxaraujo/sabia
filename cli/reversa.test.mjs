@@ -8,6 +8,7 @@ import { after, test } from "node:test";
 import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
 import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
+import { documentosDe } from "./item.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -205,17 +206,23 @@ function projeto(rascunho = RASCUNHO) {
   const x = extracao();
   x.g(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "trocar o sistema da biblioteca", vazao_inicial: 1 });
   x.g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
+  x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }] });
   x.g(".sabia/local/projeto.md", rascunho);
   return { ...x, le: (f) => fs.readFileSync(path.join(x.p, PLAN, f), "utf8"), roda: (o = {}) => projetoDoRascunho({ projeto: x.p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana, ...o }) };
 }
 
-test("a extração vira projeto: as perguntas e a paridade nas fichas, a cobertura gravada, e a extração intocada", () => {
+test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertura gravada, e a extração intocada", () => {
   const x = projeto(), foto = () => fs.readdirSync(path.join(x.p, "legado"), { recursive: true }).join(), antes = foto(), r = x.roda({ gravar: true });
   assert.deepEqual([r.erros, r.gravou, r.avisos], [[], true, []]);
   assert.match(textoDoProjeto(r), /cobertura do legado: 6 de 7 regras 🟢 em itens · 1 não vai · 3 de 3 lacunas 🔴 com dono/);
-  const ficha = (s) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`);
-  assert.match(ficha("emprestar"), /\*\*Conferência com o legado:\*\*.*01-limite\.feature\n\*\*Quando discordam:\*\* vale o legado\n\*\*O sistema não faz:\*\* EMP-NEG-01\..*\n\n## Em aberto\n\| Pergunta \| Para quem \| Bloqueia \|\n\|---\|---\|---\|\n\| O professor tem prazo dobrado\? \(emprestimo\/Q-01\) \| bia\.lima \| esta fatia, até 03\/01\/2027 \|/);
-  assert.doesNotMatch(ficha("desligar"), /Conferência|Em aberto/);
+  const ficha = (s) => JSON.parse(x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`));
+  const { $schema, id, pai, ...emp } = ficha("emprestar");
+  assert.deepEqual(emp.em_aberto, [{ pergunta: "PER-01", para_quem: "bia.lima", bloqueia: "esta fatia" }]);
+  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "pedido", "em_aberto"]);  // a ficha só cita: o texto fica no cobertura.md
+  assert.match(emp.pedido, /\n\nFonte: BIB-EMP-01\.\.03, EMP-NEG-01$/);
+  assert.match(x.le("cobertura.md"), /\| O professor tem prazo dobrado\? \|[^\n]*\| PER-01 \|\n/);
+  assert.match(documentosDe(x.p, { id, tipo: "fatia" }, PLAN)[0].em_aberto[0].pergunta, /^PER-01 · O professor tem prazo dobrado\?$/);
+  assert.equal(ficha("desligar").em_aberto, undefined);
   assert.equal(foto(), antes);
   // depois: cancelar um item faz a regra dele voltar a faltar
   const c = coberturaDoProjeto({ projeto: x.p });
@@ -278,9 +285,9 @@ test("o confronto: a coluna Estado, a menos pronta quando há duas, e o cruzamen
   assert.deepEqual([...lerConfronto(path.join(x.p, "gap.md")).regras.values()].map((r) => r.situacao), ["existe", "sem-par", "falta"]);
   // a marca sem legenda não é adivinhada
   assert.match(lerExtracao(pasta, { confronto: path.join(x.p, "gap.md") }).avisos.join("\n"), /marcas do confronto sem legenda.*XYZ/);
-  // o item que refaz o que está pronto e o "já existe" que o confronto não confirma só avisam
+  // o item que refaz o que está pronto e o "já existe" que o confronto não confirma e a regra fora do confronto só avisam
   const c = coberturaDe(e, { itens: [{ item: "F1", texto: "BIB-EMP-01" }], existe: ["BIB-EMP-02"] });
-  assert.deepEqual([c.cobertas, c.existem, avisosDaCobertura(c).length], [1, 1, 3]);
+  assert.deepEqual([c.cobertas, c.existem, avisosDaCobertura(c).length], [1, 1, 4]);
 });
 
 test("a regra em lista: a confiança no fim do item de várias linhas, a acrescentada noutra seção e o catálogo fora da raiz", () => {
@@ -338,15 +345,14 @@ test("o id curto vale pela regra, e a da unit que repete outra é apontada", () 
   assert.deepEqual(coberturaDe(e, { itens: [{ item: "F1", texto: "EMP-01, MUL-03" }] }).porItem.get("F1"), ["BIB-EMP-01", "BIB-MUL-03"]);
 });
 
-test("o que já existe: não vira item, e a situação de cada regra fica só na ficha", () => {
+test("o que já existe: não vira item, e a situação de cada regra fica só no confronto", () => {
   const rasc = RASCUNHO.replace("**Extração:** legado", "**Extração:** legado\n**Confronto:** confronto.md").replace("BIB-EMP-01..03, EMP-NEG-01", "BIB-EMP-02..03, EMP-NEG-01").replace("## Não vai", "## Já existe\n\n| Já existe | Onde |\n|---|---|\n| BIB-EMP-01 | `LimiteService` |\n\n## Não vai");
   const x = projeto(rasc); x.g("confronto.md", CONFRONTO);
   const r = x.roda({ gravar: true });
   assert.deepEqual(r.erros, []);
   assert.match(textoDoProjeto(r), /5 de 7 regras 🟢 em itens · 1 já existe no destino · 1 não vai/);
-  const ficha = (s) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`);
-  assert.match(ficha("emprestar"), /## No sistema novo\n[^]*\| BIB-EMP-02 \| faz diferente \|[^]*\| BIB-EMP-03 \| não achada \| — \|[^]*\| EMP-NEG-01 \| sem confronto \| — \|\n\n## Em aberto/);
-  assert.doesNotMatch(ficha("desligar"), /No sistema novo/);
+  const ficha = (s) => JSON.parse(x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`));
+  assert.doesNotMatch(JSON.stringify(ficha("emprestar")), /faz diferente|não achada|sem confronto|LimiteService/);
   for (const f of ["backlog.md", "roadmap.md", "cronograma.md"]) assert.doesNotMatch(x.le(f), /faz diferente|não achada|sistema novo já|já existe/);
   assert.deepEqual(coberturaDoProjeto({ projeto: x.p }).erros, []);
   const y = projeto(rasc.replace("| `LimiteService` |", "| |")); y.g("confronto.md", CONFRONTO);
@@ -358,7 +364,7 @@ test("o comando: o inventário lê, a cobertura sai com 1 quando falta", () => {
   const i = roda("inventario", "legado");
   assert.deepEqual([i.status, /10 regras/.test(i.stdout)], [0, true]);
   assert.deepEqual(JSON.parse(roda("inventario", "legado", "--unit", "multa", "--json").stdout).units.map((u) => u.nome), ["multa"]);
-  x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "bib", nome: "Biblioteca", branch_base: "main", planejamento: PLAN }], ids_com_sigla: true });
+  x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "bib", nome: "Biblioteca", branch_base: "main", planejamento: PLAN }] });
   assert.match(roda("cobertura").stderr, /cobertura\.md não existe/);
   x.roda({ gravar: true });
   assert.equal(roda("cobertura").status, 0, roda("cobertura").stderr);

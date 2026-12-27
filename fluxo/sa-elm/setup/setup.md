@@ -12,7 +12,7 @@
    {"id": "pasta-local"},
    {"id": "gravar-pa", "saidas": {"sem o sim": "montar-pa"}},
    {"id": "validar", "saidas": {"erro no elm_status": "montar-pa"}},
-   {"id": "aplicar", "apelidos": ["dados"], "saidas": {"sem o sim": "devolver"}},
+   {"id": "aplicar", "saidas": {"sem o sim": "devolver"}},
    {"id": "bundle", "chama": "sa-elm.baixar"},
    {"id": "gravar", "de": "commit-na-branch-base", "saidas": {"gravado": "devolver"}},
    {"id": "equipe", "saidas": {"falta o MCP ou a credencial": "devolver", "o time ou o backlog já é de outra equipe do pa": "equipe", "sem o sim": "devolver", "a equipe entrou no pa": "gravar"}},

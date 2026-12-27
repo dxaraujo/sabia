@@ -66,7 +66,8 @@ O `npx sabia reversa inventario [pasta]` lê a extração e conta as regras pela
 O projeto que sai dela tem o `<planejamento>/cobertura.md`: que regras cada item cobre, as perguntas com dono, o que já
 existe no sistema novo e o que não vai, com o motivo. O `npx sabia reversa cobertura` o confere contra o backlog: toda regra 🟢 está num item que não foi
 cancelado, no Já existe ou no Não vai, e toda lacuna 🔴 tem dono. A regra que está no catálogo e numa unit é uma só, com a confiança mais
-baixa; a que não tem id ganha um pela ordem (`emprestimo/R3`).
+baixa; a que não tem id ganha um número (`emprestimo/R3`), que não muda mais depois que o projeto é
+gravado: a regra nova ganha o seguinte, e o da retirada não volta.
 
 **Os comandos da migração** (todos só leem a extração):
 
@@ -77,13 +78,14 @@ baixa; a que não tem id ganha um pela ordem (`emprestimo/R3`).
 | `reversa grade` | grupo × categoria do molde, com as casas vazias e as regras sem casa |
 | `reversa cobertura` | toda regra 🟢 tem destino, e toda pergunta tem dono |
 | `reversa mapa` | cada regra com o legado, a decisão, o item, o sistema novo, a prova e o estado; `--gravar` escreve o `mapa-migracao.md` |
-| `reversa batimento` | quantas regras estão provadas e quais faltam; segura a virada. Na atualização de versão, os cenários do `mapa-migracao.md` |
+| `reversa batimento` | quantas regras estão provadas e quais faltam; o farol da virada, que não a impede. Na atualização de versão, os cenários do `cenarios.md`. Com `--aceitar`, registra o desvio: quem aceitou, quando e o que faltava |
 | `reversa atualizar` | o que mudou na extração desde a foto (`extracao.json`) e em quais itens |
 | `reversa devolver` | o que o projeto descobriu, em texto, para a pessoa levar ao Reversa |
 | `reversa anterior` | o que o mapa de outra migração ensina a esta |
 
 **Os estados** de uma regra, calculados e nunca digitados: `sem destino` · `planejada` (num item aberto) · `entregue` (o item
-fechou, ou ela já existia, sem prova) · `provada` (há linha em `provas/`) · `não vai`; a 🟡 ou 🔴 que ninguém levou fica `a confirmar`.
+fechou, ou ela já existia, sem prova) · `provada` (há linha em `provas/`, com um
+cenário que existe no item) · `não vai`; a 🟡 ou 🔴 que ninguém levou fica `a confirmar`.
 
 **O confronto com o sistema novo** é a tabela com o id da regra na primeira coluna, a coluna Estado (`já existe` · `tem parte` ·
 `faz diferente` · `não achada` · `a conferir` · `sem par`) e a de onde está. Marca própria da
@@ -91,7 +93,7 @@ equipe também serve, se o arquivo tiver a legenda dela: a tabela `Marca | Signi
 implementada, parcial, divergente, não localizada, indeterminada, sem correspondente ou deixou de existir. O CLI lê o `confronto*.md` ou `cruzamento*.md` da raiz da extração, ou o de `--confronto`; a tabela por tema
 (`comparacao*.md`) vale pelas regras que cada linha cita. Com a linha `**Sistema novo:** <pasta> · commit <hash>`, a regra cujo arquivo mudou
 depois daquele commit volta a `a conferir`. O que
-ele diz é uma foto: vai à seção No sistema novo da ficha de cada item migrado e se confere no código ao detalhar. Não
+ele diz é uma foto: aparece no `mapa-migracao.md` e se confere no código ao detalhar cada item, que corrige o confronto. Não
 aparece no backlog, na sprint nem no quadro.
 
 `addenda/` (uma por entrega, do `/reversa-sync`) é lida junto do componente que ela complementa.

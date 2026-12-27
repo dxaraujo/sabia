@@ -8,13 +8,11 @@ A fatia ou o bug `concluida`, o `formato_spec` e a chave `elm` do `agentes.json`
 ## Faça
 
 1. **Nada a arquivar.** Sem pasta da spec (trilha trivial) ou sem delta → passo `devolver`.
-2. **Já feito.** Spec já em `openspec/changes/archive/`, ou com a linha Publicação no `status.md` → passo `publicar`.
+2. **Já feito.** Spec já em `openspec/changes/archive/`, ou com a `publicacao` no `status.json` → passo `publicar`.
 3. **Kiro.** A pasta fica em `.kiro/specs/<id>-<slug>/`; nada se move → passo `publicar`.
 4. **OpenSpec.** Pelo commit direto na branch base (passo `gravar`), com o comando do OpenSpec no lugar da escrita, depois do
-   `npx sabia gravar preparar`: `openspec archive <id>-<slug> --skip-specs --yes`, porque o oficial é `.sabia/planejamento/requisitos/`. Fatia
-   planejada no formato antigo, sem os requisitos no ELM e sem arquivo de requisito → sem o `--skip-specs`, que funde o delta em
-   `openspec/specs/`, como antes. Commit `ft-nnn archive`, com a pasta de antes, a `openspec/changes/archive` e o que mudou em
-   `openspec/specs`.
+   `npx sabia gravar preparar`: `openspec archive <id>-<slug> --skip-specs --yes`, porque o oficial é
+   `.sabia/planejamento/requisitos/`. Commit `ft-nnn archive`, com a pasta de antes e a `openspec/changes/archive`.
 5. **A validação do `openspec archive` reprovou** → a fatia já está pronta, e o archive não espera por texto: rode de novo com
    `--no-validate`, e diga na sessão o que ele apontou.
 

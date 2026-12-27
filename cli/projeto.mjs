@@ -2,14 +2,15 @@
 // tamanho, a release e quem espera quem) vira o backlog, o roadmap, as fichas curtas, o cronograma e a linha de base.
 // O rascunho é do agente com a pessoa; aqui ele é conferido, planejado e, só com `gravar`, escrito. Nunca faz commit.
 import fs from "node:fs";
+import { serializar } from "./ficha.mjs";
 import path from "node:path";
-import { COLUNAS_NOVAS, comRastro, editarTabela } from "./acoes.mjs";
+import { comRastro, editarTabela } from "./acoes.mjs";
 import { cronogramaDoProjeto, dependeDasReleases, itensDaRede, lerDepende, redeDe, textoDoCronograma } from "./cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe, proximoId, siglaDe } from "./equipes.mjs";
-import { fotoDaExtracao, FOTO, mapaDoProjeto, MAPA, textoDaFoto, mapaDaAtualizacao } from "./mapa.mjs";
+import { CENARIOS, dosCenarios, fotoDaExtracao, FOTO, mapaDoProjeto, MAPA, textoDaFoto, mapaDaAtualizacao } from "./mapa.mjs";
 import { tipoDe } from "./modo.mjs";
-import { gradeDe, lerMolde } from "./molde.mjs";
-import { avisosDaCobertura, coberturaDe, errosDaCobertura, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, SITUACOES, textoDaCobertura } from "./reversa.mjs";
+import { casasDoMolde, comIdNasCasas, gradeDe, lerMolde } from "./molde.mjs";
+import { avisosDaCobertura, coberturaDe, errosDaCobertura, fotoDaPasta, lerExtracao, lerPartes, pastaDaExtracao, resumoDaCobertura, textoDaCobertura } from "./reversa.mjs";
 import { lerRoadmap } from "./roadmap.mjs";
 import { situacao as situacaoDosRequisitos } from "./requisitos.mjs";
 import { lerTexto, semValor, tabela } from "./status.mjs";
@@ -100,7 +101,7 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const antes = ler("backlog.md") ?? `# Backlog\n\n${CABECALHO}\n${"|---".repeat(17)}|\n`, linhas = tabela(antes, "id"), roadAntes = ler("roadmap.md"), road = lerRoadmap(roadAntes ?? "").releases;
   const erros = errosDoRascunho(r, linhas, road);
   // a origem Reversa: nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono
-  const ext = r.extracao ? lerExtracao(pastaDaExtracao(raiz, r.extracao), { confronto: r.confronto && path.resolve(raiz, r.confronto), raiz }) : null;
+  const sdd = r.extracao ? pastaDaExtracao(raiz, r.extracao) : null, ext = sdd ? lerExtracao(sdd, { confronto: r.confronto && path.resolve(raiz, r.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) }) : null;
   // o molde: o da linha do rascunho, o que está sendo montado ou o que já está no planejamento
   const arqMolde = ext && (r.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)))), grade = arqMolde ? gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, arqMolde)))) : null;
   if (grade) erros.push(...grade.erros.map((e) => `molde: ${e}`), ...(grade.erros.length ? [] : [...(grade.sem.length ? [`molde: ${plural(grade.sem.length, "regra sem casa", "regras sem casa")} (sabia reversa grade)`] : []), ...grade.vazias.map((v) => `molde: a casa ${v} está vazia e sem resposta (tabela Casa vazia)`)]));
@@ -108,7 +109,7 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   if (cob) erros.push(...errosDaCobertura(cob));
   if (erros.length) return { erros, avisos: [], ids: {}, arquivos: [], cronograma: null, gravou: false };
   // os ids definitivos, na ordem do rascunho
-  const sigla = eq ? { sigla: eq.sigla, ids_com_sigla: siglaDe(raiz).ids_com_sigla } : siglaDe(raiz), usados = linhas.map((l) => l.id), ids = new Map();
+  const sigla = eq?.sigla ?? siglaDe(raiz), usados = linhas.map((l) => l.id), ids = new Map();
   for (const i of r.itens) {
     const velho = linhas.find((l) => mesmoId(l.id, i.ref));
     const id = velho?.id ?? proximoId(usados, i.tipo === "épico" ? "EP" : "FT", sigla);
@@ -127,7 +128,7 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
     }
     for (const l of ls) if (l.tipo === "épico" && pais.has(l.id) && !TERMINAL.has(l.status)) l.status = "fatiado";
     return [...ls, ...novas];
-  }, COLUNAS_NOVAS);
+  });
   // a precedência entre as releases novas sai da dos itens: a release do item é a dele ou a do épico pai
   const doBack = tabela(backlog, "id"), relDe = new Map(doBack.map((l) => [l.id, limpo(l.release) || limpo(doBack.find((e) => !semValor(l.pai) && mesmoId(e.id, l.pai))?.release)]));
   const pares = [...redeDe(itensDaRede(doBack)).deps].flatMap(([id, ds]) => ds.map((d) => [relDe.get(d), relDe.get(id)])).filter(([a, b]) => a && b && a !== b), esperas = dependeDasReleases([...nomeR.values()], pares);
@@ -146,7 +147,7 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const textoDe = (i) => ` ${i.fonte} ${i.titulo} `.toLowerCase(), cita = (id, i) => new RegExp(`(^|[^a-z0-9-])${k_(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9-])`).test(textoDe(i));
   const abertos = ext ? [] : requisitosAbertos(raiz, hoje), reqFora = abertos.filter((id) => !r.itens.some((i) => cita(id, i)));
   // a ficha já nasce ligada ao requisito que a Fonte cita: a primeira fatia o inclui, a seguinte o altera
-  const afetados = (i) => { if (i.tipo !== "fatia") return ""; const ids = abertos.filter((id) => cita(id, i)), primeira = (id) => r.itens.find((x) => x.tipo === "fatia" && cita(id, x)) === i; return ids.length ? `\n## Artefatos afetados\n${ids.map((id) => `- ${id} · ${primeira(id) ? "inclui" : "altera"} · versão de referência —\n`).join("")}` : ""; };
+  const afetados = (i) => { if (i.tipo !== "fatia") return []; const ids = abertos.filter((id) => cita(id, i)), primeira = (id) => r.itens.find((x) => x.tipo === "fatia" && cita(id, x)) === i; return ids.map((id) => ({ requisito: id, acao: primeira(id) ? "inclui" : "altera" })); };
   const avisos = [reqFora.length && `${plural(reqFora.length, "requisito já escrito", "requisitos já escritos")} sem item, e por isso sem release: ${reqFora.slice(0, 12).join(", ")}${reqFora.length > 12 ? ` e mais ${reqFora.length - 12}` : ""}`, semFonte.length && `sem a Fonte (de onde saiu): ${semFonte.join(", ")}`, ...revistasComPergunta, daVirada, ...(grade?.grandes ?? []).map((g) => `a casa ${g.casa} tem ${g.regras} regras: divida-a em mais de um épico`), semRelease.length && `sem release: ${semRelease.join(", ")}`, ...(cob ? avisosDaCobertura(cob) : [])].filter(Boolean);
   const conta = (t) => novos.filter((i) => i.tipo === t).length;
   const out = { erros: cron.erros, avisos, ids: Object.fromEntries(r.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma: cron, resumo: { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: r.itens.length - novos.length, releases: r.releases.length }, ...(cob ? { cobertura: resumoDaCobertura(cob) } : {}), arquivos: [], gravou: false };
@@ -154,29 +155,25 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   if (!quem) throw new Error("para gravar, esta máquina precisa do perfil de quem tem produto");
   if (!cron.plano.periodos.length) throw new Error("não há item aberto para planejar");
   const arquivos = { "backlog.md": backlog, ...(r.releases.length ? { "roadmap.md": roadmap } : {}), "cronograma.md": cron.texto };
-  const cel = (x) => x.replace(/\|/g, "\\|"), daFonte = (p) => (p.fonte ? ` (${p.fonte})` : "");
-  const regraDe = new Map(ext?.regras.map((x) => [x.id, x])), vespera = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
+  const daFonte = (p) => (p.fonte ? ` (${p.fonte})` : "");
+  const vespera = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
   // a pergunta vence na véspera do período do primeiro item que ela segura
   const ateDe = (p) => { const d = p.segura.map((s) => cron.plano.onde.get(idDe(s))?.inicio).filter(Boolean).sort()[0]; return d ? [vespera(d), hoje].sort()[1] : ""; };
   const perguntas = r.perguntas.map((p) => ({ ...p, ate: p.ate || ateDe(p) }));
-  // o que não vai e mora ao lado do que o item faz (a mesma parte da extração): é o que alguém recriaria sem querer
-  const foraDe = new Map(r.fora.flatMap((f) => [...coberturaDe(ext, { itens: [{ item: "x", texto: f.regras }] }).porItem.get("x")].map((id) => [id, f.motivo])));
+  // na migração, a ficha só cita: os ids das regras, a casa do molde e a pergunta. O que eles dizem fica no cobertura.md, no confronto.md e no mapa
+  const textoMolde = arqMolde && lerTexto(path.resolve(raiz, arqMolde)), moldeComIds = textoMolde && (comIdNasCasas(textoMolde) ?? textoMolde), casas = moldeComIds ? casasDoMolde(moldeComIds) : [];
+  const casasDe = (i) => [...new Set((cob?.porItem.get(i.ref) ?? []).map((x) => grade?.de.get(x)).filter(Boolean).map((c) => casas.find((x) => x.grupo === c.grupo && x.categoria === c.categoria)?.id).filter(Boolean))];
+  const daPergunta = new Map(cob ? perguntas.map((p, k) => [p, `PER-${String(k + 1).padStart(2, "0")}`]) : []);
   for (const i of novos) if (i.tipo !== "épico") {
-    const id = idDe(i.ref), duvidas = perguntas.filter((p) => p.segura.some((s) => k_(s) === k_(i.ref))), doLegado = cob?.porItem.get(i.ref) ?? [];
-    const testes = [...new Set(ext?.regras.filter((x) => doLegado.includes(x.id)).flatMap((x) => x.paridade) ?? [])];
-    const paridade = doLegado.length ? `**Conferência com o legado:** para a mesma entrada, o mesmo resultado do sistema antigo nas regras da Fonte${testes.length ? ` · testes já escritos na extração: ${testes.join(", ")}` : ""}\n` : "";
-    const negativas = doLegado.filter((x) => /(^|-)NEG-/.test(x) || /^n[ãa]o /i.test(regraDe.get(x)?.texto ?? "")), politica = doLegado.length ? `**Quando discordam:** ${r.politica}\n${negativas.length ? `**O sistema não faz:** ${negativas.join(", ")}. Um cenário falha se o comportamento aparecer\n` : ""}` : "";
-    const partes = new Set(doLegado.map((x) => regraDe.get(x)?.unit)), vizinhas = doLegado.length ? [...foraDe].filter(([x]) => partes.has(regraDe.get(x)?.unit)) : [];
-    const naoFazer = vizinhas.length ? `\n## Não implementar\n\n| Regra | O que era | Por que não vai |\n|---|---|---|\n${vizinhas.map(([x, m]) => `| ${x} | ${cel(regraDe.get(x).texto)} | ${cel(m)} |\n`).join("")}` : "";
-    // o que o sistema novo já faz de cada regra: só na ficha, nunca no backlog nem no quadro
-    const destino = ext?.destino && doLegado.length ? `\n## No sistema novo\n${ext.destino.em ? `Pelo confronto de ${ext.destino.em}; confira no código antes de detalhar.` : "Confira no código antes de detalhar."}\n\n| Regra | Situação | Onde |\n|---|---|---|\n${doLegado.map((id) => { const d = regraDe.get(id)?.destino; return `| ${id} | ${d ? SITUACOES[d.situacao] : "sem confronto"} | ${cel(d?.onde || "—")} |\n`; }).join("")}` : "";
-    const aberto = duvidas.length ? `\n## Em aberto\n| Pergunta | Para quem | Bloqueia |\n|---|---|---|\n${duvidas.map((p) => `| ${cel(p.pergunta + daFonte(p))} | ${cel(p.dono)} | esta fatia${p.ate ? `, até ${p.ate.split("-").reverse().join("/")}` : ""} |\n`).join("")}` : "";
-    arquivos[`fatias/${id}-${slugDe(i.titulo)}.md`] = `# ${id} · ${i.titulo}\n\n**Tipo:** ${i.tipo}${i.pai ? ` · **Pai:** ${idDe(i.pai)}` : ""}\n\n## Pedido\n${i.tipo === "bug" ? `**Passos:** — · **Atual:** ${i.titulo} · **Esperado:** — · **Reproduzido:** detalhe insuficiente` : i.titulo}${i.tipo === "bug" ? " · " : "\n"}**Quem pediu:** ${quem}${i.fonte ? ` · **Fonte:** ${i.fonte}` : ""}\n${paridade}${politica}${destino}${naoFazer}${afetados(i)}${aberto}`;
+    const id = idDe(i.ref), duvidas = perguntas.filter((p) => p.segura.some((s) => k_(s) === k_(i.ref))), pedido = `${i.titulo}${i.fonte ? `\n\nFonte: ${[i.fonte, ...casasDe(i)].join(" · ")}` : ""}`;
+    arquivos[`fatias/${id}-${slugDe(i.titulo)}.json`] = serializar("ficha", { id, titulo: i.titulo, tipo: i.tipo, pai: i.pai ? idDe(i.pai) : null, ...(i.tipo === "bug" ? { atual: pedido, reproduzido: "detalhe insuficiente" } : { pedido }), artefatos_afetados: afetados(i),
+      em_aberto: duvidas.map((p) => ({ pergunta: daPergunta.get(p) ?? p.pergunta + daFonte(p), para_quem: p.dono, bloqueia: `esta fatia${p.ate && !cob ? `, até ${p.ate.split("-").reverse().join("/")}` : ""}` })) });
   }
   // o confronto e o molde feitos nesta conversa passam a ser do projeto
   const guarda = (f, nome) => { if (!f || !f.replace(/^\.\//, "").startsWith(".sabia/local/")) return f; arquivos[nome] = lerTexto(path.resolve(raiz, f)); return `${plan}/${nome}`; };
-  if (cob) arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto: guarda(r.confronto, "confronto.md"), molde: guarda(arqMolde, "molde-migracao.md"), politica: r.politica, virada: r.virada && idDe(r.virada), existe: r.existe, itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })), perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map((f) => ({ ...f, em: f.em || hoje, por: f.por || quem })) });
-  if (atualiza && r.virada && ler(MAPA) == null) arquivos[MAPA] = mapaDaAtualizacao(idDe(r.virada));
+  if (cob) arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto: guarda(r.confronto, "confronto.md"), molde: guarda(arqMolde, "molde-migracao.md"), politica: r.politica, virada: r.virada && idDe(r.virada), existe: r.existe.map((x) => ({ ...x, em: x.em || hoje, por: x.por || quem })), itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })), perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map((f) => ({ ...f, em: f.em || hoje, por: f.por || quem })) });
+  if (cob && moldeComIds && (arquivos["molde-migracao.md"] || arqMolde === `${plan}/molde-migracao.md`)) arquivos["molde-migracao.md"] = moldeComIds;
+  if (atualiza && r.virada && dosCenarios(ler) == null) arquivos[CENARIOS] = mapaDaAtualizacao(idDe(r.virada));
   if (cob) arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje }));
   for (const f of Object.keys(arquivos)) if (f.startsWith("fatias/") && fs.existsSync(path.join(raiz, plan, f))) throw new Error(`${plan}/${f} já existe`);
   for (const [f, t] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(raiz, plan, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, plan, f), t); }

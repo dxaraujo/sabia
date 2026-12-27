@@ -14,8 +14,6 @@ O "sim" a "deseja configurar o ELM?", no fim da `sa-setup.configurar`, ou um ped
    local, ET, glossário) e pergunte o que muda; os passos seguintes só tratam disso.
 4. O `pa` já existe e uma equipe do `npx sabia equipes` não está em `ccm.equipes` → diga qual e pergunte se é para
    incluí-la.
-5. O `pa` está no formato do Sabiá 2 (`time` direto em `ccm`) → `npx sabia atualizar` o converte, sem mudar valor; com
-   várias equipes, a pessoa diz de qual é o `time` de hoje, e você o passa, com o "sim", para `ccm.equipes.<sigla>`.
 
 ## Saída
 

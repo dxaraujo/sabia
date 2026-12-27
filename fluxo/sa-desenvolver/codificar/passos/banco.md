@@ -9,10 +9,10 @@ A tarefa que precisa de DDL (tabela, coluna, índice, carga).
 
 1. O banco é só leitura, pelo MCP de consulta. A DDL nunca é aplicada pela fatia.
 2. Pelo passo `cadastro`: tipo sustentação, série `bd-nnn`, título com a DDL e `obs` `origem ft-nnn`.
-3. Em aberto do `status.md`: `bd-nnn` com `Bloqueia: tarefa N.M` só nas tarefas que dependem da DDL. O Risco do MR
+3. Em aberto do `status.json`: `bd-nnn` com `bloqueia` `tarefa N.M` só nas tarefas que dependem da DDL. O Risco do MR
    leva `DDL: bd-nnn`.
 4. **IA autopilot**: sem cadastro. O Em aberto ganha `cadastrar: sustentação BD · <a DDL> · origem ft-nnn`, com
-   `Bloqueia: tarefa N.M`, e o Risco do MR leva `DDL: a cadastrar`. Siga as tarefas que não dependem dela.
+   `bloqueia` `tarefa N.M`, e o Risco do MR leva `DDL: a cadastrar`. Siga as tarefas que não dependem dela.
 
 ## Saída
 

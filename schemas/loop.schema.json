@@ -12,7 +12,7 @@
     "pasta": {"type": "string", "minLength": 1, "description": "Onde se trabalha, relativa à raiz do projeto: . (a branch atual) ou .sabia/local/wt/<id> (a worktree). No item em mais de um repositório, a do principal."},
     "branch": {"type": ["string", "null"], "description": "A branch da pasta, pelo git."},
     "status": {"type": "string", "minLength": 1, "description": "O status do item no backlog.md."},
-    "fase": {"$ref": "#/$defs/fase", "description": "A Fase do status.md da pasta da spec (trivial, sem status.md: —)."},
+    "fase": {"$ref": "#/$defs/fase", "description": "A Fase do status.json da pasta da spec (trivial, sem status.json: —)."},
     "disjuntor": {
       "type": "object",
       "description": "O disjuntor do acordos.json da equipe, copiado a cada loop iniciar.",
@@ -33,7 +33,7 @@
         "additionalProperties": false,
         "properties": {
           "fluxo": {"type": "string", "pattern": "^sa-[a-z]+\\.[a-z][a-z-]*$", "description": "O id do fluxo (skill.fluxo)."},
-          "autonomia": {"enum": ["IA supervisionada", "IA autopilot", "manual"], "description": "A autonomia do fluxo, gravada na primeira vez que ele aparece: o --autonomia (a especificação sempre o passa, a da linha Especificação da ficha) ou, no desenvolvimento, a do status.md. Não troca."},
+          "autonomia": {"enum": ["IA supervisionada", "IA autopilot", "manual"], "description": "A autonomia do fluxo, gravada na primeira vez que ele aparece: o --autonomia (a especificação sempre o passa, a `especificacao` da ficha) ou, no desenvolvimento, a do status.json. Não troca."},
           "tentativas": {
             "type": "array",
             "minItems": 1,

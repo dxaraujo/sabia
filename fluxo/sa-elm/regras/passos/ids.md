@@ -10,7 +10,7 @@ Qualquer id criado ou lido no ELM.
 - **IB**: coluna `ib` do `backlog.md`, só o número.
 - **Tarefa**: coluna Tarefas da linha Item · Trabalho do `sprint-<nn>.md` aberto (no modo kanban, do `kanban.md`), com o prefixo, separadas por
   ` · ` (`DEV 123 · ESP 456 · ATD 789 · REV 321 (<usuario>)`).
-- Nenhum id vai no `status.md`, na ficha ou no registro de Sustentação.
+- Nenhum id vai no `status.json`, na ficha ou no registro de Sustentação.
 - Toda gravação no repositório vai pelo commit direto na branch base (commit pequeno, push com o "sim").
 
 ## Pare se

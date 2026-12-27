@@ -26,7 +26,7 @@ Item que não se aplica à trilha (a trivial não tem plano; a rápida do OpenSp
 ## L — Plano da fatia
 
 Entrada: a pasta da spec (Kiro: `requirements.md` ou `bugfix.md`, `design.md`, `tasks.md`; OpenSpec: `proposal.md`,
-o delta, `tasks.md` e, no completo, `design.md` e `research.md`), a ficha, o `prd.md` do épico e os
+o delta, `tasks.md` e, no completo, `design.md` e `research.md`), a ficha, o `prd.md` e a ficha do épico e os
 arquivos dos requisitos (`npx sabia requisitos situacao <id>`).
 
 | # | Verificação | Severidade |
@@ -35,7 +35,7 @@ arquivos dos requisitos (`npx sabia requisitos situacao <id>`).
 | L2 | A spec cita cada requisito dos artefatos afetados, com a ação, o caminho e o que muda, e os critérios não contradizem o texto dele. No OpenSpec, o delta é igual ao que o `npx sabia requisitos delta <id>` monta | BLOQUEANTE |
 | L3 | Todo critério tem ao menos uma tarefa no `tasks.md`; o bug começa pelo teste que reproduz o defeito e pelos testes do Não muda | BLOQUEANTE |
 | L4 | Os caminhos, classes e análogos citados existem, ou estão marcados "a criar" | BLOQUEANTE |
-| L5 | Nenhuma regra de negócio sem fonte (Regras e Decisões da ficha, `prd.md`, requisito aprovado). Expectativa de teste existente que muda está listada no plano com a decisão de uma pessoa | BLOQUEANTE |
+| L5 | Nenhuma regra de negócio sem fonte (Regras e Decisões da ficha, a do épico, `prd.md`, requisito aprovado). Expectativa de teste existente que muda está listada no plano com a decisão de uma pessoa | BLOQUEANTE |
 | L6 | O design segue o Projeto do `sabia.md`, as Regras aprendidas (da equipe e do repositório) e o steering de tecnologia e estrutura | BLOQUEANTE |
 | L7 | Reexecução segura, transação e concorrência tratadas quando há escrita | BLOQUEANTE |
 | L8 | TDD: cada comportamento começa por um teste que falha, ligado ao CT-nn do cenário | IMPORTANTE |

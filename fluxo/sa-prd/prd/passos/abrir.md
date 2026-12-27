@@ -1,16 +1,15 @@
 ---
-{"resumo": "Sem prd.md, cria-o ao lado do pitch.md pelo template sa-prd/prd.md, com Aprovado: — no topo e Problema, limite de investimento e fora do escopo do pitch."}
+{"resumo": "Sem prd.md, cria-o ao lado do pitch.md pelo template sa-prd/prd.md, com o Problema e o fora do escopo do pitch, e abre a versão 1 na ficha do épico."}
 ---
 ## Entrada
 
-A pasta `<planejamento>/epicos/ep-nn-<slug>/` com o `pitch.md` aprovado (Decisão: investir).
+A pasta `<planejamento>/epicos/ep-nn-<slug>/` com o `pitch.md` e a ficha do épico, esta com a decisão de investir.
 
 ## Faça
 
-`prd.md` já existe → siga (retomada). Senão, crie `prd.md` pelo template `sa-prd/prd.md`: `# PRD — ep-nn <título>`,
-`**Aprovado:** —` logo abaixo, e as seções Problema · Objetivos e métricas · Atores · Requisitos · Fora do escopo ·
-Decisões · Em aberto · Mudanças (com a linha `v1`). Problema, limite de investimento e fora do escopo partem do `pitch.md`. As decisões
-de antes da decisão de investir ficam no `pitch.md`, e o PRD as cita; os D-nn do `prd.md` continuam a numeração do pitch.
+`prd.md` já existe → siga (retomada). Senão, crie `prd.md` pelo template `sa-prd/prd.md`: `# ep-nn · <título>`, igual ao do pitch,
+e as seções Problema · Objetivos e métricas · Atores · Fora do escopo, cada uma só quando tem conteúdo. Problema e fora do escopo partem do `pitch.md`.
+Na ficha do épico, `mudancas` ganha a versão 1 (`primeira versão`, origem `pedido`). As `decisoes` da ficha continuam a mesma numeração.
 
 ## Saída
 
@@ -18,4 +17,4 @@ O `prd.md` aberto → passo `entender`.
 
 ## Pare se
 
-- `pitch.md` sem `Decisão: investir` → "o PRD começa ao investir: `sa-refinar.moldar`" e pare.
+- Ficha do épico sem `investimento` com `decisao` `investir` → "o PRD começa ao investir: `sa-refinar.moldar`" e pare.

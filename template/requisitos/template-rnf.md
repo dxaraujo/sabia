@@ -19,7 +19,7 @@ O sistema deve <atributo de qualidade, com o escopo>:
 - **Um RNF, um atributo.** Vários atributos são vários RNF, citados entre si pelo id.
 - **Termos:** o que precisa de definição (ex.: "requisição simples") vira item da lista ou GL.
 - **Referência:** o id, no item em que se aplica, só para baixo: REG, RNF e GL.
-- **Fonte** obrigatória, em `sources` do frontmatter (`sa-elm/elm-arquivo.md`); no `prd.md`, na linha do bloco. Sem fonte, o
+- **Fonte** obrigatória, em `sources` do frontmatter (`sa-elm/elm-arquivo.md`); na ficha do épico, em `requisitos`. Sem fonte, o
   requisito não entra: vai ao Em aberto.
 
 ## Checklist

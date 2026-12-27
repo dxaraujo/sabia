@@ -3,7 +3,7 @@
  "quando": ["instalar ou atualizar o Sabiá no projeto: sabia.md, agentes.json, formato da spec e validação dela, pasta do produto e os 2 agentes", "configurar o Sabiá", "atualizar a configuração do Sabiá", "acrescentar um repositório ao projeto", "regenerar os agentes", "ligar o toolkit"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
-   {"id": "inicio", "saidas": {"dentro de um agente sa-*, sem git e sem o sim para o git init, ou projeto do Sabiá 2 (o npx sabia atualizar vem antes)": "fim"}},
+   {"id": "inicio", "saidas": {"dentro de um agente sa-*, sem git e sem o sim para o git init, ou projeto por atualizar (o npx sabia atualizar vem antes)": "fim"}},
    {"id": "pre-checagem", "saidas": {"falta uma ferramenta obrigatória (git, Node 18+ com npm, uv) e a pessoa não instala, ou as skills do Sabiá num alvo": "fim", "um comando de instalação falhou": "fim"}},
    {"id": "projeto", "saidas": {"o principal é outro repositório": "fim"}},
    {"id": "comandos"},

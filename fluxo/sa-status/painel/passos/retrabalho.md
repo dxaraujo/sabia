@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-`status.md` e MRs.
+`status.json` e MRs.
 
 ## Faça
 

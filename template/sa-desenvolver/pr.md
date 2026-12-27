@@ -39,7 +39,7 @@ ft-<nnn> — <título>
 <só na trilha trivial: lição · regra proposta | —>
 
 ## Desvios e Em aberto
-<só na trilha trivial da IA autopilot, que não tem status.md: Desvios (data · tipo · o quê · decisão) e Em aberto
+<só na trilha trivial da IA autopilot, que não tem status.json: Desvios (data · tipo · o quê · decisão) e Em aberto
 (pergunta · para quem · bloqueia), com os cadastrar: … e os ELM a fazer: …; senão, tire a seção>
 ```
 

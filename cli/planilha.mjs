@@ -7,7 +7,7 @@ import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { editarTabela, preparar } from "./acoes.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
 import { equipeDoCli, mesmoId, planDe } from "./equipes.mjs";
-import { lerMapa, MAPA } from "./mapa.mjs";
+import { dosCenarios, lerMapa, MAPA } from "./mapa.mjs";
 import { comFimDeLinha, lerTexto, semValor, statusColuna, statusDoProjeto, tabela } from "./status.mjs";
 
 const ehData = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x ?? ""), limpo = (x) => (semValor(x) ? "" : String(x).replace(/\s+/g, " ").trim()), br = (d) => (ehData(d) ? d.split("-").reverse().join("/") : d ?? "");
@@ -124,14 +124,14 @@ function estadoDo({ projeto, equipe, agora, exec }) {
 }
 
 /** As abas da planilha do projeto; a que não tem dado não sai. */
-export function abasDoProjeto(E, { agora }) {
+function abasDoProjeto(E, { agora }) {
   const { st, doc, backlog, cobertura, valores, ler } = E, B = doc.burnup, C = doc.conferencia, R = (doc.roadmap?.releases ?? []).flatMap((r) => [r, ...(r.subs ?? []).map((s) => ({ ...s, dentro: r.release }))]), folhas = R.filter((r) => !r.subs?.length), prec = new Map((doc.precedencias?.itens ?? []).map((i) => [chave(i.id), i]));
   const val = (t, id, c) => valores.get(`${t}|${chave(id)}|${c}`) ?? "", conta = backlog.filter((l) => /^(fatia|bug)$/.test(l.tipo) && l.status !== "cancelada");
   const resumo = [["Projeto", st.projeto ?? path.basename(E.raiz)], ["Equipe", E.nome ?? ""], ["Modo", `${doc.modo === "kanban" ? "Kanban" : "Scrum"}, escopo ${doc.escopo}`], ["Meta", doc.meta], ["Prazo", br(doc.prazo)],
     ["Itens feitos", `${conta.filter((l) => l.status === "concluida").length} de ${conta.length}`], ["Feito", B?.total ? `${B.falta ? Math.min(99, Math.round(100 * B.feitos / B.total)) : 100}%` : ""], ["Termina até", B?.previsao ? `${br(B.previsao.p85)} (85% de chance)` : ""], ["Ritmo", B?.media != null ? `${String(B.media).replace(".", ",")} itens por ${B.unidade}` : ""],
     [C?.conta === "cenário" ? "Conferência com a versão anterior" : "Conferência com o legado", C ? `${C.provadas} de ${C.total} ${C.conta === "cenário" ? "cenários provados" : "regras provadas"} (${Math.floor(C.pct)}%)` : ""], ["Gerada em", br(agora.toISOString().slice(0, 10))], ["Como responder", "preencha só as colunas amarelas e devolva o arquivo: o resto não volta para o projeto"]].filter(([, v]) => v);
   const crono = backlog.map((l) => [l, prec.get(chave(l.id))]).filter(([, p]) => p?.periodo).map(([l, p]) => [p.periodo, l.id, limpo(l["título"]), val("item", l.id, "Release"), limpo(l["depende de"]), p.folga ?? "", p.critico ? "sim" : ""]).sort((a, b) => a[0].localeCompare(b[0], "pt", { numeric: true }));
-  const perguntas = tabela(cobertura ?? "", "Pergunta").filter((p) => limpo(p.Pergunta)), fora = tabela(cobertura ?? "", "Não vai").filter((p) => limpo(p["Não vai"])), mapa = lerMapa(ler(MAPA)) ?? [];
+  const perguntas = tabela(cobertura ?? "", "Pergunta").filter((p) => limpo(p.Pergunta)), fora = tabela(cobertura ?? "", "Não vai").filter((p) => limpo(p["Não vai"])), mapa = lerMapa(dosCenarios(ler) ?? ler(MAPA)) ?? [];
   const abas = [
     { nome: "Resumo", ficha: true, colunas: [{ larg: 28 }, { larg: 80 }], linhas: resumo },
     { nome: "Itens", colunas: [{ nome: "Item", larg: 14 }, { nome: "Tipo", larg: 12 }, { nome: "Título", larg: 48 }, { nome: "Situação", larg: 14 }, { nome: "Prioridade", larg: 12, volta: true, lista: ["crítica"] }, { nome: "Tamanho", larg: 10 }, { nome: "Responsável", larg: 18 }, { nome: "Épico", larg: 14 }, { nome: "Release", larg: 12, volta: true, lista: folhas.filter((r) => !r.concluida_em).map((r) => r.release) }, { nome: "Depende de", larg: 24 }, { nome: "Entrou em", larg: 12, data: true }, { nome: "Concluído em", larg: 13, data: true }],

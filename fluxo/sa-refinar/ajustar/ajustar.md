@@ -1,6 +1,6 @@
 ---
 {"fluxo": "ajustar", "dono": "sa-especificador",
- "quando": ["o P.O. mexe no backlog refinado até alguém puxar: ordenar, dividir, juntar, editar, cancelar a fatia ou o épico; também a mudança do PRD nas fatias atingidas", "reordenar o backlog", "dividir a ft-033", "juntar a ft-033 e a ft-034", "editar a ficha da ft-033", "cancelar a ft-033", "cancelar o ep-05"],
+ "quando": ["o P.O. mexe no backlog refinado até alguém puxar: ordenar, dividir, juntar, editar, cancelar a fatia ou o épico; também a mudança do PRD nas fatias atingidas", "reordenar o backlog", "dividir a cor-ft-033", "juntar a cor-ft-033 e a cor-ft-034", "editar a ficha da cor-ft-033", "cancelar a cor-ft-033", "cancelar o cor-ep-05"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "produto", "branch": "nao"},

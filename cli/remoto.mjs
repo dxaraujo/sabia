@@ -4,18 +4,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { equipesDe } from "./equipes.mjs";
+import { INSTALACAO, motivoDaVersao } from "./framework.mjs";
 import { lerCronograma } from "./cronograma.mjs";
 import { acompanhamentoDaEquipe, paradosDe } from "./gerencial.mjs";
 import { porDe } from "./impedimentos.mjs";
 import { conferenciaDe } from "./mapa.mjs";
 import { lerKanban, lerMotivo, lerSprint, lerTexto, statusColuna, tabela } from "./status.mjs";
 import { aPartirDe, escopoGravado, metaDe, modoGravado } from "./modo.mjs";
+import { crescimentoDe } from "./burnup.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "./roadmap.mjs";
 
 const VALIDADE = 60000, VALIDADE_DA_FALHA = 300000, ESPERA = 15000;
 
 /** O leitor do remoto do projeto: `da(equipe)` → { ler(arquivo), listar(pasta), atualizada, motivo }, com os caminhos
- *  relativos à pasta de planejamento dela. O fetch é um para todas as equipes e vale por um minuto; o que
+ *  relativos à pasta de planejamento dela. A branch em outra versão do Sabiá não é lida: o motivo diz o que fazer. O fetch é um para todas as equipes e vale por um minuto; o que
  *  falhou só se repete depois de cinco, para o quadro não esperar a rede a cada carga. */
 export function remotoDe(raiz, exec, { relogio = Date.now } = {}) {
   raiz = path.resolve(raiz);
@@ -25,10 +27,14 @@ export function remotoDe(raiz, exec, { relogio = Date.now } = {}) {
     if (!ultimo || relogio() - ultimo.em >= (ultimo.ok ? VALIDADE : VALIDADE_DA_FALHA)) ultimo = { ok: git(["fetch", "--quiet", "origin"], { timeout: ESPERA, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }).ok, em: relogio() };
     return ultimo.ok;
   };
+  const versaoNo = (ref) => { try { return JSON.parse(git(["show", `${ref}:${INSTALACAO}`]).texto).versao; } catch { return null; } };
   return {
     da({ planejamento, branch_base }) {
       const buscou = buscar(), ref = `refs/remotes/origin/${branch_base}`;
-      if (branch_base && git(["rev-parse", "-q", "--verify", ref]).ok) return {
+      const existe = branch_base && git(["rev-parse", "-q", "--verify", ref]).ok;
+      const fora = existe && motivoDaVersao(versaoNo(ref), `a branch ${branch_base} do remoto está`);
+      if (fora) return { atualizada: false, motivo: fora, ler: () => null, listar: () => [] };
+      if (existe) return {
         atualizada: buscou, motivo: buscou ? null : "sem acesso ao remoto: mostra o que esta máquina buscou da última vez",
         ler: (f) => { const r = git(["show", `${ref}:${planejamento}/${f}`]); return r.ok ? r.texto.replace(/\r\n/g, "\n") : null; },
         listar: (d) => git(["ls-tree", "-r", "-z", "--name-only", ref, "--", `${planejamento}/${d}`]).texto.split("\0").filter(Boolean).map((f) => path.posix.relative(planejamento, f)),
@@ -57,9 +63,8 @@ export function remotoDoProjeto(raiz, exec) {
 function sprintsDoRemoto(r, hoje) {
   const chave = (f) => f.split("/").slice(-2).join("/");
   let acordos = null; try { acordos = JSON.parse(r.ler("acordos.json") ?? "null"); } catch { /* sem acordos legíveis: pelo que há */ }
-  const sprints = r.listar("sprints").filter((f) => /(^|\/)sprint-\d+\.md$/.test(f));
-  if ((modoGravado(acordos) ?? (sprints.length ? "scrum" : "kanban")) === "kanban") return [lerKanban(r.ler("kanban.md"), "kanban.md")];
-  return sprints.filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true }))
+  if (modoGravado(acordos) !== "scrum") return [lerKanban(r.ler("kanban.md"), "kanban.md")];
+  return r.listar("sprints").filter((f) => /(^|\/)sprint-\d+\.md$/.test(f)).sort((a, b) => chave(b).localeCompare(chave(a), "en", { numeric: true }))
     .map((f) => lerSprint(r.ler(f) ?? "", f, hoje)).filter(Boolean);
 }
 
@@ -75,7 +80,7 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
     let acordos = null; try { acordos = JSON.parse(acordosMd ?? "null"); } catch { /* ilegível: vale o padrão */ }
     const escopo = escopoGravado(acordos) ?? "aberto", fechado = escopo === "fechado", { meta, prazo } = metaDe(acordos), cron = lerCronograma(r.ler("cronograma.md")), linhas = tabela(backlog ?? "", "id").map((l) => ({ ...l, status: statusColuna(l.status) }));
     return [{ sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo, modo: ciclos.some((c) => c.kanban) ? "kanban" : "scrum", escopo, meta, prazo,
-      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo, planejado: cron?.onde }),
+      roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo, planejado: cron?.onde, crescimento: fechado ? crescimentoDe(linhas, cron?.base, hoje) : 0 }),
       acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir, base: cron?.base, acordos }) : null, conferencia: conferenciaCurta(conferenciaDe({ fonte: r, backlog: linhas, hoje })) }, linhas];
   });
   const parados = paradosDe(lidas.map(([e, itens]) => ({ sigla: e.sigla, itens })), (x) => porDe(lerMotivo(x.motivo)?.por).map((q) => q.id).filter(Boolean));

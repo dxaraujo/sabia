@@ -14,7 +14,7 @@ Na raiz do projeto, um comando por vez, mostrando a saída:
 | instalar | `npx sabia toolkits instalar <nome>[@versão] … -y` |
 | atualizar | `npx sabia toolkits atualizar [<nome> …] -y` |
 | remover | `npx sabia toolkits remover <nome> … -y` |
-| trazer para o projeto | `npx sabia toolkits instalar -y` (sem nome: copia para o projeto, na mesma versão, o toolkit que ainda aponta para a pasta do usuário ou cuja cópia sumiu; os demais já estão nele) |
+| trazer para o projeto | `npx sabia toolkits instalar -y` (sem nome: copia para o projeto, na mesma versão, o toolkit cuja cópia sumiu; os demais já estão nele) |
 
 O CLI baixa para o cache, `~/.sabia/toolkits/<nome>/<versão>/` (com as skills da receita, quando a fonte é outra), e
 copia para o projeto: o manifesto em `.sabia/toolkits/<nome>/` e cada skill em `.agents/skills/<skill>/` (a skill que

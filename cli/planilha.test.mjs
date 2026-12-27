@@ -14,7 +14,7 @@ const COB = `# Cobertura do legado\n\n## Perguntas\n\n| Pergunta | Dono | Até |
 function pasta(extra = {}) {
   const p = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-plan-")), g = (f, t) => { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), typeof t === "string" ? t : JSON.stringify(t)); };
   pastas.push(p);
-  g(".sabia/config/agentes.json", { equipes: [{ sigla: "bib", nome: "Biblioteca", branch_base: "main", planejamento: PLAN }], ids_com_sigla: true });
+  g(".sabia/config/agentes.json", { equipes: [{ sigla: "bib", nome: "Biblioteca", branch_base: "main", planejamento: PLAN }] });
   for (const [f, t] of Object.entries({ "acordos.json": { modo: "kanban", escopo: "aberto" }, "backlog.md": BACK, "cobertura.md": COB, "kanban.md": "# Kanban\n\n## Itens\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n", "roadmap.md": "# Roadmap\n\n## R1\n\n- **Objetivos:** emprestar\n\n## R2\n\n- **Objetivos:** cobrar\n", ...extra })) if (t != null) g(`${PLAN}/${f}`, t);
   return { p, g, le: (f) => fs.readFileSync(path.join(p, PLAN, f), "utf8"), sai: () => gerarPlanilha({ projeto: p, agora, exec }).arquivo, volta: (arquivo, o = {}) => lerPlanilha({ projeto: p, arquivo, agora, exec, usuario: ana, ...o }) };
 }

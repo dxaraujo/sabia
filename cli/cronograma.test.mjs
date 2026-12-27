@@ -1,7 +1,8 @@
 // node --test   (nesta pasta) — as precedências, o caminho crítico conferido à mão, a distribuição e o cronograma.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baseDe, caminhoCritico, dependeDasReleases, duracoesDe, escreverCronograma, fimEmDias, lerCronograma, lerDepende, mudancasDe, planejadoNoDia, planejar, planoDoBurnup, preencherDependes, redeDe, setasDe } from "./cronograma.mjs";
+import { baseDe, caminhoCritico, dependeDasReleases, duracoesDe, escreverCronograma, fimEmDias, lerCronograma, lerDepende, mudancasDe, planejadoNoDia, planejar, planoDoBurnup, redeDe, setasDe } from "./cronograma.mjs";
+import { preencherDependes } from "./atualizacao/roadmap.mjs";
 
 const it = (id, tamanho = "M", depende = "", o = {}) => ({ id, titulo: id, tipo: "fatia", status: "aceita", tamanho, pai: null, release: "R1", depende: lerDepende(depende), ...o });
 const D = { P: 1, M: 2, G: 3 }, dias = (x) => D[x.tamanho] ?? 2;

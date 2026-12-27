@@ -6,7 +6,6 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
-import { statusDoProjeto } from "./status.mjs";
 import { CSS_TELAS, telasCliente, telasDe } from "./telas.mjs";
 import { CSS_GANTT, scriptDoGantt } from "./gantt.mjs";
 import { CSS_GRAFO, scriptDoGrafo } from "./grafo.mjs";
@@ -461,7 +460,6 @@ function cliente() {
   // o que o quadro grava: só na sprint aberta, e só o que a pessoa pode (produto, ou o responsável da tarefa em curso)
   const BASE = D.painel?.base ?? "";  // com várias equipes, o prefixo dos endereços desta
   const G = Q.gravacao, grava = Boolean(G?.ok), produto = Boolean(G?.usuario?.produto), TOKEN = $('meta[name="sabia-token"]')?.content ?? "";
-  const abertasDe = (c) => (SP[0]?.itens ?? []).filter((l) => l.id === c.id && !l.concluida_em);
   // o que entra na sprint, e com que trabalho: a regra da sa-planejamento.sprint (a mesma do servidor)
   const entra = (c) => {
     const fb = c.tipo === "fatia" || c.tipo === "bug";
@@ -651,7 +649,7 @@ function cliente() {
   const nomeDe = (s) => (s === "em-andamento" ? cfg.grupo : col(s)?.nome ?? s);
   function abrir(tipo, c, extra = {}) {
     window.sabiaTransicao(tipo, c, { token: TOKEN, base: BASE, hoje: D.gerado_em.slice(0, 10), rotulo: transDe(c).find((t) => t.tipo === tipo)?.rotulo ?? ROTULO[tipo], pessoas: Q.pessoas, epicos: EPICOS,
-      sprint: SP[0]?.chave, trabalho: entra(c), nomeDe, usuario: G?.usuario, extra });
+      sprint: SP[0]?.chave, trabalho: entra(c), nomeDe, usuario: G?.usuario, extra, alerta: transDe(c).find((t) => t.tipo === tipo)?.alerta });
   }
 
   // o item novo: o cadastro comum, sem agente — a linha no fim do backlog e o corpo mínimo, num commit
@@ -1095,11 +1093,14 @@ export function paginaHtml(status, token = "") {
  *  mostrar o projeto de agora. Sem porta pedida, usa a PORTA (na rede, a PORTA_REDE) e, com ela ocupada, uma livre. `fechou` resolve quando o
  *  servidor fecha de fato (conexões incluídas). Com várias equipes, `porEquipe(req)` diz de quem é o endereço: → { url (sem o
  *  prefixo da equipe), gerar, acao, rotas }, { ir } (para onde mandar) ou { corpo } (a página pronta). */
-export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, porEquipe, livre = false } = {}) {
+export function servirQuadro(gerar, { porta, host = "127.0.0.1", acao, item, rotas, porEquipe, parado = () => null, livre = false } = {}) {
   const token = randomUUID();
   const server = http.createServer((req, res) => {
     const fim = (codigo, corpo, tipo = "text/plain; charset=utf-8", cabecalhos = {}) => { res.writeHead(codigo, { "content-type": tipo, "cache-control": "no-store", ...cabecalhos }); res.end(corpo); };
     const json = (codigo, o) => fim(codigo, JSON.stringify(o), "application/json; charset=utf-8");
+    // o projeto que saiu desta versão com o painel aberto (o git trouxe outra): nada se lê nem se grava
+    const motivo = parado();
+    if (motivo) return req.method === "GET" ? fim(409, `sabia painel: ${motivo}`) : json(409, { erro: motivo });
     const alvo = porEquipe?.(req);
     if (alvo?.ir) return fim(302, "", undefined, { location: alvo.ir });
     if (alvo?.corpo) return fim(200, alvo.corpo, "text/html; charset=utf-8");

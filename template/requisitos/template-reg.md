@@ -82,4 +82,4 @@ Monte primeiro a tabela da regra: `R<n> · linha · condição · resultado · v
   em todo o texto.
 - [ ] **Referências:** toda REG, MSG e GL citada existe no projeto (`npx sabia requisitos situacao`)
   ou no ELM, com o título igual quando ele é citado; a regra não cita a si mesma.
-- [ ] **Fonte:** cada id de `sources` existe (D-nn na tabela Decisões do documento do item, ATA, requisito).
+- [ ] **Fonte:** cada id de `sources` existe (D-nn nas decisões da ficha do item, ATA, requisito).

@@ -4,10 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { elmDe, ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDoCfg, branchBaseDe } from "./equipes.mjs";
+import { elmDe, ATA_NO_NOME, ID_ITEM, ID_NO_TEXTO, RESERVADAS, arquivadaDoId, branchDoId, idDoNome, equipeAtiva, equipeDoId, errosDeEquipes, lerEquipes, nomeDoId, partesDoId, proximoId, siglaDe, baseDoCfg } from "./equipes.mjs";
 import { spawnSync } from "node:child_process";
 import { atualizarBase } from "./acoes.mjs";
-import { migrarCfg, validarCfg } from "./agentes.mjs";
+import { validarCfg } from "./agentes.mjs";
+import { migrarCfg } from "./atualizacao/agentes.mjs";
 import * as s from "./sabia.mjs";
 import { errosDoPerfil, gravarPerfil, lerPerfil } from "./perfil.mjs";
 
@@ -16,8 +17,8 @@ after(() => fs.rmSync(raiz, { recursive: true, force: true }));
 
 const COR = { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor", branches_base: { frontend: "dev-cor" } };
 const PAG = { sigla: "pag", nome: "Pagamentos", planejamento: ".sabia/planejamento/pag", branch_base: "develop-pag" };
-const UMA = { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true };
-const DUAS = { equipes: [COR, PAG], integracao: "develop", ids_com_sigla: true };
+const UMA = { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }] };
+const DUAS = { equipes: [COR, PAG], integracao: "develop" };
 const erros = (cfg) => errosDeEquipes(cfg).join("\n");
 
 function projeto(nome, cfg, arquivos = {}) {
@@ -53,7 +54,7 @@ test("F01 CT-02 integracao só com duas equipes ou mais", () => {
   assert.match(erros({ ...UMA, integracao: "develop" }), /integracao: só com duas equipes ou mais/);
   assert.equal(erros(DUAS), "");
   assert.equal(erros({ ...DUAS, integracao: undefined }), "");
-  assert.match(erros({ produto: ".sabia/planejamento", branch_base: "main", integracao: "develop" }), /Sabiá 2/);
+  assert.match(erros({ produto: ".sabia/planejamento", branch_base: "main", integracao: "develop" }), /equipes: uma lista/);
 });
 
 test("F01 CT-03 cada equipe tem a sua pasta de planejamento, uma fora da outra", () => {
@@ -64,14 +65,14 @@ test("F01 CT-03 cada equipe tem a sua pasta de planejamento, uma fora da outra",
   assert.match(erros({ ...UMA, equipes: [{ ...UMA.equipes[0], planejamento: ".sabia/planejamento/pab" }] }), /com uma equipe só, o planejamento é \.sabia\/planejamento/);
 });
 
-test("F01 CT-04 um regex de id só: com a sigla, e sem ela só na leitura do id antigo", () => {
-  for (const ok of ["cor-ft-031", "COR-FT-031", "cadas-ep-04", "FT-031", "pag-at-012", "cor-ata-07", "cobranca20-ft-031", "c0r-ep-04", "123-ft-001"]) assert.ok(ID_ITEM.test(ok), ok);
-  for (const ruim of ["co-ft-031", "cor-ft-", "cobrancas20-ft-031", "cor-ft-123456", "cor ft-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
+test("F01 CT-04 um regex de id só, sempre com a sigla", () => {
+  for (const ok of ["cor-ft-031", "COR-FT-031", "cadas-ep-04", "pag-at-012", "cor-ata-07", "cobranca20-ft-031", "c0r-ep-04", "123-ft-001"]) assert.ok(ID_ITEM.test(ok), ok);
+  for (const ruim of ["FT-031", "ft-031", "co-ft-031", "cor-ft-", "cobrancas20-ft-031", "cor-ft-123456", "cor ft-031"]) assert.ok(!ID_ITEM.test(ruim), ruim);
   assert.deepEqual(partesDoId("cor-ft-031"), { sigla: "cor", serie: "ft", numero: 31 });
-  assert.deepEqual(partesDoId("COR-FT-031"), { sigla: "cor", serie: "ft", numero: 31 });  // o Sabiá 2 gravou em maiúsculas
-  assert.deepEqual(partesDoId("EP-04"), { sigla: null, serie: "ep", numero: 4 });
-  assert.deepEqual(["COR-FT-031-exportar.md", "ft-031-exportar.md", "cor-ep-04-cadastro", "EP-04-cadastro", "notas.md"].map(idDoNome), ["cor-ft-031", "ft-031", "cor-ep-04", "ep-04", null]);
-  assert.deepEqual("a cor-ft-031 depende da FT-030 e da cadas-ep-04".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cor-ft-031", "FT-030", "cadas-ep-04"]);
+  assert.deepEqual(partesDoId("COR-FT-031"), { sigla: "cor", serie: "ft", numero: 31 });
+  assert.equal(partesDoId("EP-04"), null);
+  assert.deepEqual(["COR-FT-031-exportar.md", "ft-031-exportar.md", "cor-ep-04-cadastro", "EP-04-cadastro", "notas.md"].map(idDoNome), ["cor-ft-031", null, "cor-ep-04", null, null]);
+  assert.deepEqual("a cor-ft-031 depende da FT-030 e da cadas-ep-04".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cor-ft-031", "cadas-ep-04"]);
 });
 
 const PERFIL = ".sabia/local/perfil.json";
@@ -126,7 +127,7 @@ test("F01 CT-05 sabia equipe e sabia perfil: --json, e o código 2 sem o perfil"
     assert.match(logs.pop(), /^usuário\s+ana\nequipes\s+cor, pag\nativa\s+cor\nautonomia\s+IA supervisionada\narquivo\s+\.sabia\/local\/perfil\.json\s+gravado/);
     assert.equal(await s.main(["equipe", "--json", "--projeto", p]), 0);
     assert.deepEqual(JSON.parse(logs.pop()), { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento/cor", branch_base: "develop-cor",
-      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", ids_com_sigla: true, por: "perfil", modo: "kanban", escopo: "aberto", meta: null, prazo: null, trabalho: ".sabia/planejamento/cor/kanban.md" });
+      bases: { ".": "develop-cor", frontend: "dev-cor" }, integracao: "develop", padrao_id: "cor-<série>-<n>", por: "perfil", modo: "kanban", escopo: "aberto", meta: null, prazo: null, trabalho: ".sabia/planejamento/cor/kanban.md" });
     assert.equal(await s.main(["equipe", "--id", "PAG-FT-001", "--projeto", p]), 0);
     assert.match(logs.pop(), /^equipe\s+pag\s+Pagamentos[\s\S]*por\s+id/);
     s.ctx.exec = () => ({ status: 1, stdout: "" });  // o .sabia/local/ fora do .gitignore
@@ -137,32 +138,21 @@ test("F01 CT-05 sabia equipe e sabia perfil: --json, e o código 2 sem o perfil"
   } finally { s.ctx.log = log; s.ctx.exec = exec; }
 });
 
-test("F01 CT-06 ids_com_sigla: obrigatória com equipes; false aceita o id antigo, true o recusa", () => {
-  assert.match(erros({ equipes: UMA.equipes }), /ids_com_sigla: true \(projeto novo\) ou false/);
-  assert.match(erros({ ...UMA, ids_com_sigla: "sim" }), /ids_com_sigla/);
-  const legado = lerEquipes({ ...UMA, ids_com_sigla: false }), novo = lerEquipes(UMA);
-  assert.equal(equipeDoId("FT-031", legado).sigla, "pab");
-  assert.equal(equipeDoId("pab-ft-031", legado).sigla, "pab");
-  assert.equal(equipeDoId("PAB-FT-031", novo).sigla, "pab");
-  assert.throws(() => equipeDoId("FT-031", novo), /id 'FT-031' sem a sigla da equipe: use pab-ft-031/);
-  const p = projeto("ct06", { ...UMA, ids_com_sigla: false });
-  assert.deepEqual([equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).equipe.sigla, equipeAtiva({ raiz: p, exec: git(), id: "FT-031" }).por], ["pab", "id"]);
+test("F01 CT-06 o id sem a sigla da equipe é recusado", () => {
+  assert.equal(equipeDoId("PAB-FT-031", lerEquipes(UMA)).sigla, "pab");
+  assert.throws(() => equipeDoId("FT-031", lerEquipes(UMA)), /id 'FT-031' fora do formato <sigla>-<série>-<n> \(ex\.: pab-ft-031\)/);
+  assert.throws(() => equipeAtiva({ raiz: projeto("ct06", UMA), id: "FT-031" }), /fora do formato/);
 });
 
-test("F01 CT-08 ids_com_sigla false só com uma equipe", () => {
-  assert.match(erros({ ...DUAS, ids_com_sigla: false }), /ids_com_sigla: false só com uma equipe/);
-  assert.equal(erros({ ...UMA, ids_com_sigla: false }), "");
-});
-
-test("F06 D1 projeto do Sabiá 2 (sem equipes): recusado, com o comando da migração", () => {
+test("F06 D1 o agentes.json sem equipes é recusado, com o comando da atualização", () => {
   const cfg = { produto: ".sabia/planejamento", branch_base: "develop" };
-  assert.match(erros(cfg), /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/);
-  assert.throws(() => lerEquipes(cfg), /Sabiá 2/);
+  assert.match(erros(cfg), /equipes: uma lista com uma equipe ou mais \(sem ela, rode npx sabia atualizar\)/);
+  assert.throws(() => lerEquipes(cfg), /npx sabia atualizar/);
   const p = projeto("ct07", cfg);
-  assert.throws(() => equipeAtiva({ raiz: p, exec: git({ branch: "feature/FT-031" }) }), /Sabiá 2/);
-  assert.equal(branchBaseDe(p), null);
-  assert.equal(branchBaseDe(projeto("ct07-uma", UMA)), "develop");
-  assert.equal(branchBaseDe(projeto("ct07-duas", DUAS)), null);
+  assert.throws(() => equipeAtiva({ raiz: p, exec: git({ branch: "feature/cor-ft-031" }) }), /npx sabia atualizar/);
+  assert.equal(baseDoCfg(cfg), null);
+  assert.equal(baseDoCfg(UMA), "develop");
+  assert.equal(baseDoCfg(DUAS), null);
 });
 
 test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a parte de equipes recusa", () => {
@@ -171,8 +161,8 @@ test("F01 o esquema do agentes.json aceita as chaves novas e recusa o que a part
   assert.doesNotThrow(() => validarCfg({ ...DUAS, repositorios }, perfis));
   assert.throws(() => validarCfg(DUAS, perfis), /equipes \(cor\): branches_base cita 'frontend', e o projeto não tem a chave repositorios/);
   assert.doesNotThrow(() => validarCfg(UMA, perfis));
-  assert.throws(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis), /o projeto é do Sabiá 2 \(sem a chave equipes\): rode npx sabia atualizar/);
-  assert.throws(() => validarCfg({ ...DUAS, ids_com_sigla: false }, perfis), /agentes\.json: .*ids_com_sigla: false só com uma equipe/);
+  assert.throws(() => validarCfg({ produto: ".sabia/planejamento", branch_base: "main" }, perfis), /equipes: uma lista com uma equipe ou mais \(sem ela, rode npx sabia atualizar\)/);
+  assert.throws(() => validarCfg({ ...UMA, ids_com_sigla: true }, perfis), /ids_com_sigla/);
   assert.throws(() => validarCfg({ ...UMA, equipes: [{ ...UMA.equipes[0], cor: "azul" }] }, perfis), /equipes\[0\] \(pab\): chave fora do esquema \['cor'\]/);
 });
 
@@ -184,11 +174,9 @@ test("nomes derivados do id (F03): a pasta, a arquivada, a branch e a ata casam 
   assert.ok(!nomeDoId("cor-ft-031-exportar", "FT-031"));
   assert.ok(!nomeDoId("cor-ft-0310-x", "COR-FT-031"));
   assert.ok(arquivadaDoId("2026-12-01-cor-ft-031-exportar", "COR-FT-031"));
-  assert.ok(!arquivadaDoId("2026-12-01-cor-ft-031-exportar", "FT-031"));  // o includes antigo achava
-  assert.ok(arquivadaDoId("2026-12-01-ft-031-exportar", "FT-031"));
+  assert.ok(!arquivadaDoId("2026-12-01-cor-ft-031-exportar", "FT-031"));
   assert.ok(branchDoId("feature/COR-FT-031", "COR-FT-031"));
   assert.ok(branchDoId("feature/cor-ft-031-exportar-extrato", "COR-FT-031"));
-  assert.ok(branchDoId("ft-031-exportar", "FT-031"));
   assert.ok(!branchDoId("feature/cor-ft-0310-x", "COR-FT-031"));
   assert.ok(!branchDoId("feature/pab-ft-031-x", "FT-031"));
   assert.ok(branchDoId("COR-FT-031", "cor-ft-031"));
@@ -196,17 +184,14 @@ test("nomes derivados do id (F03): a pasta, a arquivada, a branch e a ata casam 
   assert.ok(!branchDoId("feature/PAG-FT-031", "FT-031"));
   assert.ok(!branchDoId(null, "FT-031"));
   assert.deepEqual("COR-ATA-07-2026-12-01-kickoff.md".match(ATA_NO_NOME).slice(1), ["COR-ATA-07", "2026-12-01", "kickoff"]);
-  assert.deepEqual("ATA-02-2026-11-11-x.md".match(ATA_NO_NOME).slice(1), ["ATA-02", "2026-11-11", "x"]);
+  assert.equal("ATA-02-2026-11-11-x.md".match(ATA_NO_NOME), null);
 });
 
-test("próximo id (F03): a sigla da única equipe, a numeração pela chave ids_com_sigla", () => {
-  const ids = ["FT-031", "PAB-FT-010", "EP-03", "COR-FT-050"];
-  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: false }), "pab-ft-032");
-  assert.equal(proximoId(ids, "FT", { sigla: "PAB", ids_com_sigla: true }), "pab-ft-011");
-  assert.equal(proximoId(ids, "EP", { sigla: "PAB", ids_com_sigla: true }), "pab-ep-01");
-  assert.equal(proximoId(ids, "FT"), "ft-032");  // Sabiá 2: só os sem sigla
-  assert.deepEqual(siglaDoCfg(UMA), { sigla: "pab", ids_com_sigla: true });
-  assert.deepEqual(siglaDoCfg({ branch_base: "main", produto: "docs" }), { sigla: null, ids_com_sigla: false });
+test("próximo id (F03): continua a série da equipe; a sigla é a da única equipe", () => {
+  const ids = ["PAB-FT-010", "pab-ft-004", "pab-ep-03", "cor-ft-050", "fora"];
+  assert.deepEqual([proximoId(ids, "FT", "PAB"), proximoId(ids, "ep", "pab"), proximoId(ids, "at", "pab")], ["pab-ft-011", "pab-ep-04", "pab-at-001"]);
+  assert.throws(() => proximoId(ids, "ft", null), /sem a equipe, o item não tem id/);
+  assert.deepEqual([siglaDe(projeto("sigla-uma", UMA)), siglaDe(projeto("sigla-duas", DUAS)), siglaDe(path.join(raiz, "sigla-nada"))], ["pab", null, null]);
 });
 
 test("pastas da spec com a sigla (F03): COR-FT-031 não acha a da PAG nem a antiga", async () => {
@@ -226,6 +211,7 @@ test("F07 duas equipes: o CLI lê e grava na pasta da equipe, com a base e o equ
     ".sabia/planejamento/cor/backlog.md": CAB + "| cor-ft-001 | Da COR | fatia | em-andamento | | | ana | | ana | | | | 2026-12-01 | |\n",
     ".sabia/planejamento/pag/backlog.md": CAB + "| pag-ft-007 | Da PAG | fatia | nova | | | | | caio | | | | 2026-12-01 | |\n",
     ".sabia/planejamento/cor/equipe.json": equipeJson("ana"), ".sabia/planejamento/pag/equipe.json": equipeJson("caio"),
+    ".sabia/planejamento/cor/acordos.json": JSON.stringify({ modo: "scrum", escopo: "aberto" }), ".sabia/planejamento/pag/acordos.json": JSON.stringify({ modo: "scrum", escopo: "aberto" }),
     ".sabia/planejamento/cor/sprints/2026/sprint-01.md": sprint("cor-ft-001"), ".sabia/planejamento/pag/sprints/2026/sprint-01.md": sprint("pag-ft-007"),
     ...perfil("pag", ["cor", "pag"], { usuario: "caio" }),
   });
@@ -240,7 +226,7 @@ test("F07 duas equipes: o CLI lê e grava na pasta da equipe, com a base e o equ
   assert.deepEqual(metricasDoProjeto({ projeto: p, agora, todas: true }).equipes.map((m) => [m.sigla, m.equipe, m.sprint.arquivo]), [["cor", "cor", ".sabia/planejamento/cor/sprints/2026/sprint-01.md"], ["pag", "pag", ".sabia/planejamento/pag/sprints/2026/sprint-01.md"]]);
   // a escrita: o item novo nasce na pasta e com a sigla da equipe; a base é a dela
   const c = preparar(p, { tipo: "criar", item: "fatia", titulo: "Novo", pedido: "x" }, { usuario: { usuario: "ana", produto: true }, agora, equipe: "cor" });
-  assert.deepEqual([c.id, Object.keys(c.arquivos)], ["cor-ft-002", [".sabia/planejamento/cor/backlog.md", ".sabia/planejamento/cor/fatias/cor-ft-002-novo.md"]]);
+  assert.deepEqual([c.id, Object.keys(c.arquivos)], ["cor-ft-002", [".sabia/planejamento/cor/backlog.md", ".sabia/planejamento/cor/fatias/cor-ft-002-novo.json"]]);
   const gitStatus = (branch) => (cmd, a) => (a.includes("rev-parse") ? { status: 0, stdout: branch + "\n" } : { status: 0, stdout: "" });
   assert.deepEqual(podeGravar(p, gitStatus("develop-pag"), { usuario: "ana" }, "cor"), { ok: false, motivo: "o projeto está na branch develop-pag; o quadro da equipe cor grava só na develop-cor" });
   assert.equal(podeGravar(p, gitStatus("develop-cor"), { usuario: "ana" }, "cor").ok, true);
@@ -285,16 +271,16 @@ test("F08 a gravação não desfaz o merge da integração ainda não publicado:
 
 test("F12 a chave elm não é da equipe no agentes.json: a recusa aponta o pa", () => {
   const e = { sigla: "cor", nome: "Core", planejamento: ".sabia/planejamento", branch_base: "develop" };
-  assert.deepEqual(errosDeEquipes({ equipes: [e], ids_com_sigla: true }), []);
-  assert.match(errosDeEquipes({ equipes: [{ ...e, elm: { time: "x" } }], ids_com_sigla: true }).join(), /elm: o time, a categoria e o backlog da equipe ficam no pa do ELM, em ccm\.equipes\.cor/);
+  assert.deepEqual(errosDeEquipes({ equipes: [e] }), []);
+  assert.match(errosDeEquipes({ equipes: [{ ...e, elm: { time: "x" } }] }).join(), /elm: o time, a categoria e o backlog da equipe ficam no pa do ELM, em ccm\.equipes\.cor/);
 });
 
 test("sigla com número e até 10 caracteres: o id no texto, no nome do arquivo e na ata; o atualizar leva a maiúscula a minúscula", () => {
-  assert.deepEqual("a cobranca20-ft-031 depende da FT-030".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cobranca20-ft-031", "FT-030"]);
+  assert.deepEqual("a cobranca20-ft-031 depende da FT-030".match(new RegExp(ID_NO_TEXTO.source, "g")), ["cobranca20-ft-031"]);
   assert.equal(idDoNome("cobranca20-ft-031-exportar.md"), "cobranca20-ft-031");
   assert.equal("cobranca20-ata-07-2026-12-01-kickoff.md".match(ATA_NO_NOME)[1], "cobranca20-ata-07");
-  assert.equal(proximoId(["cobranca20-ft-031"], "ft", { sigla: "cobranca20", ids_com_sigla: true }), "cobranca20-ft-032");
-  const m = migrarCfg({ equipes: [{ ...UMA.equipes[0], sigla: "PAB" }], ids_com_sigla: true }, null);
+  assert.equal(proximoId(["cobranca20-ft-031"], "ft", "cobranca20"), "cobranca20-ft-032");
+  const m = migrarCfg({ equipes: [{ ...UMA.equipes[0], sigla: "PAB" }] }, null);
   assert.deepEqual([m.cfg.equipes[0].sigla, m.linhas], ["pab", ["equipes: sigla PAB → pab (só em minúsculas)"]]);
 });
 

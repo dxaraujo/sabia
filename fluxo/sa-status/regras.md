@@ -7,7 +7,7 @@ Valem em todos os fluxos da skill.
 
 - **Só leitura**: nenhum fluxo grava arquivo, branch nem ELM, salvo a `sa-status.fechar-sessao` (Retomar e `tasks.md`,
   com o "ok"), a `sa-status.perfil` (o `.sabia/local/perfil.json`, fora do git), a `sa-status.situacao` (a linha do item no `backlog.md` e, na devolução, as do `sprint-<nn>.md`, com o "sim") e a
-  `sa-status.comentar` (a seção Comentários do documento do item, com o "sim"). O EWM é da `sa-elm`.
+  `sa-status.comentar` (os `comentarios` do documento do item, com o "sim"). O EWM é da `sa-elm`.
 - **Coleta única**: todos os fluxos leem pela coleta da `sa-status.painel` (do `sa-status.painel.backlog-e-sprint` ao
   `sa-status.painel.mesmo-requisito`), sempre da branch base remota depois do `git fetch --quiet`. Sem rede, a branch base local,
   com o aviso "dados locais".
@@ -27,7 +27,7 @@ Valem em todos os fluxos da skill.
   especificação: pode também o que cabe ao `especificador`, e não o que cabe ao `desenvolvedor`.
 - **O ELM é em duas partes** (chave `elm` do `agentes.json`): sem os itens de trabalho nele, horas e Tarefas não aparecem; sem os
   requisitos nele, a publicação pendente não aparece.
-- **Nunca invente** dado de item: o que não está no `backlog.md`, nos `sprint-<nn>.md`, no `kanban.md`, no `status.md`, no MR ou no
+- **Nunca invente** dado de item: o que não está no `backlog.md`, nos `sprint-<nn>.md`, no `kanban.md`, no `status.json`, no MR ou no
   loop (`npx sabia loop mostrar <id> --json`, de `.sabia/local/loop-<id>.json`) não existe para a skill.
 - **Encadeamento**: seguir pela skill dona na mesma sessão só quando é a mesma tarefa; outra tarefa → a frase para a
   sessão nova (`vamos trabalhar na <id>`).

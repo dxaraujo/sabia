@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-"`<id>`", "vamos trabalhar na ft-031", "pegar a at-012", "retomar a ft-031", a escolha da
+"`<id>`", "vamos trabalhar na cor-ft-031", "pegar a cor-at-012", "retomar a cor-ft-031", a escolha da
 `sa-status.minha-proxima`, ou a entrada comum de outro fluxo quando o item não é dele.
 
 ## Faça

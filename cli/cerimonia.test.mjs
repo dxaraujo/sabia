@@ -27,11 +27,12 @@ const git = (mais = {}) => (cmd, args) => {
 function projeto(nome) {
   const p = path.join(raiz, nome), arquivos = {
     ".sabia/planejamento/backlog.md": "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
-      + "| FT-001 | Extrato | fatia | concluida |  | M | ana |  |  |  |  | 2026-11-09 | 2026-11-12 |\n| FT-002 | Filtro | fatia | em-andamento |  | M | bia |  |  |  |  | 2026-11-09 |  |\n| AT-001 | Contas | sustentação | concluida |  |  | bia |  |  |  |  | 2026-11-09 | 2026-11-24 |\n",
+      + "| pab-ft-001 | Extrato | fatia | concluida |  | M | ana |  |  |  |  | 2026-11-09 | 2026-11-12 |\n| pab-ft-002 | Filtro | fatia | em-andamento |  | M | bia |  |  |  |  | 2026-11-09 |  |\n| pab-at-001 | Contas | sustentação | concluida |  |  | bia |  |  |  |  | 2026-11-09 | 2026-11-24 |\n",
     ".sabia/planejamento/equipe.json": JSON.stringify({ membros: [{ nome: "Ana Souza", usuario: "ana", produto: true }, { nome: "Bia Lima", usuario: "bia" }] }),
     ".sabia/local/perfil.json": JSON.stringify({ usuario: "ana", equipes: ["pab"], ativa: "pab", autonomia: "IA supervisionada" }),
+    ".sabia/planejamento/acordos.json": JSON.stringify({ modo: "scrum", escopo: "aberto" }),
     [SPRINT]: "# 2026/Sprint 02 · 2026-11-09 → 2026-11-20\n**Meta:** Entregar o extrato\n## Itens\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n"
-      + "| FT-001 | especificação | bia | | 2026-11-09 | 2026-11-10 |\n| FT-001 | desenvolvimento | ana | | 2026-11-10 | 2026-11-12 |\n| FT-002 | desenvolvimento | bia | | 2026-11-12 | |\n| AT-001 | atendimento | bia | | 2026-11-10 | 2026-11-24 |\n## Review\n## Retro\n",
+      + "| pab-ft-001 | especificação | bia | | 2026-11-09 | 2026-11-10 |\n| pab-ft-001 | desenvolvimento | ana | | 2026-11-10 | 2026-11-12 |\n| pab-ft-002 | desenvolvimento | bia | | 2026-11-12 | |\n| pab-at-001 | atendimento | bia | | 2026-11-10 | 2026-11-24 |\n## Review\n## Retro\n",
   };
   for (const [f, c] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), c); }
   return p;
@@ -52,21 +53,21 @@ test("cerimônia: os números da sprint, os grupos da retro e os itens entregues
   assert.deepEqual([r.linhas, r.itens, r.concluidas, r.no_prazo, r.depois, r.abertas, r.pct_conclusao, r.pct_no_prazo], [4, 3, 3, 2, 1, 1, 75, 50]);
   assert.deepEqual(r.vazao, { planejavel: 2, desenvolvimento: 1, atendimento: 1, "especificação": 1, "prototipação": 0 });
   assert.deepEqual([r.ultima_conclusao, r.dias_alem, r.sle, r.atendimento], ["2026-11-24", 4, null, { linhas: 1, pct: 25, reserva_pct: null }]);
-  fs.writeFileSync(path.join(p, ".sabia/planejamento/acordos.json"), JSON.stringify({ sle: { percentual: 85, dias: 7 }, reserva_capacidade_pct: 20 }));
+  fs.writeFileSync(path.join(p, ".sabia/planejamento/acordos.json"), JSON.stringify({ modo: "scrum", sle: { percentual: 85, dias: 7 }, reserva_capacidade_pct: 20 }));
   const r2 = cerimoniaDoProjeto({ projeto: p, modo: "retrospective", exec: git(), agora }).resumo;
   assert.deepEqual(r2.sle, { dias: 7, alvo: 85, medidos: 2, dentro: 1, pct: 50 });
   assert.equal(r2.atendimento.reserva_pct, 20);
   // a review: um grupo por entrega (o trabalho principal concluído na sprint) e o das novas ideias e necessidades
   const review = cerimoniaDoProjeto({ projeto: p, modo: "review", exec: git(), agora });
-  assert.deepEqual(review.grupos.map((g) => g.id), ["AT-001", "FT-001", "ideia"]);
-  assert.deepEqual([review.grupos[1].nome, review.grupos[1].tag, review.grupos[1].sub], ["FT-001 · Extrato", "Feedback", "fatia · Ana Souza · concluída em 12/11"]);
+  assert.deepEqual(review.grupos.map((g) => g.id), ["pab-at-001", "pab-ft-001", "ideia"]);
+  assert.deepEqual([review.grupos[1].nome, review.grupos[1].tag, review.grupos[1].sub], ["pab-ft-001 · Extrato", "Feedback", "fatia · Ana Souza · concluída em 12/11"]);
   assert.deepEqual(review.etapas.map((e) => e.id), ["feedback", "ideias", "backlog"]);
   // o épico é entrega quando teve fatia entregue na sprint (ou foi concluído, ou a especificação dele fechou nela): vem antes das fatias dele
   const pe = projeto("epico"), bl = path.join(pe, ".sabia/planejamento/backlog.md");
-  fs.writeFileSync(bl, fs.readFileSync(bl, "utf8").replace("| FT-001 | Extrato | fatia | concluida |  | M | ana |  |", "| FT-001 | Extrato | fatia | concluida |  | M | ana | EP-01 |")
-    + "| EP-01 | Extratos | épico | fatiado |  |  |  |  |  |  |  | 2026-11-01 |  |\n| FT-003 | Exportar | fatia | aceita |  | P |  | EP-01 |  |  |  | 2026-11-09 |  |\n| FT-004 | Fora | fatia | cancelada |  | P |  | EP-01 |  |  |  | 2026-11-09 |  |\n| EP-02 | Sem entrega | épico | fatiado |  |  |  |  |  |  |  | 2026-11-01 |  |\n");
+  fs.writeFileSync(bl, fs.readFileSync(bl, "utf8").replace("| pab-ft-001 | Extrato | fatia | concluida |  | M | ana |  |", "| pab-ft-001 | Extrato | fatia | concluida |  | M | ana | pab-ep-01 |")
+    + "| pab-ep-01 | Extratos | épico | fatiado |  |  |  |  |  |  |  | 2026-11-01 |  |\n| pab-ft-003 | Exportar | fatia | aceita |  | P |  | pab-ep-01 |  |  |  | 2026-11-09 |  |\n| pab-ft-004 | Fora | fatia | cancelada |  | P |  | pab-ep-01 |  |  |  | 2026-11-09 |  |\n| pab-ep-02 | Sem entrega | épico | fatiado |  |  |  |  |  |  |  | 2026-11-01 |  |\n");
   const ge = cerimoniaDoProjeto({ projeto: pe, modo: "review", exec: git(), agora }).grupos;
-  assert.deepEqual(ge.map((g) => `${g.id}${g.filho ? " (filho)" : ""} | ${g.sub}`), ["AT-001 | sustentação · Bia Lima · concluída em 24/11", "EP-01 | épico · em andamento · 1 de 2 fatias", "FT-001 (filho) | fatia · Ana Souza · concluída em 12/11 · do EP-01", "ideia | cada uma entra no backlog como item novo, para a triagem"]);
+  assert.deepEqual(ge.map((g) => `${g.id}${g.filho ? " (filho)" : ""} | ${g.sub}`), ["pab-at-001 | sustentação · Bia Lima · concluída em 24/11", "pab-ep-01 | épico · em andamento · 1 de 2 fatias", "pab-ft-001 (filho) | fatia · Ana Souza · concluída em 12/11 · do pab-ep-01", "ideia | cada uma entra no backlog como item novo, para a triagem"]);
   assert.throws(() => cerimoniaDoProjeto({ projeto: p, modo: "daily", exec: git(), agora }), /cerimônia desconhecida/);
 });
 
@@ -188,16 +189,16 @@ test("retrospectiva: as etapas — pontos ocultos, agrupamento, votação oculta
   // a review: o feedback de cada entrega e, liberada a etapa, as novas ideias e necessidades; tudo à vista, sem votos,
   // e só quem apresenta registra (inclui, dizendo de quem é, altera e remove): os demais acompanham
   const rv = cerimoniaDoProjeto({ projeto: p, modo: "review", exec: git(), agora }), er = { etapa: "feedback", itens: [] }, rf = (acao, quando, papel = AP) => aplicar(er, { nome: "Ana", ...acao }, rv, quando, papel);
-  rf({ tipo: "incluir", grupo: "FT-001", texto: "Aprovado; faltou o filtro", autor: "Cliente" }, 1);
-  rf({ tipo: "incluir", grupo: "FT-001", texto: "Tela clara", autor: "Cliente" }, 2);
-  for (const acao of [{ tipo: "incluir", grupo: "FT-001", texto: "Meu" }, { tipo: "editar", id: er.itens[1].id, texto: "x" }, { tipo: "remover", id: er.itens[1].id }, { tipo: "avancar", de: "feedback" }])
+  rf({ tipo: "incluir", grupo: "pab-ft-001", texto: "Aprovado; faltou o filtro", autor: "Cliente" }, 1);
+  rf({ tipo: "incluir", grupo: "pab-ft-001", texto: "Tela clara", autor: "Cliente" }, 2);
+  for (const acao of [{ tipo: "incluir", grupo: "pab-ft-001", texto: "Meu" }, { tipo: "editar", id: er.itens[1].id, texto: "x" }, { tipo: "remover", id: er.itens[1].id }, { tipo: "avancar", de: "feedback" }])
     assert.throws(() => rf({ ...acao, nome: "Cliente" }, 0, {}), /só quem apresenta registra/);
-  assert.throws(() => rf({ tipo: "incluir", grupo: "FT-001", texto: "Tela clara" }), /já está na lista/);
+  assert.throws(() => rf({ tipo: "incluir", grupo: "pab-ft-001", texto: "Tela clara" }), /já está na lista/);
   assert.throws(() => rf({ tipo: "incluir", grupo: "ideia", texto: "Filtro por data" }), /vêm depois do feedback/);
   rf({ tipo: "editar", id: er.itens[1].id, texto: "Tela clara — e rápida" });
   assert.deepEqual([er.itens[1].texto, er.itens[1].autor], ["Tela clara - e rápida", "Cliente"]);  // o texto muda, de quem é fica
   rf({ tipo: "avancar", de: "feedback" });
-  rf({ tipo: "incluir", grupo: "AT-001", texto: "Resolveu no mesmo dia" }, 3);  // o feedback ainda entra depois da etapa; sem `autor`, é de quem apresenta
+  rf({ tipo: "incluir", grupo: "pab-at-001", texto: "Resolveu no mesmo dia" }, 3);  // o feedback ainda entra depois da etapa; sem `autor`, é de quem apresenta
   rf({ tipo: "incluir", grupo: "ideia", texto: "Filtro por data", autor: "Cliente" }, 4);
   rf({ tipo: "incluir", grupo: "ideia", texto: "Engano", autor: "Rui" }, 5);
   rf({ tipo: "remover", id: er.itens.at(-1).id });
@@ -206,34 +207,34 @@ test("retrospectiva: as etapas — pontos ocultos, agrupamento, votação oculta
   assert.throws(() => rf({ tipo: "avancar", de: "backlog" }), /última etapa/);
   assert.equal(visaoDe(er, {}), er);  // a review mostra tudo a todos
   const lr = linhasDaSecao(rv, er);
-  assert.deepEqual(lr, ["- AT-001 · Resolveu no mesmo dia — por Ana", "- FT-001 · Aprovado, faltou o filtro — por Cliente; Tela clara - e rápida — por Cliente", "- ideia ou necessidade · Filtro por data — por Cliente"]);
-  assert.deepEqual(importarSecao(rv, trocarSecao(ler(p), "Review", lr)).map((i) => [i.grupo, i.texto, i.autor]), [["AT-001", "Resolveu no mesmo dia", "Ana"], ["FT-001", "Aprovado, faltou o filtro", "Cliente"], ["FT-001", "Tela clara - e rápida", "Cliente"], ["ideia", "Filtro por data", "Cliente"]]);
+  assert.deepEqual(lr, ["- pab-at-001 · Resolveu no mesmo dia — por Ana", "- pab-ft-001 · Aprovado, faltou o filtro — por Cliente; Tela clara - e rápida — por Cliente", "- ideia ou necessidade · Filtro por data — por Cliente"]);
+  assert.deepEqual(importarSecao(rv, trocarSecao(ler(p), "Review", lr)).map((i) => [i.grupo, i.texto, i.autor]), [["pab-at-001", "Resolveu no mesmo dia", "Ana"], ["pab-ft-001", "Aprovado, faltou o filtro", "Cliente"], ["pab-ft-001", "Tela clara - e rápida", "Cliente"], ["ideia", "Filtro por data", "Cliente"]]);
   // o id que o cadastro pôs no fim da linha não vira nome de quem levantou, e volta ao republicar
-  const cadastrada = importarSecao(rv, "## Review\n- AT-001 · sem feedback\n- FT-001 · bom — por Rui\n- ideia ou necessidade · Filtro — por Rui Prado (FT-040)\n");
-  assert.deepEqual(cadastrada.map((i) => [i.grupo, i.texto, i.autor, i.cadastrado ?? null]), [["FT-001", "bom", "Rui", null], ["ideia", "Filtro", "Rui Prado", "FT-040"]]);
+  const cadastrada = importarSecao(rv, "## Review\n- pab-at-001 · sem feedback\n- pab-ft-001 · bom — por Rui\n- ideia ou necessidade · Filtro — por Rui Prado (pab-ft-040)\n");
+  assert.deepEqual(cadastrada.map((i) => [i.grupo, i.texto, i.autor, i.cadastrado ?? null]), [["pab-ft-001", "bom", "Rui", null], ["ideia", "Filtro", "Rui Prado", "pab-ft-040"]]);
   assert.deepEqual(importarSecao(rv, "## Review\n- ideia ou necessidade · Filtro — por Rui Prado (PAB-FT-041)\n").map((i) => [i.autor, i.cadastrado]), [["Rui Prado", "PAB-FT-041"]]);  // F01: o id com a sigla
-  assert.deepEqual(linhasDaSecao(rv, { itens: cadastrada }), ["- AT-001 · sem feedback", "- FT-001 · bom — por Rui", "- ideia ou necessidade · Filtro — por Rui Prado (FT-040)"]);
+  assert.deepEqual(linhasDaSecao(rv, { itens: cadastrada }), ["- pab-at-001 · sem feedback", "- pab-ft-001 · bom — por Rui", "- ideia ou necessidade · Filtro — por Rui Prado (pab-ft-040)"]);
 });
 
 test("retrospectiva: as lições do ciclo aparecem na última etapa; quem apresenta marca Sim ou Não e só as marcadas Sim vão para o sprint-<nn>.md", () => {
   const p = projeto("licoes");
   const arquivos = {
-    ".kiro/specs/ft-001-extrato/status.md": "# FT-001\n## Lições aprendidas\n| Lição | Origem | Regra proposta |\n|---|---|---|\n| L-1 · teste criou a coluna errada | tarefa 2 | Conferir as colunas no banco antes do DDL de teste |\n| L-2 · JaCoCo não rodou | revisão 1 | — (descartada: ambiente) |\n## Retomar\n",
-    ".kiro/specs/ft-002-filtro/status.md": "## Lições aprendidas\n| Lição | Origem | Regra proposta |\n|---|---|---|\n| item em andamento não entra | t | fora |\n",
-    ".sabia/planejamento/sustentacao/AT-001-contas.md": "# AT-001\n## Lições aprendidas\n| Lição | Regra proposta |\n|---|---|\n| extração grande trava a sprint | Quebrar a extração grande em lotes |\n",
-    ".sabia/sabia.md": "# Sabiá\n## Regras aprendidas\n- Quebrar a extração grande em lotes · origem AT-001 · 2026-11-20\n",
+    ".kiro/specs/pab-ft-001-extrato/status.json": JSON.stringify({ id: "pab-ft-001", titulo: "pab-ft-001", licoes_aprendidas: [{ licao: "L-1 · teste criou a coluna errada", origem: "tarefa 2", regra_proposta: "Conferir as colunas no banco antes do DDL de teste" }, { licao: "L-2 · JaCoCo não rodou", origem: "revisão 1", regra_proposta: "— (descartada: ambiente)" }] }),
+    ".kiro/specs/pab-ft-002-filtro/status.json": JSON.stringify({ id: "pab-ft-002", licoes_aprendidas: [{ licao: "item em andamento não entra", origem: "t", regra_proposta: "fora" }], titulo: "x" }),
+    ".sabia/planejamento/sustentacao/pab-at-001-contas.json": JSON.stringify({ id: "pab-at-001", titulo: "pab-at-001", licoes_aprendidas: [{ licao: "extração grande trava a sprint", regra_proposta: "Quebrar a extração grande em lotes" }], pedido: "x" }),
+    ".sabia/sabia.md": "# Sabiá\n## Regras aprendidas\n- Quebrar a extração grande em lotes · origem pab-at-001 · 2026-11-20\n",
   };
   for (const [f, c] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(p, f)), { recursive: true }); fs.writeFileSync(path.join(p, f), c); }
   const dados = cerimoniaDoProjeto({ projeto: p, modo: "retrospective", exec: git(), agora }), AP = { apresentador: true };
   // só dos itens concluídos; o texto é a regra proposta ou, sem ela, a lição; a que já é regra vem marcada
   assert.deepEqual(dados.licoes, [
-    { origem: "FT-001", texto: "Conferir as colunas no banco antes do DDL de teste", detalhe: "L-1 - teste criou a coluna errada", ja_esta: false },
-    { origem: "FT-001", texto: "L-2 - JaCoCo não rodou", detalhe: null, ja_esta: false },
-    { origem: "AT-001", texto: "Quebrar a extração grande em lotes", detalhe: "extração grande trava a sprint", ja_esta: true },
+    { origem: "pab-ft-001", texto: "Conferir as colunas no banco antes do DDL de teste", detalhe: "L-1 - teste criou a coluna errada", ja_esta: false },
+    { origem: "pab-ft-001", texto: "L-2 - JaCoCo não rodou", detalhe: null, ja_esta: false },
+    { origem: "pab-at-001", texto: "Quebrar a extração grande em lotes", detalhe: "extração grande trava a sprint", ja_esta: true },
   ]);
   // a regra da equipe também conta, e a de outra equipe não
-  const regras = path.join(p, ".sabia/planejamento/regras-aprendidas.md"), jaEsta = (plan) => licoesDoCiclo(p, { itens: [{ Item: "FT-001" }] }, [{ id: "FT-001", status: "concluida" }], plan).map((l) => l.ja_esta);
-  fs.writeFileSync(regras, "# Regras aprendidas\n\n- Conferir as colunas no banco antes do DDL de teste · origem FT-001 · 2026-11-21\n");
+  const regras = path.join(p, ".sabia/planejamento/regras-aprendidas.md"), jaEsta = (plan) => licoesDoCiclo(p, { itens: [{ Item: "pab-ft-001" }] }, [{ id: "pab-ft-001", status: "concluida" }], plan).map((l) => l.ja_esta);
+  fs.writeFileSync(regras, "# Regras aprendidas\n\n- Conferir as colunas no banco antes do DDL de teste · origem pab-ft-001 · 2026-11-21\n");
   assert.deepEqual([jaEsta(".sabia/planejamento"), jaEsta(".sabia/planejamento/pag")], [[true, false], [false, false]]);
   fs.rmSync(regras);
   const estado = juntarLicoes({ etapa: "acoes", itens: [] }, dados.licoes), [a, b, c] = estado.itens;
@@ -255,11 +256,11 @@ test("retrospectiva: as lições do ciclo aparecem na última etapa; quem aprese
   assert.throws(() => aplicar(estado, { tipo: "remover", nome: "Ana", id: b.id }, dados, 0, AP), /não se altera nem se remove/);
   // só as marcadas Sim, antes das ações
   const linhas = linhasDaSecao(dados, estado);
-  assert.deepEqual(linhas, ["- Lição: Conferir as colunas no banco antes do DDL de teste · origem FT-001", "- Ação: Rever a massa · por Ana"]);
+  assert.deepEqual(linhas, ["- Lição: Conferir as colunas no banco antes do DDL de teste · origem pab-ft-001", "- Ação: Rever a massa · por Ana"]);
   // de volta do .md: a marcada casa com a do ciclo (sem duplicar) e volta Sim; as outras do ciclo voltam sem resposta
   const lido = juntarLicoes({ itens: importarSecao(dados, trocarSecao(ler(p), "Retro", linhas)) }, dados.licoes);
   assert.deepEqual(lido.itens.filter((i) => i.grupo === "licao").map((i) => `${i.texto} | ${i.origem ?? "-"} | ${i.manter} | ${!!i.do_ciclo}`), [
-    "Conferir as colunas no banco antes do DDL de teste | FT-001 | true | true", "L-2 - JaCoCo não rodou | FT-001 | null | true", "Quebrar a extração grande em lotes | AT-001 | null | true"]);
+    "Conferir as colunas no banco antes do DDL de teste | pab-ft-001 | true | true", "L-2 - JaCoCo não rodou | pab-ft-001 | null | true", "Quebrar a extração grande em lotes | pab-at-001 | null | true"]);
   assert.deepEqual(linhasDaSecao(dados, lido), linhas);
 });
 
@@ -376,14 +377,14 @@ test("cerimônia: o servidor leva a página no tema do quadro, dá a cada pessoa
     assert.doesNotMatch(h3, /id="modal-grupo"/);
     assert.deepEqual([embutidoDe(h3).apresentador, embutidoDe(h3).estado.etapa], [true, "feedback"]);
     assert.match((await post3({ tipo: "publicar" })).erro, /a review é publicada na última etapa \(Repriorização do backlog\)/);
-    await post3({ tipo: "incluir", nome: "Ana Souza", autor: "Rui", grupo: "FT-001", texto: "Aprovado" });
+    await post3({ tipo: "incluir", nome: "Ana Souza", autor: "Rui", grupo: "pab-ft-001", texto: "Aprovado" });
     assert.equal((await post3({ tipo: "avancar", nome: "Ana Souza", de: "feedback" })).estado.etapa, "ideias");
     await post3({ tipo: "incluir", nome: "Ana Souza", autor: "Rui", grupo: "ideia", texto: "Filtro por data" });
     // a última etapa traz o backlog aberto; quem abriu tem produto e reordena: a ordem só vai ao backlog.md no Publicar
     const e3 = (await post3({ tipo: "avancar", nome: "Ana Souza", de: "ideias" })).estado;
-    assert.deepEqual([e3.etapa, e3.backlog.itens.map((i) => i.id), embutidoDe(h3).repriorizar], ["backlog", ["FT-002"], true]);
+    assert.deepEqual([e3.etapa, e3.backlog.itens.map((i) => i.id), embutidoDe(h3).repriorizar], ["backlog", ["pab-ft-002"], true]);
     assert.equal((await post3({ tipo: "publicar" })).ok, true);
-    assert.match(ler(p), /## Review\n- AT-001 · sem feedback\n- FT-001 · Aprovado — por Rui\n- ideia ou necessidade · Filtro por data — por Rui\n## Retro\n/);
+    assert.match(ler(p), /## Review\n- pab-at-001 · sem feedback\n- pab-ft-001 · Aprovado — por Rui\n- ideia ou necessidade · Filtro por data — por Rui\n## Retro\n/);
   } finally { q3.fechar(); await q3.fechou; }
   // a review já publicada abre na última etapa
   const q4 = await abrirCerimonia({ projeto: p, modo: "review", exec: git(), log: () => {}, porta: 0, host: "127.0.0.1", agora });
@@ -392,10 +393,10 @@ test("cerimônia: o servidor leva a página no tema do quadro, dá a cada pessoa
 
 test("sprint passada: a review e a retrospectiva abrem só para leitura, com o que a seção do sprint-<nn>.md guarda; a cerimônia da sprint atual segue na memória", async () => {
   const p = projeto("passada"), S1 = ".sabia/planejamento/sprints/2026/sprint-01.md", texto1 = "# 2026/Sprint 01 · 2026-10-26 → 2026-11-06\n**Meta:** Preparar o extrato\n## Itens\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n"
-    + "| FT-000 | desenvolvimento | ana | | 2026-10-27 | 2026-10-30 |\n## Review\n- FT-000 · Ficou bom — por Cliente\n- FT-001 · Adiantada — por Bia Lima\n- ideia ou necessidade · Exportar em PDF — por Cliente (FT-009)\n- Backlog: ordem FT-002, FT-001 — por ana\n"
-    + "## Retro\n- Positivo: Vazão de 5 · por Ana Souza · 2 votos (Ana Souza, Bia Lima)\n- Lição: Filtrar antes de paginar · origem FT-000\n- Ação: Rever o WIP · por Bia Lima · dono bia\n";
+    + "| pab-ft-000 | desenvolvimento | ana | | 2026-10-27 | 2026-10-30 |\n## Review\n- pab-ft-000 · Ficou bom — por Cliente\n- pab-ft-001 · Adiantada — por Bia Lima\n- ideia ou necessidade · Exportar em PDF — por Cliente (pab-ft-009)\n- Backlog: ordem pab-ft-002, pab-ft-001 — por ana\n"
+    + "## Retro\n- Positivo: Vazão de 5 · por Ana Souza · 2 votos (Ana Souza, Bia Lima)\n- Lição: Filtrar antes de paginar · origem pab-ft-000\n- Ação: Rever o WIP · por Bia Lima · dono bia\n";
   fs.writeFileSync(path.join(p, S1), texto1);
-  fs.appendFileSync(path.join(p, ".sabia/planejamento/backlog.md"), "| FT-000 | Base | fatia | concluida |  | P | ana |  |  |  |  | 2026-10-26 | 2026-10-30 |\n");
+  fs.appendFileSync(path.join(p, ".sabia/planejamento/backlog.md"), "| pab-ft-000 | Base | fatia | concluida |  | P | ana |  |  |  |  | 2026-10-26 | 2026-10-30 |\n");
   // os dados dizem as sprints do projeto e qual é a da cerimônia; a passada vem marcada como leitura, sem commit possível
   const atual = cerimoniaDoProjeto({ projeto: p, modo: "retrospective", exec: git(), agora });
   assert.deepEqual([atual.sprints.map((s) => s.chave), atual.atual, atual.leitura], [["2026/Sprint 02", "2026/Sprint 01"], "2026/Sprint 02", false]);
@@ -403,11 +404,11 @@ test("sprint passada: a review e a retrospectiva abrem só para leitura, com o q
   assert.deepEqual([retro.dados.leitura, retro.dados.publicada, retro.dados.publicar.ok, retro.dados.sprint.chave, retro.estado.etapa], [true, true, false, "2026/Sprint 01", "licoes"]);
   assert.deepEqual(retro.estado.itens.map((i) => `${i.grupo}: ${i.texto}`), ["positivo: Vazão de 5", "licao: Filtrar antes de paginar", "acao: Rever o WIP"]);
   assert.equal(retro.dados.resumo.linhas, 1);  // os números são os da sprint pedida
-  // a review passada: as entregas dela, a entrega com feedback gravado que a regra não lista (FT-001) e o rastro do backlog
+  // a review passada: as entregas dela, a entrega com feedback gravado que a regra não lista (pab-ft-001) e o rastro do backlog
   const review = cerimoniaPassada({ projeto: p, modo: "review", exec: git(), agora, chave: "2026/Sprint 01" });
-  assert.deepEqual(review.dados.grupos.map((g) => g.id), ["FT-000", "FT-001", "ideia"]);
-  assert.deepEqual(review.estado.itens.map((i) => `${i.grupo}: ${i.texto} (${i.autor})${i.cadastrado ?? ""}`), ["FT-000: Ficou bom (Cliente)", "FT-001: Adiantada (Bia Lima)", "ideia: Exportar em PDF (Cliente)FT-009"]);
-  assert.deepEqual([review.dados.backlog, review.dados.backlog_gravado, review.estado.backlog], [[], ["ordem FT-002, FT-001 — por ana"], undefined]);
+  assert.deepEqual(review.dados.grupos.map((g) => g.id), ["pab-ft-000", "pab-ft-001", "ideia"]);
+  assert.deepEqual(review.estado.itens.map((i) => `${i.grupo}: ${i.texto} (${i.autor})${i.cadastrado ?? ""}`), ["pab-ft-000: Ficou bom (Cliente)", "pab-ft-001: Adiantada (Bia Lima)", "ideia: Exportar em PDF (Cliente)pab-ft-009"]);
+  assert.deepEqual([review.dados.backlog, review.dados.backlog_gravado, review.estado.backlog], [[], ["ordem pab-ft-002, pab-ft-001 — por ana"], undefined]);
   assert.throws(() => cerimoniaPassada({ projeto: p, modo: "review", exec: git(), agora, chave: "2026/Sprint 02" }), /é a sprint da cerimônia/);
   assert.throws(() => cerimoniaDoProjeto({ projeto: p, modo: "review", exec: git(), agora, chave: "2026/Sprint 09" }), /não há a sprint 2026\/Sprint 09/);
   // a página da passada: sem apresentador nem Publicar, mesmo para quem abriu na própria máquina
@@ -434,51 +435,51 @@ test("review: a repriorização do backlog — quem apresenta, com produto, reor
   const p = projeto("backlog"), BACKLOG = ".sabia/planejamento/backlog.md", ana = { usuario: "ana", nome: "Ana Souza", produto: true }, AP = { apresentador: true };
   const l = (id, tipo, status, pai = "") => `| ${id} | ${id} | ${tipo} | ${status} |  | M |  | ${pai} |  |  |  | 2026-11-09 |  |  |\n`;
   fs.writeFileSync(path.join(p, BACKLOG), "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | obs | entrou_em | concluida_em | motivo |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
-    + l("FT-001", "fatia", "concluida") + l("FT-002", "fatia", "em-andamento") + l("FT-003", "fatia", "aceita") + l("FT-004", "fatia", "elegivel") + l("EP-01", "épico", "fatiado") + l("FT-006", "fatia", "aceita", "EP-01"));
-  const backlog = () => fs.readFileSync(path.join(p, BACKLOG), "utf8"), ordem = () => backlog().split("\n").filter((x) => /^\| [A-Z]+-\d+ /.test(x)).map((x) => x.split("|")[1].trim());
+    + l("pab-ft-001", "fatia", "concluida") + l("pab-ft-002", "fatia", "em-andamento") + l("pab-ft-003", "fatia", "aceita") + l("pab-ft-004", "fatia", "elegivel") + l("pab-ep-01", "épico", "fatiado") + l("pab-ft-006", "fatia", "aceita", "pab-ep-01"));
+  const backlog = () => fs.readFileSync(path.join(p, BACKLOG), "utf8"), ordem = () => backlog().split("\n").filter((x) => /^\| [\w-]+-\d+ /.test(x)).map((x) => x.split("|")[1].trim());
   const dados = cerimoniaDoProjeto({ projeto: p, modo: "review", exec: git(), agora, usuario: ana });
   // os itens abertos, na ordem do backlog; cancela-se aqui só o que não está em andamento nem é épico com fatia aberta
-  assert.deepEqual(dados.backlog.map((i) => `${i.id} ${i.cancelavel}`), ["FT-002 false", "FT-003 true", "FT-004 true", "EP-01 false", "FT-006 true"]);
+  assert.deepEqual(dados.backlog.map((i) => `${i.id} ${i.cancelavel}`), ["pab-ft-002 false", "pab-ft-003 true", "pab-ft-004 true", "pab-ep-01 false", "pab-ft-006 true"]);
   const er = { etapa: "ideias", itens: [], backlog: { itens: dados.backlog, ordem: null, cancelar: {} } }, rf = (acao, d = dados, papel = AP) => aplicar(er, { nome: "Ana", ...acao }, d, 0, papel);
-  assert.throws(() => rf({ tipo: "ordenar", id: "FT-004", antes: "FT-002" }), /última etapa da review/);
+  assert.throws(() => rf({ tipo: "ordenar", id: "pab-ft-004", antes: "pab-ft-002" }), /última etapa da review/);
   er.etapa = "backlog";
-  assert.throws(() => rf({ tipo: "ordenar", id: "FT-004", antes: "FT-002" }, dados, {}), /só quem apresenta registra/);
-  assert.throws(() => rf({ tipo: "ordenar", id: "FT-004", antes: "FT-002" }, { ...dados, publicar: { ok: true, usuario: { ...ana, produto: false } } }), /de quem tem produto/);
-  assert.throws(() => rf({ tipo: "cancelar", id: "FT-004", motivo: "x" }, { ...dados, publicar: { ok: false, motivo: "o projeto está na branch x", usuario: ana } }), /sem commit possível \(o projeto está na branch x\)/);
-  assert.throws(() => rf({ tipo: "ordenar", id: "FT-001", antes: "FT-002" }), /FT-001 não está no backlog aberto/);
-  assert.throws(() => rf({ tipo: "ordenar", id: "FT-004", antes: "FT-004" }), /não serve de referência/);
-  rf({ tipo: "ordenar", id: "FT-004", antes: "FT-002" });
-  assert.deepEqual(er.backlog.ordem, ["FT-004", "FT-002", "FT-003", "EP-01", "FT-006"]);
-  rf({ tipo: "ordenar", id: "FT-004", depois: "FT-003" });
+  assert.throws(() => rf({ tipo: "ordenar", id: "pab-ft-004", antes: "pab-ft-002" }, dados, {}), /só quem apresenta registra/);
+  assert.throws(() => rf({ tipo: "ordenar", id: "pab-ft-004", antes: "pab-ft-002" }, { ...dados, publicar: { ok: true, usuario: { ...ana, produto: false } } }), /de quem tem produto/);
+  assert.throws(() => rf({ tipo: "cancelar", id: "pab-ft-004", motivo: "x" }, { ...dados, publicar: { ok: false, motivo: "o projeto está na branch x", usuario: ana } }), /sem commit possível \(o projeto está na branch x\)/);
+  assert.throws(() => rf({ tipo: "ordenar", id: "pab-ft-001", antes: "pab-ft-002" }), /pab-ft-001 não está no backlog aberto/);
+  assert.throws(() => rf({ tipo: "ordenar", id: "pab-ft-004", antes: "pab-ft-004" }), /não serve de referência/);
+  rf({ tipo: "ordenar", id: "pab-ft-004", antes: "pab-ft-002" });
+  assert.deepEqual(er.backlog.ordem, ["pab-ft-004", "pab-ft-002", "pab-ft-003", "pab-ep-01", "pab-ft-006"]);
+  rf({ tipo: "ordenar", id: "pab-ft-004", depois: "pab-ft-003" });
   assert.equal(er.backlog.ordem, null);  // voltou ao que era: nada a gravar
   assert.deepEqual(acoesDoBacklog(er), []);
-  rf({ tipo: "ordenar", id: "FT-006", antes: "FT-003" });
-  for (const id of ["FT-002", "EP-01"]) assert.throws(() => rf({ tipo: "cancelar", id, motivo: "x" }), /não se cancela na review/);
-  assert.throws(() => rf({ tipo: "cancelar", id: "FT-004", motivo: " " }), /diga o motivo/);
-  rf({ tipo: "cancelar", id: "FT-004", motivo: "fora (do) escopo" });
-  rf({ tipo: "cancelar", id: "FT-003", motivo: "engano" });
-  rf({ tipo: "manter", id: "FT-003" });
-  assert.deepEqual(er.backlog, { itens: dados.backlog, ordem: ["FT-002", "FT-006", "FT-003", "FT-004", "EP-01"], cancelar: { "FT-004": "fora do escopo" } });
+  rf({ tipo: "ordenar", id: "pab-ft-006", antes: "pab-ft-003" });
+  for (const id of ["pab-ft-002", "pab-ep-01"]) assert.throws(() => rf({ tipo: "cancelar", id, motivo: "x" }), /não se cancela na review/);
+  assert.throws(() => rf({ tipo: "cancelar", id: "pab-ft-004", motivo: " " }), /diga o motivo/);
+  rf({ tipo: "cancelar", id: "pab-ft-004", motivo: "fora (do) escopo" });
+  rf({ tipo: "cancelar", id: "pab-ft-003", motivo: "engano" });
+  rf({ tipo: "manter", id: "pab-ft-003" });
+  assert.deepEqual(er.backlog, { itens: dados.backlog, ordem: ["pab-ft-002", "pab-ft-006", "pab-ft-003", "pab-ft-004", "pab-ep-01"], cancelar: { "pab-ft-004": "fora do escopo" } });
   // o rastro na ## Review: o trecho da ordem que mudou, o cancelado com o motivo e quem fez
-  assert.equal(linhasDaSecao(dados, er).at(-1), "- Backlog: ordem FT-006, FT-003, FT-004, EP-01 · cancelada FT-004 (fora do escopo) — por ana");
+  assert.equal(linhasDaSecao(dados, er).at(-1), "- Backlog: ordem pab-ft-006, pab-ft-003, pab-ft-004, pab-ep-01 · cancelada pab-ft-004 (fora do escopo) — por ana");
   const acoes = acoesDoBacklog(er);
-  assert.deepEqual(acoes, [{ tipo: "reordenar", ids: er.backlog.ordem }, { tipo: "cancelar", id: "FT-004", motivo: "fora do escopo" }]);
+  assert.deepEqual(acoes, [{ tipo: "reordenar", ids: er.backlog.ordem }, { tipo: "cancelar", id: "pab-ft-004", motivo: "fora do escopo" }]);
   // o commit que falha devolve os dois arquivos ao que eram
   const antes = [backlog(), ler(p)];
   assert.throws(() => publicar(p, dados, er, { exec: git({ commit: { status: 1, stderr: "hook recusou" } }), usuario: ana, acoes }), /git commit: hook recusou/);
   assert.deepEqual([backlog(), ler(p)], antes);
   // o item que o pull trouxe já concluído derruba o Publicar antes de gravar
-  assert.throws(() => publicar(p, dados, er, { exec: git(), usuario: ana, acoes: [...acoes, { tipo: "cancelar", id: "FT-001", motivo: "x" }] }), /FT-001 está concluida/);
+  assert.throws(() => publicar(p, dados, er, { exec: git(), usuario: ana, acoes: [...acoes, { tipo: "cancelar", id: "pab-ft-001", motivo: "x" }] }), /pab-ft-001 está concluida/);
   assert.deepEqual([backlog(), ler(p)], antes);
   const chamadas = [];
   assert.deepEqual(publicar(p, dados, er, { exec: git({ chamadas }), usuario: ana, acoes }), { commit: "2026/Sprint 02: review" });
   assert.deepEqual(chamadas, ["pull --rebase", `add -- ${BACKLOG} ${SPRINT}`, `commit --quiet -m 2026/Sprint 02: review -- ${BACKLOG} ${SPRINT}`]);  // um commit só, com os dois
-  assert.deepEqual(ordem(), ["FT-001", "FT-002", "FT-006", "FT-003", "FT-004", "EP-01"]);
-  assert.match(backlog(), /\| FT-004 \| FT-004 \| fatia \| cancelada \|.*\| fora do escopo · desde \d{4}-\d{2}-\d{2} \|/);
-  assert.match(ler(p), /## Review\n- FT-001 · sem feedback\n- Backlog: ordem FT-006, FT-003, FT-004, EP-01 · cancelada FT-004 \(fora do escopo\) — por ana\n## Retro/);
+  assert.deepEqual(ordem(), ["pab-ft-001", "pab-ft-002", "pab-ft-006", "pab-ft-003", "pab-ft-004", "pab-ep-01"]);
+  assert.match(backlog(), /\| pab-ft-004 \| pab-ft-004 \| fatia \| cancelada \|.*\| fora do escopo · desde \d{4}-\d{2}-\d{2} \|/);
+  assert.match(ler(p), /## Review\n- pab-ft-001 · sem feedback\n- Backlog: ordem pab-ft-006, pab-ft-003, pab-ft-004, pab-ep-01 · cancelada pab-ft-004 \(fora do escopo\) — por ana\n## Retro/);
   // republicar sem mexer no backlog mantém a linha do rastro
   const depois = cerimoniaDoProjeto({ projeto: p, modo: "review", exec: git(), agora, usuario: ana }), limpo = { etapa: "backlog", itens: [], backlog: { itens: depois.backlog, ordem: null, cancelar: {} } };
-  assert.deepEqual(depois.backlog.map((i) => i.id), ["FT-002", "FT-006", "FT-003", "EP-01"]);
+  assert.deepEqual(depois.backlog.map((i) => i.id), ["pab-ft-002", "pab-ft-006", "pab-ft-003", "pab-ep-01"]);
   assert.throws(() => publicar(p, depois, limpo, { exec: git({ limpo: true }), usuario: ana }), /nada a publicar/);
 });
 
@@ -489,7 +490,7 @@ test("cerimônia: publicar faz o commit só do sprint-<nn>.md, com a mensagem do
   assert.throws(() => publicar(p, dados, estado, { exec: git({ commit: { status: 1, stderr: "hook recusou" } }), usuario: ana }), /git commit: hook recusou/);
   assert.equal(ler(p), antes);  // o commit falhou: o arquivo volta ao que era
   assert.deepEqual(publicar(p, dados, estado, { exec: git({ chamadas }), usuario: ana }), { commit: "2026/Sprint 02: review" });
-  assert.ok(ler(p).endsWith("## Review\n- AT-001 · sem feedback\n- FT-001 · sem feedback\n## Retro\n"));
+  assert.ok(ler(p).endsWith("## Review\n- pab-at-001 · sem feedback\n- pab-ft-001 · sem feedback\n## Retro\n"));
   assert.deepEqual(chamadas, ["pull --rebase", `add -- ${SPRINT}`, `commit --quiet -m 2026/Sprint 02: review -- ${SPRINT}`]);
   assert.throws(() => publicar(p, dados, estado, { exec: git({ limpo: true }), usuario: ana }), /nada a publicar/);
   assert.throws(() => publicar(p, dados, estado, { exec: git({ push: { status: 1, stderr: "rejected" } }), usuario: ana, mensagem: "Task 7 - review\n" }), /o commit "Task 7 - review" ficou só nesta máquina; o push falhou: rejected/);

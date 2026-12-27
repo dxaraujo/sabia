@@ -40,15 +40,12 @@ const casa = () => escrever(path.join(raiz, "fontes/casa"), {
   "template/template-hf.md": "# Padrão HF\n",
 });
 
-/** O toolkit sintético "batch-alfa": a tarefa de job no passo sa-desenvolver.codificar.tarefa, ainda com o agente
- *  batch-job (descontinuado na 3.0.2: o gerador avisa, ignora e liga a skill ao dono, para o subagente da tarefa). */
+/** O toolkit sintético "batch-alfa": a tarefa de job no passo sa-desenvolver.codificar.tarefa. */
 const batchAlfa = () => escrever(path.join(raiz, "fontes/batch-alfa"), {
   "toolkit.json": { nome: "batch-alfa", versao: "1.0.0", descricao: "toolkit fictício de jobs", autor: { nome: "Beto Exemplo", area: "Equipe Beta" },
     "tipos-de-projeto": ["batch"], skills: [{ caminho: "skills/batch/SKILL.md", papeis: ["desenvolvedor"],
-      passo: { passo: "sa-desenvolver.codificar.tarefa", para: "tarefa de job", arquivos: ["**/*JobConfig.java"], agente: "batch-job" } }],
-    agentes: [{ nome: "batch-job", descricao: "Codifica um job", prompt: "agentes/job.md", skills: ["skills/batch/SKILL.md"] }] },
+      passo: { passo: "sa-desenvolver.codificar.tarefa", para: "tarefa de job", arquivos: ["**/*JobConfig.java"] } }] },
   "skills/batch/SKILL.md": "---\nname: batch\ndescription: jobs\n---\n# batch\n",
-  "agentes/job.md": "Codifique o job da tarefa na base {{BASE}}.\n",
 });
 
 /** Um projeto sintético: o sabia.md (as linhas que o fluxo lê; elm = as linhas da seção ELM), o agentes.json e os extras. */
@@ -59,10 +56,13 @@ function projeto(nome, { tipos, elm = {}, toolkits = {}, passos = [] }, extra = 
   return escrever(path.join(raiz, nome), {
     ".sabia/sabia.md": `# Sabiá — ${nome}\n\n## Projeto\n\n| Item | Valor |\n|---|---|\n| Tipos · stack · módulos | \`${tipos}\` |\n\n## ELM\n\n| Item | Valor |\n|---|---|\n${linhas}`,
     ".sabia/config/agentes.json": { sabia: VERSAO_FW, alvos: ["kiro", "opencode"], formato_spec: "kiro",
-      equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: false, prefixo_branch: { fatia: "", bug: "", urgente: "" }, glossario: ".sabia/glossario.md", adr: "docs/adr", elm: false, toolkits, passos, agentes: {} },
+      equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], prefixo_branch: { fatia: "", bug: "", urgente: "" }, glossario: ".sabia/glossario.md", adr: "docs/adr", elm: false, toolkits, passos, agentes: {} },
     ...extra,
   });
 }
+
+/** Põe no projeto o toolkit baixado, como o `sabia toolkits instalar`, com as skills na pasta dele. */
+const porToolkit = (proj, nome) => fs.cpSync(path.join(home, ".sabia/toolkits", nome, "1.0.0"), path.join(proj, ".sabia/toolkits", nome), { recursive: true });
 
 /** O gerador de verdade, sobre o framework que vem com o CLI; devolve a saída (o resumo e as tabelas). `avisos`: os que se espera. */
 function gerar(proj, avisos = []) {
@@ -141,12 +141,13 @@ test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do pro
   assert.ifError(falhaInstalar);
   const fonte = path.join(REPO, "fluxo/sa-prd/prd/passos/entender.md");
   const sha = sha12(fonte);
-  const proj = projeto("loja", { tipos: "backend, frontend", toolkits: { casa: { pasta: "~/.sabia/toolkits/casa/1.0.0", versao: "1.0.0" } },
+  const proj = projeto("loja", { tipos: "backend, frontend", toolkits: { casa: { pasta: ".sabia/toolkits/casa", versao: "1.0.0" } },
     elm: { "ET as-built": "sim", "REG com dados técnicos": "sim", Telas: "sim" } },
   { ".sabia/fluxo/sa-prd/prd/passos/entender.md": fm({ base: sha }) + "## Entrada\n\nO pedido, com as telas do protótipo aprovado.\n" });
+  porToolkit(proj, "casa");
   gerar(proj);
   // o especificador: a linha do tipo, a skill do toolkit como veio (nada compilado) e o passo do projeto
-  const tk = "~/.sabia/toolkits/casa/1.0.0";
+  const tk = ".sabia/toolkits/casa";
   const e = agenteOpencode(proj, "sa-especificador");
   assert.ok(e.includes(`no passo \`sa-prd.prd.escrever\`, HF → carregue a skill \`casa\` e siga \`${tk}/fluxo/fluxo-hf.md\` com o template \`${tk}/template/template-hf.md\``));
   assert.ok(e.includes("Fluxo `sa-prd.prd`:\n- passo `entender`: leia `.sabia/fluxo/sa-prd/prd/passos/entender.md`"));
@@ -155,7 +156,7 @@ test("prova front+back: o toolkit casa (HF ⇢ skill casa) com o override do pro
   assert.equal(fs.readFileSync(path.join(home, ".sabia/toolkits/casa/1.0.0/skills/casa/SKILL.md"), "utf8"), fs.readFileSync(path.join(raiz, "fontes/casa/skills/casa/SKILL.md"), "utf8"));
   assert.ok(agenteKiro(proj, "sa-desenvolvedor").prompt.includes("Na revisão (`sa-revisar.revisar`), os itens de critério de revisão dos toolkits"));
   assert.ok(agenteKiro(proj, "sa-desenvolvedor").prompt.includes("`EX1` (HF) IMPORTANTE — Toda HF cita a tela de origem (toolkit `casa`)"));
-  // a rota: o passo do projeto (com a base do Sabiá) e o desvio por tipo no sa-prd.prd e em elm/
+  // a rota: o passo do projeto (com a base do Sabiá) e o desvio por tipo no sa-prd.prd e em requisitos/
   const o = { projeto: proj };
   const prd = s.rotaFluxo("sa-prd.prd", o);
   assert.match(prd, /^tipo ⇢ +escrever: HF +→ skill casa \(fluxo\/fluxo-hf\.md\) +toolkit casa 1\.0\.0$/m);
@@ -194,19 +195,16 @@ test("prova customizar: o sabia skills copiar grava passo e templates com a base
   assert.equal(dono.length, 1, "o agente dono do sa-elm.item lê a cópia");
 });
 
-test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvos, sem tipo de toolkit; o agente do toolkit é aviso de descontinuado", () => {
+test("prova batch: o desvio do batch-alfa na tarefa de job, gerado nos dois alvos, sem tipo de toolkit", () => {
   assert.ifError(falhaInstalar);
   const proj = projeto("lote", { tipos: "batch",
-    toolkits: { "batch-alfa": { pasta: "~/.sabia/toolkits/batch-alfa/1.0.0", versao: "1.0.0" } },
-    passos: [{ passo: "sa-desenvolver.codificar.tarefa", toolkit: "batch-alfa", skill: "skills/batch/SKILL.md", agente: "batch-job" }] });
-  escrever(proj, { ".opencode/agents/batch-job.md": "gerado por um Sabiá anterior" });
-  const saida = gerar(proj, ["toolkit batch-alfa: `agentes` e `passo.agente` descontinuados na 3.0.2, ignorados: a skill do passo vai ao subagente da tarefa"]);
+    toolkits: { "batch-alfa": { pasta: ".sabia/toolkits/batch-alfa", versao: "1.0.0" } },
+    passos: [{ passo: "sa-desenvolver.codificar.tarefa", toolkit: "batch-alfa", skill: "skills/batch/SKILL.md" }] });
+  porToolkit(proj, "batch-alfa");
+  const saida = gerar(proj);
   const d = agenteOpencode(proj, "sa-desenvolvedor");
   assert.ok(d.includes("`tarefa de job` (arquivos `**/*JobConfig.java`) → carregue a skill `batch` e faça o passo por ela"));
-  assert.ok(agenteKiro(proj, "sa-desenvolvedor").resources.includes("skill://~/.sabia/toolkits/batch-alfa/1.0.0/skills/batch/SKILL.md"));
-  // o agente do toolkit não é gerado, e o arquivo de antes sai
-  assert.ok(!fs.existsSync(path.join(proj, ".opencode/agents/batch-job.md")) && !fs.existsSync(path.join(proj, ".kiro/agents/batch-job.json")));
-  assert.match(saida, /^removido .*\.opencode\/agents\/batch-job\.md \(agente de toolkit: saiu na 3\.0\.2\)$/m);
+  assert.ok(agenteKiro(proj, "sa-desenvolvedor").resources.includes("skill://.sabia/toolkits/batch-alfa/skills/batch/SKILL.md"));
   assert.deepEqual(fs.readdirSync(path.join(proj, ".kiro/agents")).sort(), ["sa-desenvolvedor.json", "sa-especificador.json"]);
   assert.ok(!agenteKiro(proj, "sa-especificador").prompt.includes("Tipos com skill de toolkit"));
   assert.doesNotMatch(saida, /Tipos com skill de toolkit/);
@@ -231,15 +229,14 @@ test("prova F01: um regex de id de item só, o do equipes.mjs (regra 2 do plano 
   assert.deepEqual(fora, []);
 });
 
-test("prova M1: o projeto do Sabiá 2 → sabia atualizar --sigla pab → a equipe, a orientação, o id novo com a sigla, o aviso no painel e os agentes sem regras finas", async () => {
+test("prova M1: o projeto do Sabiá 2 → sabia atualizar --sigla pab → a equipe, os ids trocados, o próximo id e os agentes sem regras finas", async () => {
   const { preparar } = await import("./acoes.mjs");
-  const { statusDoProjeto } = await import("./status.mjs");
   const real = (cmd, args, o = {}) => spawnSync(cmd, args, { encoding: "utf8", ...o });
   const p = escrever(path.join(raiz, "m1"), {
     ".sabia/config/agentes.json": { produto: ".sabia/planejamento", branch_base: "develop", alvos: ["kiro", "opencode"], formato_spec: "kiro", adr: "docs/adr", elm: false },
     ".sabia/planejamento/backlog.md": "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| FT-031 | Bloquear | fatia | nova | | | | | ana | | | | 2026-10-02 | |\n",
     ".sabia/planejamento/equipe.json": { membros: [{ usuario: "ana", nome: "Ana", desenvolvedor: true, produto: true }] },
-    ".sabia/planejamento/fatias/FT-031-bloquear.md": "# FT-031 · Bloquear\n",
+    ".sabia/planejamento/fatias/FT-031-bloquear.json": JSON.stringify({ id: "FT-031", titulo: "Bloquear", pedido: "x", tipo: "fatia" }),
     "docs/adr/0001-filas.md": "# 0001\n",
   });
   const git = (...a) => { const r = real("git", ["-C", p, ...a]); assert.equal(r.status, 0, r.stderr); return r.stdout; };
@@ -253,20 +250,24 @@ test("prova M1: o projeto do Sabiá 2 → sabia atualizar --sigla pab → a equi
     await s.atualizar({ projeto: p, sim: true, sigla: "pab", semMcp: true });
   } finally { s.ctx.exec = antes; }
   const cfg = JSON.parse(fs.readFileSync(path.join(p, ".sabia/config/agentes.json"), "utf8"));
-  assert.deepEqual([cfg.equipes[0].sigla, cfg.ids_com_sigla, cfg.adr], ["pab", false, ".sabia/adr"]);
-  const md = fs.readFileSync(path.join(p, ".sabia/migracao-v3.md"), "utf8");
-  for (const x of ["| FT-031 | pab-ft-031 |", "`.sabia/planejamento/fatias/FT-031-bloquear.md`", "feat(FT-031): bloquear", "`.sabia/adr/pab-0001-filas.md`"]) assert.ok(md.includes(x), x);
-  // nada foi trocado nem publicado: o id antigo fica, e o atualizar não roda push nem reescrita
-  assert.ok(fs.existsSync(path.join(p, ".sabia/planejamento/fatias/FT-031-bloquear.md")));
-  const codigo = ["sabia.mjs", "migracao.mjs"].map((f) => fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), "utf8")).join("\n");
+  assert.deepEqual([cfg.equipes[0].sigla, cfg.ids_com_sigla, cfg.adr], ["pab", undefined, ".sabia/adr"]);
+  // os ids ganham a sigla nos arquivos; o histórico fica, e o atualizar não roda push nem reescrita
+  assert.deepEqual([fs.readdirSync(path.join(p, ".sabia/adr")), git("log", "--format=%s").trim().split("\n").at(-1)], [["pab-0001-filas.md"], "feat(FT-031): bloquear"]);
+  assert.deepEqual(fs.readdirSync(path.join(p, ".sabia/planejamento/fatias")), ["pab-ft-031-bloquear.json"]);
+  const codigo = ["sabia.mjs", "atualizacao/sabia2.mjs", "atualizacao/ids.mjs"].map((f) => fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), f), "utf8")).join("\n");
   assert.ok(!/exec\([^)]*"(?:push|filter-repo|filter-branch|rebase)"/.test(codigo));
-  // o id novo nasce com a sigla, continuando a série; o painel avisa; os agentes saem sem regras finas
+  // o id novo nasce com a sigla, continuando a série; os agentes saem sem regras finas
   assert.equal(preparar(p, { tipo: "criar", item: "fatia", titulo: "Exportar", pedido: "CSV" }, { usuario: { usuario: "ana", produto: true }, agora: new Date("2026-12-17") }).id, "pab-ft-032");
-  assert.ok(statusDoProjeto({ projeto: p, exec: () => ({ status: 1, stdout: "" }) }).quadro.alertas.some((a) => a.tipo === "migracao"));
   gerarProjeto({ projeto: p, gravar: true });
   const dev = fs.readFileSync(path.join(p, ".opencode/agents/sa-desenvolvedor.md"), "utf8");
   assert.ok(!/"bash"|"webfetch"|"doom_loop"/.test(dev));
   assert.equal(await s.main(["rota", "--mapa", "--projeto", p]), 0);
+  // o projeto inteiro no formato de hoje: o status o lê, e atualizar de novo não muda nada
+  assert.equal(await s.main(["status", "--projeto", p]), 0);
+  git("add", "-A"); git("-c", "user.email=a@x", "-c", "user.name=A", "commit", "-qm", "sabia 3");
+  s.ctx.exec = real;
+  try { await s.atualizar({ projeto: p, sim: true, semMcp: true }); } finally { s.ctx.exec = antes; }
+  assert.equal(git("status", "--porcelain"), "");
 });
 
 test("prova F07: nenhum `.sabia/planejamento` literal fora do equipes.mjs (regra 1 do plano do Sabiá 3)", () => {
@@ -292,6 +293,6 @@ test("prova F09: quem lê as Regras aprendidas lê as da equipe e as do reposit�
   for (const f of ["sa-plano/references/plano/ler.md", "sa-revisar/references/revisar/escopo.md", "sa-desenvolver/references/codificar/ler.md", "sa-status/references/licoes-aprendidas/cruzar.md"])
     for (const x of ["<planejamento>/regras-aprendidas.md", "do repositório", "sabia.md"]) assert.ok(ler(f).includes(x), `${f}: ${x}`);
   assert.match(ler("sa-planejamento/references/retrospectiva/gravar.md"), /`<planejamento>\/regras-aprendidas\.md` \(o `\.sabia\/sabia\.md` não muda\)/);
-  const r = gerarProjeto({ projeto: escrever(path.join(raiz, "f09"), { ".sabia/config/agentes.json": { alvos: ["opencode"], formato_spec: "kiro", elm: false, equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true } }), framework: REPO });
+  const r = gerarProjeto({ projeto: escrever(path.join(raiz, "f09"), { ".sabia/config/agentes.json": { alvos: ["opencode"], formato_spec: "kiro", elm: false, equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }] } }), framework: REPO });
   assert.match(r.texto, /Equipes \(seção do sabia\.md\):\n\| Sigla [^\n]*\n[^\n]*\n\| `pab` \| PAB \|/);
 });

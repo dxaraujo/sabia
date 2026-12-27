@@ -1,6 +1,6 @@
 ---
 {"fluxo": "toolkits", "dono": "sa-especificador",
- "quando": ["instalar, atualizar ou remover um toolkit no projeto, ou trazer para ele os de um Sabiá anterior, pela conversa: o agente comanda e o CLI executa", "instalar o toolkit …", "atualizar os toolkits", "remover o toolkit …", "trazer os toolkits para o projeto", "quais toolkits existem?", "cadastrar o índice de toolkits"],
+ "quando": ["instalar, atualizar ou remover um toolkit no projeto, ou trazer de volta a cópia que sumiu, pela conversa: o agente comanda e o CLI executa", "instalar o toolkit …", "atualizar os toolkits", "remover o toolkit …", "trazer os toolkits para o projeto", "quais toolkits existem?", "cadastrar o índice de toolkits"],
  "travas_gerais": ["sim-da-pessoa"],
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*": "fim", "sem .sabia/config/agentes.json": "→ sa-setup.configurar", "trazer os toolkits para o projeto": "aplicar"}},

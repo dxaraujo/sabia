@@ -142,9 +142,3 @@ export function proximoPasso(item, ctx = {}) {
   for (const x of [passo, ...passo.alternativas]) if (x.prompt && !/^[\p{L}\p{N} !-]+$/u.test(x.prompt)) throw new Error(`prompt inválido para ${item.id}`);
   return passo;
 }
-
-/** O passo (principal ou alternativa) pelo `caso`: é assim que o servidor refaz a conta no disparo. */
-export function passoPorCaso(item, ctx, caso) {
-  const p = proximoPasso(item, ctx);
-  return [p, ...p.alternativas].find((x) => x.caso === caso) ?? null;
-}

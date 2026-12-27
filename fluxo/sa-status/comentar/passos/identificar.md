@@ -12,12 +12,12 @@ Um id do Sabiá e, para comentar, o texto do comentário.
 
    | Tipo | Documento |
    |---|---|
-   | fatia · bug | a ficha, `<planejamento>/fatias/ft-nnn-<slug>.md` |
-   | sustentação | o registro, `<planejamento>/sustentacao/<ID>-<slug>.md` |
-   | épico | o pitch, `<planejamento>/epicos/ep-nn-<slug>/pitch.md` |
+   | fatia · bug | a ficha, `<planejamento>/fatias/ft-nnn-<slug>.json` |
+   | sustentação | o registro, `<planejamento>/sustentacao/<ID>-<slug>.json` |
+   | épico | a ficha dele, `<planejamento>/epicos/ep-nn-<slug>/ep-nn-<slug>.json` |
 
-   O comentário nunca vai para a pasta da spec, o `status.md`, o PRD nem a linha da sprint.
-3. **Só ler** ("quais os comentários da `<id>`?") → mostre a seção `## Comentários` do documento, do mais novo para o
+   O comentário nunca vai para a pasta da spec, o `status.json`, o pitch, o PRD nem a linha da sprint.
+3. **Só ler** ("quais os comentários da `<id>`?") → mostre os `comentarios` do documento, do mais novo para o
    mais antigo (`<data> <hora> · <nome> — <texto>`), ou "sem comentários", e pare.
 4. **Quem pode comentar.** O usuário da sessão está no `equipe.json` (a regra do `sa-status.painel.identidade`).
    Qualquer status do item vale.

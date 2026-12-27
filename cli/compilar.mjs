@@ -39,25 +39,23 @@ export const LINHA_MARCADOR = `_\`${MARCADOR}\` é a pasta de planejamento da eq
 const CRIAM_A_PASTA = new Set(["fluxo/sa-setup/configurar/passos/agentes.md", "fluxo/sa-setup/configurar/passos/pasta-produto.md",
   "fluxo/sa-setup/regras.md", "skills/sa-setup/references/agentes.md", "skills/sa-setup/references/wizard.md"]);
 
-export const DESVIOS = "## Entrada: desvios do fluxo";
+const DESVIOS = "## Entrada: desvios do fluxo";
 export const PAPEL = ["desenvolvedor", "especificador", "produto", "nenhuma"];
 export const BRANCH = ["fatia", "nao"];
 /** O dono dos fluxos de papel (pesquisar, revisar, verificar): rodam num subagente de contexto novo, a cópia do agente
  *  de quem chama, que tem a skill. */
 export const SUBAGENTE = "subagente";
 /** Papéis do toolkit.json (skills[].papeis) que cada agente aceita: a skill de um papel vai aos agentes dele. */
-export const PAPEIS_DO_AGENTE = { "sa-desenvolvedor": ["desenvolvedor", "pesquisador", "revisor", "verificador"],
+const PAPEIS_DO_AGENTE = { "sa-desenvolvedor": ["desenvolvedor", "pesquisador", "revisor", "verificador"],
   "sa-especificador": ["especificador", "produto", "pesquisador"] };
 /** O papel do toolkit de cada skill de fluxo de papel (dono "subagente"): o passo de desvio dela aceita só esse. */
-export const PAPEL_DA_SKILL = { "sa-pesquisar": ["pesquisador"], "sa-revisar": ["revisor"], "sa-verificar": ["verificador"] };
+const PAPEL_DA_SKILL = { "sa-pesquisar": ["pesquisador"], "sa-revisar": ["revisor"], "sa-verificar": ["verificador"] };
 /** Os agentes que têm cada papel do toolkit. */
 export const AGENTES_DO_PAPEL = Object.entries(PAPEIS_DO_AGENTE).reduce((o, [a, ps]) => { for (const p of ps) (o[p] ||= []).push(a); return o; }, {});
 /** Os papéis que escrevem nos passos dos fluxos de que o agente é dono (pesquisa, revisão e verificação são dos fluxos de papel). */
 const PAPEIS_DO_DONO = { "sa-desenvolvedor": ["desenvolvedor"], "sa-especificador": ["especificador", "produto"] };
 /** Os papéis aceitos no passo de desvio de um fluxo: os do agente dono ou, no fluxo de papel, o da skill. */
 export const papeisDoFluxo = (fl) => (fl?.d.dono === SUBAGENTE ? PAPEL_DA_SKILL[fl.skill] : PAPEIS_DO_DONO[fl?.d.dono]);
-/** Id antigo de passo com desvio → o id que vale (o toolkit pode ainda trazer o antigo). */
-export const ALIAS_PASSO = { "sa-codificar.codificar.tarefa": "sa-desenvolver.codificar.tarefa" };
 
 /** As linhas "- <estado> → <destino>" da seção Entrada: desvios do fluxo do corpo da definição do fluxo (null sem a seção). */
 function desvios(corpo, pulo) {
@@ -173,7 +171,7 @@ export function validarToolkitFonte(fw, tk) {
 }
 
 /** As siglas na ordem de publicação: cada uma depois das do seu "depois" (a ordem do catálogo desempata); null com ciclo. */
-export function ordemTipos(tipos) {
+function ordemTipos(tipos) {
   const feitos = [], resto = Object.keys(tipos);
   while (resto.length) {
     const i = resto.findIndex((s) => (tipos[s].depois || []).every((d) => feitos.includes(d) || !tipos[d]));
@@ -190,23 +188,19 @@ const padraoDir = (s) => (s === PASTA_REQUISITOS ? "sabia/references/template/re
 
 const fluxosDa = (m, s) => Object.values(m.fluxos).filter((f) => f.skill === s);
 
-/** O passo do fluxo pelo id ou por um apelido: o id antigo de um passo que foi juntado a ele (`apelidos`). Os ids antigos
- *  seguem valendo nas customizações dos projetos, nos toolkits e no loop já aberto. */
-export const passoDe = (passos, id) => passos.find((x) => x.id === id) ?? passos.find((x) => x.apelidos?.includes(id));
-
 /** "sa-x.f" ou "sa-x.f.p" existe? Devolve o fluxo e o passo (ou null). */
 function resolverId(m, q) {
   const [s, f, p] = q.split(".");
   const fl = m.fluxos[`${s}.${f}`];
   if (!fl) return null;
   if (p === undefined) return { fl, passo: null };
-  const passo = passoDe(fl.passos, p);
+  const passo = fl.passos.find((x) => x.id === p);
   return passo ? { fl, passo } : null;
 }
 
 /** Como o agente roda um fluxo chamado: "em linha" (mesmo dono ou skill do agente), "subagente" (o fluxo de papel, na
  *  cópia do agente que tem a skill), ou null (não pode). O subagente nunca lança outro. */
-export function modoChamada(m, dono, alvo) {
+function modoChamada(m, dono, alvo) {
   if (alvo.d.dono === SUBAGENTE) return dono !== SUBAGENTE && m.skillsAgente[dono]?.has(alvo.skill) ? "subagente" : null;
   if (alvo.d.dono === dono || dono === SUBAGENTE) return "em linha";
   if (m.subag[dono]?.has(alvo.d.dono)) return "subagente";
@@ -291,7 +285,6 @@ export function validar(m) {
       ? mds(path.join(path.dirname(fl.arq), "passos")).map((f) => f.slice(0, -3)).filter((x) => !ids.includes(x)) : [];
     for (const o of orfaos) e(fl.arq, 2, `passo ${o} órfão (tem arquivo, não está na definição do fluxo)`);
     for (const t of d.travas_gerais || []) if (!m.travas[t]) e(fl.arq, 2, `trava ${t} fora do catálogo`);
-    for (const x of fl.passos) for (const a of x.apelidos ?? []) if (ids.includes(a) || fl.passos.some((y) => y !== x && y.apelidos?.includes(a))) e(fl.arq, 2, `apelido ${a} do passo ${x.id}: já é de outro passo`);
     if (fl.passos.some((x) => x.de === "entrada") && !fl.desvios?.length)
       e(fl.arq, 2, `passo entrada sem a seção "${DESVIOS}" no corpo da definição do fluxo (uma linha "- <estado> → <dona>" por desvio)`);
     for (const v of fl.desvios || []) {
@@ -679,7 +672,7 @@ function travasMd(m) {
   return out.join("\n");
 }
 
-const comVersao = (fmYaml, versao) => (versao ? fmYaml.replace(/^(\s+version:\s*)"[^"]*"/m, `$1"${versao}"`) : fmYaml);
+const comVersao = (fmYaml, versao) => (versao ? fmYaml.replace(/^(metadata:\r?\n(\s+)author:.*)$/m, `$1\n$2version: "${versao}"`) : fmYaml);
 
 function copiarArvore(origem, destino, transformar) {
   fs.mkdirSync(destino, { recursive: true });
@@ -850,7 +843,7 @@ export const AVISO_LINKS = "_Os links deste arquivo são relativos à pasta dele
  * `../../../sa-x/SKILL.md`, com o AVISO_LINKS no topo. Caminho fora de link (o citado em código ou texto) fica relativo
  * à raiz da skill. Roda depois da conferência, que valida os links pela `base`.
  */
-export function relativizar(staging, base) {
+function relativizar(staging, base) {
   const raizSkills = path.join(staging, "skills"), nomes = new Set(fs.readdirSync(raizSkills));
   const esc = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const reLink = new RegExp(`\\]\\(${esc}/([^/)\`#\\s]+)/([^)#\\s]*)`, "g");

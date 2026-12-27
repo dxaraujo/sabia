@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { apagar, errosDoLoop, fechar, iniciar, iso, lerLoop, linhaExecucao, mostrar, paradaDoLoop, resumo, revisaoDaExecucao, revisaoDoLoop, rodandoNoAutopilot } from "./loop.mjs";
+import { apagar, errosDoLoop, execucaoDoLoop, fechar, iniciar, iso, lerLoop, linhaExecucao, mostrar, paradaDoLoop, resumo, revisaoDoLoop, rodandoNoAutopilot } from "./loop.mjs";
 import { revisaoDosItens } from "./metricas.mjs";
 import * as s from "./sabia.mjs";
 import { statusDoProjeto } from "./status.mjs";
@@ -23,7 +23,7 @@ function escrever(base, arquivos) {
 }
 const mestre = (d) => `---\n${JSON.stringify(d)}\n---\n# ${d.fluxo}\n`;
 
-/** Um framework mínimo: o plano, a codificação (com a tarefa no subagente e as chamadas de papel), a edição do elm/. */
+/** Um framework mínimo: o plano, a codificação (com a tarefa no subagente e as chamadas de papel), a edição dos requisitos. */
 function framework() {
   return escrever(path.join(raiz, "fw"), {
     "plugin.json": { name: "sabia", version: "3.0.2" },
@@ -34,7 +34,7 @@ function framework() {
       { id: "revisar", chama: "sa-revisar.revisar", saidas: { "corrige: tarefas [R<n>]": "tarefa", "AMBIENTE sem o sim de seguir": "fim" } },
       { id: "verificar", chama: "sa-verificar.verificar", saidas: { "REJEITADO: o ❌ vira tarefa": "tarefa" } },
       { id: "rito", removivel: true },
-      { id: "mr", apelidos: ["as-built"], saidas: { "esperando a revisão": "fim" } }] }),
+      { id: "mr", saidas: { "esperando a revisão": "fim" } }] }),
     "fluxo/sa-plano/replanejar/replanejar.md": mestre({ fluxo: "replanejar", dono: "sa-desenvolvedor", passos: [{ id: "atualizar" }, { id: "revisar", chama: "sa-revisar.revisar", saidas: { "achado corrige: ajusta de novo": "atualizar" } }] }),
     "fluxo/sa-desenvolver/iniciar/iniciar.md": mestre({ fluxo: "iniciar", dono: "sa-desenvolvedor", passos: [{ id: "atribuicao" }, { id: "pasta" }] }),
     "fluxo/sa-desenvolver/encerrar/encerrar.md": mestre({ fluxo: "encerrar", dono: "sa-desenvolvedor", passos: [{ id: "merge", saidas: { "sem o sim ao merge": "fim" } }, { id: "conferir" }, { id: "worktree" }] }),
@@ -46,16 +46,16 @@ function framework() {
 
 const BACKLOG = "# Backlog\n\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n"
   + "| pab-ft-031 | Um | fatia | em-andamento | | M | ana | | a | | | | | |\n| pab-ft-032 | Dois | fatia | em-andamento | | P | bia | | a | | | | | |\n| pab-ft-033 | Três | bug | em-andamento | | P | bia | | a | | | | | |\n";
-const statusMd = (fase, autonomia) => `# Status\n\n| Campo | Valor |\n|---|---|\n| Fase | ${fase} |\n| Trilha | completo |\n| Autonomia | ${autonomia} |\n`;
+const status = (id, fase, autonomia) => JSON.stringify({ id, titulo: "x", trilha: "completo", autonomia, fase });
 
-/** O projeto com uma equipe, o backlog, os acordos e, para cada id em `wt`, a worktree com o status.md da spec. */
+/** O projeto com uma equipe, o backlog, os acordos e, para cada id em `wt`, a worktree com o status.json da spec. */
 function projeto({ disjuntor = { tentativas: 3, horas: 4 }, wt = {} } = {}) {
   const p = escrever(path.join(raiz, "proj"), {
-    ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], ids_com_sigla: true },
+    ".sabia/config/agentes.json": { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }] },
     ".sabia/planejamento/backlog.md": BACKLOG,
     ".sabia/planejamento/acordos.json": { disjuntor },
   });
-  for (const [id, [fase, autonomia]] of Object.entries(wt)) escrever(p, { [`.sabia/local/wt/${id}/.kiro/specs/${id}-x/status.md`]: statusMd(fase, autonomia) });
+  for (const [id, [fase, autonomia]] of Object.entries(wt)) escrever(p, { [`.sabia/local/wt/${id}/.kiro/specs/${id}-x/status.json`]: status(id, fase, autonomia) });
   return p;
 }
 
@@ -165,8 +165,8 @@ test("loop: a validação contra o framework e os overrides do projeto (fluxo, p
   assert.throws(() => fec("pab-ft-031", { fecho: "VEREDITO: APROVADO" }, hora(15)), /--fecho "VEREDITO: APROVADO": use a linha exata, "VERIFICACAO: ACEITO", "VERIFICACAO: REJEITADO", "VERIFICACAO: AMBIENTE"/);
   assert.equal(fec("pab-ft-031", { fecho: "VERIFICACAO: ACEITO" }, hora(15)).codigo, 0);
   assert.throws(() => fec("pab-ft-031", {}, hora(16)), /não tem passo aberto/);
-  // sem status.md (trivial), a autonomia na primeira vez; depois, a do loop, que não troca
-  assert.throws(() => ini("pab-ft-032", { ...c, passo: "ler", projeto: proj }, hora(10)), /sem o status\.md da spec na pasta \., diga a autonomia na primeira vez/);
+  // sem status.json (trivial), a autonomia na primeira vez; depois, a do loop, que não troca
+  assert.throws(() => ini("pab-ft-032", { ...c, passo: "ler", projeto: proj }, hora(10)), /sem o status\.json da spec na pasta \., diga a autonomia na primeira vez/);
   assert.equal(ini("pab-ft-032", { ...c, passo: "ler", projeto: proj, autonomia: "manual" }, hora(10)).codigo, 0);
   fec("pab-ft-032", { projeto: proj }, hora(11));
   assert.equal(ini("pab-ft-032", { fluxo: "sa-plano.plano", passo: "ler", projeto: proj }, hora(12)).codigo, 0);  // outro fluxo do desenvolvimento: a mesma
@@ -238,7 +238,7 @@ test("loop: o paralelo conta os outros itens com passo aberto na IA autopilot do
   fec("pab-ft-031", { saida: "ainda há tarefa" }, hora(9));
   assert.equal(ini("pab-ft-032", t, hora(9, 1)).codigo, 0);
   assert.equal(ini("pab-ft-031", t, hora(9, 2)).codigo, 0);
-  // a edição do elm/ na IA autopilot da especificação não entra no paralelo
+  // a edição dos requisitos na IA autopilot da especificação não entra no paralelo
   fec("pab-ft-031", { saida: "precisa da pessoa" }, hora(10));
   fec("pab-ft-032", { saida: "precisa da pessoa" }, hora(10));
   assert.equal(iniciar("pab-ft-033", { framework: fw, projeto: proj, fluxo: "sa-especificar.elm", passo: "editar", subagente: "sa-especificar.elm.editar", autonomia: "IA autopilot" }, { exec, agora: hora(10, 1) }).codigo, 0);
@@ -253,7 +253,7 @@ test("loop: o sa-desenvolver.encerrar é da pessoa — fora do paralelo e do dis
   assert.equal(fec("pab-ft-031", {}, hora(6)).codigo, 0);
   ini("pab-ft-031", cod, hora(6));
   assert.equal(fec("pab-ft-031", { saida: "ainda há tarefa" }, hora(9, 50)).codigo, 0);  // 3h50 na codificação
-  // a ft-032 roda na IA autopilot: o paralelo (1) não barra o encerrar da ft-031
+  // a pab-ft-032 roda na IA autopilot: o paralelo (1) não barra o encerrar da pab-ft-031
   assert.equal(ini("pab-ft-032", cod, hora(10)).codigo, 0);
   assert.equal(ini("pab-ft-031", { ...enc, passo: "merge" }, hora(10, 1)).codigo, 0);
   // com 3h50 usadas, o merge de 30 min não dá teto de horas, e o conferir abre depois
@@ -293,7 +293,7 @@ test("loop: o teto antigo de outro fluxo não prende a retomada (o replanejar de
   assert.equal(ini("pab-ft-031", { fluxo: "sa-desenvolver.codificar", passo: "tarefa" }, hora(12)).codigo, 3);
 });
 
-test("loop: a autonomia é de cada fluxo — a especificação passa --autonomia, que vale sobre o status.md, e fica fora do disjuntor", () => {
+test("loop: a autonomia é de cada fluxo — a especificação passa --autonomia, que vale sobre o status.json, e fica fora do disjuntor", () => {
   proj = projeto({ disjuntor: { tentativas: 1, horas: 1 }, wt: { "pab-ft-031": ["implementando", "IA supervisionada"] } });
   const elm = { fluxo: "sa-especificar.elm", passo: "editar", subagente: "sa-especificar.elm.editar" };
   assert.throws(() => ini("pab-ft-031", elm, hora(8)), /diga a autonomia de sa-especificar\.elm na primeira vez \(a da linha Especificação da ficha\)/);
@@ -377,20 +377,10 @@ test("loop: o tempo em revisão e as voltas (D10) — o MR abre no primeiro mr d
   assert.deepEqual(revisaoDoLoop(l), { aberto_em: t(10, 12), mesclado_em: t(11, 16), voltas: 1 });
   const x = linhaExecucao(l);
   assert.match(x, / · 1 volta de revisão · em revisão 28h00 \|$/);
-  assert.deepEqual(revisaoDaExecucao(x), { voltas: 1, horas: 28 });
+  assert.deepEqual([execucaoDoLoop(l).voltas_de_revisao, execucaoDoLoop(l).minutos_em_revisao], [1, 28 * 60]);
   // sem MR, a linha fica como antes; com o MR aberto e sem merge, só as voltas
-  assert.equal(revisaoDaExecucao(linhaExecucao(loop([]))), null);
+  assert.equal(revisaoDosItens([execucaoDoLoop(loop([]))]), null);
   assert.match(linhaExecucao(loop([p("sa-desenvolver.codificar", "mr", t(10, 9), t(10, 10))])), /teto: — · 0 voltas de revisão \|$/);
-  assert.deepEqual(revisaoDosItens([{ linha: x }, { linha: "| Execução | 1 tentativa · 0h10 · 0 reprovações · teto: — · 0 voltas de revisão · em revisão 2h30 |" }, { linha: "| Execução | 1 tentativa · 0h10 · 0 reprovações · teto: — |" }]),
+  assert.deepEqual(revisaoDosItens([execucaoDoLoop(l), { tentativas: 1, minutos: 10, reprovacoes: 0, voltas_de_revisao: 0, minutos_em_revisao: 150 }, { tentativas: 1, minutos: 10, reprovacoes: 0 }]),
     { itens: 2, p50_horas: 2.5, p85_horas: 28, voltas_media: 0.5, taxa_retrabalho: 50 });
-});
-
-test("loop: o id antigo de um passo que foi juntado a outro abre o passo novo, e o registro já aberto com ele fecha", () => {
-  const p = projeto(); fw = framework();
-  const o = { projeto: p, framework: fw, fluxo: "sa-desenvolver.codificar" };
-  iniciar("pab-ft-031", { ...o, passo: "as-built", autonomia: "manual" }, { agora: new Date("2026-03-02T10:00:00Z"), exec: () => ({ status: 1 }) });
-  const f = path.join(p, ".sabia/local/loop-pab-ft-031.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
-  assert.equal(l.fluxos[0].tentativas[0].passos[0].passo, "mr");
-  l.fluxos[0].tentativas[0].passos[0].passo = "as-built"; fs.writeFileSync(f, JSON.stringify(l));
-  assert.ok(!fechar("pab-ft-031", { ...o, saida: "esperando a revisão" }, { agora: new Date("2026-03-02T11:00:00Z"), exec: () => ({ status: 1 }) }).codigo);
 });

@@ -1,9 +1,9 @@
 ---
-{"resumo": "Junta a evidência de cada item: na L, cruza cenário → critério → tarefa e confere o texto copiado; na C, lê o diff inteiro, avalia os eixos spec · padrões · segurança em separado e caça teste enfraquecido."}
+{"resumo": "Junta a evidência de cada item: na L, cruza cenário → critério → tarefa e confere os requisitos citados; na C, lê o diff inteiro, avalia os eixos spec · padrões · segurança em separado e caça teste enfraquecido."}
 ---
 ## Entrada
 
-Os critérios de revisão, a entrada dela (passo `escopo`) e, na C, o C3 (passo `ci`).
+Os critérios de revisão, a entrada deles (passo `escopo`) e, na C, o C3 (passo `ci`).
 
 ## Faça
 

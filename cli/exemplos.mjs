@@ -17,6 +17,7 @@ import { gerarVarias } from "./exemplos-varias.mjs";
 import { MINIMO, fluxoDe, metricasDoProjeto, secaoMetricas, semanaDe, sorteio } from "./metricas.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
 import { PLANEJAMENTO } from "./equipes.mjs";
+import { fichaDoEpico, serializar } from "./ficha.mjs";
 import { statusDoProjeto, tabela, trabalhoDe } from "./status.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), PLAN = PLANEJAMENTO;
@@ -44,7 +45,7 @@ const CATEGORIAS = { AT: "atendimento", IM: "implantação", BD: "banco de dados
 const FEEDBACK = ["aprovou como está", "aprovou e pediu para divulgar aos usuários", "gostou do resultado e vai testar com a equipe", "aprovou; pediu o texto do aviso mais curto", "conferiu com um caso real e aprovou"];
 
 /** A simulação do projeto: os itens com as datas, o status, os ids e as pessoas. Nada é gravado aqui. */
-export function simular(E, hoje) {
+function simular(E, hoje) {
   const rnd = sorteio(E.semente), ate = (n) => Math.floor(rnd() * n), KB = E.modo === "kanban", S = E.sigla;
   const semanas = E.vazao.length, inicio = mais(semanaDe(hoje), -7 * semanas);
   const pessoas = E.equipe.map((nome) => ({ nome, usuario: slug(nome).replace(/-/g, ".") }));
@@ -112,7 +113,7 @@ export function simular(E, hoje) {
   const doPlano = [...daVez, ...futuras];
   for (const p of (E.precedencias ?? "").split(" ").filter(Boolean)) { const [n, ds] = p.split(":"), u = doPlano[n - 1]; u.deps = ds.split(",").map((d) => doPlano[d - 1]).filter((d) => !u.ini || (d.fim && d.fim <= u.ini)); }
   [...unidades].filter((u) => u.fim).sort((a, b) => a.fim.localeCompare(b.fim)).concat(comMr).forEach((u, i) => { u.mr = 12 + 2 * i; });
-  // as fatias com status.md: a execução e a revisão
+  // as fatias com status.json: a execução e a revisão
   for (const u of unidades) if (u.fim) { const v = [0, 0, 0, 1, 0, 1, 2][ate(7)]; Object.assign(u, { voltas: v, revHoras: 2 + ate(9) + 12 * v, revMin: ate(60), tentativas: 1 + (v ? 1 : 0), horas: { P: 1, M: 2, G: 4 }[u.tamanho] + ate(2), horasMin: ate(60) }); }
   // a sustentação: seis concluídas ao longo do período, uma em andamento e uma nova
   const serie = {};
@@ -187,7 +188,7 @@ const acordosDe = (E, P) => ({
   ...(E.aPartirDe ? { previsao: { a_partir_de: mais(P.inicio, 7 * E.aPartirDe) } } : {}),
   alertas: { mr_parado_dias: 1, impedimento_dias: 7 }, ...(P.KB ? {} : { reserva_capacidade_pct: 20 }),
   tamanhos: { P: 8, M: 3, G: 5 },
-  dod: ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
+  dod: ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.json"],
   classes_de_servico: { urgente: "erro que impede o uso ou causa prejuízo a quem usa", urgente_passa_wip: true },
   disjuntor: { tentativas: 3, horas: 4, reprovacoes: 2, paralelo: 1 }, id_no_commit: false, ct_no_teste: true });
 
@@ -206,31 +207,37 @@ function equipeDe(P) {
 
 const roadmapMd = (P) => `# Roadmap\n\n${P.releases.map((r) => `## ${r.nome}\n\n${grade(["Campo", "Valor"], [...(r.dentro ? [["Dentro de", r.dentro]] : []), ["Objetivos", r.objetivos], ...(r.depende ? [["Depende de", r.depende]] : []), ...(r.inicio ? [["Início", r.inicio], ["Fim", r.fim]] : []), ["Concluída em", r.concluida]])}`).join("\n\n")}\n`;
 
-const DECISOES = "| D-nn | Decisão | Por quê | Quem | Quando | Fonte |\n|---|---|---|---|---|---|", EM_ABERTO = "| Pergunta | Para quem | Bloqueia |\n|---|---|---|";
 
-function fichaMd(P, u) {
-  const refinada = Boolean(u.espFim) || (u.tipo === "bug" && u.status !== "nova"), aprovada = refinada ? `${P.po.usuario} · ${u.espFim ?? u.entrou}` : "—";
-  const pedido = u.tipo === "bug" ? `**Passos:** ${u.passos} · **Atual:** ${u.atual} · **Esperado:** ${u.esperado} · **Reproduzido:** ${u.status === "nova" ? "não" : "sim"}` : `${maiuscula(u.efeito)}.${u.ep ? ` Parte do épico ${u.ep.id} · ${u.ep.titulo}.` : ""}\n**Quem pediu:** ${P.po.nome}`;
-  const cenario = u.tipo === "bug" ? `**CT-01 · ${maiuscula(u.efeito)}**\nDado o ambiente do erro relatado\nQuando se faz: ${u.passos}\nEntão ${u.esperado}` : `**CT-01 · ${u.titulo}**\nDado ${u.dado}\nQuando ${u.quando}\nEntão ${u.entao}`;
-  const comReg = u.tipo === "fatia" && refinada && u.ep, grande = u.tamanho === "M" || u.tamanho === "G";
-  // só as seções do tamanho do item, e nenhuma vazia
-  const secoes = [["Pedido", pedido], ["Regras", comReg && grande && `- R1 · ${maiuscula(u.efeito)} · fonte: D-01`], ["Cenários", refinada && cenario], ["Não muda", refinada && "- O que as outras telas já fazem com estes dados."],
-    ["Artefatos afetados", (comReg || temRequisito(P, u)) && `- ${u.reg} · inclui · versão de referência —`], ["Em aberto", P.soltas[0] === u && `${EM_ABERTO}\n| Quem aprova o texto? | ${P.po.usuario} | esta fatia |`],
-    ["Decisões", comReg && grande && `${DECISOES}\n| D-01 | ${maiuscula(u.efeito)} | é o que o épico promete | ${P.po.nome} (P.O.) | ${u.espFim} | conversa |`]];
-  return `# ${u.id} · ${u.titulo}\n\n**Aprovado:** ${aprovada}\n**Tipo:** ${u.tipo} · **Pai:** ${u.ep?.id ?? "—"}\n\n${secoes.filter(([, x]) => x).map(([t, x]) => `## ${t}\n${x}\n`).join("\n")}`;
+function fichaDe(P, u) {
+  const refinada = Boolean(u.espFim) || (u.tipo === "bug" && u.status !== "nova"), bug = u.tipo === "bug", comReg = !bug && refinada && u.ep, grande = u.tamanho === "M" || u.tamanho === "G";
+  // só os campos do tamanho do item, e nenhum vazio
+  return serializar("ficha", { id: u.id, titulo: u.titulo, tipo: u.tipo, pai: u.ep?.id, ...(refinada ? { aprovado_por: P.po.usuario, aprovado_em: u.espFim ?? u.entrou } : {}),
+    ...(bug ? { passos: [u.passos], atual: u.atual, esperado: u.esperado, reproduzido: u.status === "nova" ? "não" : "sim" } : { pedido: `${maiuscula(u.efeito)}.${u.ep ? ` Parte do épico ${u.ep.id} · ${u.ep.titulo}.` : ""}` }),
+    regras: comReg && grande ? [{ numero: 1, texto: maiuscula(u.efeito), fonte: "D-01" }] : [],
+    cenarios: refinada ? [bug ? { numero: 1, titulo: maiuscula(u.efeito), dado: "o ambiente do erro relatado", quando: `se faz: ${u.passos}`, entao: u.esperado } : { numero: 1, titulo: u.titulo, dado: u.dado, quando: u.quando, entao: u.entao }] : [],
+    nao_muda: refinada ? "- O que as outras telas já fazem com estes dados." : "",
+    artefatos_afetados: comReg || temRequisito(P, u) ? [{ requisito: u.reg, acao: "inclui" }] : [],
+    em_aberto: P.soltas[0] === u ? [{ pergunta: "Quem aprova o texto?", para_quem: P.po.usuario, bloqueia: "esta fatia" }] : [],
+    decisoes: comReg && grande ? [{ numero: 1, decisao: maiuscula(u.efeito), por_que: "é o que o épico promete", quem: `${P.po.nome} (P.O.)`, quando: u.espFim, fonte: "conversa" }] : [] });
 }
 
-function pitchMd(P, e) {
-  const aprovado = e.investir ?? e.cancelado;
-  return `# ${e.id} · ${e.titulo}
+/** A ficha do épico: a decisão, a aprovação do PRD, os requisitos, as decisões, o Em aberto e as mudanças. */
+function fichaDoEpicoDe(P, e, ata) {
+  const quando = e.investir ?? e.cancelado, temPrd = e.fatiado || e.status === "em-especificacao", comAta = ata.ep === e, po = P.po.usuario, quem = `${P.po.nome} (P.O.)`, risco = `Como tratar o risco: ${e.risco.toLowerCase()}?`;
+  return serializar("epico", { id: e.id, titulo: e.titulo, limite_de_investimento: `${e.semanas} semanas`,
+    investimento: e.cancelado ? { decisao: "cancelar", por: po, em: quando, motivo: "o custo passa do ganho neste ano" } : e.investir ? { decisao: "investir", por: po, em: quando } : null,
+    prd: e.fatiado ? { aprovado_por: po, aprovado_em: e.fatiado } : null,
+    requisitos: temPrd ? P.unidades.filter((u) => u.ep === e).map((u) => ({ requisito: u.reg, acao: "inclui", o_que_muda: `${maiuscula(u.efeito)}.`, fonte: comAta ? "D-02" : "D-01" })) : [],
+    mudancas: temPrd ? [{ versao: 1, data: e.fatiado ?? e.investir, o_que_mudou: "primeira versão", origem: "pedido" }] : [],
+    decisoes: [quando && { numero: 1, decisao: e.cancelado ? "Não investir neste ano" : `Investir até ${e.semanas} semanas`, por_que: e.cancelado ? "o custo passa do ganho" : e.metrica, quem, quando, fonte: "conversa" },
+      temPrd && comAta && { numero: 2, decisao: ata.decisao, quem, quando: ata.data, fonte: "ata-01 [18:05]" }].filter(Boolean),
+    em_aberto: e.status === "a-moldar" ? [{ pergunta: risco, para_quem: po, bloqueia: "investir" }] : e.status === "em-especificacao" ? [{ pergunta: risco, para_quem: po }] : [] });
+}
 
-**Aprovado:** ${aprovado ? `${P.po.usuario} · ${aprovado}` : "—"}
+const pitchMd = (e) => `# ${e.id} · ${e.titulo}
 
 ## Problema
 ${e.problema}
-
-## Limite de investimento
-${e.semanas} semanas
 
 ## Esboço da solução
 ${(e.fatias ?? []).slice(0, 4).map((f) => `- ${maiuscula(f[1])}.`).join("\n") || `- A detalhar; o que se quer é: ${e.metrica}.`}
@@ -240,22 +247,9 @@ ${(e.fatias ?? []).slice(0, 4).map((f) => `- ${maiuscula(f[1])}.`).join("\n") ||
 
 ## Fora do escopo
 - ${e.fora}.
-
-## Decisões
-${DECISOES}${aprovado ? `\n| D-01 | ${e.cancelado ? "Não investir neste ano" : `Investir até ${e.semanas} semanas`} | ${e.cancelado ? "o custo passa do ganho" : e.metrica} | ${P.po.nome} (P.O.) | ${aprovado} | conversa |` : ""}
-
-## Em aberto
-${EM_ABERTO}${e.status === "a-moldar" ? `\n| Como tratar o risco: ${e.risco.toLowerCase()}? | ${P.po.usuario} | investir |` : ""}
-
-## Decisão
-${e.cancelado ? "Decisão: cancelar · o custo passa do ganho neste ano" : e.investir ? "Decisão: investir" : ""}
 `;
-}
 
-function prdMd(P, e, ata) {
-  const us = P.unidades.filter((u) => u.ep === e), pronto = e.status !== "em-especificacao", comAta = ata.ep === e;
-  return `# PRD — ${e.id} ${e.titulo}
-**Aprovado:** ${pronto ? `${P.po.usuario} · ${e.fatiado}` : "—"}
+const prdMd = (e) => `# ${e.id} · ${e.titulo}
 
 ## Problema
 
@@ -269,64 +263,23 @@ ${e.problema}
 
 ${grade(["Ator", "Quem é", "Como interage"], [["Quem usa", "a pessoa atendida pelo sistema", "tela"], ["Equipe interna", "quem trata o que chega", "tela"], ["Rotina diária", "o próprio sistema", "agendamento"]])}
 
-## Requisitos
-
-${us.map((u) => `### ${u.reg} · ${u.titulo}\n**Tipo:** REG · **Ação:** inclui · **Fonte:** D-0${comAta ? 2 : 1}\n\n${maiuscula(u.efeito)}. Com ${u.dado}, quando ${u.quando}, ${u.entao}.`).join("\n\n") || "_Em escrita: os requisitos entram depois da entrevista com o cliente._"}
-
 ## Fora do escopo
 
 - ${e.fora}.
-
-## Decisões
-
-${DECISOES}
-| D-01 | Investir até ${e.semanas} semanas | ${e.metrica} | ${P.po.nome} (P.O.) | ${e.investir} | conversa |${comAta ? `\n| D-02 | ${ata.decisao} | — | ${P.po.nome} (P.O.) | ${ata.data} | ata-01 [18:05] |` : ""}
-
-## Em aberto
-
-${EM_ABERTO}${pronto ? "" : `\n| Como tratar o risco: ${e.risco.toLowerCase()}? | ${P.po.usuario} | nada |`}
-
-## Mudanças
-
-${grade(["Versão", "Data", "O que mudou", "Origem"], [["v1", pronto ? e.fatiado : e.investir, "primeira versão", "pedido"]])}
 `;
-}
 
-function registroMd(P, s) {
-  return `# ${s.id} · ${s.titulo}
-
-**Categoria:** ${s.cat} (${maiuscula(CATEGORIAS[s.cat])}) · **Origem:** pedido · **Pedido por:** atendimento · **Prazo:** ${uteis(s.entrou, 8)} · **Responsável:** ${s.dev ?? "—"}
-
-## Pedido
-${maiuscula(s.pedido)}.
-
-## Critério de pronto
-${s.fim || s.ini ? "Quem pediu confirma que recebeu o que precisava." : ""}
-
-## Atividade
-${s.ini ? `- ${s.ini} · ${s.feito} · próximo: ${s.fim ? "—" : "terminar a conferência"}` : ""}
-
-## Resposta
-${s.fim ? `${maiuscula(s.feito)}.` : ""}
-
-## Horas
-| Data | Horas |
-|---|---|${s.fim ? `\n| ${s.fim} | 3 |` : ""}
-
-## Lições aprendidas
-| Lição | Regra proposta |
-|---|---|
-`;
+function registroDe(P, s) {
+  return serializar("registro", { id: s.id, titulo: s.titulo, origem: "pedido", pedido_por: "atendimento", prazo: uteis(s.entrou, 8), responsavel: s.dev, pedido: `${maiuscula(s.pedido)}.`,
+    criterio_de_pronto: s.fim || s.ini ? "Quem pediu confirma que recebeu o que precisava." : "", atividade: s.ini ? [{ data: s.ini, feito: s.feito, ...(s.fim ? {} : { proximo: "terminar a conferência" }) }] : [],
+    resposta: s.fim ? `${maiuscula(s.feito)}.` : "", horas: s.fim ? [{ data: s.fim, horas: 3 }] : [] });
 }
 
 const urlMr = (P, u) => `https://gitlab.example.com/${P.E.sigla}/${P.E.pasta}/-/merge_requests/${u.mr}`;
-/** A linha Execução, no formato do `linhaExecucao` do loop.mjs. */
-const execucao = (u) => `${u.tentativas} ${u.tentativas === 1 ? "tentativa" : "tentativas"} · ${u.horas}h${n2(u.horasMin)} · ${u.voltas} ${u.voltas === 1 ? "reprovação" : "reprovações"} · teto: — · ${u.voltas} ${u.voltas === 1 ? "volta" : "voltas"} de revisão · em revisão ${u.revHoras}h${n2(u.revMin)}`;
+const execucao = (u) => ({ tentativas: u.tentativas, minutos: u.horas * 60 + u.horasMin, reprovacoes: u.voltas, voltas_de_revisao: u.voltas, minutos_em_revisao: u.revHoras * 60 + u.revMin });
 
 /** Os arquivos da spec de uma fatia (OpenSpec), relativos à pasta dela. */
 function specDe(P, u) {
   const completo = u.tamanho === "G", feito = Boolean(u.fim), x = feito || u.fase === "pr-aberto" ? "x" : " ", alvo = COMANDOS[P.E.pasta], teste = Object.values(alvo)[0].teste, cap = u.ep.slug;
-  const licoes = u.licao && (feito || u.fase === "pr-aberto") ? `\n| O caso só apareceu na revisão do CT-01 | MR !${u.mr} | ${u.licao} |` : "";
   return {
     ".openspec.yaml": `schema: spec-driven\ncreated: ${u.ini}\n`,
     "proposal.md": `**Fatia:** [${u.id}](${feito ? "../../../../" : "../../../"}${PLAN}/fatias/${u.id}-${u.slug}.md) · **Trilha:** ${completo ? "completo" : "rapida"}
@@ -363,28 +316,9 @@ ${completo ? "" : `\n## Decisões técnicas\n- Seguir o padrão do módulo — a
 ## 2. Validação
 - [${x}] 2.1 Suíte completa (compilar, testes, lint, cobertura)
 `,
-    "status.md": `# ${u.id} — ${u.titulo}
-
-${grade(["Campo", "Valor"], [["Trilha", completo ? "completo" : "rapida"], ["Autonomia", "IA supervisionada"], ["Fase", feito ? "pr-aberto" : u.fase], ["MR", u.mr ? `!${u.mr} ${urlMr(P, u)}` : "—"], ...(feito ? [["Execução", execucao(u)]] : [])])}
-
-## Desvios
-
-| Data | Tipo | O quê | Decisão |
-|---|---|---|---|
-
-## Em aberto
-
-${EM_ABERTO}
-
-## Lições aprendidas
-
-| Lição | Origem | Regra proposta |
-|---|---|---|${licoes}
-
-## Retomar
-
-Feito: ${feito ? "tudo · Próximo: —" : u.fase === "pr-aberto" ? "MR aberto · Próximo: esperar a revisão" : "tarefa 1.1 em curso · Próximo: terminar a regra e seguir para a 1.2"}
-`,
+    "status.json": serializar("status", { id: u.id, titulo: u.titulo, trilha: completo ? "completo" : "rapida", autonomia: "IA supervisionada", fase: feito ? "pr-aberto" : u.fase, mr: u.mr ? { iid: u.mr, url: urlMr(P, u) } : null, execucao: feito ? execucao(u) : null,
+      licoes_aprendidas: u.licao && (feito || u.fase === "pr-aberto") ? [{ licao: "O caso só apareceu na revisão do CT-01", origem: `MR !${u.mr}`, regra_proposta: u.licao }] : [],
+      retomar: `Feito: ${feito ? "tudo" : u.fase === "pr-aberto" ? "MR aberto · Próximo: esperar a revisão" : "tarefa 1.1 em curso · Próximo: terminar a regra e seguir para a 1.2"}` }),
   };
 }
 /** A fatia que já tem o requisito escrito: no último épico, só as primeiras. */
@@ -551,7 +485,7 @@ ${grade(["Release", E.escopo === "fechado" ? "Fim calculado" : "Fim combinado", 
 }
 
 /** Gera um projeto em `raiz` (que não existe) e o remoto em `remoto`. `skills` = rodar também o `sabia instalar`. */
-export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
+function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
   const P = simular(E, hoje), agora = new Date(`${hoje}T12:00:00Z`), git = (...a) => execFileSync("git", ["-C", raiz, ...a], { stdio: ["ignore", "pipe", "pipe"] });
   const gravar = (f, t) => { const a = path.join(raiz, f); fs.mkdirSync(path.dirname(a), { recursive: true }); fs.writeFileSync(a, typeof t === "string" ? t : JSON.stringify(t, null, 2) + "\n"); };
   const pl = (f, t) => gravar(`${PLAN}/${f}`, t), sabia = (...a) => { const r = spawnSync(process.execPath, [path.join(AQUI, "sabia.mjs"), ...a, "--projeto", raiz], { cwd: raiz, encoding: "utf8" }); if (r.status !== 0) throw new Error(`sabia ${a.join(" ")}: ${r.stderr || r.stdout}`); };
@@ -559,10 +493,10 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
   git("init", "-q", "-b", "main");
   if (skills) sabia("instalar", "-a", "opencode", "-y", "--fonte", path.join(AQUI, ".."));
   gravar(".gitignore", ".sabia/local/\n");
-  gravar(".sabia/config/agentes.json", { alvos: ["opencode"], sabia: VERSAO, formato_spec: "openspec", validar_spec: false, equipes: [{ sigla: E.sigla, nome: E.nome, planejamento: PLAN, branch_base: "main" }], ids_com_sigla: true });
+  gravar(".sabia/config/agentes.json", { alvos: ["opencode"], sabia: VERSAO, formato_spec: "openspec", validar_spec: false, equipes: [{ sigla: E.sigla, nome: E.nome, planejamento: PLAN, branch_base: "main" }] });
   gravar(".sabia/local/perfil.json", { usuario: P.po.usuario, equipes: [E.sigla], ativa: E.sigla, autonomia: "IA supervisionada" });
   gravar(".sabia/sabia.md", sabiaMd(P));
-  gravar(".sabia/glossario.md", `# Glossário\n\n${grade(["Termo", "Definição", "Evitar", "Fonte"], E.glossario.map((l) => [...l, "ata-01"]))}\n`);
+  gravar(".sabia/glossario.md", `# Glossário\n\n${grade(["Termo", "Definição", "Evitar", "Fonte"], E.glossario.map((l) => [...l, `${E.sigla}-ata-01`]))}\n`);
   const [t, ctx, dec, cons] = E.adr;
   gravar(`.sabia/adr/${E.sigla}-0001-${slug(t)}.md`, `# ${E.sigla}-0001 · ${t}\n\n**Situação:** aceita · ${P.epicos[0].fatiado}\n\n## Contexto\n${ctx}\n\n## Decisão\n${dec}\n\n## Consequências\n${cons}\n`);
   // um item que já foi impedido e liberado guarda o período na obs
@@ -570,11 +504,11 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
   pl("backlog.md", backlogMd(P)); pl("acordos.json", acordosDe(E, P)); pl("equipe.json", equipeDe(P)); pl("roadmap.md", roadmapMd(P));
   const epAta = P.epicos[E.ata.epico], ata = { ...E.ata, ep: epAta, data: uteis(epAta.investir, 2) };
   pl(`atas/${E.sigla}-ata-01-${ata.data}-${slug(ata.assunto)}.md`, ataMd(P, ata));
-  for (const e of P.epicos) { pl(`epicos/${e.id}-${e.slug}/pitch.md`, pitchMd(P, e)); if (e.fatiado || e.status === "em-especificacao") pl(`epicos/${e.id}-${e.slug}/prd.md`, prdMd(P, e, ata)); }
-  for (const u of P.unidades) pl(`fatias/${u.id}-${u.slug}.md`, fichaMd(P, u));
+  for (const e of P.epicos) { const pasta = `epicos/${e.id}-${e.slug}`; pl(fichaDoEpico(pasta), fichaDoEpicoDe(P, e, ata)); pl(`${pasta}/pitch.md`, pitchMd(e)); if (e.fatiado || e.status === "em-especificacao") pl(`${pasta}/prd.md`, prdMd(e)); }
+  for (const u of P.unidades) pl(`fatias/${u.id}-${u.slug}.json`, fichaDe(P, u));
   // os requisitos oficiais: os das fatias prontas, implementados; os dos épicos já aprovados, à espera; os do último, sem aprovação
   for (const u of P.unidades.filter((x) => temRequisito(P, x))) pl(`requisitos/${u.ep.slug}/${u.reg}-${u.slug}.md`, requisitoMd(P, u, u.ep === ultimoDividido(P)));
-  for (const s of P.sust) pl(`sustentacao/${s.id}-${s.slug}.md`, registroMd(P, s));
+  for (const s of P.sust) pl(`sustentacao/${s.id}-${s.slug}.json`, registroDe(P, s));
   // as specs entregues, no arquivo do OpenSpec, e a especificação vigente, que elas somam
   const vigente = new Map();
   for (const u of [...P.unidades].filter((x) => x.fim && x.ep).sort((a, b) => a.fim.localeCompare(b.fim))) {
@@ -605,7 +539,7 @@ export function gerarExemplo(E, raiz, remoto, { hoje, skills = true } = {}) {
   historicoDoBacklog(raiz, `${PLAN}/backlog.md`, P.unidades.filter((u) => u.status !== "nova").map((u) => ({ id: u.id, titulo: u.titulo, tipo: u.tipo, entrou: u.entrou, pronto: u.tipo === "bug" ? u.entrou : u.espFim, ini: u.ini, fim: u.fim,
     parou: u.status === "impedida" ? [[mais(hoje, -9), null]] : u === solta ? [[uteis(u.espIni, -6), uteis(u.espIni, -2)]] : [] })), { inicio: P.inicio, hoje });
   git("remote", "add", "origin", remoto); git("add", "-A"); git("commit", "-q", "-m", `${E.nome}: projeto de exemplo do Sabiá (${E.modo}, escopo ${E.escopo})`); git("push", "-q", "-u", "origin", "main");
-  // a branch de cada fatia em andamento, publicada, com a spec e o status.md
+  // a branch de cada fatia em andamento, publicada, com a spec e o status.json
   for (const u of P.unidades.filter((x) => x.fase)) {
     git("switch", "-q", "-c", u.id);
     for (const [f, x] of Object.entries(specDe(P, u))) gravar(`openspec/changes/${u.id}-${u.slug}/${f}`, x);

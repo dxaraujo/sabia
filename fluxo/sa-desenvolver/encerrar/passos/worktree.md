@@ -16,5 +16,5 @@ Na raiz do projeto, nunca de dentro da worktree.
    trivial com o merge feito por fora, guarde antes o `npx sabia loop resumo <id>` para o item 3. Daqui em diante, nada se
    registra no loop.
 3. Mostre: merge · `concluida` · épico `concluido` (se for o caso) · publicação (`publicada <data>`, `pendente` ou sem
-   ELM) · a linha Execução. No `scrum`, lembre que as lições vão à retrospectiva (`sa-planejamento.retrospectiva`).
+   ELM) · a execução. No `scrum`, lembre que as lições vão à retrospectiva (`sa-planejamento.retrospectiva`).
 4. Ofereça "seguir para a próxima?": o topo da sprint (no modo kanban, do backlog), pela `sa-desenvolver.iniciar`.

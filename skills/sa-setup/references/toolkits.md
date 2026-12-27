@@ -3,7 +3,7 @@
 O Sabiá é o fluxo; os toolkits são extensões dos agentes dele. O fluxo não sabe programar em nenhuma stack: ele organiza **o quê** (produto), **o como** (plano) e **a
 verificação**. O conhecimento de stack — Java, Spring Batch, Angular, React, Python, mainframe — e o template de
 especificação de uma casa (os tipos do catálogo no formato dela) vêm de **toolkits**: pacotes de skills mantidos
-**fora** do power, um por tipo de projeto, stack ou casa. A `sa-setup` é a
+**fora** do Sabiá, um por tipo de projeto, stack ou casa. A `sa-setup` é a
 única parte do fluxo que sabe procurá-los; depois de configurado, cada agente só enxerga as skills que a pessoa
 liberou para ele.
 
@@ -49,7 +49,7 @@ e quais verificações a `sa-verificar` usa para executar os cenários de aceite
    esses só existem com manifesto).
 5. **Skills avulsas** (sem toolkit): entram no inventário geral; a pessoa decide por agente, como qualquer outra.
 
-Ficam de fora do inventário: as skills deste power (`sabia`, `sa-*`).
+Ficam de fora do inventário: as skills do Sabiá (`sabia`, `sa-*`).
 
 São pastas ocultas: liste com `ls -A <pasta pai>` e, só das que existirem, `find <pasta> -maxdepth 3 -name SKILL.md`
 (ou `-name toolkit.json`), expandindo `~` para o home; nunca a busca do editor nem `ls` de um caminho que pode faltar. Pastas inexistentes são normais — siga sem comentar.
@@ -99,24 +99,23 @@ Formato definido por [toolkit.schema.json](~/.sabia/framework/schemas/toolkit.sc
 | `deteccao` | `arquivos` existe na raiz (ou em módulos) **e** algum `contem` aparece nele → toolkit "detectado". Com mais de um repositório, a busca é em cada um |
 | `skills[].papeis` | **quem:** pré-seleciona a skill na proposta de cada agente (`desenvolvedor` → `sa-desenvolvedor`; `especificador` e `produto` → `sa-especificador`; `pesquisador` → os dois; `revisor` e `verificador` → `sa-desenvolvedor`, que roda a revisão e a verificação num subagente) — uma skill pode servir a vários |
 | `skills[].stack`, `skills[].deteccao` | **onde:** a stack da skill (ex.: `java 17`, `react`); com `deteccao`, a setup só a pré-marca se o repositório casar |
-| `skills[].passo` | **em que passo:** opcional — a skill assume o passo de um agente do Sabiá, pelo id (`passo`: `sa-desenvolver.codificar.tarefa`, o único com `"desvio": true` na definição do fluxo), com o `para` e, opcionais, os `arquivos` (globs); `agente` é descontinuado (aviso, ignorado) — ver [Passos](#passos) |
+| `skills[].passo` | **em que passo:** opcional — a skill assume o passo de um agente do Sabiá, pelo id (`passo`: `sa-desenvolver.codificar.tarefa`, o único com `"desvio": true` na definição do fluxo), com o `para` e, opcionais, os `arquivos` (globs) — ver [Passos](#passos) |
 | `tipos` | opcional — `{"HF": {"skill": "skills/<skill>/SKILL.md", "fluxo": "<arquivo>", "template": "<arquivo>"}}` (a skill do toolkit, com o fluxo e o template do tipo, relativos à pasta do toolkit; o template é opcional e segue o nome `template/requisitos/template-<tipo>.md`): o toolkit escreve um tipo desviável do catálogo (`HF`, `UC`, `REG`, `MSG`, `EL`, `RF` e `RNF` no `sa-prd.prd.escrever` e no `sa-especificar.elm.editar`; `ATA` no `sa-especificar.reuniao.escrever`; `ET` no `sa-desenvolver.codificar.mr`; `CT` no `sa-verificar.verificar.casos`; `GL` não desvia — a fonte é a coluna Desviável do catálogo) — ver [Tipos](#tipos) |
 | `criterios_revisao` | opcional — itens que o toolkit **acrescenta** à revisão: `id` (maiúsculas e número, ex.: `EX1`), `verificacao`, `severidade` (`BLOQUEANTE`, `IMPORTANTE` ou `SUGESTÃO`) e, opcional, o `tipo`; vão no prompt do `sa-desenvolvedor`, como "na revisão (`sa-revisar.revisar`)" |
 | `requer` | opcional — `{"sabia": "<versão mínima>"}`: o toolkit usa o catálogo de tipos e ids de passo do Sabiá; abaixo dela, o CLI recusa o toolkit |
 | `autor` | **obrigatório:** `nome` e `area` de quem fez e responde pelo toolkit (`email` opcional). Aparece no W5 e no `sabia toolkits listar`; toolkit sem autor é recusado |
 | `skills_de` | opcional — **receita**: as skills moram em outro repositório (`url`, `ref`, o `sha` do commit da ref e, opcional, a `subpasta`), e cada `caminho` é o de lá (`skills/<nome>/SKILL.md`). O CLI baixa só as pastas listadas, daquele commit, para a pasta da versão; nenhum repositório da casa guarda cópia — ver [Receita](#receita) |
 | `customiza` | opcional: o toolkit é uma **cópia modificada** de outro (`toolkit`, a `versao` de onde saiu e as `mudancas`) — ver [Customização](#customização) |
-| `agentes[]` | descontinuado: o toolkit não traz agente; gera aviso e é ignorado, e a skill do passo vai ao subagente que roda o passo |
 | `steering[]` | regras da stack: vira `file://` nos agentes dos papéis indicados |
 | `comandos` | **proposta** para a seção Comandos do `sabia.md` quando o repositório não deixa claro; a pessoa confirma |
-| `atualizacao` | opcional — a receita da troca de versão da stack: a `skill` (uma das `skills[]`, com os papéis `especificador` e `desenvolvedor`) e os comandos `ensaiar`, `aplicar`, `converter` e `seguranca`, cada um opcional. Vai no prompt dos dois agentes, para a `sa-planejamento.atualizacao`. Ponha `requer.sabia` `3.1.0` |
+| `atualizacao` | opcional — a receita da troca de versão da stack: a `skill` (uma das `skills[]`, com os papéis `especificador` e `desenvolvedor`) e os comandos `ensaiar`, `aplicar`, `converter` e `seguranca`, cada um opcional. Vai no prompt dos dois agentes, para a `sa-planejamento.atualizacao` |
 | `verificacao` | texto que a `sa-verificar` usa para executar os cenários de aceite desse tipo de projeto; vai no prompt do `sa-desenvolvedor`, como "na verificação (`sa-verificar.verificar`)" |
 
 ## Passos
 
 Uma skill de toolkit sem `passo` é **de apoio**: o agente a carrega quando o artefato pede. Com `passo`, ela assume
 um passo definido de um agente do Sabiá, e a configuração do agente decide quando usá-la (a linha **Desvios de toolkit
-no passo `<id>`** que o gerador põe no prompt do dono; nada é marcado no `status.md` nem no `tasks.md`); os passos, o briefing e o contrato de cada um
+no passo `<id>`** que o gerador põe no prompt do dono; nada é marcado no `status.json` nem no `tasks.md`); os passos, o briefing e o contrato de cada um
 estão em [passos.md](../../sabia/references/passos.md).
 
 - **Pelo id do passo:** `passo.passo` é o id qualificado (`sa-desenvolver.codificar.tarefa`); o dono do fluxo na definição do fluxo é
@@ -130,7 +129,7 @@ estão em [passos.md](../../sabia/references/passos.md).
   `sa-desenvolver.codificar.tarefa`, o único passo com `"desvio": true`). Ligado, vai no `agentes.json` (`toolkits`:
   pasta, versão e sha usados; `passos`: toolkit e skill) e na tabela **Desvios de toolkit** do `sabia.md`.
 - **Subagente da tarefa:** a tarefa roda num subagente, cópia do `sa-desenvolvedor`; a skill do desvio vai a ele, com
-  o `para` e os `arquivos`. O toolkit não traz agente: `agentes[]` e `passo.agente` geram aviso e são ignorados.
+  o `para` e os `arquivos`. O toolkit não traz agente.
 - A pasta `~/.sabia/toolkits/` é de leitura para todos os agentes.
 
 ## Tipos
@@ -152,7 +151,7 @@ template/template-hf.md                template do tipo HF, idem
   "skills": [{ "caminho": "skills/exemplo/SKILL.md", "papeis": ["especificador"] }],
   "tipos": { "HF": { "skill": "skills/exemplo/SKILL.md", "fluxo": "fluxo/fluxo-hf.md", "template": "template/template-hf.md" } },
   "criterios_revisao": [{ "id": "EX1", "tipo": "HF", "verificacao": "Toda HF cita o campo de origem", "severidade": "IMPORTANTE" }],
-  "requer": { "sabia": "2.1.0" }
+  "requer": { "sabia": "3.9.2" }
 }
 ```
 
@@ -161,8 +160,7 @@ template/template-hf.md                template do tipo HF, idem
   (coluna Desviável do catálogo) e traz em `papeis` o papel de cada um (HF, UC, REG, MSG, EL, RF, RNF e ATA: `especificador` ou `produto`; ET: `desenvolvedor`; CT: `verificador`); sem ele, o
   CLI e o gerador recusam o toolkit, dizendo o papel que falta. O gerador põe no prompt de cada dono a linha **Tipos com skill de toolkit**: no passo, o
   tipo sai pela skill, que segue o fluxo com o template, quando há, pelo caminho na pasta instalada (`.sabia/toolkits/<nome>/`,
-  de leitura para todos os agentes), escrevendo no formato do Sabiá (no requisito, o do `sa-elm/elm-arquivo.md`; no bloco do `prd.md`, o mesmo corpo,
-  sem frontmatter; o corpo nunca tem título Markdown), e volta ao passo. O gerador imprime a seção
+  de leitura para todos os agentes), escrevendo no formato do Sabiá (no requisito, o do `sa-elm/elm-arquivo.md`; o corpo nunca tem título Markdown), e volta ao passo. O gerador imprime a seção
   que a setup grava no `sabia.md`: o fluxo, o template e a skill de cada tipo, e os itens de critério de revisão.
 - **Template do núcleo:** o toolkit não troca template do Sabiá. O tipo que não vai por `tipos`, e o tipo fora do passo de
   desvio, usam o template do Sabiá.
@@ -221,12 +219,11 @@ No projeto, `sabia toolkits instalar <nome>[@versão]` baixa a versão para o ca
 e regenera os agentes e as seções do `sabia.md`, sem modelo. `sabia toolkits atualizar` troca a cópia pela última
 versão, mantendo o que a pessoa escolheu, e `sabia toolkits remover` tira do projeto a cópia e as ligações. A cópia vai
 para o git: **quem clona já tem tudo**, sem rodar nada. O Kiro IDE e o opencode leem `.agents/skills/` sozinhos, e o
-Kiro CLI pelo `skill://.agents/skills/<skill>/SKILL.md` de cada agente; o gerador tira da chave `skills` do
-`opencode.json` as pastas de um Sabiá anterior (`~/.sabia/toolkits/…`) e apaga as cópias antigas em `.opencode/skills/`.
+Kiro CLI pelo `skill://.agents/skills/<skill>/SKILL.md` de cada agente.
 Toolkits que trazem a mesma skill (receitas do ECC repetem skills) dividem a cópia: ela só sai quando nenhum deles a
 traz. A skill que o projeto já tem em `.agents/skills/`, de toolkit nenhum, nunca é sobrescrita: o CLI recusa antes de
-mexer em qualquer coisa. O projeto de um Sabiá anterior, que aponta para a pasta do usuário, é trazido para o projeto
-pelo `atualizar` ou pelo `instalar` sem nome ("trazer os toolkits para o projeto"); até lá, o painel mostra o alerta.
+mexer em qualquer coisa. A cópia que sumiu volta pelo `instalar` sem nome
+("trazer os toolkits para o projeto"); até lá, o painel mostra o alerta.
 
 Num projeto 100% Spring Batch, o normal é o desenvolvedor receber as skills de batch e Java, e não as de REST ou
 de frontend — mas quem decide é a pessoa.
@@ -289,6 +286,6 @@ só aparece no campo `customiza`, para mostrar de onde veio e o que mudou.
 
 ## Atualização
 
-Toolkit novo ou atualizado → "regenerar os agentes" (`sa-setup.configurar`, em atualização): a setup compara o
-inventário atual com o `sabia.md` e pergunta só sobre as skills **novas** de cada agente; skill que sumiu
-sai dos agentes com aviso.
+Toolkit novo, atualizado ou removido → `sa-setup.toolkits`, que já liga as skills e regenera os agentes. Skill avulsa nova →
+`sa-setup.configurar`, em atualização: ela compara o inventário com o `sabia.md` e pergunta só sobre as skills **novas** de cada
+agente; a que sumiu sai com aviso.

@@ -1,6 +1,6 @@
 ---
 {"fluxo": "revisar", "dono": "subagente",
- "quando": ["revisão independente do plano (critérios de revisão L) ou do código (critérios de revisão C), num subagente lançado por quem chama ou pela sessão principal no pedido direto", "revisa o plano da ft-031", "revisa o código da ft-031", "code review", "revisão do agente antes do MR"],
+ "quando": ["revisão independente do plano (critérios de revisão L) ou do código (critérios de revisão C), num subagente lançado por quem chama ou pela sessão principal no pedido direto", "revisa o plano da cor-ft-031", "revisa o código da cor-ft-031", "code review", "revisão do agente antes do MR"],
  "travas_gerais": ["decisao-da-pessoa", "um-nivel-de-subagente"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "fatia"},

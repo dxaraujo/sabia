@@ -17,7 +17,7 @@ O sistema deve <capacidade, com o objeto e os valores>.
 - **Um RF, uma capacidade.** Duas capacidades são dois RF, citados entre si pelo id.
 - **Verificável:** dá para dizer se o sistema atende, com os valores.
 - **Referência:** o id, no item em que se aplica, só para baixo: REG, MSG e GL.
-- **Fonte** obrigatória, em `sources` do frontmatter (`sa-elm/elm-arquivo.md`); no `prd.md`, na linha do bloco. Sem fonte, o
+- **Fonte** obrigatória, em `sources` do frontmatter (`sa-elm/elm-arquivo.md`); na ficha do épico, em `requisitos`. Sem fonte, o
   requisito não entra: vai ao Em aberto.
 
 ## Checklist

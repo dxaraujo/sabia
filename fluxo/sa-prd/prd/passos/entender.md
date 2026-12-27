@@ -1,13 +1,13 @@
 ---
-{"resumo": "Lê o pitch e as decisões dele; os fatos do trecho tocado vêm da sa-pesquisar.pesquisar, e a pessoa só dá pistas se ela não achar."}
+{"resumo": "Lê o pitch e as decisões da ficha do épico; os fatos do trecho tocado vêm da sa-pesquisar.pesquisar, e a pessoa só dá pistas se ela não achar."}
 ---
 ## Entrada
 
-O `pitch.md` (com as Decisões), o `prd.md` aberto e o `agentes.json` (`elm.bundle`, `glossario`, `adr`).
+O `pitch.md`, a ficha do épico (com as decisões), o `prd.md` aberto e o `agentes.json` (`elm.bundle`, `glossario`, `adr`).
 
 ## Faça
 
-1. **Ler.** O `pitch.md` e as decisões dele.
+1. **Ler.** O `pitch.md` e as decisões da ficha.
 2. **Pistas.** Use as que o pitch e a pessoa já deram, sem perguntar antes. A pesquisa não achou o trecho → peça-as (telas, regras,
    sistemas ou ids do ELM) e pesquise de novo.
 3. **Fatos.** Peça à `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia deste agente, com a skill

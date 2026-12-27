@@ -3,8 +3,7 @@
 ---
 ## Entrada
 
-O pedido "gerar o protótipo de <id>" (ou "gera a v<N+1> com o ajuste"), o documento do item (`pitch.md`, `prd.md` ou
-a ficha: o que a tela resolve, as regras, as EL e o Em aberto) e, no ajuste, o pedido do cliente registrado no Em
+O pedido "gerar o protótipo de <id>" (ou "gera a v<N+1> com o ajuste"), o documento do item (no épico, o `pitch.md`, o `prd.md` e a ficha dele; na fatia e no bug, a ficha: o que a tela resolve, as regras, as EL e o Em aberto) e, no ajuste, o pedido do cliente registrado no Em
 aberto.
 
 ## Faça

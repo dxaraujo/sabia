@@ -18,4 +18,4 @@ Só a ativa ou só a autonomia, com o perfil gravado → passo `gravar`. Senão 
 
 ## Pare se
 
-O CLI respondeu com erro (projeto sem `.sabia/config/agentes.json` ou do Sabiá 2) → mostre o erro e pare.
+O CLI respondeu com erro (projeto sem `.sabia/config/agentes.json` ou por atualizar) → mostre o erro e pare.

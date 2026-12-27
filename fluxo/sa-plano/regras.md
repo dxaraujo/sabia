@@ -6,7 +6,8 @@
 Leia antes: `.sabia/sabia.md` (Projeto, Especificação, Comandos, Regras aprendidas do repositório), as da equipe (`<planejamento>/regras-aprendidas.md`) e o `.sabia/config/agentes.json`
 (`formato_spec`, `validar_spec`, `elm`). Sem o `.sabia/sabia.md` → ofereça a `sa-setup.configurar` e pare.
 
-- O texto do requisito é do refinamento: o plano o copia para o delta e nunca o reescreve. Texto que precisa
+- O texto do requisito é do refinamento: o plano o cita e nunca o reescreve (no OpenSpec, a cópia no delta é do
+  `npx sabia requisitos delta`). Texto que precisa
   mudar vira Em aberto ao especificador.
 - Regra sem decisão fica Em aberto ao P.O. e para só o que depende dela.
 - Plano curto: quem aprova lê tudo numa sentada. Seção sem conteúdo não aparece.

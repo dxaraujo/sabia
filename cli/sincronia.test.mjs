@@ -19,7 +19,7 @@ after(() => fs.rmSync(base, { recursive: true, force: true }));
 test("todo arquivo do planejamento tem fluxo que o usa e lugar no painel", () => {
   const textos = (d) => fs.readdirSync(path.join(RAIZ, d), { recursive: true }).map(String).filter((f) => f.endsWith(".md")).map((f) => fs.readFileSync(path.join(RAIZ, d, f), "utf8")).join("\n");
   const fluxos = textos("fluxo"), painel = ["telas", "kanban", "item", "cerimonia", "documentos", "sincronia", "status", "roadmap", "cronograma"].map((f) => fs.readFileSync(path.join(RAIZ, "cli", `${f}.mjs`), "utf8")).join("\n");
-  for (const f of ["backlog.md", "acordos.json", "equipe.json", "roadmap.md", "cronograma.md", "cobertura.md", "molde-migracao.md", "confronto.md", "mapa-migracao.md", "extracao.json", "provas/", "atualizacao.md", "kanban.md", "sprint-<nn>.md", "historico-de-entregas.md", "regras-aprendidas.md", "requisitos/"]) {
+  for (const f of ["backlog.md", "acordos.json", "equipe.json", "roadmap.md", "cronograma.md", "cobertura.md", "molde-migracao.md", "confronto.md", "mapa-migracao.md", "cenarios.md", "extracao.json", "provas/", "atualizacao.md", "kanban.md", "sprint-<nn>.md", "historico-de-entregas.md", "regras-aprendidas.md", "requisitos/"]) {
     assert.ok(fluxos.includes(f), `nenhum fluxo usa o ${f}`); assert.ok(painel.includes(f.replace("sprint-<nn>.md", "sprint-")), `o painel não mostra o ${f}`);
   }
 });

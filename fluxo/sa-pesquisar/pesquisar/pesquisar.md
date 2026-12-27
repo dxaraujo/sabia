@@ -1,6 +1,6 @@
 ---
 {"fluxo": "pesquisar", "dono": "subagente",
- "quando": ["pesquisa neutra e só de leitura, num subagente, para quem chama (sa-plano.plano, sa-prd.prd, sa-refinar.fatiar, sa-refinar.detalhar, sa-entrevistar.entrevistar, sa-atender.atender) ou a pedido direto: recebe escopo e perguntas e devolve fatos com arquivo:linha, sem gravar nada", "pesquisa o código da ft-031", "onde isso está implementado", "entender o código antes de planejar"],
+ "quando": ["pesquisa neutra e só de leitura, num subagente, para quem chama (sa-plano.plano, sa-prd.prd, sa-refinar.fatiar, sa-refinar.detalhar, sa-entrevistar.entrevistar, sa-atender.atender) ou a pedido direto: recebe escopo e perguntas e devolve fatos com arquivo:linha, sem gravar nada", "pesquisa o código da cor-ft-031", "onde isso está implementado", "entender o código antes de planejar"],
  "travas_gerais": ["decisao-da-pessoa", "um-nivel-de-subagente"],
  "passos": [
    {"id": "escopo", "saidas": {"sem escopo": "fim"}},
@@ -22,7 +22,7 @@ pouco. Não grava nada; quem guarda é quem chamou (no completo, o `research.md`
 Não passa pela entrada comum: a pesquisa não pega item, não fala com a pessoa e não lança outro subagente. No pedido direto
 ("pesquisa o código da ft-nnn"), a sessão principal junta com a pessoa o escopo, as perguntas e as pistas e lança o
 subagente. Sem a ferramenta de subagente, a sessão principal roda este fluxo ela mesma, só em leitura, e registra isso em
-Desvios do `status.md`, quando o item tem um.
+Desvios do `status.json`, quando o item tem um.
 
 ## Regras
 

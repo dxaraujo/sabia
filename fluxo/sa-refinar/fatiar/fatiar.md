@@ -1,11 +1,11 @@
 ---
 {"fluxo": "fatiar", "dono": "sa-especificador",
- "quando": ["PRD aprovado → fatias verticais P/M/G com artefatos afetados, aprovadas e ordenadas por quem tem produto, num commit", "fatiar o PRD", "fatiar o ep-04", "quebrar em histórias", "gerar o backlog do épico"],
+ "quando": ["PRD aprovado → fatias verticais P/M/G com artefatos afetados, aprovadas e ordenadas por quem tem produto, num commit", "fatiar o PRD", "fatiar o cor-ep-04", "quebrar em histórias", "gerar o backlog do épico"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
    {"id": "rascunho", "chama": "sa-pesquisar.pesquisar", "travas": ["um-nivel-de-subagente"]},
-   {"id": "perguntar", "saidas": {"ajuste pedido: repita até o ok": "perguntar", "conceito do PRD que muda": "→ sa-prd.mudanca", "sem quem tem produto na sessão": "fim", "prd.md sem a linha Aprovado (em mudança)": "fim"}},
+   {"id": "perguntar", "saidas": {"ajuste pedido: repita até o ok": "perguntar", "conceito do PRD que muda": "→ sa-prd.mudanca", "sem quem tem produto na sessão": "fim", "PRD sem aprovação (em mudança)": "fim"}},
    {"id": "gravar"},
    {"id": "commit-na-branch-base", "de": "commit-na-branch-base"},
    {"id": "proximos", "saidas": {"detalhar a primeira": "→ sa-refinar.detalhar", "não": "fim"}}
@@ -16,7 +16,7 @@
 O especificador propõe as fatias com o Dev, com os fatos do código pela `sa-pesquisar`; quem tem `produto` aprova e
 ordena. As fatias nascem `aceita`, com ficha (Pedido, artefatos afetados e os cenários do PRD que cobrem), num commit, e o
 épico vai para `fatiado`. Cada uma ainda passa pelo detalhar para chegar a `elegivel`. Aceita épico em
-`em-especificacao` com o `prd.md` na branch base aprovado (`**Aprovado:** <usuario> · AAAA-MM-DD` de quem tem `produto`).
+`em-especificacao` com o PRD aprovado por quem tem `produto` (`prd`, na ficha do épico, na branch base).
 
 ## Regras
 
@@ -27,7 +27,7 @@ ordena. As fatias nascem `aceita`, com ficha (Pedido, artefatos afetados e os ce
 
 ## Entrada: desvios do fluxo
 
-- épico `em-especificacao` sem o `prd.md` aprovado → `sa-prd.prd`
+- épico `em-especificacao` sem o PRD aprovado → `sa-prd.prd`
 - épico `a-moldar` → `sa-refinar.moldar`
 - épico `fatiado` → `sa-refinar.ajustar`
 - fatia ou bug → `sa-refinar.detalhar`

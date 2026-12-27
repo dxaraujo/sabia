@@ -19,7 +19,7 @@ tarefa, com os itens de trabalho no ELM; as de requisito, com os requisitos nele
   merge, se der";
 - requisito com `falta subir ao ELM` → "deseja publicar <requisito> no DOORS?";
 - pasta local do ELM com mais de 7 dias → "deseja atualizar a pasta local do ELM?";
-- linha `ELM a fazer: <a oferta>` no Em aberto do `status.md` (a IA autopilot não oferece: anota) → a oferta, para o
+- `ELM a fazer: <a oferta>` no Em aberto do `status.json` (a IA autopilot não oferece: anota) → a oferta, para o
   responsável.
 
 Ofereça uma vez: "deseja conferir as tarefas da Sprint <nn> com o EWM?" (`sa-elm.conferir`), que é quem lê o ELM (tarefa

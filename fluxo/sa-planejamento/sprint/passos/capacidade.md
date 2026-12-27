@@ -10,7 +10,7 @@ O `equipe.json`, o `acordos.json`, o `backlog.md` e as sprints anteriores.
 1. **Vazão**: a média das linhas do time de desenvolvimento concluídas nas últimas 3 sprints fechadas: as linhas
    Trabalho = desenvolvimento (com a revisão e a verificação, que são tarefas da linha), especificação e prototipação, com
    `concluida_em` (a da linha). O atendimento não entra: tem a reserva de capacidade. Leia de `sabia metricas`
-   (`historico.vazao_media.planejavel`), que calcula das sprints; sem o comando, conte nas sprints. Com 3 sprints
+   (`historico.vazao_media.planejavel`), que calcula das sprints. Com 3 sprints
    fechadas ou mais, a vazão é a de 85% de chance (`historico.capacidade_85.p85`, o Monte Carlo de todas as sprints
    fechadas), e a média fica ao lado, para comparar. Na primeira sprint, 1 linha por desenvolvedor ativo por semana. Mostre também o previsto contra o realizado das sprints anteriores
    (`historico.sprints`: `prevista` e `vazao.planejavel`) e a duração por tamanho (`historico.duracao_por_tamanho`:

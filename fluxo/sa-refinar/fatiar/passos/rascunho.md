@@ -3,12 +3,12 @@
 ---
 ## Entrada
 
-O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch base.
+O `prd.md` aprovado do épico, a ficha dele (requisitos e decisões) e os arquivos dos requisitos (cenários), na branch base.
 
 ## Faça
 
 1. **Fatos.** Peça à `sa-pesquisar.pesquisar`, num subagente de contexto novo, cópia deste agente, com a skill
-   `sa-pesquisar`, com o `prd.md` e a lista provisória, duas respostas: onde entra o gatilho do PRD e que módulos cada
+   `sa-pesquisar`, com o `prd.md`, a ficha do épico e a lista provisória, duas respostas: onde entra o gatilho do PRD e que módulos cada
    fatia toca. Os fatos voltam na resposta; nada é gravado. Confira o `git status` antes e depois: a pesquisa não muda
    nada. Sem a ferramenta de subagente, rode a `sa-pesquisar.pesquisar` você mesmo, só em leitura.
 2. **Tabela**, com as fatias numeradas F1, F2:
@@ -20,7 +20,7 @@ O `prd.md` aprovado do épico (requisitos, cenários e Decisões), na branch bas
    | F2 | Desbloquear sozinho após 30 minutos | REG-acesso-02 · inclui | P | F1 |
    ```
 
-   Artefatos afetados: os requisitos do PRD que a fatia toca, com
+   Artefatos afetados: os requisitos da ficha do épico que a fatia toca, com
    `inclui` · `altera` · `exclui`.
 3. **Boa fatia.**
    - Vertical: atravessa entrada → regra → dado → saída. A primeira é a mais fina que prova o caminho inteiro, do

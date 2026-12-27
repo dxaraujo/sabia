@@ -3,12 +3,13 @@
 // `refazerMapa` é chamado por toda gravação na branch base (o `sabia gravar commit` e o painel); `sincroniaDoProjeto` confere os
 // arquivos uns com os outros e diz o que acertar, sem barrar nada; `migracaoDoProjeto` é o que a tela Migração do painel desenha.
 import fs from "node:fs";
+import { docDe, ehDocumento } from "./ficha.mjs";
 import path from "node:path";
 import { conferirCronograma, itensDaRede, lerCronograma, redeDe } from "./cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe } from "./equipes.mjs";
-import { conferenciaDe, diferencaDe, ehDeCenarios, FOTO, lerMapa, lerProvas, MAPA, mapaDoProjeto } from "./mapa.mjs";
+import { conferenciaDe, diferencaDe, dosCenarios, FOTO, lerMapa, lerProvas, MAPA, mapaDoProjeto } from "./mapa.mjs";
 import { gradeDe, lerMolde } from "./molde.mjs";
-import { compacta, leitorDeIds, SITUACOES } from "./reversa.mjs";
+import { compacta, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
 import { lerTexto, semValor, tabela } from "./status.mjs";
 
 const limpo = (x) => (semValor(x) ? "" : String(x).replace(/[*`]/g, "").replace(/\s+/g, " ").trim()), plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -17,7 +18,7 @@ const lerDe = (raiz, plan) => (f) => { try { return lerTexto(path.join(raiz, pla
 const poucos = (xs, n = 6) => `${xs.slice(0, n).join(", ")}${xs.length > n ? ` e mais ${xs.length - n}` : ""}`, regras = (n) => plural(n, "regra", "regras");
 
 /** O mapa pelos arquivos de agora, se mudou: { arquivo, texto }. null fora da migração, sem mudança ou sem a extração à mão. */
-export function mapaNovo(raiz, plan, { hoje, equipe = null } = {}) {
+function mapaNovo(raiz, plan, { hoje, equipe = null } = {}) {
   const ler = lerDe(raiz, plan);
   if (ler("cobertura.md") == null) return null;
   try { const m = mapaDoProjeto({ projeto: raiz, equipe, hoje }); return semDia(m.texto) === semDia(ler(MAPA)) ? null : { arquivo: m.arquivo, texto: m.texto }; } catch { return null; }
@@ -34,8 +35,8 @@ function respostasSemFicha(raiz, plan, partes, linhas) {
   let fichas = []; try { fichas = fs.readdirSync(path.join(raiz, plan, "fatias")); } catch { return []; }
   const ler = lerDe(raiz, plan);
   return partes.perguntas.filter((p) => p.resposta).flatMap((p) => p.segura.map((s) => linhas.find((l) => mesmoId(l.id, s))).filter((l) => l && !FEITO.test(l.status) && !CANCELADO.test(l.status)).filter((l) => {
-    const f = fichas.find((x) => x.toLowerCase().startsWith(`${l.id.toLowerCase()}-`)), t = f && ler(`fatias/${f}`), aberto = t && /^## Em aberto\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(t)?.[1];
-    return aberto && tabela(aberto, "Pergunta").some((x) => limpo(x.Pergunta) === p.pergunta && !limpo(x.Resposta)) || Boolean(aberto && !tabela(aberto, "Pergunta").length && limpo(aberto).includes(p.pergunta));
+    const f = fichas.find((x) => ehDocumento(x) && x.toLowerCase().startsWith(`${l.id.toLowerCase()}-`));
+    return f && (docDe(`fatias/${f}`, ler(`fatias/${f}`)).em_aberto ?? []).some((x) => limpo(x.pergunta) === p.pergunta || new RegExp(`\\b${p.id}\\b`).test(x.pergunta));
   }).map((l) => ({ pergunta: p.pergunta, item: l.id })));
 }
 
@@ -45,8 +46,9 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
   const raiz = path.resolve(projeto), plan = equipeDoCli(raiz, { equipe })?.planejamento ?? planDe(raiz), ler = lerDe(raiz, plan), gravado = ler(MAPA), pontos = [];
   const diz = (entre, texto, acertar) => pontos.push({ entre, texto, acertar }), linhas = tabela(ler("backlog.md") ?? "", "id"), provas = lerProvas(raiz, plan), vivo = (id) => { const l = linhas.find((x) => mesmoId(x.id, id)); return l && !CANCELADO.test(l.status) ? l : null; };
   if (ler("cobertura.md") == null) {
-    if (!ehDeCenarios(gravado) && ler("atualizacao.md") == null) return null;
-    const cen = lerMapa(gravado) ?? [], ids = new Set(cen.map((l) => l.id)), fora = new Set(), abre = leitorDeIds(ids, new Map(), fora);
+    const doc = dosCenarios(ler);
+    if (doc == null && ler("atualizacao.md") == null) return null;
+    const cen = lerMapa(doc) ?? [], ids = new Set(cen.map((l) => l.id)), fora = new Set(), abre = leitorDeIds(ids, new Map(), fora);
     oCronograma(ler, linhas, hoje, diz);
     const soltos = cen.filter((l) => !/^não vai/.test(l.decisao) && !l.itens.some(vivo)).map((l) => l.id);
     if (soltos.length) diz(["mapa", "backlog"], `cenário sem item que o confira: ${poucos(soltos)}`, "diga em que fatia de conferência ele entra");
@@ -62,7 +64,7 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
     semProva(conferenciaDe({ raiz, plan, backlog: linhas, hoje }), diz, "regra");
     return { tipo: "migração", semExtracao: true, pontos, mapa: null, plan, cobertura: null };
   }
-  const c = m.cobertura, ext = m.extracao, p = c.partes, todas = new Set(ext.regras.map((r) => r.id));
+  const c = m.cobertura, ext = m.extracao, p = c.partes, todas = new Set([...ext.regras, ...p.descobertas].map((r) => r.id));
   // 1. a extração e a foto dela
   let foto = null; try { foto = JSON.parse(ler(FOTO)); } catch { /* ainda sem a foto */ }
   if (!foto) diz(["extração", "foto"], "falta a foto da extração", "peça \"atualize a migração com a extração nova\"");
@@ -87,6 +89,9 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
   if (velhas.length) diz(["confronto", "sistema novo"], `o sistema novo mudou depois do confronto, no lugar de ${regras(velhas.length)}: ${compacta(velhas)}`, "peça \"refaça o confronto\" dessas regras");
   if (c.semProva.length) diz(["cobertura", "confronto"], `"já existe" que o confronto não confirma: ${compacta(c.semProva)}`, "confira no código ou dê um item a elas");
   if (c.refaz.length) diz(["cobertura", "confronto"], `item que refaz o que já existe: ${poucos(c.refaz.map((x) => `${x.item} (${compacta(x.ids)})`), 3)}`, "confirme se o item ainda precisa delas");
+  if (c.semConfronto.length) diz(["confronto", "extração"], `${regras(c.semConfronto.length)} ainda não ${c.semConfronto.length === 1 ? "comparada" : "comparadas"} com o sistema novo: ${compacta(c.semConfronto)}`, "peça \"refaça o confronto\" dessas regras");
+  const soltas = p.existe.filter((x) => !x.por).map((x) => x.regras);
+  if (soltas.length) diz(["cobertura", "confronto"], `"já existe" sem quem aprovou: ${poucos(soltas)}`, "diga quem aprovou e quando");
   // 4. as provas
   const fora = new Set(), abre = leitorDeIds(todas, ext.apelidos, fora), doItem = (id) => Object.entries(c.porItem).find(([k]) => mesmoId(k, id))?.[1] ?? null;
   const alheias = provas.flatMap((x) => { const ids = [...abre(x.regras)].filter((id) => todas.has(id)), dele = doItem(x.de); return dele && ids.some((id) => !dele.includes(id)) ? [x.de] : []; });
@@ -110,6 +115,7 @@ function oCronograma(ler, linhas, hoje, diz) {
 
 function semProva(conf, diz, um) {
   if (!conf) return;
+  if (conf.semCenario.length) diz(["provas", "fichas"], `prova que não cita um cenário do item, e não conta: ${poucos(conf.semCenario)}`, "peça \"verifique\" com o id do item");
   const de = (q) => conf.faltam.filter((f) => f.porque === q), falhou = de("falhou"), sem = de("sem prova"), itens = (xs) => poucos([...new Set(xs.flatMap((x) => x.itens))]) || "já existe no sistema novo";
   if (falhou.length) diz(["provas", "backlog"], `${plural(falhou.length, `${um} conferida e reprovada`.replace(/cenário conferida e reprovada/, "cenário conferido e reprovado"), um === "regra" ? "regras conferidas e reprovadas" : "cenários conferidos e reprovados")}: ${itens(falhou)}`, "abra um bug para cada diferença, ou aceite-a com o motivo");
   const entregues = sem.filter((x) => x.itens.length);
@@ -121,7 +127,7 @@ export function migracaoDoProjeto({ raiz, equipe = null, hoje, backlog = [], rel
   let s; try { s = sincroniaDoProjeto({ projeto: raiz, equipe, hoje }); } catch { return null; }
   if (!s) return null;
   const { plan } = s, ler = lerDe(raiz, plan), existe = (f) => ler(f) != null, provas = lerProvas(raiz, plan), porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
-  const cruas = (s.mapa ? s.mapa.linhas.map((l) => ({ ...l, casa: [l.grupo, l.categoria].filter(Boolean).join(" · ") })) : lerMapa(ler(MAPA)) ?? []);
+  const cruas = (s.mapa ? s.mapa.linhas.map((l) => ({ ...l, casa: [l.grupo, l.categoria].filter(Boolean).join(" · ") })) : lerMapa(dosCenarios(ler) ?? ler(MAPA)) ?? []);
   const conf = conferenciaDe({ raiz, plan, backlog, hoje, releaseDe, mapa: cruas }), aberta = new Map((conf?.faltam ?? []).map((f) => [f.id, f.porque])), sem = new Set(conf?.semDestino ?? []);
   // o estado de agora, e não o do dia em que o mapa foi gravado
   const estado = (l) => (/^não vai/.test(l.decisao) && !l.itens.length ? "não vai" : sem.has(l.id) ? "sem destino" : aberta.get(l.id) === "falhou" ? "reprovada" : aberta.get(l.id) === "item aberto" ? "planejada" : aberta.get(l.id) === "sem prova" ? "sem prova" : l.estado === "a confirmar" ? "a confirmar" : /exceção/.test(l.estado) || l.excecao ? "exceção" : l.itens.length || /^já existe/.test(l.decisao) ? "provada" : "sem destino");
@@ -133,14 +139,14 @@ export function migracaoDoProjeto({ raiz, equipe = null, hoje, backlog = [], rel
   const molde = s.grade ? { modo: s.grade.modo, grupos: s.grade.linhas.map((l) => l.grupo), categorias: s.grade.categorias, vazias: s.grade.vazias } : null;
   const p = s.cobertura?.partes ?? null, ext = s.mapa?.extracao ?? null, situ = {}; if (ext?.destino) for (const r of ext.regras.filter((x) => !x.riscada)) { const k = r.destino ? SITUACOES[r.destino.situacao] : "sem confronto"; situ[k] = (situ[k] ?? 0) + 1; }
   let foto = null; try { foto = JSON.parse(ler(FOTO)); } catch { /* sem a foto */ }
-  const virada = limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(ler("cobertura.md") ?? ler(MAPA) ?? "")?.[1]) || null, tab = (t, col) => tabela(t ?? "", col).filter((l) => limpo(l[col]));
+  const virada = limpo(/^\*\*Virada:\*\*[ \t]*(.*)$/m.exec(ler("cobertura.md") ?? dosCenarios(ler) ?? "")?.[1]) || null, tab = (t, col) => tabela(t ?? "", col).filter((l) => limpo(l[col]));
   const atu = ler("atualizacao.md"), cob = ler("cobertura.md");
   return { tipo: s.tipo, plan, pontos: s.pontos, semExtracao: s.semExtracao, contas, linhas, casas, molde, virada: virada && { id: virada, titulo: porId.get(virada.toLowerCase())?.["título"] ?? null },
-    arquivos: { cobertura: cob != null, molde: Boolean(molde) || existe("molde-migracao.md"), confronto: Boolean(p?.confronto) || existe("confronto.md"), foto: foto != null, mapa: existe(MAPA), provas: new Set(provas.map((x) => x.de)).size, atualizacao: atu != null },
+    arquivos: { cobertura: cob != null, molde: Boolean(molde) || existe("molde-migracao.md"), confronto: Boolean(p?.confronto) || existe("confronto.md"), foto: foto != null, mapa: s.tipo === "atualização" ? dosCenarios(ler) != null : existe(MAPA), provas: new Set(provas.map((x) => x.de)).size, atualizacao: atu != null },
     extracao: ext ? { pasta: p.extracao, em: ext.em ?? null, regras: ext.regras.filter((r) => !r.riscada).length } : cob != null ? { pasta: limpo(/^\*\*Extração:\*\*\s*(.+?)(?:\s+·.*)?$/m.exec(cob)?.[1]), em: null, regras: linhas.length } : null, foto: foto?.em ?? null,
     confronto: ext?.destino ? { em: ext.destino.em, arquivo: ext.destino.arquivo ? path.basename(ext.destino.arquivo) : null, situacoes: situ } : null, politica: p?.politica ?? null,
     perguntas: tab(cob, "Pergunta").map((l) => ({ pergunta: limpo(l.Pergunta), dono: limpo(l.Dono), segura: limpo(l.Segura).split(/,\s*/).filter(Boolean), ate: limpo(l["Até"]) || null, resposta: limpo(l.Resposta) || null })),
-    fora: tab(cob, "Não vai").map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), por: limpo(l["Aprovado por"]) })), excecoes: tab(cob ?? ler(MAPA), "Exceção").map((l) => ({ regras: limpo(l["Exceção"]), motivo: limpo(l.Motivo), por: limpo(l["Aceita por"]) })), descobertas: tab(cob, "Descoberta").map((l) => ({ texto: limpo(l.Descoberta), onde: limpo(l.Onde), item: limpo(l.Item) })),
+    fora: tab(cob, "Não vai").map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), por: limpo(l["Aprovado por"]) })), excecoes: tab(cob ?? dosCenarios(ler), "Exceção").map((l) => ({ regras: limpo(l["Exceção"]), motivo: limpo(l.Motivo), por: limpo(l["Aceita por"]) })), descobertas: lerPartes(cob ?? "").descobertas,
     atualizacao: atu == null ? null : { de: limpo(/\*\*De:\*\*\s*(.+?)\s*(?:·\s*\*\*Para|$)/m.exec(atu)?.[1]), para: limpo(/\*\*Para:\*\*\s*(.+)$/m.exec(atu)?.[1]), diagnostico: tab(atu, "Achado").map((l) => ({ achado: limpo(l.Achado), onde: limpo(l.Onde), situacao: limpo(l["Situação"]) })), decisoes: tab(atu, "Pergunta").map((l) => ({ pergunta: limpo(l.Pergunta), resposta: limpo(l.Resposta) || null, dono: limpo(l.Dono), ate: limpo(l["Até"]) || null })), saltos: tab(atu, "Salto").map((l) => ({ salto: limpo(l.Salto), termina: limpo(l["Termina com"]), fatias: limpo(l.Fatias) })) } };
 }
 

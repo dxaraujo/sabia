@@ -12,17 +12,17 @@ ofereça a `sa-setup.configurar` e pare.
 - **CI e validação verde** ("CI verde", nos fluxos, é isto). A linha CI dos Comandos do `.sabia/sabia.md` diz se há CI e
   qual MCP o lê. Com CI: o pipeline do último commit da branch, e o baseline é o último da branch base. Sem CI
   declarado, ou com o MCP fora do ar: a suíte completa local, com a saída na Evidência do MR; o baseline é a de antes de mexer. Vermelho do baseline não conta; nenhum teste verde pode ficar vermelho.
-- **Autonomia** (no `status.md`; na trivial, no loop do item): IA supervisionada, IA autopilot ou manual, escolhida ao
+- **Autonomia** (no `status.json`; na trivial, no loop do item): IA supervisionada, IA autopilot ou manual, escolhida ao
   assumir e fixa até o fim. No manual, só a geração do código-fonte é da pessoa. Pedido de trocar no meio → diga isso e siga na atual.
 - **Onde se grava**: o estado (`backlog.md`, linha da sprint) por commit direto na branch base; código e spec (delta,
-  design, tasks, `research.md`, `status.md`, `CT.csv`) só na branch `<id>`, com MR.
+  design, tasks, `research.md`, `status.json`, `CT.csv`) só na branch `<id>`, com MR.
 - **Branch**: em dia por rebase, como no passo `sa-desenvolver.codificar.atualizar` e na trava `sem-force`.
 - Pedido sobre outra tarefa → sugira uma sessão nova, sem impor.
 
 ## IA autopilot e vários repositórios
 
 - **IA autopilot**: antes do primeiro passo nessa autonomia, leia [ia-autopilot.md](~/.sabia/framework/skills/sa-desenvolver/references/ia-autopilot.md).
-- **Item em mais de um repositório** (a tabela Repositórios do `status.md`): leia
+- **Item em mais de um repositório** (a lista `repositorios` do `status.json`): leia
   [varios-repositorios.md](~/.sabia/framework/skills/sa-desenvolver/references/varios-repositorios.md).
 
 ## Subagentes

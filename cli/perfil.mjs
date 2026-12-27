@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const PERFIL = ".sabia/local/perfil.json";
-export const SCHEMA_PERFIL = "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/perfil.schema.json";
+const SCHEMA_PERFIL = "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/perfil.schema.json";
 export const AUTONOMIAS = ["IA supervisionada", "IA autopilot", "manual"];
 /** Quem não está no equipe.json pelo `usuario` do perfil: o quadro, a página do item e os passos ficam só leitura. */
 export const FORA_DA_EQUIPE = `o usuario do ${PERFIL} não está no equipe.json`;

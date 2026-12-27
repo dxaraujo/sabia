@@ -13,7 +13,7 @@ Lê os arquivos na hora: não há lista de controle a manter, então a resposta 
 
 | Situação | Quer dizer |
 |---|---|
-| em desenvolvimento na `ft-012` | a fatia está com ele, e as outras esperam o MR dela |
+| em desenvolvimento na `cor-ft-012` | a fatia está com ele, e as outras esperam o MR dela |
 | aprovado, falta implementar | o texto está certo, e nenhuma fatia o pegou ainda |
 | falta aprovar | ninguém aprovou o texto, ou ele mudou depois de aprovado |
 | implementado | é o que o sistema faz hoje |

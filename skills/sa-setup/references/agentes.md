@@ -38,29 +38,22 @@ Esquema fechado; chave desconhecida faz o gerador parar.
 | `sabia` | `"<versão>"` | a versão do Sabiá com que o projeto foi configurado; diferente da instalada → aviso |
 | `formato_spec` | `"kiro"` \| `"openspec"` | o formato da spec (`.kiro/specs/` ou `openspec/changes/`) |
 | `validar_spec` | `true` \| `false` (padrão `false`) | só no OpenSpec: o `openspec validate <change> --strict` roda no plano, no replanejar e antes do MR; `true` com o Kiro faz o gerador parar |
-| `equipes` | `[{"sigla": "cor", "nome": "Core", "planejamento": ".sabia/planejamento", "branch_base": "<branch>", "branches_base": {"<repositório>": "<branch>"}}]` | as equipes do projeto, uma ou mais (Sabiá 3). `sigla`: de 3 a 10 letras e números, sempre em minúsculas e sem acento (como todo id do Sabiá), única no projeto, fora das séries do Sabiá (`EP`, `FT`, `AT`, `ATA`, `ADR`, `DEV`…), e para sempre: entra no id (`cor-ft-031`), na branch, no commit e no EWM. Com uma equipe, `planejamento` é `.sabia/planejamento`; com várias, uma subpasta por equipe, nenhuma dentro da outra. `branch_base` sem `origin/`; `branches_base` é opcional. O time, a categoria e o backlog do EWM não ficam aqui: estão no `pa`, em `ccm.equipes.<sigla>`. A equipe ativa sai de `npx sabia equipe` |
-| `ids_com_sigla` | `true` \| `false` | obrigatória com `equipes`. `true` no projeto novo: todo id leva a sigla. `false` só no projeto que veio do Sabiá 2, com uma equipe, até a migração dos ids terminar: o id antigo (`ft-031`) é lido como da equipe, e o novo já nasce com a sigla |
+| `equipes` | `[{"sigla": "cor", "nome": "Core", "planejamento": ".sabia/planejamento", "branch_base": "<branch>", "branches_base": {"<repositório>": "<branch>"}}]` | as equipes do projeto, uma ou mais. `sigla`: de 3 a 10 letras e números, sempre em minúsculas e sem acento (como todo id do Sabiá), única no projeto, fora das séries do Sabiá (`EP`, `FT`, `AT`, `ATA`, `ADR`, `DEV`…), e para sempre: entra no id (`cor-ft-031`), na branch, no commit e no EWM. Com uma equipe, `planejamento` é `.sabia/planejamento`; com várias, uma subpasta por equipe, nenhuma dentro da outra. `branch_base` sem `origin/`; `branches_base` é opcional. O time, a categoria e o backlog do EWM não ficam aqui: estão no `pa`, em `ccm.equipes.<sigla>`. A equipe ativa sai de `npx sabia equipe` |
 | `integracao` | `"<branch>"` | a branch de integração; só com duas equipes ou mais |
 | `repositorios` | `[{"nome": "backend", "caminho": ".", "remoto": "<url-git>", "principal": true}, {"nome": "frontend", "caminho": "repos/frontend", "remoto": "<url-git>"}]` | só com mais de um repositório; sem a chave, o projeto é o repositório atual. Exatamente um `principal`, com `caminho` `"."`: guarda o `.sabia/` e as specs. O `caminho` dos outros é relativo à raiz dele e igual para todos; de preferência dentro dela, porque o Kiro e o opencode pedem permissão a cada acesso fora da pasta aberta. O `remoto` não leva usuário nem senha. A base da equipe em cada um é a `branch_base`, ou a de `branches_base`. O caminho de uma máquina só vai em `.sabia/local/repositorios.json`, fora do git: `{"frontend": "~/codigo/frontend"}` |
-| `produto` | `".sabia/planejamento"` | Sabiá 2, sem `equipes`: a pasta do produto. Com `equipes`, sai da raiz |
-| `branch_base` | `"<branch>"` | Sabiá 2, sem `equipes`: a branch base, sem `origin/`. Com `equipes`, sai da raiz (`equipes[].branch_base`) |
 | `prefixo_branch` | `{"fatia": "<prefixo>", "bug": "<prefixo>", "urgente": "<prefixo>"}` | o prefixo da branch de trabalho, por tipo do item (ex.: `feature/`, `bugfix/` e, para o bug de prioridade `crítica`, `hotfix/`; `""` = sem prefixo). É sempre o que o projeto escolheu na `sa-setup`: nenhum fluxo traz prefixo fixo |
 | `glossario` | `"doors"` \| `".sabia/glossario.md"` \| `null` | onde mora o glossário, escolha do projeto: `"doors"` = o GL do DOORS (só com os requisitos no ELM, pela `sa-elm.setup`); o arquivo = o oficial, um só do repositório (nenhum GL nos requisitos); `null` = sem glossário |
 | `adr` | `".sabia/adr"` (o padrão, sem a chave) \| `"<outra pasta>"` \| `null` | os ADRs opcionais: `<sigla>-NNNN-<titulo>.md`, com a sigla da equipe que decidiu e NNNN = o maior da sigla + 1 (`pab-0007-banco-de-filas.md`); `null` = o projeto não usa |
-| `elm` | `false` \| `{"pa": "<nome>", "itens": true \| false, "requisitos": true \| false, "bundle": "<caminho>"}` | gravada pela `sa-elm.setup`: `itens` = os itens de trabalho no EWM; `requisitos` = os requisitos no DOORS; sem as chaves, valem as duas; `bundle`, opcional, a pasta local dos requisitos; com `elm` diferente de `false`, os agentes recebem o MCP `elm`. `elm.regras` (Sabiá 2) é descontinuada: gera aviso e é ignorada |
+| `elm` | `false` \| `{"pa": "<nome>", "itens": true \| false, "requisitos": true \| false, "bundle": "<caminho>"}` | gravada pela `sa-elm.setup`: `itens` = os itens de trabalho no EWM; `requisitos` = os requisitos no DOORS; a chave que falta vale `true`; `bundle`, opcional, a pasta local dos requisitos; com `elm` diferente de `false`, os agentes recebem o MCP `elm`. |
 | `toolkits` | `{"<nome>": {"pasta": ".sabia/toolkits/<nome>", "versao": "…", "sha": "…" \| null, "fonte": {…}}}` | os toolkits ligados, gravados por `sabia toolkits instalar`: a cópia no projeto (o manifesto na `pasta`, as skills na pasta de `pasta_skills`); `fonte` é de onde veio, para o `atualizar` |
 | `pasta_skills` | ausente (= `.agents/skills`) \| `"por-alvo"` | para onde o `sabia toolkits` copia as skills dos toolkits: `.agents/skills/` (padrão; o Kiro IDE e o opencode leem sozinhos, o Kiro CLI pelo `skill://` de cada agente) ou uma cópia na pasta de cada alvo (`.kiro/skills/`, `.opencode/skills/`). Decidido na `sa-setup`; trocar e rodar `sabia toolkits instalar` refaz a cópia |
-| `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>"}]` | as skills de toolkit com `passo`; vão ao agente que roda o passo e ao subagente dele. `agente` (agente de toolkit) é descontinuado: é ignorado, e o `sabia atualizar` o tira |
+| `passos` | `[{"toolkit": "<nome>", "skill": "<caminho no toolkit.json>"}]` | as skills de toolkit com `passo`; vão ao agente que roda o passo e ao subagente dele. |
 | `agentes.<agente>.modelo` | `"<modelo>"` | o modelo, se não for o padrão |
 | `agentes.<agente>.mcp` | `["<servidor>/<tool>" \| "<servidor>"]` | MCPs do projeto (banco: só a tool de consulta) |
 | `agentes.<agente>.skills` | `["skill://.agents/skills/<skill>/SKILL.md"]` (com o prefixo `skill://`) | skills extras (de toolkit) |
 | `agentes.<agente>.subagentes` | `[{"nome": "<agente>", "para": "<quando usar>"}]` | agentes do projeto como subagentes |
 
 `<agente>` ∈ `sa-desenvolvedor` · `sa-especificador`.
-`agentes.<agente>.permissao` (Sabiá 2) é descontinuada: gera aviso e é ignorada. `agentes.sa-pesquisador`,
-`agentes.sa-revisor` e `agentes.sa-verificador` (Sabiá 3.0.1) são descontinuadas: geram o aviso "descontinuada: o que
-ela tinha passou ao sa-desenvolvedor", e as skills e os MCPs delas se somam aos do `sa-desenvolvedor`.
-`agentes.sa-autopilot` gera aviso e é ignorada.
 
 ## `catalogo.json`
 
@@ -77,9 +70,6 @@ regras de permissão: os limites finos (harness, segredos, git destrutivo, rede,
   autopilot da especificação rodam numa cópia do agente da sessão, de contexto novo, com a skill do papel. Só a sessão
   principal lança subagente (trava `um-nivel-de-subagente`); os limites do papel (nada muda na pesquisa e na revisão,
   só o `CT.csv` na verificação) estão na skill dele.
-
-Os agentes que saíram (`sa-autopilot`, `sa-pesquisador`, `sa-revisor`, `sa-verificador`): o gerador apaga o
-`.kiro/agents/<nome>.json` e o `.opencode/agents/<nome>.md` deles quando existem e diz o que removeu.
 
 ## Saída
 
@@ -108,13 +98,12 @@ do `sa-<nome>.md`:
   Tipos HF, UC, REG, MSG, EL, RF e RNF → `sa-especificador`; ET as-built → `sa-desenvolvedor`. Os critérios de
   revisão e a `verificacao` vão ao prompt do `sa-desenvolvedor`, como "na revisão (`sa-revisar.revisar`)" e "na
   verificação (`sa-verificar.verificar`)". O desvio da codificação é `sa-desenvolver.codificar.tarefa`: a skill vai
-  ao subagente da tarefa. Agentes de toolkit (`agentes[]` do `toolkit.json`, `passo.agente`) saíram: geram aviso e são
-  ignorados. Ver [toolkits.md](toolkits.md).
+  ao subagente da tarefa. Ver [toolkits.md](toolkits.md).
 - **Regra de chamada:** chama **em linha** → roda o fluxo chamado e volta ao passo; chama **subagente** → chama o
   agente e continua com a resposta; **passa a** → o fluxo termina, diz a próxima e para.
 
 ## Testes
 
 Os testes do gerador, no repositório do Sabiá, cobrem os 2 agentes × 2 formatos, a capacidade, o agente sem branch
-nem URL do projeto, as chaves descontinuadas, a remoção dos agentes antigos, as travas em texto, o mapeamento dos
-papéis e o aviso do agente de toolkit. Os projetos pegam a mudança com "regenerar os agentes".
+nem URL do projeto, as travas em texto e o mapeamento dos
+papéis. Os projetos pegam a mudança com "regenerar os agentes".

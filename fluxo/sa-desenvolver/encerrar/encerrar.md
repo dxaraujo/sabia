@@ -1,16 +1,16 @@
 ---
 {"fluxo": "encerrar", "dono": "sa-desenvolvedor",
- "quando": ["MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec, worktree e o resumo do loop do item", "mergeia a ft-031", "o MR da ft-031 foi aprovado", "MR mergeado", "fecha a ft-031"],
+ "quando": ["MR com CI verde, aprovado por outro desenvolvedor (o recomendado) ou pelo próprio autor: merge, concluida na branch base, épico concluido na última fatia, archive da spec, worktree e o resumo do loop do item", "mergeia a cor-ft-031", "o MR da cor-ft-031 foi aprovado", "MR mergeado", "fecha a cor-ft-031"],
  "travas_gerais": ["sim-da-pessoa", "sem-force", "elm-pela-sa-elm", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "nao", "saidas": {"concluida com a spec por arquivar": "archive", "concluida com a spec já arquivada, ou trivial": "worktree", "MR já mergeado (auto-merge ou UI), todos eles no item em mais de um repositório": "concluir"}},
-   {"id": "ler-mr", "saidas": {"conflito com a branch base: retrabalho": "→ sa-desenvolver.codificar", "uma linha da tabela sem MR": "→ sa-desenvolver.codificar", "fechado sem merge": "fim", "Draft: o autor ainda não pediu revisão": "fim"}},
-   {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"falta a validação verde": "fim", "sem outro revisor e sem a revisão e a verificação do agente na Evidência": "fim", "a pessoa pede a revisão antes do merge": "fim", "a virada com regra ou cenário sem prova": "fim"}},
+   {"id": "ler-mr", "saidas": {"conflito com a branch base: retrabalho": "→ sa-desenvolver.codificar", "um repositório do item sem MR": "→ sa-desenvolver.codificar", "fechado sem merge": "fim", "Draft: o autor ainda não pediu revisão": "fim"}},
+   {"id": "aprovacao", "travas": ["revisao-independente", "pr-lido-por-pessoa"], "saidas": {"a pessoa pede a revisão antes do merge": "fim"}},
    {"id": "merge", "saidas": {"sem o sim ao merge": "fim", "a branch está atrás da base num projeto fast-forward ou semi-linear: rebase no retrabalho": "→ sa-desenvolver.codificar"}},
-   {"id": "concluir", "apelidos": ["conferir"], "saidas": {"não mergeado": "fim", "falta o MR de outro repositório": "fim", "a gravação na branch base parou": "fim"}},
+   {"id": "concluir", "saidas": {"não mergeado": "fim", "falta o MR de outro repositório": "fim", "a gravação na branch base parou": "fim"}},
    {"id": "finalizar", "chama": "sa-elm.finalizar"},
    {"id": "archive", "chama": "sa-especificar.archive"},
-   {"id": "worktree", "apelidos": ["seguir"], "saidas": {"seguir para a próxima": "→ sa-desenvolver.iniciar", "sem o sim": "fim"}},
+   {"id": "worktree", "saidas": {"seguir para a próxima": "→ sa-desenvolver.iniciar", "sem o sim": "fim"}},
    {"id": "gravar", "de": "commit-na-branch-base"}
  ]}
 ---

@@ -1,6 +1,6 @@
 ---
 {"fluxo": "item", "dono": "sa-desenvolvedor",
- "quando": ["consulta do item: recebe '<id>' (EP, FT, AT…, ib ou tarefa do EWM), mostra o estado e diz a skill.fluxo dona, com 'seguir agora?'", "<id>", "vamos trabalhar na ft-031", "pegar a at-012", "retomar a ft-031"],
+ "quando": ["consulta do item: recebe '<id>' (EP, FT, AT…, ib ou tarefa do EWM), mostra o estado e diz a skill.fluxo dona, com 'seguir agora?'", "<id>", "vamos trabalhar na cor-ft-031", "pegar a cor-at-012", "retomar a cor-ft-031"],
  "travas_gerais": ["elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"sem .sabia/sabia.md": "fim"}},

@@ -29,7 +29,7 @@ toolkit** do `.sabia/sabia.md` (gravada pela `sa-setup`), que vale também na se
 compilação: a skill instalada só marca o gancho (⇢ na tabela do fluxo) no passo com desvio, e o desvio vem do projeto.
 
 No `toolkit.json`, `passo.passo` é o id do passo no formato `skill.fluxo.passo`, com o `para` e, opcionais, os
-`arquivos` (globs). O `agente` e os `agentes[]` (agentes de toolkit) são descontinuados: geram aviso e são ignorados. Só vale em passo com `"desvio": true` na definição do fluxo — hoje o da tabela abaixo.
+`arquivos` (globs). Só vale em passo com `"desvio": true` na definição do fluxo — hoje o da tabela abaixo.
 
 ## Os passos
 
@@ -46,7 +46,7 @@ sessão, registrado em Desvios). Com o desvio:
    `research.md` (onde existem), os pontos de teste e os Comandos do `.sabia/sabia.md`.
 2. O subagente carrega a skill, trabalha e devolve o que fez (arquivos e resumo). Não lança outro subagente.
 3. A sessão principal confere o `git status` (só os arquivos da tarefa) e o contrato e segue o fluxo. Fora do
-   contrato → devolve uma vez com o que falta; de novo fora → registra em Desvios do `status.md`.
+   contrato → devolve uma vez com o que falta; de novo fora → registra em Desvios do `status.json`.
 
 ## Tipos com skill de toolkit
 
@@ -63,7 +63,7 @@ com o template do tipo, lidos pelo caminho na pasta do toolkit, ou, sem eles, as
   gerador recusam o toolkit; sem agente, a seção **Tipos com skill de toolkit** do `.sabia/sabia.md`.
 - **Contrato, na volta ao passo:** o arquivo pela coluna Arquivo do catálogo, no formato do Sabiá (no requisito,
   o do `sa-elm/elm-arquivo.md`, com o corpo pelo template do tipo). Fora dele → o dono completa no próprio passo e registra em Desvios do
-  `status.md`.
+  `status.json`.
 - **Template do núcleo:** o toolkit não troca template do Sabiá. A cópia do projeto em
   `.sabia/template/requisitos/template-<tipo>.md` vale sobre o template em vigor do tipo, do Sabiá ou do toolkit.
 - **Continua do Sabiá:** o catálogo (sigla, arquivo, ELM), a revisão (o toolkit só acrescenta itens de critério de revisão), a

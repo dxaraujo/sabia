@@ -1,5 +1,5 @@
 ---
-{"resumo": "Atribuição na branch base (em-andamento, responsável, tamanho, linha da sprint), branch <id> na sessão ou numa worktree da IA autopilot, pasta da spec com o status.md e o push da branch, que mostra a atribuição ao time."}
+{"resumo": "Atribuição na branch base (em-andamento, responsável, tamanho, linha da sprint), branch <id> na sessão ou numa worktree da IA autopilot, pasta da spec com o status.json e o push da branch, que mostra a atribuição ao time."}
 ---
 ## Entrada
 
@@ -27,9 +27,9 @@ worktree dela: limpa → siga; sem ela → `git worktree add .sabia/local/wt/<id
      com `<raiz>` absoluta. O que não está na máquina → `npx sabia repos clonar <nome>` (com o "sim").
 3. **Pasta da spec**, só na rápida e no completo: `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`, com o id
    completo e o slug da ficha em minúsculas (já existe por causa do protótipo → reaproveite), com:
-   - o `status.md`, pelo template `sa-desenvolver/status.md`: Trilha, Autonomia, Fase `—`, MR `—`, sem a linha
-     Publicação, seções vazias e o Retomar `Feito: item assumido · Próximo: sa-plano.plano`. Com mais de um repositório
-     no projeto, a tabela Repositórios, uma linha por repositório do item; com um só, sem a seção;
+   - o `status.json`, pelo template `sa-desenvolver/status.md`: `id`, `titulo`, `trilha`, `autonomia` e o
+     `retomar` `Feito: item assumido · Próximo: sa-plano.plano`. Com mais de um repositório
+     no projeto, os `repositorios`, um por repositório do item; com um só, sem o campo;
    - no Kiro, o `.config.kiro` do template `sa-plano/spec-kiro.md` (`specId` = um UUID novo, `workflowType`
      `requirements-first`, `specType` `feature` na fatia e `bugfix` no bug);
    - no OpenSpec, o `.openspec.yaml` do template `sa-plano/spec-openspec.md`, se ainda não existe.
@@ -44,6 +44,6 @@ worktree dela: limpa → siga; sem ela → `git worktree add .sabia/local/wt/<id
 - Um repositório com a árvore suja → mostre qual, sem criar a branch nos outros.
 - A branch existe no remoto com outro dono → mostre de quem é.
 - A worktree está suja ou em outra branch → mostre o `git status` dela: quem resolve é a pessoa.
-- A pasta já tem o `status.md` de outra branch → mostre.
+- A pasta já tem o `status.json` de outra branch → mostre.
 - OpenSpec sem a pasta `openspec/` na raiz → ofereça a `sa-setup.configurar`.
 - O push falhou (permissão ou rede) → mostre o erro e o comando pronto, e siga com a branch local.

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Roadmap opcional: cria e revê as releases e as sub-releases (objetivos, datas, itens), conclui (quem tem produto) e converte o formato antigo."}
+{"resumo": "Roadmap opcional: cria e revê as releases e as sub-releases (objetivos, datas, itens) e conclui (quem tem produto)."}
 ---
 ## Entrada
 
@@ -24,8 +24,7 @@ coluna `release` de um item muda também na página dele, no painel.
   coluna `depende de` dos itens e pelos avisos do `sabia roadmap`; quem tem `produto` confirma.
 - **Itens**: a coluna `release` do `backlog.md`, com o nome da release. Proponha os itens sem release, na ordem de valor e
   risco (a maior incerteza mais cedo). No épico, a coluna vale para as fatias que não têm a própria; ao mudar o épico de
-  release, pergunte se as fatias abertas vão junto. O item concluído fica na release em que saiu. O backlog sem a coluna
-  a ganha depois de `pai`.
+  release, pergunte se as fatias abertas vão junto. O item concluído fica na release em que saiu.
 - **Sub-release**: uma seção como a release, com `Dentro de` = o nome da release, logo depois dela (ou das irmãs).
   Um nível só: a sub-release não tem sub-release. As datas dentro do período da release. Ao criar a primeira sub-release de uma
   release com itens, pergunte para qual sub-release vai cada um: a coluna de cada item passa a ter o nome dela.
@@ -33,9 +32,6 @@ coluna `release` de um item muda também na página dele, no painel.
   quem tem `produto` "a <release> está concluída?". Só com o "sim" dela, `Concluída em` = hoje (ou a data que ela der).
   Sem quem tem `produto` na sessão, mostre os nomes com a booleana e não grave a conclusão. A sub-release conclui
   do mesmo jeito; a release com sub-releases só depois de todas elas (com alguma aberta, recuse e diga quais).
-- **Formato antigo** (a tabela `Release | Objetivo | Épicos | Previsão`, que o `sabia roadmap` avisa): converta para
-  uma seção por release, pedindo o Início e o Fim de cada uma (a Previsão antiga é só a sugestão do Fim); os épicos
-  ganham a release na coluna do backlog; o que não é id (`a moldar (sa-refinar.moldar)`) sai.
 
 Mostre o arquivo e as linhas do backlog que mudam e, com o "ok", grave os dois num commit só, pelo passo `commit-na-branch-base`, commit `planejamento: roadmap` (com a
 conclusão, `planejamento: roadmap <release> concluída`).

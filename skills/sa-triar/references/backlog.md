@@ -15,30 +15,30 @@ desse início até o `concluida_em` do backlog.
 
 | id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | R2 | | ana.souza | 612010 | autenticacao | | | 2026-10-02 | |
-| ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | ep-03 | R2 | ft-030 | ana.souza | | autenticacao | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
-| ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | | | externo: suporte | 4567 | autenticacao, legado | | | 2026-10-20 | |
-| ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | ep-03 | R2 | | ana.souza | | autenticacao | | | 2026-10-12 | 2026-11-06 |
-| at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | | | externo: financeiro | | | | | 2026-11-03 | |
+| cor-ep-03 | Bloqueio de conta por tentativas | épico | fatiado | | | | | R2 | | ana.souza | 612010 | autenticacao | | | 2026-10-02 | |
+| cor-ft-031 | Bloquear após 3 tentativas inválidas | fatia | impedida | | M | | cor-ep-03 | R2 | cor-ft-030 | ana.souza | | autenticacao | ambiente de homologação fora do ar · por externo: infra · desde 2026-11-11 · de elegivel | | 2026-10-12 | |
+| cor-ft-034 | Erro 500 no login com senha vazia | bug | em-andamento | crítica | P | joao.lima | | | | externo: suporte | 4567 | autenticacao, legado | | | 2026-10-20 | |
+| cor-ft-030 | Contador de tentativas inválidas | fatia | concluida | | M | ana.souza | cor-ep-03 | R2 | | ana.souza | | autenticacao | | | 2026-10-12 | 2026-11-06 |
+| cor-at-012 | Extrair contas bloqueadas de outubro | sustentação | nova | | | | | | | externo: financeiro | | | | | 2026-11-03 | |
 ```
 
 ## Colunas
 
 | Campo | Valores | Quem preenche |
 |---|---|---|
-| `id` | `ep-nn` (épico) · `ft-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`); com a chave `equipes`, com a sigla da equipe na frente (`cor-ft-031`, `cor-ep-04`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série (da sigla; com `ids_com_sigla: false`, também os antigos sem sigla) + 1, contando as canceladas, lido depois do pull |
+| `id` | `ep-nn` (épico) · `ft-nnn` (fatia e bug) · `<categoria>-nnn` (sustentação: `AT` · `IM` · `BD` · `IN` · `OP` · `EX`), com a sigla da equipe na frente (`cor-ft-031`, `cor-ep-04`) | o cadastro comum e a `sa-elm.importar-backlog`: maior id da série da sigla + 1, contando as canceladas, lido depois do pull |
 | `título` | o comportamento ou pedido em linguagem do negócio, numa linha; o `<slug>` dos arquivos sai daqui (até 5 palavras, kebab-case, minúsculas, sem acento) | quem cadastro; a `sa-triar.triar` e a `sa-refinar` ajustam |
 | `tipo` | `épico` · `fatia` · `bug` · `sustentação` | o cadastro; a `sa-triar.triar` confirma; do EWM, Defeito → bug e Item de Backlog → fatia |
 | `status` | abaixo, por tipo | cada fluxo, na sua transição |
 | `prioridade` | `crítica` · vazio | o cadastro, só quando quem cadastra tem `produto` e marca urgente · `sa-triar.triar` · `sa-atender.atender` |
-| `tamanho` | `P` (horas) · `M` (≈ 1 dia) · `G` (2–3 dias) · vazio (épico e sustentação); maior que G é épico | `sa-triar.triar` · `sa-refinar.fatiar` · `sa-refinar.detalhar` |
+| `tamanho` | `P` (horas) · `M` · `G` (dias, na chave `tamanhos` do `acordos.json`) · vazio (épico e sustentação); maior que G é épico | `sa-triar.triar` · `sa-refinar.fatiar` · `sa-refinar.detalhar` |
 | `responsável` | `usuario` do `equipe.json` · vazio | `sa-desenvolver.iniciar` (fatia e bug) · `sa-atender.atender` (sustentação) · `sa-prd.prd` (quem assume a especificação do épico) |
 | `pai` | `ep-nn` · vazio (épico e sustentação: sempre vazio) | `sa-refinar.fatiar` · `sa-triar.triar` |
-| `release` | o nome de uma release do `roadmap.md` (a que tem sub-releases, não: o item vai numa delas) · vazio. A fatia e o bug sem ela valem a do épico pai; a sustentação não precisa. O backlog antigo, sem a coluna, a ganha depois do `pai` na primeira gravação que a usa | quem tem `produto`: a `sa-planejamento.inicial` ou a página do item, no painel · `sa-refinar.fatiar` e o cadastro copiam a do épico |
-| `depende de` | os ids que precisam terminar antes deste, separados por vírgula · vazio. Fatia, bug e épico (o épico vale por todas as fatias dele); a sustentação, não. Só do backlog da própria equipe: o que espera outra equipe é impedimento (`motivo`). Ciclo e id que não existe são recusados. O backlog antigo, sem a coluna, a ganha depois da `release` na primeira gravação que a usa | `sa-refinar.fatiar` (o Depende de aprovado) · quem tem `produto` ou `especificador`, na página do item do painel ou pelo agente |
+| `release` | o nome de uma release do `roadmap.md` (a que tem sub-releases, não: o item vai numa delas) · vazio. A fatia e o bug sem ela valem a do épico pai; a sustentação não precisa | quem tem `produto`: a `sa-planejamento.inicial` ou a página do item, no painel · `sa-refinar.fatiar` e o cadastro copiam a do épico |
+| `depende de` | os ids que precisam terminar antes deste, separados por vírgula · vazio. Fatia, bug e épico (o épico vale por todas as fatias dele); a sustentação, não. Só do backlog da própria equipe: o que espera outra equipe é impedimento (`motivo`). Ciclo e id que não existe são recusados | `sa-refinar.fatiar` (o Depende de aprovado) · quem tem `produto` ou `especificador`, na página do item do painel ou pelo agente |
 | `relator` | `usuario` do `equipe.json` · `externo: <área ou nome>` | o cadastro · `sa-elm.importar-backlog` |
 | `ib` | só o número do IB no EWM · vazio | `sa-elm.item` · `sa-elm.importar-backlog` |
-| `tags` | lista livre separada por `, ` (até 5; minúsculas, sem acento, kebab-case, até 30 caracteres), para todo tipo · vazio. O backlog antigo, sem a coluna, a ganha depois do `ib` na primeira gravação que a usa. Tag nova parecida com uma já gravada (`sabia tags --parecidas <tag…>`): mostre as parecidas e pergunte se usa uma delas ou cria a nova; nunca troque sozinho | o cadastro · qualquer pessoa da equipe (o painel ou o agente) · `sa-refinar.fatiar` sugere as do épico · juntar duas: `sabia tags --juntar <de> <para>` |
+| `tags` | lista livre separada por `, ` (até 5; minúsculas, sem acento, kebab-case, até 30 caracteres), para todo tipo · vazio. Tag nova parecida com uma já gravada (`sabia tags --parecidas <tag…>`): mostre as parecidas e pergunte se usa uma delas ou cria a nova; nunca troque sozinho | o cadastro · qualquer pessoa da equipe (o painel ou o agente) · `sa-refinar.fatiar` sugere as do épico · juntar duas: `sabia tags --juntar <de> <para>` |
 | `motivo` | só com o status `impedida`, `impedido`, `cancelada` ou `cancelado`; formato abaixo | quem impede ou cancela; fica vazia quando o item é liberado |
 | `obs` | convenções abaixo, separadas por ` · `; o resto é texto livre | quem causa a anotação |
 | `entrou_em` | AAAA-MM-DD: o dia em que o item entrou no backlog | o cadastro comum · `sa-elm.importar-backlog` |
@@ -70,7 +70,7 @@ A elegível que perde a aprovação da ficha volta a `aceita`. O item que sai da
 
 ## Coluna `depende de`
 
-O item com alguém em aberto na coluna **espera**: o quadro mostra "espera ft-030", e o status não muda. Não é
+O item com alguém em aberto na coluna **espera**: o quadro mostra "espera cor-ft-030", e o status não muda. Não é
 `impedida`, que é bloqueio de fora. Quem ele espera foi cancelado → a precedência deixa de contar, e o painel avisa
 para rever. `npx sabia cronograma --validar` confere a coluna inteira. No escopo `fechado`, dela saem o caminho crítico
 e o `cronograma.md` (o template `sa-planejamento/cronograma.md`). A ordem entre as releases é a do `roadmap.md`.
@@ -124,9 +124,11 @@ O Sabiá só avisa: o item continua impedido até a pessoa liberar. Na equipe qu
 | `cadastro por <usuario> em AAAA-MM-DD` | quem cadastrou o item (o relator é quem pediu); gravado pelo cadastro comum e pelo **+ Novo item** do painel |
 | `triagem por <usuario> em AAAA-MM-DD` | quem decidiu a triagem (aceito, duplicado, recusa ou agora não), pela `sa-triar.triar`, pela `sa-refinar.fatiar` (a fatia nasce triada) ou pelo painel |
 | `refinamento por <usuario> em AAAA-MM-DD` | quem conduziu o último refinamento: a `sa-refinar.detalhar` (fatia e bug) ou a `sa-refinar.moldar` (épico); a anotação anterior é trocada |
+| `cancelamento por <usuario> em AAAA-MM-DD` | quem cancelou, pela `sa-status.situacao`; na triagem vale o `triagem por` |
 | `impedida AAAA-MM-DD a AAAA-MM-DD: <motivo>` | o item foi liberado; o período impedido fica no histórico |
 | `saiu da <AAAA>/Sprint <nn> em AAAA-MM-DD (<trabalho> · iniciada em <data> · <tarefas>)` | o item foi devolvido ao backlog no meio da sprint; guarda o que as tarefas abertas tinham |
-| `reserva de capacidade estourada: <decisão> (<usuario>, AAAA-MM-DD)` | a reserva de capacidade do atendimento estourou e o produto decidiu |
+| `reserva de capacidade estourada, <n> de <total>: <decisão> (<usuario>, AAAA-MM-DD)` | a reserva de capacidade do atendimento estourou, e quem decidiu o quê |
+| `virada com farol <cor>, desvio aceito por <usuario> em AAAA-MM-DD` | o item da virada fechou com pendência; o que faltava está nos Desvios da virada do `cobertura.md` |
 
 ## Id estável
 

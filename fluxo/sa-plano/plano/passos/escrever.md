@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O delta, os fatos da pesquisa, as decisões, a trilha (`status.md`), o tipo (fatia ou bug) e o `formato_spec`.
+O delta, os fatos da pesquisa, as decisões, a trilha (`status.json`), o tipo (fatia ou bug) e o `formato_spec`.
 
 ## Faça
 
@@ -15,7 +15,7 @@ O delta, os fatos da pesquisa, as decisões, a trilha (`status.md`), o tipo (fat
    | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md` + delta MODIFIED + `tasks.md` |
    | completo | `requirements.md` → `design.md` → `tasks.md` | `proposal.md` + delta + `design.md` + `tasks.md` |
 
-   Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `status.md` e, no completo, o `research.md`.
+   Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `status.json` e, no completo, o `research.md`.
 2. Escreva todas as partes de uma vez, na ordem da matriz: a revisão e a aprovação são do plano inteiro.
 3. **Sem repetir.** O requisito mora no arquivo dele, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nn` e o id, sem
    copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da pasta: até

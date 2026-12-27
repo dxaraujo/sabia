@@ -21,7 +21,7 @@ function repo(nome) {
 }
 
 test("cfd: conta fatias e bugs por etapa; épico, sustentação e cancelada ficam fora", () => {
-  const t = backlog(["ft-001", "fatia", "concluida"], ["ft-002", "bug", "em-andamento"], ["ft-003", "fatia", "cancelada"], ["ep-01", "épico", "em-andamento"], ["at-001", "sustentação", "nova"], ["ft-004", "fatia", "impedida"], ["ft-005", "fatia", ""]);
+  const t = backlog(["pab-ft-001", "fatia", "concluida"], ["pab-ft-002", "bug", "em-andamento"], ["pab-ft-003", "fatia", "cancelada"], ["pab-ep-01", "épico", "em-andamento"], ["pab-at-001", "sustentação", "nova"], ["pab-ft-004", "fatia", "impedida"], ["pab-ft-005", "fatia", ""]);
   assert.deepEqual(contagemDe(t), v({ c: 1, a: 1, i: 1, n: 1 }));
   assert.deepEqual(contagemDe(t.replaceAll("\n", "\r\n")), contagemDe(t));
   assert.deepEqual(contagemDe(backlog()), v({}));  // a tabela vazia é zero; sem a tabela, não há o que contar
@@ -35,16 +35,16 @@ test("cfd: vale o último retrato do dia, e o dia sem commit repete o anterior",
 });
 
 test("cfd no git: dois commits no dia, dia sem commit, cancelamento, a pasta que mudou de lugar e o merge", () => {
-  const { raiz, git, gravar } = repo("a"), F = (n, st) => [`ft-00${n}`, "fatia", st];
+  const { raiz, git, gravar } = repo("a"), F = (n, st) => [`pab-ft-00${n}`, "fatia", st];
   gravar("2026-03-02", backlog(F(1, "nova")), "planejamento");
   gravar("2026-03-02", backlog(F(1, "aceita"), F(2, "nova")), "planejamento");
   // a pasta muda, sem mexer no texto
   fs.mkdirSync(path.join(raiz, ".sabia"), { recursive: true }); git("2026-03-04", "mv", "planejamento", PLAN); git("2026-03-04", "commit", "-q", "-m", "move");
   // uma branch com um backlog velho, juntada depois: vale a linha principal
-  git("2026-03-04", "checkout", "-q", "-b", "ft-001"); fs.writeFileSync(path.join(raiz, "x.txt"), "x"); git("2026-03-05", "add", "-A"); git("2026-03-05", "commit", "-q", "-m", "código");
+  git("2026-03-04", "checkout", "-q", "-b", "pab-ft-001"); fs.writeFileSync(path.join(raiz, "x.txt"), "x"); git("2026-03-05", "add", "-A"); git("2026-03-05", "commit", "-q", "-m", "código");
   git("2026-03-05", "checkout", "-q", "main");
   gravar("2026-03-05", backlog(F(1, "em-andamento"), F(2, "cancelada")));
-  git("2026-03-06", "merge", "-q", "--no-ff", "-m", "merge", "ft-001");
+  git("2026-03-06", "merge", "-q", "--no-ff", "-m", "merge", "pab-ft-001");
   const atual = backlog(F(1, "concluida"), F(2, "cancelada")), hoje = "2026-03-07", r = cfdDe(raiz, { plan: PLAN, base: "main", atual, hoje, exec });
   assert.equal(r.inicio, "2026-03-02");
   assert.deepEqual(r.dias, [v({ ac: 1, n: 1 }), v({ ac: 1, n: 1 }), v({ ac: 1, n: 1 }), v({ a: 1 }), v({ a: 1 }), v({ c: 1 })]);
@@ -59,7 +59,7 @@ test("cfd no git: dois commits no dia, dia sem commit, cancelamento, a pasta que
 
 test("cfd: sem git, sem histórico e sem o backlog", () => {
   const raiz = path.join(TMP, "sem"); fs.mkdirSync(raiz);
-  const op = { plan: PLAN, atual: backlog(["ft-001", "fatia", "nova"]), hoje: "2026-03-07" };
+  const op = { plan: PLAN, atual: backlog(["pab-ft-001", "fatia", "nova"]), hoje: "2026-03-07" };
   assert.match(cfdDe(raiz, { ...op, exec: () => ({ status: 128, stdout: "" }) }).aviso, /não está no git/);
   assert.equal(cfdDe(raiz, { ...op, atual: null, exec }), null);
   assert.equal(cfdDe(raiz, op), null);
@@ -70,7 +70,7 @@ test("cfd: sem git, sem histórico e sem o backlog", () => {
 });
 
 test("cfd: o commit novo aparece sem reler os antigos, e a sabia metricas traz o campo", () => {
-  const { raiz, gravar } = repo("b"), F = (st) => backlog(["ft-001", "fatia", st]);
+  const { raiz, gravar } = repo("b"), F = (st) => backlog(["pab-ft-001", "fatia", st]);
   gravar("2026-03-02", F("nova"));
   let lidos = 0; const conta = (c, a, o) => { if (a.includes("cat-file")) lidos += o.input.trim().split("\n").length; return exec(c, a, o); }, ler = (hoje) => cfdDe(raiz, { plan: PLAN, base: "main", atual: fs.readFileSync(path.join(raiz, PLAN, "backlog.md"), "utf8"), hoje, exec: conta });
   ler("2026-03-03"); ler("2026-03-03"); assert.equal(lidos, 1);

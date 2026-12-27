@@ -8,9 +8,9 @@
 
 | Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |
 |---|---|---|---|---|---|
-| ft-031 | especificação | bia.lima | ESP 4520 | 2026-11-09 | 2026-11-10 |
-| ft-031 | desenvolvimento | ana.souza | DEV 4512 | 2026-11-10 | |
-| at-012 | atendimento | caio.reis | | 2026-11-11 | 2026-11-11 |
+| cor-ft-031 | especificação | bia.lima | ESP 4520 | 2026-11-09 | 2026-11-10 |
+| cor-ft-031 | desenvolvimento | ana.souza | DEV 4512 | 2026-11-10 | |
+| cor-at-012 | atendimento | caio.reis | | 2026-11-11 | 2026-11-11 |
 ```
 
 - Só na equipe com `"modo": "kanban"` no `acordos.json`. Um arquivo só, sem sprint, meta, capacidade, review nem retro. Nasce

@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { versaoMenor } from "./compilar.mjs";
 
 /** O que do framework vai no pacote do npm (cli/framework/), ao lado do CLI. */
 export const PARTES = ["plugin.json", "mcp.json", "README.md", "LICENSE", "fluxo", "skills", "template", "schemas"];
@@ -28,15 +29,21 @@ export function gravarInstalacao(raiz, inst) {
   fs.writeFileSync(path.join(raiz, INSTALACAO), JSON.stringify({ ...inst, skills }, null, 2) + "\n");
 }
 
-/**
- * O framework de um projeto com o Sabiá, para o gerador de agentes, a rota e a validação: nada dele fica no projeto
- * (as skills compiladas em .agents/skills/ levam tudo o que usam). É o que vem com o CLI, se for a versão do
- * .sabia/instalacao.json, ou a pasta de onde o projeto foi instalado (desenvolvimento do Sabiá); senão, o erro diz qual CLI usar.
- */
+/** Por que este CLI não serve a um projeto na versão `versao`, ou nulo quando serve: o Sabiá só conhece o formato dele. */
+export function motivoDaVersao(versao, onde = "o projeto está") {
+  const fw = frameworkEmbutido(), minha = fw && versaoDe(fw);
+  if (!minha || !versao || versao === minha) return null;
+  return versaoMenor(versao, minha) ? `${onde} no formato do Sabiá ${versao}, e este é o ${minha}: rode npx sabia atualizar, que mostra o que muda antes de mudar`
+    : `${onde} no formato do Sabiá ${versao}, mais novo que este (${minha}): rode com npx sabia@${versao}`;
+}
+/** O mesmo, para o projeto de uma pasta; sem o Sabiá nela, nulo. */
+export const foraDaVersao = (raiz) => motivoDaVersao(lerInstalacao(raiz)?.versao);
+
+/** O framework de um projeto com o Sabiá, para o gerador de agentes, a rota e a validação: o que vem com o CLI. Nada dele fica no projeto
+ *  (as skills compiladas em .agents/skills/ levam tudo o que usam). */
 export function frameworkDoProjeto(raiz) {
-  const inst = lerInstalacao(raiz), embutido = frameworkEmbutido();
-  if (!inst) throw new Error("o Sabiá não está neste projeto — na raiz, rode: npx sabia instalar");
-  if (embutido && versaoDe(embutido) === inst.versao) return embutido;
-  if (inst.fonte && path.isAbsolute(inst.fonte) && ehFramework(inst.fonte) && versaoDe(inst.fonte) === inst.versao) return inst.fonte;
-  throw new Error(`o projeto usa o Sabiá ${inst.versao} e este CLI é o ${embutido ? versaoDe(embutido) : "sem framework"} — rode com: npx sabia@${inst.versao}`);
+  if (!lerInstalacao(raiz)) throw new Error("o Sabiá não está neste projeto — na raiz, rode: npx sabia instalar");
+  const fora = foraDaVersao(raiz), fw = frameworkEmbutido();
+  if (fora || !fw) throw new Error(fora ?? "este CLI está sem o framework: rode com npx sabia");
+  return fw;
 }

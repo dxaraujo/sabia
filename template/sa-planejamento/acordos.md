@@ -10,7 +10,7 @@
   "sle": {"percentual": 85, "dias": 5},
   "alertas": {"mr_parado_dias": 1, "impedimento_dias": 7, "publicacao_pendente_dias": 3},
   "tamanhos": {"P": 4, "M": 1, "G": 3},
-  "dod": ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
+  "dod": ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.json"],
   "classes_de_servico": {"urgente": "prioridade crítica", "urgente_passa_wip": true},
   "disjuntor": {"tentativas": 3, "horas": 4, "reprovacoes": 2, "paralelo": 1},
   "id_no_commit": false,

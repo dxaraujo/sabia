@@ -3,10 +3,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CSS_GANTT, scriptDoGantt } from "./gantt.mjs";
 import { estadoDaRelease, lerRoadmap, prazoDaRelease, releasesDosItens, roadmapDaEquipe } from "./roadmap.mjs";
-import { amostraDaPrevisao, farolDe, historicoDe, monteCarlo, previsaoDe } from "./metricas.mjs";
+import { amostraDaPrevisao, farolDe, historicoDe, monteCarlo } from "./metricas.mjs";
 
-// o formato até a 3.0, com os itens na lista de cada release; o de agora é o mesmo sem as listas, com a coluna no backlog
-const NOVO = `# Roadmap
+const COM_COLUNA = `# Roadmap
 
 ## R1
 
@@ -17,11 +16,6 @@ const NOVO = `# Roadmap
 | Fim | 2026-12-18 |
 | Concluída em | |
 
-### Itens
-- EP-04
-- FT-050
-- AT-012
-
 ## R2
 
 | Campo | Valor |
@@ -30,11 +24,6 @@ const NOVO = `# Roadmap
 | Início | 2027-01-04 |
 | Fim | 2027-01-15 |
 | Concluída em | |
-
-### Itens
-- EP-05
-- FT-050
-- FT-060
 `;
 
 // três sprints fechadas (vazão 2, 4 e 3) e a aberta, de duas semanas
@@ -46,35 +35,29 @@ const sprints = [
   { chave: "2026/Sprint 21", inicio: "2026-11-02", fim: "2026-11-13", aberta: false, itens: [linha("H", "2026-11-03"), linha("I", "2026-11-04"), linha("J", "2026-11-05")] },
 ];
 const itens = [
-  { id: "EP-03", tipo: "épico", status: "concluida" }, { id: "FT-030", tipo: "fatia", pai: "EP-03", status: "concluida" }, { id: "FT-031", tipo: "fatia", pai: "EP-03", status: "concluida" }, { id: "FT-032", tipo: "fatia", pai: "EP-03", status: "concluida" },
-  { id: "EP-04", titulo: "Extrato", tipo: "épico", status: "fatiado", tags: ["extrato"] }, { id: "FT-040", tipo: "fatia", pai: "EP-04", status: "concluida" }, { id: "FT-041", tipo: "fatia", pai: "EP-04", status: "elegivel" },
-  { id: "FT-042", tipo: "fatia", pai: "EP-04", status: "cancelada" }, { id: "FT-060", tipo: "fatia", pai: "EP-04", status: "aceita" },
-  { id: "FT-050", tipo: "bug", status: "nova" }, { id: "AT-012", tipo: "sustentação", status: "nova" },
-  { id: "EP-05", tipo: "épico", status: "a-moldar" }, { id: "EP-06", tipo: "épico", status: "a-moldar" }, { id: "FT-070", tipo: "fatia", status: "nova" }, { id: "FT-071", tipo: "fatia", status: "concluida" },
+  { id: "pab-ep-03", tipo: "épico", status: "concluida" }, { id: "pab-ft-030", tipo: "fatia", pai: "pab-ep-03", status: "concluida" }, { id: "pab-ft-031", tipo: "fatia", pai: "pab-ep-03", status: "concluida" }, { id: "pab-ft-032", tipo: "fatia", pai: "pab-ep-03", status: "concluida" },
+  { id: "pab-ep-04", titulo: "Extrato", tipo: "épico", status: "fatiado", tags: ["extrato"] }, { id: "pab-ft-040", tipo: "fatia", pai: "pab-ep-04", status: "concluida" }, { id: "pab-ft-041", tipo: "fatia", pai: "pab-ep-04", status: "elegivel" },
+  { id: "pab-ft-042", tipo: "fatia", pai: "pab-ep-04", status: "cancelada" }, { id: "pab-ft-060", tipo: "fatia", pai: "pab-ep-04", status: "aceita" },
+  { id: "pab-ft-050", tipo: "bug", status: "nova" }, { id: "pab-at-012", tipo: "sustentação", status: "nova" },
+  { id: "pab-ep-05", tipo: "épico", status: "a-moldar" }, { id: "pab-ep-06", tipo: "épico", status: "a-moldar" }, { id: "pab-ft-070", tipo: "fatia", status: "nova" }, { id: "pab-ft-071", tipo: "fatia", status: "concluida" },
   // as entregas (fatias e bugs concluídos) que a previsão conta: 2 na Sprint 21 (uma no sábado, que fica nela), 4 na 22, 3 na 23; a sustentação não conta
   ...[["2026-11-05", "fatia"], ["2026-11-14", "bug"], ["2026-11-17", "fatia"], ["2026-11-18", "fatia"], ["2026-11-20", "bug"], ["2026-11-26", "fatia"], ["2026-12-01", "fatia"], ["2026-12-03", "fatia"], ["2026-12-09", "bug"], ["2026-12-02", "sustentação"]]
-    .map(([concluida_em, tipo], k) => ({ id: `FT-9${String(k).padStart(2, "0")}`, tipo, status: "concluida", concluida_em })),
+    .map(([concluida_em, tipo], k) => ({ id: `pab-ft-9${String(k).padStart(2, "0")}`, tipo, status: "concluida", concluida_em })),
 ];
 
-const COM_COLUNA = NOVO.replace(/### Itens\n(- .*\n)*/g, ""), REL = { "EP-04": "R1", "FT-050": "r1", "AT-012": "R1", "EP-05": "R2", "FT-060": "R2" }, naColuna = itens.map((x) => ({ ...x, release: REL[x.id] ?? null }));
+// a release de cada item, na coluna do backlog
+const REL = { "pab-ep-04": "R1", "pab-ft-050": "r1", "pab-at-012": "R1", "pab-ep-05": "R2", "pab-ft-060": "R2" }, naColuna = itens.map((x) => ({ ...x, release: REL[x.id] ?? null }));
 
-test("lerRoadmap: uma seção por release, os objetivos separados por ·, as datas e a lista de itens; o que falta vira aviso", () => {
-  const r = lerRoadmap(NOVO);
-  assert.equal(r.formato, "novo");
-  assert.deepEqual(r.releases.map((x) => [x.release, x.objetivos, x.inicio, x.fim, x.concluida_em, x.itens]), [
-    ["R1", ["cliente consulta o extrato sozinho", "reduzir chamados em 30%"], "2026-11-02", "2026-12-18", null, ["EP-04", "FT-050", "AT-012"]],
-    ["R2", ["cobrança"], "2027-01-04", "2027-01-15", null, ["EP-05", "FT-050", "FT-060"]]]);
-  // a lista ainda vale, com o aviso de que o atualizar a passa para o backlog; sem ela, nenhum aviso
-  assert.deepEqual(r.avisos, ["os itens das releases ainda estão nas listas ### Itens: o sabia atualizar os passa para a coluna release do backlog.md"]);
-  assert.deepEqual(lerRoadmap(COM_COLUNA).avisos, []);
+test("lerRoadmap: uma seção por release, os objetivos separados por ·, e as datas; o que falta vira aviso", () => {
+  const r = lerRoadmap(COM_COLUNA);
+  assert.deepEqual(r.releases.map((x) => [x.release, x.objetivos, x.inicio, x.fim, x.concluida_em]), [
+    ["R1", ["cliente consulta o extrato sozinho", "reduzir chamados em 30%"], "2026-11-02", "2026-12-18", null],
+    ["R2", ["cobrança"], "2027-01-04", "2027-01-15", null]]);
+  assert.deepEqual(r.avisos, []);
   // no escopo fechado as datas são calculadas: a release sem elas está certa
   assert.deepEqual(lerRoadmap("## R9\n| Campo | Valor |\n|---|---|\n| Objetivos | x |\n", { fechado: true }).avisos, []);
   assert.deepEqual(lerRoadmap("# Roadmap\n\n## R9\n\n| Campo | Valor |\n|---|---|\n| Início | 2027-02-01 |\n| Fim | 2027-01-01 |\n").avisos, ["R9 sem Objetivos"]);
   assert.deepEqual(lerRoadmap("## R9\n| Campo | Valor |\n|---|---|\n| Objetivos | x |\n| Início | 2027-02-01 |\n| Fim | 2027-01-01 |\n").avisos, ["R9: o Início (2027-02-01) depois do Fim (2027-01-01)"]);
-  // o formato antigo continua lido, com o aviso da conversão
-  const a = lerRoadmap("# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n| R1 | extrato | EP-04 · a moldar (sa-refinar.moldar) | 2026/Sprint 05 |\n");
-  assert.deepEqual([a.formato, a.releases[0].itens, a.releases[0].outros, a.releases[0].previsao_escrita, a.releases[0].fim], ["antigo", ["EP-04"], ["a moldar (sa-refinar.moldar)"], "2026/Sprint 05", null]);
-  assert.match(a.avisos[0], /formato antigo/);
   assert.deepEqual(lerRoadmap("# Roadmap\n").releases, []);
 });
 
@@ -127,14 +110,10 @@ test("Monte Carlo: com a semente fixa, a mesma previsão; vazão constante dá a
     farolDe({ p50: "2027-01-11", p85: "2027-01-20" }, "2027-01-10"), farolDe(null, "2027-01-10")], ["verde", "amarelo", "vermelho", "cinza"]);
 });
 
-test("releasesDosItens: a coluna, a lista antiga e a do épico pai; a que não existe e a que tem sub-releases viram aviso", () => {
+test("releasesDosItens: a coluna e a do épico pai; a que não existe e a que tem sub-releases viram aviso", () => {
   const r = releasesDosItens(lerRoadmap(COM_COLUNA), naColuna);
-  assert.deepEqual(["ep-04", "ft-041", "ft-050", "ft-060", "ft-070"].map((x) => r.de.get(x) ?? null), ["R1", "R1", "R1", "R2", null]);
+  assert.deepEqual(["pab-ep-04", "pab-ft-041", "pab-ft-050", "pab-ft-060", "pab-ft-070"].map((x) => r.de.get(x) ?? null), ["R1", "R1", "R1", "R2", null]);
   assert.deepEqual(r.avisos, []);
-  // a lista antiga dá o mesmo resultado; o item em duas fica na primeira
-  const l = releasesDosItens(lerRoadmap(NOVO), itens);
-  assert.deepEqual([...l.de].sort(), [...r.de].sort());
-  assert.deepEqual(l.avisos, ["FT-050 está em R1 e em R2: um item fica numa release só (vale R1)"]);
   const s = releasesDosItens(lerRoadmap(COM_COLUNA + "\n## R2.1\n\n| Campo | Valor |\n|---|---|\n| Dentro de | R2 |\n| Objetivos | x |\n| Início | 2027-01-04 |\n| Fim | 2027-01-15 |\n"), [{ id: "A", release: "R7" }, { id: "B", release: "R7" }, { id: "C", release: "R2" }, { id: "D", release: "r2.1" }]);
   assert.deepEqual([[...s.de], s.avisos], [[["d", "R2.1"]], ["A, B: a release R7 não existe no roadmap.md", "C: a R2 tem sub-releases, e o item vai numa delas"]]);
 });
@@ -142,22 +121,22 @@ test("releasesDosItens: a coluna, a lista antiga e a do épico pai; a que não e
 test("roadmapDaEquipe no escopo aberto: o avanço pelos itens, a previsão da que tem Fim e o épico por dividir sem previsão", () => {
   const r = roadmapDaEquipe(COM_COLUNA, { itens: naColuna, sprints, hoje: "2026-12-21" });
   const [r1, r2] = r.releases;
-  // R1: as fatias do EP-04 (a cancelada não conta e a FT-060 é da R2), o bug e a sustentação, que não pesa na previsão
-  assert.deepEqual(r1.itens.map((x) => [x.id, x.unidades]), [["FT-040", 0], ["FT-041", 1], ["FT-050", 1], ["AT-012", 0]]);
-  assert.deepEqual(r1.epicos.map((x) => [x.id, x.fatias, x.concluidas, x.por_dividir]), [["EP-04", 3, 1, false]]);
+  // R1: as fatias do pab-ep-04 (a cancelada não conta e a pab-ft-060 é da R2), o bug e a sustentação, que não pesa na previsão
+  assert.deepEqual(r1.itens.map((x) => [x.id, x.unidades]), [["pab-ft-040", 0], ["pab-ft-041", 1], ["pab-ft-050", 1], ["pab-at-012", 0]]);
+  assert.deepEqual(r1.epicos.map((x) => [x.id, x.fatias, x.concluidas, x.por_dividir]), [["pab-ep-04", 3, 1, false]]);
   assert.deepEqual([r1.total, r1.feitos, r1.estado, r1.prazo, r1.marca], [4, 1, "passou", "atrasada", "em curso"]);
   // 2 unidades pelo Monte Carlo das 3 sprints fechadas (2, 4 e 3 entregas): cabem na aberta; o Fim já passou, farol vermelho
   assert.deepEqual(r1.previsao, { data: "2026-12-25", de: "2026-12-25", ate: "2026-12-25", p50: "2026-12-25", p85: "2026-12-25", p95: "2026-12-25", unidades: 2, aproximada: false, farol: "vermelho" });
   assert.deepEqual(r.vazao, { unidade: "sprint", periodos: 3, amostras: [2, 4, 3], media: 3, pouco: false, curto: true });
   assert.ok(r.avisos.includes("histórico curto (3 sprints; o recomendado é 6): a previsão ainda oscila"));
-  // R2: o EP-05 ainda não foi dividido: não se sabe o tamanho, e não há previsão
-  assert.deepEqual([r2.itens.map((x) => x.id), r2.epicos.map((x) => [x.id, x.por_dividir, x.unidades]), r2.previsao, r2.estado, r2.prazo, r2.marca], [["FT-060"], [["EP-05", true, 3]], null, "futura", null, "a seguir"]);
-  // dividido, a previsão aparece: 2 da R1, a FT-060 e as 3 dele, 6 acumuladas: 2 sprints no P50 (08/01), 3 no P85 (22/01); o Fim (15/01) entre os dois
-  const div = [...naColuna, ...["FT-081", "FT-082", "FT-083"].map((id) => ({ id, tipo: "fatia", status: "nova", pai: "EP-05" }))], d2 = roadmapDaEquipe(COM_COLUNA, { itens: div, sprints, hoje: "2026-12-21" }).releases[1];
+  // R2: o pab-ep-05 ainda não foi dividido: não se sabe o tamanho, e não há previsão
+  assert.deepEqual([r2.itens.map((x) => x.id), r2.epicos.map((x) => [x.id, x.por_dividir, x.unidades]), r2.previsao, r2.estado, r2.prazo, r2.marca], [["pab-ft-060"], [["pab-ep-05", true, 3]], null, "futura", null, "a seguir"]);
+  // dividido, a previsão aparece: 2 da R1, a pab-ft-060 e as 3 dele, 6 acumuladas: 2 sprints no P50 (08/01), 3 no P85 (22/01); o Fim (15/01) entre os dois
+  const div = [...naColuna, ...["pab-ft-081", "pab-ft-082", "pab-ft-083"].map((id) => ({ id, tipo: "fatia", status: "nova", pai: "pab-ep-05" }))], d2 = roadmapDaEquipe(COM_COLUNA, { itens: div, sprints, hoje: "2026-12-21" }).releases[1];
   assert.deepEqual([d2.previsao.unidades, d2.previsao.p50, d2.previsao.p85, d2.previsao.farol, d2.prazo], [4, "2027-01-08", "2027-01-22", "amarelo", "em risco"]);
   // sem o Fim, nada de previsão
   assert.equal(roadmapDaEquipe(COM_COLUNA.replace("| Fim | 2027-01-15 |", "| Fim | |"), { itens: div, sprints, hoje: "2026-12-21" }).releases[1].previsao, null);
-  assert.deepEqual(r.sem_release.map((x) => x.id), ["EP-06", "FT-070"]);
+  assert.deepEqual(r.sem_release.map((x) => x.id), ["pab-ep-06", "pab-ft-070"]);
   // o eixo do Gantt: as sprints que existem e as seguintes, até seis semanas depois do último fim
   assert.deepEqual([r.periodos[0].nome, r.periodos.find((p) => p.inicio === "2026-12-28").longo], ["S21", "2026/Sprint 25"]);
   // sem sprint fechada, sem previsão; com menos de 3 sprints, pouco histórico (farol cinza)
@@ -174,20 +153,20 @@ test("roadmapDaEquipe no escopo aberto: o avanço pelos itens, a previsão da qu
 });
 
 test("roadmapDaEquipe no escopo fechado: o início e o fim saem dos itens, sem farol por release", () => {
-  const semDatas = COM_COLUNA.replace(/\| (Início|Fim) \| .* \|\n/g, ""), com = naColuna.map((x) => (x.id === "FT-040" ? { ...x, iniciada_em: "2026-11-05", concluida_em: "2026-11-12" } : x));
+  const semDatas = COM_COLUNA.replace(/\| (Início|Fim) \| .* \|\n/g, ""), com = naColuna.map((x) => (x.id === "pab-ft-040" ? { ...x, iniciada_em: "2026-11-05", concluida_em: "2026-11-12" } : x));
   const r = roadmapDaEquipe(semDatas, { itens: com, sprints, hoje: "2026-12-21", fechado: true }), [r1, r2] = r.releases;
   assert.deepEqual(r.avisos.filter((x) => /sem Início|sem Fim/.test(x)), []);
   // R1: do primeiro item começado ao P85 do que falta; R2, do período em que a vez dela chega ao P85, com o épico por dividir pela mediana
   assert.deepEqual([r1.calculada, r1.inicio, r1.fim, r1.previsao.farol, r1.prazo], [true, "2026-11-05", "2026-12-25", null, null]);
   assert.deepEqual([r2.inicio >= "2026-12-14", r2.fim, r2.previsao.aproximada, r2.previsao.unidades, r2.prazo], [true, "2027-01-08", true, 4, null]);
   // mudar a coluna do item o leva à outra release, sem tocar no roadmap.md
-  const m = roadmapDaEquipe(semDatas, { itens: com.map((x) => (x.id === "FT-050" ? { ...x, release: "R2" } : x)), sprints, hoje: "2026-12-21", fechado: true });
+  const m = roadmapDaEquipe(semDatas, { itens: com.map((x) => (x.id === "pab-ft-050" ? { ...x, release: "R2" } : x)), sprints, hoje: "2026-12-21", fechado: true });
   assert.deepEqual(m.releases.map((x) => x.total), [3, 2]);
 });
 
 test("roadmapDaEquipe: todos os itens terminados pede a conclusão; a concluída sai da conta da previsão", () => {
   const t = "## R1\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | 2026-11-01 |\n| Fim | 2026-12-01 |\n| Concluída em | 2026-11-30 |\n\n## R2\n| Campo | Valor |\n|---|---|\n| Objetivos | b |\n| Início | 2026-12-01 |\n| Fim | 2027-03-01 |\n| Concluída em | |\n";
-  const r = roadmapDaEquipe(t, { itens: itens.map((x) => ({ ...x, release: { "FT-071": "R1", "EP-03": "R2" }[x.id] ?? null })), sprints, hoje: "2026-12-21" });
+  const r = roadmapDaEquipe(t, { itens: itens.map((x) => ({ ...x, release: { "pab-ft-071": "R1", "pab-ep-03": "R2" }[x.id] ?? null })), sprints, hoje: "2026-12-21" });
   assert.deepEqual(r.releases.map((x) => [x.release, x.estado, x.marca, x.feitos, x.previsao]), [["R1", "antes", "concluída", 1, null], ["R2", "andamento", "em curso", 3, null]]);
   assert.ok(r.avisos.includes("R2: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial"));
 });
@@ -211,18 +190,15 @@ test("Gantt: uma barra por release com a parte feita, os períodos, o hoje, o pr
   assert.match(CSS_GANTT, /\.gantt \.g-b/);
 });
 
-test("lerRoadmap: a sub-release (Dentro de) e as tags da release; um nível só, logo depois da release, e a release com sub-releases sem itens", () => {
-  const s = (n, extra, its = "") => `## ${n}\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | 2027-01-04 |\n| Fim | 2027-04-30 |\n### Itens\n${its}`;
-  const r = lerRoadmap(s("1", "| Tags | Auto Atendimento, mobile |\n", "- FT-1\n") + s("1.1", "| Dentro de | 1 |\n| Tags | extrato |\n", "- FT-2\n")
+test("lerRoadmap: a sub-release (Dentro de): um nível só, logo depois da release", () => {
+  const s = (n, extra) => `## ${n}\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o |\n| Início | 2027-01-04 |\n| Fim | 2027-04-30 |\n`;
+  const r = lerRoadmap(s("1", "") + s("1.1", "| Dentro de | 1 |\n")
     + s("1.2", "| Dentro de | 1.1 |\n") + s("2", "") + s("2.1", "| Dentro de | x |\n") + s("1.3", "| Dentro de | 1 |\n"));
-  assert.deepEqual(r.releases.map((x) => [x.release, x.dentro_de, x.tags, x.itens]), [
-    ["1", null, ["auto-atendimento", "mobile"], []], ["1.1", "1", ["extrato"], ["FT-2"]], ["1.2", null, [], []], ["2", null, [], []], ["2.1", null, [], []], ["1.3", "1", [], []]]);
+  assert.deepEqual(r.releases.map((x) => [x.release, x.dentro_de]), [["1", null], ["1.1", "1"], ["1.2", null], ["2", null], ["2.1", null], ["1.3", "1"]]);
   assert.deepEqual(r.avisos, [
     "1.2: Dentro de 1.1, mas 1.1 já é uma sub-release (um nível só): lida como release",
     "2.1: Dentro de x, mas a release x não existe: lida como release",
-    "1.3 fora de ordem: a sub-release fica logo depois da 1",
-    "1 tem sub-releases: os itens dela (FT-1) vão para uma sub-release; até lá, ficam sem release",
-    "os itens das releases ainda estão nas listas ### Itens: o sabia atualizar os passa para a coluna release do backlog.md"]);
+    "1.3 fora de ordem: a sub-release fica logo depois da 1"]);
   // fora do período da release; o nome do Dentro de sem diferença de maiúsculas
   const p = lerRoadmap(s("R1", "") + s("R1-a", "| Dentro de | r1 |\n").replace("2027-04-30", "2027-05-10"));
   assert.deepEqual([p.releases[1].dentro_de, p.avisos], ["R1", ["R1-a: as datas (2027-01-04 a 2027-05-10) saem do período da R1 (2027-01-04 a 2027-04-30)"]]);
@@ -230,13 +206,13 @@ test("lerRoadmap: a sub-release (Dentro de) e as tags da release; um nível só,
 
 const sec = (n, extra, ini, fim) => `## ${n}\n| Campo | Valor |\n|---|---|\n${extra}| Objetivos | o${n} |\n| Início | ${ini} |\n| Fim | ${fim} |\n\n`;
 const SUBS = sec("1", "", "2026-11-02", "2027-03-31") + sec("1.1", "| Dentro de | 1 |\n", "2026-11-02", "2026-12-18") + sec("1.2", "| Dentro de | 1 |\n", "2027-01-04", "2027-03-31") + sec("2", "", "2027-04-01", "2027-05-28");
-const comSubs = [...itens.map((x) => ({ ...x, release: { "EP-04": "1.1", "FT-050": "1.1", "EP-05": "1.2", "FT-060": "2" }[x.id] ?? null })), { id: "FT-081", tipo: "fatia", status: "nova", pai: "EP-05" }];
+const comSubs = [...itens.map((x) => ({ ...x, release: { "pab-ep-04": "1.1", "pab-ft-050": "1.1", "pab-ep-05": "1.2", "pab-ft-060": "2" }[x.id] ?? null })), { id: "pab-ft-081", tipo: "fatia", status: "nova", pai: "pab-ep-05" }];
 
 test("roadmapDaEquipe: as sub-releases dentro da release, a previsão em sequência, o avanço somado, o prazo e a conclusão", () => {
   const r = roadmapDaEquipe(SUBS, { itens: comSubs, sprints, hoje: "2026-12-21" });
   assert.deepEqual(r.releases.map((x) => [x.release, x.subs.map((y) => y.release)]), [["1", ["1.1", "1.2"]], ["2", []]]);
   const [um, dois] = r.releases, [a, b] = um.subs;
-  // 1.1: FT-041 e FT-050; 1.2: a fatia do EP-05; a 2: FT-060 — em sequência
+  // 1.1: pab-ft-041 e pab-ft-050; 1.2: a fatia do pab-ep-05; a 2: pab-ft-060 — em sequência
   assert.deepEqual([a.dentro_de, a.previsao.unidades, b.previsao.unidades, dois.previsao.unidades], ["1", 2, 1, 1]);
   assert.ok(b.previsao.data >= a.previsao.data && dois.previsao.data >= b.previsao.data);
   // a release: a soma das subs, a previsão da última, o prazo pelas datas dela e a marca da sub-release atrasada
@@ -270,9 +246,9 @@ test("capacidade: a de 85% das sprints, com 3 fechadas", () => {
 });
 
 test("escopo aberto: a release sem o Fim fica sem previsão, e os itens dela contam na das seguintes", () => {
-  const rel = (nome, id, fim) => `## ${nome}\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | ${fim ? "2026-11-02" : ""} |\n| Fim | ${fim} |\n| Concluída em | |\n### Itens\n- ${id}\n`;
-  const t = rel("R1", "FT-041", "") + rel("R2", "FT-060", "2027-02-26");
-  const de = (o) => roadmapDaEquipe(t, { itens, sprints, hoje: "2026-12-21", ...o }).releases.map((r) => r.previsao);
+  const rel = (nome, fim) => `## ${nome}\n| Campo | Valor |\n|---|---|\n| Objetivos | a |\n| Início | ${fim ? "2026-11-02" : ""} |\n| Fim | ${fim} |\n| Concluída em | |\n`, REL = { "pab-ft-041": "R1", "pab-ft-060": "R2" };
+  const t = rel("R1", "") + rel("R2", "2027-02-26");
+  const de = (o) => roadmapDaEquipe(t, { itens: itens.map((x) => ({ ...x, release: REL[x.id] ?? null })), sprints, hoje: "2026-12-21", ...o }).releases.map((r) => r.previsao);
   const [a, b] = de({ fechado: true }), [c, d] = de({});
   assert.ok(a?.p85 && b?.p85);
   assert.equal(c, null);
@@ -281,7 +257,7 @@ test("escopo aberto: a release sem o Fim fica sem previsão, e os itens dela con
 
 test("roadmap: a release que ainda não abriu não termina antes de começar", () => {
   const f = (id, status, fim, release) => ({ id, titulo: id, tipo: "fatia", status, concluida_em: fim, release });
-  const itens = [...["2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"].map((d, i) => f(`ft-0${i + 10}`, "concluida", d, "R1")), f("ft-030", "aceita", null, "R2")];
+  const itens = [...["2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"].map((d, i) => f(`pab-ft-0${i + 10}`, "concluida", d, "R1")), f("pab-ft-030", "aceita", null, "R2")];
   const texto = "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Início | 2026-10-01 |\n| Fim | 2026-12-31 |\n\n## R2\n\n| Campo | Valor |\n|---|---|\n| Início | 2027-03-15 |\n| Fim | 2027-06-30 |\n";
   const r = roadmapDaEquipe(texto, { itens, sprints: [{ kanban: true, itens: [] }], hoje: "2026-12-23" });
   const r2 = r.releases.find((x) => x.release === "R2");

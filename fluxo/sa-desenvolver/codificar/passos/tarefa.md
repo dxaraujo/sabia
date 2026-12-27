@@ -26,7 +26,7 @@ A primeira tarefa não marcada do `tasks.md` (`N.M` ou `[R<n>]`); no trivial, a 
 7. **Backpressure**: compile e rode os testes do trecho tocado (Comandos do `.sabia/sabia.md`, na coluna do módulo de
    cada arquivo alterado; a tarefa que toca dois módulos, ou dois repositórios, roda as duas). Lint e cobertura não rodam
    por tarefa. Vermelho → corrija antes de devolver.
-8. Nunca enfraqueça, desabilite ou apague um teste para ficar verde. Sem commit, push, MR, `tasks.md` nem `status.md`,
+8. Nunca enfraqueça, desabilite ou apague um teste para ficar verde. Sem commit, push, MR, `tasks.md` nem `status.json`,
    e sem falar com a pessoa: toda dúvida vai no retorno. Banco só em consulta. Fora do escopo da tarefa: não faça, anote.
 9. Falta algo para fazer a tarefa (tabela, coluna, regra, nome) → não invente: pare e devolva esperado × encontrado ×
    por que importa, com `arquivo:linha`.
@@ -40,7 +40,7 @@ A primeira tarefa não marcada do `tasks.md` (`N.M` ou `[R<n>]`); no trivial, a 
     faz o commit).
 12. Fora do escopo, vermelho ou arquivo a mais → lance a tarefa de novo, uma vez, com a falha; de novo → passo `desvio`.
     Desvio devolvido → passo `desvio`; DDL → passo `banco`.
-13. Verde → marque `- [x]` no `tasks.md`, atualize o Retomar do `status.md` e faça um commit pequeno (padrão de commit do
+13. Verde → marque `- [x]` no `tasks.md`, atualize o Retomar do `status.json` e faça um commit pequeno (padrão de commit do
     `sabia.md`; o id da tarefa do EWM só com `id_no_commit: true` no `acordos.json`).
     Com mais de um repositório, o código vai num commit no repositório dele, e a marca, num do principal.
 14. Refatoração preparatória só como tarefa do plano, em commit separado.

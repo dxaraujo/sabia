@@ -28,8 +28,8 @@ com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
   **decisões são da pessoa**. Regra, valor ou ator sem fonte e sem
   decisão de uma pessoa fica em aberto. Em projeto com a extração do Reversa, ela é fonte do sistema de hoje (🟢 conferido
   no código é fato; 🟡 e 🔴 ficam em aberto) e nunca o texto oficial do requisito.
-- Pitch, PRD e ficha só valem com `Aprovado: <usuário> · <data>` no topo: pitch e PRD de quem tem `produto`; a ficha, de qualquer pessoa do `equipe.json` que esteja na sessão. Decisões vão na
-  seção Decisões do documento, em tabela `D-nn | Decisão | Por quê | Quem | Quando | Fonte`.
+- Pitch e PRD só valem com `investimento` e `prd` na ficha do épico, de quem tem `produto`; a ficha da fatia e do bug, com `aprovado_por` e `aprovado_em`, de qualquer pessoa do `equipe.json` que esteja na sessão. Decisões vão em
+  `decisoes`, na ficha do item.
 - Documentos de planejamento e linhas de estado vão direto na branch base, num commit pequeno;
   push só com o "sim". Nela, nunca `git merge origin/<base>` nem `git pull` sem `--ff-only`: commit local sem publicar
   com o remoto à frente → `git rebase origin/<base>` e push sem `--force`.
@@ -39,7 +39,7 @@ com `desenvolvedor`, `especificador` ou `produto`); a entrada do fluxo confere.
 - Termo do domínio → glossário (`{{GLOSSARIO}}`). Decisão que deve durar → ADR (`{{ADR}}/<sigla>-NNNN-<titulo>.md`).
 - Só a sessão principal lança subagente: lance a cópia com o pedido do passo e continue com a resposta. Registre cada
   passo da `sa-especificar.elm` no loop, só pelo CLI (`npx sabia loop iniciar <id> --fluxo sa-especificar.elm
-  --passo <passo> --autonomia "<a da linha Especificação>"`, mais `--subagente sa-especificar.elm.editar` no `editar`
+  --passo <passo> --autonomia "<a especificacao da ficha>"`, mais `--subagente sa-especificar.elm.editar` no `editar`
   da IA autopilot, e
   `npx sabia loop fechar <id> --saida "<chave>"`); nunca edite o `.sabia/local/loop-<id>.json`.
 - Termine cada fluxo dizendo o próximo e ofereça seguir na mesma sessão quando é a mesma tarefa.

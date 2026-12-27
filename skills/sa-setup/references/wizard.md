@@ -324,8 +324,6 @@ Pasta das skills dos toolkits: <`.agents/skills/` 📐 padrão | `.kiro/skills/`
 |---|---|---|---|---|
 | 1 | `<toolkit>` <versão> | <`sa-desenvolver.codificar.tarefa` | ❌ `<id>` não aceita desvio> | <quando usar> | `<skill>` |
 
-(se o toolkit traz `agentes` ou `passo.agente`) `⚠️ <toolkit>: agente de toolkit descontinuado — a skill vai ao subagente que roda o passo`
-
 (só se algum toolkit traz `tipos`) Tipos com skill de toolkit — a skill do toolkit, com o fluxo e o template do tipo,
 escreve o tipo no passo de desvio dele (coluna Desviável do catálogo):
 
@@ -452,11 +450,11 @@ skill, que vai também ao subagente que roda o passo. Toda opção aparece, marc
 |---|---|
 | `.sabia/sabia.md` | <criar | alterar — diff abaixo (Regras aprendidas preservadas) | manter> |
 | `.sabia/config/agentes.json` | <criar | alterar> · `"sabia": "<versão instalada>"` |
-| `.kiro/agents/sa-*.json`, os 2 (Kiro) | <criar | alterar — diff abaixo> <· apagar os antigos: `<sa-autopilot · sa-pesquisador · sa-revisor · sa-verificador>`> |
+| `.kiro/agents/sa-*.json`, os 2 (Kiro) | <criar | alterar — diff abaixo> |
 | `.kiro/steering/sabia.md`, ponteiro do `sabia.md` (Kiro) | <criar | manter> |
 | `.kiro/steering/product.md` · `tech.md` · `structure.md` (Kiro) | <criar — conteúdo abaixo | ➖ já existe | ➖ o `AGENTS.md` vale como steering> |
 | `AGENTS.md` na raiz (opencode) | <criar — conteúdo abaixo | ➖ já existe> |
-| `.opencode/agents/sa-*.md`, os 2 (opencode) | <criar | alterar — diff abaixo> <· apagar os antigos: `<sa-autopilot · sa-pesquisador · sa-revisor · sa-verificador>`> |
+| `.opencode/agents/sa-*.md`, os 2 (opencode) | <criar | alterar — diff abaixo> |
 | `opencode.json` com `.sabia/sabia.md` em `instructions` (opencode) | <criar | acrescentar | manter> |
 | `playwright` em `.kiro/settings/mcp.json` (Kiro) · em `mcp.servers` do `opencode.json` (opencode) | <acrescentar | ➖ já ligado | ➖ sem o Playwright> |
 | `.sabia/planejamento/` | <criar `backlog.md` e as pastas | acrescentar <…> | manter> |
@@ -482,7 +480,7 @@ por engano, diga `regravar <arquivo>`.
 | # | Verificação | Status |
 |---|---|---|
 | 1 | Agentes gerados = os combinados (tabela do gerador) | <✅ | ❌ <diferença>> |
-| 2 | `kiro-cli agent validate` e `agent list`: os 2, sem os antigos (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
+| 2 | `kiro-cli agent validate` e `agent list`: dos `sa-*`, só os 2 (Kiro) | <✅ | ❌ <agente: campo> | ➖ sem kiro-cli> |
 | 3 | `opencode debug agents` lista os `sa-*` (opencode) | <✅ | ❌ <agente que falta>> |
 | 4 | Comandos do `.sabia/sabia.md`, um a um | <✅ <comando> <tempo> · … | ❌ <primeiro que falhou: erro em uma linha> | ⏸️ não rodado> |
 | 5 | GitLab responde (`gitlab_listar_mrs`) | <✅ | ⏸️ <motivo> | ➖> |

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/registro.schema.json",
+  "title": "Registro da sustentação",
+  "description": "O registro em sustentacao/<id>-<slug>.json. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece. Dado de cliente nunca entra.",
+  "type": "object",
+  "required": [
+    "id",
+    "titulo",
+    "pedido"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]{3,10}-)?(at|im|bd|in|op|ex)-\\d{1,5}$",
+      "x-banco": [
+        "ITEM.SG_SERIE",
+        "ITEM.NU_ITEM"
+      ],
+      "description": "O id do item; a série diz a categoria."
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-banco": "ITEM.TE_TITULO",
+      "description": "O título do item, o mesmo do backlog.md."
+    },
+    "origem": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_ORIGEM",
+      "description": "chamado <n>, EWM <n>, pedido ou origem <id>."
+    },
+    "pedido_por": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_PEDIDO_POR",
+      "description": "A área ou o papel, sem nome de pessoa."
+    },
+    "prazo": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "x-banco": "DOCUMENTO.DT_PRAZO",
+      "description": "A data-limite."
+    },
+    "responsavel": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "ITEM.ID_MEMBRO_RESPONSAVEL",
+      "description": "O usuario de quem atende."
+    },
+    "pedido": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_PEDIDO",
+      "description": "O que o cliente precisa, sem dado pessoal."
+    },
+    "criterio_de_pronto": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_CRITERIO_PRONTO",
+      "description": "Quando se considera resolvido."
+    },
+    "atividade": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "O que foi feito, na ordem.",
+      "items": {
+        "type": "object",
+        "required": [
+          "data",
+          "feito"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "O dia.",
+            "x-banco": "a criar"
+          },
+          "feito": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A consulta, a pesquisa ou o passo, com o resultado.",
+            "x-banco": "a criar"
+          },
+          "proximo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O próximo passo.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "resposta": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_RESPOSTA",
+      "description": "O texto enviado, sem dado que identifique pessoas."
+    },
+    "horas": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "As horas informadas; opcional.",
+      "items": {
+        "type": "object",
+        "required": [
+          "data",
+          "horas"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "O dia.",
+            "x-banco": "a criar"
+          },
+          "horas": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "licoes_aprendidas": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "As lições, para a retrospectiva.",
+      "items": {
+        "type": "object",
+        "required": [
+          "licao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "licao": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O que se aprendeu.",
+            "x-banco": "a criar"
+          },
+          "origem": {
+            "type": "string",
+            "minLength": 1,
+            "description": "tarefa N.M, MR !<n> ou CT-nn.",
+            "x-banco": "a criar"
+          },
+          "regra_proposta": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A regra que a equipe passaria a seguir.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "comentarios": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "COMENTARIO",
+      "description": "Os comentários do item, do mais antigo ao mais novo. Não contam para a aprovação.",
+      "items": {
+        "type": "object",
+        "required": [
+          "autor",
+          "quando",
+          "texto"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "autor": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "COMENTARIO.ID_MEMBRO_AUTOR",
+            "description": "O usuario do membro."
+          },
+          "quando": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$",
+            "x-banco": "COMENTARIO.DT_CRIACAO",
+            "description": "O dia e a hora."
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-banco": "COMENTARIO.TE_TEXTO",
+            "description": "O comentário."
+          }
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@
 // equipe por vez, em `/<sigla>/…` (o seletor do topo troca); `/item/<id>` acha a equipe pela sigla do id. O roadmap de
 // todas as equipes, com os indicadores, é o Acompanhamento (acompanhamento.mjs), em `/acompanhamento/`: a opção "Todas as
 // equipes" do seletor, a mesma página do `sabia roadmap`.
+import { foraDaVersao } from "./framework.mjs";
 import path from "node:path";
 import { ROTA, dadosDoAcompanhamento, paginaDoAcompanhamento } from "./acompanhamento.mjs";
 import { usuarioDaMaquina, podeGravar, executar, transicoesDe } from "./acoes.mjs";
@@ -33,6 +34,8 @@ form{display:flex;flex-wrap:wrap;align-items:end;gap:8px 12px}label{display:grid
  *  devolve { url, urls, fechar, fechou, token, item, cerimonias }; quem chama decide quando aguardar o fechamento (o
  *  comando espera o sinal). `terminal` são as opções do `ligarTerminal` (para o teste). */
 export async function abrirPainel({ projeto = ".", exec, log = console.log, porta, rede = false, host, agora, terminal, equipe = null } = {}) {
+  const fora = foraDaVersao(path.resolve(projeto));
+  if (fora) throw new Error(fora);
   const equipes = equipesDe(path.resolve(projeto)), varias = equipes.length > 1;
   // com várias, abre na do --equipe (a sigla errada falha antes de servir); sem ele, a página inicial pergunta, com a
   // ativa do perfil marcada
@@ -92,7 +95,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   // a página do item (/item/<id>) e o terminal dela
   const item = ligarItem({ projeto, exec, agora, usuarioDe: (sigla) => da(varias ? sigla : ativa).usuario, baseDe, terminal });
   const unica = varias ? {} : da(ativa);
-  const q = await servirQuadro(unica.gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: unica.acao, item, rotas: unica.rotas, porEquipe: varias ? porEquipe : undefined, livre: porta === 0 });
+  const q = await servirQuadro(unica.gerar, { porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), acao: unica.acao, item, rotas: unica.rotas, porEquipe: varias ? porEquipe : undefined, parado: () => foraDaVersao(path.resolve(projeto)), livre: porta === 0 });
   q.item = item;
   q.cerimonias = ativa || !varias ? Object.fromEntries(da(ativa).cerimonias.map((c) => [c.modo, c])) : {};
   // a URL sozinha na linha: o terminal a torna clicável; com OSC 8, também onde ele não detecta o link

@@ -4,7 +4,6 @@ description: "IBM ELM utility of the Sabiá flow, through the elm MCP: DOORS Nex
 license: MIT
 metadata:
   author: "Daniel Xavier Araújo"
-  version: "3.1.0"
 ---
 
 # sa-elm — utilitário do ELM

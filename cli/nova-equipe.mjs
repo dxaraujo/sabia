@@ -4,14 +4,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { AGENTES_JSON, PLANEJAMENTO, errosDeEquipes } from "./equipes.mjs";
-import { ORIENTACAO } from "./migracao.mjs";
 import { OFICIAL } from "./requisitos.mjs";
 
 const SABIA_MD = ".sabia/sabia.md", PASSAGEM = `${PLANEJAMENTO}.mover`;
 /** O que o comando muda: precisa estar sem alteração antes, para o commit levar só a equipe nova. */
 const TOCA = [PLANEJAMENTO, AGENTES_JSON, SABIA_MD, ".kiro/agents", ".opencode/agents", "opencode.json"];
 // o oficial dos requisitos é um só para todas as equipes: não desce para a pasta da primeira
-const REQUISITOS = "requisitos";
 const PASTAS = ["epicos", "fatias", "sprints", "sustentacao", "atas", "prototipos"];
 const COLUNAS = ["id", "título", "tipo", "status", "prioridade", "tamanho", "responsável", "pai", "release", "relator", "ib", "tags", "motivo", "obs", "entrou_em", "concluida_em"];
 export const BACKLOG_VAZIO = `# Backlog\n\n| ${COLUNAS.join(" | ")} |\n|${"---|".repeat(COLUNAS.length)}\n`;
@@ -23,7 +21,6 @@ const exige = (r, oque) => { if (!r.ok) throw new Error(`${oque}: ${r.erro || "o
 
 /** A sigla pode entrar no projeto? Lança com o motivo. Vem antes das perguntas e do plano. */
 export function conferirSigla(cfg, sigla) {
-  if (cfg.ids_com_sigla === false) throw new Error(`a migração para o Sabiá 3 não terminou (ids_com_sigla false): conclua a ${ORIENTACAO} antes da segunda equipe`);
   const erros = errosDeEquipes({ ...cfg, equipes: [{ sigla, nome: sigla, planejamento: PLANEJAMENTO, branch_base: "x" }], integracao: undefined });
   if (erros.length) throw new Error(erros.join("; ").replace(/equipes\[0\](?: \([^)]*\))?: /g, ""));
   if (cfg.equipes.some((e) => e.sigla.toLowerCase() === sigla)) throw new Error(`a equipe ${sigla} já está no projeto`);
@@ -79,10 +76,10 @@ export function planoDaEquipe(raiz, cfg, { sigla, nome, base, integracao = null,
 /** Quem aponta para o lugar antigo: os arquivos de fora com o caminho e os do planejamento com link que sai dele. O que
  *  o Sabiá gera ou o comando já troca fica de fora. */
 function citamOLugarAntigo(raiz, git) {
-  const gerados = [AGENTES_JSON, SABIA_MD, ".sabia/instalacao.json", ORIENTACAO], pastas = [".agents/", ".kiro/agents/", ".opencode/agents/", ".sabia/toolkits/"];
+  const gerados = [AGENTES_JSON, SABIA_MD, ".sabia/instalacao.json"], pastas = [".agents/", ".kiro/agents/", ".opencode/agents/", ".sabia/toolkits/"];
   const lista = (r) => r.texto.split("\0").filter(Boolean);
   const caminho = lista(git("grep", "-z", "-l", "-I", "-F", `${PLANEJAMENTO}/`)).filter((f) => !gerados.includes(f) && !pastas.some((p) => f.startsWith(p)));
-  const link = lista(git("ls-files", "-z", "--", PLANEJAMENTO)).filter((f) => f.endsWith(".md")).filter((f) => {
+  const link = lista(git("ls-files", "-z", "--", PLANEJAMENTO)).filter((f) => /\.(md|json)$/.test(f)).filter((f) => {
     let t;
     try { t = fs.readFileSync(path.join(raiz, f), "utf8"); } catch { return false; }
     return [...t.matchAll(/\]\(<?((?:\.\.\/)+[^)\s>]*)/g)].some((m) => !path.posix.join(path.posix.dirname(f), m[1]).startsWith(`${PLANEJAMENTO}/`));

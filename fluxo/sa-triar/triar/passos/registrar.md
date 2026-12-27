@@ -22,8 +22,8 @@ O destino do passo `decidir` e, no aceito, a classificação do passo `classific
 (do cadastro; a triagem não muda) · `concluida_em` (AAAA-MM-DD).
 
 **Corpo:**
-- fatia e bug: a ficha curta `<planejamento>/fatias/ft-nnn-<slug>.md`, só com a seção Pedido do tipo, pelo template `sa-refinar/ficha.md`;
-- sustentação: o registro `<planejamento>/sustentacao/<ID>-<slug>.md`, pelo template `sa-atender/registro.md`;
+- fatia e bug: a ficha curta `<planejamento>/fatias/ft-nnn-<slug>.json`, só com os campos do Pedido do tipo, pelo template `sa-refinar/ficha.md`;
+- sustentação: o registro `<planejamento>/sustentacao/<ID>-<slug>.json`, pelo template `sa-atender/registro.md`;
 - épico: só a linha (o pitch nasce na `sa-refinar.moldar`).
 
 **Item novo** (pedido em texto ou EWM) **ou troca de série**: a linha nasce pelo passo `cadastro`, com a triagem já

@@ -1,5 +1,5 @@
 ---
-{"resumo": "Formato do <planejamento>/roadmap.md (opcional): uma seção por release ou sub-release, com Dentro de, Objetivos, Início, Fim e Concluída em; os itens estão na coluna release do backlog."}
+{"resumo": "Formato do <planejamento>/roadmap.md (opcional): uma seção por release ou sub-release, com Dentro de, Objetivos, Depende de, Início, Fim e Concluída em; os itens estão na coluna release do backlog."}
 ---
 ```markdown
 # Roadmap
@@ -68,9 +68,6 @@
   fatias pesa a mediana das fatias dos épicos concluídos (≈).
 - **Farol** (só no escopo `aberto`; no `fechado`, o farol é o do projeto contra o prazo): verde (P85 até o Fim), amarelo (só o P50 até o Fim), vermelho (nem o P50), cinza (pouco histórico).
   **Atrasada**: passou do Fim sem a Concluída em. **Em risco**: a previsão depois do Fim.
-- O formato antigo (a tabela `Release | Objetivo | Épicos | Previsão`) ainda é lido, com aviso: a
-  `sa-planejamento.inicial` o converte, pedindo o Início e o Fim de cada release. A lista `### Itens` e as Tags da release, de
-  antes da 3.1, também: o `sabia atualizar` passa os itens para a coluna do backlog e tira as duas.
 
 Escreve: só a `sa-planejamento.inicial` (com "usa roadmap?" = sim, a pedido): as releases, as datas e a conclusão.
 A coluna `release` do item, quem tem `produto` muda também na página do item, no painel.

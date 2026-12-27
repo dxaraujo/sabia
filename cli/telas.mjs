@@ -378,19 +378,29 @@ export function telasCliente() {
   // o projeto de escopo fechado: quanto está feito, quando termina, o ritmo contra o que o prazo pede e o burn-up até 100%
   function projetoFechado(B) {
     if (!B.total) return nada("O backlog ainda não tem fatia nem bug: o burn-up aparece quando o projeto for dividido em itens.");
-    const U = B.unidade, V = B.previsao, Z = B.prazo, A = B.ate_prazo, venceu = Z && Z < DOC.hoje;
+    const U = B.unidade, cresceu = Math.round(100 * B.crescimento), V = B.previsao, Z = B.prazo, venceu = Z && Z < DOC.hoje;
     const tiles = [tile("Feito", B.falta ? Math.min(99, Math.round(100 * B.feitos / B.total)) + "%" : "100%", B.feitos + " de " + pl(B.total, "item", "itens") + (B.falta ? " · " + (B.falta === 1 ? "falta 1" : "faltam " + B.falta) : ""))];
     if (!B.falta) tiles.push(tile("Terminou em", B.concluido_em ? dataBr(B.concluido_em) : "—", Z ? "prazo: " + dataBr(Z) : "", Z && B.concluido_em ? { estado: B.concluido_em <= Z ? PRAZO.verde : PRAZO.vermelho } : null));
     else {
-      tiles.push(V ? tile("Termina até", dataBr(V.p85), "com 85% de chance, se nada mais entrar", Z ? { estado: [PRAZO[B.farol][0], PRAZO[B.farol][1] + " (" + dia(Z) + ")"] } : null) : tile("Termina até", "—", "ainda há poucas " + U + "s fechadas para prever"));
-      const pede = V && B.precisa != null && !venceu, sobra = pede && A && B.farol === "vermelho" ? Math.max(1, B.falta - A.itens) : 0;
+      tiles.push(V ? tile("Termina até", dataBr(V.p85), "com 85% de chance, " + (cresceu ? "já com o escopo crescendo como até aqui" : "se nada mais entrar"), Z ? { estado: [PRAZO[B.farol][0], PRAZO[B.farol][1] + " (" + dia(Z) + ")"] } : null) : tile("Termina até", "—", "ainda há poucas " + U + "s fechadas para prever"));
+      const pede = V && B.precisa != null && !venceu;
       tiles.push(tile("Ritmo", B.media == null ? "—" : n(B.media) + " <small>" + (B.media === 1 ? "item" : "itens") + " por " + U + "</small>",
-        B.media == null ? "sem " + U + " fechada ainda" : !pede ? "média desde o início" : B.farol === "vermelho" ? "mantido o ritmo, cerca de " + pl(sobra, "item fica", "itens ficam") + " para depois do prazo" : B.farol === "verde" ? "mantido o ritmo, termina antes do prazo" : "mantido o ritmo, termina perto do prazo, sem folga",
+        B.media == null ? "sem " + U + " fechada ainda" : !pede ? "média desde o início" : B.farol === "vermelho" ? "mantido o ritmo, termina depois do prazo" : B.farol === "verde" ? "mantido o ritmo, termina antes do prazo" : "mantido o ritmo, termina perto do prazo, sem folga",
         pede ? { estado: [PRAZO[B.farol][0], "o prazo pede " + n(B.precisa)] } : null));
     }
     const frase = B.falta && venceu ? '<p class="frase"><b>O prazo venceu em ' + dataBr(Z) + " e " + (B.falta === 1 ? "falta 1 item" : "faltam " + B.falta + " itens") + ".</b></p>" : "";
     const sem = B.sem_fatias.length ? '<p class="frase">' + ponto("atencao") + " " + (B.sem_fatias.length === 1 ? "O épico " : "Os épicos ") + B.sem_fatias.map((x) => elo(x)).join(", ") + (B.sem_fatias.length === 1 ? " ainda não tem fatias e não entra" : " ainda não têm fatias e não entram") + " na conta.</p>" : "";
-    return numeros(tiles) + '<section class="grafico"><header><h2>Burn-up do projeto</h2><span>quanto está pronto e quando chega a 100%</span></header>' + burnup(B) + frase + sem + "</section>";
+    const C = B.corte, corte = !C ? "" : '<p class="frase">' + ponto("atencao") + " " + (C.basta ? "Para caber no prazo, " + (C.itens.length === 1 ? "sairia do escopo o último item do backlog que pode sair: " : "sairiam do escopo os " + C.itens.length + " últimos itens do backlog que podem sair: ") + C.itens.map((x) => elo(x.id)).join(", ") + "."
+      : "Tirar itens do escopo não basta para caber no prazo.") + "</p>";
+    return numeros(tiles) + '<section class="grafico"><header><h2>Burn-up do projeto</h2><span>quanto está pronto e quando chega a 100%</span></header>' + burnup(B) + frase + corte + sem + "</section>" + mudancasDoEscopo(B.escopo, cresceu);
+  }
+  // o que entrou e saiu depois do plano: quem fez e por quê
+  function mudancasDoEscopo(E, cresceu) {
+    const L = E.mudancas, ent = L.filter((x) => x.entrou).length, sai = L.length - ent, vazio = '<span class="geral">—</span>';
+    if (!L.length) return "";
+    const nota = [ent && pl(ent, "entrou", "entraram"), sai && pl(sai, "saiu", "saíram"), cresceu && "o escopo cresceu " + cresceu + "%"].filter(Boolean).join(" · ");
+    const porque = (x) => (x.motivo ? md(x.motivo) : x.origem ? "nasceu de " + md(x.origem) : x.entrou && x.tipo === "bug" ? "correção de um defeito" : x.pai ? "faz parte do " + elo(x.pai) : vazio);
+    return bloco("O que mudou no escopo desde " + dataBr(E.desde), "", nota, '<table><thead><tr><th>Dia</th><th>Mudança</th><th>Item</th><th>Título</th><th>Quem</th><th>Por quê</th></tr></thead><tbody>' + L.map((x) => '<tr><td class="nw">' + dataBr(x.em) + '</td><td class="nw">' + (x.entrou ? "entrou" : "saiu") + '</td><td class="id">' + elo(x.id) + '</td><td class="tit">' + (x.titulo ? esc(x.titulo) : "—") + '</td><td class="nw">' + (x.quem ? esc(x.quem) : vazio) + "</td><td>" + porque(x) + "</td></tr>").join("") + "</tbody></table>", false);
   }
   // a migração: as regras do legado já provadas no sistema novo. Não entra na previsão: a conferência costuma fechar em lote
   function conferencia(C) {
@@ -651,7 +661,7 @@ export function telasCliente() {
         + "</td><td>" + ((x.tags || []).map((g) => '<span class="chip">' + esc(g) + "</span>").join("") || '<span class="geral">—</span>') + "</td></tr>").join("") + "</tbody></table>";
       const porDividir = (r) => r.epicos.filter((e) => e.por_dividir);
       const detalhe = (r) => (r.itens.length ? '<div class="rola">' + tab(ordem(r.itens)) + "</div>" : "") + porDividir(r).map((e) => "<p>" + elo(e.id) + " · " + esc(e.titulo) + " ainda não foi dividido em itens. Os que nascerem dele já vêm com a release dele.</p>").join("")
-        + r.outros.map((x) => "<p>" + md(x) + "</p>").join("") + (r.itens.length || porDividir(r).length || r.outros.length ? "" : '<p class="geral">Nenhum item nesta release: preencha a coluna <code>release</code> do item no backlog.</p>');
+        + (r.itens.length || porDividir(r).length ? "" : '<p class="geral">Nenhum item nesta release: preencha a coluna <code>release</code> do item no backlog.</p>');
       const atr = conta((r) => r.prazo === "atrasada"), risco = conta((r) => r.prazo === "em risco"), feitas = R.filter((r) => r.concluida_em).length;
       const alertas = (atr ? " · " + pl(atr, "atrasada", "atrasadas") : "") + (risco ? " · " + risco + " em risco" : "") + (FORA.length ? " · " + pl(FORA.length, "item", "itens") + " sem release" : "");
       const resumo = (R.length ? "<b>" + pl(R.length, "release", "releases") + "</b>" : "<b>Nenhuma release</b> ainda") + (feitas ? " · " + pl(feitas, "concluída", "concluídas") : "") + alertas;
@@ -765,7 +775,7 @@ export function telasCliente() {
           + no("Molde", G.molde ? G.molde.grupos.length : "—", G.molde ? "grupos" : "", "molde-migracao.md", sinal(A.molde ? "" : "sem molde", "molde"))
           + no("Confronto", G.confronto ? (G.confronto.situacoes["já existe"] || 0) : "—", G.confronto ? "já existem" : "", G.confronto && G.confronto.arquivo || "confronto.md", sinal(A.confronto || G.confronto ? "" : "sem sistema novo a comparar", "confronto"))
           + no("Cobertura", G.linhas.length - semDest, "de " + G.linhas.length + " com destino", "cobertura.md", sinal("", "cobertura")))
-        + (atu ? no("Cenários", G.linhas.length, "no mapa", "mapa-migracao.md", sinal(A.mapa ? "" : "nascem ao retratar o antes", "mapa")) : "")
+        + (atu ? no("Cenários", G.linhas.length, "escritos", "cenarios.md", sinal(A.mapa ? "" : "nascem ao retratar o antes", "mapa")) : "")
         + no("Itens", itens.size, "no backlog", DOC.escopo === "fechado" ? "backlog.md · cronograma.md" : "backlog.md", sinal("", "cronograma"))
         + no("Provas", prontas, "de " + vale, "provas/", sinal(A.provas ? "" : "nenhuma ainda", "provas"))
         + no("Virada", G.virada ? elo(G.virada.id) : "—", "", atu ? "" : "mapa-migracao.md", vale && prontas === vale && !semDest ? ponto("ok") + "pode fechar" : ponto("neutro") + (prontas < vale ? (vale - prontas === 1 ? "falta 1 " + um : "faltam " + (vale - prontas) + " " + us) : "sem " + us + " ainda")) + "</ol></section>";
@@ -782,13 +792,13 @@ export function telasCliente() {
         + [...abertas, ...P.filter((p) => p.resposta)].map((p) => '<tr><td class="tit">' + md(p.pergunta) + "</td><td>" + (esc(p.dono) || "—") + '</td><td class="id">' + (p.segura.map((x) => elo(x)).join(", ") || "—") + '</td><td class="nw">' + (p.ate ? (vence(p) ? ponto("critico") + " " : "") + (/^\d{4}-/.test(p.ate) ? dataBr(p.ate) : esc(p.ate)) : "—") + "</td><td>" + (p.resposta ? md(p.resposta) : "—") + "</td></tr>").join("") + "</tbody></table>") : "";
       const tres = (titulo, xs, nota, cols, f) => (xs.length ? bloco(titulo, xs.length, nota, "<table><thead><tr>" + cols.map((c) => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" + xs.map((x) => "<tr>" + f(x).map((v, k) => "<td" + (k ? "" : ' class="tit"') + ">" + (v || "—") + "</td>").join("") + "</tr>").join("") + "</tbody></table>", false) : "");
       const decid = tres("Não vão para o sistema novo", G.fora, "decidido pela pessoa", ["Regras", "Motivo", "Quem"], (x) => [esc(x.regras), md(x.motivo), esc(x.por)]) + tres("Aceitas sem prova", G.excecoes, "exceções da virada", [atu ? "Cenários" : "Regras", "Motivo", "Quem"], (x) => [esc(x.regras), md(x.motivo), esc(x.por)])
-        + tres("Descobertas", G.descobertas, "regras do legado que a extração não tinha", ["O que é", "Onde", "Item"], (x) => [md(x.texto), esc(x.onde), x.item ? elo(x.item) : ""]);
+        + tres("Descobertas", G.descobertas, "regras do legado que a extração não tinha", ["Id", "O que é", "Onde", "Item"], (x) => [esc(x.id), md(x.texto), esc(x.onde), x.item ? elo(x.item) : ""]);
       const U = G.atualizacao, plano = U ? bloco("Saltos", U.saltos.length, md(U.de) + " → " + md(U.para), "<table><thead><tr><th>Salto</th><th>Termina com</th><th>Fatias</th></tr></thead><tbody>" + U.saltos.map((x) => '<tr><td class="tit">' + md(x.salto) + "</td><td>" + md(x.termina) + "</td><td>" + md(x.fatias) + "</td></tr>").join("") + "</tbody></table>")
         + tres("Diagnóstico", U.diagnostico, "o que a troca de versão encontra no código", ["Achado", "Onde", "Situação"], (x) => [md(x.achado), md(x.onde), md(x.situacao)]) + tres("Decisões", U.decisoes, pl(U.decisoes.filter((d) => !d.resposta).length, "sem resposta", "sem resposta"), ["Pergunta", "Resposta", "Dono", "Até"], (x) => [md(x.pergunta), x.resposta && md(x.resposta), esc(x.dono), x.ate && /^\d{4}-/.test(x.ate) ? dataBr(x.ate) : esc(x.ate)]) : "";
       const nomeE = Object.fromEntries(ORD.map(([k, a]) => [k, masc(a)])), tabela = G.linhas.length ? '<div class="barra-i"><input class="busca" type="search" data-filtra=".regras-m tbody tr" placeholder="Buscar por ' + um + ', item, lugar ou situação" aria-label="Buscar ' + us + '"><span class="conta" data-conta></span></div>' + bloco(atu ? "Todos os cenários" : "Todas as regras", G.linhas.length, atu ? "do cenário à prova" : "da regra ao lugar novo e à prova", '<table class="regras-m"><thead><tr><th>' + (atu ? "Cenário" : "Regra") + "</th><th>O que diz</th><th>Situação</th><th>Item</th><th>" + (atu ? "Antes" : "No legado") + "</th><th>" + (atu ? "Depois" : "No sistema novo") + "</th><th>Prova</th></tr></thead><tbody>"
         + G.linhas.map((l) => '<tr><td class="id nw">' + esc(l.id) + '</td><td class="tit">' + md(l.texto) + (l.casa ? "<small>" + esc(l.casa) + "</small>" : "") + '</td><td><span class="est"><i data-e="' + l.estado + '"></i>' + (nomeE[l.estado] || l.estado) + '</span></td><td class="id">' + (l.itens.map((x) => elo(x)).join(", ") || (/^já existe/.test(l.decisao) ? "já existe" : "—")) + "</td><td>" + (esc(l.legado) || "—") + "</td><td>" + (esc(l.destino) || "—") + "</td><td>" + (md(l.prova) || "—") + "</td></tr>").join("") + "</tbody></table>") : "";
       return cab("<b>" + prontas + " de " + pl(vale, um + (atu ? " provado" : " provada"), us + (atu ? " provados" : " provadas")) + "</b>" + (G.pontos.length ? " · " + pl(G.pontos.length, "ponto a acertar", "pontos a acertar") : " · arquivos em sincronia"),
-        "<code>" + esc(G.plan) + "/</code>: " + (atu ? "<code>atualizacao.md</code>, <code>mapa-migracao.md</code> e <code>provas/</code>" : "<code>extracao.json</code>, <code>molde-migracao.md</code>, <code>confronto.md</code>, <code>cobertura.md</code>, <code>provas/</code> e <code>mapa-migracao.md</code>") + ", com o <code>backlog.md</code>",
+        "<code>" + esc(G.plan) + "/</code>: " + (atu ? "<code>atualizacao.md</code>, <code>cenarios.md</code> e <code>provas/</code>" : "<code>extracao.json</code>, <code>molde-migracao.md</code>, <code>confronto.md</code>, <code>cobertura.md</code>, <code>provas/</code> e <code>mapa-migracao.md</code>") + ", com o <code>backlog.md</code>",
         atu ? "<code>sa-planejamento.atualizacao</code> · <code>sa-verificar.verificar</code>" : "<code>sa-planejamento.projeto</code> · <code>sa-verificar.verificar</code> · <code>sa-desenvolver.encerrar</code>", "A situação de cada " + um + " é calculada agora, com o backlog e as provas de hoje.")
         + caminho + acertar + g([DOC.conferencia ? 5 : 12, barra + confronto], [7, DOC.conferencia ? conferencia(DOC.conferencia) : ""]) + plano + grade + pergs + decid + tabela;
     },
@@ -831,8 +841,7 @@ export function telasCliente() {
   abas.hidden = false;
   let atual = null;
   function ir() {
-    // #documentos e #metricas são endereços antigos: a aba Backlog e a Entregas, que ficou com as métricas
-    const hash = location.hash.slice(1), pedida = { documentos: "backlog", metricas: "entregas" }[hash] || hash, id = ABAS.some(([x]) => x === pedida) ? pedida : "quadro", rolagem = id === atual ? telas.scrollTop : 0;
+    const pedida = location.hash.slice(1), id = ABAS.some(([x]) => x === pedida) ? pedida : "quadro", rolagem = id === atual ? telas.scrollTop : 0;
     atual = id;
     raiz.dataset.tela = id;
     for (const a of abas.querySelectorAll("a")) { if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }

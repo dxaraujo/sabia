@@ -11,7 +11,7 @@ de Decisions, cada parte num `###`). Na divergência com o plano, vale o código
 
 ````markdown
 ## Components and Interfaces
-**Atende:** [HF-<id> <título>](<id>-HF-<slug>.md) · [UC-<id> <título>](<id>-UC-<slug>.md) \
+**Atende:** [HF-<id> <título>](HF-<id>-<slug>.md) · [UC-<id> <título>](UC-<id>-<slug>.md) \
 `<Componente.operacao(parâmetros)>`: <o que faz>
 
 ### Q01 - <consulta>
@@ -56,6 +56,6 @@ Relacionamentos: <TB_INSCRICAO> → <TB_TURMA> · N:1 · <ID_TURMA>
 - **Atende:** o link normal para cada HF e UC dos artefatos afetados da fatia (a HF não cita a ET). O requisito
   ainda sem número no DOORS vai só com o id. Cita REG e MSG
   da mesma forma; a validação cita a REG que aplica.
-- Permissão e abrangência ficam na HF e na REG, não aqui. A DDL nova é um item BD do `tasks.md`; aqui entra a tabela
+- Permissão e abrangência ficam na HF e na REG, não aqui. A DDL nova é um item BD do backlog; aqui entra a tabela
   como ficou.
 - Nomes de tabela e coluna na forma original, com a convenção do steering do projeto.

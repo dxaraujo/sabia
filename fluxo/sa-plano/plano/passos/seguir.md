@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O plano aprovado e a autonomia (`status.md`).
+O plano aprovado e a autonomia (`status.json`).
 
 ## Faça
 

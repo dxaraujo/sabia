@@ -10,19 +10,19 @@
 
 ### Novidades
 
-- **Bloqueio de conta após 3 tentativas inválidas** — a conta bloqueia sozinha e o cliente recebe o aviso por e-mail · ft-031 · ep-03 · MR !42
+- **Bloqueio de conta após 3 tentativas inválidas** — a conta bloqueia sozinha e o cliente recebe o aviso por e-mail · cor-ft-031 · cor-ep-03 · MR !42
 
 ### Correções
 
-- **Erro 500 no login com senha vazia** — o login mostra a mensagem de campo obrigatório · ft-034 · MR !45
+- **Erro 500 no login com senha vazia** — o login mostra a mensagem de campo obrigatório · cor-ft-034 · MR !45
 
 ### Atendimentos
 
-- at-012 · Extrair contas bloqueadas de outubro
+- cor-at-012 · Extrair contas bloqueadas de outubro
 
 ### Épicos concluídos
 
-- ep-03 · Bloqueio de conta por tentativas (ft-030, ft-031)
+- cor-ep-03 · Bloqueio de conta por tentativas (cor-ft-030, cor-ft-031)
 ```
 
 - Caminho: `<planejamento>/historico-de-entregas.md`, um arquivo só, cumulativo. Uma seção por sprint, a mais nova

@@ -12,7 +12,7 @@ A branch `<id>`, em cada repositório do item.
    pelo MCP do CI; sem CI, a suíte local rodada antes de mexer (Comandos do `.sabia/sabia.md`): antes, a linha
    Dependências de cada módulo que a tem (uma pasta nova, como uma worktree, não traz `node_modules`); depois, os Testes de todas as
    colunas. Dependência que não instala é ambiente, não teste vermelho: avise e pare.
-   O baseline sem CI vai no Retomar do `status.md` (`baseline: <os vermelhos herdados | verde>`; no trivial, no
+   O baseline sem CI vai no Retomar do `status.json` (`baseline: <os vermelhos herdados | verde>`; no trivial, no
    commit `<FT> registrar progresso`). Na retomada, com a branch já com código e sem baseline anotado, meça-o em
    `origin/<branch_base>`, não na branch.
    Com mais de um repositório, o baseline é só dos que o item toca, cada um contra a branch base da equipe nele.

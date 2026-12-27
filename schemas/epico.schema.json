@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/epico.schema.json",
+  "title": "Ficha do épico",
+  "description": "A ficha em epicos/<id>-<slug>/<id>-<slug>.json, ao lado do pitch.md e do prd.md: eles são o texto para quem lê e aprova, e aqui fica o que é estruturado. O campo sem conteúdo não aparece.",
+  "type": "object",
+  "required": [
+    "id",
+    "titulo"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]{3,10}-)?ep-\\d{1,5}$",
+      "x-banco": [
+        "ITEM.SG_SERIE",
+        "ITEM.NU_ITEM"
+      ],
+      "description": "O id do épico, em minúsculas."
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-banco": "ITEM.TE_TITULO",
+      "description": "O título do item, o mesmo do backlog.md."
+    },
+    "limite_de_investimento": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_LIMITE_INVESTIMENTO",
+      "description": "O tempo que se aceita investir: 6 semanas."
+    },
+    "investimento": {
+      "type": "object",
+      "required": [
+        "decisao"
+      ],
+      "additionalProperties": false,
+      "x-banco": "DOCUMENTO",
+      "description": "A decisão de investimento, de quem tem produto. É também a aprovação do pitch.",
+      "if": {
+        "properties": {
+          "decisao": {
+            "const": "cancelar"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "motivo"
+        ]
+      },
+      "else": {
+        "properties": {
+          "motivo": false
+        }
+      },
+      "dependentRequired": {
+        "por": [
+          "em"
+        ],
+        "em": [
+          "por"
+        ]
+      },
+      "properties": {
+        "decisao": {
+          "enum": [
+            "investir",
+            "cancelar"
+          ],
+          "x-banco": "DOCUMENTO.CS_DECISAO_INVESTIMENTO"
+        },
+        "por": {
+          "type": "string",
+          "minLength": 1,
+          "x-banco": "DOCUMENTO.TE_APROVADO_POR",
+          "description": "O usuario de quem decidiu."
+        },
+        "em": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "x-banco": "DOCUMENTO.DT_APROVACAO",
+          "description": "O dia da decisão."
+        },
+        "motivo": {
+          "type": "string",
+          "minLength": 1,
+          "x-banco": "DOCUMENTO.TE_DECISAO_MOTIVO",
+          "description": "Por que não investir."
+        }
+      }
+    },
+    "prd": {
+      "type": "object",
+      "required": [
+        "aprovado_por",
+        "aprovado_em"
+      ],
+      "additionalProperties": false,
+      "x-banco": "DOCUMENTO",
+      "description": "A aprovação do PRD, de quem tem produto. O PRD que muda perde a aprovação até a próxima.",
+      "properties": {
+        "aprovado_por": {
+          "type": "string",
+          "minLength": 1,
+          "x-banco": "DOCUMENTO.TE_APROVADO_POR",
+          "description": "O usuario de quem aprovou."
+        },
+        "aprovado_em": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "x-banco": "DOCUMENTO.DT_APROVACAO",
+          "description": "O dia da aprovação."
+        }
+      }
+    },
+    "requisitos": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "Os requisitos que o épico muda, só citados: o texto fica no arquivo de cada um, em requisitos/.",
+      "items": {
+        "type": "object",
+        "required": [
+          "requisito",
+          "acao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "requisito": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(HF|UC|REG|MSG|EL|GL|RF|RNF)-[A-Za-z0-9-]+$",
+            "description": "O id do requisito.",
+            "x-banco": "a criar"
+          },
+          "acao": {
+            "enum": [
+              "inclui",
+              "altera",
+              "exclui"
+            ],
+            "x-banco": "a criar"
+          },
+          "o_que_muda": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "a criar",
+            "description": "O que muda, em uma frase."
+          },
+          "fonte": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "a criar",
+            "description": "De onde veio: D-nn, ata, requisito vigente ou código."
+          }
+        }
+      }
+    },
+    "mudancas": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "As versões do PRD, da primeira à última.",
+      "items": {
+        "type": "object",
+        "required": [
+          "versao",
+          "o_que_mudou"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "minimum": 1,
+            "x-banco": "a criar",
+            "description": "O n do v<n>."
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "x-banco": "a criar",
+            "description": "O dia."
+          },
+          "o_que_mudou": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "a criar",
+            "description": "O que mudou."
+          },
+          "origem": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "a criar",
+            "description": "pedido, ata, protótipo v<N> ou o id de um item."
+          }
+        }
+      }
+    },
+    "decisoes": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "DECISAO",
+      "description": "As decisões do épico, do pitch e do PRD, numa numeração só.",
+      "items": {
+        "type": "object",
+        "required": [
+          "numero",
+          "decisao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "x-banco": "DECISAO.NU_DECISAO",
+            "description": "O n do D-nn."
+          },
+          "decisao": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_DECISAO",
+            "description": "O que se decidiu."
+          },
+          "por_que": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_POR_QUE",
+            "description": "O motivo."
+          },
+          "quem": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_QUEM",
+            "description": "Quem decidiu, ou suposição."
+          },
+          "quando": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "x-banco": "DECISAO.DT_QUANDO",
+            "description": "O dia."
+          },
+          "fonte": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_FONTE",
+            "description": "De onde veio: conversa, ata, e-mail ou protótipo."
+          }
+        }
+      }
+    },
+    "em_aberto": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "EM_ABERTO",
+      "description": "As perguntas do épico sem resposta.",
+      "items": {
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_PERGUNTA",
+            "description": "A pergunta sem resposta."
+          },
+          "para_quem": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_PARA_QUEM",
+            "description": "O usuario, ou o papel, de quem responde."
+          },
+          "bloqueia": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_BLOQUEIA",
+            "description": "O que a pergunta segura (investir, ou o id de um item); sem a chave, nada."
+          }
+        }
+      }
+    },
+    "comentarios": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "COMENTARIO",
+      "description": "Os comentários do item, do mais antigo ao mais novo. Não contam para a aprovação.",
+      "items": {
+        "type": "object",
+        "required": [
+          "autor",
+          "quando",
+          "texto"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "autor": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "COMENTARIO.ID_MEMBRO_AUTOR",
+            "description": "O usuario do membro."
+          },
+          "quando": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$",
+            "x-banco": "COMENTARIO.DT_CRIACAO",
+            "description": "O dia e a hora."
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-banco": "COMENTARIO.TE_TEXTO",
+            "description": "O comentário."
+          }
+        }
+      }
+    }
+  }
+}

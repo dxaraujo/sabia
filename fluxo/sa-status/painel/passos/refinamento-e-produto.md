@@ -3,12 +3,12 @@
 ---
 ## Entrada
 
-O backlog, os `prd.md` e as fatias por `pai`.
+O backlog, as fichas dos épicos e as fatias por `pai`.
 
 ## Faça
 
 - Fatias e bugs `aceita` → `sa-refinar.detalhar`.
 - Épico `a-moldar` → `sa-refinar.moldar`.
-- Épico `em-especificacao` sem `prd.md` aprovado → `sa-prd.prd`; com `prd.md` aprovado e sem fatias →
+- Épico `em-especificacao` sem o PRD aprovado (`prd`, na ficha do épico) → `sa-prd.prd`; com ele aprovado e sem fatias →
   `sa-refinar.fatiar`.
 - Épico `fatiado` → o andamento das fatias (`pai` = `ep-nn`).

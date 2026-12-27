@@ -1,5 +1,5 @@
 ---
-{"resumo": "Devolve a quem chamou com a situação do protótipo; aprovado com o prd.md já aprovado, oferece a sa-prd.mudanca."}
+{"resumo": "Devolve a quem chamou com a situação do protótipo; aprovado com o PRD já aprovado, oferece a sa-prd.mudanca."}
 ---
 ## Entrada
 
@@ -7,8 +7,8 @@ A resposta registrada (passo `aprovacao`) ou nada a registrar (passo `registrar`
 
 ## Faça
 
-- **Aprovado.** Devolva a quem chamou, que segue. Com a linha `regra nova da v<N> aprovada` no Em aberto, ofereça a
-  `sa-refinar.detalhar` (as Regras e os Cenários passam a dizer o que a tela aprovada mostra). Se o `prd.md` já está
+- **Aprovado.** Devolva a quem chamou, que segue. Com a pergunta `regra nova da v<N> aprovada` no Em aberto, ofereça a
+  `sa-refinar.detalhar` (as Regras e os Cenários passam a dizer o que a tela aprovada mostra). Se o PRD já está
   aprovado e a EL muda, ofereça a `sa-prd.mudanca`.
 - **Ajuste sem a versão nova.** A próxima versão é nossa: pergunte "gero a v<N+1> com o ajuste agora?". Sim → passo
   `gerar`. Não → devolva com "ajuste pedido: gerar a v<N+1>"; a pendência fica no Em aberto e bloqueia só as EL.

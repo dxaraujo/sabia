@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-As cópias de altera. Na fatia `concluida` com `Publicação: pendente`, só o requisito que a
+As cópias de altera. Na fatia `concluida` com `publicacao: pendente`, só o requisito que a
 publicação pulou.
 
 ## Faça

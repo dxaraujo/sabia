@@ -8,13 +8,13 @@
 ## Faça
 
 1. Quem declara resolvido é a pessoa, nunca a IA. Não há confirmação do solicitante.
-2. No registro: a Resposta enviada (sem dado de cliente) e, se a pessoa informar, a linha Data | Horas.
+2. No registro: a `resposta` enviada (sem dado de cliente) e, se a pessoa informar, a linha de `horas` (`data` e `horas`).
 3. No `backlog.md`: status `concluida` e `concluida_em` = hoje; na linha Item · `atendimento` da sprint,
    `concluida_em` = hoje. Pedido retirado: status `cancelada` com
    `<texto> · desde <hoje>` na coluna `motivo`.
 4. O commit sai no passo `desdobramentos`.
 5. Item com `origem ft-nnn` (ex.: a DDL de uma fatia) → avise que a `ft-nnn` pode seguir; quem desenvolve tira o
-   `<ID>` do Em aberto do `status.md` dela.
+   `<ID>` do Em aberto do `status.json` dela.
 6. Com os itens de trabalho no ELM: "deseja finalizar a <DEV|ESP|ATD> <n> do <id> no ELM e lançar as horas?" → `sa-elm.finalizar`. Qualquer resposta
    segue.
 

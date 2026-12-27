@@ -8,7 +8,7 @@ O estado.
 ## Faça
 
 `concluida`, `concluido`, `cancelada` ou `cancelado` → mostre o status e a `obs`. `cancelada · virou ep-nn` →
-aponte o `ep-nn`. Concluída com `Publicação: pendente` → quem tem `desenvolvedor` ou `especificador` (`sa-elm.publicar`).
+aponte o `ep-nn`. Concluída com `publicacao: pendente` → quem tem `desenvolvedor` ou `especificador` (`sa-elm.publicar`).
 
 ## Pare se
 

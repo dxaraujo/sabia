@@ -1,0 +1,12 @@
+[
+  { "versao": "3.9.2", "impactos": [
+    "O Sabiá só lê os arquivos no formato desta versão. O painel e os comandos param no projeto que ainda não foi atualizado.",
+    "A branch de um item em andamento também precisa ser atualizada: traga a branch base e rode npx sabia atualizar nela.",
+    "O instalar e o atualizar não têm mais --versao: para uma versão, use npx sabia@<versão>.",
+    "O desinstalar não tem mais --global: no terminal, o atualizar oferece tirar o Sabiá antigo da pasta do usuário.",
+    "O migracao verificar e a chave ids_com_sigla saíram: o atualizar põe a sigla em todos os ids.",
+    "O item se diz sempre pelo id completo: ft-031 sozinho não vale mais, e o comando mostra o certo.",
+    "O requisitos migrar saiu: quem leva os requisitos ao lugar de hoje é o atualizar.",
+    "O toolkit que usa o id de passo sa-codificar.codificar.tarefa não instala mais: peça a versão nova a quem o mantém."
+  ] }
+]

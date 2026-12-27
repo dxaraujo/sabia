@@ -8,13 +8,13 @@ title: <título>
 funcionalidade: <emprestimo | _comum>
 versao: 2.0
 situacao: em-analise | aprovado | implementado
-em_alteracao: ft-031
+em_alteracao: cor-ft-031
 status: draft | stable
 verified: {by: ana.souza, at: 2026-12-23, hash: 9f2c41d07b3e}
 elm: {id: 2101, visto_em: 2026-12-20T14:03, hash: 41c07a9be210}
 codigo: [src/emprestimo/ValidadorEmprestimo.java]
-alterado_por: [ft-004 1.0 2026-10-02, ft-019 2.0 2026-11-12]
-sources: [{id: D-02}, {id: ata-03 [12:40]}]
+alterado_por: [cor-ft-004 1.0 2026-10-02, cor-ft-019 2.0 2026-11-12]
+sources: [{id: D-02}, {id: cor-ata-03 [12:40]}]
 ---
 <o corpo inteiro do requisito, pelo template do tipo>
 ```
@@ -46,5 +46,3 @@ sources: [{id: D-02}, {id: ata-03 [12:40]}]
   delta e ao DOORS. Linhas seguidas do mesmo bloco terminam com ` \`: sem isso, o ELM junta tudo numa linha.
 - **YAML válido** no começo, e sem resto de conversão do DOORS no corpo (`\*\*`, `\` solto).
 - **Validação formal:** HF, UC e REG têm a seção no template do tipo; ela roda a cada edição e antes da aprovação.
-- **Formato antigo:** o item que já tem arquivos em `elm/` da pasta da spec termina neles, com `type`, `title`, `status`, `verified`
-  e `sources`.

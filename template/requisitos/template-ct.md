@@ -71,7 +71,7 @@ EVIDÊNCIA (ft-<nnn>, <AAAA-MM-DD>):
 
 ```
 Tipo;Resumo;Responsável;Descrição
-Caso de Teste;ft-031 CT-01 - Bloquear após a terceira tentativa;joao.lima;"OBJETIVO:
+Caso de Teste;cor-ft-031 CT-01 - Bloquear após a terceira tentativa;joao.lima;"OBJETIVO:
 Bloquear a conta na terceira senha errada. Conforme cenário 1.3 da HF-117 · REG-118 (CT-01)
 
 PRÉ-CONDIÇÕES:
@@ -87,7 +87,7 @@ RESULTADO ESPERADO:
 MASSA DE TESTE:
 - conta fictícia 000123, senha errada 'x'
 
-EVIDÊNCIA (ft-031, 2026-11-07):
+EVIDÊNCIA (cor-ft-031, 2026-11-07):
 - 3ª tentativa devolveu 423 e situacao = BLOQUEADA
 - MR: —"
 ```

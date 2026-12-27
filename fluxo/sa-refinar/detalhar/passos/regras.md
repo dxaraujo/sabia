@@ -4,7 +4,7 @@
 ## Entrada
 
 A linha e a ficha da fatia ou do bug (Pedido e, na fatia de épico, os artefatos afetados); na fatia de épico, o
-`prd.md` do pai.
+`prd.md` e a ficha do pai.
 
 ## Faça
 
@@ -14,16 +14,18 @@ A linha e a ficha da fatia ou do bug (Pedido e, na fatia de épico, os artefatos
 1. Use a `sa-entrevistar.entrevistar`: até 5 perguntas por rodada, cada uma com a recomendação; os fatos do código
    ela busca pela `sa-pesquisar`.
 2. Bug ou P: uma rodada curta, direto nos exemplos que viram cenário; Regras e Decisões só para o que não cabe num cenário. M ou G: Example Mapping (regras, exemplos e perguntas).
-3. Cada regra vira uma linha `R<n> · <texto> · fonte: <D-nn | <sigla>-<id>>`. A decisão de uma pessoa vai para a
-   tabela Decisões da ficha (`D-nn | Decisão | Por quê | Quem | Quando | Fonte`); sem fonte e sem decisão, a pergunta fica
+3. Cada regra entra em `regras` (`numero`, `texto`, `fonte`: `D-nn` ou `<sigla>-<id>`). A decisão de uma pessoa vai para as
+   `decisoes` da ficha (`numero`, `decisao`, `por_que`, `quem`, `quando`, `fonte`); sem fonte e sem decisão, a pergunta fica
    para o passo `duvidas`.
 4. O que não pode mudar vai para Não muda.
-5. Com a seção **No sistema novo** na ficha (item migrado), confira cada linha dela no código de hoje, pela `sa-pesquisar`, e
-   corrija a Situação e o Onde. Tudo `já existe` → mostre à pessoa: o item vira só a conferência com o legado, ou sai do
-   projeto. O tamanho é o do que falta.
-6. **Conferência da atualização de versão** (o item está na coluna Item do `<planejamento>/mapa-migracao.md` que conta cenários): cada linha
-   dele vira uma regra com o id na frente, `R<n> · CEN-01 · <o que diz> · fonte: mapa-migracao.md`. A linha sem item, ou item de conferência
-   sem linha, volta à pessoa: cenário que ninguém confere segura a virada.
+5. **Item migrado** (o id está na tabela Itens do `cobertura.md`): as linhas dele no `mapa-migracao.md` dizem as regras, o lugar no legado e a situação
+   no sistema novo. Confira cada uma no código de hoje, pela `sa-pesquisar`, e corrija a situação e o lugar no `confronto.md`, não na ficha.
+   Cada regra da ficha cita na `fonte` o id da regra do legado (`BIB-EMP-02`, `DES-01`). Regra a mais ou a menos muda também a cobertura. Tudo
+   `já existe` → mostre à pessoa: o item vira só a conferência com o legado, ou sai do projeto. O tamanho é o do que falta. As linhas do Não vai
+   da mesma casa não viram cenário nem código.
+6. **Conferência da atualização de versão** (o item está na coluna Item do `<planejamento>/cenarios.md`): cada linha
+   dele vira uma regra com o id na frente, `texto` = `CEN-01 · <o que diz>` e `fonte` = `cenarios.md`. A linha sem item, ou item de conferência
+   sem linha, volta à pessoa: cenário que ninguém confere aparece no farol da virada.
 
 ## Saída
 

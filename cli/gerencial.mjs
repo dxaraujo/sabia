@@ -1,7 +1,7 @@
 // Os números do Acompanhamento, a tela gerencial de todas as equipes: o avanço de cada uma no mês (30 dias), na quinzena
 // (15) ou na semana (7), sempre até hoje e comparado com o período anterior do mesmo tamanho. A foto de uma data passada é
 // recalculada com o que havia nela (o escopo, os concluídos e a previsão); nada é gravado à parte. Puro, sem arquivo.
-import { burnupDoProjeto, fotoDe, periodosDoProjeto } from "./burnup.mjs";
+import { burnupDoProjeto, comCrescimento, crescimentoDe, fotoDe, periodosDoProjeto } from "./burnup.mjs";
 import { fimDoCritico, planejadoNoDia } from "./cronograma.mjs";
 import { historicoDe, previsaoDe } from "./metricas.mjs";
 
@@ -22,12 +22,12 @@ export function acompanhamentoDaEquipe({ itens, ciclos, hoje, fechado = false, p
   const conta = itens.filter((x) => x.tipo === "fatia" || x.tipo === "bug"), foto = fotoDe(conta), fins = conta.filter((x) => CONCLUIDO.has(x.status) && data(x.concluida_em)).map((x) => x.concluida_em);
   const inicio = periodosDoProjeto(ciclos, conta, hoje, hoje)[0]?.inicio ?? hoje, prev = previsaoDe(ciclos, itens, hoje, { aPartirDe });
   const medidas = fechado ? historicoDe(ciclos, itens).duracao_por_tamanho : null, piso = (xs, cs, d, p) => fimDoCritico(xs, cs, d, { acordos, medidas, pouco: p?.pouco ?? true });
-  const B = fechado ? burnupDoProjeto({ itens, ciclos, hoje, prazo, prev, base: linhaDeBase, piso: piso(itens, ciclos, hoje, prev) }) : null, pct = (f) => (f.escopo ? um(100 * f.feitos / f.escopo) : 0), entre = (a, b) => fins.filter((d) => d > a && d <= b).length;
+  const B = fechado ? burnupDoProjeto({ itens, ciclos, hoje, prazo, prev, base: linhaDeBase, piso: (xs) => piso(xs, ciclos, hoje, prev) }) : null, pct = (f) => (f.escopo ? um(100 * f.feitos / f.escopo) : 0), entre = (a, b) => fins.filter((d) => d > a && d <= b).length;
   // a previsão que se tinha no dia `d`
   const p85Em = (d) => {
     if (!fechado || d < inicio) return null;
     const f = foto(d), falta = f.escopo - f.feitos, cs = ciclosEm(ciclos, d), xs = itens.map((x) => (data(x.concluida_em) && x.concluida_em > d ? { ...x, concluida_em: "", status: "em-andamento" } : x)), p = falta ? previsaoDe(cs, xs, d, { aPartirDe }) : null;
-    return p?.mc ? [p.calendario.fimEm(p.mc.periodos(falta).p85), piso(xs.filter((x) => !data(x.entrou_em) || x.entrou_em <= d), cs, d, p)].filter(Boolean).sort().at(-1) : null;
+    return p?.mc ? [p.calendario.fimEm(p.mc.periodos(comCrescimento(falta, crescimentoDe(itens, linhaDeBase, d))).p85), piso(xs.filter((x) => !data(x.entrou_em) || x.entrou_em <= d), cs, d, p)].filter(Boolean).sort().at(-1) : null;
   };
   const janelas = Object.fromEntries(Object.entries(JANELAS).map(([k, n]) => { const a = mais(hoje, -n);
     return [k, { de: mais(a, 1), feitos: entre(a, hoje), anterior: entre(mais(a, -n), a), entraram: conta.filter((x) => data(x.entrou_em) && x.entrou_em > a && x.entrou_em <= hoje).length, pct: fechado ? pct(foto(a)) : null, p85: p85Em(a) }]; }));

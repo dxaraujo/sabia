@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/ficha.schema.json",
+  "title": "Ficha da fatia e do bug",
+  "description": "A ficha em fatias/<id>-<slug>.json. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece.",
+  "type": "object",
+  "required": [
+    "id",
+    "titulo",
+    "tipo"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "tipo": {
+        "const": "bug"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "atual",
+      "reproduzido"
+    ],
+    "properties": {
+      "pedido": false
+    },
+    "if": {
+      "properties": {
+        "reproduzido": {
+          "const": "detalhe insuficiente"
+        }
+      }
+    },
+    "else": {
+      "required": [
+        "passos",
+        "esperado"
+      ]
+    }
+  },
+  "else": {
+    "required": [
+      "pedido"
+    ],
+    "properties": {
+      "passos": false,
+      "atual": false,
+      "esperado": false,
+      "reproduzido": false
+    }
+  },
+  "dependentRequired": {
+    "aprovado_por": [
+      "aprovado_em"
+    ],
+    "aprovado_em": [
+      "aprovado_por"
+    ]
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]{3,10}-)?ft-\\d{1,5}$",
+      "x-banco": [
+        "ITEM.SG_SERIE",
+        "ITEM.NU_ITEM"
+      ],
+      "description": "O id do item, em minúsculas."
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-banco": "ITEM.TE_TITULO",
+      "description": "O título do item, o mesmo do backlog.md."
+    },
+    "tipo": {
+      "enum": [
+        "fatia",
+        "bug"
+      ],
+      "x-banco": "ITEM.CS_TIPO"
+    },
+    "pai": {
+      "type": "string",
+      "pattern": "^(?:[a-z0-9]{3,10}-)?ep-\\d{1,5}$",
+      "x-banco": "ITEM.ID_ITEM_PAI",
+      "description": "O épico da fatia ou do bug."
+    },
+    "aprovado_por": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_APROVADO_POR",
+      "description": "O usuario de quem aprovou."
+    },
+    "aprovado_em": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "x-banco": "DOCUMENTO.DT_APROVACAO",
+      "description": "O dia da aprovação."
+    },
+    "especificacao": {
+      "enum": [
+        "IA supervisionada",
+        "IA autopilot",
+        "manual"
+      ],
+      "x-banco": "DOCUMENTO.CS_ESPECIFICACAO",
+      "description": "Quem escreve os requisitos; só com artefato afetado."
+    },
+    "pedido": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_PEDIDO",
+      "description": "Na fatia, o que se quer e para quê, em uma ou duas frases."
+    },
+    "passos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Um passo."
+      },
+      "x-banco": "a criar",
+      "description": "No bug, os passos que reproduzem o erro, na ordem: servem para achar o defeito, escrever o teste e provar a correção."
+    },
+    "atual": {
+      "type": "string",
+      "minLength": 1,
+      "description": "No bug, o que acontece.",
+      "x-banco": "a criar"
+    },
+    "esperado": {
+      "type": "string",
+      "minLength": 1,
+      "description": "No bug, o que devia acontecer. Vira o CT-01.",
+      "x-banco": "a criar"
+    },
+    "reproduzido": {
+      "enum": [
+        "sim",
+        "não",
+        "detalhe insuficiente"
+      ],
+      "x-banco": "a criar",
+      "description": "No bug, se alguém já reproduziu o erro pelos passos."
+    },
+    "requisito_citado": {
+      "type": "string",
+      "minLength": 1,
+      "description": "O requisito que o pedido cita.",
+      "x-banco": "a criar"
+    },
+    "regras": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "As regras. Na P e no bug, só a que não cabe num cenário.",
+      "items": {
+        "type": "object",
+        "required": [
+          "numero",
+          "texto",
+          "fonte"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "O n do R<n>.",
+            "x-banco": "a criar"
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A regra.",
+            "x-banco": "a criar"
+          },
+          "fonte": {
+            "type": "string",
+            "minLength": 1,
+            "description": "D-nn, ou o id do requisito; várias, separadas por vírgula.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "cenarios": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "Os cenários.",
+      "items": {
+        "type": "object",
+        "required": [
+          "numero",
+          "titulo"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "O n do CT-nn; não se renumera.",
+            "x-banco": "a criar"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O título.",
+            "x-banco": "a criar"
+          },
+          "dado": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O ponto de partida.",
+            "x-banco": "a criar"
+          },
+          "quando": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O que acontece.",
+            "x-banco": "a criar"
+          },
+          "entao": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O resultado verificável, com valores.",
+            "x-banco": "a criar"
+          },
+          "requisito": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O cenário que já está na história do requisito, citado e não copiado: HF-emprestimo-04 1.2.",
+            "x-banco": "a criar"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "dado",
+              "quando",
+              "entao"
+            ],
+            "properties": {
+              "requisito": false
+            }
+          },
+          {
+            "required": [
+              "requisito"
+            ],
+            "properties": {
+              "dado": false,
+              "quando": false,
+              "entao": false
+            }
+          }
+        ]
+      }
+    },
+    "nao_muda": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_NAO_MUDA",
+      "description": "O que não pode mudar."
+    },
+    "artefatos_afetados": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "Os requisitos tocados, só citados: o texto fica no arquivo do requisito. Sem requisito, não aparece.",
+      "items": {
+        "type": "object",
+        "required": [
+          "requisito",
+          "acao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "requisito": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(HF|UC|REG|MSG|EL|GL|RF|RNF)-[A-Za-z0-9-]+$",
+            "description": "O id do requisito.",
+            "x-banco": "a criar"
+          },
+          "acao": {
+            "enum": [
+              "inclui",
+              "altera",
+              "exclui"
+            ],
+            "x-banco": "a criar"
+          },
+          "versao": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A versão de referência, o modificado_em do DOORS.",
+            "x-banco": "a criar"
+          }
+        }
+      }
+    },
+    "em_aberto": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "EM_ABERTO",
+      "description": "As perguntas da ficha sem resposta.",
+      "items": {
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_PERGUNTA",
+            "description": "A pergunta sem resposta."
+          },
+          "para_quem": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_PARA_QUEM",
+            "description": "O usuario, ou o papel, de quem responde."
+          },
+          "bloqueia": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "EM_ABERTO.TE_BLOQUEIA",
+            "description": "O que a pergunta segura; sem a chave, nada."
+          }
+        }
+      }
+    },
+    "decisoes": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "DECISAO",
+      "description": "As decisões, com o número sequencial na ficha.",
+      "items": {
+        "type": "object",
+        "required": [
+          "numero",
+          "decisao"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "x-banco": "DECISAO.NU_DECISAO",
+            "description": "O n do D-nn."
+          },
+          "decisao": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_DECISAO",
+            "description": "O que se decidiu."
+          },
+          "por_que": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_POR_QUE",
+            "description": "O motivo."
+          },
+          "quem": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_QUEM",
+            "description": "Quem decidiu, ou suposição."
+          },
+          "quando": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "x-banco": "DECISAO.DT_QUANDO",
+            "description": "O dia."
+          },
+          "fonte": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "DECISAO.TE_FONTE",
+            "description": "De onde veio: conversa, ata, e-mail ou protótipo."
+          }
+        }
+      }
+    },
+    "comentarios": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "COMENTARIO",
+      "description": "Os comentários do item, do mais antigo ao mais novo. Não contam para a aprovação.",
+      "items": {
+        "type": "object",
+        "required": [
+          "autor",
+          "quando",
+          "texto"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "autor": {
+            "type": "string",
+            "minLength": 1,
+            "x-banco": "COMENTARIO.ID_MEMBRO_AUTOR",
+            "description": "O usuario do membro."
+          },
+          "quando": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$",
+            "x-banco": "COMENTARIO.DT_CRIACAO",
+            "description": "O dia e a hora."
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-banco": "COMENTARIO.TE_TEXTO",
+            "description": "O comentário."
+          }
+        }
+      }
+    }
+  }
+}

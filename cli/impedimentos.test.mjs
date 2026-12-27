@@ -23,7 +23,7 @@ const CAB = "# Backlog\n| id | título | tipo | status | prioridade | tamanho | 
 const linha = (id, status, motivo = "", tipo = "fatia") => `| ${id} | Título ${id} | ${tipo} | ${status} | | | | | ana | | ${motivo} | | 2026-12-01 | |\n`;
 const impedida = (id, por) => linha(id, "impedida", `espera · por ${por} · desde 2026-12-09 · de aceita`);
 const equipe = (usuario) => ({ membros: [{ nome: usuario, usuario, ativo: true, produto: true, desenvolvedor: true }] });
-const CFG = { equipes: [["cor", "Core"], ["pag", "Pagamentos"]].map(([s, nome]) => ({ sigla: s, nome, planejamento: `${PLAN}/${s}`, branch_base: `develop-${s}` })), ids_com_sigla: true };
+const CFG = { equipes: [["cor", "Core"], ["pag", "Pagamentos"]].map(([s, nome]) => ({ sigla: s, nome, planejamento: `${PLAN}/${s}`, branch_base: `develop-${s}` })) };
 const BK = { cor: path.join(p, PLAN, "cor/backlog.md"), pag: path.join(outra, PLAN, "pag/backlog.md") };
 // a COR trabalha em `p`; a PAG, noutra máquina (`outra`), e só o push dela chega ao remoto
 const pagPublica = (...ls) => { fs.writeFileSync(BK.pag, CAB + ls.join("")); gitPag("commit", "-qam", "x"); gitPag("push", "-q"); };

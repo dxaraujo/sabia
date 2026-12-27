@@ -6,6 +6,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
+import { serializar } from "./ficha.mjs";
 import { projetoDoRascunho } from "./projeto.mjs";
 import { COMANDOS_REQUISITOS } from "./requisitos.mjs";
 import { refazerMapa } from "./sincronia.mjs";
@@ -113,7 +114,7 @@ export function gerarMigracao(raiz, remoto, { hoje }) {
   for (const [u, x] of Object.entries(UNITS)) por(`${SDD}/${u}/requirements.md`, requisitos(x));
   por(`${SDD}/questions.md`, `# Perguntas\n\n${[["Q-01", "Teto da multa", "o teto da multa continua em trinta reais?"], ["Q-02", "Aviso da reserva", "o leitor é avisado por e-mail ou por mensagem?"], ["Q-03", "Perdão", "o perdão da multa pede aprovação do chefe?"]].map(([id, t, q]) => `### ${id} · ${t}\n\n**Pergunta:** ${q}\n\n**Resposta:** <!-- -->\n`).join("\n")}`);
   por(".gitignore", ".sabia/local/\n");
-  por(".sabia/config/agentes.json", { alvos: ["opencode"], sabia: VERSAO, formato_spec: "openspec", validar_spec: false, equipes: [{ sigla: "bib", nome: "Biblioteca Municipal", planejamento: PLAN, branch_base: "main" }], ids_com_sigla: true });
+  por(".sabia/config/agentes.json", { alvos: ["opencode"], sabia: VERSAO, formato_spec: "openspec", validar_spec: false, equipes: [{ sigla: "bib", nome: "Biblioteca Municipal", planejamento: PLAN, branch_base: "main" }] });
   por(".sabia/local/perfil.json", { usuario: "ana.souza", equipes: ["bib"], ativa: "bib", autonomia: "IA supervisionada" });
   por(".sabia/sabia.md", "# Sabiá\n\n## Resumo\n\nMigração do sistema da biblioteca, de COBOL para Java, a partir da extração do Reversa. Projeto de exemplo, com dados inventados.\n\n## Comandos\n\n| Ação | biblioteca |\n|---|---|\n| Testes | `mvn test` |\n");
   por(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "desligar o sistema antigo da biblioteca", prazo: mais(inicio, 7 * 24 - 3), vazao_inicial: 1, limite_wip: 2, sle: { dias: 10, percentual: 85 } });
@@ -125,13 +126,15 @@ export function gerarMigracao(raiz, remoto, { hoje }) {
   const devs = ["caio.reis", "davi.melo"], trabalho = [];
   ENTREGAS.forEach(([ref, dias, provas], k) => {
     const fim = util(mais(hoje, -dias)); muda(ref, { status: "concluida", "responsável": devs[k % 2], concluida_em: fim }); trabalho.push([id(ref), "desenvolvimento", devs[k % 2], "", util(mais(fim, -8)), fim]);
+    // os cenários da ficha, que as provas citam
+    const cts = [...new Set(provas.flatMap((p) => p[2].match(/CT-\d+/g) ?? []))].sort(); if (cts.length) { const f = `${PLAN}/fatias/${fs.readdirSync(path.join(raiz, PLAN, "fatias")).find((x) => x.startsWith(`${id(ref)}-`))}`; por(f, serializar("ficha", { ...JSON.parse(ler(f)), cenarios: cts.map((c) => ({ numero: Number(c.slice(3)), titulo: `${provas.filter((p) => p[2].includes(c)).map((p) => p[0]).join(", ")}: o mesmo resultado do sistema antigo`, dado: "os dados de exemplo do legado", quando: "a mesma entrada é usada no sistema novo", entao: "o resultado é o do legado" })) })); }
     if (provas.length) por(`${PLAN}/provas/${id(ref)}.md`, `# Provas — ${id(ref)}\n\n${grade(["Regra", "Onde", "Prova", "Resultado", "Em"], provas.map((p) => [...p, util(mais(fim, -1))]))}\n`);
   });
   muda("F5", { status: "em-andamento", "responsável": devs[0] }); trabalho.push([id("F5"), "desenvolvimento", devs[0], "", util(mais(hoje, -3)), ""]);
   for (const e of ["E1", "E2", "E3", "E4", "E5"]) muda(e, { status: "fatiado" });
   por(`${PLAN}/kanban.md`, `# Kanban\n\n## Itens\n\n${grade(["Item", "Trabalho", "Responsável", "Tarefas", "iniciada_em", "concluida_em"], trabalho)}\n`);
   // a resposta de uma pergunta e a descoberta de uma entrega, como a skill as grava
-  por(`${PLAN}/cobertura.md`, `${ler(`${PLAN}/cobertura.md`).replace(/^(\| O teto da multa .*\|)[^|]*\|$/m, "$1 continua, pelo regulamento de 2026 |").trimEnd()}\n\n## Descobertas\n\n${grade(["Descoberta", "Onde", "Item"], [["o leitor com mais de 65 anos tem uma semana a mais de prazo", "`EMPREST.cbl:612`", id("F2")]])}\n`);
+  por(`${PLAN}/cobertura.md`, `${ler(`${PLAN}/cobertura.md`).replace(/^(\| O teto da multa .*\|)[^|]*(\|[^|]*\|)$/m, "$1 continua, pelo regulamento de 2026 $2").trimEnd()}\n\n## Descobertas\n\n${grade(["Descoberta", "O que diz", "Onde", "Item"], [["DES-01", "o leitor com mais de 65 anos tem uma semana a mais de prazo", "`EMPREST.cbl:612`", id("F2")]])}\n`);
   refazerMapa(raiz, PLAN, { hoje });
   requisitosDoExemplo(raiz, hoje, id, ler, por);
   // o Reversa atualizou a extração depois do plano

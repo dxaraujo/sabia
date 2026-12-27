@@ -9,7 +9,7 @@ O plano atualizado, revisado e, com `validar_spec`, validado pelo `openspec`.
 
 1. Mostre o que mudou e quem desenvolve aprova (na IA autopilot, a recomendação, registrada em Desvios com Tipo
    `recomendação`).
-2. Atualize o Retomar do `status.md` e faça commit na branch.
+2. Atualize o Retomar do `status.json` e faça commit na branch.
 
 ## Saída
 

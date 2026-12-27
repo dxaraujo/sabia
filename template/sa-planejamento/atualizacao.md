@@ -29,14 +29,14 @@
 | 2. Spring Boot 3.5 | o sistema no ar no framework novo | aplicar e ajustar · conferir |
 ```
 
-## O mapa dos cenários — `<planejamento>/mapa-migracao.md`
+## O mapa dos cenários — `<planejamento>/cenarios.md`
 
 No escopo `fechado`, o `sabia projeto` o cria vazio, com a virada; no `aberto`, ele nasce na fatia que retrata o antes. É ela que o preenche, um
 cenário por linha, com os itens já com id. É dele que saem o gráfico da conferência, em Entregas, e a trava da
 virada.
 
 ```markdown
-# Mapa da atualização
+# Cenários da atualização
 
 **Conta:** cenários
 **Virada:** bib-ft-019
@@ -47,7 +47,7 @@ virada.
 ```
 
 - **Item**: a fatia de conferência do salto que prova o cenário. O cenário que se confere em dois saltos tem uma linha em cada um, com
-  id próprio (`CEN-01`, `CEN-01B`). Sem item, o cenário não é conferido por ninguém e segura a virada.
+  id próprio (`CEN-01`, `CEN-01B`). Sem item, o cenário não é conferido por ninguém e aparece no farol da virada.
 - **No legado**: onde está a resposta guardada do antes. Sem dado pessoal nem segredo.
 - As provas vão a `<planejamento>/provas/<id>.md`, no template `sa-verificar/provas.md`. O estado que vale é o calculado delas; a
   coluna Estado só marca o começo.

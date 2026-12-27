@@ -3,8 +3,8 @@
 ---
 ## Entrada
 
-As cópias em `fatias/<id>/requisitos/` com commit de referência (ou novas), a ficha (Regras, Cenários, Decisões, Em aberto) e a linha
-Especificação da ficha.
+As cópias em `fatias/<id>/requisitos/` com commit de referência (ou novas), a ficha (Regras, Cenários, Decisões, Em aberto) e a
+`especificacao` da ficha.
 
 ## Faça
 
@@ -24,7 +24,7 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   o resultado da Validação formal e o Em aberto. A sessão principal confere, grava e segue.
 - **Manual** (só com os requisitos no ELM). Não edite. Diga "altere no DOORS `<ids>`; avise com `alterei ft-nnn`" e encerre. Original fora do modelo →
   diga também quais; a adequação, no manual, é do especificador, no DOORS.
-- **Exclui.** Não há cópia a editar: a ação exclui fica na linha dos artefatos afetados da ficha.
+- **Exclui.** Não há cópia a editar: a ação exclui fica nos artefatos afetados da ficha.
 - **Regra por contexto.** A REG é um assunto inteiro, com as condições numeradas. O item mexe em várias REG pequenas do mesmo
   assunto → proponha juntá-las numa só, dizendo quais saem, e só junte com o "sim" do especificador; nunca junte as que o
   item não toca.
@@ -43,10 +43,10 @@ arquivo desse tipo sai pela skill, com o fluxo e o template do tipo; na volta, c
   `git status` e grava o commit `formata`; só então o segundo faz a mudança da ficha, e a sessão principal grava o
   commit `edita`.
 - **Manter o formato do ELM** só por decisão explícita de quem tem `especificador`, dita para aquele artefato e nunca
-  presumida: silêncio, "ok" ao aviso ou pressa não são essa decisão. Ela vira uma linha de Decisões da ficha
-  (`D-nn | manter o formato do DOORS em <id> | por quê | quem | quando`) antes da edição. Com a decisão, mude só o
+  presumida: silêncio, "ok" ao aviso ou pressa não são essa decisão. Ela vira uma decisão da ficha
+  (`manter o formato do DOORS em <id>`, com `por_que`, `quem` e `quando`) antes da edição. Com a decisão, mude só o
   necessário na forma que veio, sem inventar campo que o original não tem, e tire só o resto de conversão. No IA
-  autopilot não há quem decida: sem a linha já gravada na ficha, o subagente adequa.
+  autopilot não há quem decida: sem a decisão já gravada na ficha, o subagente adequa.
 - **Antes de gravar.** Confira cada arquivo editado pelo Checklist do template do tipo e pelo `sa-elm/elm-arquivo.md` (o
   frontmatter lê como YAML, `draft` sem `verified`, sem resto de conversão); achado de forma, corrija já.
 - **Validação formal.** HF, UC e REG têm a seção Validação formal no template do tipo: rode-a item por item em cada

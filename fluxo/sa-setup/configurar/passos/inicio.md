@@ -17,9 +17,8 @@ toolkit". "Configure o ELM" é da `sa-elm.setup`.
 4. **Projeto do zero:** a raiz não tem código, só `.git/`, `.gitignore`, `.gitattributes`, `README*`, `LICENSE*`
    e pastas de ferramenta (`.kiro/`, `.opencode/`, `.sabia/`, `.vscode/`, `.idea/`). Guarde o modo 🌱: os passos
    `projeto`, `comandos`, `git`, `verificacao`, `steering`, `backlog`, `conferir` e `proximo` têm o caminho dele.
-5. **Sabiá 2:** o `.sabia/config/agentes.json` existe sem a chave `equipes` → diga que o projeto ainda é do Sabiá 2 e
-   que a migração é do CLI: `npx sabia atualizar` na raiz, que pede a sigla, cadastra a equipe e gera a
-   `.sabia/migracao-v3.md`; depois, volte a "atualizar a configuração do Sabiá". Pare.
+5. **Projeto por atualizar:** o `npx sabia equipes` mandou rodar o `npx sabia atualizar` → diga que ele vem antes, na raiz;
+   depois, volte a "atualizar a configuração do Sabiá". Pare.
 
 ## Saída
 
@@ -28,4 +27,4 @@ Sessão sem agente → passo `pre-checagem`. Dentro de um agente, ou sem git e s
 ## Pare se
 
 - Dentro de um agente `sa-*`: diga e pare.
-- Projeto do Sabiá 2 (sem a chave `equipes`): o `npx sabia atualizar` vem antes.
+- Projeto por atualizar: o `npx sabia atualizar` vem antes.

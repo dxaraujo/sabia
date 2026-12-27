@@ -4,8 +4,7 @@
 ## Entrada
 
 Um pedido: "instalar o toolkit X", "atualizar os toolkits", "remover o toolkit X", "trazer os toolkits para o projeto"
-(projeto configurado num Sabiá anterior, que apontava para a pasta do usuário, ou o alerta "toolkit sem a cópia no
-projeto" do painel), "quais toolkits existem?" ou "cadastrar o índice". Quem clona não precisa de nada: a cópia vem
+(o alerta "toolkit sem a cópia no projeto" do painel), "quais toolkits existem?" ou "cadastrar o índice". Quem clona não precisa de nada: a cópia vem
 com o git.
 
 ## Faça

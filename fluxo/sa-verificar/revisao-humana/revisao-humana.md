@@ -1,6 +1,6 @@
 ---
 {"fluxo": "revisao-humana", "dono": "sa-desenvolvedor",
- "quando": ["revisão humana sobre o MR aberto, só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa", "revisão humana da ft-031", "teste de aceite do usuário"],
+ "quando": ["revisão humana sobre o MR aberto, só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa", "revisão humana da cor-ft-031", "teste de aceite do usuário"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
@@ -31,6 +31,6 @@ Aceita: fatia ou bug com MR aberto da branch `<id>`.
 
 ## Regras
 
-- A revisão humana não grava arquivo na branch do autor: o `CT.csv` e o `status.md` são dele.
+- A revisão humana não grava arquivo na branch do autor: o `CT.csv` e o `status.json` são dele.
 - O ELM aparece só como oferta das horas.
 - Não há contagem de rodadas: o disjuntor é só da IA autopilot do desenvolvimento.

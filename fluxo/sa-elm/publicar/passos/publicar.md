@@ -27,4 +27,4 @@ Os números novos e o que foi feito, pulado ou deixado → passo `ligar`.
 
 ## Pare se
 
-- Sem o "sim" → nada publicado; a linha Publicação fica como está (vindo do archive, ele grava `pendente` na volta); devolva.
+- Sem o "sim" → nada publicado; a `publicacao` fica como está (vindo do archive, ele grava `pendente` na volta); devolva.

@@ -3,17 +3,17 @@
 ---
 ## Entrada
 
-Os artefatos afetados do passo `artefatos`; na volta da especificação manual (`alterei ft-nnn`), a ficha com `Especificação: manual`.
+Os artefatos afetados do passo `artefatos`; na volta da especificação manual (`alterei ft-nnn`), a ficha com `especificacao` `manual`.
 
 ## Faça
 
 Artefatos afetados sem `inclui`, `altera` ou `exclui` → pule este passo (sem
-pergunta e sem a linha Especificação na ficha).
+pergunta e sem a `especificacao` na ficha).
 
 Todos já aprovados (`npx sabia requisitos situacao <id>`) e com o texto que a fatia não muda → pule também: não há o que especificar, e o
 `requisitos reservar` traz a cópia quando a fatia começar.
 
-Na volta do "alterei" (a ficha já tem `Especificação: manual`) → pule as escolhas e chame a `sa-especificar.elm` a
+Na volta do "alterei" (a ficha já tem `especificacao` `manual`) → pule as escolhas e chame a `sa-especificar.elm` a
 partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
 
 1. **Escolhas da especificação**, num bloco só e antes de chamar a skill; cada uma fica aberta até a resposta da pessoa:
@@ -21,7 +21,7 @@ partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
      (a `autonomia` do `.sabia/local/perfil.json`) e as outras: `IA supervisionada` (o agente edita e o especificador
      aprova) · `IA autopilot` (só a edição vai a um subagente, sem perguntas, e o especificador aprova) · `manual` (o especificador altera direto no DOORS; só com os requisitos no ELM).
    - **ELM**, com os itens de trabalho nele: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
-   Grave `Especificação: <autonomia>` no cabeçalho da ficha só com a resposta explícita.
+   Grave a `especificacao` da ficha só com a resposta explícita.
 2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e a resposta do ELM. Ela abre em
    `fatias/<id>/requisitos/` a cópia de cada requisito cujo texto muda, avisa quando outra fatia está com ele e grava o commit de
    referência, direto na branch base.
@@ -35,4 +35,4 @@ partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
 
 ## Saída
 
-Os requisitos aprovados e pendentes, e a linha Especificação → passo `duvidas`.
+Os requisitos aprovados e pendentes, e a `especificacao` → passo `duvidas`.

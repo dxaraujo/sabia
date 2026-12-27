@@ -29,11 +29,11 @@ beforeEach(() => {
   const remoto = path.join(tmp, "remoto.git"); ana = path.join(tmp, "ana"); bia = path.join(tmp, "bia");
   exec("git", ["init", "-q", "--bare", "-b", "develop", remoto]); exec("git", ["init", "-q", "-b", "develop", ana]); configurar(ana);
   por(ana, ".gitignore", ".sabia/local/\n");
-  por(ana, ".sabia/config/agentes.json", { equipes: [equipe("bib", PLAN)], ids_com_sigla: true });
+  por(ana, ".sabia/config/agentes.json", { equipes: [equipe("bib", PLAN)] });
   por(ana, `${PLAN}/acordos.json`, { modo: "kanban", escopo: "aberto" });
   por(ana, `${PLAN}/equipe.json`, { membros: [{ usuario: "ana", nome: "Ana", desenvolvedor: true }, { usuario: "bia", nome: "Bia", produto: true }, { usuario: "rui", nome: "Rui" }] });
   por(ana, BACK, `# Backlog\n\n${CAB}${linha("bib-ft-001", "Reservar livro", "elegivel", { ib: "4567" })}`);
-  for (const n of [1, 2, 3, 4, 9]) por(ana, `${PLAN}/fatias/bib-ft-00${n}-x.md`, `# bib-ft-00${n}`);
+  for (const n of [1, 2, 3, 4, 9]) por(ana, `${PLAN}/fatias/bib-ft-00${n}-x.json`, { id: `bib-ft-00${n}`, titulo: "x", tipo: "fatia", pedido: "x" });
   g(ana, "add", "-A"); g(ana, "commit", "-qm", "início"); g(ana, "remote", "add", "origin", remoto); g(ana, "push", "-qu", "origin", "develop");
   exec("git", ["clone", "-q", remoto, bia]); configurar(bia); perfil(ana, "ana"); perfil(bia, "bia");
 });
@@ -102,7 +102,7 @@ test("gravar: a base andou entre o commit e o push → põe em cima e publica, s
 
 test("gravar: não aceita o planejamento de outra equipe, a pasta toda nem commit de merge; a worktree do autopilot não grava", () => {
   fs.mkdirSync(path.join(ana, "t")); g(ana, "mv", PLAN, "t/bib"); fs.mkdirSync(path.join(ana, PLAN), { recursive: true }); g(ana, "mv", "t/bib", `${PLAN}/bib`);
-  por(ana, ".sabia/config/agentes.json", { equipes: [equipe("bib", `${PLAN}/bib`), equipe("aco", ".sabia/planejamento/aco")], ids_com_sigla: true, integracao: "integracao" });
+  por(ana, ".sabia/config/agentes.json", { equipes: [equipe("bib", `${PLAN}/bib`), equipe("aco", ".sabia/planejamento/aco")], integracao: "integracao" });
   por(ana, ".sabia/planejamento/aco/backlog.md", CAB); g(ana, "add", "-A"); g(ana, "commit", "-qm", "duas"); g(ana, "push", "-q");
   por(ana, ".sabia/planejamento/aco/backlog.md", CAB + linha("aco-ft-001", "x"));
   let r = commit("x", [".sabia/planejamento/aco/backlog.md"], o(ana, { equipe: "bib" }), { exec });
@@ -142,7 +142,7 @@ test("entrada: não registrado pergunta; o número do IB acha o item; terminal e
   assert.equal(entra("bib-ft-001", "sa-especificar.elm", bia).codigo, 0, "produto passa onde o papel é especificador");
   publicaDaBia("b", linha("bib-ft-002", "Velha", "cancelada", { obs: "virou bib-ep-01" }));
   r = entra("BIB-FT-002", "sa-desenvolver.iniciar"); assert.equal(r.codigo, 3); assert.match(r.texto, /seguiu como bib-ep-01/);
-  por(bia, "openspec/changes/archive/2026-03-09-bib-ft-004-feita/status.md", "x"); g(bia, "add", "-A"); publicaDaBia("c", linha("bib-ft-004", "Feita", "concluida")); g(ana, "pull", "-q");
+  por(bia, "openspec/changes/archive/2026-03-09-bib-ft-004-feita/status.json", JSON.stringify({ id: "bib-ft-004", titulo: "x" })); g(bia, "add", "-A"); publicaDaBia("c", linha("bib-ft-004", "Feita", "concluida")); g(ana, "pull", "-q");
   assert.match(entra("bib-ft-004", "sa-desenvolver.encerrar").texto, /spec: openspec\/changes\/archive\/\S+ \(já arquivada\)[\s\S]*está concluida/);
 });
 

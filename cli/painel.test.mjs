@@ -20,28 +20,28 @@ const abrir = async (o = {}) => { const q = await abrirPainel({ projeto: p, exec
 const pega = (q, rota, o = {}) => fetch(new URL(rota, q.url), { redirect: "manual", ...o });
 const dados = async (q, rota) => (await pega(q, rota)).json();
 
-const CAB = "# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | motivo | obs | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
-const linha = (id, titulo, tipo, status, pai = "") => `| ${id} | ${titulo} | ${tipo} | ${status} | | | | ${pai} | ana | | | | 2026-12-01 | |\n`;
+const CAB = `# Backlog\n| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |\n${"|---".repeat(17)}|\n`;
+const linha = (id, titulo, tipo, status, pai = "", release = "") => `| ${id} | ${titulo} | ${tipo} | ${status} | | | | ${pai} | ${release} | | ana | | | | | 2026-12-01 | |\n`;
 const sprint = (n, inicio, fim, id) => `# 2026/Sprint ${n} · ${inicio} → ${fim}\n\n| Item | Trabalho | Responsável | Tarefas | iniciada_em | concluida_em |\n|---|---|---|---|---|---|\n| ${id} | desenvolvimento | ana | | ${inicio} | |\n`;
-const release = (nome, objetivos, inicio, fim, ...itens) => `## ${nome}\n\n| Campo | Valor |\n|---|---|\n| Objetivos | ${objetivos} |\n| Início | ${inicio} |\n| Fim | ${fim} |\n| Concluída em | |\n\n### Itens\n${itens.map((x) => `- ${x}\n`).join("")}\n`;
-const roadmap = (...ls) => `# Roadmap\n\n| Release | Objetivo | Épicos | Previsão |\n|---|---|---|---|\n${ls.map((l) => `| ${l.join(" | ")} |\n`).join("")}`;
+const release = (nome, objetivos, inicio, fim) => `## ${nome}\n\n| Campo | Valor |\n|---|---|\n| Objetivos | ${objetivos} |\n| Início | ${inicio} |\n| Fim | ${fim} |\n| Concluída em | |\n\n`;
 const equipe = (usuario) => ({ membros: [{ nome: usuario, usuario, ativo: true, produto: true, desenvolvedor: true }] });
 const PERFIL = ".sabia/local/perfil.json", PERFIL_ANA = { usuario: "ana", equipes: ["cor", "pag"], ativa: "cor", autonomia: "IA supervisionada" };
-const CFG = { equipes: [["cor", "Core"], ["pag", "Pagamentos"]].map(([s, nome]) => ({ sigla: s, nome, planejamento: `${PLAN}/${s}`, branch_base: `develop-${s}` })), ids_com_sigla: true };
+const CFG = { equipes: [["cor", "Core"], ["pag", "Pagamentos"]].map(([s, nome]) => ({ sigla: s, nome, planejamento: `${PLAN}/${s}`, branch_base: `develop-${s}` })) };
 
 before(() => {
   fs.mkdirSync(p);
   spawnSync("git", ["init", "-q", "--bare", "-b", "develop-cor", origem]);
   git("init", "-q", "-b", "develop-cor"); git("config", "user.email", "ana@x"); git("config", "user.name", "ana"); git("remote", "add", "origin", origem);
   grava({ ".sabia/config/agentes.json": CFG, ".gitignore": ".sabia/local/\n",
-    [`${PLAN}/cor/backlog.md`]: CAB + linha("cor-ep-01", "Extrato", "épico", "fatiado") + linha("cor-ft-001", "Da COR", "fatia", "concluida", "cor-ep-01") + linha("cor-ft-002", "Outra", "fatia", "nova", "cor-ep-01"),
-    [`${PLAN}/cor/equipe.json`]: equipe("ana"), [`${PLAN}/cor/roadmap.md`]: "# Roadmap\n\n" + release("R1", "extrato", "2026-11-02", "2027-01-29", "cor-ep-01") + release("R2", "futuro", "2027-02-01", "2027-03-26"),
+    [`${PLAN}/cor/backlog.md`]: CAB + linha("cor-ep-01", "Extrato", "épico", "fatiado", "", "R1") + linha("cor-ft-001", "Da COR", "fatia", "concluida", "cor-ep-01") + linha("cor-ft-002", "Outra", "fatia", "nova", "cor-ep-01"),
+    [`${PLAN}/cor/equipe.json`]: equipe("ana"), [`${PLAN}/cor/roadmap.md`]: "# Roadmap\n\n" + release("R1", "extrato", "2026-11-02", "2027-01-29") + release("R2", "futuro", "2027-02-01", "2027-03-26"),
+    [`${PLAN}/cor/acordos.json`]: { modo: "scrum", escopo: "aberto" },
     [`${PLAN}/cor/sprints/2026/sprint-23.md`]: sprint(23, "2026-11-23", "2026-12-04", "cor-ft-001"), [`${PLAN}/cor/sprints/2026/sprint-24.md`]: sprint(24, "2026-12-07", "2026-12-18", "cor-ft-002"),
     [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ft-007", "Da PAG", "fatia", "nova"), [`${PLAN}/pag/equipe.json`]: equipe("caio"), [`${PLAN}/pag/acordos.json`]: { modo: "scrum", escopo: "aberto" } });
   git("push", "-q", "-u", "origin", "develop-cor");
   // na base da PAG, no remoto, o roadmap que esta máquina não tem na pasta
   git("switch", "-qc", "develop-pag");
-  grava({ [`${PLAN}/pag/roadmap.md`]: roadmap(["P1", "pix", "pag-ep-01", "2027-03-31"]), [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ep-01", "Pix", "épico", "concluido") + linha("pag-ft-007", "Da PAG", "fatia", "nova") });
+  grava({ [`${PLAN}/pag/roadmap.md`]: "# Roadmap\n\n" + release("P1", "pix", "2027-01-04", "2027-03-31"), [`${PLAN}/pag/backlog.md`]: CAB + linha("pag-ep-01", "Pix", "épico", "concluido", "", "P1") + linha("pag-ft-007", "Da PAG", "fatia", "nova") });
   git("push", "-q", "-u", "origin", "develop-pag"); git("switch", "-q", "develop-cor");
   escrever(p, { [PERFIL]: PERFIL_ANA });
 });
@@ -78,7 +78,7 @@ test("F11 cada equipe no seu endereço: abre na do --equipe, o seletor, o quadro
   const feito = await (await acao("/cor/acao", { tipo: "criar", item: "fatia", titulo: "Nova", pedido: "x" })).json();
   assert.equal(feito.ok, true, feito.erro);
   assert.match(git("show", `origin/develop-cor:${PLAN}/cor/backlog.md`), /cor-ft-003/);
-  // as tags: a coluna entra no backlog antigo; a nova parecida só com a confirmação; o quadro e o item as mostram
+  // as tags: a nova parecida só com a confirmação; o quadro e o item as mostram
   const tag = await (await acao("/cor/acao", { tipo: "etiquetar", id: "cor-ft-002", tags: "Extrato, legado" })).json();
   assert.deepEqual([tag.ok, tag.commit], [true, "backlog: tags cor-ft-002"]);
   const parecida = await (await acao("/cor/acao", { tipo: "etiquetar", id: "cor-ft-003", tags: "extratos" })).json();
@@ -170,10 +170,9 @@ test("F11 o Acompanhamento sai da base de cada equipe no remoto, com um fetch po
   assert.deepEqual([cor, pag].map((e) => [e.modo, e.escopo, e.acompanhamento.feitos, e.parados]), [["scrum", "aberto", 0, { total: 0, por_outra: 0, liberados: 0 }], ["scrum", "aberto", 0, { total: 0, por_outra: 0, liberados: 0 }]]);
   // R1: as 2 fatias do épico, 1 concluída; as datas vêm do arquivo
   assert.deepEqual(cor.roadmap.releases.map((r) => [r.release, r.inicio, r.fim, `${r.epicos.map((x) => x.id)}:${r.feitos}/${r.total}`]), [["R1", "2026-11-02", "2027-01-29", "cor-ep-01:1/2"], ["R2", "2027-02-01", "2027-03-26", ":0/0"]]);
-  assert.deepEqual([cor.atualizada, cor.motivo, cor.roadmap.formato], [true, null, "novo"]);
-  // da PAG, o que só está no remoto: a pasta desta máquina nem tem o roadmap.md (no formato antigo, com o aviso)
-  assert.deepEqual(pag.roadmap.releases.map((r) => [r.release, r.epicos[0].titulo, r.previsao_escrita]), [["P1", "Pix", "2027-03-31"]]);
-  assert.match(pag.roadmap.avisos[0], /formato antigo/);
+  assert.deepEqual([cor.atualizada, cor.motivo], [true, null]);
+  // da PAG, o que só está no remoto: a pasta desta máquina nem tem o roadmap.md
+  assert.deepEqual(pag.roadmap.releases.map((r) => [r.release, r.epicos[0].titulo, r.fim]), [["P1", "Pix", "2027-03-31"]]);
   assert.ok(!fs.existsSync(path.join(p, PLAN, "pag/roadmap.md")));
 });
 
@@ -187,3 +186,17 @@ test("F11 sem o remoto, a equipe aparece não atualizada, com o que a máquina t
   finally { git("remote", "set-url", "origin", origem); }
 });
 
+test("o projeto que muda de versão com o painel aberto: nada se lê nem se grava; a base de outra equipe na versão antiga não é lida", async () => {
+  const q = await abrir({ equipe: "cor" }), f = ".sabia/instalacao.json";
+  escrever(p, { [f]: { versao: "3.9.1", alvos: [], skills: {}, mcp: {} } });
+  try {
+    for (const rota of ["/", "/cor/", "/cor/dados.json"]) { const r = await pega(q, rota); assert.equal(r.status, 409, rota); assert.match(await r.text(), /formato do Sabiá 3\.9\.1/); }
+    assert.equal((await pega(q, "/acao", { method: "POST", body: "{}" })).status, 409);
+    await assert.rejects(abrir(), /rode npx sabia atualizar/);
+  } finally { fs.rmSync(path.join(p, f)); }
+  assert.equal((await pega(q, "/cor/")).status, 200);
+  git("switch", "-q", "develop-pag"); grava({ [f]: { versao: "3.9.1", alvos: [], skills: {}, mcp: {} } }); git("push", "-q"); git("switch", "-q", "develop-cor");
+  const { equipes: [cor, pag] } = roadmapCompleto(p, remotoDe(p, exec), { hoje: "2026-12-10" });
+  assert.deepEqual([Boolean(cor.roadmap), pag.roadmap, pag.atualizada], [true, null, false]);
+  assert.match(pag.motivo, /a branch develop-pag do remoto está no formato do Sabiá 3\.9\.1/);
+});

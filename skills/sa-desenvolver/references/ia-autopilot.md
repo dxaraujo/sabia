@@ -1,6 +1,6 @@
 # IA autopilot
 
-_Vale quando a linha Autonomia do `status.md` (na trivial, o loop do item) diz `IA autopilot`. Leia antes do primeiro passo do item nessa autonomia._
+_Vale quando a `autonomia` do `status.json` (na trivial, o loop do item) diz `IA autopilot`. Leia antes do primeiro passo do item nessa autonomia._
 
 A sessão do `sa-desenvolvedor` leva o item sozinha, do fim do `sa-desenvolver.iniciar` até o MR aberto. O
 `sa-desenvolver.iniciar` continua com a pessoa.
@@ -10,7 +10,7 @@ A sessão do `sa-desenvolvedor` leva o item sozinha, do fim do `sa-desenvolver.i
   (`cd <pasta> && <comando>` ou `git -C <pasta> …`) e leia e grave os arquivos pelo caminho dela. O `npx sabia` acha
   a raiz do projeto de dentro da worktree.
 - **Quem decide.** Onde o passo pergunta, siga a recomendação (a do passo, a do revisor) e registre em Desvios do
-  `status.md` (Tipo `recomendação`). Pergunta que só pede uma pista, sem recomendação, siga sem ela. Os Pare se que
+  `status.json` (Tipo `recomendação`). Pergunta que só pede uma pista, sem recomendação, siga sem ela. Os Pare se que
   dependem só do "sim" ou da escolha da pessoa num ponto em que o passo pergunta não acontecem: vale a recomendação.
 - **Parada.** Os outros Pare se (decisão arquitetural ou irreversível, falha de ambiente, o
   disjuntor, a falta da ferramenta de subagente na revisão e na verificação): grave o Retomar, faça commit e push da
@@ -34,7 +34,7 @@ A sessão do `sa-desenvolvedor` leva o item sozinha, do fim do `sa-desenvolver.i
 - **Retomada.** A pessoa resolve na worktree e diz "autopilot `<id>`": a sessão entra na worktree, abre o passo com
   `npx sabia loop iniciar <id> … --retomar` e segue do Retomar, pela Fase: `—` → `sa-plano.plano`; as outras, e a
   trivial → `sa-desenvolver.codificar`. A autonomia não troca. Sem esse pedido, um item parado não é retomado.
-- **Trivial.** Sem `status.md`: a autonomia e a Fase ficam no loop (`npx sabia loop mostrar <id> --json`). O Retomar é
+- **Trivial.** Sem `status.json`: a autonomia e a Fase ficam no loop (`npx sabia loop mostrar <id> --json`). O Retomar é
   o último commit (`<FT> registrar progresso`, com o próximo passo), e os Desvios e os Em aberto vão no resumo e na
   descrição do MR.
 - **Vários repositórios.** Uma worktree por repositório, `.sabia/local/wt/<id>/<repositório>`, inclusive a do principal,

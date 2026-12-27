@@ -76,6 +76,10 @@ for (const [nome, modo, escopo] of TIPOS)
       assert.deepEqual([X.avisos, X.ciclo], [[], false]);
       assert.ok(X.critico.itens > 5 && X.itens.filter((i) => !i.concluida).every((i) => i.periodo && i.folga >= 0));
       assert.ok(d.burnup.plano.length > 10 && d.burnup.linha_de_base.itens === d.burnup.base && d.burnup.previsao.p85 >= X.critico.fim);
+      // o que entrou depois da linha de base, com quem, e a lista do que sairia só quando a previsão passa do prazo
+      assert.ok(d.burnup.crescimento > 0 && d.burnup.escopo.mudancas.length > 5 && d.burnup.escopo.mudancas.every((x) => x.quem));
+      assert.match(telas.roadmap, /O que mudou no escopo desde/);
+      assert.equal(/sairiam do escopo/.test(telas.roadmap), d.burnup.farol !== "verde");
       // nenhum item é planejado antes de quem ele espera
       const c = lerCronograma(fs.readFileSync(em(nome, PLAN, "cronograma.md"), "utf8")), ini = (i) => c.onde.get(i)?.inicio;
       for (const i of X.itens) for (const q of i.deps) if (ini(i.id) && ini(q)) assert.ok(ini(q) <= ini(i.id), `${i.id} antes de ${q}`);
@@ -85,7 +89,6 @@ for (const [nome, modo, escopo] of TIPOS)
     assert.deepEqual([/Previsto × feito/.test(telas.entregas), /Volta da revisão/.test(telas.entregas)], [!kanban, kanban]);
     if (kanban) assert.doesNotMatch(telas.entregas.replace(/<[^>]+>/g, " "), /sprint|reservad/i);
     assert.equal(/class="requisitos-b"/.test(telas.entregas), fechado && d.requisitos.linhas.length + d.requisitos.no_elm > 0);
-    assert.equal(ir("metricas"), telas.entregas);
     assert.match(telas.roadmap, fechado ? /Vamos terminar no prazo/ : /Vamos cumprir a release/);
     // no kanban, cada linha concluída do kanban.md está numa semana só
     if (kanban) assert.equal(d.metricas.sprints.reduce((q, s) => q + s.resumo.concluidas, 0), fs.readFileSync(path.join(projeto, PLAN, "kanban.md"), "utf8").split("\n").filter((l) => /^\| [a-z]+-/.test(l) && (l.match(/\d{4}-\d\d-\d\d/g) ?? []).length === 2).length);

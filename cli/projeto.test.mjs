@@ -10,6 +10,7 @@ import { PLANEJAMENTO as PLAN } from "./equipes.mjs";
 import { lerRascunho, projetoDoRascunho, textoDoProjeto } from "./projeto.mjs";
 import { statusDoProjeto, tabela } from "./status.mjs";
 import { documentosDoProjeto } from "./documentos.mjs";
+import { errosDe } from "./ficha.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -47,6 +48,7 @@ function projeto({ modo = "scrum", acordos = {}, backlog = null, roadmap = null 
   pastas.push(p);
   g(`${PLAN}/acordos.json`, { modo, escopo: "fechado", meta: "comprar sem papel", prazo: "2027-03-31", vazao_inicial: modo === "scrum" ? 2 : 1, ...(modo === "scrum" ? { timebox_semanas: 2 } : {}), ...acordos });
   g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
+  g(".sabia/config/agentes.json", { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }] });
   if (backlog) g(`${PLAN}/backlog.md`, backlog);
   if (roadmap) g(`${PLAN}/roadmap.md`, roadmap);
   g(".sabia/local/projeto.md", RASCUNHO);
@@ -66,8 +68,8 @@ for (const modo of ["scrum", "kanban"])
     assert.deepEqual([c.onde.size, c.base.itens, c.base.em], [8, 8, "2026-12-22"]);
     assert.equal(c.periodos[0].inicio, "2027-01-04");
     if (modo === "scrum") assert.deepEqual([c.periodos[0].nome, c.periodos[0].fim, c.periodos.length], ["2027/Sprint 01", "2027-01-17", 4]);
-    const fichas = fs.readdirSync(path.join(x.p, PLAN, "fatias")).map((f) => x.le(`fatias/${f}`)).join("\n");
-    for (const s of Object.keys(DOCUMENTO)) assert.ok(fichas.includes(`**Fonte:** ${s}\n`), `a seção ${s} ficou de fora`);
+    const fichas = fs.readdirSync(path.join(x.p, PLAN, "fatias")).map((f) => JSON.parse(x.le(`fatias/${f}`)));
+    for (const s of Object.keys(DOCUMENTO)) assert.ok(fichas.some((d) => (d.pedido ?? d.atual).endsWith(`Fonte: ${s}`)), `a seção ${s} ficou de fora`);
     const id = (ref) => r.ids[ref], f8 = ls.find((l) => l.id === id("F8"));
     assert.deepEqual([f8["depende de"], f8.pai, f8.release], [`${id("E2")}, ${id("F7")}`, id("E3"), ""]);
     // o que saiu é lido pelo resto do Sabiá, sem aviso
@@ -83,13 +85,14 @@ test("a atualização de versão: a virada vai ao mapa dos cenários, a pergunta
   // fora da atualização e da migração, a linha não vale, e isso é dito
   const fora = projeto({ modo: "kanban" }); fora.g(".sabia/local/projeto.md", texto);
   assert.match(fora.roda({ gravar: true }).avisos.join("\n"), /Virada:\*\* foi ignorada/);
-  assert.ok(!fs.existsSync(path.join(fora.p, PLAN, "mapa-migracao.md")));
+  assert.ok(!fs.existsSync(path.join(fora.p, PLAN, "cenarios.md")));
   const x = projeto({ modo: "kanban" }); x.g(".sabia/local/projeto.md", texto); x.g(`${PLAN}/atualizacao.md`, "# Atualização de versão\n");
-  const r = x.roda({ gravar: true }), ficha = (ref) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.startsWith(r.ids[ref]))}`);
-  assert.ok(!r.avisos.some((a) => /Virada/.test(a)) && r.arquivos.includes(`${PLAN}/mapa-migracao.md`));
-  assert.match(x.le("mapa-migracao.md"), new RegExp(`\\*\\*Conta:\\*\\* cenários\n\\*\\*Virada:\\*\\* ${r.ids.F8}\n`));
-  assert.match(ficha("F2"), /## Em aberto[^]*A barra no fim continua\?/);
-  assert.match(ficha("F7"), /\*\*Passos:\*\* — · \*\*Atual:\*\* Migrar o histórico · \*\*Esperado:\*\* — · \*\*Reproduzido:\*\* detalhe insuficiente · \*\*Quem pediu:\*\* ana\.souza · \*\*Fonte:\*\*/);
+  const r = x.roda({ gravar: true }), ficha = (ref) => JSON.parse(x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.startsWith(r.ids[ref]))}`));
+  assert.ok(!r.avisos.some((a) => /Virada/.test(a)) && r.arquivos.includes(`${PLAN}/cenarios.md`));
+  assert.match(x.le("cenarios.md"), new RegExp(`\\*\\*Conta:\\*\\* cenários\n\\*\\*Virada:\\*\\* ${r.ids.F8}\n`));
+  assert.match(ficha("F2").em_aberto[0].pergunta, /^A barra no fim continua\?/);
+  assert.match(ficha("F7").atual, /^Migrar o histórico\n\nFonte: /);
+  assert.deepEqual([ficha("F7").tipo, ficha("F7").reproduzido, errosDe("ficha", ficha("F7"))], ["bug", "detalhe insuficiente", []]);
   const y = projeto({ modo: "kanban" }); y.g(`${PLAN}/atualizacao.md`, "# A\n");
   assert.match(y.roda().avisos.join("\n"), /sem a linha \*\*Virada:\*\* \(a última conferência\)/);
 });
@@ -98,16 +101,16 @@ test("a fatia nasce ligada ao requisito já escrito que a Fonte cita; o que ning
   const x = projeto({ modo: "kanban" }), req = (id) => x.g(`.sabia/planejamento/requisitos/emprestimo/${id}-x.md`, `---\ntype: Regra\ntitle: ${id}\nfuncionalidade: emprestimo\nversao: 1.0\nsituacao: em-analise\nstatus: draft\n---\n\nTexto.\n`);
   for (const id of ["REG-emprestimo-01", "REG-emprestimo-02"]) req(id);
   x.g(".sabia/local/projeto.md", RASCUNHO.replace("| F1 | 2.2 |", "| F1 | 2.2, REG-emprestimo-01 |").replace("| 2.1 |", "| 2.1, REG-emprestimo-01 |"));
-  const r = x.roda({ gravar: true }), ficha = (ref) => x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.startsWith(r.ids[ref]))}`);
+  const r = x.roda({ gravar: true }), ficha = (ref) => JSON.parse(x.le(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.startsWith(r.ids[ref]))}`));
   assert.match(r.avisos.join("\n"), /1 requisito já escrito sem item[^\n]*REG-emprestimo-02/);
-  assert.match(ficha("F1"), /## Artefatos afetados\n- REG-emprestimo-01 · inclui · versão de referência —\n/);
-  assert.match(ficha("F2"), /- REG-emprestimo-01 · altera · versão/);
-  assert.ok(!/Artefatos afetados/.test(ficha("F3")));
+  assert.deepEqual(ficha("F1").artefatos_afetados, [{ requisito: "REG-emprestimo-01", acao: "inclui" }]);
+  assert.deepEqual(ficha("F2").artefatos_afetados, [{ requisito: "REG-emprestimo-01", acao: "altera" }]);
+  assert.equal(ficha("F3").artefatos_afetados, undefined);
 });
 
 test("o rascunho com erro diz cada um e não grava; o ciclo e quem não tem o perfil também", () => {
   const x = projeto(), muda = (de, para) => x.g(".sabia/local/projeto.md", RASCUNHO.replace(de, para)), erros = () => x.roda({ gravar: true }).erros.join("\n");
-  for (const [de, para, erro] of [["| M | E1 | | | 2.1", "| GG | E1 | | | 2.1", /F1: o tamanho é P, M ou G/], ["| F2 | fatia", "| F1 | fatia", /F1 aparece duas vezes/], ["| E1 | | F1 | 2.2", "| E9 | | F1 | 2.2", /F2: o pai E9 não existe/], ["| R2.1 | | 3 |", "| R2 | | 3 |", /E2: a R2 tem sub-releases/], ["| R2.1 | | 3 |", "| R7 | | 3 |", /a release R7 não existe/], ["| E2, F7 |", "| E2, F99 |", /F8 depende de F99, que não existe/], ["| | | 2.1 |", "| | F3 | 2.1 |", /ciclo: /], ["| F1 | fatia", "| ft-900 | fatia", /ft-900 não está no backlog/]]) {
+  for (const [de, para, erro] of [["| M | E1 | | | 2.1", "| GG | E1 | | | 2.1", /F1: o tamanho é P, M ou G/], ["| F2 | fatia", "| F1 | fatia", /F1 aparece duas vezes/], ["| E1 | | F1 | 2.2", "| E9 | | F1 | 2.2", /F2: o pai E9 não existe/], ["| R2.1 | | 3 |", "| R2 | | 3 |", /E2: a R2 tem sub-releases/], ["| R2.1 | | 3 |", "| R7 | | 3 |", /a release R7 não existe/], ["| E2, F7 |", "| E2, F99 |", /F8 depende de F99, que não existe/], ["| | | 2.1 |", "| | F3 | 2.1 |", /ciclo: /], ["| F1 | fatia", "| pab-ft-900 | fatia", /pab-ft-900 não está no backlog/]]) {
     muda(de, para);
     assert.match(erros(), erro);
     assert.ok(!fs.existsSync(path.join(x.p, PLAN, "backlog.md")));
@@ -130,15 +133,15 @@ test("não cabe no prazo: a vazão que caberia, a data e o que sairia; com a pre
 });
 
 test("de aberto para fechado: o item que já existe fica com o id e o que tinha; só ganha o que o rascunho diz", () => {
-  const cab = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
-  const x = projeto({ backlog: `# Backlog\n\n${cab}\n${"|---".repeat(15)}|\n| EP-01 | Cadastro | épico | a-moldar | | | | | bia | | cad | | | 2026-10-01 | |\n| FT-001 | Cadastrar | fatia | nova | | | | | bia | | | | nota | 2026-10-01 | |\n| FT-002 | Feita | fatia | concluida | | P | | | bia | | | | | 2026-10-01 | 2026-11-01 |\n` });
-  x.g(".sabia/local/projeto.md", "## Releases\n\n| Release | Dentro de | Objetivos |\n|---|---|---|\n| R1 | | o |\n\n## Itens\n\n| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |\n|---|---|---|---|---|---|---|---|\n| ep-01 | | | | | R1 | | |\n| FT-001 | | | M | EP-01 | | | |\n| F1 | bug | Corrigir o CEP | P | EP-01 | | FT-001 | conversa |\n");
+  const cab = "| id | título | tipo | status | prioridade | tamanho | responsável | pai | release | depende de | relator | ib | tags | motivo | obs | entrou_em | concluida_em |";
+  const x = projeto({ backlog: `# Backlog\n\n${cab}\n${"|---".repeat(17)}|\n| pab-ep-01 | Cadastro | épico | a-moldar | | | | | | | bia | | cad | | | 2026-10-01 | |\n| pab-ft-001 | Cadastrar | fatia | nova | | | | | | | bia | | | | nota | 2026-10-01 | |\n| pab-ft-002 | Feita | fatia | concluida | | P | | | | | bia | | | | | 2026-10-01 | 2026-11-01 |\n` });
+  x.g(".sabia/local/projeto.md", "## Releases\n\n| Release | Dentro de | Objetivos |\n|---|---|---|\n| R1 | | o |\n\n## Itens\n\n| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |\n|---|---|---|---|---|---|---|---|\n| pab-ep-01 | | | | | R1 | | |\n| pab-ft-001 | | | M | pab-ep-01 | | | |\n| F1 | bug | Corrigir o CEP | P | pab-ep-01 | | pab-ft-001 | conversa |\n");
   const r = x.roda({ gravar: true }), ls = tabela(x.le("backlog.md"), "id"), um = (id) => ls.find((l) => l.id === id);
-  assert.deepEqual([r.erros, r.ids.F1, r.resumo.revistos], [[], "ft-003", 2]);
-  assert.deepEqual([um("EP-01").status, um("EP-01").tags, um("EP-01").release, um("EP-01")["título"]], ["fatiado", "cad", "R1", "Cadastro"]);
-  assert.deepEqual([um("FT-001").status, um("FT-001").tamanho, um("FT-001").pai, um("FT-001").obs, um("ft-003")["depende de"]], ["aceita", "M", "EP-01", "nota", "FT-001"]);
+  assert.deepEqual([r.erros, r.ids.F1, r.resumo.revistos], [[], "pab-ft-003", 2]);
+  assert.deepEqual([um("pab-ep-01").status, um("pab-ep-01").tags, um("pab-ep-01").release, um("pab-ep-01")["título"]], ["fatiado", "cad", "R1", "Cadastro"]);
+  assert.deepEqual([um("pab-ft-001").status, um("pab-ft-001").tamanho, um("pab-ft-001").pai, um("pab-ft-001").obs, um("pab-ft-003")["depende de"]], ["aceita", "M", "pab-ep-01", "nota", "pab-ft-001"]);
   // a linha de base conta o que já estava feito
-  assert.deepEqual([lerCronograma(x.le("cronograma.md")).base.itens, um("FT-002").status], [3, "concluida"]);
+  assert.deepEqual([lerCronograma(x.le("cronograma.md")).base.itens, um("pab-ft-002").status], [3, "concluida"]);
 });
 
 test("--abrir traz os atrasados antes dos previstos e quem espera; --efeito diz o fim com e sem o item", () => {
@@ -153,12 +156,12 @@ test("--abrir traz os atrasados antes dos previstos e quem espera; --efeito diz 
   assert.deepEqual([muitos.sem, muitos.com, muitos.cabe], ["2027-02-26", "2027-03-12", true]);
   const ult = tabela(x.le("backlog.md"), "id").at(-1).id, tira = ef({ efeito: ult });
   assert.deepEqual([tira.item, tira.sem, tira.com], [ult, "2027-02-26", "2027-02-26"]);
-  for (const [o, e] of [[{ efeito: "FT-999" }, /tamanho do item novo/], [{ efeito: "M", release: "R2" }, /tem sub-releases/]]) assert.throws(() => ef(o), e);
+  for (const [o, e] of [[{ efeito: "pab-ft-999" }, /tamanho do item novo/], [{ efeito: "M", release: "R2" }, /tem sub-releases/]]) assert.throws(() => ef(o), e);
 });
 
 test("sabia projeto: a linha de comando grava com o perfil de quem tem produto e sai com 1 no rascunho com erro", () => {
   const x = projeto(), roda = (...a) => { const r = spawnSync(process.execPath, [path.join(import.meta.dirname, "sabia.mjs"), "projeto", ...a, "--projeto", x.p], { encoding: "utf8" }); return [r.status, r.stdout + r.stderr]; };
-  x.g(".sabia/config/agentes.json", { alvos: ["opencode"], equipes: [{ sigla: "frn", nome: "Fornecedor", planejamento: PLAN, branch_base: "main" }], ids_com_sigla: true });
+  x.g(".sabia/config/agentes.json", { alvos: ["opencode"], equipes: [{ sigla: "frn", nome: "Fornecedor", planejamento: PLAN, branch_base: "main" }] });
   assert.match(roda(".sabia/local/projeto.md", "--gravar")[1], /quem tem produto/);
   x.g(".sabia/local/perfil.json", { usuario: "ana.souza", equipes: ["frn"], ativa: "frn", autonomia: "manual" });
   assert.match(roda()[1], /diga o rascunho/);

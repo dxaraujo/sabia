@@ -14,7 +14,7 @@
    {"id": "execucao"},
    {"id": "publicacao-pendente"},
    {"id": "elm-a-fazer"},
-   {"id": "mesmo-requisito", "apelidos": ["trava-de-artefato"]},
+   {"id": "mesmo-requisito"},
    {"id": "metricas"},
    {"id": "urgente"},
    {"id": "impedidos"},
@@ -31,6 +31,6 @@
 ---
 # Painel do fluxo
 
-Para bots e scripts, `npx sabia status` devolve o mesmo estado em JSON estável, sem modelo. Coleta (backlog e sprint da branch base, branches `<id>`, `status.md`, MR, `tasks.md`, acordos, equipe, Sustentação,
+Para bots e scripts, `npx sabia status` devolve o mesmo estado em JSON estável, sem modelo. Coleta (backlog e sprint da branch base, branches `<id>`, `status.json`, MR, `tasks.md`, acordos, equipe, Sustentação,
 loop, publicação) → métricas → seções → sugestão → "seguir com a sugestão?". Não grava nada. Os passos
 de coleta valem também para os outros fluxos da skill.

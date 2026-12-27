@@ -13,7 +13,7 @@ A fatia ou o bug e o corte aprovados no passo `previa` (inclusive a fatia sem pa
    `veio de ft-nnn` na `obs`, a linha logo abaixo da original e ficha própria com os seus artefatos afetados e cenários.
 3. Cada requisito fica numa parte só; quando não dá, ligue as partes com `depende de`. A cópia que já existe em
    `fatias/<id>/requisitos/` vai para a pasta da parte que ficou com ele (`git mv`).
-4. As fichas mexidas voltam para `**Aprovado:** —`, e a `elegivel` volta a `aceita`.
+4. As fichas mexidas perdem o Aprovado (`aprovado_por` e `aprovado_em`), e a `elegivel` volta a `aceita`.
 
 ## Saída
 

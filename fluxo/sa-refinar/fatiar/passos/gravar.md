@@ -13,9 +13,9 @@ A tabela aprovada e ordenada no passo `perguntar`.
    quem conduz o fatiamento (a fatia já nasce triada). Troque os F1, F2… do Depende de pelos ids reais.
    Depois de gravar, rode `npx sabia cronograma --validar`: com erro, corrija antes do commit.
    Se o item dividido está no `cobertura.md`, passe os ids da linha dele para as fatias novas e rode
-   `npx sabia reversa cobertura`; as linhas da seção No sistema novo vão com elas para a ficha de cada uma.
-2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: Tipo `fatia`, Pai `ep-nn`, Pedido (o que a fatia entrega e para quê), artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (citados pela história, sem copiar o texto; os `CT-nn` se numeram no detalhar) e
-   `**Aprovado:** —`: a ficha se aprova no detalhar, que leva a fatia a `elegivel`.
+   `npx sabia reversa cobertura`; a `Fonte:` do pedido de cada ficha cita os ids que ficaram com ela.
+2. **Ficha** de cada fatia, pelo template `sa-refinar/ficha.md`: `tipo` `fatia`, `pai` `ep-nn`, `pedido` (o que a fatia entrega e para quê), artefatos afetados (sem versão de referência, que entra no detalhar), os cenários do PRD que ela cobre (citados pela história, sem copiar o texto; os `CT-nn` se numeram no detalhar), sem
+   `aprovado_por`: a ficha se aprova no detalhar, que leva a fatia a `elegivel`.
    Os requisitos já estão no oficial desde a aprovação do PRD: a ficha os cita, e a cópia só nasce quando a fatia começa.
 3. **Épico** → status `fatiado`; na linha `ep-nn · especificação` da sprint aberta, `concluida_em` = hoje (a tarefa de
    especificação do épico termina aqui; sem a linha, nada a gravar).

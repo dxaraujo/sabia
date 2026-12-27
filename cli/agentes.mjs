@@ -4,25 +4,21 @@
 // task só para a própria cópia). Pesquisa, revisão, verificação e a tarefa rodam numa cópia do agente, de contexto novo,
 // com a skill do papel. Os limites finos são travas em texto no prompt; a proteção forte é a da branch base no GitLab.
 // O agente dono de cada fluxo recebe no prompt só o que o projeto mudou (.sabia/fluxo/, .sabia/template/), e todo
-// agente a regra de chamada entre fluxos. Agentes de toolkit saíram na 3.0.2: a skill do passo vai ao subagente da tarefa.
+// agente a regra de chamada entre fluxos. A skill do passo vai ao subagente da tarefa.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { AGENTES_DO_PAPEL, ALIAS_PASSO, CATALOGO, carregar, COMANDOS_DA_ATUALIZACAO, errosDaAtualizacao, papeisDoFluxo, passoDe, realocarLinks, SUBAGENTE } from "./compilar.mjs";
+import { AGENTES_DO_PAPEL, CATALOGO, carregar, COMANDOS_DA_ATUALIZACAO, errosDaAtualizacao, papeisDoFluxo, realocarLinks, SUBAGENTE } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { elmDe, errosDeEquipes, lerEquipes } from "./equipes.mjs";
 import { conferirComandos, errosDeRepositorios, tabelaDeRepositorios } from "./repositorios.mjs";
 
 export const ALVOS = ["kiro", "opencode"];
 export { AGENTES_DO_PAPEL };
-/** Os agentes que saíram na 3.0.2: a chave deles no agentes.json vira aviso (o que tinham passa ao sa-desenvolvedor; a
- *  do sa-autopilot é ignorada), e o gerador apaga os arquivos gerados com esses nomes. */
-export const REMOVIDOS = ["sa-autopilot", "sa-pesquisador", "sa-revisor", "sa-verificador"];
 const HERDA = "sa-desenvolvedor";
-const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "repositorios", "ids_com_sigla", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
+const CHAVES = new Set(["alvos", "sabia", "formato_spec", "validar_spec", "produto", "branch_base", "equipes", "integracao", "repositorios", "prefixo_branch", "glossario", "adr", "elm", "toolkits", "passos", "agentes", "pasta_skills"]);
 const CHAVES_AGENTE = new Set(["modelo", "mcp", "skills", "subagentes"]);
-const DESCONTINUADAS_AGENTE = new Set(["permissao"]);
 const PH = /\{\{([A-Z_]+)\}\}/g;
 const FM = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/;
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -67,12 +63,12 @@ function frente(texto, arquivo = "") {
 export const sha12 = (arquivo) => createHash("sha256").update(fs.readFileSync(arquivo)).digest("hex").slice(0, 12);
 
 /** O arquivo-fonte do passo no framework: passos/<id>.md, ou fluxo/<de>.md no passo compartilhado. */
-export const arqPasso = (fl, pid) => passoDe(fl.passos, pid)?.arq ?? path.join(path.dirname(fl.arq), "passos", `${pid}.md`);
+const arqPasso = (fl, pid) => fl.passos.find((x) => x.id === pid)?.arq ?? path.join(path.dirname(fl.arq), "passos", `${pid}.md`);
 
-/** O passo do framework que o `passo` de um toolkit assume, pelo id (ou pelo id antigo do ALIAS_PASSO). */
+/** O passo do framework que o `passo` de um toolkit assume, pelo id. */
 export const ganchoDe = (m, ext) => {
   const passos = Object.entries(m.fluxos).flatMap(([q, fl]) => fl.passos.map((x) => ({ id: `${q}.${x.id}`, x })));
-  return passos.find(({ id }) => id === ext.passo) || passos.find(({ id }) => id === ALIAS_PASSO[ext.passo]);
+  return passos.find(({ id }) => id === ext.passo);
 };
 
 function gancho(ext, fluxos, toolkit) {
@@ -88,9 +84,6 @@ const lerCatalogo = (fw) => (existe(path.join(fw, CATALOGO)) ? JSON.parse(ler(pa
 /** Os agentes que rodam o fluxo: o dono ou, no fluxo de papel, os que têm a skill dele (o subagente é a cópia deles). */
 const agentesDoFluxo = (catalogo, fl) => (!fl ? [] : fl.d.dono === SUBAGENTE
   ? Object.entries(catalogo.agentes).filter(([, a]) => (a.skills ?? []).includes(fl.skill)).map(([n]) => n) : [fl.d.dono]);
-/** O que um toolkit ainda traz de agente (descontinuado na 3.0.2): o aviso, uma vez por toolkit. */
-const avisoAgentes = (nome, man) => ((man.agentes ?? []).length || (man.skills ?? []).some((s) => s.passo?.agente)
-  ? [`toolkit ${nome}: \`agentes\` e \`passo.agente\` descontinuados na 3.0.2, ignorados: a skill do passo vai ao subagente da tarefa`] : []);
 
 const porPartes = (a, b) => {
   const x = a.split(path.sep), y = b.split(path.sep);
@@ -153,7 +146,7 @@ export function override(projeto, fw, fluxos, originais = {}) {
       const i = o.id, depois = o.depois;
       if (typeof i !== "string" || !ID.test(i) || ids.includes(i) || novos.filter((n) => n === i).length > 1) erros.push(`${q}: inserir ${i}: id inválido, repetido ou que já existe no fluxo`);
       else if (i === "grafo") erros.push(`${q}: inserir ${i}: id reservado (o grafo gerado do fluxo)`);  // o compilador gera references/<fluxo>/grafo.md
-      else if (!passoDe(fl.passos, depois) && !novos.includes(depois) || removidos.has(depois) || depois === i) erros.push(`${q}: inserir ${i} depois de ${depois}: o 'depois' não existe (ou foi removido)`);
+      else if (!ids.includes(depois) && !novos.includes(depois) || removidos.has(depois) || depois === i) erros.push(`${q}: inserir ${i} depois de ${depois}: o 'depois' não existe (ou foi removido)`);
       else inseridos.set(i, depois);
     }
     const visto = new Set();
@@ -176,8 +169,7 @@ export function override(projeto, fw, fluxos, originais = {}) {
       else if (ids.includes(pid)) {
         comBase(f, arqPasso(fl, pid), `${q}.${pid}`);
         linhas.push(`- passo \`${pid}\`: leia \`${caminho}\` (no lugar do da skill)`);
-      } else if (passoDe(fl.passos, pid)) avisos.push(`${caminho}: este passo agora faz parte de ${q}.${passoDe(fl.passos, pid).id}, e a cópia não é mais lida: leve o que ela muda para uma cópia dele (npx sabia skills copiar ${q}.${passoDe(fl.passos, pid).id}) e apague esta`);
-      else if (inseridos.has(pid)) linhas.push(`- passo \`${pid}\` (inserido depois de \`${inseridos.get(pid)}\`): \`${caminho}\``);
+      } else if (inseridos.has(pid)) linhas.push(`- passo \`${pid}\` (inserido depois de \`${inseridos.get(pid)}\`): \`${caminho}\``);
       else erros.push(`${caminho}: não é passo de ${q} (passo novo → declare em \`inserir\` no ${nomeMestre})`);
     }
     const falta = [...inseridos.keys()].filter((i) => !existe(path.join(projeto, `.sabia/fluxo/${fl.skill}/${fl.fluxo}/passos/${i}.md`)));
@@ -190,8 +182,8 @@ export function override(projeto, fw, fluxos, originais = {}) {
 
 /** [pasta como o agentes.json a cita, pasta real] de um toolkit. */
 function pastaDe(projeto, nome, t) {
-  const pasta = (t.pasta ?? `~/.sabia/toolkits/${nome}/${t.versao}`).replace(/\/+$/, "");
-  return [pasta, pasta.startsWith("~/") ? path.join(os.homedir(), pasta.slice(2)) : path.join(projeto, pasta)];
+  const pasta = (t.pasta ?? `.sabia/toolkits/${nome}`).replace(/\/+$/, "");
+  return [pasta, path.join(projeto, pasta)];
 }
 
 export const SKILLS_DO_PROJETO = ".agents/skills";
@@ -208,15 +200,15 @@ export function pastasDasSkills(cfg) {
 
 /** [como o agente cita, caminho real] de um arquivo do toolkit. No projeto, o manifesto fica na pasta do toolkit
  * (.sabia/toolkits/<nome>/) e as skills, copiadas para a pasta de skills do projeto: `skills/<x>/…` vai para lá.
- * A skill que mora na própria pasta (toolkit escrito no projeto) e a pasta do usuário (Sabiá anterior) ficam como estão. */
+ * A skill que mora na própria pasta (toolkit escrito no projeto) fica como está. */
 function arquivoDe(projeto, pasta, real, rel, base = SKILLS_DO_PROJETO) {
-  if (!pasta.startsWith("~/") && rel.startsWith("skills/") && !existe(path.join(real, rel))) {
+  if (rel.startsWith("skills/") && !existe(path.join(real, rel))) {
     const c = `${base}/${rel.slice("skills/".length)}`;
     return [c, path.join(projeto, c)];
   }
   return [`${pasta}/${rel}`, path.join(real, rel)];
 }
-const naoAchado = (nome, pasta) => `toolkit ${nome}: ${pasta}/toolkit.json não encontrado (rode \`sabia toolkits instalar\` no projeto, que traz para ele os toolkits de um Sabiá anterior, ou tire-o do agentes.json)`;
+const naoAchado = (nome, pasta) => `toolkit ${nome}: ${pasta}/toolkit.json não encontrado (rode \`sabia toolkits instalar\` no projeto, ou tire-o do agentes.json)`;
 
 /** Tipos, critérios de revisão, verificacao e steering dos toolkits do projeto. O mesmo tipo ou item de critério de
  * revisão em dois toolkits é recusado. O Sabiá não compila conteúdo de toolkit. */
@@ -225,7 +217,7 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
   const catalogo = lerJson(path.join(fw, "fluxo/tipos.json")).tipos ?? {};
   const rub = path.join(fw, "template/sa-revisar/criterios-revisao.md");
   const de = Object.fromEntries((existe(rub) ? [...ler(rub).matchAll(/^\| ([A-Z]\d+) \|/gm)].map((m) => m[1]) : []).map((r) => [`critério de revisão ${r}`, "Sabiá"]));
-  const erros = [], avisos = [], agentesDeToolkit = [], porAgente = {}, porPasso = new Map(), extras = {}, rubricas = [], tabTipos = [], tabRubricas = [], originais = {};
+  const erros = [], avisos = [], porAgente = {}, porPasso = new Map(), extras = {}, rubricas = [], tabTipos = [], tabRubricas = [], originais = {};
   const doCatalogo = lerCatalogo(fw), donos = (c) => agentesDoFluxo(doCatalogo, fluxos[fluxoDe(c)]);
   const novoAg = () => ({ linhas: [], skills: [] });
   const meu = (chave, nome) => {  // a primeira dona fica; a segunda é colisão
@@ -241,8 +233,6 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
       continue;
     }
     const man = lerJson(path.join(real, "toolkit.json"));
-    avisos.push(...avisoAgentes(nome, man));
-    for (const a of man.agentes ?? []) if (typeof a?.nome === "string" && ID.test(a.nome) && !a.nome.startsWith("sa-")) agentesDeToolkit.push(a.nome);
     const versao = `\`${nome}\` ${man.versao ?? ""}`.trimEnd();
     for (const [sg, q] of Object.entries(man.tipos ?? {})) {
       const tipo = catalogo[sg] ?? {};
@@ -325,7 +315,7 @@ export function fonteToolkits(projeto, cfg, fw, fluxos) {
   for (const [cab, linhas] of [[["| Tipo | Skill | Fluxo e template | Toolkit | Passo de desvio |", "|---|---|---|---|---|"], tabTipos],
     [["| Item de critério de revisão | Tipo | Severidade | Verificação | Toolkit |", "|---|---|---|---|---|"], tabRubricas]])
     if (linhas.length) tabela.push(...(tabela.length ? [""] : []), ...cab, ...linhas);
-  return { porAgente, tabela, originais, avisos, agentesDeToolkit };
+  return { porAgente, tabela, originais, avisos };
 }
 
 /** O delta no prompt: os fluxos que o agente roda (os de que é dono e os de papel da skill dele) e que o projeto mudou, e
@@ -337,7 +327,7 @@ function textoFluxos(nome, fluxos, delta, padroes, catalogo) {
 }
 
 /** Resolve os `passos` do agentes.json pelas skills com `passo` dos toolkit.json: a skill vai a quem roda o passo (e,
- *  dele, ao subagente da tarefa). O `agente` do passo é ignorado (agentes de toolkit saíram na 3.0.2). */
+ *  dele, ao subagente da tarefa). */
 function resolverPassos(projeto, cfg, fluxos, catalogo) {
   const porAgente = {};
   for (const e of cfg.passos ?? []) {
@@ -362,7 +352,7 @@ function resolverPassos(projeto, cfg, fluxos, catalogo) {
   return { porAgente };
 }
 
-/** Os desvios de toolkit no prompt do dono: a configuração decide, nada é marcado no status.md nem no tasks.md. No passo
+/** Os desvios de toolkit no prompt do dono: a configuração decide, nada é marcado no status.json nem no tasks.md. No passo
  *  que roda num subagente (a tarefa), quem carrega a skill é o subagente. */
 function textoPassos(passos) {
   return unicos(passos.map((x) => x.passo)).map((pid) => {
@@ -370,15 +360,13 @@ function textoPassos(passos) {
       const quando = `\`${x.para}\`${x.arquivos.length ? ` (arquivos ${x.arquivos.map((a) => `\`${a}\``).join(", ")})` : ""}`;
       return `${quando} → carregue a skill \`${x.skill}\` e faça o passo por ela`;
     });
-    return `Desvios de toolkit no passo \`${pid}\` (⇢ na tabela do fluxo): o que casa vai ao toolkit, sem perguntar à pessoa e sem marcar no \`status.md\` nem no \`tasks.md\` (no passo ↳ subagente, a skill vai junto ao pedido do subagente): ${regras.join("; ")}.`;
+    return `Desvios de toolkit no passo \`${pid}\` (⇢ na tabela do fluxo): o que casa vai ao toolkit, sem perguntar à pessoa e sem marcar no \`status.json\` nem no \`tasks.md\` (no passo ↳ subagente, a skill vai junto ao pedido do subagente): ${regras.join("; ")}.`;
   }).join("\n");
 }
 
-/** O esquema fechado do agentes.json: chave fora dele nunca é ignorada em silêncio. Devolve os avisos das chaves
- * descontinuadas (elm.regras, agentes.<n>.permissao e os agentes que saíram na 3.0.2), que são ignoradas para a
- * migração passar. */
+/** O esquema fechado do agentes.json: chave fora dele nunca é ignorada em silêncio. Lança com todos os erros. */
 export function validarCfg(cfg, catalogo) {
-  const erros = [], avisos = [];
+  const erros = [];
   const fora = Object.keys(cfg).filter((k) => !CHAVES.has(k)).sort();
   if (fora.length) erros.push(`chave fora do esquema ${pyLista(fora)}`);
   erros.push(...errosDeEquipes(cfg), ...errosDeRepositorios(cfg));
@@ -391,59 +379,20 @@ export function validarCfg(cfg, catalogo) {
   if (typeof validar !== "boolean") erros.push(`validar_spec '${validar}': use true ou false`);
   else if (validar && cfg.formato_spec !== "openspec") erros.push("validar_spec: só com formato_spec openspec (o Kiro não tem validador de spec em linha de comando)");
   const elm = cfg.elm ?? false;
-  if (elm !== false && !(ehObjeto(elm) && Object.keys(elm).every((k) => ["pa", "bundle", "regras", "itens", "requisitos"].includes(k)) && ["itens", "requisitos"].every((k) => elm[k] === undefined || typeof elm[k] === "boolean")))
+  if (elm !== false && !(ehObjeto(elm) && Object.keys(elm).every((k) => ["pa", "bundle", "itens", "requisitos"].includes(k)) && ["itens", "requisitos"].every((k) => elm[k] === undefined || typeof elm[k] === "boolean")))
     erros.push('elm: false ou {"pa", "itens": true | false, "requisitos": true | false, "bundle"}');
   else if (ehObjeto(elm) && elm.itens === false && elm.requisitos === false) erros.push("elm: sem os itens de trabalho e sem os requisitos, use false");
-  else if (ehObjeto(elm) && tem(elm, "regras")) avisos.push("elm.regras: chave descontinuada, ignorada (as tools do ELM ficam no padrão do harness); tire-a do agentes.json");
   // o glossário é escolha do projeto: o GL do DOORS (só com ELM), um arquivo do repositório, ou nenhum
   const gl = cfg.glossario;
   if (gl === "doors") { if (!elmDe(cfg)?.requisitos) erros.push('glossario "doors": só com os requisitos no ELM (a chave elm); sem eles, use ".sabia/glossario.md" ou null'); }
   else if (gl !== undefined && gl !== null && !(typeof gl === "string" && gl.endsWith(".md") && !path.isAbsolute(gl) && !gl.split(/[\\/]/).includes("..")))
     erros.push(`glossario '${gl}': use "doors" (o GL do DOORS, com ELM), o arquivo do repositório (ex.: ".sabia/glossario.md") ou null`);
   for (const [n, a] of Object.entries(cfg.agentes ?? {})) {
-    if (n === "sa-autopilot") avisos.push(`agentes.${n}: descontinuada, ignorada (o agente saiu na 3.0.2); tire-a do agentes.json`);
-    else if (REMOVIDOS.includes(n)) avisos.push(`agentes.${n}: descontinuada: o que ela tinha passou ao ${HERDA}; mova para agentes.${HERDA} no agentes.json`);
-    else if (!tem(catalogo.agentes, n)) { erros.push(`agente desconhecido ${n}; use ${pyLista(Object.keys(catalogo.agentes))}`); continue; }
-    if (n === "sa-autopilot") continue;
-    const f = Object.keys(a ?? {}).filter((k) => !CHAVES_AGENTE.has(k) && !DESCONTINUADAS_AGENTE.has(k)).sort();
+    if (!tem(catalogo.agentes, n)) { erros.push(`agente desconhecido ${n}; use ${pyLista(Object.keys(catalogo.agentes))}`); continue; }
+    const f = Object.keys(a ?? {}).filter((k) => !CHAVES_AGENTE.has(k)).sort();
     if (f.length) erros.push(`agentes.${n}: chave fora do esquema ${pyLista(f)}; use ${pyLista([...CHAVES_AGENTE].sort())}`);
-    for (const k of Object.keys(a ?? {}).filter((x) => DESCONTINUADAS_AGENTE.has(x))) avisos.push(`agentes.${n}.${k}: chave descontinuada, ignorada (a capacidade vem do catalogo.json); tire-a do agentes.json`);
   }
   if (erros.length) throw new Error(`agentes.json: ${erros.join("; ")}`);
-  return avisos;
-}
-
-/** O agentes.json no formato desta versão, sem perguntar: as chaves dos agentes que saíram passam ao sa-desenvolvedor
- *  (a do sa-autopilot sai), as chaves descontinuadas saem, o passos[].agente sai, a sigla da equipe vai a minúsculas e `sabia` vai à versão. → {cfg, linhas},
- *  com uma linha por mudança (vazia: nada muda). */
-export function migrarCfg(cfg, versao) {
-  const novo = structuredClone(cfg), linhas = [];
-  if (novo.agentes && REMOVIDOS.some((n) => tem(novo.agentes, n))) {
-    const saem = REMOVIDOS.filter((n) => tem(novo.agentes, n));
-    novo.agentes = semRemovidos(novo.agentes);
-    linhas.push(`agentes.${saem.join(", agentes.")}: ${saem.some((n) => n !== "sa-autopilot") ? `as skills e os MCPs passam ao agentes.${HERDA}` : "sai"} (o agente saiu na 3.0.2)`);
-  }
-  for (const [n, a] of Object.entries(novo.agentes ?? {}))
-    for (const k of Object.keys(a ?? {}).filter((x) => DESCONTINUADAS_AGENTE.has(x))) { delete a[k]; linhas.push(`agentes.${n}.${k}: sai (descontinuada)`); }
-  if (novo.elm && typeof novo.elm === "object" && tem(novo.elm, "regras")) { delete novo.elm.regras; linhas.push("elm.regras: sai (descontinuada)"); }
-  const comAgente = (novo.passos ?? []).filter((p) => tem(p, "agente"));
-  for (const p of comAgente) delete p.agente;
-  if (comAgente.length) linhas.push(`passos: sai o agente de ${comAgente.map((p) => p.toolkit).join(", ")} (agente de toolkit saiu na 3.0.2)`);
-  for (const e of Array.isArray(novo.equipes) ? novo.equipes : [])
-    if (typeof e?.sigla === "string" && e.sigla !== e.sigla.toLowerCase()) { linhas.push(`equipes: sigla ${e.sigla} → ${e.sigla.toLowerCase()} (só em minúsculas)`); e.sigla = e.sigla.toLowerCase(); }
-  if (versao && novo.sabia !== undefined && novo.sabia !== versao) { linhas.push(`sabia: ${novo.sabia} → ${versao}`); novo.sabia = versao; }
-  return { cfg: novo, linhas };
-}
-
-/** As skills e os MCPs das chaves dos agentes que saíram (sa-pesquisador, sa-revisor, sa-verificador) somam-se aos do
- *  sa-desenvolvedor; a do sa-autopilot é ignorada. */
-function semRemovidos(agentes = {}) {
-  const out = Object.fromEntries(Object.entries(agentes).filter(([n]) => !REMOVIDOS.includes(n)));
-  for (const n of REMOVIDOS.filter((x) => x !== "sa-autopilot" && tem(agentes, x))) {
-    const h = (out[HERDA] = { ...(out[HERDA] ?? {}) });
-    for (const k of ["skills", "mcp"]) if ((agentes[n]?.[k] ?? []).length) h[k] = unicos([...(h[k] ?? []), ...agentes[n][k]]);
-  }
-  return out;
 }
 
 /** O agente `nome` (sa-*), com as skills dos toolkits ligadas a ele e o que o projeto mudou nos fluxos dele. */
@@ -462,7 +411,7 @@ function agente(nome, catalogo, cfg, fw, { ext, fluxo = "" } = {}) {
   trocar("{{SUBAGENTES}}", subsProjeto.length ? `Subagentes do projeto: ${subsProjeto.map((s) => `\`${s.nome}\` (${s.para})`).join(", ")}` : "");
   prompt = [prompt.trimEnd(), ...[fluxo, CHAMADA].filter(Boolean)].join("\n\n");
   // glossário ou ADR "não há" (null): a linha do prompt que cita o caminho sai
-  // o ADR sem a chave vai a .sabia/adr (o padrão do Sabiá 3); null = o projeto não usa
+  // o ADR sem a chave vai a .sabia/adr (o padrão); null = o projeto não usa
   const caminhos = { GLOSSARIO: cfg.glossario === "doors" ? "o GL do DOORS" : cfg.glossario, ADR: cfg.adr === undefined ? ".sabia/adr" : cfg.adr };
   prompt = prompt.split("\n").filter((l) => ![...l.matchAll(PH)].some((m) => tem(caminhos, m[1]) && vazio(caminhos[m[1]]))).join("\n");
   prompt = prompt.replace(PH, (t, n) => (tem(caminhos, n) ? caminhos[n] : t));
@@ -568,13 +517,12 @@ export function gerar(projeto, cfg, framework) {
   const fw = framework ?? padraoFw(projeto);
   if (!existe(path.join(fw, CATALOGO))) throw new Error(`${fw} não tem o Sabiá: na raiz do projeto, rode \`npx sabia instalar\`, ou passe --framework`);
   const catalogo = lerCatalogo(fw);
-  const descontinuadas = validarCfg(cfg, catalogo);
-  cfg = { ...cfg, agentes: semRemovidos(cfg.agentes) };
+  validarCfg(cfg, catalogo);
   const { fluxos } = carregar(fw);
   if (!Object.keys(fluxos).length) throw new Error(`${fw} não tem os fluxos (fluxo/ ausente ou sem definições de fluxo): na raiz do projeto, rode \`npx sabia instalar\`, ou passe --framework`);
   const tk = fonteToolkits(projeto, cfg, fw, fluxos);
   const { delta, padroes, avisos } = override(projeto, fw, fluxos, tk.originais);
-  avisos.push(...descontinuadas, ...tk.avisos);
+  avisos.push(...tk.avisos);
   const plugin = path.join(fw, "plugin.json");
   if (cfg.sabia && fs.existsSync(plugin)) {
     const instalado = JSON.parse(ler(plugin)).version;
@@ -585,7 +533,7 @@ export function gerar(projeto, cfg, framework) {
   const agentes = {};
   for (const n of Object.keys(catalogo.agentes))
     agentes[n] = agente(n, catalogo, cfg, fw, { ext: porAgente[n], fluxo: [textoFluxos(n, fluxos, delta, padroes, catalogo), ...(tk.porAgente[n]?.linhas ?? [])].filter(Boolean).join("\n\n") });
-  return { agentes, avisos, tabelaTipos: tk.tabela, agentesDeToolkit: tk.agentesDeToolkit };
+  return { agentes, avisos, tabelaTipos: tk.tabela };
 }
 
 /** {caminho: conteúdo} de cada alvo. */
@@ -600,14 +548,12 @@ export function arquivos(agentes, projeto, alvos) {
 
 /** O template do Sabiá é citado como `<skill>/<nome>.md` ou `requisitos/template-<tipo>.md`; o resto é o caminho de um arquivo de toolkit. */
 const ehTemplateDoSabia = (id) => /^[^/~.][^/]*\/[^/]+\.md$/.test(id) && !path.isAbsolute(id);
-/** O arquivo de toolkit como o `sabia.md` o cita: `~/…`, absoluto ou relativo à raiz do projeto. */
-const caminhoDoToolkit = (id, projeto = ".") => (id.startsWith("~/") ? path.join(os.homedir(), id.slice(2)) : path.resolve(projeto, id));
 
 /** `sabia skills base <id>`: o id do passo (sa-x.f.p), o template (sa-x/nome.md, requisitos/template-<tipo>.md) ou o caminho do template de um toolkit. */
 export function baseDe(id, framework, projeto) {
   const fw = framework ?? padraoFw(projeto), p = id.split(".");
   const fl = p.length === 3 && !id.includes("/") ? carregar(fw).fluxos[p.slice(0, 2).join(".")] : undefined;
-  const f = fl ? arqPasso(fl, p[2]) : ehTemplateDoSabia(id) ? path.join(fw, "template", id) : caminhoDoToolkit(id, projeto);
+  const f = fl ? arqPasso(fl, p[2]) : ehTemplateDoSabia(id) ? path.join(fw, "template", id) : path.resolve(projeto ?? ".", id);
   if (!existe(f)) throw new Error(`não existe no framework: ${id} (${f})`);
   return sha12(f);
 }
@@ -630,7 +576,7 @@ export function copiaDe(id, { projeto = ".", framework } = {}) {
     origem = s === "requisitos" ? path.join(skills, "sabia/references/template", id) : path.join(skills, s, "references/template", nome);
     destino = path.join(raiz, ".sabia/template", s, nome);
   } else {  // o template de um tipo, de um toolkit: vale sobre ele a cópia de requisitos/ com o mesmo nome
-    origem = caminhoDoToolkit(id, raiz);
+    origem = path.resolve(raiz, id);
     destino = path.join(raiz, ".sabia/template/requisitos", path.basename(origem));
   }
   const rel = path.relative(raiz, destino).split(path.sep).join("/");
@@ -642,11 +588,10 @@ export function copiaDe(id, { projeto = ".", framework } = {}) {
   return rel;
 }
 
-const PREFIXO_TK = "~/.sabia/toolkits/";
+const PREFIXO_TK = ".sabia/toolkits/";
 
 /** As pastas que o opencode varre atrás das skills de cada toolkit (a chave `skills` do opencode.json): só as que não
- * estão em .agents/skills/, que ele lê sozinho (o toolkit escrito no projeto, com a skill na própria pasta, e o de
- * um Sabiá anterior, na pasta do usuário). */
+ * estão em .agents/skills/, que ele lê sozinho (o toolkit escrito no projeto, com a skill na própria pasta). */
 export function pastasDeSkills(projeto, cfg) {
   const out = [];
   for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
@@ -662,8 +607,7 @@ export function pastasDeSkills(projeto, cfg) {
   return out;
 }
 
-/** O opencode.json com as pastas dos toolkits na chave `skills` (as de fora do Sabiá ficam) e as cópias antigas em
- * .opencode/skills/ das skills desses toolkits, que agora sairiam em dobro. {arquivos: {caminho: conteúdo|null}, avisos}. */
+/** O opencode.json com as pastas dos toolkits na chave `skills` (as de fora do Sabiá ficam). {arquivos: {caminho: conteúdo}, avisos}. */
 export function skillsDoOpencode(projeto, cfg) {
   const f = path.join(projeto, "opencode.json"), avisos = [], arquivos = {};
   const pastas = pastasDeSkills(projeto, cfg);
@@ -672,23 +616,13 @@ export function skillsDoOpencode(projeto, cfg) {
   } else {
     let j = {};
     if (existe(f)) try { j = JSON.parse(ler(f)); } catch (e) { throw new Error(`opencode.json: ${e.message}`); }
-    // a V1 separava paths e urls; na V2 é uma lista só
-    const atuais = Array.isArray(j.skills) ? j.skills : [...(j.skills?.paths ?? []), ...(j.skills?.urls ?? [])];
+    const atuais = j.skills ?? [];
+    if (!Array.isArray(atuais)) throw new Error("opencode.json: a chave skills tem de ser uma lista (rode npx sabia atualizar)");
     const fora = atuais.filter((p) => typeof p !== "string" || !p.startsWith(PREFIXO_TK));
     const lista = [...fora.filter((p) => !pastas.includes(p)), ...pastas];
     const novo = { ...(existe(f) ? {} : { $schema: "https://opencode.ai/config.json" }), ...j };
     if (lista.length) novo.skills = lista; else delete novo.skills;
     if (JSON.stringify(novo) !== JSON.stringify(j) && (existe(f) || lista.length)) arquivos[f] = `${JSON.stringify(novo, null, 2)}\n`;
-  }
-  for (const [nome, t] of Object.entries(cfg.toolkits ?? {})) {
-    const real = pastaDe(projeto, nome, t)[1], m = path.join(real, "toolkit.json");
-    if (!existe(m) || pastasDasSkills(cfg).includes(".opencode/skills")) continue;  // por-alvo: a cópia é essa
-    for (const s of JSON.parse(ler(m)).skills ?? []) {
-      const pasta = path.posix.dirname(s.caminho);
-      if (pasta === ".") continue;
-      const copia = path.join(projeto, ".opencode/skills", path.posix.basename(pasta));
-      if (existe(path.join(copia, "SKILL.md"))) arquivos[copia] = null;
-    }
   }
   return { arquivos, avisos };
 }
@@ -709,13 +643,6 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
   const erros = Object.values(r.agentes).flatMap((a) => problemas(a, raiz, alvos.includes("kiro")));
   if (erros.length) throw new Error(erros.join("\n"));
   const linhas = [];
-  // os agentes que saíram (os 4 da 3.0.2 e os de toolkit): o arquivo gerado antes, nos dois alvos, sai
-  for (const [nome, porque] of [...REMOVIDOS.map((n) => [n, "o agente saiu na 3.0.2"]), ...unicos(r.agentesDeToolkit).map((n) => [n, "agente de toolkit: saiu na 3.0.2"])])
-    for (const f of [path.join(raiz, ".kiro/agents", `${nome}.json`), path.join(raiz, ".opencode/agents", `${nome}.md`)]) {
-      if (!existe(f) || tem(r.agentes, nome)) continue;
-      if (gravar) fs.rmSync(f);
-      linhas.push(`${gravar ? "removido" : "sai"} ${f} (${porque})`);
-    }
   for (const [f, novo] of Object.entries(arquivos(r.agentes, raiz, alvos))) {
     const antigo = existe(f) ? ler(f) : null;
     if (novo === antigo) continue;
@@ -728,11 +655,6 @@ export function gerarProjeto({ projeto = ".", config, alvo, framework, gravar = 
     const oc = skillsDoOpencode(raiz, cfg);
     r.avisos.push(...oc.avisos);
     for (const [f, novo] of Object.entries(oc.arquivos)) {
-      if (novo === null) {
-        if (gravar) fs.rmSync(f, { recursive: true, force: true });
-        linhas.push(`${gravar ? "removido" : "sai"} ${f} (a skill vem da pasta do toolkit, pela chave skills do opencode.json)`);
-        continue;
-      }
       if (!gravar) { linhas.push(`${existe(f) ? "alterado" : "novo"} ${f}`); continue; }
       fs.writeFileSync(f, novo);
       linhas.push(`gravado ${f}`);

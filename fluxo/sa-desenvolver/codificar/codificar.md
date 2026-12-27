@@ -1,6 +1,6 @@
 ---
 {"fluxo": "codificar", "dono": "sa-desenvolvedor",
- "quando": ["codificar a fatia com TDD até o MR; retomar, corrigir os achados do MR, seguir depois da codificação manual ou retomar a IA autopilot", "implementa a ft-031", "retoma a ft-031", "corrige os achados do MR", "terminei", "abre o MR", "autopilot ft-031"],
+ "quando": ["codificar a fatia com TDD até o MR; retomar, corrigir os achados do MR, seguir depois da codificação manual ou retomar a IA autopilot", "implementa a cor-ft-031", "retoma a cor-ft-031", "corrige os achados do MR", "terminei", "abre o MR", "autopilot cor-ft-031"],
  "travas_gerais": ["sim-da-pessoa", "backpressure", "sem-force", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "desenvolvedor", "branch": "fatia"},
@@ -15,7 +15,7 @@
    {"id": "validar", "saidas": {"vermelho novo: tarefa nova": "tarefa", "openspec validate reprovou: tarefa nova": "tarefa", "manual: vermelho novo, espera o 'terminei'": "fim", "falha de ambiente sem o sim de seguir": "fim"}},
    {"id": "revisar", "chama": "sa-revisar.revisar", "travas": ["um-nivel-de-subagente"], "saidas": {"corrige: tarefas [R<n>]": "tarefa", "volta-plano": "→ sa-plano.replanejar", "volta-plano na trivial: troca para a rápida": "→ sa-plano.plano", "BLOQUEANTE que depende do especificador ou do P.O.": "fim", "AMBIENTE sem o sim de seguir": "fim"}},
    {"id": "verificar", "chama": "sa-verificar.verificar", "travas": ["aceite-independente", "um-nivel-de-subagente"], "saidas": {"ACEITO": "mr", "REJEITADO: o ❌ vira tarefa": "tarefa", "AMBIENTE sem o sim de seguir": "fim"}},
-   {"id": "mr", "apelidos": ["licoes-aprendidas", "as-built"], "saidas": {"um dos MRs não abriu": "fim", "a pessoa pediu para não publicar": "fim", "remoto diferente do local": "fim"}},
+   {"id": "mr", "saidas": {"um dos MRs não abriu": "fim", "a pessoa pediu para não publicar": "fim", "remoto diferente do local": "fim"}},
    {"id": "avisar", "travas": ["revisao-independente"], "saidas": {"MR já aprovado e CI verde": "→ sa-desenvolver.encerrar", "seguir para o merge sem aprovação, com o CI verde": "→ sa-desenvolver.encerrar", "esperando a revisão": "fim", "IA autopilot: MR aberto, resumo à pessoa": "fim"}},
    {"id": "cadastro", "de": "cadastro"},
    {"id": "gravar", "de": "commit-na-branch-base"}
@@ -28,7 +28,7 @@ Do plano aprovado (ou da trilha trivial) ao MR aberto; o merge é do fluxo `ence
 Deste fluxo: item `em-andamento` com branch `<id>` e plano aprovado (Fase `implementando`, `revisando`, `verificando`
 ou `retrabalho`) ou trilha trivial; MR aberto com thread não resolvida, CI vermelho ou conflito (Fase `pr-aberto`:
 retrabalho); a volta da codificação manual ("terminei"); a retomada da IA autopilot ("autopilot ft-nnn"). Na retomada,
-o Retomar do `status.md` (no trivial, o MR ou o último commit) diz o passo.
+o Retomar do `status.json` (no trivial, o MR ou o último commit) diz o passo.
 
 Outros passos incluem o `cadastro` e o `gravar`, e voltam.
 

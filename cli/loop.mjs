@@ -1,20 +1,21 @@
 // O loop de um item (.sabia/local/loop-<id>.json, na raiz do projeto, fora do git): os passos dos fluxos do item, um por
 // vez, com o início, o fim, a saída e o fecho, em toda autonomia. Só o CLI grava (npx sabia loop iniciar|fechar|mostrar|
 // resumo|apagar), contra o framework da versão instalada e os overrides do projeto; as durações e as contagens são
-// calculadas. Cada fluxo guarda a sua autonomia (a da codificação vem do status.md; a da especificação, da linha
+// calculadas. Cada fluxo guarda a sua autonomia (a da codificação vem do status.json; a da especificação, da linha
 // Especificação da ficha, pelo --autonomia). Na IA autopilot dos fluxos do desenvolvimento, o disjuntor do acordos.json
 // da equipe para o item (código 3); o sa-desenvolver.encerrar, que é da pessoa, fica fora dele.
 import fs from "node:fs";
+import { arquivoDoStatus, lerDoc, textoDaExecucao } from "./ficha.mjs";
 import path from "node:path";
-import { carregar, partes, passoDe, SUBAGENTE } from "./compilar.mjs";
+import { carregar, partes, SUBAGENTE } from "./compilar.mjs";
 import { frameworkDoProjeto } from "./framework.mjs";
 import { ID_ITEM, mesmoId, nomeDoId, planDe } from "./equipes.mjs";
 import { AUTONOMIAS, raizDoPerfil } from "./perfil.mjs";
 
-export const SCHEMA_LOOP = "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/loop.schema.json";
+const SCHEMA_LOOP = "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/loop.schema.json";
 export const FASES = ["—", "implementando", "revisando", "verificando", "pr-aberto", "retrabalho"];
-export const TETOS = ["tentativas", "horas", "reprovacoes"];
-export const FECHOS = ["ANALISE: OK", "ANALISE: AJUSTAR", "VEREDITO: APROVADO", "VEREDITO: REVISAR", "VEREDITO: AMBIENTE",
+const TETOS = ["tentativas", "horas", "reprovacoes"];
+const FECHOS = ["ANALISE: OK", "ANALISE: AJUSTAR", "VEREDITO: APROVADO", "VEREDITO: REVISAR", "VEREDITO: AMBIENTE",
   "VERIFICACAO: ACEITO", "VERIFICACAO: REJEITADO", "VERIFICACAO: AMBIENTE"];
 const REPROVA = ["ANALISE: AJUSTAR", "VEREDITO: REVISAR", "VERIFICACAO: REJEITADO"];
 const ZERA = ["ANALISE: OK", "VEREDITO: APROVADO", "VERIFICACAO: ACEITO"];
@@ -56,7 +57,7 @@ export function iso(d) {
 }
 const ms = (x) => Date.parse(x);
 
-export const arquivoDoLoop = (raiz, id) => path.join(raizDoPerfil(raiz), ".sabia/local", `loop-${String(id).toLowerCase()}.json`);
+const arquivoDoLoop = (raiz, id) => path.join(raizDoPerfil(raiz), ".sabia/local", `loop-${String(id).toLowerCase()}.json`);
 const rel = (id) => `.sabia/local/loop-${String(id).toLowerCase()}.json`;
 
 // ---------------------------------------------------------------- o arquivo
@@ -143,7 +144,7 @@ const inicioDe = (t) => ms(t.passos[0].inicio);
 const quando = (t) => { const p = t.passos.at(-1); return ms(p.fim ?? p.inicio); };
 const duracao = (p) => (p.fim ? Math.max(0, ms(p.fim) - ms(p.inicio)) : 0);
 /** O passo mais recente do loop (null sem passo). */
-export const ultimoPasso = (l) => cronologia(l).at(-1) ?? null;
+const ultimoPasso = (l) => cronologia(l).at(-1) ?? null;
 /** O item tem um passo aberto agora: o mais recente, sem fim. */
 export const rodando = (l) => Boolean(l && ultimoPasso(l) && ultimoPasso(l).p.fim === null);
 /** O passo mais recente dos fluxos do desenvolvimento na IA autopilot (null sem ele). */
@@ -191,18 +192,18 @@ export function paradaDoLoop(l, destino = () => "fim") {
 /** `h`h`mm` de uma quantidade de horas. */
 const hhmm = (h) => { const min = Math.round(h * 60); return `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}`; };
 
-/** A linha Execução do status.md (ou da mensagem do squash), dos fluxos do desenvolvimento (sem eles, de todos): o maior
+/** A Execução do status.json, dos fluxos do desenvolvimento (sem eles, de todos): o maior
  *  número de tentativas de um fluxo, as horas de todos os passos fechados, as reprovações e o teto mais recente. */
-export function linhaExecucao(l) {
+export function execucaoDoLoop(l) {
   const dev = l.fluxos.filter((f) => doDesenvolvimento(f.fluxo)), fluxos = dev.length ? dev : l.fluxos;
   const n = Math.max(0, ...fluxos.map((f) => f.tentativas.length));
-  const todos = cronologia({ fluxos }), horas = todos.reduce((s, { p }) => s + duracao(p), 0) / 3600000;
+  const todos = cronologia({ fluxos }), horas = todos.reduce((s, { p }) => s + duracao(p), 0);
   const reprov = todos.filter(({ p }) => REPROVA.includes(p.fecho)).length;
-  const teto = fluxos.flatMap((f) => f.tentativas.filter((t) => t.teto)).sort((a, b) => inicioDe(a) - inicioDe(b)).at(-1)?.teto ?? "—";
-  const pl = (k, um, varios) => `${k} ${k === 1 ? um : varios}`, r = revisaoDoLoop(l);
-  const rev = r.aberto_em ? ` · ${pl(r.voltas, "volta", "voltas")} de revisão${r.mesclado_em ? ` · em revisão ${hhmm(Math.max(0, ms(r.mesclado_em) - ms(r.aberto_em)) / 3600000)}` : ""}` : "";
-  return `| Execução | ${pl(n, "tentativa", "tentativas")} · ${hhmm(horas)} · ${pl(reprov, "reprovação", "reprovações")} · teto: ${teto}${rev} |`;
+  const teto = fluxos.flatMap((f) => f.tentativas.filter((t) => t.teto)).sort((a, b) => inicioDe(a) - inicioDe(b)).at(-1)?.teto, min = (x) => Math.round(x / 60000), r = revisaoDoLoop(l);
+  return { tentativas: n, minutos: min(horas), reprovacoes: reprov, ...(teto ? { teto } : {}), ...(r.aberto_em ? { voltas_de_revisao: r.voltas, ...(r.mesclado_em ? { minutos_em_revisao: min(Math.max(0, ms(r.mesclado_em) - ms(r.aberto_em))) } : {}) } : {}) };
 }
+/** A mesma Execução em uma linha, a da mensagem do squash, na trivial. */
+export const linhaExecucao = (l) => `| Execução | ${textoDaExecucao(execucaoDoLoop(l))} |`;
 
 /** O MR pelo loop (D10): aberto no primeiro passo `mr` do codificar fechado sem saída (o MR abriu), mesclado no último
  *  `merge` do encerrar fechado sem saída; cada `mr` depois do primeiro é uma volta de revisão (o retrabalho atualiza o
@@ -212,13 +213,6 @@ export function revisaoDoLoop(l) {
   const mrs = ok("sa-desenvolver.codificar", "mr"), merge = ok("sa-desenvolver.encerrar", "merge").at(-1);
   const aberto_em = mrs[0]?.p.fim ?? null;
   return { aberto_em, mesclado_em: aberto_em && merge && ms(merge.p.fim) >= ms(aberto_em) ? merge.p.fim : null, voltas: Math.max(0, mrs.length - 1) };
-}
-
-/** A revisão de uma linha Execução (a do status.md ou a da mensagem do squash): → { voltas, horas } (horas nula sem o
- *  merge) ou nulo sem o MR. */
-export function revisaoDaExecucao(linha) {
-  const v = String(linha ?? "").match(/(\d+) voltas? de revisão(?: · em revisão (\d+)h(\d{2}))?/);
-  return v ? { voltas: +v[1], horas: v[2] == null ? null : +v[2] + +v[3] / 60 } : null;
 }
 
 // ---------------------------------------------------------------- o fluxo no projeto
@@ -253,16 +247,19 @@ export function passosDoFluxo(m, projeto, q, aviso = () => {}) {
 
 // ---------------------------------------------------------------- o estado do item
 
-/** Os campos do status.md da pasta da spec do item, dentro da `pasta` (Kiro ou OpenSpec); sem ele, null. */
-function statusMdDe(dir, id) {
+/** O passo pelo id, entre os do fluxo. */
+const passoDe = (passos, id) => passos.find((x) => x.id === id);
+
+/** Os campos do status.json da pasta da spec do item, dentro da `pasta` (Kiro ou OpenSpec); sem ele, null. */
+function statusDoItem(dir, id) {
   for (const raizSpec of [".kiro/specs", "openspec/changes"]) {
     const d = path.join(dir, ...raizSpec.split("/"));
     if (!fs.existsSync(d)) continue;
     for (const n of fs.readdirSync(d).sort()) {
-      const f = path.join(d, n, "status.md");
-      if (nomeDoId(n, id) && fs.existsSync(f)) {
-        const c = Object.fromEntries(linhas(lerTexto(f), "Campo").map((x) => [x.Campo, x.Valor]));
-        return { arquivo: path.relative(dir, f).split(path.sep).join("/"), fase: vazio(c.Fase) ? "—" : c.Fase.replace(/`/g, ""), autonomia: vazio(c.Autonomia) ? null : c.Autonomia.replace(/`/g, "") };
+      const f = nomeDoId(n, id) && arquivoDoStatus(path.join(d, n));
+      if (f) {
+        const d = lerDoc(f);
+        return { arquivo: path.relative(dir, f).split(path.sep).join("/"), fase: d.fase ?? "—", autonomia: d.autonomia ?? null };
       }
     }
   }
@@ -312,10 +309,10 @@ function contexto(id, o, exec) {
   return { ...onde, m, resolver, destino, loop: lerLoop(onde.raiz, id) };
 }
 
-/** O estado do item agora: o status do backlog, a Fase e a autonomia do status.md (dentro da pasta) e o disjuntor. */
+/** O estado do item agora: o status do backlog, a Fase e a autonomia do status.json (dentro da pasta) e o disjuntor. */
 function estado(c, id, o) {
   const plan = planDe(c.raiz, { id });
-  const bl = statusDoBacklog(c.raiz, plan, id), md = statusMdDe(c.trabalho, id);
+  const bl = statusDoBacklog(c.raiz, plan, id), md = statusDoItem(c.trabalho, id);
   if (md && !FASES.includes(md.fase)) throw new Error(`${md.arquivo}: Fase "${md.fase}" (use ${FASES.join(", ")})`);
   if (md?.autonomia && !AUTONOMIAS.includes(md.autonomia)) throw new Error(`${md.arquivo}: Autonomia "${md.autonomia}" (use ${AUTONOMIAS.join(", ")})`);
   return { ...bl, fase: md?.fase ?? "—", autonomiaMd: md?.autonomia ?? null, disjuntor: disjuntorDe(c.raiz, plan) };
@@ -346,14 +343,14 @@ export function iniciar(id, o = {}, { exec, agora = new Date() } = {}) {
   const e = estado(c, id, o), dev = doDesenvolvimento(r.q);
   const l = c.loop ?? { id: e.id, pasta: c.pasta, branch: c.branch, status: e.status, fase: e.fase, disjuntor: e.disjuntor, fluxos: [] };
   let fl = l.fluxos.find((y) => y.fluxo === r.q);
-  // a autonomia é do fluxo, gravada na primeira vez: o --autonomia vale sobre o status.md (a especificação sempre o
-  // passa); sem ele, no desenvolvimento, o status.md ou a de outro fluxo do desenvolvimento do item (a trilha trivial)
+  // a autonomia é do fluxo, gravada na primeira vez: o --autonomia vale sobre o status.json (a especificação sempre o
+  // passa); sem ele, no desenvolvimento, o status.json ou a de outro fluxo do desenvolvimento do item (a trilha trivial)
   const doMd = dev ? e.autonomiaMd : null, irmao = dev ? l.fluxos.find((y) => doDesenvolvimento(y.fluxo))?.autonomia ?? null : null;
   const autonomia = fl?.autonomia ?? o.autonomia ?? doMd ?? irmao;
-  if (!autonomia) throw new Error(dev ? `sem o status.md da spec na pasta ${c.pasta}, diga a autonomia na primeira vez: --autonomia ${AUTONOMIAS.map((a) => `"${a}"`).join(" | ")}`
+  if (!autonomia) throw new Error(dev ? `sem o status.json da spec na pasta ${c.pasta}, diga a autonomia na primeira vez: --autonomia ${AUTONOMIAS.map((a) => `"${a}"`).join(" | ")}`
     : `diga a autonomia de ${r.q} na primeira vez (a da linha Especificação da ficha): --autonomia ${AUTONOMIAS.map((a) => `"${a}"`).join(" | ")}`);
   if (fl && o.autonomia !== undefined && o.autonomia !== fl.autonomia) throw new Error(`a autonomia de ${id} em ${r.q} é "${fl.autonomia}" e não troca`);
-  if (fl && doMd && doMd !== fl.autonomia) throw new Error(`a autonomia de ${id} em ${r.q} é "${fl.autonomia}" no loop e o status.md diz "${doMd}": a autonomia não troca`);
+  if (fl && doMd && doMd !== fl.autonomia) throw new Error(`a autonomia de ${id} em ${r.q} é "${fl.autonomia}" no loop e o status.json diz "${doMd}": a autonomia não troca`);
 
   Object.assign(l, { pasta: c.pasta, branch: c.branch, status: e.status, fase: e.fase, disjuntor: e.disjuntor });
   const ultima = fl?.tentativas.at(-1) ?? null, u = ultimoNoAutopilot(l);
@@ -463,7 +460,7 @@ export function mostrar(id, o = {}, { exec } = {}) {
 export function resumo(id, o = {}, { exec } = {}) {
   const c = contexto(id, o, exec);
   if (!c.loop) throw new Error(`${id} não tem loop (${rel(id)})`);
-  return { codigo: 0, texto: linhaExecucao(c.loop) };
+  return { codigo: 0, texto: o.json ? JSON.stringify(execucaoDoLoop(c.loop), null, 2) : linhaExecucao(c.loop) };
 }
 
 /** `sabia loop apagar <id>`: no encerrar, depois do resumo. */

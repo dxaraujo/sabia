@@ -53,7 +53,7 @@ A release de cada item é a coluna `release` do `backlog.md`: mudar a coluna lev
 `roadmap.md`. No escopo `aberto`, o início e o fim da release são declarados; no `fechado`, calculados pelos itens.
 
 **Precedência:** a coluna `depende de` do `backlog.md` diz quem precisa terminar antes de cada item. O quadro mostra
-"espera ft-030", e um ciclo é recusado. No escopo `fechado`, o `npx sabia cronograma` distribui os itens que faltam pelas
+"espera cor-ft-030", e um ciclo é recusado. No escopo `fechado`, o `npx sabia cronograma` distribui os itens que faltam pelas
 sprints ou semanas até o fim, respeitando as precedências e a vazão da equipe, acha o **caminho crítico** (a sequência que,
 se atrasar, atrasa o projeto) e grava o `cronograma.md`, com a **linha de base**: o plano do início, que não muda ao refazer.
 Até haver histórico, valem a `vazao_inicial` e os `dias_por_tamanho` do `acordos.json`.
@@ -64,12 +64,13 @@ transforma em backlog, roadmap e cronograma até o fim. Se não cabe no prazo, e
 que sairia do escopo. Depois, a sprint já abre com os itens previstos, e o item novo mostra o que faz com o fim antes de entrar.
 
 A previsão de cada release é um Monte Carlo da vazão da própria equipe, com o farol contra o Fim (no escopo `aberto`): verde (85% de chance de
-caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico). O
-`sabia atualizar` grava `scrum` na equipe que já tem sprint e pergunta nas outras. Seis projetos de exemplo, um por
+caber), amarelo (50%), vermelho (menos que isso) e cinza (menos de 3 sprints ou 4 semanas de histórico).
+
+Seis projetos de exemplo, um por
 combinação, um com quatro equipes e um de migração, com meses de uso: `node cli/exemplos.mjs <pasta>`, neste repositório.
 
 O topo do painel mostra o tipo do projeto (`Scrum · Escopo fechado · prazo 02/04/2027`), e o clique leva à tela Projeto,
-que explica o modo e o escopo. Os nomes antigos, `scrumban` e `definido`, continuam aceitos na leitura.
+que explica o modo e o escopo.
 
 ## Fundamentos
 
@@ -100,16 +101,16 @@ Fontes no fim deste arquivo.
 | Skill | Fluxos | Função |
 |---|---|---|
 | `sabia` | — | guia e roteador: disciplinas, papéis, aprovações, autonomia e qual skill usar |
-| `sa-setup` | `configurar` · `equipe` · `customizar` · `toolkits` | configura o projeto na sessão sem agente: alvos, comandos, branch base, formato da spec, toolkits e os 2 agentes; no fim, oferece configurar o ELM; acrescenta outra equipe; customiza um passo ou template; instala, atualiza e remove toolkit |
-| `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
+| `sa-setup` | `configurar` · `atualizar` · `equipe` · `customizar` · `toolkits` | configura o projeto na sessão sem agente: alvos, comandos, branch base, formato da spec, toolkits e os 2 agentes; no fim, oferece configurar o ELM; leva o projeto à versão nova; acrescenta outra equipe; customiza um passo ou template; instala, atualiza e remove toolkit |
+| `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `requisitos` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a situação dos requisitos, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
 | `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn`, artefatos afetados e o texto dos requisitos); fatiamento do PRD; ajuste do item pronto |
-| `sa-prd` | `prd` · `mudanca` | PRD do épico depois da decisão de investir, aprovado pelo produto no próprio documento |
+| `sa-prd` | `prd` · `mudanca` | PRD do épico depois da decisão de investir, aprovado pelo produto, com a aprovação na ficha do épico |
 | `sa-especificar` | `elm` · `prototipo` · `reuniao` · `archive` · `documentar` | requisitos da fatia, protótipo de tela, ATA de reunião, archive da spec depois do merge e os requisitos do que o sistema já faz |
 | `sa-entrevistar` | `entrevistar` | alinhamento em rodadas de até 5 perguntas, cada uma com recomendação |
-| `sa-planejamento` | `inicial` · `sprint` · `review` · `retrospectiva` | equipe, acordos e roadmap; a sprint pela vazão, com a capacidade prevista gravada; a review (feedback de cada entrega, novas ideias e necessidades, repriorização do backlog, Histórico de Entregas e Métricas da sprint); a retrospectiva (pontos, agrupamento, votação, ações e lições aprendidas que viram Regras aprendidas) |
+| `sa-planejamento` | `inicial` · `projeto` · `sprint` · `review` · `retrospectiva` · `atualizacao` | equipe, acordos e roadmap; o projeto de escopo fechado inteiro; a sprint pela vazão, com a capacidade prevista gravada; a review (feedback de cada entrega, novas ideias e necessidades, repriorização do backlog, Histórico de Entregas e Métricas da sprint); a retrospectiva (pontos, agrupamento, votação, ações e lições aprendidas que viram Regras aprendidas); a troca de versão da stack |
 | `sa-desenvolver` | `iniciar` · `codificar` · `encerrar` | assume a tarefa num passo (tamanho, trilha e autonomia), codifica com TDD e backpressure até o MR, faz o merge e fecha |
-| `sa-plano` | `plano` · `replanejar` | pesquisa, decisões, design e tasks; copia o texto aprovado para o delta sem reescrever |
+| `sa-plano` | `plano` · `replanejar` | pesquisa, decisões, design e tasks; cita os requisitos aprovados, sem reescrever |
 | `sa-pesquisar` | `pesquisar` | pesquisa neutra e só leitura, num subagente de contexto novo; devolve fatos com arquivo:linha |
 | `sa-revisar` | `revisar` · `mr` | revisão do agente, independente (critérios de revisão L do plano, C do código) e revisão do MR de outro autor |
 | `sa-verificar` | `verificar` · `revisao-humana` | aceite de ponta a ponta com a evidência no MR e o `CT.csv`; revisão humana por risco |
@@ -151,9 +152,7 @@ ou MCP.
 | `escrita` | tudo, menos segredos (`.env*`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`) | tudo, menos o harness: `.kiro/agents`, `.kiro/settings`, `.kiro/steering/sabia.md`, `.opencode`, `opencode.json`, `.sabia/config`, `.sabia/fluxo`, `.sabia/template` | livres; com o "sim": `git push`, `git merge`, `git rebase`, `curl`, `wget`; nunca: merge da branch base (`git merge origin/<base>`), `git pull` com merge, rebase interativo, `--force`, `--force-with-lease` fora da própria branch, `reset --hard`, `clean -f`, `--no-verify`, `sudo`, `kubectl`, `helm`, `terraform apply` | GitLab: leitura livre, abrir e mesclar MR com o "sim"; ELM: escrita só com a prévia e o "sim" (`sa-elm.regras`) |
 
 No Kiro, os agentes levam só os nomes de capability; os limites por caminho e URL vão no prompt e nas skills. Detalhes
-em [`skills/sa-setup/references/agentes.md`](skills/sa-setup/references/agentes.md). Projetos da 3.0.1: o gerador
-apaga os agentes que saíram (`sa-autopilot`, `sa-pesquisador`, `sa-revisor`, `sa-verificador`) e soma ao
-`sa-desenvolvedor` o que o `agentes.json` dava a eles.
+em [`skills/sa-setup/references/agentes.md`](skills/sa-setup/references/agentes.md).
 
 ## Autonomia de trabalho
 
@@ -162,8 +161,8 @@ Especificação e codificação têm autonomias independentes, cada uma no seu a
 
 | | IA supervisionada | IA autopilot | manual |
 |---|---|---|---|
-| **Codificação** (`sa-desenvolver.iniciar`; campo Autonomia do `status.md`, e na trivial o loop do item) | o `sa-desenvolvedor` na branch da pessoa; a pessoa decide | o mesmo fluxo na worktree `.sabia/local/wt/<id>`: onde o passo perguntaria, o agente segue a recomendação e registra em Desvios; a pessoa segue na branch base | só a geração do código-fonte é da pessoa; no "terminei", o fluxo segue da validação com as mesmas checagens |
-| **Especificação** (`sa-refinar.detalhar`; campo Especificação da ficha) | o `sa-especificador` edita o arquivo inteiro do requisito com o especificador | a edição vai a um subagente (`sa-especificar.elm.editar`) sem perguntas; o que não tem fonte vai ao Em aberto, e o especificador aprova | o especificador altera direto no DOORS e avisa "alterei"; a skill traz o texto (só com ELM) |
+| **Codificação** (`sa-desenvolver.iniciar`; `autonomia` do `status.json`, e na trivial o loop do item) | o `sa-desenvolvedor` na branch da pessoa; a pessoa decide | o mesmo fluxo na worktree `.sabia/local/wt/<id>`: onde o passo perguntaria, o agente segue a recomendação e registra em Desvios; a pessoa segue na branch base | só a geração do código-fonte é da pessoa; no "terminei", o fluxo segue da validação com as mesmas checagens |
+| **Especificação** (`sa-refinar.detalhar`; `especificacao` da ficha) | o `sa-especificador` edita o arquivo inteiro do requisito com o especificador | a edição vai a um subagente (`sa-especificar.elm.editar`) sem perguntas; o que não tem fonte vai ao Em aberto, e o especificador aprova | o especificador altera direto no DOORS e avisa "alterei"; a skill traz o texto (só com ELM) |
 
 Na IA autopilot da codificação, os fluxos são os da IA supervisionada (`iniciar`, `plano`, `replanejar`, `codificar`,
 `encerrar`), também na trilha trivial. Só o push da própria branch (sem `--force`; com `--force-with-lease` depois do
@@ -176,8 +175,8 @@ mesmo tempo até o `disjuntor.paralelo` do `acordos.json`.
 Em toda autonomia, a sessão registra cada passo em `.sabia/local/loop-<id>.json`, só pelo CLI (`npx sabia loop
 iniciar`, `fechar`, `mostrar`, `resumo`, `apagar`), com o vocabulário do fluxo: o status do `backlog.md`, a Fase, os
 ids de fluxo e passo, as chaves das saídas e o fecho da revisão e da verificação. O disjuntor (`tentativas`, `horas`,
-`reprovacoes`, `paralelo`) vale só na IA autopilot: passou de um, o item para. No encerrar, o resumo vai para a linha
-Execução do `status.md` (ou para a mensagem do squash, na trivial), e o loop é apagado. O painel mostra o passo de cada
+`reprovacoes`, `paralelo`) vale só na IA autopilot: passou de um, o item para. No encerrar, o resumo vai para a
+`execucao` do `status.json` (ou para a mensagem do squash, na trivial), e o loop é apagado. O painel mostra o passo de cada
 item e os parados (`parado em <fluxo>.<passo>: <saída ou teto>`).
 
 ## Várias equipes e vários repositórios
@@ -213,15 +212,16 @@ a da revisão do agente (`sa-revisar.revisar`), pelos critérios de revisão L, 
 A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. A branch de trabalho leva o
 prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
 `bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`), seguido do id completo e do
-slug: `feature/cor-ft-031-exportar-extrato`. Com a chave `equipes`, todo id e tudo o que nasce dele (ficha, branch, pasta da spec, commit,
+slug: `feature/cor-ft-031-exportar-extrato`. Todo id e tudo o que nasce dele (ficha, branch, pasta da spec, commit,
 marca no teste, títulos no EWM, atas) leva a sigla da equipe.
 
 O MR é revisado e aprovado, de preferência, por um desenvolvedor que não é o autor: o fluxo sempre recomenda, mas não
 trava. Em todo item e em qualquer trilha, o autor pode aprovar e fazer o merge com a validação verde e a revisão e a
-verificação do agente na Evidência do MR, dizendo no MR que entrou sem revisão de outro desenvolvedor. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
+verificação do agente na Evidência do MR, dizendo no MR que entrou sem revisão de outro desenvolvedor. Sem a validação verde ou sem revisão nenhuma, o fluxo avisa em vermelho, e quem
+aceita seguir fica registrado nos Desvios. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
 no MR, onde o GitLab não tem aprovação (CE 10.x).
 
-Rápida e completo têm também `status.md` e `CT.csv`; o completo, `research.md`. Nada se repete entre os arquivos, e o painel
+Rápida e completo têm também `status.json` e `CT.csv`; o completo, `research.md`. Nada se repete entre os arquivos, e o painel
 avisa quando a pasta passa de 1.200 palavras na rápida ou 2.500 no completo. A spec cita cada requisito tocado e diz o
 que muda; no OpenSpec, que exige o texto completo, o `npx sabia requisitos delta` monta o delta.
 
@@ -276,8 +276,6 @@ cada condição com a origem e o código ligado, e leva a você só o que não d
 porque o código já existe. É uma funcionalidade por vez, e só quando alguém pede. A situação dos requisitos diz quantos documentos de
 `docs/` parecem requisito e estão fora do padrão.
 
-O item que já tem arquivos em `elm/` da pasta da spec termina no formato antigo.
-
 ## O que a setup instala no projeto
 
 O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a partir de `skills/sa-setup/assets/`:
@@ -285,14 +283,14 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | Arquivo | O quê |
 |---|---|
 | `.agents/skills/sa-*` · `.agents/skills/sabia` | as skills compiladas no padrão Agent Skills: cada uma é uma pasta com o `SKILL.md` e as subpastas `references/` (os fluxos e os passos), `assets/` (templates e schemas) e `scripts/`, com cada link relativo ao arquivo que o tem, como em Markdown (no `SKILL.md`, `references/…` e, outra skill, `../<skill>/…`; num passo, `../pontos.md`, `../../../<skill>/SKILL.md`, com uma frase no topo que avisa isso) — as mesmas para o Kiro e o opencode, versionadas. Nada do Sabiá fica fora delas: o gerador de agentes, a customização e a `sabia rota` leem o framework que vem no pacote do `npx sabia` da versão instalada |
-| `.kiro/settings/mcp.json` · `opencode.json` (em `mcp.servers`) | os MCPs do Sabiá (`gitlabpr`, `elm`) na versão fixa do `mcp.json`; o que a pessoa acrescentou ao servidor fica, e o arquivo mantém a forma em que foi escrito (o diff mostra só o que o Sabiá mudou); os MCPs no formato da V1 do opencode passam ao da V2, menos no arquivo com comentários, que só recebe o aviso |
+| `.kiro/settings/mcp.json` · `opencode.json` (em `mcp.servers`) | os MCPs do Sabiá (`gitlabpr`, `elm`) na versão fixa do `mcp.json`; o que a pessoa acrescentou ao servidor fica, e o arquivo mantém a forma em que foi escrito (o diff mostra só o que o Sabiá mudou) |
 | `.sabia/instalacao.json` | a versão, os alvos, o hash de cada skill (a alterada à mão fica: ✎) e os MCPs que o Sabiá criou |
 | `.sabia/sabia.md` (e o ponteiro `.kiro/steering/sabia.md` ou a entrada no `opencode.json`) | o steering do fluxo: resumo, Equipes, Repositórios (com mais de um), Projeto, Especificação, Comandos, Verificação de aceite, Sustentação, ELM, Desvios de toolkit, Tipos com skill de toolkit e Regras aprendidas (as do repositório) |
 | `.sabia/config/agentes.json` | as escolhas do projeto (alvos, `formato_spec`, `validar_spec`, as equipes com a sigla, a pasta de planejamento e a branch base de cada uma, os repositórios, o prefixo da branch por tipo do item, ELM, toolkits, desvios e extras por agente) — a entrada do gerador |
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/` (a ficha e, em `<id>/requisitos/`, os requisitos que a fatia muda), `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`, `requisitos/` até a aprovação), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/` (a ficha e, em `<id>/requisitos/`, os requisitos que a fatia muda), `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`, a ficha do épico em JSON, `requisitos/` até a aprovação), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `<planejamento>/`, só na migração a partir do Reversa | `cobertura.md` (o destino de cada regra do legado), `molde-migracao.md` (os grupos em que elas se dividem), `confronto.md` (o que o sistema novo já faz, se ele já existe), `extracao.json` (a foto da extração), `mapa-migracao.md` (cada regra com o item, o lugar novo e a prova) e `provas/<id>.md` (o que cada item provou). O `sabia projeto` grava os cinco primeiros, e a verificação do item, as provas: ninguém os preenche à mão |
 | `<planejamento>/`, só na troca de versão | `atualizacao.md` (o plano, escrito pela `sa-planejamento.atualizacao`), `mapa-migracao.md` (os cenários) e `provas/` |
 | `.sabia/planejamento/requisitos/<funcionalidade>/` | os requisitos oficiais, de todas as equipes |
@@ -313,8 +311,7 @@ detecta o tipo do projeto e **propõe, agente por agente**, as skills a ligar.
 | `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL`, `RF`, `RNF` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-desenvolvedor`, na verificação |
 | `criterios_revisao` | itens que se somam à revisão, no prompt do `sa-desenvolvedor` ("na revisão (`sa-revisar.revisar`)") |
 | `verificacao` | texto de apoio à verificação, no prompt do `sa-desenvolvedor` ("na verificação (`sa-verificar.verificar`)") |
-| `agentes[]` · `passo.agente` | descontinuados: aviso, e são ignorados; a skill do passo vai ao subagente da tarefa |
-| `requer` | versão mínima do Sabiá (`{"sabia": "2.1.0"}`) |
+| `requer` | versão mínima do Sabiá (`{"sabia": "3.9.2"}`) |
 
 Fluxo com passos é só do framework: o Sabiá não compila conteúdo de toolkit, e o toolkit não troca template do núcleo.
 Contrato em [`skills/sa-setup/references/toolkits.md`](skills/sa-setup/references/toolkits.md) e schema em
@@ -344,7 +341,7 @@ Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` h
 (só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nn` na
 ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo ganha um id que não muda (`HF-emprestimo-04`). O MCP
 `mcp-elm` lê o `pa` em `.sabia/config/elm/`, um só para todas as equipes, com o time, a categoria, o backlog e as iterações
-de cada uma em `ccm.equipes.<sigla>` (o `npx sabia atualizar` converte o do Sabiá 2); tools, retornos e erros em
+de cada uma em `ccm.equipes.<sigla>`; tools, retornos e erros em
 [`skills/sa-elm/references/mcp.md`](skills/sa-elm/references/mcp.md).
 
 ## Documentação do legado (Reversa)
@@ -362,18 +359,18 @@ legado". O `npx sabia reversa inventario` mostra as units, as regras, as decisõ
 `molde-migracao.md`), que a pessoa escolhe: por processos ou por arquivos, na origem ou no destino. Casa vazia é pergunta, cada casa
 vira um épico, e o molde serve à migração seguinte. O `npx sabia projeto` recusa o rascunho enquanto uma regra 🟢 não estiver num item, no "já existe" nem no
 "não vai", com o motivo,
-ou uma lacuna 🔴 não tiver dono. A ficha da fatia já nasce com a conferência com o legado e as perguntas que a seguram. Fica
+ou uma lacuna 🔴 não tiver dono. A ficha da fatia já nasce citando as regras do legado e as perguntas que a seguram. Fica
 no planejamento o `cobertura.md`, e o `npx sabia reversa cobertura` avisa quando cancelar ou dividir um item deixa uma regra de
 fora.
 
 Quando o sistema novo já existe, parte das regras já está pronta nele. O confronto, uma tabela com a regra, o estado e o lugar no
-código, diz quais: o inventário as conta à parte, a regra que já existe não vira item, e a ficha de cada item migrado ganha a
-seção No sistema novo. Isso fica só na ficha, fora do backlog, da sprint e do quadro.
+código, diz quais: o inventário as conta à parte, a regra que já existe não vira item, e o
+`mapa-migracao.md` mostra a situação de cada uma. Isso não vai ao backlog, à sprint nem ao quadro.
 
 **Provar antes de desligar.** O `mapa-migracao.md`, gerado pelo `npx sabia reversa mapa`, liga cada regra ao lugar no legado, à decisão,
 ao item, ao lugar no sistema novo e à prova. A verificação de cada item grava as provas, regra a regra, e o gráfico Conferência com o
-legado mostra quanto já foi provado, à parte do burn-up. O item da virada não fecha com regra sem prova, salvo a exceção
-aceita por quem tem `produto` (`npx sabia reversa batimento`).
+legado mostra quanto já foi provado, à parte do burn-up. Na virada, o que falta aparece com farol, do mais grave para o menos (`npx sabia reversa batimento`).
+Nada a impede: quem aceita seguir fica registrado, com a data e o que sabia que faltava.
 
 **Tudo em sincronia.** Cada fato fica num arquivo só: a extração tem as regras; o molde, o grupo de cada uma; o confronto, o que já existe;
 a cobertura, o destino; as provas, o que foi conferido. O mapa é a soma deles, calculada, e se refaz sozinho em toda gravação, do agente
@@ -393,7 +390,7 @@ faltavam, num texto para levar ao Reversa. O `npx sabia reversa anterior` mostra
 Subir a linguagem, o framework ou o servidor do mesmo sistema é outra migração: peça "atualizar o Java". A
 `sa-planejamento.atualizacao` levanta o que muda, leva as decisões à pessoa e divide o trabalho em saltos que terminam com o sistema no
 ar. O antes é retratado em cenários, e o depois se confere contra eles, com o mesmo gráfico, o mesmo
-`npx sabia reversa batimento` e a mesma trava da virada. O que procurar e os
+`npx sabia reversa batimento` e o mesmo farol da virada. O que procurar e os
 comandos vêm do toolkit da stack (campo `atualizacao`).
 
 ## Planilha
@@ -409,9 +406,9 @@ voltar preenchidas: o `npx sabia planilha ler <arquivo>` mostra o que muda e só
   ver [`harness-opencode.md`](skills/sa-setup/references/harness-opencode.md).
 - MCPs do Sabiá (o `mcp.json` os sobe com `uvx`, numa versão fixa: cada versão do Sabiá roda com a versão dos
   MCPs com que foi testada; o `npx sabia atualizar` leva a nova versão ao `.kiro/settings/mcp.json` e ao `opencode.json`): [`mcp-gitlabpr`](https://pypi.org/project/mcp-gitlabpr/),
-  (2.3.0 ou mais novo, para o MR de outro repositório) que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
+  que lista, lê (com as conversas e quem aprovou), abre e mescla os MRs — credencial nas variáveis de ambiente `GITLAB_API_URL` e
   `GITLAB_API_TOKEN` (e `GITLAB_CA_BUNDLE`, opcional); sem ela, o fluxo entrega título e descrição do MR, e a pessoa o abre; e
-  [`mcp-elm`](https://pypi.org/project/mcp-elm/) (4.4.0, que aceita só os itens de trabalho ou só os requisitos e consulta também os requisitos do projeto; o `pa` com `ccm.equipes` não abre antes da 4.2.0, nem a sigla com número ou mais de 5 caracteres, antes da 4.2.1), que também consulta a pasta local do ELM. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
+  [`mcp-elm`](https://pypi.org/project/mcp-elm/), que fala com o DOORS Next e o EWM e consulta também os requisitos do projeto e a pasta local do ELM. Cada schema fica no repositório dono: os do Sabiá em `schemas/` (a compilação copia cada um para os `assets/` da skill que valida com ele, na versão instalada), e o [`pa.schema.json`](https://raw.githubusercontent.com/dxaraujo/mcp-elm/main/schemas/pa.schema.json) no `mcp-elm`.
 - Opcional: logs do ELK na Sustentação, pelo [`mcp-elk`](https://pypi.org/project/mcp-elk/), que fica fora do Sabiá. Instale o servidor na
   ferramenta com o nome `elk`, defina `ELK_USER`, `ELK_PASSWORD` e `ELK_URL_PROD` (opcionais: `ELK_URL_HOMOL`,
   `ELK_URL_DEV`, `ES_URL_<AMBIENTE>` e `ELK_CA_BUNDLE`), grave `.sabia/config/elk/elk-<ambiente>.json` e acrescente `"elk"` em `agentes.<agente>.mcp` de quem atende
@@ -440,14 +437,10 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    instalar não pergunta toolkits e é só a instalação do zero: no projeto que já tem o Sabiá, ele não grava nada, mostra a
    versão instalada e a mais recente e manda ao `sabia atualizar`, que não pergunta nada além do sim. Acrescentar uma
    ferramenta: `npx sabia atualizar -a opencode` (as de antes ficam; tirar uma: `sabia desinstalar -a <ferramenta>`). Depois:
-   `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs; no projeto do Sabiá 2, pede a
-   sigla da equipe, cadastra a chave `equipes`, move os ADRs para `.sabia/adr/` e gera a `.sabia/migracao-v3.md`, a
-   orientação para o agente trocar os ids, sem trocar nada; com `-y`, `--sigla <sigla>`), `npx sabia migracao verificar` (no fim da
-   migração: diz cada lugar ainda sem a sigla e, com `--gravar` e tudo certo, vira a chave `ids_com_sigla`), `npx sabia planejamento conferir` (o que falta no backlog, na equipe, nos
+   `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs; converte os
+   arquivos do projeto ao formato da versão, e mostra antes o que muda), `npx sabia planejamento conferir` (o que falta no backlog, na equipe, nos
    acordos, no roadmap e nas sprints antes de levar o projeto ao aplicativo), `sabia desinstalar` (com
-   `-a`, só os MCPs de uma ferramenta; `--global` tira a instalação antiga da pasta do usuário: o power do Kiro e
-   `~/.config/opencode/skills`) e `sabia toolkits` — no
-   terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
+   `-a`, só os MCPs de uma ferramenta) e `sabia toolkits` — no terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em
    script, os subcomandos `[listar|instalar|atualizar|remover|indice]` (o índice público, com as receitas do ECC, vem no Sabiá; o da sua casa, configure com
    `sabia toolkits indice <url-git>`; `npm i -g sabia` deixa o comando `sabia`; `npx sabia` mostra o que a pessoa usa, e o resto quem chama são os agentes e o painel; o que
    falta na linha de comando vira pergunta no terminal, e `-y` responde sem perguntas, em script ou CI). As skills do
@@ -465,8 +458,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
 3. Abra a sessão no `sa-especificador` ou no `sa-desenvolvedor`. Na primeira vez em cada máquina, o Sabiá pede o seu
    perfil (`sa-status.perfil`): o usuário do GitLab, as suas equipes, a ativa e a autonomia que você prefere, gravados em
    `.sabia/local/perfil.json`, fora do git. Depois, comece: **"nova demanda: …"** (a `sa-triar`
-   registra e tria), **"minha próxima tarefa"** ou **"onde está a ft-031?"** (a `sa-status` mostra o estado e oferece
-   seguir), **"puxar a ft-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.
+   registra e tria), **"minha próxima tarefa"** ou **"onde está a cor-ft-031?"** (a `sa-status` mostra o estado e oferece
+   seguir), **"puxar a cor-ft-031"** (a `sa-desenvolver.iniciar` assume a tarefa) — ou **"onde parei?"**.
 4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
    projeto: ele mostra o link (`--rede` dá o link para o time abrir na rede local; Ctrl+C encerra) e as páginas são
    abas do mesmo endereço:
@@ -490,7 +483,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      parecem a mesma, com o **Juntar** (troca em todos os itens, num commit). Com `tags_no_mr` do `acordos.json` (ligado
      quando falta), as tags vão como labels no MR. O card mostra também a **release** do item (a do
      épico pai, na fatia), numa bandeirinha: cheia na release em curso, vazada nas que vêm depois. O filtro **Release ▾** escolhe uma ou mais releases, ou os
-     itens sem release. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD e as
+     itens sem release. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD, a ficha dele e as
      fatias; na sustentação, o registro), na fatia e no bug as abas **Requisitos** (os que o item muda:
      o id, a ação e a versão de referência dos Artefatos afetados da ficha, e a situação; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
      projeto ou na worktree do item: pesquisa, proposta, requisitos, deltas, design, tarefas, status e o `CT.csv`),
@@ -527,7 +520,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      sprint, com a meta, os trabalhos feitos de previstos e, aberta, as entregas com o tempo de cada uma e o atalho para a
      review e a retrospectiva.
      Roadmap, **vamos terminar no prazo**: no escopo fechado, quanto está feito, quando termina, o ritmo contra o que o prazo pede e o
-     burn-up (o percentual feito até 100%, o planejado pela linha de base, a previsão e o prazo); no aberto, por release com o Fim
+     burn-up (o percentual feito até 100%, o planejado pela linha de base, a previsão, que já conta o escopo crescendo como até
+     aqui, e o prazo), o que sairia do escopo para caber no prazo e o que entrou e saiu, com quem e por quê; no aberto, por release com o Fim
      declarado, quantos itens cabem até a data, quantos há nela e quando terminam. Depois, as releases em **Calendário** (o padrão) ou
      **Quadro**. No Calendário, uma linha por release e sub-release, com a parte feita, as datas, as setas do `Depende de` do
      `roadmap.md`, o hoje, o prazo do projeto e, no escopo aberto, o farol; o clique no nome abre os itens. No Quadro, uma coluna por
@@ -576,8 +570,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      fechado, pesa a mediana dos concluídos (≈). O `roadmap.md` só guarda o que a pessoa decide (os objetivos, as
      datas no escopo aberto e a conclusão, por quem tem `produto`), pela `sa-planejamento.inicial`; os itens estão na
      coluna `release` do backlog, que quem tem `produto` troca também na página do item (no épico, as fatias abertas
-     vão junto). O formato antigo é lido, com aviso, e o `sabia atualizar` passa a lista de itens de cada release para
-     a coluna. **Sub-releases:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos e
+     vão junto). **Sub-releases:** a seção com `Dentro de | <release>` é uma sub-release (um nível só, com objetivos e
      datas próprios). A release dividida soma o avanço delas, fica com a previsão da última e só conclui depois de
      todas. No quadro, o filtro **Release ▾** fica em árvore.
    - **`sabia cronograma`**: as precedências e o cronograma do projeto de escopo fechado. Sem opção, mostra o plano: o que
@@ -592,7 +585,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      prioridade e a release dos itens e quem aprovou o "não vai". O que mudou nos dois lados é conflito, e a pessoa escolhe
      (`--conflito planilha|projeto`). Só quem tem `produto` grava, sem commit.
    - **`sabia reversa migracao`, `grade`, `mapa`, `batimento`, `atualizar`, `devolver` e `anterior`**: o resto da migração, na seção
-     Documentação do legado. `mapa`, `batimento` e `atualizar` só escrevem com `--gravar`, sem commit; `grade` e `batimento` saem com 1
+     Documentação do legado. `mapa`, `batimento` e `atualizar` só escrevem com `--gravar`, sem commit; `grade` sai com 1
      se falta algo.
    - **`sabia reversa inventario [pasta]`** e **`sabia reversa cobertura`**: o que a extração do Reversa tem (units, regras
      🟢 🟡 🔴, perguntas, divergências; `--unit <nome>` mostra uma inteira; `--confronto <arquivo>` diz o que o sistema novo já faz) e se o projeto que saiu dela ainda cobre toda regra
@@ -609,8 +602,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      últimas, duração por tamanho), em JSON, calculados das sprints e do backlog; `--md` imprime a seção `## Métricas`
      da sprint, e `--cfd` acrescenta o fluxo acumulado, por dia. No modo `kanban`, só as de fluxo, por semana.
 
-O `npx sabia atualizar` faz tudo o que dá sem perguntar: as skills, os MCPs, o `agentes.json` no formato da versão
-nova (as chaves dos agentes que saíram passam ao `sa-desenvolvedor`), os agentes e as seções geradas do `sabia.md`. No
+O `npx sabia atualizar` mostra antes os impactos da versão nova e, com o sim, faz tudo o que dá sem perguntar: as skills, os MCPs, os
+arquivos do projeto no formato da versão nova, de qualquer versão que ele venha, os agentes e as seções geradas do `sabia.md`. No
 fim, faz o commit (`sabia: atualizar para versão x.x.x`) só do que ele mesmo mudou, sem push, e lista em "Fica com você" só
 o que não conseguiu resolver. O que você já tinha alterado fica fora do commit. Com algo já no `git add`, um merge ou rebase
 pela metade, um gancho do repositório que recusa, ou com `--sem-commit`, ele não faz o commit e diz o que levar. Com várias equipes, diz

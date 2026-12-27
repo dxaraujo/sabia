@@ -3,11 +3,11 @@
 ---
 ## Entrada
 
-A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revisão do agente e o bloco 🔎.
+A branch verificada (`ACEITO`), o `status.json`, o `design.md`, o resumo da revisão do agente e o bloco 🔎.
 
 ## Faça
 
-1. **Lições aprendidas**, uma linha por lição no `status.md`: Lição · Origem (`tarefa N.M`, `MR !<n>` ou `CT-nn`) · Regra
+1. **Lições aprendidas**, um item por lição no `status.json`: Lição · Origem (`tarefa N.M`, `MR !<n>` ou `CT-nn`) · Regra
    proposta. No trivial, vão na seção do MR. Aqui só se registra.
 2. **ADR.** Decisão que atravessa fatias (banco, framework, padrão de integração) → a pasta da chave `adr` do
    `agentes.json` (padrão `.sabia/adr/`), `<sigla>-NNNN-<titulo>.md`, com a sigla da equipe e NNNN = o maior dela + 1, no
@@ -24,7 +24,7 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
    livros" → "já tem 8 livros"`). Na seção Artefatos afetados do MR, cada requisito leva os arquivos que o cumprem.
 6. **Aprovação**, por `npx sabia requisitos situacao <id>`: aprovados, na branch base, e nenhuma decisão posterior que mude a
    regra. Falta algo → o MR abre com o aviso no topo ("requisitos pendentes: <ids> — <sem aprovação | desatualizado | fora da
-   branch base>"), com linha no Em aberto (`Bloqueia: nada`), e diga "editar os requisitos da <id>" no
+   branch base>"), com um item no Em aberto (sem `bloqueia`), e diga "editar os requisitos da <id>" no
    `sa-especificador`. Reaprovado → a `sa-plano.replanejar` revê os critérios.
 7. **Entrega**, nesta ordem: commit do que faltar, com a árvore limpa; push da branch; `git fetch` e `git
    rev-parse HEAD` = `git rev-parse origin/<branch>`; o MR pelo `gitlabpr`: já existe (retrabalho) → atualize a
@@ -35,13 +35,13 @@ A branch verificada (`ACEITO`), o `status.md`, o `design.md`, o resumo da revis�
      dentro de <release>`).
    - **Mais de um repositório:** um MR em cada um que tem commit, e sempre no principal (só com a spec, quando não tem
      código), com o mesmo título, a Evidência de cada um e a seção MRs do item. O principal por último; depois,
-     complete os links em cada descrição (sem como editar, num comentário). Repositório da tabela sem commit → com o
-     "sim", tire a linha e apague a branch dele.
-8. No `status.md`: Fase `pr-aberto`, MR `!<iid> <url>` (o do principal), o MR e o Estado `aberto` de cada linha da tabela
-   e o Retomar; commit e push.
+     complete os links em cada descrição (sem como editar, num comentário). Repositório do item sem commit → com o
+     "sim", tire-o dos `repositorios` e apague a branch dele.
+8. No `status.json`: `fase` `pr-aberto`, `mr` (`iid` e `url`, o do principal), o MR e o `estado` `aberto` de cada repositório
+   e o `retomar`; commit e push.
 
 ## Pare se
 
-- Um dos MRs não abriu → grave os que abriram na tabela e diga qual falta: a próxima entrada abre só ele.
+- Um dos MRs não abriu → grave os que abriram nos `repositorios` e diga qual falta: a próxima entrada abre só ele.
 - A pessoa pediu para não publicar → pare com o título e o texto prontos.
 - Remoto diferente do local → diga o que falta.
