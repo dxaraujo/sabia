@@ -58,10 +58,10 @@
     "reserva_capacidade_pct": {"type": "integer", "minimum": 5, "maximum": 30, "multipleOf": 5, "description": "Só no scrum: % do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
     "tamanhos": {
       "type": "object",
-      "description": "O que vale cada tamanho; maior que G é épico.",
+      "description": "Até quanto vale cada tamanho, em números: P em horas, M e G em dias, cada um maior que o anterior; maior que G é épico.",
       "required": ["P", "M", "G"],
       "additionalProperties": false,
-      "properties": {"P": {"type": "string", "minLength": 1}, "M": {"type": "string", "minLength": 1}, "G": {"type": "string", "minLength": 1}}
+      "properties": {"P": {"type": "integer", "minimum": 1}, "M": {"type": "integer", "minimum": 1}, "G": {"type": "integer", "minimum": 1}}
     },
     "dod": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": "Definição de pronto, um item por linha do checklist."},
     "classes_de_servico": {
@@ -80,7 +80,7 @@
       "additionalProperties": false,
       "properties": {
         "tentativas": {"type": "integer", "minimum": 1, "description": "Tentativas de um fluxo (cada sessão que recomeça o fluxo)."},
-        "horas": {"type": "number", "exclusiveMinimum": 0, "description": "Soma das durações dos passos fechados (a espera do MR, da DDL ou da pessoa não conta)."},
+        "horas": {"type": "integer", "minimum": 1, "description": "Soma das durações dos passos fechados (a espera do MR, da DDL ou da pessoa não conta)."},
         "reprovacoes": {"type": "integer", "minimum": 1, "default": 2, "description": "Reprovações seguidas no fluxo (ANALISE: AJUSTAR, VEREDITO: REVISAR, VERIFICACAO: REJEITADO; zeradas por OK, APROVADO ou ACEITO) que param o item; ausente = 2."},
         "paralelo": {"type": "integer", "minimum": 1, "default": 1, "description": "Itens da IA autopilot ao mesmo tempo nesta máquina; ausente = 1."}
       }

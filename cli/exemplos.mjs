@@ -186,7 +186,7 @@ const acordosDe = (E, P) => ({
   wip: { aceita: 8, elegivel: 5, "em-andamento": 3, "em-revisao": 2 }, sle: { percentual: 85, dias: 10 },
   ...(E.aPartirDe ? { previsao: { a_partir_de: mais(P.inicio, 7 * E.aPartirDe) } } : {}),
   alertas: { mr_parado_dias: 1, impedimento_dias: 7 }, ...(P.KB ? {} : { reserva_capacidade_pct: 20 }),
-  tamanhos: { P: "até 1 dia", M: "2–3 dias", G: "4–6 dias" },
+  tamanhos: { P: 8, M: 3, G: 5 },
   dod: ["CI verde", "aprovação de desenvolvedor ≠ autor (recomendada, não obrigatória)", "Evidência no MR", "Artefatos afetados no MR", "Lições aprendidas no status.md"],
   classes_de_servico: { urgente: "erro que impede o uso ou causa prejuízo a quem usa", urgente_passa_wip: true },
   disjuntor: { tentativas: 3, horas: 4, reprovacoes: 2, paralelo: 1 }, id_no_commit: false, ct_no_teste: true });

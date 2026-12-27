@@ -16,7 +16,7 @@ import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills,
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipeDoCli, equipesDe, lerEquipes, planDe, sugerirPerfil } from "./equipes.mjs";
 import { entrada } from "./entrada.mjs";
-import { conferirPlanejamento, linhaDoProblema, textoDaConferencia } from "./conferencia.mjs";
+import { conferirPlanejamento, linhaDoProblema, textoDaConferencia, textoDosTamanhos } from "./conferencia.mjs";
 import { COMANDOS_GRAVAR } from "./gravar.mjs";
 import { COMANDOS_REQUISITOS } from "./requisitos.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
@@ -967,7 +967,7 @@ function basesAtrasadas(raiz, versao) {
 function aplicarConferencia(raiz) {
   let eqs; try { eqs = equipesDe(raiz) ?? []; } catch { eqs = []; }
   const rs = eqs.filter((e) => fs.existsSync(path.join(raiz, e.planejamento, "backlog.md"))).map((e) => conferirPlanejamento(raiz, e, { gravar: true }));
-  return { linhas: rs.filter((r) => r.gravado).map((r) => `${r.equipe}: quem pediu preenchido com quem cadastrou (${r.acertos.map((a) => a.id).join(", ")})`),
+  return { linhas: rs.flatMap((r) => [r.acertos.length && `${r.equipe}: quem pediu preenchido com quem cadastrou (${r.acertos.map((a) => a.id).join(", ")})`, r.tamanhos && `${r.equipe}: ${textoDosTamanhos(r.tamanhos)}, em números: confira com a equipe`].filter(Boolean)),
     pendencias: rs.flatMap((r) => r.pendencias.map((p) => `${r.equipe} · ${linhaDoProblema(p)}`)) };
 }
 
@@ -2404,7 +2404,7 @@ const USO = [
     "      do fluxo, por sprint fechada ou, no modo kanban, por semana: a vazão, quantos itens cabem no próximo período, o cycle time, o envelhecimento e o tempo em revisão\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar (não há no modo kanban)\n" +
     "      --cfd acrescenta o fluxo acumulado: por dia, quantas fatias e bugs havia em cada etapa, pelo histórico do backlog.md no git"],
-  ["sabia planejamento conferir", "confere o backlog, a equipe e os acordos pelas regras do Sabiá, as mesmas da carga inicial do aplicativo; com --gravar, preenche quem pediu com quem cadastrou, sem commit", "[--gravar] [--json] [--todas] [--equipe <sigla>] [--projeto <pasta>]\n" +
+  ["sabia planejamento conferir", "confere o backlog, a equipe, os acordos, o roadmap e as sprints pelas regras do Sabiá, as mesmas da carga inicial do aplicativo; com --gravar, preenche quem pediu com quem cadastrou e passa os tamanhos a números, sem commit", "[--gravar] [--json] [--todas] [--equipe <sigla>] [--projeto <pasta>]\n" +
     "      sai com 0 (pronto) ou 1 (há pendência); no item encerrado, o que falta é só aviso"],
   ["sabia tags", "as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
     "      --parecidas <tag…>: para cada tag, as já gravadas que parecem ela (até 3, as mais usadas primeiro): o agente pergunta se usa uma delas ou cria a nova\n" +

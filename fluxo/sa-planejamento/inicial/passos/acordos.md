@@ -32,7 +32,7 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
 - **`reserva_capacidade_pct`** (só no `scrum`): % do tempo da sprint para o atendimento (padrão 20). Sem as horas de cada tarefa, o
   planejamento converte em itens sobre a vazão de desenvolvimento e especificação (`sa-planejamento.sprint`, passo
   `capacidade`).
-- **`tamanhos`**: P = horas · M ≈ 1 dia · G = 2–3 dias; maior que G é épico.
+- **`tamanhos`**: sempre em números inteiros, `P` em horas, `M` e `G` em dias, cada um maior que o anterior; padrão `{"P": 4, "M": 1, "G": 3}`. Maior que G é épico.
 - **`disjuntor`**: teto da IA autopilot por item, `tentativas` (padrão 3) · `horas` (padrão 4, soma das durações dos
   passos) · `reprovacoes` (padrão 2: reprovações seguidas da revisão ou da verificação) · `paralelo` (padrão 1: itens
   na IA autopilot ao mesmo tempo nesta máquina).

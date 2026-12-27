@@ -578,7 +578,7 @@ export function telasCliente() {
         sim(A.id_no_commit) || sim(A.ct_no_teste) ? ["Rastreabilidade", [sim(A.id_no_commit) && (A.id_no_commit ? "id da tarefa do EWM no commit" : "sem id no commit"), sim(A.ct_no_teste) && (A.ct_no_teste ? "marca <code>CT-nn</code> no teste" : "sem marca de CT no teste")].filter(Boolean).join(" · ")] : null].filter(Boolean);
       const blDod = dod.length ? bloco("Definição de pronto (DoD)", pl(dod.length, "item", "itens"), "", '<ul class="check">' + dod.map((x) => "<li>" + CERTO + "<span>" + md(x) + "</span></li>").join("") + "</ul>") : "";
       const blTam = tam.length ? bloco("Tamanhos", tam.map(([k]) => k).join(" · "), "maior que G é épico", "<table><tbody>"
-        + tam.map(([k, v]) => '<tr><td class="id">' + esc(k) + '</td><td class="tit">' + md(v) + '</td><td class="nw">' + (T[k] ? "real: " + emDias(T[k].mediana) : '<span class="geral">sem medida</span>') + "</td></tr>").join("") + "</tbody></table>") : "";
+        + tam.map(([k, v]) => '<tr><td class="id">' + esc(k) + '</td><td class="tit">' + (typeof v === "number" ? "até " + (k === "P" ? n(v) + " h" : pl(v, "dia", "dias")) : md(v)) + '</td><td class="nw">' + (T[k] ? "real: " + emDias(T[k].mediana) : '<span class="geral">sem medida</span>') + "</td></tr>").join("") + "</tbody></table>") : "";
       const blPol = politicas.length ? bloco("Políticas", "", "o resto do <code>acordos.json</code>", lista(politicas)) : "";
       // as colunas se ajustam ao que existe: os três lado a lado (5, 3 e 4 de 12), dois meio a meio ou um na largura toda
       const tem = [blDod, blTam, blPol].filter(Boolean), spans = tem.length === 3 ? [5, 3, 4] : tem.length === 2 ? [6, 6] : [12];

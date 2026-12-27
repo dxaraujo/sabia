@@ -22,7 +22,7 @@
           "desenvolvedor": {"type": "boolean", "description": "Puxa item para desenvolvimento e revisa MR (de preferência de outro autor)."},
           "especificador": {"type": "boolean", "description": "Aprova os arquivos de elm/ e publica no ELM."},
           "produto": {"type": "boolean", "description": "Decisão de investimento, ordena o backlog e aprova pitch e PRD (a ficha, qualquer pessoa da equipe aprova)."},
-          "horas_semana": {"type": "number", "minimum": 0},
+          "horas_semana": {"type": "integer", "minimum": 0},
           "ausencias": {
             "type": "array",
             "items": {

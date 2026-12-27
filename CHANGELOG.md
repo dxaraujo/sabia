@@ -1,5 +1,17 @@
 # Mudanças
 
+## 3.9.1
+
+- **Os `tamanhos` dos acordos são números:** P em horas, M e G em dias (`{"P": 4, "M": 1, "G": 3}`), no lugar do texto livre. O `sabia atualizar`
+  converte o texto que diz o número ("2–3 dias" vira 3; "horas", 4) e pede para conferir; o que não dá para ler fica com a equipe.
+- **`sabia planejamento conferir` e `sabia gravar commit` conferem o que faltava** para o projeto entrar no aplicativo sem ajuste:
+  - acordos: DoD, SLE, WIP, alertas, disjuntor e o começo da previsão;
+  - equipe: membro repetido ou sem nome, horas por semana e ausências;
+  - backlog: até 5 tags, `depende de` e quem impede, com item que existe e sem ciclo, e o item na sub-release;
+  - roadmap: release repetida, datas, `Dentro de` e `Depende de`;
+  - sprints e `kanban.md`: o cabeçalho, o item, o trabalho, o responsável e as datas de cada linha.
+- **Horas inteiras:** as do disjuntor e as da semana de cada pessoa.
+
 ## 3.9.0
 
 - **O planejamento segue as regras em qualquer caminho.** O `sabia gravar commit` recusa o que o commit traria fora das regras do `backlog.md`:
