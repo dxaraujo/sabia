@@ -1,5 +1,15 @@
 # Mudanças
 
+## 3.9.0
+
+- **O planejamento segue as regras em qualquer caminho.** O `sabia gravar commit` recusa o que o commit traria fora das regras do `backlog.md`:
+  item sem quem pediu, responsável fora da equipe, status que não é do tipo, impedimento sem data. Antes, só o painel conferia, e o que o agente
+  escrevia no arquivo passava. O que já estava errado não segura um commit novo.
+- **`sabia planejamento conferir`** mostra o que falta no backlog, na equipe e nos acordos, com o arquivo, o item e o motivo. São as regras da
+  carga inicial do aplicativo: sem pendência, o projeto entra direto. No item encerrado, o campo que falta é só aviso.
+- **`sabia atualizar`** preenche quem pediu com quem cadastrou, quando a `obs` diz, e lista o que ainda precisa da pessoa.
+- **Limites dos acordos:** sprint de 1 a 5 semanas, reserva de 5% a 30% (de 5 em 5) e MR parado de 1 a 5 dias.
+
 ## 3.8.4
 
 - **opencode no formato da V2.** Os MCPs saem em `mcp.servers`, e os agentes, com `permissions` (`subagent` no lugar de `task`), em vez do

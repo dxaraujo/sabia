@@ -443,7 +443,8 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
    `npx sabia atualizar` (a versão do `npx`: recompila e leva as versões novas dos MCPs; no projeto do Sabiá 2, pede a
    sigla da equipe, cadastra a chave `equipes`, move os ADRs para `.sabia/adr/` e gera a `.sabia/migracao-v3.md`, a
    orientação para o agente trocar os ids, sem trocar nada; com `-y`, `--sigla <sigla>`), `npx sabia migracao verificar` (no fim da
-   migração: diz cada lugar ainda sem a sigla e, com `--gravar` e tudo certo, vira a chave `ids_com_sigla`), `sabia desinstalar` (com
+   migração: diz cada lugar ainda sem a sigla e, com `--gravar` e tudo certo, vira a chave `ids_com_sigla`), `npx sabia planejamento conferir` (o que falta no backlog, na equipe e nos
+   acordos antes de levar o projeto ao aplicativo), `sabia desinstalar` (com
    `-a`, só os MCPs de uma ferramenta; `--global` tira a instalação antiga da pasta do usuário: o power do Kiro e
    `~/.config/opencode/skills`) e `sabia toolkits` — no
    terminal, um menu no mesmo visual do instalar (a lista, e instalar, atualizar, remover ou configurar o índice); em

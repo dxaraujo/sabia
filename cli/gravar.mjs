@@ -3,11 +3,12 @@
 // branch anterior. Nunca faz stash, reset --hard, --force nem commit de merge.
 //   preparar [<arquivos>]     vai para a branch base e a põe em dia com o remoto
 //   commit "<msg>" <arquivos> o commit só desses caminhos (sem eles, do que já está no índice), nunca do planejamento
-//                             de outra equipe
+//                             de outra equipe; o que foge das regras do backlog (conferencia.mjs) é recusado
 //   publicar                  o push (o "sim" da pessoa é chamar este comando) e a volta à branch anterior
 //   voltar                    só a volta, com o commit local
 import fs from "node:fs";
 import path from "node:path";
+import { fontesDaPasta, fontesDoGit, linhaDoProblema, problemasNovos } from "./conferencia.mjs";
 import { AGENTES_JSON, equipeDoCli, integracaoDe, lerEquipes, proximoId } from "./equipes.mjs";
 import { raizDoPerfil } from "./perfil.mjs";
 import { refazerMapa, sincroniaDoProjeto } from "./sincronia.mjs";
@@ -160,6 +161,11 @@ export function commit(mensagem, arquivos, o = {}, { exec } = {}) {
   if (pedidos.some((p) => p === "." || p.startsWith("..") || path.isAbsolute(p))) throw new Error("diga cada arquivo do fluxo, com o caminho a partir da raiz do projeto (nunca a pasta toda)");
   // o planejamento de outra equipe se grava na base dela; a exceção é a equipe nova, que ainda não está no git
   const outras = lerEquipes(JSON.parse(lerTexto(path.join(c.raiz, AGENTES_JSON)))).equipes.filter((e) => e.sigla !== c.eq.sigla && c.git("cat-file", "-e", `HEAD:${e.planejamento}/backlog.md`).ok);
+  // as regras do backlog.md valem também para quem escreve no arquivo à mão: só para o que este commit traz de novo
+  if (pedidos.some((p) => cobre([c.eq.planejamento], p))) {
+    const novos = problemasNovos(fontesDoGit(c.git, c.eq.planejamento), fontesDaPasta(c.raiz, c.eq.planejamento));
+    if (novos.length) return parou("o planejamento não segue as regras: corrija e grave de novo", ...novos.map((p) => `  ${linhaDoProblema(p)}`));
+  }
   // na migração, o mapa é calculado dos outros arquivos: refaz-se aqui e vai no mesmo commit
   const mapa = pedidos.some((p) => cobre([c.eq.planejamento], p)) ? refazerMapa(c.raiz, c.eq.planejamento, { hoje: new Date().toISOString().slice(0, 10), equipe: c.eq.sigla }) : null;
   if (mapa && !cobre(pedidos, mapa)) { pedidos.push(mapa); if (!arquivos.length) c.git("add", "--", mapa); }

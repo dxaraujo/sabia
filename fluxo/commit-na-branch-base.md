@@ -34,6 +34,7 @@ pergunta, `gravo e publico na <branch base>?`, com os arquivos.
    (`ata-nn`, `D-nn`, `v<N>`), já usado → renumere o arquivo e as referências, sem mudar o conteúdo aprovado.
 3. `npx sabia gravar commit "<mensagem do fluxo>" <arquivos>`. O id da tarefa do EWM entra na mensagem só com a chave
    `id_no_commit` do `acordos.json`. `fora de sincronia` (migração): mostre e ofereça acertar.
+   `o planejamento não segue as regras`: corrija as linhas que ele cita e rode de novo; o que só a pessoa sabe (quem pediu, o motivo), pergunte.
 4. `npx sabia gravar publicar`, e mostre o commit. A pessoa pediu para não publicar → `npx sabia gravar voltar`, e o commit
    fica local. Os dois voltam à branch anterior. A `sa-especificar.elm` usa `--ficar` no commit e no publicar, e só
    volta na `sa-especificar.elm.devolver` ou numa parada.

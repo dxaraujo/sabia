@@ -16,6 +16,7 @@ import { AGENTES_DO_PAPEL, PASTAS_DE_SKILLS, SKILLS_DO_PROJETO, pastasDasSkills,
 import { atualizar as atualizarRepo, baseEm, clonar as clonarRepo, estadoDe, lerRepositorios, noRepositorio, tabelaDeRepositorios } from "./repositorios.mjs";
 import { SABIA2, SEM_PERFIL, baseDoCfg, descreverEquipe, ehSabia2, equipeAtiva, equipeDoCli, equipesDe, lerEquipes, planDe, sugerirPerfil } from "./equipes.mjs";
 import { entrada } from "./entrada.mjs";
+import { conferirPlanejamento, linhaDoProblema, textoDaConferencia } from "./conferencia.mjs";
 import { COMANDOS_GRAVAR } from "./gravar.mjs";
 import { COMANDOS_REQUISITOS } from "./requisitos.mjs";
 import { AUTONOMIAS, PERFIL, gravarPerfil, lerPerfil, raizDoPerfil } from "./perfil.mjs";
@@ -921,12 +922,13 @@ export async function atualizar(opcoes = {}) {
     const antes = opcoes.semCommit ? null : mudadosNoGit(raiz);
     const mig = aplicarMigracao(raiz, null);
     for (const l of mig) ctx.tela.passo(l);
-    for (const l of [...await aplicarModo(raiz, opcoes), ...aplicarReleases(raiz)]) ctx.tela.passo(l);
+    const modos = await aplicarModo(raiz, opcoes), releases = aplicarReleases(raiz), conf = aplicarConferencia(raiz);
+    for (const l of [...modos, ...releases, ...conf.linhas]) ctx.tela.passo(l);
     // as skills em dia, mas os agentes e o sabia.md podem ter ficado para trás (gerados por outra versão, editados à mão)
     const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
     for (const l of g.linhas) ctx.tela.passo(l);
     const c = commitDoAtualizar(raiz, antes, novo.versao, g.recusou);
-    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${c ? linhaDoCommit(c, novo.versao, "\n   → faça o commit do que mudou (git status)") : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias([...g.pendencias, ...basesAtrasadas(raiz, novo.versao)])}`);
+    return ctx.tela.fechar(`já na última versão (${novo.versao})${g.tocados.length ? ": agentes regenerados" : ""}${c ? linhaDoCommit(c, novo.versao, "\n   → faça o commit do que mudou (git status)") : ""}${[...p.mantidas, ...p.saiMantidas].map((k) => `\n   ✎ ${k} alterada à mão (--forcar ${p.mantidas.includes(k) ? "sobrescreve" : "apaga"})`).join("")}${pendencias([...conf.pendencias, ...g.pendencias, ...basesAtrasadas(raiz, novo.versao)])}`);
   }
   if (cfgNovo) ctx.tela.nota(colunas([["equipe", `${cfgNovo.equipes[0].sigla} (ids_com_sigla false: os ids antigos continuam, os novos nascem com a sigla)`], ["ADRs", "para .sabia/adr/"], ...converterPas(raiz, cfgNovo, { gravar: false }).map((a) => ["ELM", `${a}: time, backlog e iterações em ccm.equipes.${cfgNovo.equipes[0].sigla}`]), ["orientação", `${ORIENTACAO}, sem trocar nada`]]), "Migração para o Sabiá 3");
   const temCfg = fs.existsSync(path.join(raiz, ".sabia", "config", "agentes.json"));
@@ -941,12 +943,12 @@ export async function atualizar(opcoes = {}) {
   mostrar({ texto: `Sabiá ${novo.versao} no projeto: ${qt(p.nomes.length - p.mantidas.length, "skill")} em ${SKILLS_DO_PROJETO}/, para ${alvos.join(" e ")}`, mantidos });
   const linhas = aplicarMigracao(raiz, cfgNovo), mig = linhas.filter((l) => l.startsWith(ORIENTACAO)), comPa = linhas.some((l) => l.startsWith(".sabia/config/elm/"));
   for (const l of linhas) ctx.tela.passo(l);
-  const modos = await aplicarModo(raiz, opcoes), releases = aplicarReleases(raiz);
-  for (const l of [...modos, ...releases]) ctx.tela.passo(l);
+  const modos = await aplicarModo(raiz, opcoes), releases = aplicarReleases(raiz), conf = aplicarConferencia(raiz);
+  for (const l of [...modos, ...releases, ...conf.linhas]) ctx.tela.passo(l);
   const g = regenerarProjeto(raiz, novo.pasta, novo.versao);
   for (const l of g.linhas) ctx.tela.passo(l);
   const orientacaoDoCommit = `\n   → faça o commit do que mudou (git status): skills, MCPs, ${INSTALACAO}${temCfg ? ", .sabia/config/, os agentes e o .sabia/sabia.md" : ""}${mig.length ? `, .sabia/adr/ e o ${ORIENTACAO}` : ""}${comPa && !temCfg ? ", .sabia/config/elm/" : ""}${modos.length ? ", o acordos.json das equipes (modo e escopo)" : ""}${releases.length ? ", o backlog.md e o roadmap.md das equipes (a release de cada item)" : ""}`;
-  ctx.tela.fechar(`Pronto.${linhaDoCommit(commitDoAtualizar(raiz, antes, novo.versao, g.recusou), novo.versao, orientacaoDoCommit)}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias([...g.pendencias, ...basesAtrasadas(raiz, novo.versao)])}`);
+  ctx.tela.fechar(`Pronto.${linhaDoCommit(commitDoAtualizar(raiz, antes, novo.versao, g.recusou), novo.versao, orientacaoDoCommit)}${mig.length ? `\n   → a troca dos ids: peça ao agente "seguir a ${ORIENTACAO}", quando a equipe combinar` : ""}${pendencias([...conf.pendencias, ...g.pendencias, ...basesAtrasadas(raiz, novo.versao)])}`);
 }
 
 /** Com várias equipes, cada uma trabalha na branch base dela: a que ainda tem o Sabiá de antes, para a pessoa levar a atualização
@@ -959,6 +961,23 @@ function basesAtrasadas(raiz, versao) {
   const de = (b) => { for (const ref of [`refs/heads/${b}`, `refs/remotes/origin/${b}`]) { const t = git("show", `${ref}:.sabia/config/agentes.json`); if (t) try { return JSON.parse(t.replace(/^\uFEFF/, "")).sabia ?? null; } catch { return null; } } return null; };
   const velhas = bases.filter((b) => b !== atual).map((b) => [b, de(b)]).filter(([, v]) => v && v !== versao);
   return velhas.length ? [`a atualização está só na ${atual}: leve-a a ${velhas.map(([b, v]) => `${b} (${v})`).join(" e ")}, onde ${velhas.length > 1 ? "as equipes trabalham" : "a equipe trabalha"}`] : [];
+}
+
+/** O planejamento de cada equipe segue as regras: acerta o que não pede decisão. → { linhas, pendencias } */
+function aplicarConferencia(raiz) {
+  let eqs; try { eqs = equipesDe(raiz) ?? []; } catch { eqs = []; }
+  const rs = eqs.filter((e) => fs.existsSync(path.join(raiz, e.planejamento, "backlog.md"))).map((e) => conferirPlanejamento(raiz, e, { gravar: true }));
+  return { linhas: rs.filter((r) => r.gravado).map((r) => `${r.equipe}: quem pediu preenchido com quem cadastrou (${r.acertos.map((a) => a.id).join(", ")})`),
+    pendencias: rs.flatMap((r) => r.pendencias.map((p) => `${r.equipe} · ${linhaDoProblema(p)}`)) };
+}
+
+/** `sabia planejamento conferir`: → 0 pronto, 1 com pendência. */
+function conferirOPlanejamento(o) {
+  const raiz = path.resolve(o.projeto || process.cwd()), eqs = o.todas ? equipesDe(raiz) : [equipeDoCli(raiz, { equipe: o.equipe })];
+  if (!eqs?.[0]) throw new Error("o projeto não está configurado: peça a sa-setup");
+  const rs = eqs.map((e) => conferirPlanejamento(raiz, e, { gravar: Boolean(o.gravar) }));
+  ctx.log(o.json ? JSON.stringify(o.todas ? { equipes: rs } : rs[0], null, 2) : rs.map(textoDaConferencia).join("\n"));
+  return rs.every((r) => r.certo) ? 0 : 1;
 }
 
 /** O que o atualizar não resolve sozinho: só isso fica para a pessoa. */
@@ -2385,6 +2404,8 @@ const USO = [
     "      do fluxo, por sprint fechada ou, no modo kanban, por semana: a vazão, quantos itens cabem no próximo período, o cycle time, o envelhecimento e o tempo em revisão\n" +
     "      --md imprime a seção ## Métricas do sprint-<nn>.md, pronta para gravar (não há no modo kanban)\n" +
     "      --cfd acrescenta o fluxo acumulado: por dia, quantas fatias e bugs havia em cada etapa, pelo histórico do backlog.md no git"],
+  ["sabia planejamento conferir", "confere o backlog, a equipe e os acordos pelas regras do Sabiá, as mesmas da carga inicial do aplicativo; com --gravar, preenche quem pediu com quem cadastrou, sem commit", "[--gravar] [--json] [--todas] [--equipe <sigla>] [--projeto <pasta>]\n" +
+    "      sai com 0 (pronto) ou 1 (há pendência); no item encerrado, o que falta é só aviso"],
   ["sabia tags", "as tags do backlog da equipe, com quantos itens usam cada uma e os pares que parecem a mesma; confere a tag nova e junta duas", "[--projeto <pasta>] [--equipe <sigla>] [--json] [--parecidas <tag…>] [--juntar <de> <para>]\n" +
     "      --parecidas <tag…>: para cada tag, as já gravadas que parecem ela (até 3, as mais usadas primeiro): o agente pergunta se usa uma delas ou cria a nova\n" +
     "      --juntar <de> <para>: troca a tag em todos os itens, num commit na branch base, com push (qualquer pessoa da equipe)"],
@@ -2466,6 +2487,7 @@ const MENU = [
   ["planilha", "grava o projeto numa planilha .xlsx"],
   ["planilha ler", "lê a planilha que voltou preenchida"],
   ["migracao verificar", "confere a migração do Sabiá 2"],
+  ["planejamento conferir", "confere o planejamento antes de levar o projeto ao aplicativo"],
 ];
 
 // [a flag como aparece no USO, a linha]: o `<cmd> -h` mostra só as que o comando aceita
@@ -2557,7 +2579,7 @@ async function ateFechar(q) {
 }
 
 const APELIDOS = { ls: "listar", i: "instalar", rm: "remover" };
-const EXIGE_EQUIPES = new Set(["migracao verificar", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa sincronia", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
+const EXIGE_EQUIPES = new Set(["migracao verificar", "planejamento conferir", "equipe", "perfil", "equipes listar", "equipes adicionar", "repos listar", "repos clonar", "repos atualizar", "status", "metricas", "tags", "roadmap", "cronograma", "projeto", "planilha", "reversa sincronia", "reversa cobertura", "reversa mapa", "reversa batimento", "reversa atualizar", "reversa devolver", "painel", "agentes", "skills", "rota", "toolkits instalar", "toolkits atualizar", "toolkits remover",
   "entrada", ...Object.keys(COMANDOS_GRAVAR).map((c) => `gravar ${c}`), ...Object.keys(COMANDOS_REQUISITOS).map((c) => `requisitos ${c}`), ...Object.keys(COMANDOS_LOOP).map((c) => `loop ${c}`)]);
 const COMANDOS = {
   instalar: (_, o) => instalar(o),
@@ -2574,6 +2596,7 @@ const COMANDOS = {
   "equipes listar": (_, o) => listarEquipes(o),
   "equipes adicionar": adicionarEquipe,
   "migracao verificar": (_, o) => verificarAMigracao(o),
+  "planejamento conferir": (_, o) => conferirOPlanejamento(o),
   "repos listar": (_, o) => listarRepos(o),
   "repos clonar": clonarRepos,
   "repos atualizar": atualizarRepos,
@@ -2719,19 +2742,19 @@ export async function main(argv = process.argv.slice(2)) {
   const { posicionais: [primeiro, ...resto], opcoes } = args;
   if (opcoes.version) { ctx.log(VERSAO); return 0; }
   if (!primeiro) { ctx.log((process.stdout.isTTY ? BANNER + "\n\n" : "") + AJUDA); return 0; }
-  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "loop", "reversa", "gravar", "requisitos"].includes(primeiro) ? primeiro : null;
+  const grupo = primeiro === "toolkit" ? "toolkits" : ["toolkits", "equipes", "repos", "migracao", "planejamento", "loop", "reversa", "gravar", "requisitos"].includes(primeiro) ? primeiro : null;
   const sub = grupo ? resto.shift() : null;
   // `sabia toolkits` sozinho, no terminal e sem --json: o menu; em pipe, ou com listar/ls, a lista
-  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "loop" ? "mostrar" : grupo === "gravar" ? "preparar" : grupo === "requisitos" ? "situacao" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
+  const cmd = grupo ? `${grupo} ${APELIDOS[sub] ?? sub ?? (grupo === "toolkits" && ctx.interativo && !opcoes.json ? "menu" : grupo === "migracao" ? "verificar" : grupo === "planejamento" ? "conferir" : grupo === "loop" ? "mostrar" : grupo === "gravar" ? "preparar" : grupo === "requisitos" ? "situacao" : grupo === "reversa" ? "inventario" : "listar")}` : primeiro;
   if (!COMANDOS[cmd]) { console.error(`sabia: comando desconhecido "${grupo ? `${grupo} ${sub}` : cmd}" — veja sabia -h`); return 1; }
-  if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && grupo !== "migracao" ? grupo : cmd}`)); return 0; }
+  if (opcoes.ajuda) { ctx.log(ajudaDe(`sabia ${grupo && (!sub || / (?:listar|menu)$/.test(cmd)) && !["migracao", "planejamento"].includes(grupo) ? grupo : cmd}`)); return 0; }
   // o comando da pessoa, sem o -y, para a dica de quando falta o terminal
   const linha = ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => (/^[\w@%+=:,./~#-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
   try {
     // o projeto do Sabiá 2 (agentes.json sem equipes) só roda o que instala, atualiza ou tira o Sabiá
     if (EXIGE_EQUIPES.has(cmd) && ehSabia2(path.resolve(opcoes.projeto || process.cwd()))) throw new Error(SABIA2);
     const r = await COMANDOS[cmd](resto, { ...opcoes, linha });
-    return ["entrada", "equipe", "perfil", "migracao verificar", "skills", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || /^(loop|gravar) /.test(cmd) ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
+    return ["entrada", "equipe", "perfil", "migracao verificar", "planejamento conferir", "skills", "cronograma", "projeto", "planilha", "reversa cobertura", "reversa grade", "reversa mapa", "reversa batimento"].includes(cmd) || /^(loop|gravar) /.test(cmd) ? (r ?? 0) : 0;  // os que têm código próprio: equipe e perfil (2 = sem o perfil ou pergunte), a verificação (1 = falta algo), o skills validar (1 = description acima do limite), o cronograma e o projeto (1 = precedência ou rascunho com erro), a cobertura e o mapa do legado (1 = falta regra ou dono), a grade (1 = casa vazia ou regra sem casa), o batimento (1 = falta prova) e o loop (3 = o disjuntor parou)
   } catch (e) {
     if (e instanceof Cancelado) { ctx.tela.cancelar("cancelado — nada foi alterado"); return 0; }
     if (quadroAberto) ctx.tela.cancelar("falhou");

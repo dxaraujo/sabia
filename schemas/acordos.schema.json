@@ -21,7 +21,7 @@
       "additionalProperties": false,
       "properties": {"P": {"type": "number", "exclusiveMinimum": 0}, "M": {"type": "number", "exclusiveMinimum": 0}, "G": {"type": "number", "exclusiveMinimum": 0}}
     },
-    "timebox_semanas": {"type": "integer", "minimum": 1, "description": "Só no scrum: duração da sprint, em semanas."},
+    "timebox_semanas": {"type": "integer", "minimum": 1, "maximum": 5, "description": "Só no scrum: duração da sprint, em semanas."},
     "wip": {
       "type": "object",
       "description": "Limite de itens (fatia e bug) por status. `em-revisao` é derivado do MR aberto e nunca se grava no backlog.",
@@ -51,11 +51,11 @@
       "description": "Limites de aviso do painel e do Kanban; o que falta vale o padrão.",
       "additionalProperties": false,
       "properties": {
-        "mr_parado_dias": {"type": "integer", "minimum": 1, "description": "MR sem atualização há este número de dias ou mais (padrão 1)."},
+        "mr_parado_dias": {"type": "integer", "minimum": 1, "maximum": 5, "description": "MR sem atualização há este número de dias ou mais (padrão 1)."},
         "impedimento_dias": {"type": "integer", "minimum": 1, "description": "Item impedido há mais dias que este vira aviso crítico (padrão 7)."}, "publicacao_pendente_dias": {"type": "integer", "minimum": 0, "description": "Só com ELM: publicação no DOORS pendente há mais dias que este, contados da conclusão do item, vira aviso crítico e sobe no painel (padrão 3)."}
       }
     },
-    "reserva_capacidade_pct": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Só no scrum: % do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
+    "reserva_capacidade_pct": {"type": "integer", "minimum": 5, "maximum": 30, "multipleOf": 5, "description": "Só no scrum: % do tempo da sprint para o atendimento. O planejamento converte em itens: vazão de desenvolvimento e especificação × pct ÷ (100 − pct)."},
     "tamanhos": {
       "type": "object",
       "description": "O que vale cada tamanho; maior que G é épico.",

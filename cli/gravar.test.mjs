@@ -16,8 +16,8 @@ let tmp, ana, bia;
 const g = (dir, ...a) => { const r = exec("git", ["-C", dir, ...a]); assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`); return r.stdout.trim(); };
 const por = (dir, f, t) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), typeof t === "string" ? t : JSON.stringify(t)); };
 const ler = (dir, f) => fs.readFileSync(path.join(dir, f), "utf8");
-const CAB = "| id | título | tipo | status | tamanho | responsável | ib | motivo | obs |\n|---|---|---|---|---|---|---|---|---|\n";
-const linha = (id, titulo, status = "nova", { tipo = "fatia", resp = "", ib = "", motivo = "", obs = "" } = {}) => `| ${id} | ${titulo} | ${tipo} | ${status} | P | ${resp} | ${ib} | ${motivo} | ${obs} |\n`;
+const CAB = "| id | título | tipo | status | tamanho | responsável | ib | motivo | obs | relator | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+const linha = (id, titulo, status = "nova", { tipo = "fatia", resp = "", ib = "", motivo = "", obs = "", relator = "ana" } = {}) => `| ${id} | ${titulo} | ${tipo} | ${status} | P | ${resp} | ${ib} | ${motivo} | ${obs} | ${relator} | 2026-03-01 | ${status === "concluida" ? "2026-03-09" : ""} |\n`;
 const mais = (dir, l) => fs.appendFileSync(path.join(dir, BACK), l);
 const equipe = (sigla, p, base = "develop") => ({ sigla, nome: sigla, planejamento: p, branch_base: base });
 
@@ -33,6 +33,7 @@ beforeEach(() => {
   por(ana, `${PLAN}/acordos.json`, { modo: "kanban", escopo: "aberto" });
   por(ana, `${PLAN}/equipe.json`, { membros: [{ usuario: "ana", nome: "Ana", desenvolvedor: true }, { usuario: "bia", nome: "Bia", produto: true }, { usuario: "rui", nome: "Rui" }] });
   por(ana, BACK, `# Backlog\n\n${CAB}${linha("bib-ft-001", "Reservar livro", "elegivel", { ib: "4567" })}`);
+  for (const n of [1, 2, 3, 4, 9]) por(ana, `${PLAN}/fatias/bib-ft-00${n}-x.md`, `# bib-ft-00${n}`);
   g(ana, "add", "-A"); g(ana, "commit", "-qm", "início"); g(ana, "remote", "add", "origin", remoto); g(ana, "push", "-qu", "origin", "develop");
   exec("git", ["clone", "-q", remoto, bia]); configurar(bia); perfil(ana, "ana"); perfil(bia, "bia");
 });
@@ -113,6 +114,15 @@ test("gravar: não aceita o planejamento de outra equipe, a pasta toda nem commi
   g(ana, "worktree", "add", "-q", ".sabia/local/wt/bib-ft-001", "-b", "bib-ft-001");
   r = preparar([], o(path.join(ana, ".sabia/local/wt/bib-ft-001"), { equipe: "bib" }), { exec });
   assert.equal(r.codigo, 3); assert.match(r.texto, /Em aberto/);
+});
+
+test("gravar: o que foge das regras do backlog é recusado; o que já estava errado não segura o commit novo", () => {
+  mais(ana, linha("bib-ft-002", "Sem quem pediu", "nova", { relator: "" })); const antes = g(ana, "rev-parse", "HEAD");
+  let r = commit("backlog: cadastro bib-ft-002", [BACK], o(ana), { exec });
+  assert.equal(r.codigo, 3); assert.match(r.texto, /backlog\.md · bib-ft-002: falta quem pediu/); assert.equal(g(ana, "rev-parse", "HEAD"), antes); assert.equal(g(ana, "diff", "--cached", "--name-only"), "");
+  g(ana, "commit", "-qam", "à mão"); mais(ana, linha("bib-ft-003", "Certa"));
+  r = commit("backlog: cadastro bib-ft-003", [BACK], o(ana), { exec });
+  assert.equal(r.codigo, 0, r.texto);
 });
 
 test("gravar: --ficar não volta à branch anterior; sem mudança, nada a gravar; juntarAcrescimos recusa trecho com base", () => {
