@@ -1,0 +1,15 @@
+# RETOMAR — 3.9.4 (o planejamento da migração)
+
+- Worktree `~/Pessoal/sabia-394`, branch `v3.9.4`, a partir da `main` `5d069092` (3.9.3, CI verde; o Daniel publica no npm).
+- Plano: `docs/planejamento-da-migracao.md`; ajustes da decisão 18: `docs/plano-3.9.4-e-cenarios.md`; decisões: `docs/plano-3.9.4-decisoes.md`.
+- Entrega 1 (a leitura): o levantamento do que falta está em `docs/plano-3.9.4-entrega-1.md`.
+- Regras: contexto pequeno; leitura longa e implementação por subagente, em passos pequenos, gravando e commitando a cada passo; o 502 da
+  API: tentar de novo até cinco vezes e avisar. Commits só no nome do Daniel, sem coautoria. Testes: em `cli/`, `npm test`.
+
+## Andamento
+
+- [ ] Entrega 1, item 1 e 4: com `migration/`, só entra a regra que ela decide migrar, com o id `BR-MIGRAR-nnn` e o da unit; o catálogo da raiz deixa de ser fonte.
+- [ ] Entrega 1, item 2 e 3: fora da `migration/`, só o `<unit>/requirements.md` (sem design/tasks/questions dando a unit; o `deFora` sai).
+- [ ] Entrega 1, seções do `requirements.md`: RNF candidatos, MoSCoW, Riscos e Lacunas, Critérios de Aceitação, Divergências conferidas.
+- [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
+- [ ] Entregas 2 a 5.
