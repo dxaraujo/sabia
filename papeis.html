@@ -101,12 +101,12 @@
 <tr><td>Decisão de investimento</td><td>quem moldou o pitch</td><td>produto</td><td>O pitch fica gravado; o épico segue <code>a-moldar</code> e não vira PRD.</td></tr>
 <tr><td>Aprovação do PRD</td><td>quem escreveu</td><td>produto</td><td>O épico não pode ser fatiado.</td></tr>
 <tr><td>Aprovação das fatias</td><td>quem fatiou</td><td>produto</td><td>O fluxo termina sem gravar; o rascunho se refaz na próxima vez.</td></tr>
-<tr><td>Edição dos requisitos</td><td>quem detalha ou quem desenvolve</td><td>especificador ou produto</td><td>No refinamento, os artefatos afetados ficam gravados e o item segue <code>aceita</code>; na codificação, o pedido vai ao Em aberto do <code>status.md</code>.</td></tr>
+<tr><td>Edição dos requisitos</td><td>quem detalha ou quem desenvolve</td><td>especificador ou produto</td><td>No refinamento, os artefatos afetados ficam gravados e o item segue <code>aceita</code>; na codificação, o pedido vai ao Em aberto do <code>status.json</code>.</td></tr>
 <tr><td>Aprovação dos requisitos</td><td>quem editou</td><td>especificador ou produto</td><td>O plano não começa; o MR abre com o aviso do que falta e não há merge.</td></tr>
 <tr><td>Item urgente</td><td>quem cadastrou ou triou</td><td>produto</td><td>A prioridade fica vazia, com o pedido na <code>obs</code>, até a decisão.</td></tr>
 <tr><td>Revisão do MR</td><td>autor</td><td>um desenvolvedor que não é o autor (recomendado, não obrigatório)</td><td>Só espera se o autor quiser: ele pode seguir para o merge com o CI verde. Acima de <code>alertas.mr_parado_dias</code>, o MR aberto vira aviso no painel.</td></tr>
 <tr><td>Merge</td><td>revisor que aprovou</td><td>autor do MR</td><td>O MR segue aberto até o autor encerrar; depois do merge, o item fica em Aguardando encerramento até a <code>sa-desenvolver.encerrar</code> terminar.</td></tr>
-<tr><td>Publicação no DOORS</td><td>quem encerrou sem publicar</td><td>desenvolvedor, especificador ou produto</td><td>O <code>status.md</code> fica com <code>Publicação: pendente</code>; acima de <code>alertas.publicacao_pendente_dias</code>, vira aviso crítico.</td></tr>
+<tr><td>Publicação no DOORS</td><td>quem encerrou sem publicar</td><td>desenvolvedor, especificador ou produto</td><td>O <code>status.json</code> fica com <code>Publicação: pendente</code>; acima de <code>alertas.publicacao_pendente_dias</code>, vira aviso crítico.</td></tr>
 <tr><td>Reordenar, dividir, juntar e cancelar</td><td>qualquer pessoa</td><td>produto</td><td>Só quem tem <code>produto</code> entra na <code>sa-refinar.ajustar</code>.</td></tr>
     </tbody></table></div>
     <h3 style="font-size:19px;margin:26px 0 10px">Os dois agentes gerados pela setup</h3>

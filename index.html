@@ -38,7 +38,7 @@
       <div class="fh"><b>cor-ft-031 · Exportar relatório em CSV</b><span>trilha rápida · IA supervisionada · exemplo</span></div>
       <ol class="trilho">
         <li class="ok" style="--c:var(--cyan)"><b>Triagem</b><span>aceita no <code>backlog.md</code> · tamanho P</span></li>
-        <li class="ok" style="--c:var(--lime)"><b>Refinamento</b><span>ficha aprovada: 3 regras, CT-01 a CT-03 e os artefatos afetados</span></li>
+        <li class="ok" style="--c:var(--lime)"><b>Refinamento</b><span>ficha aprovada: 3 regras, CT-001 a CT-003 e os artefatos afetados</span></li>
         <li class="ok" style="--c:var(--brand)"><b>Planejamento</b><span>na sprint 14, trabalho desenvolvimento</span></li>
         <li class="pula" style="--c:var(--navy)"><b>Especificação</b><span>não se aplica: sem épico e sem artefato do ELM afetado</span></li>
         <li class="agora" style="--c:var(--green)"><b>Desenvolvimento</b><span>tarefa 4 de 6 · teste vermelho → verde · trecho tocado verde</span></li>
@@ -53,7 +53,7 @@
     <div class="lead-sec"><h2>Sete disciplinas, cada uma com dono e evidência</h2><p>O mercado é o padrão: Kanban com WIP, Shape Up no épico, refinamento conjunto na fatia, TDD e MR revisado por outro desenvolvedor. Do Sabiá fica o que dá produtividade ou preserva o rastreio de requisitos. A cerimônia é do tamanho do trabalho: quem puxa escolhe a trilha, que anda com o tamanho do item. Trivial e rápida são sempre P; completo é M ou G.</p></div>
     <ol class="etapas">
       <li class="claro" style="--c:var(--cyan)"><b>Triagem</b><span>Toda demanda entra no backlog com tipo e id: épico, fatia, bug ou sustentação.</span><code>sa-triar</code></li>
-      <li class="claro" style="--c:var(--lime)"><b>Refinamento</b><span>Pitch e decisão de investimento no épico; refinamento conjunto na fatia: regras, CT-nn e artefatos afetados.</span><code>sa-refinar</code></li>
+      <li class="claro" style="--c:var(--lime)"><b>Refinamento</b><span>Pitch e decisão de investimento no épico; refinamento conjunto na fatia: regras, CT-nnn e artefatos afetados.</span><code>sa-refinar</code></li>
       <li class="" style="--c:var(--brand)"><b>Planejamento</b><span>Sprint com WIP e reserva de capacidade escritos no acordos.json; daily, review e retrospectiva pelo painel.</span><code>sa-planejamento</code></li>
       <li class="" style="--c:var(--navy)"><b>Especificação</b><span>PRD do épico depois da decisão de investir; um arquivo por requisito, só pelo especificador.</span><code>sa-especificar</code></li>
       <li class="" style="--c:var(--green)"><b>Desenvolvimento</b><span>Trilha e autonomia de quem puxa; plano, TDD e backpressure em camadas até o MR.</span><code>sa-desenvolver</code></li>
@@ -84,7 +84,7 @@
   <section id="razoes">
     <div class="lead-sec"><h2>Por que funciona</h2><p>Cada regra do fluxo vem do que os praticantes de desenvolvimento com agentes defendem hoje. São dezessete princípios; estes três sustentam os outros.</p></div>
     <div class="razoes">
-      <article style="--c:var(--lime)"><h3>Alinhar antes de escrever</h3><p>Entrevista em rodadas de até cinco perguntas, cada uma com recomendação; pitch, PRD e ficha aprovados no próprio documento; cenários CT-nn falsificáveis. Fatos o agente busca; decisões a pessoa toma.</p><span class="quem">Matt Pocock, Dex Horthy, Andrej Karpathy, Anthropic</span></article>
+      <article style="--c:var(--lime)"><h3>Alinhar antes de escrever</h3><p>Entrevista em rodadas de até cinco perguntas, cada uma com recomendação; pitch, PRD e ficha aprovados no próprio documento; cenários CT-nnn falsificáveis. Fatos o agente busca; decisões a pessoa toma.</p><span class="quem">Matt Pocock, Dex Horthy, Andrej Karpathy, Anthropic</span></article>
       <article style="--c:var(--orange)"><h3>Verificar com evidência</h3><p>Teste primeiro, backpressure em camadas e teste que não se apaga nem se afrouxa. Revisão do agente e aceite em subagentes de contexto isolado, e o MR aprovado, de preferência, por outro desenvolvedor.</p><span class="quem">Kent Beck, Simon Willison, Geoffrey Huntley, Boris Cherny</span></article>
       <article style="--c:var(--teal)"><h3>Aprender a cada fatia</h3><p>Erro mecânico vira checagem automática; erro de julgamento vira Regra aprendida, escolhida na retrospectiva do ciclo entre as Lições aprendidas das fatias. <code>.sabia/planejamento/requisitos/</code> guarda o que o sistema faz; o repositório, como cada mudança foi feita.</p><span class="quem">Mitchell Hashimoto, Martin Fowler, Addy Osmani</span></article>
     </div>
@@ -96,7 +96,7 @@
       <a class="porta" href="como-funciona.html" style="--c:var(--brand)"><span class="n">guia</span><h3>Como funciona</h3><p>O caminho de um pedido, da triagem ao merge: o que dizer em cada etapa, o que o Sabiá faz e quais arquivos cada trilha gera.</p><span class="ir">Ver o passo a passo</span></a>
       <a class="porta" href="papeis.html" style="--c:var(--blue)"><span class="n">2</span><h3>Papéis e agentes</h3><p>Papéis como permissões no <code>equipe.json</code> e os dois agentes gerados, com permissões mínimas.</p><span class="ir">Ver os papéis</span></a>
       <a class="porta" href="arquivos.html" style="--c:var(--green)"><span class="n">git</span><h3>Arquivos</h3><p>O que vai para o git, o que fica local e o que a setup grava, arquivo por arquivo.</p><span class="ir">Ver a árvore</span></a>
-      <a class="porta" href="ciclo.html" style="--c:var(--cyan)"><span class="n">FT</span><h3>Ciclo da fatia</h3><p>Os status no <code>backlog.md</code>, a Fase do <code>status.md</code> e as trilhas trivial, rápida e completo.</p><span class="ir">Ver o ciclo</span></a>
+      <a class="porta" href="ciclo.html" style="--c:var(--cyan)"><span class="n">FT</span><h3>Ciclo da fatia</h3><p>Os status no <code>backlog.md</code>, a Fase do <code>status.json</code> e as trilhas trivial, rápida e completo.</p><span class="ir">Ver o ciclo</span></a>
       <a class="porta" href="kanban.html" style="--c:var(--brand)"><span class="n">time</span><h3>Painel e quadro Kanban</h3><p>O <code>sabia painel</code>: o quadro, a página do item, as telas do projeto, a review e a retrospectiva num endereço só.</p><span class="ir">Ver o painel</span></a>
       <a class="porta" href="toolkits.html" style="--c:var(--lime)"><span class="n">⇢</span><h3>Toolkits e extensão</h3><p>Usar e criar toolkits, os desvios de passo e de tipo e a customização de um passo ou template no projeto.</p><span class="ir">Ver os toolkits</span></a>
       <a class="porta" href="elm.html" style="--c:var(--teal)"><span class="n">ELM</span><h3>IBM ELM</h3><p>Opcional: o IB com os Pontos de História, tarefas, horas e a publicação no DOORS depois do merge, pela <code>sa-elm</code>. As outras skills só oferecem.</p><span class="ir">Ver o ELM</span></a>

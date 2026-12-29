@@ -33,7 +33,7 @@
     <div class="elm3">
      <div class="sys" style="--c:var(--navy)"><h3>DOORS Next</h3><p class="sub">requisitos · publicados depois do merge</p><ul>
       <li>Tipos do catálogo fechado: HF, UC (com Casos de uso = <code>sim</code>), REG, MSG, EL (com Telas = <code>sim</code>), GL, RF, RNF e ET as-built, onde o projeto mantém ET; a ATA sobe se a pessoa quiser</li>
-      <li>No refinamento, cada requisito que a fatia muda ganha uma cópia em <code>fatias/&lt;id&gt;/requisitos/</code>; o texto atual vem do oficial do projeto ou do DOORS, e o diff mostra só o que mudou. Sem acesso ao ELM, a pasta local pode servir de original provisório, com a data dele, e a aprovação espera a conferência com o DOORS</li>
+      <li>No refinamento, cada requisito que a fatia muda ganha uma cópia em <code>fatias/&lt;id&gt;-&lt;slug&gt;/requisitos/</code>; o texto atual vem do oficial do projeto ou do DOORS, e o diff mostra só o que mudou. Sem acesso ao ELM, a pasta local pode servir de original provisório, com a data dele, e a aprovação espera a conferência com o DOORS</li>
       <li>Só o <code>sa-especificador</code> cria e altera requisito, pela <code>sa-prd</code> e pela <code>sa-especificar.elm</code>, pela autonomia da linha Especificação da ficha: IA supervisionada, IA autopilot ou manual (o especificador altera no DOORS e a skill sincroniza no “alterei”). Outro agente registra o que precisa mudar no Em aberto</li>
       <li>O arquivo sai sempre no modelo do Sabiá (o template do tipo). O existente fora do modelo é avisado e adequado antes da mudança, num commit só da forma, sem mudar regra, valor nem ator; o formato do ELM só fica por decisão explícita do especificador, gravada nas Decisões da ficha</li>
       <li>HF, UC e REG passam pela validação formal do template a cada edição e antes da aprovação: ids <code>FAnn</code> e <code>FEnn</code>, numeração, fluxos citados e definidos, cenários, cobertura e referências. O que pede conteúdo vai ao Em aberto, sem inventar</li>
@@ -52,12 +52,12 @@
       <li>O “não” vale pela sessão e não se repete. O que ficou sem fazer aparece na <code>sa-status</code> em ELM a fazer (passo <code>elm-a-fazer</code> do painel e das pendências), com a frase pronta para pedir</li></ul></div>
      <div class="sys" style="--c:var(--green)"><h3>Repositório</h3><p class="sub">o que nunca vai ao ELM</p><ul>
       <li>O oficial, em <code>.sabia/planejamento/requisitos/</code>: o fluxo é o mesmo com e sem ELM. Sem os requisitos no ELM, o implementado fica aqui</li>
-      <li>Casos de teste: cenários <code>CT-nn</code> na ficha e na spec, marcados no teste automatizado, e o <code>CT.csv</code> da verificação; o ETM fica fora</li>
+      <li>Casos de teste: cenários <code>CT-nnn</code> na ficha e na spec, marcados no teste automatizado, e o <code>CT.csv</code> da verificação; o ETM fica fora</li>
       <li>Pasta local do ELM: opcional e uma só, escolhida na configuração; cópia de leitura do DOORS, que só a <code>sa-elm.baixar</code> escreve e ninguém edita</li>
       <li>Busca do vigente: o oficial do projeto → pasta local → ELM ao vivo, só leitura</li></ul></div>
     </div>
     <div class="ewmtree" aria-label="Requisitos de uma fatia"><span class="m">a cópia dos requisitos da fatia · com ou sem ELM</span>
-<span class="c1">.sabia/planejamento/cor/fatias/cor-ft-031/requisitos/</span>
+<span class="c1">.sabia/planejamento/cor/fatias/cor-ft-031-exportar-extrato/requisitos/</span>
 ├─ <span class="c2">REG-2101-limite-desconto.md</span>          <span class="m">veio do ELM: REG-2101 · altera</span>
 └─ <span class="c2">MSG-desconto-02-desconto-limitado.md</span> <span class="m">nasceu no projeto: MSG-desconto-02 · inclui</span>
 

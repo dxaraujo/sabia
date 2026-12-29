@@ -187,7 +187,7 @@ Responda: ok · tirar 3 · pôr 4 · nenhuma skill · modelo: &lt;nome&gt;</pre>
    <article style="--c:var(--lime)"><h3>⑧ Cópia customizada</h3><div class="onde">customiza</div><p>Um toolkit derivado de outro para uma casa ou um projeto, completo por si e com as mudanças declaradas. <a href="#copia">Detalhe</a>.</p></article>
    <article style="--c:var(--orange)"><h3>⑨ Trocar ou inserir um passo</h3><div class="onde">.sabia/fluxo/</div><p>O projeto troca o corpo de um passo ou insere um passo novo depois de outro. O dono do fluxo recebe o delta. <a href="#customizar">Detalhe</a>.</p></article>
    <article style="--c:var(--yellow)"><h3>⑩ Remover um passo</h3><div class="onde">"remover": [...]</div><p>Só passo marcado como <code>removivel</code> na definição do fluxo e sem trava. Com trava, a setup diz qual trava o prende e oferece trocar o passo.</p></article>
-   <article style="--c:var(--navy)"><h3>⑪ Trocar um template</h3><div class="onde">.sabia/template/</div><p>O formato de um artefato (PRD, ficha, <code>status.md</code>) neste projeto. Vale para todos os agentes, porque o template é citado por fluxos de vários donos. O de um tipo do catálogo, <code>.sabia/template/requisitos/template-&lt;tipo&gt;.md</code>, vale sobre o template em vigor do tipo: o do Sabiá ou o do toolkit que o desvia. <a href="#template-tipo">Detalhe</a>.</p></article>
+   <article style="--c:var(--navy)"><h3>⑪ Trocar um template</h3><div class="onde">.sabia/template/</div><p>O formato de um artefato (PRD, ficha, <code>status.json</code>) neste projeto. Vale para todos os agentes, porque o template é citado por fluxos de vários donos. O de um tipo do catálogo, <code>.sabia/template/requisitos/template-&lt;tipo&gt;.md</code>, vale sobre o template em vigor do tipo: o do Sabiá ou o do toolkit que o desvia. <a href="#template-tipo">Detalhe</a>.</p></article>
    <article style="--c:var(--red)"><h3>⑫ Regras aprendidas</h3><div class="onde">.sabia/sabia.md</div><p>Na retrospectiva da sprint, a curadoria das Lições aprendidas escolhe o que vira regra no <code>sabia.md</code>: as lições marcadas na página da Retrospectiva do <code>sabia painel</code>. A setup refaz o arquivo e preserva essa seção.</p></article>
   </div>
 </section>
@@ -206,13 +206,13 @@ Responda: ok · tirar 3 · pôr 4 · nenhuma skill · modelo: &lt;nome&gt;</pre>
     <path class="seta" d="M300 190 V215 H865 V157"/><text class="s" x="560" y="235" text-anchor="middle">não → o passo do Sabiá faz a tarefa</text>
     <text class="s" x="560" y="62" text-anchor="middle">trava toolkit-sem-commit: sem commit, push nem PR</text>
    </svg>
-   <figcaption>Nada é marcado no <code>status.md</code> nem no <code>tasks.md</code>. A decisão vem da configuração do agente, e o uso do toolkit fica transparente.</figcaption>
+   <figcaption>Nada é marcado no <code>status.json</code> nem no <code>tasks.md</code>. A decisão vem da configuração do agente, e o uso do toolkit fica transparente.</figcaption>
   </figure>
   <div class="duas">
    <div class="bloco"><h3>O que o gerador escreve no prompt do dono</h3>
 <pre class="cod">Desvios de toolkit no passo `sa-desenvolver.codificar.tarefa`
 (⇢ na tabela do fluxo): o que casa vai ao toolkit, sem perguntar
-à pessoa e sem marcar no `status.md` nem no `tasks.md`:
+à pessoa e sem marcar no `status.json` nem no `tasks.md`:
 `tarefa que cria ou altera um job ou step` (arquivos
 `**/*JobConfig.java`) → carregue a skill `spring-batch-job` e faça
 o passo por ela (no passo ↳ subagente, a skill vai junto ao pedido

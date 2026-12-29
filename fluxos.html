@@ -222,7 +222,7 @@
   ┌────────────────────────────┐
   │ 9 gravar                   │
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-desenvolver.iniciar"><summary><code>sa-desenvolver.iniciar</code> <span>8 passos</span><small>assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha, autonomia, atribuição, branch e pasta da spec; vamos trabalhar na ft-031; pegar a ft-031; próxima; corrigir o defeito 4567; puxar o topo da sprint</small></summary>
+  <details class="fluxo" id="sa-desenvolver.iniciar"><summary><code>sa-desenvolver.iniciar</code> <span>8 passos</span><small>assumir uma fatia ou um bug para desenvolvimento: tamanho, trilha, autonomia, atribuição, branch, status e pasta da spec; vamos trabalhar na ft-031; pegar a ft-031; próxima; corrigir o defeito 4567; puxar o topo da sprint</small></summary>
   <pre class="cod grafo">sa-desenvolver.iniciar   dono sa-desenvolvedor   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm
 
   ┌────────────────────────────┐
@@ -245,7 +245,7 @@
                                     ■ fim  (um repositório com a árvore suja)
                                     ■ fim  (a branch existe no remoto com outro dono)
                                     ■ fim  (a worktree está suja ou em outra branch)
-                                    ■ fim  (a pasta tem o status.md de outra branch)
+                                    ■ fim  (a pasta tem o status.json de outra branch)
                                     ■ fim  (OpenSpec sem a pasta openspec/)
                                     ↓ elm  (o push falhou: segue com a branch local)
                 ▼
@@ -365,7 +365,7 @@
   └───────────┬────────────┘
               ▼
   ┌────────────────────────┐
-  │ 7 cancelar             │──▶ ↓ gravar  (vira épico: copiar o ib para a linha ep-nn)
+  │ 7 cancelar             │──▶ ↓ gravar  (virou épico, e a linha ep-nn está sem o ib: copiar)
   └───────────┬────────────┘    ↓ devolver  (demais casos)
                                 ↓ devolver  (workflow sem cancelamento (precondicao))
               ▼
@@ -772,7 +772,7 @@
   ┌────────────────────────────┐
   │ 5 devolver                 │
   └────────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-especificar.elm"><summary><code>sa-especificar.elm</code> <span>11 passos</span><small>o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia em fatias/&lt;id&gt;/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto; editar os requisitos da ft-031; editar o elm/ da ft-031; alterei ft-031; refazer a mescla da ft-031</small></summary>
+  <details class="fluxo" id="sa-especificar.elm"><summary><code>sa-especificar.elm</code> <span>11 passos</span><small>o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia em fatias/&lt;id&gt;-&lt;slug&gt;/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto; editar os requisitos da ft-031; editar o elm/ da ft-031; alterei ft-031; refazer a mescla da ft-031</small></summary>
   <pre class="cod grafo">sa-especificar.elm   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, elm-pela-sa-elm, elm-pelo-especificador, elm-aprovado-no-merge
 
   ┌────────────────────────────┐
@@ -1397,7 +1397,7 @@
   ┌──────────────────────────┐
   │ 12 cadastro              │──▶ ↑ volta a gravar  (linhas novas preparadas)
   └──────────────────────────┘</pre></details>
-  <details class="fluxo" id="sa-refinar.detalhar"><summary><code>sa-refinar.detalhar</code> <span>10 passos</span><small>fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn, artefatos afetados e o texto dos requisitos, até elegível; refinar a ft-031; detalhar a ft-031; refinamento conjunto; ficha da ft-031; alterei ft-031</small></summary>
+  <details class="fluxo" id="sa-refinar.detalhar"><summary><code>sa-refinar.detalhar</code> <span>10 passos</span><small>fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, o .feature com os cenários CT-nnn, artefatos afetados e o texto dos requisitos, até elegível; refinar a ft-031; detalhar a ft-031; refinamento conjunto; ficha da ft-031; alterei ft-031</small></summary>
   <pre class="cod grafo">sa-refinar.detalhar   dono sa-especificador   travas sim-da-pessoa, decisao-da-pessoa, aprovacao-no-documento, aprovacao-do-cliente, elm-pela-sa-elm
 
   ┌──────────────────────────┐
