@@ -1,6 +1,6 @@
 # Plano para o Sabiá: o planejamento da migração a partir do Reversa
 
-Plano, ainda não aplicado. Quem altera o Sabiá é o agente que trabalha nele; daqui só sai o pedido. Decidido com o usuário em 2026-12-29 (D266 do Sabiá App; cada item cita o número da D266 que cumpre). As referências `arquivo:linha` do Sabiá são da versão 3.9.2 (commit `01e8f88d`) e podem ter andado; as do Reversa são dos modelos dos agentes (`agents/<agente>/references/templates/`). O detalhe da entrega 3, os requisitos, está no anexo, no fim.
+Plano, ainda não aplicado. Quem altera o Sabiá é o agente que trabalha nele; daqui só sai o pedido. Decidido com o usuário em 2026-12-29 (D266 do Sabiá App; entra na versão 3.9.4; cada item cita o número da D266 que cumpre). As referências `arquivo:linha` do Sabiá são da versão 3.9.2 (commit `01e8f88d`) e podem ter andado; as do Reversa são dos modelos dos agentes (`agents/<agente>/references/templates/`). O detalhe da entrega 3, os requisitos, está no anexo, no fim.
 
 Os exemplos usam a biblioteca fictícia do Sabiá (`sabia-exemplos/migracao`: as units `emprestimo`, `multa`, `renovacao`, `reserva` e `relatorio`, com regras como `EMP-03`, "O leitor com multa em aberto não leva livro"). Onde o exemplo não tem o arquivo, o plano mostra o formato com marcadores (`<unit>`, `BR-MIGRAR-nnn`).
 
@@ -244,6 +244,8 @@ Nomes propostos; o agente do Sabiá pode ajustá-los, mantendo o sentido.
 - A fatia de especificação conta no cronograma com o mesmo peso das outras, ou só a revisão dela?
 - O relatório sai quando alguém pede, ou também numa rotina? E quem pode gerá-lo?
 - Projeto já gravado antes desta mudança: refaz os épicos, as releases e as fatias, ou só acrescenta o que falta (tipo, prova, origem e os requisitos, com um `--requisitos` à parte)?
+- O "de 2 a 5" releases do passo `releases` continua fora da migração, ou também sai? (Na migração não há limite, item 9.)
+- O cenário de uma regra com decisão humana pendente entra no total do burn-up antes da resposta, ou só depois?
 
 ## Anexo: a entrega 3, os requisitos e as specs
 
