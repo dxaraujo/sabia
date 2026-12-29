@@ -13,7 +13,7 @@ item, começando pelo menor valor da faixa e subindo só por regra atendida, com
 (`Pontos de História: 5 pts (tamanho M; subiu por artefato afetado)`), pela tabela do [pontos.md](~/.sabia/framework/skills/sa-elm/references/pontos.md); `pontos <valor>` troca
 antes do "sim". A prévia traz também a **Descrição**, passada em `descricao_md`: montada do documento do item, sem
 inventar (fatia e bug: Pedido da ficha; sustentação: Pedido do registro; épico: o problema, no
-`pitch.md` ou no `prd.md`; sem nenhum → pergunte uma frase), com a origem (`Descrição: do Pedido da ficha`); `descricao
+`pitch.md` ou no `prd.md`, ou, antes deles, o Pedido da ficha; sem nenhum → pergunte uma frase), com a origem (`Descrição: do Pedido da ficha`); `descricao
 <texto>` troca antes do "sim". Nunca crie IB sem Descrição: a PA a exige para concluir. Guarde o número para o passo
 `gravar-ids`. Já tem `ib` → use esse; sem Descrição no EWM (`elm_ler_wi`) → ofereça a montada, com prévia
 (`elm_atualizar_wi`). O item tem pai `ep-nn` com IB → o IB nasce filho dele.

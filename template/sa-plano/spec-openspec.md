@@ -54,9 +54,12 @@ serve à fatia que não toca requisito, com um `Requirement` por comportamento.
 ### Requirement: <sigla>-<id> <título>
 <texto completo do requisito>
 
-#### Scenario: CT-nn <título>
-- **WHEN** <gatilho>
-- **THEN** <resultado visível>
+Cenários: `<planejamento>/fatias/<id>-<slug>/<id>-<slug>.feature`
+
+#### Scenario: CT-nnn <título>
+- **GIVEN** <o Dado do cenário, em português>
+- **WHEN** <o Quando>
+- **THEN** <o Então, com os valores>
 
 ## MODIFIED Requirements
 
@@ -73,6 +76,8 @@ serve à fatia que não toca requisito, com um `Requirement` por comportamento.
 - Operação pela ação dos artefatos afetados: `ADDED` = inclui · `MODIFIED` = altera · `REMOVED` = exclui. `RENAMED` não se usa:
   renomear é altera.
 - `<cap>` em kebab-case: a `funcionalidade` do requisito; sem requisito, o slug do épico pai, ou o da fatia sem pai.
+- O cenário é o do `.feature` da fatia, com o mesmo `CT-nnn`: Dado vira **GIVEN**, Quando **WHEN**, Então **THEN** e E ou Mas, **AND**, com o
+  texto em português; os Exemplos do Esquema vão como tabela logo abaixo. O `openspec validate --strict` recusa `**Dado**`/`**Quando**`/`**Então**`.
 
 ## `design.md` (só no completo)
 
@@ -85,7 +90,7 @@ serve à fatia que não toca requisito, com um `Requirement` por comportamento.
 
 ## Decisions
 - <decisão> — <motivo>; <consequência> (<ADR <sigla>-NNNN | local>)
-<!-- contratos e dados; os critérios de pronto (Cenário CT-nn · Como executar · Onde verificar) também aqui -->
+<!-- contratos e dados; os critérios de pronto (Cenário CT-nnn · Como executar · Onde verificar) também aqui -->
 
 ## Risks / Trade-offs
 - <risco> → <mitigação>
@@ -95,7 +100,7 @@ serve à fatia que não toca requisito, com um `Requirement` por comportamento.
 
 ```markdown
 ## 1. <grupo>
-- [ ] 1.1 Teste do CT-01, vermelho, e <implementação> imitando `<análogo>`, verde — pronto: `<comando>`
+- [ ] 1.1 Teste do CT-001, vermelho, e <implementação> imitando `<análogo>`, verde — pronto: `<comando>`
 
 ## 2. Validação
 - [ ] 2.1 Suíte completa (compilar, testes, lint, cobertura)

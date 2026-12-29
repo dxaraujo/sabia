@@ -51,5 +51,5 @@ não está no projeto (sem `.sabia/instalacao.json`) → diga como instalar e fi
 
 ## Pare se
 
-- Falta git, Node 18+ com npm, uv ou uvx, e a pessoa não instala: sem eles, o gerador, os MCPs e a transcrição não rodam.
+- Falta git, Node 20.12+ com npm, uv ou uvx, e a pessoa não instala: sem eles, o gerador, os MCPs e a transcrição não rodam.
 - Um comando de instalação falhou: mostre o erro, a página oficial da ferramenta, e não tente outro caminho sozinho.

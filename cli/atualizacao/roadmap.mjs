@@ -1,12 +1,11 @@
 // O roadmap.md das equipes: a tabela vira uma seção por release, a lista de itens de cada release vai para a coluna do backlog, e as releases ganham o `Depende de`.
-import { editarTabela } from "../acoes.mjs";
-import { dependeDasReleases, redeDe } from "../cronograma.mjs";
-import { ID_ITEM } from "../equipes.mjs";
-import { lerRoadmap, releasesDosItens } from "../roadmap.mjs";
-import { celulas, semValor, tabela } from "../status.mjs";
-import { normalizarTags } from "../tags.mjs";
+import { ID_ITEM } from "../projeto/ids.mjs";
+import { normalizarTags } from "../projeto/tags.mjs";
+import { celulas, editarTabela, semValor, tabela } from "../projeto/tabela.mjs";
+import { lerRoadmap, releasesDosItens } from "../projeto/releases.mjs";
+import { dependeDasReleases, redeDe } from "../calculo/rede.mjs";
+import { minusculas } from "../projeto/texto.mjs";
 
-const k_ = (x) => String(x ?? "").toLowerCase();
 /** O roadmap em tabela (Release | Objetivo | Épicos | Previsão): uma seção por release, com os épicos na lista `### Itens`, que o acerto
  *  seguinte leva ao backlog. O Início e o Fim ficam com a pessoa: a Previsão antiga era texto livre. → { texto, avisos } ou nulo. */
 export function tabelaParaSecoes(texto) {
@@ -45,17 +44,17 @@ const daLista = (l) => l.replace(/^\s*[-*]\s+/, ""), idDaLista = (l) => (/^\s*[-
 export function releasesParaColuna(roadmap, backlog) {
   if (!/^### itens\s*$/im.test(roadmap) && !/^\|\s*tags\s*\|/im.test(roadmap)) return null;
   const listas = listasDe(roadmap), tags = listas.filter((r) => r.tags.length).map(({ release, tags: ts }) => ({ release, tags: ts })), naLista = new Map();
-  for (const r of listas) for (const id of r.ids) if (!naLista.has(k_(id))) naLista.set(k_(id), r.release);
-  const linhas = tabela(backlog, "id"), { de } = releasesDosItens(lerRoadmap(roadmap), linhas.map((l) => ({ id: l.id, pai: semValor(l.pai) ? null : l.pai, release: semValor(l.release) ? naLista.get(k_(l.id)) ?? null : l.release })));
-  const mudam = new Map(linhas.filter((l) => semValor(l.release) && de.has(k_(l.id))).map((l) => [l.id, de.get(k_(l.id))]));
+  for (const r of listas) for (const id of r.ids) if (!naLista.has(minusculas(id))) naLista.set(minusculas(id), r.release);
+  const linhas = tabela(backlog, "id"), { de } = releasesDosItens(lerRoadmap(roadmap), linhas.map((l) => ({ id: l.id, pai: semValor(l.pai) ? null : l.pai, release: semValor(l.release) ? naLista.get(minusculas(l.id)) ?? null : l.release })));
+  const mudam = new Map(linhas.filter((l) => semValor(l.release) && de.has(minusculas(l.id))).map((l) => [l.id, de.get(minusculas(l.id))]));
   const novo = mudam.size ? editarTabela(backlog, "id", (ls) => { for (const l of ls) if (mudam.has(l.id)) l.release = mudam.get(l.id); }) : backlog;
-  const passou = new Set(tabela(novo, "id").filter((l) => !semValor(l.release)).map((l) => k_(l.id))), ficou = [], out = [];
+  const passou = new Set(tabela(novo, "id").filter((l) => !semValor(l.release)).map((l) => minusculas(l.id))), ficou = [], out = [];
   let lista = null;
   const fecha = () => { if (lista?.resto.length) out.push(lista.titulo, ...lista.resto, ""); lista = null; };
   for (const l of roadmap.split("\n")) {
     if (/^### itens\s*$/i.test(l)) { fecha(); lista = { titulo: l, resto: [] }; continue; }
     if (lista && /^#{1,3} /.test(l)) fecha();
-    if (lista) { if (l.trim() && !passou.has(k_(idDaLista(l)))) { lista.resto.push(l); ficou.push(daLista(l).trim()); } continue; }
+    if (lista) { if (l.trim() && !passou.has(minusculas(idDaLista(l)))) { lista.resto.push(l); ficou.push(daLista(l).trim()); } continue; }
     if (/^\|\s*tags\s*\|/i.test(l)) continue;
     out.push(l);
   }
@@ -69,11 +68,11 @@ export function releasesParaColuna(roadmap, backlog) {
 export function preencherDependes(texto, releases, itens) {
   if (!releases.length || releases.some((r) => r.depende?.length)) return null;
   const rel = new Map(itens.map((x) => [x.id, x.release])), pares = [...redeDe(itens).deps].flatMap(([id, ds]) => ds.map((d) => [rel.get(d), rel.get(id)])).filter(([a, b]) => a && b && a !== b);
-  const postos = [...dependeDasReleases(releases.map((r) => r.release), pares)].filter(([, ds]) => ds.length), por = new Map(postos.map(([r, ds]) => [k_(r), ds]));
+  const postos = [...dependeDasReleases(releases.map((r) => r.release), pares)].filter(([, ds]) => ds.length), por = new Map(postos.map(([r, ds]) => [minusculas(r), ds]));
   if (!postos.length) return null;
   let atual = null;
   const linhas = texto.split("\n").flatMap((l) => {
-    const h = l.match(/^##\s+(.+?)\s*$/); if (h) atual = k_(h[1]);
+    const h = l.match(/^##\s+(.+?)\s*$/); if (h) atual = minusculas(h[1]);
     return /^\|\s*Objetivos\s*\|/i.test(l) && por.has(atual) ? [l, `| Depende de | ${por.get(atual).join(", ")} |`] : [l];
   });
   return { texto: linhas.join("\n"), postos };

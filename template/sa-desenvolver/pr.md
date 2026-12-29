@@ -14,7 +14,7 @@ ft-<nnn> — <título>
 - CI: <pipeline do último commit: verde | vermelho | sem CI: suíte local verde> (baseline: último pipeline da branch base)
 - Revisão do agente (sa-revisar.revisar, critérios de revisão C): <VEREDITO> · achados aceitos: <[R1], … | nenhum> · descartados: <motivo | nenhum>
 - Verificação do agente (sa-verificar.verificar):
-  | CT-nn | Resultado | Esperado × obtido | Evidência |
+  | CT-nnn | Resultado | Esperado × obtido | Evidência |
   |---|---|---|---|
   <a ✅ · r ❌ · e ⚠️ · p 🔁> · VERIFICACAO: <ACEITO | REJEITADO | AMBIENTE>
 - revisão humana: <— | 🔎 da revisão humana, quando houve>

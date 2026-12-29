@@ -12,7 +12,7 @@
 
 O comentário é do item, não da tarefa: a cor-ft-014 pode ter tarefa de especificação, de desenvolvimento e de revisão, e
 os comentários de todas ficam num lugar só, os Comentários do documento dela. Fatia e bug comentam na ficha
-(`<planejamento>/fatias/ft-nnn-<slug>.json`), a sustentação no registro
+(`<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json`), a sustentação no registro
 (`<planejamento>/sustentacao/<ID>-<slug>.json`) e o épico na ficha dele
 (`<planejamento>/epicos/ep-nn-<slug>/ep-nn-<slug>.json`). Cada comentário leva a data, a hora e o
 `usuario` de quem comentou, e vai num commit direto na branch base. O Quadro Kanban (`sabia painel`) faz o mesmo pela

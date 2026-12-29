@@ -1,5 +1,5 @@
 ---
-{"resumo": "Os arquivos soltos na pasta do protótipo (na fatia e no bug, prototipos/ da pasta da spec; no épico, prototipos/<id>-<slug>/ do planejamento) viram a versão vN (a maior + 1), conferidos como fictícios, e o Em aberto da ficha do item ganha a espera do cliente."}
+{"resumo": "Os arquivos soltos na pasta do protótipo (na fatia e no bug, prototipos/ da pasta da fatia; no épico, prototipos/<id>-<slug>/ do planejamento) viram a versão vN (a maior + 1), conferidos como fictícios, e o Em aberto da ficha do item ganha a espera do cliente."}
 ---
 ## Entrada
 

@@ -1,0 +1,50 @@
+/* O calendário das releases. */
+.flag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;font:600 11px/1 var(--body);white-space:nowrap;vertical-align:middle}
+.flag.atrasada{background:color-mix(in srgb,var(--critico) 16%,var(--card));color:color-mix(in srgb,var(--critico) 75%,var(--title))}
+.flag.risco{background:color-mix(in srgb,var(--atencao) 22%,var(--card));color:color-mix(in srgb,var(--atencao) 45%,var(--title))}
+.g-leg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:12px;line-height:18px;color:var(--ink)}
+.g-leg span{display:inline-flex;align-items:center;gap:6px}
+.g-leg svg{flex:none}
+.gantt{position:relative;border-radius:8px;background:var(--mesa);overflow:clip}
+.gantt.rola-x{padding-bottom:16px}
+.gantt .g-tempo{position:absolute;left:300px;right:0;top:0;bottom:0;z-index:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none}
+.gantt .g-dentro{position:relative;overflow:clip}
+.gantt .g-c0{box-sizing:border-box;width:300px;height:42px;padding:4px 10px;border-bottom:1px solid var(--suave-h);background:var(--mesa);box-shadow:1px 0 0 var(--suave-h);font:600 12px/16px var(--body);color:var(--title)}
+.gantt .g-cab{box-sizing:border-box;position:relative;height:42px;border-bottom:1px solid var(--suave-h)}
+.gantt .g-cab span{position:absolute;margin-left:4px;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
+.gantt .g-cab .m{top:4px;font-weight:600;color:var(--title)}
+.gantt .g-cab .s{top:22px;font-size:11px;font-variant-numeric:tabular-nums}
+.gantt .g-cab .s.ag{margin-left:-1px;padding:0 5px;border-radius:999px;background:var(--brand);color:#fff}
+.gantt .g-l{box-sizing:border-box;position:relative;min-height:46px;border-bottom:1px solid var(--suave)}
+.gantt .g-rot{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;width:300px;height:45px;padding:0 12px 0 10px;background:var(--mesa);box-shadow:1px 0 0 var(--suave-h)}
+.gantt .g-sub .g-rot{padding-left:34px}
+.gantt .g-nome{display:flex;align-items:center;gap:8px;min-width:0;padding:0;border:0;background:none;text-align:left;text-decoration:none;font:600 14px/18px var(--display);color:var(--title)}
+.gantt .g-nome i{flex:none;width:14px;font-style:normal;font-size:11px;color:var(--muted)}
+.gantt .g-nome[aria-expanded] i::before{content:"▸"}
+.gantt .g-nome[aria-expanded="true"] i::before{content:"▾"}
+.gantt a.g-nome:hover{text-decoration:underline}
+.gantt .g-o{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;color:var(--muted)}
+.gantt .g-nome:not(a)+.g-o{padding-left:22px}
+.gantt .g-b{position:absolute;top:8px;min-width:10px;height:16px;border-radius:4px;background:color-mix(in srgb,var(--brand) 22%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 55%,transparent);overflow:hidden}
+.gantt .g-b i{position:absolute;inset:0 auto 0 0;background:var(--brand)}
+.gantt .g-b.ok{background:color-mix(in srgb,var(--bom,#2E8B57) 30%,var(--card));box-shadow:none}
+.gantt .g-b.ok i{background:var(--bom,#2E8B57)}
+.gantt .g-b.est{box-sizing:border-box;background:none;box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--muted) 80%,transparent)}
+.gantt .g-t{position:absolute;top:26px;z-index:3;background:var(--mesa);font-size:11px;line-height:15px;color:var(--muted);white-space:nowrap}
+.gantt .g-t.sd{top:15px;left:14px;font-size:12px}
+.gantt .g-soma{box-sizing:border-box;position:absolute;top:29px;min-width:10px;height:11px;border:2px solid var(--muted);border-bottom:0;border-radius:3px 3px 0 0}
+.gantt .g-t.st{top:8px;z-index:4;margin:0 -5px;padding:0 5px;background:var(--mesa);color:var(--title)}
+.gantt .g-v{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--suave)}
+.gantt .g-v.hj{z-index:1;border-color:var(--muted)}
+.gantt .g-v.pz{z-index:2;border-left:2px solid var(--critico)}
+.gantt .g-setas{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+.gantt .g-setas path{fill:none;stroke:var(--title);stroke-width:1.5}
+.gantt .g-setas marker path{fill:var(--title);stroke:none}
+.gantt .g-setas .al{stroke:transparent;stroke-width:12;pointer-events:stroke}
+.gantt .g-it{box-sizing:border-box;position:relative;z-index:5;width:100%;padding:0 12px 14px 32px;background:var(--mesa)}
+.gantt .g-it table{border-radius:8px;background:var(--card)}
+.gantt .g-it p{margin:8px 0 0;font-size:13px;line-height:19px;color:var(--ink)}
+.gantt .g-eq{display:flex;align-items:center;gap:10px;min-height:30px;height:30px;padding:0 10px;background:var(--raia);font:600 13px/18px var(--display);color:var(--title)}
+.gantt .g-eq a{color:var(--title)}
+.gantt .g-eq small{font:400 12px/18px var(--body);color:var(--muted);white-space:nowrap}
+@media (max-width:640px){.gantt .g-c0,.gantt .g-rot{width:170px}.gantt .g-tempo{left:170px}.gantt .g-sub .g-rot{padding-left:22px}}

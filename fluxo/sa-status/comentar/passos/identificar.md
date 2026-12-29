@@ -12,7 +12,7 @@ Um id do Sabiá e, para comentar, o texto do comentário.
 
    | Tipo | Documento |
    |---|---|
-   | fatia · bug | a ficha, `<planejamento>/fatias/ft-nnn-<slug>.json` |
+   | fatia · bug | a ficha, `<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json` |
    | sustentação | o registro, `<planejamento>/sustentacao/<ID>-<slug>.json` |
    | épico | a ficha dele, `<planejamento>/epicos/ep-nn-<slug>/ep-nn-<slug>.json` |
 
@@ -29,6 +29,6 @@ O item, o documento e o texto conferidos → passo `escrever`.
 ## Pare se
 
 - Id fora do `backlog.md` → diga que o item não está registrado e pare.
-- Documento que não existe (o épico antes do `sa-refinar.moldar`, o item sem ficha ou sem registro) → diga qual
+- Documento que não existe (o épico antigo, ainda sem ficha: ela nasce no `sa-refinar.moldar`, o item sem ficha ou sem registro) → diga qual
   documento falta e a skill que o cria, e pare. Não crie o documento para comentar.
 - Usuário fora do `equipe.json` → "comentar é de quem está na equipe" e pare.

@@ -117,7 +117,7 @@ O Sabiá só avisa: o item continua impedido até a pessoa liberar. Na equipe qu
 |---|---|
 | `falta: <pergunta> · para <relator>` | triagem sem informação suficiente; o item fica `nova` |
 | `origem <id \| chamado <n> \| EWM <n> \| review <AAAA>/Sprint <nn> \| lint>` | item cadastrado a partir de outro item ou fonte (achado, desvio, DDL, desdobramento, verificação, review, importação, lint) |
-| `veio de <id>[ v<N>]` | nasceu de outro: virar épico, dividir, juntar, mudança do PRD |
+| `veio de <id>[ v<N>]` | nasceu de outro: virar épico (a ficha do novo leva o pedido dele), dividir, juntar, mudança do PRD |
 | `virou <id>` (também no `motivo`) | a linha antiga de uma troca de série ou de uma junção |
 | `urgente: <porquê>` | o item é urgente (prioridade `crítica`): gravado pelo cadastro de quem tem `produto` ou pela triagem que confirma o pedido |
 | `pedido como urgente por <usuario>: <porquê>` | quem cadastrou sem `produto` pediu urgência; a prioridade fica vazia até a `sa-triar.triar` decidir com quem tem `produto` |

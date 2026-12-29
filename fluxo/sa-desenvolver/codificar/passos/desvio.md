@@ -15,7 +15,7 @@ A divergência achada na tarefa: esperado (o plano) × encontrado (o código, `a
 | regra sem decisão | Em aberto ao P.O. com `bloqueia` `tarefa N.M`; ofereça a `sa-entrevistar.entrevistar` (agente `sa-especificador`) | só essa tarefa |
 | texto do requisito aprovado precisa mudar | Em aberto ao especificador; a tarefa espera o texto novo, que a `sa-plano.replanejar` leva ao plano. Requisito com outra fatia → espera o MR dela | só essa tarefa |
 | mudança arquitetural ou irreversível | pare e pergunte; decidido, `sa-plano.replanejar` | sim |
-| trilha trivial e o caso pede plano | troque a trilha para a rápida: a pasta e o `status.json` como no `sa-desenvolver.iniciar.atribuicao`, com o Desvio Tipo `trilha`, e siga pela `sa-plano.plano` | sim |
+| trilha trivial e o caso pede plano | troque a trilha para a rápida: as pastas e o `status.json` como no `sa-desenvolver.iniciar.atribuicao`, com o Desvio Tipo `trilha`, e siga pela `sa-plano.plano` | sim |
 
 ## Saída
 

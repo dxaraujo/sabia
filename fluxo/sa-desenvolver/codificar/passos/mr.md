@@ -7,7 +7,7 @@ A branch verificada (`ACEITO`), o `status.json`, o `design.md`, o resumo da revi
 
 ## Faça
 
-1. **Lições aprendidas**, um item por lição no `status.json`: Lição · Origem (`tarefa N.M`, `MR !<n>` ou `CT-nn`) · Regra
+1. **Lições aprendidas**, um item por lição no `status.json`: Lição · Origem (`tarefa N.M`, `MR !<n>` ou `CT-nnn`) · Regra
    proposta. No trivial, vão na seção do MR. Aqui só se registra.
 2. **ADR.** Decisão que atravessa fatias (banco, framework, padrão de integração) → a pasta da chave `adr` do
    `agentes.json` (padrão `.sabia/adr/`), `<sigla>-NNNN-<titulo>.md`, com a sigla da equipe e NNNN = o maior dela + 1, no

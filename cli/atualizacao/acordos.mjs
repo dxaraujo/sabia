@@ -1,15 +1,17 @@
 // O acordos.json das equipes: o modo e o escopo que faltam e os tamanhos em número.
 import fs from "node:fs";
 import path from "node:path";
-import { tamanhosValidos } from "../conferencia.mjs";
-import { escopoGravado, lerAcordos, modoGravado } from "../modo.mjs";
+import { tamanhosValidos } from "../conferencia/conferencia.mjs";
+import { escopoGravado, lerAcordos, modoGravado } from "../projeto/modo.mjs";
+import { minusculas } from "../projeto/texto.mjs";
+import { ehObjeto } from "../projeto/json.mjs";
 
-const min = (x) => String(x ?? "").toLowerCase(), ehObjeto = (x) => x !== null && typeof x === "object" && !Array.isArray(x), inteiro = (v) => Number.isInteger(v) && v >= 1;
+const inteiro = (v) => Number.isInteger(v) && v >= 1;
 /** O tamanho escrito em texto, até a 3.9.0: o maior número dele ("2–3 dias" → 3), na unidade do tamanho; "horas", sem número, é o P
  *  padrão. Nulo quando não dá para ler. */
 function tamanhoDoTexto(k, v) {
   if (typeof v === "number") return v;
-  const t = min(v), ns = (t.match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(",", "."))), dias = /\bdias?\b|\dd\b/.test(t), horas = /\bhoras?\b|\dh\b|\d h\b/.test(t);
+  const t = minusculas(v), ns = (t.match(/\d+(?:[.,]\d+)?/g) ?? []).map((x) => Number(x.replace(",", "."))), dias = /\bdias?\b|\dd\b/.test(t), horas = /\bhoras?\b|\dh\b|\d h\b/.test(t);
   if (dias === horas) return null;
   if (!ns.length) return k === "P" && t.trim() === "horas" ? 4 : null;
   const n = Math.max(...ns), x = k === "P" ? (dias ? n * 8 : n) : dias ? n : n / 8;

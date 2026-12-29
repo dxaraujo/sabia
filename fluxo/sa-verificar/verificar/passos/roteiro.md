@@ -1,9 +1,9 @@
 ---
-{"resumo": "Lê a seção Verificação de aceite do sabia.md e escreve, antes de executar, o roteiro de cada cenário CT-nn da ficha e da spec, conforme a trilha e o formato; no bug, repete os passos da ficha: pré-condição · passos · esperado · CT-nn, com a repetição e o erro em um item."}
+{"resumo": "Lê a seção Verificação de aceite do sabia.md e escreve, antes de executar, o roteiro de cada cenário CT-nnn da ficha e da spec, conforme a trilha e o formato; no bug, repete os passos da ficha: pré-condição · passos · esperado · CT-nnn, com a repetição e o erro em um item."}
 ---
 ## Entrada
 
-A branch `<id>`, a ficha `<planejamento>/fatias/ft-nnn-<slug>.json`, a pasta da spec pelo `formato_spec` do
+A branch `<id>`, a ficha `<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json`, a pasta da spec pelo `formato_spec` do
 `agentes.json` e a seção Verificação de aceite do `.sabia/sabia.md` (Executar e URL de teste, uma coluna por módulo).
 Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pessoa.
 
@@ -14,22 +14,22 @@ Quem chama a `sa-verificar.revisao-humana` passa os cenários escolhidos pela pe
 
 | Trilha | Kiro | OpenSpec |
 |---|---|---|
-| trivial | os cenários da ficha e o teste que acompanha a mudança | o mesmo |
+| trivial | os cenários do `.feature` e o teste que acompanha a mudança | o mesmo |
 | rápida fatia | `requirements.md` da Quick Spec | o delta |
 | rápida bug | `bugfix.md` | o delta MODIFIED |
 | completo | `requirements.md` e `design.md` | o delta e o `design.md` |
 
 3. O texto aprovado está nos arquivos dos requisitos (`npx sabia requisitos situacao <id>` diz onde): não leia o ELM.
-4. Para cada cenário: pré-condição · passos · esperado (o "Então", com valores) · CT-nn. Não afrouxe o "Então".
+4. Para cada cenário: pré-condição · passos · esperado (o "Então", com valores) · CT-nnn. Não afrouxe o "Então".
    O cenário que só cita o `requisito` tem o texto no arquivo dele: leia-o de lá.
    **No bug, o roteiro começa pelos `passos` da ficha**, um a um e na ordem: o `atual` não pode mais acontecer, e o `esperado` tem de aparecer.
-   Esse roteiro é o do `CT-01`. Ficha sem passos → monte-os pelo `atual` e pelo teste da correção, e diga no 🔎 "passos do erro montados na verificação".
+   Esse roteiro é o do `CT-001`. Ficha sem passos → monte-os pelo `atual` e pelo teste da correção, e diga no 🔎 "passos do erro montados na verificação".
    Entram também a repetição (rodar duas vezes) e o erro em um item, quando se aplicam.
 5. Item da linha `**Virada:**` do `cobertura.md`: entram também as regras do Já existe que o `npx sabia reversa batimento` mostra sem
    prova. Cada uma se confere no lugar que a tabela diz.
-6. Sem cenário na ficha nem na spec → tire de 1 a 3 do Pedido e do que o diff faz, com o próximo CT-nn livre, e diga no 🔎 "cenário tirado do
+6. Sem cenário no `.feature` nem na spec → tire de 1 a 3 do Pedido e do que o diff faz, com o próximo CT-nnn livre, e diga no 🔎 "cenário tirado do
    pedido", para a pessoa conferir.
-7. Cenário sem CT-nn recebe o próximo CT-nn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
+7. Cenário sem CT-nnn recebe o próximo CT-nnn livre da fatia, citado no 🔎 para o autor levar à spec e ao teste.
 
 ## Pare se
 

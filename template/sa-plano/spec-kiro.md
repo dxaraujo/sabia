@@ -33,16 +33,17 @@ ft-<nnn> — <título>. <o comportamento que a fatia entrega, em 2–3 frases.> 
 ### Requirement 1: <id> <título>
 **Ação:** <inclui | altera | exclui> · **Texto:** `<caminho do arquivo do requisito>`
 **O que muda:** <uma frase>
+**Cenários:** `<planejamento>/fatias/<id>-<slug>/<id>-<slug>.feature`
 <!-- o texto do requisito não é copiado. Comportamento sem requisito: só o título. -->
 
 #### Acceptance Criteria
-1. QUANDO <gatilho>, ENTÃO o <Sistema_X> DEVE <resultado> (CT-01)
-2. ENQUANTO <estado>, o <Sistema_X> DEVE <resultado> (CT-02)
-3. SE <condição indesejada>, ENTÃO o <Sistema_X> DEVE <resultado> (CT-03)
+1. QUANDO <gatilho>, ENTÃO o <Sistema_X> DEVE <resultado> (CT-001)
+2. ENQUANTO <estado>, o <Sistema_X> DEVE <resultado> (CT-002)
+3. SE <condição indesejada>, ENTÃO o <Sistema_X> DEVE <resultado> (CT-003)
 ```
 
 Padrões EARS: `QUANDO … ENTÃO … DEVE` · `ENQUANTO … DEVE` · `SE … ENTÃO … DEVE` · `ONDE … DEVE`. Critérios
-numerados `N.M`, cada um com o `CT-nn` que o evidencia; o `tasks.md` cita `N.M`.
+numerados `N.M`, cada um com o `CT-nnn` que o evidencia; o `tasks.md` cita `N.M`.
 
 ## `bugfix.md` (Kiro, bug na rápida)
 
@@ -55,13 +56,13 @@ ft-<nnn> — <título>. Ficha: `<caminho da ficha>`. Fonte do comportamento corr
 ## Bug Analysis
 
 ### Current Behavior (Defect)
-1.1 QUANDO <condição>, ENTÃO o sistema <faz o errado> — evidência: <log, consulta, passo a passo> (CT-01)
+1.1 QUANDO <condição>, ENTÃO o sistema <faz o errado> — evidência: <log, consulta, passo a passo> (CT-001)
 
 ### Expected Behavior (Correct)
-2.1 QUANDO <condição>, ENTÃO o sistema DEVE <o certo> (CT-01)
+2.1 QUANDO <condição>, ENTÃO o sistema DEVE <o certo> (CT-001)
 
 ### Unchanged Behavior (Regression Prevention)
-3.1 QUANDO <condição vizinha>, ENTÃO o sistema DEVE CONTINUAR A <comportamento de hoje> (CT-02)
+3.1 QUANDO <condição vizinha>, ENTÃO o sistema DEVE CONTINUAR A <comportamento de hoje> (CT-002)
 
 ### Bug Condition
     FUNÇÃO condicaoDoDefeito(entrada)
@@ -115,7 +116,7 @@ Na rápida, só Overview, Architecture e Testing Strategy, e as outras quando t�
 
 | Cenário | Como executar | Onde verificar |
 |---|---|---|
-| CT-01 | <chamada, tela ou job> | <resposta · banco · log> |
+| CT-001 | <chamada, tela ou job> | <resposta · banco · log> |
 
 ## Decisões técnicas
 - <decisão> — <motivo>; <consequência: o que fica mais fácil ou mais difícil> (<ADR <sigla>-NNNN | local>)
@@ -134,7 +135,7 @@ Na rápida, só Overview, Architecture e Testing Strategy, e as outras quando t�
 
 ## Tasks
 
-- [ ] 1. <comportamento> (CT-01)
+- [ ] 1. <comportamento> (CT-001)
   - [ ] 1.1 Teste em `<Teste>` (vermelho) e implementar `<unidade>` imitando `<análogo>` (verde)
   - Pronto quando: `<comando de teste único>` verde
   - _Requirements: 1.1_

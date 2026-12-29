@@ -14,8 +14,8 @@ ofereça a `sa-setup.configurar` e pare.
   declarado, ou com o MCP fora do ar: a suíte completa local, com a saída na Evidência do MR; o baseline é a de antes de mexer. Vermelho do baseline não conta; nenhum teste verde pode ficar vermelho.
 - **Autonomia** (no `status.json`; na trivial, no loop do item): IA supervisionada, IA autopilot ou manual, escolhida ao
   assumir e fixa até o fim. No manual, só a geração do código-fonte é da pessoa. Pedido de trocar no meio → diga isso e siga na atual.
-- **Onde se grava**: o estado (`backlog.md`, linha da sprint) por commit direto na branch base; código e spec (delta,
-  design, tasks, `research.md`, `status.json`, `CT.csv`) só na branch `<id>`, com MR.
+- **Onde se grava**: o estado (`backlog.md`, linha da sprint) por commit direto na branch base; código, spec (delta,
+  design, tasks) e, da pasta da fatia, o `research.md`, o `status.json` e o `CT.csv` só na branch `<id>`, com MR.
 - **Branch**: em dia por rebase, como no passo `sa-desenvolver.codificar.atualizar` e na trava `sem-force`.
 - Pedido sobre outra tarefa → sugira uma sessão nova, sem impor.
 

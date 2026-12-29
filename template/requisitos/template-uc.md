@@ -46,7 +46,7 @@ O começo do arquivo é o do `sa-elm/elm-arquivo.md`.
   volta ("Volta ao passo N", "Volta ao passo seguinte ao do desvio") ou "Caso de uso encerrado". A variação é um FA; não há
   extensão (extend).
 - **Quebra de linha:** linhas seguidas do cabeçalho terminam com ` \`; sem isso, o ELM junta tudo numa linha.
-- **Cenários:** o fluxo básico e cada FA e FE viram um cenário da ficha, com o seu CT-nn. A fatia pode levar o UC
+- **Cenários:** o fluxo básico e cada FA e FE viram um cenário do `.feature` da fatia, com o seu CT-nnn e a tag `@UC-<id>:<fluxo>`. A fatia pode levar o UC
   inteiro ou só alguns fluxos.
 - **Nomes técnicos:** como na REG, só com REG com dados técnicos = `sim`, entre parênteses no passo.
 - **Referência só para baixo,** no passo: REG, MSG, GL e o UC incluído, nunca a HF.

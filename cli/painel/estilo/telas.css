@@ -1,0 +1,314 @@
+/* as abas: o quadro e as telas de documentação; a barra e a faixa da sprint são do quadro e somem nas outras telas */
+:root{--bom:#2E8B57}
+:root[data-modo="escuro"]{--bom:#5CC08B}
+.bom-s{--cor:var(--bom)}
+.abas{display:flex;align-items:center;gap:2px;padding:0 20px;overflow-x:auto;box-shadow:inset 0 -1px 0 var(--suave)}
+.abas a{padding:8px 12px 9px;border-radius:var(--r-sm) var(--r-sm) 0 0;font:500 13px/18px var(--body);color:var(--title);text-decoration:none;white-space:nowrap}
+.abas i{flex:none;width:1px;height:16px;margin:0 8px;background:var(--suave-h)}
+.abas a:hover{background:var(--suave)}
+.abas a[aria-current="page"]{color:var(--title);font-weight:600;box-shadow:inset 0 -3px 0 var(--aba-ativa)}
+:root:not([data-tela="quadro"]) :is(#ciclo,.barra,#quadro,#lista){display:none!important}
+:root[data-tela="quadro"] #telas{display:none}
+#telas{padding-top:16px}
+/* a tela: a largura toda, com as calhas de 20px do quadro (o padding do #telas), iguais em todas as abas */
+.tela{margin:0}
+/* o resto vale só dentro da tela: as páginas da review e da retrospectiva levam este CSS pelas abas e têm o painel,
+   os cartões e os selos delas */
+.tela .bloco{max-width:none;margin-inline:0}
+/* o verde e o vermelho como texto, puxados para o tom do título: o --bom e o --critico puros não passam de 4,5:1 na raia clara */
+.tela .bloco summary b.ok{color:color-mix(in srgb,var(--bom) 72%,var(--title))}
+.tela .bloco summary b.nok{color:color-mix(in srgb,var(--critico) 78%,var(--title))}
+.tela td.tit small{display:block;font-weight:400;color:var(--muted)}
+.tela .doc td.tit{min-width:0}
+.tela a.item{font:600 12px/18px var(--mono)}
+.tela .em-curso{--cor:var(--brand)}
+.tela .neutro{--cor:var(--suave-h)}
+.tela .geral{color:var(--muted)}
+/* o cabeçalho da tela: o título, a frase que resume e a fonte recolhida no botão "De onde vem" */
+.tela .cab-tela{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:4px 0 16px}
+.tela .cab-tela h1{font-size:22px;line-height:28px}
+.tela .cab-tela .resumo{flex:1 1 360px;font-size:14px;line-height:20px;color:var(--muted)}
+.tela .cab-tela .resumo b{font-weight:600;color:var(--title)}
+.tela .fonte-btn{position:relative}
+.tela .fonte-btn summary{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--suave);font:500 12px/1 var(--body);color:var(--muted);list-style:none}
+.tela .fonte-btn summary::-webkit-details-marker{display:none}
+.tela .fonte-btn summary:hover,.tela .fonte-btn[open] summary{background:var(--suave-h);color:var(--title)}
+.tela .fonte-btn dl{position:absolute;right:0;top:34px;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;width:max-content;max-width:min(560px,90vw);margin:0;padding:12px 14px;border-radius:var(--r);background:var(--card);box-shadow:var(--overlay);font-size:13px;line-height:19px}
+.tela .fonte-btn dt{font:600 11px/19px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tela .fonte-btn dd{margin:0;color:var(--title)}
+/* a grade de 12 colunas: cada célula diz quantas ocupa; abaixo de 1100px, todas empilham */
+.tela .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start;margin-bottom:14px}
+.tela .g>*{min-width:0}
+.tela .g td.tit{min-width:0}
+.tela .g :is(.painel,.bloco){margin:0}
+.tela .c3{grid-column:span 3}.tela .c4{grid-column:span 4}.tela .c5{grid-column:span 5}.tela .c6{grid-column:span 6}.tela .c7{grid-column:span 7}.tela .c8{grid-column:span 8}.tela .c12{grid-column:1/-1}
+@media (max-width:1100px){.tela .g>*{grid-column:1/-1}}
+/* a lista de pares (políticas, retrospectiva, especificação) e a nota miúda embaixo de uma célula */
+.tela .lista-def{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;padding:12px 14px;font-size:13px;line-height:19px}
+.tela .lista-def dt{color:var(--muted)}
+.tela .lista-def dd{margin:0;color:var(--title)}
+.tela table td>small{display:block;font-weight:400;color:var(--muted)}
+/* a meta da sprint: cheia, atingida; vazada, não atingida */
+.tela .meta-b{display:inline-block;flex:none;box-sizing:border-box;width:10px;height:10px;margin-left:8px;border-radius:50%;background:var(--bom);border:2px solid var(--bom)}
+.tela .meta-b.nao{background:transparent;border-color:var(--critico)}
+.tela .leg .metas{display:inline-flex;align-items:center;gap:6px;margin-left:18px}
+.tela .leg .metas .meta-b{border-radius:50%;width:10px;height:10px;margin:0}
+.tela .leg .metas .meta-b.nao{margin-left:8px}
+.tela .decide{flex:none;font:600 11px/16px var(--body);color:color-mix(in srgb,var(--orange) 42%,var(--title))}
+/* backlog: os filtros, o tipo na linha, o urgente e o tempo na fila */
+.tela .filtros{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:12px}
+.tela .filtro-d{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--card);box-shadow:var(--sombra);font:500 12px/1 var(--body);color:var(--title)}
+.tela .filtro-d:hover{background:var(--suave)}
+.tela .tag-b{cursor:pointer}
+.tela .filtro-d[aria-pressed="true"]{background:var(--title);color:var(--card)}
+.tela .filtro-d .ponto{width:8px;height:8px}
+.tela .passo{white-space:nowrap}
+.tela .passo small{display:inline;color:var(--muted)}
+.tela .reqs-t td small{color:var(--muted)}
+.tela .seta{margin:0 8px;color:var(--muted)}
+.tela .so-busca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tela tr[data-tipo] td{--tipo:inherit}
+.tela :is(td,.filtro-d) .t{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px;background:var(--tipo)}
+.tela .filtro-d .t{margin-right:0}
+.tela .selo.urg{--g:var(--critico)}
+.tela .idade{font-size:12px;color:var(--muted)}
+.tela .idade.velho{font-weight:600;color:color-mix(in srgb,var(--critico) 78%,var(--title))}
+.tela .ja{display:inline-block;margin-left:8px;padding:0 7px;border-radius:999px;background:var(--suave);color:var(--muted);font:500 12px/18px var(--body)}
+/* o painel e os cartões de número: os da retrospectiva */
+.tela .painel{margin:0 0 14px;padding:10px 8px 8px;border-radius:var(--r);background:var(--raia)}
+.tela .painel>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0 6px 8px}
+.tela .painel>header h2{font-size:14px;line-height:20px}
+.tela .painel>header span{font-size:13px;color:var(--muted)}
+.tela .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.tela .tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border-radius:8px;background:var(--card);box-shadow:var(--sombra)}
+.tela .tile .rot{font:600 12px/16px var(--body);color:var(--muted)}
+.tela .tile .val{font:600 26px/32px var(--display);color:var(--title);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* o valor que é texto (nomes, branch, formato): menor, para não quebrar em três linhas e esticar a fileira */
+.tela .tile .val.txt{font-size:18px;line-height:24px}
+.tela .tile .val small{font:500 12px/16px var(--body);color:var(--muted)}
+.tela .tile .sub{margin-top:auto;padding-top:4px;font-size:12px;line-height:16px;color:var(--muted)}
+.tela .med{height:6px;margin:4px 0 2px;border-radius:3px;background:var(--suave);overflow:hidden}
+.tela .med i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.tela .med.cheio i{background:var(--atencao)}
+.tela .med.estourado i{background:var(--critico)}
+.tela .estado{display:flex;align-items:baseline;gap:6px;font:600 12px/16px var(--body);color:var(--title)}
+.tela .pilha{display:flex;gap:2px;height:14px}
+.tela :has(>.expl){align-self:stretch}
+.tela .expl{box-sizing:border-box;height:100%;padding:14px 16px;background:var(--card);box-shadow:var(--sombra)}
+.tela .expl header{padding:0;margin-bottom:6px}
+.tela .expl p{font-size:14px;line-height:21px}
+.tela .burnup{position:relative;margin-top:6px}
+.tela .burnup svg{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:720px){.tela .burnup{overflow-x:auto}.tela .burnup>svg{min-width:640px}}
+.tela .burnup text{font:400 12px var(--body);fill:var(--muted)}
+.tela .burnup text.f{font-weight:600;fill:var(--title)}
+.tela .burnup .fala{paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.tela .burnup .grade{stroke:var(--suave)}
+.tela .burnup .cem{stroke:var(--title)}
+.tela .burnup .plan{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.tela .burnup .feito{fill:none;stroke:var(--brand);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.tela .burnup .bola{fill:var(--brand);stroke:var(--card);stroke-width:2}
+.tela .burnup .cone{fill:color-mix(in srgb,var(--brand) 18%,transparent)}
+.tela .burnup .p85{stroke:var(--brand);stroke-width:2;stroke-dasharray:6 5}
+.tela .burnup .hoje{stroke:var(--muted)}
+.tela .burnup .prazo{stroke:var(--critico);stroke-width:2}
+.tela .burnup .mais{fill:var(--orange)}
+.tela .burnup .caiu{fill:var(--critico)}
+.tela .burnup .alvo{fill:transparent}
+.tela .burnup .mira{stroke:var(--muted);opacity:0}
+.tela .burnup-d{position:absolute;top:60px;z-index:4;pointer-events:none;min-width:170px;padding:8px 10px;border-radius:8px;background:var(--card);box-shadow:var(--overlay);font-size:12px;line-height:18px;color:var(--title)}
+.tela .burnup-d b{display:block}
+.tela .burnup-l{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:12px;line-height:18px;color:var(--ink)}
+.tela .burnup-l span{display:inline-flex;align-items:center;gap:6px}
+.tela .burnup-l svg{flex:none}
+.tela .requisitos-b{display:flex;gap:2px;height:16px;margin:4px 0 12px;border-radius:5px;overflow:hidden}
+.tela .requisitos-l{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;font-size:13px;line-height:20px}
+.tela .requisitos-l span{display:inline-flex;align-items:baseline;gap:7px}
+.tela .requisitos-l i{flex:none;width:10px;height:10px;border-radius:3px}
+.tela .requisitos-l small{font-size:12px;color:var(--muted)}
+.tela :is(.requisitos-b,.requisitos-l) i.r1{background:var(--brand)}
+.tela :is(.requisitos-b,.requisitos-l) i.r2{background:color-mix(in srgb,var(--brand) 42%,var(--card))}
+.tela :is(.requisitos-b,.requisitos-l) i.r3{background:color-mix(in srgb,var(--muted) 26%,var(--card))}
+/* as entregas, período a período: o nome, as datas, a meta, a barra do que foi feito e a conta */
+.tela .barra-i h2{font-size:15px;line-height:20px}
+.tela .barra-i .leg{margin-left:auto;font-size:12px;color:var(--muted)}
+.tela .barra-i .leg .q{margin-left:14px}
+.tela .ent>summary{display:grid;grid-template-columns:16px 84px 104px minmax(0,1fr) minmax(120px,260px) 64px;gap:12px;align-items:center}
+.tela .ent.sem-meta>summary{grid-template-columns:16px 130px minmax(0,1fr) minmax(120px,260px) 64px}
+.tela .ent>summary h2{white-space:nowrap}
+.tela .ent .mt{display:flex;align-items:center;gap:8px;min-width:0}
+.tela .ent .mt>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tela .ent .q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tela .ent .q b{color:var(--title)}
+.tela .ent .nums{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0;padding:12px 16px 0;font-size:13px;line-height:20px;color:var(--muted)}
+.tela .ent .nums b{font-weight:600;color:var(--title)}
+.tela .ent .nums b.nok{color:color-mix(in srgb,var(--critico) 78%,var(--title))}
+.tela .ent .notas li{position:relative;padding-right:76px}
+.tela .ent .notas em{position:absolute;right:0;top:0;font-style:normal;font-size:12px;color:var(--muted)}
+.tela .antigas>summary{padding:8px 14px 14px;font:600 13px/20px var(--body);color:var(--brand);cursor:pointer;list-style:none}
+.tela .antigas>summary::-webkit-details-marker{display:none}
+.tela .antigas[open]>summary{margin-bottom:6px}
+.tela .espera>summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;cursor:pointer;list-style:none;font-size:13px;color:var(--muted)}
+.tela .espera>summary::-webkit-details-marker{display:none}
+.tela .espera>summary h2{font-size:14px;line-height:20px}
+.tela .espera>summary b{color:var(--title)}
+.tela .espera>summary .i{width:16px;height:16px;transform:rotate(-90deg)}
+.tela .espera[open]>summary .i{transform:none}
+.tela .espera[open]>summary{margin-bottom:10px}
+.tela .espera .gf-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.tela .espera .gf-f:empty{display:none}
+.tela .burnup .frase{margin-bottom:10px}
+.tela .cfd path{stroke:var(--card);stroke-width:1.5;stroke-linejoin:round}
+.tela .cfd-l{display:flex;flex-wrap:wrap;gap:4px 6px;margin:8px 0 0}
+.tela .cfd-l button{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 8px;border:0;border-radius:var(--r-sm);background:none;font:400 12px/18px var(--body);color:var(--ink)}
+.tela .cfd-l button:hover{background:var(--suave)}
+.tela .cfd-l i,.tela .burnup-d i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.tela .burnup-d i{width:9px;height:9px;margin-right:6px}
+.tela .cfd-l button[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
+.tela .cfd-l button[aria-pressed="false"] i{background:none!important;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.tela{--cfd0:#138A72;--cfd1:#C9403C;--cfd2:#2F78D0;--cfd3:#C98A00;--cfd4:#7A5BC0;--cfd5:#D4629A}
+:root[data-modo="escuro"] .tela{--cfd0:#17A088;--cfd1:#EB6263;--cfd2:#3F8FE8;--cfd3:#C98A00;--cfd4:#9887EF;--cfd5:#E0609A}
+.tela .grafico{margin:0 0 14px;padding:14px 16px;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
+.tela .grafico>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0;margin-bottom:10px}
+.tela .grafico>header h2{font-size:14px;line-height:20px}
+.tela .grafico>header>span{font-size:13px;color:var(--muted)}
+.tela .frase{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--mesa);font-size:14px;line-height:20px;color:var(--title)}
+.tela .pilha i{display:block;min-width:4px;border-radius:3px}
+.tela :is(.pilha,.leg) .p{background:var(--blue)}
+.tela :is(.pilha,.leg) .d{background:color-mix(in srgb,var(--blue) 42%,var(--card))}
+.tela :is(.pilha,.leg) .a{background:color-mix(in srgb,var(--muted) 45%,var(--card))}
+.tela .leg{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-weight:500}
+.tela .leg i{width:10px;height:10px;border-radius:3px}
+.tela .leg i:not(:first-child){margin-left:8px}
+.tela .selo{display:inline-block;min-width:0;padding:2px 9px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--g,var(--brand)) 22%,var(--card));color:color-mix(in srgb,var(--g,var(--brand)) 42%,var(--title));font:600 12px/18px var(--body);text-align:left}
+.tela .selo:is([data-p="produto"],[data-p="cor"]){--g:var(--orange)}
+.tela .selo:is([data-p="especificador"],[data-p="epi"]){--g:var(--epico)}
+.tela .selo[data-p="ate"]{--g:var(--sust)}
+.tela .av{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--suave);color:var(--title);font:600 13px/1 var(--display);font-style:normal}
+.tela .barra-i{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.tela .conta{font:400 13px/20px var(--body);color:var(--muted)}
+/* equipe: um cartão por pessoa e a linha do tempo das ausências */
+.tela .pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:14px}
+.tela .pessoa{display:grid;gap:10px;align-content:start;padding:14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
+/* a pessoa inativa: sem opacidade (deixava o texto abaixo de 4,5:1); fica no fundo da mesa, sem sombra, com o texto apagado e os papéis em cinza */
+.tela .pessoa.inativa{background:var(--mesa);box-shadow:inset 0 0 0 1px var(--suave-h)}
+.tela .pessoa.inativa :is(h3,dd){color:var(--muted)}
+.tela .pessoa.inativa .selo{--g:var(--sust)}
+.tela .pessoa header{display:flex;align-items:center;gap:10px}
+.tela .pessoa header div{flex:1;min-width:0}
+.tela .pessoa h3{font-size:15px;line-height:20px;overflow-wrap:anywhere}
+.tela .papeis{display:flex;flex-wrap:wrap;gap:4px}
+.tela .pessoa dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}
+.tela .pessoa dt{color:var(--muted)}
+.tela .pessoa dd{margin:0;text-align:right;color:var(--title)}
+/* o que a pessoa puxou na sprint vai numa linha inteira, item e trabalho lado a lado, sem empurrar a altura da fileira */
+.tela .pessoa :is(dt,dd).lin{grid-column:1/-1}
+.tela .pessoa dt.lin{margin-top:4px}
+.tela .pessoa dd.lin{text-align:left}
+.tela .tempo{display:grid;gap:6px;padding:12px 14px}
+.tela .tempo-l{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;font-size:13px;color:var(--title)}
+.tela .semanas{display:grid;grid-template-columns:repeat(6,1fr);font-size:12px;color:var(--muted)}
+.tela .semanas i{font-style:normal;padding-left:4px;box-shadow:inset 1px 0 0 var(--suave-h)}
+.tela .faixa-t{position:relative;height:18px;border-radius:4px;background:var(--suave);overflow:hidden}
+/* a ausência: um âmbar mais fundo que o --atencao puro (no escuro ele é o #FFB703, aceso demais para uma faixa larga) */
+.tela .faixa-t i{position:absolute;top:3px;bottom:3px;min-width:6px;border-radius:3px;background:color-mix(in srgb,var(--atencao) 82%,#000)}
+:root[data-modo="escuro"] .tela .faixa-t i{background:color-mix(in srgb,var(--atencao) 72%,var(--card))}
+.tela .faixa-t b{position:absolute;top:0;bottom:0;display:grid;place-items:center;border-radius:4px;background:var(--suave-h);font:500 11px/1 var(--body);color:var(--ink);white-space:nowrap;overflow:hidden}
+.tela .tempo-l.sprints .faixa-t{background:none}
+.tela .check{list-style:none;margin:0;padding:6px 14px 10px;font-size:13px;color:var(--title)}
+.tela .check li{display:flex;align-items:center;gap:8px;padding:5px 0}
+.tela :is(.check,.aprov) svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--bom);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* roadmap: um bloco por release, com o avanço das fatias dos épicos */
+.tela .grafico>header .dir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-left:auto}
+.tela .grafico>header .seg{flex:none}
+.tela .grafico>.gantt{margin-top:10px}
+/* o quadro das releases: uma coluna por release (a sub-release no lugar da que a contém) */
+.tela .q-rel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:10px;align-items:start;margin-top:10px;padding-bottom:4px;overflow-x:auto}
+.tela .q-c{padding:10px;border-radius:8px;background:var(--raia)}
+.tela .q-c header{padding:0 2px 8px}
+.tela .q-c h3{display:flex;align-items:center;gap:6px;font:600 15px/20px var(--display);color:var(--title)}
+.tela .q-c header p{font-size:12px;line-height:17px;color:var(--muted)}
+.tela .q-c header .o{min-height:34px;color:var(--ink)}
+.tela .q-c .med{width:100%;margin:6px 0 4px}
+.tela .q-c ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.tela .q-c li{padding:8px 10px;border-radius:6px;background:var(--card);box-shadow:var(--sombra);font-size:13px;line-height:18px;color:var(--title)}
+.tela .q-c li small{display:block;font:400 11.5px/16px var(--mono);color:var(--muted)}
+.tela .q-c li em{display:block;font-style:normal;font-size:12px;line-height:17px;color:var(--muted)}
+.tela .q-c details{margin-top:8px}
+.tela .q-c summary{padding:4px 2px;font-size:12.5px;color:var(--title);cursor:pointer}
+.tela .q-c details ul{margin-top:6px}
+.tela .velhas{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
+.tela .velhas li{display:flex;align-items:center;gap:6px}
+/* migração: o caminho dos arquivos, a barra das regras e a grade grupo × etapa */
+.tela .caminho{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 22px;margin:0;padding:0;list-style:none}
+.tela .caminho li{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:11px 13px;border-radius:8px;background:var(--card);box-shadow:var(--sombra)}
+.tela .caminho li:not(:last-child)::after{content:"";position:absolute;top:50%;right:-15px;width:7px;height:7px;margin-top:-4px;border:solid var(--muted);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.tela .caminho b{font:600 13px/18px var(--body);color:var(--title)}
+.tela .caminho .q{font:600 20px/26px var(--display);color:var(--title);font-variant-numeric:tabular-nums}
+.tela .caminho .q small{font:500 12px/16px var(--body);color:var(--muted)}
+.tela .caminho code{font-size:11px;overflow-wrap:anywhere;color:var(--muted);background:none;padding:0}
+.tela .caminho .estado{margin-top:auto;padding-top:4px}
+.tela .acertar{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;line-height:19px;color:var(--title)}
+.tela .acertar li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
+.tela .acertar small{grid-column:2;font-size:12.5px;color:var(--muted)}
+.tela .barra-r{display:flex;gap:2px;height:22px;margin:2px 0 10px}
+.tela .barra-r i{display:block;min-width:4px;border-radius:3px}
+.tela .leg-r{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:12.5px;line-height:18px;color:var(--title)}
+.tela .leg-r span{display:inline-flex;align-items:center;gap:6px}
+.tela .leg-r i{width:11px;height:11px;border-radius:3px}
+.tela :is(.barra-r,.leg-r,.est){--e:var(--suave-h)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="provada"]{background:var(--bom)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="exceção"]{background:color-mix(in srgb,var(--bom) 45%,var(--card))}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="sem prova"]{background:var(--atencao)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="reprovada"]{background:var(--critico)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="planejada"]{background:var(--blue)}
+.tela :is(.barra-r i,.leg-r i,.est i)[data-e="não vai"]{background:var(--suave-h)}
+.tela :is(.barra-r i,.leg-r i,.est i):is([data-e="sem destino"],[data-e="a confirmar"]){background:repeating-linear-gradient(135deg,var(--critico) 0 3px,var(--card) 3px 6px)}
+.tela .est{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tela .est i{width:9px;height:9px;border-radius:3px}
+.tela .grade-m td.casa{min-width:110px;vertical-align:middle}
+.tela .grade-m td.casa small{color:var(--muted);font-variant-numeric:tabular-nums}
+.tela .grade-m td.casa .med{margin:2px 0 3px}
+.tela .grade-m .med.ok i{background:var(--bom)}
+.tela .regras-m td{vertical-align:top}
+.tela .regras-m td.tit{min-width:220px;font-weight:400}
+/* entregas: as notas de cada sprint */
+.tela .notas{padding:6px 16px 14px;font-size:13px;color:var(--title)}
+.tela .notas h3{margin-top:10px}
+.tela .notas ul{margin:6px 0 0;padding-left:18px}
+.tela .notas li{margin-top:4px}
+.tela .notas small{margin-left:6px;color:var(--muted);font-family:var(--mono);font-size:12px}
+.tela .notas small a{color:inherit}
+.tela .elos{margin-top:14px;padding-top:10px;border-top:1px solid var(--mesa)}
+/* backlog: as subabas, o índice dos itens e as atas */
+.tela .chip{display:inline-block;margin:0 4px 2px 0;padding:1px 9px;border-radius:999px;background:var(--suave);font:500 12px/20px var(--body);text-decoration:none;white-space:nowrap}
+/* o link do chip, mais fundo que o --blue: o azul puro no --suave fica em 4:1 */
+.tela a.chip{color:color-mix(in srgb,var(--blue) 72%,var(--title))}
+.tela a.chip:hover{background:var(--suave-h)}
+/* o documento que falta: tracejado, sem opacidade (a .7 deixava o texto em 3:1) */
+.tela .chip.sem-doc{background:none;box-shadow:none;outline:1px dashed color-mix(in srgb,var(--muted) 55%,transparent);outline-offset:-1px;color:var(--muted)}
+.tela .sub-abas{display:inline-flex;gap:2px;margin-bottom:12px;padding:3px;border-radius:8px;background:var(--suave)}
+.tela .sub-abas button{padding:4px 12px;border:0;border-radius:var(--r-sm);background:none;font:500 13px/18px var(--body);color:var(--muted)}
+.tela .sub-abas button:hover{color:var(--title)}
+.tela .sub-abas button[aria-selected="true"]{background:var(--card);color:var(--title);box-shadow:var(--sombra)}
+.tela .sub-abas small{margin-left:4px;font-size:12px;color:var(--muted)}
+.tela .leitor{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px;align-items:start}
+.tela .arvore{display:grid;gap:2px;padding:8px;border-radius:var(--r);background:var(--raia)}
+.tela .arvore h3{padding:8px 8px 4px;font:600 11px/16px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tela .arvore button{display:block;padding:7px 10px;border:0;border-radius:var(--r-sm);background:none;text-align:left;font:500 13px/18px var(--body);color:var(--title)}
+.tela .arvore button small{display:block;font:400 12px/16px var(--body);color:var(--muted)}
+.tela .arvore button:hover{background:var(--suave)}
+.tela .arvore button[aria-current="true"]{background:var(--card);box-shadow:var(--sombra)}
+.tela .doc{padding:16px 24px 24px;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra);color:var(--ink)}
+.tela .doc>header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--mesa)}
+.tela .doc>header code{margin-left:auto;overflow-wrap:anywhere}
+.tela .aprov{display:inline-flex;align-items:center;gap:6px;font:600 12px/16px var(--body);color:var(--title)}
+.tela .doc h1{font-size:22px;line-height:28px}
+.tela .doc h2{margin:18px 0 6px;font-size:15px;line-height:20px}
+.tela .doc :is(p,ul){max-width:76ch;font-size:14px;line-height:22px}
+.tela .doc ul{margin:0;padding-left:20px}
+.tela .doc small{color:var(--muted)}
+.tela .doc table{margin-top:4px}
+.tela .doc :is(td,th){padding-left:0}
+@media (max-width:820px){.abas{padding-inline:12px}.tela .leitor{grid-template-columns:1fr}.tela .tempo-l{grid-template-columns:96px 1fr}}
+@media (max-width:900px){.tela .barra-i .leg{margin-left:0}.tela :is(.ent,.ent.sem-meta)>summary{grid-template-columns:16px auto minmax(0,1fr) auto}.tela .ent .q{grid-column:4;grid-row:1}.tela .ent .mt{grid-column:2/-1;grid-row:2}.tela .ent .mt>span:last-child{white-space:normal}.tela .ent .mt:empty{display:none}.tela .ent .vb{grid-column:2/-1;grid-row:3}}

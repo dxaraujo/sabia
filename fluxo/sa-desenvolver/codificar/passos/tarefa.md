@@ -19,8 +19,8 @@ A primeira tarefa não marcada do `tasks.md` (`N.M` ou `[R<n>]`); no trivial, a 
 
 3. Com a skill do desvio, quando veio, faça o ciclo por ela.
 4. **Vermelho**: o teste pelo ponto de teste do `design.md` (interface pública, sem mock de detalhe interno), que
-   falha pelo motivo certo. O teste de um cenário leva o `CT-nn` no nome (com `ct_no_teste: true` no `acordos.json`, a
-   marca `<id> CT-nn`). Defeito: o teste que reproduz e a correção fecham no mesmo ciclo.
+   falha pelo motivo certo. O teste de um cenário leva o `CT-nnn` no nome (com `ct_no_teste: true` no `acordos.json`, a
+   marca `<id> CT-nnn`). Defeito: o teste que reproduz e a correção fecham no mesmo ciclo.
 5. **Verde**: a menor mudança de produção, imitando o análogo do `design.md`.
 6. **Arrumar** só o que acabou de escrever, com os testes verdes.
 7. **Backpressure**: compile e rode os testes do trecho tocado (Comandos do `.sabia/sabia.md`, na coluna do módulo de

@@ -14,7 +14,7 @@ A ficha, os requisitos afetados e a trilha.
    Com a extração do Reversa, peça também o que a `traceability/spec-impact-matrix.md` liga ao trecho tocado e os
    `adrs/` da área ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).
    Com a seção Repositórios no `sabia.md`, diga os do item e a pasta de cada um, e peça que aponte qual outro o comportamento toca.
-3. Use os fatos no plano, com `arquivo:linha`. No completo, grave no `research.md`, pelo template `sa-plano/research.md`, só o
+3. Use os fatos no plano, com `arquivo:linha`. No completo, grave no `research.md` da pasta da fatia, pelo template `sa-plano/research.md`, só o
    que mudou ou sustenta uma decisão, e faça commit. Na rápida não há `research.md`: o fato entra onde é usado (o análogo na
    tarefa, a causa raiz e a restrição no desenho).
 4. **Requisito que o código já cumpre:** `npx sabia requisitos de <arquivos que o plano vai mudar>`. Leia o

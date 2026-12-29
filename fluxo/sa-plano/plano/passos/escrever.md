@@ -15,21 +15,21 @@ O delta, os fatos da pesquisa, as decisões, a trilha (`status.json`), o tipo (f
    | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md` + delta MODIFIED + `tasks.md` |
    | completo | `requirements.md` → `design.md` → `tasks.md` | `proposal.md` + delta + `design.md` + `tasks.md` |
 
-   Não existe arquivo `plano.md`: o plano é a spec da matriz, com o `status.json` e, no completo, o `research.md`.
+   Não existe arquivo `plano.md`: o plano é a spec da matriz. O `status.json` e, no completo, o `research.md` ficam na pasta da fatia, fora da spec.
 2. Escreva todas as partes de uma vez, na ordem da matriz: a revisão e a aprovação são do plano inteiro.
-3. **Sem repetir.** O requisito mora no arquivo dele, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nn` e o id, sem
-   copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da pasta: até
+3. **Sem repetir.** O requisito mora no arquivo dele, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nnn` e o id, sem
+   copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da spec com a pesquisa: até
    1.200 palavras na rápida e 2.500 no completo; passou, veja o que está repetido (o painel avisa, nada trava).
-   `design.md`: os títulos do formato, Decisões técnicas e os critérios de pronto (Cenário `CT-nn` · Como executar · Onde
+   `design.md`: os títulos do formato, Decisões técnicas e os critérios de pronto (Cenário `CT-nnn` · Como executar · Onde
    verificar).
-4. `tasks.md`: uma tarefa por comportamento, teste primeiro, comando de pronto e o `CT-nn`; no Kiro com
+4. `tasks.md`: uma tarefa por comportamento, teste primeiro, comando de pronto e o `CT-nnn`; no Kiro com
    `_Requirements: N.M_`, no OpenSpec com `- [ ] 1.1`. Refatoração preparatória entra como tarefa. A última tarefa é
    a suíte completa.
    Com mais de um repositório, cada tarefa é de um só: cite os arquivos com o caminho dele (`repos/frontend/src/…`) e o comando da coluna dele. O
    contrato entre eles (a API que um expõe e o outro chama) vai no `design.md`, e a tarefa de quem expõe vem antes.
 5. Aplique as Regras aprendidas, as da equipe e as do repositório, lidas no passo `ler`.
 6. O plano mostra que a fatia passa de G → pare e ofereça "vira épico", como no `sa-desenvolver.iniciar.assumir`:
-   pelo passo `gravar`, a linha `ep-nn` (`a-moldar`, `obs` `veio de ft-nnn`) e a FT `cancelada` com `virou ep-nn`.
+   pelo passo `gravar`, a linha `ep-nn` (`a-moldar`, `obs` `veio de ft-nnn`), a ficha dele, pela regra "Item que vira épico" do passo `cadastro`, e a FT `cancelada` com `virou ep-nn`.
 
 ## Saída
 

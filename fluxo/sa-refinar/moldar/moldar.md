@@ -13,8 +13,8 @@
 ---
 # Moldar — pitch e decisão de investimento do épico
 
-Shape Up antes do PRD: o épico `a-moldar` ganha, na pasta `<planejamento>/epicos/ep-nn-<slug>/`, o `pitch.md` de uma página (problema,
-esboço da solução, riscos, fora do escopo) e a ficha do épico, com o limite de investimento, e quem tem `produto` decide investir ou cancelar. Investir: `em-especificacao` e o PRD (`sa-prd.prd`). Cancelar: `cancelado`, e a pasta fica.
+Shape Up antes do PRD: o épico `a-moldar` já tem a ficha, com o pedido, na pasta `<planejamento>/epicos/ep-nn-<slug>/`. Aqui ganha o
+`pitch.md` de uma página (problema, esboço da solução, riscos, fora do escopo) e, na ficha, o limite de investimento; quem tem `produto` decide investir ou cancelar. Investir: `em-especificacao` e o PRD (`sa-prd.prd`). Cancelar: `cancelado`, e a pasta fica.
 A decisão de investimento
 (investir ou não) também se registra pelo Quadro Kanban (`sabia painel`), com o pitch já escrito e as mesmas regras do
 passo `decisao`. Aceita épico em `a-moldar`.

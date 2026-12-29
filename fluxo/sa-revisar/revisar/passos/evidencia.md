@@ -7,7 +7,7 @@ Os critérios de revisão, a entrada deles (passo `escopo`) e, na C, o C3 (passo
 
 ## Faça
 
-- **L:** cruze item a item: cenário CT-nn → critério → tarefa; regra → origem. Confira que a spec cita o
+- **L:** cruze item a item: cenário CT-nnn → critério → tarefa; regra → origem. Confira que a spec cita o
   requisito pelo id, sem reescrever o texto. Abra os caminhos citados (L4).
 - **C:** comece por `git diff --stat` e leia o diff inteiro, de produção e de teste. Avalie os três eixos em
   separado (spec · padrões · segurança); um não compensa o outro. Procure

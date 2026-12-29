@@ -23,7 +23,7 @@ partir da `sa-especificar.elm.sincronizar`; depois, siga do item 3.
    - **ELM**, com os itens de trabalho nele: "deseja incluir <id> no ELM na Sprint <nn>, com a tarefa <DEV|ESP|ATD> no seu nome?". O ELM fora do ar não dispensa a pergunta.
    Grave a `especificacao` da ficha só com a resposta explícita.
 2. **Chame a `sa-especificar.elm`** com o especificador presente, a autonomia e a resposta do ELM. Ela abre em
-   `fatias/<id>/requisitos/` a cópia de cada requisito cujo texto muda, avisa quando outra fatia está com ele e grava o commit de
+   `fatias/<id>-<slug>/requisitos/` a cópia de cada requisito cujo texto muda, avisa quando outra fatia está com ele e grava o commit de
    referência, direto na branch base.
    - IA supervisionada ou IA autopilot: edita, e o especificador aprova todos numa pergunta só.
    - Manual: o especificador altera direto no DOORS, e a skill encerra a especificação nesta sessão; na volta

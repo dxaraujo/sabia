@@ -1,0 +1,13 @@
+{
+  "name": "sabia-testes-de-navegador",
+  "private": true,
+  "type": "module",
+  "description": "Os painéis do Sabiá num navegador de verdade. Fora do pacote do npm.",
+  "scripts": {
+    "preparar": "playwright install chromium",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -55,7 +55,7 @@ sources: [{id: reunioes/<arquivo da transcrição>, local: sim}]
 
 ## Em aberto
 
-- <pergunta> — para <nome (papel)> · bloqueia <esta fatia | CT-nn | <sigla>-<id> | nada>
+- <pergunta> — para <nome (papel)> · bloqueia <esta fatia | CT-nnn | <sigla>-<id> | nada>
 
 ## Encaminhamentos
 

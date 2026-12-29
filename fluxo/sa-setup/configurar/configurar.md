@@ -4,7 +4,7 @@
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "inicio", "saidas": {"dentro de um agente sa-*, sem git e sem o sim para o git init, ou projeto por atualizar (o npx sabia atualizar vem antes)": "fim"}},
-   {"id": "pre-checagem", "saidas": {"falta uma ferramenta obrigatória (git, Node 18+ com npm, uv) e a pessoa não instala, ou as skills do Sabiá num alvo": "fim", "um comando de instalação falhou": "fim"}},
+   {"id": "pre-checagem", "saidas": {"falta uma ferramenta obrigatória (git, Node 20.12+ com npm, uv) e a pessoa não instala, ou as skills do Sabiá num alvo": "fim", "um comando de instalação falhou": "fim"}},
    {"id": "projeto", "saidas": {"o principal é outro repositório": "fim"}},
    {"id": "comandos"},
    {"id": "git", "saidas": {"projeto do zero sem o projeto no GitLab: a pessoa o cria e volta": "fim", "a branch base não aceita push e a pessoa não indica outra": "fim"}},

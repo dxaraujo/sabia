@@ -1,0 +1,44 @@
+/* O Acompanhamento de todas as equipes. */
+body{overflow:auto}
+main{padding:16px 20px 40px}
+.a-barra{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 14px}
+.a-barra span{font-size:13px;color:var(--muted)}
+.a-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-bottom:16px}
+.a-pj{container-type:inline-size;padding:18px 20px;border-radius:var(--r);background:var(--card);box-shadow:var(--sombra)}
+.a-pj>header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+.a-pj h2{font-size:15px;line-height:20px}
+.a-pj h2 a{color:var(--title)}
+.a-pj>header p{margin-left:auto;font-size:13px;text-align:right;color:var(--muted)}
+.a-selo{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--suave);font:600 12px/20px var(--body);color:var(--title);white-space:nowrap}
+.a-n{display:grid;gap:18px;margin:0 0 18px}
+.a-n p{font-size:13px;line-height:18px;color:var(--muted)}
+.a-n .gr{font:700 34px/40px var(--display);color:var(--title)}
+.a-n .gr small{margin-left:8px;font:400 14px/20px var(--body);color:var(--muted)}
+.a-bp{position:relative;display:block;height:10px;margin:8px 0;border-radius:5px;background:color-mix(in srgb,var(--brand) 20%,var(--card))}
+.a-bp i{display:block;height:100%;border-radius:5px;background:var(--brand)}
+.a-bp b{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;background:var(--title)}
+.a-n dl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 20px;margin:0}
+.a-n dt{margin-bottom:2px;font-size:12px;line-height:17px;color:var(--muted)}
+.a-n dd{margin:0;font:600 15px/20px var(--display);color:var(--title)}
+.a-n dd small{display:block;margin-top:2px;font:400 12px/17px var(--body);color:var(--muted)}
+@container (max-width:540px){.a-n dl{grid-template-columns:1fr 1fr}}
+.a-mini{display:block;width:100%;height:auto}
+.a-mini text{font:400 11px var(--body);fill:var(--muted)}
+.a-mini .grade{stroke:var(--suave-h);stroke-width:1}
+.a-mini .plan{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.a-mini .prazo{stroke:var(--critico);stroke-width:2}
+.a-mini .p85{stroke:var(--brand);stroke-width:2;stroke-dasharray:6 5}
+.a-mini .feito{fill:none;stroke:var(--brand);stroke-width:3;stroke-linejoin:round}
+.a-mini .bola{fill:var(--brand);stroke:var(--card);stroke-width:2}
+.a-leg{margin:-4px 2px 14px}
+.a-rp{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:18px;padding-top:16px;border-top:1px solid var(--suave)}
+.a-n+.a-rp{margin-top:0}
+.a-rp h3{margin-bottom:9px;font:400 12px/17px var(--body);color:var(--muted)}
+.a-bs{display:flex;align-items:flex-end;gap:8px}
+.a-bs span{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:44px}
+.a-bs b{margin-bottom:2px;font:600 11.5px/16px var(--body);color:var(--title)}
+.a-bs i{width:100%;border-radius:3px;background:var(--brand)}
+.a-bs small{height:16px;margin-top:3px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}
+.a-av{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.a-av li{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:20px;color:var(--title)}
+:is(.a-av,.a-selo) .ponto.neutro{background:var(--muted)}

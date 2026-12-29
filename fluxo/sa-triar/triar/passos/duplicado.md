@@ -1,5 +1,5 @@
 ---
-{"resumo": "Procura o mesmo pedido no backlog.md da branch base, nas fichas e nos registros; o mesmo de um aberto não vira linha nova, e o de um terminal vira item novo com origem."}
+{"resumo": "Procura o mesmo pedido no backlog.md da branch base, nas fichas (a do épico também) e nos registros; o mesmo de um aberto não vira linha nova, e o de um terminal vira item novo com origem."}
 ---
 ## Entrada
 
@@ -8,7 +8,7 @@ O item lido no passo `ler`.
 ## Faça
 
 Procure o mesmo pedido no `backlog.md` da branch base (título parecido, `ib` igual, `obs`; inclusive as canceladas), nas
-fichas (`<planejamento>/fatias/`) e nos registros (`<planejamento>/sustentacao/`). Achou → mostre a linha
+fichas (`<planejamento>/fatias/` e, no épico, o `pedido` da que está em `<planejamento>/epicos/`) e nos registros (`<planejamento>/sustentacao/`). Achou → mostre a linha
 e pergunte "é o mesmo?".
 
 | Resposta | O existente está | O que acontece |

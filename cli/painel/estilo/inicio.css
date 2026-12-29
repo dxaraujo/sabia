@@ -1,0 +1,6 @@
+.inicio{display:grid;gap:14px;justify-items:start;max-width:640px;margin:48px auto;padding:0 20px}
+.inicio h1{font:600 24px/30px var(--display);color:var(--title)}
+.inicio p{color:var(--ink)}
+.inicio .btn.pri{height:40px;padding:0 18px;font-size:15px}
+.inicio ul{margin:0;padding-left:18px}
+.inicio .erro{color:var(--critico)}

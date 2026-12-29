@@ -1,11 +1,11 @@
 // A ficha, o registro e o status que ainda estão em Markdown, passados ao JSON dos schemas.
 import fs from "node:fs";
 import path from "node:path";
-import { idDoNome } from "../equipes.mjs";
-import { schemaDe, serializar } from "../ficha.mjs";
-import { comFimDeLinha, lerTexto, semValor, tabela } from "../status.mjs";
+import { idDoNome } from "../projeto/equipes.mjs";
+import { schemaDe, serializar, uma } from "../projeto/ficha.mjs";
+import { semValor, tabela } from "../projeto/tabela.mjs";
+import { comFimDeLinha, lerTexto } from "../projeto/texto.mjs";
 
-const uma = (x) => String(x ?? "").replace(/\s*\n\s*/g, " ").trim();
 
 /** O Markdown em partes: o título, o que vem antes da primeira seção e as seções `##`, fora dos blocos de código. */
 function partesDo(texto) {

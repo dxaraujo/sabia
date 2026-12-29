@@ -17,7 +17,7 @@ aberto.
    system) e, no projeto novo, dos épicos e do que a pessoa disser.
 1. **O que entra.** Liste as telas e o caminho entre elas, tirados do documento, e mostre antes de gerar: tela ·
    o que mostra · de onde veio (regra, EL, cenário). Tela sem fonte no documento fica fora, ou vira pergunta.
-2. **Gerar.** Escreva na pasta do protótipo (a regra do fluxo: na fatia e no bug, `prototipos/` da pasta da spec; no
+2. **Gerar.** Escreva na pasta do protótipo (a regra do fluxo: na fatia e no bug, `prototipos/` da pasta da fatia; no
    épico, `<planejamento>/prototipos/<id>-<slug>/`; a base, `<planejamento>/prototipos/base/`). O ponto de partida é a tela da versão aprovada do
    épico, se há; senão, a `casca.html` e o exemplo do mesmo tipo de tela da base, pelo `guia.md`: copie-os e mude só o que é do item. Os arquivos ficam soltos, fora de `v<N>/`: um `index.html` por protótipo, uma
    seção ou arquivo por tela, links entre as telas e CSS no próprio arquivo, com `<link rel="icon" href="data:,">` no

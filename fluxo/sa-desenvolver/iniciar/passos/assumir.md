@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O item conferido e os avisos do passo `conferir`, a ficha (Regras, Cenários `CT-nn`, artefatos afetados), o código do trecho tocado e as chaves
+O item conferido e os avisos do passo `conferir`, a ficha (Regras, artefatos afetados) e o `.feature` (os cenários `CT-nnn`), o código do trecho tocado e as chaves
 `prefixo_branch` e `elm` do `agentes.json`.
 
 ## Faça
@@ -17,8 +17,8 @@ corrige:
 
 1. **Tamanho**: o triado (`P` em horas, `M` e `G` em dias: a chave `tamanhos` do `acordos.json`). O corrigido
    vai à linha do `backlog.md` no commit da atribuição.
-   - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nasce a linha `ep-nn` (tipo `épico`, status
-     `a-moldar`, `obs` `veio de ft-nnn`) e a FT fica `cancelada` com `obs` `virou ep-nn`, num commit só. Com os itens no ELM,
+   - **Maior que G** → vira épico, sem branch: pelo passo `gravar`, nascem a linha `ep-nn` (tipo `épico`, status
+     `a-moldar`, `obs` `veio de ft-nnn`) e a ficha dele, pela regra "Item que vira épico" do passo `cadastro`, e a FT fica `cancelada` com `obs` `virou ep-nn`, num commit só. Com os itens no ELM,
      ofereça cancelar a tarefa (`sa-elm.finalizar`). Ofereça "seguir para o pitch?" e termine.
 2. **Trilha**:
    - `trivial` — mudança pequena, nunca com artefatos afetados: nenhum arquivo de spec, tudo no MR;

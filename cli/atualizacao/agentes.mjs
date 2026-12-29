@@ -1,10 +1,11 @@
 // O agentes.json: as chaves que saíram e a versão do Sabiá.
 import fs from "node:fs";
 import path from "node:path";
+import { unicos } from "../projeto/json.mjs";
 
 const REMOVIDOS = ["sa-autopilot", "sa-pesquisador", "sa-revisor", "sa-verificador"];
 const HERDA = "sa-desenvolvedor", DESCONTINUADAS_AGENTE = new Set(["permissao"]);
-const tem = (o, k) => Object.hasOwn(o ?? {}, k), unicos = (xs) => [...new Set(xs)];
+const tem = (o, k) => Object.hasOwn(o ?? {}, k);
 /** O agentes.json no formato desta versão, sem perguntar: as chaves dos agentes que saíram passam ao sa-desenvolvedor
  *  (a do sa-autopilot sai), as chaves descontinuadas saem, o passos[].agente sai, a sigla da equipe vai a minúsculas e `sabia` vai à versão. → {cfg, linhas},
  *  com uma linha por mudança (vazia: nada muda). */

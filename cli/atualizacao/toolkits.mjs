@@ -2,12 +2,12 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { SKILLS_DO_PROJETO, pastasDasSkills } from "../agentes.mjs";
-import { AGENTES_JSON } from "../equipes.mjs";
-import { comFimDeLinha, lerTexto } from "../status.mjs";
+import { AGENTES_JSON } from "../projeto/equipes.mjs";
+import { comFimDeLinha } from "../projeto/texto.mjs";
+import { pastasDasSkills, SKILLS_DO_PROJETO } from "../instalacao/pastas.mjs";
+import { lerJsonOuNulo } from "../projeto/json.mjs";
 
 const TAREFA = { de: "sa-codificar.codificar.tarefa", para: "sa-desenvolver.codificar.tarefa" };
-const json = (f) => { try { return JSON.parse(lerTexto(f)); } catch { return null; } };
 const gravar = (f, j) => fs.writeFileSync(f, comFimDeLinha(`${JSON.stringify(j, null, 2)}\n`, fs.readFileSync(f, "utf8")));
 const noProjeto = (nome) => `.sabia/toolkits/${nome}`;
 const existe = (...p) => fs.existsSync(path.join(...p));
@@ -23,16 +23,16 @@ function naMaquina(nome, t) {
 /** Copia o toolkit para o projeto; a skill que o projeto já tem fica como está. */
 function copiar(raiz, cfg, nome, de) {
   for (const f of fs.readdirSync(de)) if (f !== "skills") fs.cpSync(path.join(de, f), path.join(raiz, noProjeto(nome), f), { recursive: true });
-  for (const s of skillsDe(json(path.join(de, "toolkit.json")))) for (const p of pastasDasSkills(cfg))
+  for (const s of skillsDe(lerJsonOuNulo(path.join(de, "toolkit.json")))) for (const p of pastasDasSkills(cfg))
     if (existe(de, "skills", s) && !existe(raiz, p, s)) fs.cpSync(path.join(de, "skills", s), path.join(raiz, p, s), { recursive: true });
 }
 
 /** O toolkit que o agentes.json busca na pasta do usuário vem para o projeto. O que não está nesta máquina fica sem a cópia, e o gerador diz
  *  como trazer. → [linha] */
 export function trazerToolkits(raiz) {
-  const f = path.join(raiz, AGENTES_JSON), cfg = json(f);
+  const f = path.join(raiz, AGENTES_JSON), cfg = lerJsonOuNulo(f);
   const linhas = Object.entries(cfg?.toolkits ?? {}).filter(([, t]) => !t.pasta || t.pasta.startsWith("~/")).map(([nome, t]) => {
-    const de = naMaquina(nome, t), o = de && json(path.join(de, ".origem.json")), antiga = `skill://${(t.pasta ?? `~/.sabia/toolkits/${nome}/${t.versao}`).replace(/\/+$/, "")}/`;
+    const de = naMaquina(nome, t), o = de && lerJsonOuNulo(path.join(de, ".origem.json")), antiga = `skill://${(t.pasta ?? `~/.sabia/toolkits/${nome}/${t.versao}`).replace(/\/+$/, "")}/`;
     if (de) copiar(raiz, cfg, nome, de);
     Object.assign(t, { pasta: noProjeto(nome), fonte: t.fonte ?? (o ? { ...(o.indice ? { indice: true } : {}), url: o.url, ref: o.ref, subpasta: o.subpasta } : { indice: true }) });
     for (const a of Object.values(cfg.agentes ?? {})) if (a.skills) a.skills = a.skills.map((s) => (!s.startsWith(antiga) ? s
@@ -69,9 +69,9 @@ function tirarCopias(raiz, nome, m, cfg) {
 
 /** O toolkit.json de cada toolkit do projeto. → [linha] */
 export function acertarToolkits(raiz) {
-  const cfg = json(path.join(raiz, AGENTES_JSON)) ?? {};
+  const cfg = lerJsonOuNulo(path.join(raiz, AGENTES_JSON)) ?? {};
   return (existe(raiz, ".sabia/toolkits") ? fs.readdirSync(path.join(raiz, ".sabia/toolkits")) : []).flatMap((nome) => {
-    const f = path.join(raiz, noProjeto(nome), "toolkit.json"), m = json(f); if (!m) return [];
+    const f = path.join(raiz, noProjeto(nome), "toolkit.json"), m = lerJsonOuNulo(f); if (!m) return [];
     const passos = (m.skills ?? []).map((s) => s.passo).filter(Boolean), mudou = [tirarAgentes(raiz, nome, m, passos), acertarPasso(nome, passos)].filter(Boolean);
     if (mudou.length) gravar(f, m);
     return [...mudou, tirarCopias(raiz, nome, m, cfg)].filter(Boolean);

@@ -17,7 +17,7 @@ Nesta ordem:
    pacote de fontes do cache do gerenciador e a inspeção do binário (em Java, `unzip -p` do `-sources.jar` e `javap -p -c`, os comandos que as Regras do fluxo liberam).
 5. **Dados**: MCP de banco só em leitura; guarde só a consulta e a contagem, nunca dado real.
 6. **Testes**: como rodar os da área (pelos Comandos do `.sabia/sabia.md`) e o que eles já cobrem.
-7. **Documentação**: a pasta da spec da fatia e os requisitos dela, se houver; `npx sabia requisitos de <arquivos achados>`, o que
+7. **Documentação**: a pasta da spec, a da fatia e os requisitos dela, se houver; `npx sabia requisitos de <arquivos achados>`, o que
    aquele código cumpre, e o oficial (`.sabia/planejamento/requisitos/`); depois as specs do repositório
    (`openspec/specs` e `openspec/changes/archive`, ou `.kiro/specs`); e, com os requisitos no ELM, a pasta local deles
    (`elm_buscar_req_local`, se há uma) e o ELM ao vivo, em leitura.

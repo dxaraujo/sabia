@@ -1,10 +1,10 @@
 ---
-{"resumo": "Ficha do épico em JSON, na pasta dele: limite de investimento, decisão de investimento, aprovação do PRD, requisitos, Decisões, Em aberto e Mudanças do PRD."}
+{"resumo": "Ficha do épico em JSON, na pasta dele: pedido, limite de investimento, decisão de investimento, aprovação do PRD, requisitos, Decisões, Em aberto e Mudanças do PRD."}
 ---
 # Ficha do épico — `<planejamento>/epicos/ep-nn-<slug>/ep-nn-<slug>.json`
 
 Guarda o que é estruturado do épico. O `pitch.md` e o `prd.md`, na mesma pasta, são o texto para quem lê e aprova, e não repetem o que está aqui.
-Nasce com o pitch, direto na branch base.
+Nasce no cadastro, só com `id`, `titulo` e `pedido`, direto na branch base. Quem pediu e a data ficam no `backlog.md`.
 
 O schema é o `schemas/epico.schema.json`. **Campo sem conteúdo não aparece**, e campo fora do schema é recusado; o `npx sabia planejamento conferir` diz
 o que está errado.
@@ -16,6 +16,7 @@ o que está errado.
   "$schema": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/epico.schema.json",
   "id": "cor-ep-04",
   "titulo": "Renegociação de dívidas pelo app",
+  "pedido": "O cliente com parcela atrasada quer renegociar pelo app, sem ligar para a central",
   "limite_de_investimento": "6 semanas",
   "investimento": { "decisao": "investir", "por": "ana.souza", "em": "2026-10-22" },
   "prd": { "aprovado_por": "ana.souza", "aprovado_em": "2026-11-03" },
@@ -42,7 +43,8 @@ para a aprovação.
 
 | Campo | Valores | Quem preenche |
 |---|---|---|
-| `id` · `titulo` | os da linha do `backlog.md` | `sa-refinar.moldar` |
+| `id` · `titulo` | os da linha do `backlog.md` | o cadastro |
+| `pedido` | o que a pessoa trouxe, como veio. Ninguém o reescreve ao moldar: o que se apurou vai no Problema do pitch. O épico antigo pode não ter, e só avisa | o cadastro |
 | `limite_de_investimento` | `<n> semanas`: o tempo que se aceita investir | `sa-refinar.moldar` |
 | `investimento` | a decisão de quem tem `produto`, que é também a aprovação do pitch: `decisao` (`investir` · `cancelar`), `por` (o `usuario`), `em` (AAAA-MM-DD) e, ao cancelar, `motivo`. Não existe até a decisão | `sa-refinar.moldar` · Quadro Kanban |
 | `prd` | `aprovado_por` e `aprovado_em`, de quem tem `produto`. Mudança no PRD ou nos requisitos depois da aprovação tira o campo, acrescenta uma versão em `mudancas` e pede a aprovação de novo | `sa-prd.prd` · `sa-prd.mudanca` · Quadro Kanban |

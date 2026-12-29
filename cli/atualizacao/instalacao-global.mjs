@@ -2,7 +2,7 @@
 // inventário (~/.sabia/inventario.json) diz o que foi posto lá, em `alvos` e `framework`.
 import fs from "node:fs";
 import path from "node:path";
-import { apagar, curto, gravarInventario, home, lerInventario, sabia } from "../copias.mjs";
+import { apagar, curto, gravarInventario, home, lerInventario, sabia } from "../instalacao/copias.mjs";
 
 /** As ferramentas com o Sabiá na pasta do usuário. → ["kiro" | "opencode"] */
 export const naPastaDoUsuario = () => Object.keys(lerInventario().alvos ?? {});

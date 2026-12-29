@@ -37,7 +37,7 @@ padrões quando o time não diz outro valor. Mostre a proposta à pessoa como ta
   passos) · `reprovacoes` (padrão 2: reprovações seguidas da revisão ou da verificação) · `paralelo` (padrão 1: itens
   na IA autopilot ao mesmo tempo nesta máquina).
 - **`id_no_commit`**: `true` ou `false` (o id da tarefa do EWM na mensagem do commit).
-- **`ct_no_teste`**: `true` ou `false` (a marca `<id> CT-nn` do cenário no teste automatizado).
+- **`ct_no_teste`**: `true` ou `false` (a marca `<id> CT-nnn` do cenário no teste automatizado).
 - **`tags_no_mr`** (opcional; sem ela, `true`): `false` só se o time não quer as tags do item como labels no MR.
 
 Mudar o `modo` de uma equipe que já trabalha: de `kanban` para `scrum`, troque o campo e planeje a primeira sprint. De

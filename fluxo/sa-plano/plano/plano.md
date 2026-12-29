@@ -20,11 +20,11 @@
 # Plano — decidir o como antes de codar
 
 O plano da fatia nas trilhas rápida e completo; o trivial não passa por aqui. Junta os fatos pela `sa-pesquisar.pesquisar`, num subagente (no completo, o
-que pesa numa decisão fica no `research.md`), toma as decisões técnicas, cita no delta os requisitos que a fatia muda e escreve
+que pesa numa decisão fica no `research.md`, na pasta da fatia), toma as decisões técnicas, cita no delta os requisitos que a fatia muda e escreve
 design e tasks pela matriz trilha × formato; no OpenSpec com `validar_spec`, o `openspec validate` confere a spec
 antes da aprovação. Quem desenvolve aprova o próprio plano. Modelos: o template `sa-plano/spec.md` (a matriz), o do formato (`sa-plano/spec-kiro.md` ou `sa-plano/spec-openspec.md`) e, no completo, o template `sa-plano/research.md`.
 
-Deste fluxo: item `em-andamento`, branch `<id>`, pasta da spec com `status.json`, trilha rápida ou completo e Fase `—`.
+Deste fluxo: item `em-andamento`, branch `<id>`, `status.json` na pasta da fatia, pasta da spec, trilha rápida ou completo e Fase `—`.
 O manual segue as regras da IA supervisionada: a pessoa está presente. Na IA autopilot, o plano roda na worktree, e
 quem aprova é a recomendação, registrada em Desvios.
 
@@ -33,6 +33,6 @@ Outros passos incluem o `cadastro` e o `gravar`, e voltam.
 ## Entrada: desvios do fluxo
 
 - trilha trivial → `sa-desenvolver.codificar`
-- sem branch `<id>` ou sem pasta da spec → `sa-desenvolver.iniciar`
+- sem branch `<id>`, sem `status.json` ou sem pasta da spec → `sa-desenvolver.iniciar`
 - Fase diferente de — (plano já aprovado) → `sa-desenvolver.codificar`
 - mudança pedida num plano já aprovado → `sa-plano.replanejar`

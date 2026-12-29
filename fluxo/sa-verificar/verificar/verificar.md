@@ -15,7 +15,7 @@
 # Verificar — o comportamento existe de verdade?
 
 Teste verde prova que o código faz o que o teste diz; a verificação prova que o **sistema** faz o que o cenário diz.
-Você exercita a aplicação direto (curl, navegador, job) contra os cenários CT-nn, devolve o bloco 🔎 a quem chamou e
+Você exercita a aplicação direto (curl, navegador, job) contra os cenários CT-nnn, devolve o bloco 🔎 a quem chamou e
 grava o `CT.csv`, do qual é o único escritor. A asserção durável são os testes automatizados no CI: a evidência vai no
 MR, sem arquivo de requisições nem de massa.
 
@@ -49,7 +49,7 @@ trabalho que quem chamou indicou (uma worktree).
   teste dela, como um usuário real. `curl` e `wget` só nas URLs de teste; nada de rede fora delas.
 - Nunca use produção nem dado real de pessoa. Os dados nascem pela própria aplicação ou pelos fixtures do projeto;
   banco só em consulta, pelo MCP de banco.
-- Você só escreve o `CT.csv` da pasta da spec (trilhas rápida e completo) e, no item migrado, `<planejamento>/provas/` e os `cenarios` da ficha, só para o cenário que ela não tinha. Não altere código, `status.json` nem a branch
+- Você só escreve o `CT.csv` da pasta da fatia (trilhas rápida e completo) e, no item migrado, `<planejamento>/provas/`. O cenário que o `.feature` não tinha vai ao 🔎, com o próximo `CT-nnn` e os passos: quem chamou o leva ao `.feature`, na branch base. Não altere código, `status.json` nem a branch
   base e não faça commit: quem chamou leva a evidência ao MR e faz os cadastros.
 - Evidência com dado real não sai da máquina: no relatório vai só um resumo, sem identificar pessoas.
 - Leia e procure com as ferramentas de leitura e busca do agente. Shell só para git em leitura, para os comandos

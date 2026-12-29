@@ -13,9 +13,9 @@ Desenvolvido por Daniel Xavier Araújo.
 ```
 demanda ─► cadastro (fluxo/cadastro.md; entrada direta sa-triar.cadastrar)   tipo ∈ épico · fatia · bug · sustentação
    └─► TRIAGEM ───────── sa-triar.triar                                    (qualquer pessoa)
-        ├─ épico ──────► REFINAMENTO sa-refinar.moldar: pitch.md ─► decisão de investimento (produto)
+        ├─ épico (a ficha, com o pedido) ─► REFINAMENTO sa-refinar.moldar: pitch.md ─► decisão de investimento (produto)
         │                  └─ investir ─► ESPECIFICAÇÃO sa-prd.prd: prd.md aprovado ─► sa-refinar.fatiar ─► ft-nnn
-        ├─ fatia · bug ► REFINAMENTO sa-refinar.detalhar: ficha (regras · CT-nn · Artefatos afetados) + requisitos ─► elegível
+        ├─ fatia · bug ► REFINAMENTO sa-refinar.detalhar: ficha (regras · CT-nnn · Artefatos afetados) + requisitos ─► elegível
         │                  └─ sa-refinar.ajustar até alguém puxar
         └─ sustentação ► SUSTENTAÇÃO sa-atender.atender (AT · IM · BD · IN · OP · EX, dentro da reserva de capacidade)
 
@@ -30,7 +30,7 @@ REVISÃO E ACEITE ─── sa-verificar.verificar · sa-revisar.mr (de preferê
 estado (backlog.md · sprint-<nn>.md ou kanban.md) e documentos (pitch · prd · ficha · requisitos): commit pequeno direto na branch base
 branch base: nunca ganha commit de merge; commit local sem publicar com o remoto à frente → git rebase origin/<base>, push sem --force
              (com várias equipes: a base da equipe, só com o planejamento dela; o merge que vem da integração é aceito)
-MR: só para código, com o delta da spec, o design e as tasks (em vários repositórios: um MR em cada um que o item toca)
+MR: só para código, com o delta da spec, o design, as tasks e, da pasta da fatia, o status.json, o research.md e o CT.csv (em vários repositórios: um MR em cada um que o item toca)
 ELM (borda, só com ELM configurado): sa-elm — a skill do trabalho oferece e nunca trava
 ```
 
@@ -104,7 +104,7 @@ Fontes no fim deste arquivo.
 | `sa-setup` | `configurar` · `atualizar` · `equipe` · `customizar` · `toolkits` | configura o projeto na sessão sem agente: alvos, comandos, branch base, formato da spec, toolkits e os 2 agentes; no fim, oferece configurar o ELM; leva o projeto à versão nova; acrescenta outra equipe; customiza um passo ou template; instala, atualiza e remove toolkit |
 | `sa-status` | `painel` · `item` · `minha-proxima` · `pendencias` · `licoes-aprendidas` · `fechar-sessao` · `requisitos` · `situacao` · `comentar` · `perfil` | painel só leitura (WIP, vazão, idade contra o SLE do `acordos.json`, lead time, pendências de rastreio), estado de um `<id>`, a situação dos requisitos, a próxima tarefa, o fechamento da sessão e o perfil desta máquina (`.sabia/local/perfil.json`) |
 | `sa-triar` | `cadastrar` · `triar` | cadastro sem triar e triagem da fila `nova`: duplicado, falta informação, adiar, cancelar, aceitar |
-| `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nn`, artefatos afetados e o texto dos requisitos); fatiamento do PRD; ajuste do item pronto |
+| `sa-refinar` | `moldar` · `detalhar` · `fatiar` · `ajustar` | pitch e decisão de investimento do épico; refinamento conjunto da fatia (ficha com regras, `CT-nnn`, artefatos afetados e o texto dos requisitos); fatiamento do PRD; ajuste do item pronto |
 | `sa-prd` | `prd` · `mudanca` | PRD do épico depois da decisão de investir, aprovado pelo produto, com a aprovação na ficha do épico |
 | `sa-especificar` | `elm` · `prototipo` · `reuniao` · `archive` · `documentar` | requisitos da fatia, protótipo de tela, ATA de reunião, archive da spec depois do merge e os requisitos do que o sistema já faz |
 | `sa-entrevistar` | `entrevistar` | alinhamento em rodadas de até 5 perguntas, cada uma com recomendação |
@@ -212,7 +212,7 @@ a da revisão do agente (`sa-revisar.revisar`), pelos critérios de revisão L, 
 A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. A branch de trabalho leva o
 prefixo do tipo do item, escolhido na setup (`prefixo_branch` do `agentes.json`): por exemplo `feature/` para fatia,
 `bugfix/` para bug e `hotfix/` para a correção urgente (o bug de prioridade `crítica`), seguido do id completo e do
-slug: `feature/cor-ft-031-exportar-extrato`. Todo id e tudo o que nasce dele (ficha, branch, pasta da spec, commit,
+slug: `feature/cor-ft-031-exportar-extrato`. Todo id e tudo o que nasce dele (ficha, pasta da fatia, branch, pasta da spec, commit,
 marca no teste, títulos no EWM, atas) leva a sigla da equipe.
 
 O MR é revisado e aprovado, de preferência, por um desenvolvedor que não é o autor: o fluxo sempre recomenda, mas não
@@ -221,8 +221,9 @@ verificação do agente na Evidência do MR, dizendo no MR que entrou sem revis�
 aceita seguir fica registrado nos Desvios. A aprovação é lida no GitLab: o botão Aprovar, onde existe, ou o 👍 do revisor
 no MR, onde o GitLab não tem aprovação (CE 10.x).
 
-Rápida e completo têm também `status.json` e `CT.csv`; o completo, `research.md`. Nada se repete entre os arquivos, e o painel
-avisa quando a pasta passa de 1.200 palavras na rápida ou 2.500 no completo. A spec cita cada requisito tocado e diz o
+A pasta da spec tem só o que o Kiro ou o OpenSpec exige. O resto fica na **pasta da fatia**, `<planejamento>/fatias/<id>-<slug>/`: a ficha, os
+`requisitos/`, os `prototipos/` e o `<id>-<slug>.feature`, com os cenários; na rápida e no completo, também o `status.json` e o `CT.csv`; no completo, o `research.md`. Nada se repete entre os arquivos, e o painel
+avisa quando a spec, com a pesquisa, passa de 1.200 palavras na rápida ou 2.500 no completo. A spec cita cada requisito tocado e diz o
 que muda; no OpenSpec, que exige o texto completo, o `npx sabia requisitos delta` monta o delta.
 
 ## Os requisitos
@@ -233,7 +234,7 @@ Um arquivo por requisito. O oficial é um só, para todas as equipes, e quem vai
 |---|---|---|
 | `.sabia/planejamento/requisitos/<funcionalidade>/` | o oficial | sempre; com os requisitos no ELM, até subir para lá |
 | `epicos/<id>-<slug>/requisitos/` | os que o PRD cria ou muda | o PRD ser aprovado |
-| `fatias/<id>/requisitos/` | a cópia dos que a fatia cria ou muda | o MR ser aprovado e mesclado |
+| `fatias/<id>-<slug>/requisitos/` | a cópia dos que a fatia cria ou muda | o MR ser aprovado e mesclado |
 
 1. **O épico escreve.** Com o PRD aprovado, os requisitos vão ao oficial como "aprovado, falta implementar", sem esperar as fatias.
 2. **A fatia copia do oficial** ao começar, e o oficial mostra com quem está. Texto mudado durante o código pede um novo ok.
@@ -290,7 +291,7 @@ O `npx sabia instalar` põe o Sabiá no projeto, e a `sa-setup` grava o resto a 
 | `.sabia/config/elm/pa_<nome>.json` · `.sabia/config/elk/elk-<ambiente>.json` | a project area do ELM (da `sa-elm.setup`) e a configuração do ELK |
 | `.kiro/agents/sa-*.json` · `.opencode/agents/sa-*.md` | os 2 agentes, gerados pelo `sabia agentes gerar` |
 | `.sabia/fluxo/` · `.sabia/template/` (só ao customizar) | override esparso de um passo ou template, criado pelo `npx sabia skills copiar` (a base e os links acertados); nenhum agente escreve |
-| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/` (a ficha e, em `<id>/requisitos/`, os requisitos que a fatia muda), `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`, a ficha do épico em JSON, `requisitos/` até a aprovação), `prototipos/`, `atas/`, `sustentacao/` — versionada |
+| `<planejamento>/`: `.sabia/planejamento/`, ou `.sabia/planejamento/<sigla>/` com várias equipes | `backlog.md`, `equipe.json`, `acordos.json`, `roadmap.md`, `kanban.md` (modo `kanban`) ou `sprints/<AAAA>/sprint-<nn>.md`, `historico-de-entregas.md` e `regras-aprendidas.md` (as da equipe; modo `scrum`), `cronograma.md` (só no escopo `fechado`), `fatias/<id>-<slug>/` (a ficha, os requisitos que a fatia muda, os protótipos, o status, a pesquisa e o `CT.csv`), `epicos/ep-nn-<slug>/` (`pitch.md`, `prd.md`, a ficha do épico em JSON, `requisitos/` até a aprovação), `prototipos/`, `atas/`, `sustentacao/` — versionada |
 | `<planejamento>/`, só na migração a partir do Reversa | `cobertura.md` (o destino de cada regra do legado), `molde-migracao.md` (os grupos em que elas se dividem), `confronto.md` (o que o sistema novo já faz, se ele já existe), `extracao.json` (a foto da extração), `mapa-migracao.md` (cada regra com o item, o lugar novo e a prova) e `provas/<id>.md` (o que cada item provou). O `sabia projeto` grava os cinco primeiros, e a verificação do item, as provas: ninguém os preenche à mão |
 | `<planejamento>/`, só na troca de versão | `atualizacao.md` (o plano, escrito pela `sa-planejamento.atualizacao`), `mapa-migracao.md` (os cenários) e `provas/` |
 | `.sabia/planejamento/requisitos/<funcionalidade>/` | os requisitos oficiais, de todas as equipes |
@@ -311,7 +312,7 @@ detecta o tipo do projeto e **propõe, agente por agente**, as skills a ligar.
 | `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL`, `RF`, `RNF` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-desenvolvedor`, na verificação |
 | `criterios_revisao` | itens que se somam à revisão, no prompt do `sa-desenvolvedor` ("na revisão (`sa-revisar.revisar`)") |
 | `verificacao` | texto de apoio à verificação, no prompt do `sa-desenvolvedor` ("na verificação (`sa-verificar.verificar`)") |
-| `requer` | versão mínima do Sabiá (`{"sabia": "3.9.2"}`) |
+| `requer` | versão mínima do Sabiá (`{"sabia": "3.9.3"}`) |
 
 Fluxo com passos é só do framework: o Sabiá não compila conteúdo de toolkit, e o toolkit não troca template do núcleo.
 Contrato em [`skills/sa-setup/references/toolkits.md`](skills/sa-setup/references/toolkits.md) e schema em
@@ -332,14 +333,14 @@ São duas partes, e cada projeto liga uma, as duas ou nenhuma:
 | Momento | Fluxo | O quê |
 |---|---|---|
 | no fim da setup, ou depois, com "configure o ELM" | `sa-elm.setup` | pergunta se os itens de trabalho ficam no ELM, se os requisitos ficam e se a equipe quer uma pasta local; grava o `pa` (no IB, Pontos de História e Descrição obrigatórios; em `transicoes`, o caminho de cada estado aberto até concluir, da pessoa ou do histórico), a chave `elm` do `agentes.json` e a seção ELM do `sabia.md`, e regenera os agentes |
-| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Pedido da ficha, Pedido do registro, Problema do pitch ou do PRD; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas, comentar o resumo com o link do MR e, na última tarefa, fechar o IB e o do épico, num sim só). O "não" passa direto e não se repete |
+| assumir · horas · concluir | `sa-elm.item` · `sa-elm.horas` · `sa-elm.finalizar` | o IB, sempre com os Pontos de História (sugeridos pelo tamanho, a partir do menor valor da faixa, e confirmados na prévia) e a Descrição (montada do documento do item: Pedido da ficha, Pedido do registro, Problema do pitch ou do PRD, ou o Pedido da ficha do épico sem eles; o IB antigo sem ela a recebe antes de concluir), e a tarefa `DEV` · `ESP` · `ATD` · `REV` (de quem revisa) no EWM; horas só por pergunta ou pedido. A pergunta vem em dois momentos da tarefa: ao assumir (criar no ELM) e ao concluir (finalizar, lançar as horas, comentar o resumo com o link do MR e, na última tarefa, fechar o IB e o do épico, num sim só). O "não" passa direto e não se repete |
 | refinamento | `sa-elm.baixar` | o texto atual do DOORS para a cópia da fatia, com a versão de referência |
 | depois do merge | `sa-elm.publicar` | de quem encerra (desenvolvedor) ou do especificador, só com arquivos já aprovados: confere a versão de cada artefato (mudou → avisa e pula) e cria os novos, com uma prévia e um "sim" para tudo (a ATA junto); o que subiu sai do projeto |
 | a pedido | `sa-elm.importar-backlog` · `iteracao` · `conferir` · `lint` · `visualizar` | importar do EWM, iteração, "o DOORS mudou?", lint do bundle e visualização offline |
 
 Catálogo fechado de artefatos em [`fluxo/tipos.json`](fluxo/tipos.json): `HF` história de usuário, `UC` caso de uso, `RF` e `RNF` requisito funcional e não funcional, `REG` regra de negócio, `MSG` mensagem, `EL` especificação de layout
-(só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nn` na
-ficha; o `CT.csv` da verificação) e `ATA`. Artefato novo ganha um id que não muda (`HF-emprestimo-04`). O MCP
+(só com Telas = sim), `GL` termo, `ET` especificação técnica (só as-built), `CT` caso de teste (cenários `CT-nnn` no
+`.feature` da fatia, em Gherkin; o `CT.csv` da verificação) e `ATA`. Artefato novo ganha um id que não muda (`HF-emprestimo-04`). O MCP
 `mcp-elm` lê o `pa` em `.sabia/config/elm/`, um só para todas as equipes, com o time, a categoria, o backlog e as iterações
 de cada uma em `ccm.equipes.<sigla>`; tools, retornos e erros em
 [`skills/sa-elm/references/mcp.md`](skills/sa-elm/references/mcp.md).
@@ -419,8 +420,8 @@ voltar preenchidas: o `npx sabia planilha ler <arquivo>` mostra o que muda e só
   consulta ao banco (somente leitura).
 - Desejável com front-end (opcional): o MCP do Playwright (`@playwright/mcp`, pelo `npx`, com o Chrome da máquina), ligado
   no projeto pela `sa-setup` com o sim — o `sa-especificador` gera o protótipo em HTML, confere a navegação e captura as
-  telas (as capturas ficam com a versão, em `prototipos/` da pasta da spec da fatia), e o `sa-desenvolvedor`, na
-  verificação, exercita as telas nos cenários CT-nn. Sem ele, o protótipo é feito fora e a verificação do front-end segue o que a pessoa indicar.
+  telas (as capturas ficam com a versão, em `prototipos/` da pasta da fatia), e o `sa-desenvolvedor`, na
+  verificação, exercita as telas nos cenários CT-nnn. Sem ele, o protótipo é feito fora e a verificação do front-end segue o que a pessoa indicar.
 - Com o formato OpenSpec: o CLI `openspec` (Node 22.20+ pelo npm, ou Homebrew).
 - Toolkits da stack do projeto (opcional — sem eles os agentes dependem do steering e do código vizinho).
 
@@ -429,7 +430,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
 
 ## Primeiros passos
 
-1. Na raiz do projeto, instale com o CLI (Node 18+): **`npx sabia instalar`**. O pacote do npm traz o Sabiá da mesma
+1. Na raiz do projeto, instale com o CLI (Node 20.12+): **`npx sabia instalar`**. O pacote do npm traz o Sabiá da mesma
    versão: ele pergunta as ferramentas do time (Kiro, opencode; `-a`
    as diz), **compila** as skills (fluxos, templates e skills do framework) em `.agents/skills/` — o Kiro e o opencode
    leem a mesma cópia — e grava os MCPs de cada ferramenta (`.kiro/settings/mcp.json`, `opencode.json`), registrando
@@ -463,12 +464,13 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
 4. As páginas do time abrem com um comando só, **`sabia painel`**, no terminal de quem conduz, na branch base do
    projeto: ele mostra o link (`--rede` dá o link para o time abrir na rede local; Ctrl+C encerra) e as páginas são
    abas do mesmo endereço:
-   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**: o tipo, quem pediu como
+   - **Quadro**: o quadro do projeto. Quem é do `equipe.json` cadastra item (**+ Novo item**: o tipo, o pedido, quem pediu como
      relator, urgente com o porquê — quem tem `produto` grava a prioridade `crítica`, quem não tem deixa o pedido para
      a triagem —, o nº no EWM, o épico pai aberto, o item de origem, o esperado e os passos do bug, o prazo e a origem
      da sustentação, as tags, tudo conferido pelo servidor), impede (por um ou mais itens, áreas ou pessoas; o item pode ser de
      outra equipe, e o quadro avisa quando ele é concluído ou cancelado), libera,
-     cancela, põe na sprint e ordena o backlog, com commit e push, e faz sem agente as transições que são só a decisão
+     cancela, põe na sprint e ordena o backlog, com commit e push (se o commit falha, a alteração fica nos arquivos, e o
+     aviso diz quais são e o que fazer), e faz sem agente as transições que são só a decisão
      de uma pessoa: a triagem do caso óbvio (aceitar, pedir informação, recusar ou marcar duplicado, adiar), as
      aprovações (de quem tem `produto`: investir ou não no épico e o PRD; de qualquer pessoa da equipe: a ficha,
      e tirar a aprovação dela), assumir (o atendimento, dentro da reserva de capacidade; a especificação do épico) e concluir (o
@@ -483,9 +485,9 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      parecem a mesma, com o **Juntar** (troca em todos os itens, num commit). Com `tags_no_mr` do `acordos.json` (ligado
      quando falta), as tags vão como labels no MR. O card mostra também a **release** do item (a do
      épico pai, na fatia), numa bandeirinha: cheia na release em curso, vazada nas que vêm depois. O filtro **Release ▾** escolhe uma ou mais releases, ou os
-     itens sem release. O clique no card abre a **página do item**: a ficha (no épico, o pitch, o PRD, a ficha dele e as
-     fatias; na sustentação, o registro), na fatia e no bug as abas **Requisitos** (os que o item muda:
-     o id, a ação e a versão de referência dos Artefatos afetados da ficha, e a situação; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da pasta da spec, na pasta do
+     itens sem release. O clique no card abre a **página do item**: a ficha (no épico, a ficha dele, que começa pelo pedido, com as fatias,
+     e o pitch e o PRD em abas próprias, quando existem; na sustentação, o registro), na fatia e no bug as abas **Requisitos** (os que o item muda:
+     o id, a ação e a versão de referência dos Artefatos afetados da ficha, e a situação; o artefato afetado sem arquivo também aparece) e **Spec** (os documentos da spec e da pasta da fatia, na pasta do
      projeto ou na worktree do item: pesquisa, proposta, requisitos, deltas, design, tarefas, status e o `CT.csv`),
      cada uma só quando há o que mostrar e com um leitor que abre o arquivo formatado (só leitura; acima de 200 KB,
      o leitor manda abrir no editor), a timeline, as tarefas com o responsável da que está em execução e o botão
@@ -506,7 +508,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      etapa em cada card; a seta expande, e a escolha fica no navegador. No quadro das fatias, do
      épico só entra a tarefa: em curso, em Em especificação ou Em prototipação; terminada, em Concluída.
      **Protótipos.** `<planejamento>/prototipos/base/` guarda a casca, as telas de exemplo e o guia; o protótipo de cada fatia parte deles e fica em
-     `prototipos/` da pasta da spec, onde quem programa e a verificação o leem.
+     `prototipos/` da pasta da fatia, onde quem programa e a verificação o leem.
    - **Entregas**, **Roadmap**, **Equipe**, **Backlog**, **Lições aprendidas**, **Acordos** e **Projeto**: as
      telas de consulta, só leitura; cada aba aparece quando o projeto tem o arquivo dela, e cada tela começa pela
      linha da fonte (o arquivo e quem o altera). Equipe: a capacidade da sprint atual (pessoas, horas por semana, as
@@ -673,6 +675,11 @@ português no Analyze Requirements.
   [Agent Skills](https://agentskills.io/specification)
 - IBM — ELM 7.2 (dez/2025) · Engineering AI Hub 1.3/1.4 (MCP oficial, agente de geração de testes) · vocabulário
   [OSLC RM](https://github.com/oslc-op/oslc-specs)
+
+## Para quem vai mexer no Sabiá
+
+[ARCHITECTURE.md](ARCHITECTURE.md) (como o código se organiza e onde mexer), [CONTRIBUTING.md](CONTRIBUTING.md) (preparar, testar e lançar) e
+[docs/adr](docs/adr/) (as decisões e o que elas custam).
 
 ## Licença
 

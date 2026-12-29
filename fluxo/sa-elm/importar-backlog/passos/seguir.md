@@ -7,7 +7,7 @@ O commit do lote.
 
 ## Faça
 
-Mostre `📥 EWM · <n> linhas novas (<b> bug · <f> fatia) · <ids>` e pergunte "seguir para a triagem?"
+Mostre `📥 EWM · <n> linhas novas (<b> bug · <f> fatia · <e> épico) · <ids>` e pergunte "seguir para a triagem?"
 (`sa-triar.triar`).
 
 ## Saída

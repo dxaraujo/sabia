@@ -1,5 +1,5 @@
 ---
-{"resumo": "Na volta do manual, o trecho e os CT-nn; em toda autonomia, a suíte completa uma vez pelo pipeline da branch, contra o baseline, a cobertura e, no OpenSpec com validar_spec, o openspec validate."}
+{"resumo": "Na volta do manual, o trecho e os CT-nnn; em toda autonomia, a suíte completa uma vez pelo pipeline da branch, contra o baseline, a cobertura e, no OpenSpec com validar_spec, o openspec validate."}
 ---
 ## Entrada
 
@@ -8,7 +8,7 @@ A branch com todas as tarefas feitas, ou a volta da codificação manual ("termi
 ## Faça
 
 1. **Volta do manual**: árvore suja → mostre o `git status` e proponha o commit do que a pessoa fez (com o "sim").
-   Compile, rode os testes do trecho tocado e confira um teste com o `CT-nn` para cada cenário da ficha e da spec.
+   Compile, rode os testes do trecho tocado e confira um teste com o `CT-nnn` para cada cenário do `.feature` e da spec.
    Cobrir testes e cenários é de quem codificou: aponte o que falta e não trave.
 2. **Suíte completa**, uma vez, em toda autonomia, comparada com o baseline do passo `preparar`. Sem baseline anotado
    (a volta do manual pula o `preparar`), meça-o antes em `origin/<branch_base>`, pela regra do `preparar`. Com CI declarado no

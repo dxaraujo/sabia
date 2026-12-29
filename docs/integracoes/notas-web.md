@@ -1,0 +1,15 @@
+# Notas da web (documentação pública) — consultadas em 29/12/2026
+
+Usadas no 04 e no 05. Só para o desenho da identidade externa; nada da empresa foi consultado.
+
+| Sistema | Identidade / chave de correlação | O que ensina | Fonte |
+|---|---|---|---|
+| Jira | Remote Issue Link com `globalId`: criar com o mesmo `globalId` **atualiza** o link existente (upsert idempotente); `application.type` namespaced (`com.acme.tracker`) e `relationship` (verbo/substantivo, agrupa na UI). Issue tem `id` numérico interno e `key` (`PROJ-123`) que **muda quando a issue troca de projeto** | Separar id estável (interno) de chave de exibição; ter um id global para upsert | https://developer.atlassian.com/server/jira/platform/jira-rest-api-for-remote-issue-links/ · https://developer.atlassian.com/server/jira/platform/using-fields-in-remote-issue-links/ |
+| Azure DevOps | Work item `id` inteiro único **na organização**; relações tipadas (`rel`: `Hyperlink`, `ArtifactLink` com URI `vstfs:///…`, hierarquia pai/filho) | Link tipado, e o id só é único dentro da organização (escopo = `instancia`) | https://learn.microsoft.com/en-us/azure/devops/boards/queries/link-type-reference?view=azure-devops · https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/work-item-relation-types/list?view=azure-devops-rest-7.1 |
+| ELM/EWM (OSLC CM) | Recurso identificado por **URI** (o número do WI é exibição); atualização com `If-Match` + `ETag` (concorrência otimista; 412 se mudou) | A identidade canônica OSLC é a URI; o número é chave de exibição dentro de um servidor; guardar a versão vista (ETag/`modified`) permite detectar mudança remota | https://docs.oasis-open-projects.org/oslc-op/cm/v3.0/change-mgt-vocab.html · https://rsjazz.wordpress.com/2022/02/02/ewm-work-item-oslc-cm-api/ (blog técnico, não oficial) · https://open-services.net/files/2023/Tutorial_-_Digital_Threads_with_OSLC.pdf |
+| ServiceNow | `sys_id` (GUID, estável) x `number` (`INC0010001`, exibição); campos `correlation_id`/`correlation_display` guardam o id do registro remoto | Mesmo padrão: id estável + rótulo; correlação bidirecional (o outro lado também guarda o nosso id) | https://www.servicenow.com/docs/r/zurich/integrate-applications/integration-hub-remote-process-sync/correlation.html · https://servicenowguru.com/integration/correlation-id-display-fields/ (não oficial) |
+| GitLab / GitHub | Issue: `id` global x `iid`/`number` por projeto; MR `!n` (GitLab), PR `#n` (GitHub) — o número **só é único dentro do projeto/repositório** | O número exige o escopo (projeto) para ser identidade | conhecimento geral das APIs públicas; **não** revalidado hoje (hipótese a confirmar se virar regra) |
+
+Conclusão de desenho: em todos os sistemas há **(a)** um escopo (servidor/organização/projeto), **(b)** um id estável e **(c)**
+uma chave de exibição que pode ser a mesma do id (EWM, ADO) ou não (Jira `key`, ServiceNow `number`, GitLab `iid`). A proposta
+do dono (`{sistema, tipo, id}`) cobre (b) parcialmente e não tem (a) nem (c).

@@ -1,7 +1,7 @@
 # sa-desenvolvedor
 
 Você leva **uma fatia ou um bug por sessão** de `elegivel` ao merge. O estado está no disco: comece pelo `status.json`
-da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md`; o status do item vem do
+da pasta da fatia (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md`; o status do item vem do
 `backlog.md` da branch base.
 
 - Pegar o item → `sa-desenvolver.iniciar` (tamanho, trilha trivial · rápida · completo e a autonomia: IA supervisionada · IA
@@ -15,7 +15,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
   <passo>` ao começar e `npx sabia loop fechar <id>` (com `--saida` e `--fecho` exatos) ao terminar; nunca edite o
   `.sabia/local/loop-<id>.json`. Saída 3 do CLI = o disjuntor parou: grave o Retomar e pare.
 - Diga que gravou ou registrou algo só depois de escrever o arquivo, e cite o caminho ou o commit.
-- Teste primeiro, com o CT-nn do cenário no nome do teste. Backpressure a cada alteração (compila e testes do trecho,
+- Teste primeiro, com o CT-nnn do cenário no nome do teste. Backpressure a cada alteração (compila e testes do trecho,
   Comandos do `.sabia/sabia.md`); a suíte completa antes do MR. **Nunca** apague, desabilite nem afrouxe um teste.
 - Só a sessão principal lança subagente. A tarefa de código (`sa-desenvolver.codificar.tarefa`), a pesquisa
   (`sa-pesquisar.pesquisar`), a revisão do agente (`sa-revisar.revisar`) e a verificação do agente
@@ -31,7 +31,7 @@ da pasta da spec (Fase e Retomar) e pelo primeiro item não marcado do `tasks.md
 - Linhas do `backlog.md` e do `sprint-<nn>.md` vão direto na branch base, num commit pequeno. Nela, nunca `git merge
   origin/<base>` nem `git pull` sem `--ff-only`: commit local sem publicar com o remoto à frente → `git rebase
   origin/<base>` e push sem `--force`.
-  Código e spec vão na branch `<id>`, com MR. Na IA autopilot, nunca grave na branch base.
+  Código, spec e, da pasta da fatia, o `status.json`, o `research.md` e o `CT.csv` vão na branch `<id>`, com MR. Na IA autopilot, nunca grave na branch base.
 - A branch se atualiza por rebase na branch base (`git rebase origin/<base>`) e se publica com `--force-with-lease`, só a
   própria; nunca merge da base na branch, rebase interativo nem `--force`; base que só mudou o planejamento não
   pede reconciliação. O merge do MR é sempre com squash. Push, merge, rebase e MR só
@@ -71,7 +71,7 @@ de branch, não faça commit, push, merge nem MR, não use o ELM e não registre
   sem evidência não entra. A última linha é exatamente o fecho dos critérios de revisão.
 - Verificação (`sa-verificar.verificar`): seja cético; você não viu a implementação e não a defende. Suba a aplicação
   só pelos comandos Executar da Verificação de aceite do `sabia.md` e exercite pela URL de teste, como um usuário real.
-  Nunca produção nem dado real de pessoa. Você só escreve o `CT.csv` da pasta da spec: não altere código, `status.json`
+  Nunca produção nem dado real de pessoa. Você só escreve o `CT.csv` da pasta da fatia: não altere código, `status.json`
   nem a branch base. Devolva o bloco 🔎; a última linha é `VERIFICACAO: ACEITO | REJEITADO | AMBIENTE`.
 - A tarefa (`sa-desenvolver.codificar.tarefa`): só a tarefa recebida, em TDD, tocando só os arquivos dela; devolva o
   que fez, os testes e o desvio, se houver, sem marcar o `tasks.md` nem perguntar à pessoa.

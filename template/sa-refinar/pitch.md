@@ -3,8 +3,8 @@
 ---
 # Pitch — `<planejamento>/epicos/ep-nn-<slug>/pitch.md`
 
-Uma página de texto, escrita na moldagem do épico, direto na branch base, para quem decide se vale investir. A pasta do épico nasce com ele e com a
-ficha (`sa-refinar/epico.md`); o `prd.md` nasce ao investir. Ao cancelar, a pasta fica.
+Uma página de texto, escrita na moldagem do épico, direto na branch base, para quem decide se vale investir. Parte do `pedido`, que
+está na ficha (`sa-refinar/epico.md`) desde o cadastro; o `prd.md` nasce ao investir. Ao cancelar, a pasta fica.
 
 ## Formato
 

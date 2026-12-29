@@ -1,11 +1,11 @@
 // O planejamento de cada equipe: as colunas do backlog, quem pediu, e os cenários da atualização de versão no arquivo deles.
 import fs from "node:fs";
 import path from "node:path";
-import { editarTabela } from "../acoes.mjs";
-import { COLUNAS_DO_BACKLOG } from "../conferencia.mjs";
-import { rastroDe } from "../item.mjs";
-import { CENARIOS, ehDeCenarios, MAPA } from "../mapa.mjs";
-import { celulas, lerTexto, semValor } from "../status.mjs";
+import { COLUNAS_DO_BACKLOG } from "../conferencia/conferencia.mjs";
+import { CENARIOS, ehDeCenarios, MAPA } from "../migracao/mapa.mjs";
+import { celulas, editarTabela, semValor } from "../projeto/tabela.mjs";
+import { rastroDe } from "../projeto/backlog.mjs";
+import { lerTexto } from "../projeto/texto.mjs";
 
 /** O backlog com todas as colunas: a que falta entra vazia, depois da que vem antes dela no formato. → { texto, faltavam } */
 export function completarColunas(texto) {

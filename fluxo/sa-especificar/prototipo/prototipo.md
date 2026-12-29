@@ -29,13 +29,10 @@ depende dele.
   componentes comuns, com o CSS no próprio arquivo), a pasta `exemplos/` (uma tela de cada tipo que o sistema tem: lista com filtro, formulário,
   detalhe, mensagem) e o `guia.md`, de uma página: quando usar cada exemplo, os textos padrão e o que não muda. Sem `v<N>/`, sem linha no
   ciclo e sem resposta do cliente. É opcional: sem ela, o fluxo gera do zero. O refinamento e a versão final da tela são da fatia, na pasta dela.
-- **A pasta do protótipo.** Fatia ou bug: `prototipos/` dentro da pasta da spec —
-  `.kiro/specs/<id em minúsculas>-<slug>/prototipos/` (Kiro) ou `openspec/changes/<id em minúsculas>-<slug>/prototipos/`
-  (OpenSpec), pelo `formato_spec` do `agentes.json`; a pasta da spec que ainda não existe nasce aqui, só com
-  `prototipos/`, e a `sa-desenvolver.iniciar` a reaproveita. As versões e as capturas do Playwright ficam
-  ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. O `<slug>` é o da ficha (o mesmo da
-  `sa-desenvolver.iniciar`), nunca um tirado do título: dois slugs fariam duas pastas da spec. Épico (pitch ou PRD), que ainda não tem
-  spec: `<planejamento>/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele; só copia a tela que vai refinar.
+- **A pasta do protótipo.** Fatia ou bug: `prototipos/` na pasta da fatia, ao lado da ficha,
+  `<planejamento>/fatias/<id>-<slug>/prototipos/`. As versões e as capturas do Playwright ficam
+  ali como evidência da tela aprovada, e a branch da fatia as recebe no rebase. A pasta é a que o cadastro criou: nunca crie outra com um
+  slug tirado do título. Épico (pitch ou PRD): `<planejamento>/prototipos/<id>-<slug>/`. A fatia que nasce do épico cita a versão aprovada dele; só copia a tela que vai refinar.
 
 - **A tarefa é própria.** A linha `<id> · prototipação` do ciclo tem responsável e datas dela, e pode ser de quem só faz o protótipo. O
   status do item não muda: quem o leva de `aceita` a `elegivel` é a especificação, que pode andar junto. No ELM, as horas vão na tarefa `ESP`.

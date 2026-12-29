@@ -1,0 +1,69 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unidade:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["20.12", 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm ci
+        working-directory: cli
+      - run: npm test
+        working-directory: cli
+
+  # o pacote sai uma vez só e é instalado em cada sistema, do Node mais antigo que ele promete ao mais novo
+  empacotar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm pack --pack-destination ..
+        working-directory: cli
+      - uses: actions/upload-artifact@v7
+        with: { name: pacote, path: "sabia-*.tgz" }
+  pacote:
+    needs: empacotar
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["20.12", 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}" }
+      - uses: actions/download-artifact@v8
+        with: { name: pacote }
+      - shell: bash
+        run: node testes/pacote.mjs sabia-*.tgz
+
+  navegador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+        working-directory: cli
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+        working-directory: testes/navegador

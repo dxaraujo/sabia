@@ -1,0 +1,109 @@
+/* a cerimônia: a lista do quadro, com um bloco por grupo; a linha do ponto leva o selo, os votos e quem criou */
+:root{--bom:#2E8B57}
+:root[data-modo="escuro"]{--bom:#5CC08B}
+[data-g]{--g:var(--muted)}
+[data-g="positivo"]{--g:var(--bom)}
+[data-g="negativo"]{--g:var(--critico)}
+[data-g="melhoria"]{--g:var(--atencao)}
+[data-g="acao"],[data-g="feedback"]{--g:var(--brand)}
+[data-g="licao"]{--g:var(--epico)}
+[data-g="ideia"]{--g:var(--orange)}
+.bloco.filho{box-shadow:inset 4px 0 0 var(--epico)}
+/* a repriorização do backlog: a posição, os botões de subir e descer e o item marcado a cancelar */
+td.pos{width:1%;color:var(--muted);text-align:right}
+.bl-l[draggable="true"]{cursor:grab}
+.bl-l.a-cancelar .t-tit,.bl-l.a-cancelar td.id{text-decoration:line-through;color:var(--muted)}
+.ac:disabled{opacity:.35;cursor:default}
+.ac:disabled:hover{background:none}
+.bloco summary{flex-wrap:wrap}
+.bloco summary h2{box-shadow:inset 0 -2px 0 var(--g)}
+.bloco summary a{font-size:13px}
+.ponto-l td{vertical-align:middle}
+td.tit{box-shadow:inset 3px 0 0 var(--g);overflow-wrap:anywhere}
+td.tit small{display:block;font-weight:400;color:var(--muted)}
+.ja{display:inline-block;margin-left:8px;padding:0 7px;border-radius:999px;background:var(--suave);color:var(--muted);font:500 12px/18px var(--body)}
+.voto:disabled{border-color:var(--suave-h);cursor:default}
+.voto:disabled:hover{background:none}
+.selo{display:inline-block;min-width:76px;padding:3px 10px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--g) 20%,var(--card));color:color-mix(in srgb,var(--g) 62%,var(--title));font:600 12px/18px var(--body);text-align:center}
+td.selo-c{width:112px;white-space:nowrap}
+td.quem-c{width:48px;white-space:nowrap}
+td.votos{width:240px;min-width:170px}
+.voto-l{display:flex;align-items:center;gap:8px}
+.voto{flex:none;display:grid;place-items:center;width:24px;height:24px;padding:0;border:2px solid var(--blue);border-radius:50%;background:none;color:transparent}
+.voto svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.voto:hover{background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.voto[aria-pressed="true"]{background:var(--blue);color:var(--card)}
+.trilho{flex:1;min-width:48px;height:12px;border-radius:3px;background:var(--suave);overflow:hidden}
+.trilho i{display:block;height:100%;background:var(--blue);transition:width .2s}
+.voto-l b{min-width:18px;text-align:right;color:var(--title)}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--suave);color:var(--title);font:600 10px/1 var(--display);font-style:normal}
+td.fim{width:1%;white-space:nowrap;text-align:right}
+.rm{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);font-size:13px}
+.rm:hover,.rm[data-armado]{background:var(--suave);color:var(--critico)}
+.novo{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 10px;border-top:1px solid var(--mesa)}
+.novo input,.entrar input{flex:1 1 240px;min-width:0;height:32px;padding:0 10px;border:0;border-radius:var(--r-sm);background:var(--suave);color:var(--title)}
+.novo input::placeholder,.entrar input::placeholder{color:var(--muted)}
+.novo input.de-quem{flex:0 1 220px}
+.entrar{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--title)}
+.entrar input{flex:0 1 200px}
+#aviso{font-size:13px;color:var(--title);font-weight:500}
+#aviso.erro{color:var(--critico)}
+/* os dados do ciclo: cartões com o número da equipe e, por trabalho, a barra do que fechou no prazo, depois e em aberto */
+.bom-s{--cor:var(--bom)}
+.painel{max-width:1400px;margin:0 auto 14px;padding:10px 8px 8px;border-radius:var(--r);background:var(--raia)}
+.painel>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0 6px 8px}
+.painel>header h2{font-size:14px;line-height:20px}
+.painel>header span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border-radius:8px;background:var(--card);box-shadow:var(--sombra)}
+.tile .rot{font:600 12px/16px var(--body);color:var(--muted)}
+.tile .val{font:600 26px/32px var(--display);color:var(--title);font-variant-numeric:tabular-nums}
+.tile .val small{font:500 12px/16px var(--body);color:var(--muted)}
+.tile .sub{margin-top:auto;padding-top:4px;font-size:12px;line-height:16px;color:var(--muted);font-variant-numeric:tabular-nums}
+.med{height:6px;margin:4px 0 2px;border-radius:3px;background:var(--suave);overflow:hidden}
+.med i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.estado{display:flex;align-items:baseline;gap:6px;font:600 12px/16px var(--body);color:var(--title)}
+.trab{display:grid;gap:8px;margin-top:8px;padding:10px 14px 12px;border-radius:8px;background:var(--card);box-shadow:var(--sombra)}
+.trab-l{display:grid;grid-template-columns:128px minmax(80px,1fr) 150px 120px;gap:12px;align-items:center;font-size:13px;line-height:18px}
+.trab-l b{font-weight:500;color:var(--title)}
+.trab-n{text-align:right;color:var(--title);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cab-l,.cab-l .trab-n{font-size:12px;font-weight:600;color:var(--muted)}
+.pilha{display:flex;gap:2px;height:14px}
+.pilha i{display:block;min-width:4px;border-radius:3px}
+.pilha .p,.leg .p{background:var(--blue)}
+.pilha .d,.leg .d{background:color-mix(in srgb,var(--blue) 42%,var(--card))}
+.pilha .a,.leg .a{background:var(--suave-h)}
+.leg{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;font-weight:500}
+.leg i{width:10px;height:10px;border-radius:3px}
+.leg i:not(:first-child){margin-left:8px}
+/* a retrospectiva em etapas: a faixa com a etapa atual e o botão de quem apresenta; o grupo com os pontos dele; as
+   ações de cada item; o Sim ou Não da lição */
+.etapas{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:0 20px 12px}
+.etapas ol{display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:8px;background:var(--suave);list-style:none}
+.etapas li{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:var(--r-sm);font:500 13px/18px var(--body);color:var(--muted)}
+.etapas li b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--suave-h);font:600 11px/1 var(--display);color:var(--title)}
+.etapas li.feita{color:var(--title)}
+.etapas li.atual{background:var(--card);color:var(--title);font-weight:600;box-shadow:var(--sombra)}
+.etapas li.atual b{background:var(--blue);color:var(--card)}
+.etapas p{flex:1 1 320px;font-size:13px;color:var(--title)}
+.btn:disabled{opacity:.5;cursor:default}
+.ac{height:28px;padding:0 8px;border:0;border-radius:var(--r-sm);background:none;color:var(--title);font:500 13px/1 var(--body);white-space:nowrap}
+.ac:hover,.ac[data-armado]{background:var(--suave)}
+.ac[data-armado]{color:var(--critico)}
+td.sel-c{width:1%;padding-right:0}
+.sel{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
+.membros,.acoes-i{margin:6px 0 0;padding-left:18px;font-weight:400;color:var(--ink)}
+.acoes-i{padding-left:0;list-style:none}
+.acoes-i li{margin-top:2px}
+.acoes-i b{margin-right:6px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--brand) 20%,var(--card));color:var(--title);font:600 11px/16px var(--body)}
+td.tit :is(.membros,.acoes-i) small{display:inline;margin-left:8px}
+td.item-c{min-width:200px;color:var(--title)}
+td.item-c .selo{min-width:0;margin-right:8px}
+td.manter-c{width:1%;white-space:nowrap}
+.geral,.meu-voto{color:var(--muted)}
+.meu-voto{font-size:12px}
+.seg button:disabled{cursor:default}
+dialog fieldset{display:grid;gap:6px;min-width:0;padding:0;border:0}
+dialog legend{margin-bottom:4px;padding:0;font-size:13px;font-weight:500;color:var(--title)}
+@media (max-width:820px){.etapas{padding-inline:12px}}
+@media (max-width:720px){.trab-l{grid-template-columns:1fr 1fr}.trab-l .pilha,.trab-l .leg{grid-column:1/-1;order:3}.trab-l .trab-n:last-child{display:none}}

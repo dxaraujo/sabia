@@ -1,5 +1,45 @@
 # Mudanças
 
+## 3.9.3
+
+- **O painel e o `sabia tags --juntar` voltam a gravar.** Desde a 3.7.0, a ação alterava o arquivo e parava antes do commit. Se o seu `backlog.md` ficou
+  alterado e sem commit, confira com `git diff` e faça o commit ou desfaça.
+- **O Node mínimo passa a ser o 20.12.** A 3.9.2 já não abria no 18.
+- As dependências foram para as versões mais novas: `@clack/prompts` 1.9.1 e `ws` 8.23.4.
+- **O commit que falha não desfaz mais a alteração.** O painel avisa que os arquivos mudaram, que o erro foi na hora do commit, quais arquivos são e o
+  que fazer. Vale para as ações do quadro e para o Publicar da review e da retrospectiva.
+- **A ação que falha ao levar um requisito** devolve também os requisitos já alterados: antes, a ação seguinte era recusada por alteração pendente.
+- **Segurança: o texto no lugar da data não vira HTML no painel.** No diálogo Liberar e na página do item, o "até" ou o "desde" escrito à mão no
+  `backlog.md` entrava como veio na página.
+- **O pedido que não é um endereço (`GET //`) não derruba mais o painel:** ele responde 400 e segue de pé.
+- **No kanban, uma conclusão com data no futuro não derruba mais as abas do painel.**
+- **O épico nasce com a ficha, com o pedido de quem o trouxe.** O cadastro pede o título, o pedido e quem pediu, no painel, na triagem, na moldagem e
+  no `sabia projeto`, e o pitch passa a partir desse pedido. O item que vira épico leva o pedido, quem pediu, o IB e as tags. O épico antigo, sem
+  pedido, segue funcionando: o `sabia planejamento conferir` só avisa. A busca de itens parecidos do quadro também olha o pedido.
+- **No épico, a Ficha, o Pitch e o PRD têm cada um a sua aba.** O Pitch e o PRD só aparecem quando o documento existe.
+- **Cada fatia e cada bug tem a pasta própria,** `fatias/<id>-<slug>/`, como o épico: a ficha, o `status.json`, o `research.md`, o `CT.csv`, os
+  `requisitos/` e os `prototipos/`. Na pasta do Kiro ou do OpenSpec fica só o que a ferramenta exige. O `sabia atualizar` leva os arquivos e refaz os
+  links dos Markdown do projeto que apontam para eles; o caminho citado só no texto fica, com um aviso. O que lê os caminhos antigos fora do Sabiá
+  (script, CI, o sabia-app) precisa mudar junto. A branch de um item em andamento também precisa ser atualizada: traga a branch base e rode o `sabia atualizar` nela.
+- **Ao cancelar a fatia ou o bug, só a ficha fica na pasta dela.** O `status.json`, a pesquisa, o `CT.csv` e os protótipos saem da branch base junto com
+  a pasta da spec, como antes. Se o item parece já mergeado (a pasta da spec está na base, ou a branch dele já está contida nela), o painel pede a
+  confirmação, e a `obs` registra quem confirmou o cancelamento depois do merge.
+- **Cancelar um item em andamento fecha o MR.** Na `sa-status.situacao`, com o "sim", o MR aberto fecha sem merge, com o motivo num comentário, e a
+  worktree do autopilot sai. Apagar a branch e o loop continua com você: o fluxo e o painel passam os comandos prontos, com o nome da branch. Pede o
+  `mcp-gitlabpr` 2.4.1, que o `npx sabia atualizar` leva.
+- **Os cenários passam a ser escritos em Gherkin, no `<id>-<slug>.feature` da pasta da fatia,** em português (`# language: pt`), um por caso de
+  teste com a tag `@CT-001`. A ficha só diz o nome do arquivo, no campo `cenarios`; o cenário que vem de um critério da história leva a tag
+  `@HF-<id>:<h.n>` e os passos inteiros, e o que vale para vários dados usa um Esquema do Cenário com Exemplos. A HF continua como é. O caso de teste
+  passa a ter três dígitos (`CT-001`), e o `CT.csv`, que não vai mais ao ELM, tem uma coluna por informação (`ct;cenario;requisito;resultado;obtido;massa;mr;responsavel;data`).
+  O `npx sabia requisitos delta` escreve os cenários com GIVEN, WHEN e THEN e o texto em português, que é o que o `openspec validate --strict`
+  aceita, e liga o `.feature`. O `sabia planejamento conferir` acusa o `.feature` que falta, o cenário sem a tag e o CT do `CT.csv` sem cenário.
+  O `sabia atualizar` leva os cenários de cada ficha ao `.feature` (o que só citava a história ganha os passos dela), troca o `CT-01` por `CT-001` no
+  planejamento e nas specs e converte o `CT.csv`; o código do projeto não muda, e o teste marcado com `CT-01` continua valendo. O que lê os cenários
+  da ficha ou o `CT.csv` fora do Sabiá (script, CI, o sabia-app) precisa mudar junto.
+- **Cancelar o item que não tem branch** (a sustentação, o bug que não começou) não mostra mais `git branch -D <branch>`.
+- **A data precisa existir no calendário:** o cadastro da sustentação recusa `2027-02-31`, e o `sabia planejamento conferir` acusa a que já está gravada.
+- As páginas iniciais da review e da retrospectiva não dão mais erro de script, e o `sabia -h` separa o comando da descrição.
+
 ## 3.9.2
 
 - **O Sabiá só lê o formato da própria versão.** Saíram do CLI, do painel, das skills, dos templates e dos schemas tudo o que lia ou explicava

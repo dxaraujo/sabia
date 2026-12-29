@@ -1,12 +1,13 @@
 // O épico de antes da ficha: o que o pitch e o PRD tinham de estruturado vai ao JSON, e neles fica o texto.
 import fs from "node:fs";
 import path from "node:path";
-import { doTextoParaFicha, partir } from "../epico.mjs";
-import { idDoNome, partesDoId } from "../equipes.mjs";
-import { fichaDoEpico, serializar } from "../ficha.mjs";
-import { asCopias, doOficial } from "../requisitos.mjs";
-import { comFimDeLinha, lerTexto, tabela } from "../status.mjs";
+import { doTextoParaFicha, partir } from "../projeto/epico.mjs";
+import { idDoNome, partesDoId } from "../projeto/equipes.mjs";
+import { fichaDaPasta, serializar } from "../projeto/ficha.mjs";
+import { asCopias, doOficial } from "../requisitos/requisitos.mjs";
 import { asDecisoes, dataEm, doComentarios, doEmAberto, linhasDa, semVazios, valor } from "./documentos.mjs";
+import { comFimDeLinha, lerTexto } from "../projeto/texto.mjs";
+import { tabela } from "../projeto/tabela.mjs";
 
 const cel = (x) => x.replace(/\s+/g, " ").replace(/(?<!\\)\|/g, "\\|").trim();
 /** Os requisitos em bloco (`### REG-x · Título`, a linha dos dados e o texto) viram a tabela, só quando todos já têm arquivo: sem ele, o texto
@@ -67,7 +68,7 @@ export function acertarEpicos(raiz, plan, backlog) {
   const dir = `${plan}/epicos`, linhas = new Map(tabela(backlog ?? "", "id").map((l) => [l.id.toLowerCase(), l])); let pastas = []; try { pastas = fs.readdirSync(path.join(raiz, dir)).filter((d) => idDoNome(d)).sort(); } catch { /* sem épicos */ }
   const ids = new Set([...asCopias(raiz, [plan]), ...doOficial(raiz)].map((r) => r.id.toLowerCase())), temArquivo = (id) => ids.has(id.toLowerCase()), fichas = [], avisos = [];
   for (const d of pastas) {
-    const arquivo = fichaDoEpico(`${dir}/${d}`), id = idDoNome(d), linha = linhas.get(id) ?? null, f = path.join(raiz, arquivo), existe = fs.existsSync(f);
+    const arquivo = fichaDaPasta(`${dir}/${d}`), id = idDoNome(d), linha = linhas.get(id) ?? null, f = path.join(raiz, arquivo), existe = fs.existsSync(f);
     const textos = ["pitch", "prd"].map((tipo) => ({ tipo, f: path.join(raiz, dir, d, `${tipo}.md`) })).filter((x) => fs.existsSync(x.f));
     if (!textos.length && !existe) continue;
     const ficha = existe ? JSON.parse(lerTexto(f)) : { id, titulo: valor(linha?.["título"]) }, antes = JSON.stringify(ficha);

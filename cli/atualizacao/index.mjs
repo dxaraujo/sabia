@@ -5,11 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { versaoMenor } from "../compilar.mjs";
-import { numerarMigracao } from "../conferencia.mjs";
-import { AGENTES_JSON, PLANEJAMENTO, lerEquipes } from "../equipes.mjs";
-import { itensDoBacklog, lerRoadmap, releasesDosItens } from "../roadmap.mjs";
-import { comFimDeLinha, lerTexto } from "../status.mjs";
+import { numerarMigracao } from "../conferencia/conferencia.mjs";
+import { AGENTES_JSON, PLANEJAMENTO, lerEquipes } from "../projeto/equipes.mjs";
+import { itensDoBacklog } from "../calculo/roadmap.mjs";
 import { migrarCfg } from "./agentes.mjs";
 import { acertarTamanhos, gravarModo, modoAMigrar } from "./acordos.mjs";
 import { converterDocumentos } from "./documentos.mjs";
@@ -17,13 +15,17 @@ import { acertarEpicos, requisitosSoNoPrd } from "./epicos.mjs";
 import { acertarAdrs, acertarIds } from "./ids.mjs";
 import { acertarExemplos, branchesPorAtualizar, requisitosEmDocs } from "./projeto.mjs";
 import { acertarPassos, copiasDePassoJuntado } from "./passos.mjs";
+import { cenariosEmGherkin, ctComTresDigitos } from "./cenarios.mjs";
 import { acertarRelator, colunasDeId, completarColunas, renomearCenarios } from "./planejamento.mjs";
-import { levarDoElm, porLevar } from "./requisitos.mjs";
+import { porLevar } from "./requisitos.mjs";
+import { pastasDasFatias } from "./pastas-das-fatias.mjs";
 import { acertarToolkits, trazerToolkits } from "./toolkits.mjs";
 import { preencherDependes, releasesParaColuna, tabelaParaSecoes } from "./roadmap.mjs";
+import { comFimDeLinha, lerTexto, plural } from "../projeto/texto.mjs";
+import { versaoMenor } from "../projeto/framework.mjs";
+import { lerRoadmap, releasesDosItens } from "../projeto/releases.mjs";
 
 const regravar = (f, texto) => fs.writeFileSync(f, comFimDeLinha(texto, fs.readFileSync(f, "utf8")));
-const qtos = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 /** O backlog e o roadmap de uma equipe, quando ela tem os dois. */
 function osDois(raiz, eq) {
   const [B, R] = ["backlog.md", "roadmap.md"].map((f) => path.join(raiz, eq.planejamento, f));
@@ -58,7 +60,7 @@ const ACERTOS = [
       const { texto, faltavam } = completarColunas(lerTexto(f));
       if (!faltavam.length) return [];
       regravar(f, texto);
-      return [`${qtos(faltavam.length, "coluna nova", "colunas novas")} no backlog: ${faltavam.join(", ")}`];
+      return [`${plural(faltavam.length, "coluna nova", "colunas novas")} no backlog: ${faltavam.join(", ")}`];
     } },
   { impacto: "O roadmap.md em tabela passa a ter uma seção por release. O Início e o Fim de cada uma ficam com você.",
     acertar(raiz, eq) {
@@ -72,7 +74,7 @@ const ACERTOS = [
       const d = osDois(raiz, eq), m = d && releasesParaColuna(lerTexto(d.R), lerTexto(d.B));
       if (!m) return [];
       regravar(d.R, m.roadmap); regravar(d.B, m.backlog);
-      return [...m.por.map((x) => `release ${x.release} em ${qtos(x.ids.length, "item", "itens")} (${x.ids.slice(0, 4).join(", ")}${x.ids.length > 4 ? "…" : ""})`),
+      return [...m.por.map((x) => `release ${x.release} em ${plural(x.ids.length, "item", "itens")} (${x.ids.slice(0, 4).join(", ")}${x.ids.length > 4 ? "…" : ""})`),
         ...m.tags.map((x) => `a ${x.release} não tem mais tags (eram ${x.tags.join(", ")}); as dos itens ficam`),
         ...(m.ficou.length ? [`${m.ficou.join(", ")} ficou na lista, sem release no backlog: confira`] : [])];
     } },
@@ -91,21 +93,26 @@ const ACERTOS = [
       const { texto, acertos } = acertarRelator(lerTexto(f));
       if (!acertos.length) return [];
       regravar(f, texto);
-      return [`${qtos(acertos.length, "item", "itens")}: ${acertos.map((a) => a.id).join(", ")}`];
+      return [`${plural(acertos.length, "item", "itens")}: ${acertos.map((a) => a.id).join(", ")}`];
     } },
   { impacto: "A ficha, o registro da sustentação e o status passam de Markdown para JSON. A DoR sai, e a Entrada e o Objetivo viram o Pedido.",
     acertar(raiz, eq) {
       const f = path.join(raiz, eq.planejamento, "backlog.md"); if (!fs.existsSync(f)) return [];
       const { convertidos, avisos } = converterDocumentos(raiz, eq.planejamento, lerTexto(f));
-      return [...(convertidos.length ? [`${qtos(convertidos.length, "documento", "documentos")} em JSON`] : []), ...avisos];
+      return [...(convertidos.length ? [`${plural(convertidos.length, "documento", "documentos")} em JSON`] : []), ...avisos];
     } },
-  { impacto: "O requisito que a fatia muda fica em fatias/<id>/requisitos/, e não mais no elm/ da pasta da spec.",
-    acertar(raiz, eq) { const { levados, avisos } = levarDoElm(raiz, eq.planejamento); return [...(levados.length ? [`${qtos(levados.length, "requisito", "requisitos")} na pasta da fatia`] : []), ...avisos]; } },
   { impacto: "O épico ganha uma ficha em JSON, na pasta dele, com a decisão de investimento, a aprovação do PRD, os requisitos, as decisões, as perguntas, as mudanças e os comentários. O pitch.md e o prd.md ficam só com o texto.",
     acertar(raiz, eq) {
       const f = path.join(raiz, eq.planejamento, "backlog.md"); if (!fs.existsSync(f)) return [];
       const { fichas, avisos } = acertarEpicos(raiz, eq.planejamento, lerTexto(f));
-      return [...(fichas.length ? [`${qtos(fichas.length, "épico", "épicos")} com ficha`] : []), ...avisos];
+      return [...(fichas.length ? [`${plural(fichas.length, "épico", "épicos")} com ficha`] : []), ...avisos];
+    } },
+  { impacto: "Cada fatia e cada bug ganha a pasta própria, fatias/<id>-<slug>/, com a ficha, o status, a pesquisa, o CT.csv, os requisitos e os protótipos. Na pasta da spec fica só o que o Kiro ou o OpenSpec exige.",
+    acertar(raiz, eq) { const { itens, avisos } = pastasDasFatias(raiz, eq.planejamento); return [...(itens.length ? [`${plural(itens.length, "item", "itens")} com a pasta própria`] : []), ...avisos]; } },
+  { impacto: "Os cenários saem da ficha e vão para o <id>-<slug>.feature da pasta da fatia, em Gherkin, um por CT com a tag @CT-nnn; a ficha só diz o nome do arquivo. O CT.csv deixa o formato de importação do ELM e passa a ter uma coluna por informação.",
+    acertar(raiz, eq) {
+      const { fichas, cts, avisos } = cenariosEmGherkin(raiz, eq.planejamento);
+      return [...(fichas.length ? [`${plural(fichas.length, "ficha", "fichas")} com os cenários no .feature`] : []), ...(cts.length ? [`${plural(cts.length, "CT.csv", "CT.csv")} no formato novo`] : []), ...avisos];
     } },
   { impacto: "Na migração do legado, cada pergunta, descoberta e casa do molde tem um id fixo, que a ficha cita.",
     acertar(raiz, eq) {
@@ -124,6 +131,8 @@ const DO_PROJETO = [
   { impacto: "Alguns passos dos fluxos foram juntados a outros. O que o projeto inseriu depois deles passa ao passo de hoje.", acertar: acertarPassos },
   { impacto: "O toolkit fica dentro do projeto e vai com ele no git, e não mais na pasta do usuário.", acertar: trazerToolkits },
   { impacto: "O toolkit não traz mais agente: a skill do passo vai ao subagente que faz a tarefa.", acertar: acertarToolkits },
+  { impacto: "O caso de teste tem três dígitos: CT-01 passa a CT-001 no planejamento e nas specs. O código do projeto não muda, e o teste marcado com CT-01 continua valendo pelo CT-001.",
+    acertar: (raiz) => { const m = ctComTresDigitos(raiz); return m.length ? [`CT-nnn em ${plural(m.length, "arquivo", "arquivos")}`] : []; } },
 ];
 
 /** As equipes do agentes.json, já no formato de hoje: o arquivo só é regravado no fim. Com erro nele, lança: pular a equipe calado deixaria

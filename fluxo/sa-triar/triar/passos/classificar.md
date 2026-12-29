@@ -23,12 +23,12 @@ O item aceito no passo `decidir`.
    | bug | passos · atual · esperado · reproduzido (`sim` · `não` · `detalhe insuficiente`); reproduza só quando é barato · requisito (se souber) |
    | fatia | pedido · quem pediu · requisito (se souber) |
    | sustentação | pedido · pedido por · prazo |
-   | épico | só a linha |
+   | épico | pedido · quem pediu |
 
    `requisito (se souber)` vai ao `requisito_citado` da ficha; sem ele, o campo não aparece.
 
 6. **Troca de série.** O tipo novo tem série diferente da do id que o item já tem (fatia ou bug ↔ épico ou
-   sustentação, ou outra categoria): nasce a linha da série certa, com `veio de <id>` na `obs`, e a antiga fica
+   sustentação, ou outra categoria): nascem a linha da série certa, com `veio de <id>` na `obs`, e o corpo dela, com o pedido do item, e a antiga fica
    `cancelada` com `virou <novo id>`. O id nunca muda. Entre fatia e bug, só a coluna tipo muda.
 
 ## Saída

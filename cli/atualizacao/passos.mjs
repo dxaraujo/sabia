@@ -1,7 +1,8 @@
 // Os passos dos fluxos que foram juntados a outro.
 import fs from "node:fs";
 import path from "node:path";
-import { comFimDeLinha, lerTexto } from "../status.mjs";
+import { comFimDeLinha, lerTexto } from "../projeto/texto.mjs";
+import { lerJsonOuNulo } from "../projeto/json.mjs";
 
 /** O fluxo e, nele, o id antigo de cada passo → o passo de hoje. */
 const JUNTADOS = {
@@ -16,7 +17,6 @@ const JUNTADOS = {
   "sa-status.pendencias": { "trava-de-artefato": "mesmo-requisito" },
 };
 
-const json = (f) => { try { return JSON.parse(lerTexto(f)); } catch { return null; } };
 const nomes = (dir) => { try { return fs.readdirSync(dir); } catch { return []; } };
 const gravar = (f, texto) => fs.writeFileSync(f, comFimDeLinha(texto, fs.readFileSync(f, "utf8")));
 const doProjeto = (q) => `.sabia/fluxo/${q.replace(".", "/")}`;
@@ -36,7 +36,7 @@ function acertarInseridos(raiz) {
 function acertarLoops(raiz) {
   const dir = path.join(raiz, ".sabia", "local");
   return nomes(dir).filter((n) => /^loop-.*\.json$/.test(n)).flatMap((n) => {
-    const f = path.join(dir, n), loop = json(f); let mudou = false;
+    const f = path.join(dir, n), loop = lerJsonOuNulo(f); let mudou = false;
     for (const fluxo of loop?.fluxos ?? []) for (const t of fluxo.tentativas ?? []) for (const p of t.passos ?? []) {
       const novo = Object.hasOwn(JUNTADOS[fluxo.fluxo] ?? {}, p.passo) ? JUNTADOS[fluxo.fluxo][p.passo] : null;
       if (novo) { p.passo = novo; mudou = true; }

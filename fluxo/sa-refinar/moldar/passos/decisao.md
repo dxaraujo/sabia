@@ -17,7 +17,7 @@ A decisão de investimento é de quem tem `produto` no `equipe.json`. Sem essa p
 | cabe em G (não é épico) | status `cancelado`, coluna `motivo` `virou ft-nnn · desde <hoje>` | `decisao`: `cancelar`, com `por`, `em` e o `motivo` `cabe em G, virou ft-nnn` | `ep-nn cancelar` |
 
 **Cabe em G**: a fatia nasce pelo passo `cadastro`, já `aceita` (com o tamanho), com `veio de ep-nn` na
-`obs` e a ficha curta com o Pedido tirado do pitch. A linha do épico, a da fatia, o `pitch.md` e a ficha do épico vão no mesmo commit.
+`obs` e a ficha curta com o `pedido` do épico (o épico antigo, sem ele: o Problema do pitch). A linha do épico, a da fatia, o `pitch.md` e a ficha do épico vão no mesmo commit.
 
 ## Saída
 

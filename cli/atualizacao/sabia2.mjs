@@ -2,11 +2,10 @@
 // iterações em ccm.equipes.<sigla>, sem mudar valor.
 import fs from "node:fs";
 import path from "node:path";
-import { AGENTES_JSON, PLANEJAMENTO, errosDeEquipes } from "../equipes.mjs";
+import { errosDeEquipes, PLANEJAMENTO } from "../projeto/equipes.mjs";
 
 const PASTA_PA = ".sabia/config/elm", DA_EQUIPE = ["time", "backlog", "iteracoes"];
 const ADR = ".sabia/adr";
-const lerJson = (f) => JSON.parse(fs.readFileSync(f, "utf8").replace(/^\uFEFF/, ""));
 const min = (x) => String(x).toLowerCase();
 
 /** O agentes.json do Sabiá 2 com a equipe: `equipes` com a sigla, sem `produto` e
@@ -97,8 +96,3 @@ export function moverAdrs(raiz, cfg, exec) {
   return { cfg: { ...cfg, adr: ADR }, movidos };
 }
 
-/** O agentes.json do projeto, lido (nulo sem ele). */
-export function cfgDe(raiz) {
-  const f = path.join(raiz, AGENTES_JSON);
-  return fs.existsSync(f) ? lerJson(f) : null;
-}

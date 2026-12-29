@@ -9,7 +9,7 @@
    {"id": "concluir", "saidas": {"recusa que persiste": "devolver"}},
    {"id": "ligar-artefatos"},
    {"id": "ib", "saidas": {"feito": "devolver"}},
-   {"id": "cancelar", "saidas": {"vira épico: copiar o ib para a linha ep-nn": "gravar", "demais casos": "devolver", "workflow sem cancelamento (precondicao)": "devolver"}},
+   {"id": "cancelar", "saidas": {"virou épico, e a linha ep-nn está sem o ib: copiar": "gravar", "demais casos": "devolver", "workflow sem cancelamento (precondicao)": "devolver"}},
    {"id": "gravar", "de": "commit-na-branch-base"},
    {"id": "devolver"}
  ]}

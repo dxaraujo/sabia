@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-A pasta da spec (no OpenSpec, a arquivada), o `npx sabia requisitos situacao <id>`, a seção ELM do `.sabia/sabia.md` (`ET as-built`) e
+A pasta da spec (no OpenSpec, a arquivada), a da fatia com o `status.json`, o `npx sabia requisitos situacao <id>`, a seção ELM do `.sabia/sabia.md` (`ET as-built`) e
 o `equipe.json`.
 
 ## Faça
@@ -21,8 +21,8 @@ o `equipe.json`.
    de cada requisito, mostra a prévia, publica, anota o número dos novos e grava a `publicacao` `publicada <AAAA-MM-DD>`. Voltou sem
    `publicada` gravada, com algo a publicar (o "sim" negado, o ELM não configurado ou algo pulado) → item 5.
 5. **Pendente.** Sem o sim, pessoa sem nenhuma das três booleanas, ou a volta sem `publicada` → diga que a publicação fica devida e será cobrada no painel, com a
-   idade, e grave a `publicacao` `pendente` no `status.json` da spec (no OpenSpec, o
-   arquivado; já gravada pela `sa-elm.publicar`, fica), pelo commit direto na branch base (passo `gravar`, commit `ft-nnn publicação pendente`), e mostre quem
+   idade, e grave a `publicacao` `pendente` no `status.json` da fatia
+   (já gravada pela `sa-elm.publicar`, fica), pelo commit direto na branch base (passo `gravar`, commit `ft-nnn publicação pendente`), e mostre quem
    pode publicar.
 
 ## Pare se

@@ -157,7 +157,7 @@
           "origem": {
             "type": "string",
             "minLength": 1,
-            "description": "tarefa N.M, MR !<n> ou CT-nn.",
+            "description": "tarefa N.M, MR !<n> ou CT-nnn.",
             "x-banco": "a criar"
           },
           "regra_proposta": {

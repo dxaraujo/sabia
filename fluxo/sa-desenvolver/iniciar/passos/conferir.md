@@ -4,7 +4,7 @@
 ## Entrada
 
 O item da entrada comum (fatia ou bug, sem branch `<id>` publicada ou com a branch que voltou na virada), a linha dele no `backlog.md` da branch base, o
-`sprint-<nn>.md` aberto (o de maior chave), o `acordos.json` e a ficha `<planejamento>/fatias/ft-nnn-<slug>.json`.
+`sprint-<nn>.md` aberto (o de maior chave), o `acordos.json` e a ficha `<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json`.
 
 ## Faça
 

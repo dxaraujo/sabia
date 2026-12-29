@@ -8,5 +8,5 @@
 ## Faça
 
 Arquivo em `<planejamento>/sustentacao/**` além do `<ID>-<slug>.json`, ou `*.csv` / `*.xlsx` fora do `CT.csv`
-da spec → quem versionou tira do git (o dado vai para
+da pasta da fatia (`<planejamento>/fatias/<id>-<slug>/CT.csv`) → quem versionou tira do git (o dado vai para
 `.sabia/local/sustentacao/<ID>/`).

@@ -28,8 +28,8 @@ requisito.
 - Corpo pelo template do tipo (`requisitos/template-hf.md`, `requisitos/template-uc.md`, `requisitos/template-reg.md`, `requisitos/template-msg.md`,
   `requisitos/template-el.md`, `requisitos/template-gl.md`, `requisitos/template-rf.md`, `requisitos/template-rnf.md`), e o começo do arquivo pelo
   `sa-elm/elm-arquivo.md`, com a fonte em `sources`.
-- **HF:** os cenários Dado · Quando · Então do requisito, com o Então verificável. Sem CT.csv: os CT-nn nascem na
-  ficha.
+- **HF:** os cenários Dado · Quando · Então do requisito, com o Então verificável. Os CT-nnn nascem no
+  `.feature` da fatia, que traz os passos do critério com a tag `@HF-<id>:<h.n>`.
 - **UC:** só com Casos de uso = `sim`; o comportamento novo vai em HF.
 - **RF e RNF:** só quando o pedido traz uma capacidade ou uma métrica que vale por si (contrato, norma, requisito de qualidade); o comportamento continua em HF ou UC.
 - **EL:** só com Telas = `sim`, e a fonte é o protótipo aprovado (uma decisão `Protótipo v<N> aprovado`). Sem ele →

@@ -15,4 +15,4 @@
 # Importar backlog — Defeitos e Itens de Backlog do EWM
 
 Uso raro, só a pedido. Traz do EWM os Defeitos e os Itens de Backlog que ainda não estão no `backlog.md` e grava
-cada um como linha `nova` pelo cadastro comum. A triagem vem depois.
+cada um como linha `nova` (épico: `a-moldar`) pelo cadastro comum. A triagem vem depois.

@@ -20,7 +20,7 @@ sources: [{id: D-02}, {id: cor-ata-03 [12:40]}]
 ```
 
 - **Onde:** o oficial, em `.sabia/planejamento/requisitos/<funcionalidade>/`, um só para todas as equipes, que ninguém edita à mão. A
-  cópia de quem o cria ou muda, em `requisitos/`, na pasta do épico (até o PRD ser aprovado) ou em `fatias/<id>/` (até o MR mesclado).
+  cópia de quem o cria ou muda, em `requisitos/`, na pasta do épico (até o PRD ser aprovado) ou em `fatias/<id>-<slug>/` (até o MR mesclado).
 - **Nome e id:** `<id>-<slug>.md`, com o título em kebab-case, sem acento, até 5 palavras. O que veio do ELM, `REG-2101`; o que
   nasceu aqui, `HF-emprestimo-04`. O id não muda, nem quando o requisito ganha número no ELM.
 - **Quem preenche:** o comando `npx sabia requisitos` grava todos os campos, menos `title`, `sources` e o `status: draft` de quem

@@ -6,3 +6,9 @@ __pycache__/
 
 # o framework empacotado pelo prepack do npm (cli/empacotar.mjs)
 cli/framework/
+
+# dependências dos testes de navegador
+node_modules/
+
+# o índice do CodeGraph
+.codegraph/

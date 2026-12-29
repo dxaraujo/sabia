@@ -1,5 +1,5 @@
 ---
-{"resumo": "Mostra os cenários CT-nn da spec e o 🔎 da Evidência do MR; a pessoa escolhe os do risco, sobe os módulos (dois ou mais), a sa-verificar.verificar os roda num subagente de contexto novo e a pessoa exercita e confirma cada resultado."}
+{"resumo": "Mostra os cenários CT-nnn da spec e o 🔎 da Evidência do MR; a pessoa escolhe os do risco, sobe os módulos (dois ou mais), a sa-verificar.verificar os roda num subagente de contexto novo e a pessoa exercita e confirma cada resultado."}
 ---
 ## Entrada
 
@@ -7,7 +7,7 @@ A branch `<branch>` atualizada, com a pasta de trabalho (passo `branch`).
 
 ## Faça
 
-1. Mostre os cenários CT-nn da spec (na trivial, os da ficha) e o 🔎 da Evidência do MR.
+1. Mostre os cenários CT-nnn da spec (na trivial, os do `.feature`) e o 🔎 da Evidência do MR.
 2. A pessoa escolhe os cenários do risco; o padrão são todos os que o Risco do MR cita.
 3. Com mais de um módulo na Verificação de aceite do `sabia.md` (ex.: API e front-end), suba você, antes de lançar:
    a linha Dependências de cada módulo, se a pasta não tem as dependências, e cada Executar em segundo plano, com a

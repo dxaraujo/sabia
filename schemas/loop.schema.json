@@ -12,7 +12,7 @@
     "pasta": {"type": "string", "minLength": 1, "description": "Onde se trabalha, relativa à raiz do projeto: . (a branch atual) ou .sabia/local/wt/<id> (a worktree). No item em mais de um repositório, a do principal."},
     "branch": {"type": ["string", "null"], "description": "A branch da pasta, pelo git."},
     "status": {"type": "string", "minLength": 1, "description": "O status do item no backlog.md."},
-    "fase": {"$ref": "#/$defs/fase", "description": "A Fase do status.json da pasta da spec (trivial, sem status.json: —)."},
+    "fase": {"$ref": "#/$defs/fase", "description": "A Fase do status.json da pasta da fatia (trivial, sem status.json: —)."},
     "disjuntor": {
       "type": "object",
       "description": "O disjuntor do acordos.json da equipe, copiado a cada loop iniciar.",

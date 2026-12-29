@@ -1,0 +1,4 @@
+/* O que é só do quadro. */
+.cartao a.id,.lista a.id{color:inherit;text-decoration:none}
+.cartao a.id:hover,.lista a.id:hover{text-decoration:underline}
+.cartao[data-card]{cursor:pointer}

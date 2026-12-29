@@ -1,5 +1,5 @@
 ---
-{"resumo": "Devolve a quem chamou o bloco 🔎 (tabela por CT-nn, contagem, Fora dos cenários e VERIFICACAO na última linha), sem commit; o commit do CT.csv, o push e o comentário no MR são de quem chamou."}
+{"resumo": "Devolve a quem chamou o bloco 🔎 (tabela por CT-nnn, contagem, Fora dos cenários e VERIFICACAO na última linha), sem commit; o commit do CT.csv, o push e o comentário no MR são de quem chamou."}
 ---
 ## Entrada
 
@@ -12,7 +12,7 @@ Os resultados por cenário (passo `executar`), a seção Fora dos cenários (pas
 
 ```
 🔎 Verificação ft-<nnn> · <AAAA-MM-DD>
-| CT-nn | Resultado | Esperado × obtido | Evidência |
+| CT-nnn | Resultado | Esperado × obtido | Evidência |
 |---|---|---|---|
 Cenários: <a> ✅ · <r> ❌ · <e> ⚠️ · <p> 🔁
 Fora dos cenários: — | <tipo> · <passos · atual · esperado>

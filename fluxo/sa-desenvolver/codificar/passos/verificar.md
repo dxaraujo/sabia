@@ -1,5 +1,5 @@
 ---
-{"resumo": "Verificação do agente: sa-verificar.verificar num subagente com a skill do papel, bloco 🔎 por CT-nn e CT.csv na rápida e no completo."}
+{"resumo": "Verificação do agente: sa-verificar.verificar num subagente com a skill do papel, bloco 🔎 por CT-nnn e CT.csv na rápida e no completo."}
 ---
 ## Entrada
 
@@ -21,7 +21,8 @@ A branch revisada, sem BLOQUEANTE aberto.
 5. ❌ → tarefa. 🔁 → decida antes do MR: código errado vira ❌; a spec muda → Em aberto ao especificador.
    "Fora dos cenários" do 🔎 → passo `cadastro` (`obs` `origem ft-nnn`).
 6. `AMBIENTE`: a pessoa decide (na IA autopilot, `precisa da pessoa: ambiente`).
-7. Commit do `CT.csv` na branch.
+7. Commit do `CT.csv` na branch. O cenário que o 🔎 trouxe com um `CT-nnn` novo (o que o `.feature` não tinha) vai ao `.feature` da fatia,
+   num commit na branch base (`commit-na-branch-base`).
 
 ## Saída
 

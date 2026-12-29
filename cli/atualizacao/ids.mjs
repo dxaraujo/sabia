@@ -4,8 +4,9 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { PLANEJAMENTO } from "../equipes.mjs";
-import { lerTexto, tabela } from "../status.mjs";
+import { PLANEJAMENTO } from "../projeto/equipes.mjs";
+import { lerTexto } from "../projeto/texto.mjs";
+import { tabela } from "../projeto/tabela.mjs";
 
 const ANTIGO = /^[A-Za-z]{2,3}-\d{1,5}$/, NO_NOME = /^([A-Za-z]{2}-\d{1,5})(?=-|\.)/, SERIES = /^(EP|FT|AT|IM|BD|IN|OP|EX)-/i;
 const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), min = (x) => x.toLowerCase();

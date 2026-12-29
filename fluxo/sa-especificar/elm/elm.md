@@ -1,6 +1,6 @@
 ---
 {"fluxo": "elm", "dono": "sa-especificador",
- "quando": ["o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia em fatias/<id>/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar os requisitos da cor-ft-031", "alterei cor-ft-031", "refazer a mescla da cor-ft-031"],
+ "quando": ["o texto dos requisitos que a fatia ou o bug muda (HF, UC, REG, MSG, EL, GL, RF, RNF), com ou sem ELM: a cópia em fatias/<id>-<slug>/requisitos/, a edição pela autonomia da ficha e a aprovação do especificador; chamado pela sa-refinar.detalhar ou direto", "editar os requisitos da cor-ft-031", "alterei cor-ft-031", "refazer a mescla da cor-ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm", "elm-pelo-especificador", "elm-aprovado-no-merge"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "especificador", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "sincronizar", "fatia ou bug concluida com 'publicacao: pendente' (refazer a mescla do artefato que a publicação pulou)": "pasta"}},
@@ -21,7 +21,7 @@
 Vale com e sem ELM, para a fatia de épico e a avulsa. Cada requisito é um arquivo:
 
 - **o oficial**, em `.sabia/planejamento/requisitos/<funcionalidade>/`, um só para todas as equipes. Ninguém o edita à mão;
-- **a cópia da fatia**, em `<planejamento>/fatias/<id>/requisitos/`. Só ela se edita. Volta ao oficial com o MR mesclado
+- **a cópia da fatia**, em `<planejamento>/fatias/<id>-<slug>/requisitos/`. Só ela se edita. Volta ao oficial com o MR mesclado
   (`sa-desenvolver.encerrar.concluir`), e até lá o texto do oficial é o que vale.
 
 Para cada artefato afetado da ficha cujo texto muda, este fluxo abre a cópia, edita pela autonomia da `especificacao` da

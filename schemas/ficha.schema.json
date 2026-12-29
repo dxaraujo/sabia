@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/ficha.schema.json",
   "title": "Ficha da fatia e do bug",
-  "description": "A ficha em fatias/<id>-<slug>.json. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece.",
+  "description": "A ficha em fatias/<id>-<slug>/<id>-<slug>.json. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece.",
   "type": "object",
   "required": [
     "id",
@@ -139,7 +139,7 @@
     "esperado": {
       "type": "string",
       "minLength": 1,
-      "description": "No bug, o que devia acontecer. Vira o CT-01.",
+      "description": "No bug, o que devia acontecer. Vira o CT-001.",
       "x-banco": "a criar"
     },
     "reproduzido": {
@@ -193,78 +193,10 @@
       }
     },
     "cenarios": {
-      "type": "array",
-      "minItems": 1,
+      "type": "string",
+      "pattern": "^[^/\\\\]+\\.feature$",
       "x-banco": "a criar",
-      "description": "Os cenários.",
-      "items": {
-        "type": "object",
-        "required": [
-          "numero",
-          "titulo"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "numero": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "O n do CT-nn; não se renumera.",
-            "x-banco": "a criar"
-          },
-          "titulo": {
-            "type": "string",
-            "minLength": 1,
-            "description": "O título.",
-            "x-banco": "a criar"
-          },
-          "dado": {
-            "type": "string",
-            "minLength": 1,
-            "description": "O ponto de partida.",
-            "x-banco": "a criar"
-          },
-          "quando": {
-            "type": "string",
-            "minLength": 1,
-            "description": "O que acontece.",
-            "x-banco": "a criar"
-          },
-          "entao": {
-            "type": "string",
-            "minLength": 1,
-            "description": "O resultado verificável, com valores.",
-            "x-banco": "a criar"
-          },
-          "requisito": {
-            "type": "string",
-            "minLength": 1,
-            "description": "O cenário que já está na história do requisito, citado e não copiado: HF-emprestimo-04 1.2.",
-            "x-banco": "a criar"
-          }
-        },
-        "oneOf": [
-          {
-            "required": [
-              "dado",
-              "quando",
-              "entao"
-            ],
-            "properties": {
-              "requisito": false
-            }
-          },
-          {
-            "required": [
-              "requisito"
-            ],
-            "properties": {
-              "dado": false,
-              "quando": false,
-              "entao": false
-            }
-          }
-        ]
-      }
+      "description": "O nome do .feature da pasta da fatia, com os cenários em Gherkin (template sa-refinar/feature.md)."
     },
     "nao_muda": {
       "type": "string",

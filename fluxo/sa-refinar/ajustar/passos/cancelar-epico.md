@@ -1,5 +1,5 @@
 ---
-{"resumo": "Cancela o épico e as fatias abertas dele, tirando as pastas de spec; com fatia em andamento, para."}
+{"resumo": "Cancela o épico e as fatias abertas dele, tirando as pastas de spec e o que não é a ficha nas pastas delas; com fatia em andamento, para."}
 ---
 ## Entrada
 
@@ -9,7 +9,8 @@ O épico e o motivo aprovados no passo `previa`.
 
 1. Alguma fatia do épico `em-andamento` → diga "conclua ou cancele antes FT-…" e não grave.
 2. Senão: épico `cancelado`, coluna `motivo` `<texto> · desde <hoje>`. As fatias abertas ficam `cancelada`, `motivo`
-   `épico cancelado · desde <hoje>`, e as pastas de spec delas saem (`git rm`). A pasta do épico fica.
+   `épico cancelado · desde <hoje>`, e as pastas de spec delas saem (`git rm`), com tudo o que não é a ficha nas pastas delas
+   (`<planejamento>/fatias/<id>-<slug>/`). A pasta do épico fica.
    No mesmo commit, `npx sabia requisitos soltar <id>` no épico e em cada fatia. Os requisitos aprovados que ninguém implementou e que
    a prévia disse que saem → `npx sabia requisitos desfazer <ep-nn>`, sem perguntar de novo: o novo sai do projeto, e o
    alterado volta ao texto anterior. O que uma fatia concluída já implementou fica.

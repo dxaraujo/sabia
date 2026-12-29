@@ -8,5 +8,13 @@
     "O item se diz sempre pelo id completo: ft-031 sozinho não vale mais, e o comando mostra o certo.",
     "O requisitos migrar saiu: quem leva os requisitos ao lugar de hoje é o atualizar.",
     "O toolkit que usa o id de passo sa-codificar.codificar.tarefa não instala mais: peça a versão nova a quem o mantém."
+  ] },
+  { "versao": "3.9.3", "impactos": [
+    "O Node mínimo passa a ser o 20.12.",
+    "Cadastrar um épico pede o pedido, e a ficha dele nasce junto. O épico que já existe sem pedido segue valendo e só recebe um aviso.",
+    "O status.json, o research.md, o CT.csv e os protótipos saem da pasta do Kiro ou do OpenSpec, também da arquivada, e vão para fatias/<id>-<slug>/, com a ficha e os requisitos. Os links dos Markdown são refeitos; o caminho citado só no texto, não. Script, CI ou o sabia-app que leem os caminhos antigos precisam mudar junto.",
+    "A branch de um item em andamento também precisa ser atualizada, para os arquivos irem à pasta da fatia: traga a branch base e rode npx sabia atualizar nela.",
+    "Quando o commit de uma ação do painel falha, a alteração fica nos arquivos, e o painel diz o que fazer.",
+    "Os cenários ficam no .feature da pasta da fatia, e o caso de teste passa a CT-nnn: script, CI ou o sabia-app que leem os cenarios da ficha ou o CT.csv no formato do ELM (Tipo;Resumo;Responsável;Descrição) precisam mudar junto."
   ] }
 ]

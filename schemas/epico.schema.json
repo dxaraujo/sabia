@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/epico.schema.json",
   "title": "Ficha do épico",
-  "description": "A ficha em epicos/<id>-<slug>/<id>-<slug>.json, ao lado do pitch.md e do prd.md: eles são o texto para quem lê e aprova, e aqui fica o que é estruturado. O campo sem conteúdo não aparece.",
+  "description": "A ficha em epicos/<id>-<slug>/<id>-<slug>.json, que nasce no cadastro, com o pedido. Ao lado dela ficam o pitch.md e o prd.md, quando existem: eles são o texto para quem lê e aprova, e aqui fica o que é estruturado. O campo sem conteúdo não aparece.",
   "type": "object",
   "required": [
     "id",
@@ -28,6 +28,12 @@
       "maxLength": 120,
       "x-banco": "ITEM.TE_TITULO",
       "description": "O título do item, o mesmo do backlog.md."
+    },
+    "pedido": {
+      "type": "string",
+      "minLength": 1,
+      "x-banco": "DOCUMENTO.TE_PEDIDO",
+      "description": "O que a pessoa trouxe, gravado no cadastro. O pitch parte dele, e a moldagem não o muda. O cadastro o exige; o épico cadastrado antes da 3.9.3 pode não ter."
     },
     "limite_de_investimento": {
       "type": "string",

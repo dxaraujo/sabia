@@ -1,9 +1,9 @@
 ---
 {"resumo": "Formato do status.json da fatia (rápida e completo): trilha, autonomia, fase, MR, publicação, execução, repositórios (no item em mais de um), desvios, em aberto, lições aprendidas e retomar."}
 ---
-# Status — `status.json`, na pasta da spec
+# Status — `<planejamento>/fatias/<id>-<slug>/status.json`
 
-Na branch do item. A trilha trivial não tem `status.json`: o estado fica no MR e no último commit.
+Na pasta da fatia, na branch do item. A trilha trivial não tem `status.json`: o estado fica no MR e no último commit.
 
 ```json
 {
@@ -20,7 +20,7 @@ Na branch do item. A trilha trivial não tem `status.json`: o estado fica no MR 
   ],
   "desvios": [{ "data": "2026-10-14", "tipo": "plano", "o_que": "<o que mudou>", "decisao": "<o que se decidiu>" }],
   "em_aberto": [{ "pergunta": "<a pergunta>", "para_quem": "P.O.", "bloqueia": "tarefa 2.1" }],
-  "licoes_aprendidas": [{ "licao": "<o que se aprendeu>", "origem": "CT-03", "regra_proposta": "<a regra>" }],
+  "licoes_aprendidas": [{ "licao": "<o que se aprendeu>", "origem": "CT-003", "regra_proposta": "<a regra>" }],
   "retomar": "Feito: <o que foi feito> · Próximo: <o próximo passo exato>"
 }
 ```
@@ -34,9 +34,9 @@ O schema é o `schemas/status.schema.json`. **Campo sem conteúdo não aparece**
 | `fase` | `implementando` · `revisando` · `verificando` · `pr-aberto` · `retrabalho`. Não aparece até o plano ser aprovado (`sa-plano.plano.aprovar` grava `implementando`); depois, quem conduz a codificação grava. O que está sendo feito vai no `retomar`. `em-revisao` não é fase: é derivado do MR aberto |
 | `mr` | o do repositório principal |
 | `publicacao` | `pendente` · `publicada AAAA-MM-DD`: só com ELM e requisito tocado, depois do merge. A `sa-especificar.archive` grava `pendente` e a `sa-elm.publicar`, `publicada`. Sem o campo, nada a publicar ou ainda antes do merge |
-| `execucao` | só depois do merge: a `sa-desenvolver.encerrar.concluir` grava, antes do archive, o que o `npx sabia loop resumo <id> --json` devolve (`tentativas`, `minutos`, `reprovacoes`, `teto`, `voltas_de_revisao`, `minutos_em_revisao`). Sem o campo, antes do merge ou sem o loop na máquina de quem encerrou |
+| `execucao` | só depois do merge: a `sa-desenvolver.encerrar.concluir` grava o que o `npx sabia loop resumo <id> --json` devolve (`tentativas`, `minutos`, `reprovacoes`, `teto`, `voltas_de_revisao`, `minutos_em_revisao`). Sem o campo, antes do merge ou sem o loop na máquina de quem encerrou |
 | `repositorios` | só com a seção Repositórios no `sabia.md`: um por repositório que o item toca, e sempre o principal (o da spec). Enquanto há MR aberto, quem diz o que entrou é o GitLab; a `sa-desenvolver.encerrar` grava `estado` `mesclado` e `mesclado_em` no concluir, com todos mesclados |
 | `desvios` | o que saiu do plano. `tipo` ∈ `plano` (desvio leve ou replanejamento) · `trilha` · `atribuição` (mudou de responsável) · `repositório` (um a mais ou a menos, ou o MR trocado) · `subagente` (a pesquisa ou a tarefa na própria sessão, sem a ferramenta de subagente) · `recomendação` (a decisão que a IA autopilot tomou pela recomendação do passo ou do revisor) · `aprovação` (o merge aceito sem o CI verde ou sem revisão, com quem aceitou) |
 | `em_aberto` | pergunta ao especificador ou ao P.O., ou dependência (ex.: `bd-nnn` da DDL). `para_quem` ∈ `especificador` · `P.O.` · `<usuario>` · `o revisor`. `bloqueia` ∈ `tarefa N.M` · `MR` · `merge`; o que não bloqueia nada não leva o campo. Na IA autopilot, o que gravaria na branch base entra aqui como `cadastrar: <tipo> · <título> · origem ft-<nnn>`, e cada oferta do ELM como `ELM a fazer: <a oferta>`; voltam à pessoa no resumo, e as do ELM viram ofertas no `sa-desenvolver.encerrar` |
-| `licoes_aprendidas` | gravadas antes do MR (`sa-desenvolver.codificar.mr`). `origem` ∈ `tarefa N.M` · `MR !<n>` · `CT-nn`. A curadoria é da retrospectiva do ciclo (`sa-planejamento.retrospectiva`), que leva as escolhidas ao `regras-aprendidas.md` da equipe |
+| `licoes_aprendidas` | gravadas antes do MR (`sa-desenvolver.codificar.mr`). `origem` ∈ `tarefa N.M` · `MR !<n>` · `CT-nnn`. A curadoria é da retrospectiva do ciclo (`sa-planejamento.retrospectiva`), que leva as escolhidas ao `regras-aprendidas.md` da equipe |
 | `retomar` | no manual, `codificação manual; avise quando terminar`. Falha de ambiente: `⚠️ ambiente: <o que faltou>`. Na IA autopilot, a parada: `precisa da pessoa: <motivo>`. Conflito: `conflito com a branch base`. Sem CI, o baseline: `baseline: <os vermelhos herdados \| verde>` |

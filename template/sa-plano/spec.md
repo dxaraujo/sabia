@@ -18,21 +18,21 @@ matriz abaixo, com o `status.json`.
 | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md`, delta MODIFIED, `tasks.md` |
 | completo | `requirements.md` → `design.md` → `tasks.md`, numa passada, com a revisão do agente no fim | `proposal.md`, delta, `design.md`, `tasks.md` |
 
-Rápida e completo têm também `status.json` e `CT.csv`; o completo, `research.md`; o Kiro tem `.config.kiro` e o OpenSpec,
-`.openspec.yaml`. O texto dos requisitos não fica aqui: mora em `<planejamento>/fatias/<id>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
+Na pasta da spec, o Kiro tem também `.config.kiro` e o OpenSpec, `.openspec.yaml`. O `status.json` e o `CT.csv` (rápida e completo) e o
+`research.md` (completo) ficam na pasta da fatia, `<planejamento>/fatias/<id>-<slug>/`. O texto dos requisitos não fica aqui: mora em `<planejamento>/fatias/<id>-<slug>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 
 **Os modelos de cada arquivo** estão no template do formato do `agentes.json` (`formato_spec`): o template
 `sa-plano/spec-kiro.md` ou o template `sa-plano/spec-openspec.md`. Leia só o do projeto.
 
 ## Tamanho
 
-A pasta da spec mira até 1.200 palavras na rápida e 2.500 no completo. O painel avisa quando passa; nada trava.
-Cada coisa mora num lugar só: o requisito no arquivo dele, o esperado no cenário `CT-nn`, a decisão no desenho, o comando na tarefa.
+A spec, com a pesquisa, mira até 1.200 palavras na rápida e 2.500 no completo. O painel avisa quando passa; nada trava.
+Cada coisa mora num lugar só: o requisito no arquivo dele, o esperado no cenário `CT-nnn` do `.feature`, a decisão no desenho, o comando na tarefa.
 Os outros citam pelo id.
 
 ## Regras comuns do `design.md`
 
-O esperado de cada critério de pronto é o "Então" do cenário: cite o `CT-nn`, sem copiar. O valor interno que o produz vai em
+O esperado de cada critério de pronto é o "Então" do cenário: cite o `CT-nnn`, sem copiar. O valor interno que o produz vai em
 Data Models. A decisão que atravessa fatias vira ADR no MR; a local fica aqui. Onde o
 projeto mantém ET (`ET as-built: sim` na seção ELM do `sabia.md`), Components and Interfaces, Data Models e Decisões
 técnicas (OpenSpec: Decisions) formam a ET publicada; a codificação os ajusta ao que foi feito antes do MR.
@@ -43,7 +43,7 @@ Onde o projeto mantém ET, a forma dessas seções é o template `requisitos/tem
 
 - Uma tarefa = um comportamento: o teste que falha (no bug, o que reproduz o defeito) e a implementação que o faz
   passar, na mesma `N.M`.
-- Toda tarefa diz o comando que prova que terminou e o `CT-nn` que ela cobre. A de tela diz também qual tela do protótipo ela faz.
+- Toda tarefa diz o comando que prova que terminou e o `CT-nnn` que ela cobre. A de tela diz também qual tela do protótipo ela faz.
 - Fatia com API e tela: a tarefa da API vem antes, e o contrato entre as duas fica no `design.md`.
 - Refatoração preparatória no trecho tocado entra como tarefa própria, antes da mudança, em commit separado.
 - A última tarefa é a suíte completa.

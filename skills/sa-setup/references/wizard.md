@@ -124,7 +124,7 @@ Na linha 4, as ferramentas fora dos alvos não aparecem; a pessoa acrescenta uma
 Depois da tabela do ambiente, no lugar da pergunta do W0. Os comandos são os do sistema da pessoa, só das linhas com ❌:
 
 ```
-### ⚠️ Faltam <git | Node 18+ | uv | …> nesta máquina — sem <eles | ele>, o Sabiá não roda
+### ⚠️ Faltam <git | Node 20.12+ | uv | …> nesta máquina — sem <eles | ele>, o Sabiá não roda
 Sistema: <Linux | WSL (Ubuntu) | macOS | Windows>
 
 | # | Ferramenta | Como instalar |

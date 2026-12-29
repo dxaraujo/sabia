@@ -5,12 +5,12 @@
 
 Os arquivos que o fluxo grava e a mensagem do commit. Vai direto na branch base:
 
-- tudo de `<planejamento>/` (linhas de estado, documentos, fichas, requisitos, registros, ATAs, protótipos, arquivos da migração), menos as `provas/<id>.md`;
+- tudo de `<planejamento>/` (linhas de estado, documentos, fichas, requisitos, registros, ATAs, protótipos, arquivos da migração), menos as `provas/<id>.md` e, da pasta da fatia, o `status.json`, o `research.md` e o `CT.csv`;
 - o oficial dos requisitos, `.sabia/planejamento/requisitos/`, só pelo `npx sabia requisitos`;
-- da pasta da spec, só `prototipos/`, e o `status.json` arquivado (Publicação);
+- o `status.json` da pasta da fatia, só depois do merge (a `execucao` e a `publicacao`), e o archive da spec;
 - as Regras aprendidas do `.sabia/sabia.md`, a pedido, e a pasta local do ELM (`sa-elm.baixar`).
 
-O resto da spec, as `provas/<id>.md` e o código vão na branch `<id>`, com MR.
+A spec, os três arquivos da pasta da fatia, as `provas/<id>.md` e o código vão na branch `<id>`, com MR.
 
 **A linha do trabalho** (Item · Trabalho) é a do arquivo que o `npx sabia equipe` diz em `trabalho`: no `scrum`, o
 `sprint-<nn>.md` aberto; no `kanban`, o `<planejamento>/kanban.md`, onde "sem sprint aberta" nunca se aplica. Ele nasce na
@@ -19,7 +19,7 @@ primeira linha, pelo template `sa-planejamento/kanban.md`.
 ## Faça
 
 Na IA autopilot (numa worktree) e no subagente, não grave: anote em Em aberto do `status.json` `cadastrar: <tipo> ·
-<título> · origem <id>` (ou a linha que gravaria) e volte; o resumo devolve isso à pessoa.
+<título> · <pedido> · origem <id>` (ou a linha que gravaria) e volte; o resumo devolve isso à pessoa.
 
 O comando faz o git e diz o que perguntar. `pergunte:` → faça a pergunta e, com o "sim", rode a linha `com o sim`;
 `parou:` → mostre e pare. Nunca contorne com git à mão. Com item, acrescente `--id <id>`.

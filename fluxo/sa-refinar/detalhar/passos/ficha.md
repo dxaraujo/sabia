@@ -7,7 +7,7 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 
 ## Faça
 
-1. **Ficha** `<planejamento>/fatias/ft-nnn-<slug>.json`, pelo template `sa-refinar/ficha.md`: só os campos do
+1. **Ficha** `<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json`, pelo template `sa-refinar/ficha.md`: só os campos do
    tamanho do item (P e bug: Pedido · Cenários · Não muda; M e G: mais Regras e Decisões). Artefatos afetados e Em aberto, só
    quando existem. Campo vazio não aparece. Os `comentarios` que já estão lá ficam como estão.
    No item migrado, a ficha só cita os ids (regras, `PER-nn`, `CASA-nn`, `DES-nn`): o texto deles fica nos arquivos da migração.

@@ -23,7 +23,7 @@ agente dono do fluxo.
 ```
 cadastro (qualquer pessoa ou skill) ─► triagem sa-triar.triar
   ├─ épico ───────► sa-refinar.moldar (pitch, decisão de investimento) ─► sa-prd.prd ─► sa-refinar.fatiar
-  ├─ fatia · bug ─► sa-refinar.detalhar (ficha: regras · CT-nn · Artefatos afetados + requisitos) ─► elegível ─► sa-refinar.ajustar
+  ├─ fatia · bug ─► sa-refinar.detalhar (ficha: regras · .feature CT-nnn · Artefatos afetados + requisitos) ─► elegível ─► sa-refinar.ajustar
   └─ sustentação ─► sa-atender.atender
 ciclo sa-planejamento (inicial · sprint · review · retrospectiva; no modo kanban, só inicial) · daily sa-status.painel
 desenvolvimento sa-desenvolver.iniciar ─► [sa-plano.plano] ─► sa-desenvolver.codificar ─► MR
@@ -56,12 +56,12 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
 - **Tipos e ids.** `tipo` ∈ {`épico`, `fatia`, `bug`, `sustentação`}. Séries: épico → `ep-nn`; fatia e bug →
   `ft-nnn`; sustentação → `<categoria>-nnn` (`AT` · `IM` · `BD` · `IN` · `OP` · `EX`). Fatia e bug têm `pai` `ep-nn`
   ou vazio. O próximo id é o maior da série no `backlog.md` + 1, lido depois do pull, e nunca muda: "vira épico" cria
-  a linha `ep-nn` com a obs `veio de ft-nnn`, e a FT fica `cancelada · virou ep-nn`.
+  a linha `ep-nn` com a obs `veio de ft-nnn` e a ficha dele, com o pedido da FT, que fica `cancelada · virou ep-nn`.
 - **Sigla no id.** Todo id nasce com a sigla da equipe na frente (a chave `equipes` do `agentes.json`):
   `<sigla>-<série>-<n>` (`cor-ft-031`, `cor-ep-04`, `cor-at-012`). Nos fluxos, `ft-nnn`, `ep-nn` e `<id>` são sempre o
   id completo. Tudo o que nasce do id leva o id completo:
-  ficha e registro `<id>-<slug>.json`, branch `<prefixo><id>-<slug>` e pasta da spec `<id>-<slug>` em minúsculas, worktree
-  `.sabia/local/wt/<id>`, commit e MR, a marca `<id> CT-nn` no teste, os títulos no EWM, as atas
+  ficha e registro `<id>-<slug>.json`, branch `<prefixo><id>-<slug>`, pasta da fatia e pasta da spec `<id>-<slug>` em minúsculas, worktree
+  `.sabia/local/wt/<id>`, commit e MR, a marca `<id> CT-nnn` no teste, os títulos no EWM, as atas
   `<sigla>-ata-<nn>` e a `origem <id>`.
 - **Várias equipes e vários repositórios.** Opcionais. Várias equipes: cada uma com sigla, pasta de planejamento e
   branch base ([varias-equipes.md](references/varias-equipes.md)). Vários repositórios: um principal, com o `.sabia/` e as specs, e
@@ -80,12 +80,13 @@ Não existe consolidação: o fechamento é o merge, o archive e a publicação.
   vazio segue a ordem das linhas. `tamanho` ∈ {`P`, `M`, `G`}: P = horas, M ≈ 1 dia, G = 2 a 3 dias. Maior que G é
   épico, e só o épico vai ao pitch e à decisão de investimento.
 - **Trilhas.** Quem desenvolve escolhe pelo código: `trivial` (sem arquivo de spec, tudo no MR), `rapida` ou `completo`. A trilha anda com o tamanho: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`.
-  O formato da spec vem do `formato_spec` do `agentes.json` (Kiro ou OpenSpec). A pasta da spec é `<id>-<slug>`, em minúsculas (`cor-ft-031-exportar-extrato`).
+  O formato da spec vem do `formato_spec` do `agentes.json` (Kiro ou OpenSpec). Cada fatia e cada bug tem duas pastas com o mesmo nome, `<id>-<slug>` (`cor-ft-031-exportar-extrato`): a **pasta da fatia**, em
+  `<planejamento>/fatias/`, com tudo o que é do Sabiá, e a **pasta da spec**, só com o que o Kiro ou o OpenSpec exige.
   No OpenSpec com `validar_spec`, o `openspec validate` reprova o plano antes da aprovação; o Kiro não tem validador.
 - **Sustentação.** A categoria é confirmada antes de gravar a triagem e não se recategoriza depois. Quem atende puxa
   dentro da reserva de capacidade. A IA auxilia, e a pessoa declara o item resolvido (`sa-atender.atender`).
 - **Estado na branch base.** As linhas do `backlog.md` e do `sprint-<nn>.md` (no modo kanban, do `kanban.md`) vão num commit pequeno, direto na branch base. Os documentos de planejamento (`pitch.md`, `prd.md`, fichas, requisitos) também vão
-  direto na branch base. MR só existe para código.
+  direto na branch base. O MR leva o código, a spec e, da pasta da fatia, o `status.json`, o `research.md` e o `CT.csv`.
 
 ## Aprovações
 
@@ -140,7 +141,7 @@ trabalho. Codificação e especificação têm autonomias independentes, cada um
 2. **Cerimônia do tamanho** — pelas trilhas `trivial` · `rapida` · `completo` e pelo tamanho P · M · G.
 3. **Fatias verticais** — cada fatia prova algo demonstrável e mantém os artefatos afetados.
 4. **Verificação acima de geração** — backpressure em camadas: o trecho tocado a cada alteração e a suíte completa uma
-   vez antes do MR, contra o baseline (do CI, se o projeto declara um; senão, da suíte local). A asserção que dura são os testes automatizados, marcados com o `CT-nn`.
+   vez antes do MR, contra o baseline (do CI, se o projeto declara um; senão, da suíte local). A asserção que dura são os testes automatizados, marcados com o `CT-nnn`.
 5. **Gerador ≠ avaliador** — a revisão do agente (`sa-revisar.revisar`) tem três eixos: spec · padrões · segurança. O
    aceite é da verificação (`sa-verificar.verificar`). As duas rodam num subagente de contexto novo, nunca na sessão
    que escreveu o código.
@@ -185,9 +186,9 @@ Pedido que não nomeia skill → a linha que casa. Couber em duas → pergunte q
 | `.sabia/sabia.md` | Resumo do fluxo · Equipes · Repositórios (com mais de um) · Projeto · Especificação · Comandos · Verificação de aceite · Sustentação · ELM · Desvios de toolkit · Tipos com skill de toolkit · Regras aprendidas (as do repositório) |
 | `.sabia/config/` | `agentes.json` (as escolhas do projeto e a entrada do gerador), `elm/pa_<nome>.json` (da `sa-elm.setup`) e `elk/elk-<ambiente>.json` |
 | `.kiro/agents/` · `.opencode/agents/` | os 2 agentes gerados (`sa-desenvolvedor` e `sa-especificador`) |
-| `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · release · depende de · relator · ib · tags · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `cronograma.md` (só no escopo fechado: em que sprint ou semana cada item entra, e a linha de base), `cobertura.md` (só no projeto que saiu do Reversa: que regras do legado cada item cobre e as que não vão) e, com ele, `molde-migracao.md`, `confronto.md`, `extracao.json` e `mapa-migracao.md`, `provas/<id>.md` (migração e troca de versão), `atualizacao.md` (só na troca de versão), `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>.json`, `epicos/ep-nn-<slug>/` (`pitch.md`; a ficha do épico, `ep-nn-<slug>.json`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam em `prototipos/` da pasta da spec), `atas/`, `sustentacao/<ID>-<slug>.json` |
-| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: `status.json`, os arquivos da trilha, `CT.csv`. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
-| requisitos | O oficial: `.sabia/planejamento/requisitos/<funcionalidade>/`, de todas as equipes, só para consulta; `_comum/`, o que várias funcionalidades usam; `codigo.json`, só com os requisitos no ELM, a ficha dos que já moram lá. As cópias: `requisitos/` na pasta do épico, até o PRD ser aprovado, e `<planejamento>/fatias/<id>/requisitos/`, até o MR. `npx sabia requisitos situacao` diz onde está cada um |
+| `<planejamento>/` (a pasta da equipe; o `npx sabia equipe` diz qual) | `backlog.md` (id · título · tipo · status · prioridade · tamanho · responsável · pai · release · depende de · relator · ib · tags · motivo · obs · entrou_em · concluida_em), `acordos.json`, `equipe.json`, `regras-aprendidas.md` (as da equipe, gravadas pela curadoria da retrospectiva), `roadmap.md`, `cronograma.md` (só no escopo fechado: em que sprint ou semana cada item entra, e a linha de base), `cobertura.md` (só no projeto que saiu do Reversa: que regras do legado cada item cobre e as que não vão) e, com ele, `molde-migracao.md`, `confronto.md`, `extracao.json` e `mapa-migracao.md`, `provas/<id>.md` (migração e troca de versão), `atualizacao.md` (só na troca de versão), `historico-de-entregas.md`, `kanban.md` (só no modo kanban), `sprints/<AAAA>/sprint-<nn>.md` (Item · Trabalho · Responsável · Tarefas · iniciada_em · concluida_em), `fatias/ft-nnn-<slug>/` (a ficha, `ft-nnn-<slug>.json`; `requisitos/`; `prototipos/`; e, na branch do item até o merge, `status.json`, `research.md` e `CT.csv`), `epicos/ep-nn-<slug>/` (`pitch.md`; a ficha do épico, `ep-nn-<slug>.json`; `prd.md` a partir da decisão de investir), `prototipos/` (os do épico; os da fatia e do bug ficam na pasta da fatia), `atas/`, `sustentacao/<ID>-<slug>.json` |
+| spec da fatia | `.kiro/specs/<id>-<slug>/` ou `openspec/changes/<id>-<slug>/`: só os arquivos da trilha. No OpenSpec, a arquivada fica em `openspec/changes/archive/<AAAA-MM-DD>-<id>-<slug>/` |
+| requisitos | O oficial: `.sabia/planejamento/requisitos/<funcionalidade>/`, de todas as equipes, só para consulta; `_comum/`, o que várias funcionalidades usam; `codigo.json`, só com os requisitos no ELM, a ficha dos que já moram lá. As cópias: `requisitos/` na pasta do épico, até o PRD ser aprovado, e `<planejamento>/fatias/<id>-<slug>/requisitos/`, até o MR. `npx sabia requisitos situacao` diz onde está cada um |
 | glossário · ADRs · bundle | O glossário é escolha do projeto (chave `glossario`): o GL do DOORS (`"doors"`, só com os requisitos no ELM), o `.sabia/glossario.md` (sem GL nos requisitos) ou nenhum. ADRs em `.sabia/adr/` (chave `adr`), `<sigla>-NNNN-<titulo>.md`, só para decisão que atravessa fatias. O bundle (chave `elm.bundle` do `agentes.json`) é a pasta local dos requisitos do ELM: uma só, opcional e nunca editada |
 | `.sabia/fluxo/` · `.sabia/template/` | override esparso do projeto, pela `sa-setup.customizar`; nenhum agente escreve |
 | `.sabia/local/` (fora do git) | `perfil.json` (quem está nesta máquina, as equipes, a ativa e a autonomia preferida), worktrees da IA autopilot (`wt/<id>`; em vários repositórios, `wt/<id>/<repositório>`), `loop-<id>.json` (o loop do item, gravado só pelo `npx sabia loop`), `repositorios.json` (o caminho deles nesta máquina), `reunioes/` e dados de cliente |
@@ -203,7 +204,7 @@ quando ele ganha número no ELM.
 |---|---|
 | HF · UC · REG · MSG · EL · GL · RF · RNF | um arquivo por requisito, na pasta do épico pelo PRD (`sa-prd.prd`) ou na da fatia pelo refinamento (`sa-refinar.detalhar`); vai ao oficial com o PRD aprovado ou o MR mesclado. EL só com Telas = sim; UC só com Casos de uso = sim |
 | ET | só as-built, publicada na finalização do desenvolvimento, nos projetos que mantêm ET |
-| CT | cenários `CT-nn` na ficha; o `CT.csv` é escrito só pela `sa-verificar.verificar` (pela skill do toolkit, quando o CT desvia), e cada linha liga ao `CT-nn` marcado no teste automatizado |
+| CT | cenários `CT-nnn` no `.feature` da pasta da fatia (a ficha diz o nome); o `CT.csv` é escrito só pela `sa-verificar.verificar` (pela skill do toolkit, quando o CT desvia), e cada linha liga ao `CT-nnn` marcado no teste automatizado |
 | ATA | opcional, pela `sa-especificar.reuniao`; a decisão vale com quem e quando |
 
 Um toolkit não cria tipo; num tipo desviável (⇢), a skill dele escreve o artefato

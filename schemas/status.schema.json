@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/dxaraujo/sabia/main/schemas/status.schema.json",
   "title": "Estado do desenvolvimento da fatia e do bug",
-  "description": "O status.json na pasta da spec, na branch do item. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece.",
+  "description": "O status.json na pasta da fatia, na branch do item. Cada campo tem o seu lugar no banco do aplicativo, dito no x-banco. O campo sem conteúdo não aparece.",
   "type": "object",
   "required": [
     "id",
@@ -290,7 +290,7 @@
           "origem": {
             "type": "string",
             "minLength": 1,
-            "description": "tarefa N.M, MR !<n> ou CT-nn.",
+            "description": "tarefa N.M, MR !<n> ou CT-nnn.",
             "x-banco": "a criar"
           },
           "regra_proposta": {

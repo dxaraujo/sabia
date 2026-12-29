@@ -73,8 +73,8 @@ FE01 · <condição>: <o que acontece>.
 - **Quebra de linha:** linhas seguidas do mesmo bloco terminam com ` \`; sem isso, o ELM junta tudo numa linha.
 - **Referência só para baixo:** REG, EL, MSG, GL e UC, nunca a ET. Só o id e, se ajudar, o título. Na publicação, a REG
   entra em embed na história de usuário.
-- **O cenário é escrito uma vez só, aqui.** O CT-nn nasce na ficha da fatia, que cita o cenário (`HF-emprestimo-04 1.2`) sem
-  copiar o texto.
+- **O cenário da fatia:** o CT-nnn nasce no `.feature` da fatia, com os passos do critério e a tag `@HF-<id>:<h.n>`
+  (`@HF-emprestimo-04:1.2`). Não é duplicidade: a história é a forma do requisito, e o `.feature`, a da fatia.
 - Só dado fictício nos exemplos.
 
 ## Checklist

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PARTES, versaoDe } from "./framework.mjs";
+import { PARTES, versaoDe } from "./projeto/framework.mjs";
 
 const cli = path.dirname(fileURLToPath(import.meta.url)), repo = path.join(cli, ".."), destino = path.join(cli, "framework");
 const doCli = JSON.parse(fs.readFileSync(path.join(cli, "package.json"), "utf8")).version;

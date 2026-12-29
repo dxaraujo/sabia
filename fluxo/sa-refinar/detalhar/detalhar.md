@@ -1,6 +1,6 @@
 ---
 {"fluxo": "detalhar", "dono": "sa-especificador",
- "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, cenários CT-nn, artefatos afetados e o texto dos requisitos, até elegível", "refinar a cor-ft-031", "detalhar a cor-ft-031", "refinamento conjunto", "ficha da cor-ft-031", "alterei cor-ft-031"],
+ "quando": ["fatia ou bug aceita ou elegível: refinamento conjunto, ficha com regras, o .feature com os cenários CT-nnn, artefatos afetados e o texto dos requisitos, até elegível", "refinar a cor-ft-031", "detalhar a cor-ft-031", "refinamento conjunto", "ficha da cor-ft-031", "alterei cor-ft-031"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "aprovacao-no-documento", "aprovacao-do-cliente", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao", "saidas": {"volta da especificação manual ('alterei ft-nnn')": "elm"}},
@@ -18,7 +18,7 @@
 # Detalhar — refinamento conjunto na fatia e no bug
 
 Pouco antes de alguém puxar, o especificador (ou o P.O.) com o Dev, e QA ou UX se houver, transforma regras e
-exemplos na ficha: regras, cenários `CT-nn`, os artefatos afetados (requisitos tocados, com a versão de referência) e o
+exemplos na ficha: regras, os cenários `CT-nnn` (no `.feature` da pasta da fatia), os artefatos afetados (requisitos tocados, com a versão de referência) e o
 texto dos requisitos, na autonomia da especificação escolhida. Com a ficha aprovada por qualquer pessoa do
 `equipe.json`, a linha vai para `elegivel`. A ficha tem o tamanho do item: no P e no bug, só pedido, cenários e o que não
 muda; o bug sem requisito tocado é do Dev sozinho. A aprovação da ficha também se registra pelo

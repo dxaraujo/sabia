@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-As cópias em `fatias/<id>/requisitos/` com commit de referência (ou novas), a ficha (Regras, Cenários, Decisões, Em aberto) e a
+As cópias em `fatias/<id>-<slug>/requisitos/` com commit de referência (ou novas), a ficha (Regras, Cenários, Decisões, Em aberto) e a
 `especificacao` da ficha.
 
 ## Faça

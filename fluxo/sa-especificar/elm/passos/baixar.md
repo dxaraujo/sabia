@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-Os artefatos afetados com texto a mudar e sem cópia em `fatias/<id>/requisitos/`.
+Os artefatos afetados com texto a mudar e sem cópia em `fatias/<id>-<slug>/requisitos/`.
 
 ## Faça
 

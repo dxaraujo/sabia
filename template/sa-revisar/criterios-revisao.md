@@ -26,19 +26,19 @@ Item que não se aplica à trilha (a trivial não tem plano; a rápida do OpenSp
 ## L — Plano da fatia
 
 Entrada: a pasta da spec (Kiro: `requirements.md` ou `bugfix.md`, `design.md`, `tasks.md`; OpenSpec: `proposal.md`,
-o delta, `tasks.md` e, no completo, `design.md` e `research.md`), a ficha, o `prd.md` e a ficha do épico e os
+o delta, `tasks.md` e, no completo, `design.md`), o `research.md` da pasta da fatia (no completo), a ficha, o `prd.md` e a ficha do épico e os
 arquivos dos requisitos (`npx sabia requisitos situacao <id>`).
 
 | # | Verificação | Severidade |
 |---|---|---|
-| L1 | Todo cenário CT-nn da ficha tem critério de aceite na spec, com o mesmo CT-nn, e nenhum critério sai da ficha. Todo valor visível ao usuário no "Então" (texto, rótulo, mensagem, formato) aparece igual, palavra por palavra. No bug, o `bugfix.md` (ou o delta MODIFIED) tem o atual com evidência, o esperado com fonte e o Não muda da ficha | BLOQUEANTE |
+| L1 | Todo cenário CT-nnn do `.feature` da fatia tem critério de aceite na spec, com o mesmo CT-nnn, e nenhum critério sai do `.feature`; a spec liga o `.feature`. Todo valor visível ao usuário no "Então" (texto, rótulo, mensagem, formato) aparece igual, palavra por palavra. No bug, o `bugfix.md` (ou o delta MODIFIED) tem o atual com evidência, o esperado com fonte e o Não muda da ficha | BLOQUEANTE |
 | L2 | A spec cita cada requisito dos artefatos afetados, com a ação, o caminho e o que muda, e os critérios não contradizem o texto dele. No OpenSpec, o delta é igual ao que o `npx sabia requisitos delta <id>` monta | BLOQUEANTE |
 | L3 | Todo critério tem ao menos uma tarefa no `tasks.md`; o bug começa pelo teste que reproduz o defeito e pelos testes do Não muda | BLOQUEANTE |
 | L4 | Os caminhos, classes e análogos citados existem, ou estão marcados "a criar" | BLOQUEANTE |
 | L5 | Nenhuma regra de negócio sem fonte (Regras e Decisões da ficha, a do épico, `prd.md`, requisito aprovado). Expectativa de teste existente que muda está listada no plano com a decisão de uma pessoa | BLOQUEANTE |
 | L6 | O design segue o Projeto do `sabia.md`, as Regras aprendidas (da equipe e do repositório) e o steering de tecnologia e estrutura | BLOQUEANTE |
 | L7 | Reexecução segura, transação e concorrência tratadas quando há escrita | BLOQUEANTE |
-| L8 | TDD: cada comportamento começa por um teste que falha, ligado ao CT-nn do cenário | IMPORTANTE |
+| L8 | TDD: cada comportamento começa por um teste que falha, ligado ao CT-nnn do cenário | IMPORTANTE |
 | L9 | Tarefas pequenas, na ordem de dependência, cada uma com o comando que prova que terminou | IMPORTANTE |
 | L10 | Todo componente do design aparece em alguma tarefa, e vice-versa | IMPORTANTE |
 | L11 | Nada fora do escopo da fatia; refatoração preparatória só no trecho tocado e como tarefa do plano | IMPORTANTE |
@@ -58,15 +58,15 @@ avaliados em separado e relatados em tabelas próprias: um não compensa nem esc
 
 | # | Verificação | Severidade |
 |---|---|---|
-| C1 | Cada critério da spec (na trivial, cada cenário da ficha) tem implementação (`critério → arquivo:linha`) | BLOQUEANTE |
-| C2 | Cada cenário CT-nn tem teste automatizado que o exercita, com o esperado igual ao "Então"; com `ct_no_teste: true` no `acordos.json`, o teste traz a marca `<id> CT-nn` | BLOQUEANTE |
+| C1 | Cada critério da spec (na trivial, cada cenário do `.feature`) tem implementação (`critério → arquivo:linha`) | BLOQUEANTE |
+| C2 | Cada cenário CT-nnn tem teste automatizado que o exercita, com o esperado igual ao "Então"; com `ct_no_teste: true` no `acordos.json`, o teste traz a marca `<id> CT-nnn` | BLOQUEANTE |
 | C3 | Validação verde no último commit da branch, sem teste verde no baseline que ficou vermelho. Com CI declarado no `.sabia/sabia.md`: o pipeline, lido pelo MCP do CI, contra o último pipeline da branch base. Sem CI: a saída da suíte completa do validar de quem chamou, contra a suíte rodada antes de mexer. Nunca "os testes passaram" sem a saída | BLOQUEANTE |
 | C4 | Oráculo protegido: nenhum teste removido, desabilitado, ignorado, com assert vazio, enfraquecido ou tautológico; nenhuma exceção engolida. Expectativa de teste existente alterada só com a decisão registrada no plano | BLOQUEANTE |
 | C5 | Reexecução segura: rodar de novo não duplica nem corrompe (chave, situação gravada, transação) | BLOQUEANTE |
 | C6 | As tarefas `[x]` do `tasks.md` têm código no diff | BLOQUEANTE |
 | C7 | O diff não muda comportamento de requisito fora da ficha: `npx sabia requisitos conferir <id>` diz quais estão ligados ao código que mudou; leia o texto de cada um. Mudou sem estar na ficha, ou comportamento novo sem requisito: destino `volta-spec`, com o texto proposto. Os artefatos afetados do MR são os da ficha | IMPORTANTE |
 | C8 | Escopo: nada além da fatia (funcionalidade não pedida, arquivo fora do design, refatoração oportunista) | IMPORTANTE |
-| C20 | Onde há `CT.csv` (rápida e completo, no MR), ele segue o padrão do CT em vigor (o do Sabiá, ou o do toolkit que desvia o CT): uma linha por cenário ✅, os blocos da Descrição na ordem e o RESULTADO ESPERADO igual ao "Então" | IMPORTANTE |
+| C20 | Onde há `CT.csv` (rápida e completo, no MR), ele segue o padrão do CT em vigor (o do Sabiá, ou o do toolkit que desvia o CT): uma linha por cenário ✅, a coluna `ct` com um cenário no `.feature` e o `obtido` igual ao "Então" | IMPORTANTE |
 | C21 | Fatia com protótipo: as telas têm os campos, os textos e o caminho da versão aprovada, e o que mudou está em Desvios | IMPORTANTE |
 
 **Eixo padrões** — o diff deixa o código pior para quem vem depois?
