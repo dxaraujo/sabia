@@ -125,7 +125,7 @@ export function rota(arquivo, opcoes = {}) {
   const agentes = [`.opencode/agents/${fl.d.dono}.md`, `.kiro/agents/${fl.d.dono}.json`].filter((f) => fs.existsSync(path.join(c.projeto, f)));
   const linhas = [
     ...(tarefa ? [["tarefa", tarefa.id, tarefa.texto]] : []),
-    ["passo", pid, x.origem === "projeto" ? `${path.relative(c.projeto, x.arq)} (projeto)` : `${arqDoPasso(c, fl, x)} (Sabiá ${c.versao})`],
+    ["passo", pid, x.origem === "projeto" ? `${path.relative(c.projeto, x.arq).split(path.sep).join("/")} (projeto)` : `${arqDoPasso(c, fl, x)} (Sabiá ${c.versao})`],
     ["dono", fl.d.dono, agentes.join(", ") || "agente não gerado neste projeto"],
   ];
   if (casou) linhas.push(["desvio", casou.d.agente || `skill ${casou.d.skill}`, `toolkit ${casou.d.toolkit} ${casou.d.versao}`],

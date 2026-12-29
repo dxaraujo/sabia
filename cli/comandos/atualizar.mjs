@@ -90,7 +90,7 @@ function regenerarProjeto(raiz, fw, versao, { previa = false } = {}) {
     const md = path.join(raiz, ".sabia", "sabia.md"), mdAntes = fs.existsSync(md) ? fs.readFileSync(md, "utf8") : null;
     atualizarSabiaMd(m.cfg, r.tabelaTipos ?? [], fw);
     const mdMudou = mdAntes !== null && fs.readFileSync(md, "utf8") !== mdAntes;
-    const tocados = [...apagados, ...(r.tocados ?? []).map((l) => l.replace(raiz + path.sep, "")), ...(mdMudou ? [".sabia/sabia.md: as seções geradas (Equipes, Repositórios, Sustentação, Desvios de toolkit, Tipos)"] : [])];
+    const tocados = [...apagados, ...(r.tocados ?? []).map((l) => l.split(path.sep).join("/").replace(raiz.split(path.sep).join("/") + "/", "")), ...(mdMudou ? [".sabia/sabia.md: as seções geradas (Equipes, Repositórios, Sustentação, Desvios de toolkit, Tipos)"] : [])];
     return { linhas: [...m.linhas.map((l) => `.sabia/config/agentes.json: ${l}`), ...tocados], pendencias: r.avisos ?? [], tocados };
   } catch (e) {
     fs.writeFileSync(f, antes);

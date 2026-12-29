@@ -163,12 +163,12 @@ test("o toolkit da pasta do usuário vem para o projeto, com e sem a versão na 
   const raiz = pasta({ ".sabia/config/agentes.json": { toolkits: { um: { pasta: "~/.sabia/toolkits/um", versao: "1.0.0" }, dois: { versao: "2.0.0" }, tres: { pasta: "~/.sabia/toolkits/tres/3.0.0", versao: "3.0.0" }, meu: { pasta: "tk/meu" } },
     agentes: { "sa-desenvolvedor": { skills: ["skill://~/.sabia/toolkits/um/skills/a/SKILL.md", "skill://~/.sabia/toolkits/dois/2.0.0/skills/b/SKILL.md", "skill://.kiro/skills/java/SKILL.md"] } } },
     ".agents/skills/b/SKILL.md": "do projeto", ".opencode/skills/a/SKILL.md": "cópia", ".opencode/skills/outra/SKILL.md": "x" });
-  const antes = process.env.HOME;
-  process.env.HOME = casa;
+  const antes = [process.env.HOME, process.env.USERPROFILE];
+  process.env.HOME = process.env.USERPROFILE = casa;
   try {
     assert.deepEqual(trazerToolkits(raiz), ["toolkit um: copiado para o projeto", "toolkit dois: copiado para o projeto", "toolkit tres: não está nesta máquina; traga-o com npx sabia toolkits instalar"]);
     assert.deepEqual(trazerToolkits(raiz), []);
-  } finally { process.env.HOME = antes; }
+  } finally { [process.env.HOME, process.env.USERPROFILE] = antes; if (antes[1] === undefined) delete process.env.USERPROFILE; }
   const c = JSON.parse(lerDe(raiz, ".sabia/config/agentes.json"));
   assert.deepEqual(c.toolkits, { um: { pasta: ".sabia/toolkits/um", versao: "1.0.0", fonte: { indice: true } }, dois: { versao: "2.0.0", pasta: ".sabia/toolkits/dois", fonte: { indice: true, url: "https://x/y", ref: "v2" } },
     tres: { pasta: ".sabia/toolkits/tres", versao: "3.0.0", fonte: { indice: true } }, meu: { pasta: "tk/meu" } });

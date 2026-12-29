@@ -25,7 +25,8 @@ function publicado(nome, ...branches) {
   spawnSync("git", ["init", "-q", "--bare", "-b", branches[0], bare]);
   fs.mkdirSync(dir); const g = em(dir);
   g("init", "-q", "-b", branches[0]); autor(g); g("remote", "add", "origin", bare);
-  fs.writeFileSync(path.join(dir, "a.txt"), "1\n"); g("add", "-A"); g("commit", "-qm", "1");
+  // sem conversão de fim de linha: o Git for Windows usa core.autocrlf=true
+  fs.writeFileSync(path.join(dir, ".gitattributes"), "* -text\n"); fs.writeFileSync(path.join(dir, "a.txt"), "1\n"); g("add", "-A"); g("commit", "-qm", "1");
   for (const b of branches) g("push", "-q", "origin", `${branches[0]}:${b}`);
   return { bare, publica: (b, t) => { g("fetch", "-q"); g("switch", "-q", "-C", b, `origin/${b}`); fs.writeFileSync(path.join(dir, "a.txt"), t); g("commit", "-qam", t); g("push", "-q", "origin", b); } };
 }

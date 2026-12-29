@@ -191,7 +191,7 @@ function conferirReferencias(m, textos, porSkill, e) {
 
 /** Erros "arquivo:linha: mensagem" da fonte. Lista vazia = pronta para compilar. */
 export function validar(m) {
-  const erros = [], rel = (f) => path.relative(m.fw, f), e = (f, n, msg) => erros.push(`${rel(f)}:${n}: ${msg}`);
+  const erros = [], rel = (f) => path.relative(m.fw, f).split(path.sep).join("/"), e = (f, n, msg) => erros.push(`${rel(f)}:${n}: ${msg}`);
   const porSkill = {};
   for (const fl of Object.values(m.fluxos)) (porSkill[fl.skill] ||= []).push(fl);
   conferirTravas(m, e);

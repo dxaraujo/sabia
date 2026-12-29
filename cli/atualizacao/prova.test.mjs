@@ -87,7 +87,7 @@ before(async () => {
   raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-prova-"));
   home = path.join(raiz, "home");
   fs.mkdirSync(home);
-  process.env.HOME = home;
+  process.env.HOME = process.env.USERPROFILE = home;
   ctx.log = () => {};
   ctx.tela = { ...Object.fromEntries(["abrir", "fechar", "passo", "ok", "aviso", "marca", "nota", "cancelar"].map((k) => [k, () => {}])), esperar: (t, fn) => fn() };
   ctx.exec = () => ({ status: 0, stdout: "", stderr: "" });

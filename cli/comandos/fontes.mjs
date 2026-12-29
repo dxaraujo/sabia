@@ -39,7 +39,7 @@ export function baixar(url, { ref = null, sha = null, subpasta = null, pastas = 
       // com @ref, a pasta vem do commit (git archive), não da árvore de trabalho; ref inexistente é recusada
       if (topo.status !== 0) throw new Error(`${url}: @${ref} pede uma pasta dentro de um repositório git`);
       atual = git(["rev-parse", "--verify", `${ref}^{commit}`], url);
-      const rel = path.relative(fs.realpathSync(topo.stdout.trim()), fs.realpathSync(url)).split(path.sep).join("/");
+      const rel = path.relative(fs.realpathSync.native(topo.stdout.trim()), fs.realpathSync.native(url)).split(path.sep).join("/");
       const tar = path.join(tmp, "a.tar");
       git(["archive", "--format=tar", "-o", tar, rel ? `${atual}:${rel}` : atual], url);
       fs.mkdirSync(repo);

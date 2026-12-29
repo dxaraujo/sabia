@@ -77,7 +77,7 @@ function comandoPedido(primeiro, resto, { json }) {
 }
 
 /** O comando da pessoa, sem o -y, para a dica de quando falta o terminal. */
-const linhaDigitada = (argv) => ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => (/^[\w@%+=:,./~#-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
+const linhaDigitada = (argv) => ["sabia", ...argv.filter((a) => a !== "-y" && a !== "--sim").map((a) => ((process.platform === "win32" ? /^[\w@%+=:,./~#\\-]+$/ : /^[\w@%+=:,./~#-]+$/).test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`))].join(" ");
 
 export async function main(argv = process.argv.slice(2)) {
   let args;

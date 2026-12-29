@@ -57,7 +57,7 @@ beforeEach(() => {
   raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-teste-"));
   home = path.join(raiz, "home");
   fs.mkdirSync(home);
-  process.env.HOME = home;
+  process.env.HOME = process.env.USERPROFILE = home;
   process.env.SABIA_INDICE_PADRAO = "";  // sem rede: o índice público entra só no teste dele
   chamadas = [];
   respostas = [];  // as respostas de escolher e confirmar, em ordem; sem resposta: o que vem marcado e o padrão
@@ -1558,7 +1558,7 @@ test("rota --mapa: chama e passagens de todo o framework em Mermaid", async () =
   assert.equal(await main(["rota", "x.java", "--framework", path.join(raiz, "nada")]), 1);  // sem fluxo/: erro, não trava
 });
 
-const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /** O toolkit sintético "casa": HF → a skill casa, com o fluxo e o template do tipo como arquivos da pasta. */
 function casa(base, mudar = {}) {

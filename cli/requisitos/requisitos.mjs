@@ -259,7 +259,7 @@ const pelaFrase = (f) => (/hist/i.test(f) ? "HF" : /caso/i.test(f) ? "UC" : /reg
 function foraDoPadrao(raiz) {
   const out = [], bundle = pastaDoBundle(raiz), { adr } = cfgDe(raiz), fora = [bundle, typeof adr === "string" ? barra(path.normalize(adr)).replace(/\/$/, "") : null];
   const anda = (rel, nivel) => {
-    for (const e of (() => { try { return fs.readdirSync(path.join(raiz, rel), { withFileTypes: true }); } catch { return []; } })()) {
+    for (const e of (() => { try { return fs.readdirSync(path.join(raiz, rel), { withFileTypes: true }).sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0)); } catch { return []; } })()) {
       const f = `${rel}/${e.name}`; if (e.name.startsWith(".") || fora.includes(f) || e.name === "node_modules") continue;
       if (e.isDirectory()) { if (nivel < 6) anda(f, nivel + 1); continue; }
       if (!e.name.endsWith(".md") || /^(readme|index|log)\.md$/i.test(e.name)) continue;

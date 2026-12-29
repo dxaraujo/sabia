@@ -30,7 +30,7 @@ function validarSkillsDoProjeto(pastas, o) {
   const raiz = raizDe(o);
   const alvos = unicos(pastas.length ? pastas.map((p) => path.resolve(raiz, p)) : PASTAS_DE_SKILLS.map((p) => path.join(raiz, p)));
   const erros = alvos.flatMap((p) => validarSkillsDaPasta(p));
-  const rel = (f) => path.relative(raiz, f) || f;
+  const rel = (f) => path.relative(raiz, f).split(path.sep).join("/") || f;
   if (o.json) { ctx.log(JSON.stringify({ limite: LIMITE_DESCRICAO, pastas: alvos.map(rel), erros: erros.map((x) => ({ ...x, arquivo: rel(x.arquivo) })) }, null, 2)); return erros.length ? 1 : 0; }
   const lidas = alvos.filter((p) => fs.existsSync(p));
   if (!lidas.length) { ctx.log(`nenhuma pasta de skills: ${alvos.map(rel).join(", ")}`); return 0; }

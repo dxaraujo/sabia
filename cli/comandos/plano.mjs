@@ -52,7 +52,7 @@ export function raizDoProjeto(opcoes) {
   const raiz = path.resolve(opcoes.projeto ?? process.cwd());
   const topo = ctx.exec("git", ["rev-parse", "--show-toplevel"], { cwd: raiz });
   const r = topo.status === 0 && topo.stdout?.trim() ? path.resolve(topo.stdout.trim()) : null;
-  if (r && fs.realpathSync(r) !== fs.realpathSync(raiz)) throw new Error(`rode na raiz do repositório (${r}), não numa subpasta`);
+  if (r && fs.realpathSync.native(r) !== fs.realpathSync.native(raiz)) throw new Error(`rode na raiz do repositório (${r}), não numa subpasta`);
   return raiz;
 }
 

@@ -361,7 +361,7 @@ test("o que já existe: não vira item, e a situação de cada regra fica só no
 });
 
 test("o comando: o inventário lê, a cobertura sai com 1 quando falta", () => {
-  const x = projeto(), roda = (...a) => spawnSync(process.execPath, [path.join(import.meta.dirname ?? path.dirname(new URL(import.meta.url).pathname), "..", "sabia.mjs"), "reversa", ...a], { cwd: x.p, encoding: "utf8" });
+  const x = projeto(), roda = (...a) => spawnSync(process.execPath, [path.join(import.meta.dirname, "..", "sabia.mjs"), "reversa", ...a], { cwd: x.p, encoding: "utf8" });
   const i = roda("inventario", "legado");
   assert.deepEqual([i.status, /10 regras/.test(i.stdout)], [0, true]);
   assert.deepEqual(JSON.parse(roda("inventario", "legado", "--unit", "multa", "--json").stdout).units.map((u) => u.nome), ["multa"]);

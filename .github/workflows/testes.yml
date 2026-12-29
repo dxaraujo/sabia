@@ -22,6 +22,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      # os projetos de exemplo dos testes fazem commit, e a máquina do CI não tem identidade do git
+      - run: git config --global user.name "CI" && git config --global user.email "ci@sabia.invalid"
       - uses: actions/setup-node@v7
         with: { node-version: "${{ matrix.node }}" }
       - run: npm ci
@@ -34,6 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # os projetos de exemplo dos testes fazem commit, e a máquina do CI não tem identidade do git
+      - run: git config --global user.name "CI" && git config --global user.email "ci@sabia.invalid"
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm pack --pack-destination ..
@@ -50,6 +54,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      # os projetos de exemplo dos testes fazem commit, e a máquina do CI não tem identidade do git
+      - run: git config --global user.name "CI" && git config --global user.email "ci@sabia.invalid"
       - uses: actions/setup-node@v7
         with: { node-version: "${{ matrix.node }}" }
       - uses: actions/download-artifact@v8
@@ -61,6 +67,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # os projetos de exemplo dos testes fazem commit, e a máquina do CI não tem identidade do git
+      - run: git config --global user.name "CI" && git config --global user.email "ci@sabia.invalid"
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm ci

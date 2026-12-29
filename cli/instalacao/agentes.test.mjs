@@ -53,15 +53,16 @@ beforeEach(() => {
   }
   fs.mkdirSync(path.join(projeto, ".sabia"), { recursive: true });
   fs.writeFileSync(path.join(projeto, ".sabia/sabia.md"), SABIA_MD);
-  velhoHome = process.env.HOME;
-  process.env.HOME = home;
+  velhoHome = [process.env.HOME, process.env.USERPROFILE];
+  process.env.HOME = process.env.USERPROFILE = home;
   cfg = { alvos: ["kiro", "opencode"], sabia: JSON.parse(fs.readFileSync(path.join(REPO, "plugin.json"), "utf8")).version, formato_spec: "kiro",
     equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "develop" }], prefixo_branch: { fatia: "feature/", bug: "bugfix/", urgente: "hotfix/" }, glossario: "docs/glossario.md", adr: "docs/adr",
     elm: ELM, toolkits: {}, passos: [], agentes: {} };
 });
 
 afterEach(() => {
-  process.env.HOME = velhoHome;
+  [process.env.HOME, process.env.USERPROFILE] = velhoHome;
+  if (velhoHome[1] === undefined) delete process.env.USERPROFILE;
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 

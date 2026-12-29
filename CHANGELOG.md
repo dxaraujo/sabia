@@ -39,6 +39,8 @@
 - **Cancelar o item que não tem branch** (a sustentação, o bug que não começou) não mostra mais `git branch -D <branch>`.
 - **A data precisa existir no calendário:** o cadastro da sustentação recusa `2027-02-31`, e o `sabia planejamento conferir` acusa a que já está gravada.
 - As páginas iniciais da review e da retrospectiva não dão mais erro de script, e o `sabia -h` separa o comando da descrição.
+- **No Windows:** o `sabia` roda na raiz do repositório quando a pasta temporária vem com o nome curto (`RUNNER~1`), a fonte com `@ref` acha a
+  subpasta, e os caminhos mostrados saem com `/`.
 
 ## 3.9.2
 

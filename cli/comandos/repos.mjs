@@ -20,7 +20,7 @@ function listarRepos(o) {
   const linhas = repos.map((r) => ({ ...r, bases: Object.fromEntries(equipes.map((e) => [e.sigla, baseEm(e, r)])), ...estadoDe(r, ctx.exec) }));
   if (o.json) return ctx.log(JSON.stringify({ repositorios: linhas }, null, 2));
   if (!repos.length) return ctx.log("o projeto tem um repositório só, o atual");
-  ctx.log(colunas([["REPOSITÓRIO", "PASTA", "BRANCH BASE", "SITUAÇÃO"], ...linhas.map((r) => [`${r.nome}${r.principal ? " (principal)" : ""}`, r.local ? r.pasta : path.relative(raiz, r.pasta) || ".",
+  ctx.log(colunas([["REPOSITÓRIO", "PASTA", "BRANCH BASE", "SITUAÇÃO"], ...linhas.map((r) => [`${r.nome}${r.principal ? " (principal)" : ""}`, r.local ? r.pasta : path.relative(raiz, r.pasta).split(path.sep).join("/") || ".",
     [...new Set(Object.values(r.bases))].length === 1 ? Object.values(r.bases)[0] : Object.entries(r.bases).map(([s, b]) => `${s} ${b}`).join(" · "),
     r.situacao === "ok" ? `${r.branch ?? "sem branch"}${r.sujo ? " · com alteração sem commit" : ""}` : SITUACAO_DO_REPO[r.situacao]])]));
 }
