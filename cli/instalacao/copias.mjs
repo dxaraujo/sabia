@@ -8,7 +8,7 @@ import path from "node:path";
 export const home = () => os.homedir();
 export const sabia = (...p) => path.join(home(), ".sabia", ...p);
 /** Caminho no inventário: relativo ao home, com `~/`, para ser o mesmo em qualquer máquina. */
-export const curto = (p) => (p.startsWith(home() + path.sep) ? "~/" + path.relative(home(), p).split(path.sep).join("/") : p);
+export const curto = (p) => (p.startsWith(home() + path.sep) ? "~/" + path.relative(home(), p).split(path.sep).join("/") : p.split(path.sep).join("/"));
 
 export function lerInventario() {
   const f = sabia("inventario.json");

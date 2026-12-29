@@ -373,7 +373,7 @@ test("sabia skills validar: confere as pastas de skills do projeto e sai com 1 q
   assert.equal(await main(["skills", "validar", "--json", "--projeto", proj]), 1);
   const j = JSON.parse(logs.join("\n"));
   assert.equal(j.limite, 1024);
-  assert.deepEqual(j.erros.map((x) => [x.arquivo, x.caracteres]), [[path.join(".opencode", "skills", "longa", "SKILL.md"), 1500]]);
+  assert.deepEqual(j.erros.map((x) => [x.arquivo, x.caracteres]), [[".opencode/skills/longa/SKILL.md", 1500]]);
 });
 
 test("customização: cópia modificada da base, listada abaixo dela e recusada no projeto que já usa a base", async () => {
