@@ -470,6 +470,15 @@ export function proximoId(raiz, sigla, func, todos = deTodos(tudo(raiz), raiz)) 
   return `${sigla}-${meio}-${String(Math.max(0, ...todos.map((r) => Number(r.id.match(re)?.[1] ?? 0))) + 1).padStart(2, "0")}`;
 }
 
+const fontesEmYaml = (fontes) => (fontes.length ? `[${fontes.map((f) => `{id: ${yaml(f)}}`).join(", ")}]` : null);
+
+/** Na montagem da migração, o requisito no oficial, como o `novo` sem `--item` o grava, com a situação e a aprovação da lista.
+ *  → [caminho, texto] */
+export function arquivoNoOficial({ id, tipo, titulo, funcionalidade, corpo, sources, situacao, status, verified }) {
+  return [`${OFICIAL}/${funcionalidade}/${id}-${slugDe(titulo)}.md`, montar({ type: TIPOS_REQ[tipo], title: yaml(titulo), funcionalidade, versao: "1.0", situacao, status,
+    verified: verified && `{by: ${verified.by}, at: ${verified.at}, hash: ${verified.hash}}`, sources: fontesEmYaml(sources) }, `\n${corpo}`)];
+}
+
 /** `requisitos novo REG "Validar empréstimo" --funcionalidade emprestimo --item bib-ft-031`: reserva o id e cria o arquivo
  *  na pasta do item. Sem `--item`, direto no oficial, a aprovar: o que veio pronto num documento ou documenta o sistema. */
 function novo(raiz, [tipo, titulo], o = {}) {
@@ -480,7 +489,7 @@ function novo(raiz, [tipo, titulo], o = {}) {
   const id = proximoId(raiz, sigla, func);
   const rel = `${item ? pastaDoItem(raiz, item, o) : `${OFICIAL}/${func}`}/${id}-${slugDe(titulo)}.md`, veio = o.arquivo ? doProjeto(raiz, o.arquivo) : null;
   const fontes = [veio, ...[].concat(o.fontes ?? o.fonte ?? []).map((f) => String(f).trim())].filter(Boolean);
-  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", situacao: item ? null : "em-analise", status: "draft", sources: fontes.length ? `[${fontes.map((f) => `{id: ${yaml(f)}}`).join(", ")}]` : null }, veio ? partes(lerTexto(path.resolve(raiz, o.arquivo))).corpo.replace(/^\s*#\s[^\n]*\n/, "") : "\n"));
+  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", situacao: item ? null : "em-analise", status: "draft", sources: fontesEmYaml(fontes) }, veio ? partes(lerTexto(path.resolve(raiz, o.arquivo))).corpo.replace(/^\s*#\s[^\n]*\n/, "") : "\n"));
   return { id, caminho: rel, texto: `${id}\n${rel}` };
 }
 
@@ -686,13 +695,23 @@ const OPENSPEC = { Dado: "GIVEN", Dada: "GIVEN", Dados: "GIVEN", Dadas: "GIVEN",
 /** Os passos do cenário com as palavras que o `openspec validate --strict` pede (GIVEN, WHEN, THEN), o texto em português. Sem passos, o título. */
 const passosDoOpenSpec = (c) => (c.passos?.length ? c.passos : [{ palavra: "Quando", texto: c.titulo }, { palavra: "Então", texto: "conforme o requisito" }]).map((p) => `- **${OPENSPEC[p.palavra] ?? "AND"}** ${uma(p.texto)}`).join("\n");
 const doDelta = (t, titulo) => { const x = semTitulos(t, titulo); return /\b(SHALL|MUST)\b/.test(x) ? x : `O sistema cumpre (MUST) o texto abaixo.\n\n${x}`; };
+const cenarioDoOpenSpec = (c, nome) => `#### Scenario: ${nome}${uma(c.titulo)}\n${passosDoOpenSpec(c)}${c.exemplos ? `\n\n${[c.exemplos.cab, ...c.exemplos.linhas].map((l, k) => `| ${l.map((c) => String(c).replace(/\|/g, "\\|")).join(" | ")} |${k === 0 ? `\n|${l.map(() => "---").join("|")}|` : ""}`).join("\n")}` : ""}`;
+
+/** Na migração, a spec base do OpenSpec da funcionalidade (`openspec/specs/<funcionalidade>/spec.md`): o `archive` só aceita o
+ *  MODIFIED de requisito que já está nela, e recusa a base com requisito sem cenário. Cada requisito leva os cenários dele
+ *  (`cenarios`, os de `lerFeature`) ou, sem nenhum, o marcador; com a spec já escrita (`antes`), eles entram no fim.
+ *  `rs`: [{ id, titulo, corpo, cenarios }] → [caminho, texto] */
+export function specBaseDaMigracao(funcionalidade, rs, antes = null) {
+  const func = funcionalidade.replace(/^_/, ""), blocos = rs.map((r) => `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}\n\n${(r.cenarios.length ? r.cenarios : [{ titulo: r.titulo }]).map((c) => cenarioDoOpenSpec(c, "")).join("\n\n")}`).join("\n\n");
+  return [`openspec/specs/${func}/spec.md`, antes ? `${antes.replace(/\s*$/, "")}\n\n${blocos}\n` : `# ${func} Specification\n\n## Purpose\nOs requisitos de ${func} que a migração trouxe do sistema antigo.\n\n## Requirements\n\n${blocos}\n`];
+}
 function delta(raiz, [id]) {
   const ficha = fichaDe(raiz, id ?? ""); if (!ficha) throw new Error(`${id ?? "?"} não tem ficha`);
   const pasta = pastasDaSpec(raiz, id).find((p) => p.pasta.includes("openspec/changes/") && p.origem !== "arquivada")?.pasta;
   if (!pasta) throw new Error(`${id} não tem pasta em openspec/changes/: no Kiro, o requirements.md só cita o requisito`);
   const comFeature = comCenarios(raiz, ficha.caminho, ficha.doc), cts = Array.isArray(comFeature.cenarios) ? comFeature.cenarios : [], porFunc = new Map(), falta = [];
   for (const { id: rid, acao, req: r } of requisitosDoItem(raiz, id, { afetados: artefatosAfetados(ficha.doc) })) { if (!r) { falta.push(rid); continue; } const f = (r.funcionalidade ?? "geral").replace(/^_/, ""); porFunc.set(f, [...(porFunc.get(f) ?? []), { r, acao: acao ?? "altera" }]); }
-  const cenario = (c) => `#### Scenario: ${nomeCt(c.numero)} ${uma(c.titulo)}\n${passosDoOpenSpec(c)}${c.exemplos ? `\n\n${[c.exemplos.cab, ...c.exemplos.linhas].map((l, k) => `| ${l.map((c) => String(c).replace(/\|/g, "\\|")).join(" | ")} |${k === 0 ? `\n|${l.map(() => "---").join("|")}|` : ""}`).join("\n")}` : ""}`;
+  const cenario = (c) => cenarioDoOpenSpec(c, `${nomeCt(c.numero)} `);
   const doCenario = (c) => [c.titulo, c.requisito, ...(c.tags ?? []), ...(c.passos ?? []).map((p) => p.texto)].filter(Boolean).join(" ");
   const caminhos = [];
   // o caminho a partir da raiz, e não um link: o `openspec archive` leva o requisito para openspec/specs/, e o link relativo quebraria

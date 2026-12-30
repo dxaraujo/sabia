@@ -278,3 +278,11 @@ respostas E3-A a E3-D; os outros, não.
 - **E3-E (P migrada no Kiro).** A rápida do Kiro é Quick Spec, com `design.md` (`escrever.md:14`). A. No Kiro a P migrada faz o
   Quick Spec sem `design.md` (exceção nova); B. no Kiro, o `design.md` da Quick Spec fica, curto, sem a arquitetura alvo (o R14
   "sem design" vale só no OpenSpec, onde a rápida já não tem).
+
+- **E3-F (passo 6, 30/12):** o OpenSpec 2.2.0 (`validate --strict` e `archive`) recusa o MODIFIED que omite um cenário que a spec base
+  já tem para o requisito (pelo nome do `#### Scenario:`). A spec base nasce com os cenários de `parity_tests/` sem `CT-nnn` (ou o
+  marcador, com o título do requisito); o delta da fatia (`requisitos delta`) põe os do `.feature` da fatia, com `CT-nnn`. Opções:
+  (a) o delta repete, em cada MODIFIED, os cenários da base que faltam (lidos de `openspec/specs/<func>/spec.md`), com o nome de lá;
+  (b) a spec base nasce com os nomes que o delta vai usar (o `CT-nnn` da fatia que leva a regra), e o marcador sai na primeira fatia
+  (o delta repete o marcador, ou a opção a só para ele); (c) o marcador e os cenários da base, só o título, sem `CT-`, e o delta
+  sem o prefixo `CT-` no nome. Teste à mão: com os mesmos nomes nos dois, `--strict` passa e o `archive` dá "~ 2 modified".

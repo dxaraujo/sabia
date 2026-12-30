@@ -13,7 +13,7 @@ import { lerRoadmap } from "../projeto/releases.mjs";
 import { tabela } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { todosOsRequisitos } from "../requisitos/requisitos.mjs";
-import { arquivosDoProjeto, pitchDaMigracao } from "./projeto-do-rascunho/arquivos.mjs";
+import { arquivosDoProjeto, pitchDaMigracao, requisitosDoProjeto } from "./projeto-do-rascunho/arquivos.mjs";
 import { avisosDoProjeto } from "./projeto-do-rascunho/avisos.mjs";
 import { errosDaMigracao, lerMigracao } from "./projeto-do-rascunho/migracao.mjs";
 import { BACKLOG_VAZIO, montarBacklog, montarRoadmap, numerar } from "./projeto-do-rascunho/plano.mjs";
@@ -34,10 +34,12 @@ function lerContexto({ raiz, equipe, arquivo, hoje, quem }) {
   return { ...base, migracao, atualiza: !migracao.ext && ler("atualizacao.md") != null, requisitos: migracao.ext ? [] : requisitosAbertos(raiz, hoje) };
 }
 
-/** Escreve os arquivos no planejamento. A ficha que já existe recusa tudo, antes da primeira escrita. */
-function escrever({ raiz, plan }, arquivos) {
-  for (const f of Object.keys(arquivos)) if (f.startsWith("fatias/") && fs.existsSync(path.join(raiz, plan, f))) throw new Error(`${plan}/${f} já existe`);
-  for (const [f, texto] of Object.entries(arquivos)) { fs.mkdirSync(path.dirname(path.join(raiz, plan, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, plan, f), texto); }
+/** Escreve os arquivos no planejamento e, os `daRaiz` (os requisitos da migração), a partir da raiz. A ficha ou o requisito que já
+ *  existe recusa tudo, antes da primeira escrita. */
+function escrever({ raiz, plan }, arquivos, daRaiz = {}) {
+  const todos = [...Object.entries(arquivos).map(([f, t]) => [`${plan}/${f}`, t, f.startsWith("fatias/")]), ...Object.entries(daRaiz).map(([f, t]) => [f, t, !f.startsWith("openspec/")])];
+  for (const [f, , novo] of todos) if (novo && fs.existsSync(path.join(raiz, f))) throw new Error(`${f} já existe`);
+  for (const [f, texto] of todos) { fs.mkdirSync(path.dirname(path.join(raiz, f)), { recursive: true }); fs.writeFileSync(path.join(raiz, f), texto); }
 }
 
 function resumir({ rascunho, novos }) {
@@ -68,10 +70,10 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   if (!cronograma.plano.periodos.length) throw new Error("não há item aberto para planejar");
   // com a migration/, os requisitos nascem aqui, e as fichas os citam
   if (c.migracao.epicos) c.criados = requisitosDaMigracao(c, todosOsRequisitos(raiz));
-  const arquivos = arquivosDoProjeto(c, idDe, { backlog, roadmap, cronograma });
-  escrever(c, arquivos);
+  const arquivos = arquivosDoProjeto(c, idDe, { backlog, roadmap, cronograma }), daRaiz = requisitosDoProjeto(c);
+  escrever(c, arquivos, daRaiz);
   if (cob) mapaDoProjeto({ projeto: raiz, equipe, hoje, gravar: true });
-  return { ...saida, arquivos: [...Object.keys(arquivos), ...(cob ? [MAPA] : [])].map((f) => `${c.plan}/${f}`), gravou: true };
+  return { ...saida, arquivos: [...[...Object.keys(arquivos), ...(cob ? [MAPA] : [])].map((f) => `${c.plan}/${f}`), ...Object.keys(daRaiz)], gravou: true };
 }
 
 /** O que o `sabia projeto` diz no terminal. */

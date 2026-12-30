@@ -1,4 +1,5 @@
 // Os arquivos que o projeto grava no planejamento: as fichas curtas e, na migração, a cobertura, o molde e a foto da extração.
+import fs from "node:fs";
 import path from "node:path";
 import { CENARIOS, dosCenarios, FOTO, fotoDaExtracao, mapaDaAtualizacao, textoDaFoto } from "../../migracao/mapa.mjs";
 import { textoDaCobertura } from "../../migracao/reversa.mjs";
@@ -6,6 +7,8 @@ import { fichaDaPasta, serializar } from "../../projeto/ficha.mjs";
 import { lerTexto, minusculas, slugDe } from "../../projeto/texto.mjs";
 import { descartadasDoRascunho, moldeComIds } from "./migracao.mjs";
 import { requisitosAfetados } from "./requisitos.mjs";
+import { cfgDe } from "../../projeto/equipes.mjs";
+import { arquivoNoOficial, specBaseDaMigracao } from "../../requisitos/requisitos.mjs";
 import { dataBr, somarDias } from "../../projeto/datas.mjs";
 import { featureDaFatia, verificacaoDe } from "../../migracao/fatias.mjs";
 import { lerFeature, nomeCt } from "../../projeto/cenarios.mjs";
@@ -104,6 +107,24 @@ function daMigracao(c, idDe, perguntas, molde, dasFichas) {
   if (molde && (arquivos["molde-migracao.md"] || arqMolde === `${plan}/molde-migracao.md`)) arquivos["molde-migracao.md"] = molde;
   const cenarios = Object.fromEntries(Object.entries(dasFichas).filter(([f]) => f.endsWith(".feature")).map(([f, t]) => [JSON.parse(dasFichas[f.replace(/\.feature$/, ".json")]).id, lerFeature(t).cenarios.filter((x) => x.numero != null).map((x) => nomeCt(x.numero))]).filter(([, cts]) => cts.length));
   arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje, cenarios }));
+  return arquivos;
+}
+
+/** Na migração, os requisitos que a montagem cria (`c.criados`), por caminho a partir da raiz: { caminho: texto }. Cada um no oficial
+ *  e, no OpenSpec, também na spec base da funcionalidade, com os cenários de `parity_tests/` das suas regras (R1, E3-A). */
+export function requisitosDoProjeto({ raiz, criados, migracao: { ext } }) {
+  const arquivos = Object.fromEntries((criados ?? []).map(arquivoNoOficial));
+  if (!criados?.length || cfgDe(raiz)?.formato_spec !== "openspec") return arquivos;
+  const regras = new Map(ext.regras.map((x) => [x.id, x])), lidos = new Map();
+  const cenariosDe = (ids) => { const vistos = new Set(); return ids.flatMap((id) => regras.get(id)?.cenarios ?? []).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`)).flatMap((c) => {
+    if (!lidos.has(c.arquivo)) lidos.set(c.arquivo, lerFeature(lerTexto(path.join(ext.pasta, c.arquivo))).cenarios);
+    return lidos.get(c.arquivo).filter((x) => x.titulo === c.titulo);
+  }); };
+  for (const func of [...new Set(criados.map((x) => x.funcionalidade))]) {
+    const rs = criados.filter((x) => x.funcionalidade === func).map((x) => ({ ...x, cenarios: cenariosDe(x.regras) })), [f] = specBaseDaMigracao(func, []);
+    const [caminho, texto] = specBaseDaMigracao(func, rs, fs.existsSync(path.join(raiz, f)) ? lerTexto(path.join(raiz, f)) : null);
+    arquivos[caminho] = texto;
+  }
   return arquivos;
 }
 

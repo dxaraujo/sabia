@@ -14,6 +14,7 @@ import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoText
 import { documentosDe } from "../painel/item/documentos.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, lerMapa } from "./mapa.mjs";
+import { estadoEmTexto, situacao } from "../requisitos/requisitos.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -327,6 +328,30 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   const d = coberturaDoProjeto({ projeto: x.p });
   assert.match(d.erros.join(), /1 regra 🟢 fora[^]*emprestimo: EMP-06/);
   assert.match(d.avisos.join(), /foi cancelado/);
+});
+
+test("na migração, os requisitos nascem no oficial a aprovar e, no OpenSpec, também na spec base, cada um com cenário", (t) => {
+  const x = projeto(), eq = { sigla: "pab", nome: "PAB", planejamento: PLAN, branch_base: "main" };
+  const kiro = x.roda({ gravar: true }), daRaiz = (r) => r.arquivos.filter((f) => !f.startsWith(`${PLAN}/`) || f.startsWith(`${PLAN}/requisitos/`));
+  // no Kiro, só o oficial; os arquivos entram na lista do que se grava (o commit da montagem)
+  assert.deepEqual(daRaiz(kiro), ["REG-emprestimo-01-emprestar-ate-o-limite", "REG-emprestimo-02-reservar-o-livro", "REG-multa-01-cobrar-a-multa", "RF-emprestimo-01-recusar-o-emprestimo-de-quem"]
+    .map((n) => `${PLAN}/requisitos/${n.split("-")[1]}/${n}.md`));
+  const s = situacao(x.p, { hoje: "2026-12-22" });
+  assert.deepEqual([s.linhas.map((l) => [l.id, estadoEmTexto(l)]), s.fatias_sem.length], [[["REG-emprestimo-01", "falta aprovar"], ["REG-emprestimo-02", "falta aprovar"], ["RF-emprestimo-01", "falta aprovar"], ["REG-multa-01", "falta aprovar"]], 8]);
+  // as fatias sem requisito são as sem regra (a de especificação, a de troca)
+  assert.ok(s.fatias_sem.every((f) => !/emprestar|reservar|cobrar/i.test(f.titulo)));
+  assert.match(fs.readFileSync(path.join(x.p, daRaiz(kiro)[0]), "utf8"), /^---\ntype: Regra\ntitle: Emprestar até o limite\nfuncionalidade: emprestimo\nversao: 1\.0\nsituacao: em-analise\nstatus: draft\nsources: \[\{id: emprestimo\/requirements\.md § EMP-01\}, /);
+  // no OpenSpec, a spec base da funcionalidade: o cenário de parity_tests/ da regra, ou, sem nenhum, o marcador
+  const o = projeto();
+  o.g(".sabia/config/agentes.json", { formato_spec: "openspec", equipes: [eq] });
+  const r = o.roda({ gravar: true }), base = fs.readFileSync(path.join(o.p, "openspec/specs/emprestimo/spec.md"), "utf8");
+  assert.deepEqual(daRaiz(r).filter((f) => f.startsWith("openspec/")), ["openspec/specs/emprestimo/spec.md", "openspec/specs/multa/spec.md"]);
+  assert.match(base, /^# emprestimo Specification\n\n## Purpose\n[^\n]+\n\n## Requirements\n\n### Requirement: REG-emprestimo-01 Emprestar até o limite\nO sistema cumpre \(MUST\)[^]*#### Scenario: o quarto livro é recusado\n- \*\*GIVEN\*\* três livros\n\n### Requirement: REG-emprestimo-02/);
+  assert.match(base, /### Requirement: RF-emprestimo-01 Recusar o empréstimo de quem deve\n[^]*#### Scenario: Recusar o empréstimo de quem deve\n- \*\*WHEN\*\* Recusar o empréstimo de quem deve\n- \*\*THEN\*\* conforme o requisito\n$/);
+  const openspec = spawnSync("openspec", ["--version"], { encoding: "utf8" });
+  if (openspec.status !== 0) return t.skip("sem o openspec no PATH");
+  const v = spawnSync("openspec", ["validate", "multa", "--type", "spec", "--strict", "--no-interactive"], { cwd: o.p, encoding: "utf8" });
+  assert.equal(v.status, 0, v.stdout + v.stderr);
 });
 
 test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o projeto", () => {
