@@ -182,3 +182,49 @@ pergunta do merge. Como o PM:115 e a DEC não dizem o que é a "dupla revisão" 
 3. `fluxo/sa-desenvolver/encerrar/passos/aprovacao.md` (item 1) e `codificar/passos/avisar.md:22`: na reforçada, menos de duas
    revisões ou sem a revisão humana → 🔴 na pergunta do merge (sem travar, pela regra de `aprovacao.md:31`, salvo outra resposta à E4-A).
    Os testes de compilação dos fluxos na suíte (`npm test`).
+
+## Entrega 5, o acompanhamento
+
+### Item 23. Um burn-up só, por cenários
+
+**(a)** Já existe:
+- O burn-up conta fatias e bugs, cada um 1 (`CONTA`, `cli/projeto/backlog.mjs:38`; `burnupDoProjeto`, `cli/calculo/burnup.mjs:74-104`;
+  a foto do dia, `fotoDe`, `:29-35`; o crescimento, `crescimentoDe`, `:38-42`). A previsão conta as entregas por período (`ENTREGA`,
+  `cli/calculo/metricas.mjs:110`, `amostraDaPrevisao`, `:123-133`; `previsaoDe`, `:192-196`); o corte é uma busca pelo número de itens
+  (`corteDe`, `burnup.mjs:59-66`, com `cabe(n)` em `:101`). O farol: `farolDe` (`metricas.mjs:200-203`).
+- Quem chama: o painel (`cli/conferencia/documentos.mjs:295`), o portal (`acompanhamentoDaEquipe`, `cli/calculo/gerencial.mjs:22-44`,
+  de `cli/situacao/remoto.mjs:87`), o cronograma (`cli/calculo/cronograma.mjs:207`, fica por itens, PM:157) e o roadmap (item 24).
+- Os cenários de cada fatia: o `.feature` da ficha (`featureDaFicha`, `cli/projeto/cenarios.mjs:70-75`; por item, `cenariosDaFicha`,
+  `cli/migracao/mapa.mjs:37-40`, só com `fs`); a foto guarda `cenarios: { <fatia>: ["CT-001"] }` só na gravação e no `reversa atualizar`
+  (`mapa.mjs:232-237`, `:252`, `:264`), não quando a de especificação escreve. O remoto tem `ler` e `listar` (`remoto.mjs:42-48`).
+- "Na migração": a foto com decisão (`decidida`, `cli/conferencia/conferencia.mjs:206`); o `@meta` fora e o esquema valendo 1
+  (`tamanhoPorCenarios`, `cli/migracao/fatias.mjs:7-9`); o copiado de `parity_tests/` tem a tag `@paridade:` (`tagDeOrigem`, `fatias.mjs:18`).
+- A tela: os rótulos dizem "item/itens" (`cli/painel/navegador/telas/projeto-fechado.mjs:19`, `:24`, `:27`) e a marca do que entrou,
+  "itens que entraram" (`cli/painel/navegador/telas/burnup.mjs:41`).
+
+**(b)** Falta:
+- Um peso por item, "os cenários da fatia" (sem `@meta`), na migração decidida com algum `.feature` nas fichas; o bug e a fatia sem
+  cenário pesam 0 (PERG:109-110; PM:141). Fora disso, o peso é 1, como hoje (PM:137).
+- A data de entrada de cada cenário (PM:139): o com `@paridade:` entra com a fatia (`entrou_em`); o sem a tag (escrito pela de
+  especificação) entra no `concluida_em` da fatia de especificação de que a fatia depende (sem ela, com a fatia). O de regra com decisão
+  pendente já conta (DEC:10), e já está no `.feature` (a montagem copia os cenários das regras da fatia).
+- A vazão em cenários concluídos por período, o corte somando cenários e a `unidade` do burn-up ("cenário") para os rótulos.
+
+**(c)** Passos:
+1. `cli/migracao/fatias.mjs`: `pesoDosCenarios(cenarios)` → o número sem `@meta` (o `tamanhoPorCenarios` passa a usá-lo: dois usos)
+   e `entradaDoCenario(c, { fatia, especificacao })` → a data, pela regra de (b). Teste em `cli/migracao/fatias.test.mjs`.
+2. `cli/migracao/mapa.mjs`: `cenariosDoBurnup({ fonte, plan, backlog })` → `null` fora da migração decidida (ou sem `.feature`); senão
+   `Map(id → [{ em }])` (as datas de entrada dos cenários de cada fatia), lendo as fichas pelo `fonte.ler`/`listar` (serve ao local e ao
+   remoto). Teste em `cli/migracao/mapa.test.mjs` (a extração do teste gravada: as fatias com cenários e a de especificação concluída).
+3. `cli/calculo/burnup.mjs`: `fotoDe(conta, { cenarios })` e `burnupDoProjeto({ …, cenarios })`: com `cenarios`, o feito e o escopo
+   somam os cenários (o do item, o que já tinha entrado no dia), e `unidade_de_conta: "cenário"`; sem, como hoje. O `entraram` passa a
+   ser em cenários. `crescimentoDe` recebe o mesmo. Teste em `cli/calculo/burnup.test.mjs` (o burn-up de hoje intacto e um com
+   cenários: a fatia sem cenário não mexe, o cenário da especificação entra na data dela).
+4. `cli/calculo/metricas.mjs`: `amostraDaPrevisao(…, { peso })` e `previsaoDe(…, { peso })`: cada entrega vale `peso(item)` na vazão
+   (padrão 1). Teste em `cli/calculo/metricas.test.mjs`.
+5. `burnup.mjs` `corteDe`: com `cenarios`, `cabe` pela soma dos cenários dos últimos abertos (a busca passa a ser pelo prefixo somado);
+   sem, como hoje. Teste em `burnup.test.mjs`.
+6. Ligar: `documentos.mjs:295` e `gerencial.mjs:24-26` (o portal, por `remoto.mjs:87`) passam `cenarios` e o `peso` à previsão e ao
+   burn-up; o `cronograma.mjs:207` não (fica por itens). Teste em `cli/conferencia/documentos.test.mjs` e `calculo/gerencial.test.mjs`.
+7. Tela: `projeto-fechado.mjs:19`, `:24`, `:27` e `burnup.mjs:41` dizem "cenário/cenários" quando `B.unidade_de_conta === "cenário"`.
+   Teste em `cli/painel/painel.test.mjs` (o texto do bloco do burn-up no exemplo da migração, `cli/exemplos/migracao.mjs`).
