@@ -5,9 +5,10 @@ import path from "node:path";
 import { epicoDaFonte, epicosDoAlvo, lerAlvo } from "../../migracao/alvo.mjs";
 import { epicoNumerado, tituloDePrefixo } from "../../migracao/fatias.mjs";
 import { casasDoMolde, comIdNasCasas, gradeDe, lerMolde } from "../../migracao/molde.mjs";
-import { coberturaDe, errosDaCobertura, fotoDaPasta, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
+import { coberturaDe, compacta, errosDaCobertura, fotoDaPasta, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
-import { lerTexto, plural } from "../../projeto/texto.mjs";
+import { schemaDe } from "../../projeto/ficha.mjs";
+import { lerTexto, minusculas, plural } from "../../projeto/texto.mjs";
 
 /** O molde: o da linha do rascunho, o que está sendo montado ou o que já está no planejamento. */
 const arquivoDoMolde = (raiz, plan, rascunho) => rascunho.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)));
@@ -48,6 +49,25 @@ function errosDosEpicos({ rascunho: r, ext, cob, epicos }) {
   return erros;
 }
 
+/** Com a `migration/`: a regra sem cenário em `parity_tests/` vai a uma fatia de implementação, que espera (Depende de) a fatia de
+ *  especificação do épico dela, uma por épico: é a de especificação que escreve os cenários. */
+function errosDaEspecificacao({ rascunho: r, ext, cob }) {
+  const erros = [], semCenario = new Map(ext.regras.filter((x) => !x.riscada && !x.cenarios.length).map((x) => [x.id, x])), mesmo = (a, b) => a && b && minusculas(a) === minusculas(b);
+  const especificacao = r.itens.filter((i) => i.tipo === "fatia" && i.tipo_fatia === "especificação"), deEpico = new Map();
+  for (const i of especificacao) deEpico.set(minusculas(i.pai ?? ""), [...(deEpico.get(minusculas(i.pai ?? "")) ?? []), i.ref]);
+  for (const [pai, refs] of deEpico) if (pai && refs.length > 1) erros.push(`${r.itens.find((i) => mesmo(i.ref, pai))?.ref ?? pai} tem ${refs.length} fatias de especificação (${refs.join(", ")}): é uma por épico`);
+  const emImplementacao = new Set();
+  for (const i of r.itens.filter((x) => x.tipo === "fatia" && x.tipo_fatia === "implementação")) {
+    const ids = (cob.porItem.get(i.ref) ?? []).filter((id) => semCenario.has(id));
+    ids.forEach((id) => emImplementacao.add(id));
+    if (ids.length && !i.depende.some((d) => especificacao.some((e) => mesmo(e.ref, d) && mesmo(e.pai, i.pai)))) erros.push(`${i.ref} leva ${compacta(ids)}, sem cenário: dependa da fatia de especificação de ${i.pai ?? "seu épico"} (uma por épico), que os escreve`);
+  }
+  // a fatia sem Tipo de fatia, ou com um fora da ficha, já é erro do rascunho
+  const comTipo = [...cob.porItem].filter(([ref]) => r.itens.some((i) => i.ref === ref && schemaDe("ficha").properties.tipo_fatia.enum.includes(i.tipo_fatia)));
+  for (const id of [...new Set(comTipo.flatMap(([, ids]) => ids))].filter((x) => semCenario.has(x) && !emImplementacao.has(x))) erros.push(`${id} não tem cenário: vai a uma fatia de implementação da unit ${semCenario.get(id).unit ?? "dela"}, não só a ${comTipo.filter(([, ids]) => ids.includes(id)).map(([ref]) => ref).join(", ")}`);
+  return erros;
+}
+
 /** Com a `migration/`: o título da fatia diz o comportamento, não o prefixo das regras; o do épico, sem número de sequência. */
 function errosDosTitulos({ rascunho: r, ext }) {
   const ids = [...ext.regras.map((x) => x.id), ...ext.descartadas.map((d) => d.id), ...ext.apelidos.keys()];
@@ -63,7 +83,7 @@ function errosDaGrade(grade) {
 }
 
 /** Nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono. */
-export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
+export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
 
 /** O molde com os ids das casas, e as casas de cada item: { texto, casasDe(item) }. */
 export function moldeComIds({ raiz, migracao: { arqMolde, grade, cob } }) {

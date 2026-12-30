@@ -153,7 +153,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `tags` (`reversa.mjs`). A marca de integração externa/sincronização ainda não é lida (não há coluna; fica para quando houver).
       O `RASCUNHO` de `reversa.test.mjs`: F1 passou a P. Texto em `itens.md` e no template. Commit "3.9.4, entrega 2: o tamanho
       pelos cenários e a verificação reforçada, avisos".
-    - em andamento: 7b (regra sem cenário × especificação)
+    - [x] 7b. `projeto-do-rascunho/migracao.mjs` `errosDaEspecificacao` (em `errosDaMigracao`, com `epicos`): a fatia de
+      implementação que leva regra sem `cenarios` tem de ter no Depende de uma fatia de especificação do mesmo Pai, senão erro
+      ("F1 leva EMP-02..03, EMP-NEG-01, sem cenário: dependa da fatia de especificação de E1 (uma por épico), que os escreve"); duas
+      de especificação no mesmo épico, erro; a regra sem cenário que só está em fatia de outro tipo válido (paridade, fundação),
+      erro ("MUL-01 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3"). O `RASCUNHO` de
+      `reversa.test.mjs` ganhou F5 (especificação, E1) e F6 (especificação, E2), e F1/F2/F3 dependem delas. Texto em `itens.md` e
+      no template. Não confere se a implementação é "da unit" além do épico (o 6b já põe a fatia sob o épico do contexto da unit).
+    - [ ] 7c (código morto × paridade) e 7d (processo sem extração; troca sem as seis): a fazer.
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)

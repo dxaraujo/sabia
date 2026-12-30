@@ -229,10 +229,12 @@ const RASCUNHO = `# Rascunho do projeto
 | Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte | Tipo de fatia | Verificação |
 |---|---|---|---|---|---|---|---|---|---|
 | E1 | épico | Empréstimo | | | R1 | | emprestimo | | |
-| F1 | fatia | Emprestar até o limite | P | E1 | | | EMP-01..03, EMP-NEG-01 | implementação | |
-| F2 | fatia | Reservar o livro | P | E1 | | F1 | EMP-06 | implementação | padrão |
+| F5 | fatia | Escrever os cenários do empréstimo | P | E1 | | | os cenários que faltam | especificação | |
+| F1 | fatia | Emprestar até o limite | P | E1 | | F5 | EMP-01..03, EMP-NEG-01 | implementação | |
+| F2 | fatia | Reservar o livro | P | E1 | | F1, F5 | EMP-06 | implementação | padrão |
 | E2 | épico | Multa | | | R1 | | multa | | |
-| F3 | fatia | Cobrar a multa | M | E2 | | F1 | MUL-01..02, MUL-04 | implementação | |
+| F6 | fatia | Escrever os cenários da multa | P | E2 | | | os cenários que faltam | especificação | |
+| F3 | fatia | Cobrar a multa | M | E2 | | F1, F6 | MUL-01..02, MUL-04 | implementação | |
 | E3 | épico | Virada | | | R2 | | troca | | |
 | F4 | fatia | Desligar o sistema antigo | P | E3 | | E1, E2 | plano de virada | fundação | reforçada |
 
@@ -300,7 +302,7 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   // o épico não cobre: quem entrega é a fatia
   assert.match(erros("| EMP-06 |", "| |").erros.join(), /EMP-06/);
   // na migração, toda fatia diz o Tipo de fatia, e a Verificação, quando diz, com os valores da ficha; fora dela, não se confere
-  assert.deepEqual(lerRascunho(RASCUNHO).itens.map((i) => [i.ref, i.tipo_fatia, i.verificacao]).slice(1, 3), [["F1", "implementação", null], ["F2", "implementação", "padrão"]]);
+  assert.deepEqual(lerRascunho(RASCUNHO).itens.map((i) => [i.ref, i.tipo_fatia, i.verificacao]).slice(2, 4), [["F1", "implementação", null], ["F2", "implementação", "padrão"]]);
   assert.deepEqual(erros("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |").erros, ["F2: falta o Tipo de fatia; é fundação, especificação, implementação ou paridade", "F2: Verificação dupla; é padrão ou reforçada"]);
   assert.deepEqual(erros("| MUL-01..02, MUL-04 | implementação |", "| MUL-01..02, MUL-04 | teste |").erros, ["F3: Tipo de fatia teste; é fundação, especificação, implementação ou paridade"]);
   assert.deepEqual(errosDoRascunho(lerRascunho(RASCUNHO.replace("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |")), [], []), []);
@@ -312,16 +314,16 @@ test("com a migration/, sem molde: o épico diz o contexto na Fonte, e a fatia q
   const x = projeto(); x.g(".sabia/local/molde-migracao.md", "# Molde\n\n## Grupos\n\n| Grupo | Depende de | Leva |\n|---|---|---|\n| Outro | | tudo |\n");
   assert.deepEqual(x.roda().erros, []);
   assert.deepEqual(erros(RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | balcão |")), ["E1: a Fonte do épico diz o contexto (emprestimo) ou fundação, paridade ou troca"]);
-  assert.deepEqual(erros(RASCUNHO.replace("| E1 | | | EMP-01..03, EMP-NEG-01 |", "| E2 | | | EMP-01..03, EMP-NEG-01 |")), ["F1 cita EMP-01, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-02, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-03, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-NEG-01, da unit emprestimo, do emprestimo, mas está sob E2 (multa)"]);
+  assert.deepEqual(erros(RASCUNHO.replace("| E1 | | F5 | EMP-01..03, EMP-NEG-01 |", "| E2 | | F6 | EMP-01..03, EMP-NEG-01 |")), ["F1 cita EMP-01, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-02, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-03, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-NEG-01, da unit emprestimo, do emprestimo, mas está sob E2 (multa)"]);
   // a fatia sem regra vai ao épico de fundação, paridade ou troca; a de especificação fica no do contexto
-  const semRegra = RASCUNHO.replace("| Reservar o livro | P | E1 | | F1 | EMP-06 | implementação |", "| Reservar o livro | P | E1 | | F1 | a tela | implementação |").replace("| MUL-03 |", "| MUL-03, EMP-06 |");
+  const semRegra = RASCUNHO.replace("| Reservar o livro | P | E1 | | F1, F5 | EMP-06 | implementação |", "| Reservar o livro | P | E1 | | F1, F5 | a tela | implementação |").replace("| MUL-03 |", "| MUL-03, EMP-06 |");
   assert.deepEqual(erros(semRegra), ["F2 não cita regra: fica sob o épico de fundação, paridade ou troca, não sob E1 (emprestimo)"]);
-  assert.deepEqual(erros(semRegra.replace("| a tela | implementação |", "| a tela | especificação |")), []);
+  assert.deepEqual(erros(semRegra.replace("| a tela | implementação |", "| a tela | especificação |")), ["E1 tem 2 fatias de especificação (F5, F2): é uma por épico"]);
   // com os contextos, a Fonte diz o BC-nn
   const arq = { "migration/target_architecture.md": "# A\n\n## Bounded contexts\n\n### BC-01: Circulação\n- o empréstimo\n\n### BC-02: Cobrança\n- a multa\n" };
   const comBC = RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | BC-01 Circulação |").replace("| R1 | | multa |", "| R1 | | BC-02 Cobrança |");
   assert.deepEqual(erros(comBC, arq), []);
-  assert.deepEqual(erros(comBC.replace("| E2 | | F1 | MUL-01..02, MUL-04 |", "| E1 | | F1 | MUL-01..02, MUL-04 |"), arq).slice(0, 1), ["F3 cita MUL-01, da unit multa, do BC-02 Cobrança, mas está sob E1 (BC-01 Circulação)"]);
+  assert.deepEqual(erros(comBC.replace("| E2 | | F1, F6 | MUL-01..02, MUL-04 |", "| E1 | | F1, F6 | MUL-01..02, MUL-04 |"), arq).slice(0, 1), ["F3 cita MUL-01, da unit multa, do BC-02 Cobrança, mas está sob E1 (BC-01 Circulação)"]);
 });
 
 test("com a migration/, o título da fatia feito do prefixo das regras e o épico numerado barram a montagem; sem ela, não", () => {
@@ -356,6 +358,18 @@ test("com a migration/, o tamanho declarado diferente do dos cenários e a G ou 
   assert.deepEqual(avisos(RASCUNHO.replace("| plano de virada | fundação | reforçada |", "| plano de virada | paridade | padrão |")), ["F4 é de paridade e está com verificação padrão: a reforçada pede dupla revisão e homologação"]);
 });
 
+test("com a migration/, a regra sem cenário vai à fatia de implementação, que espera a de especificação do épico, uma por épico", () => {
+  const erros = (rasc) => projeto(rasc).roda().erros;
+  // EMP-01 tem cenário no 01-limite.feature; EMP-02..03 e EMP-NEG-01, não: F1 tem de esperar F5
+  assert.deepEqual(erros(RASCUNHO.replace("| E1 | | F5 | EMP-01..03", "| E1 | | | EMP-01..03")), ["F1 leva EMP-02..03, EMP-NEG-01, sem cenário: dependa da fatia de especificação de E1 (uma por épico), que os escreve"]);
+  // a de especificação de outro épico não serve
+  assert.deepEqual(erros(RASCUNHO.replace("| E2 | | F1, F6 | MUL-01..02", "| E2 | | F1, F5 | MUL-01..02")), ["F3 leva MUL-01..02, MUL-04, sem cenário: dependa da fatia de especificação de E2 (uma por épico), que os escreve"]);
+  // a regra sem cenário só numa fatia de paridade
+  assert.deepEqual(erros(RASCUNHO.replace("| MUL-01..02, MUL-04 | implementação |", "| MUL-01..02, MUL-04 | paridade |")), ["MUL-01 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3", "MUL-02 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3", "MUL-04 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3"]);
+  // só com a regra que tem cenário, a fatia não precisa esperar
+  assert.deepEqual(erros(RASCUNHO.replace("| E1 | | F5 | EMP-01..03, EMP-NEG-01 |", "| E1 | | | EMP-01 |").replace("| MUL-03 |", "| MUL-03, EMP-02..03, EMP-NEG-01 |")), []);
+});
+
 test("com a migration/, o contexto grande é aviso no lugar da casa do molde: divida pelas units", () => {
   const ids = Array.from({ length: 41 }, (_, k) => `ACV-${String(k + 1).padStart(2, "0")}`);
   const unit = `# Acervo\n\n## Regras de Negócio\n\n| ID | Regra | Evidência | Conf. |\n|---|---|---|---|\n${ids.map((id) => `| ${id} | regra ${id} | \`acv.cob:1\` | 🟢 |`).join("\n")}\n`;
@@ -364,7 +378,7 @@ test("com a migration/, o contexto grande é aviso no lugar da casa do molde: di
   x.g(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "trocar o sistema da biblioteca", vazao_inicial: 1 });
   x.g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
   x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }] });
-  x.g(".sabia/local/projeto.md", RASCUNHO.replace("| E3 | épico |", `| E4 | épico | Acervo | | | R1 | | acervo | | |\n| F5 | fatia | Catalogar | G | E4 | | | ACV-01..41 | implementação | |\n| E3 | épico |`));
+  x.g(".sabia/local/projeto.md", RASCUNHO.replace("| E3 | épico |", `| E4 | épico | Acervo | | | R1 | | acervo | | |\n| F7 | fatia | Escrever os cenários do acervo | P | E4 | | | os cenários | especificação | |\n| F8 | fatia | Catalogar | G | E4 | | F7 | ACV-01..41 | implementação | |\n| E3 | épico |`));
   const r = projetoDoRascunho({ projeto: x.p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana });
   assert.deepEqual(r.erros, []);
   assert.ok(r.avisos.includes("o contexto Acervo tem 41 regras: divida pelas units (acervo)"), r.avisos.join("\n"));
