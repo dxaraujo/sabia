@@ -49,4 +49,8 @@
   - [ ] sem telas, a ordem pelo `handoff.md`: pulado. No modelo (`reversa-migrate/references/templates/handoff.md`) ele só tem a
     "Ordem de leitura recomendada" dos artefatos e o "bottom-up" genérico (infraestrutura → dados → domínio → aplicação → bordas),
     sem ordem de units nem de telas; ler isso como ordem das fatias seria inventar. As "dependências de dados" ficam para a entrega 2.
+  - [x] onde mexer: `lerAlvo().onde` ({ unit, onde, fonte }) pela coluna "Local no alvo" dos Componentes do `target_architecture.md`
+    (a linha cujo componente ou responsabilidade cita a unit; o modelo não tem a coluna), senão pela linha do Mapeamento do
+    `topology_decision.md` que cita a unit ou cujo bounded context novo é o contexto dela; sem nada, "a definir" e o aviso em
+    `lerAlvo().avisos` (mostrado no `textoDoAlvo`). O módulo legado de sigla curta (`emp`) não liga sozinho à unit (`emprestimo`).
 - [ ] Entregas 2 a 5.

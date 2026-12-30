@@ -82,6 +82,14 @@ test("as Transições de saída de cada tela do target_screens.md", () => {
   assert.deepEqual(lerAlvo(pasta({ extra: { "migration/target_screens.md": telas } }).sdd).telas, [{ nome: "menu", origem: "menu.cob:1", transicoes: ["emprestimo", "sair"] }, { nome: "sair", origem: "fim.cob:2", transicoes: [] }]);
 });
 
+test("onde mexer: o Local no alvo do componente, senão o Mapeamento do topology_decision.md, senão a definir com aviso", () => {
+  const a = lerAlvo(pasta().sdd);
+  assert.deepEqual(a.onde, [{ unit: "emprestimo", onde: ["a definir"], fonte: null }, { unit: "multa", onde: ["a definir"], fonte: null }]);
+  assert.match(textoDoAlvo(a), /! onde mexer a definir .*: emprestimo, multa$/);
+  const arq = "# A\n\n## Componentes\n\n| Componente | Tipo | Responsabilidade | Local no alvo |\n|---|---|---|---|\n| Multas | API | a multa do atraso | `src/multa/` |\n\n## Bounded contexts\n\n### BC-01: Circulação\n- **Responsabilidade**: o empréstimo e a multa\n";
+  assert.deepEqual(lerAlvo(pasta({ extra: { "migration/target_architecture.md": arq } }).sdd).onde, [{ unit: "emprestimo", onde: ["emp → Circulação"], fonte: "topology_decision.md" }, { unit: "multa", onde: ["src/multa/"], fonte: "target_architecture.md" }]);
+});
+
 test("os quatro modos de agrupar, a casa vazia que é pergunta e a regra que foge da parte dela", () => {
   const { p, sdd } = pasta(), e = lerExtracao(sdd, { confronto: path.join(p, ".sabia/local/confronto.md") }), s = sugestoesDe(e, lerAlvo(sdd));
   assert.equal(s.recomendado, "processo no destino");

@@ -61,7 +61,7 @@ function fluxosDe(texto, units) {
 
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
  *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], contextos:
- *  [{ id, nome, texto, units, aPerguntar }] e fluxos (de fluxosDe) só com a migration/ } */
+ *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
   const itens = (texto, secao) => [...linhasDe(texto)].filter((l) => l.item && l.titulos.some((x) => secao.test(limpo(x.texto)))).map((l) => l.item), doCampo = (ls, re) => ls.map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && re.test(m[1]) && !nada(m[2])).map((m) => limpo(m[2])).join("; ");
@@ -76,10 +76,18 @@ export function lerAlvo(pasta) {
   }
   const vivos = new Map();
   for (const f of fichasDe(t("risk_register.md"))) if (/^RISK-/.test(f.id) && !f.riscada && !vivos.has(f.id)) { const texto = campo(f, /^(descri|risco)/) || f.titulo; if (texto && !/^(encerrado|fechado)/i.test(campo(f, /^status/))) vivos.set(f.id, { id: f.id, texto, grau: campo(f, /^(severidade|impacto)/), dono: nada(campo(f, /^(owner|dono|respons)/)) ? "" : campo(f, /^(owner|dono|respons)/) }); }
-  const tem = fs.existsSync(mig), units = tem ? unitsDe(pasta) : [];
-  return { tem, contextos: tem ? contextosDe(t("target_architecture.md"), units) : [], fluxos: tem ? fluxosDe(t("parity_specs.md"), units) : null, faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
+  const tem = fs.existsSync(mig), units = tem ? unitsDe(pasta) : [], contextos = tem ? contextosDe(t("target_architecture.md"), units) : [], modulos = linhasDaTabela(t("topology_decision.md"), /^mapeamento/i, par);
+  // onde mexer: a coluna "Local no alvo" dos componentes (o modelo não a tem) ou a linha do Mapeamento que cita a unit ou o contexto dela
+  const locais = linhasDaTabela(t("target_architecture.md"), /^componentes/i, { componente: /^componente/, local: /^local no alvo/, resp: /^responsab/ });
+  const onde = units.map((u) => {
+    const ctx = new Set(contextos.filter((c) => c.units.includes(u.nome)).map((c) => sem(c.nome))), l = locais.filter((x) => citaUnit(`${x.componente} ${x.resp}`, u)).map((x) => x.local);
+    const m = modulos.filter((x) => citaUnit(`${x.de} ${x.para}`, u) || ctx.has(sem(x.para))).map((x) => [x.de, x.para].filter(Boolean).join(" → "));
+    return { unit: u.nome, onde: l.length ? l : m.length ? m : ["a definir"], fonte: l.length ? "target_architecture.md" : m.length ? "topology_decision.md" : null };
+  });
+  const semOnde = onde.filter((o) => !o.fonte).map((o) => o.unit);
+  return { tem, contextos, fluxos: tem ? fluxosDe(t("parity_specs.md"), units) : null, onde, avisos: semOnde.length ? [`onde mexer a definir (sem Local no alvo no target_architecture.md nem linha no Mapeamento do topology_decision.md): ${semOnde.join(", ")}`] : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
     escopo: { inclui: doCampo(escopo, /^inclu/i), exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
-    modulos: linhasDaTabela(t("topology_decision.md"), /^mapeamento/i, par), dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
+    modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }) };
 }
 
@@ -91,5 +99,5 @@ export function textoDoAlvo(a) {
   return ["O que a migração do Reversa já decidiu", ...bloco("Escopo", [a.escopo.inclui && `entra: ${a.escopo.inclui}`, a.escopo.exclui && `fica fora: ${a.escopo.exclui}`].filter(Boolean)), ...bloco("Restrições", a.restricoes),
     ...bloco(`Módulos, do antigo para o novo (${a.modulos.length})`, a.modulos.map(seta)), ...bloco(`Dados, do antigo para o novo (${a.dados.length})`, a.dados.map(seta)), ...(semPar.length ? [`! ${plural(semPar.length, "origem de dados", "origens de dados")} sem par no novo: ${semPar.map((d) => d.de).join(", ")}`] : []),
     ...bloco(`Telas com leiaute (${a.telas.length})`, a.telas.map((x) => `${x.nome}${x.origem ? ` · de ${x.origem}` : ""}`)), ...bloco(`Riscos abertos (${a.riscos.length})`, a.riscos.map((r) => `${r.id}${r.grau ? ` [${r.grau}]` : ""} ${r.texto}${r.dono ? ` · ${r.dono}` : " · sem dono"}`)),
-    ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`))].join("\n");
+    ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`)), ...a.avisos.map((x) => `! ${x}`)].join("\n");
 }
