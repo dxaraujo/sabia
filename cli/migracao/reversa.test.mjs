@@ -636,6 +636,15 @@ test("com a migration/, os Requisitos Não Funcionais da unit são candidatos a 
   assert.deepEqual([u.requisitos.map((r) => r.id), extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].rnf], [["emprestimo/RF-01"], undefined]);
 });
 
+test("com a migration/, o RF só sai da seção Requisitos Funcionais, fora o Só no cálculo antigo", () => {
+  const tab = (id) => `\n| ID | Requisito | Origem |\n|---|---|---|\n| ${id} | algo do legado | EMP-03 |\n`;
+  const mais = { "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + "\n### Só no cálculo antigo\n" + tab("RF-02") + "\n## Visão Geral\n" + tab("RF-03") };
+  const u = extracao({ ...EXTRACAO, ...mais }).ler().units.find((x) => x.nome === "emprestimo");
+  assert.deepEqual(u.requisitos.map((r) => r.id), ["emprestimo/RF-01"]);
+  // sem a migration/, nada muda: o RF entra de qualquer seção
+  assert.deepEqual(extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].requisitos.map((r) => r.id), ["emprestimo/RF-01", "emprestimo/RF-02", "emprestimo/RF-03"]);
+});
+
 test("com a migration/, a Prioridade (MoSCoW) da unit é lida como está", () => {
   const m = "\n## Prioridade (MoSCoW)\n\n| Requisito | MoSCoW | Justificativa |\n|---|---|---|\n| Recusar quem deve (RF-01) | Must | caminho crítico |\n| Aviso por e-mail | Could | raro |\n";
   const mais = { "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + m };

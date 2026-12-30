@@ -422,7 +422,9 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
         if (i >= 0 && r >= 0 && limpo(l.cels[r]) && !riscado(l.cels[r])) unit.moscow.push({ requisito: limpo(l.cels[r]), ids: idsDoTexto(l.cels[r]), moscow: limpo(l.cels[i]), justificativa: j >= 0 ? limpo(l.cels[j]) : "", linha: l.linha });
         continue;
       }
-      if (id && req > 0 && /^RF-/.test(id)) {
+      // com a migration/, o RF só sai da seção Requisitos Funcionais; o "Só no cálculo antigo" descreve o legado
+      const foraDosRf = temAlvo && (!l.titulos.some((t) => /requisitos\s+funcionais|functional\s+requirements/i.test(t.texto)) || l.titulos.some((t) => /c[áa]lculo\s+antigo/i.test(t.texto)));
+      if (id && req > 0 && /^RF-/.test(id) && !foraDosRf) {
         unit.requisitos.push({ id: `${u}/${id}`, texto: limpo(l.cels[req]), prioridade: limpo(l.cels[cab.findIndex((c) => /^prior/.test(c))]), criterio: limpo(l.cels[cab.findIndex((c) => /^crit/.test(c))]) });
         const origem = cab.indexOf("origem");
         if (origem >= 0) apelidos.set(`${u}/${id}`, idsDoTexto(l.cels[origem]));

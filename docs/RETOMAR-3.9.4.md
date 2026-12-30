@@ -288,8 +288,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
   - [x] levantamento dos passos em `docs/plano-3.9.4-entrega-3.md` (10 passos; `655cc6d5`..`c5ea472e`). Perguntas abertas: E3-A
     (cenário na spec base: o `archive` recusa requisito da base sem cenário, teste de 30/12), E3-B (título e corpo da REG), E3-C
     ("Já existe" agrupado), E3-D ("Já existe" sem aprovador), E3-E (P migrada no Kiro). Os passos 1-3 e 7-10 não dependem delas. Respondidas em 30/12 (decisões, "Entrega 3, o levantamento").
-  - [ ] 1. o RF só da seção "Requisitos Funcionais", fora "Só no cálculo antigo"
+  - [x] 1. o RF só da seção "Requisitos Funcionais", fora "Só no cálculo antigo"
+    - `cli/migracao/reversa.mjs` (laço das linhas da unit, `foraDosRf`): com a `migration/`, a tabela `RF-` só vira `unit.requisitos` sob
+      um título "Requisitos Funcionais"/"Functional Requirements" e fora de "cálculo antigo"; sem ela, como antes. Teste novo em
+      `reversa.test.mjs`. Suíte 614/614. Commit: este ("3.9.4, entrega 3: o RF só da seção Requisitos Funcionais").
   - [ ] 2. a numeração do id exportada; `requisitos novo --fonte` repetível
+    - em andamento: passo 2 (ses_d372fb5a4fferI4qkBfgEU6KSE)
   - [ ] 3. a lista pura de REG (🟢 sem decisão aberta) e RF das units que migram (título da REG = o da fatia)
   - [ ] 4. o "Já existe" como REG `implementado` (uma por linha; sem aprovador, `em-analise`)
   - [ ] 5. `altera` em toda fatia que toca o requisito
