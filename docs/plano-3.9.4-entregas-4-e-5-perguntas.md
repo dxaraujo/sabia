@@ -42,5 +42,123 @@ Fatos:
   (fundação → dados → regras → telas → virada, `fluxo/sa-planejamento/projeto/passos/itens.md:28-29`).
 - A tela não diz a que unit ou contexto pertence: a Origem é o arquivo do legado (`target_screens.md:37`). A ligação tela → épico, quando
   a Origem não leva à unit, cai no caminho 3 do item: o agente propõe e pergunta a quem tem `produto`, dizendo que não achou (plano:92).
-- A ordem é proposta pelo agente no passo `releases` e decidida por quem tem `produto` (`releases.md:9-19`); o CLI confere que quem o item
-  espera não está numa release depois da dele (`releases.md:12`). Nada a perguntar.
+- A ordem é proposta pelo agente no passo `releases` e decidida por quem tem `produto` (`releases.md:10-19`); o CLI confere que quem o item
+  espera não está numa release depois da dele (`releases.md:11-12`). Nada a perguntar.
+
+### Item 11: os outros dados da release
+
+Fatos:
+- A estratégia escolhida está na "Decisão humana › Estratégia escolhida" do `migration_strategy.md` (`reversa-strategist/references/templates/migration_strategy.md:51-55`),
+  com os Prós e Contras de cada uma (`:24-26`). O Sabiá ainda não lê esse arquivo (só o cita em `AGENTES`, `cli/migracao/alvo.mjs:10`):
+  a leitura é nova no `alvo.mjs` (plano:69). Sem a "Decisão humana" preenchida, vale a "Recomendação do Strategist" (`:44-46`) só como
+  proposta, e o agente pergunta (o caminho sem fonte, plano:92).
+- O catálogo diz o que cada estratégia pede (`reversa-strategist/references/migration-strategies.md:7-25`): Strangler Fig é incremental
+  e com roteamento, Big Bang é uma janela só, Parallel Run pede prova de equivalência por longo período. Quantas releases a troca leva é
+  proposta do agente com o ok de quem tem `produto` (`releases.md:19`), citando a estratégia na Fonte. Nada a perguntar.
+- As fatias da troca já estão decididas: as seis do plano mais uma por passo do `cutover_plan.md` (decisões:45-46); os passos já são lidos
+  (`alvo.mjs:91`, `virada`).
+- A prova conta os `.feature` de `parity_tests/`, inclusive `negativas/` e `screens/` (plano:97), como no item 15, com o cenário-meta fora
+  (decisões, "o cenário-meta dos negativos tem a tag `@meta`").
+- A Fonte é texto: "Nomes propostos; o agente do Sabiá pode ajustá-los, mantendo o sentido" (plano:187). Proposta: uma linha "Fonte" com
+  o arquivo de cada parte (`Prova: parity_tests/ · Portão: cutover_plan.md › Critérios de go / no-go`).
+
+## Entrega 4, as conferências
+
+### Item 21: toda regra tem destino e, se coberta, cenário
+
+Fatos:
+- O erro da regra 🟢 sem destino já existe: "regras 🟢 fora dos itens, do 'já existe' e do 'não vai'" (`cli/migracao/reversa.mjs:518-520`);
+  o mapa já tem o estado "sem destino" (`cli/migracao/mapa.mjs:67`, `:103`).
+- Os quatro destinos (plano:132): fatia com cenário ligado, fatia de especificação (a regra fica na de implementação, que espera a de
+  especificação do épico: plano:121; decisões, "a fatia de especificação é uma por épico"), "Já existe" ou "Não vai".
+- "Coberta sem cenário ligado", logo, é a regra numa fatia de implementação sem cenário cujo id (tag ou título) a cite, e cuja fatia não
+  espera a de especificação do épico: é o aviso novo. A ligação é a tag do id (`plano-3.9.4-e-cenarios.md`, linha "16, a ligação": "o id
+  vira tag (`@BR-MIGRAR-001`, `@EMP-03`)"), e a faixa do cabeçalho não liga (plano:118).
+- A regra descartada só fica em `descartadas` (o "Não vai"), e a sem decisão sai das regras com o aviso "não decidiu N regras"
+  (decisões:20-22): nenhuma das duas entra na conta de destino. A com decisão pendente fica e segura a fatia (decisões:21).
+- O aviso sai no `sabia projeto` (plano:132) e na conferência do projeto gravado (decisões:35, o mesmo padrão de "aviso na conferência").
+  Nada a perguntar.
+
+### Item 22: a decisão tem prazo
+
+Fatos:
+- O prazo da pergunta já é calculado na gravação: sem `Até`, a véspera do período do primeiro item que ela segura, nunca antes de hoje
+  (`cli/acoes/projeto-do-rascunho/arquivos.mjs:13-16`; `template/sa-planejamento/projeto.md:75`); a vencida já gera aviso
+  (`cli/migracao/sincronia.mjs:106`; `cli/situacao/entrada.mjs:90`).
+- Na migração, toda decisão que segura fatia já vira pergunta: a decisão humana aberta e a ambiguidade pendente (`cli/migracao/reversa.mjs:291`),
+  o `ambiguity_log.md` e os "Riscos e Lacunas" (decisões:25-26), e a regra com decisão pendente segura a fatia (decisões:21). Logo o
+  "passa a valer para toda decisão" (plano:133) é cobrir com o cálculo de hoje as perguntas que nascem na montagem. Falta só o `Segura` delas
+  apontar a fatia da regra (a da unit).
+- A pergunta que segura uma release (decisões:47): o único caminho embasado é a mesma regra, "a véspera da primeira fatia que ela segura"
+  (plano:133; D266 nº 8), lida como a primeira fatia da release no cronograma. No escopo `fechado` a release não tem Início próprio: "as
+  datas saem do cronograma dos itens" (`releases.md:16-17`). Fato, não pergunta.
+- Fora daqui: o que acontece no projeto gravado com a resposta "nova extração" é do item 20 (entrega 2), não da 4.
+
+## Entrega 5
+
+### Item 23: um burn-up só, por cenários
+
+Fatos:
+- Hoje o burn-up conta fatias e bugs (`CONTA`, `cli/projeto/backlog.mjs:38`; `cli/calculo/burnup.mjs:74-76`), a foto por dia é `fotoDe`
+  (`burnup.mjs:29-35`), a vazão conta fatias e bugs concluídos por período (`ENTREGA`, `cli/calculo/metricas.mjs:110`, `:123-133`), e o
+  corte é uma busca pelo número de itens que cabe (`corteDe`, `burnup.mjs:59-66`). Os três ganham o peso "cenários da fatia"; o corte
+  passa a somar cenários (plano:140).
+- Quando vale: migração com `parity_tests/`; sem cenários, "o burn-up conta fatias" (plano:67). Fora da migração, como hoje (plano:137).
+- Os cenários de cada fatia vêm do `.feature` dela (`featureDaFicha`/`comCenarios`, `cli/projeto/cenarios.mjs:67-77`), com o esquema
+  valendo 1 e o `@meta` fora (plano:115; decisões, "o cenário-meta dos negativos tem a tag `@meta`").
+- O bug não é fatia: o feito são "os cenários das fatias concluídas" (plano:138), e o cenário que volta a falhar não baixa a curva
+  (plano:138). Logo o bug não mexe na linha na migração, como as fatias sem cenário (plano:141).
+- A data de entrada de cada cenário: o copiado de `parity_tests/` (com a tag `@paridade:…`, decisões:4-5) entra com a fatia ou na data da foto
+  da extração que o trouxe (plano:139; `extracao.json` guarda os cenários de cada fatia, plano:182); o escrito pela fatia de especificação
+  (sem a tag `@paridade:`) entra na data em que ela fecha (plano:139). A tag já distingue os dois. Nada a perguntar.
+- O cenário de regra com decisão pendente entra já no total (decisões:10).
+- O cronograma (caminho crítico, `vazao_inicial` em itens, `dias_por_tamanho`) fica como está (plano:157; `template/sa-planejamento/acordos.md:29-30`):
+  só o burn-up, a previsão, o farol e o corte mudam de unidade.
+
+### Item 24: o que a release mostra
+
+Fatos:
+- Hoje a release tem `total` (os itens), `feitos` e a previsão (`cli/calculo/roadmap.mjs:60`, `:84`, `:99-100`), na aba Releases da
+  planilha (`cli/acoes/planilha/abas.mjs:63-72`: Feitos, Itens) e na tela Roadmap do painel (`cli/painel/navegador/telas/roadmap.mjs`).
+- As cinco contagens (plano:142): fatias (`total`), prontas (`feitos`), cenários e concluídos (somas do item 23 pelas fatias da release),
+  regras sem fatia. As duas últimas só na migração com cenários (plano:137).
+- "Regras sem fatia" da release: a regra 🟢 do épico da release (o contexto, plano:73) que não está em fatia, nem no Já existe,
+  nem no Não vai, o "sem destino" do mapa (`cli/migracao/mapa.mjs:67`), que a gravação já recusa (`reversa.mjs:518-520`). Depois de
+  gravado, só aparece quando a extração muda (a foto, plano:139) ou a fatia é cancelada. Nada a perguntar.
+- O épico pode ter fatias em mais de uma release (plano:88): a conta é pela release da fatia, como hoje (`releases.md:11`).
+
+### Item 25: a situação da pergunta
+
+Fatos:
+- A regra já existe: vencida é a sem resposta com `Até` antes de hoje (`cli/migracao/sincronia.mjs:105`); respondida, a com Resposta;
+  aberta, o resto. A situação é calculada e não se grava (plano:192).
+- A aba Perguntas da planilha tem Pergunta, Segura, Dono, Até e Resposta (`cli/acoes/planilha/abas.mjs:74-80`): ganha a coluna
+  Situação, só de leitura (sem `volta`). O dia de corte é o "hoje" que o comando já usa. Nada a perguntar.
+
+### Item 26: a capacidade de revisão só avisa
+
+Fatos:
+- O campo novo vai no membro do `equipe.json` (`schemas/equipe.schema.json:13-30`, `additionalProperties: false`), opcional, em fatias
+  por semana (plano:191). Quem revisa é quem tem `desenvolvedor` ("revisa MR, de preferência de outro autor", `equipe.schema.json:22`).
+- A carga da semana é a soma dos pesos das fatias planejadas nela, 1 na padrão e 2 na reforçada (plano:144). Onde cada fatia cai sai do
+  cronograma (`onde`, `cli/calculo/cronograma.mjs:95`). O plano não diz quem revisa cada fatia futura, e o Sabiá não tem revisor por item:
+  a conta só pode ser da semana contra a soma das capacidades da equipe. No `scrum`, o período é a sprint: a capacidade vezes o
+  `timebox_semanas` (`template/sa-planejamento/acordos.md:21`). Única leitura com base; fato.
+- Membro sem o campo não conta, e sem nenhum campo não há aviso (plano:144: "só avisa"). O cronograma e a previsão não mudam (plano:144).
+- O aviso da fatia G ou de paridade com verificação padrão já é da entrega 2 (plano:114). Como se faz a "dupla revisão" fica fora desta
+  entrega (`docs/plano-3.9.4-entrega-2.md:163`): aqui só o peso 2.
+
+### Item 27: a planilha
+
+Fatos (as abas em `cli/acoes/planilha/abas.mjs`; o plano cita `cli/planilha.mjs`, que hoje é `cli/acoes/planilha.mjs`):
+- Progresso pelos cenários (23): o Resumo já lê o burn-up (`B.feitos`, `B.total`, `B.media`, `abas.mjs:14-25`); com o burn-up em cenários,
+  "Itens feitos" vira "Cenários concluídos" e o "Ritmo" diz "cenários por semana" (a unidade vem do burn-up, plano:140).
+- Por release (24): a aba Releases (`abas.mjs:63-72`) ganha Prontas, Cenários, Concluídos e Regras sem fatia; Feitos/Itens viram Prontas/Fatias.
+- Cenário e Release no Mapa de-para (29): colunas novas, e "Grupo e categoria" vira "Contexto" (decisões:48; `abas.mjs:95`).
+- Situação da pergunta (25): coluna nova na aba Perguntas (item 25 acima).
+- Carga de revisão (26): o plano diz "a planilha e o relatório avisam" (plano:144) e põe na tabela "a carga de revisão por semana e a
+  sobrecarga" (plano:153). O lugar natural é a aba Cronograma, que já é por período (`abas.mjs:49-61`): uma linha de aviso no Resumo e a
+  carga por período. Nomes podem ser ajustados (plano:187).
+- Verificação (14) e "pronto quando" por tipo (13): colunas novas na aba Itens (`abas.mjs:33-46`), lidas da ficha (`tipo_fatia`,
+  `verificacao`, plano:189); o "pronto quando" é o texto fixo do tipo (plano:107-112), não um campo.
+- Nenhuma coluna nova volta para o projeto (só as amarelas voltam, `abas.mjs:28`). Nada a perguntar.

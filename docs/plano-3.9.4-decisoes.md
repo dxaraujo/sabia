@@ -54,3 +54,11 @@
     (substitui "todo descarte, numa fatia de paridade por épico"); como reconhecer o código morto: a perguntar;
   - o "Não implementar" volta à ficha da migração de propósito (o `nao_implementar` do plano, :189), apesar da saída na 3.9.3;
   - `altera` em toda fatia: confirmado (depende do teste do `openspec archive`).
+- Entrega 3 e o código morto (30/12):
+  - o requisito nasce no oficial, `requisitos/<unit>/`, `em-analise`; com o `altera` em toda fatia, a montagem também o grava na spec base
+    (`openspec/specs/<capability>/spec.md`), porque o `openspec archive` recusa o MODIFIED de requisito que não está nela (teste em
+    `docs/plano-3.9.4-entregas-3-a-5-perguntas.md`);
+  - o candidato a RNF fica numa tabela do `cobertura.md` (o descartado fica, com o motivo);
+  - a 🟡 confirmada e a 🔴 respondida viram REG na hora da resposta, com a origem em `sources`;
+  - a fatia P migrada segue a trilha `rapida` (proposal, delta e tasks), sem design: o R14 vale só para o design;
+  - o código morto: o agente lê a Justificativa de cada `BR-DESCARTAR` e propõe; quem tem `produto` confirma.
