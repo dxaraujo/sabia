@@ -16,7 +16,8 @@ O rascunho com os itens.
    agora, com a pessoa.
 6. **Origem Reversa**: procure os motivos no `dependencies.md`, na `spec-impact-matrix.md` (na raiz ou em `traceability/`)
    e no dicionário de dados da extração: quem grava a tabela vem antes de quem a lê. A virada espera todos os épicos. As
-   linhas Depende de do molde (grupo a grupo, categoria a categoria) são as primeiras a propor.
+   linhas Depende de do molde (grupo a grupo, categoria a categoria) são as primeiras a propor; com a `migration/`, sem
+   molde: a fatia de implementação que leva regra sem cenário depende da de especificação do épico.
 
 ## Saída
 

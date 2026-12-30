@@ -262,4 +262,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       vazios). Os outros leitores da tabela Itens (`sincronia.mjs:82`, `mapa.mjs:237`, `conferencia.mjs` `migracaoDaPasta`) vão no 10.2.
   - [ ] 11. os fluxos e templates
     - em andamento: 11 (ses_d37b6ec1affeL3B5O6qYtZY70A)
+    - [x] 11a. os passos de `fluxo/sa-planejamento/projeto/passos/`: `origem-reversa.md` (só a regra que a `migration/` migra; o
+      catálogo só completa; Épicos por contexto, Fatias da troca, Processos sem extração; a unit em dois contextos, perguntar),
+      `confronto.md` (Entrada sem molde; o destino sem nada do que migra, perguntar; por contexto), `itens.md` (Entrada; a regra
+      sem casa só sem a `migration/`; o contexto grande; a ficha com as regras inteiras, tipo, verificação, não implementar, e o
+      épico aprovado), `releases.md` (o 2 a 5 fora da migração), `cronograma.md` (o "ok" aprova o pitch e o PRD dos épicos, vale
+      como investir; o que grava sem molde), `precedencias.md` (a implementação depende da especificação), `refazer.md` (o projeto
+      gravado com molde: o `reversa atualizar` não converte; o agente decide com quem está na sessão, refazer ou acrescentar; a
+      sincronia não cobra o molde). Commit "3.9.4, entrega 2: os passos do projeto na migração, sem molde".
 - [ ] Entregas 3 a 5.

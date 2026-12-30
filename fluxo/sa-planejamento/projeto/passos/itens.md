@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O inventário confirmado.
+O inventário confirmado. Com a `migration/`, sem molde: as decisões do passo `origem-reversa` e os Épicos por contexto.
 
 ## Faça
 
@@ -19,11 +19,12 @@ O inventário confirmado.
 **Origem Reversa**, também:
 
 - Ponha no topo `**Extração:** <pasta>`: com ela, o `npx sabia projeto` recusa o rascunho enquanto houver regra 🟢 fora
-  dos itens, do "já existe" e do "não vai", lacuna 🔴 sem dono, regra sem casa no molde ou a linha `**Quando discordam:**`
-  por preencher. Ponha também `**Confronto:** <arquivo>` e `**Virada:** <ref>`, o item que desliga o legado.
+  dos itens, do "já existe" e do "não vai", lacuna 🔴 sem dono ou a linha `**Quando discordam:**` por preencher (sem a
+  `migration/`, também a regra sem casa no molde). Ponha também `**Confronto:** <arquivo>` e `**Virada:** <ref>`, o item que
+  desliga o legado.
 - Um épico por **casa da grade** (grupo · categoria), na ordem de quem depende de quem; casa grande demais, mais de um. Cada
   grupo é uma release. As fatias saem das regras e dos critérios de aceite da casa. Com a `migration/`, não há molde: um épico
-  por **contexto** (`npx sabia reversa migracao`, Épicos por contexto), com o contexto na Fonte da linha do épico (`BC-01
+  por **contexto** (`npx sabia reversa migracao`, Épicos por contexto; o contexto grande, ele avisa: divida pelas units), com o contexto na Fonte da linha do épico (`BC-01
   Circulação`; sem contextos, a unit), mais os de fundação, paridade e troca (a Fonte diz `fundação`, `paridade` ou `troca`). A
   fatia que cita regra fica sob o épico do contexto da unit dela; a que não cita, sob o de fundação, paridade ou troca, salvo a de
   especificação. Na **Fonte**, os ids: `BIB-EMP-01..07`,
@@ -48,7 +49,9 @@ O inventário confirmado.
 - As tabelas Perguntas, Já existe e Não vai do template: o que já existe leva o lugar no sistema novo, e cada pergunta com o dono e as fatias que ela segura.
   O prazo da pergunta sai do cronograma: a véspera do período da primeira fatia que ela segura.
 - A ficha da fatia cita os ids das regras, a casa do molde e as perguntas que a seguram, e a verificação dela já compara com o legado: não crie item só de "testar paridade", salvo um antes
-  da virada, que confere o Já existe. Regra que diz o que o sistema não faz pede um cenário que falha se ele fizer.
+  da virada, que confere o Já existe. Regra que diz o que o sistema não faz pede um cenário que falha se ele fizer. Com a
+  `migration/`, não há casa: a ficha leva as regras inteiras (com a fonte no `requirements.md` da unit), o tipo, a verificação
+  e o não implementar (as descartadas da unit dela), e o épico já nasce com o pitch e o PRD aprovados.
 - Corte de escopo é linha do Não vai, com o motivo e quem aprovou, nunca item apagado em silêncio.
 - Com a `migration/`, leia a Justificativa de cada `BR-DESCARTAR` e proponha quais são código morto (a rotina que ninguém chama,
   o caminho que não deve voltar); quem tem `produto` confirma, e a linha do Não vai ganha `sim` na coluna **Código morto**. Cada

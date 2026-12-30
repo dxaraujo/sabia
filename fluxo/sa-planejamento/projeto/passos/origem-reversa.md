@@ -10,9 +10,12 @@ outro repositório). Só leitura: nada se grava nela. O que cada marca vale est�
 ## Faça
 
 1. Rode `npx sabia reversa inventario <pasta>` e mostre a tabela das units, os avisos e a parte **Não lido**: o arquivo que
-   tem regra e ficou de fora se lê à mão. Regra do catálogo que nenhuma unit cita: pergunte se entra no projeto.
+   tem regra e ficou de fora se lê à mão. Regra do catálogo que nenhuma unit cita: pergunte se entra no projeto. Com a
+   `migration/`, só entra a regra que ela decide migrar; o catálogo da raiz só completa a que ela cita, e a descartada vai ao Não vai.
 2. Rode `npx sabia reversa migracao <pasta>`: o escopo, os módulos e os dados do antigo para o novo, as telas, os riscos e a
    virada. O que falta traz o nome do agente do Reversa: diga à pessoa e ofereça esperar por ele. Dado antigo sem par é pergunta.
+   Com a `migration/`, ele mostra também os Épicos por contexto, as Fatias da troca e os Processos sem extração: a unit em dois
+   contextos (ou em nenhum) é aviso, e você pergunta à pessoa em qual fica.
 3. **Outra migração já feita?** Com o mapa dela, rode `npx sabia reversa anterior <…/mapa-migracao.md> <pasta>`. O que ela não
    levou vira pergunta, nunca resposta; o que ela já construiu vai ao passo `confronto` como candidato.
 4. **Decisões por tema**, antes de ir regra a regra: mostre os assuntos inteiros da extração (uma exigência que deixou
