@@ -42,9 +42,26 @@ function contextosDe(texto, units) {
   return lidos.length ? lidos : units.map((u) => ({ id: null, nome: u.titulo || u.nome, texto: "", units: [u.nome], aPerguntar: false }));
 }
 
+/** A tabela "Fluxos cobertos" do parity_specs.md (o modelo do Reversa não a tem): a coluna de units e a do .feature. → [{ fluxo,
+ *  arquivo, units }], ou null sem a tabela (aí a unit do .feature vem dos ids citados nos cenários, a `paridade` da regra). */
+function fluxosDe(texto, units) {
+  let achou = false;
+  const out = [];
+  for (const l of linhasDe(texto)) {
+    if (!l.cels || !l.titulos.some((t) => /fluxos cobertos/i.test(limpo(t.texto)))) continue;
+    const n = l.cab.map((c) => sem(c)), iu = n.findIndex((c) => /^units?$/.test(c)), ia = n.findIndex((c) => /feature|arquivo|cenario|teste/.test(c));
+    if (iu < 0 || ia < 0) continue;
+    achou = true;
+    if (/^\W*~~/.test(l.cels[0])) continue;
+    const arquivo = /[\w./-]*\.feature\b/.exec(limpo(l.cels[ia]))?.[0] ?? "", us = units.filter((u) => citaUnit(l.cels[iu] ?? "", u)).map((u) => u.nome);
+    if (arquivo) out.push({ fluxo: iu && ia ? limpo(l.cels[0]) : "", arquivo, units: us });
+  }
+  return achou ? out : null;
+}
+
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
  *  [{ de, para, tipo, obs }], telas: [{ nome, origem }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], contextos:
- *  [{ id, nome, texto, units, aPerguntar }] (só com a migration/) } */
+ *  [{ id, nome, texto, units, aPerguntar }] e fluxos (de fluxosDe) só com a migration/ } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
   const itens = (texto, secao) => [...linhasDe(texto)].filter((l) => l.item && l.titulos.some((x) => secao.test(limpo(x.texto)))).map((l) => l.item), doCampo = (ls, re) => ls.map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && re.test(m[1]) && !nada(m[2])).map((m) => limpo(m[2])).join("; ");
@@ -59,7 +76,7 @@ export function lerAlvo(pasta) {
   const vivos = new Map();
   for (const f of fichasDe(t("risk_register.md"))) if (/^RISK-/.test(f.id) && !f.riscada && !vivos.has(f.id)) { const texto = campo(f, /^(descri|risco)/) || f.titulo; if (texto && !/^(encerrado|fechado)/i.test(campo(f, /^status/))) vivos.set(f.id, { id: f.id, texto, grau: campo(f, /^(severidade|impacto)/), dono: nada(campo(f, /^(owner|dono|respons)/)) ? "" : campo(f, /^(owner|dono|respons)/) }); }
   const tem = fs.existsSync(mig), units = tem ? unitsDe(pasta) : [];
-  return { tem, contextos: tem ? contextosDe(t("target_architecture.md"), units) : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
+  return { tem, contextos: tem ? contextosDe(t("target_architecture.md"), units) : [], fluxos: tem ? fluxosDe(t("parity_specs.md"), units) : null, faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
     escopo: { inclui: doCampo(escopo, /^inclu/i), exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
     modulos: linhasDaTabela(t("topology_decision.md"), /^mapeamento/i, par), dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }) };

@@ -41,4 +41,7 @@
   - [x] contextos: `lerAlvo().contextos` ({ id `BC-nn`, nome, texto, units, aPerguntar }), do `## Bounded contexts` / `### BC-nn: nome`;
     as units são as que o título ou o texto citam (nome da pasta ou título do requirements.md, sem acento nem caixa). Sem
     contextos, um por unit; o que não cita unit fica `aPerguntar` (a pergunta é do agente, na entrega 2).
+  - [x] unit → `.feature`: `lerAlvo().fluxos` ({ fluxo, arquivo, units }) da tabela "Fluxos cobertos" do `parity_specs.md` (colunas
+    Unit(s) e Arquivo/Feature/Cenário/Teste); sem a tabela, `null`, e vale a `paridade` da regra (ids citados, `reversa.mjs`). O modelo
+    do Reversa não tem essa tabela (o "Fluxos cobertos" só aparece no resumo do Inspector): o formato das colunas é suposição.
 - [ ] Entregas 2 a 5.

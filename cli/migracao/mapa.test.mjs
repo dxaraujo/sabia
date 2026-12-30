@@ -71,6 +71,12 @@ test("os contextos do target_architecture.md e as units que cada um cita; sem el
   assert.deepEqual(lerAlvo(pasta().sdd).contextos.map((c) => [c.id, c.nome, c.units]), [[null, "Empréstimo", ["emprestimo"]], [null, "Multa", ["multa"]]]);
 });
 
+test("a unit de cada .feature pela tabela Fluxos cobertos do parity_specs.md; sem ela, null (vale o id citado no cenário)", () => {
+  const specs = "# P\n\n## Fluxos cobertos\n\n| Fluxo | Units | Arquivo |\n|---|---|---|\n| Limite | emprestimo | `parity_tests/01-limite.feature` |\n| Atraso | Empréstimo, multa | parity_tests/02-atraso.feature |\n| ~~Velho~~ | multa | parity_tests/03.feature |\n";
+  assert.deepEqual(lerAlvo(pasta({ extra: { "migration/parity_specs.md": specs } }).sdd).fluxos, [{ fluxo: "Limite", arquivo: "parity_tests/01-limite.feature", units: ["emprestimo"] }, { fluxo: "Atraso", arquivo: "parity_tests/02-atraso.feature", units: ["emprestimo", "multa"] }]);
+  assert.equal(lerAlvo(pasta().sdd).fluxos, null);
+});
+
 test("os quatro modos de agrupar, a casa vazia que é pergunta e a regra que foge da parte dela", () => {
   const { p, sdd } = pasta(), e = lerExtracao(sdd, { confronto: path.join(p, ".sabia/local/confronto.md") }), s = sugestoesDe(e, lerAlvo(sdd));
   assert.equal(s.recomendado, "processo no destino");
