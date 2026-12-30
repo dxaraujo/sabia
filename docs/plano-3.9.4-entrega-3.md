@@ -202,3 +202,28 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
   3. `skills/sabia/references/reversa.md:58` (linha do `sa-plano.plano`): somar os arquivos da `migration/`, e a exceção da `:44-46`.
   - Prova: `sabia fluxos` e o teste dos templates (os que existem para `spec-*.md`).
 
+## R12. As tarefas não partem do `tasks.md` da unit (PM:286)
+
+- **Existe:** o `tasks.md` da spec sai do design (`fluxo/sa-plano/plano/passos/escrever.md:24-26`); o `tasks.md` da unit não é
+  fonte (`skills/sabia/references/reversa.md:44`).
+- **Falta:** uma linha no `escrever.md` (com a `migration/`, o `tasks.md` da unit é só consulta). Vai no mesmo commit do R11.
+
+## R13. O que fica de fora continua citado (PM:287)
+
+- **Existe:** nenhum fluxo cita o `legacy-mapping.md` nem o `risk_register.md` no plano (grep em `fluxo/`: nada); a pesquisa lê o
+  `legacy-mapping.md` da unit pela tabela da referência (`reversa.md:52`).
+- **Falta:** no `pesquisa.md` (R11), a lista por caminho: `<unit>/legacy-mapping.md`, `traceability/`, `migration/risk_register.md`,
+  como referência da pesquisa. Mesmo commit do R11.
+
+## R14. A fatia P migrada (PM:288; DEC)
+
+- **Decidido (DEC):** a P migrada segue a trilha `rapida` (proposal, delta e tasks), sem design; o R14 vale só para o design.
+- **Existe:** `fluxo/sa-desenvolver/iniciar/passos/assumir.md:24-27` (`trivial` nunca com artefatos afetados; `rapida` com eles; P
+  em ambas); a matriz `escrever.md:12-16` (OpenSpec rápida: `proposal.md` + delta + `tasks.md`, sem `design.md`;
+  `spec-openspec.md:44`, as Decisões técnicas no fim do proposal).
+- **Falta:**
+  1. `assumir.md`: com a `migration/` (a ficha tem `tipo_fatia`), a P vai na `rapida` (ela sempre tem `altera`, R5), nunca `trivial`.
+  2. `escrever.md`/`pesquisa.md`: na P migrada, sem o design pela arquitetura alvo (o R11 só no completo).
+  3. no Kiro, a rápida é Quick Spec com `design.md` (`escrever.md:14`; `template/sa-plano/spec-kiro.md:86` "completo e Quick
+     Spec"): ver a pergunta E3-E.
+
