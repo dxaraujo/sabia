@@ -46,3 +46,11 @@
     por passo do `cutover_plan.md`;
   - processo do escopo sem extração: a pergunta "nova extração ou fora" segura a release (muda a trava de que toda pergunta segura uma fatia);
   - no mapa, "Grupo e categoria" vira "Contexto" na migração; o projeto gravado com o molde, o agente pergunta e decide com quem está na sessão.
+- Revisão das respostas (30/12), depois da conferência (`docs/plano-3.9.4-entrega-2-conferencia.md`):
+  - o cenário não se divide: o que se divide é o `.feature` com muitos cenários, em mais de uma fatia quando passa de 12 (o G do item 15);
+    cada cenário vai inteiro a uma fatia (substitui "o cenário de paridade não se divide" e o "dividido" do item 16/R10);
+  - a fatia de especificação é uma por épico, como no D266 nº 5 (substitui "o agente escolhe");
+  - só o código morto ganha cenário negativo, e as regras de código morto vão ao épico de paridade próprio, como no plano (:76, :122)
+    (substitui "todo descarte, numa fatia de paridade por épico"); como reconhecer o código morto: a perguntar;
+  - o "Não implementar" volta à ficha da migração de propósito (o `nao_implementar` do plano, :189), apesar da saída na 3.9.3;
+  - `altera` em toda fatia: confirmado (depende do teste do `openspec archive`).
