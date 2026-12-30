@@ -9,6 +9,7 @@ import { cronogramaDoProjeto, lerCronograma } from "../calculo/cronograma.mjs";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto-do-rascunho.mjs";
 import { lerRascunho } from "./projeto-do-rascunho/rascunho.mjs";
+import { requisitosDaMigracao } from "./projeto-do-rascunho/requisitos.mjs";
 import { statusDoProjeto } from "../situacao/status.mjs";
 import { documentosDoProjeto } from "../conferencia/documentos.mjs";
 import { errosDe, fichaDaPasta } from "../projeto/ficha.mjs";
@@ -195,4 +196,30 @@ test("sem --inicio, o plano que ainda não começou parte da data gravada; depoi
   assert.ok(ef({ inicio: "2026-12-22" }).sem < ef().sem);
   x.g(`${PLAN}/backlog.md`, x.le("backlog.md").replace("| aceita |", "| em-andamento |"));
   assert.ok(refaz().plano.periodos[0].inicio <= "2026-12-22");
+});
+
+test("na migração, a montagem cria uma REG por fatia, com as regras 🟢 sem decisão aberta, e o RF das units que migram", () => {
+  const regra = (id, unit, texto, extra = {}) => ({ id, unit, texto, cor: "🟢", riscada: false, decisao: null, ...extra });
+  const ext = {
+    regras: [regra("EMP-01", "emprestimo", "O leitor leva até 3 livros"), regra("EMP-02", "emprestimo", "O prazo é de 14 dias | 7 no lançamento"), regra("EMP-03", "emprestimo", "Quem deve multa não leva livro"),
+      regra("EMP-04", "emprestimo", "O professor teria prazo dobrado", { cor: "🔴" }), regra("EMP-06", "emprestimo", "A reserva vence em 2 dias", { decisao: { aberta: true } }),
+      regra("MUL-01", "multa", "A multa é de R$ 1 por dia"), regra("MUL-02", "multa", "A multa para no valor do livro", { cor: "🟡" }), regra("MUL-04", "multa", "O domingo não conta")],
+    descartadas: [{ id: "MUL-03", unit: "multa" }], apelidos: new Map([["emprestimo/RF-01", ["EMP-03"]], ["multa/RF-01", ["MUL-03"]]]),
+    units: [{ nome: "emprestimo", requisitos: [{ id: "emprestimo/RF-01", texto: "Recusar o empréstimo de quem deve" }, { id: "emprestimo/RF-02", texto: "O sistema deve renovar o empréstimo." }] },
+      { nome: "multa", requisitos: [{ id: "multa/RF-01", texto: "Imprimir o relatório" }] }, { nome: "vazia", requisitos: [{ id: "vazia/RF-01", texto: "Nada" }] }],
+  };
+  const fatia = (ref, titulo) => ({ ref, tipo: "fatia", titulo });
+  const c = { rascunho: { itens: [{ ref: "E1", tipo: "épico", titulo: "Circulação" }, fatia("F1", "Empréstimo dentro do limite"), fatia("F2", "Multa cobrada por dia"), fatia("F3", "Recusa de quem deve")], fora: [{ regras: "MUL-04" }], existe: [] },
+    migracao: { ext, cob: { porItem: new Map([["F1", ["EMP-01", "EMP-02", "EMP-04", "EMP-06"]], ["F2", ["MUL-01", "MUL-02", "MUL-04", "EMP-03"]], ["F3", ["EMP-03"]]]) } } };
+  const rs = requisitosDaMigracao(c, [{ id: "REG-emprestimo-01" }]), de = (id) => rs.find((x) => x.id === id);
+  assert.deepEqual(rs.map((x) => [x.id, x.titulo, x.fatias]), [
+    ["REG-emprestimo-02", "Empréstimo dentro do limite", ["F1"]], ["REG-multa-01", "Multa cobrada por dia", ["F2"]], ["REG-emprestimo-03", "Multa cobrada por dia", ["F2", "F3"]],
+    ["RF-emprestimo-01", "Recusar o empréstimo de quem deve", ["F2", "F3"]], ["RF-emprestimo-02", "O sistema deve renovar o empréstimo.", []]]);
+  assert.equal(de("REG-emprestimo-02").corpo, "**Validação:**\n\n| N | Condição | O que acontece |\n|---|---|---|\n| R1 | O leitor leva até 3 livros | |\n| R2 | O prazo é de 14 dias \\| 7 no lançamento | |\n");
+  assert.deepEqual(de("REG-emprestimo-02").sources, ["emprestimo/requirements.md § EMP-01", "emprestimo/requirements.md § EMP-02"]);
+  assert.equal(de("RF-emprestimo-01").corpo, "O sistema deve recusar o empréstimo de quem deve.\n\n- REG-emprestimo-03 Multa cobrada por dia\n");
+  assert.deepEqual([de("RF-emprestimo-01").sources, de("RF-emprestimo-02").corpo], [["emprestimo/requirements.md § RF-01"], "O sistema deve renovar o empréstimo.\n"]);
+  assert.ok(rs.every((x) => x.situacao === "em-analise" && x.verified === null && ["REG", "RF"].includes(x.tipo)));
+  // nem a 🔴, a 🟡, a com decisão aberta, o Não vai, a descartada, nem o RF que só cita a descartada
+  assert.doesNotMatch(JSON.stringify(rs), /EMP-04|EMP-06|MUL-02|MUL-03|MUL-04|Imprimir|vazia/);
 });

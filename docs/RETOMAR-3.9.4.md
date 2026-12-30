@@ -301,8 +301,19 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       (`cli/comandos/ajuda.mjs`) com `[--fonte <origem> ...]`; nenhuma doc lista as opções do `novo` além da ajuda (os fluxos que usam
       `--fonte` são do passo 9). Testes em `requisitos.test.mjs` e `sabia.test.mjs` (lerArgs). Suíte 615/615. Commit: este
       ("3.9.4, entrega 3: proximoId exportado e o --fonte repetível no requisitos novo").
-  - [ ] 3. a lista pura de REG (🟢 sem decisão aberta) e RF das units que migram (título da REG = o da fatia)
+  - [x] 3. a lista pura de REG (🟢 sem decisão aberta) e RF das units que migram (título da REG = o da fatia)
+    - `cli/acoes/projeto-do-rascunho/requisitos.mjs`: `requisitosDaMigracao(c, todos = [])` → [{ id, tipo, titulo, funcionalidade,
+      corpo, sources, situacao: "em-analise", verified: null, fatias, regras }]. Uma REG por fatia e unit (título = o da fatia; corpo
+      `**Validação:**` com R1..Rn, o texto inteiro como Condição e "O que acontece" vazio; `sources` `<unit>/requirements.md § <id>`);
+      a regra que duas fatias citam fica na REG da primeira, e `fatias` lista todas as que a tocam (para o passo 5). Fora: riscada,
+      🟡, 🔴, `decisao.aberta`, Não vai, descartadas e o "Já existe" (este fica para o passo 4). Um RF por `unit.requisitos` das units
+      com regra viva: "O sistema deve …." e um item `- REG-… <título>` por REG que ele cita (texto ou Origem/`apelidos`), `sources`
+      `<unit>/requirements.md § RF-nn`; o RF que só cita regra fora (Não vai/descartada) não nasce. Ids pelo `proximoId(null, sigla,
+      func, todos)` em sequência; `regras` = os ids de regra do requisito (para o passo 5 e o 7). Sem uso fora do teste ainda (o
+      passo 6 o chama). Teste em `acoes/projeto-do-rascunho.test.mjs`. Suíte 616/616. Commit: este ("3.9.4, entrega 3: a lista dos
+      requisitos da migração").
   - [ ] 4. o "Já existe" como REG `implementado` (uma por linha; sem aprovador, `em-analise`)
+    - em andamento: passo 4 (ses_d3728a33affeybzfFf1qCQYcAz)
   - [ ] 5. `altera` em toda fatia que toca o requisito
   - [ ] 6. a gravação no oficial `requisitos/<unit>/` e na spec base `openspec/specs/<unit>/` (com os cenários ou o marcador)
   - [ ] 7. o delta liga o cenário ao requisito pelos ids de `sources`
