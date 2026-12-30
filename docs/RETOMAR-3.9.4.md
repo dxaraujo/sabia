@@ -31,6 +31,10 @@
 - [ ] Critérios de Aceitação como seção: pulado. No modelo é um bloco ```gherkin solto (Dado/Quando/Então), sem id nem título de
   cenário; o exemplo (`sabia-exemplos/migracao`) e a fixture não o têm. Falta decidir como separar os cenários e a que regra cada um
   se liga (o plano diz que não citam o id da regra); a coluna "Critério de Aceite" do RF já é lida.
-- [ ] Entrega 1, seções do `requirements.md`: RNF candidatos, MoSCoW, Riscos e Lacunas, Critérios de Aceitação, Divergências conferidas.
+- [ ] Divergências conferidas com o `target_business_rules.md`: pulado. A linha (`| D-01 | observado | Decisão: reproduzir |`) não
+  cita o id da regra, e a `migration/` só diz migrar/descartar/humana: dizer que "discordam" pediria ligar a divergência a uma regra
+  (pelo texto?) e "reproduzir/corrigir" a "migrar/descartar", o que seria inventar. Hoje a divergência é só mostrada (não é pergunta
+  nem aviso). Para o Daniel: a `migration/` cita a divergência (Origem `§ Divergências · D-01`)? e qual decisão discorda de qual?
+- [ ] Entrega 1, seções do `requirements.md`: Critérios de Aceitação e Divergências conferidas (acima, à espera).
 - [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
 - [ ] Entregas 2 a 5.
