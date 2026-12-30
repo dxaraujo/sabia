@@ -62,3 +62,10 @@
   - a 🟡 confirmada e a 🔴 respondida viram REG na hora da resposta, com a origem em `sources`;
   - a fatia P migrada segue a trilha `rapida` (proposal, delta e tasks), sem design: o R14 vale só para o design;
   - o código morto: o agente lê a Justificativa de cada `BR-DESCARTAR` e propõe; quem tem `produto` confirma.
+- Entregas 4 e 5 (30/12):
+  - o portão de cada release que não é a da troca: os cenários da release passando; os pré-requisitos, as releases de que ela depende;
+    só a última usa o `cutover_plan.md`;
+  - os riscos abertos e em mitigação do `risk_register.md` vão ao portão da última release;
+  - no escopo `fechado`, o prazo de cada release é uma previsão calculada pelo que está dentro dela (fatias, épicos, sustentação, bugs):
+    o fim estimado e o percentual; "atrasado" e "em risco" ficam no cabeçalho, pelo prazo do projeto;
+  - a etapa "mais lenta que o normal" é a que passa do P85 do próprio histórico; sem histórico suficiente, a linha não aparece.

@@ -162,3 +162,44 @@ Fatos (as abas em `cli/acoes/planilha/abas.mjs`; o plano cita `cli/planilha.mjs`
 - Verificação (14) e "pronto quando" por tipo (13): colunas novas na aba Itens (`abas.mjs:33-46`), lidas da ficha (`tipo_fatia`,
   `verificacao`, plano:189); o "pronto quando" é o texto fixo do tipo (plano:107-112), não um campo.
 - Nenhuma coluna nova volta para o projeto (só as amarelas voltam, `abas.mjs:28`). Nada a perguntar.
+
+### Item 28: o relatório para a direção
+
+Fatos:
+- Sob pedido, pelo comando e pelo painel, qualquer pessoa gera; sem rotina (decisões:7).
+- Cabeçalho: o prazo e o farol saem do `acordos.json` (`prazo`, `template/sa-planejamento/acordos.md:28`) e do `farolDe`
+  (`cli/calculo/metricas.mjs:200-203`); "Quanto andou" e o término P50/P85, do burn-up (`burnup.mjs:74-100`, em cenários na migração, item 23).
+- O gráfico: o desenho da tela é `burnup(B)` (`cli/painel/navegador/telas/burnup.mjs:16`), que gera o SVG; o relatório o reaproveita sem
+  a dica (que usa `document`, `:65`). HTML que se imprime, sem dependência nova (plano:161).
+- "Entregue no período": o `concluida_em` das releases (`cli/projeto/releases.mjs:44`); sem `--desde`, o último período fechado
+  (a sprint ou a semana, `cli/calculo/periodos.mjs:9-11`).
+- "O que está pegando": as fontes já existem: perguntas com `Até` e `Segura` (item 25), a idade do que está em andamento
+  (`envelhecimentoDe`, `metricas.mjs:247-259`), o tempo em revisão (`revisaoDosItens`, `:207-213`), os dias por Trabalho (`entregasDaSprint`,
+  `:72-80`) e a carga de revisão (item 26). O efeito no prazo: o cronograma já calcula o fim com e sem um item (`efeito`,
+  `cli/calculo/cronograma.mjs:213-221`) e a folga de cada item (`cli/calculo/rede.mjs:69`).
+- Sem id de regra, fatia nem nome de pessoa (plano:161): a linha da pergunta vencida diz a release que ela segura e o papel, não o dono.
+- As próximas: as 2 ou 3 releases seguintes não concluídas, na ordem do roadmap (plano:171).
+
+Pergunta P3. **Qual é o "prazo" e a "situação" de cada release no escopo `fechado`?** A migração do exemplo é `fechado`
+(`cli/exemplos/migracao.mjs:123`), e aí a release não tem Fim: "as datas saem do cronograma dos itens" (`releases.md:16-17`), e
+"a data calculada não é compromisso" (`cli/projeto/releases.mjs:20`), logo hoje nunca é "atrasada" nem "em risco".
+- A. A release mostra só a previsão e o percentual; "atrasado" e "em risco" só no cabeçalho, pelo prazo do projeto. Base:
+  `releases.mjs:20`; plano:165 (o farol é do cabeçalho). Consequência: a coluna "prazo" das releases fica vazia no `fechado`.
+- B. O prazo da release é a data dela na linha de base do cronograma (o plano aprovado), e a situação compara a previsão com ela. Base:
+  a linha de base já guarda o plano aprovado (`cli/calculo/cronograma.mjs:126-133`, `base: { em, itens, fim }`); D59 nº 1 (plano:161, a
+  direção vê "atrasado" e "em risco"). Consequência: a linha de base passa a guardar o fim de cada release (hoje só o do projeto).
+
+Pergunta P4. **O que é a etapa "mais lenta que o normal"?** O plano não diz o "normal" (plano:170).
+- A. Acima do P85 do próprio histórico (o cycle time, `metricas.mjs:238`, ou a duração por tamanho, `:103`). Base: os percentis já
+  calculados. Consequência: sem histórico (menos de 3 sprints ou 4 semanas, `MINIMO`, `:112`), não há linha.
+- B. Acima do SLE do `acordos.json` (`sle.dias`), que já gera o aviso crítico da idade (`template/sa-planejamento/acordos.md:33`). Base:
+  o acordo da equipe. Consequência: só vale para quem gravou o SLE, e é um número só para todas as etapas.
+
+## Resumo: as perguntas que restam
+
+- P1 (item 9): o portão e os pré-requisitos das releases que não são a da troca.
+- P2 (item 9): a que release vai o risco, se ele não cita unit.
+- P3 (item 28): o prazo e a situação da release no escopo `fechado`.
+- P4 (item 28): o que é "mais lenta que o normal".
+
+Os itens 10, 11, 21, 22, 23, 24, 25, 26 e 27 se resolvem com o que já está escrito.
