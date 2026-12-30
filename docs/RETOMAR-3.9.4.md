@@ -57,7 +57,7 @@
   Cada subagente segue `docs/plano-3.9.4-instrucoes-agente.md`. Os passos são os da "Ordem sugerida" do levantamento, com as decisões valendo
   sobre ele (o cenário não se divide; especificação uma por épico; código morto no épico de paridade, proposto pelo agente):
   - [x] 1. schema da ficha: tipo_fatia, verificacao, nao_implementar (opcionais; `nao_implementar` é a lista dos ids das descartadas)
-  - [ ] 2. cli/migracao/fatias.mjs: tamanho pelos cenários, verificação, tag de origem
+  - [x] 2. cli/migracao/fatias.mjs: tamanho pelos cenários, verificação, tag de origem (o `featureDaFatia` fica para o passo 8, com a gravação)
   - [ ] 3. a ligação cenário → regra pela tag
   - [ ] 4. os épicos pelo contexto
   - [ ] 5. processos sem extração e as fatias da troca
