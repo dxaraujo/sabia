@@ -18,9 +18,13 @@ export const verificacaoDe = ({ tamanho, tipo_fatia, integracao = false }) => (t
 export const tagDeOrigem = (caminho, titulo) => `@paridade:${caminho}:${String(titulo).trim().replace(/[\s:@]/g, "_")}`;
 
 /** O `.feature` da fatia com os cenários de `parity_tests/` que ela leva, inteiros, na ordem: `@CT-001…` no lugar do CT de lá, as
- *  tags de regra mantidas e a tag de origem. `cenarios`: os de `lerFeature`, cada um com `caminho` (o caminho em `parity_tests/`). */
+ *  tags de regra mantidas, a do id da unit de cada regra da fatia que ele cobre (`@EMP-01`, sem repetir) e a tag de origem (E3-G).
+ *  `cenarios`: os de `lerFeature`, cada um com `caminho` (o caminho em `parity_tests/`) e `regras` (os ids da unit). */
 export const featureDaFatia = ({ id, titulo, cenarios }) => escreverFeature({ id, titulo,
-  cenarios: cenarios.map(({ caminho, cts, numero, ...c }, k) => ({ ...c, numero: k + 1, tags: [...c.tags.filter((t) => !/^@CT-/i.test(t)), tagDeOrigem(caminho, c.titulo)] })) });
+  cenarios: cenarios.map(({ caminho, cts, numero, regras = [], ...c }, k) => {
+    const tags = c.tags.filter((t) => !/^@CT-/i.test(t)), tem = new Set(tags.map((t) => t.toLowerCase()));
+    return { ...c, numero: k + 1, tags: [...tags, ...regras.map((r) => `@${r}`).filter((t) => !tem.has(t.toLowerCase()) && tem.add(t.toLowerCase())), tagDeOrigem(caminho, c.titulo)] };
+  }) });
 
 /** O título da fatia feito do prefixo das regras, e não do comportamento: cita um id de regra (`EMP-01..03`, `BR-MIGRAR-001`) ou
  *  o prefixo dos ids das regras como palavra, na caixa dele (`Regras EMP`, `EMP e MUL`). `ids`: os ids das regras da extração. */

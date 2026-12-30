@@ -285,7 +285,7 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   assert.deepEqual([emp.nao_implementar, ficha("cobrar").nao_implementar, ficha("desligar").verificacao], [undefined, undefined, "reforçada"]);
   // o cenário de parity_tests/ da EMP-01 vai inteiro ao .feature da F1, com o CT e a tag de origem; a F3, sem cenário, não tem .feature
   const pastaF1 = fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes("emprestar")), f1 = featureDaFicha(path.join(x.p, PLAN), `fatias/${pastaF1}/${pastaF1}.json`, emp);
-  assert.deepEqual([emp.cenarios, f1.feature.cenarios.map((c) => [c.titulo, c.tags, c.passos.length])], [`${pastaF1}.feature`, [["o quarto livro é recusado", ["@CT-001", "@paridade", "@BR-MIGRAR-001", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"], 1]]]);
+  assert.deepEqual([emp.cenarios, f1.feature.cenarios.map((c) => [c.titulo, c.tags, c.passos.length])], [`${pastaF1}.feature`, [["o quarto livro é recusado", ["@CT-001", "@paridade", "@BR-MIGRAR-001", "@EMP-01", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"], 1]]]);
   assert.equal(ficha("cobrar").cenarios, undefined);
   // a foto guarda os cenários de cada fatia, dos .feature gravados (a F3 não tem)
   assert.deepEqual(JSON.parse(x.le("extracao.json")).cenarios, { [id]: ["CT-001"] });
@@ -355,12 +355,15 @@ test("na migração, os requisitos nascem no oficial a aprovar e, no OpenSpec, t
   comThen("openspec/specs/emprestimo/spec.md");
   const abrir = (...a) => spawnSync("openspec", [...a, "--no-interactive"], { cwd: o.p, encoding: "utf8" });
   for (const spec of ["emprestimo", "multa"]) { const v = abrir("validate", spec, "--type", "spec", "--strict"); assert.equal(v.status, 0, v.stdout + v.stderr); }
-  // a fatia do empréstimo altera a REG e o RF: o MODIFIED leva os CT da fatia e, do RF, também o marcador que está na base
+  // a fatia do empréstimo altera a REG e o RF: cada um leva só os seus cenários, pelo id da unit na tag (E3-G): o CT da EMP-01 vai à
+  // REG, que tem a EMP-01 nas fontes; o RF, sem nenhum, fica só com o marcador que está na base
   const muda = fs.readdirSync(path.join(o.p, PLAN, "fatias")).find((f) => f.includes("emprestar")), ch = `openspec/changes/${muda}`;
   o.g(`${ch}/proposal.md`, "## Why\nMigrar o empréstimo do sistema antigo.\n\n## What Changes\n- O limite de livros.\n");
   COMANDOS_REQUISITOS.delta([muda.slice(0, 10)], { projeto: o.p });
   const d = fs.readFileSync(path.join(o.p, ch, "specs/emprestimo/spec.md"), "utf8");
-  assert.match(d, /^## MODIFIED Requirements\n[^]*### Requirement: RF-emprestimo-01[^]*#### Scenario: CT-001 o quarto livro é recusado\n[^]*#### Scenario: Recusar o empréstimo de quem deve\n- \*\*WHEN\*\*/);
+  const [reg, rf] = d.split(/^(?=### Requirement: RF-emprestimo-01)/m);
+  assert.match(reg, /^## MODIFIED Requirements\n\n### Requirement: REG-emprestimo-01 [^]*#### Scenario: CT-001 o quarto livro é recusado\n- \*\*GIVEN\*\* três livros\n\n$/);
+  assert.deepEqual(rf.match(/^#### Scenario: .*$/gm), ["#### Scenario: Recusar o empréstimo de quem deve"]);
   comThen(`${ch}/specs/emprestimo/spec.md`);
   const v = abrir("validate", muda, "--type", "change", "--strict");
   assert.equal(v.status, 0, v.stdout + v.stderr);

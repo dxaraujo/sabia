@@ -27,13 +27,15 @@ function perguntasComPrazo({ rascunho, hoje }, idDe, plano) {
   return rascunho.perguntas.map((p) => ({ ...p, ate: p.ate || prazo(p) }));
 }
 
-/** Os cenários de parity_tests/ das regras, cada um uma vez e inteiro, lidos de novo do arquivo de lá, na ordem do `.feature` da fatia. */
+/** Os cenários de parity_tests/ das regras, cada um uma vez e inteiro, lidos de novo do arquivo de lá, na ordem do `.feature` da fatia;
+ *  `regras`: os ids (os da unit) das regras de `rs` que ele cobre. */
 function cenariosDasRegras(ext, rs, lidos = new Map()) {
   const vistos = new Set();
   return rs.flatMap((x) => x.cenarios).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`)).flatMap((c) => {
     if (!lidos.has(c.arquivo)) lidos.set(c.arquivo, lerFeature(lerTexto(path.join(ext.pasta, c.arquivo))).cenarios);
     const lido = lidos.get(c.arquivo).find((x) => x.titulo === c.titulo);
-    return lido ? [{ ...lido, arquivo: c.arquivo, caminho: c.arquivo.replace(/^migration\/parity_tests\//, "") }] : [];
+    const regras = rs.filter((x) => x.cenarios.some((y) => y.arquivo === c.arquivo && y.titulo === c.titulo)).map((x) => x.id);
+    return lido ? [{ ...lido, arquivo: c.arquivo, caminho: c.arquivo.replace(/^migration\/parity_tests\//, ""), regras }] : [];
   });
 }
 

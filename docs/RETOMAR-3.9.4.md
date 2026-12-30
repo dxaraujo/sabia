@@ -371,6 +371,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       Opções: (a) o `featureDaFatia` acrescenta a tag do id da regra (`@EMP-01`) ao cenário copiado; (b) o delta casa também pelo nome
       do cenário na spec base (o E3-F já dá os mesmos nomes `CT-nnn <título>` sob o requisito certo); (c) o `sources` leva também o
       apelido.
+    - E3-G feito (decisão: opção a): `cli/acoes/projeto-do-rascunho/arquivos.mjs`, `cenariosDasRegras` dá a cada cenário `regras` (os
+      ids da unit das regras de `rs` que o citam); `cli/migracao/fatias.mjs`, `featureDaFatia` acrescenta `@<id>` de cada uma, sem
+      repetir tag que já tem (sem caixa), antes da tag de origem. O delta (passo 7) já casa a tag com o id do `sources`. Testes:
+      `fatias.test.mjs` (o `@EMP-01` sem duplicar) e, em `reversa.test.mjs`, o .feature da F1 e o "os requisitos nascem no oficial…"
+      (com o `openspec`: o CT só na REG-emprestimo-01, o RF só com o marcador; `archive` "~ 2 modified"). Suíte 620/620. Commit: este
+      ("3.9.4, entrega 3: o cenário copiado leva a tag do id da unit (E3-G)").
   - [x] 8. a tabela "Candidato a RNF" no `cobertura.md`
     - feito: `cli/migracao/reversa.mjs`: `textoDaCobertura` ganha `rnf` e, com algum, a tabela `## Candidato a RNF` depois do Não vai
       (`COLUNAS_RNF`: `Candidato a RNF | Unit | Tipo | Evidência | Decisão | Motivo | Por | Em`); `lerPartes` lê `rnf` [{ texto, unit,

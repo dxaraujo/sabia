@@ -45,12 +45,12 @@ test("o épico numerado: o número de sequência na frente ou no fim; o nome sem
   for (const t of ["Empréstimo", "Circulação", "Troca", "Migração para o Java 2021", "Emprestar"]) assert.ok(!epicoNumerado(t), t);
 });
 
-test("o .feature da fatia: os cenários de parity_tests/ inteiros, com @CT-001… em ordem, as tags de regra e a de origem", () => {
+test("o .feature da fatia: os cenários de parity_tests/ inteiros, com @CT-001… em ordem, as tags de regra, a do id da unit e a de origem", () => {
   const lidos = lerFeature("# language: pt\nFuncionalidade: Limite\n\n  @CT-007 @BR-MIGRAR-001\n  Cenário: o quarto livro é recusado\n    Dado três livros\n    | livro |\n    | A |\n    Então recusa\n\n  @meta\n  Esquema do Cenário: o dia <d>\n    Dado <d>\n\n    Exemplos:\n      | d |\n      | 1 |\n").cenarios;
-  const texto = featureDaFatia({ id: "pab-ft-1", titulo: "Emprestar até o limite", cenarios: lidos.map((c) => ({ ...c, caminho: "01-limite.feature" })) });
+  const texto = featureDaFatia({ id: "pab-ft-1", titulo: "Emprestar até o limite", cenarios: lidos.map((c, k) => ({ ...c, caminho: "01-limite.feature", regras: k ? [] : ["EMP-01", "emp-01", "BR-MIGRAR-001"] })) });
   const f = lerFeature(texto);
   assert.deepEqual(f.cenarios.map((c) => [c.numero, c.titulo, c.tags]), [
-    [1, "o quarto livro é recusado", ["@CT-001", "@BR-MIGRAR-001", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"]],
+    [1, "o quarto livro é recusado", ["@CT-001", "@BR-MIGRAR-001", "@EMP-01", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"]],
     [2, "o dia <d>", ["@CT-002", "@meta", "@paridade:01-limite.feature:o_dia_<d>"]],
   ]);
   assert.deepEqual([f.cenarios[0].passos, f.cenarios[1].exemplos, f.funcionalidade], [lidos[0].passos, lidos[1].exemplos, "Emprestar até o limite"]);
