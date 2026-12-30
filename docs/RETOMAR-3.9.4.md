@@ -48,7 +48,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | terminado (`139e548f`, `67f77a72`) |
 | 30/12 | ses_d37174741ffekBQzrbyjH6wQDe | entrega 3, passos 5 e 6 | terminado (`cbc60aa7`, `b3af83ce`, `afdefb89`, `aace2884`) |
 | 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | terminado (`050108c6`, `e91cdee5`); pergunta E3-G aberta |
-| 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | em curso |
+| 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` e o do passo 10) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -400,7 +400,16 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       em `requisitos.test.mjs` ("na migração, o requisito em análise no oficial, com altera…": o `reservar` copia). Não há comando
       `sabia fluxos`: a conferência dos fluxos é a dos testes da suíte. Suíte 621/621. Commit: este ("3.9.4, entrega 3: os fluxos
       e textos dos requisitos da migração").
-  - [ ] 10. os fluxos do plano: arquitetura alvo no design, `tasks.md` da unit para consulta, P na `rapida` (Kiro sem `design.md`)
+  - [x] 10. os fluxos do plano: arquitetura alvo no design, `tasks.md` da unit para consulta, P na `rapida` (Kiro sem `design.md`)
+    - feito (só texto; o CLI não cobra o `design.md`): `fluxo/sa-plano/plano/passos/pesquisa.md` (passo 2: com `tipo_fatia`, no
+      completo, os arquivos da arquitetura alvo, o `design.md`/`tasks.md` da unit para consulta, e o `legacy-mapping.md`,
+      `traceability/` e `risk_register.md` como referência, R11/R13); `escrever.md` (a exceção à matriz: a P migrada na rápida sem
+      design, no Kiro a Quick Spec sem `design.md`, as Decisões técnicas nas Notes do `tasks.md` (E3-E); o design pela arquitetura
+      alvo, com a origem; o `tasks.md` da unit só consulta, R12); `template/sa-plano/spec.md` (o parágrafo depois da matriz),
+      `spec-kiro.md` (no `design.md`: a exceção da P migrada e a origem no completo) e `spec-openspec.md` (a origem no design);
+      `fluxo/sa-desenvolver/iniciar/passos/assumir.md` (a P migrada na `rapida`, nunca `trivial`, R14);
+      `skills/sabia/references/reversa.md` (a exceção da `migration/` e a linha do `sa-plano.plano`). Suíte 621/621 (os testes de
+      compilação dos fluxos e templates nela). Commit: este ("3.9.4, entrega 3: os fluxos do plano da fatia migrada").
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
 - Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e
   homologação obrigatória (item 14, passo 4); entra na entrega 4 (as conferências).

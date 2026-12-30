@@ -86,6 +86,9 @@ requisito. As primeiras tarefas do bug são sempre o teste que reproduz o defeit
 ## `design.md` (completo e Quick Spec)
 
 Na rápida, só Overview, Architecture e Testing Strategy, e as outras quando têm o que dizer; no completo, as que a fatia usa.
+Na fatia P da migração com a `migration/` (a ficha tem `tipo_fatia`), a Quick Spec não tem `design.md`: as Decisões técnicas vão nas
+Notes do `tasks.md`. No completo da migração, Architecture e Components and Interfaces partem da
+arquitetura alvo, com a origem (`migration/target_architecture.md § <componente>`).
 
 ```markdown
 # Design Document: ft-<nnn> <título>

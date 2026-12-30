@@ -25,7 +25,8 @@ corrige:
    - `rapida` — mudança pequena com artefatos afetados, ou que pede um plano curto;
    - `completo` — desenho novo ou risco.
    **Trilha e tamanho andam juntos**: `trivial` e `rapida` são sempre `P`; `completo` é `M` ou `G`. Par que não fecha →
-   mostre a regra e peça para corrigir.
+   mostre a regra e peça para corrigir. Na migração com a `migration/` (a ficha tem `tipo_fatia`), a P vai na `rapida`, nunca
+   `trivial`: ela sempre altera um requisito.
 3. **Autonomia** (quem codifica), gravada com o mesmo nome. A recomendada é a `autonomia` do
    `.sabia/local/perfil.json` (`npx sabia perfil --json`); quem pega confirma ou troca:
    - `IA supervisionada` — o `sa-desenvolvedor` na sessão da pessoa;

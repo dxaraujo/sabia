@@ -43,7 +43,8 @@ Cada afirmação da extração traz a confiança:
   (`essencial` · `completo` · `detalhado`): arquivo que a tabela cita e a extração não tem vai para Não encontrado.
 - O `tasks.md` da unit e as pastas `migration/`, `_pricing/`, `brainstorms/` e `sdd/` (projeto novo pelo
   `/reversa-new`) não são fonte do Sabiá. Uma exceção: ao planejar a migração inteira (`sa-planejamento.projeto`), a
-  `migration/` diz o descarte proposto, os testes de paridade e o plano de virada.
+  `migration/` diz o descarte proposto, os testes de paridade e o plano de virada; e, no plano da fatia migrada (`sa-plano.plano`), a
+  arquitetura alvo dá o design (o `tasks.md` e o `design.md` da unit ficam só para consulta).
 
 ## Quem lê o quê
 
@@ -55,7 +56,7 @@ Cada afirmação da extração traz a confiança:
 | `sa-refinar.detalhar` | `domain.md`, `state-machines.md`, `permissions.md`, `user-stories/`, `ui/` | rascunho das Regras e dos Cenários, e a busca dos artefatos afetados |
 | `sa-especificar.elm` | `<unit>/requirements.md` e `<unit>/design.md` (regras e critérios de aceitação), `<unit>/edge-cases.md`, `domain.md`, `state-machines.md`, `flowcharts/` | rascunho de HF, UC ou REG do requisito não documentado, no template do tipo; o que não é 🟢 vai ao Em aberto |
 | `sa-especificar.documentar` | `npx sabia reversa inventario --unit <nome>`, `<unit>/requirements.md`, `user-stories/`, `domain.md`, `ui/` | os requisitos do que já existe, reunidos por assunto; o 🟢 se aprova de uma vez, o 🔴 vira pergunta |
-| `sa-plano.plano` | `architecture.md`, `c4-*.md`, `adrs/`, `<unit>/decisions.md`, `erd-complete.md`, `openapi/`, `traceability/spec-impact-matrix.md`, `dependencies.md` | a pesquisa e o design; a matriz de impacto diz o que mais pode regredir |
+| `sa-plano.plano` | `architecture.md`, `c4-*.md`, `adrs/`, `<unit>/decisions.md`, `erd-complete.md`, `openapi/`, `traceability/spec-impact-matrix.md`, `dependencies.md`; na migração, `migration/target_architecture.md`, `topology_decision.md`, `target_data_model.md`, `target_screens.md`, os `contracts.md` e `openapi/` da unit, e, como referência, `<unit>/legacy-mapping.md`, `traceability/` e `migration/risk_register.md` | a pesquisa e o design; a matriz de impacto diz o que mais pode regredir; na migração, o design parte da arquitetura alvo |
 | `sa-revisar.revisar` · `sa-verificar.verificar` | `traceability/spec-impact-matrix.md`, `state-machines.md` | o que conferir além do trecho tocado |
 | `sa-planejamento.projeto` | tudo pelo `npx sabia reversa inventario`: `business-rules.md`, `<unit>/requirements.md`, `<unit>/questions.md`, `questions.md`; e `dependencies.md`, `traceability/spec-impact-matrix.md`, `data-dictionary.md`, `migration/` | os épicos (um por casa da grade do molde), as fatias, as perguntas com dono e as precedências do projeto que troca o legado |
 | `sa-atender.atender` | `domain.md`, `<unit>/design.md`, `data-dictionary.md` | explicar como o sistema se comporta hoje |

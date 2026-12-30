@@ -18,6 +18,10 @@ matriz abaixo, com o `status.json`.
 | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md`, delta MODIFIED, `tasks.md` |
 | completo | `requirements.md` → `design.md` → `tasks.md`, numa passada, com a revisão do agente no fim | `proposal.md`, delta, `design.md`, `tasks.md` |
 
+Na migração com a `migration/` do Reversa (a ficha tem `tipo_fatia`), a fatia P vai na rápida sem design: no Kiro, a Quick Spec sem o
+`design.md`. No completo, o design parte da arquitetura alvo (`migration/target_architecture.md § <componente>`, citada); o `design.md`
+e o `tasks.md` da unit são só consulta.
+
 Na pasta da spec, o Kiro tem também `.config.kiro` e o OpenSpec, `.openspec.yaml`. O `status.json` e o `CT.csv` (rápida e completo) e o
 `research.md` (completo) ficam na pasta da fatia, `<planejamento>/fatias/<id>-<slug>/`. O texto dos requisitos não fica aqui: mora em `<planejamento>/fatias/<id>-<slug>/requisitos/`. Artefatos afetados com inclui, altera ou exclui exigem rápida ou completo.
 

@@ -81,6 +81,9 @@ Cenários: `<planejamento>/fatias/<id>-<slug>/<id>-<slug>.feature`
 
 ## `design.md` (só no completo)
 
+Na migração com a `migration/`, o Context e as Decisions partem da arquitetura alvo, com a origem (`migration/target_architecture.md §
+<componente>`).
+
 ```markdown
 ## Context
 <estado atual, com arquivo:linha>

@@ -15,16 +15,19 @@ O delta, os fatos da pesquisa, as decisões, a trilha (`status.json`), o tipo (f
    | rápida bug | Bugfix Spec: `bugfix.md`, `design.md`, `tasks.md` | `proposal.md` + delta MODIFIED + `tasks.md` |
    | completo | `requirements.md` → `design.md` → `tasks.md` | `proposal.md` + delta + `design.md` + `tasks.md` |
 
+   Na migração com a `migration/` (a ficha tem `tipo_fatia`), a fatia P vai na rápida sem design: no Kiro, a Quick Spec sem o
+   `design.md` (`requirements.md` e `tasks.md`), com as Decisões técnicas nas Notes do `tasks.md`; no OpenSpec, como na matriz.
    Não existe arquivo `plano.md`: o plano é a spec da matriz. O `status.json` e, no completo, o `research.md` ficam na pasta da fatia, fora da spec.
 2. Escreva todas as partes de uma vez, na ordem da matriz: a revisão e a aprovação são do plano inteiro.
 3. **Sem repetir.** O requisito mora no arquivo dele, e o esperado, no cenário: o desenho e as tarefas citam o `CT-nnn` e o id, sem
    copiar o texto. Seção sem conteúdo não aparece, salvo o título que a ferramenta exige. Alvo da spec com a pesquisa: até
    1.200 palavras na rápida e 2.500 no completo; passou, veja o que está repetido (o painel avisa, nada trava).
    `design.md`: os títulos do formato, Decisões técnicas e os critérios de pronto (Cenário `CT-nnn` · Como executar · Onde
-   verificar).
+   verificar). Com a `migration/`, o design parte da arquitetura alvo da pesquisa, com a origem citada
+   (`migration/target_architecture.md § <componente>`); o `design.md` da unit é só consulta.
 4. `tasks.md`: uma tarefa por comportamento, teste primeiro, comando de pronto e o `CT-nnn`; no Kiro com
    `_Requirements: N.M_`, no OpenSpec com `- [ ] 1.1`. Refatoração preparatória entra como tarefa. A última tarefa é
-   a suíte completa.
+   a suíte completa. Com a `migration/`, as tarefas saem do design e dos cenários da fatia: o `tasks.md` da unit é só consulta.
    Com mais de um repositório, cada tarefa é de um só: cite os arquivos com o caminho dele (`repos/frontend/src/…`) e o comando da coluna dele. O
    contrato entre eles (a API que um expõe e o outro chama) vai no `design.md`, e a tarefa de quem expõe vem antes.
 5. Aplique as Regras aprendidas, as da equipe e as do repositório, lidas no passo `ler`.

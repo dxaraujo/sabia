@@ -13,6 +13,11 @@ A ficha, os requisitos afetados e a trilha.
    3 a 7 perguntas: pesquisa curta na rápida, factual na completo.
    Com a extração do Reversa, peça também o que a `traceability/spec-impact-matrix.md` liga ao trecho tocado e os
    `adrs/` da área ([reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md)).
+   Com a `migration/` (a ficha tem `tipo_fatia`), no completo, peça também o que o design usa da arquitetura alvo: os componentes
+   e o "Local no alvo" da unit no `migration/target_architecture.md`, o Mapeamento do `topology_decision.md`, o
+   `target_data_model.md`, o `target_screens.md`, o `contracts.md` e o `openapi/` da unit; o `design.md` e o `tasks.md` da unit
+   só para consulta. E, como referência, o que fica de fora do plano: o `<unit>/legacy-mapping.md`, a `traceability/` e o
+   `migration/risk_register.md`. Na P migrada (`rapida`, sem design), só a pesquisa curta.
    Com a seção Repositórios no `sabia.md`, diga os do item e a pasta de cada um, e peça que aponte qual outro o comportamento toca.
 3. Use os fatos no plano, com `arquivo:linha`. No completo, grave no `research.md` da pasta da fatia, pelo template `sa-plano/research.md`, só o
    que mudou ou sustenta uma decisão, e faça commit. Na rápida não há `research.md`: o fato entra onde é usado (o análogo na
