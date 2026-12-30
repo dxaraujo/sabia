@@ -48,7 +48,8 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | terminado (`139e548f`, `67f77a72`) |
 | 30/12 | ses_d37174741ffekBQzrbyjH6wQDe | entrega 3, passos 5 e 6 | terminado (`cbc60aa7`, `b3af83ce`, `afdefb89`, `aace2884`) |
 | 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | terminado (`050108c6`, `e91cdee5`); pergunta E3-G aberta |
-| 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` e o do passo 10) |
+| 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` `063ac660`) |
+| 30/12 | (o próximo) | levantamento dos passos das entregas 4 e 5 | em curso |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -288,7 +289,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       Não mexido: o `fluxo/sa-revisar` e o `sa-verificar` (ler `reforçada`, item 14 passo 4 do levantamento): fica para a
       entrega que os toca; o CHANGELOG é do fechamento.
   - O passo 11 está feito (11a e 11b).
-- [ ] Entrega 3 (item 8 e o Anexo R1 a R14): fatos e decisões em `docs/plano-3.9.4-entregas-3-a-5-perguntas.md` e nas decisões.
+- [x] Entrega 3 (item 8 e o Anexo R1 a R14), feita em 30/12 (`0d8f0513`..`063ac660`; suíte 621/621; o `openspec` real aceita o MODIFIED): fatos e decisões em `docs/plano-3.9.4-entregas-3-a-5-perguntas.md` e nas decisões.
   - [x] levantamento dos passos em `docs/plano-3.9.4-entrega-3.md` (10 passos; `655cc6d5`..`c5ea472e`). Perguntas abertas: E3-A
     (cenário na spec base: o `archive` recusa requisito da base sem cenário, teste de 30/12), E3-B (título e corpo da REG), E3-C
     ("Já existe" agrupado), E3-D ("Já existe" sem aprovador), E3-E (P migrada no Kiro). Os passos 1-3 e 7-10 não dependem delas. Respondidas em 30/12 (decisões, "Entrega 3, o levantamento").
@@ -411,5 +412,8 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `skills/sabia/references/reversa.md` (a exceção da `migration/` e a linha do `sa-plano.plano`). Suíte 621/621 (os testes de
       compilação dos fluxos e templates nela). Commit: este ("3.9.4, entrega 3: os fluxos do plano da fatia migrada").
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
+  - [ ] levantamento dos passos em `docs/plano-3.9.4-entregas-4-e-5.md` (em curso)
+- A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
+  real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).
 - Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e
   homologação obrigatória (item 14, passo 4); entra na entrega 4 (as conferências).
