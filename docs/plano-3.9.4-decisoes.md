@@ -69,3 +69,11 @@
   - no escopo `fechado`, o prazo de cada release é uma previsão calculada pelo que está dentro dela (fatias, épicos, sustentação, bugs):
     o fim estimado e o percentual; "atrasado" e "em risco" ficam no cabeçalho, pelo prazo do projeto;
   - a etapa "mais lenta que o normal" é a que passa do P85 do próprio histórico; sem histórico suficiente, a linha não aparece.
+- Entrega 3, o levantamento (30/12; perguntas E3-A a E3-E em `docs/plano-3.9.4-entrega-3.md`):
+  - E3-A: cada requisito da spec base leva os cenários de `parity_tests/` das suas regras (`regra.cenarios`); sem nenhum, o marcador do
+    `passosDoOpenSpec` (`requisitos.mjs:679`); o `archive` recusa requisito sem cenário (OpenSpec 2.2.0);
+  - E3-B: o título da REG é o título da fatia; as regras num bloco só, R1…Rn, com o texto inteiro; o especificador ajusta antes de aprovar;
+  - E3-C: o "Já existe" vira uma REG por linha da tabela, com o título pelo texto da primeira regra;
+  - E3-D: vale o R7 do plano: o "Já existe" sem "Aprovado por" nasce `em-analise`, com aviso; na migração, o template muda (sem "valem o dia
+    e quem gravou" para o aprovador);
+  - E3-E: no Kiro, a fatia P migrada faz a Quick Spec sem `design.md` (exceção nova à matriz de `sa-plano/plano/passos/escrever.md`).
