@@ -31,4 +31,5 @@ outro repositório). Só leitura: nada se grava nela. O que cada marca vale est�
 
 ## Saída
 
-O que entra, o que não vai, a política e as perguntas com dono → passo `molde`.
+O que entra, o que não vai, a política e as perguntas com dono → passo `molde`; com a `migration/`, não há molde (o épico é o
+contexto, `npx sabia reversa migracao`) → passo `confronto`.

@@ -11,6 +11,9 @@ import { usuarioDaMaquina } from "../projeto/quem.mjs";
 import { lerTexto } from "../projeto/texto.mjs";
 import { ctx, hoje, raizDe } from "./contexto.mjs";
 
+/** Com a `migration/`, não há molde: o épico é o contexto. */
+const GRADE_NA_MIGRACAO = "com a migration/, o épico é o contexto: veja `sabia reversa migracao`";
+
 export const COMANDOS_REVERSA = {
   "reversa inventario": ([pasta], o) => {
     const raiz = raizDe(o), sdd = pastaDaExtracao(raiz, pasta), ext = lerExtracao(sdd, { confronto: o.confronto && path.resolve(raiz, o.confronto), raiz, foto: fotoDaPasta(raiz, equipeDoCli(raiz, { equipe: o.equipe })?.planejamento ?? planDe(raiz), sdd) });
@@ -35,6 +38,7 @@ export const COMANDOS_REVERSA = {
   },
   "reversa grade": ([pasta], o) => {
     const raiz = raizDe(o), plan = equipeDoCli(raiz, { equipe: o.equipe })?.planejamento ?? planDe(raiz), sdd = pastaDaExtracao(raiz, pasta), ext = lerExtracao(sdd, { confronto: o.confronto && path.resolve(raiz, o.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) });
+    if (ext.decidida) return void ctx.log(o.json ? JSON.stringify({ aviso: GRADE_NA_MIGRACAO }) : GRADE_NA_MIGRACAO);
     const molde = o.por ? null : o.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)));
     if (!molde) { const s = sugestoesDe(ext, lerAlvo(ext.pasta)); return void ctx.log(o.json ? JSON.stringify(s, null, 2) : textoDasSugestoes(s, { modo: o.por })); }
     const g = gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, molde))));

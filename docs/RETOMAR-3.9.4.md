@@ -223,8 +223,19 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       11 (fluxos): o texto do "ok" no passo 4 do `fluxo/sa-planejamento/projeto/passos/cronograma.md` e a nota em
       `fluxo/sa-prd/prd/passos/aprovar.md:13-14` (na migração o PRD nasce aprovado; os requisitos não vão junto, entrega 3).
   - O passo 9 está feito (9a a 9d).
-  - [ ] 10. os arquivos (item 29)
-    - em andamento: 10.5 (o molde fora do caminho da migração)
+  - [x] 10. os arquivos (item 29)
+    - [x] 10.5. O molde fora do caminho da migração: `lerMigracao` já não o lia com `ext.decidida` (`arqMolde` nulo); o mapa
+      (10.3) e a sincronia (`sincronia.mjs`, parte 3) não o leem nem cobram com `ext.decidida`; `comandos/reversa.mjs` `reversa
+      grade` com a `migration/` só diz `GRADE_NA_MIGRACAO` ("com a migration/, o épico é o contexto: veja `sabia reversa
+      migracao`", saída 0). Fluxo: `projeto.md` dá saídas ao `origem-reversa` (com a `migration/` → `confronto`; sem ela →
+      `molde`) e a Saída de `passos/origem-reversa.md` diz o mesmo. Teste nos comandos de `reversa.test.mjs`. A conversa do
+      projeto já gravado com molde (o agente pergunta) fica para o passo 11 (só texto no fluxo).
+    - A MUL-03 da extração de teste (descartada sem unit, fora de todo `nao_implementar`): é a fixture. A Origem dela é `MUL-03`
+      e a regra só existe no `business-rules.md` da raiz; no modelo do Reversa (`discard_log.md` e a tabela DESCARTAR do
+      `target_business_rules.md`) a Origem é sempre `_reversa_sdd/<unit>/{requirements,design}.md § <seção>`. Caso real possível,
+      não tratado: a Origem no `design.md` de uma regra que não está no `requirements.md` da unit (o `daOrigem` de `reversa.mjs`
+      só reconhece `requirements.md`, e com a `migration/` o `design.md` não é lido).
+  - O passo 10 está feito (10.1 a 10.5).
     - [x] 10.4. `mapa.mjs` `fotoDaExtracao(ext, { …, cenarios })` e `textoDaFoto`: a foto ganha `cenarios: { <fatia>: ["CT-001"] }`
       (só quando há algum; a data já era o `em`); `cenariosDasFatias(raiz, plan)` os lê dos `.feature` gravados, e o
       `atualizarDaExtracao` os passa só com `ext.decidida`. Na gravação do projeto, `arquivos.mjs` `daMigracao` os tira dos `.feature`

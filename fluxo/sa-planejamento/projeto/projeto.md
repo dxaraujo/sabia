@@ -5,7 +5,7 @@
  "passos": [
    {"id": "inicio", "saidas": {"sem equipe.json ou acordos.json, ou escopo aberto que vai fechar": "→ sa-planejamento.inicial", "já existe o cronograma.md": "refazer", "sem o sim": "fim"}},
    {"id": "origem", "saidas": {"migração, com a extração do Reversa": "origem-reversa", "inventário confirmado": "itens"}},
-   {"id": "origem-reversa"},
+   {"id": "origem-reversa", "saidas": {"com a migration/ (o épico é o contexto)": "confronto", "sem a migration/": "molde"}},
    {"id": "molde"},
    {"id": "confronto"},
    {"id": "itens"},

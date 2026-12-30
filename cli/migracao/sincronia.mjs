@@ -82,9 +82,9 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
   const mortos = itensDaCobertura(raiz, plan, ler("cobertura.md")).map((i) => i.item).filter((id) => id && !vivo(id));
   if (mortos.length) diz(["cobertura", "backlog"], `item cancelado ou fora do backlog ainda cobre regra: ${poucos(mortos)}`, "diga para que item as regras dele vão");
   if (c.desconhecidos.length) diz(["cobertura", "extração"], `a cobertura cita o que a extração não tem: ${compacta(c.desconhecidos)}`, "peça ao agente para acertar os ids");
-  // 3. o molde e o confronto
-  const moldeTxt = p.molde ? (() => { try { return lerTexto(path.resolve(raiz, p.molde)); } catch { return null; } })() : ler("molde-migracao.md"), grade = moldeTxt ? gradeDe(ext, lerMolde(moldeTxt)) : null;
-  if (p.molde && !moldeTxt) diz(["molde", "cobertura"], `o molde citado na cobertura não existe: ${p.molde}`, "peça ao agente para refazer o molde");
+  // 3. o molde (só sem a migration/: com ela, o épico é o contexto) e o confronto
+  const moldeTxt = ext.decidida ? null : p.molde ? (() => { try { return lerTexto(path.resolve(raiz, p.molde)); } catch { return null; } })() : ler("molde-migracao.md"), grade = moldeTxt ? gradeDe(ext, lerMolde(moldeTxt)) : null;
+  if (p.molde && !moldeTxt && !ext.decidida) diz(["molde", "cobertura"], `o molde citado na cobertura não existe: ${p.molde}`, "peça ao agente para refazer o molde");
   if (grade?.sem.length) diz(["molde", "extração"], `${regras(grade.sem.length)} sem grupo no molde: ${compacta(grade.sem.map((r) => r.id))}`, "diga em que grupo e etapa elas entram");
   const velhas = ext.regras.filter((r) => r.destino?.mudou).map((r) => r.id);
   if (velhas.length) diz(["confronto", "sistema novo"], `o sistema novo mudou depois do confronto, no lugar de ${regras(velhas.length)}: ${compacta(velhas)}`, "peça \"refaça o confronto\" dessas regras");

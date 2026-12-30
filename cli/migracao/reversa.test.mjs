@@ -656,6 +656,9 @@ test("o comando: o inventário lê, a cobertura sai com 1 quando falta", () => {
   const i = roda("inventario", "legado");
   assert.deepEqual([i.status, /9 regras/.test(i.stdout)], [0, true]);
   assert.deepEqual(JSON.parse(roda("inventario", "legado", "--unit", "multa", "--json").stdout).units.map((u) => u.nome), ["multa"]);
+  // com a migration/, não há molde: a grade só aponta o épico por contexto
+  const g = roda("grade", "legado");
+  assert.deepEqual([g.status, g.stdout.trim()], [0, "com a migration/, o épico é o contexto: veja `sabia reversa migracao`"]);
   x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "bib", nome: "Biblioteca", branch_base: "main", planejamento: PLAN }] });
   assert.match(roda("cobertura").stderr, /cobertura\.md não existe/);
   x.roda({ gravar: true });
