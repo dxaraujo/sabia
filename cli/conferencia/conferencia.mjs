@@ -8,6 +8,7 @@ import { pastasDaSpec } from "../projeto/spec.mjs";
 import { doTextoParaFicha } from "../projeto/epico.mjs";
 import { idDoNome, mesmoId, partesDoId } from "../projeto/equipes.mjs";
 import { porDe } from "../projeto/impedimentos.mjs";
+import { epicoNumerado, tituloDePrefixo } from "../migracao/fatias.mjs";
 import { FOTO } from "../migracao/mapa.mjs";
 import { escopoGravado, modoGravado } from "../projeto/modo.mjs";
 import { comIdNasCasas, casasDoMolde } from "../migracao/molde.mjs";
@@ -196,13 +197,13 @@ function conferirReferencias({ arquivo, texto }, { linhas, migracao: m }) {
   const soltos = [...new Set([fonte, ...(d.regras ?? []).map((r) => r.fonte), ...(d.em_aberto ?? []).map((x) => x.pergunta)].join(" ").match(/\b(?:PER|CASA|DES)-\d+\b/g) ?? [])].filter((x) => !m.ids.has(x));
   return [aMais.length && diz("regras", `cita ${compacta(aMais)}, que a cobertura não dá a este item`), aMenos.length && diz("regras", `a cobertura dá ${compacta(aMenos)} a este item, e a ficha não cita`), soltos.length && diz("regras", `cita o que não existe: ${soltos.join(", ")}`)].filter(Boolean);
 }
-/** O que a ficha pode citar, pelos arquivos da migração. null fora dela. */
+/** O que a ficha pode citar, pelos arquivos da migração. null fora dela. `decidida`: a foto tem a decisão da `migration/`. */
 function migracaoDaPasta(raiz, plan) {
   const cob = ler(path.join(raiz, plan, "cobertura.md")); if (!cob) return null;
   let foto = {}; try { foto = JSON.parse(ler(path.join(raiz, plan, FOTO))); } catch { /* sem a foto, só os ids do Sabiá */ }
   const p = lerPartes(cob), des = p.descobertas.map((x) => x.id), itens = tabela(cob, "Item").filter((l) => !semValor(l.Item)).map((l) => ({ item: l.Item, fonte: String(l.Fonte ?? "") }));
   for (const d of p.descobertas) for (const x of d.item.split(/,\s*/).filter(Boolean)) { const i = itens.find((y) => mesmoId(y.item, x)); if (i) i.fonte += `, ${d.id}`; else itens.push({ item: x, fonte: d.id }); }
-  return { itens, regras: new Set([...Object.keys(foto.regras ?? {}), ...des]), ids: new Set([...des, ...p.perguntas.map((x) => x.id), ...casasDoMolde(ler(path.resolve(raiz, p.molde ?? `${plan}/molde-migracao.md`))).map((c) => c.id)]) };
+  return { itens, decidida: Object.values(foto.regras ?? {}).some((r) => r.d), regras: new Set([...Object.keys(foto.regras ?? {}), ...des]), ids: new Set([...des, ...p.perguntas.map((x) => x.id), ...casasDoMolde(ler(path.resolve(raiz, p.molde ?? `${plan}/molde-migracao.md`))).map((c) => c.id)]) };
 }
 
 /** Confere os textos do planejamento. `fontes`: { backlog, equipe, acordos, roadmap, kanban, fichas, registros, sprints, documentos }
@@ -230,6 +231,9 @@ export function conferirFontes({ backlog, equipe, acordos, roadmap = "", kanban 
     vistos.add(minusculas(id));
     if (semValor(l["título"])) diz("título", "falta o título");
     else if (l["título"].length > TITULO) diz("título", `o título passa de ${TITULO} caracteres`);
+    // na migração com a migration/, o título que a montagem recusaria só avisa: o projeto já foi gravado
+    else if (migracao?.decidida && !encerrado && l.tipo === "épico" && epicoNumerado(l["título"])) diz("título", "o título do épico tem número de sequência; diga só o contexto", false);
+    else if (migracao?.decidida && !encerrado && l.tipo !== "épico" && tituloDePrefixo(l["título"], migracao.regras)) diz("título", "o título é o prefixo das regras; diga o comportamento", false);
     if (!STATUS[l.tipo]) { diz("tipo", `o tipo "${l.tipo ?? ""}" não existe`); continue; }
     if (partes && !SERIES[l.tipo].includes(partes.serie)) diz("tipo", `o tipo "${l.tipo}" não é da série ${partes.serie}`);
     if (!STATUS[l.tipo].includes(status)) diz("status", `o status "${l.status ?? ""}" não existe para ${l.tipo}`);

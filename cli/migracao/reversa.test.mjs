@@ -11,6 +11,7 @@ import { projetoDoRascunho, textoDoProjeto } from "../acoes/projeto-do-rascunho.
 import { errosDoRascunho, lerRascunho } from "../acoes/projeto-do-rascunho/rascunho.mjs";
 import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
 import { documentosDe } from "../painel/item/documentos.mjs";
+import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -321,6 +322,26 @@ test("com a migration/, sem molde: o épico diz o contexto na Fonte, e a fatia q
   const comBC = RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | BC-01 Circulação |").replace("| R1 | | multa |", "| R1 | | BC-02 Cobrança |");
   assert.deepEqual(erros(comBC, arq), []);
   assert.deepEqual(erros(comBC.replace("| E2 | | F1 | MUL-01..02, MUL-04 |", "| E1 | | F1 | MUL-01..02, MUL-04 |"), arq).slice(0, 1), ["F3 cita MUL-01, da unit multa, do BC-02 Cobrança, mas está sob E1 (BC-01 Circulação)"]);
+});
+
+test("com a migration/, o título da fatia feito do prefixo das regras e o épico numerado barram a montagem; sem ela, não", () => {
+  const rasc = RASCUNHO.replace("| Emprestar até o limite |", "| Regras EMP |").replace("| Cobrar a multa |", "| MUL-01..02 |").replace("| E2 | épico | Multa |", "| E2 | épico | Empréstimo 2 |").replace("| E1 | épico | Empréstimo |", "| E1 | épico | 1. Empréstimo |");
+  assert.deepEqual(projeto(rasc).roda().erros, [
+    'E1: o título do épico "1. Empréstimo" tem número de sequência; diga só o contexto',
+    'F1: o título "Regras EMP" é o prefixo das regras; diga o comportamento (ex.: "Empréstimo bloqueado para quem tem multa em aberto")',
+    'E2: o título do épico "Empréstimo 2" tem número de sequência; diga só o contexto',
+    'F3: o título "MUL-01..02" é o prefixo das regras; diga o comportamento (ex.: "Empréstimo bloqueado para quem tem multa em aberto")']);
+  const x = extracao(SEM_MIGRACAO);
+  x.g(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "trocar", vazao_inicial: 1 });
+  x.g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
+  x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }] });
+  x.g(".sabia/local/projeto.md", rasc);
+  assert.ok(!/título/.test(projetoDoRascunho({ projeto: x.p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana }).erros.join()));
+  // no projeto já gravado, a conferência só avisa
+  const y = projeto(); y.roda({ gravar: true });
+  y.g(`${PLAN}/backlog.md`, y.le("backlog.md").replace("| Emprestar até o limite |", "| Regras EMP |"));
+  const c = conferirPlanejamento(y.p, { sigla: "pab", planejamento: PLAN });
+  assert.deepEqual(c.avisos.filter((a) => a.campo === "título").map((a) => a.motivo), ["o título é o prefixo das regras; diga o comportamento"]);
 });
 
 test("com a migration/, o contexto grande é aviso no lugar da casa do molde: divida pelas units", () => {

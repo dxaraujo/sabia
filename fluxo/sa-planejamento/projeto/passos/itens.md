@@ -31,6 +31,9 @@ O inventário confirmado.
   cobrem regra; o épico, não.
 - Com a `migration/`, a tabela de itens ganha as colunas **Tipo de fatia** (fundação, especificação, implementação ou paridade;
   obrigatória em toda fatia) e **Verificação** (padrão ou reforçada; vazia, sai da conta).
+- O título da fatia diz o comportamento ("Empréstimo bloqueado para quem tem multa em aberto"), sem o prefixo das regras
+  ("Regras EMP", "EMP-01..03"); o do épico, sem número de sequência ("Empréstimo 2", "1. Empréstimo"). Com a `migration/`, o
+  `npx sabia projeto` recusa os dois; no projeto já gravado, o `npx sabia planejamento conferir` avisa.
 - O que não é unit também é item: a fundação (acesso, integrações), a carga dos dados e a virada. A ordem padrão é
   fundação → dados → regras → telas → virada.
 - As tabelas Perguntas, Já existe e Não vai do template: o que já existe leva o lugar no sistema novo, e cada pergunta com o dono e as fatias que ela segura.

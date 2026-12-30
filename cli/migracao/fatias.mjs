@@ -15,3 +15,14 @@ export const verificacaoDe = ({ tamanho, tipo_fatia, integracao = false }) => (t
 /** A tag de origem do cenário copiado: `@paridade:<caminho em parity_tests/>:<título>`, com o espaço, o `:` e o `@` do título
  *  trocados por `_`. */
 export const tagDeOrigem = (caminho, titulo) => `@paridade:${caminho}:${String(titulo).trim().replace(/[\s:@]/g, "_")}`;
+
+/** O título da fatia feito do prefixo das regras, e não do comportamento: cita um id de regra (`EMP-01..03`, `BR-MIGRAR-001`) ou
+ *  o prefixo dos ids das regras como palavra, na caixa dele (`Regras EMP`, `EMP e MUL`). `ids`: os ids das regras da extração. */
+export function tituloDePrefixo(titulo, ids) {
+  const prefixos = new Set([...ids].map((id) => String(id).replace(/^.*\//, "").replace(/-\d+[a-z]?$/, "")).filter((p) => /^[A-Z][A-Z0-9-]*$/.test(p)));
+  return String(titulo).split(/[^\p{L}\p{N}-]+/u).some((p) => prefixos.has(p) || prefixos.has(p.replace(/-\d+[a-z]?$/, "")));
+}
+
+/** O título do épico com número de sequência: na frente (`1. Empréstimo`, `E1 - Empréstimo`, `Épico 3`, `Parte 2: Multa`) ou no
+ *  fim (`Empréstimo 2`, `Empréstimo (2)`, `Empréstimo - parte 2`), com até dois algarismos. */
+export const epicoNumerado = (titulo) => /^\s*(?:(?:e|[ée]pico|parte)\s*\d{1,2}\b|\d{1,2}\s*[.)\-–—:·])/iu.test(titulo) || /(?:^|\s)(?:parte\s*)?\(?\d{1,2}\)?\s*$/iu.test(titulo);

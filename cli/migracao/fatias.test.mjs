@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lerFeature } from "../projeto/cenarios.mjs";
-import { tagDeOrigem, tamanhoPorCenarios, verificacaoDe } from "./fatias.mjs";
+import { epicoNumerado, tagDeOrigem, tamanhoPorCenarios, tituloDePrefixo, verificacaoDe } from "./fatias.mjs";
 
 const feature = (n, extra = "") => lerFeature(`# language: pt\nFuncionalidade: Empréstimo\n${Array.from({ length: n }, (_, k) => `  Cenário: c${k + 1}\n    Dado algo\n    Então outro\n`).join("")}${extra}`).cenarios;
 
@@ -32,4 +32,15 @@ test("tag de origem: o caminho em parity_tests/ e o título com espaço, `:` e `
   // a tag sai inteira na leitura do Gherkin, sem espaço que a parta
   const t = tagDeOrigem("01-limite.feature", "a: b @c d");
   assert.deepEqual(lerFeature(`Funcionalidade: x\n  ${t}\n  Cenário: y\n    Dado z\n`).cenarios[0].tags, [t]);
+});
+
+test("o título da fatia feito do prefixo das regras: cita o id ou o prefixo dele, na caixa dele; o comportamento passa", () => {
+  const ids = ["EMP-01", "EMP-02", "EMP-NEG-01", "MUL-01", "emprestimo/R3", "BR-MIGRAR-001"];
+  for (const t of ["Regras EMP", "F1 · EMP-01..03", "EMP e MUL", "Regras EMP-NEG", "Cobrir BR-MIGRAR-001", "Regras de MUL"]) assert.ok(tituloDePrefixo(t, ids), t);
+  for (const t of ["Empréstimo bloqueado para quem tem multa em aberto", "Regras do empréstimo", "Emp", "Multa por atraso", "Regras XYZ"]) assert.ok(!tituloDePrefixo(t, ids), t);
+});
+
+test("o épico numerado: o número de sequência na frente ou no fim; o nome sem número passa", () => {
+  for (const t of ["Empréstimo 2", "Empréstimo 1", "1. Empréstimo", "2) Multa", "E1 - Empréstimo", "Épico 3", "épico 3: Multa", "Parte 2: Multa", "Empréstimo (2)", "Empréstimo - parte 2"]) assert.ok(epicoNumerado(t), t);
+  for (const t of ["Empréstimo", "Circulação", "Troca", "Migração para o Java 2021", "Emprestar"]) assert.ok(!epicoNumerado(t), t);
 });

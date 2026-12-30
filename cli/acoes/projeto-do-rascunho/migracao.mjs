@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { epicoDaFonte, epicosDoAlvo, lerAlvo } from "../../migracao/alvo.mjs";
+import { epicoNumerado, tituloDePrefixo } from "../../migracao/fatias.mjs";
 import { casasDoMolde, comIdNasCasas, gradeDe, lerMolde } from "../../migracao/molde.mjs";
 import { coberturaDe, errosDaCobertura, fotoDaPasta, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
@@ -47,6 +48,14 @@ function errosDosEpicos({ rascunho: r, ext, cob, epicos }) {
   return erros;
 }
 
+/** Com a `migration/`: o título da fatia diz o comportamento, não o prefixo das regras; o do épico, sem número de sequência. */
+function errosDosTitulos({ rascunho: r, ext }) {
+  const ids = [...ext.regras.map((x) => x.id), ...ext.descartadas.map((d) => d.id), ...ext.apelidos.keys()];
+  return r.itens.filter((i) => i.titulo).flatMap((i) => i.tipo === "épico"
+    ? (epicoNumerado(i.titulo) ? [`${i.ref}: o título do épico "${i.titulo}" tem número de sequência; diga só o contexto`] : [])
+    : (tituloDePrefixo(i.titulo, ids) ? [`${i.ref}: o título "${i.titulo}" é o prefixo das regras; diga o comportamento (ex.: "Empréstimo bloqueado para quem tem multa em aberto")`] : []));
+}
+
 function errosDaGrade(grade) {
   if (grade.erros.length) return grade.erros.map((e) => `molde: ${e}`);
   const semCasa = grade.sem.length ? [`molde: ${plural(grade.sem.length, "regra sem casa", "regras sem casa")} (sabia reversa grade)`] : [];
@@ -54,7 +63,7 @@ function errosDaGrade(grade) {
 }
 
 /** Nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono. */
-export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }) : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
+export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
 
 /** O molde com os ids das casas, e as casas de cada item: { texto, casasDe(item) }. */
 export function moldeComIds({ raiz, migracao: { arqMolde, grade, cob } }) {

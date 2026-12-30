@@ -124,7 +124,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `mapa.test.mjs` e `reversa.test.mjs`. Ficou para o passo 7: o erro do processo sem Pergunta nem Não vai; para depois (sem
       formato no modelo): as lacunas "não escavado" do `parity_specs.md` e a regra que cita unit inexistente. A gravação da pergunta
       que segura release (`arquivos.mjs`: prazo e `idDe` do Segura) não foi mexida: o prazo sai vazio e o nome da release fica como está.
-  - [ ] 6. o rascunho: colunas e conferências de título
+  - [x] 6. o rascunho: colunas e conferências de título (`546c9329`, `d438b7ff` e o do 6c)
     - [x] 6a. `rascunho.mjs` `lerRascunho`: cada item ganha `tipo_fatia` e `verificacao` (colunas opcionais "Tipo de fatia" e
       "Verificação", minúsculas, `null` vazias); `errosDoRascunho(..., { migration })`: na migração, a fatia sem Tipo de fatia e o
       valor fora do enum do `schemas/ficha.schema.json` (via `schemaDe("ficha")`) são erro; fora dela, nada se confere. A gravação na
@@ -137,7 +137,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       fundação/paridade/troca (salvo `especificação`). `avisos.mjs`: o contexto grande (`alvo.mjs` `avisoDoContextoGrande`, o mesmo
       texto do `reversa migracao`) no lugar do da casa. `palavra` (alvo.mjs) não escapa mais o `-` (dava erro na regex `u`). Texto
       em `itens.md` e no template. Testes em `reversa.test.mjs` (o `E3` do `RASCUNHO` ganhou a Fonte `troca`).
-    - em andamento: 6c (conferências de título)
+    - [x] 6c. `migracao/fatias.mjs`: `tituloDePrefixo(titulo, ids)` (cita um id de regra, ou o prefixo dos ids, na caixa dele, como
+      palavra: "Regras EMP", "EMP-01..03", "EMP e MUL"; "Regras do empréstimo" e "Emp" passam) e `epicoNumerado(titulo)` (número de
+      sequência de até dois algarismos na frente, "1. X", "E1 - X", "Épico 3", "Parte 2: X", ou no fim, "X 2", "X (2)", "X - parte
+      2"; "Migração para o Java 2021" passa). Exemplos em `fatias.test.mjs`. `projeto-do-rascunho/migracao.mjs` `errosDosTitulos`:
+      erro na montagem com a `migration/`. `conferencia/conferencia.mjs`: `migracaoDaPasta` ganha `decidida` (a foto tem decisão) e
+      o `conferirFontes` avisa (trava: false) o título no item aberto. Testes em `reversa.test.mjs` e `conferencia.test.mjs`; texto
+      em `itens.md`.
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico

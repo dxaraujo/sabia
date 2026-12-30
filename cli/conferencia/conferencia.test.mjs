@@ -209,6 +209,15 @@ test("conferência: a ficha do item migrado que diverge da cobertura, ou cita o 
   assert.deepEqual(de({ pedido: "x\n\nFonte: BIB-EMP-01", em_aberto: [{ pergunta: "PER-09" }] }), [false, false]);
 });
 
+test("conferência: na migração com a migration/, o título de fatia feito do prefixo das regras e o épico numerado só avisam", () => {
+  const regras = new Set(["EMP-01", "EMP-02", "MUL-01"]), mig = (decidida) => ({ itens: [], regras, ids: new Set(), decidida });
+  const ls = [{ id: "bib-ep-01", "título": "Empréstimo 2", tipo: "épico", status: "aberta" }, { id: "bib-ft-001", "título": "Regras EMP", pai: "bib-ep-01" }, { id: "bib-ft-002", "título": "Empréstimo bloqueado para quem tem multa em aberto", pai: "bib-ep-01" }, { id: "bib-ft-003", "título": "EMP-01..02", status: "concluida" }];
+  const diz = (m) => conferirFontes(fontes(ls, { migracao: m })).filter((p) => p.campo === "título").map((p) => [p.item, p.motivo, p.trava]);
+  assert.deepEqual(diz(mig(true)), [["bib-ep-01", "o título do épico tem número de sequência; diga só o contexto", false], ["bib-ft-001", "o título é o prefixo das regras; diga o comportamento", false]]);
+  // sem a migration/ (a foto sem decisão) e fora da migração, nada muda
+  assert.deepEqual([diz(mig(false)), diz(null)], [[], []]);
+});
+
 test("atualização: o cobertura.md ganha o lugar do id das perguntas e das descobertas, sem perder o que elas dizem", () => {
   const novo = colunasDeId("# C\n\n| Pergunta | Dono | Resposta |\n|:--|---|---|\n| B \\| C? | bia | sim |\n\n| Descoberta | Onde | Item |\n|---|---|---|\n| idoso | `e.cob:9` | pab-ft-001 |\n");
   assert.equal(novo, "# C\n\n| Pergunta | Dono | Resposta | Id |\n|:--|---|---|---|\n| B \\| C? | bia | sim |  |\n\n| Descoberta | O que diz | Onde | Item |\n|---|---|---|---|\n|  | idoso | `e.cob:9` | pab-ft-001 |\n");
