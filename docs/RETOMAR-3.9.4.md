@@ -358,7 +358,18 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       --strict` da change e `archive -y` com "~ 2 modified" (os cenários de `parity_tests/` do teste só têm GIVEN: o teste põe um THEN
       antes do `--strict`); sem o `openspec`, pulado. Suíte 618/618. Commit: este ("3.9.4, entrega 3: a spec base com os nomes do delta, e
       o delta repete o que falta da base").
-  - [ ] 7. o delta liga o cenário ao requisito pelos ids de `sources`
+  - [x] 7. o delta liga o cenário ao requisito pelos ids de `sources`
+    - feito: `cli/requisitos/requisitos.mjs`, `delta`: com `tipo_fatia` na ficha (só a migração), o cenário é também do requisito cujas
+      `fontes` (`<unit>/requirements.md § <id>`, o id depois do `§`) têm o id de uma tag dele (`regrasDe`, `dele`); se algum cenário da
+      fatia casou (`ligados`), o requisito sem nenhum fica só com os da base (o `faltam` do E3-F), sem o "sem os meus, todos"; nenhum
+      casou, como antes. Fora da migração não muda. Teste novo em `requisitos.test.mjs` ("delta da fatia migrada: …": três REG, dois
+      CT, cada um no seu; a terceira com o marcador da base; sem `tipo_fatia`, todos em cada). Suíte 619/619. Commit: este ("3.9.4,
+      entrega 3: o delta da fatia migrada liga o cenário ao requisito pelas fontes").
+    - Pergunta aberta (E3-G): a tag do cenário de `parity_tests/` costuma ser o id do alvo (`@BR-MIGRAR-001`, apelido de `EMP-01`), que
+      não está no `sources`; aí nada casa e vale o "todos" (é o caso do fixture do `reversa.test.mjs`, por isso ele não foi estendido).
+      Opções: (a) o `featureDaFatia` acrescenta a tag do id da regra (`@EMP-01`) ao cenário copiado; (b) o delta casa também pelo nome
+      do cenário na spec base (o E3-F já dá os mesmos nomes `CT-nnn <título>` sob o requisito certo); (c) o `sources` leva também o
+      apelido.
   - [ ] 8. a tabela "Candidato a RNF" no `cobertura.md`
   - [ ] 9. os fluxos e textos: trava, PRD, 🟡/🔴 viram REG na resposta, refinamento
   - [ ] 10. os fluxos do plano: arquitetura alvo no design, `tasks.md` da unit para consulta, P na `rapida` (Kiro sem `design.md`)

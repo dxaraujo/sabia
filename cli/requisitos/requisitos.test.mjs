@@ -212,6 +212,23 @@ test("delta do OpenSpec: o texto completo e o cenário que cita o requisito", ()
   assert.match(le(p, r.caminhos[0]), /^## MODIFIED Requirements\n\n### Requirement: REG-2101 Validar empréstimo\n[\s\S]*Cenários: `\.sabia\/planejamento\/fatias\/bib-ft-001-x\/bib-ft-001-x\.feature`\n\n#### Scenario: CT-001 Oitavo livro\n- \*\*GIVEN\*\* um leitor com 7 livros\n- \*\*WHEN\*\* pede mais um\n- \*\*THEN\*\* o empréstimo é aceito$/m);
 });
 
+test("delta da fatia migrada: cada cenário vai ao requisito que tem a regra da tag dele nas fontes, e o sem regra fica com os da base", () => {
+  const reg = (n, titulo, regra) => [`${OF}/emprestimo/REG-emprestimo-0${n}-x.md`, montar({ type: "Regra", title: titulo, funcionalidade: "emprestimo", versao: "1.0", situacao: "em-analise", status: "draft", sources: `[{id: emprestimo/requirements.md § ${regra}}]` }, `\n**Validação:**\n\n| N | Condição | O que acontece |\n|---|---|---|\n| R1 | ${titulo} | |\n`)];
+  const cen = (ct, regra, titulo) => `  @${ct} @paridade @${regra}\n  Cenário: ${titulo}\n    Dado um leitor\n    Então ${titulo}\n`;
+  const base = "# emprestimo Specification\n\n## Purpose\nx\n\n## Requirements\n\n### Requirement: REG-emprestimo-03 Avisar\nO sistema cumpre (MUST) o texto abaixo.\n\n#### Scenario: Avisar\n- **WHEN** Avisar\n- **THEN** conforme o requisito\n";
+  const afetados = ["REG-emprestimo-01", "REG-emprestimo-02", "REG-emprestimo-03"].map((requisito) => ({ requisito, acao: "altera" }));
+  const fatia = (tipo_fatia) => JSON.stringify({ id: "bib-ft-001", titulo: "Item", tipo: "fatia", pedido: "x", cenarios: "bib-ft-001-x.feature", artefatos_afetados: afetados, ...(tipo_fatia ? { tipo_fatia } : {}) });
+  const arquivos = (tipo) => Object.fromEntries([reg(1, "Limite", "EMP-01"), reg(2, "Prazo", "EMP-02"), reg(3, "Avisar", "EMP-03"), ["openspec/specs/emprestimo/spec.md", base], ["openspec/changes/bib-ft-001-a/proposal.md", "x"],
+    [`${PLAN}/fatias/bib-ft-001-x/bib-ft-001-x.feature`, `# language: pt\n@bib-ft-001\nFuncionalidade: Item\n\n${cen("CT-001", "EMP-01", "o quarto é recusado")}\n${cen("CT-002", "EMP-02", "o prazo é de 14 dias")}`],
+    [`${PLAN}/fatias/bib-ft-001-x/bib-ft-001-x.json`, fatia(tipo)]]);
+  const cenariosDe = (t) => t.split(/^(?=### Requirement: )/m).slice(1).map((b) => [b.match(/^### Requirement: (\S+)/)[1], b.match(/^#### Scenario: .*$/gm).map((l) => l.slice(15))]);
+  const p = projeto("delta-migrada", arquivos("implementação")), r = C.delta(["bib-ft-001"], { projeto: p });
+  assert.deepEqual(cenariosDe(le(p, r.caminhos[0])), [["REG-emprestimo-01", ["CT-001 o quarto é recusado"]], ["REG-emprestimo-02", ["CT-002 o prazo é de 14 dias"]], ["REG-emprestimo-03", ["Avisar"]]]);
+  // fora da migração, como antes: sem citar o id, todos os cenários em cada um
+  const q = projeto("delta-sem-migracao", arquivos(null)), s = C.delta(["bib-ft-001"], { projeto: q });
+  assert.ok(cenariosDe(le(q, s.caminhos[0])).every(([, cs]) => cs.join() === "CT-001 o quarto é recusado,CT-002 o prazo é de 14 dias"));
+});
+
 test("o aviso do cartão: sem aprovação, com ELM e sem ele, e a espera pela outra fatia", () => {
   const f = { [naFatia("bib-ft-001", "REG-2101-v.md")]: montar({ title: "Validar", status: "draft" }, CORPO), [`${PLAN}/fatias/bib-ft-001-x/bib-ft-001-x.json`]: ficha("bib-ft-001", "REG-2101 altera") }, it = [{ id: "bib-ft-001", tipo: "fatia", status: "elegivel", trilha: null }];
   const com = projeto("aviso", f), sem = projeto("aviso-sem", { ...f, [`${PLAN}/fatias/bib-ft-002-x/bib-ft-002-x.json`]: ficha("bib-ft-002", "REG-2101 altera") }, { elm: false });

@@ -719,6 +719,11 @@ function delta(raiz, [id]) {
   for (const { id: rid, acao, req: r } of requisitosDoItem(raiz, id, { afetados: artefatosAfetados(ficha.doc) })) { if (!r) { falta.push(rid); continue; } const f = (r.funcionalidade ?? "geral").replace(/^_/, ""); porFunc.set(f, [...(porFunc.get(f) ?? []), { r, acao: acao ?? "altera" }]); }
   const cenario = (c) => cenarioDoOpenSpec(c, `${nomeCt(c.numero)} `);
   const doCenario = (c) => [c.titulo, c.requisito, ...(c.tags ?? []), ...(c.passos ?? []).map((p) => p.texto)].filter(Boolean).join(" ");
+  // na migração, o cenário é também do requisito cuja fonte (`<unit>/requirements.md § <id>`) é a regra da tag dele (R10); o que não
+  // tem nenhum fica sem os da fatia, com os da base
+  const regrasDe = (r) => (ficha.doc.tipo_fatia ? r.fontes.map((f) => f.split("§").at(-1).trim().toLowerCase()) : []);
+  const dele = (c, r) => cita(doCenario(c), r) || (c.tags ?? []).some((tg) => regrasDe(r).includes(tg.replace(/^@/, "").toLowerCase()));
+  const ligados = Boolean(ficha.doc.tipo_fatia) && [...porFunc.values()].flat().some(({ r }) => cts.some((c) => dele(c, r)));
   const caminhos = [];
   // o caminho a partir da raiz, e não um link: o `openspec archive` leva o requisito para openspec/specs/, e o link relativo quebraria
   const link = () => (comFeature.feature ? `\n\nCenários: \`${comFeature.feature}\`` : "");
@@ -727,7 +732,7 @@ function delta(raiz, [id]) {
     // na migração, o MODIFIED repete os cenários que a spec base já tem e a fatia não traz: o `archive` recusa o que os deixa de fora (E3-F)
     const daBase = ficha.doc.tipo_fatia ? lerCru(path.join(raiz, `openspec/specs/${f}/spec.md`)) : null;
     const faltam = (r, feitos) => (daBase ? cenariosDaBase(daBase, `${r.id} ${r.titulo}`).filter((c) => !feitos.some((x) => x.startsWith(`${c.split("\n")[0]}\n`))) : []);
-    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => cita(doCenario(c), r)), feitos = (meus.length ? meus : cts).map(cenario); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}${link()}\n\n${[...feitos, ...(acao === "altera" ? faltam(r, feitos) : [])].join("\n\n")}`; };
+    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => dele(c, r)), feitos = (meus.length || ligados ? meus : cts).map(cenario); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}${link()}\n\n${[...feitos, ...(acao === "altera" ? faltam(r, feitos) : [])].join("\n\n")}`; };
     const secoes = [["ADDED", "inclui"], ["MODIFIED", "altera"], ["REMOVED", "exclui"]].map(([t, a]) => [t, rs.filter((x) => x.acao === a)]).filter(([, l]) => l.length); gravar(raiz, rel, `${secoes.map(([t, l]) => `## ${t} Requirements\n\n${l.map(bloco).join("\n\n")}`).join("\n\n")}\n`); caminhos.push(rel);
   }
   return { caminhos, falta, texto: [...caminhos, ...falta.map((x) => `! ${x} sem arquivo: fora do delta`)].join("\n") || `${id} não muda requisito` };
