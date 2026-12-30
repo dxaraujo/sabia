@@ -225,15 +225,15 @@ const RASCUNHO = `# Rascunho do projeto
 
 ## Itens
 
-| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |
-|---|---|---|---|---|---|---|---|
-| E1 | épico | Empréstimo | | | R1 | | emprestimo |
-| F1 | fatia | Emprestar até o limite | M | E1 | | | EMP-01..03, EMP-NEG-01 |
-| F2 | fatia | Reservar o livro | P | E1 | | F1 | EMP-06 |
-| E2 | épico | Multa | | | R1 | | multa |
-| F3 | fatia | Cobrar a multa | M | E2 | | F1 | MUL-01..02, MUL-04 |
-| E3 | épico | Virada | | | R2 | | |
-| F4 | fatia | Desligar o sistema antigo | P | E3 | | E1, E2 | plano de virada |
+| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte | Tipo de fatia | Verificação |
+|---|---|---|---|---|---|---|---|---|---|
+| E1 | épico | Empréstimo | | | R1 | | emprestimo | | |
+| F1 | fatia | Emprestar até o limite | M | E1 | | | EMP-01..03, EMP-NEG-01 | implementação | |
+| F2 | fatia | Reservar o livro | P | E1 | | F1 | EMP-06 | implementação | padrão |
+| E2 | épico | Multa | | | R1 | | multa | | |
+| F3 | fatia | Cobrar a multa | M | E2 | | F1 | MUL-01..02, MUL-04 | implementação | |
+| E3 | épico | Virada | | | R2 | | | | |
+| F4 | fatia | Desligar o sistema antigo | P | E3 | | E1, E2 | plano de virada | fundação | reforçada |
 
 ## Perguntas
 
@@ -298,6 +298,11 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   assert.deepEqual(errosDoRascunho(r, [], []), ['a pergunta "A multa prescreve?": segura R2, que não está no rascunho']);
   // o épico não cobre: quem entrega é a fatia
   assert.match(erros("| EMP-06 |", "| |").erros.join(), /EMP-06/);
+  // na migração, toda fatia diz o Tipo de fatia, e a Verificação, quando diz, com os valores da ficha; fora dela, não se confere
+  assert.deepEqual(lerRascunho(RASCUNHO).itens.map((i) => [i.ref, i.tipo_fatia, i.verificacao]).slice(1, 3), [["F1", "implementação", null], ["F2", "implementação", "padrão"]]);
+  assert.deepEqual(erros("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |").erros, ["F2: falta o Tipo de fatia; é fundação, especificação, implementação ou paridade", "F2: Verificação dupla; é padrão ou reforçada"]);
+  assert.deepEqual(erros("| MUL-01..02, MUL-04 | implementação |", "| MUL-01..02, MUL-04 | teste |").erros, ["F3: Tipo de fatia teste; é fundação, especificação, implementação ou paridade"]);
+  assert.deepEqual(errosDoRascunho(lerRascunho(RASCUNHO.replace("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |")), [], []), []);
 });
 
 const CONFRONTO = `# Confronto

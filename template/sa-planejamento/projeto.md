@@ -72,6 +72,9 @@ Reversa, o rascunho leva todas estas:
   são opcionais aqui: sem elas, valem o dia e quem gravou.
 - **Fonte** dos itens: os ids das regras, separados por vírgula, com intervalo (`BIB-EMP-01..03`); a unit vai na frente
   quando o id se repete ou não é de regra (`emprestimo/RF-01`).
+- **Tipo de fatia** e **Verificação**: duas colunas a mais na tabela de itens, só com a `migration/` do Reversa. O tipo é
+  obrigatório em toda fatia: `fundação`, `especificação`, `implementação` ou `paridade`. A verificação é `padrão` ou `reforçada`;
+  vazia, sai da conta.
 - **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. O que falta decidir (no Reversa, a lacuna 🔴), com o dono e as fatias que
   segura; ao gravar, cada uma ganha um id (`PER-01`), que o Em aberto da ficha cita.
 - **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa. As colunas `Em` e `Aprovado por` são opcionais aqui: sem

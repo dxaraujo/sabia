@@ -125,6 +125,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       formato no modelo): as lacunas "não escavado" do `parity_specs.md` e a regra que cita unit inexistente. A gravação da pergunta
       que segura release (`arquivos.mjs`: prazo e `idDe` do Segura) não foi mexida: o prazo sai vazio e o nome da release fica como está.
   - [ ] 6. o rascunho: colunas e conferências de título
+    - [x] 6a. `rascunho.mjs` `lerRascunho`: cada item ganha `tipo_fatia` e `verificacao` (colunas opcionais "Tipo de fatia" e
+      "Verificação", minúsculas, `null` vazias); `errosDoRascunho(..., { migration })`: na migração, a fatia sem Tipo de fatia e o
+      valor fora do enum do `schemas/ficha.schema.json` (via `schemaDe("ficha")`) são erro; fora dela, nada se confere. A gravação na
+      ficha é o passo 8. Template `sa-planejamento/projeto.md` e `itens.md` com as colunas. Teste em `reversa.test.mjs` (o `RASCUNHO`
+      ganhou as colunas).
+    - em andamento: 6b (sem molde, o épico pelo contexto)
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico

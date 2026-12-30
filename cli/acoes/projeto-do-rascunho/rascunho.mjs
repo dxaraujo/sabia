@@ -1,6 +1,7 @@
 // O rascunho do projeto de escopo fechado: a leitura e o que está errado nele antes de planejar.
 import { lerPartes } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
+import { schemaDe } from "../../projeto/ficha.mjs";
 import { tabela, valorDaCelula } from "../../projeto/tabela.mjs";
 import { minusculas } from "../../projeto/texto.mjs";
 import { TERMINAL, lerDepende } from "../../projeto/backlog.mjs";
@@ -8,19 +9,20 @@ import { TERMINAL, lerDepende } from "../../projeto/backlog.mjs";
 const TIPOS = new Set(["épico", "fatia", "bug"]);
 
 /** O rascunho lido: { releases: [{ release, dentro_de, objetivos }], itens: [{ ref, tipo, titulo, tamanho, pai, release,
- *  depende, fonte }], extracao, confronto, existe: [{ regras, onde }],
+ *  depende, fonte, tipo_fatia, verificacao }], extracao, confronto, existe: [{ regras, onde }],
  *  perguntas: [{ pergunta, dono, segura, fonte }], fora: [{ regras, motivo }], politica, virada, molde }. A `Ref` é
  *  provisória (E1, F1) ou o id de um item que já está no backlog; as últimas são da origem Reversa. */
 export function lerRascunho(texto) {
   return {
     ...lerPartes(texto),
     releases: tabela(texto, "Release").filter((l) => valorDaCelula(l.Release)).map((l) => ({ release: valorDaCelula(l.Release), dentro_de: valorDaCelula(l["Dentro de"]) || null, objetivos: valorDaCelula(l.Objetivos) })),
-    itens: tabela(texto, "Ref").filter((l) => valorDaCelula(l.Ref)).map((l) => ({ ref: valorDaCelula(l.Ref), tipo: minusculas(valorDaCelula(l.Tipo)), titulo: valorDaCelula(l["Título"]), tamanho: valorDaCelula(l["Tam."]).toUpperCase(), pai: valorDaCelula(l.Pai) || null, release: valorDaCelula(l.Release) || null, depende: lerDepende(l["Depende de"]), fonte: valorDaCelula(l.Fonte) })),
+    itens: tabela(texto, "Ref").filter((l) => valorDaCelula(l.Ref)).map((l) => ({ ref: valorDaCelula(l.Ref), tipo: minusculas(valorDaCelula(l.Tipo)), titulo: valorDaCelula(l["Título"]), tamanho: valorDaCelula(l["Tam."]).toUpperCase(), pai: valorDaCelula(l.Pai) || null, release: valorDaCelula(l.Release) || null, depende: lerDepende(l["Depende de"]), fonte: valorDaCelula(l.Fonte), tipo_fatia: minusculas(valorDaCelula(l["Tipo de fatia"])) || null, verificacao: minusculas(valorDaCelula(l["Verificação"])) || null })),
   };
 }
 
 /** O que está errado no rascunho, antes de planejar: [texto]. O ciclo quem acha é o cronograma. Na migração com a `migration/`
- *  (`migration`), a pergunta pode segurar uma release: a do processo do escopo que não tem extração. */
+ *  (`migration`), a pergunta pode segurar uma release: a do processo do escopo que não tem extração; e toda fatia diz o Tipo de
+ *  fatia, e a Verificação, quando diz, com os valores da ficha. */
 export function errosDoRascunho({ releases, itens, perguntas, existe, fora, extracao, politica, virada }, linhas, road, { migration = false } = {}) {
   const erros = [], refs = new Map(), noBacklog = (x) => linhas.find((l) => mesmoId(l.id, x));
   for (const i of itens) {
@@ -53,6 +55,10 @@ export function errosDoRascunho({ releases, itens, perguntas, existe, fora, extr
     if (i.release && !nomes.has(minusculas(i.release))) erros.push(`${i.ref}: a release ${i.release} não existe`);
     else if (i.release && comSubs.has(minusculas(i.release))) erros.push(`${i.ref}: a ${i.release} tem sub-releases, escolha uma delas`);
     for (const d of i.depende) if (!refs.has(minusculas(d)) && !noBacklog(d)) erros.push(`${i.ref} depende de ${d}, que não existe`);
+    if (migration) for (const [campo, coluna] of [["tipo_fatia", "Tipo de fatia"], ["verificacao", "Verificação"]]) {
+      const valores = schemaDe("ficha").properties[campo].enum;
+      if (i[campo] ? !valores.includes(i[campo]) : campo === "tipo_fatia" && tipo === "fatia") erros.push(`${i.ref}: ${i[campo] ? `${coluna} ${i[campo]}; ` : `falta o ${coluna}; `}é ${valores.slice(0, -1).join(", ")} ou ${valores.at(-1)}`);
+    }
   }
   for (const p of perguntas) {
     const nome = `a pergunta "${p.pergunta.slice(0, 60)}"`;

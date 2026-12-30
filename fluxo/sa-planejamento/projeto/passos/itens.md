@@ -25,6 +25,8 @@ O inventário confirmado.
   grupo é uma release. As fatias saem das regras e dos critérios de aceite da casa. Na **Fonte**, os ids: `BIB-EMP-01..07`,
   `emprestimo/RF-02` (vale pelas regras da Origem do requisito), `emprestimo/R3` (a regra sem id próprio). Só a fatia e o bug
   cobrem regra; o épico, não.
+- Com a `migration/`, a tabela de itens ganha as colunas **Tipo de fatia** (fundação, especificação, implementação ou paridade;
+  obrigatória em toda fatia) e **Verificação** (padrão ou reforçada; vazia, sai da conta).
 - O que não é unit também é item: a fundação (acesso, integrações), a carga dos dados e a virada. A ordem padrão é
   fundação → dados → regras → telas → virada.
 - As tabelas Perguntas, Já existe e Não vai do template: o que já existe leva o lugar no sistema novo, e cada pergunta com o dono e as fatias que ela segura.
