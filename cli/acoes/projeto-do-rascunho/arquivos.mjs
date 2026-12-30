@@ -27,6 +27,16 @@ function perguntasComPrazo({ rascunho, hoje }, idDe, plano) {
   return rascunho.perguntas.map((p) => ({ ...p, ate: p.ate || prazo(p) }));
 }
 
+/** Os cenários de parity_tests/ das regras, cada um uma vez e inteiro, lidos de novo do arquivo de lá, na ordem do `.feature` da fatia. */
+function cenariosDasRegras(ext, rs, lidos = new Map()) {
+  const vistos = new Set();
+  return rs.flatMap((x) => x.cenarios).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`)).flatMap((c) => {
+    if (!lidos.has(c.arquivo)) lidos.set(c.arquivo, lerFeature(lerTexto(path.join(ext.pasta, c.arquivo))).cenarios);
+    const lido = lidos.get(c.arquivo).find((x) => x.titulo === c.titulo);
+    return lido ? [{ ...lido, arquivo: c.arquivo, caminho: c.arquivo.replace(/^migration\/parity_tests\//, "") }] : [];
+  });
+}
+
 /** Na migração, o que a fatia leva além do pedido: o tipo, a verificação (a do rascunho, ou a da conta, com a marca de integração),
  *  as regras com o texto inteiro e a fonte no `requirements.md`, e o Não implementar: na de implementação, as descartadas da unit
  *  das regras dela, fora as de código morto, que vão à fatia de paridade que as cita. */
@@ -35,12 +45,7 @@ function daFatiaMigrada(i, { migracao: { ext, cob }, rascunho }, nome) {
   const { ids, mortas } = descartadasDoRascunho({ rascunho, ext }), units = new Set(rs.map((x) => x.unit).filter(Boolean));
   const naoImplementar = i.tipo_fatia === "implementação" ? ext.descartadas.filter((d) => units.has(d.unit) && !mortas.includes(d.id)).map((d) => d.id)
     : i.tipo_fatia === "paridade" ? ids(i.fonte ?? "").filter((id) => mortas.includes(id)) : [];
-  // os cenários de parity_tests/ das regras da fatia, cada um uma vez e inteiro, lidos de novo do arquivo de lá
-  const lidos = new Map(), vistos = new Set(), cenarios = rs.flatMap((x) => x.cenarios).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`)).flatMap((c) => {
-    if (!lidos.has(c.arquivo)) lidos.set(c.arquivo, lerFeature(lerTexto(path.join(ext.pasta, c.arquivo))).cenarios);
-    const lido = lidos.get(c.arquivo).find((x) => x.titulo === c.titulo);
-    return lido ? [{ ...lido, caminho: c.arquivo.replace(/^migration\/parity_tests\//, "") }] : [];
-  });
+  const cenarios = cenariosDasRegras(ext, rs);
   return { campos: { tipo_fatia: i.tipo_fatia, verificacao: i.verificacao || verificacaoDe(i), regras: rs.map((x, k) => ({ numero: k + 1, texto: x.texto, fonte: x.unit ? `${x.unit}/requirements.md § ${x.id}` : x.id })),
     ...(cenarios.length ? { cenarios: `${nome}.feature` } : {}), nao_implementar: naoImplementar }, cenarios };
 }
@@ -111,15 +116,18 @@ function daMigracao(c, idDe, perguntas, molde, dasFichas) {
 }
 
 /** Na migração, os requisitos que a montagem cria (`c.criados`), por caminho a partir da raiz: { caminho: texto }. Cada um no oficial
- *  e, no OpenSpec, também na spec base da funcionalidade, com os cenários de `parity_tests/` das suas regras (R1, E3-A). */
-export function requisitosDoProjeto({ raiz, criados, migracao: { ext } }) {
+ *  e, no OpenSpec, também na spec base da funcionalidade, com os cenários de `parity_tests/` das suas regras (R1, E3-A), com o nome
+ *  que o delta vai dar (o `CT-nnn` do `.feature` da fatia que leva a regra; sem fatia, só o título), para o `archive` casá-los (E3-F). */
+export function requisitosDoProjeto({ raiz, criados, rascunho: r, migracao: { ext, cob } }) {
   const arquivos = Object.fromEntries((criados ?? []).map(arquivoNoOficial));
   if (!criados?.length || cfgDe(raiz)?.formato_spec !== "openspec") return arquivos;
-  const regras = new Map(ext.regras.map((x) => [x.id, x])), lidos = new Map();
-  const cenariosDe = (ids) => { const vistos = new Set(); return ids.flatMap((id) => regras.get(id)?.cenarios ?? []).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`)).flatMap((c) => {
-    if (!lidos.has(c.arquivo)) lidos.set(c.arquivo, lerFeature(lerTexto(path.join(ext.pasta, c.arquivo))).cenarios);
-    return lidos.get(c.arquivo).filter((x) => x.titulo === c.titulo);
-  }); };
+  const regras = new Map(ext.regras.map((x) => [x.id, x])), lidos = new Map(), daFatia = new Map(), mesmo = (a, b) => a.arquivo === b.arquivo && a.titulo === b.titulo;
+  const doFeature = (ref) => { if (!daFatia.has(ref)) daFatia.set(ref, cenariosDasRegras(ext, (cob.porItem.get(ref) ?? []).map((id) => regras.get(id)).filter(Boolean), lidos)); return daFatia.get(ref); };
+  const fatias = r.itens.filter((i) => i.tipo === "fatia"), leva = (id) => fatias.find((i) => (cob.porItem.get(i.ref) ?? []).includes(id))?.ref;
+  const cenariosDe = (ids) => { const vistos = []; return ids.flatMap((id) => { const ref = leva(id), feature = ref ? doFeature(ref) : [];
+    return cenariosDasRegras(ext, [regras.get(id)].filter(Boolean), lidos).filter((c) => !vistos.some((v) => mesmo(v, c)) && vistos.push(c)).map((c) => {
+      const k = feature.findIndex((x) => mesmo(x, c)); return { ...c, nome: k < 0 ? "" : `${nomeCt(k + 1)} ` };
+    }); }); };
   for (const func of [...new Set(criados.map((x) => x.funcionalidade))]) {
     const rs = criados.filter((x) => x.funcionalidade === func).map((x) => ({ ...x, cenarios: cenariosDe(x.regras) })), [f] = specBaseDaMigracao(func, []);
     const [caminho, texto] = specBaseDaMigracao(func, rs, fs.existsSync(path.join(raiz, f)) ? lerTexto(path.join(raiz, f)) : null);

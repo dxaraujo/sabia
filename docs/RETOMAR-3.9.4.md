@@ -334,7 +334,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `deTodos(tudo(raiz), raiz)`). Os arquivos dos requisitos ainda não são gravados (passo 6): as fichas já os citam. Testes: o "a
       extração vira projeto" (`reversa.test.mjs`) e o da lista (`acoes/projeto-do-rascunho.test.mjs`). Suíte 617/617. Commit: este
       ("3.9.4, entrega 3: na migração, toda fatia altera o requisito que toca").
-  - [ ] 6. a gravação no oficial `requisitos/<unit>/` e na spec base `openspec/specs/<unit>/` (com os cenários ou o marcador)
+  - [x] 6. a gravação no oficial `requisitos/<unit>/` e na spec base `openspec/specs/<unit>/` (com os cenários ou o marcador)
     - 6a (feito): `cli/requisitos/requisitos.mjs`: `arquivoNoOficial(req)` → [caminho, texto] (o `requisitos/<func>/<id>-<slug>.md` como o
       `novo` sem `--item`, com `situacao`, `status`, `verified {by, at, hash}` e `sources [{id}]`; `fontesEmYaml` interna, também no
       `novo`) e `specBaseDaMigracao(func, rs, antes)` → [`openspec/specs/<func>/spec.md`, texto] (`# <func> Specification`, `## Purpose`,
@@ -347,11 +347,16 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       ("os requisitos nascem no oficial…": Kiro só o oficial; `requisitos situacao` "falta aprovar"; fatias sem requisito só as sem
       regra; OpenSpec com a spec base; `openspec validate <spec> --strict` se houver o `openspec`). Suíte 618/618. Commit: este
       ("3.9.4, entrega 3: os requisitos da migração gravados no oficial e na spec base").
-    - 6b (PARADO, pergunta E3-F): o `openspec validate --strict` e o `archive` (OpenSpec 2.2.0) recusam o MODIFIED que não repete
-      todos os cenários que a spec base já tem para o requisito ("omits scenario(s) the current spec still has … archive refuses to drop
-      them"); o delta de hoje põe só os da fatia, com o prefixo `CT-nnn` (nome diferente do da base). Teste à mão (30/12, pasta do
-      teste de `reversa.test.mjs`, fatia pab-ft-002): com a base e o delta tendo os mesmos títulos (`CT-001 o quarto livro é recusado`
-      nos dois), o `--strict` passa e o `archive` dá "~ 2 modified". Falta decidir (ver as perguntas no fim da entrega 3).
+    - 6b (feito, E3-F): `cli/acoes/projeto-do-rascunho/arquivos.mjs`: `cenariosDasRegras(ext, rs, lidos)` (saiu do `daFatiaMigrada`,
+      que a usa) e `requisitosDoProjeto` dá a cada cenário da spec base o `nome` `CT-nnn ` pela posição no `.feature` da primeira fatia
+      que leva a regra (a ordem do `featureDaFatia`); sem fatia, só o título. `cli/requisitos/requisitos.mjs`: `specBaseDaMigracao` usa
+      `c.nome`; `cenariosDaBase(texto, titulo)` (interna) lê os `#### Scenario:` de um requisito da base; o `delta` da ficha com
+      `tipo_fatia` (só a migração) acrescenta a cada MODIFIED os cenários da base que ele não traz (o marcador), com o mesmo nome; fora
+      da migração não muda. Teste "os requisitos nascem no oficial…" (`reversa.test.mjs`): com o `openspec` no PATH, `validate --strict`
+      das duas specs, o `requisitos delta` da fatia do empréstimo (MODIFIED da REG e do RF, este com o CT e o marcador), `validate
+      --strict` da change e `archive -y` com "~ 2 modified" (os cenários de `parity_tests/` do teste só têm GIVEN: o teste põe um THEN
+      antes do `--strict`); sem o `openspec`, pulado. Suíte 618/618. Commit: este ("3.9.4, entrega 3: a spec base com os nomes do delta, e
+      o delta repete o que falta da base").
   - [ ] 7. o delta liga o cenário ao requisito pelos ids de `sources`
   - [ ] 8. a tabela "Candidato a RNF" no `cobertura.md`
   - [ ] 9. os fluxos e textos: trava, PRD, 🟡/🔴 viram REG na resposta, refinamento

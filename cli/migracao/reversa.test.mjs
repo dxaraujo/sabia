@@ -14,7 +14,7 @@ import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoText
 import { documentosDe } from "../painel/item/documentos.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, lerMapa } from "./mapa.mjs";
-import { estadoEmTexto, situacao } from "../requisitos/requisitos.mjs";
+import { COMANDOS_REQUISITOS, estadoEmTexto, situacao } from "../requisitos/requisitos.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -346,12 +346,26 @@ test("na migração, os requisitos nascem no oficial a aprovar e, no OpenSpec, t
   o.g(".sabia/config/agentes.json", { formato_spec: "openspec", equipes: [eq] });
   const r = o.roda({ gravar: true }), base = fs.readFileSync(path.join(o.p, "openspec/specs/emprestimo/spec.md"), "utf8");
   assert.deepEqual(daRaiz(r).filter((f) => f.startsWith("openspec/")), ["openspec/specs/emprestimo/spec.md", "openspec/specs/multa/spec.md"]);
-  assert.match(base, /^# emprestimo Specification\n\n## Purpose\n[^\n]+\n\n## Requirements\n\n### Requirement: REG-emprestimo-01 Emprestar até o limite\nO sistema cumpre \(MUST\)[^]*#### Scenario: o quarto livro é recusado\n- \*\*GIVEN\*\* três livros\n\n### Requirement: REG-emprestimo-02/);
+  assert.match(base, /^# emprestimo Specification\n\n## Purpose\n[^\n]+\n\n## Requirements\n\n### Requirement: REG-emprestimo-01 Emprestar até o limite\nO sistema cumpre \(MUST\)[^]*#### Scenario: CT-001 o quarto livro é recusado\n- \*\*GIVEN\*\* três livros\n\n### Requirement: REG-emprestimo-02/);
   assert.match(base, /### Requirement: RF-emprestimo-01 Recusar o empréstimo de quem deve\n[^]*#### Scenario: Recusar o empréstimo de quem deve\n- \*\*WHEN\*\* Recusar o empréstimo de quem deve\n- \*\*THEN\*\* conforme o requisito\n$/);
   const openspec = spawnSync("openspec", ["--version"], { encoding: "utf8" });
   if (openspec.status !== 0) return t.skip("sem o openspec no PATH");
-  const v = spawnSync("openspec", ["validate", "multa", "--type", "spec", "--strict", "--no-interactive"], { cwd: o.p, encoding: "utf8" });
+  // o cenário de parity_tests/ traz só o GIVEN: um THEN, para o --strict
+  const comThen = (f) => fs.writeFileSync(path.join(o.p, f), fs.readFileSync(path.join(o.p, f), "utf8").replace(/^(\s*)- \*\*GIVEN\*\* três livros$/gm, "$1- **GIVEN** três livros\n$1- **THEN** o quarto é recusado"));
+  comThen("openspec/specs/emprestimo/spec.md");
+  const abrir = (...a) => spawnSync("openspec", [...a, "--no-interactive"], { cwd: o.p, encoding: "utf8" });
+  for (const spec of ["emprestimo", "multa"]) { const v = abrir("validate", spec, "--type", "spec", "--strict"); assert.equal(v.status, 0, v.stdout + v.stderr); }
+  // a fatia do empréstimo altera a REG e o RF: o MODIFIED leva os CT da fatia e, do RF, também o marcador que está na base
+  const muda = fs.readdirSync(path.join(o.p, PLAN, "fatias")).find((f) => f.includes("emprestar")), ch = `openspec/changes/${muda}`;
+  o.g(`${ch}/proposal.md`, "## Why\nMigrar o empréstimo do sistema antigo.\n\n## What Changes\n- O limite de livros.\n");
+  COMANDOS_REQUISITOS.delta([muda.slice(0, 10)], { projeto: o.p });
+  const d = fs.readFileSync(path.join(o.p, ch, "specs/emprestimo/spec.md"), "utf8");
+  assert.match(d, /^## MODIFIED Requirements\n[^]*### Requirement: RF-emprestimo-01[^]*#### Scenario: CT-001 o quarto livro é recusado\n[^]*#### Scenario: Recusar o empréstimo de quem deve\n- \*\*WHEN\*\*/);
+  comThen(`${ch}/specs/emprestimo/spec.md`);
+  const v = abrir("validate", muda, "--type", "change", "--strict");
   assert.equal(v.status, 0, v.stdout + v.stderr);
+  const a = spawnSync("openspec", ["archive", muda, "-y"], { cwd: o.p, encoding: "utf8" });
+  assert.match(a.stdout, /~ 2 modified/, a.stdout + a.stderr);
 });
 
 test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o projeto", () => {

@@ -697,12 +697,18 @@ const passosDoOpenSpec = (c) => (c.passos?.length ? c.passos : [{ palavra: "Quan
 const doDelta = (t, titulo) => { const x = semTitulos(t, titulo); return /\b(SHALL|MUST)\b/.test(x) ? x : `O sistema cumpre (MUST) o texto abaixo.\n\n${x}`; };
 const cenarioDoOpenSpec = (c, nome) => `#### Scenario: ${nome}${uma(c.titulo)}\n${passosDoOpenSpec(c)}${c.exemplos ? `\n\n${[c.exemplos.cab, ...c.exemplos.linhas].map((l, k) => `| ${l.map((c) => String(c).replace(/\|/g, "\\|")).join(" | ")} |${k === 0 ? `\n|${l.map(() => "---").join("|")}|` : ""}`).join("\n")}` : ""}`;
 
+/** Os cenários (`#### Scenario:` com os passos) do requisito `titulo` na spec base, como estão lá. */
+const cenariosDaBase = (texto, titulo) => {
+  const bloco = String(texto).split(/^(?=### Requirement: )/m).find((b) => b.split("\n")[0].trim() === `### Requirement: ${titulo}`) ?? "";
+  return bloco.split(/^(?=#### Scenario: )/m).slice(1).map((c) => c.split(/^(?=##)/m)[0].trim());
+};
+
 /** Na migração, a spec base do OpenSpec da funcionalidade (`openspec/specs/<funcionalidade>/spec.md`): o `archive` só aceita o
  *  MODIFIED de requisito que já está nela, e recusa a base com requisito sem cenário. Cada requisito leva os cenários dele
- *  (`cenarios`, os de `lerFeature`) ou, sem nenhum, o marcador; com a spec já escrita (`antes`), eles entram no fim.
- *  `rs`: [{ id, titulo, corpo, cenarios }] → [caminho, texto] */
+ *  (`cenarios`, os de `lerFeature`, com o `nome` que vai antes do título) ou, sem nenhum, o marcador; com a spec já escrita
+ *  (`antes`), eles entram no fim. `rs`: [{ id, titulo, corpo, cenarios }] → [caminho, texto] */
 export function specBaseDaMigracao(funcionalidade, rs, antes = null) {
-  const func = funcionalidade.replace(/^_/, ""), blocos = rs.map((r) => `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}\n\n${(r.cenarios.length ? r.cenarios : [{ titulo: r.titulo }]).map((c) => cenarioDoOpenSpec(c, "")).join("\n\n")}`).join("\n\n");
+  const func = funcionalidade.replace(/^_/, ""), blocos = rs.map((r) => `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}\n\n${(r.cenarios.length ? r.cenarios : [{ titulo: r.titulo }]).map((c) => cenarioDoOpenSpec(c, c.nome ?? "")).join("\n\n")}`).join("\n\n");
   return [`openspec/specs/${func}/spec.md`, antes ? `${antes.replace(/\s*$/, "")}\n\n${blocos}\n` : `# ${func} Specification\n\n## Purpose\nOs requisitos de ${func} que a migração trouxe do sistema antigo.\n\n## Requirements\n\n${blocos}\n`];
 }
 function delta(raiz, [id]) {
@@ -718,7 +724,10 @@ function delta(raiz, [id]) {
   const link = () => (comFeature.feature ? `\n\nCenários: \`${comFeature.feature}\`` : "");
   for (const [f, rs] of porFunc) {
     const rel = `${pasta}/specs/${f}/spec.md`;
-    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => cita(doCenario(c), r)); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}${link()}\n\n${(meus.length ? meus : cts).map(cenario).join("\n\n")}`; };
+    // na migração, o MODIFIED repete os cenários que a spec base já tem e a fatia não traz: o `archive` recusa o que os deixa de fora (E3-F)
+    const daBase = ficha.doc.tipo_fatia ? lerCru(path.join(raiz, `openspec/specs/${f}/spec.md`)) : null;
+    const faltam = (r, feitos) => (daBase ? cenariosDaBase(daBase, `${r.id} ${r.titulo}`).filter((c) => !feitos.some((x) => x.startsWith(`${c.split("\n")[0]}\n`))) : []);
+    const bloco = ({ r, acao }) => { const meus = cts.filter((c) => cita(doCenario(c), r)), feitos = (meus.length ? meus : cts).map(cenario); return acao === "exclui" ? `### Requirement: ${r.id} ${r.titulo}\n**Reason**: ver a ficha ${id}\n**Migration**: ver a ficha ${id}` : `### Requirement: ${r.id} ${r.titulo}\n${doDelta(limpo(r.corpo), r.titulo)}${link()}\n\n${[...feitos, ...(acao === "altera" ? faltam(r, feitos) : [])].join("\n\n")}`; };
     const secoes = [["ADDED", "inclui"], ["MODIFIED", "altera"], ["REMOVED", "exclui"]].map(([t, a]) => [t, rs.filter((x) => x.acao === a)]).filter(([, l]) => l.length); gravar(raiz, rel, `${secoes.map(([t, l]) => `## ${t} Requirements\n\n${l.map(bloco).join("\n\n")}`).join("\n\n")}\n`); caminhos.push(rel);
   }
   return { caminhos, falta, texto: [...caminhos, ...falta.map((x) => `! ${x} sem arquivo: fora do delta`)].join("\n") || `${id} não muda requisito` };
