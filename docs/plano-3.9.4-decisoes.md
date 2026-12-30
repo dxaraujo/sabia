@@ -14,3 +14,11 @@
 - Todos os requisitos nascem na montagem (R1). Na migração, toda fatia que toca o requisito o tem como `altera` nos Artefatos afetados
   (MODIFIED no delta); o `inclui` não é usado na migração. Muda o R5. A conferir na entrega 3: o `openspec archive` com MODIFIED de um
   requisito que ainda não está em `openspec/specs/` (se recusar, a montagem leva os requisitos também à spec base).
+- Entrega 1, itens 1 e 4 (respostas de 29/12):
+  - a extração dos testes (`EXTRACAO` de `cli/migracao/reversa.test.mjs`) é reescrita no formato do Reversa (Origem
+    `_reversa_sdd/<unit>/requirements.md § seção`, regras com id nas units), e os testes mudam junto;
+  - com `migration/`: a regra descartada sai da lista de regras e fica só em `descartadas` (texto e motivo, para o "Não vai"); a com
+    decisão humana pendente fica e segura a fatia; a sem decisão sai, e o aviso "não decidiu N regras" continua, com os ids;
+  - a Origem que só existe no catálogo da raiz: o catálogo serve de reserva para o texto, a confiança e a evidência (não é mais fonte de
+    regras);
+  - o id continua o da unit (`EMP-03`, `<unit>/Rn`), e o `BR-MIGRAR-nnn` fica como apelido.
