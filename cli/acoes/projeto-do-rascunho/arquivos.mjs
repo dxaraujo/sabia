@@ -42,15 +42,20 @@ function daFatiaMigrada(i, { migracao: { ext, cob }, rascunho }, nome) {
     ...(cenarios.length ? { cenarios: `${nome}.feature` } : {}), nao_implementar: naoImplementar }, cenarios };
 }
 
-/** Na migração, o épico nasce com o pitch e o PRD e aprovado: o "ok" de quem grava (tem `produto`) é a decisão de investir e a
- *  aprovação do PRD. O Problema é o texto do contexto; o Esboço, as regras que migram das units dele (sem units, as fatias do
- *  épico); o Fora do escopo, as descartadas delas, com o motivo, e o que o brief exclui. → { campos, arquivos: { nome: texto } } */
-function doEpicoMigrado(i, id, { migracao: { ext, epicos, alvo }, rascunho, hoje, quem }) {
-  const e = epicoDaFonte(epicos, i.fonte ?? ""), us = e?.units ?? [], titulo = { id, titulo: i.titulo };
+/** O que o pitch do épico da migração diz: o Problema é o texto do contexto; o Esboço, as regras que migram das units dele (sem
+ *  units, as fatias do épico); o Fora do escopo, as descartadas delas, com o motivo, e o que o brief exclui. → { problema, esboco, fora } */
+export function pitchDaMigracao(i, { migracao: { ext, epicos, alvo }, rascunho }) {
+  const e = epicoDaFonte(epicos, i.fonte ?? ""), us = e?.units ?? [];
   const problema = e?.tipo === "contexto" ? alvo.contextos.find((c) => (c.id ? c.id === e.contexto : c.nome === e.nome))?.texto ?? "" : "";
   const regras = ext.regras.filter((r) => !r.riscada && !r.decisao?.aberta && us.includes(r.unit)).map((r) => `${r.texto} (${r.id})`);
   const esboco = us.length ? regras : rascunho.itens.filter((x) => x.pai && minusculas(x.pai) === minusculas(i.ref)).map((x) => x.titulo);
-  const fora = [...ext.descartadas.filter((d) => us.includes(d.unit)).map((d) => [d.id, d.motivo].filter(Boolean).join(": ")), ...(alvo.escopo.exclui ? [alvo.escopo.exclui] : [])];
+  return { problema, esboco, fora: [...ext.descartadas.filter((d) => us.includes(d.unit)).map((d) => [d.id, d.motivo].filter(Boolean).join(": ")), ...(alvo.escopo.exclui ? [alvo.escopo.exclui] : [])] };
+}
+
+/** Na migração, o épico nasce com o pitch e o PRD e aprovado: o "ok" de quem grava (tem `produto`) é a decisão de investir e a
+ *  aprovação do PRD. → { campos, arquivos: { nome: texto } } */
+function doEpicoMigrado(i, id, c) {
+  const { hoje, quem, migracao: { alvo } } = c, { problema, esboco, fora } = pitchDaMigracao(i, c), titulo = { id, titulo: i.titulo };
   return { campos: { investimento: { decisao: "investir", por: quem, em: hoje }, prd: { aprovado_por: quem, aprovado_em: hoje } },
     arquivos: { "pitch.md": pitchDoEpico({ ...titulo, problema, esboco, fora }), "prd.md": prdDoEpico({ ...titulo, problema, paridade: alvo.paridade, fora }) } };
 }

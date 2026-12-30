@@ -354,8 +354,10 @@ test("com a migration/, o pitch do épico diz o problema pelo texto do contexto 
     "migration/migration_brief.md": "# B\n\n## Escopo declarado\n- **Incluído**: empréstimo e multa\n- **Excluído**: aquisição\n",
     "migration/parity_specs.md": "# P\n\n## Critérios de \"paridade aceita\"\n- **Métrica primária**: divergência < 0,01%\n- **Janela de observação**: 30 dias\n- **Critério de bloqueio**: <quando>\n" };
   const comBC = RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | BC-01 Circulação |").replace("| R1 | | multa |", "| R1 | | BC-02 Cobrança |");
-  const x = projeto(comBC, { ...EXTRACAO, ...arq }), r = x.roda({ gravar: true }), pasta = (s) => `epicos/${fs.readdirSync(path.join(x.p, PLAN, "epicos")).find((f) => f.endsWith(s))}`;
+  const x = projeto(comBC, { ...EXTRACAO, ...arq }), ver = textoDoProjeto(x.roda()), r = x.roda({ gravar: true }), pasta = (s) => `epicos/${fs.readdirSync(path.join(x.p, PLAN, "epicos")).find((f) => f.endsWith(s))}`;
   assert.deepEqual(r.erros, []);
+  // antes de gravar, a lista do que o "ok" aprova
+  assert.match(ver, /\n\no "ok" aprova o pitch e o PRD destes 3 épicos \(vale como investir\):\n {3}E1 Empréstimo · o empréstimo de livros no balcão\n {3}E2 Multa · a multa\n {3}E3 Virada · Comparar o legado com o novo; Rodar os dois em paralelo; [^\n]*…$/);
   assert.match(x.le(`${pasta("emprestimo")}/pitch.md`), /^# pab-ep-01 · Empréstimo\n\n## Problema\no empréstimo de livros no balcão\n\n## Esboço da solução\n[^]*\n\n## Fora do escopo\n- aquisição\n$/);
   // o campo do modelo sem preencher (o Critério de bloqueio) não vira objetivo
   assert.equal(x.le(`${pasta("multa")}/prd.md`), "# pab-ep-02 · Multa\n\n## Problema\na multa\n\n## Objetivos e métricas\n- paridade aceita · divergência < 0,01%, na janela de 30 dias\n\n## Fora do escopo\n- aquisição\n");

@@ -12,7 +12,7 @@ import { tipoDe } from "../projeto/modo.mjs";
 import { lerRoadmap } from "../projeto/releases.mjs";
 import { tabela } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
-import { arquivosDoProjeto } from "./projeto-do-rascunho/arquivos.mjs";
+import { arquivosDoProjeto, pitchDaMigracao } from "./projeto-do-rascunho/arquivos.mjs";
 import { avisosDoProjeto } from "./projeto-do-rascunho/avisos.mjs";
 import { errosDaMigracao, lerMigracao } from "./projeto-do-rascunho/migracao.mjs";
 import { BACKLOG_VAZIO, montarBacklog, montarRoadmap, numerar } from "./projeto-do-rascunho/plano.mjs";
@@ -44,6 +44,12 @@ function resumir({ rascunho, novos }) {
   return { epicos: conta("épico"), fatias: conta("fatia"), bugs: conta("bug"), revistos: rascunho.itens.length - novos.length, releases: rascunho.releases.length };
 }
 
+/** Na migração, o que o "ok" aprova: cada épico novo com o pitch numa linha (o problema, ou o começo do esboço). → [{ ref, titulo, linha }] */
+const pitchesDoOk = (c) => c.novos.filter((i) => i.tipo === "épico").map((i) => {
+  const { problema, esboco } = pitchDaMigracao(i, c), linha = problema || esboco.join("; ");
+  return { ref: i.ref, titulo: i.titulo, linha: linha.length > 100 ? `${linha.slice(0, 99)}…` : linha };
+});
+
 /** O `sabia projeto`: confere o rascunho, troca as referências pelos ids e monta o cronograma. Com `gravar`, escreve tudo,
  *  sem commit. → { erros, avisos, ids: { ref: id }, arquivos: [caminhos], cronograma, resumo, gravou }. */
 export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Date(), arquivo, inicio = null, usuario = null, gravar = false }) {
@@ -54,7 +60,7 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
   const idDe = numerar(c), backlog = montarBacklog(c, idDe), roadmap = montarRoadmap(c, backlog), { cob } = c.migracao;
   const cronograma = cronogramaDoProjeto({ projeto: raiz, equipe, agora, inicio, textos: { "backlog.md": backlog, "roadmap.md": roadmap } });
   const saida = { erros: cronograma.erros, avisos: avisosDoProjeto(c), ids: Object.fromEntries(c.rascunho.itens.map((i) => [i.ref, idDe(i.ref)])), cronograma, resumo: resumir(c),
-    ...(cob ? { cobertura: resumoDaCobertura(cob) } : {}), arquivos: [], gravou: false };
+    ...(cob ? { cobertura: resumoDaCobertura(cob) } : {}), ...(c.migracao.epicos ? { pitches: pitchesDoOk(c) } : {}), arquivos: [], gravou: false };
   if (cronograma.erros.length || !gravar) return saida;
 
   if (!quem) throw new Error("para gravar, esta máquina precisa do perfil de quem tem produto");
@@ -72,5 +78,6 @@ export function textoDoProjeto(r) {
   const partes = [s.epicos && plural(s.epicos, "épico", "épicos"), s.fatias && plural(s.fatias, "fatia", "fatias"), s.bugs && plural(s.bugs, "bug", "bugs"), s.revistos && plural(s.revistos, "item que já existia", "itens que já existiam"), s.releases && plural(s.releases, "release", "releases")].filter(Boolean);
   // antes de gravar, o plano fala as referências do rascunho, que a pessoa conhece
   const plano = textoDoCronograma({ ...r.cronograma, gravou: r.gravou, arquivo: r.cronograma.arquivo }), nome = r.gravou ? plano : plano.replace(/[\wÀ-ÿ]+(?:-[\wÀ-ÿ]+)+/g, (id) => troca.get(id) ?? id);
-  return [partes.join(" · "), ...(r.cobertura ? [r.cobertura] : []), ...r.avisos.map((a) => `! ${a}`), "", nome, ...(r.gravou ? [`✓ ${plural(r.arquivos.length, "arquivo gravado", "arquivos gravados")}, sem commit`] : [])].join("\n");
+  const ok = r.pitches?.length && !r.gravou ? ["", `o "ok" aprova o pitch e o PRD ${r.pitches.length === 1 ? "deste épico" : `destes ${r.pitches.length} épicos`} (vale como investir):`, ...r.pitches.map((p) => `   ${p.ref} ${p.titulo}${p.linha ? ` · ${p.linha}` : ""}`)] : [];
+  return [partes.join(" · "), ...(r.cobertura ? [r.cobertura] : []), ...r.avisos.map((a) => `! ${a}`), "", nome, ...ok, ...(r.gravou ? [`✓ ${plural(r.arquivos.length, "arquivo gravado", "arquivos gravados")}, sem commit`] : [])].join("\n");
 }

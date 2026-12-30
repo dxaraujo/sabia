@@ -40,7 +40,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d38209250ffetXiKO4nn2Zn32z | entrega 2, passo 7a e 7b | terminado (`25a71e60`, `cfec3cd2`), depois de um 502 |
 | 30/12 | ses_d380c5236ffe0hUytJUm5fX74A | entrega 2, passos 7c, 7d e 7e (a marca de integração) | terminado (`8a930c37`, `f412a8cc` `cf8377c2`) |
 | 30/12 | ses_d37f754a6ffeMEsXo5hbJ4fqyy | entrega 2, passo 8 | terminado (`e74867c9`, `ed9e4f96` `05b88855`) |
-| 30/12 | ses_d37e43375ffeYTIqE8K9rEiSJC | entrega 2, passo 9 | em curso |
+| 30/12 | ses_d37e43375ffeYTIqE8K9rEiSJC | entrega 2, passo 9 | terminado (`a36436c4`, `5307ad45`, `e0de0401`, e o do 9d) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -200,8 +200,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       uma release (nome no Segura que não é Ref) vence na véspera da primeira fatia dela no cronograma (a release do item ou a
       do pai, e as sub-releases), nunca antes de hoje. Testes no do processo sem extração e no do código morto (`reversa.test.mjs`).
   - O passo 8 está feito (8a a 8c).
-  - [ ] 9. a gravação: pitch, PRD e ficha do épico
-    em andamento: 9d (a lista dos épicos com o pitch resumido no `sabia projeto` sem gravar)
+  - [x] 9. a gravação: pitch, PRD e ficha do épico
     - [x] 9a. `migracao/alvo.mjs` `lerAlvo().paridade`: { metrica, janela, bloqueio }, dos campos da seção 'Critérios de "paridade
       aceita"' do `parity_specs.md` (o campo do modelo sem preencher fica vazio). O `target_screens.md` não tem ator (modelo do
       Reversa): os Atores do PRD ficam de fora (seção vazia não aparece). Teste em `mapa.test.mjs`. Quem lê: o PRD do épico (9b/9c).
@@ -216,6 +215,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       ("id: motivo") e o `escopo.exclui` do brief. `lerMigracao` devolve também `alvo`. Testes em `reversa.test.mjs`: no "a extração
       vira projeto" (a ficha vale no schema, `errosDe`; a conferência sem pendência de pitch/PRD) e o novo "o pitch do épico diz o
       problema pelo texto do contexto". Para a entrega 4: os riscos do `risk_register.md` não vão ao pitch (não citam unit).
+    - [x] 9d. `arquivos.mjs` `pitchDaMigracao(i, c)` → { problema, esboco, fora } (exportada; usada pelo `doEpicoMigrado` e pelo
+      `projeto-do-rascunho.mjs` `pitchesDoOk`): com `epicos`, o resultado ganha `pitches: [{ ref, titulo, linha }]` (o problema, ou
+      o esboço, até 100 caracteres) e o `textoDoProjeto` sem gravar termina com 'o "ok" aprova o pitch e o PRD destes N épicos (vale
+      como investir):' e uma linha por épico. Teste no "o pitch do épico diz o problema…" (`reversa.test.mjs`). Ficam para o passo
+      11 (fluxos): o texto do "ok" no passo 4 do `fluxo/sa-planejamento/projeto/passos/cronograma.md` e a nota em
+      `fluxo/sa-prd/prd/passos/aprovar.md:13-14` (na migração o PRD nasce aprovado; os requisitos não vão junto, entrega 3).
+  - O passo 9 está feito (9a a 9d).
   - [ ] 10. os arquivos (item 29)
   - [ ] 11. os fluxos e templates
 - [ ] Entregas 3 a 5.
