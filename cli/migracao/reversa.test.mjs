@@ -470,6 +470,12 @@ test("com a migration/, a descartada marcada como código morto no Não vai vai 
   const y = projeto(RASCUNHO, daMulta), deY = (s) => JSON.parse(y.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(y.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
   assert.equal(y.roda({ gravar: true }).gravou, true);
   assert.deepEqual([deY("cobrar").nao_implementar, deY("emprestar").nao_implementar], [["MUL-03"], undefined]);
+  // a Origem no design.md da unit também dá a unit (o design.md não é lido)
+  const doDesign = { ...EXTRACAO, "migration/target_business_rules.md": EXTRACAO["migration/target_business_rules.md"].replace("| `MUL-03` |", "| `_reversa_sdd/multa/design.md` § Decisões · `MUL-03` |") };
+  assert.equal(extracao(doDesign).ler().descartadas.find((d) => d.id === "MUL-03").unit, "multa");
+  const z = projeto(RASCUNHO, doDesign);
+  assert.equal(z.roda({ gravar: true }).gravou, true);
+  assert.deepEqual(JSON.parse(z.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(z.p, PLAN, "fatias")).find((f) => f.includes("cobrar"))}`))).nao_implementar, ["MUL-03"]);
   // o cobertura.md guarda a coluna Código morto, quando alguma é
   assert.match(x.le("cobertura.md"), /\| Não vai \| Motivo \| Código morto \| Em \| Aprovado por \|\n\|---\|---\|---\|---\|---\|\n\| MUL-03 \| o relatório em papel acabou \| sim \|/);
   assert.match(y.le("cobertura.md"), /\| Não vai \| Motivo \| Em \| Aprovado por \|\n/);

@@ -316,7 +316,7 @@ function decisoesDe({ alvo, descarte, ambiguas, regras, apelidos, soCatalogo = n
     const x = { tipo, id: f.id, motivo: tipo === "descarta" ? campo(d, /^(justificativa|motivo)/) || campo(f, /^motivo/) : campo(f, /^justificativa/), risco: campo(d, /^risco/), recomendacao: campo(f, /^recomenda/), resposta: tipo === "humana" && !aberta ? status || f.titulo : "", aberta };
     if (!de.length) soltas.push(f.id);
     if (aberta) perguntas.push({ id: f.id, texto: [texto, campo(f, /^op[çc][õo]es/) && `Opções: ${campo(f, /^op[çc][õo]es/)}`, x.recomendacao && `Recomendação: ${x.recomendacao}`].filter(Boolean).join(" · "), cor: "🔴", respondida: false, linha: f.linha, citados: de, unit: null, migracao: true });
-    const daOrigem = /_reversa_sdd\/([\w./-]+?)\/requirements\.md/.exec(origem)?.[1];
+    const daOrigem = /_reversa_sdd\/([\w./-]+?)\/(?:requirements|design)\.md/.exec(origem)?.[1];
     for (const id of de) {
       if (daOrigem && !origens.has(id)) origens.set(id, daOrigem);
       const r = regras.get(id), v = r.decisao, peso = (y) => (y.aberta ? 3 : y.tipo === "migra" ? 2 : y.tipo === "humana" ? 1 : 0);

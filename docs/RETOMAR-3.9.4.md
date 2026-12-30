@@ -236,6 +236,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `target_business_rules.md`) a Origem é sempre `_reversa_sdd/<unit>/{requirements,design}.md § <seção>`. Caso real possível,
       não tratado: a Origem no `design.md` de uma regra que não está no `requirements.md` da unit (o `daOrigem` de `reversa.mjs`
       só reconhece `requirements.md`, e com a `migration/` o `design.md` não é lido).
+    - Corrigido: o `daOrigem` de `decisoesDe` (`reversa.mjs`) aceita `<unit>/requirements.md` ou `<unit>/design.md` (a unit vem do
+      caminho, sem ler o design.md). Teste no do código morto (`reversa.test.mjs`). Commit "3.9.4: a descartada com a Origem no
+      design.md ganha a unit".
   - O passo 10 está feito (10.1 a 10.5).
     - [x] 10.4. `mapa.mjs` `fotoDaExtracao(ext, { …, cenarios })` e `textoDaFoto`: a foto ganha `cenarios: { <fatia>: ["CT-001"] }`
       (só quando há algum; a data já era o `em`); `cenariosDasFatias(raiz, plan)` os lê dos `.feature` gravados, e o
@@ -258,4 +261,5 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       projeto antigo), da tabela Itens. Teste no "a extração vira projeto": a cobertura igual sem a tabela (o `porItem` sem os itens
       vazios). Os outros leitores da tabela Itens (`sincronia.mjs:82`, `mapa.mjs:237`, `conferencia.mjs` `migracaoDaPasta`) vão no 10.2.
   - [ ] 11. os fluxos e templates
+    - em andamento: 11 (ses_d37b6ec1affeL3B5O6qYtZY70A)
 - [ ] Entregas 3 a 5.
