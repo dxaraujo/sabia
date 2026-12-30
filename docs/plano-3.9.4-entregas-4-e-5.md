@@ -228,3 +228,64 @@ pergunta do merge. Como o PM:115 e a DEC não dizem o que é a "dupla revisão" 
    burn-up; o `cronograma.mjs:207` não (fica por itens). Teste em `cli/conferencia/documentos.test.mjs` e `calculo/gerencial.test.mjs`.
 7. Tela: `projeto-fechado.mjs:19`, `:24`, `:27` e `burnup.mjs:41` dizem "cenário/cenários" quando `B.unidade_de_conta === "cenário"`.
    Teste em `cli/painel/painel.test.mjs` (o texto do bloco do burn-up no exemplo da migração, `cli/exemplos/migracao.mjs`).
+
+### Item 24. O que a release mostra
+
+**(a)** Já existe:
+- A release do `roadmapDaEquipe` tem `itens` (sem o épico), `total` e `feitos` (`cli/calculo/roadmap.mjs:53-60`, `:83`), a soma nas
+  sub-releases (`:96-98`); a tela por coluna, "N de M itens" (`cli/painel/navegador/telas/roadmap-itens.mjs:42-46`); a planilha, Feitos e
+  Itens (`cli/acoes/planilha/abas.mjs:63-72`).
+- As regras "sem destino" do mapa (`cli/migracao/mapa.mjs:74`, `:104`; a lista `semDestino` da conferência, `:153`); a release de cada
+  regra no mapa (`release`, `mapa.mjs:106`, pelas fatias dela) e o `porRelease` da conferência (`mapa.mjs:146`, provadas e total).
+
+**(b)** Falta: na release, `cenarios` e `concluidos` (as somas do peso do item 23 nas fatias dela) e `semFatia` (as regras 🟢 "sem
+destino" do épico da release, pelo contexto da unit: o épico cuja Fonte cita o contexto, `epicoDaFonte`, `cli/migracao/alvo.mjs:147`),
+só na migração com cenários (PM:137). "Fatias" e "prontas" são o `total` e os `feitos` de hoje (sem o bug, na migração? ver E5-A abaixo,
+resolvida pelo item 23: o bug pesa 0 em cenários, mas a contagem de fatias é de fatias: o `its` filtra `tipo === "fatia"` só na migração).
+
+**(c)** Passos:
+1. `cli/calculo/roadmap.mjs`: `roadmapDaEquipe(…, { cenarios })` (o `Map` do item 23, passo 2): com ele, cada release ganha `cenarios`,
+   `concluidos` e `fatias`/`prontas` (só `tipo === "fatia"`); as sub-releases somam. Teste em `cli/calculo/roadmap.test.mjs`.
+2. `semFatia` por release: `cli/migracao/mapa.mjs` dá, nas linhas do mapa "sem destino", o contexto (já em `casa`, `:93`); o
+   `documentos.mjs` junta pelo épico do contexto e põe na release do épico. Teste em `cli/conferencia/documentos.test.mjs`.
+3. Ligar no `documentos.mjs:294` e no `remoto.mjs:86` (o `cenarios` do item 23). Teste no mesmo `documentos.test.mjs`.
+4. Tela `roadmap-itens.mjs:44`: com `cenarios`, "N de M cenários · P de F fatias prontas" e, com `semFatia`, "R regras sem fatia".
+   Teste em `cli/painel/painel.test.mjs`.
+5. Planilha (item 27, passo 2).
+
+### Item 25. A situação da pergunta
+
+**(a)** Já existe: a regra de vencida (sem Resposta e `Até` antes de hoje) em `cli/migracao/sincronia.mjs:105` e na tela da migração
+(`cli/painel/navegador/telas/migracao.mjs:68`, o ponto vermelho). A aba Perguntas: Pergunta, Segura, Dono, Até, Resposta
+(`cli/acoes/planilha/abas.mjs:74-80`).
+
+**(b)** Falta: a situação calculada (aberta, vencida, respondida), não gravada (PM:192), num lugar só, usada pela sincronia, pela
+tela, pela planilha e pelo relatório (item 28).
+
+**(c)** Passos:
+1. `cli/migracao/reversa.mjs` (junto de `lerPartes`, que lê as perguntas, `:568`): `situacaoDaPergunta(p, hoje)` → `"respondida"` |
+   `"vencida"` | `"aberta"`; a `sincronia.mjs:105` e a tela `migracao.mjs:68` passam a usá-la (a tela, pelo dado que o servidor manda:
+   o `migracaoDoProjeto`, `sincronia.mjs:120`, põe `situacao` em cada pergunta). Teste em `cli/migracao/sincronia.test.mjs`.
+2. A tela mostra "vencida" ao lado do ponto vermelho. Teste em `painel.test.mjs`.
+3. Planilha (item 27, passo 3).
+
+### Item 26. A capacidade de revisão só avisa
+
+**(a)** Já existe: o membro do `equipe.json` com `additionalProperties: false` (`schemas/equipe.schema.json:15-17`); `desenvolvedor`
+revisa MR (`:22`). A `verificacao` na ficha (`padrão` | `reforçada`). O período planejado de cada item: `onde` do cronograma
+(`cli/calculo/cronograma.mjs:95`; lido do `cronograma.md`, `:128-133`). No `scrum` o período é a sprint (PERG:145-146).
+
+**(b)** Falta: o campo opcional `revisoes_semana` (inteiro ≥ 0) no membro; a carga por período = soma do peso (1 padrão, 2 reforçada)
+das fatias planejadas nele; a capacidade = soma de `revisoes_semana` dos membros ativos com `desenvolvedor`, vezes as semanas do
+período (`timebox_semanas` no scrum; 1 no kanban). Acima: aviso. Sem nenhum membro com o campo, nada (PM:144). O cronograma e a previsão
+não mudam.
+
+**(c)** Passos:
+1. `schemas/equipe.schema.json`: `revisoes_semana` (`integer`, `minimum: 0`, descrição "quantas fatias por semana revisa; só avisa").
+   Teste em `cli/projeto/equipes.test.mjs` (o schema aceita e recusa negativo). O `template` da equipe e o `sa-setup` que monta a equipe:
+   uma linha de texto.
+2. `cli/calculo/cronograma.mjs`: `cargaDeRevisao({ periodos, pesoDe, membros, semanas })` → `[{ periodo, carga, capacidade, acima }]`
+   ou `null` sem capacidade. O `pesoDe(id)` lê a `verificacao` da ficha (o `documentos.mjs` já lê as fichas). Teste em
+   `cli/calculo/cronograma.test.mjs`.
+3. Ligar no `documentos.mjs` (`precedenciasDe`, `:256-262`, ou ao lado): `revisao: { periodos, acima }`. Teste em `documentos.test.mjs`.
+4. Planilha e relatório: itens 27 (passo 4) e 28.
