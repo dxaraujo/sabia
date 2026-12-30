@@ -91,6 +91,24 @@
       "x-banco": "ITEM.ID_ITEM_PAI",
       "description": "O épico da fatia ou do bug."
     },
+    "tipo_fatia": {
+      "enum": [
+        "fundação",
+        "especificação",
+        "implementação",
+        "paridade"
+      ],
+      "x-banco": "a criar",
+      "description": "Só na migração: o tipo da fatia, que diz o pronto quando."
+    },
+    "verificacao": {
+      "enum": [
+        "padrão",
+        "reforçada"
+      ],
+      "x-banco": "a criar",
+      "description": "Só na migração: reforçada (G, paridade, integração externa ou sincronização com o legado) pede dupla revisão e homologação."
+    },
     "aprovado_por": {
       "type": "string",
       "minLength": 1,
@@ -203,6 +221,17 @@
       "minLength": 1,
       "x-banco": "DOCUMENTO.TE_NAO_MUDA",
       "description": "O que não pode mudar."
+    },
+    "nao_implementar": {
+      "type": "array",
+      "minItems": 1,
+      "x-banco": "a criar",
+      "description": "Só na migração: os ids das regras do legado descartadas que a fatia não implementa.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "O id da regra descartada."
+      }
     },
     "artefatos_afetados": {
       "type": "array",

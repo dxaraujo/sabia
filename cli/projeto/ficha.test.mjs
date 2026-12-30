@@ -85,6 +85,20 @@ test("ficha: o bug separa os passos; sem detalhe, não os exige", () => {
   assert.ok(!errosDe("registro", { id: "pab-at-001", titulo: "x", prazo: "2028-02-29" }).some((e) => /^prazo/.test(e)));
 });
 
+test("ficha da migração: o tipo da fatia, a verificação e o que não implementar, opcionais e dentro da lista", () => {
+  const f = { id: "bib-ft-001", titulo: "O quarto livro é recusado", tipo: "fatia", pedido: "x" };
+  assert.deepEqual(errosDe("ficha", f), []);
+  assert.deepEqual(errosDe("ficha", { ...f, tipo_fatia: "paridade", verificacao: "reforçada", nao_implementar: ["MUL-03"] }), []);
+  assert.deepEqual(errosDe("ficha", { ...f, tipo_fatia: "teste", verificacao: "dupla", nao_implementar: [] }), [
+    'tipo_fatia: "teste" não existe: use fundação, especificação, implementação, paridade',
+    'verificacao: "dupla" não existe: use padrão, reforçada',
+    "nao_implementar: está vazia: sem conteúdo, tire o campo"]);
+  assert.deepEqual(errosDe("ficha", { ...f, nao_implementar: [""] }), ["nao_implementar[1]: está vazio: sem conteúdo, tire o campo"]);
+  assert.deepEqual(docDe("fatias/x.json", '{"id":"a","tipo_fatia":"fundação","nao_implementar":["EMP-09",3]}'), { id: "a", tipo_fatia: "fundação", nao_implementar: ["EMP-09"] });
+  assert.deepEqual(Object.keys(JSON.parse(serializar("ficha", { ...f, nao_implementar: ["MUL-03"], verificacao: "padrão", tipo_fatia: "implementação" }))),
+    ["$schema", "id", "titulo", "tipo", "tipo_fatia", "verificacao", "pedido", "nao_implementar"]);
+});
+
 test("status: a Fase antiga, o MR, a execução e o desvio com tipo de fora da lista", () => {
   const md = "# bib-ft-007 — Reservar livro\n\n| Campo | Valor |\n|---|---|\n| Trilha | completo |\n| Autonomia | IA autopilot |\n| Fase | mr |\n| MR | !12 https://gitlab.example.com/x/-/merge_requests/12 |\n| Execução | 2 tentativas · 1h05 · 1 reprovação · teto: horas · 1 volta de revisão · em revisão 0h30 |\n\n## Desvios\n| Data | Tipo | O quê | Decisão |\n|---|---|---|---|\n| 2026-10-08 | pesquisa | feita à mão | segue |\n| 2026-10-08 | manual | sem massa | registrado |\n";
   const { doc } = converter("status", md, { id: "bib-ft-007", linha: LINHA });
