@@ -299,6 +299,14 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   // depois: cancelar um item faz a regra dele voltar a faltar
   const c = coberturaDoProjeto({ projeto: x.p });
   assert.deepEqual([c.erros, c.cobertas, c.lacunas], [[], 6, []]);
+  // o que cada item cobre vem das regras das fichas: a cobertura é a mesma sem a tabela Itens
+  const comTabela = x.le("cobertura.md");
+  x.g(`${PLAN}/cobertura.md`, comTabela.replace(/## Itens\n\n(?:\|[^\n]*\n)+\n/, ""));
+  assert.doesNotMatch(x.le("cobertura.md"), /## Itens/);
+  const semTabela = coberturaDoProjeto({ projeto: x.p });
+  const cheios = (m) => Object.fromEntries(Object.entries(m).filter(([, ids]) => ids.length));
+  assert.deepEqual([semTabela.porItem, semTabela.erros, semTabela.avisos, semTabela.texto], [cheios(c.porItem), c.erros, c.avisos, c.texto]);
+  x.g(`${PLAN}/cobertura.md`, comTabela);
   x.g(`${PLAN}/backlog.md`, x.le("backlog.md").replace(/(Reservar o livro \| fatia \|) aceita/, "$1 cancelada"));
   const d = coberturaDoProjeto({ projeto: x.p });
   assert.match(d.erros.join(), /1 regra 🟢 fora[^]*emprestimo: EMP-06/);

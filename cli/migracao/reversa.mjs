@@ -7,6 +7,7 @@ import path from "node:path";
 import { equipeDoCli, mesmoId, planDe } from "../projeto/equipes.mjs";
 import { semValor, tabela } from "../projeto/tabela.mjs";
 import { lerFeature } from "../projeto/cenarios.mjs";
+import { fichaDaPasta, lerDoc } from "../projeto/ficha.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { dataBr } from "../projeto/datas.mjs";
 
@@ -565,12 +566,21 @@ export const lerPartes = (texto) => ({
 });
 
 /** `sabia reversa cobertura`: o cobertura.md gravado contra a extração. O item cancelado não cobre nada. */
+/** O que cada item cobre: as `regras` das fichas da migração (a fonte `<unit>/requirements.md § <id>`) e, no item sem elas (o
+ *  projeto antigo), a Fonte da tabela Itens do cobertura.md. → [{ item, texto }] */
+export function itensDaCobertura(raiz, plan, texto) {
+  const dir = path.join(raiz, plan, "fatias"); let nomes = []; try { nomes = fs.readdirSync(dir); } catch { /* sem fichas */ }
+  const dasFichas = nomes.map((n) => path.join(dir, fichaDaPasta(n))).filter((f) => fs.existsSync(f)).map(lerDoc).filter((d) => d.id && d.tipo_fatia && d.regras?.length)
+    .map((d) => ({ item: d.id, texto: d.regras.map((r) => String(r.fonte).split("§").at(-1).trim()).join(", ") }));
+  return [...dasFichas, ...tabela(texto, "Item").filter((l) => limpo(l.Item) && !dasFichas.some((x) => mesmoId(x.item, limpo(l.Item)))).map((l) => ({ item: limpo(l.Item), texto: l.Fonte }))];
+}
+
 export function coberturaDoProjeto({ projeto = ".", equipe = null, pasta = null }) {
   const raiz = path.resolve(projeto), plan = equipeDoCli(raiz, { equipe })?.planejamento ?? planDe(raiz), arquivo = `${plan}/cobertura.md`;
   let texto, linhas = [];
   try { texto = lerTexto(path.join(raiz, arquivo)); } catch { throw new Error(`${arquivo} não existe: ele nasce com o projeto que saiu de uma extração (sa-planejamento.projeto)`); }
   try { linhas = tabela(lerTexto(path.join(raiz, plan, "backlog.md")), "id"); } catch { /* sem o backlog, nenhum item cobre */ }
-  const p = lerPartes(texto), avisos = [], itens = tabela(texto, "Item").filter((l) => limpo(l.Item)).map((l) => ({ item: limpo(l.Item), texto: l.Fonte })).filter((i) => {
+  const p = lerPartes(texto), avisos = [], itens = itensDaCobertura(raiz, plan, texto).filter((i) => {
     const l = linhas.find((x) => mesmoId(x.id, i.item)), vale = l && !/^cancelad[ao]$/.test(l.status);
     if (!vale) avisos.push(`${i.item} ${l ? "foi cancelado" : "não está no backlog"}: o que ele cobria volta a faltar`);
     return vale;

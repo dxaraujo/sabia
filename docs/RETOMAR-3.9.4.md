@@ -224,5 +224,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `fluxo/sa-prd/prd/passos/aprovar.md:13-14` (na migração o PRD nasce aprovado; os requisitos não vão junto, entrega 3).
   - O passo 9 está feito (9a a 9d).
   - [ ] 10. os arquivos (item 29)
+    - em andamento: 10.2 (`textoDaCobertura` sem Itens nem Molde com a `migration/`)
+    - [x] 10.1. `migracao/reversa.mjs` `itensDaCobertura(raiz, plan, texto)` (exportada; usada pelo `coberturaDoProjeto`): o que cada
+      item cobre vem das `regras` das fichas da migração (as com `tipo_fatia`; o id depois do `§` da fonte) e, no item sem elas (o
+      projeto antigo), da tabela Itens. Teste no "a extração vira projeto": a cobertura igual sem a tabela (o `porItem` sem os itens
+      vazios). Os outros leitores da tabela Itens (`sincronia.mjs:82`, `mapa.mjs:237`, `conferencia.mjs` `migracaoDaPasta`) vão no 10.2.
   - [ ] 11. os fluxos e templates
 - [ ] Entregas 3 a 5.
