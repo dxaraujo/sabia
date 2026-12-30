@@ -35,7 +35,11 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d38a89271ffecZhVWoyv89QEwx, ses_d38a89270ffeHBR51zPg1vNWlu | perguntas das entregas 3 a 5 | terminados: `docs/plano-3.9.4-entregas-3-a-5-perguntas.md`, `docs/plano-3.9.4-entregas-4-e-5-perguntas.md` |
 | 30/12 | ses_d3863cfd9ffeTY8SsUdjqK6Tv1 | entrega 2, passos 1 e 2 | terminado (`d482de97`, `47d78054`) |
 | 30/12 | ses_d385ec3e0ffezKpwMYkt6Kf6TZ | entrega 2, passos 3 e 4 | terminado (`83cc7715`, `2e9b9e1e`) |
-| 30/12 | ses_d384e94dfffe7s38i82RB4Obht | entrega 2, passo 5 (o 6 vai a outro agente) | em curso; caiu uma vez (502) no começo, retomado |
+| 30/12 | ses_d384e94dfffe7s38i82RB4Obht | entrega 2, passo 5 | terminado (`12bb8756`, `ca44d0f0`), depois de um 502 |
+| 30/12 | (o próximo) | entrega 2, passo 6 | em curso |
+
+**O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
+segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
 
 **A sessão principal (30/12):** todas as perguntas que bloqueavam a 3.9.4 foram respondidas e estão em `docs/plano-3.9.4-decisoes.md`; não
 há pergunta pendente. O Daniel pediu para seguir sem parar até o fim da 3.9.4, só perguntando o que nenhum documento responde. A 3.9.3 está
