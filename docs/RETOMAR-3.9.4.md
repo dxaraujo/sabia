@@ -18,6 +18,28 @@
 6. No fim de tudo: CHANGELOG da 3.9.4, a versão (só o último número), o merge na `main`, a tag `sabia-3.9.4`, o push, o CI (Linux, macOS,
    Windows) verde, e avisar o Daniel para publicar no npm.
 
+## A sessão principal e os agentes (atualizado a cada agente lançado ou terminado)
+
+Qualquer modelo, noutra sessão, retoma por aqui. Um agente "em curso" que não aparece mais (a sessão caiu) é retomado pelo passo dele no
+Andamento: o último commit e a linha "em andamento" dizem onde parou.
+
+| Quando | Agente (sessão) | Tarefa | Situação |
+|---|---|---|---|
+| 29/12 | ses_d3bd88c82ffesM14kH5Wc0a6Q0 | lacunas da entrega 1 | terminado: `docs/plano-3.9.4-entrega-1.md` |
+| 29/12 | ses_d3bd73254ffeNp85zHopOxmFJC, ses_d3b29546bffeYyt8mxDaB6UYrd, ses_d3b1c1929ffeCb7O1W8E61trRr, ses_d3b13ddf4ffe0nWaD2wMGgfG83 | entrega 1, itens 1 e 4 | terminado (`1d65a49d`, `6e5f6a4a`, `6b6ae1d2`) |
+| 29/12 | ses_d3b0fc994ffeSJtwehMslfk2a5 | entrega 1, itens 2 e 3 | terminado (`7907edf1`) |
+| 30/12 | ses_d3966c7f0ffe1gTqd8PFat6BbZ | entrega 1, perguntas e seções | terminado (`07776326`..`6bc36a19`) |
+| 30/12 | ses_d395f4d9cffencsM92zY5PsjzE | entrega 1, item 5 | terminado (`9ded84cc`..`3179b914`) |
+| 30/12 | ses_d39536235ffe3mv25ZIlNo2erZ | levantamento da entrega 2 | terminado: `docs/plano-3.9.4-entrega-2.md` |
+| 30/12 | ses_d38b969d7ffee7qy31v1J6BZrd | conferência das respostas | terminado: `docs/plano-3.9.4-entrega-2-conferencia.md` |
+| 30/12 | ses_d38a89271ffecZhVWoyv89QEwx, ses_d38a89270ffeHBR51zPg1vNWlu | perguntas das entregas 3 a 5 | terminados: `docs/plano-3.9.4-entregas-3-a-5-perguntas.md`, `docs/plano-3.9.4-entregas-4-e-5-perguntas.md` |
+| 30/12 | ses_d3863cfd9ffeTY8SsUdjqK6Tv1 | entrega 2, passos 1 e 2 | terminado (`d482de97`, `47d78054`) |
+| 30/12 | ses_d385ec3e0ffezKpwMYkt6Kf6TZ | entrega 2, passos 3 e 4 | em curso: o 3 feito (`83cc7715`), o 4 rodando |
+
+**A sessão principal (30/12):** todas as perguntas que bloqueavam a 3.9.4 foram respondidas e estão em `docs/plano-3.9.4-decisoes.md`; não
+há pergunta pendente. O Daniel pediu para seguir sem parar até o fim da 3.9.4, só perguntando o que nenhum documento responde. A 3.9.3 está
+na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
+
 ## Andamento
 
 - [x] Entrega 1, item 1 e 4: com `migration/`, só entra a regra que ela decide migrar, com o id `BR-MIGRAR-nnn` e o da unit; o catálogo da raiz deixa de ser fonte.
