@@ -121,3 +121,40 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
   - Teste: no "a extração vira projeto", a ficha da fatia de `EMP-03` tem `{ requisito: REG-emprestimo-nn, acao: altera }` e o
     `RF-emprestimo-01`; nenhuma `inclui`; fora da migração, o `inclui` na primeira continua (teste existente).
 
+## R6. Nasce "falta aprovar" (PM:273)
+
+- **Existe:** `novo` sem `--item` grava `situacao: em-analise`, `status: draft`, sem `verified` (`requisitos.mjs:475`); a `situacao`
+  mostra "falta aprovar" (`NO_TEXTO`, `:389`); aprova quem tem `especificador` ou `produto` (`quemAprova`, `:450-453`), um a um ou em
+  lote pelo item ou pelos ids (`aprovar`, `:533`). O sim do PRD aprova os requisitos da **pasta do épico** (`mudarRequisitos`,
+  `:708`); na migração eles estão no oficial, então o sim do PRD da gravação não os toca: nada muda no CLI (PM:317 já cumprido pelo
+  lugar). Falta só a nota em `fluxo/sa-prd/prd/passos/aprovar.md:19` ("os requisitos não vão junto; aprova-os o especificador").
+- **Falta:** a gravação usar o mesmo frontmatter do `novo` (`em-analise`, `draft`). O lote da aprovação na migração: o
+  `documentar/passos/aprovar.md:10-15` ("Aprovo os <n> de uma vez?"), com `requisitos aprovar <ids>` (sem `--implementado`, aqui
+  vira `aprovado`, falta implementar, `:551`). Falta dizer isso no fluxo da migração (`fluxo/sa-planejamento/projeto/passos/
+  cronograma.md`, depois da gravação). Teste: `requisitos situacao` depois do `projeto --gravar` lista os novos em "falta aprovar".
+
+## R7. "Já existe" nasce aprovado e implementado, sem fatia (PM:274)
+
+- **Existe:** a tabela "Já existe" com `Em` e `Aprovado por` lida (`reversa.mjs:563`); na gravação, a linha sem `Em`/`Aprovado por`
+  ganha hoje e quem gravou (`assinado`, `arquivos.mjs:98-100`; o template diz o mesmo, `template/sa-planejamento/projeto.md:85-86`);
+  o aviso "já existe sem quem aprovou" só na `coberturaDoProjeto` (`reversa.mjs:595-596`). O `aprovar --implementado` grava
+  `verified` de quem está na sessão (`:550`), não de outra pessoa.
+- **Falta:**
+  1. as regras do "Já existe" viram REG (pelo mesmo agrupamento? a linha da tabela é o grupo natural: uma REG por linha do "Já
+     existe", título pelo `Onde`? ver a pergunta E3-C), `situacao: implementado`, `status: stable`, `verified: {by: <Aprovado por>,
+     at: <Em>, hash: <marca>}` (`marca`, `requisitos.mjs:63`), sem item; o RF cujas regras estão todas no "Já existe" também.
+  2. contradição a resolver: o `assinado` já preenche o `por` com quem grava, então "sem Aprovado por" nunca acontece na gravação; o
+     PM:274 pede `em-analise` com aviso. Ver a pergunta E3-D.
+  3. o implementado sem fatia e sem código ligado: a `situacao` o marca "sem código ligado" (`SEM_CODIGO`, `:169`, `:378`); o `Onde`
+     do "Já existe" é a classe/tabela do destino, que poderia ir ao `codigo` pelo `ligar` (`:201`). Fica fora (o PM não pede).
+  4. na spec base do OpenSpec, o "Já existe" entra também (ele é vigente) — com o cenário, ver E3-A.
+  - Teste: o "Já existe" com aprovador vira REG `implementado` com `verified.by` da linha, em nenhuma ficha, e fora de "Fatias sem
+    requisito" (`fatiasSemRequisito`, `:350-356`, conta só fatias).
+
+## R8. "Não vai" não vira requisito (PM:275)
+
+- **Existe:** o "Não vai" com motivo obrigatório (`rascunho.mjs`; `cli/projeto.mjs:88` no PM é hoje `rascunho.mjs` `errosDoRascunho`)
+  e o descarte proposto não vira "não vai" sozinho (`reversa.mjs:571` no PM; hoje a conferência do item 18 da entrega 2).
+- **Falta:** só garantir que a lista do R1 tira as regras de `r.fora` e de `ext.descartadas`. Teste negativo no "a extração vira
+  projeto" (`MUL-03`, que está no "Não vai" da fixture, não aparece em nenhum requisito).
+
