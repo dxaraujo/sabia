@@ -24,3 +24,25 @@
   - o id continua o da unit (`EMP-03`, `<unit>/Rn`), e o `BR-MIGRAR-nnn` fica como apelido.
 - Entrega 1, perguntas com a `migration/` (resposta de 30/12): as perguntas do `<unit>/questions.md` saem; as perguntas vêm do
   `ambiguity_log.md` da `migration/` e da seção "Riscos e Lacunas" do `requirements.md` (o que só está lá vira pergunta).
+- Entrega 2 (respostas de 30/12):
+  - sem `migration/`, a montagem fica como hoje (molde, épicos por casa, tabela Itens);
+  - o contexto do épico (BC-nn e nome) vai na Fonte da linha do rascunho; o schema não muda; unit em dois contextos: aviso, e o agente pergunta;
+  - o pitch: o Problema sai do texto do contexto; cada risco vai só aos épicos cujas units ele cita;
+  - o tipo da fatia (fundação, especificação, implementação, paridade): coluna nova no rascunho e campo novo na ficha, só na migração;
+  - integração externa e sincronização com o legado: uma marca que o agente escreve na linha da fatia (das Bordas com o legado e do
+    Backfill e delta); deixa a verificação reforçada e o tamanho G;
+  - tamanho declarado diferente do calculado: aviso, e vale o declarado;
+  - título com o prefixo das regras ou épico numerado: erro na montagem da migração; no projeto gravado, aviso na conferência;
+  - tag `@paridade:<caminho em parity_tests/>:<título>`, com espaço, `:` e `@` do título trocados por `_`; nas extrações antigas, o id no
+    título continua valendo;
+  - o cenário de paridade não se divide: vai inteiro a uma fatia;
+  - o cenário-meta dos negativos tem a tag `@meta` e não conta no tamanho;
+  - fatia de especificação: o agente escolhe, na transição, uma por épico (quando várias fatias dependem dela) ou uma por fatia de
+    implementação (quando só uma depende); a regra fica clara na skill;
+  - "o fluxo" da regra sem cenário é a unit; tela sem layout é a que não tem os Componentes do design-system;
+  - todo descarte ganha um cenário negativo numa fatia de paridade por épico; cada fatia de implementação lista no "Não implementar" as
+    descartadas da unit dela; o "Não implementar" é um campo da ficha só na migração, e o `sabia atualizar` não mexe nas fichas antigas;
+  - a troca: as seis fatias do plano (comparador e homologação são paridade; as outras, fundação; a Virada é a decisão de seguir), mais uma
+    por passo do `cutover_plan.md`;
+  - processo do escopo sem extração: a pergunta "nova extração ou fora" segura a release (muda a trava de que toda pergunta segura uma fatia);
+  - no mapa, "Grupo e categoria" vira "Contexto" na migração; o projeto gravado com o molde, o agente pergunta e decide com quem está na sessão.
