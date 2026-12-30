@@ -110,6 +110,11 @@ Com a `migration/`, sem a linha **Molde**, a tabela de itens fica assim (o épic
   nascem depois, escritas pelo agente ao encerrar um item: Exceções (`Exceção | Motivo | Aceita por | Em`, a regra que a virada aceita
   sem prova, com o "sim" de quem tem `produto`), Desvios da virada (`Desvio | Em | Aceito por | Farol | O que sabia | Motivo`, escrita pelo comando ou pelo painel) e Descobertas (`Descoberta | O que diz | Onde | Item`, a regra do legado que a extração não tinha). A Descoberta é o id dela, `DES-01`,
   `DES-02`…: ela entra no mapa e pede prova como as outras.
+- Com a `migration/`, ao gravar, o `cobertura.md` ganha a tabela Candidato a RNF (`Candidato a RNF | Unit | Tipo | Evidência |
+  Decisão | Motivo | Por | Em`), com os Requisitos Não Funcionais que o Reversa inferiu do código nas units que migram. Quem tem
+  `produto` decide cada um: `aceito` vira requisito com `npx sabia requisitos novo RNF "<título>" --funcionalidade <unit>` (sem
+  `--item`: nasce em análise); `descartado` fica na tabela, com o Motivo, que o `npx sabia reversa cobertura` cobra. Na decisão,
+  preencha Por e Em.
 - Com a `migration/`, ao gravar, cada épico ganha o `pitch.md` (o Problema pelo texto do contexto), o `prd.md` e a ficha com o
   investimento e o PRD aprovados por quem deu o "ok"; o `cobertura.md` fica sem a tabela Itens e sem a linha Molde (o que cada
   fatia cobre vem das `regras` da ficha), e o `mapa-migracao.md` traz o Contexto, o Cenário e a Release.

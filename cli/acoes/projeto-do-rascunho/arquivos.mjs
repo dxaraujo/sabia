@@ -97,6 +97,8 @@ function fichas(c, idDe, perguntas, casasDe) {
 
 /** Os arquivos da migração: { caminho: texto }. O confronto e o molde feitos nesta conversa passam a ser do projeto; a foto guarda
  *  os cenários de cada fatia, dos `.feature` que as `fichas` gravam. */
+/** Os candidatos a RNF das units que migram (as que têm regra), para a tabela do cobertura.md: quem tem `produto` decide. */
+const candidatosARnf = (ext) => { const vivas = new Set(ext.regras.filter((x) => !x.riscada).map((x) => x.unit)); return ext.units.filter((u) => vivas.has(u.nome)).flatMap((u) => (u.rnf ?? []).map((x) => ({ ...x, unit: u.nome }))); };
 function daMigracao(c, idDe, perguntas, molde, dasFichas) {
   const { raiz, plan, hoje, quem, rascunho: r, migracao: { ext, arqMolde, cob, epicos } } = c, arquivos = {};
   const levar = (f, nome) => {
@@ -108,7 +110,7 @@ function daMigracao(c, idDe, perguntas, molde, dasFichas) {
   const daLinha = (x) => (!epicos ? assinado(x) : x.por ? { ...x, em: x.em || hoje } : x);
   arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto, molde: epicos ? null : doMolde, politica: r.politica, virada: r.virada && idDe(r.virada),
     existe: r.existe.map(daLinha), itens: epicos ? null : r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })),
-    perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map(assinado) });
+    perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map(assinado), rnf: epicos ? candidatosARnf(ext) : [] });
   if (molde && (arquivos["molde-migracao.md"] || arqMolde === `${plan}/molde-migracao.md`)) arquivos["molde-migracao.md"] = molde;
   const cenarios = Object.fromEntries(Object.entries(dasFichas).filter(([f]) => f.endsWith(".feature")).map(([f, t]) => [JSON.parse(dasFichas[f.replace(/\.feature$/, ".json")]).id, lerFeature(t).cenarios.filter((x) => x.numero != null).map((x) => nomeCt(x.numero))]).filter(([, cts]) => cts.length));
   arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje, cenarios }));

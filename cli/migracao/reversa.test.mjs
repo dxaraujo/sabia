@@ -686,6 +686,22 @@ test("com a migration/, os Requisitos Não Funcionais da unit são candidatos a 
   assert.deepEqual([u.requisitos.map((r) => r.id), extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].rnf], [["emprestimo/RF-01"], undefined]);
 });
 
+test("com a migration/, os candidatos a RNF vão à tabela do cobertura.md; o descartado sem motivo é aviso", () => {
+  const rnf = "\n## Requisitos Não Funcionais\n\n| Tipo | Requisito inferido | Evidência no código | Confiança |\n|---|---|---|---|\n| Performance | o relatório sai em até 5 s | `rel.cob:12` | 🟡 |\n| Segurança | a senha expira em 90 dias | `seg.cob:3` | 🟢 |\n";
+  const x = projeto(RASCUNHO, { ...EXTRACAO, "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + rnf });
+  assert.equal(x.roda({ gravar: true }).gravou, true);
+  assert.match(x.le("cobertura.md"), /\n## Candidato a RNF\n\n\| Candidato a RNF \| Unit \| Tipo \| Evidência \| Decisão \| Motivo \| Por \| Em \|\n\|---\|---\|---\|---\|---\|---\|---\|---\|\n\| o relatório sai em até 5 s \| emprestimo \| Performance \| rel\.cob:12 \| {2}\| {2}\| {2}\| {2}\|\n\| a senha expira/);
+  assert.deepEqual(coberturaDoProjeto({ projeto: x.p }).partes.rnf.map((r) => [r.texto, r.unit, r.decisao]), [["o relatório sai em até 5 s", "emprestimo", ""], ["a senha expira em 90 dias", "emprestimo", ""]]);
+  // quem tem produto decide: o aceito vira `requisitos novo RNF`; o descartado fica, com o motivo
+  const f = path.join(x.p, PLAN, "cobertura.md"), texto = fs.readFileSync(f, "utf8");
+  fs.writeFileSync(f, texto.replace("| rel.cob:12 |  |  |  |  |", "| rel.cob:12 | aceito |  | ana.souza | 2027-01-05 |").replace("| seg.cob:3 |  |  |  |  |", "| seg.cob:3 | descartado |  | ana.souza | 2027-01-05 |"));
+  const c = coberturaDoProjeto({ projeto: x.p });
+  assert.deepEqual([c.partes.rnf.map((r) => r.decisao), c.avisos.filter((a) => /RNF/.test(a))], [["aceito", "descartado"], ["candidato a RNF descartado sem o motivo: a senha expira em 90 dias"]]);
+  // sem candidato, a tabela não vai
+  const y = projeto(); y.roda({ gravar: true });
+  assert.doesNotMatch(y.le("cobertura.md"), /Candidato a RNF/);
+});
+
 test("com a migration/, o RF só sai da seção Requisitos Funcionais, fora o Só no cálculo antigo", () => {
   const tab = (id) => `\n| ID | Requisito | Origem |\n|---|---|---|\n| ${id} | algo do legado | EMP-03 |\n`;
   const mais = { "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + "\n### Só no cálculo antigo\n" + tab("RF-02") + "\n## Visão Geral\n" + tab("RF-03") };

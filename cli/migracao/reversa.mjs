@@ -536,12 +536,14 @@ export const avisosDaCobertura = (c) => [...(c.desconhecidos.length ? [`a Fonte 
   ...(c.semConfronto.length ? [`${plural(c.semConfronto.length, "regra ainda não comparada", "regras ainda não comparadas")} com o sistema novo: ${compacta(c.semConfronto)}`] : [])];
 export const resumoDaCobertura = (c) => `cobertura do legado: ${c.cobertas} de ${plural(c.total, "regra 🟢", "regras 🟢")} em itens${c.existem ? ` · ${c.existem} já ${c.existem === 1 ? "existe" : "existem"} no destino` : ""}${c.fora ? ` · ${c.fora} não ${c.fora === 1 ? "vai" : "vão"}` : ""} · ${c.lacunasTotal - c.lacunas.length} de ${plural(c.lacunasTotal, "lacuna 🔴", "lacunas 🔴")} com dono`;
 
+const COLUNAS_RNF = ["Candidato a RNF", "Unit", "Tipo", "Evidência", "Decisão", "Motivo", "Por", "Em"];
 /** O cobertura.md do planejamento: a extração, o que vale quando os dois sistemas discordam, o item da virada, o que cada item
  *  cobre (sem `itens`, na migração, a tabela não vai: as fichas dizem), as perguntas com o prazo, o que já existe, o que não vai
- *  (com a coluna Código morto, quando alguma é) e, depois, as exceções e as descobertas. */
-export const textoDaCobertura = ({ extracao, em, confronto = null, politica = null, virada = null, molde = null, itens = null, perguntas, existe = [], fora }) => {
+ *  (com a coluna Código morto, quando alguma é), os candidatos a RNF (só a migração: `rnf`, os das units que migram) e, depois, as
+ *  exceções e as descobertas. */
+export const textoDaCobertura = ({ extracao, em, confronto = null, politica = null, virada = null, molde = null, itens = null, perguntas, existe = [], fora, rnf = [] }) => {
   const cel = (x) => String(x ?? "").replace(/(?<!\\)\|/g, "\\|"), tab = (cols, ls) => `| ${cols.join(" | ")} |\n${"|---".repeat(cols.length)}|\n${ls.map((l) => `| ${l.map(cel).join(" | ")} |\n`).join("")}`;
-  return `# Cobertura do legado\n\n**Extração:** ${extracao}${em ? ` · de ${em}` : ""}\n${confronto ? `**Confronto:** ${confronto}\n` : ""}${politica ? `**Quando discordam:** ${politica}\n` : ""}${virada ? `**Virada:** ${virada}\n` : ""}${molde ? `**Molde:** ${molde}\n` : ""}\n${itens ? `## Itens\n\n${tab(["Item", "Fonte"], itens.map((i) => [i.item, i.texto]))}\n` : ""}## Perguntas\n\n${tab(["Pergunta", "Dono", "Até", "Segura", "Fonte", "Resposta", "Id"], perguntas.map((p, k) => [p.pergunta, p.dono, p.ate, p.segura.join(", "), p.fonte, p.resposta, idsDasPerguntas(perguntas.map((x) => ({ Id: x.id })))[k]]))}\n## Já existe\n\n${tab(["Já existe", "Onde", "Em", "Aprovado por"], existe.map((f) => [f.regras, f.onde, f.em, f.por]))}\n## Não vai\n\n${fora.some((f) => f.morto) ? tab(["Não vai", "Motivo", "Código morto", "Em", "Aprovado por"], fora.map((f) => [f.regras, f.motivo, f.morto ? "sim" : "", f.em, f.por])) : tab(["Não vai", "Motivo", "Em", "Aprovado por"], fora.map((f) => [f.regras, f.motivo, f.em, f.por]))}`;
+  return `# Cobertura do legado\n\n**Extração:** ${extracao}${em ? ` · de ${em}` : ""}\n${confronto ? `**Confronto:** ${confronto}\n` : ""}${politica ? `**Quando discordam:** ${politica}\n` : ""}${virada ? `**Virada:** ${virada}\n` : ""}${molde ? `**Molde:** ${molde}\n` : ""}\n${itens ? `## Itens\n\n${tab(["Item", "Fonte"], itens.map((i) => [i.item, i.texto]))}\n` : ""}## Perguntas\n\n${tab(["Pergunta", "Dono", "Até", "Segura", "Fonte", "Resposta", "Id"], perguntas.map((p, k) => [p.pergunta, p.dono, p.ate, p.segura.join(", "), p.fonte, p.resposta, idsDasPerguntas(perguntas.map((x) => ({ Id: x.id })))[k]]))}\n## Já existe\n\n${tab(["Já existe", "Onde", "Em", "Aprovado por"], existe.map((f) => [f.regras, f.onde, f.em, f.por]))}\n## Não vai\n\n${fora.some((f) => f.morto) ? tab(["Não vai", "Motivo", "Código morto", "Em", "Aprovado por"], fora.map((f) => [f.regras, f.motivo, f.morto ? "sim" : "", f.em, f.por])) : tab(["Não vai", "Motivo", "Em", "Aprovado por"], fora.map((f) => [f.regras, f.motivo, f.em, f.por]))}${rnf.length ? `\n## Candidato a RNF\n\n${tab(COLUNAS_RNF, rnf.map((x) => [x.texto, x.unit, x.tipo, x.evidencia, x.decisao, x.motivo, x.por, x.em]))}` : ""}`;
 };
 
 /** As Descobertas do cobertura.md, cada uma com o id dela (DES-01): o gravado, ou o próximo livre na linha que ainda não tem. */
@@ -564,6 +566,7 @@ export const lerPartes = (texto) => ({
   confronto: limpo(/^\*\*Confronto:\*\*\s*(.+?)(?:\s+·.*)?$/m.exec(texto)?.[1]) || null,
   existe: tabela(texto, "Já existe").filter((l) => limpo(l["Já existe"])).map((l) => ({ regras: limpo(l["Já existe"]), onde: limpo(l.Onde), em: limpo(l.Em), por: limpo(l["Aprovado por"]) })),
   perguntas: tabela(texto, "Pergunta").filter((l) => limpo(l.Pergunta)).map((l, k, ls) => ({ id: idsDasPerguntas(ls)[k], pergunta: limpo(l.Pergunta), dono: limpo(l.Dono), segura: limpo(l.Segura).split(/[,;]\s*/).filter((x) => x && !semValor(x)), fonte: limpo(l.Fonte), ate: semValor(l["Até"]) ? "" : limpo(l["Até"]), resposta: semValor(l.Resposta) ? "" : limpo(l.Resposta) })),
+  rnf: tabela(texto, "Candidato a RNF").filter((l) => limpo(l["Candidato a RNF"])).map((l) => ({ texto: limpo(l["Candidato a RNF"]), unit: limpo(l.Unit), tipo: limpo(l.Tipo), evidencia: limpo(l["Evidência"]), decisao: limpo(l["Decisão"]).toLowerCase(), motivo: limpo(l.Motivo), por: limpo(l.Por), em: limpo(l.Em) })),
   fora: tabela(texto, "Não vai").filter((l) => limpo(l["Não vai"])).map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), em: limpo(l.Em), por: limpo(l["Aprovado por"]), morto: /^sim$/i.test(limpo(l["Código morto"])) })),
 });
 
@@ -596,6 +599,8 @@ export function coberturaDoProjeto({ projeto = ".", equipe = null, pasta = null 
   }
   const semDono = p.existe.filter((x) => !x.por).map((x) => x.regras);
   if (semDono.length) avisos.push(`"já existe" sem quem aprovou: ${semDono.join(", ")}`);
+  const semMotivo = p.rnf.filter((x) => /^descartad[oa]$/.test(x.decisao) && !x.motivo).map((x) => x.texto);
+  if (semMotivo.length) avisos.push(`candidato a RNF descartado sem o motivo: ${semMotivo.join(", ")}`);
   return { arquivo, extracao: ext, partes: p, linhas, ...c, porItem: Object.fromEntries(c.porItem), erros: errosDaCobertura(c), avisos: [...avisos, ...avisosDaCobertura(c)], texto: resumoDaCobertura(c) };
 }
 

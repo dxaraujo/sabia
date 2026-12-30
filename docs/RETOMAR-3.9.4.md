@@ -47,7 +47,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d372fb5a4fferI4qkBfgEU6KSE | entrega 3, passos 1 e 2 | terminado (`0d8f0513`, `4ffa8f97`) |
 | 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | terminado (`139e548f`, `67f77a72`) |
 | 30/12 | ses_d37174741ffekBQzrbyjH6wQDe | entrega 3, passos 5 e 6 | terminado (`cbc60aa7`, `b3af83ce`, `afdefb89`, `aace2884`) |
-| 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | em curso |
+| 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | terminado (`050108c6`, e o do passo 8); pergunta E3-G aberta |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -370,7 +370,16 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       Opções: (a) o `featureDaFatia` acrescenta a tag do id da regra (`@EMP-01`) ao cenário copiado; (b) o delta casa também pelo nome
       do cenário na spec base (o E3-F já dá os mesmos nomes `CT-nnn <título>` sob o requisito certo); (c) o `sources` leva também o
       apelido.
-  - [ ] 8. a tabela "Candidato a RNF" no `cobertura.md`
+  - [x] 8. a tabela "Candidato a RNF" no `cobertura.md`
+    - feito: `cli/migracao/reversa.mjs`: `textoDaCobertura` ganha `rnf` e, com algum, a tabela `## Candidato a RNF` depois do Não vai
+      (`COLUNAS_RNF`: `Candidato a RNF | Unit | Tipo | Evidência | Decisão | Motivo | Por | Em`); `lerPartes` lê `rnf` [{ texto, unit,
+      tipo, evidencia, decisao (minúsculas), motivo, por, em }]; `coberturaDoProjeto` avisa "candidato a RNF descartado sem o motivo: …".
+      `cli/acoes/projeto-do-rascunho/arquivos.mjs`: `candidatosARnf(ext)` (os `unit.rnf` das units com regra viva), só com a `migration/`
+      decidida (`epicos`). `template/sa-planejamento/projeto.md`: o parágrafo da tabela (aceito → `requisitos novo RNF` sem `--item`,
+      em análise; descartado fica com o Motivo). Teste novo em `reversa.test.mjs` ("…os candidatos a RNF vão à tabela…"). Suíte
+      620/620. Commit: este ("3.9.4, entrega 3: a tabela Candidato a RNF no cobertura.md").
+    - Para o passo 9: citar a tabela em `fluxo/sa-planejamento/regras.md:16,34` e em `skills/sabia/references/reversa.md:66` (onde o
+      `cobertura.md` é descrito), se o Daniel quiser; o template já diz.
   - [ ] 9. os fluxos e textos: trava, PRD, 🟡/🔴 viram REG na resposta, refinamento
   - [ ] 10. os fluxos do plano: arquitetura alvo no design, `tasks.md` da unit para consulta, P na `rapida` (Kiro sem `design.md`)
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
