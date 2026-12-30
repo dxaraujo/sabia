@@ -1,5 +1,6 @@
 // fatias.mjs — as contas da fatia da migração, sem disco: o tamanho pelos cenários, a verificação e a tag que diz de que cenário
 // de `migration/parity_tests/` veio a cópia no `.feature` da fatia.
+import { escreverFeature } from "../projeto/cenarios.mjs";
 
 /** O tamanho pelos cenários de `lerFeature` (o Esquema do Cenário vale 1; o cenário-meta, com `@meta`, não conta): P até 5, M de 6
  *  a 12, G acima de 12. Com decisão aberta ou com a marca de integração externa ou sincronização com o legado, G. → "P" | "M" | "G" */
@@ -15,6 +16,11 @@ export const verificacaoDe = ({ tamanho, tipo_fatia, integracao = false }) => (t
 /** A tag de origem do cenário copiado: `@paridade:<caminho em parity_tests/>:<título>`, com o espaço, o `:` e o `@` do título
  *  trocados por `_`. */
 export const tagDeOrigem = (caminho, titulo) => `@paridade:${caminho}:${String(titulo).trim().replace(/[\s:@]/g, "_")}`;
+
+/** O `.feature` da fatia com os cenários de `parity_tests/` que ela leva, inteiros, na ordem: `@CT-001…` no lugar do CT de lá, as
+ *  tags de regra mantidas e a tag de origem. `cenarios`: os de `lerFeature`, cada um com `caminho` (o caminho em `parity_tests/`). */
+export const featureDaFatia = ({ id, titulo, cenarios }) => escreverFeature({ id, titulo,
+  cenarios: cenarios.map(({ caminho, cts, numero, ...c }, k) => ({ ...c, numero: k + 1, tags: [...c.tags.filter((t) => !/^@CT-/i.test(t)), tagDeOrigem(caminho, c.titulo)] })) });
 
 /** O título da fatia feito do prefixo das regras, e não do comportamento: cita um id de regra (`EMP-01..03`, `BR-MIGRAR-001`) ou
  *  o prefixo dos ids das regras como palavra, na caixa dele (`Regras EMP`, `EMP e MUL`). `ids`: os ids das regras da extração. */

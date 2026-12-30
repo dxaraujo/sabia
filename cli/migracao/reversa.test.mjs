@@ -7,6 +7,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { fichaDaPasta } from "../projeto/ficha.mjs";
+import { featureDaFicha } from "../projeto/cenarios.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "../acoes/projeto-do-rascunho.mjs";
 import { errosDoRascunho, lerRascunho } from "../acoes/projeto-do-rascunho/rascunho.mjs";
 import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
@@ -272,11 +273,15 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   const ficha = (s) => JSON.parse(x.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
   const { $schema, id, pai, ...emp } = ficha("emprestar");
   assert.deepEqual(emp.em_aberto, [{ pergunta: "PER-01", para_quem: "bia.lima", bloqueia: "esta fatia" }]);
-  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "tipo_fatia", "verificacao", "pedido", "regras", "em_aberto"]);  // a ficha só cita: o texto fica no cobertura.md
+  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "tipo_fatia", "verificacao", "pedido", "regras", "cenarios", "em_aberto"]);  // a ficha só cita: o texto fica no cobertura.md
   assert.match(emp.pedido, /\n\nFonte: EMP-01\.\.03, EMP-NEG-01$/);
   // com a migration/: o tipo e a verificação (a da conta, sem a coluna) e as regras com a fonte; MUL-03 não tem unit, não vai ao Não implementar
   assert.deepEqual([emp.tipo_fatia, emp.verificacao, emp.regras.map((x) => x.fonte)], ["implementação", "padrão", ["emprestimo/requirements.md § EMP-01", "emprestimo/requirements.md § EMP-02", "emprestimo/requirements.md § EMP-03", "emprestimo/requirements.md § EMP-NEG-01"]]);
   assert.deepEqual([emp.nao_implementar, ficha("cobrar").nao_implementar, ficha("desligar").verificacao], [undefined, undefined, "reforçada"]);
+  // o cenário de parity_tests/ da EMP-01 vai inteiro ao .feature da F1, com o CT e a tag de origem; a F3, sem cenário, não tem .feature
+  const pastaF1 = fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes("emprestar")), f1 = featureDaFicha(path.join(x.p, PLAN), `fatias/${pastaF1}/${pastaF1}.json`, emp);
+  assert.deepEqual([emp.cenarios, f1.feature.cenarios.map((c) => [c.titulo, c.tags, c.passos.length])], [`${pastaF1}.feature`, [["o quarto livro é recusado", ["@CT-001", "@paridade", "@BR-MIGRAR-001", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"], 1]]]);
+  assert.equal(ficha("cobrar").cenarios, undefined);
   assert.match(x.le("cobertura.md"), /\| O professor tem prazo dobrado\? \|[^\n]*\| PER-01 \|\n/);
   assert.match(documentosDe(x.p, { id, tipo: "fatia" }, PLAN)[0].em_aberto[0].pergunta, /^PER-01 · O professor tem prazo dobrado\?$/);
   assert.equal(ficha("desligar").em_aberto, undefined);

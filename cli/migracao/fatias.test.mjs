@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lerFeature } from "../projeto/cenarios.mjs";
-import { epicoNumerado, tagDeOrigem, tamanhoPorCenarios, tituloDePrefixo, verificacaoDe } from "./fatias.mjs";
+import { epicoNumerado, featureDaFatia, tagDeOrigem, tamanhoPorCenarios, tituloDePrefixo, verificacaoDe } from "./fatias.mjs";
 
 const feature = (n, extra = "") => lerFeature(`# language: pt\nFuncionalidade: Empréstimo\n${Array.from({ length: n }, (_, k) => `  Cenário: c${k + 1}\n    Dado algo\n    Então outro\n`).join("")}${extra}`).cenarios;
 
@@ -43,4 +43,15 @@ test("o título da fatia feito do prefixo das regras: cita o id ou o prefixo del
 test("o épico numerado: o número de sequência na frente ou no fim; o nome sem número passa", () => {
   for (const t of ["Empréstimo 2", "Empréstimo 1", "1. Empréstimo", "2) Multa", "E1 - Empréstimo", "Épico 3", "épico 3: Multa", "Parte 2: Multa", "Empréstimo (2)", "Empréstimo - parte 2"]) assert.ok(epicoNumerado(t), t);
   for (const t of ["Empréstimo", "Circulação", "Troca", "Migração para o Java 2021", "Emprestar"]) assert.ok(!epicoNumerado(t), t);
+});
+
+test("o .feature da fatia: os cenários de parity_tests/ inteiros, com @CT-001… em ordem, as tags de regra e a de origem", () => {
+  const lidos = lerFeature("# language: pt\nFuncionalidade: Limite\n\n  @CT-007 @BR-MIGRAR-001\n  Cenário: o quarto livro é recusado\n    Dado três livros\n    | livro |\n    | A |\n    Então recusa\n\n  @meta\n  Esquema do Cenário: o dia <d>\n    Dado <d>\n\n    Exemplos:\n      | d |\n      | 1 |\n").cenarios;
+  const texto = featureDaFatia({ id: "pab-ft-1", titulo: "Emprestar até o limite", cenarios: lidos.map((c) => ({ ...c, caminho: "01-limite.feature" })) });
+  const f = lerFeature(texto);
+  assert.deepEqual(f.cenarios.map((c) => [c.numero, c.titulo, c.tags]), [
+    [1, "o quarto livro é recusado", ["@CT-001", "@BR-MIGRAR-001", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"]],
+    [2, "o dia <d>", ["@CT-002", "@meta", "@paridade:01-limite.feature:o_dia_<d>"]],
+  ]);
+  assert.deepEqual([f.cenarios[0].passos, f.cenarios[1].exemplos, f.funcionalidade], [lidos[0].passos, lidos[1].exemplos, "Emprestar até o limite"]);
 });

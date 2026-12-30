@@ -7,7 +7,8 @@ import { lerTexto, minusculas, slugDe } from "../../projeto/texto.mjs";
 import { descartadasDoRascunho, moldeComIds } from "./migracao.mjs";
 import { requisitosAfetados } from "./requisitos.mjs";
 import { dataBr, somarDias } from "../../projeto/datas.mjs";
-import { verificacaoDe } from "../../migracao/fatias.mjs";
+import { featureDaFatia, verificacaoDe } from "../../migracao/fatias.mjs";
+import { lerFeature } from "../../projeto/cenarios.mjs";
 
 const vespera = (data) => somarDias(data, -1);
 
@@ -20,13 +21,19 @@ function perguntasComPrazo({ rascunho, hoje }, idDe, plano) {
 /** Na migração, o que a fatia leva além do pedido: o tipo, a verificação (a do rascunho, ou a da conta, com a marca de integração),
  *  as regras com o texto inteiro e a fonte no `requirements.md`, e o Não implementar: na de implementação, as descartadas da unit
  *  das regras dela, fora as de código morto, que vão à fatia de paridade que as cita. */
-function daFatiaMigrada(i, { migracao: { ext, cob }, rascunho }) {
+function daFatiaMigrada(i, { migracao: { ext, cob }, rascunho }, nome) {
   const regras = new Map(ext.regras.map((x) => [x.id, x])), rs = (cob.porItem.get(i.ref) ?? []).map((id) => regras.get(id)).filter(Boolean);
   const { ids, mortas } = descartadasDoRascunho({ rascunho, ext }), units = new Set(rs.map((x) => x.unit).filter(Boolean));
   const naoImplementar = i.tipo_fatia === "implementação" ? ext.descartadas.filter((d) => units.has(d.unit) && !mortas.includes(d.id)).map((d) => d.id)
     : i.tipo_fatia === "paridade" ? ids(i.fonte ?? "").filter((id) => mortas.includes(id)) : [];
-  return { tipo_fatia: i.tipo_fatia, verificacao: i.verificacao || verificacaoDe(i), nao_implementar: naoImplementar,
-    regras: rs.map((x, k) => ({ numero: k + 1, texto: x.texto, fonte: x.unit ? `${x.unit}/requirements.md § ${x.id}` : x.id })) };
+  // os cenários de parity_tests/ das regras da fatia, cada um uma vez e inteiro, lidos de novo do arquivo de lá
+  const lidos = new Map(), vistos = new Set(), cenarios = rs.flatMap((x) => x.cenarios).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`)).flatMap((c) => {
+    if (!lidos.has(c.arquivo)) lidos.set(c.arquivo, lerFeature(lerTexto(path.join(ext.pasta, c.arquivo))).cenarios);
+    const lido = lidos.get(c.arquivo).find((x) => x.titulo === c.titulo);
+    return lido ? [{ ...lido, caminho: c.arquivo.replace(/^migration\/parity_tests\//, "") }] : [];
+  });
+  return { campos: { tipo_fatia: i.tipo_fatia, verificacao: i.verificacao || verificacaoDe(i), regras: rs.map((x, k) => ({ numero: k + 1, texto: x.texto, fonte: x.unit ? `${x.unit}/requirements.md § ${x.id}` : x.id })),
+    ...(cenarios.length ? { cenarios: `${nome}.feature` } : {}), nao_implementar: naoImplementar }, cenarios };
 }
 
 /** As fichas dos itens novos: { caminho: texto }. Na migração, a ficha cita os ids das regras, a casa do molde e a pergunta; a
@@ -43,8 +50,10 @@ function fichas(c, idDe, perguntas, casasDe) {
     if (i.tipo === "épico") { arquivos[fichaDaPasta(`epicos/${id}-${slugDe(i.titulo)}`)] = serializar("epico", { id, titulo: i.titulo, pedido: [i.titulo, fonte].filter(Boolean).join(" · ") }); continue; }
     const pedido = [i.titulo, fonte].filter(Boolean).join("\n\n");
     const duvidas = perguntas.flatMap((p, k) => (p.segura.some((s) => minusculas(s) === minusculas(i.ref)) ? [emAberto(p, k)] : []));
-    arquivos[fichaDaPasta(`fatias/${id}-${slugDe(i.titulo)}`)] = serializar("ficha", { id, titulo: i.titulo, tipo: i.tipo, pai: i.pai ? idDe(i.pai) : null,
-      ...(i.tipo === "bug" ? { atual: pedido, reproduzido: "detalhe insuficiente" } : { pedido }), ...(decidida && i.tipo === "fatia" ? daFatiaMigrada(i, c) : {}),
+    const pasta = `fatias/${id}-${slugDe(i.titulo)}`, mig = decidida && i.tipo === "fatia" ? daFatiaMigrada(i, c, pasta.split("/").at(-1)) : null;
+    if (mig?.cenarios.length) arquivos[`${pasta}/${mig.campos.cenarios}`] = featureDaFatia({ id, titulo: i.titulo, cenarios: mig.cenarios });
+    arquivos[fichaDaPasta(pasta)] = serializar("ficha", { id, titulo: i.titulo, tipo: i.tipo, pai: i.pai ? idDe(i.pai) : null,
+      ...(i.tipo === "bug" ? { atual: pedido, reproduzido: "detalhe insuficiente" } : { pedido }), ...mig?.campos,
       artefatos_afetados: requisitosAfetados(i, c), em_aberto: duvidas });
   }
   return arquivos;

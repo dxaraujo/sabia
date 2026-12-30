@@ -188,7 +188,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       código morto; na de paridade, as de código morto que a Fonte cita. `migracao.mjs` `descartadasDoRascunho` (exportada, usada
       também pelo `errosDoCodigoMorto`). `projeto()` de `reversa.test.mjs` aceita a extração; testes no "a extração vira
       projeto" e no do código morto. O texto "a ficha só cita" de `template/sa-refinar/ficha.md:147` fica para o passo 11.
-    - em andamento: 8b (o .feature) e 8c (cobertura.md)
+    - [x] 8b. `migracao/fatias.mjs` `featureDaFatia({ id, titulo, cenarios })` (com `escreverFeature`): os cenários de
+      `lerFeature` com `caminho`, renumerados `@CT-001…` (o CT de lá sai), as tags mantidas e a `tagDeOrigem` (o caminho em
+      `parity_tests/`, sem o `migration/parity_tests/`). `arquivos.mjs` `daFatiaMigrada(i, c, nome)` → { campos, cenarios }: os
+      `regra.cenarios` das regras da fatia, sem repetir, relidos inteiros do arquivo da extração; com algum, grava
+      `fatias/<id>-<slug>/<id>-<slug>.feature` e `cenarios` na ficha. Testes em `fatias.test.mjs` (ida e volta) e no "a extração
+      vira projeto" (`featureDaFicha` acha o arquivo). Não confere o cenário em duas fatias (fica para a sincronia, item 16 passo 5).
+    - em andamento: 8c (cobertura.md: Código morto e o prazo da pergunta que segura release)
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)
   - [ ] 11. os fluxos e templates
