@@ -45,7 +45,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | terminado (`3eb03eea`, `e99a6cd1`, `36b8fa00`) |
 | 30/12 | ses_d37ac8eceffeXo5PTZEfbw4lv9 | levantamento dos passos da entrega 3 | terminado: `docs/plano-3.9.4-entrega-3.md` (`655cc6d5`..`c5ea472e`), depois de um 502; perguntas E3-A a E3-E (respondidas) |
 | 30/12 | ses_d372fb5a4fferI4qkBfgEU6KSE | entrega 3, passos 1 e 2 | terminado (`0d8f0513`, `4ffa8f97`) |
-| 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | terminado (`139e548f` e "o Já existe vira REG implementada") |
+| 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | terminado (`139e548f`, `67f77a72`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
