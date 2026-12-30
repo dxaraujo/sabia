@@ -54,4 +54,17 @@
     `topology_decision.md` que cita a unit ou cujo bounded context novo é o contexto dela; sem nada, "a definir" e o aviso em
     `lerAlvo().avisos` (mostrado no `textoDoAlvo`). O módulo legado de sigla curta (`emp`) não liga sozinho à unit (`emprestimo`).
 - [ ] Entrega 2 (itens 6, 7, 12 a 20, 29): levantamento em `docs/plano-3.9.4-entrega-2.md`.
+  Cada subagente segue `docs/plano-3.9.4-instrucoes-agente.md`. Os passos são os da "Ordem sugerida" do levantamento, com as decisões valendo
+  sobre ele (o cenário não se divide; especificação uma por épico; código morto no épico de paridade, proposto pelo agente):
+  - [ ] 1. schema da ficha: tipo_fatia, verificacao, nao_implementar
+  - [ ] 2. cli/migracao/fatias.mjs: tamanho pelos cenários, verificação, tag de origem
+  - [ ] 3. a ligação cenário → regra pela tag
+  - [ ] 4. os épicos pelo contexto
+  - [ ] 5. processos sem extração e as fatias da troca
+  - [ ] 6. o rascunho: colunas e conferências de título
+  - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
+  - [ ] 8. a gravação: o .feature e a ficha
+  - [ ] 9. a gravação: pitch, PRD e ficha do épico
+  - [ ] 10. os arquivos (item 29)
+  - [ ] 11. os fluxos e templates
 - [ ] Entregas 3 a 5.
