@@ -8,7 +8,7 @@ import { descartadasDoRascunho, moldeComIds } from "./migracao.mjs";
 import { requisitosAfetados } from "./requisitos.mjs";
 import { dataBr, somarDias } from "../../projeto/datas.mjs";
 import { featureDaFatia, verificacaoDe } from "../../migracao/fatias.mjs";
-import { lerFeature } from "../../projeto/cenarios.mjs";
+import { lerFeature, nomeCt } from "../../projeto/cenarios.mjs";
 import { epicoDaFonte } from "../../migracao/alvo.mjs";
 import { pitchDoEpico, prdDoEpico } from "../../migracao/epico.mjs";
 
@@ -87,8 +87,9 @@ function fichas(c, idDe, perguntas, casasDe) {
   return arquivos;
 }
 
-/** Os arquivos da migração: { caminho: texto }. O confronto e o molde feitos nesta conversa passam a ser do projeto. */
-function daMigracao(c, idDe, perguntas, molde) {
+/** Os arquivos da migração: { caminho: texto }. O confronto e o molde feitos nesta conversa passam a ser do projeto; a foto guarda
+ *  os cenários de cada fatia, dos `.feature` que as `fichas` gravam. */
+function daMigracao(c, idDe, perguntas, molde, dasFichas) {
   const { raiz, plan, hoje, quem, rascunho: r, migracao: { ext, arqMolde, cob, epicos } } = c, arquivos = {};
   const levar = (f, nome) => {
     if (!f || !f.replace(/^\.\//, "").startsWith(".sabia/local/")) return f;
@@ -99,17 +100,18 @@ function daMigracao(c, idDe, perguntas, molde) {
     existe: r.existe.map(assinado), itens: epicos ? null : r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })),
     perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map(assinado) });
   if (molde && (arquivos["molde-migracao.md"] || arqMolde === `${plan}/molde-migracao.md`)) arquivos["molde-migracao.md"] = molde;
-  arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje }));
+  const cenarios = Object.fromEntries(Object.entries(dasFichas).filter(([f]) => f.endsWith(".feature")).map(([f, t]) => [JSON.parse(dasFichas[f.replace(/\.feature$/, ".json")]).id, lerFeature(t).cenarios.filter((x) => x.numero != null).map((x) => nomeCt(x.numero))]).filter(([, cts]) => cts.length));
+  arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje, cenarios }));
   return arquivos;
 }
 
 /** Tudo o que o projeto grava, por caminho dentro do planejamento: { caminho: texto }. */
 export function arquivosDoProjeto(c, idDe, { backlog, roadmap, cronograma }) {
-  const perguntas = perguntasComPrazo(c, idDe, cronograma.plano), molde = moldeComIds(c);
+  const perguntas = perguntasComPrazo(c, idDe, cronograma.plano), molde = moldeComIds(c), dasFichas = fichas(c, idDe, perguntas, molde.casasDe);
   return {
     "backlog.md": backlog, ...(c.rascunho.releases.length ? { "roadmap.md": roadmap } : {}), "cronograma.md": cronograma.texto,
-    ...fichas(c, idDe, perguntas, molde.casasDe),
-    ...(c.migracao.cob ? daMigracao(c, idDe, perguntas, molde.texto) : {}),
+    ...dasFichas,
+    ...(c.migracao.cob ? daMigracao(c, idDe, perguntas, molde.texto, dasFichas) : {}),
     ...(c.atualiza && c.rascunho.virada && dosCenarios(c.ler) == null ? { [CENARIOS]: mapaDaAtualizacao(idDe(c.rascunho.virada)) } : {}),
   };
 }

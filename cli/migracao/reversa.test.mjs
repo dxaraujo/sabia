@@ -13,7 +13,7 @@ import { errosDoRascunho, lerRascunho } from "../acoes/projeto-do-rascunho/rascu
 import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
 import { documentosDe } from "../painel/item/documentos.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
-import { batimentoDoProjeto, lerMapa } from "./mapa.mjs";
+import { atualizarDaExtracao, batimentoDoProjeto, lerMapa } from "./mapa.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -283,6 +283,11 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   const pastaF1 = fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes("emprestar")), f1 = featureDaFicha(path.join(x.p, PLAN), `fatias/${pastaF1}/${pastaF1}.json`, emp);
   assert.deepEqual([emp.cenarios, f1.feature.cenarios.map((c) => [c.titulo, c.tags, c.passos.length])], [`${pastaF1}.feature`, [["o quarto livro é recusado", ["@CT-001", "@paridade", "@BR-MIGRAR-001", "@paridade:01-limite.feature:o_quarto_livro_é_recusado"], 1]]]);
   assert.equal(ficha("cobrar").cenarios, undefined);
+  // a foto guarda os cenários de cada fatia, dos .feature gravados (a F3 não tem)
+  assert.deepEqual(JSON.parse(x.le("extracao.json")).cenarios, { [id]: ["CT-001"] });
+  fs.rmSync(path.join(x.p, PLAN, "extracao.json"));
+  assert.equal(atualizarDaExtracao({ projeto: x.p, hoje: "2026-12-23", gravar: true }).primeira, true);
+  assert.deepEqual(JSON.parse(x.le("extracao.json")).cenarios, { [id]: ["CT-001"] });
   assert.match(x.le("cobertura.md"), /\| O professor tem prazo dobrado\? \|[^\n]*\| PER-01 \|\n/);
   assert.match(documentosDe(x.p, { id, tipo: "fatia" }, PLAN)[0].em_aberto[0].pergunta, /^PER-01 · O professor tem prazo dobrado\?$/);
   assert.equal(ficha("desligar").em_aberto, undefined);

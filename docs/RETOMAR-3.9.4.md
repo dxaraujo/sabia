@@ -224,7 +224,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `fluxo/sa-prd/prd/passos/aprovar.md:13-14` (na migração o PRD nasce aprovado; os requisitos não vão junto, entrega 3).
   - O passo 9 está feito (9a a 9d).
   - [ ] 10. os arquivos (item 29)
-    - em andamento: 10.4 (a foto com os cenários)
+    - em andamento: 10.5 (o molde fora do caminho da migração)
+    - [x] 10.4. `mapa.mjs` `fotoDaExtracao(ext, { …, cenarios })` e `textoDaFoto`: a foto ganha `cenarios: { <fatia>: ["CT-001"] }`
+      (só quando há algum; a data já era o `em`); `cenariosDasFatias(raiz, plan)` os lê dos `.feature` gravados, e o
+      `atualizarDaExtracao` os passa só com `ext.decidida`. Na gravação do projeto, `arquivos.mjs` `daMigracao` os tira dos `.feature`
+      que as `fichas` montam (novo parâmetro `dasFichas`). `diferencaDe` não muda. Teste no "a extração vira projeto": a foto do
+      projeto e a refeita pelo `atualizarDaExtracao` têm o CT-001 da F1.
     - [x] 10.3. `mapa.mjs` `mapaDoProjeto`: com `ext.decidida` (a `migration/`), o molde não é lido e a casa é o contexto da unit
       (`lerAlvo().contextos`, "BC-nn nome", ou o nome); a tabela usa `COLUNAS_DA_MIGRACAO` (Contexto no lugar de Grupo e categoria,
       e Cenário e Release depois do Item). Cenário: os CT do `.feature` do item com a tag de origem (`tagDeOrigem`) de um cenário

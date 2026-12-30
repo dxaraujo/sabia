@@ -229,8 +229,13 @@ export const sabiaNaVirada = (v) => [v.titulo, ...v.linhas].join("; ");
 
 /** A foto da extração que o projeto usou: { em, regras: { id: { t, c, d } }, perguntas: { id: { t, r } }, mudou: { id: data },
  *  ultimos: { unit: maior número já dado a uma regra sem id }, vencidas: { id: [arquivo:linha] } }, as provas do dia da mudança que já estavam lá. */
-export const fotoDaExtracao = (ext, { hoje, mudou = {}, vencidas = {} }) => ({ em: hoje, regras: Object.fromEntries(ext.regras.filter((r) => !r.riscada).map((r) => [r.id, { t: r.texto, c: r.cor ?? "", d: r.decisao ? `${r.decisao.tipo}${r.decisao.aberta ? " pendente" : ""}` : "", u: r.unit ?? "" }])), perguntas: Object.fromEntries(ext.perguntas.map((p) => [p.id, { t: p.texto ?? "", r: p.respondida ? p.resposta || "respondida" : "" }])), ultimos: ext.ultimos ?? {}, mudou, vencidas });
-export const textoDaFoto = (f) => { const linhas = (o) => Object.entries(o).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n"); return `{\n  "em": ${JSON.stringify(f.em)},\n  "regras": {\n${linhas(f.regras)}\n  },\n  "perguntas": {\n${linhas(f.perguntas)}\n  },\n  "ultimos": {\n${linhas(f.ultimos ?? {})}\n  },\n  "mudou": {\n${linhas(f.mudou)}\n  },\n  "vencidas": {\n${linhas(f.vencidas ?? {})}\n  }\n}\n`; };
+export const fotoDaExtracao = (ext, { hoje, mudou = {}, vencidas = {}, cenarios = {} }) => ({ em: hoje, regras: Object.fromEntries(ext.regras.filter((r) => !r.riscada).map((r) => [r.id, { t: r.texto, c: r.cor ?? "", d: r.decisao ? `${r.decisao.tipo}${r.decisao.aberta ? " pendente" : ""}` : "", u: r.unit ?? "" }])), perguntas: Object.fromEntries(ext.perguntas.map((p) => [p.id, { t: p.texto ?? "", r: p.respondida ? p.resposta || "respondida" : "" }])), ultimos: ext.ultimos ?? {}, mudou, vencidas, ...(Object.keys(cenarios).length ? { cenarios } : {}) });
+export const textoDaFoto = (f) => { const linhas = (o) => Object.entries(o).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n"); return `{\n  "em": ${JSON.stringify(f.em)},\n  "regras": {\n${linhas(f.regras)}\n  },\n  "perguntas": {\n${linhas(f.perguntas)}\n  },\n  "ultimos": {\n${linhas(f.ultimos ?? {})}\n  },\n  "mudou": {\n${linhas(f.mudou)}\n  },\n  "vencidas": {\n${linhas(f.vencidas ?? {})}\n  }${f.cenarios ? `,\n  "cenarios": {\n${linhas(f.cenarios)}\n  }` : ""}\n}\n`; };
+/** Os cenários de cada fatia, pelos `.feature` gravados: { <fatia>: ["CT-001", …] }, só as que têm. Só a foto da `migration/` os guarda. */
+export function cenariosDasFatias(raiz, plan) {
+  const dir = path.join(raiz, plan, "fatias"); let nomes = []; try { nomes = fs.readdirSync(dir).sort(); } catch { /* sem fichas */ }
+  return Object.fromEntries(nomes.map((n) => path.join(dir, fichaDaPasta(n))).filter((f) => fs.existsSync(f)).map((f) => { const d = lerDoc(f); return [d.id, (featureDaFicha(raiz, f, d)?.feature?.cenarios ?? []).filter((c) => c.numero != null).map((c) => nomeCt(c.numero))]; }).filter(([id, cts]) => id && cts.length));
+}
 
 /** O que mudou na extração desde a foto. O id é fixo: a regra que mudou de lugar continua a mesma. */
 export function diferencaDe(foto, ext) {
@@ -244,7 +249,7 @@ export function diferencaDe(foto, ext) {
 export function atualizarDaExtracao({ projeto = ".", equipe = null, pasta = null, hoje = new Date().toISOString().slice(0, 10), gravar = false }) {
   const raiz = path.resolve(projeto), plan = planoDe(raiz, equipe), ler = lerDe(raiz, plan), c = coberturaDoProjeto({ projeto: raiz, equipe, pasta }), foto = fotoGravada(ler);
   if (!foto) {
-    if (gravar) { fs.writeFileSync(path.join(raiz, plan, FOTO), textoDaFoto(fotoDaExtracao(c.extracao, { hoje }))); mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar }); }
+    if (gravar) { fs.writeFileSync(path.join(raiz, plan, FOTO), textoDaFoto(fotoDaExtracao(c.extracao, { hoje, cenarios: c.extracao.decidida ? cenariosDasFatias(raiz, plan) : {} }))); mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar }); }
     return { primeira: true, gravou: gravar, arquivos: gravar ? [`${plan}/${FOTO}`, `${plan}/${MAPA}`] : [], itens: [] };
   }
   const d = diferencaDe(foto, c.extracao), abre = leitorDeIds(new Set([...Object.keys(foto.regras), ...c.extracao.regras.map((r) => r.id), ...c.extracao.perguntas.map((p) => p.id), ...Object.keys(foto.perguntas)]));
@@ -256,7 +261,7 @@ export function atualizarDaExtracao({ projeto = ".", equipe = null, pasta = null
   const mudou = { ...foto.mudou, ...Object.fromEntries(d.mudaram.map((x) => [x.id, hoje])) }, doDia = lerProvas(raiz, plan).filter((p) => p.em === hoje), grava = (f, t) => { fs.writeFileSync(path.join(raiz, plan, f), t); out.arquivos.push(`${plan}/${f}`); };
   const vencidas = { ...foto.vencidas, ...Object.fromEntries(d.mudaram.map((x) => [x.id, doDia.filter((p) => abre(p.regras).has(x.id)).map((p) => p.linha)])) };
   for (const id of Object.keys(vencidas)) if (!vencidas[id].length) delete vencidas[id];
-  grava(FOTO, textoDaFoto(fotoDaExtracao(c.extracao, { hoje, mudou, vencidas })));
+  grava(FOTO, textoDaFoto(fotoDaExtracao(c.extracao, { hoje, mudou, vencidas, cenarios: c.extracao.decidida ? cenariosDasFatias(raiz, plan) : {} })));
   mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar: true });
   return { ...out, arquivos: [...out.arquivos, `${plan}/${MAPA}`], gravou: true };
 }
