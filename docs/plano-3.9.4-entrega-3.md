@@ -74,8 +74,8 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
      (`apelidos`).
   2. o corpo da REG: as regras do grupo como R1…Rn, no bloco `**Validação:**` (o texto inteiro da regra como Condição, "O que
      acontece" vazio? ver a pergunta E3-B), um `sources` por condição, na ordem (`<unit>/requirements.md § <id>`, como a `fonte` das
-     `regras` da ficha, `arquivos.mjs:41`). O título da REG: o título da fatia (o grupo é o da fatia; o título já diz o
-     comportamento, item 12). Regra citada por duas fatias: fica na REG da primeira (ordem do rascunho) e a segunda a cita (`altera`).
+     `regras` da ficha, `arquivos.mjs:41`). O título da REG: ver a pergunta E3-B (PERG:64 diz que o agente o escreve e a CLI o
+     recebe pronto, mas o rascunho não tem onde). Regra citada por duas fatias: fica na REG da primeira (ordem do rascunho) e a segunda a cita (`altera`).
   3. o RNF: `textoDaCobertura` (`reversa.mjs:540-543`) e `lerPartes` (`:558-566`) ganham a tabela "Candidato a RNF" (colunas
      `Candidato a RNF | Unit | Tipo | Evidência | Decisão | Motivo | Por | Em`), gravada com os `unit.rnf` das units que migram;
      aceito, o agente roda `requisitos novo RNF` sem `--item` (`em-analise`); descartado, `Motivo` obrigatório (conferência na
@@ -227,3 +227,54 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
   3. no Kiro, a rápida é Quick Spec com `design.md` (`escrever.md:14`; `template/sa-plano/spec-kiro.md:86` "completo e Quick
      Spec"): ver a pergunta E3-E.
 
+## Ordem sugerida dos passos
+
+Cada linha é um commit ("3.9.4, entrega 3: …"), com o teste que prova e `npm test` em `cli/` verde. Os passos 4 a 6 dependem das
+respostas E3-A a E3-D; os outros, não.
+
+1. Leitura: o RF só da seção "Requisitos Funcionais", fora "Só no cálculo antigo" (item 8) — `reversa.test.mjs`.
+2. `requisitos.mjs`: a numeração do id exportada (`proximoId(raiz, sigla, func)`, usada pelo `novo` e pela montagem) e o
+   `--fonte` repetível no `novo` (R1, R3, R4) — `requisitos.test.mjs`.
+3. `projeto-do-rascunho/requisitos.mjs`, puro: `requisitosDaMigracao(c)` → [{ id, tipo, titulo, funcionalidade, corpo, sources,
+   situacao, verified, fatias }]: REG por grupo de regras 🟢 sem decisão aberta de cada fatia; RF das units que migram, com o item da
+   REG que cita; sem "Não vai", descartadas, 🟡, 🔴, HF, UC (item 8, R1, R2, R3, R4, R8) — `projeto-do-rascunho.test.mjs`.
+4. O "Já existe" na mesma lista: REG `implementado` com `verified` da linha, sem fatia; o RF todo no "Já existe" também (R7) —
+   idem.
+5. `requisitosAfetados` na migração: `altera` em toda fatia que toca a REG/RF, pela lista do passo 3 (R5) —
+   `projeto-do-rascunho.test.mjs` e o "a extração vira projeto" (`reversa.test.mjs`).
+6. A gravação: os arquivos no oficial (`requisitos/<unit>/`) e, com `formato_spec: openspec`, a spec base
+   `openspec/specs/<unit>/spec.md`; o `escrever` aceita caminhos da raiz (R1, R6) — `reversa.test.mjs` (`requisitos situacao`
+   mostra "falta aprovar"; "Fatias sem requisito" só as sem regra), e um teste com o `openspec` real se ele existir na máquina
+   (como os de `validar_spec`), senão só o formato.
+7. O delta liga o cenário ao requisito pelas `fontes` (os ids de regra do `sources`) (R10) — `requisitos.test.mjs`.
+8. `cobertura.md`: a tabela "Candidato a RNF" (gravação e leitura) e a conferência do descarte sem motivo (R2) — `reversa.test.mjs`.
+9. Fluxos e textos: `fluxo/travas.json:15` (a gravação da migração), `sa-prd/prd/passos/aprovar.md:19`, `sa-planejamento/projeto/
+   passos/cronograma.md` (o lote de aprovação), `refazer.md:11-13` e `origem-reversa.md:33` (a 🟡/🔴 vira REG na resposta),
+   `sa-refinar/detalhar/passos/artefatos.md` e `sa-refinar/regras.md:13-14` (R9), `template/sa-planejamento/projeto.md` (R3, R6, R7,
+   RNF) — `sabia fluxos`/os testes de fluxo.
+10. Fluxos do plano: `sa-plano/plano/passos/pesquisa.md` e `escrever.md`, `template/sa-plano/spec-kiro.md` e `spec-openspec.md`,
+    `skills/sabia/references/reversa.md:44-58` (R11, R12, R13), `sa-desenvolver/iniciar/passos/assumir.md:24-27` (R14).
+
+## Perguntas (o que nem o plano, nem as decisões, nem o código respondem)
+
+- **E3-A (o cenário na spec base).** Teste meu (OpenSpec 2.2.0): requisito da spec base sem `#### Scenario` faz o `archive` de
+  qualquer fatia daquela unit recusar ("Requirement must have at least one scenario"), e a montagem grava todos os RF/REG da unit.
+  - A. Cada requisito da base leva os cenários de `parity_tests/` das suas regras (`regra.cenarios`), e, sem nenhum, um cenário-
+    marcador como o `passosDoOpenSpec` já faz (`requisitos.mjs:679`: "Quando <título> / Então conforme o requisito").
+  - B. Só o marcador em todos (a base é provisória; a fatia o troca no MODIFIED).
+  - C. A spec base só recebe o requisito quando uma fatia o toca pela primeira vez (ADDED nessa fatia), contra a DEC do `altera` em
+    toda fatia.
+- **E3-B (o título e o corpo da REG).** DEC: o assunto é o grupo de regras da fatia; PERG:64: "o agente o escreve, a CLI recebe
+  pronto"; mas o rascunho (`rascunho.mjs:19`) não tem onde o agente diga o título nem a divisão por bloco (Validação, Cálculo…).
+  - A. A REG leva o título da fatia e um bloco só, as regras como R1…Rn com o texto inteiro; o especificador ajusta antes de aprovar.
+  - B. Uma tabela nova no rascunho ("Requisitos": Fatia | Título da REG | Regras), escrita pelo agente; sem ela, A.
+- **E3-C (o "Já existe" agrupado).** Uma REG por linha da tabela "Já existe" (título pelo `Onde`? pelo texto da primeira regra?) ou
+  as regras do "Já existe" juntam-se às REG das fatias da mesma unit? Opções: A. uma por linha, título = texto da primeira regra
+  (a linha é o grupo que a pessoa aprovou junto, `projeto.md:85`); B. uma por unit ("<unit>: já existe").
+- **E3-D ("Já existe" sem aprovador).** PM:274 manda `em-analise` com aviso; o template e a gravação (`projeto.md:85-86`,
+  `arquivos.mjs:98`) preenchem o "Aprovado por" com quem grava. A. Vale o template: quem grava é o aprovador, sempre `implementado`
+  (o aviso só no `cobertura.md` editado à mão); B. a linha sem "Aprovado por" no rascunho nasce `em-analise` (o `assinado` deixa de
+  preencher o `por` na migração).
+- **E3-E (P migrada no Kiro).** A rápida do Kiro é Quick Spec, com `design.md` (`escrever.md:14`). A. No Kiro a P migrada faz o
+  Quick Spec sem `design.md` (exceção nova); B. no Kiro, o `design.md` da Quick Spec fica, curto, sem a arquitetura alvo (o R14
+  "sem design" vale só no OpenSpec, onde a rápida já não tem).
