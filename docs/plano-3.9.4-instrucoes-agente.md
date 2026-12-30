@@ -13,4 +13,7 @@
   `npm test > /private/var/folders/cz/7nxmdbyj7_v5xzj0zwmm9x3c0000gn/T/opencode/e.log 2>&1; grep -E "^ℹ (pass|fail)|^✖" ...`.
 - Commit: `git commit -m "3.9.4, entrega N: ..."`, sem Co-Authored-By e sem menção a IA; depois `git push -q`. Marque o passo em
   `docs/RETOMAR-3.9.4.md` no mesmo commit.
+- Em `docs/RETOMAR-3.9.4.md`, antes de começar, escreva "em andamento: <passo>" sob o passo; ao fim de cada subpasso commitado, uma
+  linha com o que mudou (arquivos, funções, campos) e o commit; o que ficou para depois e por quê. Outro agente, noutra sessão, tem de
+  conseguir continuar só com isso.
 - Resposta final: até 12 linhas (o que mudou, os commits, a suíte, e as perguntas, se houver).

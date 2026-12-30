@@ -6,6 +6,18 @@
 - Regras: contexto pequeno; leitura longa e implementação por subagente, em passos pequenos, gravando e commitando a cada passo; o 502 da
   API: tentar de novo até cinco vezes e avisar. Commits só no nome do Daniel, sem coautoria. Testes: em `cli/`, `npm test`.
 
+## Como retomar numa sessão nova
+
+1. Leia este arquivo e `docs/plano-3.9.4-instrucoes-agente.md`.
+2. `git -C ~/Pessoal/sabia-394 log --oneline -15` e `git status`: o último commit diz o último passo; mudança sem commit é de um passo
+   interrompido (confira com `git diff --stat` e rode os testes da parte antes de continuar ou descartar).
+3. O próximo passo é o primeiro `[ ]` abaixo. Cada passo marcado tem uma linha com o que mudou e o commit.
+4. Lance um subagente por passo (ou dois passos pequenos), com o pedido "siga docs/plano-3.9.4-instrucoes-agente.md" e o texto do passo.
+5. Sem pergunta pendente, siga até o fim da 3.9.4 sem parar (pedido do Daniel, 30/12); só pare para uma decisão que nem o plano, nem as
+   decisões, nem o código respondem, e pergunte com opções embasadas.
+6. No fim de tudo: CHANGELOG da 3.9.4, a versão (só o último número), o merge na `main`, a tag `sabia-3.9.4`, o push, o CI (Linux, macOS,
+   Windows) verde, e avisar o Daniel para publicar no npm.
+
 ## Andamento
 
 - [x] Entrega 1, item 1 e 4: com `migration/`, só entra a regra que ela decide migrar, com o id `BR-MIGRAR-nnn` e o da unit; o catálogo da raiz deixa de ser fonte.
