@@ -60,18 +60,19 @@ function fluxosDe(texto, units) {
 }
 
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
- *  [{ de, para, tipo, obs }], telas: [{ nome, origem }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], contextos:
+ *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], contextos:
  *  [{ id, nome, texto, units, aPerguntar }] e fluxos (de fluxosDe) só com a migration/ } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
   const itens = (texto, secao) => [...linhasDe(texto)].filter((l) => l.item && l.titulos.some((x) => secao.test(limpo(x.texto)))).map((l) => l.item), doCampo = (ls, re) => ls.map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && re.test(m[1]) && !nada(m[2])).map((m) => limpo(m[2])).join("; ");
   const brief = t("migration_brief.md"), escopo = itens(brief, /^escopo/i);
   const par = { de: /^(origem|legado|m[óo]dulo|de$|tabela legada|campo legado)/, para: /^(destino|bounded|novo|para$|no alvo|alvo)/, tipo: /^(tipo|transforma)/, obs: /^(observa|notas?|justific)/ };
-  // sem o cenário de cada tela, vale o título "## Tela: nome" e a Origem dela
+  // sem o cenário de cada tela, vale o título "## Tela: nome", a Origem dela e as Transições de saída ("[A, B]")
   const telas = [];
   for (const l of linhasDe(t("target_screens.md"))) {
-    const m = l.titulo != null && /^Tela:?\s*(.+)$/i.exec(limpo(l.titulo));
-    if (m) telas.push({ nome: m[1], origem: "" }); else if (telas.length && !telas.at(-1).origem) { const o = /^\*\*Origem:?\*\*:?\s*(.+)$/i.exec(l.prosa ?? l.item ?? ""); if (o) telas.at(-1).origem = limpo(o[1]); }
+    const m = l.titulo != null && /^Tela:?\s*(.+)$/i.exec(limpo(l.titulo)), x = l.prosa ?? l.item ?? "";
+    if (m) telas.push({ nome: m[1], origem: "", transicoes: [] }); else if (telas.length && !telas.at(-1).origem && /^\*\*Origem:?\*\*/i.test(x)) telas.at(-1).origem = limpo(/^\*\*Origem:?\*\*:?\s*(.+)$/i.exec(x)?.[1]);
+    else if (telas.length && l.titulos.length && /^Tela:?/i.test(limpo(l.titulos.at(-1).texto))) { const s = /^\*\*Transi[çc][õo]es de sa[íi]da:?\*\*:?\s*(.+)$/i.exec(x); if (s) telas.at(-1).transicoes.push(...limpo(s[1]).replace(/^\[|\]$/g, "").split(/\s*[,;]\s*/).filter((y) => !nada(y))); }
   }
   const vivos = new Map();
   for (const f of fichasDe(t("risk_register.md"))) if (/^RISK-/.test(f.id) && !f.riscada && !vivos.has(f.id)) { const texto = campo(f, /^(descri|risco)/) || f.titulo; if (texto && !/^(encerrado|fechado)/i.test(campo(f, /^status/))) vivos.set(f.id, { id: f.id, texto, grau: campo(f, /^(severidade|impacto)/), dono: nada(campo(f, /^(owner|dono|respons)/)) ? "" : campo(f, /^(owner|dono|respons)/) }); }

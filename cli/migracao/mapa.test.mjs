@@ -77,6 +77,11 @@ test("a unit de cada .feature pela tabela Fluxos cobertos do parity_specs.md; se
   assert.equal(lerAlvo(pasta().sdd).fluxos, null);
 });
 
+test("as Transições de saída de cada tela do target_screens.md", () => {
+  const telas = "# T\n\n## Tela: menu\n**Origem**: `menu.cob:1`\n**Transições de saída**: [emprestimo, sair]\n\n### Especificação\n**Transições de saída**: [x]\n\n## Tela: sair\n**Origem**: `fim.cob:2`\n**Transições de saída**: [<próxima tela ou evento>]\n";
+  assert.deepEqual(lerAlvo(pasta({ extra: { "migration/target_screens.md": telas } }).sdd).telas, [{ nome: "menu", origem: "menu.cob:1", transicoes: ["emprestimo", "sair"] }, { nome: "sair", origem: "fim.cob:2", transicoes: [] }]);
+});
+
 test("os quatro modos de agrupar, a casa vazia que é pergunta e a regra que foge da parte dela", () => {
   const { p, sdd } = pasta(), e = lerExtracao(sdd, { confronto: path.join(p, ".sabia/local/confronto.md") }), s = sugestoesDe(e, lerAlvo(sdd));
   assert.equal(s.recomendado, "processo no destino");

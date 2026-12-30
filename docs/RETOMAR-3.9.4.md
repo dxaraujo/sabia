@@ -44,4 +44,9 @@
   - [x] unit → `.feature`: `lerAlvo().fluxos` ({ fluxo, arquivo, units }) da tabela "Fluxos cobertos" do `parity_specs.md` (colunas
     Unit(s) e Arquivo/Feature/Cenário/Teste); sem a tabela, `null`, e vale a `paridade` da regra (ids citados, `reversa.mjs`). O modelo
     do Reversa não tem essa tabela (o "Fluxos cobertos" só aparece no resumo do Inspector): o formato das colunas é suposição.
+  - [x] telas: `lerAlvo().telas[].transicoes`, da linha "**Transições de saída**: [A, B]" logo abaixo de "## Tela: nome" (a de
+    subseção, como a Especificação, não conta; o marcador `<…>` do modelo fica de fora).
+  - [ ] sem telas, a ordem pelo `handoff.md`: pulado. No modelo (`reversa-migrate/references/templates/handoff.md`) ele só tem a
+    "Ordem de leitura recomendada" dos artefatos e o "bottom-up" genérico (infraestrutura → dados → domínio → aplicação → bordas),
+    sem ordem de units nem de telas; ler isso como ordem das fatias seria inventar. As "dependências de dados" ficam para a entrega 2.
 - [ ] Entregas 2 a 5.
