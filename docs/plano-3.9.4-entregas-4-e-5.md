@@ -104,3 +104,55 @@ marcada como proposta. A Fonte da release da troca cita a estratégia (`migratio
 3. Fluxo `releases.md`, passo 1: quantas releases a troca leva sai da estratégia (Strangler Fig: incremental; Big Bang: uma janela;
    Parallel Run: prova longa, `reversa-strategist/references/migration-strategies.md:7-25`), e os Contras dizem qual release só fecha
    com o fluxo inteiro. Só texto.
+
+## Entrega 4, as conferências
+
+### Item 21. Toda regra tem destino e, se coberta, cenário
+
+**(a)** Já existe:
+- Sem destino: erro "regras 🟢 fora dos itens, do 'já existe' e do 'não vai'" (`errosDaCobertura`, `cli/migracao/reversa.mjs:529-531`,
+  pela `coberturaDe`, `:514-525`); o mapa tem o estado "sem destino" (`cli/migracao/mapa.mjs:74`).
+- Na montagem, a regra sem cenário em `parity_tests/` já é erro se não vai a uma fatia de implementação que espera a de especificação
+  do épico (`errosDaEspecificacao`, `cli/acoes/projeto-do-rascunho/migracao.mjs:55-69`, entrega 2). Logo, no rascunho, "coberta sem
+  cenário ligado" já trava: o "passa a avisar" do PM:132 só tem o que fazer no projeto gravado.
+- A ficha migrada guarda `regras[].fonte` = `<unit>/requirements.md § <id>` (`arquivos.mjs:51`) e o `.feature` da fatia leva a tag
+  do id da unit em cada cenário (`featureDaFatia`, `cli/migracao/fatias.mjs:23-27`, E3-G).
+- A conferência do projeto gravado já lê o `.feature` da ficha (`conferirCenarios`, `cli/conferencia/conferencia.mjs:171-187`) e já
+  tem a parte só da migração (`conferirReferencias`, `:190-198`, chamada em `:281`; `migracao.decidida`, `:206`).
+
+**(b)** Falta: no projeto gravado (a extração mudou, a ficha foi editada, a de especificação fechou sem escrever), o aviso da regra da
+ficha sem nenhum cenário com a tag do id dela; não vale para a fatia que ainda espera a de especificação do épico (o `depende de` com
+uma fatia `tipo_fatia: especificação` não concluída), nem para a de fundação. A descartada e a sem decisão não entram (DEC:20-22).
+
+**(c)** Passos:
+1. `cli/conferencia/conferencia.mjs`: função `regrasSemCenario(d, feature, { espera })` → os ids de `d.regras[].fonte` (o que vem depois
+   do `§`) sem cenário com a tag `@<id>`; chamada em `conferirDocumento` só com `migracao?.decidida` e a ficha com `tipo_fatia`
+   implementação ou paridade; aviso (`trava: false`) "EMP-03 está na fatia e nenhum cenário do <feature> a cita (@EMP-03)". O "espera"
+   sai das `linhas` do backlog (a dependência de especificação aberta). Teste no teste da conferência (procurar o de
+   `tituloDePrefixo` em `cli/conferencia/*.test.mjs`): fatia com regra sem tag → aviso; com a tag → nada; esperando a de
+   especificação → nada.
+2. Fluxo da conferência/sincronia (o texto que lista o que a conferência avisa, se houver lista) e o `sa-planejamento` `itens.md`:
+   uma linha. Só texto.
+
+### Item 22. A decisão tem prazo
+
+**(a)** Já existe:
+- O prazo: sem `Até`, a véspera do período do primeiro item que a pergunta segura, nunca antes de hoje; a que segura release, a véspera
+  da primeira fatia dela (`perguntasComPrazo`, `cli/acoes/projeto-do-rascunho/arquivos.mjs:20-28`, entrega 2 passo 8c). A vencida
+  avisa (`cli/migracao/sincronia.mjs:105-106`).
+- Toda decisão que segura fatia já é pergunta: a decisão humana aberta e a ambiguidade pendente viram `ext.perguntas`
+  (`reversa.mjs:291-335`), e a lacuna 🔴 sem pergunta com dono é erro (`errosDaCobertura`, `reversa.mjs:532`, pela Fonte da pergunta,
+  `comDono`, `:518`). A pergunta sem Segura é erro (`rascunho.mjs:66`).
+- Falta de ligação: nada confere que a pergunta que cita a regra (na Fonte) segura a fatia que leva a regra; uma pergunta que cita
+  `EMP-04` mas segura outra fatia passa, e o prazo sai pela fatia errada (PERG:90-91: "falta só o `Segura` delas apontar a fatia
+  da regra").
+
+**(b)** Falta: erro no rascunho da migração quando a pergunta cita (na Fonte) uma regra que está numa fatia (`cob.porItem`) e não segura
+essa fatia; assim o prazo de toda decisão que bloqueia uma fatia é a véspera dela.
+
+**(c)** Passos:
+1. `cli/acoes/projeto-do-rascunho/migracao.mjs`: `errosDasPerguntas({ rascunho, cob, ext })`, entra em `errosDaMigracao` (`:107`):
+   "a pergunta "…" cita EMP-04, que está em F2: ela segura F2". Os ids pela mesma leitura da cobertura (`leitorDeIds`, como em
+   `coberturaDe`). Teste em `cli/migracao/reversa.test.mjs` (o do rascunho com perguntas; o exemplo `cli/exemplos/migracao.mjs:55`
+   já segura a fatia certa: conferir que continua sem erro).
+2. Template `template/sa-planejamento/projeto.md:99` e `itens.md:49-50`: "a pergunta segura as fatias das regras que ela cita". Só texto.
