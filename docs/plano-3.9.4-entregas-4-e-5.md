@@ -58,3 +58,49 @@ Para cada item: (a) o que já existe, arquivo:linha; (b) o que falta; (c) os pas
 4. Template `template/sa-planejamento/projeto.md` (o que a gravação faz, perto de `:101`) e o fluxo `releases.md` (passo 1): a frase
    nos Objetivos ("o operador consegue X de ponta a ponta") e as quatro linhas que a gravação escreve. Só texto; os testes de
    compilação dos fluxos na suíte.
+
+### Item 10. A ordem pelo fluxo do sistema novo
+
+**(a)** Já existe:
+- `lerAlvo` dá `telas: [{ nome, origem, transicoes }]` (`cli/migracao/alvo.mjs:76-81`); o `textoDoAlvo` mostra as telas sem as
+  transições (`alvo.mjs:158`, "Telas com leiaute": só nome e origem). Nenhum outro uso de `transicoes` no CLI.
+- O `handoff.md` não tem ordem por contexto (só "bottom-up", `reversa-migrate/references/templates/handoff.md:77`) e o
+  `target_domain_model.md` não tem campo de dependência (PERG, item 10); a ordem padrão do Sabiá já é a do handoff
+  (`fluxo/sa-planejamento/projeto/passos/itens.md:47-48`).
+- A ordem é proposta do agente e decisão de quem tem `produto` (`releases.md:10-19`); o CLI já confere que quem o item espera não está
+  numa release depois (`releases.md:11-12`; `dependeDasReleases` em `plano.mjs:55`).
+
+**(b)** Falta: o agente ver as transições (hoje o comando as lê e não mostra) e a regra escrita no fluxo `releases.md` (as três fontes
+do PM:89-92, com o caminho sem fonte: propõe e pergunta a quem tem `produto`, dizendo que não achou). Nada no cálculo.
+
+**(c)** Passos:
+1. `textoDoAlvo` (`alvo.mjs:158`): a linha da tela ganha `→ <transições>` quando há. Teste em `cli/migracao/mapa.test.mjs` (`:61`,
+   o `textoDoAlvo`), com a fixture de `target_screens.md` ganhando uma "Transições de saída" se ainda não tem.
+2. Fluxo `fluxo/sa-planejamento/projeto/passos/releases.md`, passo 1: na migração, a ordem das releases sai das transições das telas
+   (`npx sabia reversa migracao`, Telas), depois da ordem de construção do `handoff.md` e das dependências de dados do
+   `target_domain_model.md`; sem fonte, propõe e pergunta a quem tem `produto`, dizendo que não achou. Só texto (suíte).
+
+### Item 11. Os outros dados da release (a estratégia, a release que só fecha com o fluxo inteiro)
+
+**(a)** Já existe:
+- A Prova e o Portão: item 9 acima.
+- O `migration_strategy.md` não é lido nem está em `AGENTES` (`alvo.mjs:11`; o `grep migration_strategy` em `cli/migracao/alvo.mjs`
+  dá 0; a PERG:52 diz que está: não está). Modelo: Estratégias A/B/C com Prós/Contras (`migration_strategy.md:17-26`),
+  "Recomendação do Strategist" (`:43-45`), "Decisão humana › Estratégia escolhida" (`:51-55`).
+- As fatias da troca já saem dos passos do `cutover_plan.md` (`fatiasDaTroca`, `alvo.mjs:112-115`). Quantas releases a troca leva é
+  proposta do agente com o ok de quem tem `produto`, citando a estratégia na Fonte (PERG, item 11).
+
+**(b)** Falta: ler a estratégia escolhida (nome e Contras) e mostrá-la ao agente; sem a "Decisão humana" preenchida, a recomendação,
+marcada como proposta. A Fonte da release da troca cita a estratégia (`migration_strategy.md › Estratégia escolhida`).
+
+**(c)** Passos:
+1. `alvo.mjs`: `AGENTES` ganha `"migration_strategy.md": "Strategist"`; `lerAlvo` dá `estrategia: { nome, escolhida: bool, contras: [texto] }
+   | null` (a escolhida pela letra da "Decisão humana"; sem ela, a da "Recomendação", `escolhida: false`). `textoDoAlvo` mostra
+   "Estratégia: <nome> (escolhida | recomendada, a confirmar com quem tem produto)" e os Contras. Teste em `cli/migracao/mapa.test.mjs`
+   (as duas formas e o arquivo que falta em `faltam`). Atenção: o `faltam` novo muda a saída do `reversa migracao` nos testes que
+   contam os arquivos que faltam (procurar `Não há, e quem faz` em `migracao/*.test.mjs`).
+2. `montarRoadmap` (passo 3 do item 9): a Fonte da última release diz também `migration_strategy.md › <nome>`. Teste no mesmo
+   `projeto-do-rascunho.test.mjs`.
+3. Fluxo `releases.md`, passo 1: quantas releases a troca leva sai da estratégia (Strangler Fig: incremental; Big Bang: uma janela;
+   Parallel Run: prova longa, `reversa-strategist/references/migration-strategies.md:7-25`), e os Contras dizem qual release só fecha
+   com o fluxo inteiro. Só texto.
