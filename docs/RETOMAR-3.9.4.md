@@ -43,7 +43,8 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d37e43375ffeYTIqE8K9rEiSJC | entrega 2, passo 9 | terminado (`a36436c4`, `5307ad45`, `e0de0401`, e `465d557b`) |
 | 30/12 | ses_d37d815feffe0I6MgygqxaGXL2 | entrega 2, passo 10 | terminado (`46a1fec2`, `192b588e`, `a1545237`, `8b9a9d45`, `3656ec65`) |
 | 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | terminado (`3eb03eea`, `e99a6cd1`, `36b8fa00`) |
-| 30/12 | ses_d37ac8eceffeXo5PTZEfbw4lv9 | levantamento dos passos da entrega 3 | terminado: `docs/plano-3.9.4-entrega-3.md` (`655cc6d5`..`c5ea472e`), depois de um 502; perguntas E3-A a E3-E |
+| 30/12 | ses_d37ac8eceffeXo5PTZEfbw4lv9 | levantamento dos passos da entrega 3 | terminado: `docs/plano-3.9.4-entrega-3.md` (`655cc6d5`..`c5ea472e`), depois de um 502; perguntas E3-A a E3-E (respondidas) |
+| 30/12 | (o próximo) | entrega 3, passos 1 e 2 | em curso |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -286,7 +287,17 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
 - [ ] Entrega 3 (item 8 e o Anexo R1 a R14): fatos e decisões em `docs/plano-3.9.4-entregas-3-a-5-perguntas.md` e nas decisões.
   - [x] levantamento dos passos em `docs/plano-3.9.4-entrega-3.md` (10 passos; `655cc6d5`..`c5ea472e`). Perguntas abertas: E3-A
     (cenário na spec base: o `archive` recusa requisito da base sem cenário, teste de 30/12), E3-B (título e corpo da REG), E3-C
-    ("Já existe" agrupado), E3-D ("Já existe" sem aprovador), E3-E (P migrada no Kiro). Os passos 1-3 e 7-10 não dependem delas.
+    ("Já existe" agrupado), E3-D ("Já existe" sem aprovador), E3-E (P migrada no Kiro). Os passos 1-3 e 7-10 não dependem delas. Respondidas em 30/12 (decisões, "Entrega 3, o levantamento").
+  - [ ] 1. o RF só da seção "Requisitos Funcionais", fora "Só no cálculo antigo"
+  - [ ] 2. a numeração do id exportada; `requisitos novo --fonte` repetível
+  - [ ] 3. a lista pura de REG (🟢 sem decisão aberta) e RF das units que migram (título da REG = o da fatia)
+  - [ ] 4. o "Já existe" como REG `implementado` (uma por linha; sem aprovador, `em-analise`)
+  - [ ] 5. `altera` em toda fatia que toca o requisito
+  - [ ] 6. a gravação no oficial `requisitos/<unit>/` e na spec base `openspec/specs/<unit>/` (com os cenários ou o marcador)
+  - [ ] 7. o delta liga o cenário ao requisito pelos ids de `sources`
+  - [ ] 8. a tabela "Candidato a RNF" no `cobertura.md`
+  - [ ] 9. os fluxos e textos: trava, PRD, 🟡/🔴 viram REG na resposta, refinamento
+  - [ ] 10. os fluxos do plano: arquitetura alvo no design, `tasks.md` da unit para consulta, P na `rapida` (Kiro sem `design.md`)
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
 - Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e
   homologação obrigatória (item 14, passo 4); entra na entrega 4 (as conferências).
