@@ -363,6 +363,13 @@ test("com a migration/, o tamanho declarado diferente do dos cenários e a G ou 
   assert.deepEqual(avisos(RASCUNHO.replace("| plano de virada | fundação | reforçada |", "| plano de virada | paridade | padrão |")), ["F4 é de paridade e está com verificação padrão: a reforçada pede dupla revisão e homologação"]);
 });
 
+test("com a migration/, a marca de integração externa ou sincronização com o legado pede G e a verificação reforçada", () => {
+  const integra = (rasc) => rasc.replace("| Fonte | Tipo de fatia | Verificação |\n|---|---|---|---|---|---|---|---|---|---|", "| Fonte | Tipo de fatia | Verificação | Integração |\n|---|---|---|---|---|---|---|---|---|---|---|").replace("| EMP-06 | implementação | padrão |", "| EMP-06 | implementação | padrão | sim |");
+  assert.deepEqual(lerRascunho(integra(RASCUNHO)).itens.filter((i) => i.integracao).map((i) => i.ref), ["F2"]);
+  assert.deepEqual(projeto(integra(RASCUNHO)).roda().avisos, ["F2 é de integração externa ou sincronização com o legado: G, não P (vale o declarado)", "F2 é de integração externa ou sincronização com o legado e está com verificação padrão: a reforçada pede dupla revisão e homologação"]);
+  assert.deepEqual(projeto(integra(RASCUNHO).replace("| Reservar o livro | P |", "| Reservar o livro | G |").replace("| implementação | padrão | sim |", "| implementação | reforçada | sim |")).roda().avisos, []);
+});
+
 test("com a migration/, a regra sem cenário vai à fatia de implementação, que espera a de especificação do épico, uma por épico", () => {
   const erros = (rasc) => projeto(rasc).roda().erros;
   // EMP-01 tem cenário no 01-limite.feature; EMP-02..03 e EMP-NEG-01, não: F1 tem de esperar F5

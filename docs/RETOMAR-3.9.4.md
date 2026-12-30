@@ -38,7 +38,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d384e94dfffe7s38i82RB4Obht | entrega 2, passo 5 | terminado (`12bb8756`, `ca44d0f0`), depois de um 502 |
 | 30/12 | ses_d3837dc66ffef1a4ROX90MZSNP | entrega 2, passo 6 | terminado (`546c9329`, `d438b7ff`, `d6a17b05`) |
 | 30/12 | ses_d38209250ffetXiKO4nn2Zn32z | entrega 2, passo 7a e 7b | terminado (`25a71e60`, `cfec3cd2`), depois de um 502 |
-| 30/12 | ses_d380c5236ffe0hUytJUm5fX74A | entrega 2, passos 7c, 7d e 7e (a marca de integração) | em curso |
+| 30/12 | ses_d380c5236ffe0hUytJUm5fX74A | entrega 2, passos 7c, 7d e 7e (a marca de integração) | terminado (`8a930c37`, `f412a8cc` e o do 7e) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -146,7 +146,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       erro na montagem com a `migration/`. `conferencia/conferencia.mjs`: `migracaoDaPasta` ganha `decidida` (a foto tem decisão) e
       o `conferirFontes` avisa (trava: false) o título no item aberto. Testes em `reversa.test.mjs` e `conferencia.test.mjs`; texto
       em `itens.md`.
-  - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
+  - [x] 7. o rascunho: tamanho, verificação, especificação, código morto
     - [x] 7a. `projeto-do-rascunho/avisos.mjs` `avisosDoTamanho` (só com `epicos`, isto é, com a `migration/`): os cenários da
       fatia são os `cenarios` das regras que ela cita (`cob.porItem`), sem repetir; com algum (fora o `@meta`), o declarado diferente
       de `tamanhoPorCenarios` (aberta = alguma regra com `decisao.aberta`) é aviso ("F1 tem 1 cenário: P, não M (vale o declarado)");
@@ -173,7 +173,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       regex) alimenta `fatiasDaTroca` e `faltamNaTroca(titulos, { virada })` (as seis que nenhum título diz; a Virada do rascunho
       conta como a decisão de seguir). `avisos.mjs` `avisoDaTroca`: o épico com Fonte `troca` sem alguma das seis é aviso. O
       `RASCUNHO` de `reversa.test.mjs` ganhou T1..T5 sob E3. Testes em `reversa.test.mjs`; texto no template e em `itens.md`.
-    - [ ] 7e (a marca de integração): em andamento.
+    - [x] 7e. a marca de integração: a tabela de itens ganha a coluna opcional **Integração** (`sim`/vazia; `lerRascunho` dá
+      `integracao` booleano). `avisos.mjs` `avisosDoTamanho` passa `integracao` a `tamanhoPorCenarios` (a marcada é G mesmo sem
+      cenário: "F2 é de integração externa ou sincronização com o legado: G, não P (vale o declarado)") e a `verificacaoDe` (com
+      `padrão`, aviso). O agente a escreve tirando das Bordas com o legado e do Backfill e delta (não há leitura desses no CLI). Teste
+      em `reversa.test.mjs`; texto no template e em `itens.md`. A gravação na ficha (como a do tipo e da verificação) é o passo 8.
+  - O passo 7 está feito (7a a 7e).
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)

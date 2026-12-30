@@ -35,6 +35,8 @@ O inventário confirmado.
   Esquema do Cenário vale 1 e o `@meta` não conta): P até 5, M de 6 a 12, G acima de 12 ou com decisão aberta. O declarado
   diferente é aviso, e vale o declarado; a fatia sem cenário segue o declarado. A fatia G ou de paridade (e a de integração
   externa ou sincronização com o legado) tem a verificação reforçada: com `padrão`, o `npx sabia projeto` avisa.
+- Com a `migration/`, a fatia de integração externa ou de sincronização com o legado (das Bordas com o legado e do Backfill e
+  delta da migração) ganha `sim` na coluna **Integração**: é G e reforçada; o declarado diferente, o `npx sabia projeto` avisa.
 - Com a `migration/`, a regra sem cenário em `parity_tests/` vai a uma fatia de implementação da unit dela, que depende (Depende
   de) da fatia de especificação do mesmo épico; a de especificação é uma por épico e escreve os cenários no `.feature` daquela.
   Sem isso, o `npx sabia projeto` recusa.

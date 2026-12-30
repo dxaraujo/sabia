@@ -9,14 +9,14 @@ import { TERMINAL, lerDepende } from "../../projeto/backlog.mjs";
 const TIPOS = new Set(["épico", "fatia", "bug"]);
 
 /** O rascunho lido: { releases: [{ release, dentro_de, objetivos }], itens: [{ ref, tipo, titulo, tamanho, pai, release,
- *  depende, fonte, tipo_fatia, verificacao }], extracao, confronto, existe: [{ regras, onde }],
+ *  depende, fonte, tipo_fatia, verificacao, integracao }], extracao, confronto, existe: [{ regras, onde }],
  *  perguntas: [{ pergunta, dono, segura, fonte }], fora: [{ regras, motivo }], politica, virada, molde }. A `Ref` é
  *  provisória (E1, F1) ou o id de um item que já está no backlog; as últimas são da origem Reversa. */
 export function lerRascunho(texto) {
   return {
     ...lerPartes(texto),
     releases: tabela(texto, "Release").filter((l) => valorDaCelula(l.Release)).map((l) => ({ release: valorDaCelula(l.Release), dentro_de: valorDaCelula(l["Dentro de"]) || null, objetivos: valorDaCelula(l.Objetivos) })),
-    itens: tabela(texto, "Ref").filter((l) => valorDaCelula(l.Ref)).map((l) => ({ ref: valorDaCelula(l.Ref), tipo: minusculas(valorDaCelula(l.Tipo)), titulo: valorDaCelula(l["Título"]), tamanho: valorDaCelula(l["Tam."]).toUpperCase(), pai: valorDaCelula(l.Pai) || null, release: valorDaCelula(l.Release) || null, depende: lerDepende(l["Depende de"]), fonte: valorDaCelula(l.Fonte), tipo_fatia: minusculas(valorDaCelula(l["Tipo de fatia"])) || null, verificacao: minusculas(valorDaCelula(l["Verificação"])) || null })),
+    itens: tabela(texto, "Ref").filter((l) => valorDaCelula(l.Ref)).map((l) => ({ ref: valorDaCelula(l.Ref), tipo: minusculas(valorDaCelula(l.Tipo)), titulo: valorDaCelula(l["Título"]), tamanho: valorDaCelula(l["Tam."]).toUpperCase(), pai: valorDaCelula(l.Pai) || null, release: valorDaCelula(l.Release) || null, depende: lerDepende(l["Depende de"]), fonte: valorDaCelula(l.Fonte), tipo_fatia: minusculas(valorDaCelula(l["Tipo de fatia"])) || null, verificacao: minusculas(valorDaCelula(l["Verificação"])) || null, integracao: minusculas(valorDaCelula(l["Integração"])) === "sim" })),
   };
 }
 

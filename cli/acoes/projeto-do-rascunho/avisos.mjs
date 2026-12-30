@@ -25,17 +25,20 @@ function semRelease({ rascunho, linhas }) {
   return rascunho.itens.filter((i) => i.tipo !== "épico" && !i.release && !doPai(i) && semValor(linhas.find((l) => mesmoId(l.id, i.ref))?.release)).map((i) => i.ref);
 }
 
-/** Com a `migration/`: o tamanho da fatia que leva cenários é o da conta (`tamanhoPorCenarios`), mas vale o declarado; a fatia G ou
- *  de paridade não fica com a verificação padrão. */
+const INTEGRACAO = "integração externa ou sincronização com o legado";
+
+/** Com a `migration/`: o tamanho da fatia que leva cenários, ou que tem a marca de integração, é o da conta (`tamanhoPorCenarios`),
+ *  mas vale o declarado; a fatia G, de paridade ou de integração não fica com a verificação padrão. */
 function avisosDoTamanho({ rascunho: r, migracao: { ext, cob } }) {
   const regras = new Map(ext.regras.map((x) => [x.id, x]));
   return r.itens.filter((i) => i.tipo === "fatia").flatMap((i) => {
     const rs = (cob.porItem.get(i.ref) ?? []).map((id) => regras.get(id)).filter(Boolean), vistos = new Set();
     const cenarios = rs.flatMap((x) => x.cenarios).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`));
-    const n = cenarios.filter((c) => !c.tags.includes("@meta")).length, calculado = n && tamanhoPorCenarios(cenarios, { aberta: rs.some((x) => x.decisao?.aberta) });
+    const n = cenarios.filter((c) => !c.tags.includes("@meta")).length, calculado = (n || i.integracao) && tamanhoPorCenarios(cenarios, { aberta: rs.some((x) => x.decisao?.aberta), integracao: i.integracao });
+    const porque = i.integracao ? `${i.ref} é de ${INTEGRACAO}` : `${i.ref} tem ${plural(n, "cenário", "cenários")}${calculado === "G" && n <= 12 ? " e decisão aberta" : ""}`;
     return [
-      calculado && i.tamanho && calculado !== i.tamanho && `${i.ref} tem ${plural(n, "cenário", "cenários")}${calculado === "G" && n <= 12 ? " e decisão aberta" : ""}: ${calculado}, não ${i.tamanho} (vale o declarado)`,
-      i.verificacao === "padrão" && verificacaoDe({ tamanho: i.tamanho, tipo_fatia: i.tipo_fatia }) === "reforçada" && `${i.ref} é ${i.tipo_fatia === "paridade" ? "de paridade" : "G"} e está com verificação padrão: a reforçada pede dupla revisão e homologação`,
+      calculado && i.tamanho && calculado !== i.tamanho && `${porque}: ${calculado}, não ${i.tamanho} (vale o declarado)`,
+      i.verificacao === "padrão" && verificacaoDe({ tamanho: i.tamanho, tipo_fatia: i.tipo_fatia, integracao: i.integracao }) === "reforçada" && `${i.ref} é ${i.tipo_fatia === "paridade" ? "de paridade" : i.tamanho === "G" ? "G" : `de ${INTEGRACAO}`} e está com verificação padrão: a reforçada pede dupla revisão e homologação`,
     ];
   });
 }
