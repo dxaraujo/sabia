@@ -36,7 +36,7 @@
   (pelo texto?) e "reproduzir/corrigir" a "migrar/descartar", o que seria inventar. Hoje a divergência é só mostrada (não é pergunta
   nem aviso). Para o Daniel: a `migration/` cita a divergência (Origem `§ Divergências · D-01`)? e qual decisão discorda de qual?
 - [ ] Entrega 1, seções do `requirements.md`: Critérios de Aceitação e Divergências conferidas (acima, à espera).
-- [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
+- [x] Entrega 1, item 5 (falta só a ordem pelo `handoff.md`, sem formato no modelo): as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
   - A leitura nova mora em `alvo.mjs` e sai no objeto do `lerAlvo` (sem export novo); o que já estava no `reversa.mjs` fica lá.
   - [x] contextos: `lerAlvo().contextos` ({ id `BC-nn`, nome, texto, units, aPerguntar }), do `## Bounded contexts` / `### BC-nn: nome`;
     as units são as que o título ou o texto citam (nome da pasta ou título do requirements.md, sem acento nem caixa). Sem
@@ -53,4 +53,5 @@
     (a linha cujo componente ou responsabilidade cita a unit; o modelo não tem a coluna), senão pela linha do Mapeamento do
     `topology_decision.md` que cita a unit ou cujo bounded context novo é o contexto dela; sem nada, "a definir" e o aviso em
     `lerAlvo().avisos` (mostrado no `textoDoAlvo`). O módulo legado de sigla curta (`emp`) não liga sozinho à unit (`emprestimo`).
-- [ ] Entregas 2 a 5.
+- [ ] Entrega 2 (itens 6, 7, 12 a 20, 29): levantamento em `docs/plano-3.9.4-entrega-2.md`.
+- [ ] Entregas 3 a 5.
