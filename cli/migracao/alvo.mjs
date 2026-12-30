@@ -60,7 +60,8 @@ function fluxosDe(texto, units) {
 }
 
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
- *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], contextos:
+ *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], cutover:
+ *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), contextos:
  *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
@@ -88,13 +89,22 @@ export function lerAlvo(pasta) {
   return { tem, contextos, fluxos: tem ? fluxosDe(t("parity_specs.md"), units) : null, onde, avisos: semOnde.length ? [`onde mexer a definir (sem Local no alvo no target_architecture.md nem linha no Mapeamento do topology_decision.md): ${semOnde.join(", ")}`] : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
     escopo: { inclui: doCampo(escopo, /^inclu/i), exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
     modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
-    virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }) };
+    virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }),
+    cutover: linhasDaTabela(t("cutover_plan.md"), /^passos do cutover/i, { passo: /^passo/, dono: /^(owner|dono|respons)/, n: /^#$/, duracao: /^dura/, reversivel: /^revers/ }).filter((p) => p.passo) };
 }
+
+/** As fatias do épico de troca: as seis do plano (a decisão de seguir é a Virada, a última) e, antes dela, uma por passo da tabela
+ *  "Passos do cutover" do cutover_plan.md. → [{ titulo, tipo_fatia, fonte, virada }] */
+const fatiasDaTroca = (cutover) => [
+  ...[["O comparador do legado com o novo", "paridade"], ["A decisão em paralelo", "fundação"], ["O roteamento para o novo", "fundação"], ["O plano de volta", "fundação"], ["A homologação com usuários", "paridade"]].map(([titulo, tipo_fatia]) => ({ titulo, tipo_fatia, fonte: "troca", virada: false })),
+  ...cutover.map((p, k) => ({ titulo: p.passo, tipo_fatia: "fundação", fonte: `cutover_plan.md · passo ${p.n || k + 1}`, virada: false })),
+  { titulo: "A decisão de seguir ou não (a Virada)", tipo_fatia: "fundação", fonte: "troca", virada: true }];
 
 /** Os épicos da migração: um por contexto, com as units dele e a conta das regras delas (as que migram, as descartadas e as com
  *  decisão pendente), mais os de fundação, paridade e troca, sem units. Grande é o contexto com mais de 40 regras e mais que o dobro
  *  da média dos outros, como a casa do molde. A unit em dois contextos ou em nenhum e o contexto que não cita unit são avisos: o
- *  agente pergunta. → { epicos: [{ contexto, tipo, nome, units, regras: { migram, descartadas, pendentes }, grande }], avisos } */
+ *  agente pergunta. O de troca traz as `fatias` (fatiasDaTroca). → { epicos: [{ contexto, tipo, nome, units, regras: { migram,
+ *  descartadas, pendentes }, grande, fatias? }], avisos } */
 export function epicosDoAlvo(ext, alvo) {
   if (!alvo.tem) return { epicos: [], avisos: [] };
   const vivas = ext.regras.filter((r) => !r.riscada), conta = (us) => ({ migram: vivas.filter((r) => us.includes(r.unit) && !r.decisao?.aberta).length, descartadas: ext.descartadas.filter((d) => us.includes(d.unit)).length, pendentes: vivas.filter((r) => us.includes(r.unit) && r.decisao?.aberta).length });
@@ -108,7 +118,7 @@ export function epicosDoAlvo(ext, alvo) {
   for (const c of alvo.contextos.filter((x) => x.aPerguntar)) avisos.push(`o contexto ${nome(c)} não cita unit: pergunte quais units ele junta, ou se fica fora`);
   for (const e of doContexto.filter((x) => x.grande)) avisos.push(`o contexto ${nome(e)} tem ${total(e)} regras: divida pelas units (${e.units.join(", ")})`);
   const sem = (tipo, n) => ({ contexto: null, tipo, nome: n, units: [], regras: { migram: 0, descartadas: 0, pendentes: 0 }, grande: false });
-  return { epicos: [...doContexto, sem("fundação", "Fundação"), sem("paridade", "Paridade"), sem("troca", "Troca")], avisos };
+  return { epicos: [...doContexto, sem("fundação", "Fundação"), sem("paridade", "Paridade"), { ...sem("troca", "Troca"), fatias: fatiasDaTroca(alvo.cutover ?? []) }], avisos };
 }
 
 /** O que a migração do Reversa diz além das regras, no terminal. */
@@ -120,5 +130,5 @@ export function textoDoAlvo(a, epicos = null) {
     ...bloco(`Módulos, do antigo para o novo (${a.modulos.length})`, a.modulos.map(seta)), ...bloco(`Dados, do antigo para o novo (${a.dados.length})`, a.dados.map(seta)), ...(semPar.length ? [`! ${plural(semPar.length, "origem de dados", "origens de dados")} sem par no novo: ${semPar.map((d) => d.de).join(", ")}`] : []),
     ...bloco(`Telas com leiaute (${a.telas.length})`, a.telas.map((x) => `${x.nome}${x.origem ? ` · de ${x.origem}` : ""}`)), ...bloco(`Riscos abertos (${a.riscos.length})`, a.riscos.map((r) => `${r.id}${r.grau ? ` [${r.grau}]` : ""} ${r.texto}${r.dono ? ` · ${r.dono}` : " · sem dono"}`)),
     ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`)), ...a.avisos.map((x) => `! ${x}`),
-    ...(epicos ? [...bloco(`Épicos por contexto (${epicos.epicos.length})`, epicos.epicos.map((e) => `${e.contexto ?? (e.tipo === "contexto" ? "unit" : e.tipo)} · ${e.nome}${e.units.length ? ` · ${e.units.join(", ")} · ${[[e.regras.migram, "migra", "migram"], [e.regras.descartadas, "descartada", "descartadas"], [e.regras.pendentes, "pendente", "pendentes"]].filter(([n]) => n).map(([n, um, varios]) => plural(n, um, varios)).join(" · ") || "sem regras"}` : ""}`)), ...epicos.avisos.map((x) => `! ${x}`)] : [])].join("\n");
+    ...(epicos ? [...bloco(`Épicos por contexto (${epicos.epicos.length})`, epicos.epicos.map((e) => `${e.contexto ?? (e.tipo === "contexto" ? "unit" : e.tipo)} · ${e.nome}${e.units.length ? ` · ${e.units.join(", ")} · ${[[e.regras.migram, "migra", "migram"], [e.regras.descartadas, "descartada", "descartadas"], [e.regras.pendentes, "pendente", "pendentes"]].filter(([n]) => n).map(([n, um, varios]) => plural(n, um, varios)).join(" · ") || "sem regras"}` : ""}`)), ...bloco("Fatias da troca", (epicos.epicos.find((e) => e.tipo === "troca")?.fatias ?? []).map((f) => `${f.titulo} · ${f.tipo_fatia}${f.fonte === "troca" ? "" : ` · ${f.fonte}`}`)), ...epicos.avisos.map((x) => `! ${x}`)] : [])].join("\n");
 }

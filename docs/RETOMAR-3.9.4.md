@@ -108,6 +108,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       contexto na Fonte do rascunho, o `sabia projeto` sem molde e o aviso de contexto grande no lugar do da casa (`avisos.mjs`).
   - [ ] 5. processos sem extração e as fatias da troca
     - em andamento: passo 5 (ses_d384e94dfffe7s38i82RB4Obht)
+    - [x] 5a. as fatias da troca: `lerAlvo().cutover` ([{ passo, dono, n, duracao, reversivel }], da tabela de "## Passos do cutover"
+      do `cutover_plan.md`; o marcador `<…>` do modelo fica de fora); `epicosDoAlvo` dá ao épico de troca `fatias` ([{ titulo,
+      tipo_fatia, fonte, virada }]: comparador e homologação com usuários `paridade`; decisão em paralelo, roteamento, plano de volta
+      `fundação`; uma `fundação` por passo do cutover, Fonte `cutover_plan.md · passo n`; por último a decisão de seguir, `virada: true`).
+      `textoDoAlvo` mostra "Fatias da troca". Teste em `mapa.test.mjs`. O aviso da troca sem as seis no `sabia projeto` é do passo 7.
+    - [ ] 5b. processos sem extração e a pergunta que segura a release
   - [ ] 6. o rascunho: colunas e conferências de título
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
   - [ ] 8. a gravação: o .feature e a ficha

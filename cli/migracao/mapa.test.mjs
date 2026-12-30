@@ -84,6 +84,18 @@ test("os épicos pelo contexto: as units e a conta das regras, mais fundação, 
   assert.doesNotMatch(textoDoAlvo(a), /Épicos por contexto/);
 });
 
+test("as fatias da troca: as seis do plano e uma por passo do cutover_plan.md, com a Virada por último", () => {
+  const cut = "# C\n\n## Pré-requisitos\n- [ ] x\n\n## Passos do cutover\n\n| # | Passo | Owner | Duração | Reversível? |\n|---|---|---|---|---|\n| 1 | Congelar as escritas no legado | ops | 1h | sim |\n| 2 | ETL final dos dados | dados | 3h | não |\n| 3 | <ex: smoke tests> | | | |\n\n## Plano de rollback\n- **Passos**: x\n";
+  const { sdd } = pasta({ extra: { "migration/cutover_plan.md": cut } }), a = lerAlvo(sdd), e = epicosDoAlvo(lerExtracao(sdd), a), troca = e.epicos.find((x) => x.tipo === "troca").fatias;
+  assert.deepEqual(a.cutover.map((p) => [p.n, p.passo, p.dono, p.reversivel]), [["1", "Congelar as escritas no legado", "ops", "sim"], ["2", "ETL final dos dados", "dados", "não"]]);
+  assert.deepEqual(troca.map((f) => [f.titulo, f.tipo_fatia, f.virada]), [["O comparador do legado com o novo", "paridade", false], ["A decisão em paralelo", "fundação", false], ["O roteamento para o novo", "fundação", false], ["O plano de volta", "fundação", false], ["A homologação com usuários", "paridade", false],
+    ["Congelar as escritas no legado", "fundação", false], ["ETL final dos dados", "fundação", false], ["A decisão de seguir ou não (a Virada)", "fundação", true]]);
+  assert.equal(troca[6].fonte, "cutover_plan.md · passo 2");
+  assert.match(textoDoAlvo(a, e), /Fatias da troca\n {2}O comparador do legado com o novo · paridade\n[^]*ETL final dos dados · fundação · cutover_plan\.md · passo 2\n {2}A decisão de seguir ou não \(a Virada\) · fundação/);
+  // sem o cutover_plan.md, só as seis
+  assert.equal(epicosDoAlvo(lerExtracao(pasta().sdd), lerAlvo(pasta().sdd)).epicos.find((x) => x.tipo === "troca").fatias.length, 6);
+});
+
 test("a unit de cada .feature pela tabela Fluxos cobertos do parity_specs.md; sem ela, null (vale o id citado no cenário)", () => {
   const specs = "# P\n\n## Fluxos cobertos\n\n| Fluxo | Units | Arquivo |\n|---|---|---|\n| Limite | emprestimo | `parity_tests/01-limite.feature` |\n| Atraso | Empréstimo, multa | parity_tests/02-atraso.feature |\n| ~~Velho~~ | multa | parity_tests/03.feature |\n";
   assert.deepEqual(lerAlvo(pasta({ extra: { "migration/parity_specs.md": specs } }).sdd).fluxos, [{ fluxo: "Limite", arquivo: "parity_tests/01-limite.feature", units: ["emprestimo"] }, { fluxo: "Atraso", arquivo: "parity_tests/02-atraso.feature", units: ["emprestimo", "multa"] }]);
