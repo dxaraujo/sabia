@@ -156,3 +156,29 @@ essa fatia; assim o prazo de toda decisão que bloqueia uma fatia é a véspera 
    `coberturaDe`). Teste em `cli/migracao/reversa.test.mjs` (o do rascunho com perguntas; o exemplo `cli/exemplos/migracao.mjs:55`
    já segura a fatia certa: conferir que continua sem erro).
 2. Template `template/sa-planejamento/projeto.md:99` e `itens.md:49-50`: "a pergunta segura as fatias das regras que ela cita". Só texto.
+
+### O pendente: `verificacao: reforçada` nos fluxos de revisão e verificação (item 14, passo 4)
+
+**(a)** Já existe:
+- A ficha da migração tem `verificacao` (`padrão` | `reforçada`), gravada na montagem (`arquivos.mjs:51`, `verificacaoDe`,
+  `cli/migracao/fatias.mjs:14`); o refinamento já diz "`reforçada` pede dupla revisão e homologação obrigatória"
+  (`fluxo/sa-refinar/detalhar/passos/ficha.md:15`). O sinal "na migração" nos fluxos é "a ficha tem `tipo_fatia`" (`sa-plano/plano/passos/escrever.md:18`).
+- A revisão do MR: um desenvolvedor, de preferência não o autor (`fluxo/sa-revisar/mr/passos/revisor.md:9-17`); a revisão humana
+  só é oferecida quando o Risco do MR pede (`fluxo/sa-revisar/mr/passos/veredito.md:21`; `fluxo/sa-desenvolver/codificar/passos/avisar.md:22`;
+  `fluxo/sa-verificar/revisao-humana/revisao-humana.md:3`).
+- O merge: a aprovação é "recomendada … e nunca obrigatória" e "o que falta não impede o merge" (`fluxo/sa-desenvolver/encerrar/passos/aprovacao.md:2`, `:31-32`);
+  o que falta vira 🔴 na pergunta do merge (`merge.md:19-20`).
+- O `sa-revisar.revisar` (o subagente) não fala com a pessoa nem decide (`revisar.md:27-31`): não é lugar da regra.
+
+**(b)** Falta (só texto, nos fluxos): na fatia com `verificacao: reforçada`, (1) a revisão do MR pede a segunda revisão; (2) a revisão
+humana (homologação) deixa de ser só "quando o Risco pede" e é oferecida sempre; (3) no encerrar, a falta de uma ou de outra é 🔴 na
+pergunta do merge. Como o PM:115 e a DEC não dizem o que é a "dupla revisão" nem se "obrigatória" trava, ver a pergunta E4-A no fim.
+
+**(c)** Passos (depois da E4-A; um commit só de texto):
+1. `fluxo/sa-revisar/mr/passos/revisor.md` e `veredito.md`: com `verificacao: reforçada` na ficha, a segunda revisão (pela E4-A) e a
+   oferta da `sa-verificar.revisao-humana` sempre, antes de aprovar.
+2. `fluxo/sa-verificar/revisao-humana/revisao-humana.md` (o `quando` e o texto) e `passos/cenarios.md:2`: a fatia reforçada entra
+   sem o Risco pedir; na de paridade, o padrão dos cenários é o lote inteiro da fatia.
+3. `fluxo/sa-desenvolver/encerrar/passos/aprovacao.md` (item 1) e `codificar/passos/avisar.md:22`: na reforçada, menos de duas
+   revisões ou sem a revisão humana → 🔴 na pergunta do merge (sem travar, pela regra de `aprovacao.md:31`, salvo outra resposta à E4-A).
+   Os testes de compilação dos fluxos na suíte (`npm test`).
