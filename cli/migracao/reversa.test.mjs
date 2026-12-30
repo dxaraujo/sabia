@@ -370,6 +370,18 @@ test("com a migration/, a regra sem cenário vai à fatia de implementação, qu
   assert.deepEqual(erros(RASCUNHO.replace("| E1 | | F5 | EMP-01..03, EMP-NEG-01 |", "| E1 | | | EMP-01 |").replace("| MUL-03 |", "| MUL-03, EMP-02..03, EMP-NEG-01 |")), []);
 });
 
+test("com a migration/, a descartada marcada como código morto no Não vai vai a uma fatia de paridade do épico de paridade", () => {
+  const erros = (rasc) => projeto(rasc).roda().erros, morto = RASCUNHO.replace("| Não vai | Motivo |\n|---|---|\n| MUL-03 | o relatório em papel acabou |", "| Não vai | Motivo | Código morto |\n|---|---|---|\n| MUL-03 | o relatório em papel acabou | sim |");
+  const paridade = "| E4 | épico | Paridade | | | R2 | | paridade | | |\n| F7 | fatia | O relatório em papel não volta | P | E4 | | | MUL-03 | paridade | reforçada |\n";
+  const comParidade = (p) => morto.replace("| fundação | reforçada |\n", `| fundação | reforçada |\n${p}`);
+  // sem a marca, a descartada só vai ao Não implementar
+  assert.deepEqual(erros(RASCUNHO), []);
+  assert.deepEqual(erros(morto), ["MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar"]);
+  assert.deepEqual(erros(comParidade(paridade)), []);
+  // a fatia de paridade de outro épico não serve
+  assert.deepEqual(erros(comParidade(paridade.split("\n")[1].replace("| E4 |", "| E3 |") + "\n")), ["MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar"]);
+});
+
 test("com a migration/, o contexto grande é aviso no lugar da casa do molde: divida pelas units", () => {
   const ids = Array.from({ length: 41 }, (_, k) => `ACV-${String(k + 1).padStart(2, "0")}`);
   const unit = `# Acervo\n\n## Regras de Negócio\n\n| ID | Regra | Evidência | Conf. |\n|---|---|---|---|\n${ids.map((id) => `| ${id} | regra ${id} | \`acv.cob:1\` | 🟢 |`).join("\n")}\n`;

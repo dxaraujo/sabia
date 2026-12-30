@@ -55,9 +55,10 @@ Reversa, o rascunho leva todas estas:
 
 ## Não vai
 
-| Não vai | Motivo |
-|---|---|
-| BIB-MUL-03, BIB-MUL-07..09 | o relatório em papel acabou |
+| Não vai | Motivo | Código morto |
+|---|---|---|
+| BIB-MUL-03, BIB-MUL-07..09 | o relatório em papel acabou | |
+| BIB-MUL-05 | a rotina não é chamada desde 2019 | sim |
 ```
 
 - **Extração**: a pasta, relativa à raiz do projeto. Fica logo abaixo do título.
@@ -81,7 +82,10 @@ Reversa, o rascunho leva todas estas:
 - **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. O que falta decidir (no Reversa, a lacuna 🔴), com o dono e as fatias que
   segura; ao gravar, cada uma ganha um id (`PER-01`), que o Em aberto da ficha cita.
 - **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa. As colunas `Em` e `Aprovado por` são opcionais aqui: sem
-  elas, valem o dia e quem gravou. Ficam no `cobertura.md` e no mapa.
+  elas, valem o dia e quem gravou. Ficam no `cobertura.md` e no mapa. Com a `migration/`, a coluna **Código morto** (`sim` ou
+  vazia) marca a descartada (`BR-DESCARTAR`) que não deve voltar: o agente a propõe lendo a Justificativa, quem tem `produto`
+  confirma. A marcada vai a uma fatia de paridade do épico de paridade (a Fonte cita o id), com o cenário negativo; sem ela, o
+  `npx sabia projeto` recusa. As outras descartadas vão ao Não implementar das fatias.
 - Ao gravar, o que cada item cobre, as perguntas, o que já existe e o que não vai ficam no `<planejamento>/cobertura.md`, que o
   `npx sabia reversa cobertura` confere contra o backlog até o fim do projeto. A pergunta ganha ali a coluna Resposta. Três tabelas
   nascem depois, escritas pelo agente ao encerrar um item: Exceções (`Exceção | Motivo | Aceita por | Em`, a regra que a virada aceita

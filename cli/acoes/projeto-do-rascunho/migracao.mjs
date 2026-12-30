@@ -5,7 +5,7 @@ import path from "node:path";
 import { epicoDaFonte, epicosDoAlvo, lerAlvo } from "../../migracao/alvo.mjs";
 import { epicoNumerado, tituloDePrefixo } from "../../migracao/fatias.mjs";
 import { casasDoMolde, comIdNasCasas, gradeDe, lerMolde } from "../../migracao/molde.mjs";
-import { coberturaDe, compacta, errosDaCobertura, fotoDaPasta, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
+import { coberturaDe, compacta, errosDaCobertura, fotoDaPasta, leitorDeIds, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
 import { schemaDe } from "../../projeto/ficha.mjs";
 import { lerTexto, minusculas, plural } from "../../projeto/texto.mjs";
@@ -76,6 +76,16 @@ function errosDosTitulos({ rascunho: r, ext }) {
     : (tituloDePrefixo(i.titulo, ids) ? [`${i.ref}: o título "${i.titulo}" é o prefixo das regras; diga o comportamento (ex.: "Empréstimo bloqueado para quem tem multa em aberto")`] : []));
 }
 
+/** Com a `migration/`: a descartada que a pessoa marca como código morto no Não vai (coluna Código morto) ganha o cenário negativo
+ *  numa fatia de paridade do épico de paridade; as outras descartadas só vão ao Não implementar. */
+function errosDoCodigoMorto({ rascunho: r, ext, epicos }) {
+  const descartadas = new Set(ext.descartadas.map((d) => d.id)), abre = leitorDeIds(new Set([...descartadas, ...ext.apelidos.keys()]), ext.apelidos);
+  const ids = (t) => [...abre(t)].filter((id) => descartadas.has(id)), mortas = [...new Set(r.fora.filter((f) => f.morto).flatMap((f) => ids(f.regras)))];
+  const paridade = new Set(r.itens.filter((i) => i.tipo === "épico" && epicoDaFonte(epicos, i.fonte)?.tipo === "paridade").map((i) => minusculas(i.ref)));
+  const provadas = new Set(r.itens.filter((i) => i.tipo === "fatia" && i.tipo_fatia === "paridade" && paridade.has(minusculas(i.pai ?? ""))).flatMap((i) => ids(i.fonte)));
+  return mortas.filter((id) => !provadas.has(id)).map((id) => `${id} é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar`);
+}
+
 function errosDaGrade(grade) {
   if (grade.erros.length) return grade.erros.map((e) => `molde: ${e}`);
   const semCasa = grade.sem.length ? [`molde: ${plural(grade.sem.length, "regra sem casa", "regras sem casa")} (sabia reversa grade)`] : [];
@@ -83,7 +93,7 @@ function errosDaGrade(grade) {
 }
 
 /** Nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono. */
-export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
+export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao }), ...errosDoCodigoMorto({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
 
 /** O molde com os ids das casas, e as casas de cada item: { texto, casasDe(item) }. */
 export function moldeComIds({ raiz, migracao: { arqMolde, grade, cob } }) {

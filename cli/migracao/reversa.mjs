@@ -560,7 +560,7 @@ export const lerPartes = (texto) => ({
   confronto: limpo(/^\*\*Confronto:\*\*\s*(.+?)(?:\s+·.*)?$/m.exec(texto)?.[1]) || null,
   existe: tabela(texto, "Já existe").filter((l) => limpo(l["Já existe"])).map((l) => ({ regras: limpo(l["Já existe"]), onde: limpo(l.Onde), em: limpo(l.Em), por: limpo(l["Aprovado por"]) })),
   perguntas: tabela(texto, "Pergunta").filter((l) => limpo(l.Pergunta)).map((l, k, ls) => ({ id: idsDasPerguntas(ls)[k], pergunta: limpo(l.Pergunta), dono: limpo(l.Dono), segura: limpo(l.Segura).split(/[,;]\s*/).filter((x) => x && !semValor(x)), fonte: limpo(l.Fonte), ate: semValor(l["Até"]) ? "" : limpo(l["Até"]), resposta: semValor(l.Resposta) ? "" : limpo(l.Resposta) })),
-  fora: tabela(texto, "Não vai").filter((l) => limpo(l["Não vai"])).map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), em: limpo(l.Em), por: limpo(l["Aprovado por"]) })),
+  fora: tabela(texto, "Não vai").filter((l) => limpo(l["Não vai"])).map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), em: limpo(l.Em), por: limpo(l["Aprovado por"]), morto: /^sim$/i.test(limpo(l["Código morto"])) })),
 });
 
 /** `sabia reversa cobertura`: o cobertura.md gravado contra a extração. O item cancelado não cobre nada. */

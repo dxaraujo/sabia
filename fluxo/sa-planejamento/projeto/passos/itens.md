@@ -48,6 +48,10 @@ O inventário confirmado.
 - A ficha da fatia cita os ids das regras, a casa do molde e as perguntas que a seguram, e a verificação dela já compara com o legado: não crie item só de "testar paridade", salvo um antes
   da virada, que confere o Já existe. Regra que diz o que o sistema não faz pede um cenário que falha se ele fizer.
 - Corte de escopo é linha do Não vai, com o motivo e quem aprovou, nunca item apagado em silêncio.
+- Com a `migration/`, leia a Justificativa de cada `BR-DESCARTAR` e proponha quais são código morto (a rotina que ninguém chama,
+  o caminho que não deve voltar); quem tem `produto` confirma, e a linha do Não vai ganha `sim` na coluna **Código morto**. Cada
+  uma vai a uma fatia de paridade do épico de paridade, que a cita na Fonte e leva o cenário negativo (falha se ela voltar); sem
+  isso, o `npx sabia projeto` recusa. As outras descartadas só vão ao Não implementar.
 
 - O que o sistema novo já faz de cada regra fica no `confronto.md` e no `mapa-migracao.md`. Não o ponha no título, nas tags
   nem na obs: o backlog e o quadro não mostram isso.

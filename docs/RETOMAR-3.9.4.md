@@ -161,7 +161,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       erro ("MUL-01 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3"). O `RASCUNHO` de
       `reversa.test.mjs` ganhou F5 (especificação, E1) e F6 (especificação, E2), e F1/F2/F3 dependem delas. Texto em `itens.md` e
       no template. Não confere se a implementação é "da unit" além do épico (o 6b já põe a fatia sob o épico do contexto da unit).
-    - [ ] 7c (código morto × paridade) e 7d (processo sem extração; troca sem as seis): a fazer.
+    - [x] 7c. o código morto: a tabela Não vai do rascunho ganha a coluna opcional **Código morto** (`sim`/vazia; `lerPartes`
+      em `reversa.mjs` dá `fora[].morto`). `projeto-do-rascunho/migracao.mjs` `errosDoCodigoMorto` (em `errosDaMigracao`, com
+      `epicos`): a descartada (`ext.descartadas`) marcada sem fatia `paridade` sob um épico cuja Fonte é `paridade` que a cite na
+      Fonte é erro ("MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, ..."); as não marcadas, nada.
+      Teste em `reversa.test.mjs`. Texto no template (exemplo BIB-MUL-05) e em `itens.md` (o agente propõe pela Justificativa,
+      `produto` confirma). A coluna ainda não vai ao `cobertura.md` (gravação, passo 8).
+    - [ ] 7d (processo sem extração; troca sem as seis) e 7e (a marca de integração): em andamento.
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)
