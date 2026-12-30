@@ -609,6 +609,14 @@ test("o que já existe: não vira item, e a situação de cada regra fica só no
   assert.doesNotMatch(JSON.stringify(ficha("emprestar")), /faz diferente|não achada|sem confronto|LimiteService/);
   for (const f of ["backlog.md", "roadmap.md", "cronograma.md"]) assert.doesNotMatch(x.le(f), /faz diferente|não achada|sistema novo já|já existe/);
   assert.deepEqual(coberturaDoProjeto({ projeto: x.p }).erros, []);
+  // com a migration/, quem grava não vira o aprovador do "já existe": a linha fica sem ele e sem o dia, e o projeto e a conferência avisam
+  assert.match(r.avisos.join("\n"), /"já existe" sem quem aprovou: EMP-01 \(o requisito nasce a aprovar/);
+  assert.match(x.le("cobertura.md"), /\| EMP-01 \| LimiteService \| {2}\| {2}\|\n/);
+  assert.match(coberturaDoProjeto({ projeto: x.p }).avisos.join("\n"), /"já existe" sem quem aprovou: EMP-01/);
+  const z = projeto(rasc.replace("| Já existe | Onde |\n|---|---|\n| EMP-01 | `LimiteService` |", "| Já existe | Onde | Em | Aprovado por |\n|---|---|---|---|\n| EMP-01 | `LimiteService` | 2026-12-01 | bia.lima |")); z.g("confronto.md", CONFRONTO);
+  const rz = z.roda({ gravar: true });
+  assert.doesNotMatch(rz.avisos.join("\n"), /sem quem aprovou/);
+  assert.match(z.le("cobertura.md"), /\| EMP-01 \| LimiteService \| 2026-12-01 \| bia\.lima \|\n/);
   const y = projeto(rasc.replace("| `LimiteService` |", "| |")); y.g("confronto.md", CONFRONTO);
   assert.match(y.roda().erros.join(), /já existe EMP-01: falta onde/);
 });

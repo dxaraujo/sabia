@@ -83,7 +83,9 @@ Com a `migration/`, sem a linha **Molde**, a tabela de itens fica assim (o épic
 - **Virada**: o item que desliga o legado ou, na atualização de versão, a última conferência. O que falta provar aparece com
   farol e não o impede: quem aceita fica registrado. Na atualização, o `sabia projeto` a grava no `cenarios.md`, que nasce vazio.
 - **Já existe**: as regras que o sistema novo já cumpre por inteiro, com onde. Não viram item. As colunas `Em` e `Aprovado por`
-  são opcionais aqui: sem elas, valem o dia e quem gravou.
+  são opcionais aqui: sem elas, valem o dia e quem gravou. Com a `migration/`, cada linha vira uma REG `implementado`, sem
+  fatia, aprovada por quem está no `Aprovado por`, no dia do `Em` (vazio, vale o dia); sem `Aprovado por`, a REG nasce a
+  aprovar, com aviso, e quem grava não vira o aprovador.
 - **Fonte** dos itens: os ids das regras, separados por vírgula, com intervalo (`BIB-EMP-01..03`); a unit vai na frente
   quando o id se repete ou não é de regra (`emprestimo/RF-01`).
 - **Tipo de fatia** e **Verificação**: duas colunas a mais na tabela de itens, só com a `migration/` do Reversa. O tipo é

@@ -45,7 +45,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | terminado (`3eb03eea`, `e99a6cd1`, `36b8fa00`) |
 | 30/12 | ses_d37ac8eceffeXo5PTZEfbw4lv9 | levantamento dos passos da entrega 3 | terminado: `docs/plano-3.9.4-entrega-3.md` (`655cc6d5`..`c5ea472e`), depois de um 502; perguntas E3-A a E3-E (respondidas) |
 | 30/12 | ses_d372fb5a4fferI4qkBfgEU6KSE | entrega 3, passos 1 e 2 | terminado (`0d8f0513`, `4ffa8f97`) |
-| 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | em curso |
+| 30/12 | ses_d3728a33affeybzfFf1qCQYcAz | entrega 3, passos 3 e 4 | terminado (`139e548f` e "o Já existe vira REG implementada") |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -312,8 +312,19 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       func, todos)` em sequência; `regras` = os ids de regra do requisito (para o passo 5 e o 7). Sem uso fora do teste ainda (o
       passo 6 o chama). Teste em `acoes/projeto-do-rascunho.test.mjs`. Suíte 616/616. Commit: este ("3.9.4, entrega 3: a lista dos
       requisitos da migração").
-  - [ ] 4. o "Já existe" como REG `implementado` (uma por linha; sem aprovador, `em-analise`)
-    - em andamento: passo 4 (ses_d3728a33affeybzfFf1qCQYcAz)
+  - [x] 4. o "Já existe" como REG `implementado` (uma por linha; sem aprovador, `em-analise`)
+    - `requisitosDaMigracao(c, todos)` (agora lê `c.hoje`): cada linha do `rascunho.existe` (regras vivas, fora do Não vai) vira uma REG
+      sem fatia, título = texto da primeira regra, mesmo corpo/`sources` das outras; com `por`, `situacao: implementado`, `status:
+      stable`, `verified: { by: por, at: em || hoje, hash: marca(titulo, corpo) }` (`marca` de `requisitos.mjs`); sem `por`,
+      `em-analise`/`draft`/`verified: null`. O RF cujas regras vivas estão todas no "Já existe" nasce igual (implementado só se todas as
+      linhas dele têm aprovador). Todo item da lista traz `status`. `arquivos.mjs` (`daMigracao`, `daLinha`): com a `migration/`
+      (`epicos`), o "Já existe" não ganha mais quem grava nem o dia quando falta o `Aprovado por` (sem `migration/`, o `assinado` de
+      antes). `avisos.mjs` (`avisoDoJaExiste`, só com `epicos`): `"já existe" sem quem aprovou: <regras> (o requisito nasce a aprovar;
+      …)`; a `coberturaDoProjeto` já avisava. `template/sa-planejamento/projeto.md:85-88`: o texto da migração. Testes em
+      `acoes/projeto-do-rascunho.test.mjs` e no "o que já existe" de `migracao/reversa.test.mjs`. Suíte 617/617. Commit: este
+      ("3.9.4, entrega 3: o Já existe vira REG implementada").
+    - Para o passo 6: a lista traz `regras` (ids de regra) além do pedido; gravar com `montar` o `verified` como
+      `{by: …, at: …, hash: …}` e `sources` como `[{id: …}]`, e numerar passando os requisitos existentes (`deTodos`) em `todos`.
   - [ ] 5. `altera` em toda fatia que toca o requisito
   - [ ] 6. a gravação no oficial `requisitos/<unit>/` e na spec base `openspec/specs/<unit>/` (com os cenários ou o marcador)
   - [ ] 7. o delta liga o cenário ao requisito pelos ids de `sources`

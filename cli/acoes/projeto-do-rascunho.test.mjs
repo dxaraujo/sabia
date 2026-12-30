@@ -10,6 +10,7 @@ import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto-do-rascunho.mjs";
 import { lerRascunho } from "./projeto-do-rascunho/rascunho.mjs";
 import { requisitosDaMigracao } from "./projeto-do-rascunho/requisitos.mjs";
+import { marca } from "../requisitos/requisitos.mjs";
 import { statusDoProjeto } from "../situacao/status.mjs";
 import { documentosDoProjeto } from "../conferencia/documentos.mjs";
 import { errosDe, fichaDaPasta } from "../projeto/ficha.mjs";
@@ -222,4 +223,23 @@ test("na migração, a montagem cria uma REG por fatia, com as regras 🟢 sem d
   assert.ok(rs.every((x) => x.situacao === "em-analise" && x.verified === null && ["REG", "RF"].includes(x.tipo)));
   // nem a 🔴, a 🟡, a com decisão aberta, o Não vai, a descartada, nem o RF que só cita a descartada
   assert.doesNotMatch(JSON.stringify(rs), /EMP-04|EMP-06|MUL-02|MUL-03|MUL-04|Imprimir|vazia/);
+});
+
+test("na migração, cada linha do Já existe vira uma REG sem fatia: implementada por quem aprovou, ou a aprovar sem ele", () => {
+  const regra = (id, texto) => ({ id, unit: "emprestimo", texto, cor: "🟢", riscada: false, decisao: null });
+  const ext = { regras: [regra("EMP-01", "O leitor leva até 3 livros"), regra("EMP-02", "O prazo é de 14 dias"), regra("EMP-03", "Quem deve multa não leva livro")], descartadas: [], apelidos: new Map([["emprestimo/RF-01", ["EMP-01", "EMP-02"]]]),
+    units: [{ nome: "emprestimo", requisitos: [{ id: "emprestimo/RF-01", texto: "Limitar o empréstimo" }, { id: "emprestimo/RF-02", texto: "Recusar quem deve (EMP-03)" }] }] };
+  const c = (existe) => ({ hoje: "2026-12-22", rascunho: { itens: [{ ref: "F1", tipo: "fatia", titulo: "Recusa de quem deve" }], fora: [], existe }, migracao: { ext, cob: { porItem: new Map([["F1", ["EMP-03"]]]) } } });
+  const rs = requisitosDaMigracao(c([{ regras: "EMP-01, EMP-02", onde: "LimiteService", em: "2026-12-01", por: "bia.lima" }])), de = (id) => rs.find((x) => x.id === id);
+  assert.deepEqual(rs.map((x) => [x.id, x.titulo, x.situacao, x.fatias]), [["REG-emprestimo-01", "Recusa de quem deve", "em-analise", ["F1"]], ["REG-emprestimo-02", "O leitor leva até 3 livros", "implementado", []],
+    ["RF-emprestimo-01", "Limitar o empréstimo", "implementado", []], ["RF-emprestimo-02", "Recusar quem deve (EMP-03)", "em-analise", ["F1"]]]);
+  const reg = de("REG-emprestimo-02");
+  assert.deepEqual([reg.status, reg.verified, reg.sources], ["stable", { by: "bia.lima", at: "2026-12-01", hash: marca(reg.titulo, reg.corpo) }, ["emprestimo/requirements.md § EMP-01", "emprestimo/requirements.md § EMP-02"]]);
+  assert.match(reg.corpo, /\| R1 \| O leitor leva até 3 livros \| \|\n\| R2 \| O prazo é de 14 dias \| \|\n$/);
+  assert.equal(de("RF-emprestimo-01").corpo, "O sistema deve limitar o empréstimo.\n\n- REG-emprestimo-02 O leitor leva até 3 livros\n");
+  assert.deepEqual([de("RF-emprestimo-01").verified.by, de("RF-emprestimo-01").verified.at], ["bia.lima", "2026-12-01"]);
+  // sem o Em, vale o dia; sem o Aprovado por, a REG e o RF nascem a aprovar
+  assert.equal(requisitosDaMigracao(c([{ regras: "EMP-01..02", onde: "x", em: "", por: "ana.souza" }]))[1].verified.at, "2026-12-22");
+  const sem = requisitosDaMigracao(c([{ regras: "EMP-01, EMP-02", onde: "x", em: "", por: "" }]));
+  assert.deepEqual(sem.map((x) => [x.situacao, x.status, x.verified]).slice(1, 3), [["em-analise", "draft", null], ["em-analise", "draft", null]]);
 });

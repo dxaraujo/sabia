@@ -52,6 +52,12 @@ function avisoDaTroca({ rascunho: r, migracao: { epicos } }) {
   });
 }
 
+/** Com a `migration/`: o "já existe" sem quem aprovou nasce a aprovar, não implementado. */
+function avisoDoJaExiste({ rascunho: r }) {
+  const sem = r.existe.filter((x) => !x.por).map((x) => x.regras);
+  return sem.length && `"já existe" sem quem aprovou: ${sem.join(", ")} (o requisito nasce a aprovar; diga o Aprovado por para nascer implementado)`;
+}
+
 /** Todos os avisos, na ordem em que aparecem: [texto]. */
 export function avisosDoProjeto(c) {
   const { rascunho: r, novos, migracao: { grade, cob, epicos } } = c, soltos = semRelease(c);
@@ -67,6 +73,6 @@ export function avisosDoProjeto(c) {
     ...(epicos ?? []).filter((e) => e.grande).map(avisoDoContextoGrande),
     soltos.length && `sem release: ${soltos.join(", ")}`,
     ...(cob ? avisosDaCobertura(cob) : []),
-    ...(epicos ? [...avisosDoTamanho(c), ...avisoDaTroca(c)] : []),
+    ...(epicos ? [...avisosDoTamanho(c), ...avisoDaTroca(c), avisoDoJaExiste(c)] : []),
   ].filter(Boolean);
 }
