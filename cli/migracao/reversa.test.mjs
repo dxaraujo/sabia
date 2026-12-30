@@ -274,7 +274,10 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   const ficha = (s) => JSON.parse(x.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
   const { $schema, id, pai, ...emp } = ficha("emprestar");
   assert.deepEqual(emp.em_aberto, [{ pergunta: "PER-01", para_quem: "bia.lima", bloqueia: "esta fatia" }]);
-  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "tipo_fatia", "verificacao", "pedido", "regras", "cenarios", "em_aberto"]);  // a ficha só cita: o texto fica no cobertura.md
+  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "tipo_fatia", "verificacao", "pedido", "regras", "cenarios", "artefatos_afetados", "em_aberto"]);
+  // toda fatia que toca o requisito criado na montagem o altera; nenhuma o inclui (R5); a fatia sem regra não tem requisito
+  assert.deepEqual([emp.artefatos_afetados, ficha("reservar").artefatos_afetados, ficha("cobrar").artefatos_afetados, ficha("desligar").artefatos_afetados],
+    [[{ requisito: "REG-emprestimo-01", acao: "altera" }, { requisito: "RF-emprestimo-01", acao: "altera" }], [{ requisito: "REG-emprestimo-02", acao: "altera" }], [{ requisito: "REG-multa-01", acao: "altera" }], undefined]);
   assert.match(emp.pedido, /\n\nFonte: EMP-01\.\.03, EMP-NEG-01$/);
   // com a migration/: o tipo e a verificação (a da conta, sem a coluna) e as regras com a fonte; MUL-03 não tem unit, não vai ao Não implementar
   assert.deepEqual([emp.tipo_fatia, emp.verificacao, emp.regras.map((x) => x.fonte)], ["implementação", "padrão", ["emprestimo/requirements.md § EMP-01", "emprestimo/requirements.md § EMP-02", "emprestimo/requirements.md § EMP-03", "emprestimo/requirements.md § EMP-NEG-01"]]);

@@ -326,7 +326,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       ("3.9.4, entrega 3: o Já existe vira REG implementada").
     - Para o passo 6: a lista traz `regras` (ids de regra) além do pedido; gravar com `montar` o `verified` como
       `{by: …, at: …, hash: …}` e `sources` como `[{id: …}]`, e numerar passando os requisitos existentes (`deTodos`) em `todos`.
-  - [ ] 5. `altera` em toda fatia que toca o requisito
+  - [x] 5. `altera` em toda fatia que toca o requisito
+    - `cli/acoes/projeto-do-rascunho/requisitos.mjs`: `requisitosAfetados(item, { rascunho, requisitos, criados })`: com `criados` (a
+      lista do `requisitosDaMigracao`), cada fatia em `x.fatias` ganha `{ requisito: x.id, acao: "altera" }`, sem `inclui`.
+      `cli/acoes/projeto-do-rascunho.mjs` (`projetoDoRascunho`, ao gravar, só com `c.migracao.epicos`): `c.criados =
+      requisitosDaMigracao(c, todosOsRequisitos(raiz))`; `todosOsRequisitos(raiz)` exportada de `cli/requisitos/requisitos.mjs` (o
+      `deTodos(tudo(raiz), raiz)`). Os arquivos dos requisitos ainda não são gravados (passo 6): as fichas já os citam. Testes: o "a
+      extração vira projeto" (`reversa.test.mjs`) e o da lista (`acoes/projeto-do-rascunho.test.mjs`). Suíte 617/617. Commit: este
+      ("3.9.4, entrega 3: na migração, toda fatia altera o requisito que toca").
   - [ ] 6. a gravação no oficial `requisitos/<unit>/` e na spec base `openspec/specs/<unit>/` (com os cenários ou o marcador)
   - [ ] 7. o delta liga o cenário ao requisito pelos ids de `sources`
   - [ ] 8. a tabela "Candidato a RNF" no `cobertura.md`

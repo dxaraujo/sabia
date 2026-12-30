@@ -9,7 +9,7 @@ import { cronogramaDoProjeto, lerCronograma } from "../calculo/cronograma.mjs";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "./projeto-do-rascunho.mjs";
 import { lerRascunho } from "./projeto-do-rascunho/rascunho.mjs";
-import { requisitosDaMigracao } from "./projeto-do-rascunho/requisitos.mjs";
+import { requisitosAfetados, requisitosDaMigracao } from "./projeto-do-rascunho/requisitos.mjs";
 import { marca } from "../requisitos/requisitos.mjs";
 import { statusDoProjeto } from "../situacao/status.mjs";
 import { documentosDoProjeto } from "../conferencia/documentos.mjs";
@@ -223,6 +223,8 @@ test("na migração, a montagem cria uma REG por fatia, com as regras 🟢 sem d
   assert.ok(rs.every((x) => x.situacao === "em-analise" && x.verified === null && ["REG", "RF"].includes(x.tipo)));
   // nem a 🔴, a 🟡, a com decisão aberta, o Não vai, a descartada, nem o RF que só cita a descartada
   assert.doesNotMatch(JSON.stringify(rs), /EMP-04|EMP-06|MUL-02|MUL-03|MUL-04|Imprimir|vazia/);
+  // cada fatia altera os requisitos que toca, e nenhuma os inclui (R5)
+  assert.deepEqual(requisitosAfetados(c.rascunho.itens[3], { ...c, requisitos: [], criados: rs }), [{ requisito: "REG-emprestimo-03", acao: "altera" }, { requisito: "RF-emprestimo-01", acao: "altera" }]);
 });
 
 test("na migração, cada linha do Já existe vira uma REG sem fatia: implementada por quem aprovou, ou a aprovar sem ele", () => {

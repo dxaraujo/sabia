@@ -14,9 +14,11 @@ export function requisitosCitados(item, ids) {
   return ids.filter((id) => new RegExp(`(^|[^a-z0-9-])${minusculas(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9-])`).test(texto));
 }
 
-/** O que a ficha da fatia já nasce afetando: a primeira que cita o requisito o inclui, a seguinte o altera. */
-export function requisitosAfetados(item, { rascunho, requisitos }) {
+/** O que a ficha da fatia já nasce afetando: a primeira que cita o requisito o inclui, a seguinte o altera. Na migração, os que a
+ *  montagem cria (`criados`): toda fatia que toca o requisito o altera (R5). */
+export function requisitosAfetados(item, { rascunho, requisitos, criados = null }) {
   if (item.tipo !== "fatia") return [];
+  if (criados) return criados.filter((x) => x.fatias.includes(item.ref)).map((x) => ({ requisito: x.id, acao: "altera" }));
   const primeira = (id) => rascunho.itens.find((x) => x.tipo === "fatia" && requisitosCitados(x, [id]).length) === item;
   return requisitosCitados(item, requisitos).map((id) => ({ requisito: id, acao: primeira(id) ? "inclui" : "altera" }));
 }

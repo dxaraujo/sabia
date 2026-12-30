@@ -12,12 +12,13 @@ import { tipoDe } from "../projeto/modo.mjs";
 import { lerRoadmap } from "../projeto/releases.mjs";
 import { tabela } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
+import { todosOsRequisitos } from "../requisitos/requisitos.mjs";
 import { arquivosDoProjeto, pitchDaMigracao } from "./projeto-do-rascunho/arquivos.mjs";
 import { avisosDoProjeto } from "./projeto-do-rascunho/avisos.mjs";
 import { errosDaMigracao, lerMigracao } from "./projeto-do-rascunho/migracao.mjs";
 import { BACKLOG_VAZIO, montarBacklog, montarRoadmap, numerar } from "./projeto-do-rascunho/plano.mjs";
 import { errosDoRascunho, lerRascunho } from "./projeto-do-rascunho/rascunho.mjs";
-import { requisitosAbertos } from "./projeto-do-rascunho/requisitos.mjs";
+import { requisitosAbertos, requisitosDaMigracao } from "./projeto-do-rascunho/requisitos.mjs";
 
 /** O que as etapas usam: o rascunho lido e o planejamento de hoje. Lança quando o projeto não pode nascer aqui. */
 function lerContexto({ raiz, equipe, arquivo, hoje, quem }) {
@@ -65,6 +66,8 @@ export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Da
 
   if (!quem) throw new Error("para gravar, esta máquina precisa do perfil de quem tem produto");
   if (!cronograma.plano.periodos.length) throw new Error("não há item aberto para planejar");
+  // com a migration/, os requisitos nascem aqui, e as fichas os citam
+  if (c.migracao.epicos) c.criados = requisitosDaMigracao(c, todosOsRequisitos(raiz));
   const arquivos = arquivosDoProjeto(c, idDe, { backlog, roadmap, cronograma });
   escrever(c, arquivos);
   if (cob) mapaDoProjeto({ projeto: raiz, equipe, hoje, gravar: true });

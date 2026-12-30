@@ -309,6 +309,8 @@ function comparar(r, d, todos) {
 }
 const CONTRA_O_ELM = { igual: "igual ao ELM", "falta-subir": "falta subir ao ELM", projeto: "mais novo no projeto, falta subir ao ELM", elm: "mais novo no ELM", dois: "mudou nos dois lados" };
 const deTodos = (t, raiz) => [...t.oficiais, ...t.copias, ...noElm(raiz)];
+/** Todos os requisitos do projeto (o oficial, as cópias e o ELM): a numeração da montagem conta com eles. */
+export const todosOsRequisitos = (raiz) => deTodos(tudo(raiz), raiz);
 const oficialDe = (raiz, id) => { const t = tudo(raiz), r = t.oficiais.find((x) => oMesmo(x, id ?? "")); if (!r) throw new Error(`${id ?? "?"} não está em ${OFICIAL}/`); return { r, t, todos: deTodos(t, raiz) }; };
 /** O texto do ELM: o lido agora (`--arquivo`, com a data em `--visto`) ou o da cópia baixada. */
 function textoDoElm(raiz, r, o) {
