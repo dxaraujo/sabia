@@ -65,7 +65,7 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
     semProva(conferenciaDe({ raiz, plan, backlog: linhas, hoje }), diz, "regra");
     return { tipo: "migração", semExtracao: true, pontos, mapa: null, plan, cobertura: null };
   }
-  const c = m.cobertura, ext = m.extracao, p = c.partes, todas = new Set([...ext.regras, ...p.descobertas].map((r) => r.id));
+  const c = m.cobertura, ext = m.extracao, p = c.partes, todas = new Set([...ext.regras, ...ext.descartadas, ...p.descobertas].map((r) => r.id));
   // 1. a extração e a foto dela
   let foto = null; try { foto = JSON.parse(ler(FOTO)); } catch { /* ainda sem a foto */ }
   if (!foto) diz(["extração", "foto"], "falta a foto da extração", "peça \"atualize a migração com a extração nova\"");

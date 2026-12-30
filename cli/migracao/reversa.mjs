@@ -342,7 +342,7 @@ function naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, compar
   return out;
 }
 
-/** A extração lida: { pasta, em, units, regras, perguntas, divergencias, descartadas, apelidos, avisos }. A regra que está no
+/** A extração lida: { pasta, em, units, regras, perguntas, divergencias, descartadas, semDecisao, apelidos, avisos }. A regra que está no
  *  catálogo (`business-rules.md`) e numa unit é uma só, com a confiança mais baixa das duas; a linha da unit sem id próprio que
  *  cita a do catálogo não conta outra vez, e a sem id nem citação ganha um (`<unit>/R1`). Com o confronto (o arquivo que veio,
  *  ou o confronto*.md e cruzamento*.md da raiz da extração), cada regra leva `destino`: a situação no sistema novo. */
@@ -400,7 +400,9 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   // a fase de migração do Reversa: o que foi decidido de cada regra, e as decisões que ficaram para alguém
   const temAlvo = ler("migration", "target_business_rules.md") != null, dec = temAlvo ? decisoesDe({ alvo: ler("migration", "target_business_rules.md"), descarte: ler("migration", "discard_log.md") ?? "", ambiguas: ler("migration", "ambiguity_log.md") ?? "", regras, apelidos }) : null;
   if (dec) { perguntas.push(...dec.perguntas); avisos.push(...dec.avisos); }
-  const descartadas = [...regras.values()].filter((r) => r.decisao?.tipo === "descarta").map((r) => r.id);
+  // com a migration/, só fica a regra que ela manda migrar ou que espera alguém; a descartada vai só a `descartadas`
+  const descartadas = [...regras.values()].filter((r) => r.decisao?.tipo === "descarta").map((r) => ({ id: r.id, texto: r.texto, motivo: r.decisao.motivo, risco: r.decisao.risco, cor: r.cor, evidencia: r.evidencia, unit: r.unit, decisao: r.decisao.id }));
+  const saem = new Set(dec ? [...regras.values()].filter((r) => !r.riscada && (!r.decisao || r.decisao.tipo === "descarta")).map((r) => r.id) : []);
   const mig = path.join(pasta, "migration");
   for (const f of arquivosDe(path.join(mig, "parity_tests"), (n) => n.endsWith(".feature"))) {
     const nome = path.relative(pasta, f).split(path.sep).join("/");
@@ -424,9 +426,9 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   if (destino?.commit && !mudaram) avisos.push(`não deu para comparar o confronto com o sistema novo de hoje: confira o repositório ${destino.repo} e o commit ${destino.commit}`);
   if (destino?.temas.length) avisos.push(`comparação por tema sem as regras de cada um: ${compacta(destino.temas)} (escreva no confronto as regras que o tema resolve, com intervalo se couber)`);
   if (destino?.semLegenda.length) avisos.push(`marcas do confronto sem legenda, e as regras delas ficam sem situação: ${destino.semLegenda.join(", ")} (diga no próprio arquivo o que valem: a tabela Marca | Significado)`);
-  const sem = [...regras.values()].filter((r) => !r.cor && !r.riscada).map((r) => r.id);
+  const sem = [...regras.values()].filter((r) => !r.cor && !r.riscada && !saem.has(r.id)).map((r) => r.id);
   if (sem.length) avisos.push(`${plural(sem.length, "regra", "regras")} sem a confiança escrita, ${sem.length === 1 ? "cobrada" : "cobradas"} como 🟢: ${compacta(sem)}`);
-  return { pasta, em: dataDoGit(pasta, "."), destino: destino && { arquivo: destino.arquivo, em: destino.em, repo: destino.repo, commit: destino.commit }, decidida: Boolean(dec), naoLido: naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado: destino?.arquivo, perguntas }), units, regras: [...regras.values()], ultimos, perguntas, divergencias: { units: units.flatMap((u) => u.divergencias), confianca: confiancas }, descartadas: [...new Set(descartadas)], apelidos, avisos };
+  return { pasta, em: dataDoGit(pasta, "."), destino: destino && { arquivo: destino.arquivo, em: destino.em, repo: destino.repo, commit: destino.commit }, decidida: Boolean(dec), naoLido: naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado: destino?.arquivo, perguntas }), units, regras: [...regras.values()].filter((r) => !saem.has(r.id)), ultimos, perguntas, divergencias: { units: units.flatMap((u) => u.divergencias), confianca: confiancas }, descartadas, semDecisao: [...saem].filter((id) => !regras.get(id).decisao), apelidos, avisos };
 }
 
 /** O que precisa de dono: a regra 🔴 e a pergunta sem resposta que não é só 🟡 ou 🟢. */
@@ -455,7 +457,7 @@ export function leitorDeIds(conhecidos, apelidos = new Map(), desconhecidos = ne
  *  "já existe" no destino; `perguntas`, os das perguntas com dono. Citar a linha da unit cobre a do catálogo que ela detalha; o contrário não.
  *  → { total, cobertas, existem, fora, faltam, refaz, semProva, inferidas, lacunas, lacunasTotal, desconhecidos, porItem } */
 export function coberturaDe(ext, { itens = [], fora = [], existe = [], perguntas = [] }) {
-  const regras = new Map(ext.regras.map((r) => [r.id, r])), conhecidos = new Set([...regras.keys(), ...ext.perguntas.map((p) => p.id), ...ext.apelidos.keys(), ...ext.units.flatMap((u) => u.requisitos.map((r) => r.id)), ...ext.divergencias.units.map((d) => d.id)]);
+  const regras = new Map(ext.regras.map((r) => [r.id, r])), conhecidos = new Set([...regras.keys(), ...ext.descartadas.map((d) => d.id), ...ext.perguntas.map((p) => p.id), ...ext.apelidos.keys(), ...ext.units.flatMap((u) => u.requisitos.map((r) => r.id)), ...ext.divergencias.units.map((d) => d.id)]);
   const desconhecidos = new Set(), abre = leitorDeIds(conhecidos, ext.apelidos, desconhecidos);
   const porItem = new Map(itens.map((i) => [i.item, [...abre(i.texto)].filter((x) => regras.has(x))])), nosItens = new Set([...porItem.values()].flat());
   const naoVai = new Set(fora.flatMap((t) => [...abre(t)])), pronta = new Set(existe.flatMap((t) => [...abre(t)])), comDono = new Set(perguntas.flatMap((t) => [...abre(t)]));
@@ -569,8 +571,8 @@ export function textoDoInventario(ext, { unit = null } = {}) {
       : ["! sem o confronto com o destino, toda regra conta como a fazer: se o sistema novo já existe, confronte antes de montar os itens"]),
     ...(dobradas.length ? [`! ${dobradas.length === 1 ? "1 regra sem id parece repetir outra" : `${dobradas.length} regras sem id parecem repetir outras`} (na mesma fatia, contam uma vez): ${dobradas.map((d) => `${d.id} = ${d.de}`).join(", ")}`] : []),
     ...(sem.length ? [`! ${plural(sem.length, "regra", "regras")} do catálogo que nenhuma unit cita: ${compacta(sem.map((r) => r.id))}`] : []),
-    ...(ext.decidida ? [`Decidido na migração do Reversa: ${[["migrar", (d) => d?.tipo === "migra" && !d.aberta], ["descartar", (d) => d?.tipo === "descarta"], ["com decisão pendente", (d) => d?.aberta], ["decididas por alguém", (d) => d?.tipo === "humana" && !d.aberta], ["sem decisão", (d) => !d]].map(([n, f]) => [n, vivas.filter((r) => f(r.decisao)).length]).filter(([, n]) => n).map(([n, q]) => `${q} ${n}`).join(" · ")}`] : []),
-    ...(ext.descartadas.length ? [`! descarte proposto na migração, para a pessoa confirmar como "não vai": ${compacta(ext.descartadas)}`] : []),
+    ...(ext.decidida ? [`Decidido na migração do Reversa: ${[["migrar", (d) => d?.tipo === "migra" && !d.aberta], ["descartar", ext.descartadas.length], ["com decisão pendente", (d) => d?.aberta], ["decididas por alguém", (d) => d?.tipo === "humana" && !d.aberta], ["sem decisão", ext.semDecisao.length]].map(([n, f]) => [n, typeof f === "number" ? f : vivas.filter((r) => f(r.decisao)).length]).filter(([, n]) => n).map(([n, q]) => `${q} ${n}`).join(" · ")}`] : []),
+    ...(ext.descartadas.length ? [`! descarte proposto na migração, para a pessoa confirmar como "não vai": ${compacta(ext.descartadas.map((d) => d.id))}`] : []),
     ...(ext.divergencias.confianca.length ? [`! confiança diferente entre o catálogo e a unit (vale a mais baixa): ${ext.divergencias.confianca.join("; ")}`] : []),
     ...ext.avisos.map((a) => `! ${a}`), ...(par ? [`${plural(par, "regra tem", "regras têm")} teste de paridade escrito em migration/parity_tests/`] : []),
     ...(ext.naoLido.length ? ["", "Não lido", ...ext.naoLido.map((x) => `? ${x}`), ""] : []),
