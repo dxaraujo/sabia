@@ -1,4 +1,5 @@
 // O que o `sabia projeto` avisa sem travar: requisito sem item, item sem fonte ou sem release, e a virada.
+import { avisoDoContextoGrande } from "../../migracao/alvo.mjs";
 import { avisosDaCobertura } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
 import { semValor } from "../../projeto/tabela.mjs";
@@ -25,7 +26,7 @@ function semRelease({ rascunho, linhas }) {
 
 /** Todos os avisos, na ordem em que aparecem: [texto]. */
 export function avisosDoProjeto(c) {
-  const { rascunho: r, novos, migracao: { grade, cob } } = c, soltos = semRelease(c);
+  const { rascunho: r, novos, migracao: { grade, cob, epicos } } = c, soltos = semRelease(c);
   const semFonte = novos.filter((i) => i.tipo !== "épico" && !i.fonte).map((i) => i.ref);
   // a ficha do item que já existia é da equipe: as perguntas dele vão à mão
   const comPergunta = r.itens.filter((i) => !novos.includes(i) && r.perguntas.some((p) => p.segura.some((s) => minusculas(s) === minusculas(i.ref))));
@@ -35,6 +36,7 @@ export function avisosDoProjeto(c) {
     ...comPergunta.map((i) => `leve ao Em aberto da ficha de ${i.ref} as perguntas que o seguram`),
     avisoDaVirada(c),
     ...(grade?.grandes ?? []).map((g) => `a casa ${g.casa} tem ${g.regras} regras: divida-a em mais de um épico`),
+    ...(epicos ?? []).filter((e) => e.grande).map(avisoDoContextoGrande),
     soltos.length && `sem release: ${soltos.join(", ")}`,
     ...(cob ? avisosDaCobertura(cob) : []),
   ].filter(Boolean);

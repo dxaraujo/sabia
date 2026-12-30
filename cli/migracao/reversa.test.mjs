@@ -232,7 +232,7 @@ const RASCUNHO = `# Rascunho do projeto
 | F2 | fatia | Reservar o livro | P | E1 | | F1 | EMP-06 | implementação | padrão |
 | E2 | épico | Multa | | | R1 | | multa | | |
 | F3 | fatia | Cobrar a multa | M | E2 | | F1 | MUL-01..02, MUL-04 | implementação | |
-| E3 | épico | Virada | | | R2 | | | | |
+| E3 | épico | Virada | | | R2 | | troca | | |
 | F4 | fatia | Desligar o sistema antigo | P | E3 | | E1, E2 | plano de virada | fundação | reforçada |
 
 ## Perguntas
@@ -303,6 +303,38 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   assert.deepEqual(erros("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |").erros, ["F2: falta o Tipo de fatia; é fundação, especificação, implementação ou paridade", "F2: Verificação dupla; é padrão ou reforçada"]);
   assert.deepEqual(erros("| MUL-01..02, MUL-04 | implementação |", "| MUL-01..02, MUL-04 | teste |").erros, ["F3: Tipo de fatia teste; é fundação, especificação, implementação ou paridade"]);
   assert.deepEqual(errosDoRascunho(lerRascunho(RASCUNHO.replace("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |")), [], []), []);
+});
+
+test("com a migration/, sem molde: o épico diz o contexto na Fonte, e a fatia que cita regra fica sob o épico do contexto da unit dela", () => {
+  const erros = (rasc, extra = {}) => { const x = projeto(rasc); for (const [f, t] of Object.entries(extra)) x.g(`legado/_reversa_sdd/${f}`, t); return x.roda().erros; };
+  // sem contextos no target_architecture.md, o contexto é a unit; o molde não é lido, nem o que está em .sabia/local/
+  const x = projeto(); x.g(".sabia/local/molde-migracao.md", "# Molde\n\n## Grupos\n\n| Grupo | Depende de | Leva |\n|---|---|---|\n| Outro | | tudo |\n");
+  assert.deepEqual(x.roda().erros, []);
+  assert.deepEqual(erros(RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | balcão |")), ["E1: a Fonte do épico diz o contexto (emprestimo) ou fundação, paridade ou troca"]);
+  assert.deepEqual(erros(RASCUNHO.replace("| E1 | | | EMP-01..03, EMP-NEG-01 |", "| E2 | | | EMP-01..03, EMP-NEG-01 |")), ["F1 cita EMP-01, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-02, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-03, da unit emprestimo, do emprestimo, mas está sob E2 (multa)", "F1 cita EMP-NEG-01, da unit emprestimo, do emprestimo, mas está sob E2 (multa)"]);
+  // a fatia sem regra vai ao épico de fundação, paridade ou troca; a de especificação fica no do contexto
+  const semRegra = RASCUNHO.replace("| Reservar o livro | P | E1 | | F1 | EMP-06 | implementação |", "| Reservar o livro | P | E1 | | F1 | a tela | implementação |").replace("| MUL-03 |", "| MUL-03, EMP-06 |");
+  assert.deepEqual(erros(semRegra), ["F2 não cita regra: fica sob o épico de fundação, paridade ou troca, não sob E1 (emprestimo)"]);
+  assert.deepEqual(erros(semRegra.replace("| a tela | implementação |", "| a tela | especificação |")), []);
+  // com os contextos, a Fonte diz o BC-nn
+  const arq = { "migration/target_architecture.md": "# A\n\n## Bounded contexts\n\n### BC-01: Circulação\n- o empréstimo\n\n### BC-02: Cobrança\n- a multa\n" };
+  const comBC = RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | BC-01 Circulação |").replace("| R1 | | multa |", "| R1 | | BC-02 Cobrança |");
+  assert.deepEqual(erros(comBC, arq), []);
+  assert.deepEqual(erros(comBC.replace("| E2 | | F1 | MUL-01..02, MUL-04 |", "| E1 | | F1 | MUL-01..02, MUL-04 |"), arq).slice(0, 1), ["F3 cita MUL-01, da unit multa, do BC-02 Cobrança, mas está sob E1 (BC-01 Circulação)"]);
+});
+
+test("com a migration/, o contexto grande é aviso no lugar da casa do molde: divida pelas units", () => {
+  const ids = Array.from({ length: 41 }, (_, k) => `ACV-${String(k + 1).padStart(2, "0")}`);
+  const unit = `# Acervo\n\n## Regras de Negócio\n\n| ID | Regra | Evidência | Conf. |\n|---|---|---|---|\n${ids.map((id) => `| ${id} | regra ${id} | \`acv.cob:1\` | 🟢 |`).join("\n")}\n`;
+  const alvo = EXTRACAO["migration/target_business_rules.md"].replace("\n\n## Regras DESCARTAR", `\n${ids.map((id, k) => `| \`BR-MIGRAR-${100 + k}\` | \`_reversa_sdd/acervo/requirements.md\` § Regras de Negócio · \`${id}\` | ${id} |`).join("\n")}\n\n## Regras DESCARTAR`);
+  const x = extracao({ ...EXTRACAO, "acervo/requirements.md": unit, "migration/target_business_rules.md": alvo });
+  x.g(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "trocar o sistema da biblioteca", vazao_inicial: 1 });
+  x.g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
+  x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }] });
+  x.g(".sabia/local/projeto.md", RASCUNHO.replace("| E3 | épico |", `| E4 | épico | Acervo | | | R1 | | acervo | | |\n| F5 | fatia | Catalogar | G | E4 | | | ACV-01..41 | implementação | |\n| E3 | épico |`));
+  const r = projetoDoRascunho({ projeto: x.p, agora, arquivo: ".sabia/local/projeto.md", inicio: "2027-01-04", usuario: ana });
+  assert.deepEqual(r.erros, []);
+  assert.ok(r.avisos.includes("o contexto Acervo tem 41 regras: divida pelas units (acervo)"), r.avisos.join("\n"));
 });
 
 const CONFRONTO = `# Confronto

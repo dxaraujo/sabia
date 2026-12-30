@@ -64,7 +64,8 @@ Reversa, o rascunho leva todas estas:
 - **Confronto**: o arquivo que diz, regra a regra, o que o sistema novo já faz. Sem a linha, vale o `confronto*.md` ou
   `cruzamento*.md` da raiz da extração. A situação de cada regra aparece no `mapa-migracao.md`, e só nele.
 - **Molde**: os grupos e as categorias (template `sa-planejamento/molde-migracao.md`). Sem a linha, vale o de `.sabia/local/` ou o
-  do planejamento. Com ele, regra sem casa e casa vazia sem resposta barram a gravação.
+  do planejamento. Com ele, regra sem casa e casa vazia sem resposta barram a gravação. Com a `migration/`, o molde não é lido:
+  o épico é o contexto, dito na Fonte da linha do épico (`BC-01 Circulação`, ou `fundação`, `paridade`, `troca`).
 - **Quando discordam**: o que vale quando o legado diz uma coisa e a norma ou o sistema novo diz outra. É obrigatória, e fica no `cobertura.md`.
 - **Virada**: o item que desliga o legado ou, na atualização de versão, a última conferência. O que falta provar aparece com
   farol e não o impede: quem aceita fica registrado. Na atualização, o `sabia projeto` a grava no `cenarios.md`, que nasce vazio.

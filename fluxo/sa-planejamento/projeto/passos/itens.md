@@ -22,7 +22,11 @@ O inventário confirmado.
   dos itens, do "já existe" e do "não vai", lacuna 🔴 sem dono, regra sem casa no molde ou a linha `**Quando discordam:**`
   por preencher. Ponha também `**Confronto:** <arquivo>` e `**Virada:** <ref>`, o item que desliga o legado.
 - Um épico por **casa da grade** (grupo · categoria), na ordem de quem depende de quem; casa grande demais, mais de um. Cada
-  grupo é uma release. As fatias saem das regras e dos critérios de aceite da casa. Na **Fonte**, os ids: `BIB-EMP-01..07`,
+  grupo é uma release. As fatias saem das regras e dos critérios de aceite da casa. Com a `migration/`, não há molde: um épico
+  por **contexto** (`npx sabia reversa migracao`, Épicos por contexto), com o contexto na Fonte da linha do épico (`BC-01
+  Circulação`; sem contextos, a unit), mais os de fundação, paridade e troca (a Fonte diz `fundação`, `paridade` ou `troca`). A
+  fatia que cita regra fica sob o épico do contexto da unit dela; a que não cita, sob o de fundação, paridade ou troca, salvo a de
+  especificação. Na **Fonte**, os ids: `BIB-EMP-01..07`,
   `emprestimo/RF-02` (vale pelas regras da Origem do requisito), `emprestimo/R3` (a regra sem id próprio). Só a fatia e o bug
   cobrem regra; o épico, não.
 - Com a `migration/`, a tabela de itens ganha as colunas **Tipo de fatia** (fundação, especificação, implementação ou paridade;

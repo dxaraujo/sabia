@@ -1,6 +1,8 @@
-// O projeto que vem da engenharia reversa: a extração, o molde e a cobertura das regras do legado pelos itens do rascunho.
+// O projeto que vem da engenharia reversa: a extração, o molde (ou, com a migration/, os épicos por contexto) e a cobertura das
+// regras do legado pelos itens do rascunho.
 import fs from "node:fs";
 import path from "node:path";
+import { epicoDaFonte, epicosDoAlvo, lerAlvo } from "../../migracao/alvo.mjs";
 import { casasDoMolde, comIdNasCasas, gradeDe, lerMolde } from "../../migracao/molde.mjs";
 import { coberturaDe, errosDaCobertura, fotoDaPasta, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
@@ -9,15 +11,40 @@ import { lerTexto, plural } from "../../projeto/texto.mjs";
 /** O molde: o da linha do rascunho, o que está sendo montado ou o que já está no planejamento. */
 const arquivoDoMolde = (raiz, plan, rascunho) => rascunho.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)));
 
-/** A migração do rascunho: { ext, arqMolde, grade, cob }, tudo nulo no projeto que não veio da extração. */
+/** A migração do rascunho: { ext, arqMolde, grade, cob, epicos }, tudo nulo no projeto que não veio da extração. Com a
+ *  `migration/`, não há molde: os épicos são os de `epicosDoAlvo`. */
 export function lerMigracao({ raiz, plan, rascunho: r, linhas }) {
   const sdd = r.extracao ? pastaDaExtracao(raiz, r.extracao) : null;
   const ext = sdd ? lerExtracao(sdd, { confronto: r.confronto && path.resolve(raiz, r.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) }) : null;
-  if (!ext) return { ext: null, arqMolde: null, grade: null, cob: null };
-  const arqMolde = arquivoDoMolde(raiz, plan, r), grade = arqMolde ? gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, arqMolde)))) : null;
+  if (!ext) return { ext: null, arqMolde: null, grade: null, cob: null, epicos: null };
+  const arqMolde = ext.decidida ? null : arquivoDoMolde(raiz, plan, r), grade = arqMolde ? gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, arqMolde)))) : null;
   const ehEpico = (i) => i.tipo === "épico" || linhas.find((l) => mesmoId(l.id, i.ref))?.tipo === "épico";
   const cob = coberturaDe(ext, { itens: r.itens.filter((i) => !ehEpico(i)).map((i) => ({ item: i.ref, texto: i.fonte })), existe: r.existe.map((x) => x.regras), fora: r.fora.map((f) => f.regras), perguntas: r.perguntas.map((p) => p.fonte) });
-  return { ext, arqMolde, grade, cob };
+  return { ext, arqMolde, grade, cob, epicos: ext.decidida ? epicosDoAlvo(ext, lerAlvo(ext.pasta)).epicos : null };
+}
+
+/** Com a `migration/`: a Fonte do épico diz o contexto (ou fundação, paridade, troca), a fatia que cita regra está sob o épico do
+ *  contexto da unit dela, e a que não cita está sob o de fundação, paridade ou troca (a de especificação, sob o do contexto). */
+function errosDosEpicos({ rascunho: r, ext, cob, epicos }) {
+  const erros = [], deRef = new Map(), dito = (e) => e.contexto ? `${e.contexto} ${e.nome}` : e.tipo === "contexto" ? e.units.join(", ") : e.tipo;
+  const contexto = epicos.find((e) => e.tipo === "contexto");
+  for (const i of r.itens.filter((x) => x.tipo === "épico")) {
+    const e = epicoDaFonte(epicos, i.fonte);
+    if (e) deRef.set(i.ref.toLowerCase(), e); else erros.push(`${i.ref}: a Fonte do épico diz o contexto${contexto ? ` (${dito(contexto)})` : ""} ou fundação, paridade ou troca`);
+  }
+  const unitDe = new Map(ext.regras.map((x) => [x.id, x.unit]));
+  for (const i of r.itens.filter((x) => x.tipo !== "épico" && x.pai)) {
+    const e = deRef.get(i.pai.toLowerCase()), ids = cob.porItem.get(i.ref) ?? [];
+    if (e?.tipo !== "contexto") continue;
+    if (!ids.length && i.tipo_fatia !== "especificação") erros.push(`${i.ref} não cita regra: fica sob o épico de fundação, paridade ou troca, não sob ${i.pai} (${dito(e)})`);
+    for (const id of ids) {
+      const u = unitDe.get(id);
+      if (!u || e.units.includes(u)) continue;
+      const de = epicos.filter((x) => x.tipo === "contexto" && x.units.includes(u)).map(dito);
+      erros.push(`${i.ref} cita ${id}, da unit ${u}${de.length ? `, do ${de.join(" e do ")}` : ""}, mas está sob ${i.pai} (${dito(e)})`);
+    }
+  }
+  return erros;
 }
 
 function errosDaGrade(grade) {
@@ -27,7 +54,7 @@ function errosDaGrade(grade) {
 }
 
 /** Nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono. */
-export const errosDaMigracao = ({ grade, cob }) => [...(grade ? errosDaGrade(grade) : []), ...(cob ? errosDaCobertura(cob) : [])];
+export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }) : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
 
 /** O molde com os ids das casas, e as casas de cada item: { texto, casasDe(item) }. */
 export function moldeComIds({ raiz, migracao: { arqMolde, grade, cob } }) {

@@ -28,7 +28,7 @@ const sem = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const unitsDe = (pasta) => arquivosDe(pasta, (n) => n === "requirements.md", 2).map((f) => path.relative(pasta, path.dirname(f)).split(path.sep).join("/"))
   .filter((u) => u && !u.split("/").includes("migration")).map((u) => ({ nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(lerTexto(path.join(pasta, u, "requirements.md")))?.[1] ?? "") }));
 /** O nome está no texto, sem acento nem caixa, como palavra inteira. */
-const palavra = (n, texto) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto));
+const palavra = (n, texto) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto));
 /** A unit é citada no texto pelo nome da pasta ou pelo título. */
 const citaUnit = (texto, u) => [path.basename(u.nome), u.titulo].filter(Boolean).some((n) => palavra(n, texto));
 
@@ -125,10 +125,19 @@ export function epicosDoAlvo(ext, alvo) {
   const soltas = [...new Set(vivas.map((r) => r.unit).filter(Boolean))].filter((u) => !alvo.contextos.some((c) => c.units.includes(u)));
   if (soltas.length) avisos.push(`${plural(soltas.length, "unit", "units")} em nenhum contexto: ${soltas.join(", ")}; pergunte a qual vai`);
   for (const c of alvo.contextos.filter((x) => x.aPerguntar)) avisos.push(`o contexto ${nome(c)} não cita unit: pergunte quais units ele junta, ou se fica fora`);
-  for (const e of doContexto.filter((x) => x.grande)) avisos.push(`o contexto ${nome(e)} tem ${total(e)} regras: divida pelas units (${e.units.join(", ")})`);
+  for (const e of doContexto.filter((x) => x.grande)) avisos.push(avisoDoContextoGrande(e));
   const sem = (tipo, n) => ({ contexto: null, tipo, nome: n, units: [], regras: { migram: 0, descartadas: 0, pendentes: 0 }, grande: false });
   return { epicos: [...doContexto, sem("fundação", "Fundação"), sem("paridade", "Paridade"), { ...sem("troca", "Troca"), fatias: fatiasDaTroca(alvo.cutover ?? []) }], avisos };
 }
+
+/** O aviso do contexto grande, que se divide pelas units. */
+export const avisoDoContextoGrande = (e) => `o contexto ${[e.contexto, e.nome].filter(Boolean).join(" ")} tem ${e.regras.migram + e.regras.pendentes} regras: divida pelas units (${e.units.join(", ")})`;
+
+/** O épico de `epicosDoAlvo` que a Fonte da linha do épico no rascunho diz: o do BC-nn citado; sem contextos no
+ *  target_architecture.md, o da unit ou do nome citado; senão, fundação, paridade ou troca. → épico | undefined */
+export const epicoDaFonte = (epicos, fonte) => epicos.find((e) => e.contexto && palavra(e.contexto, fonte))
+  ?? epicos.find((e) => e.tipo === "contexto" && !e.contexto && [e.nome, ...e.units.map((u) => path.basename(u))].some((n) => palavra(n, fonte)))
+  ?? epicos.find((e) => e.tipo !== "contexto" && palavra(e.tipo, fonte));
 
 /** O que a migração do Reversa diz além das regras, no terminal. */
 export function textoDoAlvo(a, epicos = null) {

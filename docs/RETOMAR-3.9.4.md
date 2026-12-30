@@ -130,7 +130,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       valor fora do enum do `schemas/ficha.schema.json` (via `schemaDe("ficha")`) são erro; fora dela, nada se confere. A gravação na
       ficha é o passo 8. Template `sa-planejamento/projeto.md` e `itens.md` com as colunas. Teste em `reversa.test.mjs` (o `RASCUNHO`
       ganhou as colunas).
-    - em andamento: 6b (sem molde, o épico pelo contexto)
+    - [x] 6b. `projeto-do-rascunho/migracao.mjs`: `lerMigracao`, com `ext.decidida`, não lê o molde (`arqMolde`/`grade` nulos) e
+      dá `epicos` (de `epicosDoAlvo(ext, lerAlvo(ext.pasta))`); `errosDaMigracao(c)` (recebe o contexto inteiro) soma
+      `errosDosEpicos`: a Fonte do épico tem de dizer o contexto (`alvo.mjs` `epicoDaFonte`: o BC-nn; sem contextos, a unit ou o nome;
+      senão `fundação`/`paridade`/`troca`), a fatia que cita regra fica sob o épico do contexto da unit dela, a sem regra sob
+      fundação/paridade/troca (salvo `especificação`). `avisos.mjs`: o contexto grande (`alvo.mjs` `avisoDoContextoGrande`, o mesmo
+      texto do `reversa migracao`) no lugar do da casa. `palavra` (alvo.mjs) não escapa mais o `-` (dava erro na regex `u`). Texto
+      em `itens.md` e no template. Testes em `reversa.test.mjs` (o `E3` do `RASCUNHO` ganhou a Fonte `troca`).
+    - em andamento: 6c (conferências de título)
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico

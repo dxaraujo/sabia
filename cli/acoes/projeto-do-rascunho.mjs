@@ -48,7 +48,7 @@ function resumir({ rascunho, novos }) {
  *  sem commit. → { erros, avisos, ids: { ref: id }, arquivos: [caminhos], cronograma, resumo, gravou }. */
 export function projetoDoRascunho({ projeto = ".", equipe = null, agora = new Date(), arquivo, inicio = null, usuario = null, gravar = false }) {
   const raiz = path.resolve(projeto), hoje = agora.toISOString().slice(0, 10), quem = usuario?.usuario ?? "", c = lerContexto({ raiz, equipe, arquivo, hoje, quem });
-  const erros = [...errosDoRascunho(c.rascunho, c.linhas, c.road, { migration: Boolean(c.migracao.ext?.decidida) }), ...errosDaMigracao(c.migracao)];
+  const erros = [...errosDoRascunho(c.rascunho, c.linhas, c.road, { migration: Boolean(c.migracao.ext?.decidida) }), ...errosDaMigracao(c)];
   if (erros.length) return { erros, avisos: [], ids: {}, arquivos: [], cronograma: null, gravou: false };
 
   const idDe = numerar(c), backlog = montarBacklog(c, idDe), roadmap = montarRoadmap(c, backlog), { cob } = c.migracao;
