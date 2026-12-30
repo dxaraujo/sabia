@@ -83,3 +83,41 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
      no estilo da "Não vai".
   4. nenhuma HF nem UC: nada a fazer, só o teste que confirma.
 
+## R3. Só as 🟢 viram REG; a 🟡 e a 🔴 depois (PM:270)
+
+- **Existe:** `regra.cor` (`reversa.mjs:381`); a 🟡 é "a confirmar" no mapa (`cli/migracao/mapa.mjs:92`) e aviso na cobertura
+  (`inferidas`, `reversa.mjs:522`, `avisosDaCobertura` `:532`); a 🔴 é pergunta com dono que segura a fatia (`perguntasComPrazo`,
+  `arquivos.mjs`; `errosDaCobertura` `reversa.mjs:528-531`). A Resposta vai à coluna do `cobertura.md` (`refazer.md:11-13`).
+- **Decidido (DEC):** a 🟡 confirmada e a 🔴 respondida viram REG na hora da resposta, com a origem em `sources`.
+- **Falta:**
+  1. na montagem, o filtro `cor === "🟢"` e sem `decisao.aberta` para a REG (a regra 🟢 com decisão humana pendente: fica fora até a
+     resposta, como a 🔴; é a "regra pendente" da DEC, que conta no burn-up mas não vira REG).
+  2. no fluxo (sem CLI novo): `fluxo/sa-planejamento/projeto/passos/refazer.md:11-13` e `origem-reversa.md:33` dizem: com a resposta
+     na coluna Resposta, ou a 🟡 conferida no código, crie a REG pelo `requisitos novo REG … --funcionalidade <unit>` (sem `--item`,
+     `em-analise`) com a resposta ou o `arquivo:linha` em `sources`, e a cite na ficha da fatia com `altera` (a fatia ainda não
+     começou: a ficha muda no mesmo commit). Um teste de texto não cabe; a prova é o `sabia fluxos` conferir os passos.
+  3. o `novo` aceita só um `sources` (o `--arquivo`): a REG da resposta precisa da origem. Opção mínima: `--fonte <texto>` repetível
+     no `novo` (um uso no fluxo, outro na montagem, se a montagem usar o `novo`). Teste em `requisitos.test.mjs`.
+
+## R4. A origem fica no requisito (PM:271)
+
+- **Existe:** `CAMPOS` com `sources` (`requisitos.mjs:28`); `lerRequisito` lê `fontes` (`:75`); a ficha já guarda a `fonte` de cada
+  regra como `<unit>/requirements.md § <id>` (`arquivos.mjs:41`).
+- **Falta:** gravar `sources` no RF (`[{id: <unit>/requirements.md § RF-nn}]`) e na REG (um por condição, na ordem). Mesmo formato
+  da `fonte` da ficha. Teste no "a extração vira projeto" (`reversa.test.mjs`): o RF e a REG lidos por `doOficial` têm as fontes.
+
+## R5. Já ligado à fatia, com `altera` em toda fatia (PM:272; DEC)
+
+- **Existe:** `requisitosCitados` (`projeto-do-rascunho/requisitos.mjs:11-14`) e `requisitosAfetados` (`:17-21`, `inclui` na primeira);
+  na migração o `requisitos` do contexto é `[]` (`projeto-do-rascunho.mjs:33`), e por isso nenhuma ficha migrada tem artefato. O
+  delta lê a `acao` (`requisitos.mjs:695`); a trava deixa várias fatias com o mesmo requisito, uma ativa por vez (`:126-134`).
+- **Falta:**
+  1. na migração, a ligação não sai do texto da Fonte (ela cita ids de regra, não de requisito), e sim da lista montada no R1: cada
+     fatia cujas `cob.porItem` (`reversa.mjs:515`) tocam regras de uma REG recebe a REG; e o RF que cita uma dessas regras. Sempre
+     `acao: altera` (DEC), sem `versao`. `requisitosAfetados` ganha o ramo da migração (recebe os pares já calculados).
+  2. o RF que não cita regra que migra não entra em ficha nenhuma (fica só no épico, pela unit).
+  3. a fatia de especificação, de fundação, de paridade e de troca: entram só as que têm regra na Fonte (as outras não têm
+     requisito; ficam em "Fatias sem requisito" só se não tiverem regra, como diz PM:327).
+  - Teste: no "a extração vira projeto", a ficha da fatia de `EMP-03` tem `{ requisito: REG-emprestimo-nn, acao: altera }` e o
+    `RF-emprestimo-01`; nenhuma `inclui`; fora da migração, o `inclui` na primeira continua (teste existente).
+
