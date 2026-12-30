@@ -13,17 +13,17 @@ import { lerTexto, minusculas, plural } from "../../projeto/texto.mjs";
 /** O molde: o da linha do rascunho, o que está sendo montado ou o que já está no planejamento. */
 const arquivoDoMolde = (raiz, plan, rascunho) => rascunho.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)));
 
-/** A migração do rascunho: { ext, arqMolde, grade, cob, epicos, processos }, tudo nulo no projeto que não veio da extração. Com a
- *  `migration/`, não há molde: os épicos são os de `epicosDoAlvo`, e `processos` os do escopo sem extração. */
+/** A migração do rascunho: { ext, arqMolde, grade, cob, epicos, processos, alvo }, tudo nulo no projeto que não veio da extração.
+ *  Com a `migration/`, não há molde: os épicos são os de `epicosDoAlvo`, `processos` os do escopo sem extração e `alvo` o `lerAlvo`. */
 export function lerMigracao({ raiz, plan, rascunho: r, linhas }) {
   const sdd = r.extracao ? pastaDaExtracao(raiz, r.extracao) : null;
   const ext = sdd ? lerExtracao(sdd, { confronto: r.confronto && path.resolve(raiz, r.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) }) : null;
-  if (!ext) return { ext: null, arqMolde: null, grade: null, cob: null, epicos: null, processos: null };
+  if (!ext) return { ext: null, arqMolde: null, grade: null, cob: null, epicos: null, processos: null, alvo: null };
   const arqMolde = ext.decidida ? null : arquivoDoMolde(raiz, plan, r), grade = arqMolde ? gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, arqMolde)))) : null;
   const ehEpico = (i) => i.tipo === "épico" || linhas.find((l) => mesmoId(l.id, i.ref))?.tipo === "épico";
   const cob = coberturaDe(ext, { itens: r.itens.filter((i) => !ehEpico(i)).map((i) => ({ item: i.ref, texto: i.fonte })), existe: r.existe.map((x) => x.regras), fora: r.fora.map((f) => f.regras), perguntas: r.perguntas.map((p) => p.fonte) });
   const alvo = ext.decidida ? lerAlvo(ext.pasta) : null;
-  return { ext, arqMolde, grade, cob, epicos: alvo ? epicosDoAlvo(ext, alvo).epicos : null, processos: alvo?.processosSemExtracao ?? null };
+  return { ext, arqMolde, grade, cob, epicos: alvo ? epicosDoAlvo(ext, alvo).epicos : null, processos: alvo?.processosSemExtracao ?? null, alvo };
 }
 
 /** Com a `migration/`: a Fonte do épico diz o contexto (ou fundação, paridade, troca), a fatia que cita regra está sob o épico do

@@ -201,7 +201,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       do pai, e as sub-releases), nunca antes de hoje. Testes no do processo sem extração e no do código morto (`reversa.test.mjs`).
   - O passo 8 está feito (8a a 8c).
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
-    em andamento: 9c (a gravação)
+    em andamento: 9d (a lista dos épicos com o pitch resumido no `sabia projeto` sem gravar)
     - [x] 9a. `migracao/alvo.mjs` `lerAlvo().paridade`: { metrica, janela, bloqueio }, dos campos da seção 'Critérios de "paridade
       aceita"' do `parity_specs.md` (o campo do modelo sem preencher fica vazio). O `target_screens.md` não tem ator (modelo do
       Reversa): os Atores do PRD ficam de fora (seção vazia não aparece). Teste em `mapa.test.mjs`. Quem lê: o PRD do épico (9b/9c).
@@ -209,6 +209,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       solução, Fora do escopo; sem Riscos: o risk_register não cita unit, os riscos vão ao portão da última release, entrega 4) e
       `prdDoEpico({ id, titulo, problema, paridade, fora })` (Problema, Objetivos e métricas pela `lerAlvo().paridade`; sem Atores).
       Seção vazia não aparece. Teste novo `migracao/epico.test.mjs`. Quem importa: a gravação (9c).
+    - [x] 9c. `arquivos.mjs` `doEpicoMigrado` (só com `epicos`, isto é, com a `migration/`): o épico grava `pitch.md` e `prd.md`
+      e a ficha com `investimento: { decisao: "investir", por: quem, em: hoje }` e `prd: { aprovado_por, aprovado_em }`. Problema: o
+      `texto` do contexto (`lerAlvo().contextos`, pelo `epicoDaFonte`); Esboço: as regras que migram das units (sem decisão aberta),
+      "texto (id)"; sem units (fundação, paridade, troca), os títulos das fatias do épico; Fora do escopo: as descartadas das units
+      ("id: motivo") e o `escopo.exclui` do brief. `lerMigracao` devolve também `alvo`. Testes em `reversa.test.mjs`: no "a extração
+      vira projeto" (a ficha vale no schema, `errosDe`; a conferência sem pendência de pitch/PRD) e o novo "o pitch do épico diz o
+      problema pelo texto do contexto". Para a entrega 4: os riscos do `risk_register.md` não vão ao pitch (não citam unit).
   - [ ] 10. os arquivos (item 29)
   - [ ] 11. os fluxos e templates
 - [ ] Entregas 3 a 5.

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
-import { fichaDaPasta } from "../projeto/ficha.mjs";
+import { errosDe, fichaDaPasta } from "../projeto/ficha.mjs";
 import { featureDaFicha } from "../projeto/cenarios.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "../acoes/projeto-do-rascunho.mjs";
 import { errosDoRascunho, lerRascunho } from "../acoes/projeto-do-rascunho/rascunho.mjs";
@@ -285,6 +285,16 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   assert.match(x.le("cobertura.md"), /\| O professor tem prazo dobrado\? \|[^\n]*\| PER-01 \|\n/);
   assert.match(documentosDe(x.p, { id, tipo: "fatia" }, PLAN)[0].em_aberto[0].pergunta, /^PER-01 · O professor tem prazo dobrado\?$/);
   assert.equal(ficha("desligar").em_aberto, undefined);
+  // o épico nasce com o pitch e o PRD e aprovado pelo "ok" de quem gravou; a ficha vale no schema e a conferência não reclama
+  const pastaE1 = fs.readdirSync(path.join(x.p, PLAN, "epicos")).find((f) => f.endsWith("emprestimo")), e1 = JSON.parse(x.le(fichaDaPasta(`epicos/${pastaE1}`)));
+  assert.deepEqual([e1.investimento, e1.prd, errosDe("epico", e1)], [{ decisao: "investir", por: "ana.souza", em: "2026-12-22" }, { aprovado_por: "ana.souza", aprovado_em: "2026-12-22" }, []]);
+  assert.match(x.le(`epicos/${pastaE1}/pitch.md`), /^# pab-ep-01 · Empréstimo\n\n## Esboço da solução\n- O leitor leva até 3 livros \(EMP-01\)\n/);
+  assert.equal(x.le(`epicos/${pastaE1}/prd.md`), "# pab-ep-01 · Empréstimo\n");
+  // o épico sem units (a troca) esboça pelas fatias dele
+  const pastaE3 = fs.readdirSync(path.join(x.p, PLAN, "epicos")).find((f) => f.endsWith("virada"));
+  assert.match(x.le(`epicos/${pastaE3}/pitch.md`), /## Esboço da solução\n- Comparar o legado com o novo\n[^]*- Desligar o sistema antigo\n$/);
+  const conf = conferirPlanejamento(x.p, { sigla: "pab", planejamento: PLAN });
+  assert.deepEqual([...conf.pendencias, ...conf.avisos].filter((a) => /pitch|prd|epicos\//i.test(JSON.stringify(a))), []);
   assert.equal(foto(), antes);
   // depois: cancelar um item faz a regra dele voltar a faltar
   const c = coberturaDoProjeto({ projeto: x.p });
@@ -337,6 +347,18 @@ test("com a migration/, sem molde: o épico diz o contexto na Fonte, e a fatia q
   const comBC = RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | BC-01 Circulação |").replace("| R1 | | multa |", "| R1 | | BC-02 Cobrança |");
   assert.deepEqual(erros(comBC, arq), []);
   assert.deepEqual(erros(comBC.replace("| E2 | | F1, F6 | MUL-01..02, MUL-04 |", "| E1 | | F1, F6 | MUL-01..02, MUL-04 |"), arq).slice(0, 1), ["F3 cita MUL-01, da unit multa, do BC-02 Cobrança, mas está sob E1 (BC-01 Circulação)"]);
+});
+
+test("com a migration/, o pitch do épico diz o problema pelo texto do contexto e o fora do escopo; o PRD, a paridade aceita", () => {
+  const arq = { "migration/target_architecture.md": "# A\n\n## Bounded contexts\n\n### BC-01: Circulação\n- o empréstimo de livros no balcão\n\n### BC-02: Cobrança\n- a multa\n",
+    "migration/migration_brief.md": "# B\n\n## Escopo declarado\n- **Incluído**: empréstimo e multa\n- **Excluído**: aquisição\n",
+    "migration/parity_specs.md": "# P\n\n## Critérios de \"paridade aceita\"\n- **Métrica primária**: divergência < 0,01%\n- **Janela de observação**: 30 dias\n- **Critério de bloqueio**: <quando>\n" };
+  const comBC = RASCUNHO.replace("| R1 | | emprestimo |", "| R1 | | BC-01 Circulação |").replace("| R1 | | multa |", "| R1 | | BC-02 Cobrança |");
+  const x = projeto(comBC, { ...EXTRACAO, ...arq }), r = x.roda({ gravar: true }), pasta = (s) => `epicos/${fs.readdirSync(path.join(x.p, PLAN, "epicos")).find((f) => f.endsWith(s))}`;
+  assert.deepEqual(r.erros, []);
+  assert.match(x.le(`${pasta("emprestimo")}/pitch.md`), /^# pab-ep-01 · Empréstimo\n\n## Problema\no empréstimo de livros no balcão\n\n## Esboço da solução\n[^]*\n\n## Fora do escopo\n- aquisição\n$/);
+  // o campo do modelo sem preencher (o Critério de bloqueio) não vira objetivo
+  assert.equal(x.le(`${pasta("multa")}/prd.md`), "# pab-ep-02 · Multa\n\n## Problema\na multa\n\n## Objetivos e métricas\n- paridade aceita · divergência < 0,01%, na janela de 30 dias\n\n## Fora do escopo\n- aquisição\n");
 });
 
 test("com a migration/, o título da fatia feito do prefixo das regras e o épico numerado barram a montagem; sem ela, não", () => {

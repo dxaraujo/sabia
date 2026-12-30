@@ -9,6 +9,8 @@ import { requisitosAfetados } from "./requisitos.mjs";
 import { dataBr, somarDias } from "../../projeto/datas.mjs";
 import { featureDaFatia, verificacaoDe } from "../../migracao/fatias.mjs";
 import { lerFeature } from "../../projeto/cenarios.mjs";
+import { epicoDaFonte } from "../../migracao/alvo.mjs";
+import { pitchDoEpico, prdDoEpico } from "../../migracao/epico.mjs";
 
 const vespera = (data) => somarDias(data, -1);
 
@@ -40,6 +42,19 @@ function daFatiaMigrada(i, { migracao: { ext, cob }, rascunho }, nome) {
     ...(cenarios.length ? { cenarios: `${nome}.feature` } : {}), nao_implementar: naoImplementar }, cenarios };
 }
 
+/** Na migração, o épico nasce com o pitch e o PRD e aprovado: o "ok" de quem grava (tem `produto`) é a decisão de investir e a
+ *  aprovação do PRD. O Problema é o texto do contexto; o Esboço, as regras que migram das units dele (sem units, as fatias do
+ *  épico); o Fora do escopo, as descartadas delas, com o motivo, e o que o brief exclui. → { campos, arquivos: { nome: texto } } */
+function doEpicoMigrado(i, id, { migracao: { ext, epicos, alvo }, rascunho, hoje, quem }) {
+  const e = epicoDaFonte(epicos, i.fonte ?? ""), us = e?.units ?? [], titulo = { id, titulo: i.titulo };
+  const problema = e?.tipo === "contexto" ? alvo.contextos.find((c) => (c.id ? c.id === e.contexto : c.nome === e.nome))?.texto ?? "" : "";
+  const regras = ext.regras.filter((r) => !r.riscada && !r.decisao?.aberta && us.includes(r.unit)).map((r) => `${r.texto} (${r.id})`);
+  const esboco = us.length ? regras : rascunho.itens.filter((x) => x.pai && minusculas(x.pai) === minusculas(i.ref)).map((x) => x.titulo);
+  const fora = [...ext.descartadas.filter((d) => us.includes(d.unit)).map((d) => [d.id, d.motivo].filter(Boolean).join(": ")), ...(alvo.escopo.exclui ? [alvo.escopo.exclui] : [])];
+  return { campos: { investimento: { decisao: "investir", por: quem, em: hoje }, prd: { aprovado_por: quem, aprovado_em: hoje } },
+    arquivos: { "pitch.md": pitchDoEpico({ ...titulo, problema, esboco, fora }), "prd.md": prdDoEpico({ ...titulo, problema, paridade: alvo.paridade, fora }) } };
+}
+
 /** As fichas dos itens novos: { caminho: texto }. Na migração, a ficha cita os ids das regras, a casa do molde e a pergunta; a
  *  fatia da `migration/` leva também as regras (`daFatiaMigrada`). O resto fica no `cobertura.md`, no `confronto.md` e no mapa. */
 function fichas(c, idDe, perguntas, casasDe) {
@@ -51,7 +66,11 @@ function fichas(c, idDe, perguntas, casasDe) {
   for (const i of c.novos) {
     const id = idDe(i.ref), fonte = i.fonte && `Fonte: ${[i.fonte, ...casasDe(i)].join(" · ")}`;
     // o pedido do épico é uma linha só
-    if (i.tipo === "épico") { arquivos[fichaDaPasta(`epicos/${id}-${slugDe(i.titulo)}`)] = serializar("epico", { id, titulo: i.titulo, pedido: [i.titulo, fonte].filter(Boolean).join(" · ") }); continue; }
+    if (i.tipo === "épico") {
+      const pasta = `epicos/${id}-${slugDe(i.titulo)}`, mig = decidida ? doEpicoMigrado(i, id, c) : null;
+      for (const [nome, texto] of Object.entries(mig?.arquivos ?? {})) arquivos[`${pasta}/${nome}`] = texto;
+      arquivos[fichaDaPasta(pasta)] = serializar("epico", { id, titulo: i.titulo, pedido: [i.titulo, fonte].filter(Boolean).join(" · "), ...mig?.campos }); continue;
+    }
     const pedido = [i.titulo, fonte].filter(Boolean).join("\n\n");
     const duvidas = perguntas.flatMap((p, k) => (p.segura.some((s) => minusculas(s) === minusculas(i.ref)) ? [emAberto(p, k)] : []));
     const pasta = `fatias/${id}-${slugDe(i.titulo)}`, mig = decidida && i.tipo === "fatia" ? daFatiaMigrada(i, c, pasta.split("/").at(-1)) : null;
