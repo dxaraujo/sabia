@@ -35,7 +35,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d38a89271ffecZhVWoyv89QEwx, ses_d38a89270ffeHBR51zPg1vNWlu | perguntas das entregas 3 a 5 | terminados: `docs/plano-3.9.4-entregas-3-a-5-perguntas.md`, `docs/plano-3.9.4-entregas-4-e-5-perguntas.md` |
 | 30/12 | ses_d3863cfd9ffeTY8SsUdjqK6Tv1 | entrega 2, passos 1 e 2 | terminado (`d482de97`, `47d78054`) |
 | 30/12 | ses_d385ec3e0ffezKpwMYkt6Kf6TZ | entrega 2, passos 3 e 4 | terminado (`83cc7715`, `2e9b9e1e`) |
-| 30/12 | ses_d384e94dfffe7s38i82RB4Obht | entrega 2, passos 5 e 6 | em curso |
+| 30/12 | ses_d384e94dfffe7s38i82RB4Obht | entrega 2, passo 5 (o 6 vai a outro agente) | em curso; caiu uma vez (502) no começo, retomado |
 
 **A sessão principal (30/12):** todas as perguntas que bloqueavam a 3.9.4 foram respondidas e estão em `docs/plano-3.9.4-decisoes.md`; não
 há pergunta pendente. O Daniel pediu para seguir sem parar até o fim da 3.9.4, só perguntando o que nenhum documento responde. A 3.9.3 está
@@ -107,6 +107,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       por contexto"; `sabia reversa migracao` o mostra (e `epicos` no `--json`). Teste em `mapa.test.mjs`. Ficou para o passo 6: o
       contexto na Fonte do rascunho, o `sabia projeto` sem molde e o aviso de contexto grande no lugar do da casa (`avisos.mjs`).
   - [ ] 5. processos sem extração e as fatias da troca
+    - em andamento: passo 5 (ses_d384e94dfffe7s38i82RB4Obht)
   - [ ] 6. o rascunho: colunas e conferências de título
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
   - [ ] 8. a gravação: o .feature e a ficha
