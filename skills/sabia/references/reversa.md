@@ -64,7 +64,8 @@ Cada afirmação da extração traz a confiança:
 
 O `npx sabia reversa inventario [pasta]` lê a extração e conta as regras pela confiança; com `--unit <nome>`, mostra cada uma.
 O projeto que sai dela tem o `<planejamento>/cobertura.md`: que regras cada item cobre, as perguntas com dono, o que já
-existe no sistema novo e o que não vai, com o motivo. O `npx sabia reversa cobertura` o confere contra o backlog: toda regra 🟢 está num item que não foi
+existe no sistema novo e o que não vai, com o motivo; com a `migration/`, também a tabela Candidato a RNF (os Requisitos Não
+Funcionais que o Reversa inferiu: o aceito vira RNF pelo `npx sabia requisitos novo RNF`, o descartado fica, com o motivo). O `npx sabia reversa cobertura` o confere contra o backlog: toda regra 🟢 está num item que não foi
 cancelado, no Já existe ou no Não vai, e toda lacuna 🔴 tem dono. A regra que está no catálogo e numa unit é uma só, com a confiança mais
 baixa; a que não tem id ganha um número (`emprestimo/R3`), que não muda mais depois que o projeto é
 gravado: a regra nova ganha o seguinte, e o da retirada não volta.

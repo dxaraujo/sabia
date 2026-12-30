@@ -212,6 +212,15 @@ test("delta do OpenSpec: o texto completo e o cenário que cita o requisito", ()
   assert.match(le(p, r.caminhos[0]), /^## MODIFIED Requirements\n\n### Requirement: REG-2101 Validar empréstimo\n[\s\S]*Cenários: `\.sabia\/planejamento\/fatias\/bib-ft-001-x\/bib-ft-001-x\.feature`\n\n#### Scenario: CT-001 Oitavo livro\n- \*\*GIVEN\*\* um leitor com 7 livros\n- \*\*WHEN\*\* pede mais um\n- \*\*THEN\*\* o empréstimo é aceito$/m);
 });
 
+test("na migração, o requisito em análise no oficial, com altera na ficha: a fatia o copia ao começar, sem o abrir do refinamento", () => {
+  const p = projeto("migrada-em-analise", { [`${PLAN}/fatias/bib-ft-031-x/bib-ft-031-x.json`]: ficha("bib-ft-031", "REG-emprestimo-01 altera") }, { elm: false }), o = { projeto: p };
+  status(p, ["bib-ft-031", "elegivel"]);
+  const { id, caminho } = C.novo(["REG", "Emprestar até o limite"], { ...o, funcionalidade: "emprestimo", fonte: "emprestimo/requirements.md § EMP-01" });
+  assert.deepEqual([id, estados(p)[id], tem(p, naFatia("bib-ft-031", path.basename(caminho)))], ["REG-emprestimo-01", "em-analise", false]);
+  assert.match(C.reservar(["bib-ft-031"], o).texto, /pode começar[\s\S]*copiado do oficial/);
+  assert.ok(tem(p, naFatia("bib-ft-031", path.basename(caminho)))); assert.match(le(p, caminho), /em_alteracao: bib-ft-031/);
+});
+
 test("delta da fatia migrada: cada cenário vai ao requisito que tem a regra da tag dele nas fontes, e o sem regra fica com os da base", () => {
   const reg = (n, titulo, regra) => [`${OF}/emprestimo/REG-emprestimo-0${n}-x.md`, montar({ type: "Regra", title: titulo, funcionalidade: "emprestimo", versao: "1.0", situacao: "em-analise", status: "draft", sources: `[{id: emprestimo/requirements.md § ${regra}}]` }, `\n**Validação:**\n\n| N | Condição | O que acontece |\n|---|---|---|\n| R1 | ${titulo} | |\n`)];
   const cen = (ct, regra, titulo) => `  @${ct} @paridade @${regra}\n  Cenário: ${titulo}\n    Dado um leitor\n    Então ${titulo}\n`;

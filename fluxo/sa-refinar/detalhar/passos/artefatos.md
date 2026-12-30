@@ -26,6 +26,9 @@ Regras e cenários dos passos anteriores, o Requisito citado do Pedido e, na fat
      a da cópia baixada); sem os requisitos no ELM, sem o campo.
    - Novo: `npx sabia requisitos novo <TIPO> "<título>" --funcionalidade <nome> --item <id>` reserva o id, que não muda mais; sem
      `versao`. Na fatia de épico, ele já está no oficial, aprovado com o PRD: só cite; a cópia nasce quando a fatia começa.
+   - Migração com a `migration/` (a ficha tem `tipo_fatia`): os requisitos da extração já estão no oficial e na ficha, com
+     `altera`, desde a montagem: não os crie de novo nem peça o `requisitos abrir` (a fatia não começou; o `reservar` os copia
+     quando ela começar). Só o que a extração não tinha entra como Novo, `inclui`.
    - Bug em que só o código está errado: o requisito não muda, então é citado no Pedido e não entra aqui. Para saber o texto que
      vale hoje, `npx sabia requisitos vigente <requisito>`: o oficial pode já trazer o que um épico aprovou e ninguém implementou.
 5. **Mostre e pergunte uma vez só.** Diga os termos pesquisados e:

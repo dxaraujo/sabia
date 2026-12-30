@@ -387,7 +387,19 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       620/620. Commit: este ("3.9.4, entrega 3: a tabela Candidato a RNF no cobertura.md").
     - Para o passo 9: citar a tabela em `fluxo/sa-planejamento/regras.md:16,34` e em `skills/sabia/references/reversa.md:66` (onde o
       `cobertura.md` é descrito), se o Daniel quiser; o template já diz.
-  - [ ] 9. os fluxos e textos: trava, PRD, 🟡/🔴 viram REG na resposta, refinamento
+  - [x] 9. os fluxos e textos: trava, PRD, 🟡/🔴 viram REG na resposta, refinamento
+    - feito: `fluxo/travas.json` (`elm-pelo-especificador`: a frase da migração, o `projeto --gravar` e o `requisitos novo … --fonte`
+      da `sa-planejamento.projeto`); `fluxo/sa-prd/prd/passos/aprovar.md` (o ok não aprova os requisitos; quem aprova);
+      `sa-planejamento/projeto/passos/cronograma.md` (passo 5: os requisitos no oficial, o lote "Aprovo os <n> de uma vez?" com
+      `requisitos aprovar <ids>`); `origem-reversa.md` (passo 11 novo: a 🔴 respondida e a 🟡 confirmada viram REG na hora,
+      `requisitos novo REG … --fonte "<unit>/requirements.md § <id>" --fonte "<resposta>"`, citada com `altera`); `refazer.md` (o
+      mesmo no `reversa atualizar`); `sa-refinar/detalhar/passos/artefatos.md` e `sa-refinar/regras.md` (R9: com a `migration/`, não
+      criar de novo nem `abrir`; só o novo é `inclui`); `template/sa-planejamento/projeto.md` (o parágrafo dos requisitos da
+      montagem); a tabela Candidato a RNF em `fluxo/sa-planejamento/regras.md` (lista e tabela dos arquivos) e em
+      `skills/sabia/references/reversa.md` (A migração inteira). O `--fonte` repetível do `novo` já existia (nada no CLI). Teste novo
+      em `requisitos.test.mjs` ("na migração, o requisito em análise no oficial, com altera…": o `reservar` copia). Não há comando
+      `sabia fluxos`: a conferência dos fluxos é a dos testes da suíte. Suíte 621/621. Commit: este ("3.9.4, entrega 3: os fluxos
+      e textos dos requisitos da migração").
   - [ ] 10. os fluxos do plano: arquitetura alvo no design, `tasks.md` da unit para consulta, P na `rapida` (Kiro sem `design.md`)
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
 - Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e

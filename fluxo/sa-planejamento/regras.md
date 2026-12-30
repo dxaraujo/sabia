@@ -14,7 +14,8 @@ Valem em todos os fluxos da skill.
   - `cronograma.md`, só no escopo `fechado`: o template `sa-planejamento/cronograma.md`; quem o escreve é o
     `npx sabia cronograma`, nunca à mão;
   - `cobertura.md`, só no projeto que saiu da extração do Reversa: que regras do legado cada item cobre e as que não vão;
-    nasce com o `npx sabia projeto`, e o `npx sabia reversa cobertura` o confere. Com ele vêm o `molde-migracao.md` (o template
+    nasce com o `npx sabia projeto`, e o `npx sabia reversa cobertura` o confere; com a `migration/`, traz também a tabela
+    Candidato a RNF (a decisão de quem tem `produto`; o descartado fica, com o motivo). Com ele vêm o `molde-migracao.md` (o template
     `sa-planejamento/molde-migracao.md`), o `confronto.md`, a pasta `provas/` (o template `sa-verificar/provas.md`) e dois que só o CLI
     escreve: o `mapa-migracao.md` e a foto `extracao.json`;
   - `atualizacao.md`, só na troca de versão do mesmo sistema: o template `sa-planejamento/atualizacao.md`, que traz também o
@@ -31,7 +32,7 @@ Valem em todos os fluxos da skill.
   | `extracao.json` | a foto dela, para achar o que mudou, e o número fixo das regras sem id | o `sabia projeto` e o `reversa atualizar` | `projeto.refazer` |
   | `molde-migracao.md` | o grupo e a etapa de cada regra | `projeto.molde` | o mapa |
   | `confronto.md` | o que o sistema novo já faz | `projeto.confronto` | a cobertura e as fichas |
-  | `cobertura.md` | o destino de cada regra e as perguntas | o `sabia projeto`; depois `refazer`, `sa-refinar.fatiar`, `sa-triar.triar`, `sa-desenvolver.encerrar` e a planilha | o mapa e as fichas |
+  | `cobertura.md` | o destino de cada regra, as perguntas e os candidatos a RNF | o `sabia projeto`; depois `refazer`, `sa-refinar.fatiar`, `sa-triar.triar`, `sa-desenvolver.encerrar` e a planilha | o mapa e as fichas |
   | `cronograma.md` | quando cada item entra | o `sabia cronograma` | o painel e a sprint |
   | `provas/<id>.md` | o que cada item provou | `sa-verificar.verificar` | o mapa e a virada |
   | `mapa-migracao.md` | a soma de todos, regra a regra | calculado em toda gravação | a virada, a planilha e a migração seguinte |

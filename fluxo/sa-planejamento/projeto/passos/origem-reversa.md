@@ -31,6 +31,10 @@ outro repositório). Só leitura: nada se grava nela. O que cada marca vale est�
 9. **Lacunas 🔴 e perguntas abertas**: junte as que são a mesma dúvida e pergunte o dono de cada uma, numa rodada só. A
    que a pessoa responde agora entra como resposta; nenhuma vira regra sozinha.
 10. **Regras 🟡**: são pista. Confira no código do legado antes de pôr num item; sem o código à mão, viram pergunta.
+11. **A resposta vira requisito** (só com a `migration/`): a 🔴 respondida e a 🟡 confirmada não esperam a fatia; a montagem
+    só cria a REG das 🟢. Na hora da resposta (a dada aqui, logo depois do `--gravar` do passo `cronograma`), crie a REG com `npx sabia requisitos novo REG "<título>" --funcionalidade <unit> --fonte
+    "<unit>/requirements.md § <id>" --fonte "<a resposta, com quem e quando, ou o arquivo:linha do legado>"` (sem `--item`: nasce
+    no oficial, a aprovar) e cite-a na ficha da fatia que leva a regra, com `altera`, no mesmo commit.
 
 ## Saída
 

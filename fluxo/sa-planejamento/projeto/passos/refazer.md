@@ -10,8 +10,9 @@ Reversa atualizou a extração, ou os arquivos da migração saíram de sincroni
 
 1. **O Reversa mudou** (só na migração): rode `npx sabia reversa atualizar` e mostre o que mudou. Regra nova ganha item, "já
    existe" ou "não vai"; regra que mudou num item aberto pede a revisão da ficha, e num entregue, a prova de novo; pergunta
-   respondida vai à coluna Resposta do `cobertura.md` e libera as fatias. Com o ok, rode com `--gravar` e ajuste o
-   `cobertura.md`. O item novo entra pela `sa-triar.cadastrar`, com os ids das regras numa linha da tabela Itens do
+   respondida vai à coluna Resposta do `cobertura.md` e libera as fatias; com a `migration/`, a 🔴 respondida e a 🟡
+   confirmada viram REG na hora, como no passo `origem-reversa` (`requisitos novo REG … --fonte`). Com o ok, rode com `--gravar`
+   e ajuste o `cobertura.md`. O item novo entra pela `sa-triar.cadastrar`, com os ids das regras numa linha da tabela Itens do
    `cobertura.md`. O caminho de volta é o
    `npx sabia reversa devolver`: o texto que a pessoa leva ao Reversa.
    **Projeto gravado com o molde e a extração que agora tem a `migration/`**: o `reversa atualizar` não converte o projeto (o

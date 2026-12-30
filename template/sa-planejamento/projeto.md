@@ -118,5 +118,9 @@ Com a `migration/`, sem a linha **Molde**, a tabela de itens fica assim (o épic
 - Com a `migration/`, ao gravar, cada épico ganha o `pitch.md` (o Problema pelo texto do contexto), o `prd.md` e a ficha com o
   investimento e o PRD aprovados por quem deu o "ok"; o `cobertura.md` fica sem a tabela Itens e sem a linha Molde (o que cada
   fatia cobre vem das `regras` da ficha), e o `mapa-migracao.md` traz o Contexto, o Cenário e a Release.
+- Com a `migration/`, ao gravar, os requisitos nascem no oficial (`requisitos/<unit>/`), a aprovar, com a origem em `sources`: um
+  RF por Requisito Funcional da unit e uma REG por grupo de regras 🟢 de uma fatia (o título da fatia, as regras como R1…Rn), em
+  cada fatia que os toca com `altera`; o "ok" do PRD não os aprova. A 🟡 e a 🔴 não viram REG na montagem: viram na hora da
+  resposta, com `npx sabia requisitos novo REG … --fonte <origem>`.
 
 - O arquivo fica em `.sabia/local/`, fora do git. Depois de gravado o projeto, ele não serve mais: o que vale é o backlog.

@@ -11,7 +11,8 @@ Ficha da fatia e do bug: o template `sa-refinar/ficha.md`. Épico: os templates 
 `sa-refinar/epico.md` (a ficha dele).
 
 - Projeto com a extração do Reversa (linha Documentação do legado do `.sabia/sabia.md`): o vigente sai também dela,
-  pelas regras do [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md); regra ou fluxo sem requisito no ELM entra nos artefatos afetados como `inclui`.
+  pelas regras do [reversa.md](~/.sabia/framework/skills/sabia/references/reversa.md); regra ou fluxo sem requisito no ELM entra nos artefatos afetados como `inclui`. Com a `migration/`, o requisito
+  da regra já nasceu no oficial na montagem e está na ficha como `altera`: o refinamento completa, não cria.
 - Qualquer pessoa conduz. Quem tem `produto` no `equipe.json` decide a decisão de investimento, ordena e aprova pitch,
   PRD e fatias; quem tem `especificador` ou `produto` aprova os requisitos. Sem essa pessoa na sessão, mostre os nomes com a
   booleana e não grave a decisão. A ficha é aprovada por qualquer pessoa do `equipe.json`, a da sessão
