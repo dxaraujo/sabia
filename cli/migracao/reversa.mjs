@@ -320,7 +320,7 @@ function decisoesDe({ alvo, descarte, ambiguas, regras, apelidos, soCatalogo = n
 }
 
 /** O que a extração tem e esta leitura não aproveitou, para a pessoa saber: [texto]. */
-function naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado, perguntas }) {
+function naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado, perguntas, arquivosDaUnit }) {
   const out = [], conhecido = (x) => regras.has(x) || apelidos.has(x) || regras.has(x.split("/").at(-1)) || apelidos.has(x.split("/").at(-1)) || perguntas.some((p) => p.id === x);
   for (const [f, rs] of deFora) {
     const la = new Set(rs.map((r) => r.id)), aqui = [...regras.values()].filter((r) => !r.riscada), soLa = [...la].filter((id) => !conhecido(id));
@@ -339,7 +339,7 @@ function naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, compar
   if (vazias.length) out.push(`${plural(vazias.length, "unit tem", "units têm")} requisitos e nenhuma regra lida: ${vazias.join(", ")}`);
   // o id com a forma dos ids das regras, citado e sem texto em lugar nenhum
   const base = (id) => id.split("/").at(-1).replace(/\d+[a-z]?$/, ""), formas = new Set([...regras.keys()].filter((id) => !/\/R\d+$/.test(id)).map(base)), soltos = new Map();
-  for (const u of units) for (const a of ["requirements.md", "design.md", "tasks.md", "questions.md"]) for (const id of idsDoTexto(ler(u.nome, a) ?? "")) if (formas.has(base(id)) && !conhecido(id) && !conhecido(`${u.nome}/${id}`)) soltos.set(id, u.nome);
+  for (const u of units) for (const a of arquivosDaUnit) for (const id of idsDoTexto(ler(u.nome, a) ?? "")) if (formas.has(base(id)) && !conhecido(id) && !conhecido(`${u.nome}/${id}`)) soltos.set(id, u.nome);
   if (soltos.size) out.push(`${plural(soltos.size, "id de regra citado", "ids de regra citados")} sem o texto da regra: ${compacta([...soltos.keys()].sort().slice(0, 30))}${soltos.size > 30 ? "…" : ""}`);
   return out;
 }
@@ -361,8 +361,10 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   };
   for (const r of regrasDoArquivo(ler("business-rules.md") ?? "", { catalogo: true })) if (r.id) poe(r.id, r, null, "business-rules.md");
   const outros = arquivosDe(pasta, (n) => n === "business-rules.md", 3).map((f) => path.relative(pasta, f).split(path.sep).join("/")).filter((f) => f.includes("/") && !f.split("/").some((p) => NAO_E_UNIT.has(p)));
+  // com a migration/, de fora dela só o requirements.md da unit é lido: o catálogo fora da raiz nem o design, tasks e questions dão unit ou id
+  const temAlvo = ler("migration", "target_business_rules.md") != null, arquivosDaUnit = temAlvo ? ["requirements.md"] : ["requirements.md", "design.md", "tasks.md", "questions.md"];
   const deFora = new Map();
-  for (const f of outros) { const rs = regrasDoArquivo(ler(f) ?? "", { catalogo: true }).filter((r) => r.id && !r.riscada); if (rs.length) deFora.set(f, rs); }
+  if (!temAlvo) for (const f of outros) { const rs = regrasDoArquivo(ler(f) ?? "", { catalogo: true }).filter((r) => r.id && !r.riscada); if (rs.length) deFora.set(f, rs); }
   const catalogo = new Set(regras.keys()), daUnit = new Map(nomesDasUnits.map((u) => [u, regrasDoArquivo(ler(u, "requirements.md") ?? "")]));
   // o mesmo id em duas units com textos diferentes são duas regras (cada unit numerou as suas)
   const vistos = new Map();
@@ -395,7 +397,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
     units.push(unit);
   }
   // a regra do catálogo que a unit só cita no texto é dela; sem unit nenhuma que a cite, fica em "sem unit"
-  const textos = nomesDasUnits.map((u) => [u, new Map(["requirements.md", "design.md", "tasks.md", "questions.md"].flatMap((f) => idsDoTexto(ler(u, f) ?? "")).map((id) => [id, 1]))]);
+  const textos = nomesDasUnits.map((u) => [u, new Map(arquivosDaUnit.flatMap((f) => idsDoTexto(ler(u, f) ?? "")).map((id) => [id, 1]))]);
   for (const r of regras.values()) r.unit ??= textos.find(([, t]) => t.has(r.id))?.[0] ?? null;
   const daRaiz = perguntasDoArquivo(ler("questions.md") ?? "", { soTitulos: units.some((u) => u.perguntas.length) }).map((p) => ({ ...p, id: ID.test(p.id) ? p.id : `questions/${p.id}`, unit: null }));
   const perguntas = [...units.flatMap((u) => u.perguntas), ...daRaiz];
@@ -403,7 +405,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   // a fase de migração do Reversa: o que foi decidido de cada regra, e as decisões que ficaram para alguém
   // com a migration/, o catálogo da raiz não é fonte de regras: a regra só dele entra se a migration/ a cita pela Origem, com o texto,
   // a confiança e a evidência dele, e a unit da Origem
-  const temAlvo = ler("migration", "target_business_rules.md") != null, soCatalogo = new Set(temAlvo ? [...catalogo].filter((id) => !naUnit.has(id)) : []), origens = new Map();
+  const soCatalogo = new Set(temAlvo ? [...catalogo].filter((id) => !naUnit.has(id)) : []), origens = new Map();
   const dec = temAlvo ? decisoesDe({ alvo: ler("migration", "target_business_rules.md"), descarte: ler("migration", "discard_log.md") ?? "", ambiguas: ler("migration", "ambiguity_log.md") ?? "", regras, apelidos, soCatalogo, origens }) : null;
   for (const id of soCatalogo) { const r = regras.get(id); if (!r.decisao) regras.delete(id); else if (origens.has(id)) r.unit = origens.get(id); }
   if (dec) { perguntas.push(...dec.perguntas); avisos.push(...dec.avisos); }
@@ -435,7 +437,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   if (destino?.semLegenda.length) avisos.push(`marcas do confronto sem legenda, e as regras delas ficam sem situação: ${destino.semLegenda.join(", ")} (diga no próprio arquivo o que valem: a tabela Marca | Significado)`);
   const sem = [...regras.values()].filter((r) => !r.cor && !r.riscada && !saem.has(r.id)).map((r) => r.id);
   if (sem.length) avisos.push(`${plural(sem.length, "regra", "regras")} sem a confiança escrita, ${sem.length === 1 ? "cobrada" : "cobradas"} como 🟢: ${compacta(sem)}`);
-  return { pasta, em: dataDoGit(pasta, "."), destino: destino && { arquivo: destino.arquivo, em: destino.em, repo: destino.repo, commit: destino.commit }, decidida: Boolean(dec), naoLido: naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado: destino?.arquivo, perguntas }), units, regras: [...regras.values()].filter((r) => !saem.has(r.id)), ultimos, perguntas, divergencias: { units: units.flatMap((u) => u.divergencias), confianca: confiancas }, descartadas, semDecisao: [...saem].filter((id) => !regras.get(id).decisao), apelidos, avisos };
+  return { pasta, em: dataDoGit(pasta, "."), destino: destino && { arquivo: destino.arquivo, em: destino.em, repo: destino.repo, commit: destino.commit }, decidida: Boolean(dec), naoLido: naoLidoDe({ pasta, ler, regras, apelidos, units, daUnit, deFora, comparacoes, usado: destino?.arquivo, perguntas, arquivosDaUnit }), units, regras: [...regras.values()].filter((r) => !saem.has(r.id)), ultimos, perguntas, divergencias: { units: units.flatMap((u) => u.divergencias), confianca: confiancas }, descartadas, semDecisao: [...saem].filter((id) => !regras.get(id).decisao), apelidos, avisos };
 }
 
 /** O que precisa de dono: a regra 🔴 e a pergunta sem resposta que não é só 🟡 ou 🟢. */

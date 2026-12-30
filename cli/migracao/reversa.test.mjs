@@ -392,6 +392,19 @@ test("o que já existe: não vira item, e a situação de cada regra fica só no
   assert.match(y.roda().erros.join(), /já existe EMP-01: falta onde/);
 });
 
+test("com a migration/, de fora dela só o requirements.md da unit: o design, tasks e o catálogo fora da raiz não contam", () => {
+  const mais = { "multa/design.md": "# Design\n\nVer MUL-09.\n", "antiga/business-rules.md": "# Regras\n\n| ID | Regra | Conf. |\n|---|---|---|\n| ANT-01 | x | 🟢 |\n" };
+  const alvo = EXTRACAO["migration/target_business_rules.md"].replace("`_reversa_sdd/multa/requirements.md` § Regras de Negócio · `MUL-02`", "`MUL-02`").replace("| reserva |", "| A reserva vence… |");
+  const com = extracao({ ...EXTRACAO, ...mais, "migration/target_business_rules.md": alvo }).ler(), sem = extracao({ ...SEM_MIGRACAO, ...mais }).ler();
+  const unit = (e) => e.regras.find((r) => r.id === "MUL-02").unit, nao = (e) => e.naoLido.join("\n");
+  // o tasks.md da multa cita MUL-02: sem a migration/, dá a unit; com ela, a Origem sem caminho deixa sem unit
+  assert.deepEqual([unit(sem), unit(com)], ["multa", null]);
+  assert.deepEqual([/MUL-09/.test(nao(sem)), /MUL-09/.test(nao(com))], [true, false]);
+  assert.deepEqual([/outro catálogo/.test(nao(sem)), /outro catálogo/.test(nao(com))], [true, false]);
+  // o texto cortado com "…" na migration/ vem inteiro da unit
+  assert.equal(com.regras.find((r) => r.id === "EMP-06").texto, "A reserva vence em 2 dias");
+});
+
 test("o comando: o inventário lê, a cobertura sai com 1 quando falta", () => {
   const x = projeto(), roda = (...a) => spawnSync(process.execPath, [path.join(import.meta.dirname, "..", "sabia.mjs"), "reversa", ...a], { cwd: x.p, encoding: "utf8" });
   const i = roda("inventario", "legado");
