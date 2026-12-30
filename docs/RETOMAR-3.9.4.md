@@ -224,7 +224,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `fluxo/sa-prd/prd/passos/aprovar.md:13-14` (na migração o PRD nasce aprovado; os requisitos não vão junto, entrega 3).
   - O passo 9 está feito (9a a 9d).
   - [ ] 10. os arquivos (item 29)
-    - em andamento: 10.3 (o mapa: Contexto, Cenário e Release)
+    - em andamento: 10.4 (a foto com os cenários)
+    - [x] 10.3. `mapa.mjs` `mapaDoProjeto`: com `ext.decidida` (a `migration/`), o molde não é lido e a casa é o contexto da unit
+      (`lerAlvo().contextos`, "BC-nn nome", ou o nome); a tabela usa `COLUNAS_DA_MIGRACAO` (Contexto no lugar de Grupo e categoria,
+      e Cenário e Release depois do Item). Cenário: os CT do `.feature` do item com a tag de origem (`tagDeOrigem`) de um cenário
+      da regra (`cenariosDaFicha`, tirada do `cenariosDoItem`); Release: a do item, ou a do pai. Cada linha ganha `casa` (o
+      batimento e a sincronia a usam, em vez de juntar grupo e categoria). `lerMapa` lê os dois formatos (`casa` de "Grupo e
+      categoria" ou de "Contexto"; `cenarios` e `release` só no novo). Teste no "a extração vira projeto" (`reversa.test.mjs`).
     - [x] 10.2. `reversa.mjs` `textoDaCobertura` com `itens` nulo não escreve `## Itens`; `arquivos.mjs` `daMigracao` (com `epicos`,
       isto é, com a `migration/`) passa `itens: null` e `molde: null`. Os leitores da tabela Itens passam pelo `itensDaCobertura`:
       `sincronia.mjs` (o item morto que cobre regra), `mapa.mjs` `atualizarDaExtracao` (os itens de cada mudança), `conferencia.mjs`

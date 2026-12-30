@@ -98,7 +98,7 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
   const alheias = provas.flatMap((x) => { const ids = [...abre(x.regras)].filter((id) => todas.has(id)), dele = doItem(x.de); return dele && ids.some((id) => !dele.includes(id)) ? [x.de] : []; });
   if (fora.size) diz(["provas", "extração"], `prova de regra que a extração não tem: ${poucos([...fora])}`, "peça ao agente para acertar o id na prova");
   if (alheias.length) diz(["provas", "cobertura"], `prova de regra que não é do item: ${poucos([...new Set(alheias)])}`, "peça ao agente para levar a regra ao item certo na cobertura");
-  semProva(conferenciaDe({ raiz, plan, backlog: linhas, hoje, mapa: m.linhas.map((l) => ({ ...l, casa: [l.grupo, l.categoria].filter(Boolean).join(" · ") })) }), diz, "regra");
+  semProva(conferenciaDe({ raiz, plan, backlog: linhas, hoje, mapa: m.linhas }), diz, "regra");
   // 5. as respostas e as fichas
   const resp = respostasSemFicha(raiz, plan, p, linhas);
   if (resp.length) diz(["cobertura", "fichas"], `pergunta respondida que ainda está em aberto na ficha: ${poucos([...new Set(resp.map((x) => x.item))])}`, "peça ao agente para levar a resposta à ficha");
@@ -128,7 +128,7 @@ export function migracaoDoProjeto({ raiz, equipe = null, hoje, backlog = [], rel
   let s; try { s = sincroniaDoProjeto({ projeto: raiz, equipe, hoje }); } catch { return null; }
   if (!s) return null;
   const { plan } = s, ler = lerDe(raiz, plan), existe = (f) => ler(f) != null, provas = lerProvas(raiz, plan), porId = new Map(backlog.map((l) => [l.id.toLowerCase(), l]));
-  const cruas = (s.mapa ? s.mapa.linhas.map((l) => ({ ...l, casa: [l.grupo, l.categoria].filter(Boolean).join(" · ") })) : lerMapa(dosCenarios(ler) ?? ler(MAPA)) ?? []);
+  const cruas = (s.mapa ? s.mapa.linhas : lerMapa(dosCenarios(ler) ?? ler(MAPA)) ?? []);
   const conf = conferenciaDe({ raiz, plan, backlog, hoje, releaseDe, mapa: cruas }), aberta = new Map((conf?.faltam ?? []).map((f) => [f.id, f.porque])), sem = new Set(conf?.semDestino ?? []);
   // o estado de agora, e não o do dia em que o mapa foi gravado
   const estado = (l) => (/^não vai/.test(l.decisao) && !l.itens.length ? "não vai" : sem.has(l.id) ? "sem destino" : aberta.get(l.id) === "falhou" ? "reprovada" : aberta.get(l.id) === "item aberto" ? "planejada" : aberta.get(l.id) === "sem prova" ? "sem prova" : l.estado === "a confirmar" ? "a confirmar" : /exceção/.test(l.estado) || l.excecao ? "exceção" : l.itens.length || /^já existe/.test(l.decisao) ? "provada" : "sem destino");

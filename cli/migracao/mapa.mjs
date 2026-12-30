@@ -2,7 +2,8 @@
 // lugar no sistema novo, a prova e o estado, calculado do que existe e nunca digitado. Aqui ficam também a foto da extração (o que
 // mudou no Reversa depois do plano), o texto que volta para ele e o que a migração anterior ensina.
 import fs from "node:fs";
-import { featureDaFicha } from "../projeto/cenarios.mjs";
+import { featureDaFicha, nomeCt } from "../projeto/cenarios.mjs";
+import { tagDeOrigem } from "./fatias.mjs";
 import { fichaDaPasta, lerDoc } from "../projeto/ficha.mjs";
 import path from "node:path";
 import { lerAlvo } from "./alvo.mjs";
@@ -21,8 +22,10 @@ const palavras = (t) => new Set(String(t).toLowerCase().normalize("NFD").replace
 const parecido = (a, b) => { const c = [...a].filter((x) => b.has(x)).length; return c >= 3 ? 2 * c / (a.size + b.size) : 0; };
 export const MAPA = "mapa-migracao.md", CENARIOS = "cenarios.md", FOTO = "extracao.json", PROVAS = "provas";
 const COLUNAS = ["Regra", "O que diz", "No legado", "Decisão", "Grupo e categoria", "Item", "No sistema novo", "Prova", "Estado"];
-/** O mapa gerado traz também o que o confronto achou; o dos cenários, não. */
+/** O mapa gerado traz também o que o confronto achou; o dos cenários, não. Com a `migration/`, o contexto no lugar da casa do molde,
+ *  e os cenários e a release do item. */
 const COLUNAS_DO_MAPA = [...COLUNAS.slice(0, 6), "Situação no confronto", ...COLUNAS.slice(6)];
+const COLUNAS_DA_MIGRACAO = ["Regra", "O que diz", "No legado", "Decisão", "Contexto", "Item", "Cenário", "Release", "Situação no confronto", "No sistema novo", "Prova", "Estado"];
 
 /** O resultado de uma conferência: igual ao legado, diferença que alguém aceitou, ou falhou. */
 const resultadoDe = (x) => (/^(igual|passou|ok|✅)/i.test(valorSemMarcas(x)) ? "igual" : /^diferen[çt][ae]?\w* aceita/i.test(valorSemMarcas(x)) ? "aceita" : "falhou");
@@ -30,11 +33,15 @@ const resultadoDe = (x) => (/^(igual|passou|ok|✅)/i.test(valorSemMarcas(x)) ? 
 export function lerProvas(raiz, plan) { return provasDe(fonteLocal(raiz, plan)); }
 /** Quem lê o planejamento: o disco aqui; no painel de todas as equipes, o remoto (`remotoDe`). */
 const fonteLocal = (raiz, plan) => ({ ler: lerDe(raiz, plan), cenarios: (id) => cenariosDoItem(raiz, plan, id), listar: (dir) => { try { return fs.readdirSync(path.join(raiz, plan, dir)).map((f) => `${dir}/${f}`); } catch { return []; } } });
+/** Os cenários do `.feature` da ficha do item. → [{ numero, titulo, tags, … }] */
+function cenariosDaFicha(raiz, plan, id) {
+  const dir = path.join(raiz, plan, "fatias"); let pastas = []; try { pastas = fs.readdirSync(dir).filter((f) => pastaDoId(f, id)); } catch { /* sem fichas */ }
+  return pastas.map((d) => fichaDaPasta(`${dir}/${d}`)).filter((f) => fs.existsSync(f)).flatMap((f) => featureDaFicha(raiz, f, lerDoc(f))?.feature?.cenarios ?? []);
+}
 /** Os cenários (CT-nnn) que existem num item: os do `.feature` da fatia, os do CT.csv e os da pasta da spec. → Set de números */
 function cenariosDoItem(raiz, plan, id) {
-  const out = new Set(), poe = (t) => { for (const m of String(t).matchAll(/(?<![\w-])CT-(\d+)(?!\w)/g)) out.add(Number(m[1])); }, dir = path.join(raiz, plan, "fatias");
-  let pastas = []; try { pastas = fs.readdirSync(dir).filter((f) => pastaDoId(f, id)); } catch { /* sem fichas */ }
-  for (const f of pastas.map((d) => fichaDaPasta(`${dir}/${d}`)).filter((f) => fs.existsSync(f))) for (const c of featureDaFicha(raiz, f, lerDoc(f))?.feature?.cenarios ?? []) if (c.numero != null) out.add(c.numero);
+  const out = new Set(), poe = (t) => { for (const m of String(t).matchAll(/(?<![\w-])CT-(\d+)(?!\w)/g)) out.add(Number(m[1])); };
+  for (const c of cenariosDaFicha(raiz, plan, id)) if (c.numero != null) out.add(c.numero);
   for (const { pasta } of pastasDaFatia(raiz, id, plan)) { const f = path.join(raiz, pasta, "CT.csv"); if (fs.existsSync(f)) poe(lerTexto(f)); }
   for (const { pasta } of pastasDaSpec(raiz, id)) for (const f of arquivosDe(path.join(raiz, pasta), (n) => /^(requirements\.md|spec\.md)$/i.test(n))) poe(lerTexto(f));
   return out;
@@ -81,20 +88,26 @@ export function mapaDoProjeto({ projeto = ".", equipe = null, pasta = null, hoje
   const c = coberturaDoProjeto({ projeto: raiz, equipe, pasta }), { extracao: ext, partes: p, linhas: backlog } = c;
   const regras = [...ext.regras.filter((r) => !r.riscada), ...ext.descartadas.map((d) => ({ ...d, decisao: { tipo: "descarta", id: d.decisao, motivo: d.motivo } })), ...p.descobertas.map((d) => ({ id: d.id, texto: d.texto, cor: "🟢", evidencia: d.onde, item: d.item }))], conhecidos = new Set([...ext.regras.map((r) => r.id), ...ext.descartadas.map((d) => d.id), ...p.descobertas.map((d) => d.id)]), abre = leitorDeIds(new Set([...conhecidos, ...ext.apelidos.keys()]), ext.apelidos), conj = (xs, f) => { const m = new Map(); for (const x of xs) for (const id of abre(f(x))) if (conhecidos.has(id) && !m.has(id)) m.set(id, x); return m; };
   const fora = conj(p.fora, (x) => x.regras), existe = conj(p.existe, (x) => x.regras), excecao = conj(p.excecoes, (x) => x.regras), foto = fotoGravada(ler), prova = ultimas(lerProvas(raiz, plan), abre, { foto });
-  const moldeTxt = p.molde ? (() => { try { return lerTexto(path.resolve(raiz, p.molde)); } catch { return null; } })() : ler("molde-migracao.md"), casa = moldeTxt ? classificar(ext, lerMolde(moldeTxt)).de : new Map();
+  const moldeTxt = p.molde ? (() => { try { return lerTexto(path.resolve(raiz, p.molde)); } catch { return null; } })() : ler("molde-migracao.md"), casa = moldeTxt && !ext.decidida ? classificar(ext, lerMolde(moldeTxt)).de : new Map(), alvo = lerAlvo(ext.pasta);
+  // com a migration/, a casa é o contexto da unit da regra
+  if (ext.decidida) for (const r of regras) { const k = alvo.contextos.find((x) => r.unit && x.units.includes(r.unit)); if (k) casa.set(r.id, { contexto: [k.id, k.nome].filter(Boolean).join(" ") }); }
   const deQuem = new Map();
   for (const [item, ids] of Object.entries(c.porItem)) { const l = backlog.find((x) => mesmoId(x.id, item)); if (l) for (const id of ids) deQuem.set(id, [...(deQuem.get(id) ?? []), l]); }
   // a descoberta fica na casa das outras regras do item dela
   for (const d of p.descobertas) { const irma = Object.entries(c.porItem).find(([k]) => mesmoId(k, d.item))?.[1].find((id) => casa.has(id)); if (irma) casa.set(d.id, casa.get(irma)); }
+  const releaseDoItem = (l) => l.release || backlog.find((x) => l.pai && mesmoId(x.id, l.pai))?.release || "";
+  // os CT do .feature do item que vieram dos cenários da regra em parity_tests/ (pela tag de origem)
+  const cenariosDa = (r, itens) => { const tags = new Set((r.cenarios ?? []).map((c) => tagDeOrigem(c.arquivo.replace(/^migration\/parity_tests\//, ""), c.titulo))); return tags.size ? itens.flatMap((i) => cenariosDaFicha(raiz, plan, i.id)).filter((c) => c.numero != null && c.tags.some((t) => tags.has(t))).map((c) => nomeCt(c.numero)) : []; };
   const linhas = regras.map((r) => {
     const itens = deQuem.get(r.id) ?? [], ja = !itens.length && existe.has(r.id), f = !itens.length && !ja ? fora.get(r.id) : null, pr = prova.get(r.id), g = casa.get(r.id);
     let estado = estadoDe({ fora: f, itens, existe: ja, prova: pr });
     if (estado === "sem destino" && (r.cor === "🟡" || r.cor === "🔴")) estado = "a confirmar";
-    return { id: r.id, texto: r.texto, legado: r.evidencia || (r.unit ?? ""), decisao: itens.length ? "migra" : ja ? "já existe" : f ? `não vai: ${f.motivo}` : r.decisao?.aberta ? "decisão pendente" : r.decisao?.tipo === "descarta" ? "descarte proposto" : "", grupo: g?.grupo ?? "", categoria: g?.categoria ?? "", itens: itens.map((i) => i.id), situacao: r.destino ? SITUACOES[r.destino.situacao] : ext.destino && !r.id.startsWith("DES-") ? "sem confronto" : "", destino: pr?.onde || (ja ? existe.get(r.id).onde : ["falta", "sem-par"].includes(r.destino?.situacao) ? "" : r.destino?.onde ?? ""), prova: pr ? `${pr.prova}${pr.resultado === "igual" ? "" : ` (${pr.texto})`}` : "", estado, falhou: pr?.resultado === "falhou", excecao: excecao.get(r.id) ?? null };
+    return { id: r.id, texto: r.texto, legado: r.evidencia || (r.unit ?? ""), decisao: itens.length ? "migra" : ja ? "já existe" : f ? `não vai: ${f.motivo}` : r.decisao?.aberta ? "decisão pendente" : r.decisao?.tipo === "descarta" ? "descarte proposto" : "", grupo: g?.grupo ?? "", categoria: g?.categoria ?? "", casa: g?.contexto ?? [g?.grupo, g?.categoria].filter(Boolean).join(" · "), itens: itens.map((i) => i.id),
+      ...(ext.decidida ? { cenarios: [...new Set(cenariosDa(r, itens))], release: [...new Set(itens.map(releaseDoItem).filter(Boolean))].join(", ") } : {}), situacao: r.destino ? SITUACOES[r.destino.situacao] : ext.destino && !r.id.startsWith("DES-") ? "sem confronto" : "", destino: pr?.onde || (ja ? existe.get(r.id).onde : ["falta", "sem-par"].includes(r.destino?.situacao) ? "" : r.destino?.onde ?? ""), prova: pr ? `${pr.prova}${pr.resultado === "igual" ? "" : ` (${pr.texto})`}` : "", estado, falhou: pr?.resultado === "falhou", excecao: excecao.get(r.id) ?? null };
   });
-  const alvo = lerAlvo(ext.pasta), arquivo = `${plan}/${MAPA}`, contas = contasDe(linhas);
+  const arquivo = `${plan}/${MAPA}`, contas = contasDe(linhas);
   const tab = (cols, ls) => `| ${cols.join(" | ")} |\n${"|---".repeat(cols.length)}|\n${ls.map((l) => `| ${l.map(cel).join(" | ")} |\n`).join("")}`, par = (x) => [x.de, x.para || "sem par", x.tipo, x.obs];
-  const texto = `# Mapa da migração\n\nGerado por \`npx sabia reversa mapa --gravar\` em ${hoje}. Não edite: cada coluna sai da fonte dela.\n\n**Regras:** ${textoDasContas(contas)}\n\n## Regras\n\n${tab(COLUNAS_DO_MAPA, linhas.map((l) => [l.id, corta(l.texto, 160), l.legado, l.decisao, [l.grupo, l.categoria].filter(Boolean).join(" · "), l.itens.join(", "), l.situacao, l.destino, l.prova, l.excecao && l.estado !== "provada" ? `${l.estado} · exceção` : l.falhou && l.estado === "entregue" ? "entregue · falhou" : l.estado]))}${alvo.modulos.length ? `\n## Módulos\n\n${tab(["Módulo antigo", "Módulo novo", "Como", "Notas"], alvo.modulos.map(par))}` : ""}${alvo.dados.length ? `\n## Dados\n\n${tab(["Dado antigo", "Dado novo", "Como", "Notas"], alvo.dados.map(par))}` : ""}`;
+  const texto = `# Mapa da migração\n\nGerado por \`npx sabia reversa mapa --gravar\` em ${hoje}. Não edite: cada coluna sai da fonte dela.\n\n**Regras:** ${textoDasContas(contas)}\n\n## Regras\n\n${tab(ext.decidida ? COLUNAS_DA_MIGRACAO : COLUNAS_DO_MAPA, linhas.map((l) => [l.id, corta(l.texto, 160), l.legado, l.decisao, l.casa, l.itens.join(", "), ...(ext.decidida ? [l.cenarios.join(", "), l.release] : []), l.situacao, l.destino, l.prova, l.excecao && l.estado !== "provada" ? `${l.estado} · exceção` : l.falhou && l.estado === "entregue" ? "entregue · falhou" : l.estado]))}${alvo.modulos.length ? `\n## Módulos\n\n${tab(["Módulo antigo", "Módulo novo", "Como", "Notas"], alvo.modulos.map(par))}` : ""}${alvo.dados.length ? `\n## Dados\n\n${tab(["Dado antigo", "Dado novo", "Como", "Notas"], alvo.dados.map(par))}` : ""}`;
   if (gravar) fs.writeFileSync(path.join(raiz, arquivo), texto);
   return { arquivo, linhas, contas, erros: errosDaCobertura(c), avisos: [...c.avisos, ...ext.avisos], modulos: alvo.modulos, dados: alvo.dados, texto, gravou: gravar, extracao: ext, cobertura: c };
 }
@@ -106,7 +119,8 @@ const textoDasContas = (c) => ORDEM.filter((e) => c[e]).map((e) => `${c[e]} ${c[
 /** O mapa já gravado, sem abrir a extração: é o que o painel, a virada e a migração seguinte leem. null sem o arquivo. */
 export function lerMapa(texto) {
   if (texto == null) return null;
-  return tabela(texto, "Regra").filter((l) => valorSemMarcas(l.Regra) && "O que diz" in l).map((l) => ({ id: valorSemMarcas(l.Regra), texto: valorSemMarcas(l["O que diz"]), legado: valorSemMarcas(l["No legado"]), decisao: valorSemMarcas(l["Decisão"]), casa: valorSemMarcas(l["Grupo e categoria"]), itens: valorSemMarcas(l.Item).split(/,\s*/).filter(Boolean), situacao: valorSemMarcas(l["Situação no confronto"]), destino: valorSemMarcas(l["No sistema novo"]), prova: valorSemMarcas(l.Prova), estado: valorSemMarcas(l.Estado) }));
+  return tabela(texto, "Regra").filter((l) => valorSemMarcas(l.Regra) && "O que diz" in l).map((l) => ({ id: valorSemMarcas(l.Regra), texto: valorSemMarcas(l["O que diz"]), legado: valorSemMarcas(l["No legado"]), decisao: valorSemMarcas(l["Decisão"]), casa: valorSemMarcas(l["Grupo e categoria"] ?? l.Contexto), itens: valorSemMarcas(l.Item).split(/,\s*/).filter(Boolean),
+    ...("Contexto" in l ? { cenarios: valorSemMarcas(l["Cenário"]).split(/,\s*/).filter(Boolean), release: valorSemMarcas(l.Release) } : {}), situacao: valorSemMarcas(l["Situação no confronto"]), destino: valorSemMarcas(l["No sistema novo"]), prova: valorSemMarcas(l.Prova), estado: valorSemMarcas(l.Estado) }));
 }
 
 /** O mapa da atualização de versão, escrito à mão: conta cenários, e não regras de uma extração. */
@@ -152,7 +166,7 @@ export function batimentoDoProjeto({ projeto = ".", equipe = null, pasta = null,
     return { ...c, arquivo: `${plan}/${CENARIOS}`, arquivoDoDesvio: ondeSeAnota(ler), virada, pronto: c.total > 0 && !c.faltam.length && !c.semDestino.length, avisos: [], avisosDaVirada: [], semCenario: provasSoltas(lerProvas(raiz, plan), c.faltam), plan };
   }
   const m = mapaDoProjeto({ projeto, equipe, pasta, hoje, gravar }), precisam = m.linhas.filter((l) => l.itens.length || l.decisao === "já existe"), casas = new Map();
-  for (const l of precisam) { const k = [l.grupo, l.categoria].filter(Boolean).join(" · ") || "sem casa", x = casas.get(k) ?? { casa: k, provadas: 0, total: 0 }; x.total++; if (l.estado === "provada") x.provadas++; casas.set(k, x); }
+  for (const l of precisam) { const k = l.casa || "sem casa", x = casas.get(k) ?? { casa: k, provadas: 0, total: 0 }; x.total++; if (l.estado === "provada") x.provadas++; casas.set(k, x); }
   const faltam = precisam.filter((l) => l.estado !== "provada" && !l.excecao).map((l) => ({ ...l, porque: l.falhou ? "falhou" : l.estado === "planejada" ? "item aberto" : "sem prova" })), semDestino = m.linhas.filter((l) => l.estado === "sem destino").map((l) => l.id);
   return { conta: "regra", plan, arquivo: m.arquivo, arquivoDoDesvio: "cobertura.md", contas: m.contas, total: precisam.length, provadas: precisam.filter((l) => l.estado === "provada").length, excecoes: precisam.filter((l) => l.estado !== "provada" && l.excecao).length, casas: [...casas.values()], faltam, semDestino, virada: m.cobertura.partes.virada, pronto: !faltam.length && !semDestino.length, avisos: m.avisos, avisosDaVirada: avisosDe(m.cobertura.partes, m.linhas), semCenario: provasSoltas(lerProvas(raiz, plan), faltam), plan };
 }

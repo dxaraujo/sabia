@@ -13,6 +13,7 @@ import { errosDoRascunho, lerRascunho } from "../acoes/projeto-do-rascunho/rascu
 import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
 import { documentosDe } from "../painel/item/documentos.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
+import { batimentoDoProjeto, lerMapa } from "./mapa.mjs";
 
 const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
@@ -296,6 +297,12 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   const conf = conferirPlanejamento(x.p, { sigla: "pab", planejamento: PLAN });
   assert.deepEqual([...conf.pendencias, ...conf.avisos].filter((a) => /pitch|prd|epicos\//i.test(JSON.stringify(a))), []);
   assert.equal(foto(), antes);
+  // o mapa da migração: o Contexto no lugar do Grupo e categoria, o Cenário (o CT que veio de parity_tests/) e a Release do item;
+  // o batimento agrupa por contexto
+  assert.match(x.le("mapa-migracao.md"), /\| Regra \| O que diz \| No legado \| Decisão \| Contexto \| Item \| Cenário \| Release \| Situação no confronto \|/);
+  const mapa = lerMapa(x.le("mapa-migracao.md")), linha = (id) => mapa.find((l) => l.id === id);
+  assert.deepEqual([linha("EMP-01").casa, linha("EMP-01").cenarios, linha("EMP-01").release, linha("EMP-02").cenarios, linha("MUL-03").estado], ["Empréstimo", ["CT-001"], "R1", [], "não vai"]);
+  assert.deepEqual(batimentoDoProjeto({ projeto: x.p, hoje: "2027-02-01" }).casas.map((c) => [c.casa, c.total]), [["Empréstimo", 5], ["Multa", 3]]);
   // depois: cancelar um item faz a regra dele voltar a faltar
   const c = coberturaDoProjeto({ projeto: x.p });
   assert.deepEqual([c.erros, c.cobertas, c.lacunas], [[], 6, []]);
