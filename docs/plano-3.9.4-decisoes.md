@@ -77,3 +77,6 @@
   - E3-D: vale o R7 do plano: o "Já existe" sem "Aprovado por" nasce `em-analise`, com aviso; na migração, o template muda (sem "valem o dia
     e quem gravou" para o aprovador);
   - E3-E: no Kiro, a fatia P migrada faz a Quick Spec sem `design.md` (exceção nova à matriz de `sa-plano/plano/passos/escrever.md`).
+- E3-F (30/12): a spec base nasce com os nomes de cenário que o delta vai usar (o `CT-nnn` que o `featureDaFatia` dá na fatia que leva a
+  regra); o cenário da base que faltar no delta (o marcador do requisito sem cenário) o delta copia da base com o mesmo nome; o
+  `requisitos delta` fora da migração não muda.
