@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { lerAlvo, textoDoAlvo } from "./alvo.mjs";
+import { epicosDoAlvo, lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, comDesvioDaVirada, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, situacaoDaVirada } from "./mapa.mjs";
@@ -69,6 +69,19 @@ test("os contextos do target_architecture.md e as units que cada um cita; sem el
   const { sdd } = pasta({ extra: { "migration/target_architecture.md": arq } });
   assert.deepEqual(lerAlvo(sdd).contextos.map((c) => [c.id, c.nome, c.units, c.aPerguntar]), [["BC-01", "Circulação", ["emprestimo", "multa"], false], ["BC-02", "Acervo", [], true]]);
   assert.deepEqual(lerAlvo(pasta().sdd).contextos.map((c) => [c.id, c.nome, c.units]), [[null, "Empréstimo", ["emprestimo"]], [null, "Multa", ["multa"]]]);
+});
+
+test("os épicos pelo contexto: as units e a conta das regras, mais fundação, paridade e troca; a unit em dois contextos e o contexto sem unit são avisos", () => {
+  const arq = "# A\n\n## Bounded contexts\n\n### BC-01: Circulação\n- o empréstimo e a multa\n\n### BC-02: Cobrança\n- a multa do leitor\n\n### BC-03: Acervo\n- o catálogo\n";
+  const { sdd } = pasta({ extra: { "migration/target_architecture.md": arq } }), a = lerAlvo(sdd), e = epicosDoAlvo(lerExtracao(sdd), a);
+  assert.deepEqual(e.epicos.map((x) => [x.contexto, x.tipo, x.units, x.regras.migram]), [["BC-01", "contexto", ["emprestimo", "multa"], 6], ["BC-02", "contexto", ["multa"], 3], ["BC-03", "contexto", [], 0], [null, "fundação", [], 0], [null, "paridade", [], 0], [null, "troca", [], 0]]);
+  assert.match(e.avisos.join("\n"), /a unit multa está em BC-01 Circulação e BC-02 Cobrança[^]*o contexto BC-03 Acervo não cita unit/);
+  assert.match(textoDoAlvo(a, e), /Épicos por contexto \(6\)\n {2}BC-01 · Circulação · emprestimo, multa · 6 migram[^]*fundação · Fundação\n[^]*! a unit multa/);
+  // sem contextos, um épico por unit; sem a migration/, nenhum
+  const u = pasta().sdd;
+  assert.deepEqual(epicosDoAlvo(lerExtracao(u), lerAlvo(u)).epicos.filter((x) => x.tipo === "contexto").map((x) => [x.nome, x.units]), [["Empréstimo", ["emprestimo"]], ["Multa", ["multa"]]]);
+  assert.deepEqual(epicosDoAlvo(lerExtracao(u), { tem: false }), { epicos: [], avisos: [] });
+  assert.doesNotMatch(textoDoAlvo(a), /Épicos por contexto/);
 });
 
 test("a unit de cada .feature pela tabela Fluxos cobertos do parity_specs.md; sem ela, null (vale o id citado no cenário)", () => {
@@ -191,7 +204,7 @@ test("os comandos: o batimento mostra o farol e sai com 0, e gravar o mapa não 
   const x = pasta(), roda = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL("../sabia.mjs", import.meta.url)), "reversa", ...a], { cwd: x.p, encoding: "utf8" });
   const b = roda("batimento"), g = roda("grade", "legado/_reversa_sdd");
   assert.deepEqual([b.status, /0 de 5 regras provadas[^]*🔴 Virada com 5 regras sem garantia/.test(b.stdout), g.status, /Balcão/.test(g.stdout)], [0, true, 0, true], b.stderr + g.stderr);
-  for (const [c, re] of [[["mapa", "--gravar"], /mapa-migracao\.md gravado/], [["migracao", "legado/_reversa_sdd"], /Circulação/], [["atualizar"], /não mudou/], [["devolver"], /descobriu/], [["anterior", `${PLAN}/mapa-migracao.md`, "legado/_reversa_sdd"], /regras parecidas/], [["grade", "legado/_reversa_sdd", "--por", "processo na origem"], /emprestimo \(3\)/], [["cobertura", "--json"], /"cobertas"/]]) { const r = roda(...c); assert.match(r.stdout, re, c.join(" ") + r.stderr); }
+  for (const [c, re] of [[["mapa", "--gravar"], /mapa-migracao\.md gravado/], [["migracao", "legado/_reversa_sdd"], /Circulação[^]*Épicos por contexto \(5\)\n {2}unit · Empréstimo · emprestimo/], [["atualizar"], /não mudou/], [["devolver"], /descobriu/], [["anterior", `${PLAN}/mapa-migracao.md`, "legado/_reversa_sdd"], /regras parecidas/], [["grade", "legado/_reversa_sdd", "--por", "processo na origem"], /emprestimo \(3\)/], [["cobertura", "--json"], /"cobertas"/]]) { const r = roda(...c); assert.match(r.stdout, re, c.join(" ") + r.stderr); }
 });
 
 test("a atualização de versão: o mapa à mão, com cenários, conta e dá o farol da virada sem extração nem cobertura", () => {

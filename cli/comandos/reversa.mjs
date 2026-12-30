@@ -1,7 +1,7 @@
 // `sabia reversa`: a migração a partir de uma extração do Reversa.
 import fs from "node:fs";
 import path from "node:path";
-import { lerAlvo, textoDoAlvo } from "../migracao/alvo.mjs";
+import { epicosDoAlvo, lerAlvo, textoDoAlvo } from "../migracao/alvo.mjs";
 import { atualizarDaExtracao, batimentoDoProjeto, comDesvioDaVirada, farolDaVirada, lerMapa, licoesDaAnterior, mapaDoProjeto, sabiaNaVirada, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa } from "../migracao/mapa.mjs";
 import { gradeDe, lerMolde, sugestoesDe, textoDaGrade, textoDasSugestoes } from "../migracao/molde.mjs";
 import { coberturaDoProjeto, fotoDaPasta, lerExtracao, pastaDaExtracao, textoDoInventario } from "../migracao/reversa.mjs";
@@ -29,8 +29,9 @@ export const COMANDOS_REVERSA = {
     ctx.log(o.json ? JSON.stringify(s && { tipo: s.tipo, sem_extracao: s.semExtracao, pontos: s.pontos }, null, 2) : textoDaSincronia(s));
   },
   "reversa migracao": ([pasta], o) => {
-    const a = lerAlvo(pastaDaExtracao(raizDe(o), pasta));
-    ctx.log(o.json ? JSON.stringify(a, null, 2) : textoDoAlvo(a));
+    const sdd = pastaDaExtracao(raizDe(o), pasta), a = lerAlvo(sdd);
+    let epicos = null; try { epicos = a.tem ? epicosDoAlvo(lerExtracao(sdd), a) : null; } catch { /* sem units, sem épicos */ }
+    ctx.log(o.json ? JSON.stringify(epicos ? { ...a, epicos } : a, null, 2) : textoDoAlvo(a, epicos));
   },
   "reversa grade": ([pasta], o) => {
     const raiz = raizDe(o), plan = equipeDoCli(raiz, { equipe: o.equipe })?.planejamento ?? planDe(raiz), sdd = pastaDaExtracao(raiz, pasta), ext = lerExtracao(sdd, { confronto: o.confronto && path.resolve(raiz, o.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) });

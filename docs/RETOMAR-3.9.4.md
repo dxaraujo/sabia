@@ -76,7 +76,13 @@
       no título, no comentário logo acima ou nas tags do cenário (com os apelidos `BR-MIGRAR-nnn`); o cabeçalho não conta. `paridade`
       (lista de arquivos, usada no inventário) fica, derivada dos `cenarios`. Sem `migration/`, `paridade` como antes e `cenarios` vazio.
       Testes em `reversa.test.mjs` e `cenarios.test.mjs`. Os consumidores de `cenarios` são dos passos 7 e 8.
-  - [ ] 4. os épicos pelo contexto
+  - [x] 4. os épicos pelo contexto
+    - `migracao/alvo.mjs` `epicosDoAlvo(ext, alvo)` → { epicos: [{ contexto (BC-nn ou null), tipo (contexto/fundação/paridade/troca),
+      nome, units, regras: { migram, descartadas, pendentes }, grande }], avisos }: um por contexto de `lerAlvo().contextos` (sem BC,
+      um por unit), mais fundação, paridade e troca; avisos: unit em dois contextos, unit em nenhum, contexto que não cita unit, contexto
+      grande (> 40 e > 2× a média, "divida pelas units"). Sem `migration/`, vazio. `textoDoAlvo(a, epicos)` acrescenta o bloco "Épicos
+      por contexto"; `sabia reversa migracao` o mostra (e `epicos` no `--json`). Teste em `mapa.test.mjs`. Ficou para o passo 6: o
+      contexto na Fonte do rascunho, o `sabia projeto` sem molde e o aviso de contexto grande no lugar do da casa (`avisos.mjs`).
   - [ ] 5. processos sem extração e as fatias da troca
   - [ ] 6. o rascunho: colunas e conferências de título
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto

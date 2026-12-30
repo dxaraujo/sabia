@@ -91,13 +91,34 @@ export function lerAlvo(pasta) {
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }) };
 }
 
+/** Os épicos da migração: um por contexto, com as units dele e a conta das regras delas (as que migram, as descartadas e as com
+ *  decisão pendente), mais os de fundação, paridade e troca, sem units. Grande é o contexto com mais de 40 regras e mais que o dobro
+ *  da média dos outros, como a casa do molde. A unit em dois contextos ou em nenhum e o contexto que não cita unit são avisos: o
+ *  agente pergunta. → { epicos: [{ contexto, tipo, nome, units, regras: { migram, descartadas, pendentes }, grande }], avisos } */
+export function epicosDoAlvo(ext, alvo) {
+  if (!alvo.tem) return { epicos: [], avisos: [] };
+  const vivas = ext.regras.filter((r) => !r.riscada), conta = (us) => ({ migram: vivas.filter((r) => us.includes(r.unit) && !r.decisao?.aberta).length, descartadas: ext.descartadas.filter((d) => us.includes(d.unit)).length, pendentes: vivas.filter((r) => us.includes(r.unit) && r.decisao?.aberta).length });
+  const doContexto = alvo.contextos.map((c) => ({ contexto: c.id, tipo: "contexto", nome: c.nome, units: c.units, regras: conta(c.units), grande: false }));
+  const total = (e) => e.regras.migram + e.regras.pendentes;
+  for (const e of doContexto) { const outros = doContexto.filter((x) => x !== e); e.grande = total(e) > 40 && outros.length > 0 && total(e) > 2 * outros.reduce((a, x) => a + total(x), 0) / outros.length; }
+  const nome = (c) => [c.id, c.nome].filter(Boolean).join(" "), avisos = [];
+  for (const u of [...new Set(alvo.contextos.flatMap((c) => c.units))]) { const em = alvo.contextos.filter((c) => c.units.includes(u)); if (em.length > 1) avisos.push(`a unit ${u} está em ${em.map(nome).join(" e ")}: pergunte a qual contexto ela vai`); }
+  const soltas = [...new Set(vivas.map((r) => r.unit).filter(Boolean))].filter((u) => !alvo.contextos.some((c) => c.units.includes(u)));
+  if (soltas.length) avisos.push(`${plural(soltas.length, "unit", "units")} em nenhum contexto: ${soltas.join(", ")}; pergunte a qual vai`);
+  for (const c of alvo.contextos.filter((x) => x.aPerguntar)) avisos.push(`o contexto ${nome(c)} não cita unit: pergunte quais units ele junta, ou se fica fora`);
+  for (const e of doContexto.filter((x) => x.grande)) avisos.push(`o contexto ${nome(e)} tem ${total(e)} regras: divida pelas units (${e.units.join(", ")})`);
+  const sem = (tipo, n) => ({ contexto: null, tipo, nome: n, units: [], regras: { migram: 0, descartadas: 0, pendentes: 0 }, grande: false });
+  return { epicos: [...doContexto, sem("fundação", "Fundação"), sem("paridade", "Paridade"), sem("troca", "Troca")], avisos };
+}
+
 /** O que a migração do Reversa diz além das regras, no terminal. */
-export function textoDoAlvo(a) {
+export function textoDoAlvo(a, epicos = null) {
   const corta = (x, n = 170) => (x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x), bloco = (t, ls) => (ls.length ? ["", t, ...ls.map((l) => `  ${corta(l)}`)] : []), seta = (x) => `${x.de} → ${x.para || "(sem par no novo)"}${x.tipo ? ` · ${x.tipo}` : ""}${x.obs ? ` · ${x.obs}` : ""}`;
   if (!a.tem) return "a extração não tem a pasta migration/: o /reversa-migrate não rodou. As regras, as perguntas e o confronto bastam para o projeto; com ela, vêm também o descarte com motivo, os dados, as telas e a virada";
   const semPar = a.dados.filter((d) => !d.para);
   return ["O que a migração do Reversa já decidiu", ...bloco("Escopo", [a.escopo.inclui && `entra: ${a.escopo.inclui}`, a.escopo.exclui && `fica fora: ${a.escopo.exclui}`].filter(Boolean)), ...bloco("Restrições", a.restricoes),
     ...bloco(`Módulos, do antigo para o novo (${a.modulos.length})`, a.modulos.map(seta)), ...bloco(`Dados, do antigo para o novo (${a.dados.length})`, a.dados.map(seta)), ...(semPar.length ? [`! ${plural(semPar.length, "origem de dados", "origens de dados")} sem par no novo: ${semPar.map((d) => d.de).join(", ")}`] : []),
     ...bloco(`Telas com leiaute (${a.telas.length})`, a.telas.map((x) => `${x.nome}${x.origem ? ` · de ${x.origem}` : ""}`)), ...bloco(`Riscos abertos (${a.riscos.length})`, a.riscos.map((r) => `${r.id}${r.grau ? ` [${r.grau}]` : ""} ${r.texto}${r.dono ? ` · ${r.dono}` : " · sem dono"}`)),
-    ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`)), ...a.avisos.map((x) => `! ${x}`)].join("\n");
+    ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`)), ...a.avisos.map((x) => `! ${x}`),
+    ...(epicos ? [...bloco(`Épicos por contexto (${epicos.epicos.length})`, epicos.epicos.map((e) => `${e.contexto ?? (e.tipo === "contexto" ? "unit" : e.tipo)} · ${e.nome}${e.units.length ? ` · ${e.units.join(", ")} · ${[[e.regras.migram, "migra", "migram"], [e.regras.descartadas, "descartada", "descartadas"], [e.regras.pendentes, "pendente", "pendentes"]].filter(([n]) => n).map(([n, um, varios]) => plural(n, um, varios)).join(" · ") || "sem regras"}` : ""}`)), ...epicos.avisos.map((x) => `! ${x}`)] : [])].join("\n");
 }
