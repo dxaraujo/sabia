@@ -395,6 +395,13 @@ test("com a migration/, o processo do escopo sem extração pede pergunta ou Nã
   assert.deepEqual(roda(RASCUNHO).erros, ['o processo "reserva de sala" está no escopo e não tem extração: pergunte a quem tem produto (nova extração ou fora desta migração?), com o processo na Fonte, ou ponha-o no Não vai']);
   assert.deepEqual(roda(RASCUNHO.replace("| A multa prescreve? | bia.lima | F3 | R-01 |", "| A multa prescreve? | bia.lima | F3 | R-01 |\n| Nova extração ou fora? | bia.lima | R2 | reserva de sala |")).erros, []);
   assert.deepEqual(roda(RASCUNHO.replace("| MUL-03 | o relatório em papel acabou |", "| MUL-03 | o relatório em papel acabou |\n| reserva de sala | fica no sistema da reitoria |")).erros, []);
+  // gravada, a pergunta que segura a release vence na véspera da primeira fatia dela no cronograma
+  const x = projeto(RASCUNHO.replace("| A multa prescreve? | bia.lima | F3 | R-01 |", "| A multa prescreve? | bia.lima | F3 | R-01 |\n| Nova extração ou fora? | bia.lima | R2 | reserva de sala |"));
+  x.g("legado/_reversa_sdd/migration/migration_brief.md", "# B\n\n## Escopo declarado\n- **Incluído**: empréstimo, multa e reserva de sala\n");
+  const g = x.roda({ gravar: true }), inicio = ["T1", "T2", "T3", "T4", "T5", "F4"].map((ref) => g.cronograma.plano.onde.get(g.ids[ref])?.inicio).filter(Boolean).sort()[0];
+  const ate = /\| Nova extração ou fora\? \| bia\.lima \| ([^|]*) \| R2 \|/.exec(x.le("cobertura.md"))?.[1].trim();
+  assert.ok(inicio && ate, x.le("cobertura.md"));
+  assert.equal(new Date(`${ate}T12:00:00Z`).getTime(), new Date(`${inicio}T12:00:00Z`).getTime() - 864e5);
   // a troca: o plano pode juntar duas, então só avisa; a Virada do rascunho é a decisão de seguir
   const avisos = (rasc) => projeto(rasc).roda().avisos;
   assert.deepEqual(avisos(RASCUNHO.replace("| Rotear para o novo |", "| Ligar o novo |").replace("| Homologar com os usuários |", "| Os usuários testam |")), ["o épico de troca E3 não tem 2 fatias do plano: O roteamento para o novo; A homologação com usuários (npx sabia reversa migracao, Fatias da troca)"]);
@@ -418,6 +425,9 @@ test("com a migration/, a descartada marcada como código morto no Não vai vai 
   const y = projeto(RASCUNHO, daMulta), deY = (s) => JSON.parse(y.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(y.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
   assert.equal(y.roda({ gravar: true }).gravou, true);
   assert.deepEqual([deY("cobrar").nao_implementar, deY("emprestar").nao_implementar], [["MUL-03"], undefined]);
+  // o cobertura.md guarda a coluna Código morto, quando alguma é
+  assert.match(x.le("cobertura.md"), /\| Não vai \| Motivo \| Código morto \| Em \| Aprovado por \|\n\|---\|---\|---\|---\|---\|\n\| MUL-03 \| o relatório em papel acabou \| sim \|/);
+  assert.match(y.le("cobertura.md"), /\| Não vai \| Motivo \| Em \| Aprovado por \|\n/);
   // a fatia de paridade de outro épico não serve
   assert.deepEqual(erros(comParidade(paridade.split("\n")[1].replace("| E4 |", "| E3 |") + "\n")), ["MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar"]);
 });

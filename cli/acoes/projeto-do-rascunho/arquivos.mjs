@@ -12,9 +12,13 @@ import { lerFeature } from "../../projeto/cenarios.mjs";
 
 const vespera = (data) => somarDias(data, -1);
 
-/** As perguntas com o prazo: sem um, vence na véspera do período do primeiro item que ela segura, e nunca antes de hoje. */
+/** As perguntas com o prazo: sem um, vence na véspera do período do primeiro item que ela segura, e nunca antes de hoje. Na
+ *  migração, a que segura uma release vence na véspera da primeira fatia dela (a do item, a do pai ou a sub-release). */
 function perguntasComPrazo({ rascunho, hoje }, idDe, plano) {
-  const prazo = (p) => { const inicio = p.segura.map((s) => plano.onde.get(idDe(s))?.inicio).filter(Boolean).sort()[0]; return inicio ? [vespera(inicio), hoje].sort()[1] : ""; };
+  const r = rascunho, mesma = (a, b) => a && b && minusculas(a) === minusculas(b), dentro = (nome) => r.releases.filter((x) => mesma(x.dentro_de, nome)).map((x) => x.release);
+  const daRelease = (s) => r.itens.filter((i) => { const rel = i.release ?? r.itens.find((p) => mesma(p.ref, i.pai))?.release; return i.tipo !== "épico" && [s, ...dentro(s)].some((n) => mesma(rel, n)); }).map((i) => i.ref);
+  const itensDe = (s) => (r.itens.some((i) => mesma(i.ref, s)) || !r.releases.some((x) => mesma(x.release, s)) ? [s] : daRelease(s));
+  const prazo = (p) => { const inicio = p.segura.flatMap(itensDe).map((s) => plano.onde.get(idDe(s))?.inicio).filter(Boolean).sort()[0]; return inicio ? [vespera(inicio), hoje].sort()[1] : ""; };
   return rascunho.perguntas.map((p) => ({ ...p, ate: p.ate || prazo(p) }));
 }
 

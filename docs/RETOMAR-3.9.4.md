@@ -39,7 +39,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3837dc66ffef1a4ROX90MZSNP | entrega 2, passo 6 | terminado (`546c9329`, `d438b7ff`, `d6a17b05`) |
 | 30/12 | ses_d38209250ffetXiKO4nn2Zn32z | entrega 2, passo 7a e 7b | terminado (`25a71e60`, `cfec3cd2`), depois de um 502 |
 | 30/12 | ses_d380c5236ffe0hUytJUm5fX74A | entrega 2, passos 7c, 7d e 7e (a marca de integração) | terminado (`8a930c37`, `f412a8cc` `cf8377c2`) |
-| 30/12 | ses_d37f754a6ffeMEsXo5hbJ4fqyy | entrega 2, passo 8 | em curso |
+| 30/12 | ses_d37f754a6ffeMEsXo5hbJ4fqyy | entrega 2, passo 8 | terminado (`e74867c9`, `ed9e4f96` e o do 8c) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -180,7 +180,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `padrão`, aviso). O agente a escreve tirando das Bordas com o legado e do Backfill e delta (não há leitura desses no CLI). Teste
       em `reversa.test.mjs`; texto no template e em `itens.md`. A gravação na ficha (como a do tipo e da verificação) é o passo 8.
   - O passo 7 está feito (7a a 7e).
-  - [ ] 8. a gravação: o .feature e a ficha
+  - [x] 8. a gravação: o .feature e a ficha
     - [x] 8a. `projeto-do-rascunho/arquivos.mjs` `daFatiaMigrada` (só com `epicos`, isto é, com a `migration/`, e só na fatia): a
       ficha ganha `tipo_fatia`, `verificacao` (a da coluna, ou `verificacaoDe(i)` com tamanho, tipo e a marca `integracao`: a
       marca não tem campo próprio, só entra na conta), `regras` ([{ numero, texto, fonte: `<unit>/requirements.md § <id>` }],
@@ -194,7 +194,11 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `regra.cenarios` das regras da fatia, sem repetir, relidos inteiros do arquivo da extração; com algum, grava
       `fatias/<id>-<slug>/<id>-<slug>.feature` e `cenarios` na ficha. Testes em `fatias.test.mjs` (ida e volta) e no "a extração
       vira projeto" (`featureDaFicha` acha o arquivo). Não confere o cenário em duas fatias (fica para a sincronia, item 16 passo 5).
-    - em andamento: 8c (cobertura.md: Código morto e o prazo da pergunta que segura release)
+    - [x] 8c. `reversa.mjs` `textoDaCobertura`: o Não vai ganha a coluna Código morto (`sim`) quando alguma linha é (o
+      `lerPartes` já a lê de volta); sem nenhuma, a tabela como antes. `arquivos.mjs` `perguntasComPrazo`: a pergunta que segura
+      uma release (nome no Segura que não é Ref) vence na véspera da primeira fatia dela no cronograma (a release do item ou a
+      do pai, e as sub-releases), nunca antes de hoje. Testes no do processo sem extração e no do código morto (`reversa.test.mjs`).
+  - O passo 8 está feito (8a a 8c).
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)
   - [ ] 11. os fluxos e templates
