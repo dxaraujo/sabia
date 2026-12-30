@@ -37,7 +37,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d385ec3e0ffezKpwMYkt6Kf6TZ | entrega 2, passos 3 e 4 | terminado (`83cc7715`, `2e9b9e1e`) |
 | 30/12 | ses_d384e94dfffe7s38i82RB4Obht | entrega 2, passo 5 | terminado (`12bb8756`, `ca44d0f0`), depois de um 502 |
 | 30/12 | ses_d3837dc66ffef1a4ROX90MZSNP | entrega 2, passo 6 | terminado (`546c9329`, `d438b7ff`, `d6a17b05`) |
-| 30/12 | (o próximo) | entrega 2, passo 7 | em curso |
+| 30/12 | ses_d38209250ffetXiKO4nn2Zn32z | entrega 2, passo 7 | em curso |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
