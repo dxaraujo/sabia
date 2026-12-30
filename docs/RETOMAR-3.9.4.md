@@ -37,4 +37,8 @@
   nem aviso). Para o Daniel: a `migration/` cita a divergência (Origem `§ Divergências · D-01`)? e qual decisão discorda de qual?
 - [ ] Entrega 1, seções do `requirements.md`: Critérios de Aceitação e Divergências conferidas (acima, à espera).
 - [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
+  - A leitura nova mora em `alvo.mjs` e sai no objeto do `lerAlvo` (sem export novo); o que já estava no `reversa.mjs` fica lá.
+  - [x] contextos: `lerAlvo().contextos` ({ id `BC-nn`, nome, texto, units, aPerguntar }), do `## Bounded contexts` / `### BC-nn: nome`;
+    as units são as que o título ou o texto citam (nome da pasta ou título do requirements.md, sem acento nem caixa). Sem
+    contextos, um por unit; o que não cita unit fica `aPerguntar` (a pergunta é do agente, na entrega 2).
 - [ ] Entregas 2 a 5.

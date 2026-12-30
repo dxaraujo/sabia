@@ -2,7 +2,7 @@
 // as telas, os riscos e a virada. Só lê. O arquivo que falta não trava: sai com o agente do Reversa que o faz.
 import fs from "node:fs";
 import path from "node:path";
-import { campo, fichasDe, linhasDe } from "./reversa.mjs";
+import { arquivosDe, campo, fichasDe, linhasDe } from "./reversa.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 
 const limpo = (x) => String(x ?? "").replace(/[*`~]/g, "").replace(/\s+/g, " ").trim(), nada = (x) => !limpo(x) || /^(—|-|n\/a|<.*>|\{\{.*\}\}.*)$/i.test(limpo(x));
@@ -22,8 +22,29 @@ function linhasDaTabela(texto, secao, cols) {
   return out;
 }
 
+const sem = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** As units da extração (a pasta com requirements.md, fora da migration/), com o título do requirements.md. */
+const unitsDe = (pasta) => arquivosDe(pasta, (n) => n === "requirements.md", 2).map((f) => path.relative(pasta, path.dirname(f)).split(path.sep).join("/"))
+  .filter((u) => u && !u.split("/").includes("migration")).map((u) => ({ nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(lerTexto(path.join(pasta, u, "requirements.md")))?.[1] ?? "") }));
+/** A unit é citada no texto pelo nome da pasta ou pelo título, sem acento nem caixa, como palavra inteira. */
+const citaUnit = (texto, u) => [path.basename(u.nome), u.titulo].filter(Boolean).some((n) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto)));
+
+/** Os bounded contexts do target_architecture.md ("### BC-01: nome" e o texto até o próximo título), com as units que o título ou o
+ *  texto citam. O modelo não tem faixa de regras nem contagem: o contexto que não cita unit fica `aPerguntar`. Sem contextos, o
+ *  contexto é a unit. */
+function contextosDe(texto, units) {
+  const cs = [];
+  for (const l of linhasDe(texto)) {
+    if (l.titulo != null) { const m = l.titulos.length > 1 && /^bounded/i.test(limpo(l.titulos.at(-2).texto)) && /^(BC-\d+\w*)\s*[:·—–-]?\s*(.*)$/.exec(limpo(l.titulo)); if (m) cs.push({ id: m[1], nome: m[2], texto: [] }); else if (cs.length && !l.titulos.some((t) => /^bounded/i.test(limpo(t.texto)))) cs.push(null); continue; }
+    if (cs.at(-1) && (l.item ?? l.prosa)) cs.at(-1).texto.push(limpo(l.item ?? l.prosa));
+  }
+  const lidos = cs.filter(Boolean).map((c) => { const texto = c.texto.join(" "), us = units.filter((u) => citaUnit(`${c.nome} ${texto}`, u)).map((u) => u.nome); return { id: c.id, nome: c.nome, texto, units: us, aPerguntar: !us.length }; });
+  return lidos.length ? lidos : units.map((u) => ({ id: null, nome: u.titulo || u.nome, texto: "", units: [u.nome], aPerguntar: false }));
+}
+
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
- *  [{ de, para, tipo, obs }], telas: [{ nome, origem }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], cenarios: [] } */
+ *  [{ de, para, tipo, obs }], telas: [{ nome, origem }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], contextos:
+ *  [{ id, nome, texto, units, aPerguntar }] (só com a migration/) } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
   const itens = (texto, secao) => [...linhasDe(texto)].filter((l) => l.item && l.titulos.some((x) => secao.test(limpo(x.texto)))).map((l) => l.item), doCampo = (ls, re) => ls.map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && re.test(m[1]) && !nada(m[2])).map((m) => limpo(m[2])).join("; ");
@@ -37,7 +58,8 @@ export function lerAlvo(pasta) {
   }
   const vivos = new Map();
   for (const f of fichasDe(t("risk_register.md"))) if (/^RISK-/.test(f.id) && !f.riscada && !vivos.has(f.id)) { const texto = campo(f, /^(descri|risco)/) || f.titulo; if (texto && !/^(encerrado|fechado)/i.test(campo(f, /^status/))) vivos.set(f.id, { id: f.id, texto, grau: campo(f, /^(severidade|impacto)/), dono: nada(campo(f, /^(owner|dono|respons)/)) ? "" : campo(f, /^(owner|dono|respons)/) }); }
-  return { tem: fs.existsSync(mig), faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
+  const tem = fs.existsSync(mig), units = tem ? unitsDe(pasta) : [];
+  return { tem, contextos: tem ? contextosDe(t("target_architecture.md"), units) : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
     escopo: { inclui: doCampo(escopo, /^inclu/i), exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
     modulos: linhasDaTabela(t("topology_decision.md"), /^mapeamento/i, par), dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }) };

@@ -64,6 +64,13 @@ test("o que a migração do Reversa deixou além das regras, e o agente do que f
   assert.match(textoDoAlvo(lerAlvo(path.join(sdd, "multa"))), /não rodou/);
 });
 
+test("os contextos do target_architecture.md e as units que cada um cita; sem eles, o contexto é a unit", () => {
+  const arq = "# A\n\n## Componentes\n\n| Componente | Tipo |\n|---|---|\n| Multa | API |\n\n## Bounded contexts\n\n### BC-01: Circulação\n- **Responsabilidade**: o empréstimo e a multa do leitor\n\n### BC-02: Acervo\n- **Responsabilidade**: o catálogo\n\n## Notas\nmulta\n";
+  const { sdd } = pasta({ extra: { "migration/target_architecture.md": arq } });
+  assert.deepEqual(lerAlvo(sdd).contextos.map((c) => [c.id, c.nome, c.units, c.aPerguntar]), [["BC-01", "Circulação", ["emprestimo", "multa"], false], ["BC-02", "Acervo", [], true]]);
+  assert.deepEqual(lerAlvo(pasta().sdd).contextos.map((c) => [c.id, c.nome, c.units]), [[null, "Empréstimo", ["emprestimo"]], [null, "Multa", ["multa"]]]);
+});
+
 test("os quatro modos de agrupar, a casa vazia que é pergunta e a regra que foge da parte dela", () => {
   const { p, sdd } = pasta(), e = lerExtracao(sdd, { confronto: path.join(p, ".sabia/local/confronto.md") }), s = sugestoesDe(e, lerAlvo(sdd));
   assert.equal(s.recomendado, "processo no destino");
