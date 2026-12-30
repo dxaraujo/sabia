@@ -61,6 +61,18 @@ Reversa, o rascunho leva todas estas:
 | BIB-MUL-05 | a rotina não é chamada desde 2019 | sim |
 ```
 
+Com a `migration/`, sem a linha **Molde**, a tabela de itens fica assim (o épico pelo contexto; as colunas novas, abaixo):
+
+```markdown
+| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte | Tipo de fatia | Verificação | Integração |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E1 | épico | Empréstimo | | | R1 | | BC-01 Circulação | | | |
+| F1 | fatia | Escrever os cenários do empréstimo | P | E1 | | | EMP-02..03 | especificação | | |
+| F2 | fatia | Empréstimo bloqueado para quem tem multa em aberto | M | E1 | | F1 | EMP-01..03 | implementação | | |
+| E2 | épico | Paridade | | | R2 | | paridade | | | |
+| F3 | fatia | O relatório da multa não volta | P | E2 | | | BIB-MUL-05 | paridade | reforçada | |
+```
+
 - **Extração**: a pasta, relativa à raiz do projeto. Fica logo abaixo do título.
 - **Confronto**: o arquivo que diz, regra a regra, o que o sistema novo já faz. Sem a linha, vale o `confronto*.md` ou
   `cruzamento*.md` da raiz da extração. A situação de cada regra aparece no `mapa-migracao.md`, e só nele.
@@ -96,5 +108,8 @@ Reversa, o rascunho leva todas estas:
   nascem depois, escritas pelo agente ao encerrar um item: Exceções (`Exceção | Motivo | Aceita por | Em`, a regra que a virada aceita
   sem prova, com o "sim" de quem tem `produto`), Desvios da virada (`Desvio | Em | Aceito por | Farol | O que sabia | Motivo`, escrita pelo comando ou pelo painel) e Descobertas (`Descoberta | O que diz | Onde | Item`, a regra do legado que a extração não tinha). A Descoberta é o id dela, `DES-01`,
   `DES-02`…: ela entra no mapa e pede prova como as outras.
+- Com a `migration/`, ao gravar, cada épico ganha o `pitch.md` (o Problema pelo texto do contexto), o `prd.md` e a ficha com o
+  investimento e o PRD aprovados por quem deu o "ok"; o `cobertura.md` fica sem a tabela Itens e sem a linha Molde (o que cada
+  fatia cobre vem das `regras` da ficha), e o `mapa-migracao.md` traz o Contexto, o Cenário e a Release.
 
 - O arquivo fica em `.sabia/local/`, fora do git. Depois de gravado o projeto, ele não serve mais: o que vale é o backlog.

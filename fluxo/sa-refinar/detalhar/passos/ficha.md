@@ -10,7 +10,9 @@ O que os passos anteriores levantaram: regras, cenários, Não muda, artefatos a
 1. **Ficha** `<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json`, pelo template `sa-refinar/ficha.md`: só os campos do
    tamanho do item (P e bug: Pedido · Cenários · Não muda; M e G: mais Regras e Decisões). Artefatos afetados e Em aberto, só
    quando existem. Campo vazio não aparece. Os `comentarios` que já estão lá ficam como estão.
-   No item migrado, a ficha só cita os ids (regras, `PER-nn`, `CASA-nn`, `DES-nn`): o texto deles fica nos arquivos da migração.
+   No item migrado sem a `migration/`, a ficha só cita os ids (regras, `PER-nn`, `CASA-nn`, `DES-nn`): o texto deles fica nos arquivos da migração.
+   Com a `migration/` (a ficha tem `tipo_fatia`), a ficha já vem do `npx sabia projeto` com as regras inteiras (a `fonte` no
+   `<unit>/requirements.md § <id>`), o tipo, a verificação e o não implementar: mantenha-os; `reforçada` pede dupla revisão e homologação obrigatória.
    Depois de gravar, `npx sabia planejamento conferir` diz o que está fora do formato.
 2. **Aprovação, uma só**: mostre a ficha, os requisitos ainda sem aprovação e o protótipo da maior `v<N>` (o caminho para abrir) e, junto, o que ainda está em aberto, o requisito sem aprovação e a divergência que
    você achou (como requisito que uma regra diz mudar e não está nos artefatos afetados). São avisos: quem aprova decide. O mesmo "sim"

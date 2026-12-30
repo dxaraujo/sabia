@@ -18,11 +18,12 @@ A linha e a ficha da fatia ou do bug (Pedido e, na fatia de épico, os artefatos
    `decisoes` da ficha (`numero`, `decisao`, `por_que`, `quem`, `quando`, `fonte`); sem fonte e sem decisão, a pergunta fica
    para o passo `duvidas`.
 4. O que não pode mudar vai para Não muda.
-5. **Item migrado** (o id está na tabela Itens do `cobertura.md`): as linhas dele no `mapa-migracao.md` dizem as regras, o lugar no legado e a situação
+5. **Item migrado** (o id está na tabela Itens do `cobertura.md` ou, com a `migration/`, a ficha tem `tipo_fatia`): as linhas dele no `mapa-migracao.md` dizem as regras, o lugar no legado e a situação
    no sistema novo. Confira cada uma no código de hoje, pela `sa-pesquisar`, e corrija a situação e o lugar no `confronto.md`, não na ficha.
    Cada regra da ficha cita na `fonte` o id da regra do legado (`BIB-EMP-02`, `DES-01`). Regra a mais ou a menos muda também a cobertura. Tudo
    `já existe` → mostre à pessoa: o item vira só a conferência com o legado, ou sai do projeto. O tamanho é o do que falta. As linhas do Não vai
-   da mesma casa não viram cenário nem código.
+   da mesma casa não viram cenário nem código. Com a `migration/`, a `fonte` é `<unit>/requirements.md § <id>`, e o que não
+   vira cenário nem código é o `nao_implementar` da ficha (as descartadas da unit).
 6. **Conferência da atualização de versão** (o item está na coluna Item do `<planejamento>/cenarios.md`): cada linha
    dele vira uma regra com o id na frente, `texto` = `CEN-01 · <o que diz>` e `fonte` = `cenarios.md`. A linha sem item, ou item de conferência
    sem linha, volta à pessoa: cenário que ninguém confere aparece no farol da virada.

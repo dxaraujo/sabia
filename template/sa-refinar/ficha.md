@@ -144,6 +144,13 @@ para a aprovação.
 
 ## Item migrado
 
-A ficha só cita: os ids das regras do legado na `Fonte:` do pedido e na `fonte` de cada regra, a casa do molde (`CASA-nn`), a pergunta
+Sem a `migration/` do Reversa, a ficha só cita: os ids das regras do legado na `Fonte:` do pedido e na `fonte` de cada regra, a casa do molde (`CASA-nn`), a pergunta
 (`PER-nn`) e a descoberta (`DES-nn`). O texto fica no `cobertura.md`, no `molde-migracao.md`, no `confronto.md` e no `mapa-migracao.md`. As
 regras de cada item valem pela cobertura: a ficha que diverge dela aparece como aviso no `npx sabia planejamento conferir`.
+
+Com a `migration/`, não há molde e o `npx sabia projeto` grava na ficha da fatia as regras inteiras (`texto` e a `fonte`
+`<unit>/requirements.md § <id>`, de onde a cobertura lê o que o item cobre), o `tipo_fatia` (`fundação` · `especificação` ·
+`implementação` · `paridade`), a `verificacao` (`padrão` · `reforçada`: dupla revisão e homologação obrigatória; a fatia G, a de
+paridade e a de integração externa ou sincronização com o legado são `reforçada`) e o `nao_implementar` (os ids das descartadas da
+unit da fatia de implementação; na de paridade, as de código morto que ela cita), além dos `cenarios` copiados de
+`parity_tests/`. O `sabia atualizar` não acrescenta esses campos às fichas antigas.

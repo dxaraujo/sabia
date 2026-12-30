@@ -16,6 +16,9 @@ O `prd.md`, a ficha do épico e o `equipe.json`. Pelo pedido "aprovar o PRD do e
    qual. Tudo no commit do passo `gravar` (`ep-nn aprovar PRD`).
 4. **Ajuste** → passo `escrever`.
 
+Na migração com a `migration/` do Reversa, o épico já nasce com o PRD aprovado: o "ok" do cronograma (`sa-planejamento.projeto`)
+aprova o pitch e o PRD de todos os épicos, e o `npx sabia projeto --gravar` grava o `prd` na ficha com quem deu o ok. Os requisitos não vão junto com esse ok.
+
 ## Pare se
 
 - Sem a booleana `produto` → mostre quem tem `produto` no `equipe.json` ("o P.O. aprova com 'aprovar o PRD do

@@ -42,7 +42,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d37f754a6ffeMEsXo5hbJ4fqyy | entrega 2, passo 8 | terminado (`e74867c9`, `ed9e4f96` `05b88855`) |
 | 30/12 | ses_d37e43375ffeYTIqE8K9rEiSJC | entrega 2, passo 9 | terminado (`a36436c4`, `5307ad45`, `e0de0401`, e `465d557b`) |
 | 30/12 | ses_d37d815feffe0I6MgygqxaGXL2 | entrega 2, passo 10 | terminado (`46a1fec2`, `192b588e`, `a1545237`, `8b9a9d45`, `3656ec65`) |
-| 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | em curso |
+| 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | terminado (`3eb03eea`, `e99a6cd1` e o do 11b) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -260,8 +260,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       item cobre vem das `regras` das fichas da migração (as com `tipo_fatia`; o id depois do `§` da fonte) e, no item sem elas (o
       projeto antigo), da tabela Itens. Teste no "a extração vira projeto": a cobertura igual sem a tabela (o `porItem` sem os itens
       vazios). Os outros leitores da tabela Itens (`sincronia.mjs:82`, `mapa.mjs:237`, `conferencia.mjs` `migracaoDaPasta`) vão no 10.2.
-  - [ ] 11. os fluxos e templates
-    - em andamento: 11 (ses_d37b6ec1affeL3B5O6qYtZY70A)
+  - [x] 11. os fluxos e templates
     - [x] 11a. os passos de `fluxo/sa-planejamento/projeto/passos/`: `origem-reversa.md` (só a regra que a `migration/` migra; o
       catálogo só completa; Épicos por contexto, Fatias da troca, Processos sem extração; a unit em dois contextos, perguntar),
       `confronto.md` (Entrada sem molde; o destino sem nada do que migra, perguntar; por contexto), `itens.md` (Entrada; a regra
@@ -269,5 +268,17 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       épico aprovado), `releases.md` (o 2 a 5 fora da migração), `cronograma.md` (o "ok" aprova o pitch e o PRD dos épicos, vale
       como investir; o que grava sem molde), `precedencias.md` (a implementação depende da especificação), `refazer.md` (o projeto
       gravado com molde: o `reversa atualizar` não converte; o agente decide com quem está na sessão, refazer ou acrescentar; a
-      sincronia não cobra o molde). Commit "3.9.4, entrega 2: os passos do projeto na migração, sem molde".
+      sincronia não cobra o molde). Commit "3.9.4, entrega 2: os passos do projeto na migração, sem molde" (`e99a6cd1`).
+    - [x] 11b. `fluxo/sa-prd/prd/passos/aprovar.md` (na migração o PRD nasce aprovado pelo "ok" do cronograma; os requisitos não
+      vão junto), `fluxo/sa-refinar/detalhar/passos/` `ficha.md` (a ficha com `tipo_fatia` já traz regras inteiras, tipo,
+      verificação e não implementar; `reforçada` = dupla revisão e homologação), `cenarios.md` (os de `parity_tests/` já
+      copiados, sem dividir nem renumerar; a de especificação escreve no `.feature` da implementação), `regras.md` (a fonte
+      `<unit>/requirements.md § <id>`, o `nao_implementar`); `template/sa-refinar/ficha.md` ("Item migrado": o "só cita" vale
+      sem a `migration/`; com ela, os campos novos); `template/sa-planejamento/projeto.md` (exemplo da tabela com `BC-01`, Tipo
+      de fatia, Verificação e Integração; o que a gravação faz). Os textos das três decisões (especificação uma por épico, código
+      morto pela Justificativa com o sim de `produto`, Integração pelas Bordas e o Backfill) já estavam no `itens.md` e no
+      template (passo 7). Suíte: 613 pass, 0 fail. Commit "3.9.4, entrega 2: o PRD, o refinamento e os templates na migração".
+      Não mexido: o `fluxo/sa-revisar` e o `sa-verificar` (ler `reforçada`, item 14 passo 4 do levantamento): fica para a
+      entrega que os toca; o CHANGELOG é do fechamento.
+  - O passo 11 está feito (11a e 11b).
 - [ ] Entregas 3 a 5.

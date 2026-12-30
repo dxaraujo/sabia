@@ -13,6 +13,10 @@ Os exemplos aceitos no passo `regras`; na fatia de épico, os cenários do PRD d
    Vários valores para o mesmo comportamento: um Esquema do Cenário com Exemplos.
    No item migrado (o id está no `cobertura.md`), pelo menos um cenário compara o resultado com o do sistema antigo
    para a mesma entrada, com valores; havendo teste de paridade já escrito na extração, parta dele.
+   Com a `migration/`, o `npx sabia projeto` já copiou ao `.feature` da fatia os cenários de `parity_tests/` das regras dela,
+   inteiros, com a tag `@paridade:<arquivo>:<título>`: não os divida nem renumere. Na fatia de especificação (uma por épico),
+   os cenários das regras sem cenário vão ao `.feature` da fatia de implementação que depende dela (o caminho daquela), não
+   ao da própria.
 2. O `CT-nnn` é o id que o teste automatizado marca e que o `CT.csv` liga (`sa-verificar`). Não renumere um `CT-nnn`
    que já existe: cenário novo continua a série.
 3. Na fatia de épico, partem dos cenários do PRD dos requisitos que ela toca. Do UC, o fluxo básico e cada FA
