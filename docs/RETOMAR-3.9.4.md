@@ -167,7 +167,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       Fonte é erro ("MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, ..."); as não marcadas, nada.
       Teste em `reversa.test.mjs`. Texto no template (exemplo BIB-MUL-05) e em `itens.md` (o agente propõe pela Justificativa,
       `produto` confirma). A coluna ainda não vai ao `cobertura.md` (gravação, passo 8).
-    - [ ] 7d (processo sem extração; troca sem as seis) e 7e (a marca de integração): em andamento.
+    - [x] 7d. `projeto-do-rascunho/migracao.mjs`: `lerMigracao` dá `processos` (`lerAlvo().processosSemExtracao`, nulo sem a
+      `migration/`); `errosDosProcessos` (em `errosDaMigracao`): o processo que nenhuma Pergunta (texto ou Fonte) nem linha do Não
+      vai (regras ou motivo) cita como palavra (`alvo.mjs` `palavra`, agora exportada) é erro. `alvo.mjs`: `SEIS` (título, tipo,
+      regex) alimenta `fatiasDaTroca` e `faltamNaTroca(titulos, { virada })` (as seis que nenhum título diz; a Virada do rascunho
+      conta como a decisão de seguir). `avisos.mjs` `avisoDaTroca`: o épico com Fonte `troca` sem alguma das seis é aviso. O
+      `RASCUNHO` de `reversa.test.mjs` ganhou T1..T5 sob E3. Testes em `reversa.test.mjs`; texto no template e em `itens.md`.
+    - [ ] 7e (a marca de integração): em andamento.
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)

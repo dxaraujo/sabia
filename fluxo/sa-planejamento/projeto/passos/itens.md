@@ -52,6 +52,11 @@ O inventário confirmado.
   o caminho que não deve voltar); quem tem `produto` confirma, e a linha do Não vai ganha `sim` na coluna **Código morto**. Cada
   uma vai a uma fatia de paridade do épico de paridade, que a cita na Fonte e leva o cenário negativo (falha se ela voltar); sem
   isso, o `npx sabia projeto` recusa. As outras descartadas só vão ao Não implementar.
+- Com a `migration/`, o processo do escopo sem extração (Processos sem extração do `npx sabia reversa migracao`) vira pergunta a
+  quem tem `produto` ("nova extração ou fora desta migração?"), com o processo na Fonte e a release em Segura, ou linha do Não
+  vai; sem isso, o `npx sabia projeto` recusa. O épico de troca leva as seis fatias do plano (Fatias da troca): o comparador, a
+  decisão em paralelo, o roteamento, o plano de volta, a homologação com usuários e a decisão de seguir (a Virada); faltando
+  alguma pelo título, o `npx sabia projeto` avisa.
 
 - O que o sistema novo já faz de cada regra fica no `confronto.md` e no `mapa-migracao.md`. Não o ponha no título, nas tags
   nem na obs: o backlog e o quadro não mostram isso.

@@ -236,6 +236,11 @@ const RASCUNHO = `# Rascunho do projeto
 | F6 | fatia | Escrever os cenários da multa | P | E2 | | | os cenários que faltam | especificação | |
 | F3 | fatia | Cobrar a multa | M | E2 | | F1, F6 | MUL-01..02, MUL-04 | implementação | |
 | E3 | épico | Virada | | | R2 | | troca | | |
+| T1 | fatia | Comparar o legado com o novo | P | E3 | | | troca | paridade | reforçada |
+| T2 | fatia | Rodar os dois em paralelo | P | E3 | | | troca | fundação | reforçada |
+| T3 | fatia | Rotear para o novo | P | E3 | | | troca | fundação | reforçada |
+| T4 | fatia | O plano de volta | P | E3 | | | troca | fundação | reforçada |
+| T5 | fatia | Homologar com os usuários | P | E3 | | | troca | paridade | reforçada |
 | F4 | fatia | Desligar o sistema antigo | P | E3 | | E1, E2 | plano de virada | fundação | reforçada |
 
 ## Perguntas
@@ -368,6 +373,17 @@ test("com a migration/, a regra sem cenário vai à fatia de implementação, qu
   assert.deepEqual(erros(RASCUNHO.replace("| MUL-01..02, MUL-04 | implementação |", "| MUL-01..02, MUL-04 | paridade |")), ["MUL-01 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3", "MUL-02 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3", "MUL-04 não tem cenário: vai a uma fatia de implementação da unit multa, não só a F3"]);
   // só com a regra que tem cenário, a fatia não precisa esperar
   assert.deepEqual(erros(RASCUNHO.replace("| E1 | | F5 | EMP-01..03, EMP-NEG-01 |", "| E1 | | | EMP-01 |").replace("| MUL-03 |", "| MUL-03, EMP-02..03, EMP-NEG-01 |")), []);
+});
+
+test("com a migration/, o processo do escopo sem extração pede pergunta ou Não vai, e a troca sem as seis do plano é aviso", () => {
+  const roda = (rasc) => { const x = projeto(rasc); x.g("legado/_reversa_sdd/migration/migration_brief.md", "# B\n\n## Escopo declarado\n- **Incluído**: empréstimo, multa e reserva de sala\n"); return x.roda(); };
+  assert.deepEqual(roda(RASCUNHO).erros, ['o processo "reserva de sala" está no escopo e não tem extração: pergunte a quem tem produto (nova extração ou fora desta migração?), com o processo na Fonte, ou ponha-o no Não vai']);
+  assert.deepEqual(roda(RASCUNHO.replace("| A multa prescreve? | bia.lima | F3 | R-01 |", "| A multa prescreve? | bia.lima | F3 | R-01 |\n| Nova extração ou fora? | bia.lima | R2 | reserva de sala |")).erros, []);
+  assert.deepEqual(roda(RASCUNHO.replace("| MUL-03 | o relatório em papel acabou |", "| MUL-03 | o relatório em papel acabou |\n| reserva de sala | fica no sistema da reitoria |")).erros, []);
+  // a troca: o plano pode juntar duas, então só avisa; a Virada do rascunho é a decisão de seguir
+  const avisos = (rasc) => projeto(rasc).roda().avisos;
+  assert.deepEqual(avisos(RASCUNHO.replace("| Rotear para o novo |", "| Ligar o novo |").replace("| Homologar com os usuários |", "| Os usuários testam |")), ["o épico de troca E3 não tem 2 fatias do plano: O roteamento para o novo; A homologação com usuários (npx sabia reversa migracao, Fatias da troca)"]);
+  assert.deepEqual(avisos(RASCUNHO.replace("**Virada:** F4", "**Virada:** F1")), ["o épico de troca E3 não tem 1 fatia do plano: A decisão de seguir ou não (a Virada) (npx sabia reversa migracao, Fatias da troca)"]);
 });
 
 test("com a migration/, a descartada marcada como código morto no Não vai vai a uma fatia de paridade do épico de paridade", () => {

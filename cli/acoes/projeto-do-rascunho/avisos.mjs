@@ -1,5 +1,5 @@
 // O que o `sabia projeto` avisa sem travar: requisito sem item, item sem fonte ou sem release, e a virada.
-import { avisoDoContextoGrande } from "../../migracao/alvo.mjs";
+import { avisoDoContextoGrande, epicoDaFonte, faltamNaTroca } from "../../migracao/alvo.mjs";
 import { tamanhoPorCenarios, verificacaoDe } from "../../migracao/fatias.mjs";
 import { avisosDaCobertura } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
@@ -40,6 +40,15 @@ function avisosDoTamanho({ rascunho: r, migracao: { ext, cob } }) {
   });
 }
 
+/** Com a `migration/`: o épico de troca (a Fonte diz `troca`) traz as seis fatias do plano; o plano pode juntar duas, então só avisa. */
+function avisoDaTroca({ rascunho: r, migracao: { epicos } }) {
+  return r.itens.filter((i) => i.tipo === "épico" && epicoDaFonte(epicos, i.fonte)?.tipo === "troca").map((e) => {
+    const fatias = r.itens.filter((i) => i.tipo !== "épico" && minusculas(i.pai ?? "") === minusculas(e.ref));
+    const faltam = faltamNaTroca(fatias.map((i) => i.titulo), { virada: fatias.some((i) => r.virada && minusculas(i.ref) === minusculas(r.virada)) });
+    return faltam.length && `o épico de troca ${e.ref} não tem ${plural(faltam.length, "fatia do plano", "fatias do plano")}: ${faltam.join("; ")} (npx sabia reversa migracao, Fatias da troca)`;
+  });
+}
+
 /** Todos os avisos, na ordem em que aparecem: [texto]. */
 export function avisosDoProjeto(c) {
   const { rascunho: r, novos, migracao: { grade, cob, epicos } } = c, soltos = semRelease(c);
@@ -55,6 +64,6 @@ export function avisosDoProjeto(c) {
     ...(epicos ?? []).filter((e) => e.grande).map(avisoDoContextoGrande),
     soltos.length && `sem release: ${soltos.join(", ")}`,
     ...(cob ? avisosDaCobertura(cob) : []),
-    ...(epicos ? avisosDoTamanho(c) : []),
+    ...(epicos ? [...avisosDoTamanho(c), ...avisoDaTroca(c)] : []),
   ].filter(Boolean);
 }

@@ -28,7 +28,7 @@ const sem = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const unitsDe = (pasta) => arquivosDe(pasta, (n) => n === "requirements.md", 2).map((f) => path.relative(pasta, path.dirname(f)).split(path.sep).join("/"))
   .filter((u) => u && !u.split("/").includes("migration")).map((u) => ({ nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(lerTexto(path.join(pasta, u, "requirements.md")))?.[1] ?? "") }));
 /** O nome está no texto, sem acento nem caixa, como palavra inteira. */
-const palavra = (n, texto) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto));
+export const palavra = (n, texto) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto));
 /** A unit é citada no texto pelo nome da pasta ou pelo título. */
 const citaUnit = (texto, u) => [path.basename(u.nome), u.titulo].filter(Boolean).some((n) => palavra(n, texto));
 
@@ -102,12 +102,19 @@ export function lerAlvo(pasta) {
     cutover: linhasDaTabela(t("cutover_plan.md"), /^passos do cutover/i, { passo: /^passo/, dono: /^(owner|dono|respons)/, n: /^#$/, duracao: /^dura/, reversivel: /^revers/ }).filter((p) => p.passo) };
 }
 
+/** As seis fatias do plano para a troca, com a palavra que as reconhece no título; a última, a decisão de seguir, é a Virada. */
+const SEIS = [["O comparador do legado com o novo", "paridade", /compar/], ["A decisão em paralelo", "fundação", /paralel/], ["O roteamento para o novo", "fundação", /rote[ai]/], ["O plano de volta", "fundação", /volta|rollback|revers/], ["A homologação com usuários", "paridade", /homolog/], ["A decisão de seguir ou não (a Virada)", "fundação", /seguir|go.?no.?go|virada/]];
+
 /** As fatias do épico de troca: as seis do plano (a decisão de seguir é a Virada, a última) e, antes dela, uma por passo da tabela
  *  "Passos do cutover" do cutover_plan.md. → [{ titulo, tipo_fatia, fonte, virada }] */
 const fatiasDaTroca = (cutover) => [
-  ...[["O comparador do legado com o novo", "paridade"], ["A decisão em paralelo", "fundação"], ["O roteamento para o novo", "fundação"], ["O plano de volta", "fundação"], ["A homologação com usuários", "paridade"]].map(([titulo, tipo_fatia]) => ({ titulo, tipo_fatia, fonte: "troca", virada: false })),
+  ...SEIS.slice(0, -1).map(([titulo, tipo_fatia]) => ({ titulo, tipo_fatia, fonte: "troca", virada: false })),
   ...cutover.map((p, k) => ({ titulo: p.passo, tipo_fatia: "fundação", fonte: `cutover_plan.md · passo ${p.n || k + 1}`, virada: false })),
-  { titulo: "A decisão de seguir ou não (a Virada)", tipo_fatia: "fundação", fonte: "troca", virada: true }];
+  { titulo: SEIS.at(-1)[0], tipo_fatia: SEIS.at(-1)[1], fonte: "troca", virada: true }];
+
+/** As seis do plano que nenhum título das fatias do épico de troca diz (a Virada do rascunho conta como a decisão de seguir).
+ *  → [título do plano] */
+export const faltamNaTroca = (titulos, { virada = false } = {}) => SEIS.filter(([, , re], k) => !(virada && k === SEIS.length - 1) && !titulos.some((t) => re.test(sem(t)))).map(([t]) => t);
 
 /** Os épicos da migração: um por contexto, com as units dele e a conta das regras delas (as que migram, as descartadas e as com
  *  decisão pendente), mais os de fundação, paridade e troca, sem units. Grande é o contexto com mais de 40 regras e mais que o dobro

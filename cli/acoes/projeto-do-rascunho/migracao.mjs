@@ -2,7 +2,7 @@
 // regras do legado pelos itens do rascunho.
 import fs from "node:fs";
 import path from "node:path";
-import { epicoDaFonte, epicosDoAlvo, lerAlvo } from "../../migracao/alvo.mjs";
+import { epicoDaFonte, epicosDoAlvo, lerAlvo, palavra } from "../../migracao/alvo.mjs";
 import { epicoNumerado, tituloDePrefixo } from "../../migracao/fatias.mjs";
 import { casasDoMolde, comIdNasCasas, gradeDe, lerMolde } from "../../migracao/molde.mjs";
 import { coberturaDe, compacta, errosDaCobertura, fotoDaPasta, leitorDeIds, lerExtracao, pastaDaExtracao } from "../../migracao/reversa.mjs";
@@ -13,16 +13,17 @@ import { lerTexto, minusculas, plural } from "../../projeto/texto.mjs";
 /** O molde: o da linha do rascunho, o que está sendo montado ou o que já está no planejamento. */
 const arquivoDoMolde = (raiz, plan, rascunho) => rascunho.molde ?? [".sabia/local/molde-migracao.md", `${plan}/molde-migracao.md`].find((f) => fs.existsSync(path.join(raiz, f)));
 
-/** A migração do rascunho: { ext, arqMolde, grade, cob, epicos }, tudo nulo no projeto que não veio da extração. Com a
- *  `migration/`, não há molde: os épicos são os de `epicosDoAlvo`. */
+/** A migração do rascunho: { ext, arqMolde, grade, cob, epicos, processos }, tudo nulo no projeto que não veio da extração. Com a
+ *  `migration/`, não há molde: os épicos são os de `epicosDoAlvo`, e `processos` os do escopo sem extração. */
 export function lerMigracao({ raiz, plan, rascunho: r, linhas }) {
   const sdd = r.extracao ? pastaDaExtracao(raiz, r.extracao) : null;
   const ext = sdd ? lerExtracao(sdd, { confronto: r.confronto && path.resolve(raiz, r.confronto), raiz, foto: fotoDaPasta(raiz, plan, sdd) }) : null;
-  if (!ext) return { ext: null, arqMolde: null, grade: null, cob: null, epicos: null };
+  if (!ext) return { ext: null, arqMolde: null, grade: null, cob: null, epicos: null, processos: null };
   const arqMolde = ext.decidida ? null : arquivoDoMolde(raiz, plan, r), grade = arqMolde ? gradeDe(ext, lerMolde(lerTexto(path.resolve(raiz, arqMolde)))) : null;
   const ehEpico = (i) => i.tipo === "épico" || linhas.find((l) => mesmoId(l.id, i.ref))?.tipo === "épico";
   const cob = coberturaDe(ext, { itens: r.itens.filter((i) => !ehEpico(i)).map((i) => ({ item: i.ref, texto: i.fonte })), existe: r.existe.map((x) => x.regras), fora: r.fora.map((f) => f.regras), perguntas: r.perguntas.map((p) => p.fonte) });
-  return { ext, arqMolde, grade, cob, epicos: ext.decidida ? epicosDoAlvo(ext, lerAlvo(ext.pasta)).epicos : null };
+  const alvo = ext.decidida ? lerAlvo(ext.pasta) : null;
+  return { ext, arqMolde, grade, cob, epicos: alvo ? epicosDoAlvo(ext, alvo).epicos : null, processos: alvo?.processosSemExtracao ?? null };
 }
 
 /** Com a `migration/`: a Fonte do épico diz o contexto (ou fundação, paridade, troca), a fatia que cita regra está sob o épico do
@@ -86,6 +87,10 @@ function errosDoCodigoMorto({ rascunho: r, ext, epicos }) {
   return mortas.filter((id) => !provadas.has(id)).map((id) => `${id} é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar`);
 }
 
+/** Com a `migration/`: o processo do escopo sem extração não se assume: pergunta "nova extração ou fora?" ou linha do Não vai. */
+const errosDosProcessos = ({ rascunho: r, processos }) => processos.filter((p) => ![...r.perguntas.map((x) => `${x.pergunta} ${x.fonte}`), ...r.fora.map((f) => `${f.regras} ${f.motivo}`)].some((t) => palavra(p, t)))
+  .map((p) => `o processo "${p}" está no escopo e não tem extração: pergunte a quem tem produto (nova extração ou fora desta migração?), com o processo na Fonte, ou ponha-o no Não vai`);
+
 function errosDaGrade(grade) {
   if (grade.erros.length) return grade.erros.map((e) => `molde: ${e}`);
   const semCasa = grade.sem.length ? [`molde: ${plural(grade.sem.length, "regra sem casa", "regras sem casa")} (sabia reversa grade)`] : [];
@@ -93,7 +98,7 @@ function errosDaGrade(grade) {
 }
 
 /** Nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono. */
-export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao }), ...errosDoCodigoMorto({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
+export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao }), ...errosDoCodigoMorto({ rascunho: c.rascunho, ...c.migracao }), ...errosDosProcessos({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
 
 /** O molde com os ids das casas, e as casas de cada item: { texto, casasDe(item) }. */
 export function moldeComIds({ raiz, migracao: { arqMolde, grade, cob } }) {
