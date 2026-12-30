@@ -77,11 +77,17 @@ function errosDosTitulos({ rascunho: r, ext }) {
     : (tituloDePrefixo(i.titulo, ids) ? [`${i.ref}: o título "${i.titulo}" é o prefixo das regras; diga o comportamento (ex.: "Empréstimo bloqueado para quem tem multa em aberto")`] : []));
 }
 
+/** As descartadas que um texto cita (`ids(texto)`) e as que o Não vai marca como código morto (`mortas`). */
+export function descartadasDoRascunho({ rascunho: r, ext }) {
+  const descartadas = new Set(ext.descartadas.map((d) => d.id)), abre = leitorDeIds(new Set([...descartadas, ...ext.apelidos.keys()]), ext.apelidos);
+  const ids = (t) => [...abre(t)].filter((id) => descartadas.has(id));
+  return { ids, mortas: [...new Set(r.fora.filter((f) => f.morto).flatMap((f) => ids(f.regras)))] };
+}
+
 /** Com a `migration/`: a descartada que a pessoa marca como código morto no Não vai (coluna Código morto) ganha o cenário negativo
  *  numa fatia de paridade do épico de paridade; as outras descartadas só vão ao Não implementar. */
 function errosDoCodigoMorto({ rascunho: r, ext, epicos }) {
-  const descartadas = new Set(ext.descartadas.map((d) => d.id)), abre = leitorDeIds(new Set([...descartadas, ...ext.apelidos.keys()]), ext.apelidos);
-  const ids = (t) => [...abre(t)].filter((id) => descartadas.has(id)), mortas = [...new Set(r.fora.filter((f) => f.morto).flatMap((f) => ids(f.regras)))];
+  const { ids, mortas } = descartadasDoRascunho({ rascunho: r, ext });
   const paridade = new Set(r.itens.filter((i) => i.tipo === "épico" && epicoDaFonte(epicos, i.fonte)?.tipo === "paridade").map((i) => minusculas(i.ref)));
   const provadas = new Set(r.itens.filter((i) => i.tipo === "fatia" && i.tipo_fatia === "paridade" && paridade.has(minusculas(i.pai ?? ""))).flatMap((i) => ids(i.fonte)));
   return mortas.filter((id) => !provadas.has(id)).map((id) => `${id} é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar`);

@@ -4,9 +4,10 @@ import { CENARIOS, dosCenarios, FOTO, fotoDaExtracao, mapaDaAtualizacao, textoDa
 import { textoDaCobertura } from "../../migracao/reversa.mjs";
 import { fichaDaPasta, serializar } from "../../projeto/ficha.mjs";
 import { lerTexto, minusculas, slugDe } from "../../projeto/texto.mjs";
-import { moldeComIds } from "./migracao.mjs";
+import { descartadasDoRascunho, moldeComIds } from "./migracao.mjs";
 import { requisitosAfetados } from "./requisitos.mjs";
 import { dataBr, somarDias } from "../../projeto/datas.mjs";
+import { verificacaoDe } from "../../migracao/fatias.mjs";
 
 const vespera = (data) => somarDias(data, -1);
 
@@ -16,10 +17,22 @@ function perguntasComPrazo({ rascunho, hoje }, idDe, plano) {
   return rascunho.perguntas.map((p) => ({ ...p, ate: p.ate || prazo(p) }));
 }
 
-/** As fichas dos itens novos: { caminho: texto }. Na migração, a ficha só cita: os ids das regras, a casa do molde e a
- *  pergunta. O que eles dizem fica no `cobertura.md`, no `confronto.md` e no mapa. */
+/** Na migração, o que a fatia leva além do pedido: o tipo, a verificação (a do rascunho, ou a da conta, com a marca de integração),
+ *  as regras com o texto inteiro e a fonte no `requirements.md`, e o Não implementar: na de implementação, as descartadas da unit
+ *  das regras dela, fora as de código morto, que vão à fatia de paridade que as cita. */
+function daFatiaMigrada(i, { migracao: { ext, cob }, rascunho }) {
+  const regras = new Map(ext.regras.map((x) => [x.id, x])), rs = (cob.porItem.get(i.ref) ?? []).map((id) => regras.get(id)).filter(Boolean);
+  const { ids, mortas } = descartadasDoRascunho({ rascunho, ext }), units = new Set(rs.map((x) => x.unit).filter(Boolean));
+  const naoImplementar = i.tipo_fatia === "implementação" ? ext.descartadas.filter((d) => units.has(d.unit) && !mortas.includes(d.id)).map((d) => d.id)
+    : i.tipo_fatia === "paridade" ? ids(i.fonte ?? "").filter((id) => mortas.includes(id)) : [];
+  return { tipo_fatia: i.tipo_fatia, verificacao: i.verificacao || verificacaoDe(i), nao_implementar: naoImplementar,
+    regras: rs.map((x, k) => ({ numero: k + 1, texto: x.texto, fonte: x.unit ? `${x.unit}/requirements.md § ${x.id}` : x.id })) };
+}
+
+/** As fichas dos itens novos: { caminho: texto }. Na migração, a ficha cita os ids das regras, a casa do molde e a pergunta; a
+ *  fatia da `migration/` leva também as regras (`daFatiaMigrada`). O resto fica no `cobertura.md`, no `confronto.md` e no mapa. */
 function fichas(c, idDe, perguntas, casasDe) {
-  const migra = !!c.migracao.cob, arquivos = {};
+  const migra = !!c.migracao.cob, decidida = !!c.migracao.epicos, arquivos = {};
   const emAberto = (p, k) => ({
     pergunta: migra ? `PER-${String(k + 1).padStart(2, "0")}` : p.pergunta + (p.fonte ? ` (${p.fonte})` : ""), para_quem: p.dono,
     bloqueia: `esta fatia${p.ate && !migra ? `, até ${dataBr(p.ate)}` : ""}`,
@@ -31,7 +44,8 @@ function fichas(c, idDe, perguntas, casasDe) {
     const pedido = [i.titulo, fonte].filter(Boolean).join("\n\n");
     const duvidas = perguntas.flatMap((p, k) => (p.segura.some((s) => minusculas(s) === minusculas(i.ref)) ? [emAberto(p, k)] : []));
     arquivos[fichaDaPasta(`fatias/${id}-${slugDe(i.titulo)}`)] = serializar("ficha", { id, titulo: i.titulo, tipo: i.tipo, pai: i.pai ? idDe(i.pai) : null,
-      ...(i.tipo === "bug" ? { atual: pedido, reproduzido: "detalhe insuficiente" } : { pedido }), artefatos_afetados: requisitosAfetados(i, c), em_aberto: duvidas });
+      ...(i.tipo === "bug" ? { atual: pedido, reproduzido: "detalhe insuficiente" } : { pedido }), ...(decidida && i.tipo === "fatia" ? daFatiaMigrada(i, c) : {}),
+      artefatos_afetados: requisitosAfetados(i, c), em_aberto: duvidas });
   }
   return arquivos;
 }

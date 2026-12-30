@@ -181,6 +181,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       em `reversa.test.mjs`; texto no template e em `itens.md`. A gravação na ficha (como a do tipo e da verificação) é o passo 8.
   - O passo 7 está feito (7a a 7e).
   - [ ] 8. a gravação: o .feature e a ficha
+    - [x] 8a. `projeto-do-rascunho/arquivos.mjs` `daFatiaMigrada` (só com `epicos`, isto é, com a `migration/`, e só na fatia): a
+      ficha ganha `tipo_fatia`, `verificacao` (a da coluna, ou `verificacaoDe(i)` com tamanho, tipo e a marca `integracao`: a
+      marca não tem campo próprio, só entra na conta), `regras` ([{ numero, texto, fonte: `<unit>/requirements.md § <id>` }],
+      as de `cob.porItem`) e `nao_implementar`: na de implementação, as `ext.descartadas` da unit das regras dela, fora as de
+      código morto; na de paridade, as de código morto que a Fonte cita. `migracao.mjs` `descartadasDoRascunho` (exportada, usada
+      também pelo `errosDoCodigoMorto`). `projeto()` de `reversa.test.mjs` aceita a extração; testes no "a extração vira
+      projeto" e no do código morto. O texto "a ficha só cita" de `template/sa-refinar/ficha.md:147` fica para o passo 11.
+    - em andamento: 8b (o .feature) e 8c (cobertura.md)
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)
   - [ ] 11. os fluxos e templates

@@ -256,8 +256,8 @@ const RASCUNHO = `# Rascunho do projeto
 |---|---|
 | MUL-03 | o relatório em papel acabou |
 `;
-function projeto(rascunho = RASCUNHO) {
-  const x = extracao();
+function projeto(rascunho = RASCUNHO, arquivos = EXTRACAO) {
+  const x = extracao(arquivos);
   x.g(`${PLAN}/acordos.json`, { modo: "kanban", escopo: "fechado", meta: "trocar o sistema da biblioteca", vazao_inicial: 1 });
   x.g(`${PLAN}/equipe.json`, { membros: [{ nome: "Ana", usuario: "ana.souza", produto: true, desenvolvedor: false, especificador: false, ativo: true }] });
   x.g(".sabia/config/agentes.json", { equipes: [{ sigla: "pab", nome: "PAB", planejamento: ".sabia/planejamento", branch_base: "main" }] });
@@ -272,8 +272,11 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   const ficha = (s) => JSON.parse(x.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
   const { $schema, id, pai, ...emp } = ficha("emprestar");
   assert.deepEqual(emp.em_aberto, [{ pergunta: "PER-01", para_quem: "bia.lima", bloqueia: "esta fatia" }]);
-  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "pedido", "em_aberto"]);  // a ficha só cita: o texto fica no cobertura.md
+  assert.deepEqual(Object.keys(emp), ["titulo", "tipo", "tipo_fatia", "verificacao", "pedido", "regras", "em_aberto"]);  // a ficha só cita: o texto fica no cobertura.md
   assert.match(emp.pedido, /\n\nFonte: EMP-01\.\.03, EMP-NEG-01$/);
+  // com a migration/: o tipo e a verificação (a da conta, sem a coluna) e as regras com a fonte; MUL-03 não tem unit, não vai ao Não implementar
+  assert.deepEqual([emp.tipo_fatia, emp.verificacao, emp.regras.map((x) => x.fonte)], ["implementação", "padrão", ["emprestimo/requirements.md § EMP-01", "emprestimo/requirements.md § EMP-02", "emprestimo/requirements.md § EMP-03", "emprestimo/requirements.md § EMP-NEG-01"]]);
+  assert.deepEqual([emp.nao_implementar, ficha("cobrar").nao_implementar, ficha("desligar").verificacao], [undefined, undefined, "reforçada"]);
   assert.match(x.le("cobertura.md"), /\| O professor tem prazo dobrado\? \|[^\n]*\| PER-01 \|\n/);
   assert.match(documentosDe(x.p, { id, tipo: "fatia" }, PLAN)[0].em_aberto[0].pergunta, /^PER-01 · O professor tem prazo dobrado\?$/);
   assert.equal(ficha("desligar").em_aberto, undefined);
@@ -401,6 +404,15 @@ test("com a migration/, a descartada marcada como código morto no Não vai vai 
   assert.deepEqual(erros(RASCUNHO), []);
   assert.deepEqual(erros(morto), ["MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar"]);
   assert.deepEqual(erros(comParidade(paridade)), []);
+  // gravada: a de código morto vai ao Não implementar da fatia de paridade, e não ao da implementação da unit
+  const x = projeto(comParidade(paridade)), ficha = (s) => JSON.parse(x.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(x.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
+  assert.equal(x.roda({ gravar: true }).gravou, true);
+  assert.deepEqual([ficha("cobrar").nao_implementar, ficha("papel").nao_implementar, ficha("papel").tipo_fatia], [undefined, ["MUL-03"], "paridade"]);
+  // sem a marca, a descartada da unit multa vai ao Não implementar da implementação da multa
+  const daMulta = { ...EXTRACAO, "migration/target_business_rules.md": EXTRACAO["migration/target_business_rules.md"].replace("| `MUL-03` |", "| `_reversa_sdd/multa/requirements.md` § Regras de Negócio · `MUL-03` |") };
+  const y = projeto(RASCUNHO, daMulta), deY = (s) => JSON.parse(y.le(fichaDaPasta(`fatias/${fs.readdirSync(path.join(y.p, PLAN, "fatias")).find((f) => f.includes(s))}`)));
+  assert.equal(y.roda({ gravar: true }).gravou, true);
+  assert.deepEqual([deY("cobrar").nao_implementar, deY("emprestar").nao_implementar], [["MUL-03"], undefined]);
   // a fatia de paridade de outro épico não serve
   assert.deepEqual(erros(comParidade(paridade.split("\n")[1].replace("| E4 |", "| E3 |") + "\n")), ["MUL-03 é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar"]);
 });
