@@ -164,6 +164,26 @@ function perguntasDoArquivo(texto, { soTitulos = false } = {}) {
   return out;
 }
 
+/** Os Riscos e Lacunas do requirements.md da unit que não estão no risk_register.md nem no ambiguity_log.md da migration/, como
+ *  perguntas. Está lá o item que cita um id que um deles cita, ou, sem id, cujo texto normalizado é o da descrição ou o título de
+ *  uma ficha deles. → [{ id, texto, cor, respondida, linha, citados, unit }] */
+function lacunasDoRequisito(texto, u, { la, regras }) {
+  const norma = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[🔴🟡🟢]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const fichas = fichasDe(la), idsLa = new Set([...fichas.map((f) => f.id), ...idsDoTexto(la)]), textosLa = new Set(fichas.flatMap((f) => [f.titulo, campo(f, /^(descri[çc][ãa]o|quest[ãa]o|pergunta|risco)/)]).map(norma).filter(Boolean));
+  const out = [];
+  let n = 0;
+  for (const l of linhasDe(texto)) {
+    if (!l.titulos.some((t) => /riscos\s+e\s+lacunas/i.test(t.texto)) || !(l.item ?? l.cels)) continue;
+    // o número sem id é a posição na seção, para não mudar quando outro item passa a estar na migration/
+    const cru = l.item ?? l.cels.join(" | "), item = l.item ?? [...l.cels].sort((a, b) => b.length - a.length)[0], k = ++n;
+    if (riscado(cru.replace(/^[🔴🟡🟢]\s*/u, "")) || !norma(item)) continue;
+    const inicio = limpo(l.item ?? l.cels[0]).replace(/^[🔴🟡🟢]\s*/u, "").replace(/~/g, ""), proprio = INICIO_ID.test(inicio) && !regras.has(ID.exec(inicio)[0]) ? ID.exec(inicio)[0] : null, ids = idsDoTexto(cru);
+    if (ids.length ? ids.some((id) => idsLa.has(id)) : textosLa.has(norma(item))) continue;
+    out.push({ id: `${u}/${proprio ?? `LAC-${String(k).padStart(2, "0")}`}`, texto: limpo(item).replace(/^[🔴🟡🟢]\s*/u, "").replace(proprio ? new RegExp(`^~*${proprio}[\\s:·—–-]*`) : /^$/, ""), cor: corDe(cru) ?? "🔴", respondida: false, linha: l.linha, citados: ids.filter((c) => regras.has(c)), unit: u });
+  }
+  return out;
+}
+
 /** O que o destino já faz de cada regra, do menos ao mais pronto, com o nome que a pessoa lê. */
 export const SITUACOES = { falta: "não achada", indefinida: "a conferir", diverge: "faz diferente", parcial: "tem parte", existe: "já existe", "sem-par": "sem par" };
 const DE_ESTADO = [[/^(implementad|já existe)/i, "existe"], [/^(parcial|tem parte)/i, "parcial"], [/^(diverg|faz diferente)/i, "diverge"], [/^n[ãa]o (localizad|achad|encontrad|implementad|existe|tem)/i, "falta"], [/^(indetermin|a conferir)/i, "indefinida"], [/^(sem (correspond|par\b)|deixou de existir|perdeu o (objeto|sentido)|dissolvid)/i, "sem-par"]];
@@ -371,6 +391,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   for (const [u, rs] of daUnit) for (const r of rs) if (r.id && !catalogo.has(r.id)) (vistos.get(r.id) ?? vistos.set(r.id, new Map()).get(r.id)).set(u, r.texto);
   const repetido = (id) => { const m = vistos.get(id); return m && m.size > 1 && new Set(m.values()).size > 1; };
   const units = [], ultimos = {}, naUnit = new Set();
+  const la = temAlvo ? `${ler("migration", "risk_register.md") ?? ""}\n\n${ler("migration", "ambiguity_log.md") ?? ""}` : "";
   for (const [u, rs] of daUnit) {
     const arq = `${u}/requirements.md`, texto = ler(u, "requirements.md") ?? "";
     let n = 0;
@@ -394,7 +415,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
       } else if (l.titulos.some((t) => /diverg[êe]ncia/i.test(t.texto)) && !riscado(l.cels[0]) && !l.cels.some((c) => /✅[^|]{0,6}(RETIRADA|DISSOLVIDA)/.test(limpo(c)))) unit.divergencias.push({ id: `${u}/${id ?? limpo(l.cels[0])}`, texto: limpo(l.cels.slice(1).sort((a, b) => b.length - a.length)[0]) });
     }
     // com a migration/, as perguntas vêm dela (ambiguity_log) e dos Riscos e Lacunas do requirements.md, não do questions.md da unit
-    if (!temAlvo) unit.perguntas = perguntasDoArquivo(ler(u, "questions.md") ?? "").map((p) => ({ ...p, id: `${u}/${p.id}`, unit: u }));
+    unit.perguntas = temAlvo ? lacunasDoRequisito(texto, u, { la, regras }) : perguntasDoArquivo(ler(u, "questions.md") ?? "").map((p) => ({ ...p, id: `${u}/${p.id}`, unit: u }));
     units.push(unit);
   }
   // a regra do catálogo que a unit só cita no texto é dela; sem unit nenhuma que a cite, fica em "sem unit"

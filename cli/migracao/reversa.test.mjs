@@ -395,6 +395,20 @@ test("o que já existe: não vira item, e a situação de cada regra fica só no
   assert.match(y.roda().erros.join(), /já existe EMP-01: falta onde/);
 });
 
+test("com a migration/, o que só está nos Riscos e Lacunas da unit vira pergunta; o que o risk_register.md ou o ambiguity_log.md têm, não", () => {
+  const riscos = "\n## Riscos e Lacunas\n\n- 🔴 O professor tem prazo dobrado? (EMP-04)\n- 🟡 o horário do balcão fecha às 18h\n- 🔴 O sábado conta no prazo?\n- ~~🔴 retirada~~\n- 🟡 RISK-007 · a base de leitores pode ter CPF repetido\n- 🔴 LAC-09 · quem paga a multa do livro perdido?\n";
+  const mais = { "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + riscos,
+    "migration/risk_register.md": "# Risk Register\n\n## Riscos\n\n### RISK-007\n- **Descrição**: CPF repetido\n\n### RISK-008\n- **Descrição**: O horário do balcão fecha às 18h.\n" };
+  const e = extracao({ ...EXTRACAO, ...mais }).ler(), u = e.units.find((x) => x.nome === "emprestimo");
+  // o EMP-04 está no ambiguity_log (AMB-001), o RISK-007 no risk_register pelo id, o horário pelo texto; a riscada não conta
+  assert.deepEqual(u.perguntas.map((p) => [p.id, p.texto, p.cor]), [["emprestimo/LAC-03", "O sábado conta no prazo?", "🔴"], ["emprestimo/LAC-09", "quem paga a multa do livro perdido?", "🔴"]]);
+  assert.deepEqual(e.perguntas.filter((p) => p.unit === "emprestimo").map((p) => p.id), ["emprestimo/LAC-03", "emprestimo/LAC-09"]);
+  // a pergunta é lacuna e precisa de dono
+  assert.deepEqual(coberturaDe(e, { perguntas: ["AMB-001", "emprestimo/LAC-03"] }).lacunas.map((l) => l.id), ["emprestimo/LAC-09", "R-01"]);
+  // sem a migration/, a seção não é lida
+  assert.deepEqual(extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].perguntas.map((p) => p.id), ["emprestimo/Q-01", "emprestimo/Q-02", "emprestimo/Q-03"]);
+});
+
 test("com a migration/, de fora dela só o requirements.md da unit: o design, tasks e o catálogo fora da raiz não contam", () => {
   const mais = { "multa/design.md": "# Design\n\nVer MUL-09.\n", "antiga/business-rules.md": "# Regras\n\n| ID | Regra | Conf. |\n|---|---|---|\n| ANT-01 | x | 🟢 |\n" };
   const alvo = EXTRACAO["migration/target_business_rules.md"].replace("`_reversa_sdd/multa/requirements.md` § Regras de Negócio · `MUL-02`", "`MUL-02`").replace("| reserva |", "| A reserva vence… |");

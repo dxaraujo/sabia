@@ -21,6 +21,9 @@
   O texto com "…" na `migration/` já vinha inteiro da unit (testado).
   - [x] com `migration/`, o `<unit>/questions.md` não é lido (`unit.perguntas` vazio); a fixture ganhou o `migration/ambiguity_log.md`
     com o AMB-001 (a do professor, EMP-04), que tomou o lugar do `emprestimo/Q-01` nos testes do projeto.
+- [x] Riscos e Lacunas (com `migration/`): o item que não está no `risk_register.md` nem no `ambiguity_log.md` vira pergunta da unit
+  (`<unit>/LAC-nn` pela posição na seção, ou `<unit>/<id do item>`). "Está lá": com id no item, se algum id dele aparece lá (o da ficha
+  ou citado); sem id, pelo texto normalizado (sem acento, caixa, pontuação e cor) igual ao título ou à descrição de uma ficha.
 - [ ] Entrega 1, seções do `requirements.md`: RNF candidatos, MoSCoW, Riscos e Lacunas, Critérios de Aceitação, Divergências conferidas.
 - [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
 - [ ] Entregas 2 a 5.
