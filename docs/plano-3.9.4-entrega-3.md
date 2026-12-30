@@ -153,8 +153,52 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
 
 ## R8. "Não vai" não vira requisito (PM:275)
 
-- **Existe:** o "Não vai" com motivo obrigatório (`rascunho.mjs`; `cli/projeto.mjs:88` no PM é hoje `rascunho.mjs` `errosDoRascunho`)
+- **Existe:** o "Não vai" com motivo obrigatório (`cli/acoes/projeto-do-rascunho/rascunho.mjs:77`)
   e o descarte proposto não vira "não vai" sozinho (`reversa.mjs:571` no PM; hoje a conferência do item 18 da entrega 2).
 - **Falta:** só garantir que a lista do R1 tira as regras de `r.fora` e de `ext.descartadas`. Teste negativo no "a extração vira
   projeto" (`MUL-03`, que está no "Não vai" da fixture, não aparece em nenhum requisito).
+
+## R9. O refinamento completa, não cria (PM:276)
+
+- **Existe:** `fluxo/sa-refinar/detalhar/passos/artefatos.md:22-28` (o Novo pelo `requisitos novo … --item`; "Na fatia de épico, ele
+  já está no oficial … só cite") e `fluxo/sa-refinar/regras.md:13-14` ("regra ou fluxo sem requisito no ELM entra … como `inclui`");
+  `fluxo/sa-refinar/detalhar/passos/ficha.md:14` (a ficha migrada já vem com as regras). A cópia sai pelo `requisitos abrir`
+  (`requisitos.mjs:485-505`) ou no `reservar`, quando a fatia começa (`:507-527`, já copia do oficial o que a ficha `altera`).
+- **Falta (só fluxo):**
+  1. `artefatos.md`: com a `migration/` (a ficha tem `tipo_fatia`), os `artefatos_afetados` já vêm da montagem com `altera`: não
+     crie de novo; o que a extração não tinha entra pelo `requisitos novo … --item` (o `inclui` só para ele).
+  2. `regras.md:13-14`: o "requisito não documentado como `inclui`" vale fora da `migration/`; com ela, o requisito já existe no
+     oficial (`altera`).
+  3. a cópia: não pedir `abrir` no refinamento (a fatia não começou); o `reservar` copia ao começar. Dizer isso no `artefatos.md`.
+  - Prova: `sabia fluxos` (a conferência dos passos) e um teste em `requisitos.test.mjs` de que o `reservar` de uma fatia com `altera`
+    de um oficial `em-analise` copia (se já não houver; o de `:53` usa `aprovado`).
+
+## R10. Os cenários vêm dos `.feature` da `migration/` (PM:284)
+
+- **Existe (entrega 2, passo 8b):** `featureDaFatia` (`cli/migracao/fatias.mjs`) e `daFatiaMigrada` (`arquivos.mjs:28-42`) gravam o
+  `.feature` da fatia com os cenários inteiros, `@CT-nnn` e `@paridade:`; `cenarios` na ficha; `fluxo/sa-refinar/detalhar/passos/
+  cenarios.md:16-18` diz para não os dividir nem renumerar. O delta liga cada requisito aos cenários que o citam
+  (`requisitos.mjs:694`, `cita`, `:652`: pelo **id do requisito** no título/tag/passos do cenário).
+- **Falta:**
+  1. "ao lado do RF que cobrem": o cenário cita o id da **regra** (`EMP-03`), não o do requisito (`REG-emprestimo-01`); o `cita` do
+     delta não acha, e cai no "sem os meus, todos" (`(meus.length ? meus : cts)`, `:694`). Para ligar, o delta (ou a gravação)
+     precisa saber as regras de cada REG: pelo `sources` (R4). Proposta: `cita` aceita também os ids das `fontes` do requisito
+     (`§ <id>`). Teste em `requisitos.test.mjs`: delta de uma fatia com duas REG põe em cada uma só os cenários das regras dela.
+  2. os critérios do `requirements.md` e o `edge-cases.md` não entram: já é assim (só `regra.cenarios`); teste existente basta.
+
+## R11. O design vem da arquitetura alvo (PM:285)
+
+- **Existe:** `lerAlvo` lê `target_architecture.md` (contextos, Componentes/"Local no alvo"), `topology_decision.md` (Mapeamento) e
+  `target_screens.md` (`cli/migracao/alvo.mjs:77-99`), e dá o `onde` por unit; o `reversa migracao` os mostra. O `sa-plano` pesquisa
+  pelo `spec-impact-matrix.md` e `adrs/` (`fluxo/sa-plano/plano/passos/pesquisa.md:14-15`); a tabela de leitura em
+  `skills/sabia/references/reversa.md:52-58` (a referência do PM, `cli/framework/skills/…`, é hoje `skills/sabia/references/reversa.md`).
+  O `design.md` existe só no completo do OpenSpec e no Kiro (`escrever.md:12-16`).
+- **Falta (só fluxo e template):**
+  1. `pesquisa.md:14-15`: com a `migration/` (a ficha tem `tipo_fatia`), peça os componentes e o "Local no alvo" do
+     `target_architecture.md`, o Mapeamento do `topology_decision.md`, o `target_data_model.md`, o `target_screens.md`, o
+     `contracts.md` e o `openapi/` da unit; o `design.md` e o `tasks.md` da unit só para consulta.
+  2. `escrever.md` e `template/sa-plano/spec-kiro.md:86` / `spec-openspec.md:82`: o design parte deles, com a origem citada
+     (`migration/target_architecture.md § <componente>`).
+  3. `skills/sabia/references/reversa.md:58` (linha do `sa-plano.plano`): somar os arquivos da `migration/`, e a exceção da `:44-46`.
+  - Prova: `sabia fluxos` e o teste dos templates (os que existem para `spec-*.md`).
 
