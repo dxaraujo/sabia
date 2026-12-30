@@ -43,6 +43,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d37e43375ffeYTIqE8K9rEiSJC | entrega 2, passo 9 | terminado (`a36436c4`, `5307ad45`, `e0de0401`, e `465d557b`) |
 | 30/12 | ses_d37d815feffe0I6MgygqxaGXL2 | entrega 2, passo 10 | terminado (`46a1fec2`, `192b588e`, `a1545237`, `8b9a9d45`, `3656ec65`) |
 | 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | terminado (`3eb03eea`, `e99a6cd1`, `36b8fa00`) |
+| 30/12 | (o próximo) | levantamento dos passos da entrega 3 | em curso |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -80,7 +81,8 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
   cita o id da regra, e a `migration/` só diz migrar/descartar/humana: dizer que "discordam" pediria ligar a divergência a uma regra
   (pelo texto?) e "reproduzir/corrigir" a "migrar/descartar", o que seria inventar. Hoje a divergência é só mostrada (não é pergunta
   nem aviso). Para o Daniel: a `migration/` cita a divergência (Origem `§ Divergências · D-01`)? e qual decisão discorda de qual?
-- [ ] Entrega 1, seções do `requirements.md`: Critérios de Aceitação e Divergências conferidas (acima, à espera).
+- [x] Entrega 1, seções do `requirements.md`: resolvido pelos documentos (conferência, 30/12): os Critérios de Aceitação são consulta da fatia
+  de especificação, fora da montagem (plano :54, R10 :284); nas Divergências, "se discordarem, vale a `migration/`" (plano :51), só listadas.
 - [x] Entrega 1, item 5 (falta só a ordem pelo `handoff.md`, sem formato no modelo): as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
   - A leitura nova mora em `alvo.mjs` e sai no objeto do `lerAlvo` (sem export novo); o que já estava no `reversa.mjs` fica lá.
   - [x] contextos: `lerAlvo().contextos` ({ id `BC-nn`, nome, texto, units, aPerguntar }), do `## Bounded contexts` / `### BC-nn: nome`;
@@ -98,7 +100,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     (a linha cujo componente ou responsabilidade cita a unit; o modelo não tem a coluna), senão pela linha do Mapeamento do
     `topology_decision.md` que cita a unit ou cujo bounded context novo é o contexto dela; sem nada, "a definir" e o aviso em
     `lerAlvo().avisos` (mostrado no `textoDoAlvo`). O módulo legado de sigla curta (`emp`) não liga sozinho à unit (`emprestimo`).
-- [ ] Entrega 2 (itens 6, 7, 12 a 20, 29): levantamento em `docs/plano-3.9.4-entrega-2.md`.
+- [x] Entrega 2 (itens 6, 7, 12 a 20, 29), feita em 30/12 (passos 1 a 11, `d482de97`..`36b8fa00`; suíte 613/613): levantamento em `docs/plano-3.9.4-entrega-2.md`.
   Cada subagente segue `docs/plano-3.9.4-instrucoes-agente.md`. Os passos são os da "Ordem sugerida" do levantamento, com as decisões valendo
   sobre ele (o cenário não se divide; especificação uma por épico; código morto no épico de paridade, proposto pelo agente):
   - [x] 1. schema da ficha: tipo_fatia, verificacao, nao_implementar (opcionais; `nao_implementar` é a lista dos ids das descartadas)
@@ -281,4 +283,8 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       Não mexido: o `fluxo/sa-revisar` e o `sa-verificar` (ler `reforçada`, item 14 passo 4 do levantamento): fica para a
       entrega que os toca; o CHANGELOG é do fechamento.
   - O passo 11 está feito (11a e 11b).
-- [ ] Entregas 3 a 5.
+- [ ] Entrega 3 (item 8 e o Anexo R1 a R14): fatos e decisões em `docs/plano-3.9.4-entregas-3-a-5-perguntas.md` e nas decisões.
+  - [ ] levantamento dos passos em `docs/plano-3.9.4-entrega-3.md` (em curso)
+- [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
+- Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e
+  homologação obrigatória (item 14, passo 4); entra na entrega 4 (as conferências).
