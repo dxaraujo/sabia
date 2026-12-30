@@ -19,3 +19,67 @@ branch `v3.9.4` depois da entrega 2 (`36b8fa00`). Só levantamento: nenhum códi
   `apelidos` do RF pela coluna Origem.
 - Princípio mantido: **o agente monta, o CLI confere e grava** (como na entrega 2).
 
+## Item 8. Todos os RF da unit nascem na leitura (PM:84)
+
+- **Existe:** a leitura dos RF, `cli/migracao/reversa.mjs:424-428` (`unit.requisitos`, tabela com `RF-` e coluna Requisito, em qualquer
+  seção; a Origem vira `apelidos`); `unit.rnf` (`:414-417`). O épico do contexto da unit: `epicoDaFonte` (`cli/migracao/alvo.mjs:147`)
+  e `epicosDoAlvo` (`alvo.mjs:126-139`).
+- **Falta:**
+  1. o RF só da seção "Requisitos Funcionais": hoje a linha `RF-` entra de qualquer seção. O "Só no cálculo antigo" (PM:55) fica fora
+     pelo título da seção (PERG: o modelo do Reversa não tem a seção; só pelo título). Teste em `reversa.test.mjs` (uma tabela `RF-`
+     sob "Só no cálculo antigo" não vira `unit.requisitos`).
+  2. "de cada unit com regra que migra": filtro das units com regra viva em `ext.regras` (o mesmo `vivas` de `epicosDoAlvo`).
+  3. a ligação do RF à fatia pelo id de regra citado no texto ou na Origem (é o R2/R5); o RF que não cita fica só no épico.
+  4. a criação (R1) e o RNF como candidato (R2).
+- Não é pergunta: o "nasce no épico" é o épico do contexto por referência (a unit e a Fonte); o arquivo nasce no oficial (DEC).
+
+## R1. Os requisitos nascem na montagem (PM:262)
+
+- **Existe:** `projetoDoRascunho` (`cli/acoes/projeto-do-rascunho.mjs:55-72`): `arquivosDoProjeto` (`arquivos.mjs:109-117`) e
+  `escrever` (`projeto-do-rascunho.mjs:37-40`) gravam tudo no planejamento; o `mapaDoProjeto` depois. O `novo` do requisito
+  (`requisitos.mjs:467-477`) grava fora do planejamento da equipe (`.sabia/planejamento/requisitos/<func>/`, `OFICIAL`,
+  `requisitos.mjs:23`) e numera pelo maior id existente (`:472-473`). A spec base no formato OpenSpec já é escrita no exemplo
+  (`cli/exemplos.mjs:142`: `# <slug> Specification`, `## Purpose`, `## Requirements`).
+- **Decidido (DEC):** nasce no oficial `requisitos/<unit>/`, `em-analise`; com o `altera` em toda fatia, também na spec base
+  `openspec/specs/<unit>/spec.md` (o archive recusa MODIFIED fora dela, PERG:6-20).
+- **Falta:**
+  1. uma função pura que, da extração e do rascunho, monte a lista de requisitos a criar: [{ tipo, titulo, funcionalidade (unit),
+     corpo, sources, situacao, verified?, fatias }]. Lugar: `cli/acoes/projeto-do-rascunho/requisitos.mjs` (já é a etapa dos
+     requisitos). O `escrever` só escreve dentro do `plan`: os requisitos e a spec base têm caminho da raiz; o `arquivosDoProjeto`
+     ganha um segundo conjunto (da raiz) ou o `escrever` aceita caminhos fora do `plan`.
+  2. numerar os ids na montagem (`RF-<unit>-nn`, `REG-<unit>-nn`) antes das fichas, para o `artefatos_afetados` citar o id. Reusar a
+     regra do `novo` (`requisitos.mjs:472-473`) exportando a numeração (hoje interna): um uso no `novo`, outro na montagem.
+  3. a spec base: só com `formato_spec: openspec` (`cli/instalacao/agentes.mjs:38`); no Kiro, nada (o Kiro não arquiva).
+     **Fato novo (teste meu, 30/12, OpenSpec 2.2.0, pasta `…/opencode/os2`):** a spec base com um requisito **sem** `#### Scenario`
+     faz o `archive` da fatia recusar ("Validation errors in rebuilt spec … Requirement must have at least one scenario. Aborted"),
+     mesmo com o MODIFIED trazendo o cenário daquele requisito, porque os outros da base continuam sem. Com todos os da base com
+     cenário, o MODIFIED passa (`~ 1 modified`). Logo, cada requisito gravado na spec base leva pelo menos um cenário: ver a
+     pergunta E3-A no fim.
+  4. a trava `elm-pelo-especificador` (`fluxo/travas.json:15`): o texto passa a admitir a gravação do `sabia projeto` na migração
+     (PM:316). Hoje o `sa-planejamento.projeto` nem a lista (`fluxo/sa-planejamento/projeto/projeto.md:4`): muda só o texto da trava.
+  5. o projeto já gravado: o agente pergunta e decide (DEC); o CLI não muda nada sozinho (o `cronograma.md` existente já recusa
+     refazer, `projeto-do-rascunho.mjs:27`).
+
+## R2. RF e REG separados; RNF candidato; sem HF nem UC (PM:263-269)
+
+- **Existe:** `TIPOS_REQ` (`requisitos.mjs:24`); `template/requisitos/template-rf.md:9-21` ("O sistema deve…", item com
+  `REG-<id> <título>`, `sources`); `template-reg.md:9-40` (tabela `N | Condição | O que acontece`, blocos Validação/Cálculo/…); o
+  `documentar` junta por assunto (`fluxo/sa-especificar/documentar/passos/escrever.md:10-19`, um `sources` por condição).
+  `unit.requisitos[].texto` é a frase do RF; `apelidos` liga `<unit>/RF-nn` às regras da Origem (`reversa.mjs:427-428`).
+- **Decidido (DEC):** título e funcionalidade da extração; a REG é uma por grupo de regras de uma mesma fatia (o contexto), unit =
+  funcionalidade; o candidato a RNF numa tabela do `cobertura.md` (o descartado fica, com o motivo).
+- **Falta:**
+  1. o corpo do RF: "O sistema deve <texto do RF>." e um item por REG que ele cita (`REG-<unit>-nn <título>`); `sources` com
+     `<unit>/requirements.md § RF-nn`. A ligação RF→regra: os ids citados no texto do RF (`idsDoTexto`, `reversa.mjs:28`) e a Origem
+     (`apelidos`).
+  2. o corpo da REG: as regras do grupo como R1…Rn, no bloco `**Validação:**` (o texto inteiro da regra como Condição, "O que
+     acontece" vazio? ver a pergunta E3-B), um `sources` por condição, na ordem (`<unit>/requirements.md § <id>`, como a `fonte` das
+     `regras` da ficha, `arquivos.mjs:41`). O título da REG: o título da fatia (o grupo é o da fatia; o título já diz o
+     comportamento, item 12). Regra citada por duas fatias: fica na REG da primeira (ordem do rascunho) e a segunda a cita (`altera`).
+  3. o RNF: `textoDaCobertura` (`reversa.mjs:540-543`) e `lerPartes` (`:558-566`) ganham a tabela "Candidato a RNF" (colunas
+     `Candidato a RNF | Unit | Tipo | Evidência | Decisão | Motivo | Por | Em`), gravada com os `unit.rnf` das units que migram;
+     aceito, o agente roda `requisitos novo RNF` sem `--item` (`em-analise`); descartado, `Motivo` obrigatório (conferência na
+     `coberturaDoProjeto`, `reversa.mjs:578-597`, como o "já existe sem quem aprovou", `:595-596`). Nomes das colunas: escolha minha,
+     no estilo da "Não vai".
+  4. nenhuma HF nem UC: nada a fazer, só o teste que confirma.
+
