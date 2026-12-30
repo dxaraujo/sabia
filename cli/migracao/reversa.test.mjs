@@ -114,7 +114,7 @@ const EXTRACAO = {
 | \`BR-DESCARTAR-001\` | \`MUL-03\` | sem uso |
 `,
   "migration/ambiguity_log.md": "# Dúvidas\n\n### AMB-001\n- **Descrição**: O professor tem prazo dobrado? (EMP-04)\n- **Status**: PENDENTE\n",
-  "migration/parity_tests/01-limite.feature": "# BR-MIGRAR-001\nCenário: o quarto livro é recusado\n",
+  "migration/parity_tests/01-limite.feature": "# language: pt\nFuncionalidade: Limite\n\n  @paridade @BR-MIGRAR-001\n  Cenário: o quarto livro é recusado\n    Dado três livros\n",
 };
 // sem a migration/, toda regra da extração entra, decidida ou não
 const SEM_MIGRACAO = Object.fromEntries(Object.entries(EXTRACAO).filter(([f]) => f !== "migration/target_business_rules.md"));
@@ -163,6 +163,21 @@ test("com a migration/, o catálogo da raiz só completa a regra que ela cita; o
   assert.deepEqual([x.regras.some((y) => y.id === "MUL-09"), x.semDecisao.includes("MUL-09"), x.avisos.join().includes("MUL-09")], [false, false, false]);
   // sem a migration/, a do catálogo entra como antes
   assert.equal(extracao(SEM_MIGRACAO).ler().regras.find((y) => y.id === "MUL-02").texto, "A multa para no valor do livro");
+});
+
+test("com a migration/, o cenário cobre a regra do título, do comentário logo acima ou da tag; a faixa do cabeçalho não prova nada", () => {
+  const mais = {
+    "migration/parity_tests/02-prazo.feature": "# spec-id: PT-002 · BR-MIGRAR-001..009\n# language: pt\nFuncionalidade: Prazo\n\n  # cobre EMP-03\n  Cenário: quem deve não leva\n    Dado multa\n\n  Cenário: o prazo é de 14 dias (BR-MIGRAR-002)\n    Dado hoje\n\n  @EMP-06\n  Cenário: a reserva segura\n    Dado reserva\n\n  Cenário: o domingo\n    Dado domingo\n",
+  };
+  const e = extracao({ ...EXTRACAO, ...mais }).ler(), c = (id) => e.regras.find((r) => r.id === id).cenarios;
+  assert.deepEqual(c("EMP-01"), [{ arquivo: "migration/parity_tests/01-limite.feature", titulo: "o quarto livro é recusado" }]);
+  assert.deepEqual(["EMP-03", "EMP-02", "EMP-06"].map((id) => c(id).map((x) => x.titulo)), [["quem deve não leva"], ["o prazo é de 14 dias (BR-MIGRAR-002)"], ["a reserva segura"]]);
+  // MUL-04 (BR-MIGRAR-009) só está na faixa do cabeçalho
+  assert.deepEqual([c("MUL-04"), e.regras.find((r) => r.id === "MUL-04").paridade], [[], []]);
+  assert.deepEqual(e.regras.find((r) => r.id === "EMP-03").paridade, ["migration/parity_tests/02-prazo.feature"]);
+  // sem a migration/, o arquivo cobre todo id que cita, como antes
+  const s = extracao({ ...SEM_MIGRACAO, ...mais }).ler();
+  assert.deepEqual([s.regras.find((r) => r.id === "EMP-03").paridade, s.regras.find((r) => r.id === "EMP-03").cenarios], [["migration/parity_tests/02-prazo.feature"], []]);
 });
 
 test("a cobertura: a linha da unit, o requisito e o id do alvo valem pela regra do catálogo; o que ninguém cita falta", () => {

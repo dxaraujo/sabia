@@ -85,3 +85,8 @@ test("ler, escrever e ler de novo: o @CT não se repete, e a tabela e o texto do
   assert.deepEqual(dois, um);
   assert.deepEqual(um[0].cts, ["@CT-001"]);
 });
+
+test("os comentários do cenário são os logo acima dele; a linha em branco e o passo os cortam", () => {
+  const t = "# BR-1\nFuncionalidade: T\n\n  # solto\n\n  # EMP-03\n  @x\n  # e este\n  Cenário: A\n    # do passo\n    Dado y\n  # de B\n  Cenário: B\n    Dado z\n\n  Cenário: C\n    Dado w\n";
+  assert.deepEqual(lerFeature(t).cenarios.map((c) => c.comentarios), [["EMP-03", "e este"], ["de B"], []]);
+});

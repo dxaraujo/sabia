@@ -70,7 +70,12 @@
   sobre ele (o cenário não se divide; especificação uma por épico; código morto no épico de paridade, proposto pelo agente):
   - [x] 1. schema da ficha: tipo_fatia, verificacao, nao_implementar (opcionais; `nao_implementar` é a lista dos ids das descartadas)
   - [x] 2. cli/migracao/fatias.mjs: tamanho pelos cenários, verificação, tag de origem (o `featureDaFatia` fica para o passo 8, com a gravação)
-  - [ ] 3. a ligação cenário → regra pela tag
+  - [x] 3. a ligação cenário → regra pela tag
+    - `projeto/cenarios.mjs` `lerFeature`: cada cenário ganha `comentarios` (as linhas `#` logo acima, sem linha em branco no meio).
+      `migracao/reversa.mjs` (o laço dos `parity_tests/`): com `migration/`, cada regra ganha `cenarios: [{ arquivo, titulo }]`, pelo id
+      no título, no comentário logo acima ou nas tags do cenário (com os apelidos `BR-MIGRAR-nnn`); o cabeçalho não conta. `paridade`
+      (lista de arquivos, usada no inventário) fica, derivada dos `cenarios`. Sem `migration/`, `paridade` como antes e `cenarios` vazio.
+      Testes em `reversa.test.mjs` e `cenarios.test.mjs`. Os consumidores de `cenarios` são dos passos 7 e 8.
   - [ ] 4. os épicos pelo contexto
   - [ ] 5. processos sem extração e as fatias da troca
   - [ ] 6. o rascunho: colunas e conferências de título

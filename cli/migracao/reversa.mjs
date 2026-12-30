@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { equipeDoCli, mesmoId, planDe } from "../projeto/equipes.mjs";
 import { semValor, tabela } from "../projeto/tabela.mjs";
+import { lerFeature } from "../projeto/cenarios.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { dataBr } from "../projeto/datas.mjs";
 
@@ -375,7 +376,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   const regras = new Map(), avisos = [], confiancas = [], apelidos = new Map();
   const poe = (id, r, unit, arquivo) => {
     const v = regras.get(id);
-    if (!v) { regras.set(id, { id, texto: r.texto, cor: r.cor, alcance: r.alcance ?? null, evidencia: r.evidencia || "", decisao: null, riscada: r.riscada, unit, arquivo, linha: r.linha, paridade: [] }); return; }
+    if (!v) { regras.set(id, { id, texto: r.texto, cor: r.cor, alcance: r.alcance ?? null, evidencia: r.evidencia || "", decisao: null, riscada: r.riscada, unit, arquivo, linha: r.linha, paridade: [], cenarios: [] }); return; }
     if (r.cor && v.cor && r.cor !== v.cor) { confiancas.push(`${id}: ${v.cor} em ${v.arquivo}, ${r.cor} em ${arquivo}`); if (COR.indexOf(r.cor) < COR.indexOf(v.cor)) v.cor = r.cor; }
     v.cor ??= r.cor; v.unit ??= unit; v.riscada ||= r.riscada; v.evidencia ||= r.evidencia || "";
   };
@@ -449,7 +450,15 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   const mig = path.join(pasta, "migration");
   for (const f of arquivosDe(path.join(mig, "parity_tests"), (n) => n.endsWith(".feature"))) {
     const nome = path.relative(pasta, f).split(path.sep).join("/");
-    for (const id of new Set(idsDoTexto(lerTexto(f)).flatMap((x) => [x, ...(apelidos.get(x) ?? [])]))) regras.get(id)?.paridade.push(nome);
+    const daRegra = (ids) => new Set(ids.flatMap((x) => [x, ...(apelidos.get(x) ?? [])]));
+    if (!temAlvo) { for (const id of daRegra(idsDoTexto(lerTexto(f)))) regras.get(id)?.paridade.push(nome); continue; }
+    // com a migration/, o cenário cobre a regra do título, do comentário logo acima ou da tag; a faixa do cabeçalho não prova nada
+    for (const c of lerFeature(lerTexto(f)).cenarios) {
+      for (const id of daRegra(idsDoTexto([c.titulo, ...c.comentarios, ...c.tags.map((t) => t.slice(1))].join(" ")))) {
+        const r = regras.get(id);
+        if (r && !r.cenarios.some((x) => x.arquivo === nome && x.titulo === c.titulo)) { r.cenarios.push({ arquivo: nome, titulo: c.titulo }); if (!r.paridade.includes(nome)) r.paridade.push(nome); }
+      }
+    }
   }
   // a forma curta (EMP-01 por BIB-EMP-01), quando só uma regra a tem
   const curtas = new Map();

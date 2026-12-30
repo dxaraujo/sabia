@@ -18,22 +18,25 @@ const requisitoDaTag = (t) => t.slice(1).replace(":", " ");
 /** O `.feature` em partes: { funcionalidade, tags, cenarios: [{ numero, cts, titulo, tags, requisito, esquema, passos: [{ palavra, texto, tabela?, docString? }],
  *  exemplos: { cab, linhas } | null }] }. A `tabela` de um passo são as linhas logo abaixo dele; a `docString`, o texto entre `"""`. O `numero` vem da tag `@CT-nnn` (null sem ela); `cts`, todas as tags `@CT-` do cenário, como
  *  estão escritas; o `requisito`, das tags de requisito (`@HF-…`, `@UC-…`, `@REG-…`), juntas por " · ". O Contexto, o Fundo e a Regra
- *  não são cenários: os passos e as tags deles ficam de fora, como o que não é Gherkin. A linha solta antes do primeiro passo é descrição. */
+ *  não são cenários: os passos e as tags deles ficam de fora, como o que não é Gherkin. A linha solta antes do primeiro passo é descrição.
+ *  Os `comentarios` do cenário são as linhas `#` logo acima dele (entre as tags, sem linha em branco no meio). */
 export function lerFeature(texto) {
   const out = { funcionalidade: "", tags: [], cenarios: [] };
-  let tags = [], atual = null, tabela = null, doc = null;
+  let tags = [], notas = [], atual = null, tabela = null, doc = null;
   for (const bruta of String(texto ?? "").replace(/^\uFEFF/, "").split(/\r?\n/)) {
     const l = bruta.trim();
     if (doc) { if (l === doc.marca) doc = null; else doc.passo && (doc.passo.docString = doc.passo.docString === undefined ? bruta : `${doc.passo.docString}\n${bruta}`); continue; }
     if (l === '"""' || l.startsWith("```")) { doc = { marca: l.startsWith("```") ? "```" : '"""', passo: atual?.passos.at(-1) ?? null }; continue; }
-    if (!l || l.startsWith("#")) continue;
+    if (!l) { notas = []; continue; }
+    if (l.startsWith("#")) { notas.push(l.slice(1).trim()); continue; }
     if (l.startsWith("@")) { tags.push(...l.split(/\s+/).filter((t) => t.startsWith("@"))); continue; }
     if (l.startsWith("|")) { if (tabela?.passo) (tabela.passo.tabela ??= []).push(celulas(l)); else if (tabela) { if (tabela.cab) tabela.linhas.push(celulas(l)); else tabela.cab = celulas(l); } continue; }
     let m;
+    const acima = notas; notas = [];
     if ((m = FUNCIONALIDADE.exec(l))) { out.funcionalidade = m[1].trim(); out.tags = tags; tags = []; continue; }
     if ((m = CENARIO.exec(l))) {
       const cts = tags.filter((t) => /^@CT-/i.test(t)), ct = cts.map((t) => /^@CT-(\d+)$/.exec(t)).find(Boolean), reqs = tags.filter((t) => /^@(HF|UC|REG|RF|RNF|MSG|EL)-/.test(t)).map(requisitoDaTag);
-      atual = { numero: ct ? Number(ct[1]) : null, cts, titulo: m[2].trim(), tags, requisito: reqs.join(" · ") || undefined, esquema: /^(Esquema|Delinea)/.test(m[1]), passos: [], exemplos: null };
+      atual = { numero: ct ? Number(ct[1]) : null, cts, titulo: m[2].trim(), tags, requisito: reqs.join(" · ") || undefined, comentarios: acima, esquema: /^(Esquema|Delinea)/.test(m[1]), passos: [], exemplos: null };
       out.cenarios.push(atual); tags = []; tabela = null; continue;
     }
     if (EXEMPLOS.test(l)) { tags = []; if (atual) atual.exemplos = tabela = { cab: null, linhas: [] }; continue; }
