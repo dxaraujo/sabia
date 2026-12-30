@@ -409,6 +409,15 @@ test("com a migration/, o que só está nos Riscos e Lacunas da unit vira pergun
   assert.deepEqual(extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].perguntas.map((p) => p.id), ["emprestimo/Q-01", "emprestimo/Q-02", "emprestimo/Q-03"]);
 });
 
+test("com a migration/, os Requisitos Não Funcionais da unit são candidatos a RNF, só lidos", () => {
+  const rnf = "\n## Requisitos Não Funcionais\n\n| Tipo | Requisito inferido | Evidência no código | Confiança |\n|---|---|---|---|\n| Performance | o relatório sai em até 5 s | `rel.cob:12` | 🟡 |\n| ~~Segurança~~ | ~~retirado~~ | — | 🟢 |\n\n| ID | Requisito | Evidência | Confiança |\n|---|---|---|---|\n| RNF-07 | a senha expira em 90 dias | `seg.cob:3` | 🟢 |\n";
+  const mais = { "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + rnf };
+  const u = extracao({ ...EXTRACAO, ...mais }).ler().units.find((x) => x.nome === "emprestimo");
+  assert.deepEqual(u.rnf.map((r) => [r.id, r.texto, r.tipo, r.evidencia, r.cor]), [["emprestimo/RNF-01", "o relatório sai em até 5 s", "Performance", "rel.cob:12", "🟡"], ["emprestimo/RNF-07", "a senha expira em 90 dias", "", "seg.cob:3", "🟢"]]);
+  // não viram requisito nem regra; sem a migration/, nada muda
+  assert.deepEqual([u.requisitos.map((r) => r.id), extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].rnf], [["emprestimo/RF-01"], undefined]);
+});
+
 test("com a migration/, de fora dela só o requirements.md da unit: o design, tasks e o catálogo fora da raiz não contam", () => {
   const mais = { "multa/design.md": "# Design\n\nVer MUL-09.\n", "antiga/business-rules.md": "# Regras\n\n| ID | Regra | Conf. |\n|---|---|---|\n| ANT-01 | x | 🟢 |\n" };
   const alvo = EXTRACAO["migration/target_business_rules.md"].replace("`_reversa_sdd/multa/requirements.md` § Regras de Negócio · `MUL-02`", "`MUL-02`").replace("| reserva |", "| A reserva vence… |");

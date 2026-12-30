@@ -24,6 +24,8 @@
 - [x] Riscos e Lacunas (com `migration/`): o item que não está no `risk_register.md` nem no `ambiguity_log.md` vira pergunta da unit
   (`<unit>/LAC-nn` pela posição na seção, ou `<unit>/<id do item>`). "Está lá": com id no item, se algum id dele aparece lá (o da ficha
   ou citado); sem id, pelo texto normalizado (sem acento, caixa, pontuação e cor) igual ao título ou à descrição de uma ficha.
+- [x] Requisitos Não Funcionais (com `migration/`): cada linha da tabela vira `unit.rnf` ({ id `<unit>/RNF-nn` ou o da linha, texto,
+  tipo, evidencia, cor, linha }); só leitura, sem export novo nem consumidor (aceitar/descartar é a entrega 3). Sem `migration/`, não há `rnf`.
 - [ ] Entrega 1, seções do `requirements.md`: RNF candidatos, MoSCoW, Riscos e Lacunas, Critérios de Aceitação, Divergências conferidas.
 - [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
 - [ ] Entregas 2 a 5.
