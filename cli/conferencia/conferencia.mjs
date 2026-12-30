@@ -12,7 +12,7 @@ import { epicoNumerado, tituloDePrefixo } from "../migracao/fatias.mjs";
 import { FOTO } from "../migracao/mapa.mjs";
 import { escopoGravado, modoGravado } from "../projeto/modo.mjs";
 import { comIdNasCasas, casasDoMolde } from "../migracao/molde.mjs";
-import { compacta, descobertasDe, idsDasPerguntas, leitorDeIds, lerPartes } from "../migracao/reversa.mjs";
+import { compacta, descobertasDe, idsDasPerguntas, itensDaCobertura, leitorDeIds, lerPartes } from "../migracao/reversa.mjs";
 import { MAX_TAGS, normalizarTags } from "../projeto/tags.mjs";
 import { celulas, editarTabela, semValor, tabela } from "../projeto/tabela.mjs";
 import { lerSprint } from "../projeto/ciclo.mjs";
@@ -201,7 +201,7 @@ function conferirReferencias({ arquivo, texto }, { linhas, migracao: m }) {
 function migracaoDaPasta(raiz, plan) {
   const cob = ler(path.join(raiz, plan, "cobertura.md")); if (!cob) return null;
   let foto = {}; try { foto = JSON.parse(ler(path.join(raiz, plan, FOTO))); } catch { /* sem a foto, só os ids do Sabiá */ }
-  const p = lerPartes(cob), des = p.descobertas.map((x) => x.id), itens = tabela(cob, "Item").filter((l) => !semValor(l.Item)).map((l) => ({ item: l.Item, fonte: String(l.Fonte ?? "") }));
+  const p = lerPartes(cob), des = p.descobertas.map((x) => x.id), itens = itensDaCobertura(raiz, plan, cob).map((i) => ({ item: i.item, fonte: String(i.texto ?? "") }));
   for (const d of p.descobertas) for (const x of d.item.split(/,\s*/).filter(Boolean)) { const i = itens.find((y) => mesmoId(y.item, x)); if (i) i.fonte += `, ${d.id}`; else itens.push({ item: x, fonte: d.id }); }
   return { itens, decidida: Object.values(foto.regras ?? {}).some((r) => r.d), regras: new Set([...Object.keys(foto.regras ?? {}), ...des]), ids: new Set([...des, ...p.perguntas.map((x) => x.id), ...casasDoMolde(ler(path.resolve(raiz, p.molde ?? `${plan}/molde-migracao.md`))).map((c) => c.id)]) };
 }

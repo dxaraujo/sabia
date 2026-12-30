@@ -224,7 +224,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `fluxo/sa-prd/prd/passos/aprovar.md:13-14` (na migração o PRD nasce aprovado; os requisitos não vão junto, entrega 3).
   - O passo 9 está feito (9a a 9d).
   - [ ] 10. os arquivos (item 29)
-    - em andamento: 10.2 (`textoDaCobertura` sem Itens nem Molde com a `migration/`)
+    - em andamento: 10.3 (o mapa: Contexto, Cenário e Release)
+    - [x] 10.2. `reversa.mjs` `textoDaCobertura` com `itens` nulo não escreve `## Itens`; `arquivos.mjs` `daMigracao` (com `epicos`,
+      isto é, com a `migration/`) passa `itens: null` e `molde: null`. Os leitores da tabela Itens passam pelo `itensDaCobertura`:
+      `sincronia.mjs` (o item morto que cobre regra), `mapa.mjs` `atualizarDaExtracao` (os itens de cada mudança), `conferencia.mjs`
+      `migracaoDaPasta`. Teste no "a extração vira projeto": sem `## Itens` nem `**Molde:**`, e a cobertura igual com a tabela
+      montada das Fontes dos pedidos.
     - [x] 10.1. `migracao/reversa.mjs` `itensDaCobertura(raiz, plan, texto)` (exportada; usada pelo `coberturaDoProjeto`): o que cada
       item cobre vem das `regras` das fichas da migração (as com `tipo_fatia`; o id depois do `§` da fonte) e, no item sem elas (o
       projeto antigo), da tabela Itens. Teste no "a extração vira projeto": a cobertura igual sem a tabela (o `porItem` sem os itens

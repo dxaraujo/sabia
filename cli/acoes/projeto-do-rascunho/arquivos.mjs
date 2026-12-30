@@ -89,14 +89,14 @@ function fichas(c, idDe, perguntas, casasDe) {
 
 /** Os arquivos da migração: { caminho: texto }. O confronto e o molde feitos nesta conversa passam a ser do projeto. */
 function daMigracao(c, idDe, perguntas, molde) {
-  const { raiz, plan, hoje, quem, rascunho: r, migracao: { ext, arqMolde, cob } } = c, arquivos = {};
+  const { raiz, plan, hoje, quem, rascunho: r, migracao: { ext, arqMolde, cob, epicos } } = c, arquivos = {};
   const levar = (f, nome) => {
     if (!f || !f.replace(/^\.\//, "").startsWith(".sabia/local/")) return f;
     arquivos[nome] = lerTexto(path.resolve(raiz, f)); return `${plan}/${nome}`;
   };
   const confronto = levar(r.confronto, "confronto.md"), doMolde = levar(arqMolde, "molde-migracao.md"), assinado = (x) => ({ ...x, em: x.em || hoje, por: x.por || quem });
-  arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto, molde: doMolde, politica: r.politica, virada: r.virada && idDe(r.virada),
-    existe: r.existe.map(assinado), itens: r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })),
+  arquivos["cobertura.md"] = textoDaCobertura({ extracao: r.extracao, em: ext.em, confronto, molde: epicos ? null : doMolde, politica: r.politica, virada: r.virada && idDe(r.virada),
+    existe: r.existe.map(assinado), itens: epicos ? null : r.itens.filter((i) => i.fonte && cob.porItem.has(i.ref)).map((i) => ({ item: idDe(i.ref), texto: i.fonte })),
     perguntas: perguntas.map((p) => ({ ...p, segura: p.segura.map(idDe) })), fora: r.fora.map(assinado) });
   if (molde && (arquivos["molde-migracao.md"] || arqMolde === `${plan}/molde-migracao.md`)) arquivos["molde-migracao.md"] = molde;
   arquivos[FOTO] = textoDaFoto(fotoDaExtracao(ext, { hoje }));

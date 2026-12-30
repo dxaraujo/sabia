@@ -299,14 +299,15 @@ test("a extração vira projeto: as perguntas nas fichas, a paridade e a cobertu
   // depois: cancelar um item faz a regra dele voltar a faltar
   const c = coberturaDoProjeto({ projeto: x.p });
   assert.deepEqual([c.erros, c.cobertas, c.lacunas], [[], 6, []]);
-  // o que cada item cobre vem das regras das fichas: a cobertura é a mesma sem a tabela Itens
-  const comTabela = x.le("cobertura.md");
-  x.g(`${PLAN}/cobertura.md`, comTabela.replace(/## Itens\n\n(?:\|[^\n]*\n)+\n/, ""));
-  assert.doesNotMatch(x.le("cobertura.md"), /## Itens/);
-  const semTabela = coberturaDoProjeto({ projeto: x.p });
-  const cheios = (m) => Object.fromEntries(Object.entries(m).filter(([, ids]) => ids.length));
-  assert.deepEqual([semTabela.porItem, semTabela.erros, semTabela.avisos, semTabela.texto], [cheios(c.porItem), c.erros, c.avisos, c.texto]);
-  x.g(`${PLAN}/cobertura.md`, comTabela);
+  // com a migration/, a cobertura gravada não tem a tabela Itens nem o Molde: as regras das fichas dizem o que cada item cobre, e a
+  // cobertura é a mesma com a tabela do projeto antigo (a Fonte do pedido de cada ficha)
+  const semTabela = x.le("cobertura.md");
+  assert.doesNotMatch(semTabela, /## Itens|\*\*Molde:\*\*/);
+  const pastas = fs.readdirSync(path.join(x.p, PLAN, "fatias")).filter((f) => !f.includes(".")), fontes = pastas.map((f) => JSON.parse(x.le(fichaDaPasta(`fatias/${f}`)))).filter((d) => /\nFonte: /.test(d.pedido ?? ""));
+  x.g(`${PLAN}/cobertura.md`, semTabela.replace("## Perguntas", `## Itens\n\n| Item | Fonte |\n|---|---|\n${fontes.map((d) => `| ${d.id} | ${/\nFonte: (.*)$/.exec(d.pedido)[1]} |\n`).join("")}\n## Perguntas`));
+  const comTabela = coberturaDoProjeto({ projeto: x.p }), cheios = (m) => Object.fromEntries(Object.entries(m).filter(([, ids]) => ids.length));
+  assert.deepEqual([cheios(comTabela.porItem), comTabela.erros, comTabela.avisos, comTabela.texto], [cheios(c.porItem), c.erros, c.avisos, c.texto]);
+  x.g(`${PLAN}/cobertura.md`, semTabela);
   x.g(`${PLAN}/backlog.md`, x.le("backlog.md").replace(/(Reservar o livro \| fatia \|) aceita/, "$1 cancelada"));
   const d = coberturaDoProjeto({ projeto: x.p });
   assert.match(d.erros.join(), /1 regra 🟢 fora[^]*emprestimo: EMP-06/);

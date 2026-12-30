@@ -9,7 +9,7 @@ import { conferirCronograma, lerCronograma } from "../calculo/cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe } from "../projeto/equipes.mjs";
 import { conferenciaDe, diferencaDe, dosCenarios, FOTO, lerDe, lerMapa, lerProvas, MAPA, mapaDoProjeto } from "./mapa.mjs";
 import { gradeDe, lerMolde } from "./molde.mjs";
-import { compacta, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
+import { compacta, itensDaCobertura, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
 import { tabela, valorSemMarcas } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { itensDaRede, redeDe } from "../calculo/rede.mjs";
@@ -79,7 +79,7 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
   // 2. cada regra num destino, e cada item da cobertura vivo no backlog
   if (c.faltam.length) diz(["cobertura", "backlog"], `${regras(c.faltam.length)} sem destino: ${compacta(c.faltam.map((r) => r.id))}`, "diga em que item cada uma entra, ou que não vai");
   if (c.lacunas.length) diz(["extração", "cobertura"], `${plural(c.lacunas.length, "lacuna da extração", "lacunas da extração")} sem pergunta com dono: ${compacta(c.lacunas.map((r) => r.id))}`, "diga quem responde cada uma");
-  const mortos = tabela(ler("cobertura.md"), "Item").map((l) => valorSemMarcas(l.Item)).filter((id) => id && !vivo(id));
+  const mortos = itensDaCobertura(raiz, plan, ler("cobertura.md")).map((i) => i.item).filter((id) => id && !vivo(id));
   if (mortos.length) diz(["cobertura", "backlog"], `item cancelado ou fora do backlog ainda cobre regra: ${poucos(mortos)}`, "diga para que item as regras dele vão");
   if (c.desconhecidos.length) diz(["cobertura", "extração"], `a cobertura cita o que a extração não tem: ${compacta(c.desconhecidos)}`, "peça ao agente para acertar os ids");
   // 3. o molde e o confronto

@@ -8,7 +8,7 @@ import path from "node:path";
 import { lerAlvo } from "./alvo.mjs";
 import { equipeDoCli, mesmoId, pastaDoId, planDe } from "../projeto/equipes.mjs";
 import { classificar, lerMolde } from "./molde.mjs";
-import { arquivosDe, coberturaDoProjeto, compacta, errosDaCobertura, idsDoTexto, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
+import { arquivosDe, coberturaDoProjeto, compacta, errosDaCobertura, idsDoTexto, itensDaCobertura, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
 import { tabela, valorSemMarcas } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { pastasDaFatia, pastasDaSpec } from "../projeto/spec.mjs";
@@ -234,7 +234,7 @@ export function atualizarDaExtracao({ projeto = ".", equipe = null, pasta = null
     return { primeira: true, gravou: gravar, arquivos: gravar ? [`${plan}/${FOTO}`, `${plan}/${MAPA}`] : [], itens: [] };
   }
   const d = diferencaDe(foto, c.extracao), abre = leitorDeIds(new Set([...Object.keys(foto.regras), ...c.extracao.regras.map((r) => r.id), ...c.extracao.perguntas.map((p) => p.id), ...Object.keys(foto.perguntas)]));
-  const textos = tabela(ler("cobertura.md") ?? "", "Item").map((l) => ({ item: valorSemMarcas(l.Item), ids: abre(l.Fonte) })), linha = (id) => c.linhas.find((l) => mesmoId(l.id, id));
+  const textos = itensDaCobertura(raiz, plan, ler("cobertura.md") ?? "").map((i) => ({ item: i.item, ids: abre(i.texto) })), linha = (id) => c.linhas.find((l) => mesmoId(l.id, id));
   const de = (id) => textos.filter((t) => t.ids.has(id) && linha(t.item) && !/^cancelad/.test(linha(t.item).status)).map((t) => ({ id: linha(t.item).id, feito: CONCLUIDO.has(linha(t.item).status), so: t.ids.size === 1 }));
   const out = { ...d, mudaram: d.mudaram.map((x) => ({ ...x, itens: de(x.id) })), retiradas: d.retiradas.map((x) => ({ ...x, itens: de(x.id) })), decisoes: d.decisoes.map((x) => ({ ...x, itens: de(x.id) })),
     respondidas: d.respondidas.map((x) => ({ ...x, seguram: c.partes.perguntas.filter((p) => abre(p.fonte).has(x.id)).flatMap((p) => p.segura) })), nada: ![d.novas, d.mudaram, d.retiradas, d.decisoes, d.respondidas, d.perguntas].some((x) => x.length), gravou: false, arquivos: [] };
