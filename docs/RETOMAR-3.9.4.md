@@ -18,8 +18,9 @@
   - [x] com `migration/`: o catálogo da raiz só completa (texto, cor, evidência; a unit vem da Origem) a regra que ela cita e não está
     em unit; a só do catálogo e não citada não entra (nem em `semDecisao`). O id é o da unit e o `BR-MIGRAR-nnn` é apelido (testado).
 - [x] Entrega 1, item 2 e 3: fora da `migration/`, só o `<unit>/requirements.md` (sem design/tasks/questions dando a unit nem ids soltos; o `deFora` sai).
-  O texto com "…" na `migration/` já vinha inteiro da unit (testado). Aberto: as perguntas do `<unit>/questions.md` (`unit.perguntas`)
-  seguem lidas com `migration/`; cortá-las tira as Q-nn do inventário e da cobertura, e o plano não diz claramente: aguarda o Daniel.
+  O texto com "…" na `migration/` já vinha inteiro da unit (testado).
+  - [x] com `migration/`, o `<unit>/questions.md` não é lido (`unit.perguntas` vazio); a fixture ganhou o `migration/ambiguity_log.md`
+    com o AMB-001 (a do professor, EMP-04), que tomou o lugar do `emprestimo/Q-01` nos testes do projeto.
 - [ ] Entrega 1, seções do `requirements.md`: RNF candidatos, MoSCoW, Riscos e Lacunas, Critérios de Aceitação, Divergências conferidas.
 - [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
 - [ ] Entregas 2 a 5.

@@ -113,6 +113,7 @@ const EXTRACAO = {
 |---|---|---|
 | \`BR-DESCARTAR-001\` | \`MUL-03\` | sem uso |
 `,
+  "migration/ambiguity_log.md": "# Dúvidas\n\n### AMB-001\n- **Descrição**: O professor tem prazo dobrado? (EMP-04)\n- **Status**: PENDENTE\n",
   "migration/parity_tests/01-limite.feature": "# BR-MIGRAR-001\nCenário: o quarto livro é recusado\n",
 };
 // sem a migration/, toda regra da extração entra, decidida ou não
@@ -146,7 +147,9 @@ test("a extração lida: o catálogo e a unit são uma regra só, com a confian�
   assert.deepEqual(e.regras.find((r) => r.id === "EMP-01").paridade, ["migration/parity_tests/01-limite.feature"]);
   const t = textoDoInventario(e);
   assert.match(t, /2 units, 9 regras, 3 lacunas[^]*descarte proposto[^]*MUL-03/);
-  assert.match(textoDoInventario(e, { unit: "emprestimo" }), /emprestimo\/RF-01 \[Must\] {2}Recusar[^]*🔴 emprestimo\/Q-01[^]*emprestimo\/D-01/);
+  assert.match(textoDoInventario(e, { unit: "emprestimo" }), /emprestimo\/RF-01 \[Must\] {2}Recusar[^]*emprestimo\/D-01/);
+  // com a migration/, o questions.md da unit não é lido: a pergunta vem do ambiguity_log.md; sem ela, vem
+  assert.deepEqual([e.units[0].perguntas, e.perguntas.some((p) => p.id === "AMB-001"), extracao(SEM_MIGRACAO).ler().units[0].perguntas.map((p) => p.id)], [[], true, ["emprestimo/Q-01", "emprestimo/Q-02", "emprestimo/Q-03"]]);
   assert.throws(() => textoDoInventario(e, { unit: "nada" }), /não tem a unit nada: emprestimo, multa/);
 });
 
@@ -163,7 +166,7 @@ test("com a migration/, o catálogo da raiz só completa a regra que ela cita; o
 });
 
 test("a cobertura: a linha da unit, o requisito e o id do alvo valem pela regra do catálogo; o que ninguém cita falta", () => {
-  const e = extracao().ler(), c = coberturaDe(e, { itens: [{ item: "F1", texto: "BR-MIGRAR-001, emprestimo/RF-01" }, { item: "F2", texto: "EMP-06 e REG-2101" }], fora: ["MUL-03"], perguntas: ["emprestimo/Q-01"] });
+  const e = extracao().ler(), c = coberturaDe(e, { itens: [{ item: "F1", texto: "BR-MIGRAR-001, emprestimo/RF-01" }, { item: "F2", texto: "EMP-06 e REG-2101" }], fora: ["MUL-03"], perguntas: ["AMB-001"] });
   assert.deepEqual(c.lacunas.map((l) => l.id), ["R-01"]);
   assert.deepEqual([c.total, c.cobertas, c.fora, c.faltam.map((r) => r.id).sort()], [6, 3, 0, ["EMP-02", "EMP-NEG-01", "MUL-04"]]);
   // a pergunta com dono responde também pela regra 🔴 que a originou
@@ -220,7 +223,7 @@ const RASCUNHO = `# Rascunho do projeto
 
 | Pergunta | Dono | Segura | Fonte |
 |---|---|---|---|
-| O professor tem prazo dobrado? | bia.lima | F1, F2 | emprestimo/Q-01 |
+| O professor tem prazo dobrado? | bia.lima | F1, F2 | AMB-001 |
 | A multa prescreve? | bia.lima | F3 | R-01 |
 
 ## Não vai
@@ -265,9 +268,9 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   const a = erros("EMP-01..03", "EMP-01..02");
   assert.deepEqual([a.gravou, a.erros.length], [false, 1]);
   assert.match(textoDoProjeto(a), /1 regra 🟢 fora dos itens, do "já existe" e do "não vai":\n {4}emprestimo: EMP-03/);
-  assert.match(erros("| emprestimo/Q-01 |", "| |").erros.join(), /2 lacunas 🔴 sem pergunta com dono/);
+  assert.match(erros("| AMB-001 |", "| |").erros.join(), /2 lacunas 🔴 sem pergunta com dono/);
   assert.match(erros("bia.lima", "").erros.join(), /falta o dono/);
-  assert.match(erros("F1, F2 | emprestimo/Q-01", "E1 | emprestimo/Q-01").erros.join(), /segura o épico E1/);
+  assert.match(erros("F1, F2 | AMB-001", "E1 | AMB-001").erros.join(), /segura o épico E1/);
   assert.match(erros("| o relatório em papel acabou |", "| |").erros.join(), /falta o motivo/);
   assert.match(erros("**Quando discordam:** vale o legado\n", "").erros.join(), /Quando discordam/);
   assert.match(erros("**Virada:** F4", "**Virada:** F9").erros.join(), /a virada F9 não está no rascunho/);

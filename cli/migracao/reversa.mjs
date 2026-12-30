@@ -393,7 +393,8 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
         if (origem >= 0) apelidos.set(`${u}/${id}`, idsDoTexto(l.cels[origem]));
       } else if (l.titulos.some((t) => /diverg[êe]ncia/i.test(t.texto)) && !riscado(l.cels[0]) && !l.cels.some((c) => /✅[^|]{0,6}(RETIRADA|DISSOLVIDA)/.test(limpo(c)))) unit.divergencias.push({ id: `${u}/${id ?? limpo(l.cels[0])}`, texto: limpo(l.cels.slice(1).sort((a, b) => b.length - a.length)[0]) });
     }
-    unit.perguntas = perguntasDoArquivo(ler(u, "questions.md") ?? "").map((p) => ({ ...p, id: `${u}/${p.id}`, unit: u }));
+    // com a migration/, as perguntas vêm dela (ambiguity_log) e dos Riscos e Lacunas do requirements.md, não do questions.md da unit
+    if (!temAlvo) unit.perguntas = perguntasDoArquivo(ler(u, "questions.md") ?? "").map((p) => ({ ...p, id: `${u}/${p.id}`, unit: u }));
     units.push(unit);
   }
   // a regra do catálogo que a unit só cita no texto é dela; sem unit nenhuma que a cite, fica em "sem unit"
@@ -401,7 +402,6 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   for (const r of regras.values()) r.unit ??= textos.find(([, t]) => t.has(r.id))?.[0] ?? null;
   const daRaiz = perguntasDoArquivo(ler("questions.md") ?? "", { soTitulos: units.some((u) => u.perguntas.length) }).map((p) => ({ ...p, id: ID.test(p.id) ? p.id : `questions/${p.id}`, unit: null }));
   const perguntas = [...units.flatMap((u) => u.perguntas), ...daRaiz];
-  for (const p of perguntas) if (p.citados.length) apelidos.set(p.id, p.citados);
   // a fase de migração do Reversa: o que foi decidido de cada regra, e as decisões que ficaram para alguém
   // com a migration/, o catálogo da raiz não é fonte de regras: a regra só dele entra se a migration/ a cita pela Origem, com o texto,
   // a confiança e a evidência dele, e a unit da Origem
@@ -409,6 +409,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   const dec = temAlvo ? decisoesDe({ alvo: ler("migration", "target_business_rules.md"), descarte: ler("migration", "discard_log.md") ?? "", ambiguas: ler("migration", "ambiguity_log.md") ?? "", regras, apelidos, soCatalogo, origens }) : null;
   for (const id of soCatalogo) { const r = regras.get(id); if (!r.decisao) regras.delete(id); else if (origens.has(id)) r.unit = origens.get(id); }
   if (dec) { perguntas.push(...dec.perguntas); avisos.push(...dec.avisos); }
+  for (const p of perguntas) if (p.citados.length && !apelidos.has(p.id)) apelidos.set(p.id, p.citados);
   // com a migration/, só fica a regra que ela manda migrar ou que espera alguém; a descartada vai só a `descartadas`
   const descartadas = [...regras.values()].filter((r) => r.decisao?.tipo === "descarta").map((r) => ({ id: r.id, texto: r.texto, motivo: r.decisao.motivo, risco: r.decisao.risco, cor: r.cor, evidencia: r.evidencia, unit: r.unit, decisao: r.decisao.id }));
   const saem = new Set(dec ? [...regras.values()].filter((r) => !r.riscada && (!r.decisao || r.decisao.tipo === "descarta")).map((r) => r.id) : []);

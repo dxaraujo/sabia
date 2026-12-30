@@ -22,3 +22,5 @@
   - a Origem que só existe no catálogo da raiz: o catálogo serve de reserva para o texto, a confiança e a evidência (não é mais fonte de
     regras);
   - o id continua o da unit (`EMP-03`, `<unit>/Rn`), e o `BR-MIGRAR-nnn` fica como apelido.
+- Entrega 1, perguntas com a `migration/` (resposta de 30/12): as perguntas do `<unit>/questions.md` saem; as perguntas vêm do
+  `ambiguity_log.md` da `migration/` e da seção "Riscos e Lacunas" do `requirements.md` (o que só está lá vira pergunta).
