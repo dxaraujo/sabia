@@ -26,6 +26,11 @@
   ou citado); sem id, pelo texto normalizado (sem acento, caixa, pontuação e cor) igual ao título ou à descrição de uma ficha.
 - [x] Requisitos Não Funcionais (com `migration/`): cada linha da tabela vira `unit.rnf` ({ id `<unit>/RNF-nn` ou o da linha, texto,
   tipo, evidencia, cor, linha }); só leitura, sem export novo nem consumidor (aceitar/descartar é a entrega 3). Sem `migration/`, não há `rnf`.
+- [x] Prioridade (MoSCoW) (com `migration/`): a tabela `Requisito | MoSCoW | Justificativa` do modelo do Reversa (reversa-writer,
+  requirements-template.md) vira `unit.moscow` ({ requisito, ids citados, moscow, justificativa, linha }); só leitura.
+- [ ] Critérios de Aceitação como seção: pulado. No modelo é um bloco ```gherkin solto (Dado/Quando/Então), sem id nem título de
+  cenário; o exemplo (`sabia-exemplos/migracao`) e a fixture não o têm. Falta decidir como separar os cenários e a que regra cada um
+  se liga (o plano diz que não citam o id da regra); a coluna "Critério de Aceite" do RF já é lida.
 - [ ] Entrega 1, seções do `requirements.md`: RNF candidatos, MoSCoW, Riscos e Lacunas, Critérios de Aceitação, Divergências conferidas.
 - [ ] Entrega 1, item 5: as fontes quando faltam, e a leitura da `migration/` em `cli/migracao/alvo.mjs`.
 - [ ] Entregas 2 a 5.

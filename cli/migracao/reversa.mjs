@@ -405,13 +405,19 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
       if (citados.length) apelidos.set(id, citados);
     }
     if (fixos?.ultimo || semId.length) ultimos[u] = fixos ? fixos.ultimo : n;
-    const unit = { nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(texto)?.[1] ?? u), requisitos: [], divergencias: [], perguntas: [], ...(temAlvo && { rnf: [] }) };
+    const unit = { nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(texto)?.[1] ?? u), requisitos: [], divergencias: [], perguntas: [], ...(temAlvo && { rnf: [], moscow: [] }) };
     for (const l of linhasDe(texto)) if (l.cels) {
       const cab = nomes(l.cab), id = ID.exec(limpo(l.cels[0]).replace(/~/g, ""))?.[0], req = cab.findIndex((c) => /^(requisito|requirement)$/.test(c));
       // com a migration/, os Requisitos Não Funcionais são candidatos, inferidos do código: quem aceita ou descarta é quem tem `produto`
       if (temAlvo && l.titulos.some((t) => /n[ãa]o[\s-]+funcionais/i.test(t.texto))) {
         const i = cab.findIndex((c) => /^requisito/.test(c)), col = (re) => limpo(l.cels[cab.findIndex((c) => re.test(c))]);
         if (i >= 0 && limpo(l.cels[i]) && !riscado(l.cels[0]) && !riscado(l.cels[i])) unit.rnf.push({ id: `${u}/${id && /^RNF-/.test(id) ? id : `RNF-${String(unit.rnf.length + 1).padStart(2, "0")}`}`, texto: limpo(l.cels[i]), tipo: i > 0 && !id ? limpo(l.cels[0]) : col(/^tipo/), evidencia: lugarDe(col(EVIDENCIA)) || col(EVIDENCIA), cor: corDe(l.cels.join(" ")), linha: l.linha });
+        continue;
+      }
+      // a ordem de corte de escopo: | Requisito | MoSCoW | Justificativa |, o requisito em texto livre ou com o id
+      if (temAlvo && l.titulos.some((t) => /moscow/i.test(t.texto))) {
+        const i = cab.findIndex((c) => /^moscow/.test(c)), r = cab.findIndex((c) => /^requisito/.test(c)), j = cab.findIndex((c) => /^justific/.test(c));
+        if (i >= 0 && r >= 0 && limpo(l.cels[r]) && !riscado(l.cels[r])) unit.moscow.push({ requisito: limpo(l.cels[r]), ids: idsDoTexto(l.cels[r]), moscow: limpo(l.cels[i]), justificativa: j >= 0 ? limpo(l.cels[j]) : "", linha: l.linha });
         continue;
       }
       if (id && req > 0 && /^RF-/.test(id)) {

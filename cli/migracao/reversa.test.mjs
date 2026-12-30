@@ -418,6 +418,14 @@ test("com a migration/, os Requisitos Não Funcionais da unit são candidatos a 
   assert.deepEqual([u.requisitos.map((r) => r.id), extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].rnf], [["emprestimo/RF-01"], undefined]);
 });
 
+test("com a migration/, a Prioridade (MoSCoW) da unit é lida como está", () => {
+  const m = "\n## Prioridade (MoSCoW)\n\n| Requisito | MoSCoW | Justificativa |\n|---|---|---|\n| Recusar quem deve (RF-01) | Must | caminho crítico |\n| Aviso por e-mail | Could | raro |\n";
+  const mais = { "emprestimo/requirements.md": EXTRACAO["emprestimo/requirements.md"] + m };
+  const u = extracao({ ...EXTRACAO, ...mais }).ler().units.find((x) => x.nome === "emprestimo");
+  assert.deepEqual(u.moscow.map((x) => [x.requisito, x.ids, x.moscow, x.justificativa]), [["Recusar quem deve (RF-01)", ["RF-01"], "Must", "caminho crítico"], ["Aviso por e-mail", [], "Could", "raro"]]);
+  assert.equal(extracao({ ...SEM_MIGRACAO, ...mais }).ler().units[0].moscow, undefined);
+});
+
 test("com a migration/, de fora dela só o requirements.md da unit: o design, tasks e o catálogo fora da raiz não contam", () => {
   const mais = { "multa/design.md": "# Design\n\nVer MUL-09.\n", "antiga/business-rules.md": "# Regras\n\n| ID | Regra | Conf. |\n|---|---|---|\n| ANT-01 | x | 🟢 |\n" };
   const alvo = EXTRACAO["migration/target_business_rules.md"].replace("`_reversa_sdd/multa/requirements.md` § Regras de Negócio · `MUL-02`", "`MUL-02`").replace("| reserva |", "| A reserva vence… |");
