@@ -150,6 +150,18 @@ test("a extração lida: o catálogo e a unit são uma regra só, com a confian�
   assert.throws(() => textoDoInventario(e, { unit: "nada" }), /não tem a unit nada: emprestimo, multa/);
 });
 
+test("com a migration/, o catálogo da raiz só completa a regra que ela cita; o id é o da unit e o BR-MIGRAR-nnn, apelido", () => {
+  const e = extracao().ler(), r = (id) => e.regras.find((x) => x.id === id);
+  // EMP-04 e MUL-02 estão só no catálogo e a Origem os cita: entram com o texto, a cor e a evidência dele, e a unit da Origem
+  assert.deepEqual(["EMP-04", "MUL-02"].map((id) => [r(id).texto, r(id).cor, r(id).evidencia, r(id).unit]), [["O professor teria prazo dobrado", "🔴", "", "emprestimo"], ["A multa para no valor do livro", "🟡", "mul.cob:9", "multa"]]);
+  assert.deepEqual([e.apelidos.get("BR-MIGRAR-003"), e.apelidos.get("BR-MIGRAR-007"), e.regras.some((x) => /^BR-/.test(x.id))], [["EMP-03"], ["MUL-01"], false]);
+  // a só do catálogo que a migration/ não cita não entra, nem como sem decisão
+  const x = extracao({ ...EXTRACAO, "business-rules.md": EXTRACAO["business-rules.md"].replace("| `MUL-03` |", "| `MUL-09` | A multa vale em dobro no sábado | `mul.cob:60` | 🟢 |\n| `MUL-03` |") }).ler();
+  assert.deepEqual([x.regras.some((y) => y.id === "MUL-09"), x.semDecisao.includes("MUL-09"), x.avisos.join().includes("MUL-09")], [false, false, false]);
+  // sem a migration/, a do catálogo entra como antes
+  assert.equal(extracao(SEM_MIGRACAO).ler().regras.find((y) => y.id === "MUL-02").texto, "A multa para no valor do livro");
+});
+
 test("a cobertura: a linha da unit, o requisito e o id do alvo valem pela regra do catálogo; o que ninguém cita falta", () => {
   const e = extracao().ler(), c = coberturaDe(e, { itens: [{ item: "F1", texto: "BR-MIGRAR-001, emprestimo/RF-01" }, { item: "F2", texto: "EMP-06 e REG-2101" }], fora: ["MUL-03"], perguntas: ["emprestimo/Q-01"] });
   assert.deepEqual(c.lacunas.map((l) => l.id), ["R-01"]);
@@ -325,13 +337,13 @@ test("a regra e a decisão em título: os campos do modelo do Reversa, o motivo 
   assert.deepEqual([r("MUL-03"), e.descartadas.map((x) => [x.id, x.texto, x.motivo, x.risco, x.decisao])], [undefined, [["MUL-03", "O relatório da multa sai em papel", "ninguém lê o relatório", "baixo", "BR-DESCARTAR-001"]]]);
   // a com decisão humana pendente fica
   assert.equal(r("EMP-04").decisao.aberta, true);
-  // a sem decisão sai, e o aviso diz quais são
-  assert.deepEqual([r("MUL-01"), e.semDecisao], [undefined, ["MUL-01", "MUL-02", "EMP-06", "EMP-NEG-01", "MUL-04"]]);
-  assert.match(e.avisos.join("\n"), /não decidiu 5 regras \(foram escritas depois\?\): MUL-01\.\.02, EMP-06, EMP-NEG-01, MUL-04/);
+  // a sem decisão sai, e o aviso diz quais são; a só do catálogo que a migration/ não cita (MUL-02) nem entra
+  assert.deepEqual([r("MUL-01"), r("MUL-02"), e.semDecisao], [undefined, undefined, ["MUL-01", "EMP-06", "EMP-NEG-01", "MUL-04"]]);
+  assert.match(e.avisos.join("\n"), /não decidiu 4 regras \(foram escritas depois\?\): MUL-01, EMP-06, EMP-NEG-01, MUL-04/);
   assert.match(r("EMP-03").decisao.resposta, /vale a regra, Bia/);
   assert.deepEqual(e.perguntas.filter((p) => p.migracao).map((p) => p.id), ["BR-HUMANA-001", "AMB-002"]);
   assert.match(e.avisos.join("\n"), /pelo texto.*BR-MIGRAR-002/);
-  assert.match(textoDoInventario(e), /Decidido na migração do Reversa: 3 migrar · 1 descartar · 1 com decisão pendente · 1 decididas por alguém · 5 sem decisão/);
+  assert.match(textoDoInventario(e), /Decidido na migração do Reversa: 3 migrar · 1 descartar · 1 com decisão pendente · 1 decididas por alguém · 4 sem decisão/);
   // a pergunta sobre a regra responde pela decisão que ficou aberta
   assert.deepEqual(coberturaDe(e, { perguntas: ["EMP-04"] }).lacunas.filter((l) => l.id.startsWith("BR-")), []);
 });

@@ -269,7 +269,7 @@ const DE_DECISAO = { MIGRAR: "migra", DESCARTAR: "descarta", HUMANA: "humana" },
 /** O que o Curator do Reversa decidiu de cada regra, em título ou em tabela, com o motivo e o risco do discard_log.md. Põe a
  *  `decisao` ({ tipo: migra | descarta | humana, id, motivo, risco, recomendacao, resposta, aberta }) em cada regra e os apelidos
  *  do id do alvo. A decisão humana aberta e a ambiguidade pendente viram pergunta. → { perguntas, avisos } */
-function decisoesDe({ alvo, descarte, ambiguas, regras, apelidos }) {
+function decisoesDe({ alvo, descarte, ambiguas, regras, apelidos, soCatalogo = new Set(), origens = new Map() }) {
   const perguntas = [], avisos = [], soltas = [], conflito = [], porTexto = [], motivos = new Map(fichasDe(descarte).filter((f) => !f.riscada).map((f) => [f.id, f]));
   const palavras = (x) => new Set(x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]{4,}/g) ?? []);
   // a Origem do modelo do Reversa cita o arquivo da unit, não o id da regra: vale a regra dela com o texto mais parecido
@@ -294,7 +294,9 @@ function decisoesDe({ alvo, descarte, ambiguas, regras, apelidos }) {
     const x = { tipo, id: f.id, motivo: tipo === "descarta" ? campo(d, /^(justificativa|motivo)/) || campo(f, /^motivo/) : campo(f, /^justificativa/), risco: campo(d, /^risco/), recomendacao: campo(f, /^recomenda/), resposta: tipo === "humana" && !aberta ? status || f.titulo : "", aberta };
     if (!de.length) soltas.push(f.id);
     if (aberta) perguntas.push({ id: f.id, texto: [texto, campo(f, /^op[çc][õo]es/) && `Opções: ${campo(f, /^op[çc][õo]es/)}`, x.recomendacao && `Recomendação: ${x.recomendacao}`].filter(Boolean).join(" · "), cor: "🔴", respondida: false, linha: f.linha, citados: de, unit: null, migracao: true });
+    const daOrigem = /_reversa_sdd\/([\w./-]+?)\/requirements\.md/.exec(origem)?.[1];
     for (const id of de) {
+      if (daOrigem && !origens.has(id)) origens.set(id, daOrigem);
       const r = regras.get(id), v = r.decisao, peso = (y) => (y.aberta ? 3 : y.tipo === "migra" ? 2 : y.tipo === "humana" ? 1 : 0);
       if (v && v.tipo !== tipo && [v.tipo, tipo].includes("descarta") && [v.tipo, tipo].includes("migra")) conflito.push(id);
       if (!v || peso(x) > peso(v)) r.decisao = { ...x, resposta: x.resposta || v?.resposta || "" }; else if (x.resposta) v.resposta ||= x.resposta;
@@ -309,7 +311,7 @@ function decisoesDe({ alvo, descarte, ambiguas, regras, apelidos }) {
     if (fs_.some((x) => x.riscada) || RESOLVIDA.test(tudo) || /REFERID/i.test(tudo) || !/PENDENTE|ABERT/i.test(tudo) || citados.some((c) => jaEh.has(c))) continue;
     perguntas.push({ id, texto: campo(f, /^(descri[çc][ãa]o|regra|quest[ãa]o|pergunta)/) || f.titulo, cor: "🔴", respondida: false, linha: f.linha, citados: citados.filter((c) => regras.has(c)), unit: null, migracao: true });
   }
-  const sem = [...regras.values()].filter((r) => !r.riscada && !r.decisao).map((r) => r.id);
+  const sem = [...regras.values()].filter((r) => !r.riscada && !r.decisao && !soCatalogo.has(r.id)).map((r) => r.id);
   if (sem.length) avisos.push(`a migração do Reversa não decidiu ${plural(sem.length, "regra", "regras")} (foram escritas depois?): ${compacta(sem)}`);
   if (conflito.length) avisos.push(`a migração manda migrar e descartar a mesma regra (vale migrar até a pessoa dizer): ${compacta([...new Set(conflito)])}`);
   if (porTexto.length) avisos.push(`decisões ligadas à regra pelo texto, porque a Origem não traz o id (confira): ${compacta(porTexto)}`);
@@ -366,16 +368,17 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   const vistos = new Map();
   for (const [u, rs] of daUnit) for (const r of rs) if (r.id && !catalogo.has(r.id)) (vistos.get(r.id) ?? vistos.set(r.id, new Map()).get(r.id)).set(u, r.texto);
   const repetido = (id) => { const m = vistos.get(id); return m && m.size > 1 && new Set(m.values()).size > 1; };
-  const units = [], ultimos = {};
+  const units = [], ultimos = {}, naUnit = new Set();
   for (const [u, rs] of daUnit) {
     const arq = `${u}/requirements.md`, texto = ler(u, "requirements.md") ?? "";
     let n = 0;
     const semId = rs.filter((r) => !r.id && !r.citados.some((c) => catalogo.has(c))), fixos = foto && numerosFixos(u, semId, foto);
     for (const r of rs) {
       const citados = r.citados.filter((c) => catalogo.has(c));
-      if (!r.id) { n++; if (citados.length) { for (const c of citados) regras.get(c).unit ??= u; continue; } }
+      if (!r.id) { n++; if (citados.length) { for (const c of citados) { regras.get(c).unit ??= u; naUnit.add(c); } continue; } }
       const id = !r.id ? `${u}/R${fixos ? fixos.de.get(r) : n}` : repetido(r.id) ? `${u}/${r.id}` : r.id;
       poe(id, r, u, arq);
+      naUnit.add(id);
       if (citados.length) apelidos.set(id, citados);
     }
     if (fixos?.ultimo || semId.length) ultimos[u] = fixos ? fixos.ultimo : n;
@@ -398,7 +401,11 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
   const perguntas = [...units.flatMap((u) => u.perguntas), ...daRaiz];
   for (const p of perguntas) if (p.citados.length) apelidos.set(p.id, p.citados);
   // a fase de migração do Reversa: o que foi decidido de cada regra, e as decisões que ficaram para alguém
-  const temAlvo = ler("migration", "target_business_rules.md") != null, dec = temAlvo ? decisoesDe({ alvo: ler("migration", "target_business_rules.md"), descarte: ler("migration", "discard_log.md") ?? "", ambiguas: ler("migration", "ambiguity_log.md") ?? "", regras, apelidos }) : null;
+  // com a migration/, o catálogo da raiz não é fonte de regras: a regra só dele entra se a migration/ a cita pela Origem, com o texto,
+  // a confiança e a evidência dele, e a unit da Origem
+  const temAlvo = ler("migration", "target_business_rules.md") != null, soCatalogo = new Set(temAlvo ? [...catalogo].filter((id) => !naUnit.has(id)) : []), origens = new Map();
+  const dec = temAlvo ? decisoesDe({ alvo: ler("migration", "target_business_rules.md"), descarte: ler("migration", "discard_log.md") ?? "", ambiguas: ler("migration", "ambiguity_log.md") ?? "", regras, apelidos, soCatalogo, origens }) : null;
+  for (const id of soCatalogo) { const r = regras.get(id); if (!r.decisao) regras.delete(id); else if (origens.has(id)) r.unit = origens.get(id); }
   if (dec) { perguntas.push(...dec.perguntas); avisos.push(...dec.avisos); }
   // com a migration/, só fica a regra que ela manda migrar ou que espera alguém; a descartada vai só a `descartadas`
   const descartadas = [...regras.values()].filter((r) => r.decisao?.tipo === "descarta").map((r) => ({ id: r.id, texto: r.texto, motivo: r.decisao.motivo, risco: r.decisao.risco, cor: r.cor, evidencia: r.evidencia, unit: r.unit, decisao: r.decisao.id }));
