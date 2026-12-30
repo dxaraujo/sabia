@@ -65,11 +65,12 @@ function fluxosDe(texto, units) {
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
  *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], cutover:
  *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), processosSemExtracao: [processo do Incluído], contextos:
- *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
+ *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), paridade: { metrica, janela, bloqueio } (os Critérios de
+ *  "paridade aceita" do parity_specs.md), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
   const itens = (texto, secao) => [...linhasDe(texto)].filter((l) => l.item && l.titulos.some((x) => secao.test(limpo(x.texto)))).map((l) => l.item), doCampo = (ls, re) => ls.map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && re.test(m[1]) && !nada(m[2])).map((m) => limpo(m[2])).join("; ");
-  const brief = t("migration_brief.md"), escopo = itens(brief, /^escopo/i);
+  const brief = t("migration_brief.md"), escopo = itens(brief, /^escopo/i), aceita = itens(t("parity_specs.md"), /paridade aceita/i);
   const par = { de: /^(origem|legado|m[óo]dulo|de$|tabela legada|campo legado)/, para: /^(destino|bounded|novo|para$|no alvo|alvo)/, tipo: /^(tipo|transforma)/, obs: /^(observa|notas?|justific)/ };
   // sem o cenário de cada tela, vale o título "## Tela: nome", a Origem dela e as Transições de saída ("[A, B]")
   const telas = [];
@@ -98,6 +99,7 @@ export function lerAlvo(pasta) {
   return { tem, contextos, fluxos, onde, processosSemExtracao: semExtracao, avisos: semOnde.length ? [`onde mexer a definir (sem Local no alvo no target_architecture.md nem linha no Mapeamento do topology_decision.md): ${semOnde.join(", ")}`] : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
     escopo: { inclui, exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
     modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
+    paridade: { metrica: doCampo(aceita, /^m[ée]trica/i), janela: doCampo(aceita, /^janela/i), bloqueio: doCampo(aceita, /^crit[ée]rio de bloqueio/i) },
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }),
     cutover: linhasDaTabela(t("cutover_plan.md"), /^passos do cutover/i, { passo: /^passo/, dono: /^(owner|dono|respons)/, n: /^#$/, duracao: /^dura/, reversivel: /^revers/ }).filter((p) => p.passo) };
 }

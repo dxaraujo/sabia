@@ -201,6 +201,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       do pai, e as sub-releases), nunca antes de hoje. Testes no do processo sem extração e no do código morto (`reversa.test.mjs`).
   - O passo 8 está feito (8a a 8c).
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
+    em andamento: depois 9b (`migracao/epico.mjs`) e 9c (a gravação)
+    - [x] 9a. `migracao/alvo.mjs` `lerAlvo().paridade`: { metrica, janela, bloqueio }, dos campos da seção 'Critérios de "paridade
+      aceita"' do `parity_specs.md` (o campo do modelo sem preencher fica vazio). O `target_screens.md` não tem ator (modelo do
+      Reversa): os Atores do PRD ficam de fora (seção vazia não aparece). Teste em `mapa.test.mjs`. Quem lê: o PRD do épico (9b/9c).
   - [ ] 10. os arquivos (item 29)
   - [ ] 11. os fluxos e templates
 - [ ] Entregas 3 a 5.

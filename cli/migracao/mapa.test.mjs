@@ -112,6 +112,12 @@ test("a unit de cada .feature pela tabela Fluxos cobertos do parity_specs.md; se
   assert.equal(lerAlvo(pasta().sdd).fluxos, null);
 });
 
+test("os Critérios de \"paridade aceita\" do parity_specs.md; o campo do modelo sem preencher fica vazio", () => {
+  const specs = "# P\n\n## Critérios de \"paridade aceita\"\n- **Métrica primária**: divergência < 0,01% em 30 dias\n- **Janela de observação**: <período de avaliação>\n- **Critério de bloqueio**: divergência no cálculo da multa\n\n## Tipos de teste a aplicar\n- **Funcionais**: Cucumber\n";
+  assert.deepEqual(lerAlvo(pasta({ extra: { "migration/parity_specs.md": specs } }).sdd).paridade, { metrica: "divergência < 0,01% em 30 dias", janela: "", bloqueio: "divergência no cálculo da multa" });
+  assert.deepEqual(lerAlvo(pasta().sdd).paridade, { metrica: "", janela: "", bloqueio: "" });
+});
+
 test("as Transições de saída de cada tela do target_screens.md", () => {
   const telas = "# T\n\n## Tela: menu\n**Origem**: `menu.cob:1`\n**Transições de saída**: [emprestimo, sair]\n\n### Especificação\n**Transições de saída**: [x]\n\n## Tela: sair\n**Origem**: `fim.cob:2`\n**Transições de saída**: [<próxima tela ou evento>]\n";
   assert.deepEqual(lerAlvo(pasta({ extra: { "migration/target_screens.md": telas } }).sdd).telas, [{ nome: "menu", origem: "menu.cob:1", transicoes: ["emprestimo", "sair"] }, { nome: "sair", origem: "fim.cob:2", transicoes: [] }]);
