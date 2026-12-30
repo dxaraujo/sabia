@@ -240,8 +240,8 @@ pergunta do merge. Como o PM:115 e a DEC não dizem o que é a "dupla revisão" 
 
 **(b)** Falta: na release, `cenarios` e `concluidos` (as somas do peso do item 23 nas fatias dela) e `semFatia` (as regras 🟢 "sem
 destino" do épico da release, pelo contexto da unit: o épico cuja Fonte cita o contexto, `epicoDaFonte`, `cli/migracao/alvo.mjs:147`),
-só na migração com cenários (PM:137). "Fatias" e "prontas" são o `total` e os `feitos` de hoje (sem o bug, na migração? ver E5-A abaixo,
-resolvida pelo item 23: o bug pesa 0 em cenários, mas a contagem de fatias é de fatias: o `its` filtra `tipo === "fatia"` só na migração).
+só na migração com cenários (PM:137). "Fatias" e "prontas" (PM:142) contam só `tipo === "fatia"` da release (o `total` de hoje
+leva também bug e sustentação, `roadmap.mjs:55`); fora da migração com cenários, `total`/`feitos` como hoje.
 
 **(c)** Passos:
 1. `cli/calculo/roadmap.mjs`: `roadmapDaEquipe(…, { cenarios })` (o `Map` do item 23, passo 2): com ele, cada release ganha `cenarios`,
@@ -289,3 +289,66 @@ não mudam.
    `cli/calculo/cronograma.test.mjs`.
 3. Ligar no `documentos.mjs` (`precedenciasDe`, `:256-262`, ou ao lado): `revisao: { periodos, acima }`. Teste em `documentos.test.mjs`.
 4. Planilha e relatório: itens 27 (passo 4) e 28.
+
+### Item 27. A planilha
+
+**(a)** Já existe: as abas em `cli/acoes/planilha/abas.mjs` (Resumo `:14-30`, Itens `:33-46`, Cronograma `:49-60`, Releases `:63-72`,
+Perguntas `:74-80`, Mapa de-para `:90-100`, Conferência `:102-108`), montadas em `abasDoProjeto` (`:113-117`) sobre o `estadoDo`
+(`cli/acoes/planilha/estado.mjs:26-32`, que já tem o `doc` do painel). O Mapa ainda tem "Grupo e categoria" (`:95`); a troca por
+Cenário e Release é do item 29 (entrega 2), não daqui.
+
+**(b)** Falta, aba a aba (PM:145-156): Resumo em cenários (23); Releases com fatias, prontas, cenários, concluídos e regras sem fatia
+(24); Perguntas com a Situação (25); a carga de revisão (26); na aba Itens, a Verificação (14) e o Tipo da fatia com o "pronto quando"
+(13), lidos da ficha. Ficam como estão o Cronograma e as voltas de revisão (PM:157).
+
+**(c)** Passos (o teste de todos: `cli/acoes/planilha.test.mjs`, com o exemplo da migração):
+1. Resumo: com `B.unidade_de_conta === "cenário"`, "Cenários feitos N de M" no lugar de "Itens feitos" (`:22`) e o Ritmo em
+   "cenários por <unidade>" (`:25`).
+2. Releases: as colunas Fatias, Prontas, Cenários, Concluídos e Regras sem fatia quando a release tem `cenarios` (item 24); sem, Feitos
+   e Itens como hoje.
+3. Perguntas: a coluna Situação (`situacaoDaPergunta`, item 25), depois de Até; não volta (não é amarela).
+4. Revisão: aba nova "Revisão" (Período, Carga, Capacidade, Acima) a partir de `doc.revisao` (item 26); não sai sem capacidade.
+5. Itens: as colunas Tipo da fatia e Verificação, da ficha (o `estadoDo` passa a ler `tipo_fatia` e `verificacao` das fichas, pelo
+   mesmo leitor de `cli/migracao/reversa.mjs:578`); o "pronto quando" pela tabela dos quatro tipos do item 13 (um texto curto por tipo,
+   num lugar só em `cli/migracao/fatias.mjs`, que o template do item 13 também cita). Só na migração.
+
+### Item 28. O relatório para a direção
+
+**(a)** Já existe:
+- Os comandos de página em `cli/comandos/paginas.mjs:19-30` (`roadmap`, `painel`); a página do painel embute os dados
+  (`dadosDaPagina`, `cli/painel/codigo.mjs:26`) e carrega os módulos do navegador (`modulo`, `:22`); a ajuda em `cli/comandos/ajuda.mjs:51`.
+- O desenho do burn-up: `burnup(B, { larg })` em `cli/painel/navegador/telas/burnup.mjs:16-46` (usa `DOC.hoje` e, sem `larg`, a largura
+  da `caixa`, `:15`).
+- As peças: `farolDe` (`cli/calculo/metricas.mjs:200-203`), o burn-up e a previsão (item 23), as releases com prazo, previsão e
+  `concluida_em` (`cli/calculo/roadmap.mjs:53-87`), as perguntas e o que seguram (`cli/migracao/sincronia.mjs:149`), a duração por
+  Trabalho (`entregasDaSprint`, `metricas.mjs:72-84`; `envelhecimentoDe`, `:247`), as voltas (`revisaoDosItens`, `:207-213`) e o efeito
+  no prazo (`cronograma.mjs:213-221`). Os períodos: `periodosDoProjeto` (`cli/calculo/periodos.mjs:11`).
+
+**(b)** Falta: o cálculo do relatório, a página e o comando; e no painel, um botão que abre a mesma página (DEC: só sob pedido, qualquer
+pessoa gera). Sem id de regra, de fatia nem nome de pessoa (PM:171).
+
+**(c)** Passos:
+1. `cli/calculo/relatorio.mjs`: `relatorioDe(doc, { hoje, desde })` → { cabeçalho (projeto, data, prazo, farol; "atrasado"/"em risco"
+   só aqui), andou (pct, p50, p85), releases (frase, prazo, previsão; no `fechado`, o fim estimado e o percentual, DEC), entregues
+   (`concluida_em >= desde`; sem `desde`, o início do último período fechado), pegando, proximas (as 2 ou 3 seguintes) }. Teste em
+   `cli/calculo/relatorio.test.mjs` (o exemplo da migração; e que nenhum texto tem `RN-`, `FT-` nem nome da equipe).
+2. "O que está pegando" (em `relatorio.mjs`): no máximo 5, cada uma com o efeito no prazo: a pergunta vencida que segura release
+   (item 25); a etapa acima do P85 do próprio histórico, por Trabalho (sem histórico suficiente, nada, DEC); a revisão acima da
+   capacidade (item 26); o risco aberto do portão da última release (item 9). Teste no mesmo arquivo.
+3. `cli/painel/relatorio.mjs`: a página HTML imprimível (`@media print`, um CSS em `cli/painel/estilo/relatorio.css`), com os dados
+   embutidos e o `burnup(B, { larg: 900 })` reaproveitado por um módulo `cli/painel/navegador/relatorio.mjs`. Teste em
+   `cli/painel/painel.test.mjs` (o HTML tem as seções e o SVG).
+4. `cli/comandos/paginas.mjs`: `relatorio` (`--desde AAAA-MM-DD`, `--json`, grava em `.sabia/local/relatorio-<data>.html` e abre; a
+   validação da data como em `planejamento.mjs:80`), a linha na ajuda (`ajuda.mjs:51`, `:156`). Teste em `cli/comandos/comandos.test.mjs`.
+5. Painel: rota `/relatorio` em `cli/painel/servidor.mjs:38-39` e o botão na tela do Andamento. Teste em `painel.test.mjs`.
+
+## Perguntas
+
+**E4-A. O que é a "dupla revisão" da `verificacao: reforçada`, e o "obrigatória" trava o merge?** O plano diz "dupla revisão ou lote
+de paridade próprio, e conferência obrigatória em homologação" (PM:115); nem as decisões nem o código dizem quem são os dois.
+- A: dois desenvolvedores aprovam o MR, nenhum deles o autor (`fluxo/sa-revisar/mr/passos/revisor.md`).
+- B: a revisão do desenvolvedor mais a revisão humana (`sa-verificar`, `revisao-humana`).
+- C: na fatia de paridade, o lote próprio substitui a segunda revisão (PM:115, "ou lote de paridade próprio"); nas outras, A ou B.
+
+E sobre travar: hoje "o que falta não impede o merge" (`fluxo/sa-desenvolver/encerrar/passos/aprovacao.md:31`). Opções: a falta sai
+🔴 no fechamento sem travar (como hoje), ou trava o merge da fatia reforçada até a segunda revisão e a homologação.
