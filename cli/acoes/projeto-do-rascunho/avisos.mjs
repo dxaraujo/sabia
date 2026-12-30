@@ -1,5 +1,6 @@
 // O que o `sabia projeto` avisa sem travar: requisito sem item, item sem fonte ou sem release, e a virada.
 import { avisoDoContextoGrande } from "../../migracao/alvo.mjs";
+import { tamanhoPorCenarios, verificacaoDe } from "../../migracao/fatias.mjs";
 import { avisosDaCobertura } from "../../migracao/reversa.mjs";
 import { mesmoId } from "../../projeto/equipes.mjs";
 import { semValor } from "../../projeto/tabela.mjs";
@@ -24,6 +25,21 @@ function semRelease({ rascunho, linhas }) {
   return rascunho.itens.filter((i) => i.tipo !== "épico" && !i.release && !doPai(i) && semValor(linhas.find((l) => mesmoId(l.id, i.ref))?.release)).map((i) => i.ref);
 }
 
+/** Com a `migration/`: o tamanho da fatia que leva cenários é o da conta (`tamanhoPorCenarios`), mas vale o declarado; a fatia G ou
+ *  de paridade não fica com a verificação padrão. */
+function avisosDoTamanho({ rascunho: r, migracao: { ext, cob } }) {
+  const regras = new Map(ext.regras.map((x) => [x.id, x]));
+  return r.itens.filter((i) => i.tipo === "fatia").flatMap((i) => {
+    const rs = (cob.porItem.get(i.ref) ?? []).map((id) => regras.get(id)).filter(Boolean), vistos = new Set();
+    const cenarios = rs.flatMap((x) => x.cenarios).filter((c) => !vistos.has(`${c.arquivo}\n${c.titulo}`) && vistos.add(`${c.arquivo}\n${c.titulo}`));
+    const n = cenarios.filter((c) => !c.tags.includes("@meta")).length, calculado = n && tamanhoPorCenarios(cenarios, { aberta: rs.some((x) => x.decisao?.aberta) });
+    return [
+      calculado && i.tamanho && calculado !== i.tamanho && `${i.ref} tem ${plural(n, "cenário", "cenários")}${calculado === "G" && n <= 12 ? " e decisão aberta" : ""}: ${calculado}, não ${i.tamanho} (vale o declarado)`,
+      i.verificacao === "padrão" && verificacaoDe({ tamanho: i.tamanho, tipo_fatia: i.tipo_fatia }) === "reforçada" && `${i.ref} é ${i.tipo_fatia === "paridade" ? "de paridade" : "G"} e está com verificação padrão: a reforçada pede dupla revisão e homologação`,
+    ];
+  });
+}
+
 /** Todos os avisos, na ordem em que aparecem: [texto]. */
 export function avisosDoProjeto(c) {
   const { rascunho: r, novos, migracao: { grade, cob, epicos } } = c, soltos = semRelease(c);
@@ -39,5 +55,6 @@ export function avisosDoProjeto(c) {
     ...(epicos ?? []).filter((e) => e.grande).map(avisoDoContextoGrande),
     soltos.length && `sem release: ${soltos.join(", ")}`,
     ...(cob ? avisosDaCobertura(cob) : []),
+    ...(epicos ? avisosDoTamanho(c) : []),
   ].filter(Boolean);
 }

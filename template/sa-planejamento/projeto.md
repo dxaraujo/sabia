@@ -75,7 +75,8 @@ Reversa, o rascunho leva todas estas:
   quando o id se repete ou não é de regra (`emprestimo/RF-01`).
 - **Tipo de fatia** e **Verificação**: duas colunas a mais na tabela de itens, só com a `migration/` do Reversa. O tipo é
   obrigatório em toda fatia: `fundação`, `especificação`, `implementação` ou `paridade`. A verificação é `padrão` ou `reforçada`;
-  vazia, sai da conta.
+  vazia, sai da conta. O tamanho da fatia que leva cenários é o da conta deles (P até 5, M de 6 a 12, G acima): o declarado
+  diferente é aviso, e vale o declarado. A fatia G ou de paridade com verificação `padrão` também é aviso.
 - **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. O que falta decidir (no Reversa, a lacuna 🔴), com o dono e as fatias que
   segura; ao gravar, cada uma ganha um id (`PER-01`), que o Em aberto da ficha cita.
 - **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa. As colunas `Em` e `Aprovado por` são opcionais aqui: sem

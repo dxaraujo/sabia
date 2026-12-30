@@ -172,7 +172,7 @@ test("com a migration/, o cenário cobre a regra do título, do comentário logo
     "migration/parity_tests/02-prazo.feature": "# spec-id: PT-002 · BR-MIGRAR-001..009\n# language: pt\nFuncionalidade: Prazo\n\n  # cobre EMP-03\n  Cenário: quem deve não leva\n    Dado multa\n\n  Cenário: o prazo é de 14 dias (BR-MIGRAR-002)\n    Dado hoje\n\n  @EMP-06\n  Cenário: a reserva segura\n    Dado reserva\n\n  Cenário: o domingo\n    Dado domingo\n",
   };
   const e = extracao({ ...EXTRACAO, ...mais }).ler(), c = (id) => e.regras.find((r) => r.id === id).cenarios;
-  assert.deepEqual(c("EMP-01"), [{ arquivo: "migration/parity_tests/01-limite.feature", titulo: "o quarto livro é recusado" }]);
+  assert.deepEqual(c("EMP-01"), [{ arquivo: "migration/parity_tests/01-limite.feature", titulo: "o quarto livro é recusado", tags: ["@paridade", "@BR-MIGRAR-001"] }]);
   assert.deepEqual(["EMP-03", "EMP-02", "EMP-06"].map((id) => c(id).map((x) => x.titulo)), [["quem deve não leva"], ["o prazo é de 14 dias (BR-MIGRAR-002)"], ["a reserva segura"]]);
   // MUL-04 (BR-MIGRAR-009) só está na faixa do cabeçalho
   assert.deepEqual([c("MUL-04"), e.regras.find((r) => r.id === "MUL-04").paridade], [[], []]);
@@ -229,7 +229,7 @@ const RASCUNHO = `# Rascunho do projeto
 | Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte | Tipo de fatia | Verificação |
 |---|---|---|---|---|---|---|---|---|---|
 | E1 | épico | Empréstimo | | | R1 | | emprestimo | | |
-| F1 | fatia | Emprestar até o limite | M | E1 | | | EMP-01..03, EMP-NEG-01 | implementação | |
+| F1 | fatia | Emprestar até o limite | P | E1 | | | EMP-01..03, EMP-NEG-01 | implementação | |
 | F2 | fatia | Reservar o livro | P | E1 | | F1 | EMP-06 | implementação | padrão |
 | E2 | épico | Multa | | | R1 | | multa | | |
 | F3 | fatia | Cobrar a multa | M | E2 | | F1 | MUL-01..02, MUL-04 | implementação | |
@@ -342,6 +342,18 @@ test("com a migration/, o título da fatia feito do prefixo das regras e o épic
   y.g(`${PLAN}/backlog.md`, y.le("backlog.md").replace("| Emprestar até o limite |", "| Regras EMP |"));
   const c = conferirPlanejamento(y.p, { sigla: "pab", planejamento: PLAN });
   assert.deepEqual(c.avisos.filter((a) => a.campo === "título").map((a) => a.motivo), ["o título é o prefixo das regras; diga o comportamento"]);
+});
+
+test("com a migration/, o tamanho declarado diferente do dos cenários e a G ou de paridade com verificação padrão são avisos", () => {
+  const avisos = (rasc) => projeto(rasc).roda().avisos;
+  // F1 leva EMP-01, com o cenário do 01-limite.feature: 1 cenário é P; o declarado vale
+  const r = projeto(RASCUNHO.replace("| Emprestar até o limite | P |", "| Emprestar até o limite | M |")).roda();
+  assert.deepEqual([r.erros, r.avisos], [[], ["F1 tem 1 cenário: P, não M (vale o declarado)"]]);
+  // a fatia sem cenário segue o declarado, sem aviso de tamanho; G com verificação padrão, sim
+  assert.deepEqual(avisos(RASCUNHO.replace("| Reservar o livro | P |", "| Reservar o livro | G |")), ["F2 é G e está com verificação padrão: a reforçada pede dupla revisão e homologação"]);
+  assert.deepEqual(avisos(RASCUNHO.replace("| Reservar o livro | P |", "| Reservar o livro | G |").replace("| EMP-06 | implementação | padrão |", "| EMP-06 | implementação | |")), []);
+  assert.deepEqual(avisos(RASCUNHO.replace("| Cobrar a multa | M |", "| Cobrar a multa | G |").replace("| MUL-01..02, MUL-04 | implementação | |", "| MUL-01..02, MUL-04 | implementação | padrão |")), ["F3 é G e está com verificação padrão: a reforçada pede dupla revisão e homologação"]);
+  assert.deepEqual(avisos(RASCUNHO.replace("| plano de virada | fundação | reforçada |", "| plano de virada | paridade | padrão |")), ["F4 é de paridade e está com verificação padrão: a reforçada pede dupla revisão e homologação"]);
 });
 
 test("com a migration/, o contexto grande é aviso no lugar da casa do molde: divida pelas units", () => {

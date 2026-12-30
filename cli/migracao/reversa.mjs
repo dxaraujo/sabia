@@ -456,7 +456,7 @@ export function lerExtracao(pasta, { confronto = null, raiz = ".", foto = null }
     for (const c of lerFeature(lerTexto(f)).cenarios) {
       for (const id of daRegra(idsDoTexto([c.titulo, ...c.comentarios, ...c.tags.map((t) => t.slice(1))].join(" ")))) {
         const r = regras.get(id);
-        if (r && !r.cenarios.some((x) => x.arquivo === nome && x.titulo === c.titulo)) { r.cenarios.push({ arquivo: nome, titulo: c.titulo }); if (!r.paridade.includes(nome)) r.paridade.push(nome); }
+        if (r && !r.cenarios.some((x) => x.arquivo === nome && x.titulo === c.titulo)) { r.cenarios.push({ arquivo: nome, titulo: c.titulo, tags: c.tags }); if (!r.paridade.includes(nome)) r.paridade.push(nome); }
       }
     }
   }

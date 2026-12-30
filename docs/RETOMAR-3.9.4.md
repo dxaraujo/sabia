@@ -146,6 +146,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       o `conferirFontes` avisa (trava: false) o título no item aberto. Testes em `reversa.test.mjs` e `conferencia.test.mjs`; texto
       em `itens.md`.
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
+    - [x] 7a. `projeto-do-rascunho/avisos.mjs` `avisosDoTamanho` (só com `epicos`, isto é, com a `migration/`): os cenários da
+      fatia são os `cenarios` das regras que ela cita (`cob.porItem`), sem repetir; com algum (fora o `@meta`), o declarado diferente
+      de `tamanhoPorCenarios` (aberta = alguma regra com `decisao.aberta`) é aviso ("F1 tem 1 cenário: P, não M (vale o declarado)");
+      sem cenário, nada. A Verificação `padrão` onde `verificacaoDe` dá reforçada (G ou paridade) é aviso. `regra.cenarios[]` ganhou
+      `tags` (`reversa.mjs`). A marca de integração externa/sincronização ainda não é lida (não há coluna; fica para quando houver).
+      O `RASCUNHO` de `reversa.test.mjs`: F1 passou a P. Texto em `itens.md` e no template. Commit "3.9.4, entrega 2: o tamanho
+      pelos cenários e a verificação reforçada, avisos".
+    - em andamento: 7b (regra sem cenário × especificação)
   - [ ] 8. a gravação: o .feature e a ficha
   - [ ] 9. a gravação: pitch, PRD e ficha do épico
   - [ ] 10. os arquivos (item 29)
