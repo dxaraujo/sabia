@@ -80,3 +80,6 @@
 - E3-F (30/12): a spec base nasce com os nomes de cenário que o delta vai usar (o `CT-nnn` que o `featureDaFatia` dá na fatia que leva a
   regra); o cenário da base que faltar no delta (o marcador do requisito sem cenário) o delta copia da base com o mesmo nome; o
   `requisitos delta` fora da migração não muda.
+- E3-G (30/12, fato, não pergunta): pela decisão "o id continua o da unit, e o `BR-MIGRAR-nnn` fica como apelido" (acima, linha 24), o
+  `featureDaFatia` acrescenta ao cenário copiado a tag com o id da unit de cada regra que ele cobre (`@EMP-01`), além da que veio; o delta
+  casa pelo id da unit, que é o do `sources`.
