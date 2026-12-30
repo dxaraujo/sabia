@@ -1392,6 +1392,7 @@ test("<cmd> -h mostra a ajuda do comando e nunca executa; -v a versão; as flags
   assert.match(logs.at(-1), /na raiz do projeto: npx sabia instalar$/);
   assert.deepEqual(lerArgs(["instalar", "-a", "kiro", "-t", "x,y", "-y"]), { posicionais: ["instalar"], opcoes: { alvo: "kiro", toolkits: "x,y", sim: true } });
   assert.throws(() => lerArgs(["instalar", "-a", "-y"]), /--alvo precisa de um valor/);
+  assert.deepEqual(lerArgs(["requisitos", "novo", "--fonte", "a", "--fonte", "b"]).opcoes, { fonte: "b", fontes: ["a", "b"] });
 });
 
 test("banner: o sabiá colorido ao lado do nome; sem cores, só o nome", () => {

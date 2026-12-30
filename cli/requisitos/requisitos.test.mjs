@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { COMANDOS_REQUISITOS as R, acertarMarcas, estadoEmTexto, idDoArquivo, marca, montar, partes, requisitosDaAcao, situacao } from "./requisitos.mjs";
+import { COMANDOS_REQUISITOS as R, acertarMarcas, estadoEmTexto, idDoArquivo, marca, montar, partes, proximoId, requisitosDaAcao, situacao } from "./requisitos.mjs";
 import { avisosDosArquivos } from "./especificacao.mjs";
 
 let raiz;
@@ -299,6 +299,18 @@ test("os documentos antigos: achados pelo nome e pelo título, e trazidos com a 
   const p = projeto("antigos", { "docs/manual/RN-007 Multa.md": "# RN-007 Multa\n\nCobra por dia.\n", "docs/manual/cadastro.md": "# Caso de uso: cadastrar leitor\n", "docs/arquitetura.md": "# Arquitetura\n\nas regras de negócio ficam no domínio\n", "docs/copia/1/2101-REG-x.md": "# Regra de negócio\n" }, { elm: { bundle: "docs/copia" } }), o = { projeto: p };
   assert.deepEqual(C.antigos([], o).documentos, [{ caminho: "docs/manual/RN-007 Multa.md", tipo: "REG" }, { caminho: "docs/manual/cadastro.md", tipo: "UC" }]); assert.match(C.situacao([], o).texto, /fora do padrão: 2 documentos parecem requisitos, em docs\/manual/);
   const n = C.novo(["REG", "Multa"], { ...o, funcionalidade: "multa", arquivo: "docs/manual/RN-007 Multa.md" }); assert.match(le(p, n.caminho), /sources: \[\{id: docs\/manual\/RN-007 Multa\.md\}\]\n---\nCobra por dia\.\n$/);
+});
+
+test("novo: --fonte repetível vira um sources por origem, depois do --arquivo; o próximo id é o mesmo do novo", () => {
+  const p = projeto("fontes", { "docs/manual/RN-007 Multa.md": "# RN-007 Multa\n\nCobra por dia.\n" }), o = { projeto: p };
+  assert.equal(proximoId(p, "REG", "multa"), "REG-multa-01");
+  const n = C.novo(["REG", "Multa"], { ...o, funcionalidade: "multa", arquivo: "docs/manual/RN-007 Multa.md", fonte: "multa/requirements.md § MUL-02", fontes: ["multa/requirements.md § MUL-01", "multa/requirements.md § MUL-02"] });
+  assert.match(le(p, n.caminho), /sources: \[\{id: docs\/manual\/RN-007 Multa\.md\}, \{id: multa\/requirements\.md § MUL-01\}, \{id: multa\/requirements\.md § MUL-02\}\]\n/);
+  assert.deepEqual(situacao(p, { alvo: n.id }).linhas.length, 1);
+  // um --fonte só, sem a lista (chamada direta): um sources
+  const u = C.novo(["REG", "Juros"], { ...o, funcionalidade: "multa", fonte: "ambiguity_log.md § A-03" });
+  assert.equal(u.id, "REG-multa-02"); assert.equal(proximoId(p, "REG", "multa"), "REG-multa-03"); assert.equal(proximoId(p, "RF", "_comum"), "RF-comum-01");
+  assert.match(le(p, u.caminho), /sources: \[\{id: ambiguity_log\.md § A-03\}\]\n/);
 });
 
 test("com várias equipes, a marca do item de outra equipe não muda, porque o backlog dela pode estar velho nesta branch", () => {

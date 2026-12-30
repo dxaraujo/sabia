@@ -44,7 +44,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d37d815feffe0I6MgygqxaGXL2 | entrega 2, passo 10 | terminado (`46a1fec2`, `192b588e`, `a1545237`, `8b9a9d45`, `3656ec65`) |
 | 30/12 | ses_d37b6ec1affeL3B5O6qYtZY70A | entrega 2, passo 11 (e o defeito da Origem em design.md) | terminado (`3eb03eea`, `e99a6cd1`, `36b8fa00`) |
 | 30/12 | ses_d37ac8eceffeXo5PTZEfbw4lv9 | levantamento dos passos da entrega 3 | terminado: `docs/plano-3.9.4-entrega-3.md` (`655cc6d5`..`c5ea472e`), depois de um 502; perguntas E3-A a E3-E (respondidas) |
-| 30/12 | ses_d372fb5a4fferI4qkBfgEU6KSE | entrega 3, passos 1 e 2 | em curso |
+| 30/12 | ses_d372fb5a4fferI4qkBfgEU6KSE | entrega 3, passos 1 e 2 | terminado (`0d8f0513` e o commit do passo 2) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -292,8 +292,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - `cli/migracao/reversa.mjs` (laço das linhas da unit, `foraDosRf`): com a `migration/`, a tabela `RF-` só vira `unit.requisitos` sob
       um título "Requisitos Funcionais"/"Functional Requirements" e fora de "cálculo antigo"; sem ela, como antes. Teste novo em
       `reversa.test.mjs`. Suíte 614/614. Commit: este ("3.9.4, entrega 3: o RF só da seção Requisitos Funcionais").
-  - [ ] 2. a numeração do id exportada; `requisitos novo --fonte` repetível
-    - em andamento: passo 2 (ses_d372fb5a4fferI4qkBfgEU6KSE)
+  - [x] 2. a numeração do id exportada; `requisitos novo --fonte` repetível
+    - `cli/requisitos/requisitos.mjs`: `proximoId(raiz, sigla, func, todos?)` exportada (a numeração que era interna ao `novo`; o `novo`
+      a usa; a montagem do passo 6 a importa, passando `todos` para numerar vários em sequência). O `novo` grava um `sources` por
+      origem: o `--arquivo` primeiro, depois cada `--fonte`, na ordem. `cli/comandos/argumentos.mjs`: `REPETIVEIS = ["fonte"]`, a lista
+      vai em `opcoes.fontes` e o `opcoes.fonte` continua o último valor (o `sabia plano --fonte` não muda). Ajuda do `requisitos novo`
+      (`cli/comandos/ajuda.mjs`) com `[--fonte <origem> ...]`; nenhuma doc lista as opções do `novo` além da ajuda (os fluxos que usam
+      `--fonte` são do passo 9). Testes em `requisitos.test.mjs` e `sabia.test.mjs` (lerArgs). Suíte 615/615. Commit: este
+      ("3.9.4, entrega 3: proximoId exportado e o --fonte repetível no requisitos novo").
   - [ ] 3. a lista pura de REG (🟢 sem decisão aberta) e RF das units que migram (título da REG = o da fatia)
   - [ ] 4. o "Já existe" como REG `implementado` (uma por linha; sem aprovador, `em-analise`)
   - [ ] 5. `altera` em toda fatia que toca o requisito

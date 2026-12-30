@@ -462,6 +462,12 @@ function pastaDoItem(raiz, item, o = {}) {
   return `${plan}/${sub}/${d}/requisitos`;
 }
 
+/** O próximo id da sigla na funcionalidade (`REG-emprestimo-03`), contando o oficial e as cópias: o do `novo` e o da montagem. */
+export function proximoId(raiz, sigla, func, todos = deTodos(tudo(raiz), raiz)) {
+  const meio = func.replace(/^_/, ""), re = new RegExp(`^${sigla}-${meio}-(\\d+)$`);
+  return `${sigla}-${meio}-${String(Math.max(0, ...todos.map((r) => Number(r.id.match(re)?.[1] ?? 0))) + 1).padStart(2, "0")}`;
+}
+
 /** `requisitos novo REG "Validar empréstimo" --funcionalidade emprestimo --item bib-ft-031`: reserva o id e cria o arquivo
  *  na pasta do item. Sem `--item`, direto no oficial, a aprovar: o que veio pronto num documento ou documenta o sistema. */
 function novo(raiz, [tipo, titulo], o = {}) {
@@ -469,10 +475,10 @@ function novo(raiz, [tipo, titulo], o = {}) {
   if (!TIPOS_REQ[sigla]) throw new Error(`diga o tipo: ${Object.keys(TIPOS_REQ).join(", ")}`);
   if (!titulo) throw new Error('diga o título: sabia requisitos novo REG "Validar empréstimo" --funcionalidade emprestimo');
   if (!func) throw new Error("diga a funcionalidade: --funcionalidade <nome> (ou _comum, para o que várias usam)");
-  const meio = func.replace(/^_/, ""), re = new RegExp(`^${sigla}-${meio}-(\\d+)$`);
-  const n = Math.max(0, ...deTodos(tudo(raiz), raiz).map((r) => Number(r.id.match(re)?.[1] ?? 0))) + 1, id = `${sigla}-${meio}-${String(n).padStart(2, "0")}`;
+  const id = proximoId(raiz, sigla, func);
   const rel = `${item ? pastaDoItem(raiz, item, o) : `${OFICIAL}/${func}`}/${id}-${slugDe(titulo)}.md`, veio = o.arquivo ? doProjeto(raiz, o.arquivo) : null;
-  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", situacao: item ? null : "em-analise", status: "draft", sources: veio && `[{id: ${yaml(veio)}}]` }, veio ? partes(lerTexto(path.resolve(raiz, o.arquivo))).corpo.replace(/^\s*#\s[^\n]*\n/, "") : "\n"));
+  const fontes = [veio, ...[].concat(o.fontes ?? o.fonte ?? []).map((f) => String(f).trim())].filter(Boolean);
+  gravar(raiz, rel, montar({ type: TIPOS_REQ[sigla], title: yaml(titulo), funcionalidade: func, versao: "1.0", situacao: item ? null : "em-analise", status: "draft", sources: fontes.length ? `[${fontes.map((f) => `{id: ${yaml(f)}}`).join(", ")}]` : null }, veio ? partes(lerTexto(path.resolve(raiz, o.arquivo))).corpo.replace(/^\s*#\s[^\n]*\n/, "") : "\n"));
   return { id, caminho: rel, texto: `${id}\n${rel}` };
 }
 
