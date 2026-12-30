@@ -8,6 +8,7 @@ import { after, test } from "node:test";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { fichaDaPasta } from "../projeto/ficha.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "../acoes/projeto-do-rascunho.mjs";
+import { errosDoRascunho, lerRascunho } from "../acoes/projeto-do-rascunho/rascunho.mjs";
 import { avisosDaCobertura, coberturaDe, coberturaDoProjeto, compacta, idsDoTexto, lerConfronto, lerExtracao, pastaDaExtracao, repetidas, textoDoInventario } from "./reversa.mjs";
 import { documentosDe } from "../painel/item/documentos.mjs";
 
@@ -290,6 +291,11 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   assert.match(erros("**Quando discordam:** vale o legado\n", "").erros.join(), /Quando discordam/);
   assert.match(erros("**Virada:** F4", "**Virada:** F9").erros.join(), /a virada F9 não está no rascunho/);
   assert.match(erros("**Virada:** F4\n", "").avisos.join(), /Virada/);
+  // na migração, a pergunta do processo sem extração segura a release; fora dela, não
+  const rel = erros("| A multa prescreve? | bia.lima | F3 | R-01 |", "| A multa prescreve? | bia.lima | F3 | R-01 |\n| A reserva de sala: nova extração ou fora? | bia.lima | R2 | reserva de sala |");
+  assert.deepEqual([rel.erros, erros("| F3 | R-01 |", "| R9 | R-01 |").erros.join()], [[], 'a pergunta "A multa prescreve?": segura R9, que não está no rascunho']);
+  const r = lerRascunho(RASCUNHO.replace("| F3 | R-01 |", "| R2 | R-01 |"));
+  assert.deepEqual(errosDoRascunho(r, [], []), ['a pergunta "A multa prescreve?": segura R2, que não está no rascunho']);
   // o épico não cobre: quem entrega é a fatia
   assert.match(erros("| EMP-06 |", "| |").erros.join(), /EMP-06/);
 });

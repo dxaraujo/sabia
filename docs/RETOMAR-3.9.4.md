@@ -106,14 +106,20 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       grande (> 40 e > 2× a média, "divida pelas units"). Sem `migration/`, vazio. `textoDoAlvo(a, epicos)` acrescenta o bloco "Épicos
       por contexto"; `sabia reversa migracao` o mostra (e `epicos` no `--json`). Teste em `mapa.test.mjs`. Ficou para o passo 6: o
       contexto na Fonte do rascunho, o `sabia projeto` sem molde e o aviso de contexto grande no lugar do da casa (`avisos.mjs`).
-  - [ ] 5. processos sem extração e as fatias da troca
-    - em andamento: passo 5 (ses_d384e94dfffe7s38i82RB4Obht)
+  - [x] 5. processos sem extração e as fatias da troca
     - [x] 5a. as fatias da troca: `lerAlvo().cutover` ([{ passo, dono, n, duracao, reversivel }], da tabela de "## Passos do cutover"
       do `cutover_plan.md`; o marcador `<…>` do modelo fica de fora); `epicosDoAlvo` dá ao épico de troca `fatias` ([{ titulo,
       tipo_fatia, fonte, virada }]: comparador e homologação com usuários `paridade`; decisão em paralelo, roteamento, plano de volta
       `fundação`; uma `fundação` por passo do cutover, Fonte `cutover_plan.md · passo n`; por último a decisão de seguir, `virada: true`).
       `textoDoAlvo` mostra "Fatias da troca". Teste em `mapa.test.mjs`. O aviso da troca sem as seis no `sabia projeto` é do passo 7.
-    - [ ] 5b. processos sem extração e a pergunta que segura a release
+    - [x] 5b. `lerAlvo().processosSemExtracao`: as partes do "- **Incluído**:" do `migration_brief.md` (partido por vírgula, ponto e
+      vírgula e " e ") que nenhum nome casa como palavra inteira, nos dois sentidos (unit: pasta ou título; contexto com BC; tela; fluxo
+      da tabela Fluxos cobertos; a Funcionalidade dos `parity_tests/*.feature`). `textoDoAlvo` mostra "Processos sem extração (pergunte
+      a quem tem produto: nova extração ou fora desta migração?)". `errosDoRascunho(..., { migration })` (de `ext.decidida`): na
+      migração, o Segura da pergunta aceita o nome de uma release do rascunho ou do roadmap; fora dela, como antes. Testes em
+      `mapa.test.mjs` e `reversa.test.mjs`. Ficou para o passo 7: o erro do processo sem Pergunta nem Não vai; para depois (sem
+      formato no modelo): as lacunas "não escavado" do `parity_specs.md` e a regra que cita unit inexistente. A gravação da pergunta
+      que segura release (`arquivos.mjs`: prazo e `idDe` do Segura) não foi mexida: o prazo sai vazio e o nome da release fica como está.
   - [ ] 6. o rascunho: colunas e conferências de título
   - [ ] 7. o rascunho: tamanho, verificação, especificação, código morto
   - [ ] 8. a gravação: o .feature e a ficha

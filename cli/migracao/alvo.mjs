@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { arquivosDe, campo, fichasDe, linhasDe } from "./reversa.mjs";
+import { lerFeature } from "../projeto/cenarios.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 
 const limpo = (x) => String(x ?? "").replace(/[*`~]/g, "").replace(/\s+/g, " ").trim(), nada = (x) => !limpo(x) || /^(—|-|n\/a|<.*>|\{\{.*\}\}.*)$/i.test(limpo(x));
@@ -26,8 +27,10 @@ const sem = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 /** As units da extração (a pasta com requirements.md, fora da migration/), com o título do requirements.md. */
 const unitsDe = (pasta) => arquivosDe(pasta, (n) => n === "requirements.md", 2).map((f) => path.relative(pasta, path.dirname(f)).split(path.sep).join("/"))
   .filter((u) => u && !u.split("/").includes("migration")).map((u) => ({ nome: u, titulo: limpo(/^#\s+(.+)$/m.exec(lerTexto(path.join(pasta, u, "requirements.md")))?.[1] ?? "") }));
-/** A unit é citada no texto pelo nome da pasta ou pelo título, sem acento nem caixa, como palavra inteira. */
-const citaUnit = (texto, u) => [path.basename(u.nome), u.titulo].filter(Boolean).some((n) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto)));
+/** O nome está no texto, sem acento nem caixa, como palavra inteira. */
+const palavra = (n, texto) => new RegExp(`(^|[^\\p{L}\\p{N}])${sem(n).replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(sem(texto));
+/** A unit é citada no texto pelo nome da pasta ou pelo título. */
+const citaUnit = (texto, u) => [path.basename(u.nome), u.titulo].filter(Boolean).some((n) => palavra(n, texto));
 
 /** Os bounded contexts do target_architecture.md ("### BC-01: nome" e o texto até o próximo título), com as units que o título ou o
  *  texto citam. O modelo não tem faixa de regras nem contagem: o contexto que não cita unit fica `aPerguntar`. Sem contextos, o
@@ -61,7 +64,7 @@ function fluxosDe(texto, units) {
 
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
  *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], cutover:
- *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), contextos:
+ *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), processosSemExtracao: [processo do Incluído], contextos:
  *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
 export function lerAlvo(pasta) {
   const mig = path.join(pasta, "migration"), ler = (f) => { try { return lerTexto(path.join(mig, f)); } catch { return null; } }, t = (f) => ler(f) ?? "";
@@ -85,9 +88,15 @@ export function lerAlvo(pasta) {
     const m = modulos.filter((x) => citaUnit(`${x.de} ${x.para}`, u) || ctx.has(sem(x.para))).map((x) => [x.de, x.para].filter(Boolean).join(" → "));
     return { unit: u.nome, onde: l.length ? l : m.length ? m : ["a definir"], fonte: l.length ? "target_architecture.md" : m.length ? "topology_decision.md" : null };
   });
-  const semOnde = onde.filter((o) => !o.fonte).map((o) => o.unit);
-  return { tem, contextos, fluxos: tem ? fluxosDe(t("parity_specs.md"), units) : null, onde, avisos: semOnde.length ? [`onde mexer a definir (sem Local no alvo no target_architecture.md nem linha no Mapeamento do topology_decision.md): ${semOnde.join(", ")}`] : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
-    escopo: { inclui: doCampo(escopo, /^inclu/i), exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
+  const semOnde = onde.filter((o) => !o.fonte).map((o) => o.unit), fluxos = tem ? fluxosDe(t("parity_specs.md"), units) : null, inclui = doCampo(escopo, /^inclu/i);
+  // o processo do escopo é a parte do Incluído entre vírgulas, ponto e vírgula ou "e"; tem extração quando uma unit, um contexto, uma
+  // tela ou um .feature (o fluxo da tabela ou a Funcionalidade do cenário de paridade) o nomeia, ou ele os nomeia
+  const features = arquivosDe(path.join(mig, "parity_tests"), (n) => n.endsWith(".feature")).map((f) => lerFeature(lerTexto(f)).funcionalidade);
+  const nomes = [...units.flatMap((u) => [path.basename(u.nome), u.titulo]), ...contextos.filter((c) => c.id).map((c) => c.nome), ...telas.map((x) => x.nome), ...(fluxos ?? []).map((x) => x.fluxo), ...features].filter((x) => !nada(x));
+  const processos = tem ? inclui.split(/\s*[,;]\s*|\s+e\s+/).map(limpo).filter((x) => !nada(x)) : [];
+  const semExtracao = processos.filter((x) => !nomes.some((n) => palavra(n, x) || palavra(x, n)));
+  return { tem, contextos, fluxos, onde, processosSemExtracao: semExtracao, avisos: semOnde.length ? [`onde mexer a definir (sem Local no alvo no target_architecture.md nem linha no Mapeamento do topology_decision.md): ${semOnde.join(", ")}`] : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
+    escopo: { inclui, exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
     modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }),
     cutover: linhasDaTabela(t("cutover_plan.md"), /^passos do cutover/i, { passo: /^passo/, dono: /^(owner|dono|respons)/, n: /^#$/, duracao: /^dura/, reversivel: /^revers/ }).filter((p) => p.passo) };
@@ -126,7 +135,7 @@ export function textoDoAlvo(a, epicos = null) {
   const corta = (x, n = 170) => (x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x), bloco = (t, ls) => (ls.length ? ["", t, ...ls.map((l) => `  ${corta(l)}`)] : []), seta = (x) => `${x.de} → ${x.para || "(sem par no novo)"}${x.tipo ? ` · ${x.tipo}` : ""}${x.obs ? ` · ${x.obs}` : ""}`;
   if (!a.tem) return "a extração não tem a pasta migration/: o /reversa-migrate não rodou. As regras, as perguntas e o confronto bastam para o projeto; com ela, vêm também o descarte com motivo, os dados, as telas e a virada";
   const semPar = a.dados.filter((d) => !d.para);
-  return ["O que a migração do Reversa já decidiu", ...bloco("Escopo", [a.escopo.inclui && `entra: ${a.escopo.inclui}`, a.escopo.exclui && `fica fora: ${a.escopo.exclui}`].filter(Boolean)), ...bloco("Restrições", a.restricoes),
+  return ["O que a migração do Reversa já decidiu", ...bloco("Escopo", [a.escopo.inclui && `entra: ${a.escopo.inclui}`, a.escopo.exclui && `fica fora: ${a.escopo.exclui}`].filter(Boolean)), ...bloco("Processos sem extração (pergunte a quem tem produto: nova extração ou fora desta migração?)", a.processosSemExtracao ?? []), ...bloco("Restrições", a.restricoes),
     ...bloco(`Módulos, do antigo para o novo (${a.modulos.length})`, a.modulos.map(seta)), ...bloco(`Dados, do antigo para o novo (${a.dados.length})`, a.dados.map(seta)), ...(semPar.length ? [`! ${plural(semPar.length, "origem de dados", "origens de dados")} sem par no novo: ${semPar.map((d) => d.de).join(", ")}`] : []),
     ...bloco(`Telas com leiaute (${a.telas.length})`, a.telas.map((x) => `${x.nome}${x.origem ? ` · de ${x.origem}` : ""}`)), ...bloco(`Riscos abertos (${a.riscos.length})`, a.riscos.map((r) => `${r.id}${r.grau ? ` [${r.grau}]` : ""} ${r.texto}${r.dono ? ` · ${r.dono}` : " · sem dono"}`)),
     ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`)), ...a.avisos.map((x) => `! ${x}`),

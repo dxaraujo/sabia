@@ -96,6 +96,16 @@ test("as fatias da troca: as seis do plano e uma por passo do cutover_plan.md, c
   assert.equal(epicosDoAlvo(lerExtracao(pasta().sdd), lerAlvo(pasta().sdd)).epicos.find((x) => x.tipo === "troca").fatias.length, 6);
 });
 
+test("os processos do escopo incluído sem unit, contexto, tela nem .feature", () => {
+  const brief = EXT["migration/migration_brief.md"].replace("empréstimo e multa", "empréstimo, multa, reserva de sala, devolução e acervo; o balcão");
+  const extra = { "migration/migration_brief.md": brief, "migration/target_architecture.md": "# A\n\n## Bounded contexts\n\n### BC-01: Acervo\n- o catálogo\n", "migration/target_screens.md": "# T\n\n## Tela: Balcão\n**Origem**: `b.cob:1`\n",
+    "migration/parity_tests/01.feature": "# language: pt\nFuncionalidade: Devolução do livro\n\n  Cenário: x\n    Dado y\n" };
+  const a = lerAlvo(pasta({ extra }).sdd);
+  assert.deepEqual(a.processosSemExtracao, ["reserva de sala"]);
+  assert.match(textoDoAlvo(a), /Processos sem extração \(pergunte a quem tem produto: nova extração ou fora desta migração\?\)\n {2}reserva de sala\n/);
+  assert.deepEqual(lerAlvo(pasta().sdd).processosSemExtracao, []);
+});
+
 test("a unit de cada .feature pela tabela Fluxos cobertos do parity_specs.md; sem ela, null (vale o id citado no cenário)", () => {
   const specs = "# P\n\n## Fluxos cobertos\n\n| Fluxo | Units | Arquivo |\n|---|---|---|\n| Limite | emprestimo | `parity_tests/01-limite.feature` |\n| Atraso | Empréstimo, multa | parity_tests/02-atraso.feature |\n| ~~Velho~~ | multa | parity_tests/03.feature |\n";
   assert.deepEqual(lerAlvo(pasta({ extra: { "migration/parity_specs.md": specs } }).sdd).fluxos, [{ fluxo: "Limite", arquivo: "parity_tests/01-limite.feature", units: ["emprestimo"] }, { fluxo: "Atraso", arquivo: "parity_tests/02-atraso.feature", units: ["emprestimo", "multa"] }]);

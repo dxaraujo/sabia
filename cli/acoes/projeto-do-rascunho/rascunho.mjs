@@ -19,8 +19,9 @@ export function lerRascunho(texto) {
   };
 }
 
-/** O que está errado no rascunho, antes de planejar: [texto]. O ciclo quem acha é o cronograma. */
-export function errosDoRascunho({ releases, itens, perguntas, existe, fora, extracao, politica, virada }, linhas, road) {
+/** O que está errado no rascunho, antes de planejar: [texto]. O ciclo quem acha é o cronograma. Na migração com a `migration/`
+ *  (`migration`), a pergunta pode segurar uma release: a do processo do escopo que não tem extração. */
+export function errosDoRascunho({ releases, itens, perguntas, existe, fora, extracao, politica, virada }, linhas, road, { migration = false } = {}) {
   const erros = [], refs = new Map(), noBacklog = (x) => linhas.find((l) => mesmoId(l.id, x));
   for (const i of itens) {
     if (refs.has(minusculas(i.ref))) erros.push(`${i.ref} aparece duas vezes`);
@@ -56,9 +57,10 @@ export function errosDoRascunho({ releases, itens, perguntas, existe, fora, extr
   for (const p of perguntas) {
     const nome = `a pergunta "${p.pergunta.slice(0, 60)}"`;
     if (!p.dono) erros.push(`${nome}: falta o dono`);
-    if (!p.segura.length) erros.push(`${nome}: falta o item que ela segura`);
+    if (!p.segura.length) erros.push(`${nome}: falta o item${migration ? " ou a release" : ""} que ela segura`);
     for (const s of p.segura) {
       const i = refs.get(minusculas(s));
+      if (!i && migration && nomes.has(minusculas(s))) continue;
       if (!i) erros.push(`${nome}: segura ${s}, que não está no rascunho`);
       else if ((noBacklog(s)?.tipo ?? i.tipo) === "épico") erros.push(`${nome}: segura o épico ${s}; diga as fatias`);
     }
