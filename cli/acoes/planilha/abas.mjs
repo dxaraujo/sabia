@@ -111,6 +111,14 @@ const conferencia = (C) => aba("Conferência", C?.pontos ?? [], [
   ["Deixaram de estar provadas", 26, (p) => p.caiu || ""],
 ]);
 
+// a carga de revisão de cada período contra a capacidade da equipe (a reforçada pesa 2); sem ninguém com revisoes_semana, não sai
+const revisao = (R) => aba("Revisão", R?.periodos ?? [], [
+  ["Período", 24, (p) => p.periodo],
+  ["Carga", 9, (p) => p.carga],
+  ["Capacidade", 12, (p) => p.capacidade],
+  ["Acima", 9, (p) => (p.acima ? "sim" : "não")],
+]);
+
 /** As abas da planilha do projeto; a que não tem dado não sai. A última, oculta, guarda o que foi: na volta, é ela que diz
  *  quem mudou o quê. */
 export function abasDoProjeto(estado, { agora }) {
@@ -118,7 +126,7 @@ export function abasDoProjeto(estado, { agora }) {
   const releases = (doc.roadmap?.releases ?? []).flatMap((r) => [r, ...(r.subs ?? []).map((s) => ({ ...s, dentro: r.release }))]);
   const abas = [
     resumo(estado, agora), itens(backlog, releases, volta), cronograma(backlog, doc.precedencias, volta), abaDasReleases(releases),
-    perguntas(cobertura, volta, agora.toISOString().slice(0, 10)), naoVai(cobertura, volta), mapa(ler), conferencia(doc.conferencia),
+    perguntas(cobertura, volta, agora.toISOString().slice(0, 10)), naoVai(cobertura, volta), revisao(doc.revisao), mapa(ler), conferencia(doc.conferencia),
   ].filter((a) => a.linhas.length);
   return [...abas, { ...aba("Base", [["equipe", estado.sigla ?? ""], ...valores], [["Chave", 40, ([k]) => k], ["Valor", 40, ([, v]) => v]]), oculta: true }];
 }

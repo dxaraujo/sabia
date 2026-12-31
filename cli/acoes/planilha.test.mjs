@@ -117,3 +117,11 @@ test("a aba Perguntas diz a situação de cada uma, depois do Até, e ela não v
   preenche(f, "Perguntas", "A multa tem teto?", "Situação", "respondida");
   assert.deepEqual(x.volta(f).mudancas, []);
 });
+
+test("a aba Revisão: a carga de cada período do cronograma contra a capacidade; sem revisoes_semana, não sai", () => {
+  const cron = "# Cronograma\n\n| Período | Início | Fim | Itens |\n|---|---|---|---|\n| Semana 1 | 2026-12-21 | 2026-12-27 | bib-ft-002, bib-ft-003 |\n";
+  const equipe = (revisoes_semana) => ({ membros: [{ nome: "Ana", usuario: "ana.souza", desenvolvedor: true, especificador: false, produto: true, horas_semana: 40, ausencias: [], ativo: true, revisoes_semana }] });
+  const [s1] = lerXlsx(fs.readFileSync(pasta({ ...MIGRA, "cronograma.md": cron, "equipe.json": equipe(2) }).sai())).get("Revisão");
+  assert.deepEqual(s1, { "Período": "Semana 1", Carga: 3, Capacidade: 2, Acima: "sim" });
+  assert.equal(lerXlsx(fs.readFileSync(pasta({ ...MIGRA, "cronograma.md": cron, "equipe.json": equipe(undefined) }).sai())).has("Revisão"), false);
+});
