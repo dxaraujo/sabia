@@ -67,3 +67,87 @@ de exemplo com as skills instaladas, de onde saiu a contagem de 623 arquivos (`s
 - `cli/atualizacao/prova.test.mjs` (prova de ponta a ponta: o framework instalado e compilado nos dois alvos, a rota e o grafo).
 - Os ids de passo e de fluxo não mudam em nenhum dos 3 pontos; o que muda é onde o texto fica, logo as asserções acima que leem
   o SKILL.md mudam de arquivo, não de conteúdo.
+
+## 3. A avaliação
+
+**No repositório não há avaliação de skill.** O grep por avalia/eval/benchmark em `docs/` e `cli/` (`*.md`) acha só `docs/mercado.md`,
+`docs/skills.md` (as citações abaixo) e `docs/integracoes/notas-web.md` (sem relação: é sobre ids de issue). Não há pasta `evals/`.
+mercado.md confirma: "O Sabiá não tem nenhuma. [...] A fase 5 cria a primeira avaliação" (`mercado.md:29-31`).
+
+**O que mercado.md diz que a avaliação mede** (`mercado.md:29-33`):
+- **Prova de que funciona**, no molde do BMAD ("avaliações no repositório (`evals/`, com casos por agente)", `:29`) e da medida
+  pública da Uvik: 50 tickets, **taxa de merge** (72% sem spec, 80% Spec Kit, 82% Kiro e BMAD, 84% OpenSpec, margem de 10 pontos,
+  `:30-31`); a fonte é "Uvik, benchmark de 15/10/2026 [...] só tickets em Python, sem repetição independente" (`mercado.md:64`).
+- **O tamanho do que o modelo lê**: palavras pela `sabia skills medir` (`:32`) e, na medida pública, minutos e tokens da fase de
+  spec ("de 12 a 28 minutos e 35% dos tokens", `:33`).
+- O pedido junta as duas: "Meça acerto e tokens" (`pedido.md:72`). Nenhum documento define "acerto".
+
+**O que já existe e serve de régua, sem ser avaliação de modelo:**
+- `sabia skills medir` (palavras por fluxo e por trilha, seção 2) — mede o custo, não o acerto.
+- `docs/revisao/comportamento/comportamento.mjs` (na sabia-revisao): roda os mesmos casos na referência e na árvore atual pelas
+  portas públicas (CLI e HTTP) e mostra a diferença (`comportamento.mjs:2-8`); a `foto` de um projeto instalado lista os arquivos e o
+  texto (`ambiente.mjs:50-56`, usada em `casos.mjs:126`). Prova que o CLI não mudou; as skills compiladas mudam de propósito nesta fase.
+- Projetos de exemplo `scrum-aberto`, `scrum-fechado`, `kanban-aberto`, `kanban-fechado` (`cli/exemplos/exemplos.test.mjs:21`,
+  `cli/exemplos/dados.mjs:199`): servem de projeto onde rodar as tarefas da avaliação.
+
+**A skill `skill-creator`** (não está em `~/.config/opencode/skills/`, que só tem `hex`; está em
+`~/.claude/skills/synced/<org>/skill-creator/` e no plugin `~/.claude/plugins/marketplaces/claude-plugins-official/plugins/skill-creator`):
+1. Casos de teste em `evals/` na pasta da skill, um por pasta, com o prompt e asserções (`SKILL.md:145-160`, `references/schemas.md`).
+2. Cada caso roda em dois subagentes no mesmo turno: com a skill e a linha de base; ao melhorar uma skill, a base é a versão antiga
+   copiada antes de editar (`skill-snapshot/`) (`SKILL.md:185-202`).
+3. Guarda `total_tokens` e `duration_ms` de cada rodada em `timing.json` (`SKILL.md:228-234`).
+4. Um subagente avaliador (`agents/grader.md`) julga cada asserção → `grading.json`; `scripts/aggregate_benchmark.py` gera
+   `benchmark.json/.md` com taxa de acerto, tempo e tokens, média ± desvio e a diferença (`SKILL.md:246-252`); há o visualizador
+   `eval-viewer/generate_review.py` e a comparação cega A/B (`agents/comparator.md`, `SKILL.md:346-348`).
+5. Avalia também o disparo pela description: 20 consultas que devem e não devem disparar (`SKILL.md:356-379`).
+É exatamente "avaliação antes, uma mudança por vez, avaliação depois" (`skills.md:13`) com acerto e tokens (`pedido.md:72`).
+
+## 4. Os três pontos: o que muda, onde, o risco e o passo pequeno
+
+Regra que vale para os três: não mudam ids de passo e de fluxo, comandos, nem o texto (`pedido.md:21-22`); muda onde o texto fica
+e quantas vezes é lido. Cada passo é um commit, com `node --test` em `cli/` verde, `sabia skills medir` antes/depois no commit, e a
+avaliação da seção 3 antes/depois (o corte só fica se o acerto não cair, `skills.md:13`).
+
+**Prova de "nada mudou" comum aos três (passo 0, um commit, só teste):** um teste em `cli/instalacao/compilar.test.mjs` que compila o
+repo real e guarda, por fluxo, o texto que o agente lê (o SKILL.md da skill + os passos), normalizado (sem os links e os títulos de
+seção); depois de cada mudança, o mesmo conjunto de frases tem de continuar lá, só redistribuído. Mais a avaliação de base gravada.
+
+### Ponto 1 — cada fluxo num arquivo próprio
+
+- **O que muda:** `skillMd` (`escrever.mjs:119-181`) deixa no SKILL.md as regras, "Como seguir um fluxo", a tabela Fluxos (passa a
+  existir também com 1 fluxo?) e as travas; a seção de cada fluxo (agente, corpo do mestre, tabela de passos, grafo, travas do fluxo,
+  `:134-166`) vai para `references/<fluxo>/<fluxo>.md` (ou outro nome). `destinoId` (`escrever.mjs:83-84`) passa a apontar para esse
+  arquivo em vez de `SKILL.md#fluxo-x`; a linha da entrada (`escrever.mjs:241`) e o texto "da tabela de cada fluxo no SKILL.md"
+  (`agentes.mjs:24`) mudam junto; `medir` (`compilar.mjs:53-61`) passa a somar o arquivo do fluxo, e não o SKILL.md inteiro.
+- **Arquivos:** `cli/instalacao/escrever.mjs`, `cli/instalacao/compilar.mjs` (`medir`), `cli/instalacao/agentes.mjs:24`, os testes
+  `compilar.test.mjs:66-75,118-120,197-200,224-233,307-320` e `cli/sabia.test.mjs:225`. A fonte (`fluxo/`) não muda.
+- **Risco:** é o de maior ganho (sa-status 4.040, sa-elm 3.992 palavras, `skills.md:8`) e o de maior risco: o agente passa a ter de
+  abrir mais um arquivo antes do primeiro passo; o texto da `agentes.mjs:24` muda (texto que o agente lê, pede aprovação);
+  overrides e toolkits que apontam para `SKILL.md#fluxo-x` (verificar `cli/instalacao/passos-de-toolkit.mjs` e
+  `cli/comandos/toolkits/`) — `conferirSaida` (`compilar.mjs:26-47`) acusa todo link morto na compilação, o que dá a rede.
+- **Passo pequeno:** (a) commit só do `destinoId` + a geração do arquivo do fluxo, mantendo a seção no SKILL.md (duplicado; testes
+  verdes, links trocados); (b) commit que tira a seção do SKILL.md e ajusta os testes; (c) avaliação depois.
+
+### Ponto 2 — passo comum lido de novo no mesmo fluxo
+
+- **O que muda:** hoje o corpo de `fluxo/entrada.md`, `cadastro.md` e `commit-na-branch-base.md` é copiado no arquivo de cada passo
+  `{"de": ...}` (`fonte.mjs:106-107`, `escrever.mjs:241-243`); usos: `commit-na-branch-base` 41, `entrada` 23, `cadastro` 15. Quando a
+  trilha passa duas vezes pelo mesmo comum (o "gravar" de `skills.md:10`), o modelo lê o mesmo texto duas vezes. Candidato: gerar o
+  comum uma vez (ex.: `sabia/references/<de>.md`) e o arquivo do passo ficar com a linha injetada (papel, branch, desvios) e o link.
+- **Arquivos:** `cli/instalacao/escrever.mjs:238-245`, talvez `fonte.mjs:106-107`; teste `compilar.test.mjs:224-233` (hoje exige o
+  corpo de `fluxo/entrada.md` dentro do arquivo do passo).
+- **Risco:** troca uma leitura por um link a seguir em todo passo comum, inclusive na trilha que não repete; hoje a medida não diz
+  quantas trilhas repetem o comum (falta medir antes); o texto "Papel deste fluxo..." fica.
+- **Passo pequeno:** (a) commit só de medida: `medir` conta quantas vezes cada `de` aparece na trilha (informa, não falha); (b) se a
+  repetição for real, o commit do link; (c) avaliação.
+
+### Ponto 3 — textos longos
+
+- **O que muda:** `fluxo/cadastro.md` (764 palavras com o front-matter; 578 no bloco, `skills.md:11`), com seções Entrada, Faça (6
+  itens, o 5 "Corpo" por tipo), Saída e Pare se (`cadastro.md:4,10,34,46,51`). Candidato: a parte por tipo (o item 5) num arquivo por
+  tipo ou ligada a `sabia/references/tipos.md`, lida só pelo tipo em uso.
+- **Arquivos:** `fluxo/cadastro.md` e os arquivos novos; nenhum id muda. Os outros textos longos: os maiores pela `medir`
+  (`sa-setup.configurar` 10.412 palavras próprias, `sa-especificar.elm` 7.756, `sa-refinar.detalhar` 7.363).
+- **Risco:** é mudança de texto da fonte (pede aprovação, regra do dono); dividir pode perder a regra que vale para todos os tipos.
+- **Passo pequeno:** um commit por texto, sem trocar frase, só mover; a prova do passo 0 (as mesmas frases continuam no que o fluxo
+  lê) mais a avaliação.
