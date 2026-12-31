@@ -547,7 +547,11 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `itensDaCobertura` também usa; semanas: 1 no kanban, `timebox_semanas` (ou 2) no scrum); null sem cronograma ou sem o campo.
       Teste em `documentos.test.mjs`. Suíte 643/643. Commit: "revisão, passo 3". O passo 4 (planilha, relatório): itens 27 (passo 4) e 28.
   - [ ] E5. item 27: a planilha
-    - em andamento: passo 1 (ses_d362f0b23ffeUGsoiOu2q9pwTJ)
+    - feitos (ses_d362f0b23ffeUGsoiOu2q9pwTJ):
+    - passo 1: `cli/acoes/planilha/abas.mjs` `resumo`: com `B.unidade_de_conta === "cenário"`, "Cenários feitos N de M" no lugar de
+      "Itens feitos" e o Ritmo em "cenários por <unidade>" (o "1 itens" de hoje fica como está). Teste em `cli/acoes/planilha.test.mjs`
+      (o `MIGRA`: fichas com `.feature`, extração decidida; serve aos passos seguintes). Suíte 644/644. Commit: "planilha, passo 1".
+    - em andamento: passo 2
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).

@@ -85,3 +85,18 @@ test("o que não vale é dito e não grava: release que não existe, item conclu
   assert.equal(r.erros.length, 4); assert.match(r.avisos.join(), /recusado: BIB-EMP-03/);
   preenche(f, "Base", "equipe", "Valor", "cor"); assert.throws(() => x.volta(f), /é da equipe cor/);
 });
+
+// a migração decidida com .feature: as fichas com os cenários (bib-ft-001 com 2, concluída; bib-ft-002 com 3) e a extração com decisão
+const feature = (id, n) => `# language: pt\n@${id}\nFuncionalidade: x\n\n${Array.from({ length: n }, (_, k) => `  @CT-00${k + 1}\n  Cenário: c${k}\n    Dado x\n    Então y\n`).join("\n")}`;
+const MIGRA = { "acordos.json": { modo: "kanban", escopo: "fechado", meta: "trocar", prazo: "2027-03-01" }, "extracao.json": { em: "2026-12-01", regras: { "EMP-01": { t: "x", c: "🟢", d: "migra" } } },
+  "fatias/bib-ft-001-x/bib-ft-001-x.json": { id: "bib-ft-001", tipo_fatia: "implementação", verificacao: "padrão", cenarios: "bib-ft-001-x.feature" }, "fatias/bib-ft-001-x/bib-ft-001-x.feature": feature("bib-ft-001", 2),
+  "fatias/bib-ft-002-x/bib-ft-002-x.json": { id: "bib-ft-002", tipo_fatia: "paridade", verificacao: "reforçada", cenarios: "bib-ft-002-x.feature" }, "fatias/bib-ft-002-x/bib-ft-002-x.feature": feature("bib-ft-002", 3) };
+
+test("na migração com cenários, o Resumo conta cenários", () => {
+  const R = new Map(lerXlsx(fs.readFileSync(pasta(MIGRA).sai())).get("Resumo").map((l) => Object.values(l)));
+  assert.equal(R.get("Cenários feitos"), "2 de 5");
+  assert.equal(R.has("Itens feitos"), false);
+  assert.equal(R.get("Ritmo"), "1 cenários por semana");
+  const fora = new Map(lerXlsx(fs.readFileSync(pasta().sai())).get("Resumo").map((l) => Object.values(l)));
+  assert.equal(fora.get("Itens feitos"), "1 de 3");
+});
