@@ -61,11 +61,11 @@ function gradeDoMolde() {
 
 // ---------- as decisões ----------
 
-/** As perguntas, as abertas primeiro; a que passou da data leva o ponto vermelho. */
+/** As perguntas, as abertas primeiro; a vencida leva o ponto vermelho e a palavra. */
 function perguntas() {
   const { perguntas: todas } = migracao, abertas = todas.filter((p) => !p.resposta);
   if (!todas.length) return "";
-  const ate = (p) => (!p.ate ? "—" : `${p.situacao === "vencida" ? `${ponto("critico")} ` : ""}${comoData(p.ate)}`);
+  const ate = (p) => (!p.ate ? "—" : `${p.situacao === "vencida" ? `${ponto("critico")} ` : ""}${comoData(p.ate)}${p.situacao === "vencida" ? " · vencida" : ""}`);
   const linha = (p) => `<tr><td class="tit">${md(p.pergunta)}</td><td>${esc(p.dono) || "—"}</td><td class="id">${p.segura.map((x) => elo(x)).join(", ") || "—"}</td><td class="nw">${ate(p)}</td><td>${p.resposta ? md(p.resposta) : "—"}</td></tr>`;
   return bloco("Perguntas", `${pl(abertas.length, "aberta", "abertas")} de ${todas.length}`, "o que falta decidir, com quem responde e o que cada uma segura",
     `<table><thead><tr><th>Pergunta</th><th>Dono</th><th>Segura</th><th>Até</th><th>Resposta</th></tr></thead><tbody>${[...abertas, ...todas.filter((p) => p.resposta)].map(linha).join("")}</tbody></table>`);

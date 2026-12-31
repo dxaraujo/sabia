@@ -275,6 +275,22 @@ test("a release em cenários: a coluna diz os cenários, as fatias prontas e as 
   assert.match(fora, /1 de 3 itens/); assert.doesNotMatch(fora, /cenário/);
 });
 
+test("as perguntas da migração: a vencida diz vencida ao lado do ponto vermelho; a aberta e a respondida, não", async () => {
+  const { Worker } = await import("node:worker_threads");
+  const codigo = `import { workerData, parentPort } from "node:worker_threads";
+    const el = (x = {}) => ({ innerHTML: "", textContent: "", clientWidth: 1200, dataset: {}, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, ...x });
+    const nos = { "#dados": el({ textContent: JSON.stringify({ quadro: { itens: [], colunas: [] }, documentos: { hoje: "2027-01-10", migracao: workerData.migracao } }) }), "#telas": el() };
+    Object.assign(globalThis, { document: { documentElement: el(), querySelector: (s) => nos[s] ?? null } });
+    const { telaMigracao } = await import(workerData.modulo);
+    parentPort.postMessage(telaMigracao());`;
+  const p = (pergunta, ate, situacao, resposta = null) => ({ pergunta, dono: "bia", segura: [], ate, resposta, situacao });
+  const migracao = { tipo: "migração", plan: ".sabia/planejamento", contas: {}, linhas: [], pontos: [], arquivos: {}, casas: {}, fora: [], descobertas: [], excecoes: [], md: {}, extracao: {}, perguntas: [p("A", "2027-01-05", "vencida"), p("B", "2027-02-01", "aberta"), p("C", "2027-01-01", "respondida", "sim")] };
+  const h = await new Promise((ok, falha) => new Worker(new URL(`data:text/javascript,${encodeURIComponent(codigo)}`), { workerData: { migracao, modulo: new URL("./navegador/telas/migracao.mjs", import.meta.url).href } }).once("message", ok).once("error", falha));
+  const linhas = h.slice(h.indexOf("<th>Pergunta</th>")).split("<tr>").slice(1);
+  assert.match(linhas[0], /critico[^]*05\/01\/2027 · vencida/);
+  assert.doesNotMatch(linhas[1], /vencida|critico/); assert.doesNotMatch(linhas[2], /vencida|critico/);
+});
+
 test("o burn-up em cenários: a dica do ponto diz cenários no que entrou e saiu; fora disso, itens", async () => {
   const { Worker } = await import("node:worker_threads");
   const codigo = `import { workerData, parentPort } from "node:worker_threads";
