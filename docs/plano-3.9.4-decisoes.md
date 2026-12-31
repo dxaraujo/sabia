@@ -86,3 +86,8 @@
 - E4-A (30/12): a "dupla revisão" da `verificacao: reforçada` é a revisão do `sa-revisar` mais a `sa-verificar.revisao-humana`, que na
   reforçada é pedida (não só oferecida); na fatia de paridade, o lote de paridade próprio vale no lugar dela. O que falta (a segunda revisão,
   a homologação) sai 🔴 no fechamento e na pergunta do merge, sem travar, como hoje.
+- Até onde seguir (30/12): sem parar até o fim da 3.9.5 (as skills), passando pelo fechamento da 3.9.4 (CHANGELOG, CI, merge, tag, push);
+  a publicação no npm continua com o Daniel (avisar quando a 3.9.4 estiver pronta, sem esperar). Só parar para decisão que nenhum
+  documento responde.
+- Item 23 (fato, pelo próprio item): no burn-up por cenários, a dica do ponto diz "cenário/cenários", como a legenda (passo 7); fora da
+  migração, "item" como hoje.

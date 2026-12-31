@@ -59,7 +59,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
 
 **A sessão principal (30/12):** todas as perguntas que bloqueavam a 3.9.4 foram respondidas e estão em `docs/plano-3.9.4-decisoes.md`; não
-há pergunta pendente. O Daniel pediu para seguir sem parar até o fim da 3.9.4, só perguntando o que nenhum documento responde. A 3.9.3 está
+há pergunta pendente. O Daniel pediu para seguir sem parar até o fim da 3.9.5 (decisões, "Até onde seguir"), passando pelo fechamento da 3.9.4, só perguntando o que nenhum documento responde. A 3.9.3 está
 na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
 
 ## Andamento
