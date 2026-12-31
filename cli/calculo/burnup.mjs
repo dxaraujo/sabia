@@ -1,6 +1,6 @@
 // O burn-up do projeto de escopo fechado: que parte já foi feita, por sprint ou por semana, até 100%, com o planejado, a
-// previsão e o que dá para fazer até o prazo. 100% são as fatias e os bugs do backlog, sem os cancelados; cada um vale 1,
-// e a sustentação fica fora. Cada ponto usa o escopo daquele dia (`entrou_em`, `concluida_em` e o `desde` do cancelamento):
+// previsão e o que dá para fazer até o prazo. 100% são as fatias e os bugs do backlog, sem os cancelados; cada um vale 1
+// (na migração com `.feature`, os cenários da fatia, e o bug 0), e a sustentação fica fora. Cada ponto usa o escopo daquele dia (`entrou_em`, `concluida_em` e o `desde` do cancelamento):
 // quando entra item, a linha perde alguns pontos, e a marca diz por quê. Nada é guardado à parte. No escopo aberto não há
 // 100%: só a release com o Fim declarado tem previsão (`releasesComPrazo`).
 import { planoDoBurnup } from "./cronograma.mjs";
@@ -26,18 +26,21 @@ const saiu = (x) => (CANCELADO.has(x.status) ? /\bdesde (\d{4}-\d{2}-\d{2})/.exe
 /** A foto das fatias e dos bugs (`conta`) num dia: (d) → { feitos, escopo }, com o que já tinha entrado e não tinha sido
  *  cancelado. O cancelado conta até o dia do cancelamento (sem a data, nunca contou); o item sem `entrou_em`, desde o
  *  início; e o concluído nunca fica fora do escopo. */
-export function fotoDe(conta) {
+export function fotoDe(conta, { cenarios = null } = {}) {
   return (d) => {
-    const dentro = conta.filter((x) => entrou(x) <= d && (saiu(x) == null || saiu(x) > d));
-    return { feitos: dentro.filter((x) => fimDe(x) && fimDe(x) <= d).length, escopo: dentro.length };
+    const dentro = conta.filter((x) => entrou(x) <= d && (saiu(x) == null || saiu(x) > d)), peso = pesoNoDia(cenarios, d);
+    return { feitos: dentro.filter((x) => fimDe(x) && fimDe(x) <= d).reduce((n, x) => n + peso(x), 0), escopo: dentro.reduce((n, x) => n + peso(x), 0) };
   };
 }
+/** Quanto o item vale no dia `d`: 1, ou, com `cenarios` (`cenariosDoBurnup`), os cenários dele que já tinham entrado (o do item
+ *  concluído até lá conta todo); o item fora do mapa, como o bug, vale 0. */
+const pesoNoDia = (cenarios, d) => (x) => (!cenarios ? 1 : fimDe(x) && fimDe(x) <= d ? (cenarios.get(x.id) ?? []).length : (cenarios.get(x.id) ?? []).filter((c) => c.em != null && c.em <= d).length);
 
 /** Quanto o escopo cresceu da linha de base até o dia `d`: 0.2 é 20% a mais. Sem a linha de base não há plano com que
  *  comparar, e o escopo que diminuiu não conta: 0. */
-export function crescimentoDe(itens, base, d) {
+export function crescimentoDe(itens, base, d, { cenarios = null } = {}) {
   if (!base || d <= base.em) return 0;
-  const foto = fotoDe(itens.filter((x) => CONTA.has(x.tipo))), antes = foto(base.em).escopo;
+  const foto = fotoDe(itens.filter((x) => CONTA.has(x.tipo)), { cenarios }), antes = foto(base.em).escopo;
   return antes ? Math.max(0, foto(d).escopo / antes - 1) : 0;
 }
 
@@ -70,15 +73,15 @@ function corteDe({ itens, abertos, prazo, cabe, piso }) {
  *  início ao prazo); `piso(itens)`, o fim do caminho crítico deles. → { unidade, prazo, periodos, atual, pontos: [{ k, em, feitos, escopo, pct, entraram }], plano: [[data, %]],
  *  total, feitos, falta, base, concluido_em, media, previsao, farol, precisa (o ritmo que o prazo pede), crescimento
  *  (`crescimentoDe`, já na previsão), escopo: { desde, antes, mudancas }, corte (`corteDe`, só quando a previsão passa do prazo),
- *  sem_fatias }. */
-export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null, base: linhaDeBase = null, piso = () => null }) {
-  const kanban = ciclos.some((c) => c.kanban), conta = itens.filter((x) => CONTA.has(x.tipo)), vivos = conta.filter((x) => !CANCELADO.has(x.status));
-  const total = vivos.length, feitos = vivos.filter((x) => CONCLUIDO.has(x.status)).length, falta = total - feitos;
+ *  sem_fatias }. Com `cenarios` (`cenariosDoBurnup`), tudo em cenários, e `unidade_de_conta: "cenário"`. */
+export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null, base: linhaDeBase = null, piso = () => null, cenarios = null }) {
+  const kanban = ciclos.some((c) => c.kanban), conta = itens.filter((x) => CONTA.has(x.tipo)), vivos = conta.filter((x) => !CANCELADO.has(x.status)), peso = pesoNoDia(cenarios, hoje);
+  const soma = (xs) => xs.reduce((n, x) => n + peso(x), 0), total = soma(vivos), feitos = soma(vivos.filter((x) => CONCLUIDO.has(x.status))), falta = total - feitos;
   // o sorteio só conhece a vazão: a data nunca fica antes do fim do caminho crítico (`piso`)
-  const crescimento = crescimentoDe(itens, linhaDeBase, hoje), critico = piso(itens);
+  const crescimento = crescimentoDe(itens, linhaDeBase, hoje, { cenarios }), critico = piso(itens);
   const previsao = prev?.mc && falta ? Object.fromEntries(Object.entries(quando(prev, comCrescimento(falta, crescimento))).map(([k, d]) => [k, d && critico > d ? critico : d])) : null;
   const limite = ordem([hoje, prazo, previsao?.p95 ?? previsao?.p85, linhaDeBase?.fim]).at(-1), periodos = periodosDoProjeto(ciclos, conta, hoje, limite);
-  const atual = Math.max(0, periodos.findIndex((p) => hoje <= p.fim)), foto = fotoDe(conta);
+  const atual = Math.max(0, periodos.findIndex((p) => hoje <= p.fim)), foto = fotoDe(conta, { cenarios });
   const pontos = [];
   // o plano do início: o que já estava no backlog no primeiro dia ou, se não havia nada, no fim do primeiro período com item
   let base = foto(periodos[0].inicio).escopo, antes = base, desde = periodos[0].inicio;
@@ -93,7 +96,7 @@ export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null
   if (linhaDeBase) desde = linhaDeBase.em;
   const farol = prazo ? farolDe(previsao, prazo) : null, passa = prazo >= hoje && (farol === "amarelo" || farol === "vermelho");
   const comFatia = new Set(conta.map((x) => x.pai).filter(Boolean));
-  return { unidade: kanban ? "semana" : "sprint", prazo, periodos, atual, pontos, plano: planoDoBurnup(periodos[0].inicio, { base: linhaDeBase, prazo }), linha_de_base: linhaDeBase ? { em: linhaDeBase.em, itens: linhaDeBase.itens, fim: linhaDeBase.fim } : null, total, feitos, falta, base, crescimento, escopo: { desde, antes: foto(desde).escopo, mudancas: mudancasDoEscopo(conta, desde, hoje) }, media, previsao, precisa,
+  return { unidade: kanban ? "semana" : "sprint", ...(cenarios ? { unidade_de_conta: "cenário" } : {}), prazo, periodos, atual, pontos, plano: planoDoBurnup(periodos[0].inicio, { base: linhaDeBase, prazo }), linha_de_base: linhaDeBase ? { em: linhaDeBase.em, itens: linhaDeBase.itens, fim: linhaDeBase.fim } : null, total, feitos, falta, base, crescimento, escopo: { desde, antes: foto(desde).escopo, mudancas: mudancasDoEscopo(conta, desde, hoje) }, media, previsao, precisa,
     concluido_em: total && !falta ? ordem(vivos.map(fimDe)).at(-1) ?? null : null, farol,
     corte: passa ? corteDe({ itens, abertos: vivos.filter((x) => !CONCLUIDO.has(x.status)), prazo, piso, cabe: (n) => { const d = quando(prev, comCrescimento(n, crescimento)).p85; return d != null && d <= prazo; } }) : null,
     // o épico aberto sem fatias não entra na conta: a tela avisa

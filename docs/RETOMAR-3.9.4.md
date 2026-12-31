@@ -478,7 +478,11 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 2: `cli/migracao/mapa.mjs` `cenariosDoBurnup({ fonte, backlog })` (sem `plan`: o `fonte` já é do planejamento) → null sem
       decisão na foto ou sem `.feature` nas fichas; senão Map(id da fatia → [{ em }]), sem `@meta`, a especificação pela coluna `depende de`
       (a ficha com `tipo_fatia: especificação`); a fatia sem entrou_em → "0000". Teste em `mapa.test.mjs` (fonte em memória). Quem importa:
-      o passo 6. Suíte 628/628. Commit: "burn-up, passo 2".
+      o passo 6. Suíte 628/628. Commit: "burn-up, passo 2" (`7e04cc79`).
+    - passo 3: `cli/calculo/burnup.mjs` `pesoNoDia(cenarios, d)` (interno): 1 sem `cenarios`; com, os cenários do item com `em <= d`
+      (o item concluído até `d` conta todos; fora do mapa, 0); `fotoDe(conta, { cenarios })`, `crescimentoDe(…, { cenarios })` e
+      `burnupDoProjeto({ …, cenarios })` (total, feitos e pontos em cenários, `unidade_de_conta: "cenário"`). Teste em `burnup.test.mjs`.
+      Suíte 629/629. Commit: "burn-up, passo 3".
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha

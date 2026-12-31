@@ -48,6 +48,17 @@ test("burn-up: sem prazo, sem histórico, com o prazo vencido, tudo feito e o ba
   assert.deepEqual([z.total, z.pontos.at(-1).pct, z.concluido_em], [0, 0, null]);
 });
 
+test("burn-up por cenários: cada fatia vale os seus cenários que já entraram; o bug e a fatia sem cenário não mexem", () => {
+  const em = (...ds) => ds.map((d) => ({ em: d })), N = "2026-11-02", E = "2026-12-15";
+  // o cenário da especificação (12-15) entra no dia em que ela fecha; o da especificação aberta (null) ainda não
+  const cenarios = new Map([["a", em(N, N)], ["b", em(N)], ["c", []], ["d", em(N, E)], ["f", em(N, E)], ["g", em(null)], ["h", em(N)], ["i", em(N)]]);
+  const b = burnupDoProjeto({ itens: ITENS, ciclos: CICLOS, hoje: HOJE, prazo: "2027-01-24", prev: previsaoDe(CICLOS, ITENS, HOJE), cenarios });
+  assert.deepEqual(b.pontos.map((p) => [p.em, p.feitos, p.escopo, p.entraram]), [["2026-11-15", 2, 7, 0], ["2026-11-29", 3, 7, 0], ["2026-12-13", 3, 6, -1], [HOJE, 5, 8, 2]]);
+  assert.deepEqual([b.unidade_de_conta, b.total, b.feitos, b.falta], ["cenário", 8, 5, 3]);
+  assert.equal(burnupDoProjeto({ itens: ITENS, ciclos: CICLOS, hoje: HOJE }).unidade_de_conta, undefined);
+  assert.equal(crescimentoDe(ITENS, { em: "2026-11-15" }, HOJE, { cenarios }), 8 / 7 - 1);
+});
+
 test("escopo: o que entrou e saiu desde a linha de base, com quem e por quê, e o crescimento na previsão", () => {
   const base = { em: "2026-11-16", itens: 8, fim: "2027-01-22", serie: [{ nome: "S1", fim: "2027-01-22", ate: 8 }] };
   const itens = [...ITENS.filter((x) => x.id !== "i"), { ...it("m", "fatia", "nova", "2026-12-01"), "título": "Exportar", obs: "origem a · cadastro por bia em 2026-12-01", pai: "k" }, { ...it("n", "fatia", "nova", "2026-12-05"), relator: "rui", pai: "k" },
