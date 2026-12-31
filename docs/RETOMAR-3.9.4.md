@@ -539,7 +539,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 1: `schemas/equipe.schema.json` `revisoes_semana` (inteiro ≥ 0, opcional); uma linha em `template/sa-planejamento/equipe.md`
       e em `fluxo/sa-planejamento/inicial/passos/equipe.md`. Teste em `cli/projeto/equipes.test.mjs` (`errosDe("equipe", …)`). Suíte
       641/641. Commit: "revisão, passo 1".
-    - em andamento: passo 2
+    - passo 2: `cli/calculo/cronograma.mjs` `cargaDeRevisao({ periodos, pesoDe, membros, semanas })` → [{ periodo, carga, capacidade,
+      acima }] ou null (ninguém ativo com `desenvolvedor` e `revisoes_semana`). Teste em `cronograma.test.mjs`. Quem importa: o passo 3.
+      Commit: "revisão, passo 2".
+    - em andamento: passo 3
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração

@@ -1,7 +1,7 @@
 // node --test   (nesta pasta) — as precedências, o caminho crítico conferido à mão, a distribuição e o cronograma.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baseDe, duracoesDe, escreverCronograma, fimEmDias, lerCronograma, mudancasDe, planejadoNoDia, planejar, planoDoBurnup } from "./cronograma.mjs";
+import { baseDe, cargaDeRevisao, duracoesDe, escreverCronograma, fimEmDias, lerCronograma, mudancasDe, planejadoNoDia, planejar, planoDoBurnup } from "./cronograma.mjs";
 import { preencherDependes } from "../atualizacao/roadmap.mjs";
 import { caminhoCritico, dependeDasReleases, redeDe, setasDe } from "./rede.mjs";
 import { lerDepende } from "../projeto/backlog.mjs";
@@ -106,4 +106,12 @@ test("setas entre releases: saem do Depende de do roadmap.md, sem a que outra se
   assert.deepEqual(s([], [R("R1", ["R2"]), R("R2", ["R1"])]).avisos, ["R1 e R2 esperam uma pela outra no roadmap.md"]);
   const d = s([], [{ release: "R1" }, { release: "R2", depende: ["r1", "R9"] }]);
   assert.deepEqual([d.setas, d.avisos], [[{ de: "R1", para: "R2", itens: [] }], ["R2: Depende de R9, que não existe no roadmap.md"]]);
+});
+
+test("a carga de revisão: a reforçada pesa 2, a capacidade é dos desenvolvedores ativos com o campo, vezes as semanas", () => {
+  const periodos = [{ nome: "Sprint 01", itens: ["A", "B"] }, { nome: "Sprint 02", itens: ["C", "D", "E"] }], pesoDe = (id) => (id === "C" ? 2 : 1);
+  const membros = [{ desenvolvedor: true, ativo: true, revisoes_semana: 1 }, { desenvolvedor: true, ativo: true, revisoes_semana: 1 }, { desenvolvedor: true, ativo: false, revisoes_semana: 9 }, { desenvolvedor: false, ativo: true, revisoes_semana: 9 }, { desenvolvedor: true, ativo: true }];
+  assert.deepEqual(cargaDeRevisao({ periodos, pesoDe, membros, semanas: 1 }), [{ periodo: "Sprint 01", carga: 2, capacidade: 2, acima: false }, { periodo: "Sprint 02", carga: 4, capacidade: 2, acima: true }]);
+  assert.deepEqual(cargaDeRevisao({ periodos, pesoDe, membros, semanas: 2 }).map((x) => x.acima), [false, false]);
+  assert.equal(cargaDeRevisao({ periodos, pesoDe, membros: [{ desenvolvedor: true, ativo: true }], semanas: 1 }), null);
 });

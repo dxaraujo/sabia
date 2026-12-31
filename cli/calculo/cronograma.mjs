@@ -140,6 +140,16 @@ export function baseDe(plano, { hoje, feitos = 0 }) {
   return { em: hoje, itens: n, fim: plano.fim, serie };
 }
 
+/** A carga de revisão de cada período: a soma do peso das fatias planejadas nele (`pesoDe(id)`: 2 na verificação reforçada, 1
+ *  na padrão), contra a capacidade (o `revisoes_semana` dos desenvolvedores ativos, vezes as `semanas` do período). Só avisa: o
+ *  cronograma e a previsão seguem pela vazão. → [{ periodo, carga, capacidade, acima }], ou nulo sem ninguém com o campo. */
+export function cargaDeRevisao({ periodos, pesoDe = () => 1, membros = [], semanas = 1 }) {
+  const quem = membros.filter((m) => m?.ativo !== false && m?.desenvolvedor && Number.isInteger(m.revisoes_semana));
+  if (!quem.length) return null;
+  const capacidade = quem.reduce((t, m) => t + m.revisoes_semana, 0) * semanas;
+  return periodos.map((p) => { const carga = p.itens.reduce((t, id) => t + pesoDe(id), 0); return { periodo: p.longo ?? p.nome, carga, capacidade, acima: carga > capacidade }; });
+}
+
 const linha = (...c) => `| ${c.join(" | ")} |`;
 /** O texto do `cronograma.md`. */
 export function escreverCronograma(periodos, base) {
