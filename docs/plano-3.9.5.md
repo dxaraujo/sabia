@@ -190,3 +190,16 @@ instalados (Kiro e opencode, `mercado.md:34`); o `skill-creator` roda em subagen
 
 **P6. O ponto 1 e o 3 mudam texto que o agente lê** (`agentes.mjs:24` "da tabela de cada fluxo no SKILL.md"; a linha da entrada,
 `escrever.mjs:241`; a divisão do `cadastro.md`), e texto só muda com aprovação (regra do dono). Pedir a aprovação junto com a P1?
+
+## As respostas do Daniel (31/12/2026)
+
+1. Acerto: afirmações por caso, que se conferem ("gravou a ficha com o pedido", "perguntou antes de assumir"), julgadas por um avaliador,
+   como na `skill-creator`.
+2. Tarefas: principalmente as trilhas de especificação e de desenvolvimento. O intuito do Sabiá, nas palavras dele: possibilitar um
+   desenvolvimento assertivo com agente, sem alucinações; não é ter travas nem processos burocráticos, é um ambiente efetivo, simples e
+   eficaz. As afirmações medem isso: o agente acerta sem inventar, e não para em burocracia.
+3. Agente e rodadas: o opencode, com o modelo da sessão, 3 rodadas por caso, antes e depois.
+4. Quem julga: um subagente avaliador; o Daniel vê a comparação antes e depois (média e desvio) e só decide se o corte fica.
+5. Onde fica: em `docs/revisao/comportamento/` (ao lado das réguas da revisão), fora do pacote do npm.
+6. Textos: pode redistribuir, desde que só mudem de lugar, sem mudar o sentido; o teste do passo 0 prova que o texto lido por fluxo é o
+   mesmo, e o Daniel vê o que mudou de lugar.
