@@ -52,6 +52,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
 | 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | terminado (`460160d4`, `0c2eed6e`, `a3243d8f`, `55b776ca`) |
 | 30/12 | ses_d36726169ffeqm4W9lQlaxfoMA | E4, itens 10, 11, 21 e 22 | terminado (03b69dd7, 2f536905, a721e3ca, 24fb7868, 0902c7fe, d34d0bf0, 572e1231, db402c2c e o do item 22, passo 2) |
+| 30/12 | (o próximo) | E5, item 23 (burn-up por cenários) | em curso |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -414,7 +415,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `fluxo/sa-desenvolver/iniciar/passos/assumir.md` (a P migrada na `rapida`, nunca `trivial`, R14);
       `skills/sabia/references/reversa.md` (a exceção da `migration/` e a linha do `sa-plano.plano`). Suíte 621/621 (os testes de
       compilação dos fluxos e templates nela). Commit: este ("3.9.4, entrega 3: os fluxos do plano da fatia migrada").
-- [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
+- [ ] Entregas 4 (feita em 30/12, `460160d4`..`3186def5`) e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
   - [x] levantamento dos passos em `docs/plano-3.9.4-entregas-4-e-5.md` (terminado, `fdd474b7`..`d8eeeb23`); a E4-A respondida em 30/12 (decisões)
   - [x] E4. item 9: a release como marco (Prova, Pré-requisitos, Portão, Fonte; riscos no portão da última)
     - feito por ses_d3680d700ffeYu3ejuvcqWUUwg (passos (c) 1 a 4 de `docs/plano-3.9.4-entregas-4-e-5.md`); o `aceito` sai dos
