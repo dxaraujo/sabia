@@ -203,3 +203,6 @@ instalados (Kiro e opencode, `mercado.md:34`); o `skill-creator` roda em subagen
 5. Onde fica: em `docs/revisao/comportamento/` (ao lado das réguas da revisão), fora do pacote do npm.
 6. Textos: pode redistribuir, desde que só mudem de lugar, sem mudar o sentido; o teste do passo 0 prova que o texto lido por fluxo é o
    mesmo, e o Daniel vê o que mudou de lugar.
+7. Fato (31/12): o `docs/revisao/comportamento/` só existe na branch local `revisao-estrutural` (worktree `~/Pessoal/sabia-revisao`), não na
+   `main`. A avaliação fica ao lado dele: `~/Pessoal/sabia-revisao/docs/revisao/avaliacao/`, com commit na `revisao-estrutural`. As
+   mudanças das skills vão para uma branch `v3.9.5` criada da `main` depois do merge da 3.9.4.
