@@ -56,7 +56,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | terminado (`16ee750b`, `af6076a5`, `ba732b0b`, `15449c8c`, `94442122`, `d08523fa` `098ec30a`) |
 | 30/12 | ses_d362f0b23ffeUGsoiOu2q9pwTJ | E5, itens 26 e 27 (capacidade de revisão; a planilha) | terminado (`aefa1ac6`, `4e89e460`, `c7fec882`, `2c76db14`, `1b9c759c`, `b3da57d1`, `8326ba56`, `f09e1744`) |
 | 30/12 | ses_d36224bbbffe239UzraZ8XAv7J | E5, item 28 (o relatório) | terminado (`e2e1db33`, `38baae45`, `5171801a`, `e65f307d` `52f38dad`) |
-| 31/12 | ses_d35f349f1ffe2vMICWy07JUn9V | fechamento: CHANGELOG e versão | em curso |
+| 31/12 | ses_d35f349f1ffe2vMICWy07JUn9V | fechamento: CHANGELOG e versão | terminado (`c7f8bd42`) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -422,6 +422,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
 - [ ] Fechamento da 3.9.4 (31/12): CHANGELOG e versão; PR `v3.9.4` → `main` para o CI (Linux, macOS, Windows); merge; tag
   `sabia-3.9.4`; push; avisar o Daniel para publicar. Teste instável visto duas vezes: `cli/acoes/gravar-na-base.test.mjs` ("o que foge
   das regras do backlog é recusado"); se cair no CI, investigar.
+  - CHANGELOG (seção 3.9.4), versão 3.9.4 (cli/package.json, package-lock, plugin.json, README `requer`), impacto 3.9.4 (o projeto com molde: refaz ou acrescenta) e o teste `atualizacao.test.mjs:99`. Suíte 654/654. Commit `c7f8bd42`. Falta: PR, CI, merge, tag.
 - [x] Entregas 4 (feita em 30/12, `460160d4`..`3186def5`) e 5 (feita em 31/12, `014b260b`..`52f38dad`; suíte 654/654): fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
   - [x] levantamento dos passos em `docs/plano-3.9.4-entregas-4-e-5.md` (terminado, `fdd474b7`..`d8eeeb23`); a E4-A respondida em 30/12 (decisões)
   - [x] E4. item 9: a release como marco (Prova, Pré-requisitos, Portão, Fonte; riscos no portão da última)
