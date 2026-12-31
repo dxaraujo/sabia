@@ -509,7 +509,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - item 24, passo 1: `cli/calculo/roadmap.mjs` `roadmapDaEquipe(…, { cenarios })`: com ele, cada release ganha `cenarios` e
       `concluidos` (o `pesoNoDia(cenarios, hoje)` de `burnup.mjs`, agora exportado, nas fatias dela) e `fatias`/`prontas` (só
       `tipo === "fatia"`); a dividida soma as subs. Sem `cenarios`, nada muda. Teste em `roadmap.test.mjs`. Suíte 635/635. Quem passa o
-      `cenarios`: o passo 3. Commit: "release, passo 1".
+      `cenarios`: o passo 3. Commit: "release, passo 1" (`af6076a5`).
+    - item 24, passo 2: `cli/migracao/mapa.mjs` `semFatiaDosEpicos({ raiz, plan, fonte })`: do mapa gravado (com a coluna Release, o
+      da migração), as linhas "sem destino" (já só as 🟢: a 🟡/🔴 é "a confirmar") com o Contexto; cada uma vai ao épico cuja Fonte
+      (`Fonte: …` no `pedido` da ficha em `epicos/`) cita o BC-nn (`palavra` de `alvo.mjs`; sem BC, o texto do Contexto). → Map(id do
+      épico → [regra]) ou null sem o mapa. Teste em `mapa.test.mjs` (fonte em memória). Quem importa: o passo 3 (`documentos.mjs` põe
+      na release do épico). Suíte 636/636. Commit: "release, passo 2".
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)

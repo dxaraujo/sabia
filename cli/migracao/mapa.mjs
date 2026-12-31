@@ -6,7 +6,7 @@ import { featureDaFicha, lerFeature, nomeCt } from "../projeto/cenarios.mjs";
 import { entradaDoCenario, pesoDosCenarios, tagDeOrigem } from "./fatias.mjs";
 import { fichaDaPasta, lerDoc } from "../projeto/ficha.mjs";
 import path from "node:path";
-import { lerAlvo } from "./alvo.mjs";
+import { lerAlvo, palavra } from "./alvo.mjs";
 import { equipeDoCli, mesmoId, pastaDoId, planDe } from "../projeto/equipes.mjs";
 import { classificar, lerMolde } from "./molde.mjs";
 import { arquivosDe, coberturaDoProjeto, compacta, errosDaCobertura, idsDoTexto, itensDaCobertura, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
@@ -256,6 +256,21 @@ export function cenariosDoBurnup({ raiz, plan, fonte = fonteLocal(raiz, plan), b
     const especificacao = e ? { concluida_em: el && CONCLUIDO.has(el.status) && ehData(el.concluida_em) ? el.concluida_em : null } : null;
     return [l.id, (f?.cenarios ?? []).map((c) => ({ em: entradaDoCenario(c, { fatia: l, especificacao }) }))];
   }));
+}
+
+/** As regras "sem destino" do mapa gravado de cada épico do contexto delas: o épico cuja Fonte (no pedido da ficha) cita o BC-nn
+ *  do contexto ou, sem contextos, o nome. → Map(id do épico → [id da regra]), ou null sem o mapa da migração. */
+export function semFatiaDosEpicos({ raiz, plan, fonte = fonteLocal(raiz, plan) }) {
+  const mapa = lerMapa(fonte.ler(MAPA));
+  if (!mapa?.some((l) => "release" in l)) return null;
+  const epicos = [...new Set(fonte.listar("epicos").map((f) => f.split("/")[1]).filter(Boolean))].sort().flatMap((n) => {
+    try { const d = JSON.parse(fonte.ler(fichaDaPasta(`epicos/${n}`)) ?? ""); return d?.id ? [{ id: d.id, fonte: /Fonte: (.*)$/m.exec(String(d.pedido ?? ""))?.[1] ?? "" }] : []; } catch { return []; }
+  }), out = new Map();
+  for (const l of mapa.filter((x) => x.estado === "sem destino" && x.casa)) {
+    const e = epicos.find((x) => palavra(/^BC-\d+\w*/.exec(l.casa)?.[0] ?? l.casa, x.fonte));
+    if (e) out.set(e.id, [...(out.get(e.id) ?? []), l.id]);
+  }
+  return out;
 }
 
 /** O que mudou na extração desde a foto. O id é fixo: a regra que mudou de lugar continua a mesma. */

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { epicosDoAlvo, lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
-import { atualizarDaExtracao, batimentoDoProjeto, cenariosDoBurnup, comDesvioDaVirada, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, situacaoDaVirada } from "./mapa.mjs";
+import { atualizarDaExtracao, batimentoDoProjeto, cenariosDoBurnup, comDesvioDaVirada, semFatiaDosEpicos, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, situacaoDaVirada } from "./mapa.mjs";
 import { migracaoDoProjeto, refazerMapa, sincroniaDoProjeto, textoDaSincronia } from "./sincronia.mjs";
 import { gradeDe, lerMolde, MODOS, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
 import { projetoDoRascunho } from "../acoes/projeto-do-rascunho.mjs";
@@ -427,4 +427,15 @@ test("os cenários do burn-up: o de parity_tests/ entra com a fatia, o da especi
   const sem = (f, t) => cenariosDoBurnup({ fonte: { ...fonte, ler: (x) => (x === f ? t : fonte.ler(x)) }, backlog });
   assert.equal(sem(FOTO_, JSON.stringify({ regras: { "EMP-01": { t: "x", c: "🟢", d: "" } } })), null);
   assert.equal(sem("fatias/bib-ft-002-emprestar/bib-ft-002-emprestar.json", JSON.stringify({ id: "bib-ft-002" })), null);
+});
+
+test("as regras sem fatia de cada épico: as sem destino do mapa, pelo contexto citado na Fonte do épico; sem o mapa da migração, null", () => {
+  const cab = "| Regra | O que diz | No legado | Decisão | Contexto | Item | Cenário | Release | Situação no confronto | No sistema novo | Prova | Estado |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+  const lin = (id, ctx, estado) => `| ${id} | x | | | ${ctx} | | | | | | | ${estado} |\n`;
+  const arqs = { "mapa-migracao.md": `# Mapa da migração\n\n## Regras\n\n${cab}${lin("EMP-01", "BC-01 Circulação", "sem destino")}${lin("EMP-02", "BC-01 Circulação", "planejada")}${lin("ACE-01", "BC-02 Acervo", "sem destino")}${lin("ACE-02", "BC-02 Acervo", "a confirmar")}${lin("MUL-01", "BC-03 Multa", "sem destino")}`,
+    "epicos/bib-ep-001-circulacao/bib-ep-001-circulacao.json": JSON.stringify({ id: "bib-ep-001", pedido: "Circulação · Fonte: BC-01 Circulação" }),
+    "epicos/bib-ep-002-acervo/bib-ep-002-acervo.json": JSON.stringify({ id: "bib-ep-002", pedido: "Acervo · Fonte: BC-02 · emprestimo" }) };
+  const fonte = { ler: (f) => arqs[f] ?? null, listar: (d) => Object.keys(arqs).filter((f) => f.startsWith(`${d}/`)) };
+  assert.deepEqual([...semFatiaDosEpicos({ fonte })], [["bib-ep-001", ["EMP-01"]], ["bib-ep-002", ["ACE-01"]]]);
+  assert.equal(semFatiaDosEpicos({ fonte: { ...fonte, ler: () => null } }), null);
 });
