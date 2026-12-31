@@ -93,6 +93,14 @@ function errosDoCodigoMorto({ rascunho: r, ext, epicos }) {
   return mortas.filter((id) => !provadas.has(id)).map((id) => `${id} é código morto: cite-a numa fatia de paridade do épico de paridade, com o cenário negativo que falha se ela voltar`);
 }
 
+/** Com a `migration/`: a pergunta que cita (na Fonte) uma regra que está numa fatia segura essa fatia, para o prazo dela sair da fatia certa. */
+function errosDasPerguntas({ rascunho: r, cob, ext }) {
+  const regras = new Set(ext.regras.map((x) => x.id)), abre = leitorDeIds(new Set([...regras, ...ext.apelidos.keys()]), ext.apelidos), erros = [];
+  for (const p of r.perguntas) for (const id of [...abre(p.fonte ?? "")].filter((x) => regras.has(x)))
+    for (const [ref, ids] of cob.porItem) if (ids.includes(id) && !p.segura.some((s) => mesmoId(s, ref))) erros.push(`a pergunta "${p.pergunta.slice(0, 60)}" cita ${id}, que está em ${ref}: ela segura ${ref}`);
+  return erros;
+}
+
 /** Com a `migration/`: o processo do escopo sem extração não se assume: pergunta "nova extração ou fora?" ou linha do Não vai. */
 const errosDosProcessos = ({ rascunho: r, processos }) => processos.filter((p) => ![...r.perguntas.map((x) => `${x.pergunta} ${x.fonte}`), ...r.fora.map((f) => `${f.regras} ${f.motivo}`)].some((t) => palavra(p, t)))
   .map((p) => `o processo "${p}" está no escopo e não tem extração: pergunte a quem tem produto (nova extração ou fora desta migração?), com o processo na Fonte, ou ponha-o no Não vai`);
@@ -104,7 +112,7 @@ function errosDaGrade(grade) {
 }
 
 /** Nenhuma regra 🟢 fica de fora sem a pessoa dizer, e toda lacuna 🔴 tem dono. */
-export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao }), ...errosDoCodigoMorto({ rascunho: c.rascunho, ...c.migracao }), ...errosDosProcessos({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
+export const errosDaMigracao = (c) => [...(c.migracao.grade ? errosDaGrade(c.migracao.grade) : []), ...(c.migracao.epicos ? [...errosDosTitulos({ rascunho: c.rascunho, ...c.migracao }), ...errosDosEpicos({ rascunho: c.rascunho, ...c.migracao }), ...errosDaEspecificacao({ rascunho: c.rascunho, ...c.migracao }), ...errosDoCodigoMorto({ rascunho: c.rascunho, ...c.migracao }), ...errosDosProcessos({ rascunho: c.rascunho, ...c.migracao }), ...errosDasPerguntas({ rascunho: c.rascunho, ...c.migracao })] : []), ...(c.migracao.cob ? errosDaCobertura(c.migracao.cob) : [])];
 
 /** O molde com os ids das casas, e as casas de cada item: { texto, casasDe(item) }. */
 export function moldeComIds({ raiz, migracao: { arqMolde, grade, cob } }) {

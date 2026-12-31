@@ -455,7 +455,11 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       paridade e o item aberto; `espera` (em `conferirFontes`): o `depende de` cita uma ficha `tipo_fatia: especificação` não
       concluída. Teste em `cli/conferencia/conferencia.test.mjs` ("a regra da fatia sem cenário"). Suíte 624/624. Commit `d34d0bf0`.
     - item 21, passo 2: `fluxo/sa-planejamento/projeto/passos/itens.md`: a linha do aviso no projeto gravado (não há fluxo que liste o
-      que a conferência avisa). Só texto. Suíte 624/624. Commit: este.
+      que a conferência avisa). Só texto. Suíte 624/624. Commit `572e1231`.
+    - item 22, passo 1: `cli/acoes/projeto-do-rascunho/migracao.mjs`: `errosDasPerguntas` (não exportada, em `errosDaMigracao`): a
+      pergunta cuja Fonte cita uma regra (pelo `leitorDeIds` com os apelidos) que está numa fatia (`cob.porItem`) e não a segura é erro
+      "a pergunta \"…\" cita EMP-06, que está em F2: ela segura F2". Teste em `cli/migracao/reversa.test.mjs` ("a pergunta que cita a
+      regra"); o exemplo `cli/exemplos/migracao.mjs` segue sem erro (sincronia e comandos). Suíte 625/625. Commit: este.
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
     `sa-revisar.mr.veredito` pede antes de aprovar; na `tipo_fatia: paridade`, o lote de paridade próprio vale no lugar dela (só

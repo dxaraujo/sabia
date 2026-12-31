@@ -446,6 +446,12 @@ test("com a migration/, o pitch do épico diz o problema pelo texto do contexto 
   assert.equal(x.le(`${pasta("multa")}/prd.md`), "# pab-ep-02 · Multa\n\n## Problema\na multa\n\n## Objetivos e métricas\n- paridade aceita · divergência < 0,01%, na janela de 30 dias\n\n## Fora do escopo\n- aquisição\n");
 });
 
+test("com a migration/, a pergunta que cita a regra de uma fatia segura essa fatia", () => {
+  const erros = (rasc) => projeto(rasc).roda().erros;
+  assert.deepEqual(erros(RASCUNHO.replace("| bia.lima | F3 | R-01 |", "| bia.lima | F1 | R-01, EMP-06 |")), ['a pergunta "A multa prescreve?" cita EMP-06, que está em F2: ela segura F2']);
+  assert.deepEqual(erros(RASCUNHO.replace("| bia.lima | F3 | R-01 |", "| bia.lima | F3, F2 | R-01, EMP-06 |")), []);
+});
+
 test("com a migration/, o título da fatia feito do prefixo das regras e o épico numerado barram a montagem; sem ela, não", () => {
   const rasc = RASCUNHO.replace("| Emprestar até o limite |", "| Regras EMP |").replace("| Cobrar a multa |", "| MUL-01..02 |").replace("| E2 | épico | Multa |", "| E2 | épico | Empréstimo 2 |").replace("| E1 | épico | Empréstimo |", "| E1 | épico | 1. Empréstimo |");
   assert.deepEqual(projeto(rasc).roda().erros, [
