@@ -50,7 +50,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | terminado (`050108c6`, `e91cdee5`); pergunta E3-G aberta |
 | 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` `063ac660`) |
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
-| 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | em curso |
+| 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | terminado (`460160d4`, `0c2eed6e`, `a3243d8f` e o do passo 4) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado ("3.9.4, entrega 4: a verificação reforçada na revisão e no merge") |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -415,8 +415,8 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       compilação dos fluxos e templates nela). Commit: este ("3.9.4, entrega 3: os fluxos do plano da fatia migrada").
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
   - [x] levantamento dos passos em `docs/plano-3.9.4-entregas-4-e-5.md` (terminado, `fdd474b7`..`d8eeeb23`); a E4-A respondida em 30/12 (decisões)
-  - [ ] E4. item 9: a release como marco (Prova, Pré-requisitos, Portão, Fonte; riscos no portão da última)
-    - em andamento: ses_d3680d700ffeYu3ejuvcqWUUwg (passos (c) 1 a 4 de `docs/plano-3.9.4-entregas-4-e-5.md`); o `aceito` sai dos
+  - [x] E4. item 9: a release como marco (Prova, Pré-requisitos, Portão, Fonte; riscos no portão da última)
+    - feito por ses_d3680d700ffeYu3ejuvcqWUUwg (passos (c) 1 a 4 de `docs/plano-3.9.4-entregas-4-e-5.md`); o `aceito` sai dos
       riscos do portão (o modelo do Reversa só lista os status; vale a decisão: aberto e mitigando)
     - passo 1: `cli/migracao/alvo.mjs`, `lerAlvo` dá `prerequisitos` (lista de "Pré-requisitos" do `cutover_plan.md`) e `gonogo: { go,
       nogo }` (sublistas de "Critérios de go / no-go"), pela função nova `listaDaSecao`; os riscos ganham `status`, e o `aceito` sai (o
@@ -427,7 +427,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `c.migracao.epicos`, por `cenariosDasReleases` (cenários únicos das regras das fatias, sem `@meta`, pela release do item ou do pai;
       a de sub-releases soma) e `marcoDaRelease` (não exportada); a última é a última release de topo do rascunho. O teste ficou em
       `cli/migracao/reversa.test.mjs` ("cada release é um marco"), onde está a extração com `migration/`, e não em
-      `projeto-do-rascunho.test.mjs` (sem fixture da migração); o teste sem `migration/` não mudou. Suíte 622/622.
+      `projeto-do-rascunho.test.mjs` (sem fixture da migração); o teste sem `migration/` não mudou. Suíte 622/622. Commit `a3243d8f`.
+    - passo 4: `template/sa-planejamento/projeto.md` (o Objetivos na migração e as quatro linhas que a gravação escreve) e
+      `fluxo/sa-planejamento/projeto/passos/releases.md` (passo 1). Só texto. Suíte 622/622.
   - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com

@@ -27,6 +27,11 @@
 - **Tam.**: P, M ou G na fatia e no bug; vazio no épico.
 - **Release**: a do épico vale para as fatias dele; preencha na fatia só quando ela sai em outra. A release que já está no
   `roadmap.md` não se repete na primeira tabela.
+- **Objetivos** (na migração): a frase "o operador consegue X de ponta a ponta". Com a `migration/`, ao gravar, cada release do
+  `roadmap.md` ganha também Prova (os cenários de `parity_tests/` das fatias dela, sem o `@meta`; na última, também a suíte inteira, o
+  lote de paridade, a homologação e a troca), Pré-requisitos (as releases de que depende; na última, os do `cutover_plan.md`), Portão
+  (os cenários da release passando; na última, o go / no-go do `cutover_plan.md` e os riscos abertos e em mitigação do
+  `risk_register.md`) e Fonte (o arquivo de cada parte). O rascunho não tem essas colunas; o agente as ajusta no `roadmap.md`.
 - **Depende de**: as referências que precisam terminar antes, separadas por vírgula.
 - **Fonte**: de onde o item saiu (seção, página, linha da planilha). Vai para a ficha. O id de um requisito já
   escrito (`REG-emprestimo-01`) liga a fatia a ele, em Artefatos afetados.
