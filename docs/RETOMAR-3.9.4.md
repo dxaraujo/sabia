@@ -520,7 +520,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       com `semFatia: cenarios && semFatiaDosEpicos({ raiz, plan })`; `cli/situacao/remoto.mjs:84-87`: o `cenarios` numa variável só, para
       o roadmap e o acompanhamento, e o `semFatiaDosEpicos({ fonte: r })`. Testes em `roadmap.test.mjs` e `documentos.test.mjs` (a
       release com 5 cenários, 2 concluídos, 2 fatias, 1 pronta, `semFatia` EMP-09; o `total` continua 3, com o bug). Suíte 637/637.
-      Commit: "release, passo 3".
+      Commit: "release, passo 3" (`15449c8c`).
+    - item 24, passo 4: `cli/painel/navegador/telas/roadmap-itens.mjs` `coluna(…, { release })` e `emCenarios(r)`: com `r.cenarios`,
+      a medida é "N de M cenários · P de F fatias prontas" (o % pelos cenários) e, com `semFatia`, "R regras sem fatia"; sem, "N de M
+      itens" como hoje. Teste em `painel.test.mjs` (worker, `quadroDasReleases`). Suíte 638/638. Commit: "release, passo 4". O passo 5
+      (a planilha) fica no item 27, passo 2. O prazo de cada release no escopo fechado já é a previsão pelo conteúdo dela
+      (`roadmap.mjs`, `fechado`: o fim pelo P85 dos itens, sem farol por release), como na decisão; nada a mudar.
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)

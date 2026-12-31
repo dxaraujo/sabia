@@ -259,6 +259,22 @@ test("o burn-up em cenários: o bloco diz cenários, e não itens, no Feito, no 
   assert.match(sem, /5 de 8 itens · faltam 3/); assert.match(sem, /itens que entraram depois do início/);
 });
 
+test("a release em cenários: a coluna diz os cenários, as fatias prontas e as regras sem fatia; fora disso, os itens", async () => {
+  const { Worker } = await import("node:worker_threads");
+  const codigo = `import { workerData, parentPort } from "node:worker_threads";
+    const el = (x = {}) => ({ innerHTML: "", textContent: "", clientWidth: 1200, dataset: {}, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, ...x });
+    const nos = { "#dados": el({ textContent: JSON.stringify({ quadro: { itens: [], colunas: [] }, documentos: { hoje: "2026-12-21" } }) }), "#telas": el() };
+    Object.assign(globalThis, { document: { documentElement: el(), querySelector: (s) => nos[s] ?? null } });
+    const { quadroDasReleases } = await import(workerData.modulo);
+    parentPort.postMessage(workerData.Rs.map((r) => quadroDasReleases([r], [])));`;
+  const its = [{ id: "pab-ft-001", tipo: "fatia", status: "concluida" }, { id: "pab-ft-002", tipo: "fatia", status: "nova" }, { id: "pab-bg-001", tipo: "bug", status: "nova" }];
+  const r = { release: "R1", objetivos: [], itens: its, epicos: [], inicio: null, fim: null, cenarios: 5, concluidos: 2, fatias: 2, prontas: 1, semFatia: ["EMP-09"] }, { cenarios, concluidos, fatias, prontas, semFatia, ...sem } = r;
+  const [com, um, fora] = await new Promise((ok, falha) => new Worker(new URL(`data:text/javascript,${encodeURIComponent(codigo)}`), { workerData: { Rs: [r, { ...r, semFatia: [], prontas: 2 }, sem], modulo: new URL("./navegador/telas/roadmap-itens.mjs", import.meta.url).href } }).once("message", ok).once("error", falha));
+  assert.match(com, /2 de 5 cenários · 1 de 2 fatias prontas/); assert.match(com, /1 regra sem fatia/); assert.doesNotMatch(com, /de 3 itens/);
+  assert.match(um, /2 de 2 fatias prontas/); assert.doesNotMatch(um, /sem fatia/);
+  assert.match(fora, /1 de 3 itens/); assert.doesNotMatch(fora, /cenário/);
+});
+
 test("o burn-up em cenários: a dica do ponto diz cenários no que entrou e saiu; fora disso, itens", async () => {
   const { Worker } = await import("node:worker_threads");
   const codigo = `import { workerData, parentPort } from "node:worker_threads";

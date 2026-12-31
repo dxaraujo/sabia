@@ -39,15 +39,19 @@ function farol(r) {
   return cor ? ponto(cor) : "";
 }
 
-function coluna({ nome, datas, objetivo = "", itens, epicos = [], marca = "", comMedida }) {
+// na migração com cenários: os cenários e as fatias da release, e as regras do épico dela que ainda não têm fatia
+const emCenarios = (r) => `${med(r.cenarios ? Math.round(100 * r.concluidos / r.cenarios) : 0)}<p>${r.concluidos} de ${pl(r.cenarios, "cenário", "cenários")} · ${r.prontas} de ${pl(r.fatias, "fatia pronta", "fatias prontas")}</p>`
+  + (r.semFatia?.length ? `<p>${pl(r.semFatia.length, "regra sem fatia", "regras sem fatia")}</p>` : "");
+
+function coluna({ nome, datas, objetivo = "", itens, epicos = [], marca = "", comMedida, release = null }) {
   const feitos = itens.filter(feito), abertos = itens.filter((x) => !feito(x));
-  const medida = comMedida && itens.length ? `${med(Math.round(100 * feitos.length / itens.length))}<p>${feitos.length} de ${pl(itens.length, "item", "itens")}</p>` : "";
+  const medida = comMedida && release?.cenarios != null ? emCenarios(release) : comMedida && itens.length ? `${med(Math.round(100 * feitos.length / itens.length))}<p>${feitos.length} de ${pl(itens.length, "item", "itens")}</p>` : "";
   return `<section class="q-c"><header><h3>${esc(nome)}${marca}</h3><p>${datas}</p><p class="o">${esc(objetivo)}</p>${medida}</header><ul>${abertos.map(cartao).join("")}${epicos.map(cartaoDoEpico).join("")}</ul>`
     + `${feitos.length ? `<details><summary>${pl(feitos.length, "concluído", "concluídos")}</summary><ul>${emOrdem(feitos).map(cartao).join("")}</ul></details>` : ""}</section>`;
 }
 
 const datasDa = (r) => (r.concluida_em ? `concluída em ${dia(r.concluida_em)}` : r.inicio && r.fim ? `${dia(r.inicio)} → ${dia(r.fim)}` : "sem datas");
-const colunaDaRelease = (r) => coluna({ nome: r.release, datas: datasDa(r), objetivo: r.objetivos.join(" · "), itens: r.itens, epicos: porDividir(r), marca: farol(r), comMedida: true });
+const colunaDaRelease = (r) => coluna({ nome: r.release, datas: datasDa(r), objetivo: r.objetivos.join(" · "), itens: r.itens, epicos: porDividir(r), marca: farol(r), comMedida: true, release: r });
 
 /** Uma coluna por release e, no fim, a dos itens sem release. */
 export const quadroDasReleases = (releases, semRelease) => `<div class="q-rel" tabindex="0" role="region" aria-label="Itens por release">${releases.map(colunaDaRelease).join("")}${semRelease.length ? coluna({ nome: "Sem release", datas: "coluna release vazia", itens: semRelease }) : ""}</div>`;
