@@ -214,3 +214,16 @@ test("documentos: na migração com .feature, a release mostra os cenários, as 
   const [r] = documentosDoProjeto(projeto("mig-release", arqs), cards, { agora }).roadmap.releases;
   assert.deepEqual([r.cenarios, r.concluidos, r.fatias, r.prontas, r.semFatia, r.total], [5, 2, 2, 1, ["EMP-09"], 3]);
 });
+
+test("documentos: a carga de revisão por período do cronograma, com a reforçada pesando 2; sem revisoes_semana, nada", () => {
+  const P = ".sabia/planejamento", ficha = (id, verificacao) => ({ [`${P}/fatias/${id}-x/${id}-x.json`]: JSON.stringify({ id, tipo_fatia: "implementação", verificacao }) });
+  const backlog = "| id | tipo | título | status | entrou_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-001 | fatia | A | nova | 2026-11-02 | |\n| pab-ft-002 | fatia | B | nova | 2026-11-02 | |\n";
+  const cron = "# Cronograma\n\n| Período | Início | Fim | Itens |\n|---|---|---|---|\n| Semana 1 | 2026-12-07 | 2026-12-13 | pab-ft-001 |\n| Semana 2 | 2026-12-14 | 2026-12-20 | pab-ft-001, pab-ft-002 |\n";
+  const membro = (revisoes_semana) => ({ nome: "Ana", usuario: "ana", desenvolvedor: true, horas_semana: 40, ausencias: [], ativo: true, revisoes_semana });
+  const arqs = (membros) => ({ ".sabia/config/agentes.json": JSON.stringify({ sabia: "3.9.4", equipes: [{ sigla: "pab", nome: "A", planejamento: P, branch_base: "main" }] }),
+    [`${P}/acordos.json`]: JSON.stringify({ modo: "kanban", escopo: "fechado", meta: "trocar", prazo: "2027-03-01" }), [`${P}/backlog.md`]: backlog, [`${P}/cronograma.md`]: cron,
+    [`${P}/equipe.json`]: JSON.stringify({ membros }), ...ficha("pab-ft-001", "padrão"), ...ficha("pab-ft-002", "reforçada") });
+  const r = documentosDoProjeto(projeto("revisao-com", arqs([membro(2)])), [], { agora }).revisao;
+  assert.deepEqual(r, { periodos: [{ periodo: "Semana 1", carga: 1, capacidade: 2, acima: false }, { periodo: "Semana 2", carga: 3, capacidade: 2, acima: true }], acima: ["Semana 2"] });
+  assert.equal(documentosDoProjeto(projeto("revisao-sem", arqs([membro(undefined)])), [], { agora }).revisao, null);
+});

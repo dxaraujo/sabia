@@ -534,7 +534,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - item 25, passo 2: a tela (`perguntas` em `telas/migracao.mjs`) diz "· vencida" ao lado da data, com o ponto vermelho. Teste em
       `painel.test.mjs` (worker, `telaMigracao`). Suíte 640/640. Commit: "pergunta, passo 2" (`098ec30a`). O passo 3 (a planilha) fica no item 27,
       passo 3.
-  - [ ] E5. item 26: a capacidade de revisão (aviso)
+  - [x] E5. item 26: a capacidade de revisão (aviso) (`aefa1ac6`..; a planilha e o relatório nos itens 27 e 28)
     - feitos (ses_d362f0b23ffeUGsoiOu2q9pwTJ):
     - passo 1: `schemas/equipe.schema.json` `revisoes_semana` (inteiro ≥ 0, opcional); uma linha em `template/sa-planejamento/equipe.md`
       e em `fluxo/sa-planejamento/inicial/passos/equipe.md`. Teste em `cli/projeto/equipes.test.mjs` (`errosDe("equipe", …)`). Suíte
@@ -542,8 +542,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 2: `cli/calculo/cronograma.mjs` `cargaDeRevisao({ periodos, pesoDe, membros, semanas })` → [{ periodo, carga, capacidade,
       acima }] ou null (ninguém ativo com `desenvolvedor` e `revisoes_semana`). Teste em `cronograma.test.mjs`. Quem importa: o passo 3.
       Commit: "revisão, passo 2".
-    - em andamento: passo 3
+    - passo 3: `cli/conferencia/documentos.mjs` `revisaoDe` → `doc.revisao = { periodos, acima }` (os períodos do `cronograma.md`
+      gravado; o peso pela `verificacao` das fichas, por `fichasDaMigracao(raiz, plan)`, nova em `cli/migracao/reversa.mjs`, que o
+      `itensDaCobertura` também usa; semanas: 1 no kanban, `timebox_semanas` (ou 2) no scrum); null sem cronograma ou sem o campo.
+      Teste em `documentos.test.mjs`. Suíte 643/643. Commit: "revisão, passo 3". O passo 4 (planilha, relatório): itens 27 (passo 4) e 28.
   - [ ] E5. item 27: a planilha
+    - em andamento: passo 1 (ses_d362f0b23ffeUGsoiOu2q9pwTJ)
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).

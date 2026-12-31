@@ -573,12 +573,17 @@ export const lerPartes = (texto) => ({
 /** A situação da pergunta, calculada e não gravada: respondida (com Resposta), vencida (sem ela e com o Até antes de hoje) ou aberta. */
 export const situacaoDaPergunta = (p, hoje) => (p.resposta ? "respondida" : /^\d{4}-\d{2}-\d{2}$/.test(p.ate ?? "") && p.ate < hoje ? "vencida" : "aberta");
 
+/** As fichas das fatias da migração (as que têm `tipo_fatia`), em `<plan>/fatias/<pasta>/<pasta>.json`. */
+export function fichasDaMigracao(raiz, plan) {
+  const dir = path.join(raiz, plan, "fatias"); let nomes = []; try { nomes = fs.readdirSync(dir); } catch { /* sem fichas */ }
+  return nomes.map((n) => path.join(dir, fichaDaPasta(n))).filter((f) => fs.existsSync(f)).map(lerDoc).filter((d) => d.id && d.tipo_fatia);
+}
+
 /** `sabia reversa cobertura`: o cobertura.md gravado contra a extração. O item cancelado não cobre nada. */
 /** O que cada item cobre: as `regras` das fichas da migração (a fonte `<unit>/requirements.md § <id>`) e, no item sem elas (o
  *  projeto antigo), a Fonte da tabela Itens do cobertura.md. → [{ item, texto }] */
 export function itensDaCobertura(raiz, plan, texto) {
-  const dir = path.join(raiz, plan, "fatias"); let nomes = []; try { nomes = fs.readdirSync(dir); } catch { /* sem fichas */ }
-  const dasFichas = nomes.map((n) => path.join(dir, fichaDaPasta(n))).filter((f) => fs.existsSync(f)).map(lerDoc).filter((d) => d.id && d.tipo_fatia && d.regras?.length)
+  const dasFichas = fichasDaMigracao(raiz, plan).filter((d) => d.regras?.length)
     .map((d) => ({ item: d.id, texto: d.regras.map((r) => String(r.fonte).split("§").at(-1).trim()).join(", ") }));
   return [...dasFichas, ...tabela(texto, "Item").filter((l) => limpo(l.Item) && !dasFichas.some((x) => mesmoId(x.item, limpo(l.Item)))).map((l) => ({ item: limpo(l.Item), texto: l.Fonte }))];
 }

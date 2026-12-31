@@ -11,9 +11,10 @@ import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previ
 import { burnupDoProjeto, crescimentoDe, releasesComPrazo } from "../calculo/burnup.mjs";
 import { cfdDe } from "../calculo/cfd.mjs";
 import { cenariosDoBurnup, conferenciaDe, semFatiaDosEpicos } from "../migracao/mapa.mjs";
+import { fichasDaMigracao } from "../migracao/reversa.mjs";
 import { situacao as situacaoDosRequisitos } from "../requisitos/requisitos.mjs";
 import { migracaoDoProjeto } from "../migracao/sincronia.mjs";
-import { conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, lerCronograma, ultimoUtil } from "../calculo/cronograma.mjs";
+import { cargaDeRevisao, conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, lerCronograma, ultimoUtil } from "../calculo/cronograma.mjs";
 import { tipoDe } from "../projeto/modo.mjs";
 import { roadmapDaEquipe } from "../calculo/roadmap.mjs";
 import { lerSecao, lerTexto } from "../projeto/texto.mjs";
@@ -261,6 +262,15 @@ function precedenciasDe({ backlog, itens, hoje, cron, fechado, dias }) {
     itens: xs.filter((x) => rede.deps.has(x.id)).map((x) => { const q = c?.itens.get(x.id); return { id: x.id, titulo: x.titulo, status: x.status, tamanho: x.tamanho, release: card.get(x.id)?.release ?? null, concluida: x.status === "concluida", deps: rede.deps.get(x.id), folga: q?.folga ?? null, critico: q?.critico ?? false, periodo: cron?.onde.get(x.id.toLowerCase())?.nome ?? null }; }) };
 }
 
+/** A carga de revisão dos períodos do cronograma gravado contra o `revisoes_semana` da equipe (a reforçada pesa 2); só avisa.
+ *  Nulo sem cronograma ou sem ninguém com o campo. */
+function revisaoDe({ raiz, plan, cron, membros, semanas }) {
+  if (!cron?.periodos.length || !Array.isArray(membros)) return null;
+  const reforcada = new Set(fichasDaMigracao(raiz, plan).filter((d) => d.verificacao === "reforçada").map((d) => String(d.id).toLowerCase()));
+  const periodos = cargaDeRevisao({ periodos: cron.periodos, pesoDe: (id) => (reforcada.has(String(id).toLowerCase()) ? 2 : 1), membros, semanas });
+  return periodos && { periodos, acima: periodos.filter((p) => p.acima).map((p) => p.periodo) };
+}
+
 /** Os requisitos com a situação e as fatias de cada um (o `sabia requisitos situacao`), para a subaba do Backlog. */
 function requisitosDe(raiz, hoje) {
   try {
@@ -313,6 +323,7 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
     roadmap,
     metricas,
     precedencias: precedenciasDe({ backlog, itens, hoje, cron, fechado, dias: duracoesDe({ acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }),
+    revisao: revisaoDe({ raiz, plan: PLAN, cron, membros: eq?.membros, semanas: KB ? 1 : ac?.timebox_semanas || 2 }),
     burnup, conferencia: conf && { ...conf, faltam: conf.faltam.length, semDestino: conf.semDestino.length, periodos, unidade: KB ? "semana" : "sprint" }, migracao: temBacklog ? migracaoDoProjeto({ raiz, equipe: sigla, hoje, backlog, releaseDe }) : null, requisitos: requisitosDe(raiz, hoje), com_prazo: fechado ? [] : releasesComPrazo(roadmap, prev),
     // a release de cada fatia e bug (a do item ou a do épico pai), para o filtro das entregas
     release_de: releaseDe,
