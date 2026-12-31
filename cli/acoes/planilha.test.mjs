@@ -125,3 +125,10 @@ test("a aba Revisão: a carga de cada período do cronograma contra a capacidade
   assert.deepEqual(s1, { "Período": "Semana 1", Carga: 3, Capacidade: 2, Acima: "sim" });
   assert.equal(lerXlsx(fs.readFileSync(pasta({ ...MIGRA, "cronograma.md": cron, "equipe.json": equipe(undefined) }).sai())).has("Revisão"), false);
 });
+
+test("na migração, a aba Itens diz o tipo da fatia, o pronto quando e a verificação, da ficha; fora dela, não", () => {
+  const I = lerXlsx(fs.readFileSync(pasta(MIGRA).sai())).get("Itens"), d = (id) => I.find((l) => l.Item === id);
+  assert.deepEqual([d("bib-ft-002")["Tipo da fatia"], d("bib-ft-002")["Verificação"], d("bib-ft-001")["Pronto quando"]], ["paridade", "reforçada", "os cenários passando, a revisão aprovada e a conferência em homologação"]);
+  assert.deepEqual([d("bib-ft-003")["Tipo da fatia"], d("bib-ep-01")["Verificação"]], ["", ""]);
+  assert.equal("Tipo da fatia" in lerXlsx(fs.readFileSync(pasta().sai())).get("Itens")[0], false);
+});

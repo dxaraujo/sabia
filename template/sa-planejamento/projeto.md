@@ -94,7 +94,10 @@ Com a `migration/`, sem a linha **Molde**, a tabela de itens fica assim (o épic
 - **Fonte** dos itens: os ids das regras, separados por vírgula, com intervalo (`BIB-EMP-01..03`); a unit vai na frente
   quando o id se repete ou não é de regra (`emprestimo/RF-01`).
 - **Tipo de fatia** e **Verificação**: duas colunas a mais na tabela de itens, só com a `migration/` do Reversa. O tipo é
-  obrigatório em toda fatia: `fundação`, `especificação`, `implementação` ou `paridade`. A verificação é `padrão` ou `reforçada`;
+  obrigatório em toda fatia: `fundação`, `especificação`, `implementação` ou `paridade`. Pronto quando (o mesmo da aba Itens da
+  planilha): fundação, o critério conferido (build passando, deploy no ar); especificação, os cenários escritos, ainda falhando, e o
+  artefato aprovado; implementação, os cenários passando, a revisão aprovada e a conferência em homologação; paridade, os cenários de
+  paridade passando e as divergências revisadas com o dono do negócio. A verificação é `padrão` ou `reforçada`;
   vazia, sai da conta. O tamanho da fatia que leva cenários é o da conta deles (P até 5, M de 6 a 12, G acima): o declarado
   diferente é aviso, e vale o declarado. A fatia G ou de paridade com verificação `padrão` também é aviso.
   A coluna **Integração** (`sim` ou vazia, só com a `migration/`) marca a fatia de integração externa ou de sincronização com o

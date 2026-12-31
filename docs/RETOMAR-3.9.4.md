@@ -534,7 +534,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - item 25, passo 2: a tela (`perguntas` em `telas/migracao.mjs`) diz "· vencida" ao lado da data, com o ponto vermelho. Teste em
       `painel.test.mjs` (worker, `telaMigracao`). Suíte 640/640. Commit: "pergunta, passo 2" (`098ec30a`). O passo 3 (a planilha) fica no item 27,
       passo 3.
-  - [x] E5. item 26: a capacidade de revisão (aviso) (`aefa1ac6`..; a planilha e o relatório nos itens 27 e 28)
+  - [x] E5. item 26: a capacidade de revisão (aviso) (`aefa1ac6`, `4e89e460`, `c7fec882`; a planilha e o relatório nos itens 27 e 28)
     - feitos (ses_d362f0b23ffeUGsoiOu2q9pwTJ):
     - passo 1: `schemas/equipe.schema.json` `revisoes_semana` (inteiro ≥ 0, opcional); uma linha em `template/sa-planejamento/equipe.md`
       e em `fluxo/sa-planejamento/inicial/passos/equipe.md`. Teste em `cli/projeto/equipes.test.mjs` (`errosDe("equipe", …)`). Suíte
@@ -546,7 +546,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       gravado; o peso pela `verificacao` das fichas, por `fichasDaMigracao(raiz, plan)`, nova em `cli/migracao/reversa.mjs`, que o
       `itensDaCobertura` também usa; semanas: 1 no kanban, `timebox_semanas` (ou 2) no scrum); null sem cronograma ou sem o campo.
       Teste em `documentos.test.mjs`. Suíte 643/643. Commit: "revisão, passo 3". O passo 4 (planilha, relatório): itens 27 (passo 4) e 28.
-  - [ ] E5. item 27: a planilha
+  - [x] E5. item 27: a planilha (`2c76db14`..; com os passos 5 do 24, 3 do 25 e 4 do 26)
     - feitos (ses_d362f0b23ffeUGsoiOu2q9pwTJ):
     - passo 1: `cli/acoes/planilha/abas.mjs` `resumo`: com `B.unidade_de_conta === "cenário"`, "Cenários feitos N de M" no lugar de
       "Itens feitos" e o Ritmo em "cenários por <unidade>" (o "1 itens" de hoje fica como está). Teste em `cli/acoes/planilha.test.mjs`
@@ -558,7 +558,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `reversa.mjs`) depois de Até; sem `volta`, não é amarela e não volta. Teste em `planilha.test.mjs`. Suíte 646/646. Commit: "planilha, passo 3".
     - passo 4 (o passo 4 do item 26): aba nova "Revisão" (Período, Carga, Capacidade, Acima sim/não) de `doc.revisao`, depois de
       "Não vai"; não sai sem `doc.revisao`. Teste em `planilha.test.mjs`. Suíte 647/647. Commit: "planilha, passo 4".
-    - em andamento: passo 5
+    - passo 5: aba Itens, com fichas da migração, as colunas Tipo da fatia, Pronto quando e Verificação (depois de Responsável);
+      `estadoDo` ganha `fichas` (Map id → ficha, por `fichasDaMigracao`); o texto curto em `PRONTO_QUANDO` (`cli/migracao/fatias.mjs`),
+      repetido no template `sa-planejamento/projeto.md` (Tipo de fatia). Fora da migração, nada muda. Teste em `planilha.test.mjs`.
+      Suíte 648/648. Commit: "planilha, passo 5".
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).

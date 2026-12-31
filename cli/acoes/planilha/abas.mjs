@@ -2,6 +2,7 @@
 import path from "node:path";
 import { MAPA, dosCenarios, lerMapa } from "../../migracao/mapa.mjs";
 import { situacaoDaPergunta } from "../../migracao/reversa.mjs";
+import { PRONTO_QUANDO } from "../../migracao/fatias.mjs";
 import { dataBr } from "../../projeto/datas.mjs";
 import { tabela, valorDaCelula } from "../../projeto/tabela.mjs";
 import { chave, NOMES } from "./estado.mjs";
@@ -31,7 +32,14 @@ function resumo({ raiz, nome, st, doc, backlog }, agora) {
   return { nome: "Resumo", ficha: true, colunas: [{ larg: 28 }, { larg: 80 }], linhas };
 }
 
-const itens = (backlog, releases, volta) => aba("Itens", backlog, [
+// na migração, o tipo da fatia, o que a faz pronta e a verificação, da ficha
+const daFicha = (fichas) => (fichas.size ? [
+  ["Tipo da fatia", 14, (l) => fichas.get(chave(l.id))?.tipo_fatia ?? ""],
+  ["Pronto quando", 48, (l) => PRONTO_QUANDO[fichas.get(chave(l.id))?.tipo_fatia] ?? ""],
+  ["Verificação", 12, (l) => fichas.get(chave(l.id))?.verificacao ?? ""],
+] : []);
+
+const itens = (backlog, releases, volta, fichas) => aba("Itens", backlog, [
   ["Item", 14, (l) => l.id],
   ["Tipo", 12, celula("tipo")],
   ["Título", 48, celula("título")],
@@ -39,6 +47,7 @@ const itens = (backlog, releases, volta) => aba("Itens", backlog, [
   ["Prioridade", 12, (l) => volta("item", l.id, "Prioridade"), { volta: true, lista: ["crítica"] }],
   ["Tamanho", 10, celula("tamanho")],
   ["Responsável", 18, celula("responsável")],
+  ...daFicha(fichas),
   ["Épico", 14, celula("pai")],
   ["Release", 12, (l) => volta("item", l.id, "Release"), { volta: true, lista: releases.filter((r) => !r.subs?.length && !r.concluida_em).map((r) => r.release) }],
   ["Depende de", 24, celula("depende de")],
@@ -125,7 +134,7 @@ export function abasDoProjeto(estado, { agora }) {
   const { doc, backlog, cobertura, valores, ler } = estado, volta = (tipo, id, campo) => valores.get(`${tipo}|${chave(id)}|${campo}`) ?? "";
   const releases = (doc.roadmap?.releases ?? []).flatMap((r) => [r, ...(r.subs ?? []).map((s) => ({ ...s, dentro: r.release }))]);
   const abas = [
-    resumo(estado, agora), itens(backlog, releases, volta), cronograma(backlog, doc.precedencias, volta), abaDasReleases(releases),
+    resumo(estado, agora), itens(backlog, releases, volta, estado.fichas ?? new Map()), cronograma(backlog, doc.precedencias, volta), abaDasReleases(releases),
     perguntas(cobertura, volta, agora.toISOString().slice(0, 10)), naoVai(cobertura, volta), revisao(doc.revisao), mapa(ler), conferencia(doc.conferencia),
   ].filter((a) => a.linhas.length);
   return [...abas, { ...aba("Base", [["equipe", estado.sigla ?? ""], ...valores], [["Chave", 40, ([k]) => k], ["Valor", 40, ([, v]) => v]]), oculta: true }];

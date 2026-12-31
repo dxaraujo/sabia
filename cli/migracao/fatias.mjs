@@ -20,6 +20,14 @@ export function entradaDoCenario(c, { fatia, especificacao }) {
   return especificacao.concluida_em ?? null;
 }
 
+/** O "pronto quando" de cada tipo de fatia, curto: a aba Itens da planilha; o template `sa-planejamento/projeto.md` repete o texto. */
+export const PRONTO_QUANDO = {
+  "fundação": "o critério conferido (build passando, deploy no ar)",
+  "especificação": "os cenários escritos, ainda falhando, e o artefato aprovado",
+  "implementação": "os cenários passando, a revisão aprovada e a conferência em homologação",
+  "paridade": "os cenários de paridade passando e as divergências revisadas com o dono do negócio",
+};
+
 /** A verificação: reforçada na G, na de paridade e na que tem a marca de integração externa ou sincronização com o legado; senão,
  *  padrão. → "padrão" | "reforçada" */
 export const verificacaoDe = ({ tamanho, tipo_fatia, integracao = false }) => (tamanho === "G" || tipo_fatia === "paridade" || integracao ? "reforçada" : "padrão");
