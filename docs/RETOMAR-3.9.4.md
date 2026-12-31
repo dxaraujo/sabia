@@ -52,7 +52,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
 | 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | terminado (`460160d4`, `0c2eed6e`, `a3243d8f`, `55b776ca`) |
 | 30/12 | ses_d36726169ffeqm4W9lQlaxfoMA | E4, itens 10, 11, 21 e 22 | terminado (03b69dd7, 2f536905, a721e3ca, 24fb7868, 0902c7fe, d34d0bf0, 572e1231, db402c2c e o do item 22, passo 2) |
-| 30/12 | ses_d36611e08ffeQW4Qti9dCC7ytn | E5, item 23 (burn-up por cenários) | terminado (`014b260b`, `7e04cc79`, `a80c55b0`, `6fe319b5`, `a0efb608`, `b7fadbf6` e o do passo 7) |
+| 30/12 | ses_d36611e08ffeQW4Qti9dCC7ytn | E5, item 23 (burn-up por cenários) | terminado (`014b260b`, `7e04cc79`, `a80c55b0`, `6fe319b5`, `a0efb608`, `b7fadbf6`, `a2fe8887`) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -470,7 +470,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     (item 2 e resumo); `fluxo/sa-desenvolver/encerrar/passos/aprovacao.md` (Entrada com a ficha; item 1: sem aprovação → 🔴 "sem a revisão
     do MR", sem o 🔎 → 🔴 "sem a segunda revisão, a homologação", sem travar, pelo item 5). O `revisor.md` não mudou (quem revisa é o
     mesmo). Suíte 621/621. Commit: este ("3.9.4, entrega 4: a verificação reforçada na revisão e no merge").
-  - [x] E5. item 23: o burn-up por cenários (`014b260b`..o do passo 7)
+  - [x] E5. item 23: o burn-up por cenários (`014b260b`..`a2fe8887`)
     - feitos: passos (c) 1 a 7 de `docs/plano-3.9.4-entregas-4-e-5.md` (ses_d36611e08ffeQW4Qti9dCC7ytn)
     - passo 1: `cli/migracao/fatias.mjs` `pesoDosCenarios` (sem `@meta`; o `tamanhoPorCenarios` o usa) e `entradaDoCenario(c, { fatia,
       especificacao })` (`@paridade:` ou sem especificação → `fatia.entrou_em`; senão o `concluida_em` dela, `null` se aberta); testes em
