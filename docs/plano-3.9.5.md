@@ -151,3 +151,42 @@ seção); depois de cada mudança, o mesmo conjunto de frases tem de continuar l
 - **Risco:** é mudança de texto da fonte (pede aprovação, regra do dono); dividir pode perder a regra que vale para todos os tipos.
 - **Passo pequeno:** um commit por texto, sem trocar frase, só mover; a prova do passo 0 (as mesmas frases continuam no que o fluxo
   lê) mais a avaliação.
+
+Conferido: fora dos testes, só `escrever.mjs:84` e `:241` geram link `SKILL.md#fluxo-…` (grep em `cli/`), então o ponto 1 mexe em dois lugares.
+
+## 5. Perguntas que restam
+
+Só as que bloqueiam e que nenhum documento responde. Os documentos dizem *que* a avaliação vem antes e depois e mede acerto e tokens
+(`skills.md:13`, `pedido.md:72`), não *como*.
+
+**P1. O que é "acerto"?** (bloqueia tudo: sem ele não há "o acerto não caiu")
+- a) A **taxa de merge** do ticket, como a medida pública (`mercado.md:30`).
+- b) **Asserções por caso** julgadas por um avaliador, com a taxa de asserções cumpridas (`skill-creator`, `SKILL.md:246-252`;
+  o molde do BMAD, "casos por agente", `mercado.md:29`).
+- c) **O agente seguiu o fluxo**: os arquivos que ele gravou no projeto batem com o esperado, comparados pela `foto` como o
+  `comportamento.mjs` já faz com o CLI (`ambiente.mjs:50-56`, `comportamento.mjs:2-8`).
+
+**P2. Que tarefas, e quantas?**
+- a) 50 tickets, como a Uvik (`mercado.md:30`).
+- b) Casos por skill/agente, como o BMAD (`mercado.md:29`) e o `skill-creator` (`evals/` por skill, `SKILL.md:145`): começando
+  pelas trilhas mais longas (`sa-refinar.detalhar`, `sa-prd.prd`, `sa-refinar.moldar`, `sabia skills medir`) e as skills do ponto 1
+  (sa-status, sa-elm, `skills.md:8`).
+- c) Os fluxos rodados num projeto de exemplo (`kanban-aberto`, o de `skills.md:3`, ou os quatro de `exemplos.test.mjs:21`).
+
+**P3. Que modelo e que agente rodam a avaliação, e quantas rodadas por caso?** Nenhum documento diz. Base escrita: os dois alvos
+instalados (Kiro e opencode, `mercado.md:34`); o `skill-creator` roda em subagente e dá média ± desvio, o que pede mais de uma rodada
+(`SKILL.md:252`); a medida pública tem margem de 10 pontos e não foi repetida (`mercado.md:31,64`), então uma rodada só não distingue.
+- a) Um alvo (opencode) e um modelo, N rodadas por caso (N a definir).
+- b) Os dois alvos.
+
+**P4. Quem julga?**
+- a) Um subagente avaliador (`agents/grader.md`), ou a comparação cega A/B (`agents/comparator.md`) do `skill-creator`.
+- b) Script determinístico sobre os arquivos gravados (o modelo do `comportamento.mjs`).
+- c) O Daniel, pelo visualizador `eval-viewer` (`SKILL.md:17`).
+
+**P5. Onde a avaliação mora?** `evals/` dentro de cada skill (`skill-creator`, `SKILL.md:145`) entraria no pacote compilado
+(`escrever.mjs` copia a árvore de `skills/<s>/`, `:229-246`); a alternativa escrita é ao lado das réguas da revisão,
+`docs/revisao/comportamento/` (na sabia-revisao). Não bloqueia o desenho, mas bloqueia o primeiro commit.
+
+**P6. O ponto 1 e o 3 mudam texto que o agente lê** (`agentes.mjs:24` "da tabela de cada fluxo no SKILL.md"; a linha da entrada,
+`escrever.mjs:241`; a divisão do `cadastro.md`), e texto só muda com aprovação (regra do dono). Pedir a aprovação junto com a P1?
