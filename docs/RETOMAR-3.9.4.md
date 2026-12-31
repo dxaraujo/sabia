@@ -424,7 +424,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `fluxo/sa-desenvolver/iniciar/passos/assumir.md` (a P migrada na `rapida`, nunca `trivial`, R14);
       `skills/sabia/references/reversa.md` (a exceção da `migration/` e a linha do `sa-plano.plano`). Suíte 621/621 (os testes de
       compilação dos fluxos e templates nela). Commit: este ("3.9.4, entrega 3: os fluxos do plano da fatia migrada").
-- [ ] Fechamento da 3.9.4 (31/12): CHANGELOG e versão; PR `v3.9.4` → `main` para o CI (Linux, macOS, Windows); merge; tag
+- [x] Fechamento da 3.9.4 (31/12; PR #24 verde nos 17 jobs, merge fast-forward na `main` em `14ab6075`, tag `sabia-3.9.4`, push; falta só o Daniel publicar): CHANGELOG e versão; PR `v3.9.4` → `main` para o CI (Linux, macOS, Windows); merge; tag
   `sabia-3.9.4`; push; avisar o Daniel para publicar. Teste instável visto duas vezes: `cli/acoes/gravar-na-base.test.mjs` ("o que foge
   das regras do backlog é recusado"); se cair no CI, investigar.
   - CHANGELOG (seção 3.9.4), versão 3.9.4 (cli/package.json, package-lock, plugin.json, README `requer`), impacto 3.9.4 (o projeto com molde: refaz ou acrescenta) e o teste `atualizacao.test.mjs:99`. Suíte 654/654. Commit `c7f8bd42`. Falta: PR, CI, merge, tag.
