@@ -502,7 +502,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - em andamento (ses_d3643ae4bffeA6bfQjFT22sYy8): a. a dica do ponto do burn-up em cenários; b. o cenário que volta a falhar na
       Conferência; c. os passos (c) dos itens 24 e 25 de `docs/plano-3.9.4-entregas-4-e-5.md`
     - a.: `cli/painel/navegador/telas/burnup.mjs` `dicaDo`: "Entrou/Saiu N cenário(s)" com `B.unidade_de_conta === "cenário"`; fora,
-      "item/itens". Teste em `cli/painel/painel.test.mjs` (worker, o `dicaDo` com um `gr` falso). Suíte 634/634. Commit: "a dica do ponto".
+      "item/itens". Teste em `cli/painel/painel.test.mjs` (worker, o `dicaDo` com um `gr` falso). Suíte 634/634. Commit: "a dica do ponto" (`16ee750b`).
+    - b.: nada a mudar: a Conferência já mostra o cenário que volta a falhar (`conferenciaDe`, `cli/migracao/mapa.mjs:144-152`: em
+      `faltam`, `porque: "falhou"`; nos pontos, `caiu`), em regras e em cenários (testes em `mapa.test.mjs:181-199` e `:265`); o burn-up
+      não baixa porque o feito é pelo item concluído (passo 6 do item 23).
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
