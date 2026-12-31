@@ -471,6 +471,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     do MR", sem o 🔎 → 🔴 "sem a segunda revisão, a homologação", sem travar, pelo item 5). O `revisor.md` não mudou (quem revisa é o
     mesmo). Suíte 621/621. Commit: este ("3.9.4, entrega 4: a verificação reforçada na revisão e no merge").
   - [ ] E5. item 23: o burn-up por cenários
+    - em andamento: passos (c) 1 a 7 de `docs/plano-3.9.4-entregas-4-e-5.md` (ses_d36611e08ffeQW4Qti9dCC7ytn)
+    - passo 1: `cli/migracao/fatias.mjs` `pesoDosCenarios` (sem `@meta`; o `tamanhoPorCenarios` o usa) e `entradaDoCenario(c, { fatia,
+      especificacao })` (`@paridade:` ou sem especificação → `fatia.entrou_em`; senão o `concluida_em` dela, `null` se aberta); testes em
+      `fatias.test.mjs`. Suíte 627/627. Commit: "burn-up, passo 1".
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha

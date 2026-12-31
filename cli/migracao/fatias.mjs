@@ -5,8 +5,18 @@ import { escreverFeature } from "../projeto/cenarios.mjs";
 /** O tamanho pelos cenários de `lerFeature` (o Esquema do Cenário vale 1; o cenário-meta, com `@meta`, não conta): P até 5, M de 6
  *  a 12, G acima de 12. Com decisão aberta ou com a marca de integração externa ou sincronização com o legado, G. → "P" | "M" | "G" */
 export function tamanhoPorCenarios(cenarios, { aberta = false, integracao = false } = {}) {
-  const n = cenarios.filter((c) => !(c.tags ?? []).includes("@meta")).length;
+  const n = pesoDosCenarios(cenarios);
   return aberta || integracao || n > 12 ? "G" : n > 5 ? "M" : "P";
+}
+
+/** Quantos cenários contam: os de `lerFeature` sem o `@meta` (o Esquema do Cenário vale 1). → número */
+export const pesoDosCenarios = (cenarios) => cenarios.filter((c) => !(c.tags ?? []).includes("@meta")).length;
+
+/** O dia em que o cenário entra no burn-up: o copiado de `parity_tests/` (com `@paridade:`) entra com a fatia (`entrou_em`); o escrito
+ *  pela de especificação, no `concluida_em` dela (aberta: ainda não entrou, `null`); sem fatia de especificação, com a fatia. */
+export function entradaDoCenario(c, { fatia, especificacao }) {
+  if ((c.tags ?? []).some((t) => t.startsWith("@paridade:")) || !especificacao) return fatia.entrou_em ?? null;
+  return especificacao.concluida_em ?? null;
 }
 
 /** A verificação: reforçada na G, na de paridade e na que tem a marca de integração externa ou sincronização com o legado; senão,

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lerFeature } from "../projeto/cenarios.mjs";
-import { epicoNumerado, featureDaFatia, tagDeOrigem, tamanhoPorCenarios, tituloDePrefixo, verificacaoDe } from "./fatias.mjs";
+import { entradaDoCenario, epicoNumerado, featureDaFatia, pesoDosCenarios, tagDeOrigem, tamanhoPorCenarios, tituloDePrefixo, verificacaoDe } from "./fatias.mjs";
 
 const feature = (n, extra = "") => lerFeature(`# language: pt\nFuncionalidade: Empréstimo\n${Array.from({ length: n }, (_, k) => `  Cenário: c${k + 1}\n    Dado algo\n    Então outro\n`).join("")}${extra}`).cenarios;
 
@@ -17,6 +17,18 @@ test("tamanho: o Esquema do Cenário vale 1, com quantos exemplos tiver; o cená
   const c = feature(5, esquema + meta);
   assert.deepEqual([c.length, tamanhoPorCenarios(c)], [7, "M"]);
   assert.equal(tamanhoPorCenarios(feature(5, meta)), "P");
+});
+
+test("o peso dos cenários: sem o @meta; o Esquema do Cenário vale 1", () => {
+  const meta = "  @meta\n  Cenário: o teste falha se voltar\n    Dado algo\n    Então outro\n";
+  assert.deepEqual([pesoDosCenarios(feature(3, meta)), pesoDosCenarios([])], [3, 0]);
+});
+
+test("a entrada do cenário: o de parity_tests/ com a fatia; o da especificação quando ela fecha; sem ela, com a fatia", () => {
+  const paridade = { tags: ["@CT-001", "@paridade:emp.feature:o_limite"] }, escrito = { tags: ["@CT-002"] };
+  const fatia = { entrou_em: "2026-01-05" }, fechada = { concluida_em: "2026-02-10" }, aberta = { status: "em andamento" };
+  assert.deepEqual([paridade, escrito].map((c) => entradaDoCenario(c, { fatia, especificacao: fechada })), ["2026-01-05", "2026-02-10"]);
+  assert.deepEqual([entradaDoCenario(escrito, { fatia, especificacao: aberta }), entradaDoCenario(escrito, { fatia })], [null, "2026-01-05"]);
 });
 
 test("verificação: reforçada na G, na de paridade e com integração; senão, padrão", () => {
