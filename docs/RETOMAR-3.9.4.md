@@ -56,7 +56,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | terminado (`16ee750b`, `af6076a5`, `ba732b0b`, `15449c8c`, `94442122`, `d08523fa` `098ec30a`) |
 | 30/12 | ses_d362f0b23ffeUGsoiOu2q9pwTJ | E5, itens 26 e 27 (capacidade de revisão; a planilha) | terminado (`aefa1ac6`, `4e89e460`, `c7fec882`, `2c76db14`, `1b9c759c`, `b3da57d1`, `8326ba56`, `f09e1744`) |
 | 30/12 | ses_d36224bbbffe239UzraZ8XAv7J | E5, item 28 (o relatório) | terminado (`e2e1db33`, `38baae45`, `5171801a`, `e65f307d` `52f38dad`) |
-| 31/12 | (o próximo) | fechamento: CHANGELOG e versão | em curso |
+| 31/12 | ses_d35f349f1ffe2vMICWy07JUn9V | fechamento: CHANGELOG e versão | em curso |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
