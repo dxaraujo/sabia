@@ -104,7 +104,8 @@ Com a `migration/`, sem a linha **Molde**, a tabela de itens fica assim (o épic
 - **Perguntas**: `Até` é opcional: sem ela, é a véspera do período da primeira fatia que a pergunta segura. O que falta decidir (no Reversa, a lacuna 🔴), com o dono e as fatias que
   segura; ao gravar, cada uma ganha um id (`PER-01`), que o Em aberto da ficha cita. Com a `migration/`, o processo do escopo
   sem extração (`npx sabia reversa migracao`, Processos sem extração) pede uma pergunta com ele na Fonte, que segura a release,
-  ou uma linha do Não vai; sem nenhuma das duas, o `npx sabia projeto` recusa.
+  ou uma linha do Não vai; sem nenhuma das duas, o `npx sabia projeto` recusa. A pergunta segura as fatias das regras que ela cita
+  na Fonte; a que não segura, o `npx sabia projeto` recusa.
 - **Não vai**: as regras que o sistema novo não terá, com o motivo dito pela pessoa. As colunas `Em` e `Aprovado por` são opcionais aqui: sem
   elas, valem o dia e quem gravou. Ficam no `cobertura.md` e no mapa. Com a `migration/`, a coluna **Código morto** (`sim` ou
   vazia) marca a descartada (`BR-DESCARTAR`) que não deve voltar: o agente a propõe lendo a Justificativa, quem tem `produto`

@@ -48,7 +48,8 @@ O inventário confirmado. Com a `migration/`, sem molde: as decisões do passo `
 - O que não é unit também é item: a fundação (acesso, integrações), a carga dos dados e a virada. A ordem padrão é
   fundação → dados → regras → telas → virada.
 - As tabelas Perguntas, Já existe e Não vai do template: o que já existe leva o lugar no sistema novo, e cada pergunta com o dono e as fatias que ela segura.
-  O prazo da pergunta sai do cronograma: a véspera do período da primeira fatia que ela segura.
+  O prazo da pergunta sai do cronograma: a véspera do período da primeira fatia que ela segura. A pergunta segura as fatias das
+  regras que ela cita na Fonte (com a `migration/`, sem isso o `npx sabia projeto` recusa).
 - A ficha da fatia cita os ids das regras, a casa do molde e as perguntas que a seguram, e a verificação dela já compara com o legado: não crie item só de "testar paridade", salvo um antes
   da virada, que confere o Já existe. Regra que diz o que o sistema não faz pede um cenário que falha se ele fizer. Com a
   `migration/`, não há casa: a ficha leva as regras inteiras (com a fonte no `requirements.md` da unit), o tipo, a verificação

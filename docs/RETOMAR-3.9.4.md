@@ -51,7 +51,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` `063ac660`) |
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
 | 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | terminado (`460160d4`, `0c2eed6e`, `a3243d8f`, `55b776ca`) |
-| 30/12 | ses_d36726169ffeqm4W9lQlaxfoMA | E4, itens 10, 11, 21 e 22 | em curso |
+| 30/12 | ses_d36726169ffeqm4W9lQlaxfoMA | E4, itens 10, 11, 21 e 22 | terminado (03b69dd7, 2f536905, a721e3ca, 24fb7868, 0902c7fe, d34d0bf0, 572e1231, db402c2c e o do item 22, passo 2) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -447,8 +447,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - item 11, passo 3: `fluxo/sa-planejamento/projeto/passos/releases.md`, passo 1: quantas releases a troca leva pela estratégia
       (Strangler Fig, Big Bang, Parallel Run; a recomendada é proposta) e os Contras dizem a release que só fecha com o fluxo inteiro.
       Só texto. Suíte 623/623. Commit: este. Itens 10 e 11 feitos.
-  - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
-    - em andamento: item 22 (ses_d36726169ffeqm4W9lQlaxfoMA)
+  - [x] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
     - item 21, passo 1: `cli/conferencia/conferencia.mjs`: `regrasSemCenario(d, feature, { espera })` (não exportada; os ids depois do
       `§` de `d.regras[].fonte` sem cenário com `@<id>`); `conferirDocumento` recebe `migracao` e `espera` no ctx e avisa (`trava: false`)
       "EMP-03 está na fatia e nenhum cenário do <feature> a cita (@EMP-03)" só com `migracao.decidida`, `tipo_fatia` implementação ou
@@ -459,7 +458,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - item 22, passo 1: `cli/acoes/projeto-do-rascunho/migracao.mjs`: `errosDasPerguntas` (não exportada, em `errosDaMigracao`): a
       pergunta cuja Fonte cita uma regra (pelo `leitorDeIds` com os apelidos) que está numa fatia (`cob.porItem`) e não a segura é erro
       "a pergunta \"…\" cita EMP-06, que está em F2: ela segura F2". Teste em `cli/migracao/reversa.test.mjs` ("a pergunta que cita a
-      regra"); o exemplo `cli/exemplos/migracao.mjs` segue sem erro (sincronia e comandos). Suíte 625/625. Commit: este.
+      regra"); o exemplo `cli/exemplos/migracao.mjs` segue sem erro (sincronia e comandos). Suíte 625/625. Commit `db402c2c`.
+    - item 22, passo 2: `template/sa-planejamento/projeto.md` (Perguntas) e `fluxo/sa-planejamento/projeto/passos/itens.md`: "a pergunta
+      segura as fatias das regras que ela cita". Só texto. Suíte 625/625. Commit: este. Itens 21 e 22 feitos.
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
     `sa-revisar.mr.veredito` pede antes de aprovar; na `tipo_fatia: paridade`, o lote de paridade próprio vale no lugar dela (só
