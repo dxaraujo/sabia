@@ -53,7 +53,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | terminado (`460160d4`, `0c2eed6e`, `a3243d8f`, `55b776ca`) |
 | 30/12 | ses_d36726169ffeqm4W9lQlaxfoMA | E4, itens 10, 11, 21 e 22 | terminado (03b69dd7, 2f536905, a721e3ca, 24fb7868, 0902c7fe, d34d0bf0, 572e1231, db402c2c e o do item 22, passo 2) |
 | 30/12 | ses_d36611e08ffeQW4Qti9dCC7ytn | E5, item 23 (burn-up por cenários) | terminado (`014b260b`, `7e04cc79`, `a80c55b0`, `6fe319b5`, `a0efb608`, `b7fadbf6`, `a2fe8887`) |
-| 30/12 | (o próximo) | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | em curso |
+| 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | em curso |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
