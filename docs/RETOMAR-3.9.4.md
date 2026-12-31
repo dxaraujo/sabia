@@ -482,7 +482,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 3: `cli/calculo/burnup.mjs` `pesoNoDia(cenarios, d)` (interno): 1 sem `cenarios`; com, os cenários do item com `em <= d`
       (o item concluído até `d` conta todos; fora do mapa, 0); `fotoDe(conta, { cenarios })`, `crescimentoDe(…, { cenarios })` e
       `burnupDoProjeto({ …, cenarios })` (total, feitos e pontos em cenários, `unidade_de_conta: "cenário"`). Teste em `burnup.test.mjs`.
-      Suíte 629/629. Commit: "burn-up, passo 3".
+      Suíte 629/629. Commit: "burn-up, passo 3" (`a80c55b0`).
+    - passo 4: `cli/calculo/metricas.mjs` `amostraDaPrevisao(…, { peso })` e `previsaoDe(…, { peso })`: a vazão soma `peso(item)` (padrão
+      1). Teste em `metricas.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 4".
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha

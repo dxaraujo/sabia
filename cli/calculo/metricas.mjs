@@ -117,13 +117,14 @@ const SPRINT = /^\d{4}\/Sprint \d+$/;
  *  na sprint que acabou). No `kanban` (o ciclo do `kanban.md`), um por semana fechada (segunda a domingo), da primeira
  *  com entrega à anterior à de `hoje`. O período sem entrega conta zero. `itens`, os do backlog ({ tipo, concluida_em }).
  *  `aPartirDe` (a sprint `AAAA/Sprint nn`, só no scrum, ou a data): o que vem antes fica `fora` do sorteio; se depois
- *  dele sobra menos que o mínimo, vale o histórico todo, com aviso. → { modo, unidade, periodos: [{ periodo, inicio,
+ *  dele sobra menos que o mínimo, vale o histórico todo, com aviso. `peso(item)`: quanto cada entrega vale na vazão (1; na migração
+ *  com cenários, os da fatia). → { modo, unidade, periodos: [{ periodo, inicio,
  *  fim, vazao, fora }] (do mais antigo ao mais novo), amostras, pouco (abaixo do mínimo), curto (abaixo do
  *  recomendado), avisos, calendario }. */
-export function amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe = null } = {}) {
+export function amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe = null, peso = () => 1 } = {}) {
   const modo = ciclos.some((c) => c.kanban) ? "kanban" : "scrum", M = MINIMO[modo], avisos = [];
-  const datas = itens.filter((x) => ENTREGA.has(x.tipo) && ehData(x.concluida_em)).map((x) => x.concluida_em);
-  const conta = (de, ate) => datas.filter((d) => d >= de && d <= ate).length;
+  const feitas = itens.filter((x) => ENTREGA.has(x.tipo) && ehData(x.concluida_em)), datas = feitas.map((x) => x.concluida_em);
+  const conta = (de, ate) => feitas.filter((x) => x.concluida_em >= de && x.concluida_em <= ate).reduce((n, x) => n + peso(x), 0);
   let periodos = [];
   if (modo === "scrum") {
     const todas = ciclos.filter((s) => s.inicio && s.fim).sort((a, b) => a.inicio.localeCompare(b.inicio));
@@ -189,8 +190,8 @@ export function monteCarlo(amostras, { rodadas = 10000, semente = 1, teto = 520 
 
 /** A previsão: a amostra (`amostraDaPrevisao`) e, com o mínimo de períodos, o Monte Carlo dela. → { ...amostra, mc }
  *  ou nulo sem período fechado. */
-export function previsaoDe(ciclos, itens, hoje, { aPartirDe = null, rodadas = 10000, semente = 1 } = {}) {
-  const a = amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe });
+export function previsaoDe(ciclos, itens, hoje, { aPartirDe = null, rodadas = 10000, semente = 1, peso } = {}) {
+  const a = amostraDaPrevisao(ciclos, itens, hoje, { aPartirDe, peso });
   if (!a.periodos.length) return null;
   return { ...a, mc: a.pouco ? null : monteCarlo(a.amostras, { rodadas, semente }) };
 }

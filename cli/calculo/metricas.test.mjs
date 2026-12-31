@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { entregasDaSprint, historicoDe, metricasDoProjeto, secaoMetricas } from "./metricas.mjs";
+import { amostraDaPrevisao, entregasDaSprint, historicoDe, metricasDoProjeto, previsaoDe, secaoMetricas } from "./metricas.mjs";
 import { sprintsDe } from "../projeto/ciclo.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-metricas-"));
@@ -81,4 +81,14 @@ test("métricas: o tempo em revisão vem da Execução do status.json da pasta d
   por(".kiro/specs/pab-ft-003-c/status.json", status("pab-ft-003", 5, 600));
   assert.deepEqual(metricasDoProjeto({ projeto: p, agora }).fluxo.revisao, { itens: 2, p50_horas: 1, p85_horas: 3, voltas_media: 1, taxa_retrabalho: 50 });
   assert.equal(metricasDoProjeto({ projeto: projeto("sem-execucao"), agora }).fluxo.revisao, null);
+});
+
+test("previsão: cada entrega vale o `peso` dela na vazão (padrão 1)", () => {
+  const sprint = (n, inicio, fim, aberta = false) => ({ chave: `2026/Sprint ${n}`, inicio, fim, aberta, itens: [] });
+  const ciclos = [sprint(4, "2026-12-14", "2026-12-27", true), sprint(3, "2026-11-30", "2026-12-11"), sprint(2, "2026-11-16", "2026-11-27"), sprint(1, "2026-11-02", "2026-11-13")];
+  const itens = [["a", "fatia", "2026-11-05"], ["b", "bug", "2026-11-20"], ["c", "fatia", "2026-11-21"], ["d", "fatia", "2026-12-03"]].map(([id, tipo, concluida_em]) => ({ id, tipo, concluida_em }));
+  const peso = (x) => ({ a: 3, b: 0, c: 2, d: 5 })[x.id];
+  assert.deepEqual(amostraDaPrevisao(ciclos, itens, "2026-12-21").amostras, [1, 2, 1]);
+  assert.deepEqual(amostraDaPrevisao(ciclos, itens, "2026-12-21", { peso }).amostras, [3, 2, 5]);
+  assert.deepEqual(previsaoDe(ciclos, itens, "2026-12-21", { peso }).amostras, [3, 2, 5]);
 });
