@@ -65,6 +65,17 @@ test("o que a migração do Reversa deixou além das regras, e o agente do que f
   assert.match(textoDoAlvo(lerAlvo(path.join(sdd, "multa"))), /não rodou/);
 });
 
+test("a estratégia do migration_strategy.md: a escolhida, ou a recomendada a confirmar", () => {
+  const modelo = (decisao) => `# Migration Strategy\n\n## Estratégias avaliadas\n\n### Estratégia A: Strangler Fig\n- **Descrição**: por partes\n- **Trade-offs**:\n  - Prós: risco baixo\n  - Contras: convivência longa; dois bancos\n\n### Estratégia B: Big Bang\n- **Trade-offs**:\n  - Prós: rápido\n  - Contras:\n    - uma janela só\n\n## Recomendação do Strategist\n- **Estratégia recomendada**: A\n\n## Decisão humana\n- **Estratégia escolhida**: ${decisao}\n- **Quem decidiu**: <nome>\n`;
+  const ler = (decisao) => lerAlvo(pasta({ extra: { "migration/migration_strategy.md": modelo(decisao) } }).sdd);
+  assert.deepEqual(ler("B").estrategia, { nome: "Big Bang", escolhida: true, contras: ["uma janela só"] });
+  const a = ler("<A | B | C>");
+  assert.deepEqual(a.estrategia, { nome: "Strangler Fig", escolhida: false, contras: ["convivência longa", "dois bancos"] });
+  assert.match(textoDoAlvo(a), /\nEstratégia: Strangler Fig \(recomendada, a confirmar com quem tem produto\)\n {2}contra: convivência longa\n {2}contra: dois bancos\n/);
+  assert.match(textoDoAlvo(ler("B")), /Estratégia: Big Bang \(escolhida\)/);
+  const { sdd } = pasta(); assert.equal(lerAlvo(sdd).estrategia, null); assert.match(textoDoAlvo(lerAlvo(sdd)), /migration_strategy\.md: Strategist/);
+});
+
 test("os contextos do target_architecture.md e as units que cada um cita; sem eles, o contexto é a unit", () => {
   const arq = "# A\n\n## Componentes\n\n| Componente | Tipo |\n|---|---|\n| Multa | API |\n\n## Bounded contexts\n\n### BC-01: Circulação\n- **Responsabilidade**: o empréstimo e a multa do leitor\n\n### BC-02: Acervo\n- **Responsabilidade**: o catálogo\n\n## Notas\nmulta\n";
   const { sdd } = pasta({ extra: { "migration/target_architecture.md": arq } });

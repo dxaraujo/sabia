@@ -8,7 +8,7 @@ import { lerTexto, plural } from "../projeto/texto.mjs";
 
 const limpo = (x) => String(x ?? "").replace(/[*`~]/g, "").replace(/\s+/g, " ").trim(), nada = (x) => !limpo(x) || /^(—|-|n\/a|<.*>|\{\{.*\}\}.*)$/i.test(limpo(x));
 /** Cada arquivo da pasta migration/ e o comando do Reversa que o faz. */
-const AGENTES = { "migration_brief.md": "a entrevista do /reversa-migrate", "target_business_rules.md": "Curator", "discard_log.md": "Curator", "risk_register.md": "Strategist", "cutover_plan.md": "Strategist", "topology_decision.md": "Designer", "data_migration_plan.md": "Designer", "target_screens.md": "Screen Translator", "parity_specs.md": "Inspector" };
+const AGENTES = { "migration_brief.md": "a entrevista do /reversa-migrate", "target_business_rules.md": "Curator", "discard_log.md": "Curator", "risk_register.md": "Strategist", "migration_strategy.md": "Strategist", "cutover_plan.md": "Strategist", "topology_decision.md": "Designer", "data_migration_plan.md": "Designer", "target_screens.md": "Screen Translator", "parity_specs.md": "Inspector" };
 
 /** As linhas da tabela que está numa seção de título `secao` e tem as colunas pedidas: `cols` são { nome: regex }. A linha riscada
  *  não conta. */
@@ -35,6 +35,24 @@ function listaDaSecao(texto, secao, sub = null) {
     else if (pai && sub.test(pai) && !nada(it[2])) out.push(limpo(it[2]));
   }
   return out;
+}
+
+/** A estratégia do migration_strategy.md: a da "Decisão humana" (a letra ou o nome da "Estratégia escolhida"); sem ela, a da
+ *  "Recomendação do Strategist", com `escolhida: false`. Os Contras são o texto do "Contras:" (partido no ";") e os itens sob ele.
+ *  → { nome, escolhida, contras: [] } | null */
+function estrategiaDe(texto) {
+  const opcoes = [], marcas = {}; let secao = "", sob = false;
+  for (const l of texto.split(/\r?\n/)) {
+    const h = /^#{1,6}\s+(.*)$/.exec(l); if (h) { secao = limpo(h[1]); sob = false; const e = /^Estrat[ée]gia\s+([A-Z])\s*[:—-]\s*(.+)$/i.exec(secao); if (e && !nada(e[2])) opcoes.push({ letra: e[1].toUpperCase(), nome: limpo(e[2]), contras: [] }); continue; }
+    const it = /^(\s*)[-*]\s+(.*)$/.exec(l); if (!it) continue;
+    const m = /^\*\*([^*]+?):?\*\*:?\s*(.*)$/.exec(it[2].trim()); if (m && /^estrat[ée]gia (escolhida|recomendada)/i.test(m[1]) && !nada(m[2])) marcas[/escolhida/i.test(m[1]) ? "escolhida" : "recomendada"] = limpo(m[2]);
+    const o = opcoes.at(-1); if (!o || !/^Estrat[ée]gia\s+[A-Z]/i.test(secao)) continue;
+    const c = /^(?:\*\*)?Contras:?(?:\*\*)?:?\s*(.*)$/i.exec(it[2].trim());
+    if (c) { sob = it[1].length; o.contras.push(...c[1].split(/\s*;\s*/).map(limpo).filter((x) => !nada(x))); }
+    else if (sob !== false && it[1].length > sob && !nada(it[2])) o.contras.push(limpo(it[2])); else sob = false;
+  }
+  const qual = (x) => x && opcoes.find((o) => o.letra === x.toUpperCase() || sem(o.nome) === sem(x) || palavra(o.nome, x)), escolhida = qual(marcas.escolhida), o = escolhida ?? qual(marcas.recomendada);
+  return o ? { nome: o.nome, escolhida: !!escolhida, contras: o.contras } : null;
 }
 
 const sem = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -78,7 +96,7 @@ function fluxosDe(texto, units) {
 
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
  *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, status, grau, dono }] (os abertos e em mitigação), virada: [{ passo, dono }], cutover:
- *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), prerequisitos: [] e gonogo: { go: [], nogo: [] } (do cutover_plan.md), processosSemExtracao: [processo do Incluído], contextos:
+ *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), estrategia (de estrategiaDe), prerequisitos: [] e gonogo: { go: [], nogo: [] } (do cutover_plan.md), processosSemExtracao: [processo do Incluído], contextos:
  *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), paridade: { metrica, janela, bloqueio } (os Critérios de
  *  "paridade aceita" do parity_specs.md), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
 export function lerAlvo(pasta) {
@@ -112,7 +130,7 @@ export function lerAlvo(pasta) {
   const semExtracao = processos.filter((x) => !nomes.some((n) => palavra(n, x) || palavra(x, n)));
   return { tem, contextos, fluxos, onde, processosSemExtracao: semExtracao, avisos: semOnde.length ? [`onde mexer a definir (sem Local no alvo no target_architecture.md nem linha no Mapeamento do topology_decision.md): ${semOnde.join(", ")}`] : [], faltam: Object.entries(AGENTES).filter(([f]) => ler(f) == null).map(([arquivo, agente]) => ({ arquivo, agente })),
     escopo: { inclui, exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
-    modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
+    estrategia: estrategiaDe(t("migration_strategy.md")), modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
     paridade: { metrica: doCampo(aceita, /^m[ée]trica/i), janela: doCampo(aceita, /^janela/i), bloqueio: doCampo(aceita, /^crit[ée]rio de bloqueio/i) },
     prerequisitos: listaDaSecao(t("cutover_plan.md"), /^pr[ée]-requisitos/i), gonogo: { go: listaDaSecao(t("cutover_plan.md"), /^crit[ée]rios de go/i, /^go$/i), nogo: listaDaSecao(t("cutover_plan.md"), /^crit[ée]rios de go/i, /^no-go$/i) },
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }),
@@ -169,6 +187,7 @@ export function textoDoAlvo(a, epicos = null) {
   if (!a.tem) return "a extração não tem a pasta migration/: o /reversa-migrate não rodou. As regras, as perguntas e o confronto bastam para o projeto; com ela, vêm também o descarte com motivo, os dados, as telas e a virada";
   const semPar = a.dados.filter((d) => !d.para);
   return ["O que a migração do Reversa já decidiu", ...bloco("Escopo", [a.escopo.inclui && `entra: ${a.escopo.inclui}`, a.escopo.exclui && `fica fora: ${a.escopo.exclui}`].filter(Boolean)), ...bloco("Processos sem extração (pergunte a quem tem produto: nova extração ou fora desta migração?)", a.processosSemExtracao ?? []), ...bloco("Restrições", a.restricoes),
+    ...(a.estrategia ? ["", `Estratégia: ${a.estrategia.nome} (${a.estrategia.escolhida ? "escolhida" : "recomendada, a confirmar com quem tem produto"})`, ...a.estrategia.contras.map((x) => `  contra: ${corta(x)}`)] : []),
     ...bloco(`Módulos, do antigo para o novo (${a.modulos.length})`, a.modulos.map(seta)), ...bloco(`Dados, do antigo para o novo (${a.dados.length})`, a.dados.map(seta)), ...(semPar.length ? [`! ${plural(semPar.length, "origem de dados", "origens de dados")} sem par no novo: ${semPar.map((d) => d.de).join(", ")}`] : []),
     ...bloco(`Telas com leiaute (${a.telas.length})`, a.telas.map((x) => `${x.nome}${x.origem ? ` · de ${x.origem}` : ""}${x.transicoes.length ? ` → ${x.transicoes.join(", ")}` : ""}`)), ...bloco(`Riscos abertos (${a.riscos.length})`, a.riscos.map((r) => `${r.id}${r.grau ? ` [${r.grau}]` : ""} ${r.texto}${r.dono ? ` · ${r.dono}` : " · sem dono"}`)),
     ...bloco("Passos da virada", a.virada.map((v, i) => `${i + 1}. ${v.passo}${v.dono ? ` · ${v.dono}` : ""}`)), ...bloco("Não há, e quem faz no Reversa", a.faltam.map((f) => `${f.arquivo}: ${f.agente}`)), ...a.avisos.map((x) => `! ${x}`),

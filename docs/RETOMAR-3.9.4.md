@@ -436,7 +436,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - item 10, passo 1: `cli/migracao/alvo.mjs`, `textoDoAlvo`: a linha da tela em "Telas com leiaute" ganha `→ <transições>`; teste em
       `cli/migracao/mapa.test.mjs` ("as Transições de saída"). Suíte 622/622. Commit `03b69dd7`.
     - item 10, passo 2: `fluxo/sa-planejamento/projeto/passos/releases.md`, passo 1: a ordem na migração (as transições das telas, o
-      `handoff.md`, o `target_domain_model.md`; sem fonte, propõe e pergunta, dizendo que não achou). Só texto. Suíte 622/622. Commit: este.
+      `handoff.md`, o `target_domain_model.md`; sem fonte, propõe e pergunta, dizendo que não achou). Só texto. Suíte 622/622. Commit `2f536905`.
+    - item 11, passo 1: `cli/migracao/alvo.mjs`: `AGENTES` com `migration_strategy.md` (Strategist); `estrategiaDe` (não exportada) e
+      `lerAlvo().estrategia` = `{ nome, escolhida, contras }` | null (a da "Estratégia escolhida" pela letra ou nome; sem ela, a
+      "Estratégia recomendada", `escolhida: false`; Contras na linha, partidos no ";", ou recuados sob ela); `textoDoAlvo` mostra
+      "Estratégia: <nome> (escolhida | recomendada, a confirmar com quem tem produto)" e um "contra:" por linha. Teste em
+      `cli/migracao/mapa.test.mjs` ("a estratégia do migration_strategy.md"). Nenhum teste contava os que faltam. Suíte 623/623. Commit: este.
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
