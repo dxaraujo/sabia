@@ -34,7 +34,7 @@ export function fotoDe(conta, { cenarios = null } = {}) {
 }
 /** Quanto o item vale no dia `d`: 1, ou, com `cenarios` (`cenariosDoBurnup`), os cenários dele que já tinham entrado (o do item
  *  concluído até lá conta todo); o item fora do mapa, como o bug, vale 0. */
-const pesoNoDia = (cenarios, d) => (x) => (!cenarios ? 1 : fimDe(x) && fimDe(x) <= d ? (cenarios.get(x.id) ?? []).length : (cenarios.get(x.id) ?? []).filter((c) => c.em != null && c.em <= d).length);
+export const pesoNoDia = (cenarios, d) => (x) => (!cenarios ? 1 : fimDe(x) && fimDe(x) <= d ? (cenarios.get(x.id) ?? []).length : (cenarios.get(x.id) ?? []).filter((c) => c.em != null && c.em <= d).length);
 
 /** Quanto o escopo cresceu da linha de base até o dia `d`: 0.2 é 20% a mais. Sem a linha de base não há plano com que
  *  comparar, e o escopo que diminuiu não conta: 0. */

@@ -232,6 +232,16 @@ test("roadmapDaEquipe: as sub-releases dentro da release, a previsão em sequên
   assert.deepEqual([f.inicio, f.fim], [f.subs.map((x) => x.inicio).sort()[0], f.subs.map((x) => x.fim).sort().at(-1)]);
 });
 
+test("roadmapDaEquipe com cenários: a release soma os cenários e as fatias dela (sem o bug), e a dividida soma as subs", () => {
+  const com = comSubs.map((x) => (x.id === "pab-ft-040" ? { ...x, concluida_em: "2026-11-12" } : x)), em = (d, n) => Array.from({ length: n }, () => ({ em: d }));
+  const cenarios = new Map([["pab-ft-040", em("2026-11-01", 3)], ["pab-ft-041", [...em("2026-11-01", 2), { em: null }]], ["pab-ft-081", em("2026-12-01", 4)]]);
+  const [um] = roadmapDaEquipe(SUBS, { itens: com, sprints, hoje: "2026-12-21", fechado: true, cenarios }).releases, [a, b] = um.subs, campos = (r) => [r.cenarios, r.concluidos, r.fatias, r.prontas];
+  // o cenário que ainda não entrou (a especificação aberta) fica fora; o bug pab-ft-050 não é fatia
+  assert.deepEqual([campos(a), campos(b), campos(um)], [[5, 3, 2, 1], [4, 0, 1, 0], [9, 3, 3, 1]]);
+  assert.equal(a.total, 3);
+  assert.equal(roadmapDaEquipe(SUBS, { itens: com, sprints, hoje: "2026-12-21", fechado: true }).releases[0].subs[0].cenarios, undefined);
+});
+
 test("o Gantt com sub-releases: a dividida é um colchete com a soma, sem datas, e as subs vêm recuadas logo abaixo", () => {
   const [h, l] = desenhar(SUBS, comSubs, {}, { detalhe: () => "" });
   assert.match(h, /class="g-soma"/);

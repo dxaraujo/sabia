@@ -4,7 +4,7 @@
 // coluna `release` do backlog.md. No escopo fechado, o início e o fim da release são calculados pelos itens dela.
 import path from "node:path";
 import { equipeDoCli, planDe } from "../projeto/equipes.mjs";
-import { comCrescimento, crescimentoDe } from "./burnup.mjs";
+import { comCrescimento, crescimentoDe, pesoNoDia } from "./burnup.mjs";
 import { lerCronograma } from "./cronograma.mjs";
 import { farolDe, previsaoDe } from "./metricas.mjs";
 import { aPartirDe, tipoDe } from "../projeto/modo.mjs";
@@ -25,8 +25,9 @@ import { dataLegivel, diasEntre, somarDias } from "../projeto/datas.mjs";
  *  declarado, ou com épico por dividir, fica sem previsão. Com `fechado`, o Início e o Fim saem dos itens (`calculada`):
  *  o real e, do que falta, o da previsão; e quem tem farol é o projeto, não a release. `planejado`
  *  (o `onde` do cronograma.md): o período de cada item, de onde sai o Fim calculado quando todos os que faltam têm um. `crescimento`, o do
- *  escopo fechado (`crescimentoDe`), entra na previsão. As `setas` são as das releases que esperam outra. */
-export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, fechado = false, prazo = null, planejado = null, crescimento = 0 } = {}) {
+ *  escopo fechado (`crescimentoDe`), entra na previsão. As `setas` são as das releases que esperam outra. Com `cenarios`
+ *  (`cenariosDoBurnup`), cada release ganha `cenarios` e `concluidos` (os das fatias dela) e `fatias` e `prontas`. */
+export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, fechado = false, prazo = null, planejado = null, crescimento = 0, cenarios = null } = {}) {
   const lido = lerRoadmap(texto, { fechado }), achadas = releasesDosItens(lido, itens), avisos = [...lido.avisos, ...achadas.avisos];
   const vivas = (id) => itens.filter((c) => c.pai && c.pai.toLowerCase() === id.toLowerCase() && !CANCELADO.has(c.status));
   // o início real do item: o do card ou o primeiro `iniciada_em` do desenvolvimento ou do atendimento dele
@@ -50,6 +51,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
   }
   const doPlano = (id) => planejado?.get(id.toLowerCase()) ?? null;
   let acumulado = 0, aproximada = false;
+  const peso = pesoNoDia(cenarios, hoje), emCenarios = (fs) => ({ cenarios: fs.reduce((n, c) => n + peso(c), 0), concluidos: fs.filter((c) => CONCLUIDO.has(c.status)).reduce((n, c) => n + peso(c), 0), fatias: fs.length, prontas: fs.filter((c) => CONCLUIDO.has(c.status)).length });
   const releases = lido.releases.map((r) => {
     const dela = itens.filter((c) => achadas.de.get(c.id.toLowerCase()) === r.release && !CANCELADO.has(c.status));
     const its = dela.filter((c) => c.tipo !== "épico").map((c) => ({ id: c.id, titulo: c.titulo ?? null, tipo: c.tipo ?? null, status: c.status ?? null, tags: c.tags ?? [], pai: c.pai ?? null, responsavel: c.responsavel ?? null,
@@ -82,6 +84,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
       if (inicio && fim && inicio > fim) inicio = fim;
     }
     const x = { release: r.release, dentro_de: r.dentro_de, objetivos: r.objetivos, inicio, fim, calculada: fechado, concluida_em: r.concluida_em, itens: its, epicos, total: its.length, feitos, previsao };
+    if (cenarios) Object.assign(x, emCenarios(its.filter((c) => c.tipo === "fatia")));
     if (!r.concluida_em && its.length && feitos === its.length && !estimado) avisos.push(`${r.release}: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial`);
     return { ...x, estado: estadoDaRelease(x, hoje), prazo: prazoDaRelease(x, hoje) };
   });
@@ -98,6 +101,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     const abertas = r.subs.filter((s) => !s.concluida_em), ps = abertas.map((s) => s.previsao).filter(Boolean);
     r.total = r.subs.reduce((n, s) => n + s.total, 0);
     r.feitos = r.subs.reduce((n, s) => n + s.feitos, 0);
+    if (cenarios) for (const k of ["cenarios", "concluidos", "fatias", "prontas"]) r[k] = r.subs.reduce((n, s) => n + s[k], 0);
     const maior = (k) => ps.map((p) => p[k]).sort().at(-1);
     if (r.concluida_em || !ps.length) r.previsao = null;
     else { const q = { p50: maior("p50"), p85: maior("p85"), p95: ps.some((p) => !p.p95) ? null : maior("p95") };

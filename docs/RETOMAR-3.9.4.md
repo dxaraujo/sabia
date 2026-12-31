@@ -506,6 +506,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - b.: nada a mudar: a Conferência já mostra o cenário que volta a falhar (`conferenciaDe`, `cli/migracao/mapa.mjs:144-152`: em
       `faltam`, `porque: "falhou"`; nos pontos, `caiu`), em regras e em cenários (testes em `mapa.test.mjs:181-199` e `:265`); o burn-up
       não baixa porque o feito é pelo item concluído (passo 6 do item 23).
+    - item 24, passo 1: `cli/calculo/roadmap.mjs` `roadmapDaEquipe(…, { cenarios })`: com ele, cada release ganha `cenarios` e
+      `concluidos` (o `pesoNoDia(cenarios, hoje)` de `burnup.mjs`, agora exportado, nas fatias dela) e `fatias`/`prontas` (só
+      `tipo === "fatia"`); a dividida soma as subs. Sem `cenarios`, nada muda. Teste em `roadmap.test.mjs`. Suíte 635/635. Quem passa o
+      `cenarios`: o passo 3. Commit: "release, passo 1".
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
