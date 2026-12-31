@@ -564,13 +564,19 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       repetido no template `sa-planejamento/projeto.md` (Tipo de fatia). Fora da migração, nada muda. Teste em `planilha.test.mjs`.
       Suíte 648/648. Commit: "planilha, passo 5".
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
-    - em andamento (ses_d36224bbbffe239UzraZ8XAv7J): passo 3
+    - em andamento (ses_d36224bbbffe239UzraZ8XAv7J): passo 4
     - passo 2: `relatorio.mjs` `pegandoDe` (o `pegando` do `relatorioDe`, que ganha `linhas`, as do `trabalhoDe`, e `riscos`, os
       do `lerAlvo`): no máximo 5 { texto, efeito }: as perguntas vencidas, uma linha por release que seguram (pelo `release_de`; o
       efeito com a previsão P85 dela); por Trabalho, os itens abertos há mais dias que o P85 dos concluídos (linha repetida entre
       sprints conta uma vez; só com `MINIMO[modo].minimo` medidas, senão nada); `doc.revisao.acima`; os riscos abertos no portão da
       última release aberta. Teste em `relatorio.test.mjs`. Suíte 651/651. Commit: "relatório, passo 2". Quem passa `linhas` e
       `riscos`: o passo 4 (a leitura do projeto).
+    - passo 3: `cli/painel/relatorio.mjs` `paginaDoRelatorio({ relatorio, burnup, escopo })`: HTML único (cabeçalho com o farol e
+      o "atrasado"/"em risco", Quanto andou, o gráfico, As releases em tabela, Entregue desde, O que está pegando, As próximas), o
+      botão "Imprimir ou salvar em PDF"; os dados embutidos (`burnup`, um `quadro` vazio e `documentos.hoje`, que o `telas/dados.mjs`
+      pede); `cli/painel/navegador/relatorio.mjs` desenha o `burnup(B, { larg: 900 })` em `#grafico`; `cli/painel/estilo/relatorio.css`
+      (com `@media print`, A4). Teste em `painel.test.mjs` (as seções; o SVG pelo módulo num worker). Suíte 652/652 (o
+      `gravar-na-base` falhou uma vez e passou isolado e na nova rodada: intermitente). Commit: "relatório, passo 3".
     - passo 1: `cli/calculo/relatorio.mjs` `relatorioDe(doc, { hoje, desde, nome })` (puro, sobre o `documentosDoProjeto`) →
       { cabecalho: { projeto, data, prazo, farol, situacao ("atrasado"/"em risco" só no fechado, pelo prazo e o farol do burn-up) },
       andou: { pct, p50, p85, unidade, concluido_em } | null, releases: [{ nome, frase, prazo (aberto), fim (fechado, o estimado),
