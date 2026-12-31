@@ -564,6 +564,15 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       repetido no template `sa-planejamento/projeto.md` (Tipo de fatia). Fora da migração, nada muda. Teste em `planilha.test.mjs`.
       Suíte 648/648. Commit: "planilha, passo 5".
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
+    - em andamento (ses_d36224bbbffe239UzraZ8XAv7J): passo 2
+    - passo 1: `cli/calculo/relatorio.mjs` `relatorioDe(doc, { hoje, desde, nome })` (puro, sobre o `documentosDoProjeto`) →
+      { cabecalho: { projeto, data, prazo, farol, situacao ("atrasado"/"em risco" só no fechado, pelo prazo e o farol do burn-up) },
+      andou: { pct, p50, p85, unidade, concluido_em } | null, releases: [{ nome, frase, prazo (aberto), fim (fechado, o estimado),
+      previsao, pct (cenários ou itens), marca, alerta (aberto), concluida_em }], desde, entregues (`concluida_em >= desde`, subs
+      também; sem `desde`, o início do último período fechado), pegando: [] (passo 2), proximas (até 3 depois da em curso) }. Quem
+      lê o projeto (status + documentos) fica para o passo 4 (o comando), para o export ter quem importe. Teste em
+      `cli/calculo/relatorio.test.mjs` (o `gerarMigracao`; nenhum `RN-`/`FT-`/`bib-`/`EMP-` nem nome ou usuário da equipe; o
+      atrasado/em risco; o desde). Suíte 650/650. Commit: "relatório, passo 1".
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).
 - Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e
