@@ -50,8 +50,8 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | terminado (`050108c6`, `e91cdee5`); pergunta E3-G aberta |
 | 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` `063ac660`) |
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
-| 30/12 | (o próximo) | E4, item 9 | em curso |
-| 30/12 | (o próximo) | E4, a verificação reforçada (só texto) | em curso |
+| 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | em curso |
+| 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | em curso |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
