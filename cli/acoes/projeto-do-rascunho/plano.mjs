@@ -62,14 +62,14 @@ function cenariosDasReleases({ rascunho: r, linhas, migracao: { ext, cob } }) {
 
 /** As linhas do marco da release na migração: a prova (os cenários dela; na última, a troca), os pré-requisitos (as releases de que
  *  depende; na última, os do cutover_plan.md), o portão (os cenários passando; na última, o go / no-go e os riscos abertos e em
- *  mitigação) e a fonte de cada parte. → { Prova, "Pré-requisitos", "Portão", Fonte } */
+ *  mitigação) e a fonte de cada parte (na última, também a estratégia do migration_strategy.md). → { Prova, "Pré-requisitos", "Portão", Fonte } */
 function marcoDaRelease({ release, ultima, cenarios, depende, alvo }) {
   const prova = `${plural(cenarios, "cenário", "cenários")} de parity_tests/`, lista = (xs) => xs.map((x) => limpo(x)).join(", ");
   if (!ultima) return { Prova: prova, "Pré-requisitos": depende.length ? depende.join(", ") : "—", "Portão": `os cenários da ${release} passando`, Fonte: "Prova e Portão: parity_tests/ · Pré-requisitos: as precedências dos itens" };
   const { go = [], nogo = [] } = alvo?.gonogo ?? {}, riscos = (alvo?.riscos ?? []).map((x) => limpo(`${x.id}${x.grau ? ` [${x.grau}]` : ""} ${x.texto}${x.status ? ` (${x.status})` : ""}`));
   const portao = [go.length && `Go: ${lista(go)}`, nogo.length && `No-go: ${lista(nogo)}`, riscos.length && `os riscos abertos e em mitigação: ${riscos.join(", ")}`].filter(Boolean);
   return { Prova: `${prova}; a suíte inteira passando, o lote de paridade, a homologação com usuários e a troca`, "Pré-requisitos": alvo?.prerequisitos?.length ? lista(alvo.prerequisitos) : "—",
-    "Portão": portao.length ? portao.join("; ") : "—", Fonte: "Prova: parity_tests/ · Pré-requisitos: cutover_plan.md › Pré-requisitos · Portão: cutover_plan.md › Critérios de go / no-go e risk_register.md" };
+    "Portão": portao.length ? portao.join("; ") : "—", Fonte: `Prova: parity_tests/ · Pré-requisitos: cutover_plan.md › Pré-requisitos · Portão: cutover_plan.md › Critérios de go / no-go e risk_register.md${alvo?.estrategia ? ` · Releases da troca: migration_strategy.md › ${alvo.estrategia.nome}` : ""}` };
 }
 
 /** O roadmap com as releases novas. A precedência entre elas sai da dos itens: a release do item é a dele ou a do épico pai. */

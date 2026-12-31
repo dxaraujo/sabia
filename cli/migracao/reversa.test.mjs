@@ -407,7 +407,11 @@ test("com a migration/, cada release é um marco: a prova pelos cenários, os pr
   assert.match(r1.fonte, /^Prova e Portão: parity_tests\//);
   assert.deepEqual([r2.prova, r2.prerequisitos, r2.portao], ["0 cenários de parity_tests/; a suíte inteira passando, o lote de paridade, a homologação com usuários e a troca", "a paridade em 99% por 30 dias",
     "Go: nenhuma divergência; No-go: divergência na multa; os riscos abertos e em mitigação: RISK-001 [alta] a carga atrasa (mitigando)"]);
-  assert.match(r2.fonte, /cutover_plan\.md › Critérios de go \/ no-go e risk_register\.md/);
+  assert.match(r2.fonte, /cutover_plan\.md › Critérios de go \/ no-go e risk_register\.md$/);
+  const est = "# S\n\n### Estratégia A: Strangler Fig\n- **Trade-offs**:\n  - Contras: convivência longa\n\n## Decisão humana\n- **Estratégia escolhida**: A\n";
+  const y = projeto(RASCUNHO, { ...EXTRACAO, "migration/migration_strategy.md": est }); y.roda({ gravar: true });
+  const [s1, s2] = lerRoadmap(y.le("roadmap.md")).releases;
+  assert.match(s2.fonte, /risk_register\.md · Releases da troca: migration_strategy\.md › Strangler Fig$/); assert.doesNotMatch(s1.fonte, /migration_strategy/);
 });
 
 test("com a migration/, sem molde: o épico diz o contexto na Fonte, e a fatia que cita regra fica sob o épico do contexto da unit dela", () => {

@@ -441,7 +441,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `lerAlvo().estrategia` = `{ nome, escolhida, contras }` | null (a da "Estratégia escolhida" pela letra ou nome; sem ela, a
       "Estratégia recomendada", `escolhida: false`; Contras na linha, partidos no ";", ou recuados sob ela); `textoDoAlvo` mostra
       "Estratégia: <nome> (escolhida | recomendada, a confirmar com quem tem produto)" e um "contra:" por linha. Teste em
-      `cli/migracao/mapa.test.mjs` ("a estratégia do migration_strategy.md"). Nenhum teste contava os que faltam. Suíte 623/623. Commit: este.
+      `cli/migracao/mapa.test.mjs` ("a estratégia do migration_strategy.md"). Nenhum teste contava os que faltam. Suíte 623/623. Commit `a721e3ca`.
+    - item 11, passo 2: `cli/acoes/projeto-do-rascunho/plano.mjs`, `marcoDaRelease`: a Fonte da última release ganha
+      "· Releases da troca: migration_strategy.md › <nome>" quando há estratégia. Teste em `cli/migracao/reversa.test.mjs` ("cada release
+      é um marco"), como o do item 9. Suíte 623/623. Commit: este.
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
