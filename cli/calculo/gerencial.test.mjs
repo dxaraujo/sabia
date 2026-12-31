@@ -44,6 +44,15 @@ test("acompanhamento no escopo fechado: o percentual, o planejado, a previsão e
   assert.equal(acompanhamentoDaEquipe({ itens: fila, ciclos, hoje, fechado: true }).previsao.p85, "2027-01-26");
 });
 
+test("acompanhamento por cenários: o total, o percentual e a previsão em cenários; as entregas continuam em itens", () => {
+  // cada fatia vale 2 cenários; o bug, que não está no mapa, não conta
+  const cenarios = new Map(itens.filter((x) => x.tipo === "fatia").map((x) => [x.id, [{ em: INI }, { em: INI }]]));
+  const a = acompanhamentoDaEquipe({ itens, ciclos, hoje, fechado: true, prazo: "2027-02-15", cenarios }), b = acompanhamentoDaEquipe({ itens, ciclos, hoje, fechado: true, prazo: "2027-02-15" });
+  assert.deepEqual([a.total, a.feitos, a.pct, a.entregas.semana.at(-1).n], [60, 40, 66.7, b.entregas.semana.at(-1).n]);
+  // a vazão dobra com o que falta: a previsão é a mesma
+  assert.equal(a.previsao.p85, b.previsao.p85);
+});
+
 test("parados: o que espera outra equipe, o que já pode voltar e o parado por fora", () => {
   const por = { "cor-1": ["pag-1"], "cor-2": ["pag-2"], "cor-3": [], "cor-4": ["pag-2", "pag-1"], "cor-5": ["cor-1"] };
   const m = paradosDe([{ sigla: "cor", itens: Object.keys(por).map((id) => ({ id, status: "impedida" })) }, { sigla: "pag", itens: [{ id: "pag-1", status: "em-andamento" }, { id: "PAG-2", status: "concluida" }] }], (x) => por[x.id]);

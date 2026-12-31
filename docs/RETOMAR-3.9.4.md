@@ -486,7 +486,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 4: `cli/calculo/metricas.mjs` `amostraDaPrevisao(…, { peso })` e `previsaoDe(…, { peso })`: a vazão soma `peso(item)` (padrão
       1). Teste em `metricas.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 4" (`6fe319b5`).
     - passo 5: `burnup.mjs` `corteDe({ …, peso })`: a busca pelo prefixo somado dos abertos (`cabe(somado[m])`); o burn-up passa o
-      `pesoNoDia(cenarios, hoje)`. Teste no "corte" de `burnup.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 5".
+      `pesoNoDia(cenarios, hoje)`. Teste no "corte" de `burnup.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 5" (`a0efb608`).
+    - passo 6: ligado. `cli/conferencia/documentos.mjs` (no escopo fechado, `cenariosDoBurnup({ raiz, plan })`; o burn-up recebe `cenarios`
+      e uma previsão própria com `peso`; o `prev` do roadmap e do cronograma fica por itens); `cli/calculo/gerencial.mjs`
+      `acompanhamentoDaEquipe({ …, cenarios })` (foto, burn-up, previsão e crescimento em cenários; janelas e entregas em itens);
+      `cli/situacao/remoto.mjs:87` passa `cenariosDoBurnup({ fonte: r, backlog })` no fechado. O `cenariosDoBurnup` aceita `raiz`/`plan`
+      (o `fonteLocal`) sem `fonte`. Testes em `documentos.test.mjs` e `gerencial.test.mjs`. Suíte 632/632. Commit: "burn-up, passo 6".
+      O "cenário que volta a falhar não baixa a curva": o feito é pelo item concluído, e a prova que falhou já sai na Conferência.
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha

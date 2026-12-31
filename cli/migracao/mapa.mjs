@@ -239,8 +239,8 @@ function cenariosDasFatias(raiz, plan) {
 
 /** Os cenários de cada fatia para o burn-up: null fora da migração decidida (a foto sem decisão) ou sem nenhum `.feature` nas fichas;
  *  senão Map(id → [{ em }]), o dia em que cada cenário que conta (sem `@meta`) entra (`entradaDoCenario`; `null`, ainda não entrou).
- *  A de especificação de que a fatia depende é a da coluna `depende de`. `fonte`: `ler` e `listar` do planejamento, local ou remoto. */
-export function cenariosDoBurnup({ fonte, backlog }) {
+ *  A de especificação de que a fatia depende é a da coluna `depende de`. `fonte`: `ler` e `listar` do planejamento, o remoto ou, sem ele, o disco (`raiz`, `plan`). */
+export function cenariosDoBurnup({ raiz, plan, fonte = fonteLocal(raiz, plan), backlog }) {
   if (!Object.values(fotoGravada(fonte.ler)?.regras ?? {}).some((r) => r.d)) return null;
   const pastas = [...new Set(fonte.listar("fatias").map((f) => f.split("/")[1]).filter(Boolean))].sort(), fichas = new Map();
   for (const n of pastas) {

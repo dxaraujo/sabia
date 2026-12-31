@@ -8,7 +8,7 @@ import { INSTALACAO, motivoDaVersao } from "../projeto/framework.mjs";
 import { lerCronograma } from "../calculo/cronograma.mjs";
 import { acompanhamentoDaEquipe, paradosDe } from "../calculo/gerencial.mjs";
 import { porDe } from "../projeto/impedimentos.mjs";
-import { conferenciaDe } from "../migracao/mapa.mjs";
+import { cenariosDoBurnup, conferenciaDe } from "../migracao/mapa.mjs";
 import { aPartirDe, escopoGravado, metaDe, modoGravado } from "../projeto/modo.mjs";
 import { crescimentoDe } from "../calculo/burnup.mjs";
 import { itensDoBacklog, roadmapDaEquipe } from "../calculo/roadmap.mjs";
@@ -84,7 +84,7 @@ export function roadmapCompleto(raiz, remoto, { hoje = new Date().toISOString().
     const escopo = escopoGravado(acordos) ?? "aberto", fechado = escopo === "fechado", { meta, prazo } = metaDe(acordos), cron = lerCronograma(r.ler("cronograma.md")), linhas = tabela(backlog ?? "", "id").map((l) => ({ ...l, status: statusColuna(l.status) }));
     return [{ sigla: e.sigla, nome: e.nome, branch_base: e.branch_base, atualizada: r.atualizada, motivo: r.motivo, modo: ciclos.some((c) => c.kanban) ? "kanban" : "scrum", escopo, meta, prazo,
       roadmap: texto == null ? null : roadmapDaEquipe(texto, { itens: itensDoBacklog(backlog), sprints: ciclos, hoje, aPartirDe: a_partir, fechado, prazo, planejado: cron?.onde, crescimento: fechado ? crescimentoDe(linhas, cron?.base, hoje) : 0 }),
-      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir, base: cron?.base, acordos }) : null, conferencia: conferenciaCurta(conferenciaDe({ fonte: r, backlog: linhas, hoje })) }, linhas];
+      acompanhamento: linhas.length ? acompanhamentoDaEquipe({ itens: linhas, ciclos, hoje, fechado, prazo, aPartirDe: a_partir, base: cron?.base, acordos, cenarios: fechado ? cenariosDoBurnup({ fonte: r, backlog: linhas }) : null }) : null, conferencia: conferenciaCurta(conferenciaDe({ fonte: r, backlog: linhas, hoje })) }, linhas];
   });
   const parados = paradosDe(lidas.map(([e, itens]) => ({ sigla: e.sigla, itens })), (x) => porDe(lerMotivo(x.motivo)?.por).map((q) => q.id).filter(Boolean));
   return { hoje, equipes: lidas.map(([e]) => ({ ...e, parados: parados.get(e.sigla) })) };

@@ -184,3 +184,16 @@ test("documentos: no kanban, a conclusão com data no futuro não tira as semana
   assert.deepEqual(semanas("futuro", "2027-01-05"), ["2026-11-16"]);
   assert.deepEqual(semanas("passado", "2026-11-10"), ["2026-11-16", "2026-11-09"]);
 });
+
+test("documentos: na migração decidida com .feature, o burn-up conta os cenários das fatias; o bug não conta", () => {
+  const P = ".sabia/planejamento", ft = (id, n) => ({ [`${P}/fatias/${id}-x/${id}-x.json`]: JSON.stringify({ id, tipo_fatia: "implementação", cenarios: `${id}-x.feature` }),
+    [`${P}/fatias/${id}-x/${id}-x.feature`]: `# language: pt\n@${id}\nFuncionalidade: x\n\n${Array.from({ length: n }, (_, k) => `  @CT-00${k + 1} @paridade:a.feature:c${k}\n  Cenário: c${k}\n    Dado x\n    Então y\n`).join("\n")}` });
+  const backlog = "| id | tipo | título | status | entrou_em | concluida_em |\n|---|---|---|---|---|---|\n| pab-ft-001 | fatia | A | concluida | 2026-11-02 | 2026-11-12 |\n| pab-ft-002 | fatia | B | nova | 2026-11-02 | |\n| pab-bg-001 | bug | C | nova | 2026-11-02 | |\n";
+  const arqs = { ".sabia/config/agentes.json": JSON.stringify({ sabia: "3.9.4", equipes: [{ sigla: "pab", nome: "A", planejamento: P, branch_base: "main" }] }),
+    [`${P}/acordos.json`]: JSON.stringify({ modo: "kanban", escopo: "fechado", meta: "trocar", prazo: "2027-03-01" }), [`${P}/backlog.md`]: backlog, ...ft("pab-ft-001", 2), ...ft("pab-ft-002", 3) };
+  const b = (nome, extra) => documentosDoProjeto(projeto(nome, { ...arqs, ...extra }), [], { agora }).burnup;
+  const com = b("mig-cenarios", { [`${P}/extracao.json`]: JSON.stringify({ em: "2026-11-02", regras: { "EMP-01": { t: "x", c: "🟢", d: "migra" } } }) });
+  assert.deepEqual([com.unidade_de_conta, com.total, com.feitos], ["cenário", 5, 2]);
+  const sem = b("mig-sem-decisao", { [`${P}/extracao.json`]: JSON.stringify({ em: "2026-11-02", regras: { "EMP-01": { t: "x", c: "🟢", d: "" } } }) });
+  assert.deepEqual([sem.unidade_de_conta, sem.total, sem.feitos], [undefined, 3, 1]);
+});
