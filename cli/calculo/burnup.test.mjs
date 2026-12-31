@@ -85,6 +85,9 @@ test("corte: os últimos do backlog que podem sair, só quando a previsão passa
   // nem tirando todos os que podem sair, ou com a sequência que passa do prazo sozinha
   assert.deepEqual(ids(de("2026-12-27")), [["p", "q", "s", "u"], false]);
   assert.equal(de("2027-02-07", () => "2027-05-01").basta, false);
+  // por cenários: até 07/02 cabem 4 cenários, e o p e o q valem 2 cada: só cabem dois dos seis abertos (o urgente e o em andamento)
+  const cenarios = new Map(itens.map((x) => [x.id, Array.from({ length: ["p", "q"].includes(x.id) ? 2 : 1 }, () => ({ em: "2026-11-02" }))]));
+  assert.deepEqual(ids(burnupDoProjeto({ itens, ciclos: CICLOS, hoje: HOJE, prazo: "2027-02-07", prev, cenarios }).corte), [["p", "q", "s", "u"], true]);
 });
 
 test("releases com prazo (escopo aberto): só a aberta, com o Fim e com previsão", () => {

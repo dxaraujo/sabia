@@ -484,7 +484,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `burnupDoProjeto({ …, cenarios })` (total, feitos e pontos em cenários, `unidade_de_conta: "cenário"`). Teste em `burnup.test.mjs`.
       Suíte 629/629. Commit: "burn-up, passo 3" (`a80c55b0`).
     - passo 4: `cli/calculo/metricas.mjs` `amostraDaPrevisao(…, { peso })` e `previsaoDe(…, { peso })`: a vazão soma `peso(item)` (padrão
-      1). Teste em `metricas.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 4".
+      1). Teste em `metricas.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 4" (`6fe319b5`).
+    - passo 5: `burnup.mjs` `corteDe({ …, peso })`: a busca pelo prefixo somado dos abertos (`cabe(somado[m])`); o burn-up passa o
+      `pesoNoDia(cenarios, hoje)`. Teste no "corte" de `burnup.test.mjs`. Suíte 630/630. Commit: "burn-up, passo 5".
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha

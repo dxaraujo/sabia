@@ -57,11 +57,12 @@ function mudancasDoEscopo(conta, desde, hoje) {
 }
 
 /** O que tirar do escopo para a previsão de 85% caber no prazo: os últimos do backlog, sem o urgente, o que já começou e
- *  aquele de que outro item que fica depende. `cabe(n)`: se `n` itens cabem; `piso(itens)`, o fim do caminho crítico. →
- *  { itens: [{ id, titulo }], basta }; `basta` é falso quando nem tirando esses cabe. */
-function corteDe({ itens, abertos, prazo, cabe, piso }) {
-  let a = 0, b = abertos.length; // o maior número de itens que cabe
-  while (a < b) { const m = Math.ceil((a + b) / 2); if (cabe(m)) a = m; else b = m - 1; }
+ *  aquele de que outro item que fica depende. `cabe(n)`: se `n` itens (ou cenários, pelo `peso`) cabem; `piso(itens)`, o fim
+ *  do caminho crítico. → { itens: [{ id, titulo }], basta }; `basta` é falso quando nem tirando esses cabe. */
+function corteDe({ itens, abertos, prazo, cabe, piso, peso = () => 1 }) {
+  const somado = abertos.reduce((s, x) => [...s, s.at(-1) + peso(x)], [0]);
+  let a = 0, b = abertos.length; // o maior número dos primeiros abertos que cabe
+  while (a < b) { const m = Math.ceil((a + b) / 2); if (cabe(somado[m])) a = m; else b = m - 1; }
   const { deps } = redeDe(itensDaRede(itens)), fora = new Set(), livre = (x) => !fora.has(x.id) && x.status !== "em-andamento" && x.prioridade !== "crítica" && !abertos.some((y) => !fora.has(y.id) && deps.get(y.id)?.includes(x.id));
   for (let x; fora.size < abertos.length - a && (x = abertos.findLast(livre));) fora.add(x.id);
   const fim = piso(itens.map((x) => (fora.has(x.id) ? { ...x, status: "cancelada" } : x)));
@@ -98,7 +99,7 @@ export function burnupDoProjeto({ itens, ciclos, hoje, prazo = null, prev = null
   const comFatia = new Set(conta.map((x) => x.pai).filter(Boolean));
   return { unidade: kanban ? "semana" : "sprint", ...(cenarios ? { unidade_de_conta: "cenário" } : {}), prazo, periodos, atual, pontos, plano: planoDoBurnup(periodos[0].inicio, { base: linhaDeBase, prazo }), linha_de_base: linhaDeBase ? { em: linhaDeBase.em, itens: linhaDeBase.itens, fim: linhaDeBase.fim } : null, total, feitos, falta, base, crescimento, escopo: { desde, antes: foto(desde).escopo, mudancas: mudancasDoEscopo(conta, desde, hoje) }, media, previsao, precisa,
     concluido_em: total && !falta ? ordem(vivos.map(fimDe)).at(-1) ?? null : null, farol,
-    corte: passa ? corteDe({ itens, abertos: vivos.filter((x) => !CONCLUIDO.has(x.status)), prazo, piso, cabe: (n) => { const d = quando(prev, comCrescimento(n, crescimento)).p85; return d != null && d <= prazo; } }) : null,
+    corte: passa ? corteDe({ itens, abertos: vivos.filter((x) => !CONCLUIDO.has(x.status)), prazo, piso, peso, cabe: (n) => { const d = quando(prev, comCrescimento(n, crescimento)).p85; return d != null && d <= prazo; } }) : null,
     // o épico aberto sem fatias não entra na conta: a tela avisa
     sem_fatias: itens.filter((x) => x.tipo === "épico" && !CONCLUIDO.has(x.status) && !CANCELADO.has(x.status) && !comFatia.has(x.id)).map((x) => x.id) };
 }
