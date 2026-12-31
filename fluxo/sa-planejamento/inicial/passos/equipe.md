@@ -15,6 +15,7 @@ Proponha `<planejamento>/equipe.json` (exemplo no template `sa-planejamento/equi
 - `desenvolvedor`: puxa item para desenvolvimento e revisa MR (de preferência de outro autor). `especificador`: aprova os
   requisitos; publicar no ELM o aprovado cabe a ele ou ao desenvolvedor que encerra. `produto`: decisão de investimento, ordena o backlog e aprova pitch e PRD. A ficha, qualquer pessoa da equipe aprova.
 - `horas_semana` no time; `ausencias` = `[{"inicio": "AAAA-MM-DD", "fim": "AAAA-MM-DD"}]` (vazio: `[]`).
+- `revisoes_semana` (opcional, só de quem revisa): quantas fatias por semana revisa; só gera aviso, não muda o cronograma.
 - Quem sai do time fica `ativo: false` e nunca é apagado.
 
 Valide contra o [equipe.schema.json](~/.sabia/framework/schemas/equipe.schema.json). Avise se

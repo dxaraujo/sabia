@@ -23,6 +23,7 @@
           "especificador": {"type": "boolean", "description": "Aprova os requisitos e publica no ELM."},
           "produto": {"type": "boolean", "description": "Decisão de investimento, ordena o backlog e aprova pitch e PRD (a ficha, qualquer pessoa da equipe aprova)."},
           "horas_semana": {"type": "integer", "minimum": 0},
+          "revisoes_semana": {"type": "integer", "minimum": 0, "description": "Quantas fatias por semana revisa (opcional); só avisa a semana acima da capacidade, não muda o cronograma nem a previsão."},
           "ausencias": {
             "type": "array",
             "items": {

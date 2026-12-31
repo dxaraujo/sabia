@@ -13,6 +13,7 @@ import { migrarCfg } from "../atualizacao/agentes.mjs";
 import { ctx } from "../comandos/contexto.mjs";
 import { main } from "../sabia.mjs";
 import { errosDoPerfil, gravarPerfil, lerPerfil } from "./perfil.mjs";
+import { errosDe } from "./ficha.mjs";
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "equipes-"));
 after(() => fs.rmSync(raiz, { recursive: true, force: true }));
@@ -296,4 +297,12 @@ test("elmDe: sem a chave não há ELM; sem itens nem requisitos, as duas partes;
   assert.deepEqual(elmDe({ elm: { pa: "bib", bundle: "x" } }), { pa: "bib", bundle: "x", itens: true, requisitos: true });
   assert.deepEqual(elmDe({ elm: { pa: "bib", itens: true, requisitos: false } }), { pa: "bib", bundle: null, itens: true, requisitos: false });
   assert.deepEqual(elmDe({ elm: { pa: "bib", itens: false } }), { pa: "bib", bundle: null, itens: false, requisitos: true });
+});
+
+test("o esquema da equipe: revisoes_semana é opcional, inteiro e não negativo", () => {
+  const membro = { nome: "Ana", usuario: "ana", desenvolvedor: true, especificador: false, produto: false, horas_semana: 40, ausencias: [], ativo: true };
+  assert.deepEqual(errosDe("equipe", { membros: [membro] }), []);
+  assert.deepEqual(errosDe("equipe", { membros: [{ ...membro, revisoes_semana: 3 }] }), []);
+  assert.equal(errosDe("equipe", { membros: [{ ...membro, revisoes_semana: -1 }] }).length, 1);
+  assert.equal(errosDe("equipe", { membros: [{ ...membro, revisoes_semana: 1.5 }] }).length, 1);
 });

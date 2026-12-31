@@ -18,4 +18,5 @@
 - `elm_login` é opcional e só a `sa-elm` lê.
 - Booleanas: `desenvolvedor` (puxa para desenvolvimento, revisa MR, de preferência de outro autor) · `especificador` (aprova os requisitos,
   publica no ELM) · `produto` (decisão de investimento, ordena, aprova pitch e PRD). Cadastro, triagem, aprovação da ficha e revisão humana: qualquer pessoa.
+- `revisoes_semana` (opcional): quantas fatias por semana a pessoa revisa; só avisa a semana com revisão acima disso.
 - `ativo: false` = saiu do time; a pessoa nunca é apagada.

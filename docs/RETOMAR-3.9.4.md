@@ -535,6 +535,11 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `painel.test.mjs` (worker, `telaMigracao`). Suíte 640/640. Commit: "pergunta, passo 2" (`098ec30a`). O passo 3 (a planilha) fica no item 27,
       passo 3.
   - [ ] E5. item 26: a capacidade de revisão (aviso)
+    - feitos (ses_d362f0b23ffeUGsoiOu2q9pwTJ):
+    - passo 1: `schemas/equipe.schema.json` `revisoes_semana` (inteiro ≥ 0, opcional); uma linha em `template/sa-planejamento/equipe.md`
+      e em `fluxo/sa-planejamento/inicial/passos/equipe.md`. Teste em `cli/projeto/equipes.test.mjs` (`errosDe("equipe", …)`). Suíte
+      641/641. Commit: "revisão, passo 1".
+    - em andamento: passo 2
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
