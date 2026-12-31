@@ -40,7 +40,8 @@ O inventário confirmado. Com a `migration/`, sem molde: as decisões do passo `
   delta da migração) ganha `sim` na coluna **Integração**: é G e reforçada; o declarado diferente, o `npx sabia projeto` avisa.
 - Com a `migration/`, a regra sem cenário em `parity_tests/` vai a uma fatia de implementação da unit dela, que depende (Depende
   de) da fatia de especificação do mesmo épico; a de especificação é uma por épico e escreve os cenários no `.feature` daquela.
-  Sem isso, o `npx sabia projeto` recusa.
+  Sem isso, o `npx sabia projeto` recusa. No projeto já gravado, o `npx sabia planejamento conferir` avisa a regra da fatia de
+  implementação ou de paridade que nenhum cenário do `.feature` dela cita (`@EMP-03`), salvo na que ainda espera a de especificação.
 - O título da fatia diz o comportamento ("Empréstimo bloqueado para quem tem multa em aberto"), sem o prefixo das regras
   ("Regras EMP", "EMP-01..03"); o do épico, sem número de sequência ("Empréstimo 2", "1. Empréstimo"). Com a `migration/`, o
   `npx sabia projeto` recusa os dois; no projeto já gravado, o `npx sabia planejamento conferir` avisa.

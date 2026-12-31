@@ -448,12 +448,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       (Strangler Fig, Big Bang, Parallel Run; a recomendada é proposta) e os Contras dizem a release que só fecha com o fluxo inteiro.
       Só texto. Suíte 623/623. Commit: este. Itens 10 e 11 feitos.
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
-    - em andamento: item 21 (ses_d36726169ffeqm4W9lQlaxfoMA)
+    - em andamento: item 22 (ses_d36726169ffeqm4W9lQlaxfoMA)
     - item 21, passo 1: `cli/conferencia/conferencia.mjs`: `regrasSemCenario(d, feature, { espera })` (não exportada; os ids depois do
       `§` de `d.regras[].fonte` sem cenário com `@<id>`); `conferirDocumento` recebe `migracao` e `espera` no ctx e avisa (`trava: false`)
       "EMP-03 está na fatia e nenhum cenário do <feature> a cita (@EMP-03)" só com `migracao.decidida`, `tipo_fatia` implementação ou
       paridade e o item aberto; `espera` (em `conferirFontes`): o `depende de` cita uma ficha `tipo_fatia: especificação` não
-      concluída. Teste em `cli/conferencia/conferencia.test.mjs` ("a regra da fatia sem cenário"). Suíte 624/624. Commit: este.
+      concluída. Teste em `cli/conferencia/conferencia.test.mjs` ("a regra da fatia sem cenário"). Suíte 624/624. Commit `d34d0bf0`.
+    - item 21, passo 2: `fluxo/sa-planejamento/projeto/passos/itens.md`: a linha do aviso no projeto gravado (não há fluxo que liste o
+      que a conferência avisa). Só texto. Suíte 624/624. Commit: este.
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
     `sa-revisar.mr.veredito` pede antes de aprovar; na `tipo_fatia: paridade`, o lote de paridade próprio vale no lugar dela (só
