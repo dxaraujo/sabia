@@ -24,15 +24,16 @@ export function prazoDaRelease(r, hoje) {
 }
 
 /** O texto do `roadmap.md` em releases, sem o que o backlog sabe: → { releases: [{ release, dentro_de, depende, objetivos,
- *  inicio, fim, concluida_em }], avisos }, na ordem do arquivo. Cada uma é `## <release>` e a tabela `Campo | Valor` (Dentro de,
- *  Objetivos, Depende de, Início, Fim, Concluída em). A sub-release é a seção com `Dentro de` (o nome da release dela): um nível
+ *  inicio, fim, concluida_em, prova, prerequisitos, portao, fonte }], avisos }, na ordem do arquivo. Cada uma é `## <release>` e a
+ *  tabela `Campo | Valor` (Dentro de, Objetivos, Depende de, Início, Fim, Concluída em; na migração, Prova, Pré-requisitos, Portão e
+ *  Fonte, em texto, `null` sem a linha). A sub-release é a seção com `Dentro de` (o nome da release dela): um nível
  *  só, logo depois da release; na release com sub-releases, os itens vão numa delas. */
 export function lerRoadmap(texto, { fechado = false } = {}) {
   const releases = [], avisos = [];
   let r = null;
   for (const l of String(texto ?? "").split("\n")) {
     const h2 = l.match(/^## (.+?)\s*$/);
-    if (h2) { r = { release: h2[1], dentro_de: null, depende: [], objetivos: [], inicio: null, fim: null, concluida_em: null }; releases.push(r); continue; }
+    if (h2) { r = { release: h2[1], dentro_de: null, depende: [], objetivos: [], inicio: null, fim: null, concluida_em: null, prova: null, prerequisitos: null, portao: null, fonte: null }; releases.push(r); continue; }
     if (!r || !l.trim().startsWith("|")) continue;
     const [campo, v] = celulas(l);
     const c = String(campo ?? "").toLowerCase();
@@ -42,6 +43,7 @@ export function lerRoadmap(texto, { fechado = false } = {}) {
     else if (c === "início") r.inicio = dataLegivel(v) ? v : null;
     else if (c === "fim") r.fim = dataLegivel(v) ? v : null;
     else if (c === "concluída em") r.concluida_em = dataLegivel(v) ? v : null;
+    else if (["prova", "pré-requisitos", "portão", "fonte"].includes(c)) r[{ "pré-requisitos": "prerequisitos", "portão": "portao" }[c] ?? c] = valor(v);
   }
   // a sub-release: o Dentro de aponta para uma release (não para uma sub-release, nem para ela mesma, nem para o que não
   // existe; aí ela é lida como release). Fica logo depois da release dela, ou das irmãs

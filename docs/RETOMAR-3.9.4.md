@@ -420,7 +420,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       riscos do portão (o modelo do Reversa só lista os status; vale a decisão: aberto e mitigando)
     - passo 1: `cli/migracao/alvo.mjs`, `lerAlvo` dá `prerequisitos` (lista de "Pré-requisitos" do `cutover_plan.md`) e `gonogo: { go,
       nogo }` (sublistas de "Critérios de go / no-go"), pela função nova `listaDaSecao`; os riscos ganham `status`, e o `aceito` sai (o
-      `textoDoAlvo` só os conta); teste em `cli/migracao/mapa.test.mjs` (RISK-003 aceito sai, RISK-004 mitigando fica). Suíte 621/621.
+      `textoDoAlvo` só os conta); teste em `cli/migracao/mapa.test.mjs` (RISK-003 aceito sai, RISK-004 mitigando fica). Suíte 621/621. Commit `460160d4`.
+    - passo 2: `cli/projeto/releases.mjs`, `lerRoadmap` lê `prova`, `prerequisitos`, `portao` e `fonte` (texto pelo `valor`, `null` sem
+      a linha); teste em `cli/calculo/roadmap.test.mjs` (o de `lerRoadmap`). Suíte 621/621.
   - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com

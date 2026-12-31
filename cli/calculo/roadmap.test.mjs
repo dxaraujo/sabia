@@ -60,6 +60,10 @@ test("lerRoadmap: uma seção por release, os objetivos separados por ·, e as d
   assert.deepEqual(lerRoadmap("# Roadmap\n\n## R9\n\n| Campo | Valor |\n|---|---|\n| Início | 2027-02-01 |\n| Fim | 2027-01-01 |\n").avisos, ["R9 sem Objetivos"]);
   assert.deepEqual(lerRoadmap("## R9\n| Campo | Valor |\n|---|---|\n| Objetivos | x |\n| Início | 2027-02-01 |\n| Fim | 2027-01-01 |\n").avisos, ["R9: o Início (2027-02-01) depois do Fim (2027-01-01)"]);
   assert.deepEqual(lerRoadmap("# Roadmap\n").releases, []);
+  // o marco da migração (Prova, Pré-requisitos, Portão, Fonte): texto, e null sem a linha
+  const m = lerRoadmap("## R1\n| Campo | Valor |\n|---|---|\n| Objetivos | x |\n| Prova | 12 cenários de parity_tests/ |\n| Pré-requisitos | R0 |\n| Portão | os cenários da release passando |\n| Fonte | parity_tests/ |\n").releases[0];
+  assert.deepEqual([m.prova, m.prerequisitos, m.portao, m.fonte], ["12 cenários de parity_tests/", "R0", "os cenários da release passando", "parity_tests/"]);
+  assert.deepEqual([r.releases[0].prova, r.releases[0].prerequisitos, r.releases[0].portao, r.releases[0].fonte], [null, null, null, null]);
 });
 
 test("estado e prazo da release: as regras do sabia-app", () => {
