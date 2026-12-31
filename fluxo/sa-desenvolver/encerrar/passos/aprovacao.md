@@ -3,7 +3,7 @@
 ---
 ## Entrada
 
-O MR lido e o `equipe.json`.
+O MR lido, o `equipe.json` e, na fatia, a ficha `<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json` (a `verificacao`).
 
 ## Faça
 
@@ -16,6 +16,10 @@ O MR lido e o `equipe.json`.
    escolheu seguir sem a revisão no `sa-desenvolver.codificar.avisar` → não recomende de novo. Senão, a recomendação vai na pergunta do
    passo `merge`, com quem pode revisar (o dono no CODEOWNERS ou os desenvolvedores do `equipe.json`). Com o merge, anote no MR
    "merge sem revisão de outro desenvolvedor" (com o motivo, se a pessoa disser; no item urgente, "item urgente").
+   Fatia com `verificacao: reforçada` na ficha: a revisão é dupla, a do MR (`sa-revisar.mr`) e a revisão humana (a homologação, o 🔎
+   da revisão humana no MR). Sem aprovação vigente (`aprovado_por` vazio) → 🔴 "sem a revisão do MR": a do agente não vale no lugar
+   dela; sem o 🔎 da revisão humana → 🔴 "sem a segunda revisão, a homologação", salvo na fatia de paridade, em que o lote de paridade
+   próprio (os cenários da fatia na Verificação do agente) vale no lugar dela. A escolha no `avisar` não tira esses 🔴.
 2. Validação verde no último commit da branch: com CI declarado no `.sabia/sabia.md`, o pipeline, lido pelo MCP do
    CI; sem CI, a suíte completa verde na Evidência do MR (a saída do validar). Vermelha, correndo ou sem resultado → 🔴 (item 5), com o que
    falhou: o job ou os testes, e se já falhava na branch base.

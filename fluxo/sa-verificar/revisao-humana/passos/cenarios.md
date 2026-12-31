@@ -8,7 +8,8 @@ A branch `<branch>` atualizada, com a pasta de trabalho (passo `branch`).
 ## Faça
 
 1. Mostre os cenários CT-nnn da spec (na trivial, os do `.feature`) e o 🔎 da Evidência do MR.
-2. A pessoa escolhe os cenários do risco; o padrão são todos os que o Risco do MR cita.
+2. A pessoa escolhe os cenários do risco; o padrão são todos os que o Risco do MR cita. Na fatia com `verificacao: reforçada`
+   na ficha, o padrão são todos os da fatia (na de paridade, o lote inteiro).
 3. Com mais de um módulo na Verificação de aceite do `sabia.md` (ex.: API e front-end), suba você, antes de lançar:
    a linha Dependências de cada módulo, se a pasta não tem as dependências, e cada Executar em segundo plano, com a
    saída em `.sabia/local/logs/<id>/<módulo>.log`; espere cada URL de teste responder. Com um módulo só, o verificador

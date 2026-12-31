@@ -1,5 +1,5 @@
 ---
-{"resumo": "A pessoa tria cada achado (corrige · adia · volta-plano · volta-spec · descarta), oferece revisão humana quando o Risco pede e aprova no MR sem BLOQUEANTE aberto, ou pede mudanças."}
+{"resumo": "A pessoa tria cada achado (corrige · adia · volta-plano · volta-spec · descarta), oferece revisão humana quando o Risco pede (na fatia com `verificacao: reforçada`, pede) e aprova no MR sem BLOQUEANTE aberto, ou pede mudanças."}
 ---
 ## Entrada
 
@@ -19,6 +19,10 @@ Os achados (passo `criterios-revisao`).
 
 2. BLOQUEANTE só sai por `corrige` ou por `descarta` com o motivo.
 3. Risco do MR pede revisão humana → ofereça a `sa-verificar.revisao-humana` antes de aprovar.
+   Na fatia com `verificacao: reforçada` na ficha (`<planejamento>/fatias/ft-nnn-<slug>/ft-nnn-<slug>.json`), a revisão é dupla: esta
+   mais a `sa-verificar.revisao-humana` (a homologação), que você pede antes de aprovar, mesmo sem o Risco pedir. Na fatia de paridade
+   (`tipo_fatia: paridade`), o lote de paridade próprio (os cenários da fatia na Verificação do agente) vale no lugar dela: só ofereça.
+   A pessoa não faz a revisão humana → siga; a falta vai 🔴 ao merge (`sa-desenvolver.encerrar.aprovacao`), sem travar.
    Com mais de um repositório, a thread e a aprovação são no MR do repositório do achado; aprove cada um.
 4. Sem BLOQUEANTE aberto → aprove no MR (com o "sim"). Com BLOQUEANTE aberto → peça mudanças no MR.
 

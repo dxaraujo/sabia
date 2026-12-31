@@ -1,5 +1,5 @@
 ---
-{"resumo": "Depois do MR: recomenda a revisão de outro desenvolvedor e, no risco alto, a revisão humana, e oferece o merge; na IA autopilot, mostra o resumo e termina."}
+{"resumo": "Depois do MR: recomenda a revisão de outro desenvolvedor e, no risco alto ou na fatia reforçada, a revisão humana, e oferece o merge; na IA autopilot, mostra o resumo e termina."}
 ---
 ## Entrada
 
@@ -19,5 +19,7 @@ Nos outros modos:
 1. Recomende a revisão do MR por outro desenvolvedor (`sa-revisar.mr`), com o dono da área no `CODEOWNERS`: "é
    recomendada, mas não trava o merge". Pergunte uma vez: pedir a revisão ou seguir para o merge com
    o CI verde (`sa-desenvolver.encerrar`)? A resposta vale lá: o encerrar não recomenda de novo.
-2. Risco alto → sugira a revisão humana (`sa-verificar.revisao-humana`).
+2. Risco alto → sugira a revisão humana (`sa-verificar.revisao-humana`). Fatia com `verificacao: reforçada` na ficha → diga que a
+   revisão é dupla (a do MR e a revisão humana, a homologação; na de paridade, o lote de paridade próprio no lugar da revisão humana)
+   e que a falta vai 🔴 ao merge, sem travar.
 3. MR já aprovado com CI verde → ofereça "seguir para o merge?"; senão, o fluxo termina esperando a revisão.

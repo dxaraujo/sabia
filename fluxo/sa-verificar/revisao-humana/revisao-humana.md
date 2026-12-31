@@ -1,6 +1,6 @@
 ---
 {"fluxo": "revisao-humana", "dono": "sa-desenvolvedor",
- "quando": ["revisão humana sobre o MR aberto, só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa", "revisão humana da cor-ft-031", "teste de aceite do usuário"],
+ "quando": ["revisão humana sobre o MR aberto, quando o risco pede (o Risco do MR, o revisor ou o P.O.) e na fatia com verificacao reforçada, por qualquer pessoa", "revisão humana da cor-ft-031", "teste de aceite do usuário"],
  "travas_gerais": ["sim-da-pessoa", "decisao-da-pessoa", "elm-pela-sa-elm"],
  "passos": [
    {"id": "entrada", "de": "entrada", "papel": "nenhuma", "branch": "nao"},
@@ -14,8 +14,9 @@
 ---
 # Revisão humana — o usuário aceita?
 
-A revisão humana, feita só quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa, sobre a branch
-do MR aberto. A pessoa escolhe os cenários, a `sa-verificar.verificar` os roda num subagente e a pessoa confirma cada
+A revisão humana, feita quando o risco pede (o Risco do MR, o revisor ou o P.O.), por qualquer pessoa, sobre a branch
+do MR aberto. Na fatia com `verificacao: reforçada` na ficha, ela é a segunda revisão e a homologação, pedida pela `sa-revisar.mr`
+sem o Risco pedir; na de paridade, o lote de paridade próprio vale no lugar dela, e ela só é oferecida. A pessoa escolhe os cenários, a `sa-verificar.verificar` os roda num subagente e a pessoa confirma cada
 resultado. Os achados são triados no MR, e só o `corrige` segura o merge.
 
 Quem chama: a pessoa ("revisão humana da ft-nnn") ou a oferta da `sa-revisar.mr` (agente `sa-desenvolvedor`). Não há sprint nem

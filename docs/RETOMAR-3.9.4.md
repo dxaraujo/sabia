@@ -51,7 +51,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` `063ac660`) |
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
 | 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | em curso |
-| 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | em curso |
+| 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado ("3.9.4, entrega 4: a verificação reforçada na revisão e no merge") |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -423,8 +423,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `textoDoAlvo` só os conta); teste em `cli/migracao/mapa.test.mjs` (RISK-003 aceito sai, RISK-004 mitigando fica). Suíte 621/621.
   - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
-  - [ ] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A)
-    - em andamento: ses_d3680d6ffffeBCkHdHwxWwyOoo (só texto, um commit)
+  - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
+    `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
+    `sa-revisar.mr.veredito` pede antes de aprovar; na `tipo_fatia: paridade`, o lote de paridade próprio vale no lugar dela (só
+    oferecida). Mudou: `fluxo/sa-revisar/mr/passos/veredito.md` (item 3 e resumo); `fluxo/sa-verificar/revisao-humana/revisao-humana.md`
+    (`quando` e texto) e `passos/cenarios.md` (o padrão: todos os da fatia; na paridade, o lote); `fluxo/sa-desenvolver/codificar/passos/avisar.md`
+    (item 2 e resumo); `fluxo/sa-desenvolver/encerrar/passos/aprovacao.md` (Entrada com a ficha; item 1: sem aprovação → 🔴 "sem a revisão
+    do MR", sem o 🔎 → 🔴 "sem a segunda revisão, a homologação", sem travar, pelo item 5). O `revisor.md` não mudou (quem revisa é o
+    mesmo). Suíte 621/621. Commit: este ("3.9.4, entrega 4: a verificação reforçada na revisão e no merge").
   - [ ] E5. item 23: o burn-up por cenários
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
