@@ -50,6 +50,8 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36e27812ffeemOogTWeASnOdX | entrega 3, passos 7 e 8 | terminado (`050108c6`, `e91cdee5`); pergunta E3-G aberta |
 | 30/12 | ses_d36d3e8d2ffezVr1HxNjj6G2Qn | entrega 3, E3-G e passos 9 e 10 | terminado (`906a27c0`, `8d374410` `063ac660`) |
 | 30/12 | ses_d36ca3ef5ffeBUqH01WKwRSa9t | levantamento dos passos das entregas 4 e 5 | terminado (`fdd474b7`..`d8eeeb23`) |
+| 30/12 | (o próximo) | E4, item 9 | em curso |
+| 30/12 | (o próximo) | E4, a verificação reforçada (só texto) | em curso |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
 segurar as fatias dela, então o prazo é a véspera da primeira fatia da release no cronograma. Fica para o passo 7 ou 8.
@@ -412,7 +414,16 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `skills/sabia/references/reversa.md` (a exceção da `migration/` e a linha do `sa-plano.plano`). Suíte 621/621 (os testes de
       compilação dos fluxos e templates nela). Commit: este ("3.9.4, entrega 3: os fluxos do plano da fatia migrada").
 - [ ] Entregas 4 e 5: fatos em `docs/plano-3.9.4-entregas-4-e-5-perguntas.md`.
-  - [x] levantamento dos passos em `docs/plano-3.9.4-entregas-4-e-5.md` (terminado, `fdd474b7`..`d8eeeb23`; falta a resposta da E4-A)
+  - [x] levantamento dos passos em `docs/plano-3.9.4-entregas-4-e-5.md` (terminado, `fdd474b7`..`d8eeeb23`); a E4-A respondida em 30/12 (decisões)
+  - [ ] E4. item 9: a release como marco (Prova, Pré-requisitos, Portão, Fonte; riscos no portão da última)
+  - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
+  - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
+  - [ ] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A)
+  - [ ] E5. item 23: o burn-up por cenários
+  - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
+  - [ ] E5. item 26: a capacidade de revisão (aviso)
+  - [ ] E5. item 27: a planilha
+  - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).
 - Para depois (anotado no passo 11): `fluxo/sa-revisar` e `fluxo/sa-verificar` tratarem `verificacao: reforçada` como dupla revisão e

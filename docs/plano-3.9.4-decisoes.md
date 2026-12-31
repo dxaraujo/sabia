@@ -83,3 +83,6 @@
 - E3-G (30/12, fato, não pergunta): pela decisão "o id continua o da unit, e o `BR-MIGRAR-nnn` fica como apelido" (acima, linha 24), o
   `featureDaFatia` acrescenta ao cenário copiado a tag com o id da unit de cada regra que ele cobre (`@EMP-01`), além da que veio; o delta
   casa pelo id da unit, que é o do `sources`.
+- E4-A (30/12): a "dupla revisão" da `verificacao: reforçada` é a revisão do `sa-revisar` mais a `sa-verificar.revisao-humana`, que na
+  reforçada é pedida (não só oferecida); na fatia de paridade, o lote de paridade próprio vale no lugar dela. O que falta (a segunda revisão,
+  a homologação) sai 🔴 no fechamento e na pergunta do merge, sem travar, como hoje.
