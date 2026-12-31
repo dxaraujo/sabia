@@ -432,6 +432,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 4: `template/sa-planejamento/projeto.md` (o Objetivos na migração e as quatro linhas que a gravação escreve) e
       `fluxo/sa-planejamento/projeto/passos/releases.md` (passo 1). Só texto. Suíte 622/622.
   - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
+    - em andamento: item 10 (ses_d36726169ffeqm4W9lQlaxfoMA)
+    - item 10, passo 1: `cli/migracao/alvo.mjs`, `textoDoAlvo`: a linha da tela em "Telas com leiaute" ganha `→ <transições>`; teste em
+      `cli/migracao/mapa.test.mjs` ("as Transições de saída"). Suíte 622/622. Commit: este.
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o

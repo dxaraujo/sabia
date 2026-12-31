@@ -124,6 +124,7 @@ test("os Critérios de \"paridade aceita\" do parity_specs.md; o campo do modelo
 test("as Transições de saída de cada tela do target_screens.md", () => {
   const telas = "# T\n\n## Tela: menu\n**Origem**: `menu.cob:1`\n**Transições de saída**: [emprestimo, sair]\n\n### Especificação\n**Transições de saída**: [x]\n\n## Tela: sair\n**Origem**: `fim.cob:2`\n**Transições de saída**: [<próxima tela ou evento>]\n";
   assert.deepEqual(lerAlvo(pasta({ extra: { "migration/target_screens.md": telas } }).sdd).telas, [{ nome: "menu", origem: "menu.cob:1", transicoes: ["emprestimo", "sair"] }, { nome: "sair", origem: "fim.cob:2", transicoes: [] }]);
+  assert.match(textoDoAlvo(lerAlvo(pasta({ extra: { "migration/target_screens.md": telas } }).sdd)), /Telas com leiaute \(2\)\n {2}menu · de menu\.cob:1 → emprestimo, sair\n {2}sair · de fim\.cob:2\n/);
 });
 
 test("onde mexer: o Local no alvo do componente, senão o Mapeamento do topology_decision.md, senão a definir com aviso", () => {
