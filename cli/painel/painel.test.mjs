@@ -314,24 +314,16 @@ test("o burn-up em cenários: a dica do ponto diz cenários no que entrou e saiu
   assert.match(entI, /Entrou 1 item$/); assert.match(saiI, /Saíram 2 itens/);
 });
 
-test("o relatório: a página tem as seções e os dados, e o módulo dela desenha o burn-up em SVG", async () => {
+test("o relatório: a página tem as seções, o estilo e o burn-up em SVG, sem precisar do servidor", async () => {
   const per = [{ inicio: "2026-11-02", fim: "2026-11-15", nome: "02/11", longo: "a" }, { inicio: "2026-11-16", fim: "2026-12-27", nome: "16/11", longo: "b" }];
   const B = { unidade: "semana", prazo: "2027-01-10", periodos: per, atual: 1, pontos: [{ k: 0, em: "2026-11-15", feitos: 2, escopo: 7, pct: 28.6, entraram: 0 }, { k: 1, em: "2026-12-21", feitos: 5, escopo: 8, pct: 62.5, entraram: 1 }], plano: null, previsao: { p50: "2027-01-05", p85: "2027-01-12" } };
   const relatorio = { cabecalho: { projeto: "a<b>", data: "2026-12-21", prazo: "2027-01-10", farol: "amarelo", situacao: "em risco" }, andou: { pct: 62.5, p50: "2027-01-05", p85: "2027-01-12", unidade: "itens", concluido_em: null },
     releases: [{ nome: "R1", frase: "o balcão empresta", prazo: null, fim: "2027-01-12", previsao: { p50: "2027-01-05", p85: "2027-01-12" }, pct: 60, marca: "em curso", alerta: null, concluida_em: null }],
     desde: "2026-12-14", entregues: [], pegando: [{ texto: "1 pergunta passou do prazo sem resposta", efeito: "segura a release R1" }], proximas: [] };
-  const html = paginaDoRelatorio({ relatorio, burnup: B, escopo: "fechado" });
+  const html = await paginaDoRelatorio({ relatorio, burnup: B, escopo: "fechado" });
   for (const t of ["Quanto andou", "As releases", "Entregue desde 14/12/2026", "O que está pegando", "As próximas releases", "em risco", "fim estimado 12/01/2027", "segura a release R1"]) assert.ok(html.includes(t), t);
-  assert.ok(html.includes("<title>Relatório · a&#60;b&#62; · 21/12/2026</title>")); assert.match(html, /painel\/estilo\/relatorio\.css/); assert.match(html, /painel\/navegador\/relatorio\.mjs/);
-  assert.match(fs.readFileSync(new URL("./estilo/relatorio.css", import.meta.url), "utf8"), /@media print/);
-  const { Worker } = await import("node:worker_threads");
-  const dados = html.match(/<script id="dados" type="application\/json">([^]*?)<\/script>/)[1];
-  const codigo = `import { workerData, parentPort } from "node:worker_threads";
-    const el = (x = {}) => ({ innerHTML: "", textContent: "", clientWidth: 0, dataset: {}, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, ...x });
-    const nos = { "#dados": el({ textContent: workerData.dados }), "#grafico": el() };
-    Object.assign(globalThis, { document: { documentElement: el(), querySelector: (s) => nos[s] ?? null } });
-    await import(workerData.modulo);
-    parentPort.postMessage(nos["#grafico"].innerHTML);`;
-  const svg = await new Promise((ok, falha) => new Worker(new URL(`data:text/javascript,${encodeURIComponent(codigo)}`), { workerData: { dados, modulo: new URL("./navegador/relatorio.mjs", import.meta.url).href } }).once("message", ok).once("error", falha));
-  assert.match(svg, /<svg viewBox="0 0 900 250"/); assert.match(svg, /prazo 10\/01/);
+  assert.ok(html.includes("<title>Relatório · a&#60;b&#62; · 21/12/2026</title>"));
+  // aberta do disco: o estilo (com o da impressão) e o burn-up já vêm dentro, sem nada do servidor
+  assert.match(html, /@media print/); assert.match(html, /<svg viewBox="0 0 900 250"/); assert.match(html, /prazo 10\/01/); assert.doesNotMatch(html, /\/_codigo\//);
+  assert.doesNotMatch(await paginaDoRelatorio({ relatorio, burnup: null, escopo: "aberto" }), /<svg viewBox/);
 });

@@ -399,6 +399,12 @@ comandos vêm do toolkit da stack (campo `atualizacao`).
 O `npx sabia planilha` grava o projeto num `.xlsx`, com os números do painel, para quem não abre o painel. As colunas amarelas podem
 voltar preenchidas: o `npx sabia planilha ler <arquivo>` mostra o que muda e só grava com `--gravar`.
 
+## Relatório para a direção
+
+O `npx sabia relatorio` grava uma página só (`.sabia/local/relatorio-<data>.html`), para imprimir ou salvar em PDF: o farol e o
+prazo, quanto andou, o burn-up, as releases, o que foi entregue no período (`--desde <data>`), o que está pegando e as próximas.
+Qualquer pessoa gera, quando precisar; o painel tem o mesmo, no Andamento. Não traz id de regra, de fatia nem nome de pessoa.
+
 ## Pré-requisitos
 
 - Uma das ferramentas: Kiro IDE 1.x ou Kiro CLI 2.32+ no motor V3 (`--agent-engine v3`, obrigatório; na V2 o agente
@@ -586,6 +592,7 @@ sistema estão em [Como começar](https://dxaraujo.github.io/sabia/como-comecar.
      perguntas e, na migração, o mapa e a conferência) e a volta dela. Só voltam a resposta, o dono e o prazo das perguntas, a
      prioridade e a release dos itens e quem aprovou o "não vai". O que mudou nos dois lados é conflito, e a pessoa escolhe
      (`--conflito planilha|projeto`). Só quem tem `produto` grava, sem commit.
+   - **`sabia relatorio`**: o relatório para a direção, uma página para imprimir (`--desde <data>`, `--json`); só lê o projeto.
    - **`sabia reversa migracao`, `grade`, `mapa`, `batimento`, `atualizar`, `devolver` e `anterior`**: o resto da migração, na seção
      Documentação do legado. `mapa`, `batimento` e `atualizar` só escrevem com `--gravar`, sem commit; `grade` sai com 1
      se falta algo.

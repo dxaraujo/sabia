@@ -38,6 +38,18 @@ test("reversa mapa: sai com 1 quando o mapa tem erro, e com 0 sem ele", async ()
   try { const r = await sabia("reversa", "mapa"); assert.match(r.texto, /✗ /); assert.equal(r.codigo, 1); } finally { fs.writeFileSync(noPlano("cobertura.md"), antes); }
 });
 
+test("relatorio: grava a página em .sabia/local, o --json traz os dados e a data errada no --desde é recusada", async () => {
+  const hoje = new Date().toISOString().slice(0, 10), arquivo = path.join(projeto, ".sabia", "local", `relatorio-${hoje}.html`);
+  const r = await sabia("relatorio");
+  assert.equal(r.codigo, 0, r.texto); assert.ok(r.texto.includes(arquivo), r.texto);
+  const html = fs.readFileSync(arquivo, "utf8");
+  assert.match(html, /O que está pegando/); assert.match(html, /<svg viewBox="0 0 900 250"/); assert.doesNotMatch(html, /bib-ft-|bib-ep-|Bia Lima|bia\.lima|Rui Prado|rui\.prado/);
+  const j = JSON.parse((await sabia("relatorio", "--json", "--desde", "2020-01-01")).texto);
+  assert.deepEqual([j.cabecalho.projeto, j.desde, j.releases.length], ["p", "2020-01-01", 4]);
+  const e = await sabia("relatorio", "--desde", "30/12/2026");
+  assert.equal(e.codigo, 1); assert.match(e.texto, /--desde é uma data: AAAA-MM-DD/);
+});
+
 test("planilha: o conflito sem a escolha da pessoa sai com 1; só quem tem produto grava", async () => {
   const arquivo = path.join(base, "p.xlsx"), ler = (...o) => sabia("planilha", "ler", arquivo, ...o);
   assert.equal((await sabia("planilha", arquivo)).codigo, 0);

@@ -564,7 +564,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       repetido no template `sa-planejamento/projeto.md` (Tipo de fatia). Fora da migração, nada muda. Teste em `planilha.test.mjs`.
       Suíte 648/648. Commit: "planilha, passo 5".
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
-    - em andamento (ses_d36224bbbffe239UzraZ8XAv7J): passo 4
+    - em andamento (ses_d36224bbbffe239UzraZ8XAv7J): passo 5
     - passo 2: `relatorio.mjs` `pegandoDe` (o `pegando` do `relatorioDe`, que ganha `linhas`, as do `trabalhoDe`, e `riscos`, os
       do `lerAlvo`): no máximo 5 { texto, efeito }: as perguntas vencidas, uma linha por release que seguram (pelo `release_de`; o
       efeito com a previsão P85 dela); por Trabalho, os itens abertos há mais dias que o P85 dos concluídos (linha repetida entre
@@ -577,6 +577,14 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       pede); `cli/painel/navegador/relatorio.mjs` desenha o `burnup(B, { larg: 900 })` em `#grafico`; `cli/painel/estilo/relatorio.css`
       (com `@media print`, A4). Teste em `painel.test.mjs` (as seções; o SVG pelo módulo num worker). Suíte 652/652 (o
       `gravar-na-base` falhou uma vez e passou isolado e na nova rodada: intermitente). Commit: "relatório, passo 3".
+    - passo 4: `cli/comandos/paginas.mjs` `relatorio` (`--desde`, nova em `argumentos.mjs`, validada como o `--inicio`; `--json`
+      → o `relatorioDe`; sem ele, grava `.sabia/local/relatorio-<data>.html` e, no terminal, abre com `open`/`start`/`xdg-open`).
+      `cli/painel/relatorio.mjs`: `relatorioDoProjeto` (status + documentos, as `linhas` do `trabalhoDe` e os `riscos` do `lerAlvo`
+      quando há `migration/`) e `gravarRelatorio`; a página agora vale do disco (file://): o CSS embutido (`arquivoDoPainel`) e o
+      SVG desenhado pelo `navegador/relatorio.mjs` num worker; sem os dados crus (o burn-up traz ids e nomes). A ajuda (linha
+      detalhada depois de `planilha ler` e o menu) e o `README.md` (seção "Relatório para a direção" e a lista de comandos).
+      Testes em `comandos.test.mjs` (grava, sem id nem nome; `--json --desde`; data errada sai com 1) e `painel.test.mjs`. Suíte
+      653/653. Commit: "relatório, passo 4".
     - passo 1: `cli/calculo/relatorio.mjs` `relatorioDe(doc, { hoje, desde, nome })` (puro, sobre o `documentosDoProjeto`) →
       { cabecalho: { projeto, data, prazo, farol, situacao ("atrasado"/"em risco" só no fechado, pelo prazo e o farol do burn-up) },
       andou: { pct, p50, p85, unidade, concluido_em } | null, releases: [{ nome, frase, prazo (aberto), fim (fechado, o estimado),

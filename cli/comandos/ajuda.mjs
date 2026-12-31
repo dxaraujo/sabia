@@ -51,6 +51,10 @@ const USO = [
   ["sabia planilha", "o projeto numa planilha .xlsx, para enviar: os itens, o cronograma, as releases, as perguntas e, na migração, o mapa e a conferência", "[<arquivo.xlsx>] [--json] [--projeto <pasta>] [--equipe <sigla>]   (padrão: .sabia/local/planilha-<data>.xlsx)"],
   ["sabia planilha ler", "a planilha que voltou preenchida: mostra o que muda (resposta, dono e prazo das perguntas, prioridade e release dos itens, confirmação do \"não vai\")", "<arquivo.xlsx> [--gravar] [--conflito planilha|projeto] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +
     "      --gravar escreve no projeto, sem commit (só quem tem produto); sai com 1 se há conflito sem escolha ou valor que não vale"],
+  ["sabia relatorio", "o relatório para a direção: uma página só, para imprimir ou salvar em PDF, com o farol, quanto andou, o burn-up, as releases, o entregue no período, o que está pegando e as próximas (só lê)", "[--desde <data>] [--json] [--projeto <pasta>] [--equipe <sigla>]\n" +
+    "      grava em .sabia/local/relatorio-<data>.html e abre no navegador; qualquer pessoa gera, e o painel tem o mesmo, no Andamento\n" +
+    "      --desde: o início do que conta como entregue (padrão: o do último período fechado); --json: os dados, sem a página\n" +
+    "      sem id de regra, de fatia nem nome de pessoa; \"atrasado\" e \"em risco\" no cabeçalho, pelo prazo do projeto"],
   ["sabia reversa inventario", "o que a extração do Reversa tem: as units, as regras pela confiança (🟢 🟡 🔴), as perguntas abertas e as divergências (só lê)", "[<pasta>] [--unit <nome>] [--confronto <arquivo.md>] [--json] [--projeto <pasta>]\n" +
     "      sem a pasta: a da linha Documentação do legado do sabia.md ou a do .reversa/state.json\n" +
     "      --unit mostra uma unit com cada regra, requisito, critério de aceite, pergunta e divergência; \"sem unit\", as que nenhuma cita\n" +
@@ -155,6 +159,7 @@ const MENU = [
   ["roadmap", "abre o acompanhamento de todas as equipes"],
   ["planilha", "grava o projeto numa planilha .xlsx"],
   ["planilha ler", "lê a planilha que voltou preenchida"],
+  ["relatorio", "grava o relatório para a direção, para imprimir"],
   ["planejamento conferir", "confere o planejamento antes de levar o projeto ao aplicativo"],
 ];
 
