@@ -63,7 +63,8 @@ export function dicaDo(gr, B, e) {
   const k = Number(alvo.dataset.k), p = B.pontos[k], conf = p && p.provadas != null, b = conf ? null : planejado(B, p ? p.em : B.periodos[k].fim), cx = Number(alvo.getAttribute("x")) + Number(alvo.getAttribute("width")) / 2;
   mira.setAttribute("x1", cx); mira.setAttribute("x2", cx); mira.style.opacity = 1;
   if (!d) { d = document.createElement("div"); d.className = "burnup-d"; gr.append(d); }
-  d.innerHTML = `<b>${esc(B.periodos[k].longo)}</b>${[conf ? `Conferido: ${n(p.pct)}% (${p.provadas} de ${B.conta === "cenário" ? pl(B.total, "cenário", "cenários") : pl(B.total, "regra", "regras")})` : p ? `Feito: ${n(p.pct)}% (${p.feitos} de ${p.escopo})` : "", b != null ? `Planejado: ${Math.round(b)}%` : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? "Entrou 1 item" : `Entraram ${p.entraram} itens`) : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? "Saiu 1 item" : `Saíram ${-p.entraram} itens`) : ""].filter(Boolean).join("<br>")}`;
+  const [um, varios] = B.unidade_de_conta === "cenário" ? ["cenário", "cenários"] : ["item", "itens"];
+  d.innerHTML = `<b>${esc(B.periodos[k].longo)}</b>${[conf ? `Conferido: ${n(p.pct)}% (${p.provadas} de ${B.conta === "cenário" ? pl(B.total, "cenário", "cenários") : pl(B.total, "regra", "regras")})` : p ? `Feito: ${n(p.pct)}% (${p.feitos} de ${p.escopo})` : "", b != null ? `Planejado: ${Math.round(b)}%` : "", p && k && p.entraram > 0 ? (p.entraram === 1 ? `Entrou 1 ${um}` : `Entraram ${p.entraram} ${varios}`) : "", p && k && p.entraram < 0 ? (p.entraram === -1 ? `Saiu 1 ${um}` : `Saíram ${-p.entraram} ${varios}`) : ""].filter(Boolean).join("<br>")}`;
   const W = larguraDe(gr), x = cx * gr.querySelector("svg").getBoundingClientRect().width / W;
   d.style.left = `${cx > W * 0.68 ? x - d.offsetWidth - 14 : x + 14}px`;
 }

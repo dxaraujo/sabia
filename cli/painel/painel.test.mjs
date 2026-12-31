@@ -258,3 +258,25 @@ test("o burn-up em cenários: o bloco diz cenários, e não itens, no Feito, no 
   assert.doesNotMatch(com, /\bitens\b/);
   assert.match(sem, /5 de 8 itens · faltam 3/); assert.match(sem, /itens que entraram depois do início/);
 });
+
+test("o burn-up em cenários: a dica do ponto diz cenários no que entrou e saiu; fora disso, itens", async () => {
+  const { Worker } = await import("node:worker_threads");
+  const codigo = `import { workerData, parentPort } from "node:worker_threads";
+    const el = (x = {}) => ({ innerHTML: "", textContent: "", clientWidth: 1200, dataset: {}, style: {}, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, setAttribute() {}, ...x });
+    const nos = { "#dados": el({ textContent: JSON.stringify({ quadro: { itens: [], colunas: [] }, documentos: { hoje: "2026-12-21" } }) }), "#telas": el() };
+    Object.assign(globalThis, { document: { documentElement: el(), querySelector: (s) => nos[s] ?? null, createElement: () => el() } });
+    const { dicaDo } = await import(workerData.modulo);
+    parentPort.postMessage(workerData.Bs.flatMap((B) => [1, 2].map((k) => {
+      let d = null;
+      const alvo = { dataset: { k: String(k) }, getAttribute: () => "10" }, mira = el(), svg = { viewBox: { baseVal: { width: 600 } }, getBoundingClientRect: () => ({ width: 600 }) };
+      const gr = { contains: () => true, append: (x) => { d = x; }, querySelector: (s) => (s === ".mira" ? mira : s === "svg" ? svg : s === ".burnup-d" ? d : null) };
+      dicaDo(gr, B, { target: { closest: () => alvo } });
+      return d.innerHTML;
+    })));`;
+  const per = ["a", "b", "c"].map((longo, k) => ({ inicio: `2026-11-0${k + 1}`, fim: `2026-11-0${k + 1}`, nome: longo, longo }));
+  const pontos = [{ k: 0, em: "2026-11-01", feitos: 0, escopo: 7, pct: 0, entraram: 0 }, { k: 1, em: "2026-11-02", feitos: 1, escopo: 8, pct: 12.5, entraram: 1 }, { k: 2, em: "2026-11-03", feitos: 1, escopo: 6, pct: 16.7, entraram: -2 }];
+  const B = { unidade: "semana", unidade_de_conta: "cenário", periodos: per, pontos, plano: null, total: 6 };
+  const [ent, sai, entI, saiI] = await new Promise((ok, falha) => new Worker(new URL(`data:text/javascript,${encodeURIComponent(codigo)}`), { workerData: { Bs: [B, { ...B, unidade_de_conta: undefined }], modulo: new URL("./navegador/telas/burnup.mjs", import.meta.url).href } }).once("message", ok).once("error", falha));
+  assert.match(ent, /Entrou 1 cenário$/); assert.match(sai, /Saíram 2 cenários/);
+  assert.match(entI, /Entrou 1 item$/); assert.match(saiI, /Saíram 2 itens/);
+});

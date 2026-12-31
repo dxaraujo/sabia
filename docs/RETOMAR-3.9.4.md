@@ -499,6 +499,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       e não com o `exemplos/migracao.mjs`: o exemplo não tem `migration/` (a foto sem decisão), e o burn-up dele fica por itens. Ficou de
       fora (o plano não pede): a dica do ponto, "Entrou 1 item" (`burnup.mjs:66`). Suíte 633/633. Commit: "burn-up, passo 7".
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
+    - em andamento (ses_d3643ae4bffeA6bfQjFT22sYy8): a. a dica do ponto do burn-up em cenários; b. o cenário que volta a falhar na
+      Conferência; c. os passos (c) dos itens 24 e 25 de `docs/plano-3.9.4-entregas-4-e-5.md`
+    - a.: `cli/painel/navegador/telas/burnup.mjs` `dicaDo`: "Entrou/Saiu N cenário(s)" com `B.unidade_de_conta === "cenário"`; fora,
+      "item/itens". Teste em `cli/painel/painel.test.mjs` (worker, o `dicaDo` com um `gr` falso). Suíte 634/634. Commit: "a dica do ponto".
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
