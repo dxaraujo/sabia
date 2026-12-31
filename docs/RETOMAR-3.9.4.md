@@ -514,7 +514,13 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       da migração), as linhas "sem destino" (já só as 🟢: a 🟡/🔴 é "a confirmar") com o Contexto; cada uma vai ao épico cuja Fonte
       (`Fonte: …` no `pedido` da ficha em `epicos/`) cita o BC-nn (`palavra` de `alvo.mjs`; sem BC, o texto do Contexto). → Map(id do
       épico → [regra]) ou null sem o mapa. Teste em `mapa.test.mjs` (fonte em memória). Quem importa: o passo 3 (`documentos.mjs` põe
-      na release do épico). Suíte 636/636. Commit: "release, passo 2".
+      na release do épico). Suíte 636/636. Commit: "release, passo 2" (`ba732b0b`).
+    - item 24, passo 3: ligado. `roadmapDaEquipe(…, { semFatia })` (o Map do passo 2): `semFatia` em cada release, pelos épicos dela;
+      a dividida junta as das subs. `cli/conferencia/documentos.mjs`: o `cenarios` (`cenariosDoBurnup`) sai antes do roadmap e vai a ele,
+      com `semFatia: cenarios && semFatiaDosEpicos({ raiz, plan })`; `cli/situacao/remoto.mjs:84-87`: o `cenarios` numa variável só, para
+      o roadmap e o acompanhamento, e o `semFatiaDosEpicos({ fonte: r })`. Testes em `roadmap.test.mjs` e `documentos.test.mjs` (a
+      release com 5 cenários, 2 concluídos, 2 fatias, 1 pronta, `semFatia` EMP-09; o `total` continua 3, com o bug). Suíte 637/637.
+      Commit: "release, passo 3".
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)

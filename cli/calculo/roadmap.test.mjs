@@ -240,6 +240,8 @@ test("roadmapDaEquipe com cenários: a release soma os cenários e as fatias del
   assert.deepEqual([campos(a), campos(b), campos(um)], [[5, 3, 2, 1], [4, 0, 1, 0], [9, 3, 3, 1]]);
   assert.equal(a.total, 3);
   assert.equal(roadmapDaEquipe(SUBS, { itens: com, sprints, hoje: "2026-12-21", fechado: true }).releases[0].subs[0].cenarios, undefined);
+  const sf = roadmapDaEquipe(SUBS, { itens: com, sprints, hoje: "2026-12-21", fechado: true, cenarios, semFatia: new Map([["pab-ep-04", ["EXT-01"]], ["pab-ep-05", ["EXT-02", "EXT-03"]]]) }).releases[0];
+  assert.deepEqual([sf.subs.map((x) => x.semFatia), sf.semFatia], [[["EXT-01"], ["EXT-02", "EXT-03"]], ["EXT-01", "EXT-02", "EXT-03"]]);
 });
 
 test("o Gantt com sub-releases: a dividida é um colchete com a soma, sem datas, e as subs vêm recuadas logo abaixo", () => {

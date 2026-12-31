@@ -197,3 +197,20 @@ test("documentos: na migração decidida com .feature, o burn-up conta os cenár
   const sem = b("mig-sem-decisao", { [`${P}/extracao.json`]: JSON.stringify({ em: "2026-11-02", regras: { "EMP-01": { t: "x", c: "🟢", d: "" } } }) });
   assert.deepEqual([sem.unidade_de_conta, sem.total, sem.feitos], [undefined, 3, 1]);
 });
+
+test("documentos: na migração com .feature, a release mostra os cenários, as fatias e as regras sem fatia do épico dela", () => {
+  const P = ".sabia/planejamento", ft = (id, n) => ({ [`${P}/fatias/${id}-x/${id}-x.json`]: JSON.stringify({ id, tipo_fatia: "implementação", cenarios: `${id}-x.feature` }),
+    [`${P}/fatias/${id}-x/${id}-x.feature`]: `# language: pt\n@${id}\nFuncionalidade: x\n\n${Array.from({ length: n }, (_, k) => `  @CT-00${k + 1} @paridade:a.feature:c${k}\n  Cenário: c${k}\n    Dado x\n    Então y\n`).join("\n")}` });
+  const backlog = "| id | tipo | título | status | pai | release | entrou_em | concluida_em |\n|---|---|---|---|---|---|---|---|\n| pab-ep-001 | épico | E | fatiado | | R1 | 2026-11-02 | |\n"
+    + "| pab-ft-001 | fatia | A | concluida | pab-ep-001 | | 2026-11-02 | 2026-11-12 |\n| pab-ft-002 | fatia | B | nova | pab-ep-001 | | 2026-11-02 | |\n| pab-bg-001 | bug | C | nova | | R1 | 2026-11-02 | |\n";
+  const cab = "| Regra | O que diz | No legado | Decisão | Contexto | Item | Cenário | Release | Situação no confronto | No sistema novo | Prova | Estado |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n";
+  const arqs = { ".sabia/config/agentes.json": JSON.stringify({ sabia: "3.9.4", equipes: [{ sigla: "pab", nome: "A", planejamento: P, branch_base: "main" }] }),
+    [`${P}/acordos.json`]: JSON.stringify({ modo: "kanban", escopo: "fechado", meta: "trocar", prazo: "2027-03-01" }), [`${P}/backlog.md`]: backlog, ...ft("pab-ft-001", 2), ...ft("pab-ft-002", 3),
+    [`${P}/roadmap.md`]: "# Roadmap\n\n## R1\n\n| Campo | Valor |\n|---|---|\n| Objetivos | emprestar |\n",
+    [`${P}/epicos/pab-ep-001-e/pab-ep-001-e.json`]: JSON.stringify({ id: "pab-ep-001", pedido: "E · Fonte: BC-01 Circulação" }),
+    [`${P}/mapa-migracao.md`]: `# Mapa da migração\n\n## Regras\n\n${cab}| EMP-09 | x | | | BC-01 Circulação | | | | | | | sem destino |\n`,
+    [`${P}/extracao.json`]: JSON.stringify({ em: "2026-11-02", regras: { "EMP-01": { t: "x", c: "🟢", d: "migra" } } }) };
+  const cards = [["pab-ep-001", "épico", "fatiado", null], ["pab-ft-001", "fatia", "concluida", "pab-ep-001"], ["pab-ft-002", "fatia", "nova", "pab-ep-001"], ["pab-bg-001", "bug", "nova", null]].map(([id, tipo, status, pai]) => ({ id, tipo, status, pai }));
+  const [r] = documentosDoProjeto(projeto("mig-release", arqs), cards, { agora }).roadmap.releases;
+  assert.deepEqual([r.cenarios, r.concluidos, r.fatias, r.prontas, r.semFatia, r.total], [5, 2, 2, 1, ["EMP-09"], 3]);
+});

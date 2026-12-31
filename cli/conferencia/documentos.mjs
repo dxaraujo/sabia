@@ -10,7 +10,7 @@ import path from "node:path";
 import { resumoDaSprint, historicoDe, entregasDaSprint, fluxoDe, semanaDe, previsaoDe, execucoesDe } from "../calculo/metricas.mjs";
 import { burnupDoProjeto, crescimentoDe, releasesComPrazo } from "../calculo/burnup.mjs";
 import { cfdDe } from "../calculo/cfd.mjs";
-import { cenariosDoBurnup, conferenciaDe } from "../migracao/mapa.mjs";
+import { cenariosDoBurnup, conferenciaDe, semFatiaDosEpicos } from "../migracao/mapa.mjs";
 import { situacao as situacaoDosRequisitos } from "../requisitos/requisitos.mjs";
 import { migracaoDoProjeto } from "../migracao/sincronia.mjs";
 import { conferirCronograma, duracoesDe, fimDoCritico, fimEmDias, lerCronograma, ultimoUtil } from "../calculo/cronograma.mjs";
@@ -290,10 +290,10 @@ export function documentosDoProjeto(raiz, itens = [], { agora = new Date(), equi
   // o roadmap com a previsão (o Monte Carlo); e, para a tela Roadmap, o burn-up do projeto (escopo fechado) ou as
   // releases com o Fim declarado (escopo aberto)
   const aPartirDe = ac?.previsao?.a_partir_de ?? null, fechado = tipo.escopo === "fechado";
-  // o card traz a release já resolvida; aqui vale a gravada na coluna, para os avisos dizerem a que não existe
-  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), cron = fechado ? lerCronograma(ler(`${PLAN}/cronograma.md`)) : null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo, planejado: cron?.onde, crescimento: fechado ? crescimentoDe(backlog, cron?.base, hoje) : 0 });
-  // na migração com `.feature`, o burn-up e a previsão dele contam cenários; o roadmap e o cronograma, itens
+  // na migração com `.feature`, o burn-up e a previsão dele contam cenários; o roadmap e o cronograma, itens (a release mostra os cenários à parte)
   const cenarios = fechado && temBacklog ? cenariosDoBurnup({ raiz, plan: PLAN, backlog }) : null, peso = cenarios ? (x) => cenarios.get(x.id)?.length ?? 0 : undefined;
+  // o card traz a release já resolvida; aqui vale a gravada na coluna, para os avisos dizerem a que não existe
+  const gravada = new Map(backlog.map((l) => [l.id, semValor(l.release) ? null : l.release])), naRelease = itens.map((c) => ({ ...c, release: gravada.get(c.id) ?? null })), cron = fechado ? lerCronograma(ler(`${PLAN}/cronograma.md`)) : null, roadmap = road == null ? null : roadmapDaEquipe(road, { itens: naRelease, sprints, hoje, aPartirDe, fechado, prazo: tipo.prazo, planejado: cron?.onde, cenarios, semFatia: cenarios && semFatiaDosEpicos({ raiz, plan: PLAN }), crescimento: fechado ? crescimentoDe(backlog, cron?.base, hoje) : 0 });
   const prev = temBacklog ? previsaoDe(sprints, backlog, hoje, { aPartirDe }) : null, burnup = fechado && temBacklog ? burnupDoProjeto({ itens: backlog, ciclos: sprints, hoje, prazo: tipo.prazo, prev: cenarios ? previsaoDe(sprints, backlog, hoje, { aPartirDe, peso }) : prev, cenarios, base: cron?.base, piso: (xs) => fimDoCritico(xs, sprints, hoje, { acordos: ac, pouco: prev?.pouco ?? true, medidas: fluxo.duracao_por_tamanho }) }) : null;
   // na migração, as regras do legado já provadas, nos mesmos períodos do burn-up
   const releaseDe = Object.fromEntries(road == null ? [] : releasesDosItens(lerRoadmap(road), naRelease).de), periodos = burnup?.periodos ?? periodosDoProjeto(sprints, backlog, hoje, hoje);

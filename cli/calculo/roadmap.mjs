@@ -26,8 +26,9 @@ import { dataLegivel, diasEntre, somarDias } from "../projeto/datas.mjs";
  *  o real e, do que falta, o da previsão; e quem tem farol é o projeto, não a release. `planejado`
  *  (o `onde` do cronograma.md): o período de cada item, de onde sai o Fim calculado quando todos os que faltam têm um. `crescimento`, o do
  *  escopo fechado (`crescimentoDe`), entra na previsão. As `setas` são as das releases que esperam outra. Com `cenarios`
- *  (`cenariosDoBurnup`), cada release ganha `cenarios` e `concluidos` (os das fatias dela) e `fatias` e `prontas`. */
-export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, fechado = false, prazo = null, planejado = null, crescimento = 0, cenarios = null } = {}) {
+ *  (`cenariosDoBurnup`), cada release ganha `cenarios` e `concluidos` (os das fatias dela) e `fatias` e `prontas`; com `semFatia`
+ *  (`semFatiaDosEpicos`), `semFatia`, as regras sem destino dos épicos dela. */
+export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Date().toISOString().slice(0, 10), rodadas = 10000, aPartirDe = null, fechado = false, prazo = null, planejado = null, crescimento = 0, cenarios = null, semFatia = null } = {}) {
   const lido = lerRoadmap(texto, { fechado }), achadas = releasesDosItens(lido, itens), avisos = [...lido.avisos, ...achadas.avisos];
   const vivas = (id) => itens.filter((c) => c.pai && c.pai.toLowerCase() === id.toLowerCase() && !CANCELADO.has(c.status));
   // o início real do item: o do card ou o primeiro `iniciada_em` do desenvolvimento ou do atendimento dele
@@ -85,6 +86,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     }
     const x = { release: r.release, dentro_de: r.dentro_de, objetivos: r.objetivos, inicio, fim, calculada: fechado, concluida_em: r.concluida_em, itens: its, epicos, total: its.length, feitos, previsao };
     if (cenarios) Object.assign(x, emCenarios(its.filter((c) => c.tipo === "fatia")));
+    if (semFatia) x.semFatia = epicos.flatMap((e) => semFatia.get(e.id) ?? []);
     if (!r.concluida_em && its.length && feitos === its.length && !estimado) avisos.push(`${r.release}: todos os itens terminaram; quem tem produto conclui pela sa-planejamento.inicial`);
     return { ...x, estado: estadoDaRelease(x, hoje), prazo: prazoDaRelease(x, hoje) };
   });
@@ -102,6 +104,7 @@ export function roadmapDaEquipe(texto, { itens = [], sprints = [], hoje = new Da
     r.total = r.subs.reduce((n, s) => n + s.total, 0);
     r.feitos = r.subs.reduce((n, s) => n + s.feitos, 0);
     if (cenarios) for (const k of ["cenarios", "concluidos", "fatias", "prontas"]) r[k] = r.subs.reduce((n, s) => n + s[k], 0);
+    if (semFatia) r.semFatia = [...r.semFatia, ...r.subs.flatMap((s) => s.semFatia)];
     const maior = (k) => ps.map((p) => p[k]).sort().at(-1);
     if (r.concluida_em || !ps.length) r.previsao = null;
     else { const q = { p50: maior("p50"), p85: maior("p85"), p95: ps.some((p) => !p.p95) ? null : maior("p95") };
