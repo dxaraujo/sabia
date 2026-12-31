@@ -551,7 +551,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 1: `cli/acoes/planilha/abas.mjs` `resumo`: com `B.unidade_de_conta === "cenário"`, "Cenários feitos N de M" no lugar de
       "Itens feitos" e o Ritmo em "cenários por <unidade>" (o "1 itens" de hoje fica como está). Teste em `cli/acoes/planilha.test.mjs`
       (o `MIGRA`: fichas com `.feature`, extração decidida; serve aos passos seguintes). Suíte 644/644. Commit: "planilha, passo 1".
-    - em andamento: passo 2
+    - passo 2 (o passo 5 do item 24): `abaDasReleases`: com alguma release com `cenarios`, as colunas Fatias, Prontas, Cenários,
+      Concluídos e Regras sem fatia (a contagem de `semFatia`) no lugar de Feitos e Itens; sem, como hoje. Teste em `planilha.test.mjs`.
+      Suíte 645/645. Commit: "planilha, passo 2".
+    - em andamento: passo 3
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).

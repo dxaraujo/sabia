@@ -66,8 +66,9 @@ const abaDasReleases = (releases) => aba("Releases", releases, [
   ["Objetivos", 60, (r) => (r.objetivos ?? []).join("; ")],
   ["Início", 12, (r) => r.inicio, { data: true }],
   ["Fim", 12, (r) => r.fim, { data: true }],
-  ["Feitos", 9, (r) => r.feitos],
-  ["Itens", 9, (r) => r.total],
+  // na migração com cenários, as fatias e os cenários de cada release, e as regras do épico dela que ainda não têm fatia
+  ...(releases.some((r) => r.cenarios != null) ? [["Fatias", 9, (r) => r.fatias ?? ""], ["Prontas", 9, (r) => r.prontas ?? ""], ["Cenários", 10, (r) => r.cenarios ?? ""],
+    ["Concluídos", 11, (r) => r.concluidos ?? ""], ["Regras sem fatia", 16, (r) => r.semFatia?.length ?? 0]] : [["Feitos", 9, (r) => r.feitos], ["Itens", 9, (r) => r.total]]),
   ["Concluída em", 13, (r) => r.concluida_em, { data: true }],
 ]);
 

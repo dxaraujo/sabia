@@ -100,3 +100,11 @@ test("na migração com cenários, o Resumo conta cenários", () => {
   const fora = new Map(lerXlsx(fs.readFileSync(pasta().sai())).get("Resumo").map((l) => Object.values(l)));
   assert.equal(fora.get("Itens feitos"), "1 de 3");
 });
+
+test("na migração com cenários, a aba Releases diz as fatias, os cenários e as regras sem fatia; fora dela, Feitos e Itens", () => {
+  const rel = (x) => lerXlsx(fs.readFileSync(x.sai())).get("Releases");
+  const [r1] = rel(pasta(MIGRA));
+  assert.deepEqual([r1.Release, r1.Fatias, r1.Prontas, r1["Cenários"], r1["Concluídos"], r1["Regras sem fatia"], "Feitos" in r1], ["R1", 3, 1, 5, 2, 0, false]);
+  const [f1] = rel(pasta());
+  assert.deepEqual([f1.Feitos, f1.Itens, "Cenários" in f1], [1, 3, false]);
+});
