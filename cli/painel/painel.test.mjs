@@ -327,3 +327,13 @@ test("o relatório: a página tem as seções, o estilo e o burn-up em SVG, sem 
   assert.match(html, /@media print/); assert.match(html, /<svg viewBox="0 0 900 250"/); assert.match(html, /prazo 10\/01/); assert.doesNotMatch(html, /\/_codigo\//);
   assert.doesNotMatch(await paginaDoRelatorio({ relatorio, burnup: null, escopo: "aberto" }), /<svg viewBox/);
 });
+
+test("o relatório no painel: /<equipe>/relatorio dá a página da equipe, o desde errado é recusado e a tela Roadmap tem o botão", async () => {
+  const q = await abrir({ equipe: "cor" }), r = await pega(q, "/cor/relatorio?desde=2026-11-01");
+  assert.equal(r.status, 200); const html = await r.text();
+  assert.match(html, /<title>Relatório · p · 10\/12\/2026<\/title>/); assert.match(html, /Entregue desde 01\/11\/2026/); assert.match(html, /<td>R1<small> · em curso<\/small><\/td><td>extrato<\/td><td>29\/01\/2027/);
+  assert.doesNotMatch(html, /cor-ft-|cor-ep-/);
+  assert.equal((await pega(q, "/cor/relatorio?desde=ontem")).status, 400);
+  const tela = fs.readFileSync(new URL("./navegador/telas/roadmap.mjs", import.meta.url), "utf8");
+  assert.match(tela, /cab\(frase\(\), \.\.\.deOndeVem\(\)\) \+ botaoDoRelatorio\(\)/); assert.match(tela, /href="\$\{BASE\}\/relatorio"/);
+});

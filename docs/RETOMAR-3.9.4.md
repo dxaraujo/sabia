@@ -55,7 +55,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d36611e08ffeQW4Qti9dCC7ytn | E5, item 23 (burn-up por cenários) | terminado (`014b260b`, `7e04cc79`, `a80c55b0`, `6fe319b5`, `a0efb608`, `b7fadbf6`, `a2fe8887`) |
 | 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | terminado (`16ee750b`, `af6076a5`, `ba732b0b`, `15449c8c`, `94442122`, `d08523fa` `098ec30a`) |
 | 30/12 | ses_d362f0b23ffeUGsoiOu2q9pwTJ | E5, itens 26 e 27 (capacidade de revisão; a planilha) | terminado (`aefa1ac6`, `4e89e460`, `c7fec882`, `2c76db14`, `1b9c759c`, `b3da57d1`, `8326ba56`, `f09e1744`) |
-| 30/12 | ses_d36224bbbffe239UzraZ8XAv7J | E5, item 28 (o relatório) | em curso; passos 1 e 2 feitos (`e2e1db33`, `38baae45`); caiu (502) no 3, retomado |
+| 30/12 | ses_d36224bbbffe239UzraZ8XAv7J | E5, item 28 (o relatório) | terminado (`e2e1db33`, `38baae45`, `5171801a`, `e65f307d` e o do passo 5) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -563,8 +563,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `estadoDo` ganha `fichas` (Map id → ficha, por `fichasDaMigracao`); o texto curto em `PRONTO_QUANDO` (`cli/migracao/fatias.mjs`),
       repetido no template `sa-planejamento/projeto.md` (Tipo de fatia). Fora da migração, nada muda. Teste em `planilha.test.mjs`.
       Suíte 648/648. Commit: "planilha, passo 5".
-  - [ ] E5. item 28: o relatório (`sabia relatorio`)
-    - em andamento (ses_d36224bbbffe239UzraZ8XAv7J): passo 5
+  - [x] E5. item 28: o relatório (`sabia relatorio`) (`e2e1db33`, `38baae45`, `5171801a`, `e65f307d` e o do passo 5)
     - passo 2: `relatorio.mjs` `pegandoDe` (o `pegando` do `relatorioDe`, que ganha `linhas`, as do `trabalhoDe`, e `riscos`, os
       do `lerAlvo`): no máximo 5 { texto, efeito }: as perguntas vencidas, uma linha por release que seguram (pelo `release_de`; o
       efeito com a previsão P85 dela); por Trabalho, os itens abertos há mais dias que o P85 dos concluídos (linha repetida entre
@@ -585,6 +584,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       detalhada depois de `planilha ler` e o menu) e o `README.md` (seção "Relatório para a direção" e a lista de comandos).
       Testes em `comandos.test.mjs` (grava, sem id nem nome; `--json --desde`; data errada sai com 1) e `painel.test.mjs`. Suíte
       653/653. Commit: "relatório, passo 4".
+    - passo 5: `cli/painel/servidor.mjs` GET `/relatorio` (`?desde=`, 400 com data errada; pela rede também, só lê), pelo
+      `relatorio(desde)` do `painelDaEquipe` (`cli/painel/da-equipe.mjs`, com `relatorioDoProjeto` + `paginaDoRelatorio`), que o
+      `painel.mjs` passa no projeto de uma equipe e o `porEquipe` já leva no de várias (`/<sigla>/relatorio`). O botão "Relatório para
+      a direção" (`botaoDoRelatorio`, aba nova) na tela Roadmap (`telas/roadmap.mjs`), logo abaixo do cabeçalho: o painel não tem
+      tela "Andamento"; o burn-up que o plano chama assim fica no Roadmap. CSS `.rel-bt` em `telas.css`. Teste em `painel.test.mjs`.
+      Suíte 654/654. Commit: "relatório, passo 5".
     - passo 1: `cli/calculo/relatorio.mjs` `relatorioDe(doc, { hoje, desde, nome })` (puro, sobre o `documentosDoProjeto`) →
       { cabecalho: { projeto, data, prazo, farol, situacao ("atrasado"/"em risco" só no fechado, pelo prazo e o farol do burn-up) },
       andou: { pct, p50, p85, unidade, concluido_em } | null, releases: [{ nome, frase, prazo (aberto), fim (fechado, o estimado),

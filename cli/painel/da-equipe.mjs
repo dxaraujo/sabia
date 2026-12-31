@@ -8,6 +8,7 @@ import { modoDe } from "../projeto/modo.mjs";
 import { podeGravar, usuarioDaMaquina } from "../projeto/quem.mjs";
 import { statusDoProjeto } from "../situacao/status.mjs";
 import { ligarCerimonia } from "./cerimonia.mjs";
+import { paginaDoRelatorio, relatorioDoProjeto } from "./relatorio.mjs";
 import { telasDe } from "./navegador/abas.mjs";
 
 const irPara = (res, location) => { res.writeHead(302, { location }); res.end(); return true; };
@@ -31,7 +32,7 @@ const rotasDasCerimonias = (cerimonias, base, kanban) => (req, res, quem) => {
 };
 
 /** Monta o painel da `equipe` em `base` (o prefixo dela; vazio com uma só). `seletor` são as equipes do topo da página, vazio
- *  com uma só. → { gerar, usuario, kanban, cerimonias, rotas, acao }. */
+ *  com uma só. → { gerar, usuario, kanban, cerimonias, rotas, acao, relatorio (a página do relatório para a direção, `desde`) }. */
 export function painelDaEquipe({ projeto, exec, agora, equipe, base, seletor }) {
   // quem está no painel: o usuario do perfil desta máquina, se é da equipe; sem ele, o quadro só mostra
   const usuario = usuarioDaMaquina(projeto, equipe), kanban = modoDe(path.resolve(projeto), planDe(projeto, { equipe })) === "kanban";
@@ -45,5 +46,6 @@ export function painelDaEquipe({ projeto, exec, agora, equipe, base, seletor }) 
     return st;
   };
   const cerimonias = kanban ? [] : ["review", "retrospective"].map((modo) => ligarCerimonia({ projeto, modo, exec, agora, usuario, equipe, base, telas: () => telasDe(gerar().documentos) }));
-  return { gerar, usuario, kanban, cerimonias, rotas: rotasDasCerimonias(cerimonias, base, kanban), acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }) };
+  return { gerar, usuario, kanban, cerimonias, rotas: rotasDasCerimonias(cerimonias, base, kanban), acao: (a) => executar(projeto, a, { exec, usuario, agora, equipe }),
+    relatorio: (desde) => paginaDoRelatorio(relatorioDoProjeto({ projeto, equipe, agora, desde, exec })) };
 }

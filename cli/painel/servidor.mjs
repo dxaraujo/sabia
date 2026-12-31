@@ -5,12 +5,12 @@ import { arquivoDoPainel } from "./codigo.mjs";
 import { daPropriaMaquina, daPropriaPagina, doProprioHost, escutar, lerCorpo, respostas, servidorHttp } from "./http.mjs";
 import { paginaHtml } from "./quadro.mjs";
 
-/** Servidor local: GET / (a página), /dados.json (o JSON cru), /vivo (o sinal de que o servidor segue de pé) e
+/** Servidor local: GET / (a página), /dados.json (o JSON cru), /relatorio (o relatório para a direção, `?desde=`), /vivo (o sinal de que o servidor segue de pé) e
  *  POST /acao (uma mudança do quadro, com o token que só a página conhece). `gerar` roda a cada carga, para a página
  *  mostrar o projeto de agora. A porta e o que volta são os do `escutar`, mais o `token`. Com várias equipes, `porEquipe(req)`
- *  diz de quem é o endereço: → { url (sem o prefixo da equipe), gerar, acao, rotas }, { ir } (para onde mandar) ou
+ *  diz de quem é o endereço: → { url (sem o prefixo da equipe), gerar, acao, rotas, relatorio }, { ir } (para onde mandar) ou
  *  { corpo } (a página pronta). */
-export async function servirPainel(gerar, { porta, host = "127.0.0.1", acao, item, rotas, porEquipe, parado = () => null, livre = false } = {}) {
+export async function servirPainel(gerar, { porta, host = "127.0.0.1", acao, item, rotas, relatorio, porEquipe, parado = () => null, livre = false } = {}) {
   const token = randomUUID();
   const server = servidorHttp((req, res) => {
     const { fim, html, json } = respostas(res);
@@ -23,7 +23,7 @@ export async function servirPainel(gerar, { porta, host = "127.0.0.1", acao, ite
     if (alvo?.ir) return fim(302, "", undefined, { location: alvo.ir });
     if (alvo?.corpo) return html(alvo.corpo);
     if (alvo) req.url = alvo.url;
-    const { gerar: ler, acao: agir, rotas: outras } = alvo ?? { gerar, acao, rotas };
+    const { gerar: ler, acao: agir, rotas: outras, relatorio: rel } = alvo ?? { gerar, acao, rotas, relatorio };
     const local = daPropriaMaquina(req);
     // as outras páginas do painel (a review e a retrospectiva): quem atende devolve true
     if (outras?.(req, res, { local, token })) return;
@@ -33,6 +33,13 @@ export async function servirPainel(gerar, { porta, host = "127.0.0.1", acao, ite
     // a página do item e o xterm.js dela
     if (item && /^\/(item|vendor)\//.test(req.url))
       return void item.get(req.url, { local, token }).then((r) => (r ? fim(r.codigo, r.corpo, r.tipo, r.cabecalhos) : fim(404, "não encontrado")), (e) => fim(500, `sabia painel: ${e.message}`));
+    // o relatório para a direção: qualquer pessoa gera, também pela rede (só lê)
+    const pedido = new URL(req.url, "http://sabia");
+    if (rel && pedido.pathname === "/relatorio") {
+      const desde = pedido.searchParams.get("desde");
+      if (desde && (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || Number.isNaN(Date.parse(desde)))) return fim(400, "desde é uma data: AAAA-MM-DD");
+      return void rel(desde || null).then((corpo) => html(corpo), (e) => fim(500, `sabia painel: ${e.message}`));
+    }
     if (req.url === "/vivo") { res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }); return res.write(": vivo\n\n"); }
     try {
       if (req.url === "/dados.json") return json(200, doPedido(ler, local), 2);

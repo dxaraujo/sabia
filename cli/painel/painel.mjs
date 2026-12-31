@@ -65,7 +65,7 @@ export async function abrirPainel({ projeto = ".", exec, log = console.log, port
   aberto?.gerar();
   // a página do item (/item/<id>) e o terminal dela
   const item = ligarItem({ projeto, exec, agora, usuarioDe: (sigla) => painel(varias ? sigla : ativa).usuario, baseDe, terminal });
-  const conteudo = varias ? { porEquipe: enderecoDaEquipe({ seletor, ativa, painel, todas, escolha: () => paginaEscolha(seletor, nome, sugerida) }) } : { acao: aberto.acao, rotas: aberto.rotas };
+  const conteudo = varias ? { porEquipe: enderecoDaEquipe({ seletor, ativa, painel, todas, escolha: () => paginaEscolha(seletor, nome, sugerida) }) } : { acao: aberto.acao, rotas: aberto.rotas, relatorio: aberto.relatorio };
   const q = await servirPainel(aberto?.gerar, { ...conteudo, item, porta: Number.parseInt(porta, 10) || 0, host: host ?? (rede ? "0.0.0.0" : undefined), parado: () => foraDaVersao(raiz), livre: porta === 0 });
   const { urls, dica } = q.host === "0.0.0.0" ? linksDaRede(q.porta, exec) : { urls: [], dica: null };
   anunciar(log, { nome, prefixo: baseDe(ativa), qual: varias ? (ativa ? ` da equipe ${ativa}` : " (escolha a equipe na página)") : "", soKanban: aberto?.kanban, url: q.url, urls, dica });

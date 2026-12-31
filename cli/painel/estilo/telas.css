@@ -29,6 +29,8 @@
 .tela .cab-tela h1{font-size:22px;line-height:28px}
 .tela .cab-tela .resumo{flex:1 1 360px;font-size:14px;line-height:20px;color:var(--muted)}
 .tela .cab-tela .resumo b{font-weight:600;color:var(--title)}
+.tela .rel-bt{margin:-8px 0 14px}
+.tela .rel-bt .btn{display:inline-flex;align-items:center;text-decoration:none}
 .tela .fonte-btn{position:relative}
 .tela .fonte-btn summary{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--suave);font:500 12px/1 var(--body);color:var(--muted);list-style:none}
 .tela .fonte-btn summary::-webkit-details-marker{display:none}

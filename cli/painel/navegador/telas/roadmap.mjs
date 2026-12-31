@@ -2,7 +2,7 @@
 // quadro delas; no fim, quem espera quem.
 import { htmlDoGantt, legendaDoGantt } from "../gantt.mjs";
 import { conferencia } from "./burnup.mjs";
-import { DOC, aberta, dia, md, pl } from "./dados.mjs";
+import { BASE, DOC, aberta, dia, md, pl } from "./dados.mjs";
 import { bloco, cab, nada, ponto } from "./pecas.mjs";
 import { projetoFechado, releaseComPrazo } from "./projeto-fechado.mjs";
 import { detalheDaRelease, quadroDasReleases, tabelaDosItens } from "./roadmap-itens.mjs";
@@ -56,8 +56,11 @@ function asReleases(noCalendario) {
     + `<div class="dir">${noCalendario ? legendaDoGantt(grupos) : ""}<div class="seg" role="group" aria-label="Vista do roadmap">${botao("gantt", "Calendário")}${botao("quadro", "Quadro")}</div></div></header>${vista}</section>`;
 }
 
+// o relatório para a direção: qualquer pessoa gera, numa aba nova, para imprimir
+const botaoDoRelatorio = () => `<p class="rel-bt"><a class="btn" href="${BASE}/relatorio" target="_blank" rel="noopener">Relatório para a direção</a></p>`;
+
 export function telaRoadmap() {
-  const topo = cab(frase(), ...deOndeVem()) + listaDeAvisos(comAtencao(roadmap.avisos)) + avisosDaOrdem()
+  const topo = cab(frase(), ...deOndeVem()) + botaoDoRelatorio() + listaDeAvisos(comAtencao(roadmap.avisos)) + avisosDaOrdem()
     + (burnup ? projetoFechado(burnup) : comPrazo.map(releaseComPrazo).join("")) + (DOC.conferencia ? conferencia(DOC.conferencia) : "");
   const foraDasReleases = () => (semRelease.length ? bloco("Sem release", semRelease.length, "preencha a coluna <code>release</code> do item no backlog", tabelaDosItens(semRelease), !releases.length) : "");
   if (!releases.length) return topo + quemEsperaQuem() + (foraDasReleases() || nada("O roadmap ainda não tem release: a <code>sa-planejamento.inicial</code> monta as releases."));
