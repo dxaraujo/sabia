@@ -2,8 +2,8 @@
 // lugar no sistema novo, a prova e o estado, calculado do que existe e nunca digitado. Aqui ficam também a foto da extração (o que
 // mudou no Reversa depois do plano), o texto que volta para ele e o que a migração anterior ensina.
 import fs from "node:fs";
-import { featureDaFicha, nomeCt } from "../projeto/cenarios.mjs";
-import { tagDeOrigem } from "./fatias.mjs";
+import { featureDaFicha, lerFeature, nomeCt } from "../projeto/cenarios.mjs";
+import { entradaDoCenario, pesoDosCenarios, tagDeOrigem } from "./fatias.mjs";
 import { fichaDaPasta, lerDoc } from "../projeto/ficha.mjs";
 import path from "node:path";
 import { lerAlvo } from "./alvo.mjs";
@@ -14,7 +14,7 @@ import { tabela, valorSemMarcas } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { pastasDaFatia, pastasDaSpec } from "../projeto/spec.mjs";
 import { ehData } from "../projeto/datas.mjs";
-import { CONCLUIDO } from "../projeto/backlog.mjs";
+import { CONCLUIDO, lerDepende } from "../projeto/backlog.mjs";
 
 const cel = (x) => String(x ?? "").replace(/\s+/g, " ").replace(/(?<!\\)\|/g, "\\|");
 const corta = (x, n) => (x.length > n ? `${x.slice(0, n - 1).trimEnd()}…` : x);
@@ -235,6 +235,27 @@ export const textoDaFoto = (f) => { const linhas = (o) => Object.entries(o).map(
 function cenariosDasFatias(raiz, plan) {
   const dir = path.join(raiz, plan, "fatias"); let nomes = []; try { nomes = fs.readdirSync(dir).sort(); } catch { /* sem fichas */ }
   return Object.fromEntries(nomes.map((n) => path.join(dir, fichaDaPasta(n))).filter((f) => fs.existsSync(f)).map((f) => { const d = lerDoc(f); return [d.id, (featureDaFicha(raiz, f, d)?.feature?.cenarios ?? []).filter((c) => c.numero != null).map((c) => nomeCt(c.numero))]; }).filter(([id, cts]) => id && cts.length));
+}
+
+/** Os cenários de cada fatia para o burn-up: null fora da migração decidida (a foto sem decisão) ou sem nenhum `.feature` nas fichas;
+ *  senão Map(id → [{ em }]), o dia em que cada cenário que conta (sem `@meta`) entra (`entradaDoCenario`; `null`, ainda não entrou).
+ *  A de especificação de que a fatia depende é a da coluna `depende de`. `fonte`: `ler` e `listar` do planejamento, local ou remoto. */
+export function cenariosDoBurnup({ fonte, backlog }) {
+  if (!Object.values(fotoGravada(fonte.ler)?.regras ?? {}).some((r) => r.d)) return null;
+  const pastas = [...new Set(fonte.listar("fatias").map((f) => f.split("/")[1]).filter(Boolean))].sort(), fichas = new Map();
+  for (const n of pastas) {
+    let d; try { d = JSON.parse(fonte.ler(fichaDaPasta(`fatias/${n}`)) ?? ""); } catch { continue; }
+    if (!d?.id || fichas.has(d.id.toLowerCase())) continue;
+    const t = typeof d.cenarios === "string" ? fonte.ler(path.posix.join("fatias", n, d.cenarios)) : null;
+    fichas.set(d.id.toLowerCase(), { tipo_fatia: d.tipo_fatia, cenarios: t == null ? null : lerFeature(t).cenarios.filter((c) => pesoDosCenarios([c])) });
+  }
+  if (![...fichas.values()].some((f) => f.cenarios)) return null;
+  const linha = (id) => backlog.find((l) => mesmoId(l.id, id));
+  return new Map(backlog.filter((l) => l.tipo === "fatia").map((l) => {
+    const f = fichas.get(l.id.toLowerCase()), e = lerDepende(l["depende de"]).find((x) => fichas.get(x.toLowerCase())?.tipo_fatia === "especificação"), el = e && linha(e);
+    const especificacao = e ? { concluida_em: el && CONCLUIDO.has(el.status) && ehData(el.concluida_em) ? el.concluida_em : null } : null;
+    return [l.id, (f?.cenarios ?? []).map((c) => ({ em: entradaDoCenario(c, { fatia: l, especificacao }) }))];
+  }));
 }
 
 /** O que mudou na extração desde a foto. O id é fixo: a regra que mudou de lugar continua a mesma. */

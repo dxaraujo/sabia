@@ -29,6 +29,7 @@ test("a entrada do cenário: o de parity_tests/ com a fatia; o da especificaçã
   const fatia = { entrou_em: "2026-01-05" }, fechada = { concluida_em: "2026-02-10" }, aberta = { status: "em andamento" };
   assert.deepEqual([paridade, escrito].map((c) => entradaDoCenario(c, { fatia, especificacao: fechada })), ["2026-01-05", "2026-02-10"]);
   assert.deepEqual([entradaDoCenario(escrito, { fatia, especificacao: aberta }), entradaDoCenario(escrito, { fatia })], [null, "2026-01-05"]);
+  assert.equal(entradaDoCenario(paridade, { fatia: {}, especificacao: fechada }), "0000");
 });
 
 test("verificação: reforçada na G, na de paridade e com integração; senão, padrão", () => {

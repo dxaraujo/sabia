@@ -13,9 +13,10 @@ export function tamanhoPorCenarios(cenarios, { aberta = false, integracao = fals
 export const pesoDosCenarios = (cenarios) => cenarios.filter((c) => !(c.tags ?? []).includes("@meta")).length;
 
 /** O dia em que o cenário entra no burn-up: o copiado de `parity_tests/` (com `@paridade:`) entra com a fatia (`entrou_em`); o escrito
- *  pela de especificação, no `concluida_em` dela (aberta: ainda não entrou, `null`); sem fatia de especificação, com a fatia. */
+ *  pela de especificação, no `concluida_em` dela (aberta: ainda não entrou, `null`); sem fatia de especificação, com a fatia. A fatia
+ *  sem `entrou_em` está desde o início: `0000`, como no burn-up. */
 export function entradaDoCenario(c, { fatia, especificacao }) {
-  if ((c.tags ?? []).some((t) => t.startsWith("@paridade:")) || !especificacao) return fatia.entrou_em ?? null;
+  if ((c.tags ?? []).some((t) => t.startsWith("@paridade:")) || !especificacao) return fatia.entrou_em || "0000";
   return especificacao.concluida_em ?? null;
 }
 

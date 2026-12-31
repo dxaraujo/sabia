@@ -474,7 +474,11 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - em andamento: passos (c) 1 a 7 de `docs/plano-3.9.4-entregas-4-e-5.md` (ses_d36611e08ffeQW4Qti9dCC7ytn)
     - passo 1: `cli/migracao/fatias.mjs` `pesoDosCenarios` (sem `@meta`; o `tamanhoPorCenarios` o usa) e `entradaDoCenario(c, { fatia,
       especificacao })` (`@paridade:` ou sem especificação → `fatia.entrou_em`; senão o `concluida_em` dela, `null` se aberta); testes em
-      `fatias.test.mjs`. Suíte 627/627. Commit: "burn-up, passo 1".
+      `fatias.test.mjs`. Suíte 627/627. Commit: "burn-up, passo 1" (`014b260b`).
+    - passo 2: `cli/migracao/mapa.mjs` `cenariosDoBurnup({ fonte, backlog })` (sem `plan`: o `fonte` já é do planejamento) → null sem
+      decisão na foto ou sem `.feature` nas fichas; senão Map(id da fatia → [{ em }]), sem `@meta`, a especificação pela coluna `depende de`
+      (a ficha com `tipo_fatia: especificação`); a fatia sem entrou_em → "0000". Teste em `mapa.test.mjs` (fonte em memória). Quem importa:
+      o passo 6. Suíte 628/628. Commit: "burn-up, passo 2".
   - [ ] E5. itens 24 e 25: o que a release mostra; a situação da pergunta
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha

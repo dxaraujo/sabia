@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { epicosDoAlvo, lerAlvo, textoDoAlvo } from "./alvo.mjs";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { conferirPlanejamento } from "../conferencia/conferencia.mjs";
-import { atualizarDaExtracao, batimentoDoProjeto, comDesvioDaVirada, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, situacaoDaVirada } from "./mapa.mjs";
+import { atualizarDaExtracao, batimentoDoProjeto, cenariosDoBurnup, comDesvioDaVirada, conferenciaDe, lerMapa, licoesDaAnterior, mapaDaAtualizacao, mapaDoProjeto, textoDaAtualizacao, textoDasLicoes, textoDoBatimento, textoParaOReversa, situacaoDaVirada } from "./mapa.mjs";
 import { migracaoDoProjeto, refazerMapa, sincroniaDoProjeto, textoDaSincronia } from "./sincronia.mjs";
 import { gradeDe, lerMolde, MODOS, sugestoesDe, textoDaGrade, textoDasSugestoes } from "./molde.mjs";
 import { projetoDoRascunho } from "../acoes/projeto-do-rascunho.mjs";
@@ -26,7 +26,7 @@ function comCenarios(a, doc, cts) {
   fs.writeFileSync(a, JSON.stringify({ ...doc, cenarios: nome }));
 }
 
-const pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
+const FOTO_ = "extracao.json", pastas = [], agora = new Date("2026-12-22T12:00:00Z"), ana = { usuario: "ana.souza", nome: "Ana", produto: true };
 after(() => pastas.forEach((p) => fs.rmSync(p, { recursive: true, force: true })));
 const regra = (id, texto, ev) => `| ${id} | ${texto} | \`${ev}\` | 🟢 |\n`, unit = (nome, linhas) => `# ${nome}\n\n## Regras de Negócio\n\n| ID | Regra | Evidência | Conf. |\n|---|---|---|---|\n${linhas}`;
 const EXT = {
@@ -405,4 +405,26 @@ test("o desvio da virada guarda quem aceitou, quando, o que sabia e o motivo, um
   const um = comDesvioDaVirada("# Cobertura\n\n## Itens\n", d), dois = comDesvioDaVirada(`${um}\n## Descobertas\n\ntexto\n`, { ...d, em: "2027-02-02", motivo: "prazo da norma" });
   assert.match(um, /## Desvios da virada\n\n\| Desvio \| Em \| Aceito por \| Farol \| O que sabia \| Motivo \|\n\|---[^\n]*\n\| bib-ft-009 \| 2027-02-01 \| ana\.souza \| vermelho \| Virada com 1 regra sem garantia; MUL-01 \\\| x \| não informado \|\n$/);
   assert.match(dois, /não informado \|\n\| bib-ft-009 \| 2027-02-02 [^\n]*prazo da norma \|\n\n## Descobertas/); assert.equal(dois.match(/## Desvios/g).length, 1);
+});
+
+test("os cenários do burn-up: o de parity_tests/ entra com a fatia, o da especificação quando ela fecha; fora da migração decidida, null", () => {
+  const cen = (tags, t) => ({ numero: 1, titulo: t, tags, passos: [{ palavra: "Dado", texto: "x" }, { palavra: "Então", texto: "y" }] });
+  const feature = (id, cs) => escreverFeature({ id, titulo: id, cenarios: cs.map((c, k) => ({ ...c, numero: k + 1 })) });
+  const arqs = {
+    [FOTO_]: JSON.stringify({ em: "2027-01-04", regras: { "EMP-01": { t: "x", c: "🟢", d: "migra" } } }),
+    "fatias/bib-ft-001-especificar/bib-ft-001-especificar.json": JSON.stringify({ id: "bib-ft-001", tipo_fatia: "especificação" }),
+    "fatias/bib-ft-002-emprestar/bib-ft-002-emprestar.json": JSON.stringify({ id: "bib-ft-002", tipo_fatia: "implementação", cenarios: "bib-ft-002-emprestar.feature" }),
+    "fatias/bib-ft-002-emprestar/bib-ft-002-emprestar.feature": feature("bib-ft-002", [cen(["@paridade:emp.feature:o_limite"], "o limite"), cen([], "o prazo"), cen(["@meta"], "o teste falha")]),
+    "fatias/bib-ft-003-multar/bib-ft-003-multar.json": JSON.stringify({ id: "bib-ft-003", tipo_fatia: "implementação" }),
+  };
+  const fonte = { ler: (f) => arqs[f] ?? null, listar: (d) => Object.keys(arqs).filter((f) => f.startsWith(`${d}/`)) };
+  const backlog = [{ id: "bib-ft-001", tipo: "fatia", status: "concluida", entrou_em: "2027-01-04", concluida_em: "2027-01-20" },
+    { id: "bib-ft-002", tipo: "fatia", status: "a-fazer", entrou_em: "2027-01-05", "depende de": "bib-ft-001" }, { id: "bib-ft-003", tipo: "fatia", status: "a-fazer", entrou_em: "2027-01-05" }, { id: "bib-bg-001", tipo: "bug", status: "a-fazer" }];
+  const m = cenariosDoBurnup({ fonte, backlog });
+  assert.deepEqual([...m], [["bib-ft-001", []], ["bib-ft-002", [{ em: "2027-01-05" }, { em: "2027-01-20" }]], ["bib-ft-003", []]]);
+  const aberta = cenariosDoBurnup({ fonte, backlog: backlog.map((l) => (l.id === "bib-ft-001" ? { ...l, status: "em-andamento", concluida_em: "" } : l)) });
+  assert.deepEqual(aberta.get("bib-ft-002"), [{ em: "2027-01-05" }, { em: null }]);
+  const sem = (f, t) => cenariosDoBurnup({ fonte: { ...fonte, ler: (x) => (x === f ? t : fonte.ler(x)) }, backlog });
+  assert.equal(sem(FOTO_, JSON.stringify({ regras: { "EMP-01": { t: "x", c: "🟢", d: "" } } })), null);
+  assert.equal(sem("fatias/bib-ft-002-emprestar/bib-ft-002-emprestar.json", JSON.stringify({ id: "bib-ft-002" })), null);
 });
