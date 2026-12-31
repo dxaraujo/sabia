@@ -59,7 +59,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 31/12 | (sessão principal) | PR #24 (`v3.9.4` → `main`), CI: run 52891786774 sem falha, macOS cancelado por runner, rerun dos cancelados; commits locais sem push até o CI fechar | em curso |
 | 31/12 | ses_d35eeb3f2ffeg9WJBzngxoFQzv | levantamento da 3.9.5 (skills) em `docs/plano-3.9.5.md` | terminado (`063fb42d`, `8324f7e2`, `678d5c8e`) |
 | 31/12 | ses_d33f279adffepyyQoYy5J66u4U | 3.9.5: os casos da avaliação (sabia-revisao, `docs/revisao/avaliacao/`) | terminado (`24424fd8`, `12a8bdef`, na `revisao-estrutural`) |
-| 31/12 | ses_d33e728cdffe3JEKVAwujwN0c7 | 3.9.5: a rodada "antes" (10 casos × 3) | em curso |
+| 31/12 | ses_d33e728cdffe3JEKVAwujwN0c7 | 3.9.5: a rodada "antes" (10 casos × 3) | terminado (`478d2eac`..`908c4f5b`, na `revisao-estrutural`; 105/129 = 81%, média 84% ± 18%; resumo em `docs/revisao/avaliacao/resultados/antes/resumo.md`) |
 | 31/12 | ses_d35f349f1ffe2vMICWy07JUn9V | fechamento: CHANGELOG e versão | terminado (`c7f8bd42`) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
