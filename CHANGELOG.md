@@ -1,5 +1,40 @@
 # Mudanças
 
+## 3.9.4
+
+- **O planejamento da migração pelo Reversa passa a seguir a `migration/`.** Quando a extração do Reversa traz a pasta `migration/`, o Sabiá
+  monta o projeto a partir do que ela decide. **Sem a `migration/`, nada muda.**
+- **Só entra o que a `migration/` decide.** A regra que ela manda migrar, ou que espera decisão, entra; o catálogo da raiz só completa a regra
+  que ela cita, e, de fora dela, só o `requirements.md` da unit. Os contextos vêm do `target_architecture.md`, a unit de cada `.feature` vem da
+  tabela Fluxos cobertos do `parity_specs.md`, e cada tela traz as Transições de saída. O `questions.md` da unit não dá perguntas; o que só está
+  nos Riscos e Lacunas vira pergunta. A Prioridade (MoSCoW) e os Requisitos Não Funcionais da unit são lidos, estes como candidatos a RNF.
+- **Os épicos saem dos contextos, e as fatias têm quatro tipos:** fundação, especificação, implementação e paridade, cada um com o seu "pronto
+  quando". O tamanho da fatia é medido pelos cenários, e a verificação (padrão ou reforçada) vem marcada, reforçada na integração externa e
+  na sincronização com o legado. O `.feature` da fatia nasce com os cenários de `parity_tests/`, com a tag de origem e a do id da regra. A
+  troca ganha as suas fatias, das seis do plano e dos passos do cutover, e o código morto do que não vai migrar vai a uma fatia do épico
+  de paridade. O épico nasce com o pitch e o PRD, aprovados pelo "ok" de quem grava o cronograma; não há molde.
+- **Os requisitos nascem na montagem,** no oficial e na spec base do OpenSpec, e toda fatia diz com `altera` o requisito que toca. O "Já
+  existe" vira REG implementada, e a pergunta respondida vira REG com a fonte dela.
+- **A release da migração é um marco:** a frase, a prova, os pré-requisitos, o portão (go / no-go) e a fonte, na ordem do fluxo do sistema
+  novo; a troca leva as releases que a estratégia da migração pede. **Na migração, a release não tem mais o limite de 2 a 5.** A pergunta
+  segura as fatias das regras que ela cita, e a regra da fatia sem cenário dá aviso na conferência.
+- **O acompanhamento da migração conta cenários.** O burn-up, a previsão e o corte somam cenários; a release mostra "N de M cenários · P de F
+  fatias prontas" e as regras sem fatia; a pergunta mostra a situação (aberta, vencida ou respondida), no painel e na planilha. A capacidade
+  de revisão da equipe avisa quando a carga de um período passa dela, e a planilha ganha a aba Revisão e, na aba Itens, o tipo da fatia, o
+  pronto quando e a verificação.
+- **Novo: `sabia relatorio`,** o relatório para a direção, numa página só, pronta para imprimir ou salvar em PDF: quanto andou, o burn-up,
+  as releases, o que foi entregue desde uma data (`--desde`), o que está pegando e as próximas, sem ids nem nomes da equipe. Com `--json`,
+  sai o dado. No painel, o botão "Relatório para a direção", na tela Roadmap.
+- **Campos novos, todos opcionais:** na ficha, `tipo_fatia`, `verificacao` e `nao_implementar`; na equipe, `revisoes_semana` (quantas revisões
+  cada desenvolvedor faz por semana).
+- **O `sabia requisitos novo` aceita `--fonte` mais de uma vez.**
+- **A verificação reforçada nos fluxos:** na fatia com `verificacao: reforçada`, a revisão é dupla, a do MR e a revisão humana (a homologação);
+  sem uma delas, o merge mostra 🔴. Na fatia de paridade, o lote de paridade vale no lugar da revisão humana.
+- **O projeto já gravado com o molde,** quando a extração passa a ter a `migration/`, não é convertido: o agente mostra a diferença e decide
+  com quem está na sessão se refaz o projeto ou acrescenta.
+- A regra descartada com a Origem no `design.md` passa a ganhar a unit dela.
+- A busca por um nome com hífen no alvo da migração não dá mais erro.
+
 ## 3.9.3
 
 - **O painel e o `sabia tags --juntar` voltam a gravar.** Desde a 3.7.0, a ação alterava o arquivo e parava antes do commit. Se o seu `backlog.md` ficou

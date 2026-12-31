@@ -16,5 +16,8 @@
     "A branch de um item em andamento também precisa ser atualizada, para os arquivos irem à pasta da fatia: traga a branch base e rode npx sabia atualizar nela.",
     "Quando o commit de uma ação do painel falha, a alteração fica nos arquivos, e o painel diz o que fazer.",
     "Os cenários ficam no .feature da pasta da fatia, e o caso de teste passa a CT-nnn: script, CI ou o sabia-app que leem os cenarios da ficha ou o CT.csv no formato do ELM (Tipo;Resumo;Responsável;Descrição) precisam mudar junto."
+  ] },
+  { "versao": "3.9.4", "impactos": [
+    "Na migração pelo Reversa, o projeto gravado com o molde não é convertido quando a extração passa a ter a migration/: o agente mostra a diferença e pergunta se refaz o projeto ou acrescenta."
   ] }
 ]

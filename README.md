@@ -312,7 +312,7 @@ detecta o tipo do projeto e **propõe, agente por agente**, as skills a ligar.
 | `tipos` | a skill que escreve um tipo desviável do catálogo: `HF`, `UC`, `REG`, `MSG`, `EL`, `RF`, `RNF` e `ATA` → `sa-especificador`; `ET` as-built → `sa-desenvolvedor`; `CT` (linhas do `CT.csv`) → `sa-desenvolvedor`, na verificação |
 | `criterios_revisao` | itens que se somam à revisão, no prompt do `sa-desenvolvedor` ("na revisão (`sa-revisar.revisar`)") |
 | `verificacao` | texto de apoio à verificação, no prompt do `sa-desenvolvedor` ("na verificação (`sa-verificar.verificar`)") |
-| `requer` | versão mínima do Sabiá (`{"sabia": "3.9.3"}`) |
+| `requer` | versão mínima do Sabiá (`{"sabia": "3.9.4"}`) |
 
 Fluxo com passos é só do framework: o Sabiá não compila conteúdo de toolkit, e o toolkit não troca template do núcleo.
 Contrato em [`skills/sa-setup/references/toolkits.md`](skills/sa-setup/references/toolkits.md) e schema em

@@ -96,7 +96,7 @@ test("o modo que só a pessoa sabe é perguntado, também com a equipe que ainda
 
 test("os impactos declarados: só os das versões depois da do projeto", () => {
   assert.deepEqual(impactosDesde(VERSAO), []);
-  assert.deepEqual(impactosDesde("3.9.1"), IMPACTOS.filter((x) => ["3.9.2", "3.9.3"].includes(x.versao)).flatMap((x) => x.impactos));
+  assert.deepEqual(impactosDesde("3.9.1"), IMPACTOS.filter((x) => ["3.9.2", "3.9.3", "3.9.4"].includes(x.versao)).flatMap((x) => x.impactos));
   assert.equal(impactosDesde("3.1.0").length, IMPACTOS.flatMap((x) => x.impactos).length);
 });
 
