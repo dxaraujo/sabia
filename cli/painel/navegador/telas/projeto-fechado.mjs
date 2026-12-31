@@ -15,17 +15,17 @@ export const releaseComPrazo = (r) => numeros([
 // o projeto de escopo fechado: quanto está feito, quando termina, o ritmo contra o que o prazo pede e o burn-up até 100%
 export function projetoFechado(B) {
   if (!B.total) return nada("O backlog ainda não tem fatia nem bug: o burn-up aparece quando o projeto for dividido em itens.");
-  const U = B.unidade, cresceu = Math.round(100 * B.crescimento), V = B.previsao, Z = B.prazo, venceu = Z && Z < DOC.hoje;
-  const tiles = [tile("Feito", B.falta ? `${Math.min(99, Math.round(100 * B.feitos / B.total))}%` : "100%", `${B.feitos} de ${pl(B.total, "item", "itens")}${B.falta ? ` · ${B.falta === 1 ? "falta 1" : `faltam ${B.falta}`}` : ""}`)];
+  const U = B.unidade, [um, muitos] = B.unidade_de_conta === "cenário" ? ["cenário", "cenários"] : ["item", "itens"], cresceu = Math.round(100 * B.crescimento), V = B.previsao, Z = B.prazo, venceu = Z && Z < DOC.hoje;
+  const tiles = [tile("Feito", B.falta ? `${Math.min(99, Math.round(100 * B.feitos / B.total))}%` : "100%", `${B.feitos} de ${pl(B.total, um, muitos)}${B.falta ? ` · ${B.falta === 1 ? "falta 1" : `faltam ${B.falta}`}` : ""}`)];
   if (!B.falta) tiles.push(tile("Terminou em", B.concluido_em ? dataBr(B.concluido_em) : "—", Z ? `prazo: ${dataBr(Z)}` : "", Z && B.concluido_em ? { estado: B.concluido_em <= Z ? PRAZO.verde : PRAZO.vermelho } : null));
   else {
     tiles.push(V ? tile("Termina até", dataBr(V.p85), `com 85% de chance, ${cresceu ? "já com o escopo crescendo como até aqui" : "se nada mais entrar"}`, Z ? { estado: [PRAZO[B.farol][0], `${PRAZO[B.farol][1]} (${dia(Z)})`] } : null) : tile("Termina até", "—", `ainda há poucas ${U}s fechadas para prever`));
     const pede = V && B.precisa != null && !venceu;
-    tiles.push(tile("Ritmo", B.media == null ? "—" : `${n(B.media)} <small>${B.media === 1 ? "item" : "itens"} por ${U}</small>`,
+    tiles.push(tile("Ritmo", B.media == null ? "—" : `${n(B.media)} <small>${B.media === 1 ? um : muitos} por ${U}</small>`,
       B.media == null ? `sem ${U} fechada ainda` : !pede ? "média desde o início" : B.farol === "vermelho" ? "mantido o ritmo, termina depois do prazo" : B.farol === "verde" ? "mantido o ritmo, termina antes do prazo" : "mantido o ritmo, termina perto do prazo, sem folga",
       pede ? { estado: [PRAZO[B.farol][0], `o prazo pede ${n(B.precisa)}`] } : null));
   }
-  const frase = B.falta && venceu ? `<p class="frase"><b>O prazo venceu em ${dataBr(Z)} e ${B.falta === 1 ? "falta 1 item" : `faltam ${B.falta} itens`}.</b></p>` : "";
+  const frase = B.falta && venceu ? `<p class="frase"><b>O prazo venceu em ${dataBr(Z)} e ${B.falta === 1 ? `falta 1 ${um}` : `faltam ${B.falta} ${muitos}`}.</b></p>` : "";
   const sem = B.sem_fatias.length ? `<p class="frase">${ponto("atencao")} ${B.sem_fatias.length === 1 ? "O épico " : "Os épicos "}${B.sem_fatias.map((x) => elo(x)).join(", ")}${B.sem_fatias.length === 1 ? " ainda não tem fatias e não entra" : " ainda não têm fatias e não entram"} na conta.</p>` : "";
   const C = B.corte, corte = !C ? "" : `<p class="frase">${ponto("atencao")} ${C.basta ? `Para caber no prazo, ${C.itens.length === 1 ? "sairia do escopo o último item do backlog que pode sair: " : `sairiam do escopo os ${C.itens.length} últimos itens do backlog que podem sair: `}${C.itens.map((x) => elo(x.id)).join(", ")}.`
     : "Tirar itens do escopo não basta para caber no prazo."}</p>`;

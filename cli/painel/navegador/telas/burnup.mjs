@@ -38,7 +38,7 @@ export function burnup(B, { nome = "Burn-up do projeto", qual = "burnup", feito 
   s += `<line class="mira" y1="${TP}" y2="${Y(0)}"/>${per.map((p, k) => `<rect class="alvo" data-k="${k}" x="${X(p.inicio)}" y="${TP}" width="${r1(Math.max(1, (k + 1 < per.length ? X(per[k + 1].inicio) : W - D) - X(p.inicio)))}" height="${H - TP - BX}"/>`).join("")}`;
   const tra = (cor, larg, tr) => `<svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke-linecap="round" style="stroke:var(${cor});stroke-width:${larg}${tr ? `;stroke-dasharray:${tr}` : ""}"/></svg>`, forma = (x) => `<svg width="26" height="10" aria-hidden="true">${x}</svg>`;
   const leg = [[tra("--brand", 3), feito], B.plano && [tra("--muted", 2, "2 5"), "planejado no início"], V && [tra("--brand", 2, "6 5"), "previsão, 85% de chance"], V && [forma('<rect width="26" height="10" rx="2" style="fill:color-mix(in srgb,var(--brand) 18%,transparent)"/>'), "faixa provável"],
-    ent.some(Boolean) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--orange)"/>'), "itens que entraram depois do início"],
+    ent.some(Boolean) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--orange)"/>'), `${B.unidade_de_conta === "cenário" ? "cenários" : "itens"} que entraram depois do início`],
     B.pontos.some((p) => p.caiu) && [forma('<path d="M8 1h10l-5 8z" style="fill:var(--critico)"/>'), "o que deixou de estar provado"]].filter(Boolean);
   // uma série só já tem o nome no título
   if (leg.length === 1) leg.pop();

@@ -241,3 +241,20 @@ test("o nome do projeto e o das equipes saem escapados na página", () => {
   const html = paginaHtml({ sabia: "0", projeto: "a<b>", quadro: { config: { arquivo: "k.json" } }, equipe: { nome: "C<i>" }, painel: { base: "/c", equipes: [{ base: "/c", sigla: "c", nome: "C<i>" }, { base: "/d", sigla: "d", nome: "D" }] } });
   assert.ok(html.includes("<title>Quadro · a&#60;b&#62;</title>")); assert.doesNotMatch(html.replace(/<script id="dados"[^]*?<\/script>/, ""), /a<b>|C<i>/);
 });
+
+test("o burn-up em cenários: o bloco diz cenários, e não itens, no Feito, no Ritmo, no prazo vencido e na marca do que entrou", async () => {
+  const { Worker } = await import("node:worker_threads");
+  const codigo = `import { workerData, parentPort } from "node:worker_threads";
+    const el = (x = {}) => ({ innerHTML: "", textContent: "", clientWidth: 1200, dataset: {}, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}, ...x });
+    const nos = { "#dados": el({ textContent: JSON.stringify({ quadro: { itens: [], colunas: [] }, documentos: { hoje: "2026-12-21" } }) }), "#telas": el() };
+    Object.assign(globalThis, { document: { documentElement: el(), querySelector: (s) => nos[s] ?? null } });
+    const { projetoFechado } = await import(workerData.modulo);
+    parentPort.postMessage(workerData.Bs.map((B) => projetoFechado(B)));`;
+  const per = [{ inicio: "2026-11-02", fim: "2026-11-15", nome: "02/11", longo: "a" }, { inicio: "2026-11-16", fim: "2026-12-27", nome: "16/11", longo: "b" }];
+  const B = { unidade: "semana", unidade_de_conta: "cenário", prazo: "2026-12-18", periodos: per, atual: 1, pontos: [{ k: 0, em: "2026-11-15", feitos: 2, escopo: 7, pct: 28.6, entraram: 0 }, { k: 1, em: "2026-12-21", feitos: 5, escopo: 8, pct: 62.5, entraram: 1 }],
+    plano: null, total: 8, feitos: 5, falta: 3, base: 7, crescimento: 0, escopo: { desde: "2026-11-02", antes: 7, mudancas: [] }, media: 2, previsao: null, farol: "vermelho", precisa: null, sem_fatias: [], corte: null };
+  const [com, sem] = await new Promise((ok, falha) => new Worker(new URL(`data:text/javascript,${encodeURIComponent(codigo)}`), { workerData: { Bs: [B, { ...B, unidade_de_conta: undefined }], modulo: new URL("./navegador/telas/projeto-fechado.mjs", import.meta.url).href } }).once("message", ok).once("error", falha));
+  assert.match(com, /5 de 8 cenários · faltam 3/); assert.match(com, /<small>cenários por semana<\/small>/); assert.match(com, /faltam 3 cenários\./); assert.match(com, /cenários que entraram depois do início/);
+  assert.doesNotMatch(com, /\bitens\b/);
+  assert.match(sem, /5 de 8 itens · faltam 3/); assert.match(sem, /itens que entraram depois do início/);
+});
