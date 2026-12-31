@@ -108,3 +108,12 @@ test("na migração com cenários, a aba Releases diz as fatias, os cenários e 
   const [f1] = rel(pasta());
   assert.deepEqual([f1.Feitos, f1.Itens, "Cenários" in f1], [1, 3, false]);
 });
+
+test("a aba Perguntas diz a situação de cada uma, depois do Até, e ela não volta", () => {
+  const COB2 = COB.replace("| O feriado conta? | | | bib-ft-003 | Q-02 | |", "| O feriado conta? | | 2026-12-01 | bib-ft-003 | Q-02 | |\n| Tem fila? | | | bib-ft-003 | Q-03 | não |");
+  const x = pasta({ "cobertura.md": COB2 }), f = x.sai(), P = lerXlsx(fs.readFileSync(f)).get("Perguntas");
+  assert.deepEqual(Object.keys(P[0]).slice(3, 5), ["Até", "Situação"]);
+  assert.deepEqual(P.map((p) => p["Situação"]), ["aberta", "vencida", "respondida"]);
+  preenche(f, "Perguntas", "A multa tem teto?", "Situação", "respondida");
+  assert.deepEqual(x.volta(f).mudancas, []);
+});

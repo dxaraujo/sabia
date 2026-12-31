@@ -554,7 +554,9 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
     - passo 2 (o passo 5 do item 24): `abaDasReleases`: com alguma release com `cenarios`, as colunas Fatias, Prontas, Cenários,
       Concluídos e Regras sem fatia (a contagem de `semFatia`) no lugar de Feitos e Itens; sem, como hoje. Teste em `planilha.test.mjs`.
       Suíte 645/645. Commit: "planilha, passo 2".
-    - em andamento: passo 3
+    - passo 3 (o passo 3 do item 25): `perguntas(cobertura, volta, hoje)`: a coluna Situação (`situacaoDaPergunta`, importada de
+      `reversa.mjs`) depois de Até; sem `volta`, não é amarela e não volta. Teste em `planilha.test.mjs`. Suíte 646/646. Commit: "planilha, passo 3".
+    - em andamento: passo 4
   - [ ] E5. item 28: o relatório (`sabia relatorio`)
 - A saber (entrega 3): o OpenSpec só valida cenário com THEN; um `.feature` do Reversa sem THEN cai no `--strict` (a conferir numa extração
   real). No Kiro, sem `design.md`, as decisões técnicas da P migrada vão às Notes do `tasks.md` (escolha do agente, por analogia).

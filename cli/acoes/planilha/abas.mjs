@@ -1,6 +1,7 @@
 // As abas da planilha: em cada uma, a coluna fica ao lado do valor dela.
 import path from "node:path";
 import { MAPA, dosCenarios, lerMapa } from "../../migracao/mapa.mjs";
+import { situacaoDaPergunta } from "../../migracao/reversa.mjs";
 import { dataBr } from "../../projeto/datas.mjs";
 import { tabela, valorDaCelula } from "../../projeto/tabela.mjs";
 import { chave, NOMES } from "./estado.mjs";
@@ -72,11 +73,12 @@ const abaDasReleases = (releases) => aba("Releases", releases, [
   ["Concluída em", 13, (r) => r.concluida_em, { data: true }],
 ]);
 
-const perguntas = (cobertura, volta) => aba("Perguntas", tabela(cobertura ?? "", "Pergunta").filter((p) => valorDaCelula(p.Pergunta)), [
+const perguntas = (cobertura, volta, hoje) => aba("Perguntas", tabela(cobertura ?? "", "Pergunta").filter((p) => valorDaCelula(p.Pergunta)), [
   ["Pergunta", 60, celula("Pergunta")],
   ["Segura", 22, celula("Segura")],
   ["Dono", 18, (p) => volta("pergunta", p.Pergunta, "Dono"), { volta: true }],
   ["Até", 12, (p) => volta("pergunta", p.Pergunta, "Até"), { data: true, volta: true }],
+  ["Situação", 12, (p) => situacaoDaPergunta({ resposta: valorDaCelula(p.Resposta), ate: valorDaCelula(p["Até"]) }, hoje)],
   ["Resposta", 60, (p) => volta("pergunta", p.Pergunta, "Resposta"), { volta: true }],
 ]);
 
@@ -116,7 +118,7 @@ export function abasDoProjeto(estado, { agora }) {
   const releases = (doc.roadmap?.releases ?? []).flatMap((r) => [r, ...(r.subs ?? []).map((s) => ({ ...s, dentro: r.release }))]);
   const abas = [
     resumo(estado, agora), itens(backlog, releases, volta), cronograma(backlog, doc.precedencias, volta), abaDasReleases(releases),
-    perguntas(cobertura, volta), naoVai(cobertura, volta), mapa(ler), conferencia(doc.conferencia),
+    perguntas(cobertura, volta, agora.toISOString().slice(0, 10)), naoVai(cobertura, volta), mapa(ler), conferencia(doc.conferencia),
   ].filter((a) => a.linhas.length);
   return [...abas, { ...aba("Base", [["equipe", estado.sigla ?? ""], ...valores], [["Chave", 40, ([k]) => k], ["Valor", 40, ([, v]) => v]]), oculta: true }];
 }
