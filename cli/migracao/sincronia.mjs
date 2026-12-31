@@ -9,7 +9,7 @@ import { conferirCronograma, lerCronograma } from "../calculo/cronograma.mjs";
 import { equipeDoCli, mesmoId, planDe } from "../projeto/equipes.mjs";
 import { conferenciaDe, diferencaDe, dosCenarios, FOTO, lerDe, lerMapa, lerProvas, MAPA, mapaDoProjeto } from "./mapa.mjs";
 import { gradeDe, lerMolde } from "./molde.mjs";
-import { compacta, itensDaCobertura, leitorDeIds, lerPartes, SITUACOES } from "./reversa.mjs";
+import { compacta, itensDaCobertura, leitorDeIds, lerPartes, SITUACOES, situacaoDaPergunta } from "./reversa.mjs";
 import { tabela, valorSemMarcas } from "../projeto/tabela.mjs";
 import { lerTexto, plural } from "../projeto/texto.mjs";
 import { itensDaRede, redeDe } from "../calculo/rede.mjs";
@@ -102,7 +102,7 @@ export function sincroniaDoProjeto({ projeto = ".", equipe = null, hoje = new Da
   // 5. as respostas e as fichas
   const resp = respostasSemFicha(raiz, plan, p, linhas);
   if (resp.length) diz(["cobertura", "fichas"], `pergunta respondida que ainda está em aberto na ficha: ${poucos([...new Set(resp.map((x) => x.item))])}`, "peça ao agente para levar a resposta à ficha");
-  const vencidas = p.perguntas.filter((x) => !x.resposta && /^\d{4}-\d{2}-\d{2}$/.test(x.ate ?? "") && x.ate < hoje);
+  const vencidas = p.perguntas.filter((x) => situacaoDaPergunta(x, hoje) === "vencida");
   if (vencidas.length) diz(["cobertura", "fichas"], `${plural(vencidas.length, "pergunta passou", "perguntas passaram")} do prazo sem resposta: ${poucos([...new Set(vencidas.map((x) => x.dono || "sem dono"))])}`, "cobre a resposta ou mude o prazo");
   // 6. o que se calcula
   if (semDia(m.texto) !== semDia(gravado)) diz(["mapa", "todos"], "o mapa gravado ficou para trás", "ele se refaz sozinho na próxima gravação, ou com npx sabia reversa mapa --gravar");
@@ -146,7 +146,7 @@ export function migracaoDoProjeto({ raiz, equipe = null, hoje, backlog = [], rel
     arquivos: { cobertura: cob != null, molde: Boolean(molde) || existe("molde-migracao.md"), confronto: Boolean(p?.confronto) || existe("confronto.md"), foto: foto != null, mapa: s.tipo === "atualização" ? dosCenarios(ler) != null : existe(MAPA), provas: new Set(provas.map((x) => x.de)).size, atualizacao: atu != null },
     extracao: ext ? { pasta: p.extracao, em: ext.em ?? null, regras: ext.regras.filter((r) => !r.riscada).length } : cob != null ? { pasta: valorSemMarcas(/^\*\*Extração:\*\*\s*(.+?)(?:\s+·.*)?$/m.exec(cob)?.[1]), em: null, regras: linhas.length } : null, foto: foto?.em ?? null,
     confronto: ext?.destino ? { em: ext.destino.em, arquivo: ext.destino.arquivo ? path.basename(ext.destino.arquivo) : null, situacoes: situ } : null, politica: p?.politica ?? null,
-    perguntas: tab(cob, "Pergunta").map((l) => ({ pergunta: valorSemMarcas(l.Pergunta), dono: valorSemMarcas(l.Dono), segura: valorSemMarcas(l.Segura).split(/,\s*/).filter(Boolean), ate: valorSemMarcas(l["Até"]) || null, resposta: valorSemMarcas(l.Resposta) || null })),
+    perguntas: tab(cob, "Pergunta").map((l) => ({ pergunta: valorSemMarcas(l.Pergunta), dono: valorSemMarcas(l.Dono), segura: valorSemMarcas(l.Segura).split(/,\s*/).filter(Boolean), ate: valorSemMarcas(l["Até"]) || null, resposta: valorSemMarcas(l.Resposta) || null })).map((x) => ({ ...x, situacao: situacaoDaPergunta(x, hoje) })),
     fora: tab(cob, "Não vai").map((l) => ({ regras: valorSemMarcas(l["Não vai"]), motivo: valorSemMarcas(l.Motivo), por: valorSemMarcas(l["Aprovado por"]) })), excecoes: tab(cob ?? dosCenarios(ler), "Exceção").map((l) => ({ regras: valorSemMarcas(l["Exceção"]), motivo: valorSemMarcas(l.Motivo), por: valorSemMarcas(l["Aceita por"]) })), descobertas: lerPartes(cob ?? "").descobertas,
     atualizacao: atu == null ? null : { de: valorSemMarcas(/\*\*De:\*\*\s*(.+?)\s*(?:·\s*\*\*Para|$)/m.exec(atu)?.[1]), para: valorSemMarcas(/\*\*Para:\*\*\s*(.+)$/m.exec(atu)?.[1]), diagnostico: tab(atu, "Achado").map((l) => ({ achado: valorSemMarcas(l.Achado), onde: valorSemMarcas(l.Onde), situacao: valorSemMarcas(l["Situação"]) })), decisoes: tab(atu, "Pergunta").map((l) => ({ pergunta: valorSemMarcas(l.Pergunta), resposta: valorSemMarcas(l.Resposta) || null, dono: valorSemMarcas(l.Dono), ate: valorSemMarcas(l["Até"]) || null })), saltos: tab(atu, "Salto").map((l) => ({ salto: valorSemMarcas(l.Salto), termina: valorSemMarcas(l["Termina com"]), fatias: valorSemMarcas(l.Fatias) })) } };
 }

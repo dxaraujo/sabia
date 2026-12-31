@@ -11,6 +11,7 @@ import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
 import { gerarMigracao } from "../exemplos/migracao.mjs";
 import { commit } from "../acoes/gravar-na-base.mjs";
 import { migracaoDoProjeto } from "./sincronia.mjs";
+import { situacaoDaPergunta } from "./reversa.mjs";
 import { tabela } from "../projeto/tabela.mjs";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), base = fs.mkdtempSync(path.join(os.tmpdir(), "sabia-sinc-")), exec = (c, a, o) => spawnSync(c, a, { encoding: "utf8", ...o });
@@ -41,4 +42,10 @@ test("a gravação do agente e a do painel refazem o mapa no mesmo commit e dize
   assert.ok(doMapa().includes(`${PLAN}/mapa-migracao.md`)); assert.equal(git("status", "--porcelain"), "");
   const m = migracaoDoProjeto({ raiz, hoje, backlog: itens() });
   assert.equal(m.contas["sem destino"], 4); assert.ok(m.pontos.some((p) => /REN-05/.test(p.texto)));
+});
+
+test("a situação da pergunta: respondida, vencida (sem resposta e o Até antes de hoje) ou aberta", () => {
+  const de = (p) => situacaoDaPergunta(p, "2027-01-10");
+  assert.deepEqual([de({ resposta: "sim", ate: "2027-01-01" }), de({ resposta: null, ate: "2027-01-09" }), de({ resposta: null, ate: "2027-01-10" }), de({ resposta: null, ate: null }), de({ ate: "logo" })],
+    ["respondida", "vencida", "aberta", "aberta", "aberta"]);
 });

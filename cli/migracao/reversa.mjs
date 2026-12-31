@@ -570,6 +570,9 @@ export const lerPartes = (texto) => ({
   fora: tabela(texto, "Não vai").filter((l) => limpo(l["Não vai"])).map((l) => ({ regras: limpo(l["Não vai"]), motivo: limpo(l.Motivo), em: limpo(l.Em), por: limpo(l["Aprovado por"]), morto: /^sim$/i.test(limpo(l["Código morto"])) })),
 });
 
+/** A situação da pergunta, calculada e não gravada: respondida (com Resposta), vencida (sem ela e com o Até antes de hoje) ou aberta. */
+export const situacaoDaPergunta = (p, hoje) => (p.resposta ? "respondida" : /^\d{4}-\d{2}-\d{2}$/.test(p.ate ?? "") && p.ate < hoje ? "vencida" : "aberta");
+
 /** `sabia reversa cobertura`: o cobertura.md gravado contra a extração. O item cancelado não cobre nada. */
 /** O que cada item cobre: as `regras` das fichas da migração (a fonte `<unit>/requirements.md § <id>`) e, no item sem elas (o
  *  projeto antigo), a Fonte da tabela Itens do cobertura.md. → [{ item, texto }] */

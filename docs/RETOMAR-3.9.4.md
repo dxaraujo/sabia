@@ -526,6 +526,10 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       itens" como hoje. Teste em `painel.test.mjs` (worker, `quadroDasReleases`). Suíte 638/638. Commit: "release, passo 4". O passo 5
       (a planilha) fica no item 27, passo 2. O prazo de cada release no escopo fechado já é a previsão pelo conteúdo dela
       (`roadmap.mjs`, `fechado`: o fim pelo P85 dos itens, sem farol por release), como na decisão; nada a mudar.
+    - item 25, passo 1: `cli/migracao/reversa.mjs` `situacaoDaPergunta(p, hoje)` → "respondida" | "vencida" | "aberta" (calculada, não
+      gravada); `cli/migracao/sincronia.mjs` usa-a nas vencidas (:105) e o `migracaoDoProjeto` põe `situacao` em cada pergunta; a tela
+      `telas/migracao.mjs` (`perguntas`) põe o ponto vermelho por `p.situacao === "vencida"`. Testes em `sincronia.test.mjs` e
+      `mapa.test.mjs` ("a tela da migração"). Suíte 639/639. Commit: "pergunta, passo 1".
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
   - [ ] E5. item 28: o relatório (`sabia relatorio`)

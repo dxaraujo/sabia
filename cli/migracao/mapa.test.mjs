@@ -327,6 +327,7 @@ test("a tela da migração: a situação de cada regra é a de agora, por casa d
   assert.deepEqual([m.tipo, m.contas, m.molde.grupos, m.perguntas[0].dono, m.fora[0].regras], ["migração", { "sem prova": 1, provada: 1, "não vai": 1, planejada: 3 }, ["Balcão", "Contestação"], "bia.lima", "EMP-03"]);
   assert.deepEqual(m.casas["Balcão · Cálculo"], { total: 3, provadas: 1, fora: 0 });
   assert.equal(m.confronto.situacoes["tem parte"], 1);
+  assert.equal(m.perguntas[0].situacao, "aberta");
 });
 
 test("a tela da atualização de versão: a prova do cenário vem do arquivo do item, e o sem item aparece", () => {
