@@ -142,7 +142,7 @@ function conferirSprints(sprints, ctx) {
 const LISTA_DE_ERROS = 4;
 const semPedido = (oQueFazer) => `o épico não tem o pedido: é de antes de a ficha nascer no cadastro. Se souber qual foi, ${oQueFazer}`;
 /** As fichas, o registro e o status de um item: o schema e o que eles dizem de outro arquivo. No encerrado, só avisa. */
-function conferirDocumento({ tipo, arquivo, texto, solta, irmao }, { linhas, membro }) {
+function conferirDocumento({ tipo, arquivo, texto, solta, irmao }, { linhas, membro, migracao, espera }) {
   const doTexto = tipo === "pitch" || tipo === "prd", item = idDoNome(tipo === "status" || doTexto ? `${arquivo.split("/").at(-2).replace(/^\d{4}-\d{2}-\d{2}-/, "")}-` : arquivo.split("/").at(-1)), linha = linhas.find((l) => mesmoId(l.id, item));
   if (!linha) return [];
   const diz = (campo, motivo, trava = true) => ({ arquivo, item: linha.id, campo, motivo, trava: trava && !TERMINAIS.includes(statusColuna(linha.status)) });
@@ -162,8 +162,18 @@ function conferirDocumento({ tipo, arquivo, texto, solta, irmao }, { linhas, mem
   if (tipo === "epico" && !d.pedido && !TERMINAIS.includes(statusColuna(linha.status))) out.push(diz("pedido", semPedido("escreva-o na ficha"), false));
   for (const [campo, quem] of [["aprovado_por", d.aprovado_por], ["investimento", d.investimento?.por], ["prd", d.prd?.aprovado_por], ...(d.comentarios ?? []).map((c) => ["comentarios", c.autor])]) if (quem && !membro(quem)) out.push(diz(campo, `${quem} não está no equipe.json`));
   if (tipo === "ficha" && typeof d.cenarios === "string") conferirCenarios(d.cenarios, d.id, irmao, diz, out);
+  if (tipo === "ficha" && migracao?.decidida && ["implementação", "paridade"].includes(d.tipo_fatia) && !TERMINAIS.includes(statusColuna(linha.status))) { const nome = typeof d.cenarios === "string" ? d.cenarios : null;
+    for (const id of regrasSemCenario(d, nome && (irmao?.(nome) ?? null), { espera: espera?.(linha) })) out.push(diz("regras", `${id} está na fatia e nenhum cenário do ${nome ?? ".feature da fatia"} a cita (@${id})`, false)); }
   for (const [campo, xs] of [["regras", d.regras], ["decisoes", d.decisoes], ["mudancas", d.mudancas?.map((x) => ({ numero: x.versao }))]]) { const ns = (xs ?? []).map((x) => x.numero), dup = ns.find((n, k) => ns.indexOf(n) !== k); if (dup) out.push(diz(campo, `${campo}: o número ${dup} se repete`)); }
   return out;
+}
+
+/** Na migração, os ids das regras da ficha (o que vem depois do `§` da fonte) que nenhum cenário do `.feature` cita pela tag `@<id>`.
+ *  Nada na fatia que ainda espera a de especificação do épico (`espera`). → [id] */
+function regrasSemCenario(d, feature, { espera = false } = {}) {
+  if (espera) return [];
+  const tags = new Set((feature == null ? [] : lerFeature(feature).cenarios.flatMap((c) => c.tags)).map(minusculas));
+  return [...new Set((d.regras ?? []).map((r) => /§\s*(\S+)/.exec(r.fonte ?? "")?.[1]).filter(Boolean))].filter((id) => !tags.has(minusculas(`@${id}`)));
 }
 
 /** O `.feature` que a ficha cita, e o `CT.csv` da pasta contra ele: o arquivo que falta, o cenário sem `@CT-nnn` e o CT do CSV sem cenário.
@@ -277,7 +287,10 @@ export function conferirFontes({ backlog, equipe, acordos, roadmap = "", kanban 
     if (l.tipo === "sustentação" && !comRegistro.has(minusculas(id))) falta("registro", "falta o registro em sustentacao/");
     if (l.tipo === "épico" && !encerrado && !comFichaDeEpico.has(minusculas(id))) diz("pedido", semPedido("conte-o ao moldar"), false);
   }
-  const ctx = { linhas, membro };
+  // a fatia que depende de uma de especificação ainda aberta espera os cenários dela
+  const especificacao = new Set(migracao?.decidida ? documentos.filter((d) => d.tipo === "ficha").map((d) => { try { return JSON.parse(d.texto); } catch { return null; } }).filter((d) => d?.tipo_fatia === "especificação").map((d) => minusculas(d.id)) : []);
+  const espera = (l) => lerDepende(l["depende de"]).some((x) => especificacao.has(minusculas(x)) && !TERMINAIS.includes(statusColuna(linhas.find((y) => mesmoId(y.id, x))?.status)));
+  const ctx = { linhas, membro, migracao, espera };
   for (const d of documentos) out.push(...conferirDocumento(d, ctx), ...(migracao && d.tipo === "ficha" ? conferirReferencias(d, { linhas, migracao }) : []));
   out.push(...(modoGravado(ac) === "kanban" ? conferirTarefas("kanban.md", tabela(kanban, "Item"), { ...ctx, aberta: true }) : conferirSprints(sprints, ctx)));
   return out;

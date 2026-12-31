@@ -209,6 +209,22 @@ test("conferência: a ficha do item migrado que diverge da cobertura, ou cita o 
   assert.deepEqual(de({ pedido: "x\n\nFonte: BIB-EMP-01", em_aberto: [{ pergunta: "PER-09" }] }), [false, false]);
 });
 
+test("conferência: na migração, a regra da fatia sem cenário que a cite avisa; nada na que espera a de especificação", () => {
+  const feature = (tags) => `# language: pt\n@bib-ft-001\nFuncionalidade: Reservar livro\n\n  @CT-001 ${tags}\n  Cenário: A\n    Dado x\n`;
+  const regras = [{ numero: 1, texto: "a", fonte: "emprestimo/requirements.md § EMP-03" }, { numero: 2, texto: "b", fonte: "emprestimo/requirements.md § EMP-04" }];
+  const doc = (mais = {}) => ({ tipo: "ficha", arquivo: F, texto: ficha({ tipo_fatia: "implementação", regras, cenarios: "bib-ft-001-x.feature", ...mais }), irmao: (n) => (n === "bib-ft-001-x.feature" ? feature("@EMP-04") : null) });
+  const esp = { tipo: "ficha", arquivo: "fatias/bib-ft-002-cenarios/bib-ft-002-cenarios.json", texto: JSON.stringify({ id: "bib-ft-002", titulo: "Cenários", tipo: "fatia", pedido: "x", tipo_fatia: "especificação" }) };
+  const mig = { itens: [], regras: new Set(), ids: new Set(), decidida: true };
+  const diz = (ls, docs, m = mig) => conferirFontes({ ...fontes(ls), documentos: docs, migracao: m }).filter((p) => p.campo === "regras" && /nenhum cenário/.test(p.motivo)).map((p) => [p.item, p.motivo, p.trava]);
+  assert.deepEqual(diz([{}], [doc()]), [["bib-ft-001", "EMP-03 está na fatia e nenhum cenário do bib-ft-001-x.feature a cita (@EMP-03)", false]]);
+  assert.deepEqual(diz([{}], [doc({ regras: regras.slice(1) })]), []);
+  // a que espera a de especificação aberta do épico, a de fundação e fora da migration/: nada
+  const ls = [{ "depende de": "bib-ft-002" }, { id: "bib-ft-002", "título": "Cenários" }];
+  assert.deepEqual(diz(ls, [doc(), esp]), []);
+  assert.deepEqual(diz([ls[0], { ...ls[1], status: "concluida", concluida_em: "2026-10-02" }], [doc(), esp]).length, 1);
+  assert.deepEqual([diz([{}], [doc({ tipo_fatia: "fundação" })]), diz([{}], [doc()], { ...mig, decidida: false })], [[], []]);
+});
+
 test("conferência: na migração com a migration/, o título de fatia feito do prefixo das regras e o épico numerado só avisam", () => {
   const regras = new Set(["EMP-01", "EMP-02", "MUL-01"]), mig = (decidida) => ({ itens: [], regras, ids: new Set(), decidida });
   const ls = [{ id: "bib-ep-01", "título": "Empréstimo 2", tipo: "épico", status: "aberta" }, { id: "bib-ft-001", "título": "Regras EMP", pai: "bib-ep-01" }, { id: "bib-ft-002", "título": "Empréstimo bloqueado para quem tem multa em aberto", pai: "bib-ep-01" }, { id: "bib-ft-003", "título": "EMP-01..02", status: "concluida" }];
