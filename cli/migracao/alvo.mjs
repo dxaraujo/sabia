@@ -23,6 +23,20 @@ function linhasDaTabela(texto, secao, cols) {
   return out;
 }
 
+/** Os itens da lista da seção `secao` ("- [ ] x" ou "- x"); com `sub`, só os recuados sob o item "- **Go**:" cujo nome casa. O de modelo
+ *  ("<...>") não conta. */
+function listaDaSecao(texto, secao, sub = null) {
+  const out = []; let dentro = false, pai = null;
+  for (const l of texto.split(/\r?\n/)) {
+    const h = /^#{1,6}\s+(.*)$/.exec(l); if (h) { dentro = secao.test(limpo(h[1])); pai = null; continue; }
+    const it = /^(\s*)[-*]\s+(?:\[[ xX]\]\s+)?(.*)$/.exec(l); if (!dentro || !it) continue;
+    if (!sub) { if (!it[1] && !nada(it[2])) out.push(limpo(it[2])); continue; }
+    if (!it[1]) pai = /^\*\*([^*]+?):?\*\*:?\s*$/.exec(it[2].trim())?.[1]?.trim() ?? null;
+    else if (pai && sub.test(pai) && !nada(it[2])) out.push(limpo(it[2]));
+  }
+  return out;
+}
+
 const sem = (x) => limpo(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /** As units da extração (a pasta com requirements.md, fora da migration/), com o título do requirements.md. */
 const unitsDe = (pasta) => arquivosDe(pasta, (n) => n === "requirements.md", 2).map((f) => path.relative(pasta, path.dirname(f)).split(path.sep).join("/"))
@@ -63,8 +77,8 @@ function fluxosDe(texto, units) {
 }
 
 /** → { tem, faltam: [{ arquivo, agente }], escopo: { inclui, exclui }, restricoes: [], modulos: [{ de, para, tipo, obs }], dados:
- *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, grau, dono }], virada: [{ passo, dono }], cutover:
- *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), processosSemExtracao: [processo do Incluído], contextos:
+ *  [{ de, para, tipo, obs }], telas: [{ nome, origem, transicoes }], riscos: [{ id, texto, status, grau, dono }] (os abertos e em mitigação), virada: [{ passo, dono }], cutover:
+ *  [{ passo, dono, n, duracao, reversivel }] (os "Passos do cutover"), prerequisitos: [] e gonogo: { go: [], nogo: [] } (do cutover_plan.md), processosSemExtracao: [processo do Incluído], contextos:
  *  [{ id, nome, texto, units, aPerguntar }] , fluxos (de fluxosDe), paridade: { metrica, janela, bloqueio } (os Critérios de
  *  "paridade aceita" do parity_specs.md), onde: [{ unit, onde: [], fonte }] e avisos só com a migration/ } */
 export function lerAlvo(pasta) {
@@ -80,7 +94,7 @@ export function lerAlvo(pasta) {
     else if (telas.length && l.titulos.length && /^Tela:?/i.test(limpo(l.titulos.at(-1).texto))) { const s = /^\*\*Transi[çc][õo]es de sa[íi]da:?\*\*:?\s*(.+)$/i.exec(x); if (s) telas.at(-1).transicoes.push(...limpo(s[1]).replace(/^\[|\]$/g, "").split(/\s*[,;]\s*/).filter((y) => !nada(y))); }
   }
   const vivos = new Map();
-  for (const f of fichasDe(t("risk_register.md"))) if (/^RISK-/.test(f.id) && !f.riscada && !vivos.has(f.id)) { const texto = campo(f, /^(descri|risco)/) || f.titulo; if (texto && !/^(encerrado|fechado)/i.test(campo(f, /^status/))) vivos.set(f.id, { id: f.id, texto, grau: campo(f, /^(severidade|impacto)/), dono: nada(campo(f, /^(owner|dono|respons)/)) ? "" : campo(f, /^(owner|dono|respons)/) }); }
+  for (const f of fichasDe(t("risk_register.md"))) if (/^RISK-/.test(f.id) && !f.riscada && !vivos.has(f.id)) { const texto = campo(f, /^(descri|risco)/) || f.titulo; const status = campo(f, /^status/); if (texto && !/^(encerrado|fechado|aceito)/i.test(status)) vivos.set(f.id, { id: f.id, texto, status: nada(status) ? "" : status, grau: campo(f, /^(severidade|impacto)/), dono: nada(campo(f, /^(owner|dono|respons)/)) ? "" : campo(f, /^(owner|dono|respons)/) }); }
   const tem = fs.existsSync(mig), units = tem ? unitsDe(pasta) : [], contextos = tem ? contextosDe(t("target_architecture.md"), units) : [], modulos = linhasDaTabela(t("topology_decision.md"), /^mapeamento/i, par);
   // onde mexer: a coluna "Local no alvo" dos componentes (o modelo não a tem) ou a linha do Mapeamento que cita a unit ou o contexto dela
   const locais = linhasDaTabela(t("target_architecture.md"), /^componentes/i, { componente: /^componente/, local: /^local no alvo/, resp: /^responsab/ });
@@ -100,6 +114,7 @@ export function lerAlvo(pasta) {
     escopo: { inclui, exclui: doCampo(escopo, /^exclu/i) }, restricoes: itens(brief, /^restri/i).map((x) => /^\*\*([^*]+?):?\*\*\s*:?\s*(.*)$/.exec(x)).filter((m) => m && !nada(m[2])).map((m) => `${limpo(m[1])}: ${limpo(m[2])}`),
     modulos, dados: linhasDaTabela(t("data_migration_plan.md"), /^mapeamento/i, par), telas, riscos: [...vivos.values()],
     paridade: { metrica: doCampo(aceita, /^m[ée]trica/i), janela: doCampo(aceita, /^janela/i), bloqueio: doCampo(aceita, /^crit[ée]rio de bloqueio/i) },
+    prerequisitos: listaDaSecao(t("cutover_plan.md"), /^pr[ée]-requisitos/i), gonogo: { go: listaDaSecao(t("cutover_plan.md"), /^crit[ée]rios de go/i, /^go$/i), nogo: listaDaSecao(t("cutover_plan.md"), /^crit[ée]rios de go/i, /^no-go$/i) },
     virada: linhasDaTabela(t("cutover_plan.md"), null, { passo: /^passo/, dono: /^(owner|dono|respons)/ }),
     cutover: linhasDaTabela(t("cutover_plan.md"), /^passos do cutover/i, { passo: /^passo/, dono: /^(owner|dono|respons)/, n: /^#$/, duracao: /^dura/, reversivel: /^revers/ }).filter((p) => p.passo) };
 }

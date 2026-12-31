@@ -36,7 +36,7 @@ const EXT = {
   "migration/topology_decision.md": "# T\n\n## Mapeamento legado → novo\n\n| Módulo / pasta legada | Bounded context novo | Tipo | Observações |\n|---|---|---|---|\n| emp | Circulação | preservado | |\n| rel | (descartado) | removido | |\n",
   "migration/data_migration_plan.md": "# D\n\n## Mapeamento legado → novo\n\n| Origem | Destino | Tipo | Notas |\n|---|---|---|---|\n| LEITOR | leitor | renomeação | |\n| FICHA | — | não migra | |\n",
   "migration/migration_brief.md": "# B\n\n## Escopo declarado\n- **Incluído**: empréstimo e multa\n- **Excluído**: aquisição\n\n## Restrições\n- **Prazo**: <data>\n- **Técnicas**: o banco não muda\n",
-  "migration/risk_register.md": "# R\n\n### RISK-001\n- **Descrição**: a carga atrasa\n- **Severidade combinada**: alta\n- **Owner**: <nome>\n\n### RISK-002\n- **Descrição**: outro\n- **Status**: encerrado\n",
+  "migration/risk_register.md": "# R\n\n### RISK-001\n- **Descrição**: a carga atrasa\n- **Severidade combinada**: alta\n- **Owner**: <nome>\n\n### RISK-002\n- **Descrição**: outro\n- **Status**: encerrado\n\n### RISK-003\n- **Descrição**: o prazo do lote\n- **Status**: aceito\n\n### RISK-004\n- **Descrição**: a rede cai\n- **Status**: mitigando\n",
 };
 const MOLDE = `# Molde da migração\n\n**Agrupar por:** processo no destino\n\n## Grupos\n\n| Grupo | Depende de | Leva |\n|---|---|---|\n| Balcão | | tudo |\n| Contestação | Balcão | só o que muda |\n\n## Categorias\n\n| Categoria | Depende de | O que entra |\n|---|---|---|\n| Pedido | | quem pode |\n| Cálculo | Pedido | prazo e valor |\n\n## Onde cada parte entra\n\n| Parte da extração | Grupo | Categoria |\n|---|---|---|\n| emprestimo | Balcão | Pedido |\n| multa | Balcão | Cálculo |\n| EMP-02 | Balcão | Cálculo |\n| multa/R2 | Contestação | Cálculo |\n\n## Casas vazias\n\n| Casa vazia | Resposta |\n|---|---|\n| Contestação · Pedido | é o mesmo do Balcão |\n`;
 const RASC = `# R\n\n**Extração:** legado/_reversa_sdd\n**Confronto:** .sabia/local/confronto.md\n**Quando discordam:** vale o legado, menos o prazo\n**Virada:** F3\n\n## Releases\n\n| Release | Dentro de | Objetivos |\n|---|---|---|\n| R1 | | emprestar |\n| R2 | | desligar |\n\n## Itens\n\n| Ref | Tipo | Título | Tam. | Pai | Release | Depende de | Fonte |\n|---|---|---|---|---|---|---|---|\n| E1 | épico | Balcão | | | R1 | | |\n| F1 | fatia | Emprestar | M | E1 | | | EMP-02 |\n| F2 | fatia | Cobrar | M | E1 | | F1 | MUL-01, multa/R1..2 |\n| E2 | épico | Virada | | | R2 | | |\n| F3 | fatia | Desligar | P | E2 | | F2 | |\n\n## Perguntas\n\n| Pergunta | Dono | Segura | Fonte |\n|---|---|---|---|\n| A multa tem teto? | bia.lima | F2 | Q-01 |\n\n## Já existe\n\n| Já existe | Onde |\n|---|---|\n| EMP-01 | \`LimiteService:18\` |\n\n## Não vai\n\n| Não vai | Motivo |\n|---|---|\n| EMP-03 | o papel acabou |\n`;
@@ -59,7 +59,8 @@ function pasta({ extra = {}, rasc = RASC, gravar = true } = {}) {
 
 test("o que a migração do Reversa deixou além das regras, e o agente do que falta", () => {
   const { sdd } = pasta(), a = lerAlvo(sdd), t = textoDoAlvo(a);
-  assert.deepEqual([a.escopo, a.restricoes, a.modulos.map((m) => [m.de, m.para]), a.riscos.map((r) => [r.id, r.grau, r.dono])], [{ inclui: "empréstimo e multa", exclui: "aquisição" }, ["Técnicas: o banco não muda"], [["emp", "Circulação"], ["rel", "(descartado)"]], [["RISK-001", "alta", ""]]]);
+  assert.deepEqual([a.escopo, a.restricoes, a.modulos.map((m) => [m.de, m.para]), a.riscos.map((r) => [r.id, r.grau, r.dono])], [{ inclui: "empréstimo e multa", exclui: "aquisição" }, ["Técnicas: o banco não muda"], [["emp", "Circulação"], ["rel", "(descartado)"]], [["RISK-001", "alta", ""], ["RISK-004", "", ""]]]);
+  assert.deepEqual(a.riscos.map((r) => r.status), ["", "mitigando"]);
   assert.match(t, /1 origem de dados sem par no novo: FICHA[^]*target_screens\.md: Screen Translator/);
   assert.match(textoDoAlvo(lerAlvo(path.join(sdd, "multa"))), /não rodou/);
 });
@@ -85,12 +86,14 @@ test("os épicos pelo contexto: as units e a conta das regras, mais fundação, 
 });
 
 test("as fatias da troca: as seis do plano e uma por passo do cutover_plan.md, com a Virada por último", () => {
-  const cut = "# C\n\n## Pré-requisitos\n- [ ] x\n\n## Passos do cutover\n\n| # | Passo | Owner | Duração | Reversível? |\n|---|---|---|---|---|\n| 1 | Congelar as escritas no legado | ops | 1h | sim |\n| 2 | ETL final dos dados | dados | 3h | não |\n| 3 | <ex: smoke tests> | | | |\n\n## Plano de rollback\n- **Passos**: x\n";
+  const cut = "# C\n\n## Pré-requisitos\n- [ ] x\n\n## Passos do cutover\n\n| # | Passo | Owner | Duração | Reversível? |\n|---|---|---|---|---|\n| 1 | Congelar as escritas no legado | ops | 1h | sim |\n| 2 | ETL final dos dados | dados | 3h | não |\n| 3 | <ex: smoke tests> | | | |\n\n## Plano de rollback\n- **Passos**: x\n\n## Critérios de go / no-go\n- **Go**:\n  - a paridade em 99%\n  - <critério 2>\n- **No-go**:\n  - divergência na multa\n  - o lote atrasado\n\n## Pós-cutover\n- [ ] Monitoramento\n";
   const { sdd } = pasta({ extra: { "migration/cutover_plan.md": cut } }), a = lerAlvo(sdd), e = epicosDoAlvo(lerExtracao(sdd), a), troca = e.epicos.find((x) => x.tipo === "troca").fatias;
   assert.deepEqual(a.cutover.map((p) => [p.n, p.passo, p.dono, p.reversivel]), [["1", "Congelar as escritas no legado", "ops", "sim"], ["2", "ETL final dos dados", "dados", "não"]]);
   assert.deepEqual(troca.map((f) => [f.titulo, f.tipo_fatia, f.virada]), [["O comparador do legado com o novo", "paridade", false], ["A decisão em paralelo", "fundação", false], ["O roteamento para o novo", "fundação", false], ["O plano de volta", "fundação", false], ["A homologação com usuários", "paridade", false],
     ["Congelar as escritas no legado", "fundação", false], ["ETL final dos dados", "fundação", false], ["A decisão de seguir ou não (a Virada)", "fundação", true]]);
   assert.equal(troca[6].fonte, "cutover_plan.md · passo 2");
+  assert.deepEqual([a.prerequisitos, a.gonogo], [["x"], { go: ["a paridade em 99%"], nogo: ["divergência na multa", "o lote atrasado"] }]);
+  assert.deepEqual([lerAlvo(pasta().sdd).prerequisitos, lerAlvo(pasta().sdd).gonogo], [[], { go: [], nogo: [] }]);
   assert.match(textoDoAlvo(a, e), /Fatias da troca\n {2}O comparador do legado com o novo · paridade\n[^]*ETL final dos dados · fundação · cutover_plan\.md · passo 2\n {2}A decisão de seguir ou não \(a Virada\) · fundação/);
   // sem o cutover_plan.md, só as seis
   assert.equal(epicosDoAlvo(lerExtracao(pasta().sdd), lerAlvo(pasta().sdd)).epicos.find((x) => x.tipo === "troca").fatias.length, 6);
