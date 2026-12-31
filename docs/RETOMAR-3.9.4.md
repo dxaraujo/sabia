@@ -56,7 +56,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | terminado (`16ee750b`, `af6076a5`, `ba732b0b`, `15449c8c`, `94442122`, `d08523fa` `098ec30a`) |
 | 30/12 | ses_d362f0b23ffeUGsoiOu2q9pwTJ | E5, itens 26 e 27 (capacidade de revisão; a planilha) | terminado (`aefa1ac6`, `4e89e460`, `c7fec882`, `2c76db14`, `1b9c759c`, `b3da57d1`, `8326ba56`, `f09e1744`) |
 | 30/12 | ses_d36224bbbffe239UzraZ8XAv7J | E5, item 28 (o relatório) | terminado (`e2e1db33`, `38baae45`, `5171801a`, `e65f307d` `52f38dad`) |
-| 31/12 | (sessão principal) | PR #24 (`v3.9.4` → `main`), CI: run 52891786774 sem falha, macOS cancelado por runner, rerun dos cancelados; commits locais sem push até o CI fechar | em curso |
+| 31/12 | (sessão principal) | PR #24 (`v3.9.4` → `main`), CI: run 52891786774 sem falha; o `unidade (macos-latest, 20.12)` travou no `npm test` depois do teste 71 (12:38) até ser cancelado (14:28); local, Node 20.12 no macOS, 653/653 em 43 s; rerun às 14:30; commits locais sem push até o CI fechar | em curso |
 | 31/12 | ses_d35eeb3f2ffeg9WJBzngxoFQzv | levantamento da 3.9.5 (skills) em `docs/plano-3.9.5.md` | terminado (`063fb42d`, `8324f7e2`, `678d5c8e`) |
 | 31/12 | ses_d33f279adffepyyQoYy5J66u4U | 3.9.5: os casos da avaliação (sabia-revisao, `docs/revisao/avaliacao/`) | terminado (`24424fd8`, `12a8bdef`, na `revisao-estrutural`) |
 | 31/12 | ses_d33e728cdffe3JEKVAwujwN0c7 | 3.9.5: a rodada "antes" (10 casos × 3) | terminado (`478d2eac`..`908c4f5b`, na `revisao-estrutural`; 105/129 = 81%, média 84% ± 18%; resumo em `docs/revisao/avaliacao/resultados/antes/resumo.md`) |
