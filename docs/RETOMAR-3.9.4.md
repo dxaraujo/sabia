@@ -53,7 +53,7 @@ Andamento: o último commit e a linha "em andamento" dizem onde parou.
 | 30/12 | ses_d3680d700ffeYu3ejuvcqWUUwg | E4, item 9 | terminado (`460160d4`, `0c2eed6e`, `a3243d8f`, `55b776ca`) |
 | 30/12 | ses_d36726169ffeqm4W9lQlaxfoMA | E4, itens 10, 11, 21 e 22 | terminado (03b69dd7, 2f536905, a721e3ca, 24fb7868, 0902c7fe, d34d0bf0, 572e1231, db402c2c e o do item 22, passo 2) |
 | 30/12 | ses_d36611e08ffeQW4Qti9dCC7ytn | E5, item 23 (burn-up por cenários) | terminado (`014b260b`, `7e04cc79`, `a80c55b0`, `6fe319b5`, `a0efb608`, `b7fadbf6`, `a2fe8887`) |
-| 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | terminado (`16ee750b`, `af6076a5`, `ba732b0b`, `15449c8c`, `94442122`, `d08523fa` e o "pergunta, passo 2") |
+| 30/12 | ses_d3643ae4bffeA6bfQjFT22sYy8 | E5, itens 24 e 25 (e a dica e o volta a falhar do 23) | terminado (`16ee750b`, `af6076a5`, `ba732b0b`, `15449c8c`, `94442122`, `d08523fa` `098ec30a`) |
 | 30/12 | ses_d3680d6ffffeBCkHdHwxWwyOoo | E4, a verificação reforçada (só texto) | terminado (`7373b853`) |
 
 **O prazo da pergunta que segura uma release:** o item 22 (D266 nº 8) diz "a véspera da primeira fatia que ela segura"; segurar a release é
@@ -498,7 +498,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       dizem "cenário/cenários" com `B.unidade_de_conta === "cenário"`. Teste em `cli/painel/painel.test.mjs` com um B em cenários num worker,
       e não com o `exemplos/migracao.mjs`: o exemplo não tem `migration/` (a foto sem decisão), e o burn-up dele fica por itens. Ficou de
       fora (o plano não pede): a dica do ponto, "Entrou 1 item" (`burnup.mjs:66`). Suíte 633/633. Commit: "burn-up, passo 7".
-  - [x] E5. itens 24 e 25: o que a release mostra; a situação da pergunta (`16ee750b`..o "pergunta, passo 2"; a planilha, no item 27)
+  - [x] E5. itens 24 e 25: o que a release mostra; a situação da pergunta (`16ee750b`..`098ec30a`; a planilha, no item 27)
     - feitos (ses_d3643ae4bffeA6bfQjFT22sYy8): a. a dica do ponto do burn-up em cenários; b. o cenário que volta a falhar na
       Conferência (já estava); c. os passos (c) dos itens 24 e 25 de `docs/plano-3.9.4-entregas-4-e-5.md`, menos os da planilha
     - a.: `cli/painel/navegador/telas/burnup.mjs` `dicaDo`: "Entrou/Saiu N cenário(s)" com `B.unidade_de_conta === "cenário"`; fora,
@@ -531,7 +531,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `telas/migracao.mjs` (`perguntas`) põe o ponto vermelho por `p.situacao === "vencida"`. Testes em `sincronia.test.mjs` e
       `mapa.test.mjs` ("a tela da migração"). Suíte 639/639. Commit: "pergunta, passo 1" (`d08523fa`).
     - item 25, passo 2: a tela (`perguntas` em `telas/migracao.mjs`) diz "· vencida" ao lado da data, com o ponto vermelho. Teste em
-      `painel.test.mjs` (worker, `telaMigracao`). Suíte 640/640. Commit: "pergunta, passo 2". O passo 3 (a planilha) fica no item 27,
+      `painel.test.mjs` (worker, `telaMigracao`). Suíte 640/640. Commit: "pergunta, passo 2" (`098ec30a`). O passo 3 (a planilha) fica no item 27,
       passo 3.
   - [ ] E5. item 26: a capacidade de revisão (aviso)
   - [ ] E5. item 27: a planilha
