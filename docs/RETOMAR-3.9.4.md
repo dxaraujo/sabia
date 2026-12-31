@@ -422,7 +422,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       nogo }` (sublistas de "Critérios de go / no-go"), pela função nova `listaDaSecao`; os riscos ganham `status`, e o `aceito` sai (o
       `textoDoAlvo` só os conta); teste em `cli/migracao/mapa.test.mjs` (RISK-003 aceito sai, RISK-004 mitigando fica). Suíte 621/621. Commit `460160d4`.
     - passo 2: `cli/projeto/releases.mjs`, `lerRoadmap` lê `prova`, `prerequisitos`, `portao` e `fonte` (texto pelo `valor`, `null` sem
-      a linha); teste em `cli/calculo/roadmap.test.mjs` (o de `lerRoadmap`). Suíte 621/621.
+      a linha); teste em `cli/calculo/roadmap.test.mjs` (o de `lerRoadmap`). Suíte 621/621. Commit `0c2eed6e`.
+    - passo 3: `cli/acoes/projeto-do-rascunho/plano.mjs`, `montarRoadmap` escreve Prova, Pré-requisitos, Portão e Fonte só com
+      `c.migracao.epicos`, por `cenariosDasReleases` (cenários únicos das regras das fatias, sem `@meta`, pela release do item ou do pai;
+      a de sub-releases soma) e `marcoDaRelease` (não exportada); a última é a última release de topo do rascunho. O teste ficou em
+      `cli/migracao/reversa.test.mjs` ("cada release é um marco"), onde está a extração com `migration/`, e não em
+      `projeto-do-rascunho.test.mjs` (sem fixture da migração); o teste sem `migration/` não mudou. Suíte 622/622.
   - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com

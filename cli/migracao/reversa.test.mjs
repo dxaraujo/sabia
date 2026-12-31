@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { PLANEJAMENTO as PLAN } from "../projeto/equipes.mjs";
+import { lerRoadmap } from "../projeto/releases.mjs";
 import { errosDe, fichaDaPasta } from "../projeto/ficha.mjs";
 import { featureDaFicha } from "../projeto/cenarios.mjs";
 import { projetoDoRascunho, textoDoProjeto } from "../acoes/projeto-do-rascunho.mjs";
@@ -395,6 +396,18 @@ test("a regra 🟢 esquecida, a lacuna sem dono e a pergunta mal ligada barram o
   assert.deepEqual(erros("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |").erros, ["F2: falta o Tipo de fatia; é fundação, especificação, implementação ou paridade", "F2: Verificação dupla; é padrão ou reforçada"]);
   assert.deepEqual(erros("| MUL-01..02, MUL-04 | implementação |", "| MUL-01..02, MUL-04 | teste |").erros, ["F3: Tipo de fatia teste; é fundação, especificação, implementação ou paridade"]);
   assert.deepEqual(errosDoRascunho(lerRascunho(RASCUNHO.replace("| EMP-06 | implementação | padrão |", "| EMP-06 | | dupla |")), [], []), []);
+});
+
+test("com a migration/, cada release é um marco: a prova pelos cenários, os pré-requisitos e o portão; a última, a troca", () => {
+  const cut = "# C\n\n## Pré-requisitos\n- [ ] a paridade em 99% por 30 dias\n- [ ] <pré-requisito 2>\n\n## Critérios de go / no-go\n- **Go**:\n  - nenhuma divergência\n- **No-go**:\n  - divergência na multa\n";
+  const risco = "# R\n\n### RISK-001\n- **Descrição**: a carga atrasa\n- **Severidade combinada**: alta\n- **Status**: mitigando\n\n### RISK-002\n- **Descrição**: o prazo do lote\n- **Status**: aceito\n";
+  const x = projeto(RASCUNHO, { ...EXTRACAO, "migration/cutover_plan.md": cut, "migration/risk_register.md": risco }); x.roda({ gravar: true });
+  const [r1, r2] = lerRoadmap(x.le("roadmap.md")).releases;
+  assert.deepEqual([r1.prova, r1.prerequisitos, r1.portao], ["1 cenário de parity_tests/", null, "os cenários da R1 passando"]);
+  assert.match(r1.fonte, /^Prova e Portão: parity_tests\//);
+  assert.deepEqual([r2.prova, r2.prerequisitos, r2.portao], ["0 cenários de parity_tests/; a suíte inteira passando, o lote de paridade, a homologação com usuários e a troca", "a paridade em 99% por 30 dias",
+    "Go: nenhuma divergência; No-go: divergência na multa; os riscos abertos e em mitigação: RISK-001 [alta] a carga atrasa (mitigando)"]);
+  assert.match(r2.fonte, /cutover_plan\.md › Critérios de go \/ no-go e risk_register\.md/);
 });
 
 test("com a migration/, sem molde: o épico diz o contexto na Fonte, e a fatia que cita regra fica sob o épico do contexto da unit dela", () => {
