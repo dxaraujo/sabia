@@ -12,6 +12,9 @@ O rascunho com os itens e as precedências.
    Na migração, o objetivo é a frase "o operador consegue X de ponta a ponta", e cada release é um marco: o `sabia projeto` escreve no
    `roadmap.md` a Prova, os Pré-requisitos, o Portão e a Fonte (os da última vêm do `cutover_plan.md` e dos riscos abertos e em
    mitigação do `risk_register.md`); ajuste o texto lá depois, mantendo o sentido.
+   Na migração, a ordem das releases sai das transições das telas (`npx sabia reversa migracao`, Telas: a tela que leva a outra vem
+   antes), depois da ordem de construção do `handoff.md` e das dependências de dados do `target_domain_model.md`; sem nenhuma dessas
+   fontes, proponha a ordem e pergunte a quem tem `produto`, dizendo que não a achou na extração.
 2. Dê a release de cada épico; a fatia só leva a coluna quando sai em outra. Quem o item espera não pode estar numa
    release depois da dele.
 3. Release grande demais para acompanhar se divide em sub-releases (`Dentro de`): o item vai na sub-release.
