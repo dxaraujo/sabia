@@ -15,6 +15,10 @@ O rascunho com os itens e as precedências.
    Na migração, a ordem das releases sai das transições das telas (`npx sabia reversa migracao`, Telas: a tela que leva a outra vem
    antes), depois da ordem de construção do `handoff.md` e das dependências de dados do `target_domain_model.md`; sem nenhuma dessas
    fontes, proponha a ordem e pergunte a quem tem `produto`, dizendo que não a achou na extração.
+   Quantas releases a troca leva sai da estratégia (`npx sabia reversa migracao`, Estratégia; a do `migration_strategy.md`): Strangler
+   Fig, várias, uma por parte que passa ao novo; Big Bang, uma, com a janela da virada; Parallel Run, uma com a prova longa, os dois
+   sistemas lado a lado. A estratégia só recomendada vai como proposta, a confirmar com quem tem `produto`. Os Contras dela dizem
+   qual release só fecha com o fluxo inteiro (a parte que não se prova sozinha): diga isso no objetivo dela.
 2. Dê a release de cada épico; a fatia só leva a coluna quando sai em outra. Quem o item espera não pode estar numa
    release depois da dele.
 3. Release grande demais para acompanhar se divide em sub-releases (`Dentro de`): o item vai na sub-release.

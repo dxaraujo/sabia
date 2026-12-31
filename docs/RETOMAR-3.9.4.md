@@ -431,8 +431,7 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `projeto-do-rascunho.test.mjs` (sem fixture da migração); o teste sem `migration/` não mudou. Suíte 622/622. Commit `a3243d8f`.
     - passo 4: `template/sa-planejamento/projeto.md` (o Objetivos na migração e as quatro linhas que a gravação escreve) e
       `fluxo/sa-planejamento/projeto/passos/releases.md` (passo 1). Só texto. Suíte 622/622.
-  - [ ] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
-    - em andamento: item 11 (ses_d36726169ffeqm4W9lQlaxfoMA)
+  - [x] E4. itens 10 e 11: a ordem pelo fluxo; a estratégia e a release que só fecha com o fluxo inteiro
     - item 10, passo 1: `cli/migracao/alvo.mjs`, `textoDoAlvo`: a linha da tela em "Telas com leiaute" ganha `→ <transições>`; teste em
       `cli/migracao/mapa.test.mjs` ("as Transições de saída"). Suíte 622/622. Commit `03b69dd7`.
     - item 10, passo 2: `fluxo/sa-planejamento/projeto/passos/releases.md`, passo 1: a ordem na migração (as transições das telas, o
@@ -444,8 +443,12 @@ na `main` com o CI verde, à espera da publicação no npm pelo Daniel.
       `cli/migracao/mapa.test.mjs` ("a estratégia do migration_strategy.md"). Nenhum teste contava os que faltam. Suíte 623/623. Commit `a721e3ca`.
     - item 11, passo 2: `cli/acoes/projeto-do-rascunho/plano.mjs`, `marcoDaRelease`: a Fonte da última release ganha
       "· Releases da troca: migration_strategy.md › <nome>" quando há estratégia. Teste em `cli/migracao/reversa.test.mjs` ("cada release
-      é um marco"), como o do item 9. Suíte 623/623. Commit: este.
+      é um marco"), como o do item 9. Suíte 623/623. Commit `24fb7868`.
+    - item 11, passo 3: `fluxo/sa-planejamento/projeto/passos/releases.md`, passo 1: quantas releases a troca leva pela estratégia
+      (Strangler Fig, Big Bang, Parallel Run; a recomendada é proposta) e os Contras dizem a release que só fecha com o fluxo inteiro.
+      Só texto. Suíte 623/623. Commit: este. Itens 10 e 11 feitos.
   - [ ] E4. itens 21 e 22: regra coberta sem cenário (aviso no projeto gravado); o prazo das decisões
+    - em andamento: item 21 (ses_d36726169ffeqm4W9lQlaxfoMA)
   - [x] E4. a verificação reforçada em sa-revisar e sa-verificar (E4-A), feita (ses_d3680d6ffffeBCkHdHwxWwyOoo): na ficha com
     `verificacao: reforçada`, a revisão é dupla, a do MR mais a `sa-verificar.revisao-humana` (a homologação), que o
     `sa-revisar.mr.veredito` pede antes de aprovar; na `tipo_fatia: paridade`, o lote de paridade próprio vale no lugar dela (só
